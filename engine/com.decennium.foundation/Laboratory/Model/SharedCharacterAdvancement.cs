@@ -347,23 +347,30 @@ namespace Decennium.Foundation.Laboratory
         {
             var state=Runtime(s,actor);if(state!=null&&state.RepositionTurnOrdinal==ordinal)SetRuntime(s,state.EndTacticalUse());
         }
-        internal static string ActivateTacticalReposition(Snapshot s,Command c)
+        internal static NativeCommandConstraintV1 AssessTacticalRepositionConstraintV1(Snapshot s,Command c,out CharacterFeatureRuntimeRecord runtime,out long speed)
         {
-            if(!s.InventoryCombat||s.Encounter==null)return "TacticalRepositionRequiresCombat";
-            if(c.Target!=s.Encounter.CurrentTurnId||c.X!=0||c.Y!=0||c.Inventory!=null||c.Combat!=null||c.Advancement!=null)return "InvalidTacticalReposition";
-            if(c.Actor!=s.Encounter.CurrentActor)return "WrongRegularTurn";
-            if(!ActorLifeRules.CanAct(s,c.Actor))return "ActorCannotAct";
-            if(!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterAdvancementFixture.TacticalReposition))return "FeatureNotOwned";
-            var runtime=Runtime(s,c.Actor);if(runtime==null)return "FeatureRuntimeUnavailable";
-            var life=s.Lives.Single(x=>x.ActorId==c.Actor);long speed=TestOnlyClubAttackPolicy.WalkingSpeed(s,c.Actor);
-            if(speed==0)return "ZeroSpeedCannotMove";
+            runtime=null;speed=0;
+            if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("TacticalRepositionRequiresCombat", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 352);
+            if(c.Target!=s.Encounter.CurrentTurnId||c.X!=0||c.Y!=0||c.Inventory!=null||c.Combat!=null||c.Advancement!=null)return new NativeCommandConstraintV1("InvalidTacticalReposition", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 353);
+            if(c.Actor!=s.Encounter.CurrentActor)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 354);
+            if(!ActorLifeRules.CanAct(s,c.Actor))return new NativeCommandConstraintV1("ActorCannotAct", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 355);
+            if(!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterAdvancementFixture.TacticalReposition))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 356);
+            runtime=Runtime(s,c.Actor);if(runtime==null)return new NativeCommandConstraintV1("FeatureRuntimeUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 357);
+            var life=s.Lives.Single(x=>x.ActorId==c.Actor);speed=TestOnlyClubAttackPolicy.WalkingSpeed(s,c.Actor);
+            if(speed==0)return new NativeCommandConstraintV1("ZeroSpeedCannotMove", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 359);
             if(s.SchemaVersion>=Snapshot.ConditionSchema) {
                 var view=TestOnlyClubAttackPolicy.ConditionsFor(s,c.Actor).View();
-                if(view.Unaware||!view.PermissionsForLife(ActorLifeRules.Read(life)).VoluntarySpeed)return "ConditionPreventsMovement";
+                if(view.Unaware||!view.PermissionsForLife(ActorLifeRules.Read(life)).VoluntarySpeed)return new NativeCommandConstraintV1("ConditionPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 362);
             }
-            if(!BonusActionAvailable(s,c.Actor))return "BonusActionUnavailable";
-            if(runtime.RepositionRechargeRemaining>0)return "TacticalRepositionRecharging";
-            if(s.TacticalMoves.Length>=64)return "ContinuationCapacityReached";
+            if(!BonusActionAvailable(s,c.Actor))return new NativeCommandConstraintV1("BonusActionUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 364);
+            if(runtime.RepositionRechargeRemaining>0)return new NativeCommandConstraintV1("TacticalRepositionRecharging", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 365);
+            if(s.TacticalMoves.Length>=64)return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 366);
+            return null;
+        }
+
+        internal static string ActivateTacticalReposition(Snapshot s,Command c)
+        {
+            var failure=AssessTacticalRepositionConstraintV1(s,c,out var runtime,out long speed);if(failure!=null)return failure.NativeCode;
             try {
                 if(s.SchemaVersion>=Snapshot.SharedBonusActionSchema&&!SpendBonusAction(s,c.Actor))return "BonusActionUnavailable";
                 SetRuntime(s,runtime.Activate(s.Encounter.TurnOrdinal,speed/2));return null;

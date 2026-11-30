@@ -6,10 +6,10 @@ namespace Decennium.Foundation.Laboratory
 {
     public sealed partial class TestOnlyClubAttackPolicy
     {
-        private Func<Snapshot,string,int,int,int,int,bool,string> pressureMovementAssessment;
+        private Func<Snapshot,string,int,int,int,int,bool,NativeCommandConstraintV1> pressureMovementAssessment;
         private Func<Snapshot,string,int,int,int,int,bool> pressureRetreatDeparture;
         private Action<Snapshot,string,RuleTime,long> pressureRetreatCompletion;
-        internal void ConfigurePressureMovement(Func<Snapshot,string,int,int,int,int,bool,string> assessment,
+        internal void ConfigurePressureMovement(Func<Snapshot,string,int,int,int,int,bool,NativeCommandConstraintV1> assessment,
             Func<Snapshot,string,int,int,int,int,bool> departure, Action<Snapshot,string,RuleTime,long> completion)
         {
             if (assessment == null || departure == null || completion == null || pressureMovementAssessment != null)
@@ -39,40 +39,43 @@ namespace Decennium.Foundation.Laboratory
             =>ActorLifeRules.CanAct(s,actor)&&WalkingSpeed(s,actor)>0
                 &&(!WithConditions(s)||Aware(s,actor)&&CurrentPermissions(s,actor).VoluntarySpeed);
         private string StepFailure(Snapshot s,string actor,int fromX,int fromY,int x,int y,TacticalMoveKind kind,string commandStepOffer="",string defensiveFormationId="")
+            =>StepConstraintV1(s,actor,fromX,fromY,x,y,kind,commandStepOffer,defensiveFormationId)?.NativeCode;
+
+        private NativeCommandConstraintV1 StepConstraintV1(Snapshot s,string actor,int fromX,int fromY,int x,int y,TacticalMoveKind kind,string commandStepOffer="",string defensiveFormationId="")
         {
-            if(!ActorLifeRules.CanAct(s,actor))return "MoverCannotAct";
-            if(WithConditions(s)&&(!Aware(s,actor)||!CurrentPermissions(s,actor).VoluntarySpeed))return "ConditionPreventsMovement";
+            if(!ActorLifeRules.CanAct(s,actor))return new NativeCommandConstraintV1("MoverCannotAct", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 43);
+            if(WithConditions(s)&&(!Aware(s,actor)||!CurrentPermissions(s,actor).VoluntarySpeed))return new NativeCommandConstraintV1("ConditionPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 44);
             var body=s.Actors.Single(a=>a.Id==actor);
-            if(body.X!=fromX||body.Y!=fromY)return "MovementOriginChanged";
-            if(HuntingTrapValidation.BlocksGridMove(s,actor,x,y))return "HuntingTrapTetherPreventsMovement";
-            string pressureFailure=pressureMovementAssessment?.Invoke(s,actor,fromX,fromY,x,y,true);
+            if(body.X!=fromX||body.Y!=fromY)return new NativeCommandConstraintV1("MovementOriginChanged", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 46);
+            if(HuntingTrapValidation.BlocksGridMove(s,actor,x,y))return new NativeCommandConstraintV1("HuntingTrapTetherPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 47);
+            var pressureFailure=pressureMovementAssessment?.Invoke(s,actor,fromX,fromY,x,y,true);
             if(pressureFailure!=null)return pressureFailure;
             var spatial=WorldSpatialQueries.Step(s,actor,fromX,fromY,x,y,true,true,
                 (px,py)=>SharedDeclaredGeometry.SupportsAnchorAt(s,px,py,ObservationRules.Enabled(s)));
-            if(spatial==SpatialStepFailure.NotNeighbor)return "InvalidTacticalStep";
-            if(spatial==SpatialStepFailure.Blocked)return "BlockedTacticalStep";
-            if(spatial==SpatialStepFailure.Occupied)return "OccupiedTacticalStep";
-            string fearFailure=FrightenedRules.WillingStepFailure(s,actor,(new RuleQuantity(x),new RuleQuantity(y)));
+            if(spatial==SpatialStepFailure.NotNeighbor)return new NativeCommandConstraintV1("InvalidTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 52);
+            if(spatial==SpatialStepFailure.Blocked)return new NativeCommandConstraintV1("BlockedTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 53);
+            if(spatial==SpatialStepFailure.Occupied)return new NativeCommandConstraintV1("OccupiedTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 54);
+            var fearFailure=FrightenedRules.WillingStepFailureConstraintV1(s,actor,(new RuleQuantity(x),new RuleQuantity(y)));
             if(fearFailure!=null)return fearFailure;
-            long speed=WalkingSpeed(s,actor);if(speed==0)return "ZeroSpeedCannotMove";
+            long speed=WalkingSpeed(s,actor);if(speed==0)return new NativeCommandConstraintV1("ZeroSpeedCannotMove", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 57);
             long cost=StepCost(s,actor,x,y);
-            if(kind==TacticalMoveKind.Press)return cost>PlaytestCombatBudgets.SpecialBudget(SpecialMovement.Press,speed)?"InsufficientPressMovement":null;
+            if(kind==TacticalMoveKind.Press)return cost>PlaytestCombatBudgets.SpecialBudget(SpecialMovement.Press,speed)?new NativeCommandConstraintV1("InsufficientPressMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 59):null;
             if(kind==TacticalMoveKind.CommandStep) {
                 var offer=s.CommandStepOffers.SingleOrDefault(x=>x.Id==commandStepOffer
                     &&(x.Status==CommandStepOfferStatus.Accepted||x.Status==CommandStepOfferStatus.Pending)&&x.AllyActorId==actor);
-                if(offer==null)return "CommandStepOfferUnavailable";
-                return cost>5?"InsufficientCommandStepMovement":null;
+                if(offer==null)return new NativeCommandConstraintV1("CommandStepOfferUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 63);
+                return cost>5?new NativeCommandConstraintV1("InsufficientCommandStepMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 64):null;
             }
             if(kind==TacticalMoveKind.DefensiveFormationShift) {
                 var activation=s.DefensiveFormations.SingleOrDefault(f=>f.Id==defensiveFormationId&&f.Active);
                 if(activation==null||!activation.Shifts.Any(x=>x.RecipientActorId==actor
                     &&(x.Status==DefensiveFormationShiftStatus.AwaitingResponse||x.Status==DefensiveFormationShiftStatus.Moving)))
-                    return "DefensiveFormationShiftUnavailable";
-                return cost>5?"InsufficientDefensiveFormationMovement":null;
+                    return new NativeCommandConstraintV1("DefensiveFormationShiftUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 70);
+                return cost>5?new NativeCommandConstraintV1("InsufficientDefensiveFormationMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 71):null;
             }
-            if(s.Encounter.CurrentActor!=actor)return "WrongRegularTurn";
-            if(kind==TacticalMoveKind.TacticalReposition)return cost>CharacterAdvancementRules.RepositionBudget(s,actor,s.Encounter.TurnOrdinal)?"InsufficientRepositionMovement":null;
-            return new RuleQuantity(cost)>RemainingMovement(s,actor)?"InsufficientMovement":null;
+            if(s.Encounter.CurrentActor!=actor)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 73);
+            if(kind==TacticalMoveKind.TacticalReposition)return cost>CharacterAdvancementRules.RepositionBudget(s,actor,s.Encounter.TurnOrdinal)?new NativeCommandConstraintV1("InsufficientRepositionMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 74):null;
+            return new RuleQuantity(cost)>RemainingMovement(s,actor)?new NativeCommandConstraintV1("InsufficientMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 75):null;
         }
         internal static bool EligibleOpportunity(Snapshot s,string reactor,TacticalMoveRecord move)
         {
@@ -117,43 +120,58 @@ namespace Decennium.Foundation.Laboratory
             BeginStep(s,c.Actor,c.X,c.Y,TacticalMoveKind.Ordinary);AdvanceTacticalFlow(s);return null;
         }
         private string OrdinaryStepCapacityFailure(Snapshot s)
+            =>OrdinaryStepCapacityConstraintV1(s)?.NativeCode;
+
+        private NativeCommandConstraintV1 OrdinaryStepCapacityConstraintV1(Snapshot s)
         {
             // Reserve room for the entire bounded chain before any reaction can be paid. Every
             // accepted follow consumes one interval entitlement, with no clock/start inside it.
-            if(s.Actors.Any(a=>!DamageConditionCapacity(s,a.Id)))return "ConditionContinuationCapacityReached";
+            if(s.Actors.Any(a=>!DamageConditionCapacity(s,a.Id)))return new NativeCommandConstraintV1("ConditionContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 123);
             int n=s.Actors.Length,steps=n+1,offers=steps*(n-1),commands=1+3*offers;
-            if(s.TacticalMoves.Length+steps>64||s.PressOffers.Length+offers>128||s.MeleeAttacks.Length+offers>128||s.Receipts.Length+commands>512)return "ContinuationCapacityReached";
+            if(s.TacticalMoves.Length+steps>64||s.PressOffers.Length+offers>128||s.MeleeAttacks.Length+offers>128||s.Receipts.Length+commands>512)return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 125);
             return null;
         }
+        private NativeCommandConstraintV1 AssessRepositionStepConstraintV1(Snapshot s,Command c)
+        {
+            var body=s.Actors.Single(a=>a.Id==c.Actor);var error=StepConstraintV1(s,c.Actor,body.X,body.Y,c.X,c.Y,TacticalMoveKind.TacticalReposition);if(error!=null)return error;
+            error=TacticalRepositionCapacityConstraintV1(s,c.Actor);if(error!=null)return error;
+            return null;
+        }
+
         private string BeginTacticalRepositionStep(Snapshot s,Command c)
         {
-            var body=s.Actors.Single(a=>a.Id==c.Actor);string error=StepFailure(s,c.Actor,body.X,body.Y,c.X,c.Y,TacticalMoveKind.TacticalReposition);if(error!=null)return error;
-            error=TacticalRepositionCapacityFailure(s,c.Actor);if(error!=null)return error;
+            var failure=AssessRepositionStepConstraintV1(s,c);if(failure!=null)return failure.NativeCode;
             BeginStep(s,c.Actor,c.X,c.Y,TacticalMoveKind.TacticalReposition);AdvanceTacticalFlow(s);return null;
         }
         private string TacticalRepositionCapacityFailure(Snapshot s,string actor)
+            =>TacticalRepositionCapacityConstraintV1(s,actor)?.NativeCode;
+
+        private NativeCommandConstraintV1 TacticalRepositionCapacityConstraintV1(Snapshot s,string actor)
         {
             int pendingPress=s.Presses.Count(x=>x.TargetId==actor&&s.RuleClock<x.ExpiresAt);
             if(s.TacticalMoves.Length>=64||s.PressOffers.Length+pendingPress>128||s.MeleeAttacks.Length+pendingPress>128
-                ||s.Receipts.Length+pendingPress*3+1>512)return "ContinuationCapacityReached";
+                ||s.Receipts.Length+pendingPress*3+1>512)return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 138);
             return null;
         }
         internal string AssessTacticalMovementCommand(Snapshot s,Command c,out long movementCost)
+            =>AssessTacticalMovementConstraintV1(s,c,out movementCost)?.NativeCode;
+
+        internal NativeCommandConstraintV1 AssessTacticalMovementConstraintV1(Snapshot s,Command c,out long movementCost)
         {
             movementCost=0;
-            if(tactical==null)return "TacticalMovementNotSelected";
+            if(tactical==null)return new NativeCommandConstraintV1("TacticalMovementNotSelected", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 144);
             if(s==null||c==null||c.Inventory!=null||c.Combat!=null||c.Target==""||c.Kind!=CommandKind.TacticalStep&&c.Kind!=CommandKind.TacticalRepositionStep)
-                return "InvalidTacticalStep";
-            if(s.MeleeAttacks.Any(x=>x.Pending))return "KnockoutChoicePending";
-            if(PendingMove(s)!=null||CurrentPressOffer(s)!=null)return "TacticalMovementChoicePending";
+                return new NativeCommandConstraintV1("InvalidTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 146);
+            if(s.MeleeAttacks.Any(x=>x.Pending))return new NativeCommandConstraintV1("KnockoutChoicePending", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 147);
+            if(PendingMove(s)!=null||CurrentPressOffer(s)!=null)return new NativeCommandConstraintV1("TacticalMovementChoicePending", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 148);
             var encounter=s.Encounter;
-            if(encounter==null||c.Actor!=encounter.CurrentActor||c.Target!=encounter.CurrentTurnId)return "WrongRegularTurn";
-            if(c.Kind==CommandKind.TacticalStep&&!HasStance(s))return "StanceRequired";
+            if(encounter==null||c.Actor!=encounter.CurrentActor||c.Target!=encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 150);
+            if(c.Kind==CommandKind.TacticalStep&&!HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 151);
             var body=s.Actors.Single(x=>x.Id==c.Actor);
             var kind=c.Kind==CommandKind.TacticalStep?TacticalMoveKind.Ordinary:TacticalMoveKind.TacticalReposition;
-            string error=StepFailure(s,c.Actor,body.X,body.Y,c.X,c.Y,kind);
+            var error=StepConstraintV1(s,c.Actor,body.X,body.Y,c.X,c.Y,kind);
             if(error!=null)return error;
-            error=c.Kind==CommandKind.TacticalStep?OrdinaryStepCapacityFailure(s):TacticalRepositionCapacityFailure(s,c.Actor);
+            error=c.Kind==CommandKind.TacticalStep?OrdinaryStepCapacityConstraintV1(s):TacticalRepositionCapacityConstraintV1(s,c.Actor);
             if(error!=null)return error;
             movementCost=StepCost(s,c.Actor,c.X,c.Y);
             return null;

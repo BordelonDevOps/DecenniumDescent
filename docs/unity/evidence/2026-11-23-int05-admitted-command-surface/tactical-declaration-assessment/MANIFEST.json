@@ -1,0 +1,99 @@
+{
+  "status": "TACTICAL_DECLARATION_INITIAL_ASSESSMENT_FOCUSED_VERIFICATION_NOT_MODULE_ACCEPTANCE",
+  "baseline": "42c11fe1cbc289b9691de24dd0eb89000c908cfe",
+  "commands": [
+    "TacticalStep",
+    "TacticalRepositionStep",
+    "ActivateTacticalReposition",
+    "Ready",
+    "DesignateOverwatch",
+    "CurePeriodicRider"
+  ],
+  "currentBuildCasesPassed": 32,
+  "currentSourceCount": 504,
+  "files": [
+    {
+      "path": "original-compile-failure.json",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/run-20261130T175339320Z-50ff6183/results.json",
+      "sha256": "2ca61008f0f74d8f6b141275e4985e8f77a8ec65aadafc4a9523ae119f8ed81a"
+    },
+    {
+      "path": "original-compile-failure.log",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/run-20261130T175339320Z-50ff6183/Decennium.Foundation.LabModel.dll.compile.log",
+      "sha256": "dc8288b087d6e37f29a9109f88928e53b37b5b529c4ae5db3bea3d2b711dadc7"
+    },
+    {
+      "path": "build.json",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/corrected/run-20261130T175455543Z-8a2734f7/results.json",
+      "sha256": "a4675b7288874e337dc7c339c870baa20c3b9e0a79c9822fcc50af1212d0010b"
+    },
+    {
+      "path": "focused.json",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/focused/results.json",
+      "sha256": "9e45c8d338dd46e3a1680cce01d07a7dc565aed15b09055650d279d2ea095974"
+    },
+    {
+      "path": "package.json",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/corrected/static-20261130T175521261Z-59d073c4/results.json",
+      "sha256": "0edb87e84c118d2764a13cce3a97d9a7b09d6a3c859293dc4ab3ec86ecfe19f2"
+    },
+    {
+      "path": "review.json",
+      "original": "engine/artifacts/admitted-command-surface/reviews/tactical-declaration-assessment-review-01.json",
+      "sha256": "bf450d836057612d6e2a8cf5a679352f732108398d56660fdb950bc1a0a99af0"
+    },
+    {
+      "path": "named-cases.json",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/named-cases.json",
+      "sha256": "dbeac92b5fa9352aa549a8c11e95f3e5efee0b6f39a77162a223c5ccbe80407d"
+    },
+    {
+      "path": "extracted-origins.json",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/extracted-origins.json",
+      "sha256": "6efaadcb194d7cd92980c8ff2d463957948d46ac26311aa7ad3192d24e44f8f5"
+    },
+    {
+      "path": "tactical-assessment-before-step.ddsave",
+      "original": "engine/artifacts/admitted-command-surface/tactical-declaration-assessment/corrected/run-20261130T175455543Z-8a2734f7/saves/tactical-assessment-before-step.ddsave",
+      "sha256": "642ba32906ffa881151db5d17d765ed1733e0d9ceac4b773c3ebee223ef8e392"
+    }
+  ],
+  "actualExitCodes": {
+    "originalCompile": 1,
+    "originalPackage": 0,
+    "build": 0,
+    "focused": 0,
+    "package": 0
+  },
+  "assemblies": [
+    {
+      "name": "Decennium.Foundation.Core.dll",
+      "sha256": "25f2ed4f4b5824a0215bfc74b1b9da6a54ac4f165aa9f8fe2b2dfa85284bfb6f"
+    },
+    {
+      "name": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "9227d425864730a371577ee570301ef3a90b718b332aeca57bc698ed494da261"
+    },
+    {
+      "name": "Decennium.Foundation.LabModel.dll",
+      "sha256": "e943de145885b1b9fb37728c1756aea32f8a998a0918bd8fc4b63b0d2331ab59"
+    },
+    {
+      "name": "Decennium.Foundation.Persistence.dll",
+      "sha256": "1b2798706ec740c6a4a41b1b804f70633dd4fc11e2ee587a34a7ed016ff5a312"
+    }
+  ],
+  "limits": [
+    "Initial eligibility only; CommitFeasibility remains null. Movement, reaction offers/choice resolution, paid effects, bonus actions, medicine rolls, settlement and later conditional guards remain in native execution.",
+    "Ordinary and Tactical Reposition steps retain distinct native prefixes, raw spatial/terrain/cost guards and their existing continuation reservations. Pressure delegate now forwards existing typed owning guards; legacy string callers retain NativeCode. Ready responses and attack-on-copy probes are outside this declaration extraction.",
+    "Public connected exploration-to-encounter case saves before actual movement, repeats pure assessment, compares restored continuation bytes, checks no Action/time/RNG cost and verifies exact retry. Focused cases include legacy geometry, real pending OA, fear/pressure/retreat/trap checks, Ready triggered attacks/expiry, Overwatch declaration/redeployment, shared reposition budget, periodic medicine degrees and complete connected three-layer play. Scope does not prove every branch or full-engine qualification.",
+    "Static review identified an early medicine outer restriction that must precede content/recipe/manufacturing guards. It is shared at its original root position and matching read prefix; corrected before the retained build. Independent reviewer ran no tests.",
+    "The first compilation failed0/0 exit1 because the medicine helper captured its out rider parameter in a selector lambda. It was corrected using a local copy of the same target ID; no predicate or effect changed. Original failed report/compiler log retained separately; zero tests is no pass.",
+    "Remaining pending response/choice and operator initial checks, immediate feasibility, rich public APIs and final full-regression/five-path qualification remain open. No new fixture, schema, rule, source promotion, successor or Unity integration."
+  ],
+  "reproduce": [
+    "pwsh -NoProfile -File engine/tools/Test-Foundation.ps1 -ResultsRoot <new> -CaseName int05_public_tactical_step_reads_restore_and_retry_without_motion",
+    "pwsh -NoProfile -File docs/unity/evidence/2026-11-23-int05-admitted-command-surface/support/Run-AssessmentCheckpoint.ps1 -AssemblyRoot <compiled-run> -ResultsDirectory <new> -NamedCasesFile docs/unity/evidence/2026-11-23-int05-admitted-command-surface/tactical-declaration-assessment/named-cases.json",
+    "pwsh -NoProfile -File engine/tools/Validate-Package.ps1 -ResultsRoot <new>"
+  ]
+}

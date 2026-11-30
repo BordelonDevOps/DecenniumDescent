@@ -21,6 +21,57 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_tactical_step_reads_restore_and_retry_without_motion",()=> {
+                var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
+                for(int i=0;i<3;i++) {
+                    var r=CastingSimulation(session).Capture().Revision;
+                    Require(session.Submit(ExpeditionSeat.Player,new Command("step-approach-"+i,hero,r,CommandKind.BeginWorldStep,"walk",x:1)).Response==ExpeditionResponse.Committed,"Step approach failed.");
+                    if(i<2)Require(session.SubmitSessionCommand(new Command("step-time-"+i,hero,r+1,CommandKind.AdvanceClock,x:2,y:1)).Response==ExpeditionResponse.Committed,"Step travel failed.");
+                }
+                const ExpeditionSeat seat=ExpeditionSeat.FirstOpponent;var state=CastingSimulation(session).Capture();
+                string actor=state.Encounter.CurrentActor,turn=state.Encounter.CurrentTurnId;
+                Require(session.Submit(seat,new Command("step-stance",actor,state.Revision,CommandKind.SelectCombatStance,
+                    combat:new CombatRequest(turn,stance:(int)CombatStance.Aggressive))).Response==ExpeditionResponse.Committed,"Step stance failed.");
+                state=CastingSimulation(session).Capture();var step=new Command("step-move",actor,state.Revision,CommandKind.TacticalStep,turn,x:3);
+                string path=Path.Combine(directory,"tactical-assessment-before-step.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                foreach(var current in new[]{session,restored}) {
+                    var sim=CastingSimulation(current);var before=Bytes(sim);
+                    for(int i=0;i<3;i++) {
+                        var read=current.AssessCommandV1(seat,step,state.Revision);
+                        Require(read.Admissible&&read.InitialEligibility==true&&read.CommitFeasibility==null
+                            &&before.SequenceEqual(Bytes(sim)),"Tactical assessment moved, paid, rolled or changed eligibility.");
+                    }
+                    Require(current.Submit(seat,step).Response==ExpeditionResponse.Committed,"Assessed tactical step failed.");
+                }
+                var after=CastingSimulation(session).Capture();var bytes=Bytes(CastingSimulation(session));
+                Require(after.Actors.Single(x=>x.Id==actor).X==3&&after.RandomState==state.RandomState&&after.RuleClock==state.RuleClock
+                    &&!after.WorldIntervals.Single(x=>x.ActorId==actor).ActionSpent&&after.TacticalMoves.Length==state.TacticalMoves.Length+1
+                    &&bytes.SequenceEqual(Bytes(CastingSimulation(restored))),"Tactical movement changed Action/time/RNG or replay identity.");
+                Require(session.AssessCommandV1(seat,step,after.Revision).Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                    &&session.Submit(seat,step).Response==ExpeditionResponse.Duplicate&&bytes.SequenceEqual(Bytes(CastingSimulation(session))),"Tactical retry moved twice.");
+            });
+            cases.Add("int05_tactical_declaration_outer_order_and_pending_step_denials",()=> {
+                var host=TestOnlySharedWorldPolicy.Host();
+                foreach(var policy in new[]{new TestOnlySharedWorldPolicy(),ConnectedPolicy()}) {
+                    var sim=World(policy);
+                    foreach(var kind in new[]{CommandKind.TacticalStep,CommandKind.TacticalRepositionStep,CommandKind.ActivateTacticalReposition,
+                        CommandKind.Ready,CommandKind.DesignateOverwatch,CommandKind.CurePeriodicRider}) {
+                        var command=new Command("declaration-outside-"+kind,TestOnlyPolicy.ActorId,sim.Capture().Revision,kind,
+                            combat:kind==CommandKind.Ready?new CombatRequest("world.unstarted-turn"):null);
+                        string code=kind==CommandKind.CurePeriodicRider?"MedicineRequiresTacticalAction"
+                            :kind==CommandKind.Ready?"SharedCombatHandoffNotImplemented":"SharedCommandNotImplemented";
+                        AssertNativeInitialAssessmentV1(sim,command,host,code);RejectUnchanged(sim,host,command,code);
+                    }
+                }
+                var active=ConnectedArena();var occupied=Tac(active,CommandKind.TacticalStep,x:4);
+                AssertNativeInitialAssessmentV1(active,occupied,host,"OccupiedTacticalStep");RejectUnchanged(active,host,occupied,"OccupiedTacticalStep");
+                WorldCommit(active,Tac(active,CommandKind.TacticalStep,x:2));
+                Require(TestOnlyClubAttackPolicy.PendingMove(active.Capture())!=null,"Departure did not create its genuine pending opportunity.");
+                var next=Tac(active,CommandKind.TacticalStep,x:1);
+                AssertNativeInitialAssessmentV1(active,next,host,"OpportunityChoicePending");RejectUnchanged(active,host,next,"OpportunityChoicePending");
+            });
+
             cases.Add("int05_ranged_native_read_conserves_ammunition_and_saved_continuation",()=> {
                 var policy=RangedPolicy(SeedForNatural(20));var sim=World(policy);var host=TestOnlySharedWorldPolicy.Host();
                 BeginEncounter(sim);

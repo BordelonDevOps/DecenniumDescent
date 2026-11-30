@@ -166,23 +166,36 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
         }
+        private NativeCommandConstraintV1 PeriodicMedicineOuterConstraintV1(Snapshot s,Command c)
+        {
+            if(c.Kind==CommandKind.CurePeriodicRider&&(connectedCombat==null||!s.InventoryCombat))return new NativeCommandConstraintV1("MedicineRequiresTacticalAction", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 996);
+            return null;
+        }
+
+        private NativeCommandConstraintV1 AssessPeriodicMedicineConstraintV1(Snapshot s,Command c,out PeriodicRiderRecord rider,out WorldIntervalRecord interval,out int modifier,out bool disadvantage)
+        {
+            rider=null;interval=null;modifier=0;disadvantage=false;
+            if(periodicRider==null||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return new NativeCommandConstraintV1("PeriodicRiderNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 171);
+            if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidMedicineRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 172);
+            if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("MedicineRequiresTacticalAction", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 173);
+            if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 174);
+            if(c.Actor!=s.Encounter.CurrentActor||c.Target=="")return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 175);
+            rider=s.PeriodicRiders.SingleOrDefault(x=>x.Id==c.Target&&x.Present);
+            if(rider==null)return new NativeCommandConstraintV1("PeriodicRiderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 177);
+            var medic=s.Actors.Single(x=>x.Id==c.Actor);string patientId=rider.TargetId;var patient=s.Actors.Single(x=>x.Id==patientId);
+            if(medic.Id!=patient.Id&&Math.Max(Math.Abs((long)medic.X-patient.X),Math.Abs((long)medic.Y-patient.Y))>1)return new NativeCommandConstraintV1("MedicineTargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 179);
+            if(AvailableHands(s,c.Actor)<1)return new NativeCommandConstraintV1("UsableHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 180);
+            interval=Interval(s,c.Actor);if(interval.ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 181);
+            if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 182);
+            var life=s.Lives.Single(x=>x.ActorId==c.Actor);
+            modifier=AbilityCheckRules.Derive(s,c.Actor,"medicine",CharacterAbility.Wisdom).Total;
+            var view=View(s,c.Actor);disadvantage=view.Clauses.Has(ConditionClause.Poisoned);
+            return null;
+        }
+
         private string ResolvePeriodicMedicine(Snapshot s,Command c)
         {
-            if(periodicRider==null||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return "PeriodicRiderNotImplemented";
-            if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.X!=0||c.Y!=0)return "InvalidMedicineRequest";
-            if(!s.InventoryCombat||s.Encounter==null)return "MedicineRequiresTacticalAction";
-            if(PendingCalendarChoice(s))return "TacticalChoicePending";
-            if(c.Actor!=s.Encounter.CurrentActor||c.Target=="")return "WrongRegularTurn";
-            var rider=s.PeriodicRiders.SingleOrDefault(x=>x.Id==c.Target&&x.Present);
-            if(rider==null)return "PeriodicRiderUnavailable";
-            var medic=s.Actors.Single(x=>x.Id==c.Actor);var patient=s.Actors.Single(x=>x.Id==rider.TargetId);
-            if(medic.Id!=patient.Id&&Math.Max(Math.Abs((long)medic.X-patient.X),Math.Abs((long)medic.Y-patient.Y))>1)return "MedicineTargetOutOfReach";
-            if(AvailableHands(s,c.Actor)<1)return "UsableHandRequired";
-            var interval=Interval(s,c.Actor);if(interval.ActionSpent)return "ActionAlreadySpent";
-            if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
-            var life=s.Lives.Single(x=>x.ActorId==c.Actor);
-            int modifier=AbilityCheckRules.Derive(s,c.Actor,"medicine",CharacterAbility.Wisdom).Total;
-            var view=View(s,c.Actor);bool disadvantage=view.Clauses.Has(ConditionClause.Poisoned);
+            var failure=AssessPeriodicMedicineConstraintV1(s,c,out var rider,out var interval,out int modifier,out bool disadvantage);if(failure!=null)return failure.NativeCode;
             uint before=s.RandomState;var roll=PlaytestDice.RollD20(before,disadvantage?0:0,disadvantage?1:0);
             var check=PlaytestRolls.TaskCheck(roll.Natural,modifier,rider.ApplyingDc);bool success=check.Success;
             var degree=check.Degree==TaskDegree.CriticalFailure?PeriodicRiderCheckDegree.CriticalFailure

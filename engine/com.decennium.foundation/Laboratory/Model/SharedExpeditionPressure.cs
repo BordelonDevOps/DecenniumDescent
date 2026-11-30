@@ -78,7 +78,7 @@ namespace Decennium.Foundation.Laboratory
             string error = fixture.ValidateRoutes(routeTravelFixture);
             if (error != null) throw new InvalidOperationException(error);
             expeditionPressureProfile = fixture;
-            bodies.ConfigurePressureMovement(AssessExpeditionPressureMovement,
+            bodies.ConfigurePressureMovement(AssessExpeditionPressureMovementConstraintV1,
                 IsPressureRetreatDeparture, CompletePressureRetreat);
             ContentFingerprint = fixture.BindFingerprint(ContentFingerprint, routeTravelFixture);
             return this;

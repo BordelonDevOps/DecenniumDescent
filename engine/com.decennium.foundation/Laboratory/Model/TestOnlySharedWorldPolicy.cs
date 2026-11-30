@@ -974,7 +974,7 @@ namespace Decennium.Foundation.Laboratory
                 return "OverwatchRequiresTacticalCombat";
             if(c.Kind==CommandKind.AwardCharacterMilestone||c.Kind==CommandKind.AdvanceCharacterLevel)return ResolveCharacterAdvancement(s,c);
             if(PeriodicEventCommand(c.Kind))return ResolvePeriodicEvent(s,c);
-            if(c.Kind==CommandKind.CurePeriodicRider&&(connectedCombat==null||!s.InventoryCombat))return "MedicineRequiresTacticalAction";
+            var medicineOuter=PeriodicMedicineOuterConstraintV1(s,c);if(medicineOuter!=null)return medicineOuter.NativeCode;
             if(contentManifest!=null) {
                 string contentError=contentManifest.ValidateCommand(s,c);
                 if(contentError!=null)return contentError;

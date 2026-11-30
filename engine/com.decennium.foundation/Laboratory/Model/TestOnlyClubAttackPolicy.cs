@@ -204,12 +204,11 @@ namespace Decennium.Foundation.Laboratory
                     e.NextOwnStart(e.TurnOrdinal))}).ToArray();return null;
             }
             if(c.Kind==CommandKind.TacticalStep) {
-                if(c.Target!=e.CurrentTurnId)return "WrongRegularTurn";
-                if(!HasStance(s))return "StanceRequired";
+                var stepFailure=BodyOrdinaryStepConstraintV1(s,c);if(stepFailure!=null)return stepFailure.NativeCode;
                 return BeginOrdinaryStep(s, c, assessTactical);
             }
             if(c.Kind==CommandKind.TacticalRepositionStep) {
-                if(c.Target!=e.CurrentTurnId)return "WrongRegularTurn";
+                var stepFailure=BodyRepositionStepConstraintV1(s,c);if(stepFailure!=null)return stepFailure.NativeCode;
                 return BeginTacticalRepositionStep(s,c);
             }
             var spent=BodyActionSpentConstraintV1(s);if(spent!=null)return spent.NativeCode;
@@ -220,6 +219,26 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.EncounterDash)return encounter.Resolve(s,c);
             var stance=AttackStanceConstraintV1(s);if(stance!=null)return stance.NativeCode;
             return Attack(s, c, assessTactical: assessTactical);
+        }
+        private NativeCommandConstraintV1 BodyOrdinaryStepConstraintV1(Snapshot s,Command c)
+        {
+            var e=s.Encounter;
+                if(c.Target!=e.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 218);
+                if(!HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 219);
+            return null;
+        }
+        private NativeCommandConstraintV1 BodyRepositionStepConstraintV1(Snapshot s,Command c)
+        {
+            var e=s.Encounter;
+                if(c.Target!=e.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 223);
+            return null;
+        }
+        internal NativeCommandConstraintV1 AssessBodyMovementConstraintV1(Snapshot s,Command c)
+        {
+            var failure=BodyNonResponseActionConstraintV1(s,c);if(failure!=null)return failure;
+            return c.Kind==CommandKind.TacticalStep
+                ?BodyOrdinaryStepConstraintV1(s,c)??AssessTacticalMovementConstraintV1(s,c,out _)
+                :BodyRepositionStepConstraintV1(s,c)??AssessRepositionStepConstraintV1(s,c);
         }
         private NativeCommandConstraintV1 BodyOpeningConstraintV1(Snapshot s,Command c,out bool combat)
         {

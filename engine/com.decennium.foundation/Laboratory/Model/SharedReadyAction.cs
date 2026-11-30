@@ -29,31 +29,34 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReadyDeclaration(Snapshot s,Command c)
+            =>AssessReadyDeclarationConstraintV1(s,c)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessReadyDeclarationConstraintV1(Snapshot s,Command c)
         {
-            if(!readyActionEnabled||s.SchemaVersion!=Snapshot.ReadyActionSchema)return "ReadyActionNotEnabled";
+            if(!readyActionEnabled||s.SchemaVersion!=Snapshot.ReadyActionSchema)return new NativeCommandConstraintV1("ReadyActionNotEnabled", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 33);
             if(c.Inventory!=null||c.Combat==null||c.Advancement!=null||c.Ranged!=null||c.OverwatchRider!=OverwatchRider.None
                 ||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null||c.HarvestSelection!=null
-                ||c.MiningSelection!=null||c.ProspectingExposure!=null||c.X!=5||c.Y!=0)return "InvalidReadyActionRequest";
-            if(!s.InventoryCombat||s.Encounter==null||s.WorldSchedule==null)return "ReadyActionRequiresTacticalCombat";
-            if(PendingCalendarChoice(s))return "TacticalChoicePending";
-            if(c.Actor!=s.Encounter.CurrentActor||c.Combat.TurnId!=s.Encounter.CurrentTurnId)return "WrongRegularTurn";
-            if(!s.WorldSchedule.Order.Contains(c.Target)||c.Target==c.Actor)return "TargetOutsideEncounter";
-            if(SoldierTacticalFeatures.IsAlly(s,c.Actor,c.Target))return "TargetMustBeEnemy";
-            if(s.Lives.Single(x=>x.ActorId==c.Target).Dead)return "InvalidLivingTarget";
-            if(!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target))return "ReadyTriggerNotPerceived";
+                ||c.MiningSelection!=null||c.ProspectingExposure!=null||c.X!=5||c.Y!=0)return new NativeCommandConstraintV1("InvalidReadyActionRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 36);
+            if(!s.InventoryCombat||s.Encounter==null||s.WorldSchedule==null)return new NativeCommandConstraintV1("ReadyActionRequiresTacticalCombat", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 37);
+            if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 38);
+            if(c.Actor!=s.Encounter.CurrentActor||c.Combat.TurnId!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 39);
+            if(!s.WorldSchedule.Order.Contains(c.Target)||c.Target==c.Actor)return new NativeCommandConstraintV1("TargetOutsideEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 40);
+            if(SoldierTacticalFeatures.IsAlly(s,c.Actor,c.Target))return new NativeCommandConstraintV1("TargetMustBeEnemy", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 41);
+            if(s.Lives.Single(x=>x.ActorId==c.Target).Dead)return new NativeCommandConstraintV1("InvalidLivingTarget", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 42);
+            if(!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target))return new NativeCommandConstraintV1("ReadyTriggerNotPerceived", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 43);
             if(c.Combat.Stance!=0||c.Combat.Choice||c.Combat.PressInstruction!=PressHitInstruction.KeepExisting
-                ||!Enum.IsDefined(typeof(AttackKnockoutMode),c.Combat.Knockout))return "InvalidReadyActionRequest";
-            if(Interval(s,c.Actor).ActionSpent)return "ActionAlreadySpent";
-            if(!Permissions(s,c.Actor).Action||!ActorLifeRules.CanAct(s,c.Actor))return "ConditionPreventsAction";
-            if(TestOnlyClubAttackPolicy.Aware(s,c.Actor)&&!TestOnlyClubAttackPolicy.HasStance(s))return "StanceRequired";
-            if(TestOnlyClubAttackPolicy.PhysicalAttackFailure(s,c.Actor)!=null)return "PhysicalAttackUnavailable";
+                ||!Enum.IsDefined(typeof(AttackKnockoutMode),c.Combat.Knockout))return new NativeCommandConstraintV1("InvalidReadyActionRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 45);
+            if(Interval(s,c.Actor).ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 46);
+            if(!Permissions(s,c.Actor).Action||!ActorLifeRules.CanAct(s,c.Actor))return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 47);
+            if(TestOnlyClubAttackPolicy.Aware(s,c.Actor)&&!TestOnlyClubAttackPolicy.HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 48);
+            if(TestOnlyClubAttackPolicy.PhysicalAttackFailure(s,c.Actor)!=null)return new NativeCommandConstraintV1("PhysicalAttackUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 49);
             if(c.Combat.WeaponId!="") {
                 var club=s.Clubs.SingleOrDefault(x=>x.Id==c.Combat.WeaponId);
                 if(club==null||club.ProfileId!=TestOnlyClubAttackPolicy.ClubProfile||club.HeldBy!=c.Actor
-                    ||club.CustodianId!=c.Actor||!s.Lives.Single(x=>x.ActorId==c.Actor).HeldItems.Contains(club.Id))return "ClubNotHeld";
+                    ||club.CustodianId!=c.Actor||!s.Lives.Single(x=>x.ActorId==c.Actor).HeldItems.Contains(club.Id))return new NativeCommandConstraintV1("ClubNotHeld", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 53);
             }
             if(s.ReadyActions.Length>=ReadyActionValidation.MaxActions||s.ReadyOccurrences.Length>=ReadyActionValidation.MaxOccurrences)
-                return "ReadyActionHistoryCapacityReached";
+                return new NativeCommandConstraintV1("ReadyActionHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs", 56);
             return null;
         }
 

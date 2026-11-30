@@ -27,7 +27,11 @@ namespace Decennium.Foundation.Tests
                 combat:combat?new CombatRequest(v.Encounter.CurrentTurnId,weapon,stance,knockout,choice,press):null);
         }
         private static void CommitTac(Simulation s,Command c)
-        {var r=s.Execute(TacticalCombatFixture.Host(),c);Require(r.Outcome==Outcome.Committed,c.Kind+" expected commit: "+r.Code);}
+        {
+            if(IsAdmittedDeclarationKindV1(c.Kind)&&s.Capture().WorldSchedule!=null)
+                AssertNativeInitialAssessmentV1(s,c,TacticalCombatFixture.Host());
+            var r=s.Execute(TacticalCombatFixture.Host(),c);Require(r.Outcome==Outcome.Committed,c.Kind+" expected commit: "+r.Code);
+        }
         private static void TacStep(Simulation s,int x,int y)=>CommitTac(s,Tac(s,CommandKind.TacticalStep,x:x,y:y));
         private static void TacEnd(Simulation s,CombatStance stance=CombatStance.Aggressive)
         {CommitTac(s,Tac(s,CommandKind.EndRegularTurn));CommitTac(s,Tac(s,CommandKind.SelectCombatStance,stance:(int)stance));}

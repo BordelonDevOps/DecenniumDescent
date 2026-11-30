@@ -408,6 +408,35 @@ namespace Decennium.Foundation.Laboratory
             =>CalendarPendingNonResponseConstraintV1(s,c)??CalendarActorConstraintV1(s,c)
                 ??CalendarMeleeTargetConstraintV1(s,c)??CalendarMeleeZoneConstraintV1(s,c)
                 ??bodies.AssessRegularMeleeConstraintV1(s,c);
+        private NativeCommandConstraintV1 CalendarRepositionChoiceConstraintV1(Snapshot s)
+        {
+                if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 419);
+            return null;
+        }
+        private NativeCommandConstraintV1 CalendarDesignationChoiceConstraintV1(Snapshot s)
+        {
+                if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 426);
+            return null;
+        }
+        private NativeCommandConstraintV1 CalendarReinforcementTriggerConstraintV1(Snapshot s,Command c)
+        {
+            if (s.Reinforcement?.Pending == true && ReinforcementEdge(s) != null
+                && (c.Kind == CommandKind.Ready || c.Kind == CommandKind.DesignateOverwatch))
+                return new NativeCommandConstraintV1("ReinforcementApproachTriggerUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 424);
+            return null;
+        }
+        private NativeCommandConstraintV1 TacticalDeclarationCalendarConstraintV1(Snapshot s,Command c)
+        {
+            var failure=CalendarPendingNonResponseConstraintV1(s,c)??CalendarActorConstraintV1(s,c)??CalendarMobileConstraintV1(c);
+            if(failure!=null)return failure;
+            if(c.Kind==CommandKind.ActivateTacticalReposition)return CalendarRepositionChoiceConstraintV1(s)
+                ??CharacterAdvancementRules.AssessTacticalRepositionConstraintV1(s,c,out _,out _);
+            failure=CalendarReinforcementTriggerConstraintV1(s,c);if(failure!=null)return failure;
+            if(c.Kind==CommandKind.DesignateOverwatch)return CalendarDesignationChoiceConstraintV1(s)??AssessOverwatchDesignationConstraintV1(s,c,out _);
+            if(c.Kind==CommandKind.Ready)return AssessReadyDeclarationConstraintV1(s,c);
+            if(c.Kind==CommandKind.CurePeriodicRider)return AssessPeriodicMedicineConstraintV1(s,c,out _,out _,out _,out _);
+            return bodies.AssessBodyMovementConstraintV1(s,c);
+        }
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
         {
             if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventory(s,c);
@@ -523,14 +552,12 @@ namespace Decennium.Foundation.Laboratory
                 return assessTactical?AssessDashPayment(s,c.Actor,false):PayRun(s,c.Actor);
             }
             if(c.Kind==CommandKind.ActivateTacticalReposition) {
-                if(PendingCalendarChoice(s))return "TacticalChoicePending";
+                var pendingChoice=CalendarRepositionChoiceConstraintV1(s);if(pendingChoice!=null)return pendingChoice.NativeCode;
                 return CharacterAdvancementRules.ActivateTacticalReposition(s,c);
             }
-            if (s.Reinforcement?.Pending == true && ReinforcementEdge(s) != null
-                && (c.Kind == CommandKind.Ready || c.Kind == CommandKind.DesignateOverwatch))
-                return "ReinforcementApproachTriggerUnsupported";
+            var triggerFailure=CalendarReinforcementTriggerConstraintV1(s,c);if(triggerFailure!=null)return triggerFailure.NativeCode;
             if(c.Kind==CommandKind.DesignateOverwatch) {
-                if(PendingCalendarChoice(s))return "TacticalChoicePending";
+                var pendingChoice=CalendarDesignationChoiceConstraintV1(s);if(pendingChoice!=null)return pendingChoice.NativeCode;
                 return ResolveOverwatchDesignation(s,c);
             }
             if(c.Kind==CommandKind.Ready)return ResolveReadyDeclaration(s,c);

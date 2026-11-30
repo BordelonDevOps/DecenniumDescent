@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
+                || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -43,6 +43,11 @@ namespace Decennium.Foundation.Laboratory
                 throw new InvalidOperationException("This operation requires its owning verified checkpoint.");
             return AssessInitialFactsV1(context,current,command);
         }
+
+        private static bool IsTacticalDeclarationKindV1(CommandKind kind)
+            =>kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep
+                ||kind==CommandKind.ActivateTacticalReposition||kind==CommandKind.Ready
+                ||kind==CommandKind.DesignateOverwatch||kind==CommandKind.CurePeriodicRider;
 
         private static bool IsRangedAssessmentKindV1(CommandKind kind)
             =>kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
@@ -148,6 +153,15 @@ namespace Decennium.Foundation.Laboratory
                     if(IsSupplyCacheCommand(command))return BeforeWorkBranchConstraintV1(current,command)
                         ?? AssessSupplyCacheConstraintV1(current,command,out _,out _,out _);
                     return null; // Other native interaction families remain explicitly unavailable above.
+                case CommandKind.TacticalStep:
+                case CommandKind.TacticalRepositionStep:
+                case CommandKind.ActivateTacticalReposition:
+                case CommandKind.Ready:
+                case CommandKind.DesignateOverwatch:
+                case CommandKind.CurePeriodicRider:
+                    return BeforeWorkBranchConstraintV1(current,command)
+                        ?? (connectedCombat!=null && current.InventoryCombat
+                            ?TacticalDeclarationCalendarConstraintV1(current,command):SharedUnimplementedConstraintV1(command));
                 case CommandKind.AttackRepeatingCrossbow:
                 case CommandKind.ReloadRepeatingCrossbow:
                 case CommandKind.WarningShot:
@@ -320,7 +334,7 @@ namespace Decennium.Foundation.Laboratory
                 ?? WholeTenderPortionConstraintV1(s,c) ?? RouteTravelOuterConstraintV1(s,c)
                 ?? (s.BloodSpecimen!=null && (c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.PortionInventory)
                     ?BloodSpecimenHandlingFailureConstraintV1(s,c):null)
-                ?? OffCalendarWorkConstraintV1(s,c)
+                ?? OffCalendarWorkConstraintV1(s,c) ?? PeriodicMedicineOuterConstraintV1(s,c)
                 ?? contentManifest?.CommandConstraintV1(s,c) ?? Recipe347WorkWatchConstraintV1(s,c)
                 ?? (ManufacturingChoicePending(s) && c.Kind!=CommandKind.ResolveManufacturingQuality
                     && c.Kind!=CommandKind.ResolveRecipe347Quality ? new NativeCommandConstraintV1("ManufacturingChoicePending",

@@ -52,7 +52,7 @@ namespace Decennium.Foundation.Laboratory
                 d.DefenderId, d.ClubId, d.ControllerId, d.LeadMandateId, d.CompanionConsentId, d.OperationId, d.RouteId,
                 d.RouteAccessId, d.RouteFingerprint, d.CohortId, d.ExposureId);
             ContentFingerprint = "TEST_ONLY.fl15-v1-" + RetreatHash(binding);
-            bodies.ConfigurePressureMovement(AssessLocalRetreatMovement, (_, __, ___, ____, _____, ______) => false,
+            bodies.ConfigurePressureMovement(AssessLocalRetreatMovementConstraintV1, (_, __, ___, ____, _____, ______) => false,
                 (_, __, ___, ____) => { });
             return this;
         }
