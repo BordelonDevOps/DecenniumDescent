@@ -121,6 +121,7 @@ namespace Decennium.Foundation.Tests
             {
                 var fresh = PortableWorld(MealPolicy());
                 RejectUnchanged(fresh, host, PurchaseMeal(fresh), "HavenMealPriorPaidTenderRequired");
+                AssertNativeInitialAssessmentV1(fresh,PurchaseMeal(fresh),host,"HavenMealPriorPaidTenderRequired");
                 foreach (var entry in new[] {
                     (new TestOnlyHavenMealProfile(vendorConsented: false), "HavenMealVendorMandateMissing"),
                     (new TestOnlyHavenMealProfile(stockAvailable: false), "HavenMealServingUnavailable"),
@@ -128,6 +129,7 @@ namespace Decennium.Foundation.Tests
                     (new TestOnlyHavenMealProfile(spendingCleared: false), "HavenMealSpendingNotCleared"),
                     (new TestOnlyHavenMealProfile(currencyAccepted: false), "HavenMealTenderNotAccepted") }) {
                     var s = MealAtCounter(MealPolicy(entry.Item1));
+                    AssertNativeInitialAssessmentV1(s,PurchaseMeal(s),host,entry.Item2);
                     RejectUnchanged(s, host, PurchaseMeal(s), entry.Item2);
                     Require(s.QueryCommand(host, PurchaseMeal(s)).Code == entry.Item2, "Read-only admission disagreed about independent authority.");
                 }

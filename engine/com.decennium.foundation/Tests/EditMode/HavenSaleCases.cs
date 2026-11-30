@@ -31,7 +31,10 @@ namespace Decennium.Foundation.Tests
         {
             if(command.Kind==CommandKind.StartExpeditionBill || command.Kind==CommandKind.AcceptNextCharter
                 || command.Kind==CommandKind.StartCharterAttempt || command.Kind==CommandKind.ObserveCharterApproach
-                || command.Kind==CommandKind.CloseExpeditionEpisode)
+                || command.Kind==CommandKind.CloseExpeditionEpisode || command.Kind==CommandKind.StartHavenSale
+                || command.Kind==CommandKind.PauseHavenSale || command.Kind==CommandKind.ResumeHavenSale
+                || command.Kind==CommandKind.FinalizeHavenSale || command.Kind==CommandKind.CancelHavenSale
+                || command.Kind==CommandKind.PurchaseHavenMeal)
                 AssertNativeInitialAssessmentV1(s,command,HavenSaleHost());
             var result = s.Execute(HavenSaleHost(), command);
             Require(result.Outcome == Outcome.Committed, command.Kind + " rejected: " + result.Code);
@@ -181,6 +184,7 @@ namespace Decennium.Foundation.Tests
                     (new TestOnlyHavenSaleProfile(openingCoins: 1), "HavenSaleTenderUnavailable") }) {
                     var s = SaleAtCounter(SalePolicy(entry.Item1));
                     var start = SaleCommand(s, CommandKind.StartHavenSale);
+                    AssertNativeInitialAssessmentV1(s,start,host,entry.Item2);
                     RejectUnchanged(s, host, start, entry.Item2);
                     var result = s.QueryCommand(host, start);
                     Require(result.Supported && !result.Admissible && result.Code == entry.Item2, "Quote query admitted invalid terms.");

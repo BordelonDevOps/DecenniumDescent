@@ -20,6 +20,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.CancelExplorationSearch
                 || kind == CommandKind.ResolveExpeditionStrainRecovery
                 || kind == CommandKind.StartHavenAppraisal || kind == CommandKind.StartExpeditionBill
+                || IsHavenSaleCommand(kind) || kind == CommandKind.PurchaseHavenMeal
                 || kind == CommandKind.AcceptNextCharter || kind == CommandKind.StartCharterAttempt
                 || kind == CommandKind.ObserveCharterApproach
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
@@ -87,6 +88,16 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.StartHavenAppraisal:
                     return BeforeStabilizationBranchConstraintV1(current, command)
                         ?? AssessHavenAppraisalConstraintV1(current, command, out _, out _);
+                case CommandKind.StartHavenSale:
+                case CommandKind.PauseHavenSale:
+                case CommandKind.ResumeHavenSale:
+                case CommandKind.FinalizeHavenSale:
+                case CommandKind.CancelHavenSale:
+                    return BeforeStabilizationBranchConstraintV1(current, command)
+                        ?? AssessHavenSaleConstraintV1(current, command, out _, out _);
+                case CommandKind.PurchaseHavenMeal:
+                    return BeforeStabilizationBranchConstraintV1(current, command)
+                        ?? HavenMealPurchaseConstraintV1(current, command, out _);
                 case CommandKind.StartExpeditionBill:
                     return BeforeStabilizationBranchConstraintV1(current, command)
                         ?? AssessExpeditionBillConstraintV1(current, command, out _, out _);

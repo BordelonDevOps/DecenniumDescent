@@ -1,0 +1,566 @@
+{
+  "id": "INT05-SALE-MEAL-INITIAL-REVIEW-01",
+  "createdUtc": "2026-11-30T15:30:37.149244+00:00",
+  "reviewer": "audit_management independent agent",
+  "kind": "bounded static source and patch review",
+  "head": "cf84446168c1e4932ba94e148ebbdc6126875abc",
+  "executionBaseline": "cf84446168c1e4932ba94e148ebbdc6126875abc",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": [
+    "StartHavenSale",
+    "PauseHavenSale",
+    "ResumeHavenSale",
+    "FinalizeHavenSale",
+    "CancelHavenSale",
+    "PurchaseHavenMeal"
+  ],
+  "result": "No concrete defect found in the inspected initial-eligibility extraction. This is not full INT-05 acceptance or commit-feasibility certification.",
+  "runtimeEdits": false,
+  "testsOrBuildsRunByReviewer": false,
+  "noNewPlanningGate": true,
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "12b57442b82dae2a81a8a0dc498c54c088ec12e6ab8d837f9e607e3d6e5d2495",
+      "bytes": 33447,
+      "baselineSha256": "a20dd7a901ebdabc59096cd7541fd7d60d65667292d4aba6abfea7d9c03fde5e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615",
+      "bytes": 21398,
+      "baselineSha256": "72a0e11a9ed34f300ad073f9d85bc0e934ef065643f099f6027a6cd80c146741"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "9327b441010edf921c8ea5e2da5fe7fb866aa289262108aabf63d40971edbcc4",
+      "bytes": 25827,
+      "baselineSha256": "003118a534d4dcb099f3b44c8bf0d0c8e247c22cc956df221cf55d92a1956199"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/HavenSaleCases.cs",
+      "sha256": "b01402b2e2c60a8b5893f10e8ecdc5bc95ec13adbd41e3c2a75c73c5acc646a6",
+      "bytes": 37741,
+      "baselineSha256": "0faf3a8c16059e0600b2c2b12854e1def2ab47e4ff4f0f3c8bce3a7fea50e5ba"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/HavenMealCases.cs",
+      "sha256": "d4acb9918a83eb71291a1a784dcf85fc9705b0ead85f16ce3aee9592a8d73f72",
+      "bytes": 26209,
+      "baselineSha256": "3e94274a53f9ca105cc8efdd535215f397183b1a822fa06a4ae40bdc08ed8327"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedObservationCases.cs",
+      "sha256": "1c324e047a8980a22eb4fbe7f2fd86717eee3d8c3bc5555a9a64c82694dfb1a6",
+      "bytes": 4731,
+      "baselineSha256": "1c324e047a8980a22eb4fbe7f2fd86717eee3d8c3bc5555a9a64c82694dfb1a6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "23a464a0013c5f39976b1ef8b1982d658af1414eef74fb404b8cb59ab67c2c87",
+      "bytes": 128222,
+      "baselineSha256": "23a464a0013c5f39976b1ef8b1982d658af1414eef74fb404b8cb59ab67c2c87"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "cc1913b47593de4da0d352b6f1f4c090807eaef3e1bc7209284c44bb8d857b13",
+      "bytes": 12337,
+      "baselineSha256": "cc1913b47593de4da0d352b6f1f4c090807eaef3e1bc7209284c44bb8d857b13"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "bytes": 11431,
+      "baselineSha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd",
+      "bytes": 3554,
+      "baselineSha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",
+      "sha256": "503378500d5263f969329cd19f06ec019d222b6611b7d66bb11634bdab13d187",
+      "bytes": 29413,
+      "baselineSha256": "503378500d5263f969329cd19f06ec019d222b6611b7d66bb11634bdab13d187"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "sha256": "ec3c3a68b9f1f9e68a9f7d89085826d92294df0840e33baebd8d54aa89feb674",
+      "bytes": 120731,
+      "baselineSha256": "ec3c3a68b9f1f9e68a9f7d89085826d92294df0840e33baebd8d54aa89feb674"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c",
+      "bytes": 26051,
+      "baselineSha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "sha256": "6f82ec9793d94d02801e9cd5ce6c2406735f3f9ed8456cd438756c7c5338f2f0",
+      "bytes": 21826,
+      "baselineSha256": "6f82ec9793d94d02801e9cd5ce6c2406735f3f9ed8456cd438756c7c5338f2f0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeReadInspectionV1.cs",
+      "sha256": "6b7893ea7035497bb980c730ca237a6c61362946971e960b0e426096db812058",
+      "bytes": 1717,
+      "baselineSha256": "6b7893ea7035497bb980c730ca237a6c61362946971e960b0e426096db812058"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "f78879d0492e0a83786c60be3660e0fa3eeea08cbd423bac4f284f38c37544ff",
+      "bytes": 7871,
+      "baselineSha256": "f78879d0492e0a83786c60be3660e0fa3eeea08cbd423bac4f284f38c37544ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorldPositionResolver.cs",
+      "sha256": "d3479d40e69f808633cc1f09711515f7def9f19aa43b01b582552eed8e57cf16",
+      "bytes": 1688,
+      "baselineSha256": "d3479d40e69f808633cc1f09711515f7def9f19aa43b01b582552eed8e57cf16"
+    }
+  ],
+  "bodyComparisons": [
+    {
+      "method": "SaleTermsFailure",
+      "equal": true,
+      "comparison": "whole native guard body after typed-failure/helper normalization"
+    },
+    {
+      "method": "SaleAssets",
+      "equal": true,
+      "comparison": "whole native guard body after typed-failure/helper normalization"
+    },
+    {
+      "method": "SaleCounterFailure",
+      "equal": true,
+      "comparison": "whole native guard body after typed-failure/helper normalization"
+    },
+    {
+      "method": "SaleLaborFailure",
+      "equal": true,
+      "comparison": "whole native guard body after typed-failure/helper normalization"
+    },
+    {
+      "method": "MealTermsFailure",
+      "equal": true,
+      "comparison": "whole native guard body after typed-failure/helper normalization"
+    },
+    {
+      "method": "MealAssetsFailure",
+      "equal": true,
+      "comparison": "whole native guard body after typed-failure/helper normalization"
+    },
+    {
+      "method": "MealClockFailure",
+      "equal": true,
+      "comparison": "whole native guard body after typed-failure/helper normalization"
+    },
+    {
+      "method": "AssessHavenSaleConstraintV1",
+      "equal": true,
+      "comparison": "exact initial prefix; only delivery out initialization and trailing PrepareSaleDelivery removed"
+    },
+    {
+      "method": "HavenMealPurchaseConstraintV1",
+      "equal": true,
+      "comparison": "exact initial prefix before ProjectMealDelivery; local terms changed to out terms and final shared guards returned directly"
+    },
+    {
+      "method": "ResolveHavenSale",
+      "equal": true,
+      "comparison": "entire sale resolver / meal execution suffix from long revision"
+    },
+    {
+      "method": "ResolveHavenMealPurchase",
+      "equal": true,
+      "comparison": "entire sale resolver / meal execution suffix from long revision"
+    },
+    {
+      "method": "PrepareSaleDelivery",
+      "equal": true,
+      "comparison": "whole delivery body apart from added execution-only read fence"
+    },
+    {
+      "method": "ProjectMealDelivery",
+      "equal": true,
+      "comparison": "whole delivery body apart from added execution-only read fence"
+    }
+  ],
+  "originChecks": [
+    {
+      "code": "HavenSaleBuyerMandateMissing",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 173,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleDispositionNotCleared",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 174,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleExemptionMissing",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 175,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleTenderNotAccepted",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 176,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleAppraisedIronUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 207,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleTenderUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 213,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleCounterUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 232,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleCombatUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 234,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleParticipantsNotAtCounter",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 238,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleParticipantIncapable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 241,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleParticipantBusy",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 276,
+      "matched": true
+    },
+    {
+      "code": "OffCalendarActionAlreadySpent",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 281,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleNotSelected",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 293,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleParticipantUnauthorized",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 296,
+      "matched": true
+    },
+    {
+      "code": "InvalidHavenSalePayload",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 302,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleOfferUnknown",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 305,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleAlreadyPaid",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 306,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleAgreementOccupied",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 307,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleHistoryCapacityReached",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 308,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleAgreementNotOpen",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 311,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleWorkNotRunning",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 314,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleWorkIncomplete",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 316,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleWorkNotPaused",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 318,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleOfferNotCurrent",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 320,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleCannotFinishBeforeExpiry",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 324,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleAppraisalChanged",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 329,
+      "matched": true
+    },
+    {
+      "code": "HavenSaleAssetReserved",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "acceptedLine": 332,
+      "matched": true
+    },
+    {
+      "code": "HavenMealVendorMandateMissing",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 121,
+      "matched": true
+    },
+    {
+      "code": "HavenMealStockTitleUnresolved",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 122,
+      "matched": true
+    },
+    {
+      "code": "HavenMealSpendingNotCleared",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 123,
+      "matched": true
+    },
+    {
+      "code": "HavenMealTenderNotAccepted",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 124,
+      "matched": true
+    },
+    {
+      "code": "HavenMealPriorPaidTenderRequired",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 141,
+      "matched": true
+    },
+    {
+      "code": "HavenMealTenderUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 144,
+      "matched": true
+    },
+    {
+      "code": "HavenMealServingUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 148,
+      "matched": true
+    },
+    {
+      "code": "TimedHandlingBoundaryUnsupported",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 166,
+      "matched": true
+    },
+    {
+      "code": "HavenMealNotSelected",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 173,
+      "matched": true
+    },
+    {
+      "code": "HavenMealCustomerUnauthorized",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 174,
+      "matched": true
+    },
+    {
+      "code": "HavenMealOfferUnknown",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 175,
+      "matched": true
+    },
+    {
+      "code": "InvalidHavenMealPayload",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 180,
+      "matched": true
+    },
+    {
+      "code": "HavenMealAlreadyPurchased",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 181,
+      "matched": true
+    },
+    {
+      "code": "HavenMealOfferNotCurrent",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 185,
+      "matched": true
+    },
+    {
+      "code": "HavenMealServingExpiresBeforeDelivery",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 186,
+      "matched": true
+    },
+    {
+      "code": "HavenMealAssetReserved",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 191,
+      "matched": true
+    },
+    {
+      "code": "HavenMealServingSurfaceUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 192,
+      "matched": true
+    },
+    {
+      "code": "HavenMealUnpackedTakeawayUnsupported",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 245,
+      "matched": true
+    },
+    {
+      "code": "HavenMealServingNotAuthorized",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 249,
+      "matched": true
+    },
+    {
+      "code": "HavenMealServingRequiresCounter",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 251,
+      "matched": true
+    },
+    {
+      "code": "HavenMealPackingUnsupported",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 254,
+      "matched": true
+    },
+    {
+      "code": "HavenMealServingSurfaceUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 255,
+      "matched": true
+    },
+    {
+      "code": "HavenMealServingRequiresReadyCustody",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 259,
+      "matched": true
+    },
+    {
+      "code": "HavenMealPackingUnsupported",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "acceptedLine": 260,
+      "matched": true
+    }
+  ],
+  "acceptedOriginBlobPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "a20dd7a901ebdabc59096cd7541fd7d60d65667292d4aba6abfea7d9c03fde5e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "34ab0f5274af892117102256d185c1adf6ff0dbe0c175396e669d5c99c6cb9ad"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SALE-GUARD-ORDER",
+      "status": "preserved",
+      "location": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs:300",
+      "detail": "Selected profile/schema, actor authorization, payload, starting target/payment/open/history or existing open agreement gates remain first. Cancel returns immediately; Pause checks Working and returns. Resume/Finalize status precedes current offer/remaining duration, mandate/disposition/exemption/tender, actual goods/tender, appraisal binding, start reservation availability, counter, participant capability and labor. The legacy wrapper runs PrepareSaleDelivery only after this same prefix and only for non-Pause/non-Cancel. It preserves all early out values and short-circuit failure ordering."
+    },
+    {
+      "id": "MEAL-GUARD-ORDER",
+      "status": "preserved",
+      "location": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs:180",
+      "detail": "Profile/schema, customer, target, exact payload, already-purchased, one-second offer/freshness, vendor/title/spending/tender, prior sale and exact actual stock/tender, available claims, serving surface, shared counter/labor and exact boundary guards remain ordered. ResolveHavenMealPurchase invokes this prefix then ProjectMealDelivery before the unchanged reservation/advance/postdelivery suffix. Output offer remains null on failure and is assigned only after successful committed delivery."
+    },
+    {
+      "id": "ROOT-PREFIX",
+      "status": "preserved",
+      "location": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs:91",
+      "detail": "Six kinds use the existing BeforeStabilizationBranchConstraintV1 after the shared world-opening, long-rest, Sanctuary, Guidance and physical prefix. Active short-rest, wound, Search/Hide activity, retreat-hostile attack, pending recovery, HavenCare, MoraleRest and RestingActor guards remain ordered. Intervening native appraisal/close/reinforcement instruction/stabilize/charter/bill dispatches cannot match these six kinds. IsReinforcementControl is explicitly limited to SuspendWorldStep/ResumeWorldStep. Sale native dispatch precedes PurchaseHavenMeal; both occur before HavenMealServing and later route/work guards, which therefore must not be added here."
+    },
+    {
+      "id": "INITIAL-DELIVERY-BOUNDARY",
+      "status": "correctly limited",
+      "location": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs:254",
+      "detail": "No initial read reaches Snapshot.Copy, title transfer, SynchronizeLinks, CheckPortableProjectedState, work reservation, resource release, AdvanceTo, action payment, RNG, replay or global candidate validation. Initial SaleBasis construction is immutable native basis capture, not a proposed inventory/delivery candidate. Both speculative delivery functions now explicitly reject use inside NativeReadInspectionV1. Outside read scope that fence is a no-op, preserving legacy QueryCommand/execution behavior."
+    },
+    {
+      "id": "CONDITION-READ-PURITY",
+      "status": "preserved in inspected dependency chain",
+      "detail": "AssessInitialFactsV1 enters owner-bound ConditionResolutionScope.EnterRead. CapableWorker/View use ConditionsFor -> RequireReadSnapshot -> Project; strict scope returns the precomputed current projection. Meal NextConditionDeadline uses ConditionResolutionScope.Read to obtain stored history ledger and its exact native future deadlines. Strict scope returns preexisting history before the Restore fallback. It does not call lifecycle AdvanceTo or rebuild history during inspection. Current projection construction remains an owning publication-boundary responsibility."
+    },
+    {
+      "id": "DEADLINE-AND-CURRENT-READS",
+      "status": "pure in inspected helper bodies",
+      "detail": "NextDyingMarker reads current cadences/lives and calculates schedule markers; NextMiningBoundary reads current working attempts and booked intervals plus native preparation-end arithmetic; NextRemedyBoundary reads current incident worker intervals. None invokes their adjacent processing/reconciliation functions. SaleAssetAtParty and PortableEquipmentRules.Accessible use current title/custody/placement and bounded parent lookup; AtSalePosition uses read-only exact coordinates. StationUseBlocked and available hands are current record selectors. Busy/HasActiveLabor and off-calendar continuation reuse previously reviewed pure work selectors."
+    },
+    {
+      "id": "FEASIBILITY",
+      "status": "deliberately open",
+      "location": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs:201",
+      "detail": "InitialAssessmentV1 continues to pass null CommitFeasibility. An initial Available result can still fail later delivery carrying/candidate/global validation. Start/Resume/Finalize retain PrepareSaleDelivery in legacy assessment; meal retains both predelivery and actual post-time delivery projection/validation. No initial result certifies those later stages or changes transaction rollback semantics."
+    },
+    {
+      "id": "TEST-HOOKS",
+      "status": "statically reviewed, not run",
+      "detail": "SaleCommit adds repeated AssertNativeInitialAssessmentV1 for the five sale kinds and PurchaseHavenMeal before genuine native Execute. Sale terms/funds cases add exact expected rejection checks; HavenMealCases adds prior-paid-tender and independent vendor/title/stock/spending/currency rejection hooks. Shared helper repeats the read three times and asserts initial eligibility/native code, null commit feasibility, zero prohibited-call attempts and unchanged bytes. Existing execution, save/restore and replay assertions are retained. Separate new public grant/retry/revocation checks in ConnectedWorkControlCases and CommitVialRoute were parent-reported and are outside this native extraction review."
+    }
+  ],
+  "evidenceLimits": [
+    "Static-only independent review; no test or compilation pass claimed by reviewer.",
+    "No new rule approval, public disclosure contract acceptance, full source coverage or module acceptance is implied.",
+    "Prior pure-work selector analysis is reused; unchanged full rule graph and all historical saves were not requalified."
+  ],
+  "parentReportedEvidence": [
+    "Initial compilation and mgt10_haven_meal_connected_sale_purchase_intake_restore_and_continue passed with the new SaleCommit hooks; final compilation was running at last parent update."
+  ],
+  "concreteDefects": []
+}

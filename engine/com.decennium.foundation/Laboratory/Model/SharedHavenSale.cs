@@ -169,11 +169,14 @@ namespace Decennium.Foundation.Laboratory
             => havenSaleProfile.ValidFrom <= time && time < havenSaleProfile.ExpiresAt;
 
         private string SaleTermsFailure()
+        { return SaleTermsFailureConstraintV1()?.NativeCode; }
+
+        private NativeCommandConstraintV1 SaleTermsFailureConstraintV1()
         {
-            if (!havenSaleProfile.BuyerConsented) return "HavenSaleBuyerMandateMissing";
-            if (!havenSaleProfile.DispositionCleared) return "HavenSaleDispositionNotCleared";
-            if (!havenSaleProfile.WrittenExemption) return "HavenSaleExemptionMissing";
-            if (!havenSaleProfile.CurrencyAccepted) return "HavenSaleTenderNotAccepted";
+            if (!havenSaleProfile.BuyerConsented) return new NativeCommandConstraintV1("HavenSaleBuyerMandateMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 173);
+            if (!havenSaleProfile.DispositionCleared) return new NativeCommandConstraintV1("HavenSaleDispositionNotCleared", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 174);
+            if (!havenSaleProfile.WrittenExemption) return new NativeCommandConstraintV1("HavenSaleExemptionMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 175);
+            if (!havenSaleProfile.CurrencyAccepted) return new NativeCommandConstraintV1("HavenSaleTenderNotAccepted", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 176);
             return null;
         }
 
@@ -193,6 +196,9 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string SaleAssets(Snapshot s)
+        { return SaleAssetsConstraintV1(s)?.NativeCode; }
+
+        private static NativeCommandConstraintV1 SaleAssetsConstraintV1(Snapshot s)
         {
             var appraisal = s.HavenAppraisals.SingleOrDefault(x => x.Status == HavenAppraisalStatus.Completed);
             const string goods = SharedMiningFixture.UnitA;
@@ -204,13 +210,13 @@ namespace Decennium.Foundation.Laboratory
                 || unit.Condition != MiningUnitCondition.Intact || unit.MassPounds != appraisal.Basis.Quantity
                 || !s.MiningDeposits.Any(x => x.Id == unit.DepositId && x.VersionId == appraisal.Basis.DepositVersionId)
                 || !SaleAssetAtParty(s, goods, seller, "mass-pound", appraisal.Basis.Quantity))
-                return "HavenSaleAppraisedIronUnavailable";
+                return new NativeCommandConstraintV1("HavenSaleAppraisedIronUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 207);
             const string tender = TestOnlyHavenSaleProfile.TenderLotId;
             var coins = s.PortableEquipment.SingleOrDefault(x => x.Id == tender);
             if (!SaleAssetAtParty(s, tender, TestOnlyHavenSaleProfile.BuyerId, TestOnlyHavenSaleProfile.CurrencyUnitId,
                 new RuleQuantity(TestOnlyHavenSaleProfile.PaymentCopper)) || coins.MassBasis != PortableMassBasis.CountedQuantity
                 || coins.ProfileId != TestOnlyHavenSaleProfile.CoinProfileId)
-                return "HavenSaleTenderUnavailable";
+                return new NativeCommandConstraintV1("HavenSaleTenderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 213);
             return null;
         }
 
@@ -223,27 +229,31 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string SaleCounterFailure(Snapshot s)
+        { return SaleCounterFailureConstraintV1(s)?.NativeCode; }
+
+        private NativeCommandConstraintV1 SaleCounterFailureConstraintV1(Snapshot s)
         {
             const string seller = TestOnlyHavenSaleProfile.SellerId;
             const string buyer = TestOnlyHavenSaleProfile.BuyerId;
             var counter = s.Structures.SingleOrDefault(x => x.Id == TestOnlyHavenSaleProfile.CounterId);
             if (counter == null || counter.ProfileId != AppraisalDeskStructure || counter.LocationId != AppraisalGround
                 || counter.Broken || CraftingRestrictions.StationUseBlocked(s, counter.Id))
-                return "HavenSaleCounterUnavailable";
+                return new NativeCommandConstraintV1("HavenSaleCounterUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 232);
             if (s.InventoryCombat || s.Encounter != null && !ResolvedConflict(s) || PendingCalendarChoice(s))
-                return "HavenSaleCombatUnavailable";
+                return new NativeCommandConstraintV1("HavenSaleCombatUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 234);
             if (!AtSalePosition(s, seller, TestOnlyHavenAppraisalProfile.SiteX, TestOnlyHavenAppraisalProfile.SiteY)
                 || !AtSalePosition(s, buyer, TestOnlyHavenSaleProfile.BuyerX, TestOnlyHavenSaleProfile.BuyerY)
                 || !NearPortable(s.Actors.Single(x => x.Id == seller), s.Actors.Single(x => x.Id == buyer)))
-                return "HavenSaleParticipantsNotAtCounter";
+                return new NativeCommandConstraintV1("HavenSaleParticipantsNotAtCounter", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 238);
             foreach (string participant in new[] { seller, buyer })
                 if (!CapableWorker(s, participant) || View(s, participant).BlocksSight || AvailableHands(s, participant) < 1)
-                    return "HavenSaleParticipantIncapable";
+                    return new NativeCommandConstraintV1("HavenSaleParticipantIncapable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 241);
             return null;
         }
 
         private static string PrepareSaleDelivery(Snapshot s, out Snapshot delivery)
         {
+            NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
             delivery = s.Copy();
             TransferWholePortableLotTitle(delivery, SharedMiningFixture.UnitA, TestOnlyHavenSaleProfile.BuyerId);
             TransferWholePortableLotTitle(delivery, TestOnlyHavenSaleProfile.TenderLotId, TestOnlyHavenSaleProfile.SellerId);
@@ -269,16 +279,19 @@ namespace Decennium.Foundation.Laboratory
             TestOnlyHavenSaleProfile.PaymentCopper, TestOnlyHavenSaleProfile.QuoteCopper, havenSaleProfile.ValidFrom, havenSaleProfile.ExpiresAt);
 
         private static string SaleLaborFailure(Snapshot s, RuleTime end, bool finalizing)
+        { return SaleLaborFailureConstraintV1(s, end, finalizing)?.NativeCode; }
+
+        private static NativeCommandConstraintV1 SaleLaborFailureConstraintV1(Snapshot s, RuleTime end, bool finalizing)
         {
             foreach (string participant in new[] { TestOnlyHavenSaleProfile.SellerId, TestOnlyHavenSaleProfile.BuyerId }) {
                 if (OrdinaryInventory.Busy(s, participant) || s.ExpeditionAssignments.Any(x => x.WorkerId == participant && x.Open)
                     || !finalizing && WorldActivityValidation.HasActiveLabor(s, participant, s.RuleClock, end))
-                    return "HavenSaleParticipantBusy";
+                    return new NativeCommandConstraintV1("HavenSaleParticipantBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 276);
                 if (!finalizing && IsOffCalendarActivity(s, participant)) {
                     var interval = ActivityInterval(s, participant);
                     if (interval.Action == WorldActionCommitment.Dash
                         || interval.Action == WorldActionCommitment.ActiveLabor && !CanContinueActivityLabor(s, participant))
-                        return "OffCalendarActionAlreadySpent";
+                        return new NativeCommandConstraintV1("OffCalendarActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 281);
                 }
             }
             return null;
@@ -287,50 +300,58 @@ namespace Decennium.Foundation.Laboratory
         private string AssessHavenSale(Snapshot s, Command command, out HavenSaleRecord sale, out HavenSaleBasis basis,
             out Snapshot delivery)
         {
+            delivery = null;
+            var failure = AssessHavenSaleConstraintV1(s, command, out sale, out basis);
+            if (failure != null) return failure.NativeCode;
+            if (command.Kind == CommandKind.CancelHavenSale || command.Kind == CommandKind.PauseHavenSale) return null;
+            return PrepareSaleDelivery(s, out delivery);
+        }
+
+        private NativeCommandConstraintV1 AssessHavenSaleConstraintV1(Snapshot s, Command command, out HavenSaleRecord sale, out HavenSaleBasis basis)
+        {
             sale = null;
             basis = null;
-            delivery = null;
-            if (havenSaleProfile == null || s.SchemaVersion < Snapshot.HavenSaleSchema) return "HavenSaleNotSelected";
+            if (havenSaleProfile == null || s.SchemaVersion < Snapshot.HavenSaleSchema) return new NativeCommandConstraintV1("HavenSaleNotSelected", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 293);
             bool controls = command.Kind == CommandKind.PauseHavenSale || command.Kind == CommandKind.CancelHavenSale;
             if (command.Actor != TestOnlyHavenSaleProfile.SellerId && (!controls || command.Actor != TestOnlyHavenSaleProfile.BuyerId))
-                return "HavenSaleParticipantUnauthorized";
+                return new NativeCommandConstraintV1("HavenSaleParticipantUnauthorized", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 296);
             if (command.X != 0 || command.Y != 0 || command.Inventory != null || command.Combat != null
                 || command.Advancement != null || command.Ranged != null || command.OverwatchRider != OverwatchRider.None
                 || command.SuppressionFire != null || command.DefensiveFormation != null || command.ExpeditionAssignment != null
                 || command.HarvestSelection != null || command.MiningSelection != null || command.ProspectingExposure != null
                 || command.RouteMappingWork != null)
-                return "InvalidHavenSalePayload";
+                return new NativeCommandConstraintV1("InvalidHavenSalePayload", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 302);
             bool starting = command.Kind == CommandKind.StartHavenSale;
             if (starting) {
-                if (command.Target != TestOnlyHavenSaleProfile.OfferVersionId) return "HavenSaleOfferUnknown";
-                if (s.HavenSales.Any(x => x.Status == HavenSaleStatus.Paid)) return "HavenSaleAlreadyPaid";
-                if (s.HavenSales.Any(x => x.Open)) return "HavenSaleAgreementOccupied";
-                if (s.HavenSales.Length >= HavenSaleValidation.MaxRecords) return "HavenSaleHistoryCapacityReached";
+                if (command.Target != TestOnlyHavenSaleProfile.OfferVersionId) return new NativeCommandConstraintV1("HavenSaleOfferUnknown", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 305);
+                if (s.HavenSales.Any(x => x.Status == HavenSaleStatus.Paid)) return new NativeCommandConstraintV1("HavenSaleAlreadyPaid", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 306);
+                if (s.HavenSales.Any(x => x.Open)) return new NativeCommandConstraintV1("HavenSaleAgreementOccupied", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 307);
+                if (s.HavenSales.Length >= HavenSaleValidation.MaxRecords) return new NativeCommandConstraintV1("HavenSaleHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 308);
             } else {
                 sale = s.HavenSales.SingleOrDefault(x => x.Id == command.Target && x.Open);
-                if (sale == null) return "HavenSaleAgreementNotOpen";
+                if (sale == null) return new NativeCommandConstraintV1("HavenSaleAgreementNotOpen", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 311);
                 if (command.Kind == CommandKind.CancelHavenSale) return null;
                 if (command.Kind == CommandKind.PauseHavenSale)
-                    return sale.Status == HavenSaleStatus.Working ? null : "HavenSaleWorkNotRunning";
+                    return sale.Status == HavenSaleStatus.Working ? null : new NativeCommandConstraintV1("HavenSaleWorkNotRunning", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 314);
                 if (command.Kind == CommandKind.FinalizeHavenSale && sale.Status != HavenSaleStatus.PendingSettlement)
-                    return "HavenSaleWorkIncomplete";
+                    return new NativeCommandConstraintV1("HavenSaleWorkIncomplete", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 316);
                 if (command.Kind == CommandKind.ResumeHavenSale && sale.Status != HavenSaleStatus.Paused)
-                    return "HavenSaleWorkNotPaused";
+                    return new NativeCommandConstraintV1("HavenSaleWorkNotPaused", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 318);
             }
-            if (!SaleTermsValidAt(s.RuleClock)) return "HavenSaleOfferNotCurrent";
+            if (!SaleTermsValidAt(s.RuleClock)) return new NativeCommandConstraintV1("HavenSaleOfferNotCurrent", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 320);
             bool finalizing = command.Kind == CommandKind.FinalizeHavenSale;
             var remaining = sale?.Work.Remaining ?? new RuleTime(HavenSaleRecord.RequiredSeconds);
             var end = CampGreens.Add(s.RuleClock, remaining);
-            if (!finalizing && end >= havenSaleProfile.ExpiresAt) return "HavenSaleCannotFinishBeforeExpiry";
-            string failure = SaleTermsFailure() ?? SaleAssets(s);
+            if (!finalizing && end >= havenSaleProfile.ExpiresAt) return new NativeCommandConstraintV1("HavenSaleCannotFinishBeforeExpiry", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 324);
+            var failure = SaleTermsFailureConstraintV1() ?? SaleAssetsConstraintV1(s);
             if (failure != null) return failure;
             var appraisal = s.HavenAppraisals.Single(x => x.Status == HavenAppraisalStatus.Completed);
             basis = CreateSaleBasis(appraisal);
-            if (!starting && appraisal.Id != sale.Basis.AppraisalId) return "HavenSaleAppraisalChanged";
+            if (!starting && appraisal.Id != sale.Basis.AppraisalId) return new NativeCommandConstraintV1("HavenSaleAppraisalChanged", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 329);
             if (starting && (s.Work.AvailableAmount(basis.GoodsLotId) != basis.GoodsQuantity
                 || s.Work.AvailableAmount(basis.TenderLotId) != new RuleQuantity(basis.TenderCount)))
-                return "HavenSaleAssetReserved";
-            return SaleCounterFailure(s) ?? SaleLaborFailure(s, end, finalizing) ?? PrepareSaleDelivery(s, out delivery);
+                return new NativeCommandConstraintV1("HavenSaleAssetReserved", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 332);
+            return SaleCounterFailureConstraintV1(s) ?? SaleLaborFailureConstraintV1(s, end, finalizing);
         }
 
         private void BookHavenSale(Snapshot s, HavenSaleRecord sale, bool reserve)

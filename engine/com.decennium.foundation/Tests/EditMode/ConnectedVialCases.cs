@@ -31,6 +31,13 @@ namespace Decennium.Foundation.Tests
             if(IsAdmittedFormulaKindV1(command.Kind) || IsAdmittedManufacturingKindV1(command.Kind))
                 AssertNativeInitialAssessmentV1(CastingSimulation(session),command,HavenSaleHost());
             var seat = command.Actor == ConnectedExpeditionSession.FirstOpponent ? ExpeditionSeat.FirstOpponent : ExpeditionSeat.Player;
+            if(command.Kind==CommandKind.StartHavenSale || command.Kind==CommandKind.PurchaseHavenMeal) {
+                var before=Bytes(CastingSimulation(session));
+                var assessment=session.AssessCommandV1(seat,command,command.ExpectedRevision);
+                Require(assessment.Admissible && assessment.InitialEligibility==true && assessment.CommitFeasibility==null
+                    && before.SequenceEqual(Bytes(CastingSimulation(session))),
+                    "Connected transaction assessment disagreed with its actual route or changed state.");
+            }
             var result = command.Kind == CommandKind.AdvanceClock || command.Kind == CommandKind.EndFixedEncounter
                 ? session.SubmitSessionCommand(command) : session.Submit(seat, command);
             Require(result.Response == ExpeditionResponse.Committed && result.Revision == command.ExpectedRevision + 1,

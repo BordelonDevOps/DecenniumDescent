@@ -117,11 +117,14 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string MealTermsFailure()
+        { return MealTermsFailureConstraintV1()?.NativeCode; }
+
+        private NativeCommandConstraintV1 MealTermsFailureConstraintV1()
         {
-            if (!havenMealProfile.VendorConsented) return "HavenMealVendorMandateMissing";
-            if (!havenMealProfile.StockTitleCleared) return "HavenMealStockTitleUnresolved";
-            if (!havenMealProfile.SpendingCleared) return "HavenMealSpendingNotCleared";
-            if (!havenMealProfile.CurrencyAccepted) return "HavenMealTenderNotAccepted";
+            if (!havenMealProfile.VendorConsented) return new NativeCommandConstraintV1("HavenMealVendorMandateMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 121);
+            if (!havenMealProfile.StockTitleCleared) return new NativeCommandConstraintV1("HavenMealStockTitleUnresolved", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 122);
+            if (!havenMealProfile.SpendingCleared) return new NativeCommandConstraintV1("HavenMealSpendingNotCleared", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 123);
+            if (!havenMealProfile.CurrencyAccepted) return new NativeCommandConstraintV1("HavenMealTenderNotAccepted", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 124);
             return null;
         }
 
@@ -133,25 +136,29 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string MealAssetsFailure(Snapshot s, HavenMealOffer offer, out HavenSaleRecord prior)
+        { return MealAssetsFailureConstraintV1(s, offer, out prior)?.NativeCode; }
+
+        private NativeCommandConstraintV1 MealAssetsFailureConstraintV1(Snapshot s, HavenMealOffer offer, out HavenSaleRecord prior)
         {
             prior = s.HavenSales.SingleOrDefault(x => x.Status == HavenSaleStatus.Paid);
             if (prior == null || prior.Basis.SellerId != offer.CustomerId || prior.Basis.BuyerId != offer.VendorId
                 || prior.Basis.TenderLotId != offer.TenderLotId || prior.Basis.CurrencyUnitId != offer.CurrencyUnitId
                 || prior.PaymentCopper != offer.PaymentCopper)
-                return "HavenMealPriorPaidTenderRequired";
+                return new NativeCommandConstraintV1("HavenMealPriorPaidTenderRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 141);
             if (!SaleAssetAtParty(s, offer.TenderLotId, offer.CustomerId, offer.CurrencyUnitId, new RuleQuantity(offer.PaymentCopper))
                 || s.PortableEquipment.Single(x => x.Id == offer.TenderLotId).ProfileId != TestOnlyHavenSaleProfile.CoinProfileId)
-                return "HavenMealTenderUnavailable";
+                return new NativeCommandConstraintV1("HavenMealTenderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 144);
             if (!SaleAssetAtParty(s, offer.MealLotId, offer.VendorId, TestOnlyInventoryPolicy.FoodUnit, offer.ServingPounds,
                 NutritionKind.FoodPounds) || s.InventoryLots.Single(x => x.LotId == offer.MealLotId).FreshUntil != offer.FreshUntil
                 || s.PortableEquipment.Single(x => x.Id == offer.MealLotId).ProfileId != TestOnlyHavenMealProfile.MealItemProfileId)
-                return "HavenMealServingUnavailable";
+                return new NativeCommandConstraintV1("HavenMealServingUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 148);
             return null;
         }
 
         private static string ProjectMealDelivery(Snapshot s, HavenMealOffer offer, out Snapshot delivery,
             HavenMealPurchaseRecord purchase = null)
         {
+            NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
             delivery = s.Copy();
             TransferWholePortableLotTitle(delivery, offer.TenderLotId, offer.VendorId);
             TransferWholePortableLotTitle(delivery, offer.MealLotId, offer.CustomerId);
@@ -161,37 +168,49 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string MealClockFailure(Snapshot s, RuleTime end)
+        { return MealClockFailureConstraintV1(s, end)?.NativeCode; }
+
+        private NativeCommandConstraintV1 MealClockFailureConstraintV1(Snapshot s, RuleTime end)
         {
             foreach (var deadline in new[] { NextConditionDeadline(s), NextDyingMarker(s), NextMiningBoundary(s), NextRemedyBoundary(s) })
-                if (deadline.HasValue && deadline.Value <= end) return "TimedHandlingBoundaryUnsupported";
+                if (deadline.HasValue && deadline.Value <= end) return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 166);
             return null;
+        }
+
+        private NativeCommandConstraintV1 HavenMealPurchaseConstraintV1(Snapshot s, Command command, out HavenMealOffer terms)
+        {
+            terms = null;
+            if (havenMealProfile == null || s.SchemaVersion < Snapshot.HavenMealSchema) return new NativeCommandConstraintV1("HavenMealNotSelected", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 173);
+            if (command.Actor != TestOnlyHavenMealProfile.CustomerId) return new NativeCommandConstraintV1("HavenMealCustomerUnauthorized", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 174);
+            if (command.Target != TestOnlyHavenMealProfile.OfferVersionId) return new NativeCommandConstraintV1("HavenMealOfferUnknown", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 175);
+            if (command.X != 0 || command.Y != 0 || command.Inventory != null || command.Combat != null
+                || command.Advancement != null || command.Ranged != null || command.OverwatchRider != OverwatchRider.None
+                || command.SuppressionFire != null || command.DefensiveFormation != null || command.ExpeditionAssignment != null
+                || command.HarvestSelection != null || command.MiningSelection != null || command.ProspectingExposure != null
+                || command.RouteMappingWork != null) return new NativeCommandConstraintV1("InvalidHavenMealPayload", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 180);
+            if (s.HavenMealPurchases.Length != 0) return new NativeCommandConstraintV1("HavenMealAlreadyPurchased", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 181);
+            terms = havenMealProfile.Offer;
+            var start = s.RuleClock;
+            var end = start.AddSeconds(1);
+            if (start < terms.ValidFrom || end >= terms.ExpiresAt) return new NativeCommandConstraintV1("HavenMealOfferNotCurrent", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 185);
+            if (end >= terms.FreshUntil) return new NativeCommandConstraintV1("HavenMealServingExpiresBeforeDelivery", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 186);
+            var failure = MealTermsFailureConstraintV1() ?? MealAssetsFailureConstraintV1(s, terms, out _);
+            if (failure != null) return failure;
+            if (s.Work.AvailableAmount(terms.MealLotId) != terms.ServingPounds
+                || s.Work.AvailableAmount(terms.TenderLotId) != new RuleQuantity(terms.PaymentCopper))
+                return new NativeCommandConstraintV1("HavenMealAssetReserved", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 191);
+            if (!UsableMealSurface(s)) return new NativeCommandConstraintV1("HavenMealServingSurfaceUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 192);
+            return SaleCounterFailureConstraintV1(s) ?? SaleLaborFailureConstraintV1(s, end, false) ?? MealClockFailureConstraintV1(s, end);
         }
 
         private string ResolveHavenMealPurchase(Snapshot s, Command command, out HavenMealOffer offer)
         {
             offer = null;
-            if (havenMealProfile == null || s.SchemaVersion < Snapshot.HavenMealSchema) return "HavenMealNotSelected";
-            if (command.Actor != TestOnlyHavenMealProfile.CustomerId) return "HavenMealCustomerUnauthorized";
-            if (command.Target != TestOnlyHavenMealProfile.OfferVersionId) return "HavenMealOfferUnknown";
-            if (command.X != 0 || command.Y != 0 || command.Inventory != null || command.Combat != null
-                || command.Advancement != null || command.Ranged != null || command.OverwatchRider != OverwatchRider.None
-                || command.SuppressionFire != null || command.DefensiveFormation != null || command.ExpeditionAssignment != null
-                || command.HarvestSelection != null || command.MiningSelection != null || command.ProspectingExposure != null
-                || command.RouteMappingWork != null) return "InvalidHavenMealPayload";
-            if (s.HavenMealPurchases.Length != 0) return "HavenMealAlreadyPurchased";
-            var terms = havenMealProfile.Offer;
+            var initial = HavenMealPurchaseConstraintV1(s, command, out var terms);
+            if (initial != null) return initial.NativeCode;
             var start = s.RuleClock;
             var end = start.AddSeconds(1);
-            if (start < terms.ValidFrom || end >= terms.ExpiresAt) return "HavenMealOfferNotCurrent";
-            if (end >= terms.FreshUntil) return "HavenMealServingExpiresBeforeDelivery";
-            string failure = MealTermsFailure() ?? MealAssetsFailure(s, terms, out _);
-            if (failure != null) return failure;
-            if (s.Work.AvailableAmount(terms.MealLotId) != terms.ServingPounds
-                || s.Work.AvailableAmount(terms.TenderLotId) != new RuleQuantity(terms.PaymentCopper))
-                return "HavenMealAssetReserved";
-            if (!UsableMealSurface(s)) return "HavenMealServingSurfaceUnavailable";
-            failure = SaleCounterFailure(s) ?? SaleLaborFailure(s, end, false) ?? MealClockFailure(s, end)
-                ?? ProjectMealDelivery(s, terms, out _);
+            string failure = ProjectMealDelivery(s, terms, out _);
             if (failure != null) return failure;
 
             long revision = s.Revision + 1;

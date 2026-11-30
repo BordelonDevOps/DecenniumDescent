@@ -90,6 +90,9 @@ namespace Decennium.Foundation.Tests
                     CommandKind.StartHavenSale, TestOnlyHavenSaleProfile.OfferVersionId);
                 string path = Path.Combine(directory, "haven-query-before.ddsave"); session.Save(path);
                 var before = File.ReadAllBytes(path);
+                var assessed=session.AssessCommandV1(ExpeditionSeat.Player,commandToSell,26);
+                Require(assessed.Admissible && assessed.InitialEligibility==true && assessed.CommitFeasibility==null,
+                    "Pure public sale assessment omitted the effective transaction grant.");
                 Require(session.QueryCommand(ExpeditionSeat.Player, commandToSell).Admissible
                     && session.DiscoverCommands(ExpeditionSeat.Player, ConnectedExpeditionSession.Companion)
                         .Any(x => x.Command.Kind == CommandKind.StartHavenSale && x.Query.Admissible),
@@ -98,7 +101,13 @@ namespace Decennium.Foundation.Tests
                 Require(before.SequenceEqual(File.ReadAllBytes(path + ".after-reads")), "Transaction queries mutated the campaign.");
                 Require(session.Submit(ExpeditionSeat.Player, commandToSell).Response == ExpeditionResponse.Committed,
                     "Admitted existing sale failed submission.");
+                var retry=session.AssessCommandV1(ExpeditionSeat.Player,commandToSell,27);
+                Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                    && retry.MatchingReceiptRevision==27 && retry.InitialEligibility==null,
+                    "Sale retry reassessed fresh agreement eligibility or lost the actual receipt.");
                 session.SetSeatEnabled(ExpeditionSeat.Player, false);
+                Require(session.AssessCommandV1(ExpeditionSeat.Player,commandToSell,27).Disposition
+                    ==ExpeditionAssessmentDispositionV1.NotAuthorized,"Public sale assessment bypassed seat revocation.");
                 Require(session.QueryCommand(ExpeditionSeat.Player, commandToSell).Code == "NotAuthorized"
                     && session.Submit(ExpeditionSeat.Player, commandToSell).Response == ExpeditionResponse.NotAuthorized,
                     "Transaction selection bypassed revoked seat authority.");
