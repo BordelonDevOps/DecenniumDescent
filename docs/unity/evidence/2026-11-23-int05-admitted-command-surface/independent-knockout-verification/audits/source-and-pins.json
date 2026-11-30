@@ -1,0 +1,404 @@
+{
+  "commit": "127a8972d26ed71ab4a49471c939879129d0e03b",
+  "files": 46,
+  "checks": {
+    "manifest": 16,
+    "sourcePins": 7,
+    "metadataPins": 2,
+    "dependencyPins": 55,
+    "evidencePins": 0,
+    "buildSourceHashes": 515,
+    "focusedSourceHashes": 515,
+    "sameBuildSources": true,
+    "buildPasses": 1,
+    "focusedCases": [
+      {
+        "Name": "int05_knockout_facts_genuine_choices_original_history_restore",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_move_facts_pending_reaction_foreign_completion_restore",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_press_facts_genuine_decline_follow_child_restore",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_attack_facts_actual_club_history_press_privacy_restore",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_attack_facts_saved_claw_source_and_private_life",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_attack_facts_sanctuary_original_and_resolving_causes",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_tactical_facts_pending_decision_owner_and_current_actor_split",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_read_guard_detects_caught_execution_attempts",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_read_context_owner_generation_and_failure_isolation",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "int05_materialized_conditions_strict_lookup_and_scope_cleanup",
+        "Passed": true,
+        "Error": ""
+      }
+    ],
+    "retainedStatus": [
+      "PASS",
+      "PASS",
+      "PASS"
+    ],
+    "corePersistenceChanged": [],
+    "definitions": 98,
+    "operations": [
+      {
+        "kind": "ResolveKnockout",
+        "commonAttemptContractApplies": true,
+        "fixedFamilyShape": true,
+        "operatorOnly": false,
+        "groupRefs": [
+          "clock",
+          "decision",
+          "ledger",
+          "cost",
+          "life",
+          "lifeEvent",
+          "attack",
+          "move",
+          "moveTerminal",
+          "press",
+          "sanctuary"
+        ],
+        "requiredFactKeys": [
+          "clock.before",
+          "clock.after",
+          "clock.current",
+          "clock.elapsed.actual",
+          "clock.elapsed.historical",
+          "decision.current.kind",
+          "decision.current.id",
+          "decision.current.actor_id",
+          "decision.current.turn_id",
+          "ledger.action_spent.before",
+          "ledger.action_spent.after",
+          "ledger.action_spent.current",
+          "ledger.dash_paid.before",
+          "ledger.dash_paid.after",
+          "ledger.dash_paid.current",
+          "ledger.movement_spent.before",
+          "ledger.movement_spent.after",
+          "ledger.movement_spent.current",
+          "ledger.reaction_available.before",
+          "ledger.reaction_available.after",
+          "ledger.reaction_available.current",
+          "ledger.interval_index.current",
+          "ledger.press_consumed.current",
+          "cost.action.count.actual",
+          "cost.reaction.count.actual",
+          "cost.dash.count.actual",
+          "cost.movement.feet.actual",
+          "cost.press_entitlement.count.actual",
+          "cost.historical",
+          "life.hp.before",
+          "life.hp.after",
+          "life.hp.current",
+          "life.temporary_hp.before",
+          "life.temporary_hp.after",
+          "life.temporary_hp.current",
+          "life.dead.before",
+          "life.dead.after",
+          "life.dead.current",
+          "life.hp.delta.actual",
+          "life.hp.delta.historical",
+          "life.temporary_hp.delta.actual",
+          "life.conditions.current",
+          "life.event.subject_id",
+          "life.event.kind",
+          "life.event.at",
+          "life.event.revision",
+          "attack.id",
+          "attack.original_revision",
+          "attack.original_turn_ordinal",
+          "attack.attacker_id",
+          "attack.target_id",
+          "attack.weapon_or_feature_id",
+          "attack.at",
+          "attack.knockout_instruction",
+          "attack.press_instruction",
+          "attack.opportunity",
+          "attack.hit",
+          "attack.critical",
+          "attack.incoming_damage.effective",
+          "attack.resolving_revision",
+          "attack.pending.current",
+          "attack.knockout_chosen",
+          "attack.resolved_at.actual",
+          "attack.resolved_at.historical",
+          "move.id",
+          "move.original_revision",
+          "move.actor_id",
+          "move.from.x",
+          "move.from.y",
+          "move.to.x",
+          "move.to.y",
+          "move.kind",
+          "move.status.current",
+          "move.parent_press_offer_id",
+          "move.resolved_revision",
+          "move.terminal_status",
+          "move.cost_paid",
+          "press.offer.id",
+          "press.offer.provoking_move_id",
+          "press.offer.actor_id",
+          "press.offer.target_id",
+          "press.offer.created_revision",
+          "press.offer.armed_revision",
+          "press.offer.resolved_revision",
+          "press.offer.response_status",
+          "press.offer.status.current",
+          "press.arming.expiry_historical",
+          "sanctuary.admission_id",
+          "sanctuary.actor_id",
+          "sanctuary.original_target_id",
+          "sanctuary.source_revision",
+          "sanctuary.attack_source",
+          "sanctuary.source_command_id",
+          "sanctuary.resolution_status",
+          "sanctuary.resolved_target_id",
+          "sanctuary.resolved_revision",
+          "sanctuary.resolution_command_id",
+          "sanctuary.pending.current"
+        ],
+        "factDefinitionRefs": [
+          "TO-F001",
+          "TO-F002",
+          "TO-F003",
+          "TO-F004",
+          "TO-F005",
+          "TO-F023",
+          "TO-F024",
+          "TO-F025",
+          "TO-F026",
+          "TO-F027",
+          "TO-F028",
+          "TO-F029",
+          "TO-F030",
+          "TO-F031",
+          "TO-F032",
+          "TO-F033",
+          "TO-F034",
+          "TO-F035",
+          "TO-F036",
+          "TO-F037",
+          "TO-F038",
+          "TO-F039",
+          "TO-F040",
+          "TO-F041",
+          "TO-F042",
+          "TO-F043",
+          "TO-F044",
+          "TO-F045",
+          "TO-F046",
+          "TO-F006",
+          "TO-F007",
+          "TO-F008",
+          "TO-F009",
+          "TO-F010",
+          "TO-F011",
+          "TO-F012",
+          "TO-F013",
+          "TO-F014",
+          "TO-F015",
+          "TO-F016",
+          "TO-F017",
+          "TO-F018",
+          "TO-F019",
+          "TO-F020",
+          "TO-F021",
+          "TO-F022",
+          "TO-F053",
+          "TO-F054",
+          "TO-F055",
+          "TO-F056",
+          "TO-F057",
+          "TO-F058",
+          "TO-F059",
+          "TO-F060",
+          "TO-F061",
+          "TO-F062",
+          "TO-F063",
+          "TO-F064",
+          "TO-F065",
+          "TO-F066",
+          "TO-F067",
+          "TO-F068",
+          "TO-F069",
+          "TO-F070",
+          "TO-F075",
+          "TO-F076",
+          "TO-F077",
+          "TO-F078",
+          "TO-F079",
+          "TO-F080",
+          "TO-F081",
+          "TO-F082",
+          "TO-F085",
+          "TO-F087",
+          "TO-F083",
+          "TO-F084",
+          "TO-F086",
+          "TO-F088",
+          "TO-F089",
+          "TO-F090",
+          "TO-F091",
+          "TO-F092",
+          "TO-F093",
+          "TO-F094",
+          "TO-F095",
+          "TO-F096",
+          "TO-F097",
+          "TO-F101",
+          "TO-F102",
+          "TO-F103",
+          "TO-F104",
+          "TO-F105",
+          "TO-F106",
+          "TO-F107",
+          "TO-F108",
+          "TO-F109",
+          "TO-F110",
+          "TO-F111"
+        ],
+        "descriptorRefs": [
+          "move.conditional_opportunity"
+        ],
+        "causalAndDisclosureNotes": "Preserve original attack ID/Revision/At/instructions; ResolvedRevision is this later choice. Whole-transaction HP delta is actual only; original damage packet not newly dealt packet. Do not replay retained seeds for reading.",
+        "family": "responses",
+        "semanticBranchesToDisposition": [
+          "ordinary outcome",
+          "knock out",
+          "existing attack identity; original Press instruction immutable"
+        ],
+        "branchDispositions": [
+          {
+            "disposition": "EXISTING_GENUINE_ROUTE_ALLOCATED",
+            "nativeExpectedBehavior": "Choice false resolves the already-rolled original attack as ordinary damage/life outcome; no attack/damage reroll.",
+            "hostDomain": "Actual pending attacker controls exact attack ID and original turn; unrelated payload stays empty.",
+            "routeIds": [
+              "FIRST",
+              "FERRY"
+            ],
+            "prospectiveBranch": "",
+            "detachedOrNativeOnlyControls": [],
+            "gaps": [],
+            "v1Executed": false,
+            "axis": "ordinary outcome"
+          },
+          {
+            "disposition": "EXISTING_GENUINE_ROUTE_ALLOCATED",
+            "nativeExpectedBehavior": "Choice true applies the original eligible KO outcome, including only the native new Stable recovery die if required.",
+            "hostDomain": "Same pending attacker route; no creating eligibility, target or source.",
+            "routeIds": [
+              "FERRY"
+            ],
+            "prospectiveBranch": "Use Probe-FerryPressKnockout original pending save and true branch; historical false/true branches are independent genuine restorations.",
+            "detachedOrNativeOnlyControls": [],
+            "gaps": [],
+            "v1Executed": false,
+            "axis": "knock out"
+          },
+          {
+            "disposition": "EXISTING_GENUINE_ROUTE_ALLOCATED",
+            "nativeExpectedBehavior": "Original attack identity, damage packet and Press instruction are immutable; response cannot retarget or replace its Press election.",
+            "hostDomain": "Only exact native response shape. New read extracts pure facts before retained-seed authenticity reconstruction; actual resolution/restore retains it.",
+            "routeIds": [
+              "FIRST",
+              "FERRY"
+            ],
+            "prospectiveBranch": "Use invalid fresh payload as nonmutating denial from genuine pending save; exact retry remains separate from a new resolution.",
+            "detachedOrNativeOnlyControls": [],
+            "gaps": [],
+            "v1Executed": false,
+            "axis": "existing attack identity; original Press instruction immutable"
+          }
+        ],
+        "branchSourceReference": "INDEPENDENT_TACTICAL_AXES.json#operations/ResolveKnockout; copied exactly; existing genuine allocations are not new V1 execution.",
+        "settledContractPointers": [
+          "docs/unity/MOVEMENT_AND_UNARMED_RULE_DECISIONS.md"
+        ]
+      }
+    ]
+  },
+  "failures": [
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/run-20261130T215216427Z-edcca47b/results.json",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/review-corrected/run-20261130T215450486Z-da55a09d/results.json",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/final/run-20261130T215754314Z-a1e1b714/results.json",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/final/static-20261130T215823936Z-9ab2a7c0/results.json",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/corrected/run-20261130T215255400Z-2bdaa1de/results.json",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/initial-source.zip",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/corrected-source.zip",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/review-corrected-source.zip",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/field-bindings.json",
+      "missing"
+    ],
+    [
+      "evidencePins",
+      "engine/artifacts/admitted-command-surface/knockout-facts/named-cases.json",
+      "missing"
+    ]
+  ]
+}

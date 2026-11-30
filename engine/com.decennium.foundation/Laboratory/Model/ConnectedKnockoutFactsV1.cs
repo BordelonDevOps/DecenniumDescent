@@ -28,11 +28,12 @@ namespace Decennium.Foundation.Laboratory
         private static bool OwnsTacticalFactLifeV1(Snapshot s,Command c,Authority observation,Authority authority)
         {
             if(observation==null)return false;
-            if(c.Kind!=CommandKind.ResolveKnockout)return observation.Controls(c.Target);
+            if(c.Kind!=CommandKind.ResolveKnockout&&!ResponseFactsKindV1(c.Kind))return observation.Controls(c.Target);
             try {
                 var response=s.Receipts.SingleOrDefault(x=>x.Principal==authority.Principal&&x.Id==c.Id
                     &&x.Fingerprint==c.Fingerprint);
-                string subject=KnockoutLifeSubjectV1(s,c,observation,authority,response);
+                string subject=ResponseFactsKindV1(c.Kind)?ResponseLifeSubjectV1(s,c,observation,authority,response)
+                    :KnockoutLifeSubjectV1(s,c,observation,authority,response);
                 return subject!=""&&observation.Controls(subject);
             } catch(Exception) {return false;}
         }

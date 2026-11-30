@@ -65,6 +65,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedAttackFactCases(cases,directory);
             AddAdmittedMovementFactCases(cases,directory);
             AddAdmittedKnockoutFactCases(cases,directory);
+            AddAdmittedResponseFactCases(cases,directory);
             cases.Add("int05_operator_facts_fractional_retry_privacy_and_restore",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
                 var sim=CastingSimulation(session);var before=Bytes(sim);
