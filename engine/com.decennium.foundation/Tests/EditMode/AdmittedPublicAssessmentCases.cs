@@ -21,6 +21,77 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_stance_end_restore_and_authorized_retry",()=> {
+                var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
+                for(int i=0;i<3;i++) {
+                    var revision=CastingSimulation(session).Capture().Revision;
+                    Require(session.Submit(ExpeditionSeat.Player,new Command("basic-approach-"+i,hero,revision,
+                        CommandKind.BeginWorldStep,"walk",x:1)).Response==ExpeditionResponse.Committed,"Public approach failed.");
+                    if(i<2)Require(session.SubmitSessionCommand(new Command("basic-time-"+i,hero,revision+1,
+                        CommandKind.AdvanceClock,x:2,y:1)).Response==ExpeditionResponse.Committed,"Public travel time failed.");
+                }
+                var state=CastingSimulation(session).Capture();const ExpeditionSeat seat=ExpeditionSeat.FirstOpponent;
+                Require(state.InventoryCombat && state.Encounter.CurrentActor==ConnectedExpeditionSession.FirstOpponent,"Expected actual opponent turn.");
+                void Commit(ConnectedExpeditionSession target,Command command) {
+                    var sim=CastingSimulation(target);var before=Bytes(sim);
+                    for(int i=0;i<2;i++) {
+                        var read=target.AssessCommandV1(seat,command,sim.Capture().Revision);
+                        Require(read.Admissible && read.InitialEligibility==true && read.CommitFeasibility==null
+                            && before.SequenceEqual(Bytes(sim)),"Public basic tactical read changed state or admission.");
+                    }
+                    Require(target.Submit(seat,command).Response==ExpeditionResponse.Committed,"Assessed public tactical command failed.");
+                }
+                var stance=new Command("basic-public-stance",state.Encounter.CurrentActor,state.Revision,CommandKind.SelectCombatStance,
+                    combat:new CombatRequest(state.Encounter.CurrentTurnId,stance:(int)CombatStance.Guarded));
+                Commit(session,stance);
+                string path=Path.Combine(directory,"public-basic-tactical.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                state=CastingSimulation(session).Capture();var end=new Command("basic-public-end",state.Encounter.CurrentActor,
+                    state.Revision,CommandKind.EndRegularTurn,state.Encounter.CurrentTurnId);
+                Commit(session,end);Commit(restored,end);
+                var beforeRetry=Bytes(CastingSimulation(session));
+                Require(beforeRetry.SequenceEqual(Bytes(CastingSimulation(restored))),"Public end continuation diverged after save/restore.");
+                var retry=session.AssessCommandV1(seat,stance,CastingSimulation(session).Capture().Revision);
+                Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
+                    && session.Submit(seat,stance).Response==ExpeditionResponse.Duplicate
+                    && beforeRetry.SequenceEqual(Bytes(CastingSimulation(session))),"Historical stance retry re-evaluated the new turn.");
+                session.SetSeatEnabled(seat,false);
+                Require(!session.AssessCommandV1(seat,stance,CastingSimulation(session).Capture().Revision).Admissible
+                    && session.Submit(seat,stance).Response==ExpeditionResponse.NotAuthorized
+                    && beforeRetry.SequenceEqual(Bytes(CastingSimulation(session))),"Historical stance bypassed current authority.");
+            });
+
+            cases.Add("int05_basic_tactical_initial_order_costs_and_restore",()=> {
+                var policy=ConnectedPolicy().EnableDodgeAction();var simulation=ConnectedArena(policy);
+                var host=TestOnlySharedWorldPolicy.Host();
+                void Denied(Command c,string code) {
+                    AssertNativeInitialAssessmentV1(simulation,c,host,code);RejectUnchanged(simulation,host,c,code);
+                }
+                Denied(Tac(simulation,CommandKind.SelectCombatStance,stance:(int)CombatStance.Mobile),"SharedMobileDistanceNotImplemented");
+                Denied(Tac(simulation,CommandKind.SelectCombatStance,stance:(int)CombatStance.Guarded),"StanceAlreadySelected");
+                Denied(Tac(simulation,CommandKind.EndFixedEncounter),"ConflictNotResolved");
+                Denied(Tac(simulation,CommandKind.EndRegularTurn,actor:TestOnlyPolicy.CompanionId),"WrongRegularTurn");
+                Denied(Tac(simulation,CommandKind.EncounterDash,actor:TestOnlyPolicy.CompanionId),"ActorOutsideEncounter");
+                Denied(Tac(simulation,CommandKind.StandFromProne),"ActorNotProne");
+                var movement=WorldLedger(simulation).MovementSpent;
+                WorldCommit(simulation,Tac(simulation,CommandKind.DropProne));
+                Require(WorldLedger(simulation).MovementSpent==movement && !WorldLedger(simulation).ActionSpent,"Drop spent movement or action.");
+                Denied(Tac(simulation,CommandKind.DropProne),"ActorAlreadyProne");
+                WorldCommit(simulation,Tac(simulation,CommandKind.StandFromProne));
+                Require(WorldLedger(simulation).MovementSpent==movement+new RuleQuantity(15) && !WorldLedger(simulation).ActionSpent,"Stand lost its current-speed movement cost.");
+                WorldCommit(simulation,Tac(simulation,CommandKind.Disengage));
+                Denied(Tac(simulation,CommandKind.EncounterDash),"ActionAlreadySpent");
+                var saved=Bytes(simulation);var restored=new Simulation(policy,new SnapshotCodec().Decode(saved),ExecutionProfile.Laboratory);
+                var end=Tac(simulation,CommandKind.EndRegularTurn);WorldCommit(simulation,end);WorldCommit(restored,end);
+                Require(Bytes(simulation).SequenceEqual(Bytes(restored)),"Basic tactical save continuation diverged.");
+                simulation=ConnectedArena(policy);var dash=Tac(simulation,CommandKind.EncounterDash);WorldCommit(simulation,dash);
+                Require(WorldLedger(simulation).DashPaid && WorldLedger(simulation).ActionSpent,"Dash assessment replaced actual payment.");
+                Denied(Tac(simulation,CommandKind.Disengage),"ActionAlreadySpent");
+                var before=Bytes(simulation);var retry=simulation.AssessCommandFactsV1(host,dash,simulation.Capture().Revision);
+                Require(retry.Status==NativeAssessmentStatusV1.AlreadyCommitted && simulation.Execute(host,dash).Outcome==Outcome.Duplicate
+                    && before.SequenceEqual(Bytes(simulation)),"Dash retry paid again.");
+            });
+
             cases.Add("int05_public_trap_setup_check_retrieval_restore_and_retry",()=> {
                 var session=ConnectedExpeditionSession.StartWithFishingTrap();
                 const string actor=ConnectedExpeditionSession.Companion;

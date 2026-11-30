@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
+                || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -133,6 +133,17 @@ namespace Decennium.Foundation.Laboratory
                     if(IsSupplyCacheCommand(command))return BeforeWorkBranchConstraintV1(current,command)
                         ?? AssessSupplyCacheConstraintV1(current,command,out _,out _,out _);
                     return null; // Other native interaction families remain explicitly unavailable above.
+                case CommandKind.SelectCombatStance:
+                case CommandKind.Dodge:
+                case CommandKind.Disengage:
+                case CommandKind.StandFromProne:
+                case CommandKind.DropProne:
+                case CommandKind.EncounterDash:
+                case CommandKind.EndRegularTurn:
+                case CommandKind.EndFixedEncounter:
+                    return BeforeWorkBranchConstraintV1(current,command)
+                        ?? (connectedCombat!=null && current.InventoryCombat
+                            ?BasicCalendarActionConstraintV1(current,command):SharedUnimplementedConstraintV1(command));
                 case CommandKind.HandleInventory:
                 case CommandKind.PortionInventory:
                 case CommandKind.HandleVessel:
@@ -347,6 +358,11 @@ namespace Decennium.Foundation.Laboratory
             return facts.StartsEncounter?WorldStepEncounterConstraintV1(s)
                 ?? CalendarEntryConstraintV1(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.BeginFixedEncounter)):null;
         }
+
+        private static bool IsBasicTacticalKindV1(CommandKind kind)
+            =>kind==CommandKind.SelectCombatStance||kind==CommandKind.Dodge||kind==CommandKind.Disengage
+                ||kind==CommandKind.StandFromProne||kind==CommandKind.DropProne||kind==CommandKind.EncounterDash
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.EndFixedEncounter;
 
         private static bool IsPhysicalInventoryKindV1(CommandKind kind)
             =>kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.HandleVessel;

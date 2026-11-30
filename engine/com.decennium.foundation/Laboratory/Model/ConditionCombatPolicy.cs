@@ -148,20 +148,22 @@ namespace Decennium.Foundation.Laboratory
             AdvanceTacticalFlow(s); return null;
         }
         private static string ConditionActionFailure(Snapshot s, CommandKind kind, string actor)
+            =>ConditionActionConstraintV1(s,kind,actor)?.NativeCode;
+        private static NativeCommandConstraintV1 ConditionActionConstraintV1(Snapshot s, CommandKind kind, string actor)
         {
             if (!WithConditions(s)) return null;
-            if (!Aware(s, actor)) return "ActorUnaware";
+            if (!Aware(s, actor)) return new NativeCommandConstraintV1("ActorUnaware", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 152);
             var permissions = CurrentPermissions(s, actor);
             if (kind == CommandKind.SelectCombatStance) return null;
             if (kind == CommandKind.DropProne) {
                 var ledger = ConditionsFor(s, actor);
-                if (ledger.ImmuneTo(ConditionKind.Prone)) return "PronePrevented";
-                return CombatConditions(s, actor).Immobile ? "BodyCannotMove" : null;
+                if (ledger.ImmuneTo(ConditionKind.Prone)) return new NativeCommandConstraintV1("PronePrevented", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 157);
+                return CombatConditions(s, actor).Immobile ? new NativeCommandConstraintV1("BodyCannotMove", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 158) : null;
             }
             if (kind == CommandKind.StandFromProne || kind == CommandKind.TacticalStep || kind==CommandKind.TacticalRepositionStep)
-                return permissions.VoluntarySpeed ? null : "ConditionPreventsMovement";
-            if (kind == CommandKind.EncounterDash) return permissions.Dash ? null : "ConditionPreventsDash";
-            return permissions.Action ? null : "ConditionPreventsAction";
+                return permissions.VoluntarySpeed ? null : new NativeCommandConstraintV1("ConditionPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 161);
+            if (kind == CommandKind.EncounterDash) return permissions.Dash ? null : new NativeCommandConstraintV1("ConditionPreventsDash", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 162);
+            return permissions.Action ? null : new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 163);
         }
         internal static string PhysicalAttackFailure(Snapshot s, string actor)
         {

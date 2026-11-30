@@ -315,6 +315,13 @@ namespace Decennium.Foundation.Laboratory
                 "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",158);
 
         private NativeCommandConstraintV1 CalendarNonResponsePrefixConstraintV1(Snapshot s,Command c)
+            =>CalendarPendingNonResponseConstraintV1(s,c)??CalendarActorConstraintV1(s,c);
+        private static NativeCommandConstraintV1 CalendarActorConstraintV1(Snapshot s,Command c)
+        {
+            if(!s.Encounter.Order.Contains(c.Actor))return new NativeCommandConstraintV1("ActorOutsideEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 407);
+            return null;
+        }
+        private NativeCommandConstraintV1 CalendarPendingNonResponseConstraintV1(Snapshot s,Command c)
         {
             if(PendingDefensiveFormationShift(s)!=null)return new NativeCommandConstraintV1("DefensiveFormationChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 303);
             if(PendingCommandStepOffer(s)!=null)return new NativeCommandConstraintV1("CommandStepChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 314);
@@ -325,7 +332,6 @@ namespace Decennium.Foundation.Laboratory
                 if(postStep==PostStepChoiceKind.Overwatch)return new NativeCommandConstraintV1("OverwatchChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 346);
             }
             if(HasMovingDefensiveFormation(s))return new NativeCommandConstraintV1("DefensiveFormationContinuationPending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 363);
-            if(!s.Encounter.Order.Contains(c.Actor))return new NativeCommandConstraintV1("ActorOutsideEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 407);
             return null;
         }
         private NativeCommandConstraintV1 CalendarInventoryConstraintV1(Snapshot s,Command c)
@@ -352,6 +358,38 @@ namespace Decennium.Foundation.Laboratory
                 PauseIncompatibleWork(s);return null;
         }
 
+
+        private NativeCommandConstraintV1 CalendarEndConstraintV1(Snapshot s,Command c)
+        {
+                if(c.Inventory!=null||c.Combat!=null||c.X!=0||c.Y!=0||c.Actor!=s.Encounter.CurrentActor||c.Target!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 385);
+                if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 386);
+                bool exit=c.Kind==CommandKind.EndFixedEncounter;
+                if(exit&&!ResolvedConflict(s))return new NativeCommandConstraintV1("ConflictNotResolved", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 388);
+                if(TestOnlyClubAttackPolicy.Aware(s,c.Actor)&&!TestOnlyClubAttackPolicy.HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 389);
+                var schedule = WorldTiming.ForEncounter(s);
+                if(schedule.ProcessedSlot>=int.MaxValue-1)return new NativeCommandConstraintV1("CombatCalendarCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 391);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarMobileConstraintV1(Command c)
+        {
+            if(c.Kind==CommandKind.SelectCombatStance&&c.Combat?.Stance==(int)CombatStance.Mobile)return new NativeCommandConstraintV1("SharedMobileDistanceNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 408);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarDashConstraintV1(Snapshot s,Command c)
+        {
+                if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 413);
+                if(c.Inventory!=null||c.Combat!=null||c.X!=0||c.Y!=0||c.Actor!=s.Encounter.CurrentActor||c.Target!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 414);
+                if(Interval(s,c.Actor).ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 415);
+            return null;
+        }
+        private NativeCommandConstraintV1 BasicCalendarActionConstraintV1(Snapshot s,Command c)
+        {
+            var failure=CalendarPendingNonResponseConstraintV1(s,c);if(failure!=null)return failure;
+            if(c.Kind==CommandKind.EndRegularTurn||c.Kind==CommandKind.EndFixedEncounter)return CalendarEndConstraintV1(s,c);
+            failure=CalendarActorConstraintV1(s,c)??CalendarMobileConstraintV1(c);if(failure!=null)return failure;
+            if(c.Kind==CommandKind.EncounterDash)return CalendarDashConstraintV1(s,c)??AssessDashPaymentConstraintV1(s,c.Actor,false);
+            return bodies.AssessBasicActionConstraintV1(s,c);
+        }
 
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
         {
@@ -442,13 +480,9 @@ namespace Decennium.Foundation.Laboratory
                 string error=bodies.Resolve(s,c);if(error==null){PauseIncompatibleWork(s);NormalizePendingOverwatchOffers(s);}return error;
             }
             if(c.Kind==CommandKind.EndRegularTurn||c.Kind==CommandKind.EndFixedEncounter) {
-                if(c.Inventory!=null||c.Combat!=null||c.X!=0||c.Y!=0||c.Actor!=s.Encounter.CurrentActor||c.Target!=s.Encounter.CurrentTurnId)return "WrongRegularTurn";
-                if(PendingCalendarChoice(s))return "TacticalChoicePending";
+                var endFailure=CalendarEndConstraintV1(s,c);if(endFailure!=null)return endFailure.NativeCode;
                 bool exit=c.Kind==CommandKind.EndFixedEncounter;
-                if(exit&&!ResolvedConflict(s))return "ConflictNotResolved";
-                if(TestOnlyClubAttackPolicy.Aware(s,c.Actor)&&!TestOnlyClubAttackPolicy.HasStance(s))return "StanceRequired";
-                var schedule = WorldTiming.ForEncounter(s);
-                if(schedule.ProcessedSlot>=int.MaxValue-1)return "CombatCalendarCapacityReached";
+                var schedule=WorldTiming.ForEncounter(s);
                 if (assessTactical) return null;
                 var outgoing = s.Encounter;
                 ExpireOverwatchSnares(s,c.Actor,outgoing.TurnOrdinal,s.Revision+1);
@@ -464,15 +498,13 @@ namespace Decennium.Foundation.Laboratory
                 }
                 return null;
             }
-            if(!s.Encounter.Order.Contains(c.Actor))return "ActorOutsideEncounter";
-            if(c.Kind==CommandKind.SelectCombatStance&&c.Combat?.Stance==(int)CombatStance.Mobile)return "SharedMobileDistanceNotImplemented";
+            var actorFailure=CalendarActorConstraintV1(s,c);if(actorFailure!=null)return actorFailure.NativeCode;
+            var mobileFailure=CalendarMobileConstraintV1(c);if(mobileFailure!=null)return mobileFailure.NativeCode;
             if ((c.Kind == CommandKind.AttackClub || c.Kind == CommandKind.AttackUnarmed || c.Kind==CommandKind.AttackCreatureFeature) && !s.Encounter.Order.Contains(c.Target))
                 return s.Reinforcement?.Pending == true && c.Target == s.Reinforcement.Definition.CompanionId
                     ? "ReinforcementPreAdmissionCombatUnsupported" : "TargetOutsideEncounter";
             if(c.Kind==CommandKind.EncounterDash) {
-                if(PendingCalendarChoice(s))return "TacticalChoicePending";
-                if(c.Inventory!=null||c.Combat!=null||c.X!=0||c.Y!=0||c.Actor!=s.Encounter.CurrentActor||c.Target!=s.Encounter.CurrentTurnId)return "WrongRegularTurn";
-                if(Interval(s,c.Actor).ActionSpent)return "ActionAlreadySpent";
+                var dashFailure=CalendarDashConstraintV1(s,c);if(dashFailure!=null)return dashFailure.NativeCode;
                 return assessTactical?AssessDashPayment(s,c.Actor,false):PayRun(s,c.Actor);
             }
             if(c.Kind==CommandKind.ActivateTacticalReposition) {

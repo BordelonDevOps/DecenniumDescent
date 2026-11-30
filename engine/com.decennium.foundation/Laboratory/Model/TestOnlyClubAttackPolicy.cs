@@ -85,19 +85,20 @@ namespace Decennium.Foundation.Laboratory
         public static bool ActionSpent(Snapshot s)=>s.WorldSchedule!=null&&s.Encounter!=null?s.WorldIntervals.Single(x=>x.ActorId==s.Encounter.CurrentActor).ActionSpent:FixedEncounterRules.ActionSpent(s)||s.Encounter!=null&&s.MeleeAttacks.Any(a=>a.TurnOrdinal==s.Encounter.TurnOrdinal&&!a.Opportunity&&EncounterHistory.InCurrent(s,a.Revision))
             ||s.Encounter!=null&&s.TacticalActors.Any(a=>a.ActorId==s.Encounter.CurrentActor&&a.DisengageTurn==s.Encounter.TurnOrdinal)
             ||s.Encounter!=null&&s.Dodges.Any(d=>d.ActorId==s.Encounter.CurrentActor&&d.TurnOrdinal==s.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(s,d.Revision));
-        internal string AssessDodgeAction(Snapshot s,Command c)
+        internal string AssessDodgeAction(Snapshot s,Command c)=>AssessDodgeConstraintV1(s,c)?.NativeCode;
+        private NativeCommandConstraintV1 AssessDodgeConstraintV1(Snapshot s,Command c)
         {
-            if(s.SchemaVersion<Snapshot.DodgeSchema)return "DodgeRequiresSchema56";
-            if(s.Encounter==null)return "DodgeRequiresEncounter";
+            if(s.SchemaVersion<Snapshot.DodgeSchema)return new NativeCommandConstraintV1("DodgeRequiresSchema56", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 90);
+            if(s.Encounter==null)return new NativeCommandConstraintV1("DodgeRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 91);
             if(c.Inventory!=null||c.Combat==null||c.X!=0||c.Y!=0||c.Target!=""||c.Actor!=s.Encounter.CurrentActor
                 ||c.Combat.TurnId!=s.Encounter.CurrentTurnId||c.Combat.WeaponId!=""||c.Combat.Stance!=0
                 ||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome||c.Combat.Choice
-                ||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)return "InvalidDodgeRequest";
-            if(s.MeleeAttacks.Any(a=>a.Pending)||tactical!=null&&(PendingMove(s)!=null||CurrentPressOffer(s)!=null))return "TacticalChoicePending";
-            if(!ActorLifeRules.CanAct(s,c.Actor))return "ActorCannotAct";
-            string restriction=ConditionActionFailure(s,c.Kind,c.Actor);if(restriction!=null)return restriction;
-            if(ActionSpent(s))return "ActionAlreadySpent";
-            if(s.Dodges.Length==128)return "DodgeHistoryCapacityReached";
+                ||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)return new NativeCommandConstraintV1("InvalidDodgeRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 95);
+            if(s.MeleeAttacks.Any(a=>a.Pending)||tactical!=null&&(PendingMove(s)!=null||CurrentPressOffer(s)!=null))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 96);
+            if(!ActorLifeRules.CanAct(s,c.Actor))return new NativeCommandConstraintV1("ActorCannotAct", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 97);
+            var restriction=ConditionActionConstraintV1(s,c.Kind,c.Actor);if(restriction!=null)return restriction;
+            if(ActionSpent(s))return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 99);
+            if(s.Dodges.Length==128)return new NativeCommandConstraintV1("DodgeHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 100);
             return null;
         }
         private bool Admitted(CommandKind k)=>k==CommandKind.AdvanceClock||k==CommandKind.BeginFixedEncounter||k==CommandKind.EndRegularTurn
@@ -155,10 +156,7 @@ namespace Decennium.Foundation.Laboratory
 
         internal string Resolve(Snapshot s, Command c, bool assessTactical)
         {
-            if(!Admitted(c.Kind))return "ClubCommandNotImplemented";
-            bool combat=c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.ResolveKnockout
-                ||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature||c.Kind==CommandKind.RespondOpportunityAttack||c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.Dodge;
-            if(c.Inventory!=null||combat!=(c.Combat!=null))return "UnexpectedCombatPayload";
+            var opening=BodyOpeningConstraintV1(s,c,out bool combat);if(opening!=null)return opening.NativeCode;
             var pending=s.MeleeAttacks.SingleOrDefault(a=>a.Pending);
             if(pending!=null) {
                 if(c.Kind!=CommandKind.ResolveKnockout)return "KnockoutChoicePending";
@@ -174,24 +172,18 @@ namespace Decennium.Foundation.Laboratory
                 if(c.Kind==CommandKind.BeginFixedEncounter){StartMovement(s);ActorLifeRules.RegularStart(s,0);}return null;
             }
             var e=s.Encounter;
-            bool moveCommand=c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep;
-            if(e==null||c.Actor!=e.CurrentActor||!moveCommand&&(c.X!=0||c.Y!=0)||combat&&c.Combat.TurnId!=e.CurrentTurnId)return "WrongRegularTurn";
+            var regularTurnFailure=BodyRegularTurnConstraintV1(s,c,combat);if(regularTurnFailure!=null)return regularTurnFailure.NativeCode;
             if(c.Kind==CommandKind.EndRegularTurn) {
                 if(Aware(s,c.Actor)&&!HasStance(s))return "StanceRequired";
                 string error=encounter.Resolve(s,c);if(error!=null)return error;
                 AdvanceConditions(s);StartMovement(s);ActorLifeRules.RegularStart(s,s.Encounter.TurnOrdinal);return null;
             }
-            if(!ActorLifeRules.CanAct(s,c.Actor))return "ActorCannotAct";
-            string restriction=ConditionActionFailure(s,c.Kind,c.Actor);if(restriction!=null)return restriction;
+            var ability=BodyAbilityConstraintV1(s,c);if(ability!=null)return ability.NativeCode;
             if(c.Kind==CommandKind.StandFromProne||c.Kind==CommandKind.DropProne) {
-                if(c.Target!=e.CurrentTurnId)return "WrongRegularTurn";
+                var posture=BodyPostureConstraintV1(s,c);if(posture!=null)return posture.NativeCode;
                 var before=s.Lives.Single(l=>l.ActorId==c.Actor);bool standing=c.Kind==CommandKind.StandFromProne;
-                if(standing&&!HasStance(s))return "StanceRequired"; // Standing uses current Speed, including Guarded.
-                if(before.Prone!=standing)return standing?"ActorNotProne":"ActorAlreadyProne";
                 if(standing) {
                     long speed=WalkingSpeed(s,c.Actor);
-                    if(speed==0)return "ZeroSpeedCannotStand";
-                    if(RemainingMovement(s,c.Actor)<new RuleQuantity(speed/2))return "InsufficientMovement";
                     SpendMovement(s,c.Actor,speed/2);
                 }
                 // Dropping voluntarily changes no position, spent cost or stance allowance. Zero Speed alone does not prohibit it.
@@ -202,10 +194,7 @@ namespace Decennium.Foundation.Laboratory
                 } else s.Lives=s.Lives.Select(l=>l.ActorId==c.Actor?ActorLifeRules.Record(l.ActorId,ActorLifeRules.Read(l),!standing,l.HeldItems):l).ToArray();return null;
             }
             if(c.Kind==CommandKind.SelectCombatStance) {
-                if(c.Target!=""||c.Combat.WeaponId!=""||c.Combat.Stance==0||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome||c.Combat.Choice||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)return "InvalidStanceRequest";
-                if(HasStance(s))return "StanceAlreadySelected";
-                if((CombatStance)c.Combat.Stance==CombatStance.Carrying)return "NoApplicableCargoPenalty";
-                if(s.Stances.Length==128)return "StanceHistoryCapacityReached";
+                var stanceFailure=BodyStanceConstraintV1(s,c);if(stanceFailure!=null)return stanceFailure.NativeCode;
                 if (assessTactical) return null;
                 s.Stances=s.Stances.Concat(new[]{new StanceSelectionRecord(c.Actor,s.Revision+1,e.TurnOrdinal,(CombatStance)c.Combat.Stance,e.NextOwnStart(e.TurnOrdinal))}).ToArray();return null;
             }
@@ -223,14 +212,85 @@ namespace Decennium.Foundation.Laboratory
                 if(c.Target!=e.CurrentTurnId)return "WrongRegularTurn";
                 return BeginTacticalRepositionStep(s,c);
             }
-            if(ActionSpent(s))return "ActionAlreadySpent";
+            var spent=BodyActionSpentConstraintV1(s);if(spent!=null)return spent.NativeCode;
             if(c.Kind==CommandKind.Disengage) {
-                if(c.Target!=e.CurrentTurnId)return "WrongRegularTurn";
+                var disengage=BodyDisengageConstraintV1(s,c);if(disengage!=null)return disengage.NativeCode;
                 var actor=TacticalActor(s,c.Actor);SetTactical(s,new ActorTacticalRecord(actor.ActorId,actor.LastRegularStart,actor.ReactionAvailable,actor.MobileFeet,actor.PressConsumed,e.TurnOrdinal));return null;
             }
             if(c.Kind==CommandKind.EncounterDash)return encounter.Resolve(s,c);
             if(!HasStance(s))return "StanceRequired";
             return Attack(s, c, assessTactical: assessTactical);
+        }
+        private NativeCommandConstraintV1 BodyOpeningConstraintV1(Snapshot s,Command c,out bool combat)
+        {
+            combat=false;
+            if(!Admitted(c.Kind))return new NativeCommandConstraintV1("ClubCommandNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 158);
+            combat=c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.ResolveKnockout
+                ||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature||c.Kind==CommandKind.RespondOpportunityAttack||c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.Dodge;
+            if(c.Inventory!=null||combat!=(c.Combat!=null))return new NativeCommandConstraintV1("UnexpectedCombatPayload", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 161);
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyRegularTurnConstraintV1(Snapshot s,Command c,bool combat)
+        {
+            var e=s.Encounter;bool moveCommand=c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep;
+            if(e==null||c.Actor!=e.CurrentActor||!moveCommand&&(c.X!=0||c.Y!=0)||combat&&c.Combat.TurnId!=e.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 178);
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyAbilityConstraintV1(Snapshot s,Command c)
+        {
+            if(!ActorLifeRules.CanAct(s,c.Actor))return new NativeCommandConstraintV1("ActorCannotAct", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 184);
+            var restriction=ConditionActionConstraintV1(s,c.Kind,c.Actor);if(restriction!=null)return restriction;
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyPostureConstraintV1(Snapshot s,Command c)
+        {
+            var e=s.Encounter;
+                if(c.Target!=e.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 187);
+                var before=s.Lives.Single(l=>l.ActorId==c.Actor);bool standing=c.Kind==CommandKind.StandFromProne;
+                if(standing&&!HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 189); // Standing uses current Speed, including Guarded.
+                if(before.Prone!=standing)return standing?new NativeCommandConstraintV1("ActorNotProne", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 190):new NativeCommandConstraintV1("ActorAlreadyProne", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 190);
+                if(standing) {
+                    long speed=WalkingSpeed(s,c.Actor);
+                    if(speed==0)return new NativeCommandConstraintV1("ZeroSpeedCannotStand", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 193);
+                    if(RemainingMovement(s,c.Actor)<new RuleQuantity(speed/2))return new NativeCommandConstraintV1("InsufficientMovement", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 194);
+                }
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyStanceConstraintV1(Snapshot s,Command c)
+        {
+                if(c.Target!=""||c.Combat.WeaponId!=""||c.Combat.Stance==0||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome||c.Combat.Choice||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)return new NativeCommandConstraintV1("InvalidStanceRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 205);
+                if(HasStance(s))return new NativeCommandConstraintV1("StanceAlreadySelected", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 206);
+                if((CombatStance)c.Combat.Stance==CombatStance.Carrying)return new NativeCommandConstraintV1("NoApplicableCargoPenalty", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 207);
+                if(s.Stances.Length==128)return new NativeCommandConstraintV1("StanceHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 208);
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyDisengageConstraintV1(Snapshot s,Command c)
+        {
+            var e=s.Encounter;
+                if(c.Target!=e.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 228);
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyActionSpentConstraintV1(Snapshot s)
+        {
+            if(ActionSpent(s))return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 226);
+            return null;
+        }
+        // Only non-response basic actions. Pending choices retain their native priority.
+        internal NativeCommandConstraintV1 AssessBasicActionConstraintV1(Snapshot s,Command c)
+        {
+            var failure=BodyOpeningConstraintV1(s,c,out bool combat);if(failure!=null)return failure;
+            if(s.MeleeAttacks.SingleOrDefault(a=>a.Pending)!=null)
+                return new NativeCommandConstraintV1("KnockoutChoicePending","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",164);
+            if(tactical!=null) {
+                if(PendingMove(s)!=null)return new NativeCommandConstraintV1("OpportunityChoicePending","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",288);
+                if(CurrentPressOffer(s)!=null)return new NativeCommandConstraintV1("PressChoicePending","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",304);
+            }
+            failure=BodyRegularTurnConstraintV1(s,c,combat)??BodyAbilityConstraintV1(s,c);
+            if(failure!=null)return failure;
+            if(c.Kind==CommandKind.StandFromProne||c.Kind==CommandKind.DropProne)return BodyPostureConstraintV1(s,c);
+            if(c.Kind==CommandKind.SelectCombatStance)return BodyStanceConstraintV1(s,c);
+            if(c.Kind==CommandKind.Dodge)return AssessDodgeConstraintV1(s,c);
+            return BodyActionSpentConstraintV1(s)??BodyDisengageConstraintV1(s,c);
         }
         private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result)
             =>new CombatDamageRoll(dice,total,diceWords,seed,result.NextRandomState,result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0);

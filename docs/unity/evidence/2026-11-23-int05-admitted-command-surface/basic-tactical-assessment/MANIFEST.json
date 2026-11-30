@@ -1,0 +1,98 @@
+{
+  "status": "BASIC_TACTICAL_INITIAL_ASSESSMENT_FOCUSED_VERIFICATION_NOT_MODULE_ACCEPTANCE",
+  "baseline": "8f24ddbec657302ae5cfe83048e3374ea0cca097",
+  "commands": [
+    "SelectCombatStance",
+    "Dodge",
+    "Disengage",
+    "StandFromProne",
+    "DropProne",
+    "EncounterDash",
+    "EndRegularTurn",
+    "EndFixedEncounter"
+  ],
+  "currentBuildCasesPassed": 18,
+  "currentSourceCount": 504,
+  "actualExitCodes": {
+    "build": 0,
+    "focused": 0,
+    "package": 0
+  },
+  "files": [
+    {
+      "path": "build.json",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/run-20261130T171100498Z-74ec6541/results.json",
+      "sha256": "33d02bbe525e3d475663ca6f3bf8f985160be2ed8c8aab2dab2674de1ee5db42"
+    },
+    {
+      "path": "focused.json",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/focused/results.json",
+      "sha256": "c8b9b5129134ce99ad18b8b1d1c20eddf9bf5ebdc02d11ccfda497e13f57fbed"
+    },
+    {
+      "path": "package.json",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/static-20261130T171158671Z-92bd036a/results.json",
+      "sha256": "507a89c459e3070995998eba49f764376372b23c2f1f2cd6bc44ddfd351c516a"
+    },
+    {
+      "path": "review.json",
+      "original": "engine/artifacts/admitted-command-surface/reviews/basic-tactical-assessment-review-01.json",
+      "sha256": "8ce87a628c76f23a863ad3255a6bd69b7642af3a881769ccf717bba874b4ef3e"
+    },
+    {
+      "path": "named-cases.json",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/named-cases.json",
+      "sha256": "d8e22a16961e40b678f1f4f29fea3c2078296a48424eee4a076d44168f596fdf"
+    },
+    {
+      "path": "extracted-origins.json",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/extracted-origins.json",
+      "sha256": "d34269fc81365dfd6a5b636d79092c783f21481c27162f57533d4e2c401736f1"
+    },
+    {
+      "path": "calendar-extracted-origins.json",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/calendar-extracted-origins.json",
+      "sha256": "09b537ba5347bfdbc35c97396d4f0e8b8c33680dc6b3230fe762185577459377"
+    },
+    {
+      "path": "verified-current-origins.json",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/verified-current-origins.json",
+      "sha256": "2473a9b87373ddf59e7318b20b5b6c82d8b1342e3276b7b69136ab67cd33fc05"
+    },
+    {
+      "path": "public-basic-tactical.ddsave",
+      "original": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/run-20261130T171100498Z-74ec6541/saves/public-basic-tactical.ddsave",
+      "sha256": "8c804cc90ae185126b9815f2c134c66f10f1daa0efbb79adfb38b533023b6d3e"
+    }
+  ],
+  "assemblies": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/run-20261130T171100498Z-74ec6541/Decennium.Foundation.Core.dll",
+      "sha256": "61ba621df5a9bf25532ef3bd6ff6ab5a4079d37a7d1d0a5bcadaf9e7a84db1e6"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/run-20261130T171100498Z-74ec6541/Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "19246c76d90c20937f14f9acd65347b7689faadd5a2e7bdd1a2a5960d67d1d22"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/run-20261130T171100498Z-74ec6541/Decennium.Foundation.LabModel.dll",
+      "sha256": "8c00828f32b1b5d650b59dc8c17b9623452a75231c6adc1ae55b2abeadfcb50b"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/basic-tactical-assessment/run-20261130T171100498Z-74ec6541/Decennium.Foundation.Persistence.dll",
+      "sha256": "0b5e9a855ec82f76af5bf2114267ed9d54042f1b832be29ee8e1e8e9c50f15bf"
+    }
+  ],
+  "limits": [
+    "Initial eligibility only; CommitFeasibility remains null. Later movement consequences, calendar transitions, trigger normalization, payment tail and candidate validation are not predicted.",
+    "Public stance and end-turn reads execute through genuine exploration entry, actual seat authority, save/restore continuation and historical retry/revocation. Other tactical kinds use existing native public Simulation commands; public seat/operator expansion is not claimed.",
+    "Seventeen additional focused cases cover actual shared costs, Dodge attack disadvantage/expiry, sparse calendar, resolved exit/three-layer gameplay, KO continuation, standalone posture/condition compatibility and Ready reaction flow. This is not final integrated qualification.",
+    "All504 source hashes agree across current files and build/focused reports. No runtime tests were run by the independent static reviewer.",
+    "Other tactical attacks/movement, pending responses and operator routes; immediate feasibility; rich public facts/descriptions/discovery/results/console; full regression/five-path qualification and final acceptance remain open. No new fixture, schema, rule, authority, successor or Unity integration."
+  ],
+  "reproduce": [
+    "pwsh -NoProfile -File engine/tools/Test-Foundation.ps1 -ResultsRoot <new-directory> -CaseName int05_public_stance_end_restore_and_authorized_retry",
+    "pwsh -NoProfile -File docs/unity/evidence/2026-11-23-int05-admitted-command-surface/support/Run-AssessmentCheckpoint.ps1 -AssemblyRoot <compiled-run> -ResultsDirectory <new-directory> -NamedCasesFile docs/unity/evidence/2026-11-23-int05-admitted-command-surface/basic-tactical-assessment/named-cases.json",
+    "pwsh -NoProfile -File engine/tools/Validate-Package.ps1 -ResultsRoot <new-directory>"
+  ]
+}
