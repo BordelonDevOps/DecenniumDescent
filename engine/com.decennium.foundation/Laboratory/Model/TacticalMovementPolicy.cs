@@ -335,6 +335,15 @@ namespace Decennium.Foundation.Laboratory
             return AssessMeleeAttackConstraintV1(s,OpportunityAttackCommand(c,move),out _)
                 ??SoldierTacticalFeatures.AttackAuditCapacityConstraintV1(s);
         }
+        // Called only after the full shared initial route has succeeded. Native execution
+        // advances ResponseIndex and spends Reaction before this Attack prefix; neither
+        // field is read by these predicates. Do not invoke a resolver or spend either here.
+        internal NativeCommandConstraintV1 OpportunityCommitPrefixConstraintV1(Snapshot s,Command c)
+        {
+            var move=PendingMove(s);
+            if(c.Kind!=CommandKind.RespondOpportunityAttack||c.Combat?.Choice!=true||move==null)return null;
+            return AssessMeleeAttackConstraintV1(s,OpportunityAttackCommand(c,move),out _);
+        }
         private string ResolveTacticalChoice(Snapshot s, Command c, bool assessTactical)
         {
             var move=PendingMove(s);var r=c.Combat;

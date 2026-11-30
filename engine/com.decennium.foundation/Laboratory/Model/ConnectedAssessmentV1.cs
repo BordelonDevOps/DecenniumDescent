@@ -6,6 +6,33 @@ namespace Decennium.Foundation.Laboratory
 {
     public sealed partial class ConnectedExpeditionSession
     {
+        private static ExpeditionDiagnosticStageV1? PublicAssessmentStageV1(NativeAssessmentEnforcementStageV1? stage)
+        {
+            switch(stage) {
+                case NativeAssessmentEnforcementStageV1.CorePreflight:return ExpeditionDiagnosticStageV1.CorePreflight;
+                case NativeAssessmentEnforcementStageV1.NativeEligibility:return ExpeditionDiagnosticStageV1.NativeEligibility;
+                case NativeAssessmentEnforcementStageV1.NativeContinuation:return ExpeditionDiagnosticStageV1.NativeContinuation;
+                case NativeAssessmentEnforcementStageV1.CommitValidation:return ExpeditionDiagnosticStageV1.CommitValidation;
+                default:return null;
+            }
+        }
+
+        private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Command command,
+            NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
+        {
+            // Accepted exact origin: PUBLIC_DENIAL_VOCABULARY_PROPOSAL /nativeMappings/234.
+            // OWN_ACTOR and OWN_ITEMS use the established owned-club view predicate.
+            if(constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+                &&constraint.SourceLine==253&&constraint.NativeCode=="ClubNotHeld") {
+                string weapon=command.Combat?.WeaponId;
+                bool own=grant.Controls(command.Actor) && (weapon=="" || state.Clubs.Any(x=>x.Id==weapon
+                    &&grant.MayUseInventory(x.OwnerId)&&grant.Controls(x.CustodianId)));
+                code=own?ExpeditionConstraintCodeV1.EquipmentRequired:ExpeditionConstraintCodeV1.RequestUnavailable;
+                return true;
+            }
+            return AssessmentDiagnosticBindingsV1.TryGet(constraint,out code);
+        }
+
         public ExpeditionAssessmentV1 AssessCommandV1(ExpeditionSeat seat, Command command,
             long expectedObservationRevision)
         {
@@ -59,10 +86,9 @@ namespace Decennium.Foundation.Laboratory
                             eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
-                    if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code))return ProjectionFailure();
+                    if(!TryProjectAssessmentConstraintV1(current,grant,command,native.Constraint,out var code))return ProjectionFailure();
                     var stage=code==ExpeditionConstraintCodeV1.RequestUnavailable
-                        ?(ExpeditionDiagnosticStageV1?)null:native.Status==NativeAssessmentStatusV1.Rejected
-                            ?ExpeditionDiagnosticStageV1.CorePreflight:ExpeditionDiagnosticStageV1.NativeEligibility;
+                        ?(ExpeditionDiagnosticStageV1?)null:PublicAssessmentStageV1(native.NativeEnforcementStage);
                     return Respond(code==ExpeditionConstraintCodeV1.AuthorityUnavailable
                         ?ExpeditionAssessmentDispositionV1.NotAuthorized:ExpeditionAssessmentDispositionV1.Unavailable,
                         code,stage,native.InitialEligibility,native.CommitFeasibility);

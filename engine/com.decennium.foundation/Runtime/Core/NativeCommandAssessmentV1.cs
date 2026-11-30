@@ -18,6 +18,9 @@ namespace Decennium.Foundation
         }
     }
 
+    public enum NativeAssessmentEnforcementStageV1
+    { CorePreflight, NativeEligibility, NativeContinuation, CommitValidation }
+
     public enum NativeAssessmentStatusV1
     {
         Available, Unavailable, AlreadyCommitted, Rejected, Unsupported,
@@ -36,15 +39,18 @@ namespace Decennium.Foundation
         public bool? InitialEligibility { get; }
         public bool? CommitFeasibility { get; }
         public NativeCommandConstraintV1 Constraint { get; }
+        public NativeAssessmentEnforcementStageV1? NativeEnforcementStage { get; }
         public IReadOnlyList<int> ProhibitedCallAttempts { get; }
 
         public static NativeCommandAssessmentV1 VerificationUnavailableAt(long revision)
             => new NativeCommandAssessmentV1(NativeAssessmentStatusV1.VerificationUnavailable, revision);
 
         public NativeCommandAssessmentV1(long revision, bool initialEligibility, bool? commitFeasibility,
-            NativeCommandConstraintV1 constraint = null)
+            NativeCommandConstraintV1 constraint = null,
+            NativeAssessmentEnforcementStageV1? enforcementStage = null)
             : this(initialEligibility && commitFeasibility != false ? NativeAssessmentStatusV1.Available
-                : NativeAssessmentStatusV1.Unavailable, revision, constraint, null, initialEligibility, commitFeasibility)
+                : NativeAssessmentStatusV1.Unavailable, revision, constraint, null, initialEligibility, commitFeasibility,
+                enforcementStage: enforcementStage)
         {
             if (Admissible && constraint != null || !Admissible && constraint == null)
                 throw new ArgumentException("Native eligibility and its constraint disagree.");
@@ -52,18 +58,22 @@ namespace Decennium.Foundation
 
         internal NativeCommandAssessmentV1(NativeAssessmentStatusV1 status, long revision,
             NativeCommandConstraintV1 constraint = null, long? matchingReceiptRevision = null,
-            bool? initialEligibility = null, bool? commitFeasibility = null, int[] attempts = null)
+            bool? initialEligibility = null, bool? commitFeasibility = null, int[] attempts = null,
+            NativeAssessmentEnforcementStageV1? enforcementStage = null)
         {
             if (revision < 0) throw new ArgumentOutOfRangeException(nameof(revision));
             Status = status; ObservedRevision = revision; Constraint = constraint;
             MatchingReceiptRevision = matchingReceiptRevision; InitialEligibility = initialEligibility;
             CommitFeasibility = commitFeasibility;
+            NativeEnforcementStage = constraint == null ? null : enforcementStage
+                ?? (status == NativeAssessmentStatusV1.Rejected ? NativeAssessmentEnforcementStageV1.CorePreflight
+                    : NativeAssessmentEnforcementStageV1.NativeEligibility);
             ProhibitedCallAttempts = Array.AsReadOnly((int[])(attempts ?? new int[NativeReadInspectionV1.OperationCount]).Clone());
         }
 
         internal NativeCommandAssessmentV1 WithAudit(int[] attempts)
             => new NativeCommandAssessmentV1(Status, ObservedRevision, Constraint, MatchingReceiptRevision,
-                InitialEligibility, CommitFeasibility, attempts);
+                InitialEligibility, CommitFeasibility, attempts, NativeEnforcementStage);
     }
 
     public interface ICommandAssessmentFactsPolicyV1

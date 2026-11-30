@@ -21,6 +21,61 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_opportunity_commit_prefix_keeps_initial_and_later_stages",()=> {
+                var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
+                for(int i=0;i<3;i++) {
+                    var revision=CastingSimulation(session).Capture().Revision;
+                    Require(session.Submit(ExpeditionSeat.Player,new Command("feasible-approach-"+i,hero,revision,
+                        CommandKind.BeginWorldStep,"walk",x:1)).Response==ExpeditionResponse.Committed,"World approach failed.");
+                    if(i<2)Require(session.SubmitSessionCommand(new Command("feasible-time-"+i,hero,revision+1,
+                        CommandKind.AdvanceClock,x:2,y:1)).Response==ExpeditionResponse.Committed,"World travel failed.");
+                }
+                var state=CastingSimulation(session).Capture();string actor=state.Encounter.CurrentActor,turn=state.Encounter.CurrentTurnId;
+                Require(session.Submit(ExpeditionSeat.FirstOpponent,new Command("feasible-stance",actor,state.Revision,
+                    CommandKind.SelectCombatStance,combat:new CombatRequest(turn,stance:(int)CombatStance.Aggressive)))
+                    .Response==ExpeditionResponse.Committed,"Enemy stance failed.");
+                foreach(int x in new[]{3,4})Require(session.Submit(ExpeditionSeat.FirstOpponent,new Command("feasible-step-"+x,
+                    actor,CastingSimulation(session).Capture().Revision,CommandKind.TacticalStep,turn,x:x))
+                    .Response==ExpeditionResponse.Committed,"Enemy departure failed.");
+                state=CastingSimulation(session).Capture();var pending=TestOnlyClubAttackPolicy.PendingMove(state);
+                Require(pending!=null&&pending.Reactors[pending.ResponseIndex]==hero,"Actual departure did not produce hero OA.");
+                var bad=new Command("feasible-no-weapon",hero,state.Revision,CommandKind.RespondOpportunityAttack,pending.Id,
+                    combat:new CombatRequest(turn,choice:true));
+                var good=new Command("feasible-own-weapon",hero,state.Revision,CommandKind.RespondOpportunityAttack,pending.Id,
+                    combat:new CombatRequest(turn,TestOnlyClubAttackPolicy.ActorClub,choice:true));
+                string path=Path.Combine(directory,"feasibility-pending-opportunity.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                foreach(var current in new[]{session,restored}) {
+                    var sim=CastingSimulation(current);var before=Bytes(sim);
+                    for(int i=0;i<3;i++) {
+                        var read=current.AssessCommandV1(ExpeditionSeat.Player,bad,state.Revision);
+                        Require(!read.Admissible&&read.InitialEligibility==true&&read.CommitFeasibility==false
+                            &&read.Diagnostic?.Code==ExpeditionConstraintCodeV1.EquipmentRequired
+                            &&read.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeContinuation,
+                            "Public OA assessment conflated initial eligibility with later equipment feasibility.");
+                        var native=sim.AssessCommandFactsV1(CastingAuthority(),bad,state.Revision);
+                        Require(native.ProhibitedCallAttempts.All(x=>x==0)&&native.Constraint.SourceLine==253
+                            &&native.NativeEnforcementStage==NativeAssessmentEnforcementStageV1.NativeContinuation,
+                            "OA prefix read lost its guard origin/stage or invoked execution.");
+                        Require(before.SequenceEqual(Bytes(sim)),"OA read spent Reaction, advanced response, rolled or changed state.");
+                    }
+                    RejectUnchanged(sim,CastingAuthority(),bad,"ClubNotHeld");
+                    var goodRead=current.AssessCommandV1(ExpeditionSeat.Player,good,state.Revision);
+                    Require(goodRead.Admissible&&goodRead.InitialEligibility==true&&goodRead.CommitFeasibility==null,
+                        "Successful prefix falsely promised complete commit feasibility.");
+                    Require(current.Submit(ExpeditionSeat.Player,good).Response==ExpeditionResponse.Committed,
+                        "Actual feasible-prefix OA did not execute.");
+                    var after=Bytes(sim);var retry=current.AssessCommandV1(ExpeditionSeat.Player,good,sim.Capture().Revision);
+                    Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                        &&retry.InitialEligibility==null&&retry.CommitFeasibility==null
+                        &&current.Submit(ExpeditionSeat.Player,good).Response==ExpeditionResponse.Duplicate
+                        &&after.SequenceEqual(Bytes(sim)),"Exact retry repeated attack or fresh eligibility.");
+                }
+                var final=CastingSimulation(session).Capture();
+                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored)))
+                    &&final.MeleeAttacks.Last().Opportunity&&!final.WorldIntervals.Single(x=>x.ActorId==hero).ReactionAvailable
+                    &&final.RuleClock==state.RuleClock,"Saved OA continuation changed Reaction cost, clock or deterministic identity.");
+            });
             cases.Add("int05_clock_assessment_fractional_work_movement_restore_and_retry",()=> {
                 var policy=ConnectedPolicy();var sim=World(policy);var host=TestOnlySharedWorldPolicy.Host();
                 FarmWork(sim,CommandKind.PlantCrop);WorldStep(sim,1,0);var before=sim.Capture();
@@ -87,7 +142,12 @@ namespace Decennium.Foundation.Tests
                 // Native attack equipment rejection follows response-index and Reaction writes on
                 // the candidate. Initial eligibility must not silently absorb that later stage.
                 var badWeapon=Opportunity(sim,true,"not-held.club");
-                AssertNativeInitialAssessmentV1(sim,badWeapon,host);RejectUnchanged(sim,host,badWeapon,"ClubNotHeld");
+                var infeasible=sim.AssessCommandFactsV1(host,badWeapon,pending.Revision);
+                Require(infeasible.Status==NativeAssessmentStatusV1.Unavailable&&infeasible.InitialEligibility==true
+                    &&infeasible.CommitFeasibility==false&&infeasible.Constraint?.NativeCode=="ClubNotHeld"
+                    &&infeasible.NativeEnforcementStage==NativeAssessmentEnforcementStageV1.NativeContinuation
+                    &&infeasible.ProhibitedCallAttempts.All(x=>x==0),"Later OA equipment check lost its feasibility stage.");
+                RejectUnchanged(sim,host,badWeapon,"ClubNotHeld");
                 Require(Bytes(sim).SequenceEqual(new SnapshotCodec().Encode(pending)),"Later rejected OA changed its pending state.");
                 var response=Opportunity(sim,false);var store=new FileSaveStore();
                 string path=Path.Combine(directory,"reaction-assessment-opportunity.ddsave");store.Save(path,pending);
@@ -817,7 +877,8 @@ namespace Decennium.Foundation.Tests
                 // Projection-level paired carriers, not proof of reachable hidden gameplay states.
                 var diagnosticConstructor=typeof(ExpeditionDiagnosticV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single();
                 var assessmentConstructor=typeof(ExpeditionAssessmentV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single();
-                foreach(var stage in new[]{ExpeditionDiagnosticStageV1.CorePreflight,ExpeditionDiagnosticStageV1.NativeEligibility})
+                foreach(var stage in new[]{ExpeditionDiagnosticStageV1.CorePreflight,ExpeditionDiagnosticStageV1.NativeEligibility,
+                    ExpeditionDiagnosticStageV1.NativeContinuation,ExpeditionDiagnosticStageV1.CommitValidation})
                 foreach(bool? eligible in new bool?[]{null,false,true})
                 foreach(bool? feasible in new bool?[]{null,false,true}) {
                     var diagnostic=(ExpeditionDiagnosticV1)diagnosticConstructor.Invoke(new object[]{ExpeditionConstraintCodeV1.RequestUnavailable,stage});

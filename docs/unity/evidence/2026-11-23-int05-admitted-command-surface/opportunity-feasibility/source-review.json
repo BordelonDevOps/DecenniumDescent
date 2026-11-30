@@ -1,0 +1,188 @@
+{
+  "review": "INT05 ordinary opportunity-attack immediate feasibility source review",
+  "reviewer": "audit_management",
+  "createdUtc": "2026-11-30T18:52:10.679510+00:00",
+  "baseline": "a7f7c4cd734a98d8490ffdcee5b6ec2502eff402",
+  "originalGuardAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": "Read-only source analysis before candidate implementation; not review of a future patch. No runtime edits, compilation, tests, gameplay, replay or module acceptance.",
+  "findings": [],
+  "safeScope": {
+    "preconditions": "Complete owning Core/global/calendar/body initial route must pass; RespondOpportunityAttack must be ordinary unwarded accepted Choice=true with the actual pending move. Do not apply to decline, Press, KO, Sanctuary response or Ready.",
+    "helper": "AssessMeleeAttackConstraintV1(state, OpportunityAttackCommand(response, pendingMove), out _)",
+    "nativeStage": "After native response-index advancement and Reaction spending; Attack deterministic prefix before modifier calculation, attack audit capture, rolls and damage.",
+    "originalCoordinates": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+        "lines": [
+          288,
+          289,
+          290,
+          291,
+          292,
+          293,
+          295,
+          297,
+          298,
+          299
+        ]
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+        "lines": [
+          239,
+          241,
+          242,
+          243,
+          246,
+          248,
+          249,
+          250,
+          253,
+          255,
+          256,
+          258,
+          259,
+          260,
+          261,
+          262
+        ]
+      }
+    ],
+    "resultSemantics": "A definite prefix failure can retain InitialEligibility=true and set CommitFeasibility=false with precise later-stage constraint. Prefix success leaves CommitFeasibility=null. No execution outcome is claimed."
+  },
+  "writeIndependence": [
+    {
+      "write": "SetMove(move.Progress(ResponseIndex+1, Status))",
+      "proof": "The initial controller guard establishes ResponseIndex<Reactors.Count. A validated pending move retains resolved=0 and cost=0, same status/identity/coordinates/reactors. Prefix dependencies do not read response index. No movement position is applied at this point."
+    },
+    {
+      "write": "ReactionClock.Spend then SetTactical",
+      "proof": "EligibleOpportunity establishes ReactionAvailable; constructor arguments come from validated tactical record, default surprisePending=false and Spend prohibited=false. SetTactical changes only ReactionAvailable while preserving LastRegularStart/MobileFeet/PressConsumed/DisengageTurn. Shared WorldIntervals.WithReaction preserves every other interval field."
+    },
+    {
+      "reads": "PhysicalAttackConstraintV1",
+      "proof": "Reads life/condition awareness and immobility, not tactical Reaction or pending response index. Strict current condition projection is required; do not reconstruct a ledger."
+    },
+    {
+      "reads": "Creature source, held Club, target life, condition history capacity",
+      "proof": "Read Ferry/source identity/suppression, Clubs/HeldItems, Lives and current condition journals/projection. Neither candidate write modifies those inputs."
+    },
+    {
+      "reads": "Observation location/line, actor geometry, spell-save capacity",
+      "proof": "Read current observation profiles/events, physical positions, spell effects and saves. No response-index/Reaction dependency appears in these helpers. Shared interval movement/action fields are unchanged."
+    }
+  ],
+  "preservedGuardOrder": [
+    "PhysicalAttack",
+    "Attack request shape",
+    "Melee history capacity (native equality==128)",
+    "Ferry typed-damage capacity",
+    "Creature source and weapon/source restrictions",
+    "Unarmed request",
+    "Club held/profile/custody",
+    "Living target",
+    "Condition history capacity",
+    "Known target location",
+    "Line of effect",
+    "Five-foot reach",
+    "SpellDamageCapacity"
+  ],
+  "remainingConstraints": [
+    {
+      "kind": "later deterministic but outside this increment",
+      "detail": "AttackAuditCapacity is authoritative inside CaptureAndConsume after modifier/AC construction. Defer rather than bypass earlier arithmetic/throwing paths or report an unsupported native first-failure prediction."
+    },
+    {
+      "kind": "outcome dependent",
+      "detail": "Hit, critical, rolled damage, knockout branch, ContinuationCapacityReached (only if pending knockout and receipt count>=511), life/condition/concentration settlement and Press arming remain native execution."
+    },
+    {
+      "kind": "continuation and final state",
+      "detail": "AdvanceTacticalFlow after attack/decline can progress subsequent reactors, finish/interupt movement and handle Press; shared post-resolution tails and global candidate validation remain unproved. No positive complete-feasibility claim follows from this prefix."
+    }
+  ],
+  "disclosure": "Only trusted constraint identity is established by this source proof. Public mapping must retain each exact origin predicate. ClubNotHeld requires registered OWN_ACTOR+OWN_ITEMS rights; do not disclose hidden target/source/count facts through an unregistered diagnostic. Missing public origin mapping remains projection unavailable, not a generic code waiver.",
+  "compatibility": "Native ResolveTacticalChoice/Attack enforcement and rollback stages must remain unchanged. Do not rerun EligibleOpportunity against a virtually spent Reaction, add regular action/stance guards to OA, or use Query/Resolve/candidate mutation for feasibility.",
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "baselineSha256": "6096d09d4bbb0fb6096815e4b264770e6b7c18616ef91b868d60679aad6815d0",
+      "currentMatchesBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "baselineSha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "baselineSha256": "849b56d4c361f58eea4a73ebf1ffd3ee145b1edf3e7565f0501dea2faa0b17e6",
+      "currentMatchesBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "baselineSha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs",
+      "baselineSha256": "e384e039d063589531a418fd15b8a531afc8674ddfc1e53fe85fd176a39798e3",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellEffects.cs",
+      "baselineSha256": "0958cd6cb17d6a89afe9043afabbad18840130c98ff1d330d1acee97b9c23823",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+      "baselineSha256": "f4200bdd41ea3f3067fffbc90b5c0df17af72b392f2531e03af899c421ca273b",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "baselineSha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "baselineSha256": "0ba90d2a4f3d13c8ed7730fece34791d1b605c8009ab866f7805b2cc95c303a5",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ActorLifeRules.cs",
+      "baselineSha256": "c0f99c73ad1c3580be4734168fcb475a08c8513077da76d03bd3fd08e95b7f98",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PlaytestCombatBudgets.cs",
+      "baselineSha256": "cc29179f08204b6631a03f5097accef1b56d198d929fd7b2418847462e913f2a",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "baselineSha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/TacticalMovementRecords.cs",
+      "baselineSha256": "5c8f02df3e9e513ca4c6707838a2430edb947a0dc1c25685b89bfa8db5835b69",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorldScheduleRecord.cs",
+      "baselineSha256": "a2cb9acde071a683ca31655f750864fe7135216c4fbbe1a10cd3169e4d07ce4b",
+      "currentMatchesBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "baselineSha256": "f78879d0492e0a83786c60be3660e0fa3eeea08cbd423bac4f284f38c37544ff",
+      "currentMatchesBaseline": false
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "baselineSha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8",
+      "currentMatchesBaseline": true
+    }
+  ]
+}

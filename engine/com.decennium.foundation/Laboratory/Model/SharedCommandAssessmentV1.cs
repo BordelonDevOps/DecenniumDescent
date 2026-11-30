@@ -97,7 +97,7 @@ namespace Decennium.Foundation.Laboratory
             if(IsRegularMeleeKindV1(command.Kind))
                 return InitialAssessmentV1(current,failure??MeleeInitialConstraintV1(current,command));
             if(IsReactionAssessmentKindV1(command.Kind))
-                return InitialAssessmentV1(current,failure??ReactionInitialConstraintV1(current,command));
+                return ReactionAssessmentV1(current,command,failure??ReactionInitialConstraintV1(current,command));
             failure = failure ?? GuidanceChoiceConstraintV1(current, command)
                 ?? SpellCastingProfile.PhysicalConstraintV1(current, command)
                 ?? SelectedInitialConstraintV1(current, command, passage);
@@ -457,6 +457,22 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 OpportunitySanctuaryPreflightConstraintV1(Snapshot s,Command c, SanctuaryAdmissionRecord completingSanctuary = null)
             =>WorldOpeningConstraintV1(s,c)??ActiveLongRestInterruptionV1(s,c)??ReactionUnwardedConstraintV1(s,c,true,completingSanctuary);
+
+        private NativeCommandAssessmentV1 ReactionAssessmentV1(Snapshot s,Command c,NativeCommandConstraintV1 initialFailure)
+        {
+            if(initialFailure!=null)return InitialAssessmentV1(s,initialFailure);
+            // A Sanctuary save/continuation may precede Attack. Its successful initial
+            // preflight does not establish which continuation will actually execute.
+            if(c.Kind==CommandKind.RespondOpportunityAttack && c.Combat?.Choice==true
+                && SanctuaryOn(s,SanctuaryAttackTarget(s,c))==null) {
+                var later=bodies.OpportunityCommitPrefixConstraintV1(s,c);
+                if(later!=null)return new NativeCommandAssessmentV1(s.Revision,true,false,later,
+                    NativeAssessmentEnforcementStageV1.NativeContinuation);
+            }
+            // Audit arithmetic, effects, settlement and candidate validation remain
+            // unassessed. A successful deterministic prefix is not a commit guarantee.
+            return InitialAssessmentV1(s,null);
+        }
 
         private NativeCommandConstraintV1 ReactionInitialConstraintV1(Snapshot s,Command c)
         {
