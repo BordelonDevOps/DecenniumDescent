@@ -24,7 +24,7 @@ namespace Decennium.Foundation.Tests
             Require(actor.X==1&&actor.Y==1,"The authored cache approach did not reach its adjacent interaction point.");
         }
         private static void SupplyCommit(Simulation s,Command c)
-        {if(IsAdmittedPhysicalInventoryKindV1(c.Kind))AssertNativeInitialAssessmentV1(s,c,TestOnlySharedWorldPolicy.Host());var result=s.Execute(TestOnlySharedWorldPolicy.Host(),c);Require(result.Outcome==Outcome.Committed,c.Kind+" x="+c.X+" y="+c.Y+" target="+c.Target+" rev="+c.ExpectedRevision+": "+result.Code);}
+        {if(IsAdmittedPhysicalInventoryKindV1(c.Kind) || c.Kind==CommandKind.Interact)AssertNativeInitialAssessmentV1(s,c,TestOnlySharedWorldPolicy.Host());var result=s.Execute(TestOnlySharedWorldPolicy.Host(),c);Require(result.Outcome==Outcome.Committed,c.Kind+" x="+c.X+" y="+c.Y+" target="+c.Target+" rev="+c.ExpectedRevision+": "+result.Code);}
         private static uint FailedThenSuccessSeed()
         {
             for(uint seed=1;seed<100000;seed++) {

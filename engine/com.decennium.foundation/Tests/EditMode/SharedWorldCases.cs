@@ -12,6 +12,7 @@ namespace Decennium.Foundation.Tests
         private static Simulation World(TestOnlySharedWorldPolicy p = null) { p = p ?? new TestOnlySharedWorldPolicy(); return new Simulation(p, p.Initial(), ExecutionProfile.Laboratory); }
         private static void WorldCommit(Simulation s, Command c) {
             if (IsAdmittedFormulaKindV1(c.Kind) || IsAdmittedManufacturingKindV1(c.Kind) || IsAdmittedPortableKindV1(c.Kind) || IsAdmittedPhysicalInventoryKindV1(c.Kind)
+                || c.Kind==CommandKind.Interact && (c.Target==SupplyCacheFixture.CacheId || c.Target==SharedFishingTrapFixture.TrapId)
                 || c.Kind==CommandKind.BeginWorldStep || c.Kind==CommandKind.SuspendWorldStep || c.Kind==CommandKind.ResumeWorldStep)
                 AssertNativeInitialAssessmentV1(s,c,TestOnlySharedWorldPolicy.Host());
             var result = s.Execute(TestOnlySharedWorldPolicy.Host(), c);

@@ -24,7 +24,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.AcceptNextCharter || kind == CommandKind.StartCharterAttempt
                 || kind == CommandKind.ObserveCharterApproach
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
-                || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake
+                || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
                 || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
@@ -53,6 +53,8 @@ namespace Decennium.Foundation.Laboratory
                 return NativeCommandAssessmentV1.VerificationUnavailableAt(current.Revision);
             if (!((ICommandAssessmentFactsPolicyV1)this).SupportsAssessment(command.Kind))
                 throw new InvalidOperationException("Native assessment extraction is incomplete for this operation.");
+            if(command.Kind==CommandKind.Interact && !IsSupplyCacheCommand(command) && !IsFishingTrapCommand(command))
+                return NativeCommandAssessmentV1.VerificationUnavailableAt(current.Revision);
             var failure = WorldOpeningConstraintV1(current, command);
             // Native long-rest requests return before the active-rest interruption gate,
             // Sanctuary, Guidance and physical checks. Preserve this early branch exactly.
@@ -125,6 +127,12 @@ namespace Decennium.Foundation.Laboratory
                     return BeforeWorkBranchConstraintV1(current,command)
                         ?? HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(current,command)
                         ?? AssessPortableEquipmentConstraintV1(current,command,out _);
+                case CommandKind.Interact:
+                    if(IsFishingTrapCommand(command))return BeforeWorkBranchConstraintV1(current,command)
+                        ?? AssessFishingTrapInteractionConstraintV1(current,command,out _);
+                    if(IsSupplyCacheCommand(command))return BeforeWorkBranchConstraintV1(current,command)
+                        ?? AssessSupplyCacheConstraintV1(current,command,out _,out _,out _);
+                    return null; // Other native interaction families remain explicitly unavailable above.
                 case CommandKind.HandleInventory:
                 case CommandKind.PortionInventory:
                 case CommandKind.HandleVessel:

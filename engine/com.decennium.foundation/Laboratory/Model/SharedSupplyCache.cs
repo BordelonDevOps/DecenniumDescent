@@ -112,58 +112,62 @@ namespace Decennium.Foundation.Laboratory
         }
         private string AssessSupplyCacheCommand(Snapshot s,Command c,out SupplyCacheRecord cache,
             out SupplyCacheUnlockMethod method,out SupplyCacheEquipmentRecord equipment)
+            =>AssessSupplyCacheConstraintV1(s,c,out cache,out method,out equipment)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessSupplyCacheConstraintV1(Snapshot s,Command c,out SupplyCacheRecord cache,
+            out SupplyCacheUnlockMethod method,out SupplyCacheEquipmentRecord equipment)
         {
             cache=null;method=default(SupplyCacheUnlockMethod);equipment=null;
-            if(c.Inventory!=null||c.Combat!=null||c.Target!=SupplyCacheFixture.CacheId||c.Y!=0)return "InvalidSupplyCacheInteraction";
-            cache=Cache(s,c.Target);if(cache==null)return "UnknownSupplyCache";
-            if(SupplyCacheRules.Buried(s,cache.Id))return "SupplyCacheBuried";
+            if(c.Inventory!=null||c.Combat!=null||c.Target!=SupplyCacheFixture.CacheId||c.Y!=0)return new NativeCommandConstraintV1("InvalidSupplyCacheInteraction", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 117);
+            cache=Cache(s,c.Target);if(cache==null)return new NativeCommandConstraintV1("UnknownSupplyCache", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 118);
+            if(SupplyCacheRules.Buried(s,cache.Id))return new NativeCommandConstraintV1("SupplyCacheBuried", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 119);
             string cacheId=cache.Id;
-            if(c.Actor!=cache.OwnerId)return "NoSupplyCachePermission";
-            if(!NearCache(s,c.Actor,cache))return "SupplyCacheOutOfReach";
-            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return "TraversalRequiresStationaryInteraction";
+            if(c.Actor!=cache.OwnerId)return new NativeCommandConstraintV1("NoSupplyCachePermission", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 121);
+            if(!NearCache(s,c.Actor,cache))return new NativeCommandConstraintV1("SupplyCacheOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 122);
+            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return new NativeCommandConstraintV1("TraversalRequiresStationaryInteraction", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 123);
             var operation=(SupplyCacheInteraction)c.X;
-            if(!Enum.IsDefined(typeof(SupplyCacheInteraction),operation))return "InvalidSupplyCacheInteraction";
+            if(!Enum.IsDefined(typeof(SupplyCacheInteraction),operation))return new NativeCommandConstraintV1("InvalidSupplyCacheInteraction", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 125);
             if(operation==SupplyCacheInteraction.Interrupt) {
                 var pending=s.SupplyCacheAttempts.SingleOrDefault(x=>x.Status==SupplyCacheAttemptStatus.Working&&x.CacheId==cacheId&&x.ActorId==c.Actor);
-                return pending==null?"NoActiveSupplyCacheAttempt":null;
+                return pending==null?new NativeCommandConstraintV1("NoActiveSupplyCacheAttempt", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 128):null;
             }
-            if(s.SupplyCacheAttempts.Any(x=>x.Status==SupplyCacheAttemptStatus.Working&&x.CacheId==cacheId))return "SupplyCacheBusy";
-            if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
-            if(!CapableWorker(s,c.Actor))return "WorkerCannotPerformTask";
-            if(AvailableHands(s,c.Actor)<1)return "HandlingHandRequired";
+            if(s.SupplyCacheAttempts.Any(x=>x.Status==SupplyCacheAttemptStatus.Working&&x.CacheId==cacheId))return new NativeCommandConstraintV1("SupplyCacheBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 130);
+            if(OrdinaryInventory.Busy(s,c.Actor))return new NativeCommandConstraintV1("WorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 131);
+            if(!CapableWorker(s,c.Actor))return new NativeCommandConstraintV1("WorkerCannotPerformTask", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 132);
+            if(AvailableHands(s,c.Actor)<1)return new NativeCommandConstraintV1("HandlingHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 133);
             if(operation==SupplyCacheInteraction.Open) {
-                if(cache.Locked)return "SupplyCacheLocked";
-                if(cache.Open)return "SupplyCacheAlreadyOpen";
+                if(cache.Locked)return new NativeCommandConstraintV1("SupplyCacheLocked", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 135);
+                if(cache.Open)return new NativeCommandConstraintV1("SupplyCacheAlreadyOpen", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 136);
                 if(s.InventoryCombat) {
-                    if(s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s))return "TacticalChoicePending";
+                    if(s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 138);
                     var interval=Interval(s,c.Actor);
-                    if(s.InventoryInteractions!=interval.Interactions)return "TacticalInteractionLedgerMismatch";
-                    if(interval.Interactions>=2)return "InteractionBudgetUnavailable";
-                    if(interval.Interactions==1&&interval.ActionSpent)return "ActionAlreadySpent";
-                    if(interval.Interactions==1&&!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
+                    if(s.InventoryInteractions!=interval.Interactions)return new NativeCommandConstraintV1("TacticalInteractionLedgerMismatch", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 140);
+                    if(interval.Interactions>=2)return new NativeCommandConstraintV1("InteractionBudgetUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 141);
+                    if(interval.Interactions==1&&interval.ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 142);
+                    if(interval.Interactions==1&&!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 143);
                     return null;
                 }
                 RuleTime end=s.RuleClock.AddSeconds(1);
-                var condition=NextConditionDeadline(s);if(condition.HasValue&&condition.Value<=end)return "TimedHandlingBoundaryUnsupported";
-                var formula=NextFormulaBoundary(s);if(formula.HasValue&&formula.Value<=end)return "TimedHandlingBoundaryUnsupported";
-                var dying=NextDyingMarker(s);if(dying.HasValue&&dying.Value<=end)return "TimedHandlingBoundaryUnsupported";
-                var remedy=NextRemedyBoundary(s);if(remedy.HasValue&&remedy.Value<=end)return "TimedHandlingBoundaryUnsupported";
-                var repairBoundary=NextRepairBoundary(s);if(repairBoundary.HasValue&&repairBoundary.Value<=end)return "TimedHandlingBoundaryUnsupported";
-                var manufacturingBoundary=NextManufacturingBoundary(s);if(manufacturingBoundary.HasValue&&manufacturingBoundary.Value<=end)return "TimedHandlingBoundaryUnsupported";
+                var condition=NextConditionDeadline(s);if(condition.HasValue&&condition.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 147);
+                var formula=NextFormulaBoundary(s);if(formula.HasValue&&formula.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 148);
+                var dying=NextDyingMarker(s);if(dying.HasValue&&dying.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 149);
+                var remedy=NextRemedyBoundary(s);if(remedy.HasValue&&remedy.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 150);
+                var repairBoundary=NextRepairBoundary(s);if(repairBoundary.HasValue&&repairBoundary.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 151);
+                var manufacturingBoundary=NextManufacturingBoundary(s);if(manufacturingBoundary.HasValue&&manufacturingBoundary.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 152);
                 return null;
             }
-            if(operation!=SupplyCacheInteraction.UnlockWithKey&&operation!=SupplyCacheInteraction.PickWithTools)return "InvalidSupplyCacheInteraction";
-            if(!cache.Locked)return "SupplyCacheAlreadyUnlocked";
+            if(operation!=SupplyCacheInteraction.UnlockWithKey&&operation!=SupplyCacheInteraction.PickWithTools)return new NativeCommandConstraintV1("InvalidSupplyCacheInteraction", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 155);
+            if(!cache.Locked)return new NativeCommandConstraintV1("SupplyCacheAlreadyUnlocked", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 156);
             method=operation==SupplyCacheInteraction.UnlockWithKey?SupplyCacheUnlockMethod.Key:SupplyCacheUnlockMethod.ThievesTools;
-            if(!CredentialAvailable(s,c.Actor,method,out equipment))return method==SupplyCacheUnlockMethod.Key?"PhysicalKeyUnavailable":"ActualThievesToolsRequired";
+            if(!CredentialAvailable(s,c.Actor,method,out equipment))return method==SupplyCacheUnlockMethod.Key?new NativeCommandConstraintV1("PhysicalKeyUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 158):new NativeCommandConstraintV1("ActualThievesToolsRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 158);
             var actionInterval=Interval(s,c.Actor);
-            if(actionInterval.ActionSpent)return "ActionAlreadySpent";
-            if(!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
+            if(actionInterval.ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 160);
+            if(!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 161);
             if(s.InventoryCombat) {
-                if(s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s))return "TacticalChoicePending";
+                if(s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 163);
                 return null;
             }
-            return OrdinaryInventory.Busy(s,c.Actor)?"WorkerBusy":null;
+            return OrdinaryInventory.Busy(s,c.Actor)?new NativeCommandConstraintV1("WorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 166):null;
         }
         private CommandQueryResult QuerySupplyCacheCommand(Snapshot s,Command c)
         {

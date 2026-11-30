@@ -10,8 +10,74 @@ namespace Decennium.Foundation.Tests
 {
     public static partial class FoundationCases
     {
+        private static void AssertPublicInteractionReadV1(ConnectedExpeditionSession session,Command command)
+        {
+            var simulation=CastingSimulation(session);var before=Bytes(simulation);
+            for(int i=0;i<2;i++) {
+                var result=session.AssessCommandV1(ExpeditionSeat.Player,command,simulation.Capture().Revision);
+                Require(result.Admissible && result.InitialEligibility==true && result.CommitFeasibility==null
+                    && before.SequenceEqual(Bytes(simulation)),"Interaction read failed or changed state: "+command.Id+"/"+result.Diagnostic?.Code);
+            }
+        }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_trap_setup_check_retrieval_restore_and_retry",()=> {
+                var session=ConnectedExpeditionSession.StartWithFishingTrap();
+                const string actor=ConnectedExpeditionSession.Companion;
+                Snapshot State()=>CastingSimulation(session).Capture();
+                Command Request(string id,FishingTrapInteraction operation)=>new Command(id,actor,State().Revision,
+                    CommandKind.Interact,SharedFishingTrapFixture.TrapId,(int)operation,
+                    inventory:operation==FishingTrapInteraction.Retrieve
+                        ?new InventoryRequest(default,new SharedFishingTrapFixture().ReceiverIdentity,HandlingKind.Retrieve):null);
+                void Commit(ConnectedExpeditionSession target,Command command) {
+                    AssertPublicInteractionReadV1(target,command);
+                    Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed trap operation failed: "+command.Id);
+                }
+                void Advance(ConnectedExpeditionSession target,string id,int seconds) {
+                    var state=CastingSimulation(target).Capture();
+                    Require(target.SubmitSessionCommand(new Command(id,ConnectedExpeditionSession.Hero,state.Revision,
+                        CommandKind.AdvanceClock,x:seconds,y:1)).Response==ExpeditionResponse.Committed,"Trap time failed: "+id);
+                }
+                Commit(session,Request("public-trap-set",FishingTrapInteraction.Set));
+                Advance(session,"public-trap-first-labor",120);
+                Commit(session,Request("public-trap-pause",FishingTrapInteraction.Pause));
+                Require(State().FishingTrapAttempts.Single().SetupLabor==new RuleTime(120),"Pause lost paid trap setup.");
+                Commit(session,Request("public-trap-resume",FishingTrapInteraction.Resume));
+                Advance(session,"public-trap-finish-setup",180);
+                Advance(session,"public-trap-due-check",3000);
+                var attempt=State().FishingTrapAttempts.Single();
+                Require(attempt.CheckResolvedAt.HasValue,"Real trap check did not settle at its authored deadline.");
+                var retrieve=Request("public-trap-retrieve",FishingTrapInteraction.Retrieve);Commit(session,retrieve);
+                Advance(session,"public-trap-retrieval-labor",10);
+                Commit(session,Request("public-trap-pause-retrieval",FishingTrapInteraction.PauseRetrieval));
+                string path=Path.Combine(directory,"public-trap-retrieval-paused.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.StartWithFishingTrap();restored.Restore(path);
+                var resume=Request("public-trap-resume-retrieval",FishingTrapInteraction.ResumeRetrieval);
+                Commit(session,resume);Commit(restored,resume);
+                Advance(session,"public-trap-retrieval-finish",290);Advance(restored,"public-trap-retrieval-finish",290);
+                Require(State().FishingTrapRetrievals.Single().Status==FishingTrapRetrievalStatus.Complete
+                    && Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Actual trap retrieval diverged after restore.");
+                var before=Bytes(CastingSimulation(session));var retry=session.AssessCommandV1(ExpeditionSeat.Player,retrieve,State().Revision);
+                Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
+                    && session.Submit(ExpeditionSeat.Player,retrieve).Response==ExpeditionResponse.Duplicate
+                    && before.SequenceEqual(Bytes(CastingSimulation(session))),"Retrieval retry restarted work or moved the catch twice.");
+                session=ConnectedExpeditionSession.StartWithFishingTrap();
+                Commit(session,Request("public-cancel-set",FishingTrapInteraction.Set));
+                Commit(session,Request("public-cancel",FishingTrapInteraction.Cancel));
+                Require(State().FishingTrapAttempts.Single().Status==FishingTrapAttemptStatus.Cancelled
+                    && State().FishingTrapAttempts.Single().BaitExposedAt==null,"Unexposed cancellation changed bait exposure.");
+            });
+
+            cases.Add("int05_other_native_interaction_remains_unqualified",()=> {
+                var simulation=World();var before=Bytes(simulation);
+                var command=IC(simulation,CommandKind.Interact,"unqualified.interaction");
+                var result=simulation.AssessCommandFactsV1(TestOnlySharedWorldPolicy.Host(),command,simulation.Capture().Revision);
+                Require(result.Status==NativeAssessmentStatusV1.VerificationUnavailable && result.InitialEligibility==null
+                    && result.CommitFeasibility==null && result.Constraint==null
+                    && result.ProhibitedCallAttempts.All(x=>x==0) && before.SequenceEqual(Bytes(simulation)),
+                    "An unimplemented interaction assessment fabricated gameplay eligibility.");
+            });
+
             cases.Add("int05_public_inventory_portions_preserve_quantity_restore_and_retry",()=> {
                 var session=NewWorkControlExpedition();const string actor=ConnectedExpeditionSession.Hero;
                 Snapshot State()=>CastingSimulation(session).Capture();

@@ -30,6 +30,10 @@ namespace Decennium.Foundation.Tests
                         "Public cache input failed at revision " + result.Revision + ": " + result.Response);
                 Command CacheAction(SupplyCacheInteraction operation, string actor = hero)
                     => Request(CommandKind.Interact, cacheId, (int)operation, actor: actor);
+                void CommitCache(SupplyCacheInteraction operation) {
+                    var command=CacheAction(operation);AssertPublicInteractionReadV1(session,command);
+                    Commit(session.Submit(player,command));
+                }
                 void Advance(int seconds)
                     => Commit(session.SubmitSessionCommand(Request(CommandKind.AdvanceClock, x: seconds, y: 1)));
                 var pickup = new InventoryRequest(new RuleQuantity(2));
@@ -71,13 +75,14 @@ namespace Decennium.Foundation.Tests
                 session.Save(file);
                 var beforePick = store.Load(file);
                 var firstPick = CacheAction(SupplyCacheInteraction.PickWithTools);
+                AssertPublicInteractionReadV1(session,firstPick);
                 Commit(session.Submit(player, firstPick));
                 var booked = session.View(player);
                 Require(booked.Clock == beforePick.RuleClock && booked.Cache.PickAttemptId != ""
                     && booked.Cache.PickDueAt == booked.Clock.AddSeconds(6) && booked.Cache.Locked,
                     "Starting a pick must book the actual due interval without a clock or lock advance.");
                 Advance(2);
-                Commit(session.Submit(player, CacheAction(SupplyCacheInteraction.Interrupt)));
+                CommitCache(SupplyCacheInteraction.Interrupt);
                 session.Save(file);
                 var interrupted = store.Load(file);
                 var attempt = interrupted.SupplyCacheAttempts.Single();
@@ -101,14 +106,14 @@ namespace Decennium.Foundation.Tests
 
                 Advance(4);
                 for (int retry = 0; retry < 6 && session.View(player).Cache.Locked; retry++) {
-                    Commit(session.Submit(player, CacheAction(SupplyCacheInteraction.PickWithTools)));
+                    CommitCache(SupplyCacheInteraction.PickWithTools);
                     var fresh = session.View(player);
                     Require(fresh.Cache.PickDueAt == fresh.Clock.AddSeconds(6), "A fresh attempt must book its entire interval.");
                     Advance(6);
                 }
                 Require(!session.View(player).Cache.Locked && !session.View(player).Cache.Open,
                     "The real tool check must unlock without opening.");
-                Commit(session.Submit(player, CacheAction(SupplyCacheInteraction.Open)));
+                CommitCache(SupplyCacheInteraction.Open);
                 var open = session.View(player).Cache;
                 Require(open.Open && open.StockId == ration && open.AvailablePounds == new RuleQuantity(2)
                     && session.Submit(player, Request(CommandKind.PortionInventory, open.StockId,
