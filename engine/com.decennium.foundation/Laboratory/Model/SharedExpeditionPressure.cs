@@ -529,6 +529,9 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessLegacyExpeditionPressureWorldStep(Snapshot s, string actorId, int toX, int toY)
+            => AssessLegacyExpeditionPressureWorldStepConstraintV1(s, actorId, toX, toY)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessLegacyExpeditionPressureWorldStepConstraintV1(Snapshot s, string actorId, int toX, int toY)
         {
             if (expeditionPressureProfile == null || actorId != expeditionPressureProfile.MemberId) return null;
             var exposure = s.ExpeditionPressureExposures.SingleOrDefault(x => x.CohortId == expeditionPressureProfile.CohortId
@@ -537,22 +540,22 @@ namespace Decennium.Foundation.Laboratory
             {
                 var route = routeTravelFixture.Find(exposure.RouteId);
                 return expeditionPressureProfile.IsSafeHaven(route) && toX == route.ToSiteX && toY == route.ToSiteY
-                    ? null : "ExpeditionPressureRouteDepartureUnsupported";
+                    ? null : new NativeCommandConstraintV1("ExpeditionPressureRouteDepartureUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 540);
             }
             var closure = s.ExpeditionPressureCheckpoints.Where(x => x.CohortId == expeditionPressureProfile.CohortId
                 && x.Consequence == ExpeditionPressureConsequenceKind.RouteClosure)
                 .OrderByDescending(x => x.AppliedRevision).FirstOrDefault();
             if (closure == null) return null;
             var closedRoute = routeTravelFixture.Find(closure.AffectedRouteId);
-            if (closedRoute == null) return "PressureRetreatRouteMissing";
+            if (closedRoute == null) return new NativeCommandConstraintV1("PressureRetreatRouteMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 547);
             var actor = s.Actors.Single(x => x.Id == actorId);
             if (actor.X == closedRoute.FromX && actor.Y == closedRoute.FromY) return null;
             var current = closedRoute.Positions.Where(x => x.Progress <= closure.RouteProgress
                 && x.X == actor.X && x.Y == actor.Y).OrderBy(x => x.Progress).LastOrDefault();
-            if (current == null) return "PressureRetreatPositionUnsupported";
+            if (current == null) return new NativeCommandConstraintV1("PressureRetreatPositionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 552);
             var previous = closedRoute.Positions.Where(x => x.Progress < current.Progress).OrderBy(x => x.Progress).LastOrDefault();
-            if (previous == null) return "PressureRetreatPositionUnsupported";
-            return toX == previous.X && toY == previous.Y ? null : "PressureRetreatMustFollowClosedRoute";
+            if (previous == null) return new NativeCommandConstraintV1("PressureRetreatPositionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 554);
+            return toX == previous.X && toY == previous.Y ? null : new NativeCommandConstraintV1("PressureRetreatMustFollowClosedRoute", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 555);
         }
 
         private bool IsClosedPressureRouteCell(TestOnlyExpeditionRoute route, int x, int y)
@@ -560,10 +563,14 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessExpeditionPressureMovement(Snapshot s, string actorId, int fromX, int fromY,
             int toX, int toY, bool tactical)
+            => AssessExpeditionPressureMovementConstraintV1(s, actorId, fromX, fromY, toX, toY, tactical)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessExpeditionPressureMovementConstraintV1(Snapshot s, string actorId, int fromX, int fromY,
+            int toX, int toY, bool tactical)
         {
             if (expeditionPressureProfile == null || actorId != expeditionPressureProfile.MemberId) return null;
             if (s.SchemaVersion < Snapshot.ExpeditionPressureLifecycleSchema)
-                return tactical ? null : AssessLegacyExpeditionPressureWorldStep(s, actorId, toX, toY);
+                return tactical ? null : AssessLegacyExpeditionPressureWorldStepConstraintV1(s, actorId, toX, toY);
             var exposure = s.ExpeditionPressureExposures.SingleOrDefault(x => x.CohortId == expeditionPressureProfile.CohortId
                 && !x.EndedAt.HasValue);
             if (exposure == null) return null;
@@ -572,22 +579,22 @@ namespace Decennium.Foundation.Laboratory
             if (closure != null)
             {
                 var closedRoute = routeTravelFixture.Find(closure.RouteId);
-                if (closedRoute == null) return "PressureRetreatRouteMissing";
+                if (closedRoute == null) return new NativeCommandConstraintV1("PressureRetreatRouteMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 575);
                 if (fromX == closedRoute.FromX && fromY == closedRoute.FromY)
                     return IsClosedPressureRouteCell(closedRoute, toX, toY)
-                        ? "PressureRetreatMustFollowClosedRoute" : null;
+                        ? new NativeCommandConstraintV1("PressureRetreatMustFollowClosedRoute", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 578) : null;
                 var current = closedRoute.Positions.Where(x => x.Progress <= closure.RouteProgress
                     && x.X == fromX && x.Y == fromY).OrderBy(x => x.Progress).LastOrDefault();
-                if (current == null) return "PressureRetreatPositionUnsupported";
+                if (current == null) return new NativeCommandConstraintV1("PressureRetreatPositionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 581);
                 var previous = closedRoute.Positions.Where(x => x.Progress < current.Progress)
                     .OrderBy(x => x.Progress).LastOrDefault();
-                if (previous == null) return "PressureRetreatPositionUnsupported";
-                return toX == previous.X && toY == previous.Y ? null : "PressureRetreatMustFollowClosedRoute";
+                if (previous == null) return new NativeCommandConstraintV1("PressureRetreatPositionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 584);
+                return toX == previous.X && toY == previous.Y ? null : new NativeCommandConstraintV1("PressureRetreatMustFollowClosedRoute", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 585);
             }
-            if (tactical) return "PressureTacticalMovementUnsupported";
+            if (tactical) return new NativeCommandConstraintV1("PressureTacticalMovementUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 587);
             if (!expeditionPressureProfile.IsSafeHaven(route) || toX != route.ToSiteX || toY != route.ToSiteY)
-                return "ExpeditionPressureRouteDepartureUnsupported";
-            return PendingPressureHavenArrival(s, exposure) == null ? null : "PressureHavenAdmissionPending";
+                return new NativeCommandConstraintV1("ExpeditionPressureRouteDepartureUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 589);
+            return PendingPressureHavenArrival(s, exposure) == null ? null : new NativeCommandConstraintV1("PressureHavenAdmissionPending", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs", 590);
         }
     }
 

@@ -74,42 +74,48 @@ namespace Decennium.Foundation.Laboratory
             => state.LaterEncounter?.Entry == null && state.LaterEncounter?.Definition.IsApproach(edge) == true;
 
         private string AssessLaterEngagement(Snapshot state, LaterEncounterDefinition definition)
+            => AssessLaterEngagementConstraintV1(state, definition)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessLaterEngagementConstraintV1(Snapshot state, LaterEncounterDefinition definition)
         {
-            string specimenFailure = BloodTacticalTransitionFailure(state);
+            var specimenFailure = BloodTacticalTransitionFailureConstraintV1(state);
             if (specimenFailure != null) return specimenFailure;
             var first = state.LaterEncounter.FirstExit;
             if (first == null || state.Encounter?.Id != first.Encounter.Id
                 || !state.Lives.Single(x => x.ActorId == AdditionalTacticalActor.Id).Dead)
-                return "LaterEncounterPriorConflictUnresolved";
+                return new NativeCommandConstraintV1("LaterEncounterPriorConflictUnresolved", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 83);
             if (state.InventoryCombat || PendingCalendarChoice(state) || ManufacturingChoicePending(state)
                 || HasPendingRecoveryOffer(state))
-                return "LaterEncounterChoicePending";
+                return new NativeCommandConstraintV1("LaterEncounterChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 86);
             var defender = state.Actors.SingleOrDefault(x => x.Id == definition.DefenderId);
             if (defender == null || defender.X != definition.DefenderX || defender.Y != definition.DefenderY
                 || state.WorldTraversals.Any(x => x.ActorId == definition.DefenderId)
                 || !CapableWorker(state, definition.DefenderId) || !CapableWorker(state, definition.HeroId))
-                return "LaterEncounterParticipantsIneligible";
+                return new NativeCommandConstraintV1("LaterEncounterParticipantsIneligible", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 91);
             if (!TestOnlyClubAttackPolicy.CanSee(state, definition.HeroId, definition.DefenderId)
                 || !TestOnlyClubAttackPolicy.CanSee(state, definition.DefenderId, definition.HeroId)
                 || !WorldWalkable(state, definition.DefenderX, definition.DefenderY)
                 || !WorldWalkable(state, definition.ArrivalX, definition.ArrivalY)
                 || ObservationRules.Enabled(state) && !ObservationGeometry.LineOfEffectClear(state, definition.HeroId, definition.DefenderId))
-                return "LaterEncounterAwarenessUnavailable";
+                return new NativeCommandConstraintV1("LaterEncounterAwarenessUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 97);
             if (state.SurpriseEntry != null && SurpriseEntryValidation.ConflictingAwareness(state,
-                state.SurpriseEntry.Binding, state.Revision + 1)) return "LaterEncounterAwarenessContradicted";
+                state.SurpriseEntry.Binding, state.Revision + 1)) return new NativeCommandConstraintV1("LaterEncounterAwarenessContradicted", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 99);
             if (state.RestIntervals.Any(x => x.Status == RestIntervalStatus.Active
                 && (x.ActorId == definition.HeroId || x.ActorId == definition.DefenderId))
                 || HasActiveHavenCare(state))
-                return "LaterEncounterParticipantInterruptionUnsupported";
+                return new NativeCommandConstraintV1("LaterEncounterParticipantInterruptionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 103);
             return null;
         }
 
         private string AssessLaterWorldStep(Snapshot state, WorldTraversalRecord proposed)
+            => AssessLaterWorldStepConstraintV1(state, proposed)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessLaterWorldStepConstraintV1(Snapshot state, WorldTraversalRecord proposed)
         {
             var later = state.LaterEncounter;
             if (later == null || later.Entry != null) return null;
-            if (proposed.ActorId == later.Definition.DefenderId) return "LaterDefenderHoldsAuthoredPosition";
-            return IsLaterApproach(state, proposed) ? AssessLaterEngagement(state, later.Definition) : null;
+            if (proposed.ActorId == later.Definition.DefenderId) return new NativeCommandConstraintV1("LaterDefenderHoldsAuthoredPosition", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 111);
+            return IsLaterApproach(state, proposed) ? AssessLaterEngagementConstraintV1(state, later.Definition) : null;
         }
 
         private static LaterInitiativeDraw[] RollLaterInitiative(Snapshot state, LaterEncounterDefinition definition)

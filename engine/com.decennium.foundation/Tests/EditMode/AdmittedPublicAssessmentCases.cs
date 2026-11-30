@@ -12,6 +12,117 @@ namespace Decennium.Foundation.Tests
     {
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_movement_partial_pause_restore_continue_retry",()=> {
+                var session=NewWorkControlExpedition();const string actor=ConnectedExpeditionSession.Hero;
+                Snapshot State()=>CastingSimulation(session).Capture();
+                Command Movement(string id,CommandKind kind,string mode="",int dx=0,int dy=0)
+                    =>new Command(id,actor,State().Revision,kind,mode,dx,dy);
+                void Assess(ConnectedExpeditionSession target,Command command) {
+                    var sim=CastingSimulation(target);var before=Bytes(sim);
+                    for(int i=0;i<2;i++) {
+                        var result=target.AssessCommandV1(ExpeditionSeat.Player,command,sim.Capture().Revision);
+                        Require(result.Admissible && result.InitialEligibility==true && result.CommitFeasibility==null
+                            && before.SequenceEqual(Bytes(sim)),"Movement assessment failed or changed state: "+result.Disposition+"/"+result.Diagnostic?.Code);
+                    }
+                }
+                void Commit(ConnectedExpeditionSession target,Command command) {
+                    Assess(target,command);
+                    Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed movement failed.");
+                }
+                void Advance(ConnectedExpeditionSession target,string id,int numerator,int denominator=1) {
+                    var command=new Command(id,actor,CastingSimulation(target).Capture().Revision,CommandKind.AdvanceClock,x:numerator,y:denominator);
+                    Require(target.SubmitSessionCommand(command).Response==ExpeditionResponse.Committed,"Movement clock failed.");
+                }
+                var origin=State().Actors.Single(x=>x.Id==actor);
+                var start=Movement("movement-start",CommandKind.BeginWorldStep,"walk",1);Commit(session,start);
+                Advance(session,"movement-partial",1,7);
+                var edge=State().WorldTraversals.Single();
+                Require(edge.DistanceFeet>default(RuleQuantity) && edge.DistanceFeet<new RuleQuantity(5),"Real clock did not leave a partial traversal.");
+                Commit(session,Movement("movement-pause",CommandKind.SuspendWorldStep));
+                Advance(session,"movement-paused-time",6);
+                Require(State().WorldTraversals.Single().DistanceFeet==edge.DistanceFeet,"Suspended traversal accrued movement.");
+                var resume=Movement("movement-resume",CommandKind.ResumeWorldStep);Assess(session,resume);
+                string path=Path.Combine(directory,"public-movement-paused.ddsave");session.Save(path);
+                var restored=NewWorkControlExpedition();restored.Restore(path);
+                foreach(var target in new[]{session,restored}) {
+                    Commit(target,resume);Advance(target,"movement-arrival",3);
+                }
+                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored)))
+                    && State().WorldTraversals.Length==0 && State().Actors.Single(x=>x.Id==actor).X==origin.X+1,
+                    "Restored movement failed to reach the same position and state.");
+                var before=Bytes(CastingSimulation(session));
+                var retry=session.AssessCommandV1(ExpeditionSeat.Player,resume,State().Revision);
+                Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
+                    && session.Submit(ExpeditionSeat.Player,resume).Response==ExpeditionResponse.Duplicate
+                    && before.SequenceEqual(Bytes(CastingSimulation(session))),"Resume retry repeated movement or required a still-open edge.");
+                var run=Movement("movement-run-back",CommandKind.BeginWorldStep,"run",-1);Commit(session,run);
+                Require(State().WorldIntervals.Single(x=>x.ActorId==actor).DashPaid,"Actual run did not pay its Dash.");
+                Advance(session,"movement-run-arrival",3);
+                Require(State().WorldTraversals.Length==0 && State().Actors.Single(x=>x.Id==actor).X==origin.X,
+                    "Continue after restore could not return through actual paid running.");
+            });
+
+            cases.Add("int05_native_movement_guards_preserve_order_and_no_payment",()=> {
+                var sim=World();var host=TestOnlySharedWorldPolicy.Host();
+                void Denial(Command command,string expected) {
+                    var before=Bytes(sim);var read=sim.AssessCommandFactsV1(host,command,sim.Capture().Revision);
+                    Require(!read.Admissible && read.Constraint?.NativeCode==expected && read.CommitFeasibility==null
+                        && read.ProhibitedCallAttempts.All(x=>x==0) && before.SequenceEqual(Bytes(sim)),
+                        "Movement guard origin/purity disagreed: "+expected+" / "+read.Constraint?.NativeCode);
+                    Require(sim.Execute(host,command).Code==expected && before.SequenceEqual(Bytes(sim)),"Movement execution disagreed with assessment.");
+                }
+                Denial(IC(sim,CommandKind.ResumeWorldStep),"NoPendingTraversal");
+                Denial(IC(sim,CommandKind.BeginWorldStep,"run",x:9),"InvalidWorldStep");
+                var start=IC(sim,CommandKind.BeginWorldStep,"run",x:1);
+                AssertNativeInitialAssessmentV1(sim,start,host);
+                Require(!WorldLedger(sim).DashPaid,"Read paid a Dash.");WorldCommit(sim,start);
+                WorldAdvance(sim,1,7);
+                Denial(IC(sim,CommandKind.BeginWorldStep,"walk",x:1),"TraversalAlreadyPending");
+                Denial(IC(sim,CommandKind.ResumeWorldStep),"TraversalNotSuspended");
+                WorldCommit(sim,IC(sim,CommandKind.SuspendWorldStep));
+                Denial(IC(sim,CommandKind.SuspendWorldStep),"TraversalAlreadySuspended");
+                var spent=WorldLedger(sim).MovementSpent;WorldCommit(sim,IC(sim,CommandKind.ResumeWorldStep));
+                Require(WorldLedger(sim).MovementSpent==spent,"Resume or assessment reset paid movement.");
+            });
+
+            cases.Add("int05_reinforcement_movement_uses_early_owned_control",()=> {
+                var policy=ReinforcementPolicy(terrain:TerrainCost.Severe);
+                var sim=ReinforcementStaged(policy);EnterLater(sim);
+                void Commit(Command command) {
+                    AssertNativeInitialAssessmentV1(sim,command,LaterHost());LaterCommit(sim,command);
+                }
+                Commit(ReinforcementCommand(sim));
+                Commit(ReinforcementCommand(sim,CommandKind.SuspendWorldStep));
+                var before=sim.Capture();
+                Require(before.InventoryCombat && !before.Encounter.Order.Contains(ReinforcingCompanion)
+                    && before.Reinforcement.Pending,"Regression requires an owned approach outside the active tactical roster.");
+                string path=Path.Combine(directory,"movement-reinforcement-paused.ddsave");
+                new FileSaveStore().Save(path,before);
+                var restored=new Simulation(ReinforcementPolicy(terrain:TerrainCost.Severe),new FileSaveStore().Load(path),ExecutionProfile.Laboratory);
+                var resume=ReinforcementCommand(sim,CommandKind.ResumeWorldStep);
+                AssertNativeInitialAssessmentV1(restored,resume,LaterHost());Commit(resume);LaterCommit(restored,resume);
+                Require(Bytes(sim).SequenceEqual(Bytes(restored)),"Owned reinforcement continuation diverged after restore.");
+                Commit(ReinforcementCommand(sim,CommandKind.CancelReinforcementApproach));
+                var denied=ReinforcementCommand(sim,CommandKind.ResumeWorldStep);
+                var unchanged=Bytes(sim);var result=sim.AssessCommandFactsV1(LaterHost(),denied,sim.Capture().Revision);
+                Require(result.Constraint?.NativeCode=="ReinforcementApproachNotPending"
+                    && sim.Execute(LaterHost(),denied).Code==result.Constraint.NativeCode
+                    && unchanged.SequenceEqual(Bytes(sim)),"Cancelled owned approach fell through to generic tactical control.");
+            });
+
+            cases.Add("int05_movement_encounter_entry_capacity_guard_mechanical",()=> {
+                // Detached adversarial capacity probe, not an authentic supported save or full gameplay path.
+                var policy=ConnectedPolicy();var sim=World(policy);WorldStep(sim,1,0);WorldAdvance(sim,1);WorldStep(sim,1,0);WorldAdvance(sim,1);
+                var state=sim.Capture();var schedule=state.WorldSchedule;
+                state.WorldSchedule=new WorldScheduleRecord(schedule.Id,schedule.Origin,schedule.Order,int.MaxValue);
+                var command=IC(sim,CommandKind.BeginWorldStep,"walk",x:1);
+                var method=typeof(TestOnlySharedWorldPolicy).GetMethod("MovementBranchConstraintV1",BindingFlags.Instance|BindingFlags.NonPublic);
+                var result=(NativeCommandConstraintV1)method.Invoke(policy,new object[]{state,command});
+                Require(result?.NativeCode=="CombatCalendarCapacityReached" && result.SourceLine==265
+                    && !state.InventoryCombat && state.Encounter==null && state.WorldTraversals.Length==0,
+                    "Movement initial checks missed the pre-entry capacity rejection or entered combat.");
+            });
+
             cases.Add("int05_public_intake_partial_consumption_interrupt_restore_retry",()=> {
                 var session=NewWorkControlExpedition();string actor=ConnectedExpeditionSession.Hero;
                 Snapshot State()=>CastingSimulation(session).Capture();

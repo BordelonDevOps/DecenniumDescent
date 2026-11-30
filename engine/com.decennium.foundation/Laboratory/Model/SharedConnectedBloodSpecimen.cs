@@ -162,11 +162,14 @@ namespace Decennium.Foundation.Laboratory
             => vessel.Placement == PortablePlacement.Ground && vessel.GroundX == 3 && vessel.GroundY == 3;
 
         private static string BloodTacticalTransitionFailure(Snapshot s)
+            => BloodTacticalTransitionFailureConstraintV1(s)?.NativeCode;
+
+        private static NativeCommandConstraintV1 BloodTacticalTransitionFailureConstraintV1(Snapshot s)
         {
             if (s.BloodSpecimen == null) return null;
-            if (ActiveBloodTreatment(s) != null) return "HarvestTreatmentInterruptionUnsupported";
+            if (ActiveBloodTreatment(s) != null) return new NativeCommandConstraintV1("HarvestTreatmentInterruptionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 161);
             return HasUnresolvedHarvestOpening(s)
-                ? "HarvestPreservationOpenLifecycleTacticalUnsupported" : null;
+                ? new NativeCommandConstraintV1("HarvestPreservationOpenLifecycleTacticalUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 163) : null;
         }
 
         private string BloodSpecimenHandlingFailure(Snapshot s, Command c)

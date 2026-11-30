@@ -83,6 +83,9 @@ namespace Decennium.Foundation.Tests
 
         private static CommandResult LaterCommit(Simulation sim, Command command)
         {
+            if(command.Kind==CommandKind.BeginWorldStep || command.Kind==CommandKind.SuspendWorldStep
+                || command.Kind==CommandKind.ResumeWorldStep || ReinforcementValidation.IsInstruction(command.Kind))
+                AssertNativeInitialAssessmentV1(sim,command,LaterHost());
             var result = sim.Execute(LaterHost(), command);
             Require(result.Outcome == Outcome.Committed, command.Kind + " failed: " + result.Code);
             return result;

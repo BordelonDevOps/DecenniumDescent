@@ -271,9 +271,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string HarvestPreservationTacticalTransitionFailure(Snapshot s)
-            =>s.BloodSpecimen!=null?BloodTacticalTransitionFailure(s)
+            => HarvestPreservationTacticalTransitionFailureConstraintV1(s)?.NativeCode;
+
+        private NativeCommandConstraintV1 HarvestPreservationTacticalTransitionFailureConstraintV1(Snapshot s)
+            =>s.BloodSpecimen!=null?BloodTacticalTransitionFailureConstraintV1(s)
                 :harvestPreservationExposureEnabled&&s.SchemaVersion==Snapshot.HarvestPreservationExposureSchema
-                    &&HasUnresolvedHarvestOpening(s)?"HarvestPreservationOpenLifecycleTacticalUnsupported":null;
+                    &&HasUnresolvedHarvestOpening(s)?new NativeCommandConstraintV1("HarvestPreservationOpenLifecycleTacticalUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 276):null;
 
         private string ResolveHarvestPreservationExposure(Snapshot s,Command c)
         {

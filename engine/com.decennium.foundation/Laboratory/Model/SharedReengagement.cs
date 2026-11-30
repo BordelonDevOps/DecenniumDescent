@@ -43,7 +43,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string ReengagementTraversalObstruction(Snapshot s, WorldTraversalRecord edge)
-            => IsReengagementEdge(s, edge) && LocalRetreatOpeningBlocked(s) ? "ReengagementOpeningObstructedByPressure" : null;
+            => ReengagementTraversalObstructionConstraintV1(s, edge)?.NativeCode;
+
+        private static NativeCommandConstraintV1 ReengagementTraversalObstructionConstraintV1(Snapshot s, WorldTraversalRecord edge)
+            => IsReengagementEdge(s, edge) && LocalRetreatOpeningBlocked(s) ? new NativeCommandConstraintV1("ReengagementOpeningObstructedByPressure", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 46) : null;
 
         private static void SuspendObstructedReengagementApproach(Snapshot s)
         {
@@ -53,29 +56,35 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReengagementDeparture(Snapshot s, Command command)
+            => AssessReengagementDepartureConstraintV1(s, command)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessReengagementDepartureConstraintV1(Snapshot s, Command command)
         {
             if (ReengagementAvailable(s) && command.Actor == s.Reengagement.Definition.DefenderId
                 && s.Reengagement.Definition.DirectorMandateId != "")
-                return "ReengagementDefenderHoldsActualPosition";
+                return new NativeCommandConstraintV1("ReengagementDefenderHoldsActualPosition", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 59);
             if (s.Reengagement?.Definition.IsApproachCommand(s, command) != true) return null;
-            if (s.Reengagement.Contacts.Count == ReengagementRecord.MaxContacts) return "ReengagementContactCapacityReached";
-            return AssessReengagement(s, atContact: false);
+            if (s.Reengagement.Contacts.Count == ReengagementRecord.MaxContacts) return new NativeCommandConstraintV1("ReengagementContactCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 61);
+            return AssessReengagementConstraintV1(s, atContact: false);
         }
 
         private string AssessReengagement(Snapshot s, bool atContact)
+            => AssessReengagementConstraintV1(s, atContact)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessReengagementConstraintV1(Snapshot s, bool atContact)
         {
             var d = s.Reengagement.Definition;
-            if (d.ConsentId == "") return "ReengagementCompanionConsentMissing";
-            if (d.DirectorMandateId == "") return "ReengagementDirectorAuthorityMissing";
-            if (LocalRetreatExposure(s) == null) return "ReengagementRouteUnavailable";
-            if (LocalRetreatOpeningBlocked(s)) return "ReengagementOpeningObstructedByPressure";
+            if (d.ConsentId == "") return new NativeCommandConstraintV1("ReengagementCompanionConsentMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 68);
+            if (d.DirectorMandateId == "") return new NativeCommandConstraintV1("ReengagementDirectorAuthorityMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 69);
+            if (LocalRetreatExposure(s) == null) return new NativeCommandConstraintV1("ReengagementRouteUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 70);
+            if (LocalRetreatOpeningBlocked(s)) return new NativeCommandConstraintV1("ReengagementOpeningObstructedByPressure", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 71);
             if (PendingCalendarChoice(s) || ManufacturingChoicePending(s) || HasPendingRecoveryOffer(s))
-                return "ReengagementChoicePending";
+                return new NativeCommandConstraintV1("ReengagementChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 73);
             if (s.RestIntervals.Any(x => x.Status == RestIntervalStatus.Active && d.IsParticipant(x.ActorId))
                 || s.ExpeditionHavenCareIntervals.Any(x => x.Status == HavenCareIntervalStatus.Active
                     && (d.IsParticipant(x.ActorId) || d.IsParticipant(x.ProviderId)))
                 || s.ExpeditionMoraleRestIntervals.Any(x => x.Status == MoraleRestIntervalStatus.Active && d.IsParticipant(x.ActorId)))
-                return "ReengagementParticipantInterruptionUnsupported";
+                return new NativeCommandConstraintV1("ReengagementParticipantInterruptionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 78);
             var hero = s.Actors.SingleOrDefault(x => x.Id == d.LeadId);
             var companion = s.Actors.SingleOrDefault(x => x.Id == d.CompanionId);
             var defender = s.Actors.SingleOrDefault(x => x.Id == d.DefenderId);
@@ -83,15 +92,15 @@ namespace Decennium.Foundation.Laboratory
                 || companion == null || companion.X != 1 || companion.Y != 2
                 || defender == null || defender.X != 0 || defender.Y != 2
                 || s.WorldTraversals.Any(x => d.IsParticipant(x.ActorId)))
-                return "ReengagementParticipantsAbsent";
+                return new NativeCommandConstraintV1("ReengagementParticipantsAbsent", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 86);
             if (!new[] { d.LeadId, d.CompanionId, d.DefenderId }.All(x => CapableWorker(s, x) && TestOnlyClubAttackPolicy.Aware(s, x)))
-                return "ReengagementParticipantsIneligible";
+                return new NativeCommandConstraintV1("ReengagementParticipantsIneligible", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 88);
             if (!WorldWalkable(s, 0, 1) || !WorldWalkable(s, 1, 2) || !WorldWalkable(s, 0, 2)
                 || WorldSpatialQueries.Occupied(s, d.LeadId, 0, 1))
-                return "ReengagementContactBlocked";
+                return new NativeCommandConstraintV1("ReengagementContactBlocked", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 91);
             if (atContact && (!ReengagementMutuallyAware(s, d.LeadId, d.DefenderId)
                 || !ReengagementMutuallyAware(s, d.CompanionId, d.DefenderId)))
-                return "ReengagementAwarenessUnavailable";
+                return new NativeCommandConstraintV1("ReengagementAwarenessUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs", 94);
             return null;
         }
 

@@ -412,16 +412,19 @@ namespace Decennium.Foundation.Laboratory
             if(s.SchemaVersion>=Snapshot.CalendarCombatSchema)SyncCalendarBodies(s);
         }
         private static string AssessDashPayment(Snapshot s, string actor, bool activity)
+            => AssessDashPaymentConstraintV1(s, actor, activity)?.NativeCode;
+
+        private static NativeCommandConstraintV1 AssessDashPaymentConstraintV1(Snapshot s, string actor, bool activity)
         {
             var strain = ExpeditionStrainRules.Current(s, actor);
             bool paid = activity ? ActivityInterval(s, actor).DashPaid : Interval(s, actor).DashPaid;
-            if (paid) return strain.DashProhibited ? "ExpeditionStrainPreventsDash" : null;
-            if (activity && ActivityHasLabor(s, actor)) return "OffCalendarLaborOverlapsActivity";
+            if (paid) return strain.DashProhibited ? new NativeCommandConstraintV1("ExpeditionStrainPreventsDash", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 417) : null;
+            if (activity && ActivityHasLabor(s, actor)) return new NativeCommandConstraintV1("OffCalendarLaborOverlapsActivity", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 418);
             if (activity ? ActivityInterval(s, actor).Action != WorldActionCommitment.None : Interval(s, actor).ActionSpent)
-                return "ActionAlreadySpent";
-            if (ExpeditionStrainRules.DashLocked(s, actor)) return "ExpeditionStrainDashLocked";
-            if (strain.DashProhibited) return "ExpeditionStrainPreventsDash";
-            if (!Permissions(s, actor).Dash) return "ConditionPreventsDash";
+                return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 420);
+            if (ExpeditionStrainRules.DashLocked(s, actor)) return new NativeCommandConstraintV1("ExpeditionStrainDashLocked", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 421);
+            if (strain.DashProhibited) return new NativeCommandConstraintV1("ExpeditionStrainPreventsDash", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 422);
+            if (!Permissions(s, actor).Dash) return new NativeCommandConstraintV1("ConditionPreventsDash", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 423);
             return null;
         }
         private static string PayRun(Snapshot s, string actor)
@@ -1047,10 +1050,8 @@ namespace Decennium.Foundation.Laboratory
                 // No implicit combat is fabricated. Entering/leaving a hostile engagement requires
                 // the upcoming tactical continuation host before the departure can be admitted.
                 if (facts.StartsEncounter) {
-                    if(HasActiveMoraleRest(s))return "MoraleRestInterruptionAuthorityUnsupported";
-                    if(HasActiveHavenCare(s))return "HavenCareCombatTransitionUnsupported";
-                    string harvestTransitionFailure=HarvestPreservationTacticalTransitionFailure(s);
-                    if(harvestTransitionFailure!=null)return harvestTransitionFailure;
+                    var transitionFailure=WorldStepEncounterConstraintV1(s);
+                    if(transitionFailure!=null)return transitionFailure.NativeCode;
                     return EnterCalendarCombat(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.BeginFixedEncounter));
                 }
                 if (c.Target == "run") {

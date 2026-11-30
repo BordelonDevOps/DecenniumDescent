@@ -25,6 +25,8 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.ObserveCharterApproach
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake
+                || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
+                || ReinforcementValidation.IsInstruction(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -108,6 +110,12 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.ResumeWaterFill:
                 case CommandKind.CancelWaterFill:
                     return WaterFillBranchConstraintV1(current,command);
+                case CommandKind.BeginReinforcementApproach:
+                case CommandKind.CancelReinforcementApproach:
+                case CommandKind.BeginWorldStep:
+                case CommandKind.SuspendWorldStep:
+                case CommandKind.ResumeWorldStep:
+                    return MovementBranchConstraintV1(current,command);
                 case CommandKind.StartIntake:
                 case CommandKind.InterruptIntake:
                     return IntakeBranchConstraintV1(current,command);
@@ -296,6 +304,24 @@ namespace Decennium.Foundation.Laboratory
             if(connectedCombat!=null && s.InventoryCombat)return UnimplementedCalendarConstraintV1(s,c);
             if(c.Combat!=null)return SharedUnimplementedConstraintV1(c);
             return OrdinaryManagementConstraintV1(s,c) ?? inventory.AssessWaterFillConstraintV1(s,c,out _);
+        }
+
+        private NativeCommandConstraintV1 MovementBranchConstraintV1(Snapshot s,Command c)
+        {
+            if(ReinforcementValidation.IsInstruction(c.Kind))return BeforeStabilizationBranchConstraintV1(s,c)
+                ?? AssessReinforcementInstructionConstraintV1(s,c,out _);
+            if(IsReinforcementControl(s,c))return BeforeStabilizationBranchConstraintV1(s,c)
+                ?? AssessReinforcementControlConstraintV1(s,c,out _);
+            var failure=BeforeWorkBranchConstraintV1(s,c);
+            if(failure!=null)return failure;
+            if(connectedCombat!=null && s.InventoryCombat)return UnimplementedCalendarConstraintV1(s,c);
+            if(c.Combat!=null)return SharedUnimplementedConstraintV1(c);
+            if(c.Kind!=CommandKind.BeginWorldStep)return AssessTraversalControlConstraintV1(s,c,out _);
+            failure=AssessWorldStepConstraintV1(s,c,out var facts);
+            if(failure!=null)return failure;
+            // Encounter entry and movement settlement remain execution; this is only their initial gate.
+            return facts.StartsEncounter?WorldStepEncounterConstraintV1(s)
+                ?? CalendarEntryConstraintV1(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.BeginFixedEncounter)):null;
         }
 
         private NativeCommandConstraintV1 IntakeBranchConstraintV1(Snapshot s,Command c)

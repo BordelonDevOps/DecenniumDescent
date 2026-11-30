@@ -94,54 +94,63 @@ namespace Decennium.Foundation.Laboratory
             => state.InventoryCombat && state.Encounter?.Id == definition.EncounterId && state.Encounter.RosterPhase == null;
 
         private static string ReinforcementMandateFailure(Snapshot state, ReinforcementDefinition definition)
+            => ReinforcementMandateFailureConstraintV1(state, definition)?.NativeCode;
+
+        private static NativeCommandConstraintV1 ReinforcementMandateFailureConstraintV1(Snapshot state, ReinforcementDefinition definition)
         {
-            if (definition.ParticipationMandateId == "") return "ReinforcementParticipationMandateMissing";
+            if (definition.ParticipationMandateId == "") return new NativeCommandConstraintV1("ReinforcementParticipationMandateMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 98);
             if (definition.AlliedSideId == "" || !SoldierTacticalFeatures.IsAlly(state, definition.AllyId, definition.CompanionId))
-                return "ReinforcementAlliedSideMissing";
-            if (definition.PlayerTieChoiceId == "" || definition.DirectorTieChoiceId == "") return "ReinforcementTieAuthorityMissing";
+                return new NativeCommandConstraintV1("ReinforcementAlliedSideMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 100);
+            if (definition.PlayerTieChoiceId == "" || definition.DirectorTieChoiceId == "") return new NativeCommandConstraintV1("ReinforcementTieAuthorityMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 101);
             return null;
         }
 
         private static string ReinforcementAwarenessFailure(Snapshot state, ReinforcementDefinition definition)
+            => ReinforcementAwarenessFailureConstraintV1(state, definition)?.NativeCode;
+
+        private static NativeCommandConstraintV1 ReinforcementAwarenessFailureConstraintV1(Snapshot state, ReinforcementDefinition definition)
             => !TestOnlyClubAttackPolicy.CanSee(state, definition.CompanionId, definition.AllyId)
                 || !TestOnlyClubAttackPolicy.CanSee(state, definition.AllyId, definition.CompanionId)
                 || !TestOnlyClubAttackPolicy.CanSee(state, definition.CompanionId, state.LaterEncounter.Definition.DefenderId)
-                    ? "ReinforcementAwarenessUnavailable" : null;
+                    ? new NativeCommandConstraintV1("ReinforcementAwarenessUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 109) : null;
 
         private string AssessReinforcementInstruction(Snapshot state, Command command, out WorldStepFacts facts)
+            => AssessReinforcementInstructionConstraintV1(state, command, out facts)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessReinforcementInstructionConstraintV1(Snapshot state, Command command, out WorldStepFacts facts)
         {
             facts = null;
             var reinforcement = state.Reinforcement;
-            if (reinforcement == null || reinforcementDefinition == null) return "ReinforcementNotSelected";
+            if (reinforcement == null || reinforcementDefinition == null) return new NativeCommandConstraintV1("ReinforcementNotSelected", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 115);
             var definition = reinforcement.Definition;
-            if (command.Actor != definition.CompanionId) return "ReinforcementActorUnauthorized";
-            if (command.Target != definition.Id) return "UnknownReinforcementDefinition";
+            if (command.Actor != definition.CompanionId) return new NativeCommandConstraintV1("ReinforcementActorUnauthorized", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 117);
+            if (command.Target != definition.Id) return new NativeCommandConstraintV1("UnknownReinforcementDefinition", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 118);
             if (command.X != 0 || command.Y != 0 || command.Inventory != null || command.Combat != null
                 || command.Ranged != null || command.Advancement != null)
-                return "InvalidReinforcementPayload";
+                return new NativeCommandConstraintV1("InvalidReinforcementPayload", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 121);
             if (PendingCalendarChoice(state) || ManufacturingChoicePending(state) || HasPendingRecoveryOffer(state))
-                return "TacticalChoicePending";
+                return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 123);
             if (command.Kind == CommandKind.CancelReinforcementApproach)
-                return reinforcement.Pending ? null : "ReinforcementApproachNotPending";
-            if (reinforcement.Began != null) return "ReinforcementAlreadyAttempted";
-            if (!ReinforcementIsActiveFight(state, definition) || ResolvedConflict(state)) return "ReinforcementEncounterUnavailable";
-            string mandate = ReinforcementMandateFailure(state, definition);
+                return reinforcement.Pending ? null : new NativeCommandConstraintV1("ReinforcementApproachNotPending", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 125);
+            if (reinforcement.Began != null) return new NativeCommandConstraintV1("ReinforcementAlreadyAttempted", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 126);
+            if (!ReinforcementIsActiveFight(state, definition) || ResolvedConflict(state)) return new NativeCommandConstraintV1("ReinforcementEncounterUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 127);
+            var mandate = ReinforcementMandateFailureConstraintV1(state, definition);
             if (mandate != null) return mandate;
             if (state.ReadyActions.Any(x => x.Armed) || state.OverwatchOffers.Any(x => x.Status == OverwatchOfferStatus.Pending))
-                return "ReinforcementApproachTriggerUnsupported";
+                return new NativeCommandConstraintV1("ReinforcementApproachTriggerUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 131);
             var actor = state.Actors.Single(x => x.Id == command.Actor);
             if (actor.X != definition.FromX || actor.Y != definition.FromY || state.WorldTraversals.Any(x => x.ActorId == command.Actor))
-                return "ReinforcementRequiresStationaryStaging";
-            if (!CapableWorker(state, command.Actor)) return "ReinforcementActorIncapable";
+                return new NativeCommandConstraintV1("ReinforcementRequiresStationaryStaging", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 134);
+            if (!CapableWorker(state, command.Actor)) return new NativeCommandConstraintV1("ReinforcementActorIncapable", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 135);
             var burden = PortableEquipmentRules.CarriedBurden(state, command.Actor);
             if (PlaytestCarrying.CanCarry(PlaytestCarrying.Limits(CarrierSize.Medium, 10), burden) != true)
-                return "ReinforcementHardCarryingLimit";
-            string failure = ReinforcementAwarenessFailure(state, definition) ?? AssessWorldStep(state, command, out facts, reinforcementApproach: true);
+                return new NativeCommandConstraintV1("ReinforcementHardCarryingLimit", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 138);
+            var failure = ReinforcementAwarenessFailureConstraintV1(state, definition) ?? AssessWorldStepConstraintV1(state, command, out facts, reinforcementApproach: true);
             if (failure != null) return failure;
-            if (facts.DetachesRoute) return "ReinforcementRouteAttachmentUnsupported";
+            if (facts.DetachesRoute) return new NativeCommandConstraintV1("ReinforcementRouteAttachmentUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 141);
             var edge = new WorldTraversalRecord(command.Actor, state.Revision + 1, actor.X, actor.Y, facts.ToX, facts.ToY);
             return TestOnlyClubAttackPolicy.ReinforcementWouldTriggerOpportunity(state, edge)
-                ? "ReinforcementApproachTriggerUnsupported" : null;
+                ? new NativeCommandConstraintV1("ReinforcementApproachTriggerUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 144) : null;
         }
 
         private static void AppendReinforcementEvent(Snapshot state, Command cause, ReinforcementEventKind kind,
@@ -178,13 +187,16 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReinforcementControl(Snapshot state, Command command, out WorldTraversalRecord edge)
+            => AssessReinforcementControlConstraintV1(state, command, out edge)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessReinforcementControlConstraintV1(Snapshot state, Command command, out WorldTraversalRecord edge)
         {
             edge = null;
-            if (PendingCalendarChoice(state)) return "TacticalChoicePending";
-            if (!state.Reinforcement.Pending) return "ReinforcementApproachNotPending";
-            string failure = AssessTraversalControl(state, command, out edge);
+            if (PendingCalendarChoice(state)) return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 183);
+            if (!state.Reinforcement.Pending) return new NativeCommandConstraintV1("ReinforcementApproachNotPending", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 184);
+            var failure = AssessTraversalControlConstraintV1(state, command, out edge);
             if (failure != null || command.Kind == CommandKind.SuspendWorldStep) return failure;
-            return ReinforcementPassageFailure(state, edge);
+            return ReinforcementPassageFailureConstraintV1(state, edge);
         }
 
         private string ResolveReinforcementControl(Snapshot state, Command command)
@@ -200,14 +212,17 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ReinforcementPassageFailure(Snapshot state, WorldTraversalRecord edge)
+            => ReinforcementPassageFailureConstraintV1(state, edge)?.NativeCode;
+
+        private NativeCommandConstraintV1 ReinforcementPassageFailureConstraintV1(Snapshot state, WorldTraversalRecord edge)
         {
             if (!CapableWorker(state, edge.ActorId) || !Permissions(state, edge.ActorId).VoluntarySpeed || Speed(state, edge.ActorId) == 0)
-                return "ReinforcementActorIncapable";
-            if (OrdinaryInventory.Busy(state, edge.ActorId)) return "ReinforcementWorkerBusy";
+                return new NativeCommandConstraintV1("ReinforcementActorIncapable", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 205);
+            if (OrdinaryInventory.Busy(state, edge.ActorId)) return new NativeCommandConstraintV1("ReinforcementWorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 206);
             if (WorldSpatialQueries.Step(state, edge.ActorId, edge.FromX, edge.FromY, edge.ToX, edge.ToY, false, false,
-                (x, y) => WorldWalkable(state, x, y)) != SpatialStepFailure.None) return "ReinforcementPassageObstructed";
+                (x, y) => WorldWalkable(state, x, y)) != SpatialStepFailure.None) return new NativeCommandConstraintV1("ReinforcementPassageObstructed", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 208);
             return TestOnlyClubAttackPolicy.ReinforcementWouldTriggerOpportunity(state, edge)
-                ? "ReinforcementApproachTriggerUnsupported" : null;
+                ? new NativeCommandConstraintV1("ReinforcementApproachTriggerUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 210) : null;
         }
 
         private void ReconcileReinforcement(Snapshot state, Command cause)

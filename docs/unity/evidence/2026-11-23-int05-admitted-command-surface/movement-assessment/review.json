@@ -1,0 +1,527 @@
+{
+  "id": "INT05-MOVEMENT-INITIAL-REVIEW-01",
+  "createdUtc": "2026-11-30T16:07:55.943472+00:00",
+  "reviewer": "audit_management independent agent",
+  "baseline": "b1fb431f8713cbb37cafff6619ad13a39486d27a",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "head": "b1fb431f8713cbb37cafff6619ad13a39486d27a",
+  "scope": "Original three ordinary movement commands,21 shared movement guard helpers; bounded correction adds five reinforcement guard helpers and exact calendar-entry prefix, including Begin/CancelReinforcementApproach routing. Static source review only.",
+  "result": "Two concrete initial-routing blockers were reported and corrected. No remaining concrete blocker found in reviewed frozen source. Not full INT-05 acceptance or feasibility certification.",
+  "runtimeEdits": false,
+  "testsOrBuildsRun": false,
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "sha256": "4576b87450ff03ab8ee3b5e4677f1f73b99632eaa48d6fd03382645da4d929a7",
+      "bytes": 64150,
+      "baselineSha256": "0ff37f9171234d9c73c9093e9ccbea09c209648813042c6a9f486991871250d2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "95288b1349fe28e7fe7124afdfe93ee2de463b4fcc45057cbe61eab671d4be03",
+      "bytes": 128905,
+      "baselineSha256": "23a464a0013c5f39976b1ef8b1982d658af1414eef74fb404b8cb59ab67c2c87"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",
+      "sha256": "f0df9110e20e20907ecda0023e554b6394638b5525e7cdde9dfba144000420f1",
+      "bytes": 42291,
+      "baselineSha256": "935d0a28ab75e19b12057f821bc23b2539690ac4271bf93a3069b37c6a31a318"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRetreatPressure.cs",
+      "sha256": "6bddd34eeab9ee3bcfb5191ec909b629589b9535ffc1285e9a40c1bcc1f31f7d",
+      "bytes": 7578,
+      "baselineSha256": "2d192af8938ab05e654778373bc9b56f15c11ef0685d4d6bc23ee7f7345393af"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/FrightenedRules.cs",
+      "sha256": "2e4bd6f81ea71b7659b5fc740aee7f564047e2f8bc3abc1e43d19cfc499bbf72",
+      "bytes": 6613,
+      "baselineSha256": "5943715b3ff393907d19c7e410c63abd5c38c626bb0f3a8ec5569a32ef173426"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs",
+      "sha256": "548972bb16093cc7efb887f18a3c6a1ea64b0d5cc9a8da9b4c0cb90a017e6c38",
+      "bytes": 13749,
+      "baselineSha256": "dfb2febf7997a7794ccead86ed050d601785740b38c0fb0d5677ffdd06aaa4b3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs",
+      "sha256": "c3d3c4464edbbf2abc8ab7f56afa9798b84d7336920ea62ed8987f78e7686fa0",
+      "bytes": 15717,
+      "baselineSha256": "bbf8ef13bf6406ee918abd75d9c7123b7c86b5d6ef4143ab10a45c308d596f24"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "sha256": "413e1f13e8beb30f6d59ab19f9e53c19c008e32f7cd3c09e6a1c78465949d4e3",
+      "bytes": 17806,
+      "baselineSha256": "b3c5add04d97df4745625312c4d39105f0780aba19f3deb4a67baae0119fc6ca"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs",
+      "sha256": "02a500bb6d94dce31699b5254b94045c16e39047d30765b7ee044426a6af388a",
+      "bytes": 10152,
+      "baselineSha256": "441a97ad3599819481d7e1abee690e3fe4bece7b918eec8a15bd707d3e487147"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sha256": "b2058563fd089b95281732a38736c542ad566029737eab09c817624982039de2",
+      "bytes": 33235,
+      "baselineSha256": "60e73acaf39c534985188de9a5d06b198ee1f2a704ea1252813a48a23bbb6a3b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "b1978d5b390feb84c36445e9706d46e07057ae868f270842906f603288157605",
+      "bytes": 21192,
+      "baselineSha256": "dbb1decc5c37f247b1cd98c63748d8f886f2c577dfc897f3bcfc97cd4e3da540"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "20346300947c60cdb9ffe466922472d6002caa5a8895c72b8a854151c2c589f8",
+      "bytes": 39801,
+      "baselineSha256": "f121511586e8fbe3376962a5327f9aa7de131878b51d7e1d9479ad32649e1b36"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "sha256": "2fa9d0ddef51b684c4d4d761383db5933cedcc40fe91eae69506da93d323ac35",
+      "bytes": 25691,
+      "baselineSha256": "6f82ec9793d94d02801e9cd5ce6c2406735f3f9ed8456cd438756c7c5338f2f0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "cda77a260978ce372d31b78918000d770ed95e01ac48fffb3fe3518ef9b72921",
+      "bytes": 28827,
+      "baselineSha256": "4986b2dab335d6bf9144df49ee8d1c9a63b3b918182a5bc9e848bf7adfe21398"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "2fd59c68afba256418f2dac8ee28b936c3a865498ed0be582b0cb5d70a26ff64",
+      "bytes": 39755,
+      "baselineSha256": "6b1c77dbceb19727684f8ad2fd3acc1d5266e06357a162d1cc910fac80c5880a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "cd4a180b621563b3fff3b69d4b367cc508c8f64d8fb763c15588aae83c271e84",
+      "bytes": 25185,
+      "baselineSha256": "cd4a180b621563b3fff3b69d4b367cc508c8f64d8fb763c15588aae83c271e84"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "12b2047aa28d0cd46d2042f10a9b9e0fc757f3551f0d0f0d2d641de9323c02ee",
+      "bytes": 37856,
+      "baselineSha256": "12b2047aa28d0cd46d2042f10a9b9e0fc757f3551f0d0f0d2d641de9323c02ee"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "bytes": 11431,
+      "baselineSha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "cc1913b47593de4da0d352b6f1f4c090807eaef3e1bc7209284c44bb8d857b13",
+      "bytes": 12337,
+      "baselineSha256": "cc1913b47593de4da0d352b6f1f4c090807eaef3e1bc7209284c44bb8d857b13"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "sha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff",
+      "bytes": 22868,
+      "baselineSha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorldPositionResolver.cs",
+      "sha256": "d3479d40e69f808633cc1f09711515f7def9f19aa43b01b582552eed8e57cf16",
+      "bytes": 1688,
+      "baselineSha256": "d3479d40e69f808633cc1f09711515f7def9f19aa43b01b582552eed8e57cf16"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225,
+      "baselineSha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "392f41c9ea205c23f2b170d116d5250d9ad42a1325c3b48738b8d839b9fb03af",
+      "bytes": 23821,
+      "baselineSha256": "de32f1366bc404cd3c82589513726133079e74f7b534997c632db1361a515b24"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/LaterEncounterCases.cs",
+      "sha256": "60e9f3b7e463e4d8ae8a8beec94455c5299a516f61b231af58e692eb759dbafe",
+      "bytes": 35274,
+      "baselineSha256": "ade3e81db0a071fc55ec1cef76470ed3b663a0ab2d0eff5af53b083e85306743"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SharedWorldCases.cs",
+      "sha256": "b2b4ef454c865641694ae3545f3b7ec59eabac17b63ece21d83d8be36d97afb9",
+      "bytes": 27799,
+      "baselineSha256": "95bd360b443e6cb3f1290ad8ce8b90b69d00144a040f8b5abf28da1c0d24dab9"
+    }
+  ],
+  "extractionCensus": {
+    "expectedInputPath": "engine/artifacts/admitted-command-surface/movement-assessment/extracted-origins.json",
+    "expectedInputSha256": "47096530f566c5b7e87a501340cc1fa37da43faa9a671263df659cd82fe9db46",
+    "originalLiteralOrigins": 108,
+    "originalMethodsWithLiteralOrigins": 20,
+    "originalSharedMethods": 21,
+    "expandedInputLiteralOrigins": 132,
+    "expandedMethodsWithLiteralOrigins": 25,
+    "expandedSharedMethods": 26,
+    "zeroLiteralMethod": "AssessCharterTraversalResume",
+    "actualExpandedLiteralOrigins": 132,
+    "missingOrigins": [],
+    "addedOrigins": [],
+    "totalReviewedTypedLiteralOrigins": 142,
+    "originalAuthorityMismatches": []
+  },
+  "comparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "method": "AssessWorldStep",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "6b191b0bebb111041054d44b6bbbcf72be2fd10a5360d0d31e86f744122cf03e",
+      "legacyWrapper": "=> AssessWorldStepConstraintV1(s, c, out facts, reinforcementApproach)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "method": "AssessTraversalControl",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "1536d3fcdaddae4d4c5876179757e88bb9589c6711e4e316e744e6fe1d568e67",
+      "legacyWrapper": "=> AssessTraversalControlConstraintV1(s, c, out edge)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "method": "AssessDashPayment",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "42151144b772e78e354ab4958d71eb7062ecd72dc86eab2cb2cdcbf3f51a03b0",
+      "legacyWrapper": "=> AssessDashPaymentConstraintV1(s, actor, activity)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",
+      "method": "AssessExpeditionPressureMovement",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "f13016df17de79235cf9cf43e9bffc2f4f45761f88b75c48a0bc10eb30e9068d",
+      "legacyWrapper": "=> AssessExpeditionPressureMovementConstraintV1(s, actorId, fromX, fromY, toX, toY, tactical)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",
+      "method": "AssessLegacyExpeditionPressureWorldStep",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "76da21ff5aa616ed1a7e5937c702138a49b74592d0ed0227465a676cb130aad4",
+      "legacyWrapper": "=> AssessLegacyExpeditionPressureWorldStepConstraintV1(s, actorId, toX, toY)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRetreatPressure.cs",
+      "method": "AssessLocalRetreatMovement",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "3fc92027a9399c319864e15bef380a7c753c4d96eba58c375607acf218b94552",
+      "legacyWrapper": "=> AssessLocalRetreatMovementConstraintV1(s, actor, fromX, fromY, toX, toY, tactical)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/FrightenedRules.cs",
+      "method": "WillingStepFailure",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "252adfb5e59da05571641cfa09bbb4115e8108b36d460a999e25bcb5b1ff7d21",
+      "legacyWrapper": "=> WillingStepFailureConstraintV1(state, actor, destination)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs",
+      "method": "AssessFerryWorldStep",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "95824f8c01c52987bc737a23b6c5978981d0d93fff77c4263eac7b04f2dad190",
+      "legacyWrapper": "=> AssessFerryWorldStepConstraintV1(s, edge)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs",
+      "method": "AssessFerryContact",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "66cf6d4780771e8d5695767a748172b3a7a3bb3e76b0ff452c109c8e42da3d1f",
+      "legacyWrapper": "=> AssessFerryContactConstraintV1(s, arrival)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs",
+      "method": "AssessPostRecoveryWorldStep",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "f7312b4959e94f9ef94caa52803918c7df4ccedebe8c07a45acfdd3115d6be6d",
+      "legacyWrapper": "=> AssessPostRecoveryWorldStepConstraintV1(s, edge)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs",
+      "method": "AssessPostRecoveryContact",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "49dd7e5d500a7127d368dfc562730b4ca7bcd688c11a8f01e8df143d92513d9f",
+      "legacyWrapper": "=> AssessPostRecoveryContactConstraintV1(s, arrival)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "method": "AssessLaterWorldStep",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "bb0ea6540909cd9210ea123594253d24b92eed149bb92e43a39f4757bd39f0b9",
+      "legacyWrapper": "=> AssessLaterWorldStepConstraintV1(state, proposed)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "method": "AssessLaterEngagement",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "b06e7a0afafe86f50268496d460e96fe34acb240571f94c20a3e70097f4d89bc",
+      "legacyWrapper": "=> AssessLaterEngagementConstraintV1(state, definition)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs",
+      "method": "AssessReengagementDeparture",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "8c852d0fac8f889df02b248c5aaab333ebf0147c484fe8b4a47d5e977d1ab446",
+      "legacyWrapper": "=> AssessReengagementDepartureConstraintV1(s, command)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs",
+      "method": "AssessReengagement",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "d0231d86709f07479cacffee120b4a553523c3ae196d42f147b90f123243cd37",
+      "legacyWrapper": "=> AssessReengagementConstraintV1(s, atContact)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs",
+      "method": "ReengagementTraversalObstruction",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "4d3f998e4bbe2fef530ee7739ba21046b219571c7fba96a4499d2925f4ef6fbd",
+      "legacyWrapper": "=> ReengagementTraversalObstructionConstraintV1(s, edge)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "method": "AssessCharterWorldStep",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "f6d95d03fe2e8b47968521e79bfb2ddab66bbaa70f858ff935454451868e7931",
+      "legacyWrapper": "=> AssessCharterWorldStepConstraintV1(state, command, facts)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "method": "CharterEgressFailure",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "e055bde58caf42c83e388244ec4c42a57d674a60e9314f007fa7eefc85815be8",
+      "legacyWrapper": "=> CharterEgressFailureConstraintV1(state, fromX, fromY, toX, toY)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "method": "BloodTacticalTransitionFailure",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "e3848cfd9506bce61b4f8a735adbb2fb61b798f8364fbeeff042f9d1ebc33ff5",
+      "legacyWrapper": "=> BloodTacticalTransitionFailureConstraintV1(s)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "method": "HarvestPreservationTacticalTransitionFailure",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "6171daf8e0ead3555e8f7515bca83a05b43fea85f8ad9bce76d1eddd4e5b4bb1",
+      "legacyWrapper": "=> HarvestPreservationTacticalTransitionFailureConstraintV1(s)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "method": "ReinforcementMandateFailure",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "12e9b72c70fea606d25fe70557e7899a8c8ee887d291ccd709d279b18bfde837",
+      "legacyWrapper": "=> ReinforcementMandateFailureConstraintV1(state, definition)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "method": "ReinforcementAwarenessFailure",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "a629f45db343921418eccc9ced4f18278d6db84b868bd17e930526b4b4d0239a",
+      "legacyWrapper": "=> ReinforcementAwarenessFailureConstraintV1(state, definition)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "method": "AssessReinforcementInstruction",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "5cbc7fa561b58421a8911e3a441dd8d389eac999dc28b653773b6d5379bdb3d9",
+      "legacyWrapper": "=> AssessReinforcementInstructionConstraintV1(state, command, out facts)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "method": "AssessReinforcementControl",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "30f57d5156f2f4b049eee1bf79085fa3a5b4b099aea100e52931fd8bdc5c3000",
+      "legacyWrapper": "=> AssessReinforcementControlConstraintV1(state, command, out edge)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "method": "ReinforcementPassageFailure",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "62057c55b42ad186a3ae318c22ba1a7f91ef9d60edfa6a146a5a690bf4ef62b8",
+      "legacyWrapper": "=> ReinforcementPassageFailureConstraintV1(state, edge)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "method": "AssessCharterTraversalResume",
+      "normalizedWholeBodyEqual": true,
+      "typedHelperSha256": "7bd704c6f070f76a353516bbd744554d327999fab2f709a1417be1a220214363",
+      "legacyWrapper": "=> AssessCharterTraversalResumeConstraintV1(state, edge)?.NativeCode;"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "method": "CalendarEntryConstraintV1",
+      "normalizedWholeInitialPrefixEqual": true,
+      "effectSuffixUnchanged": true
+    }
+  ],
+  "nativeAuthorityPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "4e86a5fb927af162ecdb06c941f7a00632c0c4cda4b07fc04f9e6e8a293d30e9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sha256": "d93363d85d4f337ab6ab9417edb15d11ca225a97a7388df9269eeeff484ec2c2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "b15398cc43ed88c57164c2d835a4c75f1d7ca844754cff20a36492db3304165b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRetreatPressure.cs",
+      "sha256": "2d192af8938ab05e654778373bc9b56f15c11ef0685d4d6bc23ee7f7345393af"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",
+      "sha256": "935d0a28ab75e19b12057f821bc23b2539690ac4271bf93a3069b37c6a31a318"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "eb1c261b7e11ea657fa2b9c1b80d067ca8bf64c55a38a931b2c218d600b95af0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReengagement.cs",
+      "sha256": "441a97ad3599819481d7e1abee690e3fe4bece7b918eec8a15bd707d3e487147"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "sha256": "b3c5add04d97df4745625312c4d39105f0780aba19f3deb4a67baae0119fc6ca"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "sha256": "0ff37f9171234d9c73c9093e9ccbea09c209648813042c6a9f486991871250d2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "sha256": "6f82ec9793d94d02801e9cd5ce6c2406735f3f9ed8456cd438756c7c5338f2f0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "4331f03faa6de511610699b5a27d013e82f8c540484efb72d4fc9f01d3bb3bac"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs",
+      "sha256": "bbf8ef13bf6406ee918abd75d9c7123b7c86b5d6ef4143ab10a45c308d596f24"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/FrightenedRules.cs",
+      "sha256": "5943715b3ff393907d19c7e410c63abd5c38c626bb0f3a8ec5569a32ef173426"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs",
+      "sha256": "dfb2febf7997a7794ccead86ed050d601785740b38c0fb0d5677ffdd06aaa4b3"
+    }
+  ],
+  "findings": [
+    {
+      "id": "M01-EARLY-REINFORCEMENT",
+      "severity": "blocker",
+      "status": "resolved in reviewed source",
+      "originalDefect": "Initial MovementBranchConstraintV1 sent all Suspend/Resume through BeforeWorkBranch then unsupported tactical route. Native owned reinforcement control dispatches earlier at accepted TestOnlySharedWorldPolicy.cs:950 and can succeed while the companion is outside the encounter roster. The initial implementation could return ActorOutsideEncounter/ClubCommandNotImplemented or a later root guard instead of native reinforcement control.",
+      "resolution": "MovementBranchConstraintV1 now checks ReinforcementValidation.IsInstruction, then IsReinforcementControl, using BeforeStabilizationBranchConstraintV1 before exact typed reinforcement leaf assessment. It skips later meal/route/work gates for these early branches. Five shared instruction/control/mandate/awareness/passage guard bodies match baseline; legacy wrappers preserve execution. PendingCalendarChoice, Pending status, traversal-control and resume-only passage order are retained.",
+      "regression": "int05_reinforcement_movement_uses_early_owned_control: genuine selected outside-roster approach, pause/save/restore/resume parity, cancel and no-longer-pending rejection. Source inspected; not run by reviewer."
+    },
+    {
+      "id": "M02-ENTRY-PREFIX",
+      "severity": "blocker",
+      "status": "resolved in reviewed source",
+      "originalDefect": "The outer WorldStepEncounterConstraintV1 initially omitted the pre-effect EnterCalendarCombat checks, notably CombatCalendarCapacityReached (accepted SharedWorldCombatPolicy.cs:265), and normalized entry membership. Available initial assessment could precede a native immediate guard failure.",
+      "resolution": "Full CalendarEntryConstraintV1 now preserves original ordered prefix through fractional attached route rejection. Native EnterCalendarCombat shares it before any SetRouteTravel/SetRouteSpatial or encounter mutation. Movement assessment runs outer MoraleRest/HavenCare/preservation guards then this prefix with the exact normalized BeginFixedEncounter command. Entire execution suffix remains unchanged.",
+      "regression": "int05_movement_encounter_entry_capacity_guard_mechanical: explicitly detached mechanical state probe asserting original line265 and no entry mutation. It is not an authentic save or complete gameplay qualification."
+    },
+    {
+      "id": "M03-LEAF-ORDER",
+      "status": "preserved",
+      "detail": "Original21 shared helpers preserve normalized full native bodies, including expressions with no braces. Exact source origins distinguish repeated InvalidWorldStep, ConcurrentWorldTraversalUnsupported, strain and pressure failure occurrences. Ordinary Begin checks request/calendar/traversal/busy/permissions, pressure then local retreat, tether, fractional route authority, spatial/Frightened/reservation, encounter prerequisites, Dash eligibility, exact movement allowance and Ferry/PostRecovery/Later/Reengagement/Charter in native order. Suspend terminates before fear/movement checks; Resume retains fear, reengagement obstruction, suspended-or-waiting Dash, capability, Dash and charter readiness order."
+    },
+    {
+      "id": "M04-PURE-DATA",
+      "status": "pure in inspected dependency chain",
+      "detail": "Strict owning condition scope supplies current Permissions/Speed/Frightened/awareness facts. Frightened operative applications read the current ledger and use exact rational approach arithmetic. Route positions, pressure closure/exposure selectors, carrying burden, charter readiness and blocked geometry are current record reads. WorldTraversalRecord/WorldStepFacts/CharterDeparture are local descriptive values; no traversal is appended during assessment. Local facts.CharterDeparture assignment does not mutate Snapshot. Reengagement CommandHistory.Read decodes an existing receipt without replay. Ferry/PostRecovery arrival marker and old-end checks inspect actual existing schedules/settlement records rather than processing markers."
+    },
+    {
+      "id": "M05-REINFORCEMENT-PURITY",
+      "status": "pure in inspected dependency chain",
+      "detail": "ReinforcementWouldTriggerOpportunity computes current position/reach, roster, stance/reaction permission, sight and existing attack-source availability. It does not queue opportunities, pay Reaction or continue tactical flow. Reinforcement admission/initiative/event append and ReconcileTraversal remain execution-only. Cancellation retains the native early pending choice branch and does not acquire fresh start mandates or passage gates."
+    },
+    {
+      "id": "M06-TACTICAL-FALLBACK",
+      "status": "preserved",
+      "detail": "After the early owned reinforcement branch, other ordinary movement kinds in connected tactical control retain the existing unsupported calendar sequence: pending formation, command-step, rider, Ready/Overwatch when no pending move, moving formation, roster membership, ClubCommandNotImplemented. These kinds are not admitted by TestOnlyClubAttackPolicy. No generic Press/HuntingTrap pending failure is invented, and no response-normalization side effects are called."
+    },
+    {
+      "id": "M07-EFFECT-BOUNDARY",
+      "status": "initial only",
+      "detail": "Reads perform no PayRun, edge attachment, route detach, work reservation, movement reconciliation, initiative draw, event append, clock advance, snapshot validation or replay. InitialAssessmentV1 still returns null CommitFeasibility. Later movement/encounter settlement, supported-save and candidate-capacity qualification is not certified merely by initial availability."
+    },
+    {
+      "id": "M08-TEST-SOURCE",
+      "status": "reviewed, unexecuted",
+      "detail": "Public partial movement test covers exact partial clock advance, pause without movement, save/restore resumed parity, exact retry and actual run payment. Native guard test verifies denied guard codes, no payment and zero prohibited calls. Existing WorldCommit/LaterCommit hooks now perform repeated pure initial assessments before selected movement execution. These source assertions are useful coverage, not reviewer-run test evidence."
+    }
+  ],
+  "evidenceLimits": [
+    "No runtime tests/builds executed by reviewer.",
+    "Parent reports corrected pre-normalization source passed public1 and focused13, including reinforcement/reengagement/charter routes. Those runs retain their original source and DLL identities.",
+    "Final normalized source compilation was running at byte-pin refresh; previous execution totals are not transferred to final-source build qualification.",
+    "Pure dependency review is bounded to the changed movement chain and reused previously reviewed current-condition/current-work selectors; it is not an exhaustive whole-engine call graph or production-content claim."
+  ],
+  "openConcreteBlockers": [],
+  "bytePinStatus": "Final normalized frozen source; all current pins rechecked after parent normalization notification.",
+  "normalizationEvidence": {
+    "path": "engine/artifacts/admitted-command-surface/movement-assessment-corrected/line-endings.json",
+    "sha256": "33c8c0e59343dbe9f4aa9a6a059324321f932755b95a336adb70fb43e7e26c99",
+    "content": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+        "beforeSha256": "f3b2912e5e8e32c7df4b80f6cb880cbe7de89d66309ad04579c130c4f224bcf8",
+        "afterSha256": "cda77a260978ce372d31b78918000d770ed95e01ac48fffb3fe3518ef9b72921",
+        "normalizedContentEqual": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRetreatPressure.cs",
+        "beforeSha256": "606654d7ad931bda9832292a63ed164c1fc6851658b2875286c346317c2a20b5",
+        "afterSha256": "6bddd34eeab9ee3bcfb5191ec909b629589b9535ffc1285e9a40c1bcc1f31f7d",
+        "normalizedContentEqual": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+        "beforeSha256": "0432b071b60ff5555525ba37cb2853fb842b91bcf8dff8efd0b04c0f929759b4",
+        "afterSha256": "2fd59c68afba256418f2dac8ee28b936c3a865498ed0be582b0cb5d70a26ff64",
+        "normalizedContentEqual": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "beforeSha256": "691f07829960e3302b9833e5d7ef2e6d8e83c6227eaca791a77eac1b7084633e",
+        "afterSha256": "392f41c9ea205c23f2b170d116d5250d9ad42a1325c3b48738b8d839b9fb03af",
+        "normalizedContentEqual": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/LaterEncounterCases.cs",
+        "beforeSha256": "1ad324865139242b4a269d762d3a3b0ff91e8d161c9db190c696caa81c043087",
+        "afterSha256": "60e9f3b7e463e4d8ae8a8beec94455c5299a516f61b231af58e692eb759dbafe",
+        "normalizedContentEqual": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/SharedWorldCases.cs",
+        "beforeSha256": "ed03433b48ffa79e7ed854ba9c6cbf19e973cf9cd4d9c8ce5e61ee6b26876cdf",
+        "afterSha256": "b2b4ef454c865641694ae3545f3b7ec59eabac17b63ece21d83d8be36d97afb9",
+        "normalizedContentEqual": true
+      }
+    ]
+  },
+  "updatedUtc": "2026-11-30T16:14:54.597559+00:00"
+}

@@ -26,38 +26,41 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessWorldStep(Snapshot s, Command c, out WorldStepFacts facts, bool reinforcementApproach = false)
+            => AssessWorldStepConstraintV1(s, c, out facts, reinforcementApproach)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessWorldStepConstraintV1(Snapshot s, Command c, out WorldStepFacts facts, bool reinforcementApproach = false)
         {
             facts = null;
             var definition = reinforcementApproach ? s.Reinforcement.Definition : null;
-            string mode = reinforcementApproach ? "walk" : c.Target;
+            var mode = reinforcementApproach ? "walk" : c.Target;
             int dx = reinforcementApproach ? definition.EntryX - definition.FromX : c.X;
             int dy = reinforcementApproach ? definition.EntryY - definition.FromY : c.Y;
             var expected = reinforcementApproach ? CommandKind.BeginReinforcementApproach : CommandKind.BeginWorldStep;
             if (c.Kind != expected || c.Inventory != null || (mode != "walk" && mode != "run")
-                || !WorldSpatialQueries.Neighbor(0, 0, dx, dy, false)) return "InvalidWorldStep";
+                || !WorldSpatialQueries.Neighbor(0, 0, dx, dy, false)) return new NativeCommandConstraintV1("InvalidWorldStep", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 37);
             if (s.RouteTravels.Any(x => x.Status == ExpeditionRouteTravelStatus.Moving && x.TravelerId == c.Actor))
-                return "RouteTravelMustPauseFirst";
+                return new NativeCommandConstraintV1("RouteTravelMustPauseFirst", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 39);
             if (routeMotionFixture != null && s.RouteTravelSpatial.Any(x => !x.Detached && x.TravelerId != c.Actor))
-                return "RouteTravelerMustDetachBeforeOtherMovement";
+                return new NativeCommandConstraintV1("RouteTravelerMustDetachBeforeOtherMovement", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 41);
             bool scheduled = WorldTiming.ForActor(s, c.Actor) != null;
             bool offCalendar = !scheduled && (c.Actor == TestOnlyPolicy.CompanionId || IsOffCalendarActivity(s, c.Actor));
-            if (!scheduled && (!offCalendar || s.InventoryCombat && !reinforcementApproach)) return "NoActivityCalendar";
-            if (!scheduled && mode == "run" && !IsOffCalendarActivity(s, c.Actor)) return "OffCalendarDashBudgetUnsupported";
-            if (s.WorldTraversals.Any(x => x.ActorId == c.Actor)) return "TraversalAlreadyPending";
+            if (!scheduled && (!offCalendar || s.InventoryCombat && !reinforcementApproach)) return new NativeCommandConstraintV1("NoActivityCalendar", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 44);
+            if (!scheduled && mode == "run" && !IsOffCalendarActivity(s, c.Actor)) return new NativeCommandConstraintV1("OffCalendarDashBudgetUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 45);
+            if (s.WorldTraversals.Any(x => x.ActorId == c.Actor)) return new NativeCommandConstraintV1("TraversalAlreadyPending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 46);
             if (s.WorldTraversals.Any(x => WorldTiming.ForActor(s, x.ActorId) != null))
-                return scheduled ? "ConcurrentHostileTraversalUnsupported" : "ConcurrentWorldTraversalUnsupported";
-            if (s.WorldTraversals.Length != 0) return "ConcurrentWorldTraversalUnsupported";
-            if (OrdinaryInventory.Busy(s, c.Actor)) return "WorkerBusy";
-            if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) == 0) return "ConditionPreventsMovement";
+                return scheduled ? new NativeCommandConstraintV1("ConcurrentHostileTraversalUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 48) : new NativeCommandConstraintV1("ConcurrentWorldTraversalUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 48);
+            if (s.WorldTraversals.Length != 0) return new NativeCommandConstraintV1("ConcurrentWorldTraversalUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 49);
+            if (OrdinaryInventory.Busy(s, c.Actor)) return new NativeCommandConstraintV1("WorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 50);
+            if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) == 0) return new NativeCommandConstraintV1("ConditionPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 51);
 
             var actor = s.Actors.Single(x => x.Id == c.Actor);
             int toX, toY;
             try { toX = checked(actor.X + dx); toY = checked(actor.Y + dy); }
-            catch (OverflowException) { return "InvalidWorldStep"; }
-            string pressurePathFailure=AssessExpeditionPressureMovement(s,c.Actor,actor.X,actor.Y,toX,toY,false)
-                ?? AssessLocalRetreatMovement(s,c.Actor,actor.X,actor.Y,toX,toY,false);
+            catch (OverflowException) { return new NativeCommandConstraintV1("InvalidWorldStep", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 56); }
+            var pressurePathFailure =AssessExpeditionPressureMovementConstraintV1(s,c.Actor,actor.X,actor.Y,toX,toY,false)
+                ?? AssessLocalRetreatMovementConstraintV1(s,c.Actor,actor.X,actor.Y,toX,toY,false);
             if(pressurePathFailure!=null)return pressurePathFailure;
-            if(HuntingTrapValidation.BlocksGridMove(s,c.Actor,toX,toY))return "HuntingTrapTetherPreventsMovement";
+            if(HuntingTrapValidation.BlocksGridMove(s,c.Actor,toX,toY))return new NativeCommandConstraintV1("HuntingTrapTetherPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 60);
             RuleQuantity initialDistance = default;
             bool detachesRoute = false;
             if (routeMotionFixture != null)
@@ -72,7 +75,7 @@ namespace Decennium.Foundation.Laboratory
                     if (checkpoint == null || actor.X != checkpoint.X || actor.Y != checkpoint.Y
                         || spatialPosition.X != routeMotionFixture.PositionAt(route.Id, travel.Progress).X
                         || spatialPosition.Y != routeMotionFixture.PositionAt(route.Id, travel.Progress).Y)
-                        return "RoutePositionAuthorityMismatch";
+                        return new NativeCommandConstraintV1("RoutePositionAuthorityMismatch", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 75);
                     var pose = new ObservationPoint(spatialPosition.X, spatialPosition.Y);
                     bool atCheckpoint = pose.X.Denominator == 1 && pose.Y.Denominator == 1;
                     if (!atCheckpoint)
@@ -80,38 +83,38 @@ namespace Decennium.Foundation.Laboratory
                         var leg = routeMotionFixture.LegAt(route.Id, travel.Progress);
                         if (leg == null || actor.X != leg.FromX || actor.Y != leg.FromY
                             || toX != leg.ToX || toY != leg.ToY)
-                            return "RouteDepartureDirectionUnsupported";
+                            return new NativeCommandConstraintV1("RouteDepartureDirectionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 83);
                         initialDistance = leg.DistanceFeetAt(travel.Progress);
                         if (initialDistance <= default(RuleQuantity) || initialDistance >= new RuleQuantity(5))
-                            return "RouteDepartureOffsetUnsupported";
+                            return new NativeCommandConstraintV1("RouteDepartureOffsetUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 86);
                     }
                     detachesRoute = true;
                 }
             }
             var spatial = WorldSpatialQueries.Step(s, actor.Id, actor.X, actor.Y, toX, toY, false, false, (x, y) => WorldWalkable(s, x, y));
-            if (spatial == SpatialStepFailure.Blocked) return "Blocked";
-            if (spatial == SpatialStepFailure.Occupied) return "Occupied";
-            string fearFailure = FrightenedRules.WillingStepFailure(s, actor.Id, (new RuleQuantity(toX), new RuleQuantity(toY)));
+            if (spatial == SpatialStepFailure.Blocked) return new NativeCommandConstraintV1("Blocked", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 92);
+            if (spatial == SpatialStepFailure.Occupied) return new NativeCommandConstraintV1("Occupied", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 93);
+            var fearFailure = FrightenedRules.WillingStepFailureConstraintV1(s, actor.Id, (new RuleQuantity(toX), new RuleQuantity(toY)));
             if (fearFailure != null) return fearFailure;
-            if (RoutePathReserved(s, actor.Id, toX, toY)) return "RouteTravelPathReserved";
+            if (RoutePathReserved(s, actor.Id, toX, toY)) return new NativeCommandConstraintV1("RouteTravelPathReserved", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 96);
 
             bool startsEncounter = WorldStepWouldStartEncounter(s, actor.Id, actor.X, actor.Y, toX, toY);
             if (startsEncounter && s.RestIntervals.Any(x => x.Status == RestIntervalStatus.Active))
-                return "RestInterruptionAuthorityUnsupported";
-            if (startsEncounter && HasActiveHavenCare(s)) return "HavenCareCombatTransitionUnsupported";
-            if (startsEncounter && connectedCombat == null) return "TacticalTransitionRequired";
+                return new NativeCommandConstraintV1("RestInterruptionAuthorityUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 100);
+            if (startsEncounter && HasActiveHavenCare(s)) return new NativeCommandConstraintV1("HavenCareCombatTransitionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 101);
+            if (startsEncounter && connectedCombat == null) return new NativeCommandConstraintV1("TacticalTransitionRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 102);
             bool dashPaid = false;
             if (mode == "run")
             {
                 dashPaid = scheduled ? Interval(s, c.Actor).DashPaid : ActivityInterval(s, c.Actor).DashPaid;
-                string dashFailure = AssessDashPayment(s, c.Actor, !scheduled);
+                var dashFailure = AssessDashPaymentConstraintV1(s, c.Actor, !scheduled);
                 if (dashFailure != null) return dashFailure;
             }
             var edge = new WorldTraversalRecord(c.Actor, s.Revision + 1, actor.X, actor.Y, toX, toY,
                 initialDistance, running: mode == "run");
             long movementCost;
             try { movementCost = checked(CostPerFoot(s, edge) * 5); }
-            catch (OverflowException) { return "InvalidWorldStep"; }
+            catch (OverflowException) { return new NativeCommandConstraintV1("InvalidWorldStep", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 114); }
             bool hasActivityBudget = offCalendar && IsOffCalendarActivity(s, c.Actor);
             RuleQuantity available = scheduled ? Remaining(s, c.Actor)
                 : hasActivityBudget ? ActivityRemaining(s, c.Actor) : new RuleQuantity(long.MaxValue);
@@ -125,11 +128,18 @@ namespace Decennium.Foundation.Laboratory
             // Starting a route edge does not spend its full distance immediately. Slow actors
             // accrue exact partial progress across later clock intervals, so only an exhausted
             // movement allowance prevents entering the edge.
-            if ((scheduled || hasActivityBudget) && available == default) return "InsufficientMovement";
+            if ((scheduled || hasActivityBudget) && available == default) return new NativeCommandConstraintV1("InsufficientMovement", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 128);
             facts = new WorldStepFacts { Scheduled = scheduled, OffCalendar = offCalendar, StartsEncounter = startsEncounter,
                 DashAlreadyPaid = dashPaid, DetachesRoute = detachesRoute, InitialDistance = initialDistance,
                 ToX = toX, ToY = toY, Cost = movementCost };
-            return AssessFerryWorldStep(s,edge) ?? AssessPostRecoveryWorldStep(s, edge) ?? AssessLaterWorldStep(s, edge) ?? AssessReengagementDeparture(s, c) ?? AssessCharterWorldStep(s, c, facts);
+            return AssessFerryWorldStepConstraintV1(s,edge) ?? AssessPostRecoveryWorldStepConstraintV1(s, edge) ?? AssessLaterWorldStepConstraintV1(s, edge) ?? AssessReengagementDepartureConstraintV1(s, c) ?? AssessCharterWorldStepConstraintV1(s, c, facts);
+        }
+
+        private NativeCommandConstraintV1 WorldStepEncounterConstraintV1(Snapshot s)
+        {
+            if(HasActiveMoraleRest(s))return new NativeCommandConstraintV1("MoraleRestInterruptionAuthorityUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1072);
+            if(HasActiveHavenCare(s))return new NativeCommandConstraintV1("HavenCareCombatTransitionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1073);
+            return HarvestPreservationTacticalTransitionFailureConstraintV1(s);
         }
 
         private static WorldTraversalRecord AddOrdinaryWorldTraversal(Snapshot state, Command command, WorldStepFacts facts, bool running)
@@ -164,29 +174,32 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessTraversalControl(Snapshot s, Command c, out WorldTraversalRecord edge)
+            => AssessTraversalControlConstraintV1(s, c, out edge)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessTraversalControlConstraintV1(Snapshot s, Command c, out WorldTraversalRecord edge)
         {
             edge = null;
-            if (c.Inventory != null || c.Target != "" || c.X != 0 || c.Y != 0) return "InvalidTraversalControl";
+            if (c.Inventory != null || c.Target != "" || c.X != 0 || c.Y != 0) return new NativeCommandConstraintV1("InvalidTraversalControl", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 169);
             edge = s.WorldTraversals.SingleOrDefault(x => x.ActorId == c.Actor);
-            if (edge == null) return "NoPendingTraversal";
+            if (edge == null) return new NativeCommandConstraintV1("NoPendingTraversal", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 171);
             if (c.Kind == CommandKind.SuspendWorldStep)
-                return edge.Status == WorldTraversalStatus.Suspended ? "TraversalAlreadySuspended" : null;
-            if (c.Kind != CommandKind.ResumeWorldStep) return "InvalidTraversalControl";
-            string fearFailure = FrightenedRules.WillingStepFailure(s, c.Actor, (new RuleQuantity(edge.ToX), new RuleQuantity(edge.ToY)));
+                return edge.Status == WorldTraversalStatus.Suspended ? new NativeCommandConstraintV1("TraversalAlreadySuspended", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 173) : null;
+            if (c.Kind != CommandKind.ResumeWorldStep) return new NativeCommandConstraintV1("InvalidTraversalControl", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 174);
+            var fearFailure = FrightenedRules.WillingStepFailureConstraintV1(s, c.Actor, (new RuleQuantity(edge.ToX), new RuleQuantity(edge.ToY)));
             if (fearFailure != null) return fearFailure;
-            string contactObstruction = ReengagementTraversalObstruction(s, edge);
+            var contactObstruction = ReengagementTraversalObstructionConstraintV1(s, edge);
             if (contactObstruction != null) return contactObstruction;
             bool offCalendarActivity = IsOffCalendarActivity(s, c.Actor);
             bool waitingForFreshActivityDash = offCalendarActivity && edge.Running && edge.Status == WorldTraversalStatus.WaitingForRefresh;
-            if (edge.Status != WorldTraversalStatus.Suspended && !waitingForFreshActivityDash) return "TraversalNotSuspended";
-            if (WorldTiming.ForActor(s, c.Actor) == null && edge.Running && !offCalendarActivity) return "OffCalendarDashBudgetUnsupported";
-            if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) == 0) return "ConditionPreventsMovement";
+            if (edge.Status != WorldTraversalStatus.Suspended && !waitingForFreshActivityDash) return new NativeCommandConstraintV1("TraversalNotSuspended", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 181);
+            if (WorldTiming.ForActor(s, c.Actor) == null && edge.Running && !offCalendarActivity) return new NativeCommandConstraintV1("OffCalendarDashBudgetUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 182);
+            if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) == 0) return new NativeCommandConstraintV1("ConditionPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 183);
             if (edge.Running)
             {
-                string dashFailure = AssessDashPayment(s, c.Actor, offCalendarActivity);
+                var dashFailure = AssessDashPaymentConstraintV1(s, c.Actor, offCalendarActivity);
                 if (dashFailure != null) return dashFailure;
             }
-            return AssessCharterTraversalResume(s, edge);
+            return AssessCharterTraversalResumeConstraintV1(s, edge);
         }
 
         private string AssessRepairStart(Snapshot s, Command c)

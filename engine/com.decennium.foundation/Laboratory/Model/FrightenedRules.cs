@@ -90,12 +90,16 @@ namespace Decennium.Foundation.Laboratory
 
         internal static string WillingStepFailure(Snapshot state, string actor,
             (RuleQuantity X, RuleQuantity Y) destination)
+            => WillingStepFailureConstraintV1(state, actor, destination)?.NativeCode;
+
+        internal static NativeCommandConstraintV1 WillingStepFailureConstraintV1(Snapshot state, string actor,
+            (RuleQuantity X, RuleQuantity Y) destination)
         {
             var origin = WorldPositionResolver.Position(state, actor);
             foreach (var application in Operative(state, actor)) {
                 var source = WorldPositionResolver.Position(state, application.Fear.FearedEntityId);
                 if (FrightenedMovementRules.FirstProhibitedFraction(origin, destination, source, source).HasValue)
-                    return "FrightenedPreventsWillingApproach";
+                    return new NativeCommandConstraintV1("FrightenedPreventsWillingApproach", "engine/com.decennium.foundation/Laboratory/Model/FrightenedRules.cs", 98);
             }
             return null;
         }

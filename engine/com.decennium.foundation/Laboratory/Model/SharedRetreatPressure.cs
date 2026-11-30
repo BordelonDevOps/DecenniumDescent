@@ -39,12 +39,15 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string AssessLocalRetreatMovement(Snapshot s, string actor, int fromX, int fromY, int toX, int toY, bool tactical)
+            => AssessLocalRetreatMovementConstraintV1(s, actor, fromX, fromY, toX, toY, tactical)?.NativeCode;
+
+        private static NativeCommandConstraintV1 AssessLocalRetreatMovementConstraintV1(Snapshot s, string actor, int fromX, int fromY, int toX, int toY, bool tactical)
         {
             var d = s.Retreat?.Definition;
             if (d == null || LocalRetreatExposure(s) == null || !LocalRetreatOpeningBlocked(s)) return null;
             bool openingEdge = (fromX == 0 || fromX == 1) && (toX == 0 || toX == 1)
                 && Math.Min(fromY, toY) == d.CrossingY && Math.Max(fromY, toY) == d.CrossingY + 1;
-            return openingEdge ? "RetreatOpeningObstructedByPressure" : null;
+            return openingEdge ? new NativeCommandConstraintV1("RetreatOpeningObstructedByPressure", "engine/com.decennium.foundation/Laboratory/Model/SharedRetreatPressure.cs", 47) : null;
         }
 
         private static RuleTime? NextLocalRetreatPressureBoundary(Snapshot s)

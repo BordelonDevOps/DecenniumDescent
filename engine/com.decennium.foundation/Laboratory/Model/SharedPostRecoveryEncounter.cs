@@ -77,46 +77,52 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessPostRecoveryContact(Snapshot s,bool arrival)
+            => AssessPostRecoveryContactConstraintV1(s, arrival)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessPostRecoveryContactConstraintV1(Snapshot s,bool arrival)
         {
             var record=s.PostRecoveryEncounter; var d=record.Definition;
-            if(record.Admission!=null)return "PostRecoveryEncounterAlreadyEntered";
-            if(!d.CompanionConsents)return "PostRecoveryCompanionConsentMissing";
-            if(!d.DirectorAuthorizes)return "PostRecoveryDirectorMandateMissing";
+            if(record.Admission!=null)return new NativeCommandConstraintV1("PostRecoveryEncounterAlreadyEntered", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 82);
+            if(!d.CompanionConsents)return new NativeCommandConstraintV1("PostRecoveryCompanionConsentMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 83);
+            if(!d.DirectorAuthorizes)return new NativeCommandConstraintV1("PostRecoveryDirectorMandateMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 84);
             if(s.InventoryCombat || s.Encounter!=null || s.ClericObjective==null || s.ClericInvocationPath==null
                 || s.ConvictionCapacity==null || s.ConvictionCapacity.PoolAcquiredRevision==0 || s.Reinforcement?.Admission==null
                 || !s.ClosedEncounters.Any(x=>x.Encounter.Id==s.ClericMilestone.LaterEncounterId)
                 || !s.Lives.Single(x=>x.ActorId==PostRecoveryEncounterDefinition.PriorDefender).Dead
                 || !s.ClericLongRestSettlements.Any(x=>x.Benefit==ClericLongRestBenefit.Eligible))
-                return "PostRecoveryPriorRecoveryRequired";
-            if(PendingCalendarChoice(s) || ManufacturingChoicePending(s) || HasPendingRecoveryOffer(s))return "PostRecoveryChoicePending";
-            if(record.Contacts.Count>=PostRecoveryEncounterRecord.MaxContacts)return "PostRecoveryContactHistoryFull";
+                return new NativeCommandConstraintV1("PostRecoveryPriorRecoveryRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 90);
+            if(PendingCalendarChoice(s) || ManufacturingChoicePending(s) || HasPendingRecoveryOffer(s))return new NativeCommandConstraintV1("PostRecoveryChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 91);
+            if(record.Contacts.Count>=PostRecoveryEncounterRecord.MaxContacts)return new NativeCommandConstraintV1("PostRecoveryContactHistoryFull", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 92);
             var hero=s.Actors.Single(x=>x.Id==PostRecoveryEncounterDefinition.Hero);
             var companion=s.Actors.Single(x=>x.Id==PostRecoveryEncounterDefinition.Companion);
             var defender=s.Actors.Single(x=>x.Id==PostRecoveryEncounterDefinition.Actor);
             if(hero.X!=3 || hero.Y!=(arrival?3:2) || companion.X!=3 || companion.Y!=4 || defender.X!=4 || defender.Y!=4
-                || s.WorldTraversals.Any(x=>PostRecoveryEncounterDefinition.IsParticipant(x.ActorId)))return "PostRecoveryParticipantsAbsent";
+                || s.WorldTraversals.Any(x=>PostRecoveryEncounterDefinition.IsParticipant(x.ActorId)))return new NativeCommandConstraintV1("PostRecoveryParticipantsAbsent", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 97);
             if(new[]{hero.Id,companion.Id,defender.Id}.Any(x=>!CapableWorker(s,x) || !TestOnlyClubAttackPolicy.Aware(s,x)))
-                return "PostRecoveryParticipantsIneligible";
+                return new NativeCommandConstraintV1("PostRecoveryParticipantsIneligible", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 99);
             if(s.RestIntervals.Any(x=>x.Status==RestIntervalStatus.Active && PostRecoveryEncounterDefinition.IsParticipant(x.ActorId))
                 || s.ExpeditionHavenCareIntervals.Any(x=>x.Status==HavenCareIntervalStatus.Active
                     && (PostRecoveryEncounterDefinition.IsParticipant(x.ActorId)||PostRecoveryEncounterDefinition.IsParticipant(x.ProviderId)))
                 || s.ExpeditionMoraleRestIntervals.Any(x=>x.Status==MoraleRestIntervalStatus.Active && PostRecoveryEncounterDefinition.IsParticipant(x.ActorId)))
-                return "PostRecoveryParticipantInterruptionUnsupported";
-            if(!WorldWalkable(s,3,3)||!WorldWalkable(s,3,4)||!WorldWalkable(s,4,4))return "PostRecoveryContactUnsupported";
+                return new NativeCommandConstraintV1("PostRecoveryParticipantInterruptionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 104);
+            if(!WorldWalkable(s,3,3)||!WorldWalkable(s,3,4)||!WorldWalkable(s,4,4))return new NativeCommandConstraintV1("PostRecoveryContactUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 105);
             var participants=new[]{hero.Id,companion.Id,defender.Id};
             foreach(string observer in participants)
                 foreach(string target in participants.Where(x=>x!=observer))
                     if(!ObservationRules.CanSee(s,observer,target) || !ObservationGeometry.LineOfEffectClear(s,observer,target))
-                        return "PostRecoveryAwarenessUnavailable";
-            if(arrival && (PostRecoveryContactMarker(s)<0 || !PostRecoveryOldEndsSettled(s)))return "PostRecoveryArrivalOutsideSettledDefenderStart";
+                        return new NativeCommandConstraintV1("PostRecoveryAwarenessUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 110);
+            if(arrival && (PostRecoveryContactMarker(s)<0 || !PostRecoveryOldEndsSettled(s)))return new NativeCommandConstraintV1("PostRecoveryArrivalOutsideSettledDefenderStart", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 111);
             return null;
         }
 
         private string AssessPostRecoveryWorldStep(Snapshot s,WorldTraversalRecord edge)
+            => AssessPostRecoveryWorldStepConstraintV1(s, edge)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessPostRecoveryWorldStepConstraintV1(Snapshot s,WorldTraversalRecord edge)
         {
             if(s.PostRecoveryEncounter==null || s.PostRecoveryEncounter.Admission!=null)return null;
-            if(edge.ActorId==PostRecoveryEncounterDefinition.Actor)return "PostRecoveryDefenderHoldsAuthoredPosition";
-            return IsPostRecoveryApproach(s,edge)?AssessPostRecoveryContact(s,false):null;
+            if(edge.ActorId==PostRecoveryEncounterDefinition.Actor)return new NativeCommandConstraintV1("PostRecoveryDefenderHoldsAuthoredPosition", "engine/com.decennium.foundation/Laboratory/Model/SharedPostRecoveryEncounter.cs", 118);
+            return IsPostRecoveryApproach(s,edge)?AssessPostRecoveryContactConstraintV1(s,false):null;
         }
 
         private void ResolvePostRecoveryArrival(Snapshot s,WorldTraversalRecord edge,Command cause,RuleTime requested)

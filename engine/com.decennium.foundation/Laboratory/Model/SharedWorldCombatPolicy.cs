@@ -253,18 +253,24 @@ namespace Decennium.Foundation.Laboratory
             foreach(var attempt in s.SupplyCacheAttempts.Where(x=>x.ActorId==actor&&x.Status==SupplyCacheAttemptStatus.Working).ToArray())InterruptSupplyCacheAttempt(s,attempt);
             foreach(var attempt in s.HarvestAttempts.Where(x=>x.WorkerId==actor&&x.Status==HarvestAttemptStatus.Working).ToArray())PauseHarvest(s,attempt);
         }
-        private string EnterCalendarCombat(Snapshot s,Command c)
+        private NativeCommandConstraintV1 CalendarEntryConstraintV1(Snapshot s,Command c)
         {
             if(harvestPreservationTreatmentEnabled&&s.HarvestPreservationTreatmentAttempts.Any(x=>
-                x.Status==HarvestPreservationTreatmentStatus.Working))return "HarvestTreatmentInterruptionUnsupported";
-            if(s.RestIntervals.Any(x=>x.Status==RestIntervalStatus.Active))return "RestInterruptionAuthorityUnsupported";
-            if(c.Inventory!=null||c.Combat!=null||c.Target!=""||c.X!=0||c.Y!=0||!s.WorldSchedule.Order.Contains(c.Actor))return "InvalidSharedCombatEntry";
-            if(s.InventoryCombat)return "AlreadyInTacticalControl";
-            if(s.LaterEncounter?.FirstExit!=null)return "FixedConflictAlreadyResolved";
-            if(s.WorldTraversals.Length!=0)return "OffGridCombatEntryUnsupported";
-            if(s.WorldSchedule.ProcessedSlot>=int.MaxValue)return "CombatCalendarCapacityReached";
+                x.Status==HarvestPreservationTreatmentStatus.Working))return new NativeCommandConstraintV1("HarvestTreatmentInterruptionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 259);
+            if(s.RestIntervals.Any(x=>x.Status==RestIntervalStatus.Active))return new NativeCommandConstraintV1("RestInterruptionAuthorityUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 260);
+            if(c.Inventory!=null||c.Combat!=null||c.Target!=""||c.X!=0||c.Y!=0||!s.WorldSchedule.Order.Contains(c.Actor))return new NativeCommandConstraintV1("InvalidSharedCombatEntry", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 261);
+            if(s.InventoryCombat)return new NativeCommandConstraintV1("AlreadyInTacticalControl", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 262);
+            if(s.LaterEncounter?.FirstExit!=null)return new NativeCommandConstraintV1("FixedConflictAlreadyResolved", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 263);
+            if(s.WorldTraversals.Length!=0)return new NativeCommandConstraintV1("OffGridCombatEntryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 264);
+            if(s.WorldSchedule.ProcessedSlot>=int.MaxValue)return new NativeCommandConstraintV1("CombatCalendarCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 265);
             if(routeMotionFixture!=null&&s.RouteTravelSpatial.Any(x=>!x.Detached
-                &&(x.X.Denominator!=1||x.Y.Denominator!=1)))return "OffGridCombatEntryUnsupported";
+                &&(x.X.Denominator!=1||x.Y.Denominator!=1)))return new NativeCommandConstraintV1("OffGridCombatEntryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 267);
+            return null;
+        }
+
+        private string EnterCalendarCombat(Snapshot s,Command c)
+        {
+            var entryFailure=CalendarEntryConstraintV1(s,c);if(entryFailure!=null)return entryFailure.NativeCode;
             if(routeTravelFixture!=null)
                 foreach(var travel in s.RouteTravels.Where(x=>x.Status==ExpeditionRouteTravelStatus.Moving).ToArray())
                     SetRouteTravel(s,travel.With(travel.NominalEffort,ExpeditionRouteTravelStatus.Paused));

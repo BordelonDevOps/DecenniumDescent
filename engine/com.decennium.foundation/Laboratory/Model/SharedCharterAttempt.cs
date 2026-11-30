@@ -177,24 +177,27 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CharterEgressFailure(Snapshot state, int fromX, int fromY, int toX, int toY)
+            => CharterEgressFailureConstraintV1(state, fromX, fromY, toX, toY)?.NativeCode;
+
+        private NativeCommandConstraintV1 CharterEgressFailureConstraintV1(Snapshot state, int fromX, int fromY, int toX, int toY)
         {
             var authority = charterAttemptAuthority;
-            string scope = CharterLocalScopeFailure(state);
+            var scope = CharterLocalScopeFailureConstraintV1(state);
             if (scope != null) return scope;
-            if (!charterAttemptProfile.EgressIssued || !authority.EgressAt(state.RuleClock)) return "CharterEgressPermissionUnavailable";
+            if (!charterAttemptProfile.EgressIssued || !authority.EgressAt(state.RuleClock)) return new NativeCommandConstraintV1("CharterEgressPermissionUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs", 172);
             if (state.InventoryCombat || PendingCalendarChoice(state) || ManufacturingChoicePending(state)
                 || WorldStepWouldStartEncounter(state, authority.HeroId, fromX, fromY, toX, toY))
-                return "CharterEgressTacticalTransitionRequired";
-            string actor = authority.HeroId;
+                return new NativeCommandConstraintV1("CharterEgressTacticalTransitionRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs", 175);
+            var actor = authority.HeroId;
             if (!CapableWorker(state, actor) || !Permissions(state, actor).VoluntarySpeed || Speed(state, actor) == 0)
-                return "CharterEgressActorIncapable";
-            if (OrdinaryInventory.Busy(state, actor)) return "CharterEgressActorBusy";
+                return new NativeCommandConstraintV1("CharterEgressActorIncapable", "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs", 178);
+            if (OrdinaryInventory.Busy(state, actor)) return new NativeCommandConstraintV1("CharterEgressActorBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs", 179);
             var burden = PortableEquipmentRules.CarriedBurden(state, actor);
             if (PlaytestCarrying.CanCarry(PlaytestCarrying.Limits(CarrierSize.Medium, 10), burden) != true)
-                return "CharterEgressHardCarryingLimit";
+                return new NativeCommandConstraintV1("CharterEgressHardCarryingLimit", "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs", 182);
             return WorldSpatialQueries.Step(state, actor, fromX, fromY, toX, toY, false, false, (x, y) => WorldWalkable(state, x, y))
                     == SpatialStepFailure.None && !RoutePathReserved(state, actor, toX, toY)
-                ? null : "CharterEgressPassageObstructed";
+                ? null : new NativeCommandConstraintV1("CharterEgressPassageObstructed", "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs", 185);
         }
 
         private string AssessCharterAttempt(Snapshot state, Command command, out CharterAttemptReadiness readiness,
@@ -318,19 +321,22 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCharterWorldStep(Snapshot state, Command command, WorldStepFacts facts)
+            => AssessCharterWorldStepConstraintV1(state, command, facts)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessCharterWorldStepConstraintV1(Snapshot state, Command command, WorldStepFacts facts)
         {
             var attempt = state.CharterAttempt;
             if (attempt == null || attempt.Authority.HeroId != command.Actor || attempt.Returned != null) return null;
             if (IsCharterOutwardStep(state, attempt, command, facts)) {
-                string failure = CharterObjectiveReadiness(state, true, out var readiness);
+                var failure = CharterObjectiveReadinessConstraintV1(state, true, out var readiness);
                 facts.CharterDeparture = readiness;
                 return failure;
             }
             if (!IsCharterReturnStep(state, attempt, command, facts)) return null;
-            if (command.Target != "walk") return "CharterReturnRequiresOrdinaryWalk";
-            if (attempt.ObjectiveOpen && attempt.Observed != null) return CharterObjectiveReadiness(state, false, out _);
+            if (command.Target != "walk") return new NativeCommandConstraintV1("CharterReturnRequiresOrdinaryWalk", "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs", 314);
+            if (attempt.ObjectiveOpen && attempt.Observed != null) return CharterObjectiveReadinessConstraintV1(state, false, out _);
             var authority = attempt.Authority;
-            return CharterEgressFailure(state, authority.ApproachX, authority.ApproachY, authority.StageX, authority.StageY);
+            return CharterEgressFailureConstraintV1(state, authority.ApproachX, authority.ApproachY, authority.StageX, authority.StageY);
         }
 
         private void AttachCharterWorldStep(Snapshot state, Command command, WorldTraversalRecord edge, CharterAttemptReadiness departure)
@@ -358,11 +364,14 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCharterTraversalResume(Snapshot state, WorldTraversalRecord edge)
+            => AssessCharterTraversalResumeConstraintV1(state, edge)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessCharterTraversalResumeConstraintV1(Snapshot state, WorldTraversalRecord edge)
         {
             var attempt = state.CharterAttempt;
             if (attempt == null || !IsCharterEdge(attempt, edge)) return null;
-            return attempt.ObjectiveOpen ? CharterObjectiveReadiness(state, false, out _)
-                : CharterEgressFailure(state, edge.FromX, edge.FromY, edge.ToX, edge.ToY);
+            return attempt.ObjectiveOpen ? CharterObjectiveReadinessConstraintV1(state, false, out _)
+                : CharterEgressFailureConstraintV1(state, edge.FromX, edge.FromY, edge.ToX, edge.ToY);
         }
 
         private static void ResumeCharterTraversal(Snapshot state, Command cause, WorldTraversalRecord edge)

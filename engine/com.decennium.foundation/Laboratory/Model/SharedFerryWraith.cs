@@ -75,42 +75,48 @@ namespace Decennium.Foundation.Laboratory
             return true;
         }
         private string AssessFerryContact(Snapshot s,bool arrival)
+            => AssessFerryContactConstraintV1(s, arrival)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessFerryContactConstraintV1(Snapshot s,bool arrival)
         {
             var record=s.FerryWraith;
-            if(record.Admission!=null)return "FerryEncounterAlreadyEntered";
-            if(!record.CompanionConsents)return "FerryCompanionConsentMissing";
-            if(!record.DirectorAuthorizes)return "FerryDirectorMandateMissing";
+            if(record.Admission!=null)return new NativeCommandConstraintV1("FerryEncounterAlreadyEntered", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 80);
+            if(!record.CompanionConsents)return new NativeCommandConstraintV1("FerryCompanionConsentMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 81);
+            if(!record.DirectorAuthorizes)return new NativeCommandConstraintV1("FerryDirectorMandateMissing", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 82);
             if(s.InventoryCombat||s.Encounter!=null||s.PostRecoveryEncounter?.Admission==null
                 ||!s.ClosedEncounters.Any(x=>x.Encounter.Id==PostRecoveryEncounterDefinition.Encounter)
                 ||!s.Lives.Single(x=>x.ActorId==PostRecoveryEncounterDefinition.Actor).Dead)
-                return "FerryPriorEncounterClosureRequired";
-            if(PendingCalendarChoice(s)||ManufacturingChoicePending(s)||HasPendingRecoveryOffer(s))return "FerryChoicePending";
-            if(record.Contacts.Count>=FerryWraithRecord.MaxContacts)return "FerryContactHistoryFull";
+                return new NativeCommandConstraintV1("FerryPriorEncounterClosureRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 86);
+            if(PendingCalendarChoice(s)||ManufacturingChoicePending(s)||HasPendingRecoveryOffer(s))return new NativeCommandConstraintV1("FerryChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 87);
+            if(record.Contacts.Count>=FerryWraithRecord.MaxContacts)return new NativeCommandConstraintV1("FerryContactHistoryFull", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 88);
             var hero=s.Actors.Single(x=>x.Id==FerryWraithProfile.Hero);
             var companion=s.Actors.Single(x=>x.Id==FerryWraithProfile.Companion);
             var creature=s.Actors.Single(x=>x.Id==FerryWraithProfile.Actor);
             if(hero.X!=8||hero.Y!=(arrival?2:1)||companion.X!=8||companion.Y!=3||creature.X!=10||creature.Y!=2
-                ||s.WorldTraversals.Any(x=>FerryWraithProfile.IsParticipant(x.ActorId)))return "FerryParticipantsAbsent";
+                ||s.WorldTraversals.Any(x=>FerryWraithProfile.IsParticipant(x.ActorId)))return new NativeCommandConstraintV1("FerryParticipantsAbsent", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 93);
             if(FerryWraithProfile.Participants.Any(x=>!CapableWorker(s,x)||!TestOnlyClubAttackPolicy.Aware(s,x)))
-                return "FerryParticipantsIneligible";
+                return new NativeCommandConstraintV1("FerryParticipantsIneligible", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 95);
             if(s.RestIntervals.Any(x=>x.Status==RestIntervalStatus.Active&&FerryWraithProfile.IsParticipant(x.ActorId))
                 ||s.ExpeditionHavenCareIntervals.Any(x=>x.Status==HavenCareIntervalStatus.Active
                     &&(FerryWraithProfile.IsParticipant(x.ActorId)||FerryWraithProfile.IsParticipant(x.ProviderId)))
                 ||s.ExpeditionMoraleRestIntervals.Any(x=>x.Status==MoraleRestIntervalStatus.Active&&FerryWraithProfile.IsParticipant(x.ActorId)))
-                return "FerryParticipantInterruptionUnsupported";
-            if(!WorldWalkable(s,8,2)||!WorldWalkable(s,8,3)||!WorldWalkable(s,10,2))return "FerryContactUnsupported";
+                return new NativeCommandConstraintV1("FerryParticipantInterruptionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 100);
+            if(!WorldWalkable(s,8,2)||!WorldWalkable(s,8,3)||!WorldWalkable(s,10,2))return new NativeCommandConstraintV1("FerryContactUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 101);
             foreach(string observer in FerryWraithProfile.Participants)
                 foreach(string target in FerryWraithProfile.Participants.Where(x=>x!=observer))
                     if(!ObservationRules.CanSee(s,observer,target)||!ObservationGeometry.LineOfEffectClear(s,observer,target))
-                        return "FerryAwarenessUnavailable";
-            if(arrival&&(FerryContactMarker(s)<0||!FerryOldEndsSettled(s)))return "FerryArrivalOutsideSettledRecoveryStart";
+                        return new NativeCommandConstraintV1("FerryAwarenessUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 105);
+            if(arrival&&(FerryContactMarker(s)<0||!FerryOldEndsSettled(s)))return new NativeCommandConstraintV1("FerryArrivalOutsideSettledRecoveryStart", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 106);
             return null;
         }
         private string AssessFerryWorldStep(Snapshot s,WorldTraversalRecord edge)
+            => AssessFerryWorldStepConstraintV1(s, edge)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessFerryWorldStepConstraintV1(Snapshot s,WorldTraversalRecord edge)
         {
             if(s.FerryWraith==null||s.FerryWraith.Admission!=null)return null;
-            if(edge.ActorId==FerryWraithProfile.Actor)return "FerryWraithHoldsAuthoredPosition";
-            return IsFerryApproach(s,edge)?AssessFerryContact(s,false):null;
+            if(edge.ActorId==FerryWraithProfile.Actor)return new NativeCommandConstraintV1("FerryWraithHoldsAuthoredPosition", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 112);
+            return IsFerryApproach(s,edge)?AssessFerryContactConstraintV1(s,false):null;
         }
         private void ResolveFerryArrival(Snapshot s,WorldTraversalRecord edge,Command cause,RuleTime requested)
         {
