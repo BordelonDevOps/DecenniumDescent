@@ -1,0 +1,86 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedKnockoutFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedKnockoutFactCases.cs
+@@ -14,33 +13,0 @@
+-            cases.Add("int05_knockout_facts_own_opportunity_foreign_move_entitlement",()=> {
+-                var session=ConnectedExpeditionSession.Start();
+-                foreach(var command in QualityWalkthrough().Take(7))CommitVialRoute(session,command);
+-                var sim=CastingSimulation(session);var state=sim.Capture();
+-                var step=new Command("ko-facts-provoker",ConnectedExpeditionSession.FirstOpponent,state.Revision,CommandKind.TacticalStep,state.Encounter.CurrentTurnId,x:4);
+-                Require(session.Submit(ExpeditionSeat.FirstOpponent,step).Response==ExpeditionResponse.Committed,"Genuine provoking move failed.");
+-                state=sim.Capture();var move=state.TacticalMoves.Single(x=>x.Pending);
+-                var oa=new Command("ko-facts-oa",ConnectedExpeditionSession.Hero,state.Revision,CommandKind.RespondOpportunityAttack,move.Id,
+-                    combat:new CombatRequest(state.Encounter.CurrentTurnId,TestOnlyClubAttackPolicy.ActorClub,knockout:AttackKnockoutMode.AskIfEligible,choice:true));
+-                Require(session.Submit(ExpeditionSeat.Player,oa).Response==ExpeditionResponse.Committed,"Genuine OA failed.");
+-                state=sim.Capture();var attack=state.MeleeAttacks.Single(x=>x.Pending);
+-                var commandKo=new Command("ko-facts-choice",attack.AttackerId,state.Revision,CommandKind.ResolveKnockout,attack.Id,
+-                    combat:new CombatRequest(state.Encounter.CurrentTurnId));
+-                var before=Bytes(sim);var fresh=session.AssessCommandV1(ExpeditionSeat.Player,commandKo,state.Revision);AssertMovementFactShape(fresh,98);
+-                Require(fresh.Admissible&&OperatorFact(fresh,"move.id").Value.Identity==move.Id
+-                    &&OperatorFact(fresh,"move.id").Causes.Count==0
+-                    &&OperatorFact(fresh,"attack.id").Causes.Single().OperationId==oa.Id
+-                    &&OperatorFact(fresh,"move.cost_paid").Availability==ExpeditionFactAvailabilityV1.Withheld
+-                    &&before.SequenceEqual(Bytes(sim)),"Own original OA did not independently authorize its visible foreign mover, or revealed its cost/cause.");
+-                string path=Path.Combine(directory,"knockout-facts-opportunity-before.ddsave");session.Save(path);
+-                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+-                foreach(var current in new[]{session,restored}) {
+-                    Require(current.Submit(ExpeditionSeat.Player,commandKo).Response==ExpeditionResponse.Committed,"Genuine off-turn KO failed.");
+-                    var after=CastingSimulation(current).Capture();
+-                    var history=current.AssessCommandV1(ExpeditionSeat.Player,commandKo,after.Revision);AssertMovementFactShape(history,98);
+-                    Require(OperatorFact(history,"move.id").Value.Identity==move.Id
+-                        &&OperatorFact(history,"move.resolved_revision").Value.Integer==after.Revision
+-                        &&OperatorFact(history,"move.resolved_revision").Causes.Single().OperationId==commandKo.Id
+-                        &&OperatorFact(history,"move.cost_paid").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                        "Off-turn KO lost its exact move resolution or exposed private payment.");
+-                }
+-                Require(Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored))),"Off-turn KO restore continuation differs.");
+-            });
+@@ -70,20 +36,0 @@
+-                    // Detached disclosure controls, not executable gameplay witnesses.
+-                    var detached=CastingSimulation(session).Capture();detached.InventoryCombat=false;
+-                    var originalReceipt=detached.Receipts.Single(x=>x.Revision==attack.Revision);
+-                    var hidden=new Authority(originalReceipt.Principal,new[]{attack.AttackerId});
+-                    var ownedTarget=new Authority(originalReceipt.Principal,new[]{attack.AttackerId,attack.TargetId});
+-                    var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-                    var definitions=(System.Collections.IDictionary)typeof(ConnectedExpeditionSession).GetField("TacticalFactDefinitionsV1",flags).GetValue(null);
+-                    ExpeditionFactV1 Probe(Authority observation) {
+-                        var facts=new List<ExpeditionFactV1>();
+-                        typeof(ConnectedExpeditionSession).GetMethod("ProjectKnockoutFactV1",flags).Invoke(null,
+-                            new object[]{facts,definitions["move.id"],detached,command,observation,observation,null,false});
+-                        return facts.Single();
+-                    }
+-                    Require(!attack.Opportunity&&Probe(hidden).Availability==ExpeditionFactAvailabilityV1.Withheld
+-                        &&Probe(ownedTarget).Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+-                        "Non-OA move absence escaped its current participant disclosure predicate.");
+-                    var fallback=typeof(ConnectedExpeditionSession).GetMethod("OwnsTacticalFactLifeV1",flags);
+-                    Require(!(bool)fallback.Invoke(null,new object[]{detached,command,hidden,hidden})
+-                        &&(bool)fallback.Invoke(null,new object[]{detached,command,ownedTarget,ownedTarget}),
+-                        "KO fallback confused its attack identity with the actual affected actor.");
+@@ -95 +42 @@
+-                            &&OperatorFact(fresh,"attack.pending.current").Value.Boolean==true
++                            &&OperatorFact(fresh,"attack.pending.current").Value.Boolean
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedKnockoutFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedKnockoutFactsV1.cs
+@@ -28,11 +27,0 @@
+-        private static bool OwnsTacticalFactLifeV1(Snapshot s,Command c,Authority observation,Authority authority)
+-        {
+-            if(observation==null)return false;
+-            if(c.Kind!=CommandKind.ResolveKnockout)return observation.Controls(c.Target);
+-            try {
+-                var response=s.Receipts.SingleOrDefault(x=>x.Principal==authority.Principal&&x.Id==c.Id
+-                    &&x.Fingerprint==c.Fingerprint);
+-                string subject=KnockoutLifeSubjectV1(s,c,observation,authority,response);
+-                return subject!=""&&observation.Controls(subject);
+-            } catch(Exception) {return false;}
+-        }
+@@ -69,3 +57,0 @@
+-                if(!AttackTargetVisibleV1(s,observation,c.Actor,attack.TargetId)) {
+-                    facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;
+-                }
+@@ -80 +66 @@
+-                return ProjectRetainedMovementFactV1(facts,definition,s,c,observation,authority,response??(origin.Principal==authority.Principal?origin:null),move,null);
++                return ProjectRetainedMovementFactV1(facts,definition,s,c,observation,authority,response,move,null);
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
+@@ -818 +818 @@
+-                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null,OwnsTacticalFactLifeV1(observed,command,observationGrant,commandGrant));
++                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null,observationGrant!=null&&observationGrant.Controls(command.Target));

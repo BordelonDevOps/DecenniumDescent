@@ -1,0 +1,23 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedKnockoutFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedKnockoutFactCases.cs
+@@ -70,20 +69,0 @@
+-                    // Detached disclosure controls, not executable gameplay witnesses.
+-                    var detached=CastingSimulation(session).Capture();detached.InventoryCombat=false;
+-                    var originalReceipt=detached.Receipts.Single(x=>x.Revision==attack.Revision);
+-                    var hidden=new Authority(originalReceipt.Principal,new[]{attack.AttackerId});
+-                    var ownedTarget=new Authority(originalReceipt.Principal,new[]{attack.AttackerId,attack.TargetId});
+-                    var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-                    var definitions=(System.Collections.IDictionary)typeof(ConnectedExpeditionSession).GetField("TacticalFactDefinitionsV1",flags).GetValue(null);
+-                    ExpeditionFactV1 Probe(Authority observation) {
+-                        var facts=new List<ExpeditionFactV1>();
+-                        typeof(ConnectedExpeditionSession).GetMethod("ProjectKnockoutFactV1",flags).Invoke(null,
+-                            new object[]{facts,definitions["move.id"],detached,command,observation,observation,null,false});
+-                        return facts.Single();
+-                    }
+-                    Require(!attack.Opportunity&&Probe(hidden).Availability==ExpeditionFactAvailabilityV1.Withheld
+-                        &&Probe(ownedTarget).Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+-                        "Non-OA move absence escaped its current participant disclosure predicate.");
+-                    var fallback=typeof(ConnectedExpeditionSession).GetMethod("OwnsTacticalFactLifeV1",flags);
+-                    Require(!(bool)fallback.Invoke(null,new object[]{detached,command,hidden,hidden})
+-                        &&(bool)fallback.Invoke(null,new object[]{detached,command,ownedTarget,ownedTarget}),
+-                        "KO fallback confused its attack identity with the actual affected actor.");

@@ -641,9 +641,109 @@ namespace Decennium.Foundation.Laboratory
             "move.terminal_status",
             "move.cost_paid",
         };
+        private static readonly string[] ResolveKnockoutFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "life.hp.before",
+            "life.hp.after",
+            "life.hp.current",
+            "life.temporary_hp.before",
+            "life.temporary_hp.after",
+            "life.temporary_hp.current",
+            "life.dead.before",
+            "life.dead.after",
+            "life.dead.current",
+            "life.hp.delta.actual",
+            "life.hp.delta.historical",
+            "life.temporary_hp.delta.actual",
+            "life.conditions.current",
+            "life.event.subject_id",
+            "life.event.kind",
+            "life.event.at",
+            "life.event.revision",
+            "attack.id",
+            "attack.original_revision",
+            "attack.original_turn_ordinal",
+            "attack.attacker_id",
+            "attack.target_id",
+            "attack.weapon_or_feature_id",
+            "attack.at",
+            "attack.knockout_instruction",
+            "attack.press_instruction",
+            "attack.opportunity",
+            "attack.hit",
+            "attack.critical",
+            "attack.incoming_damage.effective",
+            "attack.resolving_revision",
+            "attack.pending.current",
+            "attack.knockout_chosen",
+            "attack.resolved_at.actual",
+            "attack.resolved_at.historical",
+            "move.id",
+            "move.original_revision",
+            "move.actor_id",
+            "move.from.x",
+            "move.from.y",
+            "move.to.x",
+            "move.to.y",
+            "move.kind",
+            "move.status.current",
+            "move.parent_press_offer_id",
+            "move.resolved_revision",
+            "move.terminal_status",
+            "move.cost_paid",
+            "press.offer.id",
+            "press.offer.provoking_move_id",
+            "press.offer.actor_id",
+            "press.offer.target_id",
+            "press.offer.created_revision",
+            "press.offer.armed_revision",
+            "press.offer.resolved_revision",
+            "press.offer.response_status",
+            "press.offer.status.current",
+            "press.arming.expiry_historical",
+            "sanctuary.admission_id",
+            "sanctuary.actor_id",
+            "sanctuary.original_target_id",
+            "sanctuary.source_revision",
+            "sanctuary.attack_source",
+            "sanctuary.source_command_id",
+            "sanctuary.resolution_status",
+            "sanctuary.resolved_target_id",
+            "sanctuary.resolved_revision",
+            "sanctuary.resolution_command_id",
+            "sanctuary.pending.current",
+        };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind);
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout;
         private static string[] TacticalFactKeysV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance?SelectCombatStanceFactKeysV1
                 :kind==CommandKind.EncounterDash?EncounterDashFactKeysV1
@@ -651,7 +751,7 @@ namespace Decennium.Foundation.Laboratory
                 :kind==CommandKind.TearExposedSeal?TearExposedSealFactKeysV1
                 :kind==CommandKind.AttackClub?AttackClubFactKeysV1
                 :kind==CommandKind.AttackCreatureFeature?AttackCreatureFeatureFactKeysV1
-                :kind==CommandKind.TacticalStep?TacticalStepFactKeysV1:RespondPressFactKeysV1;
+                :kind==CommandKind.TacticalStep?TacticalStepFactKeysV1:kind==CommandKind.RespondPress?RespondPressFactKeysV1:ResolveKnockoutFactKeysV1;
         private static readonly ExpeditionConditionalObligationV1[] StanceObligationsV1 = {
             new ExpeditionConditionalObligationV1("stance.expiry_policy",ExpeditionDiagnosticStageV1.NativeContinuation,
                 ExpeditionObligationConditionV1.NativeOwnStart,ExpeditionObligationConsequenceV1.StanceUsesRecordedExpiryBoundary)
@@ -663,7 +763,7 @@ namespace Decennium.Foundation.Laboratory
         private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true,bool hasTargetLifeGrant=true)
             =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],
                 (!hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"
-                    ||DirectAttackFactsKindV1(kind)&&!hasTargetLifeGrant&&key.StartsWith("life.",StringComparison.Ordinal)
+                    ||(DirectAttackFactsKindV1(kind)||kind==CommandKind.ResolveKnockout)&&!hasTargetLifeGrant&&key.StartsWith("life.",StringComparison.Ordinal)
                         &&!key.StartsWith("life.event.",StringComparison.Ordinal))?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
 
         // Keep the existing assessment transaction intact. Project only after its read
@@ -706,7 +806,7 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(MovementFactsKindV1(command.Kind))obligations=MovementObligationsV1;
+                    if(MovementFactsKindV1(command.Kind)||command.Kind==CommandKind.ResolveKnockout)obligations=MovementObligationsV1;
                     else if(DirectAttackFactsKindV1(command.Kind))obligations=AttackObligationsV1;
                     else if(command.Kind==CommandKind.EndRegularTurn)obligations=TurnBoundaryObligationsV1;
                     else if(command.Kind==CommandKind.TearExposedSeal) {
@@ -715,7 +815,7 @@ namespace Decennium.Foundation.Laboratory
                     return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,
                         ledgerAllowed,acting,decision,decisionId);
                 },out IReadOnlyList<ExpeditionFactV1> projectedFacts);
-                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null,observationGrant!=null&&observationGrant.Controls(command.Target));
+                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null,OwnsTacticalFactLifeV1(observed,command,observationGrant,commandGrant));
             }
             return new ExpeditionAssessmentV1(result.ObservedRevision,result.Profile,result.Actor,result.Kind,result.Supported,
                 result.Disposition,result.Diagnostic,result.InitialEligibility,result.CommitFeasibility,result.MatchingReceiptRevision,facts,obligations);
@@ -737,6 +837,7 @@ namespace Decennium.Foundation.Laboratory
                 ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,bool causal=false)
                     =>new ExpeditionFactV1(definition,availability,value,causes:causal?new[]{new ExpeditionFactCauseV1(receipt.Id,receipt.Revision)}:null);
                 try {
+                    if(ProjectKnockoutFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectMovementFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectAttackFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectBoundaryFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict,ledgerAllowed))continue;

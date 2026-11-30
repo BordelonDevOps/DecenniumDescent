@@ -104,6 +104,16 @@ namespace Decennium.Foundation.Laboratory
                     :ExpeditionValueV1.OfTime(active.ExpiresAt);
                 facts.Add(Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));return true;
             }
+            return ProjectRetainedAttackFactV1(facts,definition,s,attack,authority,receipt);
+        }
+        private static bool ProjectRetainedAttackFactV1(List<ExpeditionFactV1> facts,ExpeditionFactDefinitionV1 definition,
+            Snapshot s,MeleeAttackRecord attack,Authority authority,CommandReceipt receipt)
+        {
+            string key=definition.Key;
+            ExpeditionFactV1 Absent(ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
+                =>new ExpeditionFactV1(definition,availability);
+            ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,CommandReceipt cause=null)
+                =>new ExpeditionFactV1(definition,availability,value,causes:cause==null?null:new[]{new ExpeditionFactCauseV1(cause.Id,cause.Revision)});
             if(key=="attack.pending.current") {
                 facts.Add(Present(ExpeditionValueV1.OfBoolean(attack.Pending),ExpeditionFactAvailabilityV1.ObservedCurrent));return true;
             }

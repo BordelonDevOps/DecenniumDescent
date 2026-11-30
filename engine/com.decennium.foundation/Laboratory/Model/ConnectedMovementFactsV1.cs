@@ -33,8 +33,6 @@ namespace Decennium.Foundation.Laboratory
             if(!moveField&&!pressField)return false;
             ExpeditionFactV1 Absent(ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
                 =>new ExpeditionFactV1(definition,availability);
-            ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,CommandReceipt cause=null,ExpeditionFactInstanceV1 instance=null)
-                =>new ExpeditionFactV1(definition,availability,value,causes:cause==null?null:new[]{new ExpeditionFactCauseV1(cause.Id,cause.Revision)},instance:instance);
             bool owned=observation!=null&&observation.Controls(c.Actor)&&s.Actors.Any(x=>x.Id==c.Actor);
             if(!owned){facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
             TacticalMoveRecord move=null;PressOfferRecord responseOffer=null;
@@ -58,8 +56,18 @@ namespace Decennium.Foundation.Laboratory
                 if(move!=null&&(move.ActorId!=responseOffer.ActorId||move.Kind!=TacticalMoveKind.Press))
                     throw new InvalidOperationException("Press follow differs from its native offer.");
             }
+            return ProjectRetainedMovementFactV1(facts,definition,s,c,observation,authority,receipt,move,responseOffer);
+        }
+        private static bool ProjectRetainedMovementFactV1(List<ExpeditionFactV1> facts,ExpeditionFactDefinitionV1 definition,
+            Snapshot s,Command c,Authority observation,Authority authority,CommandReceipt receipt,TacticalMoveRecord move,PressOfferRecord responseOffer)
+        {
+            string key=definition.Key;bool pressField=key.StartsWith("press.",StringComparison.Ordinal);
+            ExpeditionFactV1 Absent(ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
+                =>new ExpeditionFactV1(definition,availability);
+            ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,CommandReceipt cause=null,ExpeditionFactInstanceV1 instance=null)
+                =>new ExpeditionFactV1(definition,availability,value,causes:cause==null?null:new[]{new ExpeditionFactCauseV1(cause.Id,cause.Revision)},instance:instance);
             if(pressField) {
-                var offers=c.Kind==CommandKind.RespondPress?new[]{responseOffer}:s.PressOffers.Where(x=>x.MoveId==move.Id
+                var offers=c.Kind==CommandKind.RespondPress?new[]{responseOffer}:s.PressOffers.Where(x=>move!=null&&x.MoveId==move.Id
                     &&PressOfferAllowedV1(s,observation,authority,x,c,receipt)).ToArray();
                 if(offers.Length==0){facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
                 for(int i=0;i<offers.Length;i++) {

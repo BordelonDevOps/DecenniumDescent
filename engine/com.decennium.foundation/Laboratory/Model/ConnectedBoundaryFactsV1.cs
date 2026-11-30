@@ -48,8 +48,9 @@ namespace Decennium.Foundation.Laboratory
                     }
                     return true;
                 }
-                bool attackSubject=DirectAttackFactsKindV1(c.Kind);
-                string subject=attackSubject?c.Target:c.Actor;
+                bool attackSubject=DirectAttackFactsKindV1(c.Kind)||c.Kind==CommandKind.ResolveKnockout;
+                string subject=c.Kind==CommandKind.ResolveKnockout?KnockoutLifeSubjectV1(s,c,observation,authority,receipt)
+                    :attackSubject?c.Target:c.Actor;
                 bool ownsLife=observation!=null&&observation.Controls(subject)&&s.Actors.Any(x=>x.Id==subject);
                 if(!ownsLife){facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
                 var subjectContext=attackSubject?new ExpeditionFactInstanceV1(ExpeditionFactInstanceKindV1.AffectedTarget,0,subject):null;
