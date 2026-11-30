@@ -968,6 +968,12 @@ namespace Decennium.Foundation.Tests
                 RetainClericDenial(simulation,authority,new Command("tac08.sanctuary.reaction-conversion",pending.ActorId,pendingState.Revision,
                     CommandKind.RespondSanctuary,pending.Id,sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Retarget,actor)),
                     "SanctuaryRetargetOutsideOriginalSource",directory);
+                var forgoResponse=new Command("int05.sanctuary.opportunity-forgo",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
+                    sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Forgo));
+                AssertNativeInitialAssessmentV1(simulation,forgoResponse,authority);
+                var forbiddenRetarget=new Command("int05.sanctuary.opportunity-retarget",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
+                    sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Retarget,actor));
+                AssertNativeInitialAssessmentV1(simulation,forbiddenRetarget,authority,"SanctuaryRetargetOutsideOriginalSource");
                 Require(session.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed,"The actual reaction controller could not forgo.");
                 var after=ShortRestCapture(session);
                 Require(after.RandomState==pendingState.RandomState&&after.SpellSaves.Length==1
@@ -1080,6 +1086,27 @@ namespace Decennium.Foundation.Tests
                 var authority=LaterDefenderController.DefenderAuthority();var simulation=CastingSimulation(session);
                 var retarget=new Command("tac08.sanctuary.retarget",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
                     sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Retarget,actor));
+                AssertNativeInitialAssessmentV1(simulation,retarget,authority);
+                var noRetarget=new Command("int05.sanctuary.prohibited-retarget",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
+                    sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Retarget,pending.OriginalTargetId));
+                AssertNativeInitialAssessmentV1(simulation,noRetarget,authority,"SanctuaryTargetProhibitedThisInterval");
+                // Detached predicate regression only: do not claim a genuine retreat/ward
+                // intersection. This proves exact admission suppression and other-choice retention.
+                var detached=pendingState.Copy();var definition=detached.Retreat.Definition;
+                detached.Retreat=new RetreatRecord(definition,3,"int05.detached-retreat",new[]{new RetreatRound(2,3,2,default,threatId:"used-threat")});
+                var hostile=new Command("int05.detached-retreat-attack",definition.DefenderId,detached.Revision,CommandKind.AttackUnarmed,
+                    definition.CompanionId,combat:new CombatRequest("int05.detached-turn"));
+                var retreatGuard=typeof(TestOnlySharedWorldPolicy).GetMethod("RetreatHostileAttackConstraintV1",BindingFlags.Static|BindingFlags.NonPublic);
+                var pendingGuard=typeof(TestOnlySharedWorldPolicy).GetMethod("PendingCalendarChoiceAfterSanctuaryV1",BindingFlags.Static|BindingFlags.NonPublic);
+                Require(retreatGuard.Invoke(null,new object[]{detached,hostile,null})==null
+                    &&((NativeCommandConstraintV1)retreatGuard.Invoke(null,new object[]{detached,hostile,pending})).NativeCode=="RetreatAdditionalHostileAttackUnsupported",
+                    "Sanctuary continuation lost the actual retreat guard after virtual completion.");
+                Require(!(bool)pendingGuard.Invoke(null,new object[]{detached,pending})
+                    &&(bool)pendingGuard.Invoke(null,new object[]{detached,pending.Finish(SanctuaryAdmissionStatus.Forgone,"detached.response",pendingState.Revision+1,"")}),
+                    "Virtual completion accepted a different record or retained the exact answered admission.");
+                detached.PressOffers=new[]{new PressOfferRecord("int05.detached-press","int05.detached-move",pending.ActorId,pending.OriginalTargetId,1,1)};
+                Require((bool)pendingGuard.Invoke(null,new object[]{detached,pending})
+                    &&retreatGuard.Invoke(null,new object[]{detached,hostile,pending})==null,"Virtual completion removed an independent pending choice.");
                 var retargetQuery=simulation.QueryCommand(authority,retarget);
                 Require(retargetQuery.Admissible
                     &&bytes.SequenceEqual(codec.Encode(ShortRestCapture(session))),"Legal retarget query must not reroll or pay: "+retargetQuery.Code);
@@ -1099,6 +1126,7 @@ namespace Decennium.Foundation.Tests
                 var forgone=NewCastingExpedition();forgone.Restore(path);simulation=CastingSimulation(forgone);
                 var forgo=new Command("tac08.sanctuary.forgo",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
                     sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Forgo));
+                AssertNativeInitialAssessmentV1(simulation,forgo,authority);
                 Require(simulation.Execute(authority,forgo).Outcome==Outcome.Committed,"The original controller could not forgo its attack.");
                 var after=ShortRestCapture(forgone);
                 Require(after.RandomState==pendingState.RandomState&&after.MeleeAttacks.Length==pendingState.MeleeAttacks.Length

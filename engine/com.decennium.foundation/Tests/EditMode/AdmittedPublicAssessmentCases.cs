@@ -21,6 +21,59 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_clock_assessment_fractional_work_movement_restore_and_retry",()=> {
+                var policy=ConnectedPolicy();var sim=World(policy);var host=TestOnlySharedWorldPolicy.Host();
+                FarmWork(sim,CommandKind.PlantCrop);WorldStep(sim,1,0);var before=sim.Capture();
+                var clock=IC(sim,CommandKind.AdvanceClock,x:2,y:5);
+                string path=Path.Combine(directory,"initial-clock-before-advance.ddsave");new FileSaveStore().Save(path,before);
+                var restored=new Simulation(policy,new FileSaveStore().Load(path),ExecutionProfile.Laboratory);
+                foreach(var current in new[]{sim,restored}) {AssertNativeInitialAssessmentV1(current,clock,host);AssertNativeInitialAssessmentV1(current,clock,host);WorldCommit(current,clock);}
+                var after=sim.Capture();var bytes=Bytes(sim);
+                Require(after.RuleClock==T(2,5)&&after.WorldTraversals.Single().DistanceFeet==new RuleQuantity(2)
+                    &&WorldLedger(sim).MovementSpent==new RuleQuantity(2)&&Crop(sim).Tasks[0].Progress==T(2,5)
+                    &&after.RandomState==before.RandomState&&bytes.SequenceEqual(Bytes(restored)),
+                    "Assessed fractional advance changed shared travel/work or restored identity.");
+                Require(sim.AssessCommandFactsV1(host,clock,after.Revision).Status==NativeAssessmentStatusV1.AlreadyCommitted
+                    &&sim.Execute(host,clock).Outcome==Outcome.Duplicate&&bytes.SequenceEqual(Bytes(sim)),"Clock retry advanced twice.");
+                WorldAdvance(sim,3,5);WorldAdvance(restored,3,5);
+                Require(Bytes(sim).SequenceEqual(Bytes(restored))&&sim.Capture().Actors.Single(x=>x.Id==TestOnlyPolicy.ActorId).X==1
+                    &&Crop(sim).Tasks[0].Progress==T(1),"Continued clock did not settle the same edge and work.");
+                var active=ConnectedArena();var paused=IC(active,CommandKind.AdvanceClock,x:1,y:1);
+                AssertNativeInitialAssessmentV1(active,paused,host,"TacticalDecisionClockPaused");RejectUnchanged(active,host,paused,"TacticalDecisionClockPaused");
+                var invalid=IC(sim,CommandKind.AdvanceClock,x:0,y:1);
+                AssertNativeInitialAssessmentV1(sim,invalid,host,"InvalidWorldAdvance");RejectUnchanged(sim,host,invalid,"InvalidWorldAdvance");
+            });
+            cases.Add("int05_seal_assessment_reuses_qualified_save_and_owned_action",()=> {
+                // Reuse the exact accepted genuine pre-contact save. No replay of the whole
+                // TAC-10 qualification and no detached arrangement is used for this witness.
+                string archive=Path.Combine(Directory.GetCurrentDirectory(),"docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/world-seal-checkpoint/development-world-seal.zip");
+                byte[] source;
+                using(var zip=System.IO.Compression.ZipFile.OpenRead(archive))
+                using(var stream=zip.GetEntry("executed/own-slot/verified-input.ddsave").Open())
+                using(var memory=new MemoryStream()) {stream.CopyTo(memory);source=memory.ToArray();}
+                using(var hash=System.Security.Cryptography.SHA256.Create())
+                    Require(BitConverter.ToString(hash.ComputeHash(source)).Replace("-","").ToLowerInvariant()=="54fc97d2e7ee3ceea76a2737392594870fd2cdb345d2e7327735eacd167509fa","Qualified seal input identity changed.");
+                string path=Path.Combine(directory,"qualified-seal-input.ddsave");File.WriteAllBytes(path,source);
+                var session=NewFerryExpedition();session.Restore(path);var restored=NewFerryExpedition();restored.Restore(path);
+                var before=CastingSimulation(session).Capture();const string actor=ConnectedExpeditionSession.Companion;
+                Require(before.Revision==344&&!before.InventoryCombat&&!before.FerryWraith.SealDestroyed
+                    &&session.ObserveExposedSeal(ExpeditionSeat.Player,actor)!=null,"Qualified input did not provide actual exposed seal access.");
+                var command=new Command("int05.seal.tear",actor,before.Revision,CommandKind.TearExposedSeal,FerryWraithProfile.Seal);
+                foreach(var current in new[]{session,restored}) {
+                    AssertNativeInitialAssessmentV1(CastingSimulation(current),command,CastingAuthority());
+                    AssertPublicInteractionReadV1(current,command);
+                    Require(current.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Actual assessed seal tear failed.");
+                }
+                var sim=CastingSimulation(session);var after=sim.Capture();var bytes=Bytes(sim);
+                Require(after.FerryWraith.SealDestroyed&&after.FerryWraith.Rupture.ActionLedger==SealActionLedger.Scheduled
+                    &&after.WorldIntervals.Single(x=>x.ActorId==actor).ActionSpent&&after.RuleClock==before.RuleClock
+                    &&after.RandomState==before.RandomState&&after.FerryWraith.Rupture.ExpiresAt==before.RuleClock.AddSeconds(6)
+                    &&bytes.SequenceEqual(Bytes(CastingSimulation(restored))),"Seal changed source Action, deadline, clock/RNG or restore continuation.");
+                Require(session.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Duplicate&&bytes.SequenceEqual(Bytes(sim)),"Seal retry charged twice.");
+                var second=new Command("int05.seal.again",actor,after.Revision,CommandKind.TearExposedSeal,FerryWraithProfile.Seal);
+                AssertNativeInitialAssessmentV1(sim,second,CastingAuthority(),"ExposedSealAlreadyTorn");RejectUnchanged(sim,CastingAuthority(),second,"ExposedSealAlreadyTorn");
+                session.Save(Path.Combine(directory,"initial-seal-torn.ddsave"));
+            });
             cases.Add("int05_reaction_pending_oa_press_reads_save_restore_and_retry",()=> {
                 var host=TestOnlySharedWorldPolicy.Host();var policy=ConnectedPolicy(seed:SeedForDeath(16));var sim=ConnectedArena(policy);
                 WorldCommit(sim,Tac(sim,CommandKind.AttackUnarmed,AdditionalTacticalActor.Id));

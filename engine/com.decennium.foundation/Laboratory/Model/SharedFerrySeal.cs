@@ -27,31 +27,34 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessFerrySeal(Snapshot s,Command c)
+            =>AssessFerrySealConstraintV1(s,c)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessFerrySealConstraintV1(Snapshot s,Command c)
         {
-            if(s.FerryWraith==null)return "ExposedSealUnavailable";
-            if(!FerryWraithProfile.SealPayloadValid(c))return "InvalidSealRequest";
-            if(!CanSeeFerrySeal(s,c.Actor))return "ExposedSealUnavailable";
-            if(s.FerryWraith.SealDestroyed)return "ExposedSealAlreadyTorn";
+            if(s.FerryWraith==null)return new NativeCommandConstraintV1("ExposedSealUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 31);
+            if(!FerryWraithProfile.SealPayloadValid(c))return new NativeCommandConstraintV1("InvalidSealRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 32);
+            if(!CanSeeFerrySeal(s,c.Actor))return new NativeCommandConstraintV1("ExposedSealUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 33);
+            if(s.FerryWraith.SealDestroyed)return new NativeCommandConstraintV1("ExposedSealAlreadyTorn", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 34);
             if(PendingCalendarChoice(s)||ManufacturingChoicePending(s)||HasPendingRecoveryOffer(s)||s.ManufacturingAdvance!=null)
-                return "TacticalChoicePending";
-            if(TestOnlyClubAttackPolicy.HasUnprocessedConditionDeadline(s))return "ConditionBoundaryPending";
+                return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 36);
+            if(TestOnlyClubAttackPolicy.HasUnprocessedConditionDeadline(s))return new NativeCommandConstraintV1("ConditionBoundaryPending", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 37);
             var body=s.Actors.Single(x=>x.Id==c.Actor);
-            if(!SharedDeclaredGeometry.SupportsAnchorAt(s,body.X,body.Y))return "SealActorUnsupported";
-            if(Math.Max(Math.Abs((long)body.X-9),Math.Abs((long)body.Y-3))>1)return "SealOutOfReach";
-            if(!ObservationGeometry.LineOfEffectClearToCell(s,c.Actor,9,3))return "SealEffectLineBlocked";
-            if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
-            if(AvailableHands(s,c.Actor)<1)return "UsableHandRequired";
+            if(!SharedDeclaredGeometry.SupportsAnchorAt(s,body.X,body.Y))return new NativeCommandConstraintV1("SealActorUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 39);
+            if(Math.Max(Math.Abs((long)body.X-9),Math.Abs((long)body.Y-3))>1)return new NativeCommandConstraintV1("SealOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 40);
+            if(!ObservationGeometry.LineOfEffectClearToCell(s,c.Actor,9,3))return new NativeCommandConstraintV1("SealEffectLineBlocked", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 41);
+            if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 42);
+            if(AvailableHands(s,c.Actor)<1)return new NativeCommandConstraintV1("UsableHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 43);
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor)
                 ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor)||IsOffCalendarActivity(s,c.Actor)&&ActivityHasLabor(s,c.Actor)
                 ||s.ExplorationSearch?.Pending!=null&&s.ExplorationSearch.Definition.SearcherId==c.Actor
                 ||s.ExplorationHide?.Pending!=null&&s.ExplorationHide.Definition.HiderId==c.Actor)
-                return "SealRequiresStationaryAccess";
+                return new NativeCommandConstraintV1("SealRequiresStationaryAccess", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 48);
             var epoch=WorldTiming.ForActor(s,c.Actor);
             if(s.InventoryCombat&&(epoch==null||s.Encounter?.CurrentActor!=c.Actor||s.InventoryTurnActor!=c.Actor))
-                return "WrongRegularTurn";
-            if(epoch!=null)return Interval(s,c.Actor).ActionSpent?"ActionAlreadySpent":null;
-            if(!IsOffCalendarActivity(s,c.Actor))return "SealActionLedgerUnavailable";
-            return ActivityInterval(s,c.Actor).Action!=WorldActionCommitment.None?"OffCalendarActionAlreadySpent":null;
+                return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 51);
+            if(epoch!=null)return Interval(s,c.Actor).ActionSpent?new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 52):null;
+            if(!IsOffCalendarActivity(s,c.Actor))return new NativeCommandConstraintV1("SealActionLedgerUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 53);
+            return ActivityInterval(s,c.Actor).Action!=WorldActionCommitment.None?new NativeCommandConstraintV1("OffCalendarActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs", 54):null;
         }
 
         private string ResolveFerrySeal(Snapshot s,Command c,bool assess)

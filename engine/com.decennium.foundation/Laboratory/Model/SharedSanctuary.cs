@@ -92,36 +92,45 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessSanctuaryResponse(Snapshot s,Command c,out Command continuation)
+            =>AssessSanctuaryResponseConstraintV1(s,c,out continuation)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessSanctuaryResponseConstraintV1(Snapshot s,Command c,out Command continuation)
         {
             continuation=null;var pending=PendingSanctuary(s);
-            if(pending==null)return "NoPendingSanctuaryAdmission";
+            if(pending==null)return new NativeCommandConstraintV1("NoPendingSanctuaryAdmission", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 90);
             var responseKind = NonSanctuaryResponseConstraintV1(c);
-            if(responseKind!=null)return responseKind.NativeCode;
-            if(c.Actor!=pending.ActorId)return "WrongSanctuaryController";
+            if(responseKind!=null)return responseKind;
+            if(c.Actor!=pending.ActorId)return new NativeCommandConstraintV1("WrongSanctuaryController", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 92);
             if(c.Target!=pending.Id || c.SanctuaryResponse==null || c.X!=0 || c.Y!=0 || c.Inventory!=null || c.Combat!=null
-                ||c.Ranged!=null || c.Advancement!=null || c.SpellCast!=null || c.Guidance!=null)return "InvalidSanctuaryResponse";
+                ||c.Ranged!=null || c.Advancement!=null || c.SpellCast!=null || c.Guidance!=null)return new NativeCommandConstraintV1("InvalidSanctuaryResponse", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 94);
             var source=CommandHistory.Read(s.Receipts.Single(x=>x.Id==pending.SourceCommandId&&x.Revision==pending.SourceRevision));
             bool retarget=c.SanctuaryResponse.Kind==SanctuaryResponseKind.Retarget;
             if(retarget) {
                 // The sole target of this actual opportunity occurrence is its provoker.
                 // Its failed ward gate cannot grant a different reaction target or an Action.
-                if(pending.Source==SanctuaryAttackSource.Opportunity)return "SanctuaryRetargetOutsideOriginalSource";
+                if(pending.Source==SanctuaryAttackSource.Opportunity)return new NativeCommandConstraintV1("SanctuaryRetargetOutsideOriginalSource", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 100);
                 if(pending.Source!=SanctuaryAttackSource.RegularMelee&&pending.Source!=SanctuaryAttackSource.RegularUnarmed
                     &&pending.Source!=SanctuaryAttackSource.RegularCreatureFeature)
-                    return "SanctuaryAttackSourceUnsupported";
-                if(c.SanctuaryResponse.TargetId==pending.OriginalTargetId)return "SanctuaryTargetProhibitedThisInterval";
+                    return new NativeCommandConstraintV1("SanctuaryAttackSourceUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 103);
+                if(c.SanctuaryResponse.TargetId==pending.OriginalTargetId)return new NativeCommandConstraintV1("SanctuaryTargetProhibitedThisInterval", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 104);
                 continuation=new Command(c.Id,c.Actor,s.Revision,source.Kind,c.SanctuaryResponse.TargetId,combat:source.Combat);
             } else if(pending.Source==SanctuaryAttackSource.Opportunity) {
                 continuation=new Command(c.Id,c.Actor,s.Revision,CommandKind.RespondOpportunityAttack,pending.OpportunityId,
                     combat:new CombatRequest(source.Combat.TurnId));
             } else if(pending.Source!=SanctuaryAttackSource.RegularMelee&&pending.Source!=SanctuaryAttackSource.RegularUnarmed
                 &&pending.Source!=SanctuaryAttackSource.RegularCreatureFeature)
-                return "SanctuaryAttackSourceUnsupported";
+                return new NativeCommandConstraintV1("SanctuaryAttackSourceUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 111);
             var save=s.SpellSaves.Single(x=>x.Id==pending.SaveId);
-            if(!save.AttackerTurn.SameAs(CurrentCastingTurn(s,c.Actor)))return "SanctuarySourceIntervalExpired";
+            if(!save.AttackerTurn.SameAs(CurrentCastingTurn(s,c.Actor)))return new NativeCommandConstraintV1("SanctuarySourceIntervalExpired", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 113);
             if(continuation==null)return null;
-            var candidate=s.Copy();FinishSanctuary(candidate,pending,c);
-            return ResolveCore(candidate,continuation,assessTactical:true,sanctuaryChecked:true);
+            // The immutable continuation comes from the validated source receipt. The old
+            // probe finished only this admission before entering with sanctuaryChecked=true.
+            // These shared preflights skip that outer gate. The exact immutable admission
+            // is threaded to the retreat pending-choice guard; all other choices remain pending.
+            // No admission is finished and no continuation is executed during this read.
+            return IsRegularMeleeKindV1(continuation.Kind)
+                ?MeleeSanctuaryPreflightConstraintV1(s,continuation,pending)
+                :OpportunitySanctuaryPreflightConstraintV1(s,continuation,pending);
         }
 
         private string ResolveSanctuaryResponse(Snapshot s,Command c,bool assessOnly)

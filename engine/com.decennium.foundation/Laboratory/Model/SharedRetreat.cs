@@ -166,7 +166,7 @@ namespace Decennium.Foundation.Laboratory
         private static string RetreatHostileAttackFailure(Snapshot s, Command c)
             => RetreatHostileAttackConstraintV1(s, c)?.NativeCode;
 
-        private static NativeCommandConstraintV1 RetreatHostileAttackConstraintV1(Snapshot s, Command c)
+        private static NativeCommandConstraintV1 RetreatHostileAttackConstraintV1(Snapshot s, Command c, SanctuaryAdmissionRecord completingSanctuary = null)
         {
             var retreat = s.Retreat;
             if (retreat?.Active != true || c.Actor != retreat.Definition.DefenderId) return null;
@@ -176,7 +176,7 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind != CommandKind.AttackClub && c.Kind != CommandKind.AttackUnarmed
                 && c.Kind != CommandKind.AttackRepeatingCrossbow && c.Kind != CommandKind.RespondOverwatch
                 && c.Kind != CommandKind.RespondReady) return null;
-            if (PendingCalendarChoice(s)) return null;
+            if (PendingCalendarChoiceAfterSanctuaryV1(s,completingSanctuary)) return null;
             return c.Kind == CommandKind.AttackClub && c.Target == d.LeadId && c.Combat?.WeaponId == d.ClubId
                 && retreat.Round.ThreatId == "" ? null : new NativeCommandConstraintV1("RetreatAdditionalHostileAttackUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs", 178);
         }

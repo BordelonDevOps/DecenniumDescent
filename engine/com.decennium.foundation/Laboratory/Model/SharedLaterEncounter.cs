@@ -58,8 +58,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string WorldAdvancePayloadFailure(Command command)
+            =>WorldAdvancePayloadConstraintV1(command)?.NativeCode;
+
+        private static NativeCommandConstraintV1 WorldAdvancePayloadConstraintV1(Command command)
             => command.Inventory != null || command.Target != "" || command.X < 1 || command.Y < 1
-                ? "InvalidWorldAdvance" : null;
+                ? new NativeCommandConstraintV1("InvalidWorldAdvance", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 62) : null;
 
         private string AssessLaterClockQuery(Snapshot state, Command command)
         {

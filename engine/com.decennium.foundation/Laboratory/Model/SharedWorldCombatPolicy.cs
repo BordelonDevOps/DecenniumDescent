@@ -289,7 +289,12 @@ namespace Decennium.Foundation.Laboratory
             PauseIncompatibleRemedies(s);PauseIncompatibleRepairs(s);PauseIncompatibleManufacturing(s);PauseIncompatibleRecipe347(s);
             PauseIncompatibleHarvesting(s);return null;
         }
-        internal static bool PendingCalendarChoice(Snapshot s)=>PendingSanctuary(s)!=null||s.MeleeAttacks.Any(x=>x.Pending)||TestOnlyClubAttackPolicy.PendingMove(s)!=null
+        internal static bool PendingCalendarChoice(Snapshot s)=>PendingCalendarChoiceAfterSanctuaryV1(s,null);
+        // Only the exact immutable admission being answered is virtually completed. Every
+        // other choice remains pending; execution calls the ordinary null-context wrapper.
+        private static bool PendingCalendarChoiceAfterSanctuaryV1(Snapshot s,SanctuaryAdmissionRecord completingSanctuary)
+            =>PendingSanctuary(s)!=null&&!ReferenceEquals(PendingSanctuary(s),completingSanctuary)
+            ||s.MeleeAttacks.Any(x=>x.Pending)||TestOnlyClubAttackPolicy.PendingMove(s)!=null
             ||TestOnlyClubAttackPolicy.CurrentPressOffer(s)!=null||s.OverwatchOffers.Any(x=>x.Status==OverwatchOfferStatus.Pending)
             ||s.ReadyOccurrences.Any(x=>x.Status==ReadyOccurrenceStatus.Pending)
             ||s.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending)||PendingCommandStepOffer(s)!=null
@@ -498,11 +503,16 @@ namespace Decennium.Foundation.Laboratory
                 ??CalendarMeleeTargetConstraintV1(s,c)??CalendarReinforcementTriggerConstraintV1(s,c)
                 ??CalendarMeleeZoneConstraintV1(s,c)??bodies.AssessReactionInitialConstraintV1(s,c,sanctuaryPreflight);
         }
+        private static NativeCommandConstraintV1 CalendarClockConstraintV1(Command c)
+        {
+            if(c.Kind==CommandKind.AdvanceClock)return new NativeCommandConstraintV1("TacticalDecisionClockPaused", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 300);
+            return null;
+        }
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
         {
             if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventory(s,c);
             if(UsesUnimplementedCalendarRouteV1(c.Kind))return UnimplementedCalendarConstraintV1(s,c).NativeCode;
-            if(c.Kind==CommandKind.AdvanceClock)return "TacticalDecisionClockPaused";
+            var clockFailure=CalendarClockConstraintV1(c);if(clockFailure!=null)return clockFailure.NativeCode;
             var formationResponse=PendingDefensiveFormationShift(s);
             if(formationResponse!=null) {
                 var failureFormationPendingKind=CalendarFormationPendingKindConstraintV1(c);if(failureFormationPendingKind!=null)return failureFormationPendingKind.NativeCode;

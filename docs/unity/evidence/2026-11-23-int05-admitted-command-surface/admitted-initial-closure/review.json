@@ -1,0 +1,550 @@
+{
+  "review": "INT-05 admitted initial closure independent static review",
+  "reviewer": "audit_management",
+  "createdUtc": "2026-11-30T18:39:52.440312+00:00",
+  "baseline": "a9eaabbc5ae977bc425ef361dd82cccf6922285c",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "commands": [
+      "TearExposedSeal",
+      "AdvanceClock",
+      "RespondSanctuary (connected casting only)"
+    ],
+    "changedRuntimeFiles": [
+      "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+    ],
+    "staticOnly": true,
+    "runtimeEdits": false,
+    "testsExecutedByReviewer": false,
+    "compilerExecutedByReviewer": false,
+    "moduleAcceptanceClaimed": false,
+    "commitFeasibility": "Remains null; initial eligibility does not certify execution, clock settlement, damage or global candidate validation.",
+    "admissionBoundary": "Parent-owned approved inventory is 78 seat command kinds plus 2 operator kinds. Ready response is not admitted in this closure; its native legacy probe is unchanged."
+  },
+  "result": "No unresolved concrete static defect in the final pinned scope. One hidden pending-admission dependency and one temporary argument-placement defect were corrected during review.",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "CLOSURE-01",
+      "severity": "correctness",
+      "file": "engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",
+      "line": 179,
+      "finding": "RetreatHostileAttackConstraintV1 calls PendingCalendarChoice. Original response assessment finished only the answering Sanctuary admission on a copy before ResolveCore; the first new preflight read the still-pending admission and could skip the retreat hostile-attack denial. A reachable genuine retreat/ward intersection was not established by this static review.",
+      "resolution": "Thread the actual immutable SanctuaryAdmissionRecord through the private continuation preflight and BeforeWork/BeforeStabilization to the retreat guard. PendingCalendarChoiceAfterSanctuaryV1 suppresses only ReferenceEquals(current pending admission, completing admission); all other pending causes retain original order. Default null context matches legacy behavior.",
+      "regression": "SpellCastingCases adds explicitly detached predicate control for exact record, different record, hostile retreat denial and independent Press offer. It is not represented as a genuine gameplay intersection."
+    },
+    {
+      "id": "CLOSURE-02",
+      "severity": "implementation",
+      "file": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "finding": "During the intermediate context propagation edit, completingSanctuary was passed in the strain recovery branch where it was undefined, while BeforeStabilization still omitted it.",
+      "resolution": "Final source restores ordinary strain recovery call and passes completingSanctuary only inside BeforeStabilization to RetreatHostileAttackConstraintV1. No reviewer compilation was performed."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "ferry-seal-all-ordered-guards",
+      "matched": true,
+      "baselineNormalizedSha256": "8482b1eb142d29129674595b179e5355dea353783363a6ef16f78a7a94163ce4",
+      "currentNormalizedSha256": "8482b1eb142d29129674595b179e5355dea353783363a6ef16f78a7a94163ce4"
+    },
+    {
+      "id": "CanSeeFerrySeal-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "f02dbd100736657c3e1aeddf9db5f1b412e07fc55899b7ce8089b85687c447b5",
+      "currentNormalizedSha256": "f02dbd100736657c3e1aeddf9db5f1b412e07fc55899b7ce8089b85687c447b5"
+    },
+    {
+      "id": "ResolveFerrySeal-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "3bf03ee4736c6c38c50d801f9d5bf5bb04585bc1ff1f0c54aed912900c5edd35",
+      "currentNormalizedSha256": "3bf03ee4736c6c38c50d801f9d5bf5bb04585bc1ff1f0c54aed912900c5edd35"
+    },
+    {
+      "id": "FinishSanctuary-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "946247b2b19716436eaf64b2168d830453bfab6208e28ba5bd6f348812f58b05",
+      "currentNormalizedSha256": "946247b2b19716436eaf64b2168d830453bfab6208e28ba5bd6f348812f58b05"
+    },
+    {
+      "id": "ResolveSanctuaryResponse-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "5088785d425805bf55c14a45f460df14ebec90cfefefac460832890e10ff2488",
+      "currentNormalizedSha256": "5088785d425805bf55c14a45f460df14ebec90cfefefac460832890e10ff2488"
+    },
+    {
+      "id": "PendingSanctuary-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "1c0b64bbdb226fad5021ebd853eca5f955fb57efc8e6a91d73154593052e804f",
+      "currentNormalizedSha256": "1c0b64bbdb226fad5021ebd853eca5f955fb57efc8e6a91d73154593052e804f"
+    },
+    {
+      "id": "SanctuaryAdmissionConstraintV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "6d9b9ddc8190bc71de0fdcb4c63bddd277c3ef4cd9a1e785ddf880ff8ac2b63d",
+      "currentNormalizedSha256": "6d9b9ddc8190bc71de0fdcb4c63bddd277c3ef4cd9a1e785ddf880ff8ac2b63d"
+    },
+    {
+      "id": "InitialAssessmentV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "f78b8e8f6199c399375c91933af1c723b586f48153e3cafeb4fe6759562e8267",
+      "currentNormalizedSha256": "f78b8e8f6199c399375c91933af1c723b586f48153e3cafeb4fe6759562e8267"
+    },
+    {
+      "id": "world-advance-payload",
+      "matched": true,
+      "baselineNormalizedSha256": "59f831bcb42e4f87732dfed48ea2356677388f3df93584997ca43afdcda9e019",
+      "currentNormalizedSha256": "59f831bcb42e4f87732dfed48ea2356677388f3df93584997ca43afdcda9e019"
+    },
+    {
+      "id": "sanctuary-full-response-prefix-and-continuation-construction",
+      "matched": true,
+      "baselineNormalizedSha256": "ff2e809f1aa6045eb0e35e826f13876c2464bf9c374a6a5cff424df10d63c1ce",
+      "currentNormalizedSha256": "ff2e809f1aa6045eb0e35e826f13876c2464bf9c374a6a5cff424df10d63c1ce"
+    },
+    {
+      "id": "calendar-execution-single-clock-wrapper",
+      "matched": true,
+      "baselineNormalizedSha256": "5dda82cd98b6e94cec24bff0bbe0a3a484cf95f2374a21dc89d4fa8a9aca615e",
+      "currentNormalizedSha256": "5dda82cd98b6e94cec24bff0bbe0a3a484cf95f2374a21dc89d4fa8a9aca615e"
+    },
+    {
+      "id": "pending-choices-tail-preserved-and-null-context-equivalent",
+      "matched": true,
+      "baselineNormalizedSha256": "b6c68e49efac69d794dd90a44f1ec62fb294c1a0274f6b12db72866acd768935",
+      "currentNormalizedSha256": "b6c68e49efac69d794dd90a44f1ec62fb294c1a0274f6b12db72866acd768935"
+    },
+    {
+      "id": "retreat-ordered-guards-apart-from-exact-admission-context",
+      "matched": true,
+      "baselineNormalizedSha256": "6d3528c0bc91bf7e883643a7dc7828e869a3a7bdadf3221a5d334ff020127293",
+      "currentNormalizedSha256": "6d3528c0bc91bf7e883643a7dc7828e869a3a7bdadf3221a5d334ff020127293"
+    },
+    {
+      "id": "BeforeStabilizationBranchConstraintV1-default-context-preserved",
+      "matched": true,
+      "baselineNormalizedSha256": "aca16c8920d6fe777011f236e7f84b3152d61fa0a07c419e3b6d7ec0cdddb84a",
+      "currentNormalizedSha256": "aca16c8920d6fe777011f236e7f84b3152d61fa0a07c419e3b6d7ec0cdddb84a"
+    },
+    {
+      "id": "BeforeWorkBranchConstraintV1-default-context-preserved",
+      "matched": true,
+      "baselineNormalizedSha256": "d9f440f939b2edfb03b6ea7a1b6956b4da5ba1951095973323d90dcbb6793137",
+      "currentNormalizedSha256": "d9f440f939b2edfb03b6ea7a1b6956b4da5ba1951095973323d90dcbb6793137"
+    },
+    {
+      "id": "MeleeUnwardedConstraintV1-default-context-preserved",
+      "matched": true,
+      "baselineNormalizedSha256": "a6d4385e4ab50f369af5038b3e01091d5dc7628696c4d1d2301d1f4e9be918c6",
+      "currentNormalizedSha256": "a6d4385e4ab50f369af5038b3e01091d5dc7628696c4d1d2301d1f4e9be918c6"
+    },
+    {
+      "id": "MeleeSanctuaryPreflightConstraintV1-default-context-preserved",
+      "matched": true,
+      "baselineNormalizedSha256": "c41632a7b231b9dfc12581d1994d143bc28fa91f13d124a0a80c0891cb34d16f",
+      "currentNormalizedSha256": "c41632a7b231b9dfc12581d1994d143bc28fa91f13d124a0a80c0891cb34d16f"
+    },
+    {
+      "id": "ReactionUnwardedConstraintV1-default-context-preserved",
+      "matched": true,
+      "baselineNormalizedSha256": "aa78fc5769748e934650a397d80217d0dd33a919dd74d3cbed076ea9e26e9be7",
+      "currentNormalizedSha256": "aa78fc5769748e934650a397d80217d0dd33a919dd74d3cbed076ea9e26e9be7"
+    },
+    {
+      "id": "OpportunitySanctuaryPreflightConstraintV1-default-context-preserved",
+      "matched": true,
+      "baselineNormalizedSha256": "577b2f5550832dc7ca777ecb5082eceabb4b0d1048ccc7550f41ff5878a1317a",
+      "currentNormalizedSha256": "577b2f5550832dc7ca777ecb5082eceabb4b0d1048ccc7550f41ff5878a1317a"
+    },
+    {
+      "id": "root-execution-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "e1afd2e856fc804c1535b4eadbc6922b4221854f8238ce50779a1b9d95085700",
+      "currentNormalizedSha256": "e1afd2e856fc804c1535b4eadbc6922b4221854f8238ce50779a1b9d95085700"
+    }
+  ],
+  "comparisonMethod": "Whitespace and typed denial constructor normalization, plus explicitly listed wrapper/context transformations. These static comparisons establish retained source bodies, not runtime execution or all possible worlds.",
+  "originReconciliation": {
+    "newLiteralOrigins": 26,
+    "inventoryEntries": 26,
+    "exactMultisetMatch": true,
+    "verifiedCurrentLiteralOriginsInChangedRuntime": 104,
+    "invalid": [],
+    "verifiedRowsSha256": "4bf6b047d16be280f51406e4a5364de8d9c9730946a1678cf65fbbedfeb70c80",
+    "newOrigins": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 31,
+        "nativeCode": "ExposedSealUnavailable"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 32,
+        "nativeCode": "InvalidSealRequest"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 33,
+        "nativeCode": "ExposedSealUnavailable"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 34,
+        "nativeCode": "ExposedSealAlreadyTorn"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 36,
+        "nativeCode": "TacticalChoicePending"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 37,
+        "nativeCode": "ConditionBoundaryPending"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 39,
+        "nativeCode": "SealActorUnsupported"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 40,
+        "nativeCode": "SealOutOfReach"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 41,
+        "nativeCode": "SealEffectLineBlocked"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 42,
+        "nativeCode": "ConditionPreventsAction"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 43,
+        "nativeCode": "UsableHandRequired"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 48,
+        "nativeCode": "SealRequiresStationaryAccess"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 51,
+        "nativeCode": "WrongRegularTurn"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 52,
+        "nativeCode": "ActionAlreadySpent"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 53,
+        "nativeCode": "SealActionLedgerUnavailable"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+        "line": 54,
+        "nativeCode": "OffCalendarActionAlreadySpent"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 90,
+        "nativeCode": "NoPendingSanctuaryAdmission"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 92,
+        "nativeCode": "WrongSanctuaryController"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 94,
+        "nativeCode": "InvalidSanctuaryResponse"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 100,
+        "nativeCode": "SanctuaryRetargetOutsideOriginalSource"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 103,
+        "nativeCode": "SanctuaryAttackSourceUnsupported"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 104,
+        "nativeCode": "SanctuaryTargetProhibitedThisInterval"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 111,
+        "nativeCode": "SanctuaryAttackSourceUnsupported"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+        "line": 113,
+        "nativeCode": "SanctuarySourceIntervalExpired"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+        "line": 300,
+        "nativeCode": "TacticalDecisionClockPaused"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+        "line": 62,
+        "nativeCode": "InvalidWorldAdvance"
+      }
+    ]
+  },
+  "routingAndSemantics": [
+    {
+      "id": "SANCTUARY-OUTER",
+      "details": "WorldOpening and ActiveLongRest retain precedence. With connected casting, pending admission or RespondSanctuary routes to the same response assessment before Guidance/physical/work branches. Earlier failures short-circuit. Without a pending admission, response returns original NoPendingSanctuaryAdmission."
+    },
+    {
+      "id": "SANCTUARY-RESPONSE",
+      "details": "No pending, response kind, actor, response payload/target, receipt-derived source restrictions, prohibited original retarget and current source interval preserve exact order. Existing SpellCastingValidation164-181 authenticates the source enum/kind/receipt at the owning validation boundary; the read does not invoke validation. Regular forgo creates no continuation. Opportunity forgo creates the native decline command and cannot retarget. Source combat request is retained for regular retarget."
+    },
+    {
+      "id": "SANCTUARY-CONTINUATION",
+      "details": "FinishSanctuary changes only the answering admission record. The replacement reads the same immutable receipt-derived command, skips only the outer Sanctuary gate and virtually completes only that record in the one transitive pending-choice dependency. Regular retarget follows existing MeleeSanctuaryPreflight including native attack-audit capacity. OA forgo follows the decline response guards and does not invoke attack checks or reaction writes. Native effect dispatcher still finishes the real admission only after successful assessment, then resolves the real continuation."
+    },
+    {
+      "id": "CLOCK",
+      "details": "Shared WorldOpening/long-rest/Sanctuary/Guidance/physical then BeforeWork prefix retains early care, recovery, meal, route, content and manufacturing priorities. Active connected calendar returns TacticalDecisionClockPaused before later tactical pending/actor guards. Outside calendar, Combat payload still yields SharedCombatHandoffNotImplemented before WorldAdvancePayload. Otherwise Inventory/Target/X<1/Y<1 is the original payload predicate. No AdvanceTo, RuleTime construction/addition, clock, progress or RNG execution occurs in the read."
+    },
+    {
+      "id": "SEAL",
+      "details": "After the unchanged early shared prefix, leaf preserves availability, payload, observed seal, already torn, pending decisions, condition deadline, supported anchor/reach/line, action capability/hand, occupied/stationary access and scheduled/off-calendar action-ledger guard order. ResolveFerrySeal effect body is unchanged. Visibility exposes physical seal only; no new Wraith association or suppression-time fact."
+    }
+  ],
+  "purityAudit": {
+    "exactAdmissionDependentHelper": "RetreatHostileAttackConstraintV1 -> PendingCalendarChoiceAfterSanctuaryV1; current immutable identity comparison only.",
+    "prefixDependencies": "Guidance/physical current selectors; Search/Hide activity guards; care/morale/rest/recovery selectors; HavenMealServing, WholeTenderPortion, RouteTravelOuter, OffCalendarWork, PeriodicMedicineOuter, SourceContentResolution and Recipe347WorkWatch. For regular melee/OA decline, unrelated dispatch branches are kind-disjoint. ManufacturingChoicePending reads only order statuses.",
+    "calendarAndBodyDependencies": "MeleeCalendar/ReactionCalendar, pending family selectors, NextPostStepChoice, body regular/reaction guards and attack leaf remain existing pure current assessments. NextPostStepChoice selects current Press/Overwatch/trap/Ready records; it does not normalize, reconstruct or probe Ready.",
+    "conditionAndHistoryBoundary": "Strict ConditionResolutionScope.Read uses the supplied current projection before any restore fallback. CommandHistory.Read parses one authentic retained command and matches receipt; CurrentCastingTurn selects current epoch/carried interval. No read-time snapshot replay, validation, reservation, candidate mutation, admission finish, roll, damage application or time advancement is introduced.",
+    "futureBoundary": "Seal Action charge/rupture deadline, clock progress/events, actual continuation attack/damage and candidate validation remain execution. No future consequence is reported as executed by initial assessment."
+  },
+  "testSourceReview": {
+    "execution": "Not run by this reviewer. Parent owns compilation and runtime evidence; build was in progress at source freeze.",
+    "newCases": [
+      "int05_clock_assessment_fractional_work_movement_restore_and_retry",
+      "int05_seal_assessment_reuses_qualified_save_and_owned_action"
+    ],
+    "changes": "WorldCommit now checks clock/seal before native execution. Existing genuine Sanctuary retarget, regular forgo and OA forgo cases add initial reads and native denial checks. Detached retreat predicate regression is explicitly separated from genuine source witnesses.",
+    "qualifiedSealInput": {
+      "archive": "docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/world-seal-checkpoint/development-world-seal.zip",
+      "archiveSha256": "8ad7a41f4f793541de9824545db7aee462fc92183aec005adc11b4d78e4d1d92",
+      "member": "executed/own-slot/verified-input.ddsave",
+      "memberBytes": 146504,
+      "memberSha256": "54fc97d2e7ee3ceea76a2737392594870fd2cdb345d2e7327735eacd167509fa",
+      "checkedByReviewer": "Read ZIP member bytes and independently hashed only; did not restore or execute the save."
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "849b56d4c361f58eea4a73ebf1ffd3ee145b1edf3e7565f0501dea2faa0b17e6",
+      "baselineSha256": "fa5c44a381d0475e172b9016920e13cd4245fcd803f75175b7f66fed9304cbb2",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+      "sha256": "d17b1abc927736e61998dbf49b85a2a0ffd3b00c1e63b8a7915b8dea308f7f0c",
+      "baselineSha256": "0d2a47f24082142c271334416673fccbda4554efc1bd4969b91584f6315b3b53",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "sha256": "905bec6dee7992d6023104e56bdb01cca34fd3e371026235e10acbf0beae838e",
+      "baselineSha256": "413e1f13e8beb30f6d59ab19f9e53c19c008e32f7cd3c09e6a1c78465949d4e3",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",
+      "sha256": "9b1863da140932c8b6f31f92a98da111fa4d28be4e0854fcafa2768b9b7301e3",
+      "baselineSha256": "df5ebce79096e3ddc1332a1d3f28f7efff8ca8609dce2880ccfbebab727a3cbd",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "sha256": "47127bcd7ee41d7ce9d8ecc3d38c3efda1c704bc29e16799dacb4dab3fb4d484",
+      "baselineSha256": "c9ced2c0d584c9b24d5bdca5272d975a0b0279452d135852159a4cf07daa95bb",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2",
+      "baselineSha256": "09e8b5036f23c4763d926de79f503821287a3609fef4ce4dbcb324cf01e164a7",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "56192ec66f2f5daf5ac6412d8e4e92bcecb700f83af2691a70fcd434930f9783",
+      "baselineSha256": "56192ec66f2f5daf5ac6412d8e4e92bcecb700f83af2691a70fcd434930f9783",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationSearch.cs",
+      "sha256": "2b280ea52cbefae2dd7436467fbdd628ee0fb96a3b4586306357373305406ac8",
+      "baselineSha256": "2b280ea52cbefae2dd7436467fbdd628ee0fb96a3b4586306357373305406ac8",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationHide.cs",
+      "sha256": "918e83377e0a9f9a16f67ed9c0e3cde8f6e6939e58b5180ec6bbf071976f5e68",
+      "baselineSha256": "918e83377e0a9f9a16f67ed9c0e3cde8f6e6939e58b5180ec6bbf071976f5e68",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",
+      "sha256": "795b35d8327b2b09e930edb4d7a73cbe478122a0d89ebb7a3f4aaad6bc0ccf9e",
+      "baselineSha256": "795b35d8327b2b09e930edb4d7a73cbe478122a0d89ebb7a3f4aaad6bc0ccf9e",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",
+      "sha256": "330b9d2f80b7cff5a8a9272eec29386846d19318a28fb3dad54968295a67f589",
+      "baselineSha256": "330b9d2f80b7cff5a8a9272eec29386846d19318a28fb3dad54968295a67f589",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",
+      "sha256": "905239a0938e7023473088bd16e5aaa23f5984c11ed8ad5787959baaf4558ec5",
+      "baselineSha256": "905239a0938e7023473088bd16e5aaa23f5984c11ed8ad5787959baaf4558ec5",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",
+      "sha256": "4c49e9ab0ac46f64376fb35b6d82064ac1d214499d82ef2450f9a51339e4bc6e",
+      "baselineSha256": "4c49e9ab0ac46f64376fb35b6d82064ac1d214499d82ef2450f9a51339e4bc6e",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615",
+      "baselineSha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",
+      "sha256": "8eb3e88d0fbb1c7b35bc6d69cfb5e395ec07ec7f18e7e2be96b1d4136d2742c5",
+      "baselineSha256": "8eb3e88d0fbb1c7b35bc6d69cfb5e395ec07ec7f18e7e2be96b1d4136d2742c5",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "sha256": "ad8b5144d93b722edde4c73a9f81848a6e9cb0accd1ecd51adb60de8983a9e9b",
+      "baselineSha256": "ad8b5144d93b722edde4c73a9f81848a6e9cb0accd1ecd51adb60de8983a9e9b",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceContentResolution.cs",
+      "sha256": "acb56108d6def61fdbcd1cbc5db58bffcb62afc3fe6834e8d69483a9fbde6a44",
+      "baselineSha256": "acb56108d6def61fdbcd1cbc5db58bffcb62afc3fe6834e8d69483a9fbde6a44",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedGuidance.cs",
+      "sha256": "58089f34b4ef6dc63fb8ff51d01e2928580412d71e3848f850bc75c9f9dacc16",
+      "baselineSha256": "58089f34b4ef6dc63fb8ff51d01e2928580412d71e3848f850bc75c9f9dacc16",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs",
+      "sha256": "fba1260f72f8bdda2535ff63a64573f5e5c85aecd52bb6632a4f83bc1bf4c233",
+      "baselineSha256": "fba1260f72f8bdda2535ff63a64573f5e5c85aecd52bb6632a4f83bc1bf4c233",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+      "sha256": "9a667c23d440ce051ba7132b1aa85d261e49fd495d22da20be1afcda76112918",
+      "baselineSha256": "9a667c23d440ce051ba7132b1aa85d261e49fd495d22da20be1afcda76112918",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3",
+      "baselineSha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "6096d09d4bbb0fb6096815e4b264770e6b7c18616ef91b868d60679aad6815d0",
+      "baselineSha256": "6096d09d4bbb0fb6096815e4b264770e6b7c18616ef91b868d60679aad6815d0",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be",
+      "baselineSha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "baselineSha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "sha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc",
+      "baselineSha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingValidation.cs",
+      "sha256": "e5625a633765377f416590f83f3bb1f57d2089842eca62b6ef4e971edc821200",
+      "baselineSha256": "e5625a633765377f416590f83f3bb1f57d2089842eca62b6ef4e971edc821200",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "baselineSha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "ffac253ad99ebd86864d8378294b897a1eea8cb014c36eb538b3301bfafec7e8",
+      "baselineSha256": "3c603382a5fafc66976377554063d10450911e93d7e9b74358ff42cf22072aee",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SharedWorldCases.cs",
+      "sha256": "33bd873715ba1f1957c0c70f6018d4420c5fa696a61546831735d26bf781383e",
+      "baselineSha256": "be7b8b96ce1f3b148152ae99d8d90e6c895b660d7e7124688298704d47cc5496",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "09f58f2db2b075cdcff9498a3668977b701c209702b823f5bb887fce063d81cd",
+      "baselineSha256": "61ef0fe8a60ea1bee89261c0d1a3d4daa79ba674d120ac378adb27d452d5b2c1",
+      "changedFromBaseline": true
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/admitted-initial-closure/extracted-origins.json",
+      "sha256": "130b32f55107971337850eb3c36a15978698d4f85e61876c7b1ecc92cd46decc"
+    }
+  ],
+  "remainingLimits": [
+    "Parent must retain actual compilation, test and package outputs with these source identities.",
+    "This is bounded static review, not final INT-05 module acceptance or Unity readiness.",
+    "Immediate/future feasibility and richer accepted-contract surfaces remain outside this initial-assessment increment."
+  ]
+}

@@ -9,9 +9,10 @@ namespace Decennium.Foundation.Laboratory
         // Incremental implementation inventory, not the final INT-05 operation catalog.
         bool ICommandAssessmentFactsPolicyV1.SupportsAssessment(CommandKind kind)
             => kind == CommandKind.CastKnownSpell || kind == CommandKind.AcquireEarnedSpell
+                || kind == CommandKind.AdvanceClock || kind == CommandKind.TearExposedSeal
                 || kind == CommandKind.UseIntimidatingPresence
                 || connectedClericCasting && (kind == CommandKind.EndSpellConcentration
-                || kind == CommandKind.GroundCastingStrain || kind == CommandKind.FocusDetectedAura)
+                || kind == CommandKind.GroundCastingStrain || kind == CommandKind.FocusDetectedAura || kind == CommandKind.RespondSanctuary)
                 || ClericLongRestProfile.IsCommand(kind) || kind == CommandKind.UseHealingRite
                 || kind == CommandKind.UseDivineInvocation || kind == CommandKind.UseConsecrate
                 || ShortRestBerth.IsCommand(kind) || kind == CommandKind.ConsumeDecay
@@ -91,8 +92,8 @@ namespace Decennium.Foundation.Laboratory
             if (ClericLongRestProfile.IsCommand(command.Kind))
                 return InitialAssessmentV1(current, failure ?? ClericLongRestConstraintV1(current, command));
             failure = failure ?? ActiveLongRestInterruptionV1(current, command);
-            if (failure == null && current.ConnectedClericCasting && PendingSanctuary(current) != null)
-                failure = NonSanctuaryResponseConstraintV1(command);
+            if (current.ConnectedClericCasting && (PendingSanctuary(current) != null || command.Kind==CommandKind.RespondSanctuary))
+                return InitialAssessmentV1(current,failure??AssessSanctuaryResponseConstraintV1(current,command,out _));
             if(IsRegularMeleeKindV1(command.Kind))
                 return InitialAssessmentV1(current,failure??MeleeInitialConstraintV1(current,command));
             if(IsReactionAssessmentKindV1(command.Kind))
@@ -106,6 +107,12 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
             switch (command.Kind) {
+                case CommandKind.TearExposedSeal:
+                    return BeforeWorkBranchConstraintV1(current,command)??AssessFerrySealConstraintV1(current,command);
+                case CommandKind.AdvanceClock:
+                    return BeforeWorkBranchConstraintV1(current,command)
+                        ??(connectedCombat!=null&&current.InventoryCombat?CalendarClockConstraintV1(command)
+                            :command.Combat!=null?SharedUnimplementedConstraintV1(command):WorldAdvancePayloadConstraintV1(command));
                 case CommandKind.CastKnownSpell: return current.ConnectedClericCasting
                     ? SpellCastConstraintV1(current, command) : ClericRepertoireProfile.CommandConstraintV1(current, command);
                 case CommandKind.AcquireEarnedSpell: return ClericRepertoireProfile.CommandConstraintV1(current, command);
@@ -298,10 +305,10 @@ namespace Decennium.Foundation.Laboratory
 
         // Used only for stabilization, advancement, appraisal, billing and charter assent/attempts. Intervening native
         // dispatches and transition-only guards cannot match these kinds; this is not a universal prefix.
-        private NativeCommandConstraintV1 BeforeStabilizationBranchConstraintV1(Snapshot current, Command command)
+        private NativeCommandConstraintV1 BeforeStabilizationBranchConstraintV1(Snapshot current, Command command, SanctuaryAdmissionRecord completingSanctuary = null)
             => ActiveShortRestInterruptionV1(current, command) ?? WoundTreatmentOuterConstraintV1(current, command)
                 ?? SearchActivityConstraintV1(current, command) ?? HideActivityConstraintV1(current, command)
-                ?? RetreatHostileAttackConstraintV1(current, command) ?? PendingRecoveryChoiceConstraintV1(current, command)
+                ?? RetreatHostileAttackConstraintV1(current, command, completingSanctuary) ?? PendingRecoveryChoiceConstraintV1(current, command)
                 ?? HavenCareActorConstraintV1(current, command) ?? MoraleRestingActorConstraintV1(current, command)
                 ?? RestingActorConstraintV1(current, command);
 
@@ -350,8 +357,8 @@ namespace Decennium.Foundation.Laboratory
                         "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 906) : null;
 
         // Exact shared prefix for selected mining, formula and manufacturing commands; earlier dispatch families are excluded.
-        private NativeCommandConstraintV1 BeforeWorkBranchConstraintV1(Snapshot s, Command c)
-            => BeforeStabilizationBranchConstraintV1(s,c) ?? HavenMealServingConstraintV1(s,c)
+        private NativeCommandConstraintV1 BeforeWorkBranchConstraintV1(Snapshot s, Command c, SanctuaryAdmissionRecord completingSanctuary = null)
+            => BeforeStabilizationBranchConstraintV1(s,c,completingSanctuary) ?? HavenMealServingConstraintV1(s,c)
                 ?? WholeTenderPortionConstraintV1(s,c) ?? RouteTravelOuterConstraintV1(s,c)
                 ?? (s.BloodSpecimen!=null && (c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.PortionInventory)
                     ?BloodSpecimenHandlingFailureConstraintV1(s,c):null)
@@ -421,16 +428,16 @@ namespace Decennium.Foundation.Laboratory
         private static bool IsRegularMeleeKindV1(CommandKind kind)
             =>kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackCreatureFeature;
 
-        private NativeCommandConstraintV1 MeleeUnwardedConstraintV1(Snapshot s,Command c)
+        private NativeCommandConstraintV1 MeleeUnwardedConstraintV1(Snapshot s,Command c, SanctuaryAdmissionRecord completingSanctuary = null)
             =>GuidanceChoiceConstraintV1(s,c)??SpellCastingProfile.PhysicalConstraintV1(s,c)
-                ??BeforeWorkBranchConstraintV1(s,c)
+                ??BeforeWorkBranchConstraintV1(s,c,completingSanctuary)
                 ??(connectedCombat!=null && s.InventoryCombat?MeleeCalendarConstraintV1(s,c):SharedUnimplementedConstraintV1(c));
 
         // The existing Sanctuary probe includes this later attack-audit gate before its save.
         // Normal melee reaches that gate only during CaptureAndConsume; leave its stage there.
-        private NativeCommandConstraintV1 MeleeSanctuaryPreflightConstraintV1(Snapshot s,Command c)
+        private NativeCommandConstraintV1 MeleeSanctuaryPreflightConstraintV1(Snapshot s,Command c, SanctuaryAdmissionRecord completingSanctuary = null)
             =>WorldOpeningConstraintV1(s,c)??ActiveLongRestInterruptionV1(s,c)
-                ??MeleeUnwardedConstraintV1(s,c)??SoldierTacticalFeatures.AttackAuditCapacityConstraintV1(s);
+                ??MeleeUnwardedConstraintV1(s,c,completingSanctuary)??SoldierTacticalFeatures.AttackAuditCapacityConstraintV1(s);
 
         private NativeCommandConstraintV1 MeleeInitialConstraintV1(Snapshot s,Command c)
         {
@@ -442,14 +449,14 @@ namespace Decennium.Foundation.Laboratory
         private static bool IsReactionAssessmentKindV1(CommandKind kind)
             =>kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout;
 
-        private NativeCommandConstraintV1 ReactionUnwardedConstraintV1(Snapshot s,Command c,bool sanctuaryPreflight=false)
+        private NativeCommandConstraintV1 ReactionUnwardedConstraintV1(Snapshot s,Command c,bool sanctuaryPreflight=false,SanctuaryAdmissionRecord completingSanctuary=null)
             =>GuidanceChoiceConstraintV1(s,c)??SpellCastingProfile.PhysicalConstraintV1(s,c)
-                ??BeforeWorkBranchConstraintV1(s,c)
+                ??BeforeWorkBranchConstraintV1(s,c,completingSanctuary)
                 ??(connectedCombat!=null&&s.InventoryCombat
                     ?ReactionCalendarConstraintV1(s,c,sanctuaryPreflight):SharedUnimplementedConstraintV1(c));
 
-        private NativeCommandConstraintV1 OpportunitySanctuaryPreflightConstraintV1(Snapshot s,Command c)
-            =>WorldOpeningConstraintV1(s,c)??ActiveLongRestInterruptionV1(s,c)??ReactionUnwardedConstraintV1(s,c,true);
+        private NativeCommandConstraintV1 OpportunitySanctuaryPreflightConstraintV1(Snapshot s,Command c, SanctuaryAdmissionRecord completingSanctuary = null)
+            =>WorldOpeningConstraintV1(s,c)??ActiveLongRestInterruptionV1(s,c)??ReactionUnwardedConstraintV1(s,c,true,completingSanctuary);
 
         private NativeCommandConstraintV1 ReactionInitialConstraintV1(Snapshot s,Command c)
         {
