@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
+                || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -42,6 +42,19 @@ namespace Decennium.Foundation.Laboratory
             if (((ICommandAssessmentFactsPolicyV1)this).RequiresVerifiedAssessment(command.Kind))
                 throw new InvalidOperationException("This operation requires its owning verified checkpoint.");
             return AssessInitialFactsV1(context,current,command);
+        }
+
+        private static bool IsRangedAssessmentKindV1(CommandKind kind)
+            =>kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
+                ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire
+                ||kind==CommandKind.SuppressionFire||kind==CommandKind.TacticalAssessment;
+
+        private NativeCommandConstraintV1 RangedCalendarConstraintV1(Snapshot s,Command c)
+        {
+            var prefix=CalendarPendingNonResponseConstraintV1(s,c);if(prefix!=null)return prefix;
+            if(c.Kind==CommandKind.TacticalAssessment)return AssessTacticalAssessmentConstraintV1(s,c,out _);
+            if(c.Kind==CommandKind.SuppressionFire)return AssessSuppressionFireConstraintV1(s,c,out _);
+            return AssessRepeatingCrossbowConstraintV1(s,c,out _);
         }
 
         private NativeCommandAssessmentV1 AssessInitialFactsV1(NativeReadContextV1 context,
@@ -135,6 +148,15 @@ namespace Decennium.Foundation.Laboratory
                     if(IsSupplyCacheCommand(command))return BeforeWorkBranchConstraintV1(current,command)
                         ?? AssessSupplyCacheConstraintV1(current,command,out _,out _,out _);
                     return null; // Other native interaction families remain explicitly unavailable above.
+                case CommandKind.AttackRepeatingCrossbow:
+                case CommandKind.ReloadRepeatingCrossbow:
+                case CommandKind.WarningShot:
+                case CommandKind.CoveringFire:
+                case CommandKind.SuppressionFire:
+                case CommandKind.TacticalAssessment:
+                    return BeforeWorkBranchConstraintV1(current,command)
+                        ?? (connectedCombat!=null && current.InventoryCombat
+                            ?RangedCalendarConstraintV1(current,command):RangedOutsideEncounterConstraintV1(command));
                 case CommandKind.SelectCombatStance:
                 case CommandKind.Dodge:
                 case CommandKind.Disengage:

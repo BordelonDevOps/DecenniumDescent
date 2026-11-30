@@ -21,6 +21,69 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_ranged_native_read_conserves_ammunition_and_saved_continuation",()=> {
+                var policy=RangedPolicy(SeedForNatural(20));var sim=World(policy);var host=TestOnlySharedWorldPolicy.Host();
+                BeginEncounter(sim);
+                var empty=RangedCommand(sim,CommandKind.AttackRepeatingCrossbow,AdditionalTacticalActor.Id);
+                AssertNativeInitialAssessmentV1(sim,empty,host,"NoAmmunition");RejectUnchanged(sim,host,empty,"NoAmmunition");
+                var over=RangedCommand(sim,CommandKind.ReloadRepeatingCrossbow,amount:6);
+                AssertNativeInitialAssessmentV1(sim,over,host,"ReloadExceedsMagazineCapacity");RejectUnchanged(sim,host,over,"ReloadExceedsMagazineCapacity");
+                var beforeReload=sim.Capture();WorldCommit(sim,RangedCommand(sim,CommandKind.ReloadRepeatingCrossbow,amount:5));
+                var loaded=sim.Capture();Require(loaded.RandomState==beforeReload.RandomState
+                    &&loaded.RepeatingCrossbows.Single().LoadedBoltLots.Count==5&&loaded.AmmunitionLots.Single().AvailableQuantity==15,
+                    "Reload did not conserve ammunition without RNG.");
+                WorldCommit(sim,Tac(sim,CommandKind.SelectCombatStance,stance:(int)CombatStance.Aggressive));
+                WorldCommit(sim,Tac(sim,CommandKind.EndRegularTurn));
+                WorldCommit(sim,Tac(sim,CommandKind.SelectCombatStance,actor:AdditionalTacticalActor.Id,stance:(int)CombatStance.Guarded));
+                WorldCommit(sim,Tac(sim,CommandKind.EndRegularTurn,actor:AdditionalTacticalActor.Id));
+                WorldCommit(sim,Tac(sim,CommandKind.SelectCombatStance,stance:(int)CombatStance.Aggressive));
+                var attack=RangedCommand(sim,CommandKind.AttackRepeatingCrossbow,AdditionalTacticalActor.Id);var before=sim.Capture();
+                var path=Path.Combine(directory,"ranged-assessment-before-shot.ddsave");var store=new FileSaveStore();store.Save(path,before);
+                var restored=new Simulation(policy,store.Load(path),ExecutionProfile.Laboratory);
+                foreach(var current in new[]{sim,restored}) {
+                    AssertNativeInitialAssessmentV1(current,attack,host);AssertNativeInitialAssessmentV1(current,attack,host);
+                    WorldCommit(current,attack);
+                }
+                var after=sim.Capture();var bytes=Bytes(sim);
+                Require(after.RandomState!=before.RandomState&&after.RepeatingCrossbows.Single().LoadedBoltLots.Count==4
+                    &&after.AmmunitionLots.Single().AvailableQuantity==15&&after.WorldIntervals.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).ActionSpent
+                    &&after.RangedAttacks.Single().Attack.Critical&&bytes.SequenceEqual(Bytes(restored)),"Ranged assessed continuation lost RNG, cost or replay identity.");
+                var retry=sim.AssessCommandFactsV1(host,attack,after.Revision);
+                Require(retry.Status==NativeAssessmentStatusV1.AlreadyCommitted&&sim.Execute(host,attack).Outcome==Outcome.Duplicate
+                    &&bytes.SequenceEqual(Bytes(sim)),"Ranged retry paid or rolled again.");
+                var spent=RangedCommand(sim,CommandKind.ReloadRepeatingCrossbow,amount:1);
+                AssertNativeInitialAssessmentV1(sim,spent,host,"ActionAlreadySpent");RejectUnchanged(sim,host,spent,"ActionAlreadySpent");
+            });
+            cases.Add("int05_ranged_native_outside_encounter_matches_specific_dispatch",()=> {
+                foreach(bool ranged in new[]{false,true}) {
+                    var policy=ranged?RangedPolicy():new TestOnlySharedWorldPolicy();var sim=World(policy);var host=TestOnlySharedWorldPolicy.Host();
+                    foreach(var kind in new[]{CommandKind.AttackRepeatingCrossbow,CommandKind.ReloadRepeatingCrossbow,
+                        CommandKind.WarningShot,CommandKind.CoveringFire,CommandKind.SuppressionFire,CommandKind.TacticalAssessment}) {
+                        var command=new Command("ranged-outside-"+kind,TestOnlyPolicy.ActorId,sim.Capture().Revision,kind,
+                            combat:kind==CommandKind.TacticalAssessment?new CombatRequest("world.unstarted-turn"):null,
+                            suppressionFire:kind==CommandKind.SuppressionFire?new SuppressionFireRequest("world.unstarted-turn",
+                                RepeatingCrossbowFixture.WeaponId,new[]{AdditionalTacticalActor.Id}):null,
+                            ranged:kind!=CommandKind.TacticalAssessment&&kind!=CommandKind.SuppressionFire
+                                ?new RangedRequest("world.unstarted-turn",RepeatingCrossbowFixture.WeaponId,"",0):null);
+                        string code=kind==CommandKind.TacticalAssessment?"TacticalAssessmentRequiresEncounter"
+                            :ranged?"RangedCombatRequiresEncounter":"RangedCommandNotImplemented";
+                        AssertNativeInitialAssessmentV1(sim,command,host,code);RejectUnchanged(sim,host,command,code);
+                    }
+                }
+            });
+
+            cases.Add("int05_ranged_native_hidden_geometry_denials_preserve_state",()=> {
+                var host=TestOnlySharedWorldPolicy.Host();
+                foreach(var item in new[]{
+                    new{Fixture=new RepeatingCrossbowFixture(targetLocationKnown:false),Code="RangedAttackUnknownTargetLocation"},
+                    new{Fixture=new RepeatingCrossbowFixture(lineOfFireClear:false),Code="RangedAttackBlockedLineOfFire"},
+                    new{Fixture=new RepeatingCrossbowFixture(targetCover:CombatCover.Total),Code="RangedAttackTotalCover"}}) {
+                    var sim=World(RangedPolicy(fixture:item.Fixture));PrepareRangedActorTurn(sim);
+                    var attack=RangedCommand(sim,CommandKind.AttackRepeatingCrossbow,AdditionalTacticalActor.Id);
+                    AssertNativeInitialAssessmentV1(sim,attack,host,item.Code);RejectUnchanged(sim,host,attack,item.Code);
+                }
+            });
+
             cases.Add("int05_public_melee_attack_preserves_rng_restore_and_retry",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
                 for(int i=0;i<3;i++) {

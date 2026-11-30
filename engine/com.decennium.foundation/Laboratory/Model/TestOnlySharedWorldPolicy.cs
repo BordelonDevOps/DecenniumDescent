@@ -1030,14 +1030,14 @@ namespace Decennium.Foundation.Laboratory
                     return combatError;
                 }
             }
-            if(c.Kind==CommandKind.TacticalAssessment)return "TacticalAssessmentRequiresEncounter";
+            if(c.Kind==CommandKind.TacticalAssessment)return RangedOutsideEncounterConstraintV1(c).NativeCode;
             if(c.Kind==CommandKind.OfferCommandStep||c.Kind==CommandKind.RespondCommandStep)return "CommandStepRequiresEncounter";
             if(c.Kind==CommandKind.ActivateDefensiveFormation||c.Kind==CommandKind.RespondDefensiveFormation)
                 return "DefensiveFormationRequiresEncounter";
-            if(c.Kind==CommandKind.SuppressionFire)return rangedCombat==null?"RangedCommandNotImplemented":"RangedCombatRequiresEncounter";
+            if(c.Kind==CommandKind.SuppressionFire)return RangedOutsideEncounterConstraintV1(c).NativeCode;
             if(c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
                 ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)
-                return rangedCombat==null?"RangedCommandNotImplemented":"RangedCombatRequiresEncounter";
+                return RangedOutsideEncounterConstraintV1(c).NativeCode;
             if (c.Combat != null) return SharedUnimplementedConstraintV1(c).NativeCode;
             if (c.Kind == CommandKind.AdvanceClock) {
                 string clockPayloadFailure = WorldAdvancePayloadFailure(c); if (clockPayloadFailure != null) return clockPayloadFailure;
