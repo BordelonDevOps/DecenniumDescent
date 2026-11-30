@@ -15,8 +15,9 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionFactAvailabilityV1 StageAvailability { get; }
         internal ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1 code, ExpeditionDiagnosticStageV1? stage)
         {
-            Code=code; Stage=stage;
-            StageAvailability=stage.HasValue?ExpeditionFactAvailabilityV1.ObservedCurrent:ExpeditionFactAvailabilityV1.Withheld;
+            Code=code;
+            Stage=code==ExpeditionConstraintCodeV1.RequestUnavailable?null:stage;
+            StageAvailability=Stage.HasValue?ExpeditionFactAvailabilityV1.ObservedCurrent:ExpeditionFactAvailabilityV1.Withheld;
         }
     }
 
@@ -40,8 +41,14 @@ namespace Decennium.Foundation.Laboratory
             bool? initialEligibility=null,bool? commitFeasibility=null,long? matchingReceiptRevision=null)
         {
             ObservedRevision=revision;Profile=profile;Actor=actor;Kind=kind;Supported=supported;
-            Disposition=disposition;Diagnostic=diagnostic;InitialEligibility=initialEligibility;
-            CommitFeasibility=commitFeasibility;MatchingReceiptRevision=matchingReceiptRevision;
+            Disposition=disposition;Diagnostic=diagnostic;
+            // No current protected-origin binding independently permits these fields.
+            // Null versus false must not reveal the withheld enforcement boundary.
+            // Other origins still require their own disclosure checks at the caller.
+            bool protectedOrigin=diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable;
+            InitialEligibility=protectedOrigin?null:initialEligibility;
+            CommitFeasibility=protectedOrigin?null:commitFeasibility;
+            MatchingReceiptRevision=matchingReceiptRevision;
         }
     }
 }

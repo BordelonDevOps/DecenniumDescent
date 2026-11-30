@@ -12,6 +12,34 @@ namespace Decennium.Foundation.Tests
     {
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_protected_assessment_projection_withholds_progress",()=> {
+                // Projection-level paired carriers, not proof of reachable hidden gameplay states.
+                var diagnosticConstructor=typeof(ExpeditionDiagnosticV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single();
+                var assessmentConstructor=typeof(ExpeditionAssessmentV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single();
+                foreach(var stage in new[]{ExpeditionDiagnosticStageV1.CorePreflight,ExpeditionDiagnosticStageV1.NativeEligibility})
+                foreach(bool? eligible in new bool?[]{null,false,true})
+                foreach(bool? feasible in new bool?[]{null,false,true}) {
+                    var diagnostic=(ExpeditionDiagnosticV1)diagnosticConstructor.Invoke(new object[]{ExpeditionConstraintCodeV1.RequestUnavailable,stage});
+                    var result=(ExpeditionAssessmentV1)assessmentConstructor.Invoke(new object[]{
+                        7L,"TEST_ONLY.projection-control",ConnectedExpeditionSession.Companion,CommandKind.StartWaterFill,true,
+                        ExpeditionAssessmentDispositionV1.Unavailable,diagnostic,eligible,feasible,null});
+                    Require(result.InitialEligibility==null && result.CommitFeasibility==null
+                        && result.Diagnostic.Stage==null && result.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.Withheld,
+                        "Protected assessment exposed native progress through stage or eligibility.");
+                    Require(result.ApiVersion==1 && result.TestOnly && result.ObservedRevision==7
+                        && result.Profile=="TEST_ONLY.projection-control" && result.Actor==ConnectedExpeditionSession.Companion
+                        && result.Kind==CommandKind.StartWaterFill && result.Supported && !result.Admissible
+                        && result.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+                        && result.Diagnostic.Code==ExpeditionConstraintCodeV1.RequestUnavailable && result.MatchingReceiptRevision==null,
+                        "Privacy projection changed the truthful outcome or authorized public fields.");
+                }
+                var available=(ExpeditionAssessmentV1)assessmentConstructor.Invoke(new object[]{
+                    7L,"TEST_ONLY.projection-control",ConnectedExpeditionSession.Companion,CommandKind.StartWaterFill,true,
+                    ExpeditionAssessmentDispositionV1.Available,null,true,true,null});
+                Require(available.Admissible && available.InitialEligibility==true && available.CommitFeasibility==true,
+                    "Protected-field suppression removed independently permitted positive eligibility.");
+            });
+
             cases.Add("int05_public_assessment_order_fill_restore_retry_and_revocation",()=> {
                 var session=NewWorkControlExpedition();
                 string actor=ConnectedExpeditionSession.Companion;

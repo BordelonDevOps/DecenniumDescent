@@ -1,4 +1,4 @@
-Owner delivery override (2026-11-30): current INT-05 work accepted by owner; push and report to GPT, then stop. Remaining implementation/evidence stays explicit in INT05_CURRENT_BACKLOG.json.
+Owner resumed INT-05 (2026-11-30) and requested continued GPT conference. Prior increment acceptance stands. Current scope and remaining work: INT05_CURRENT_BACKLOG.json. Finish INT-05 through final acceptance and push, then stop; no successor or Unity.
 
 # Current C# implementation map and Unity entry checklist
 
