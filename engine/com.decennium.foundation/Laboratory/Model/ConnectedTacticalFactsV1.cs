@@ -50,6 +50,52 @@ namespace Decennium.Foundation.Laboratory
                 { "dash.lock.applied_revision.current",new ExpeditionFactDefinitionV1("dash.lock.applied_revision.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F250
                 { "dash.lock.applied_at.current",new ExpeditionFactDefinitionV1("dash.lock.applied_at.current",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F251
                 { "dash.lock.deadline.current",new ExpeditionFactDefinitionV1("dash.lock.deadline.current",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F252
+                { "life.hp.before",new ExpeditionFactDefinitionV1("life.hp.before",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F006
+                { "life.hp.after",new ExpeditionFactDefinitionV1("life.hp.after",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F007
+                { "life.hp.current",new ExpeditionFactDefinitionV1("life.hp.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentObservation ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F008
+                { "life.temporary_hp.before",new ExpeditionFactDefinitionV1("life.temporary_hp.before",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F009
+                { "life.temporary_hp.after",new ExpeditionFactDefinitionV1("life.temporary_hp.after",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F010
+                { "life.temporary_hp.current",new ExpeditionFactDefinitionV1("life.temporary_hp.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentObservation ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F011
+                { "life.dead.before",new ExpeditionFactDefinitionV1("life.dead.before",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F012
+                { "life.dead.after",new ExpeditionFactDefinitionV1("life.dead.after",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F013
+                { "life.dead.current",new ExpeditionFactDefinitionV1("life.dead.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F014
+                { "life.hp.delta.actual",new ExpeditionFactDefinitionV1("life.hp.delta.actual",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F015
+                { "life.hp.delta.historical",new ExpeditionFactDefinitionV1("life.hp.delta.historical",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F016
+                { "life.temporary_hp.delta.actual",new ExpeditionFactDefinitionV1("life.temporary_hp.delta.actual",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F017
+                { "life.conditions.current",new ExpeditionFactDefinitionV1("life.conditions.current",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation ,cardinality:ExpeditionCardinalityV1.List,codeFamily:"ConditionClause") }, // TO-F018
+                { "life.event.subject_id",new ExpeditionFactDefinitionV1("life.event.subject_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F019
+                { "life.event.kind",new ExpeditionFactDefinitionV1("life.event.kind",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.ResolvingCommit ,codeFamily:"Decennium.Foundation.LifeEventKind") }, // TO-F020
+                { "life.event.at",new ExpeditionFactDefinitionV1("life.event.at",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F021
+                { "life.event.revision",new ExpeditionFactDefinitionV1("life.event.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.ResolvingCommit ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F022
+                { "turn.boundary.revision",new ExpeditionFactDefinitionV1("turn.boundary.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.ResolvingCommit ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F112
+                { "turn.boundary.ordinal",new ExpeditionFactDefinitionV1("turn.boundary.ordinal",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.ResolvingCommit ,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F113
+                { "turn.boundary.at",new ExpeditionFactDefinitionV1("turn.boundary.at",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F114
+                { "turn.ended_id",new ExpeditionFactDefinitionV1("turn.ended_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F115
+                { "presence.recharge.remaining.current",new ExpeditionFactDefinitionV1("presence.recharge.remaining.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation ,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F131
+                { "presence.recharge.last_local_start.current",new ExpeditionFactDefinitionV1("presence.recharge.last_local_start.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F132
+                { "presence.recharge.last_start_at.current",new ExpeditionFactDefinitionV1("presence.recharge.last_start_at.current",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F133
+                { "presence.recharge.remaining.after_attempt",new ExpeditionFactDefinitionV1("presence.recharge.remaining.after_attempt",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval ,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F134
+                { "seal.id.current",new ExpeditionFactDefinitionV1("seal.id.current",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F135
+                { "seal.cell.x.current",new ExpeditionFactDefinitionV1("seal.cell.x.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentObservation ,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F136
+                { "seal.cell.y.current",new ExpeditionFactDefinitionV1("seal.cell.y.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentObservation ,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F137
+                { "seal.torn.current",new ExpeditionFactDefinitionV1("seal.torn.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F138
+                { "seal.tear.revision",new ExpeditionFactDefinitionV1("seal.tear.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F139
+                { "seal.tear.actor_id",new ExpeditionFactDefinitionV1("seal.tear.actor_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F140
+                { "seal.tear.actor_cell.x",new ExpeditionFactDefinitionV1("seal.tear.actor_cell.x",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit ,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F141
+                { "seal.tear.actor_cell.y",new ExpeditionFactDefinitionV1("seal.tear.actor_cell.y",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit ,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F142
+                { "seal.tear.at",new ExpeditionFactDefinitionV1("seal.tear.at",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F143
+                { "seal.tear.action_ledger",new ExpeditionFactDefinitionV1("seal.tear.action_ledger",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit ,codeFamily:"Decennium.Foundation.SealActionLedger") }, // TO-F144
+                { "seal.tear.action_calendar_id",new ExpeditionFactDefinitionV1("seal.tear.action_calendar_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F145
+                { "seal.tear.action_interval",new ExpeditionFactDefinitionV1("seal.tear.action_interval",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F146
+                { "seal.torn.after_attempt",new ExpeditionFactDefinitionV1("seal.torn.after_attempt",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F147
+                { "activity.calendar_id.current",new ExpeditionFactDefinitionV1("activity.calendar_id.current",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F172
+                { "activity.interval_index.current",new ExpeditionFactDefinitionV1("activity.interval_index.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentObservation ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F173
+                { "activity.action.current",new ExpeditionFactDefinitionV1("activity.action.current",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation ,codeFamily:"Decennium.Foundation.WorldActionCommitment") }, // TO-F174
+                { "activity.movement_spent.current",new ExpeditionFactDefinitionV1("activity.movement_spent.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation ,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F175
+                { "activity.dash_paid.current",new ExpeditionFactDefinitionV1("activity.dash_paid.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F176
+                { "activity.action.command_id.current",new ExpeditionFactDefinitionV1("activity.action.command_id.current",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F177
+                { "activity.action.revision.current",new ExpeditionFactDefinitionV1("activity.action.revision.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentObservation ,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F178
+                { "seal.tear.in_initiative",new ExpeditionFactDefinitionV1("seal.tear.in_initiative",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F253
             };
         private static readonly string[] SelectCombatStanceFactKeysV1 = {
             "clock.before",
@@ -118,10 +164,130 @@ namespace Decennium.Foundation.Laboratory
             "dash.lock.applied_at.current",
             "dash.lock.deadline.current",
         };
+        private static readonly string[] EndRegularTurnFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "life.hp.before",
+            "life.hp.after",
+            "life.hp.current",
+            "life.temporary_hp.before",
+            "life.temporary_hp.after",
+            "life.temporary_hp.current",
+            "life.dead.before",
+            "life.dead.after",
+            "life.dead.current",
+            "life.hp.delta.actual",
+            "life.hp.delta.historical",
+            "life.temporary_hp.delta.actual",
+            "life.conditions.current",
+            "life.event.subject_id",
+            "life.event.kind",
+            "life.event.at",
+            "life.event.revision",
+            "turn.boundary.revision",
+            "turn.boundary.ordinal",
+            "turn.boundary.at",
+            "turn.ended_id",
+            "stance.actor_id",
+            "stance.revision",
+            "stance.turn_ordinal",
+            "stance.selected",
+            "stance.expiry_boundary",
+            "stance.active.current",
+            "presence.recharge.remaining.current",
+            "presence.recharge.last_local_start.current",
+            "presence.recharge.last_start_at.current",
+            "presence.recharge.remaining.after_attempt",
+            "dash.lock.applied_revision.current",
+            "dash.lock.applied_at.current",
+            "dash.lock.deadline.current",
+        };
+        private static readonly string[] TearExposedSealFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "activity.calendar_id.current",
+            "activity.interval_index.current",
+            "activity.action.current",
+            "activity.movement_spent.current",
+            "activity.dash_paid.current",
+            "activity.action.command_id.current",
+            "activity.action.revision.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "seal.id.current",
+            "seal.cell.x.current",
+            "seal.cell.y.current",
+            "seal.torn.current",
+            "seal.tear.revision",
+            "seal.tear.actor_id",
+            "seal.tear.actor_cell.x",
+            "seal.tear.actor_cell.y",
+            "seal.tear.at",
+            "seal.tear.action_ledger",
+            "seal.tear.action_calendar_id",
+            "seal.tear.action_interval",
+            "seal.torn.after_attempt",
+            "seal.tear.in_initiative",
+        };
         private static bool TacticalFactsKindV1(CommandKind kind)
-            =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash;
+            =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal;
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.SelectCombatStance?SelectCombatStanceFactKeysV1:EncounterDashFactKeysV1;
+            =>kind==CommandKind.SelectCombatStance?SelectCombatStanceFactKeysV1
+                :kind==CommandKind.EncounterDash?EncounterDashFactKeysV1
+                :kind==CommandKind.EndRegularTurn?EndRegularTurnFactKeysV1:TearExposedSealFactKeysV1;
         private static readonly ExpeditionConditionalObligationV1[] StanceObligationsV1 = {
             new ExpeditionConditionalObligationV1("stance.expiry_policy",ExpeditionDiagnosticStageV1.NativeContinuation,
                 ExpeditionObligationConditionV1.NativeOwnStart,ExpeditionObligationConsequenceV1.StanceUsesRecordedExpiryBoundary)
@@ -132,7 +298,7 @@ namespace Decennium.Foundation.Laboratory
         };
         private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true)
             =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],
-                !hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
+                !hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
 
         // Keep the existing assessment transaction intact. Project only after its read
         // context has ended, inside the same session gate and a new owning read scope.
@@ -164,6 +330,7 @@ namespace Decennium.Foundation.Laboratory
             else {
                 bool projected=simulation.TryReadCurrentV1((Snapshot current,NativeReadContextV1 context,
                     Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
+                    using var conditions=ConditionResolutionScope.EnterRead(context,current);
                     var receipt=result.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
                         ?current.Receipts.SingleOrDefault(x=>x.Principal==commandGrant.Principal&&x.Id==command.Id
                             &&x.Revision==result.MatchingReceiptRevision):null;
@@ -173,8 +340,11 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(ledgerAllowed)obligations=command.Kind==CommandKind.SelectCombatStance?StanceObligationsV1:DashObligationsV1;
-                    return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,receipt,conflict,
+                    if(command.Kind==CommandKind.EndRegularTurn)obligations=TurnBoundaryObligationsV1;
+                    else if(command.Kind==CommandKind.TearExposedSeal) {
+                        if(ownsActor&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(current,command.Actor))obligations=SealObligationsV1;
+                    } else if(ledgerAllowed)obligations=command.Kind==CommandKind.SelectCombatStance?StanceObligationsV1:DashObligationsV1;
+                    return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,
                         ledgerAllowed,acting,decision,decisionId);
                 },out IReadOnlyList<ExpeditionFactV1> projectedFacts);
                 facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null);
@@ -183,7 +353,7 @@ namespace Decennium.Foundation.Laboratory
                 result.Disposition,result.Diagnostic,result.InitialEligibility,result.CommitFeasibility,result.MatchingReceiptRevision,facts,obligations);
         }
         private static IReadOnlyList<ExpeditionFactV1> ProjectTacticalAssessmentFactsV1(Snapshot current,Command command,
-            Authority observationGrant,CommandReceipt receipt,bool conflict,bool ledgerAllowed,string acting,
+            Authority observationGrant,Authority commandGrant,CommandReceipt receipt,bool conflict,bool ledgerAllowed,string acting,
             ExpeditionDecisionKind decision,string decisionId)
         {
             var facts=new List<ExpeditionFactV1>();
@@ -199,6 +369,7 @@ namespace Decennium.Foundation.Laboratory
                 ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,bool causal=false)
                     =>new ExpeditionFactV1(definition,availability,value,causes:causal?new[]{new ExpeditionFactCauseV1(receipt.Id,receipt.Revision)}:null);
                 try {
+                    if(ProjectBoundaryFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict,ledgerAllowed))continue;
                     if(key=="clock.current") {facts.Add(Present(ExpeditionValueV1.OfTime(current.RuleClock),ExpeditionFactAvailabilityV1.ObservedCurrent));continue;}
                     if(key.StartsWith("decision.",StringComparison.Ordinal)) {
                         bool allowed=key=="decision.current.turn_id"?ownsTurn:ownsDecision;

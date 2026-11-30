@@ -1,0 +1,1989 @@
+{
+  "review": "INT-05 EndRegularTurn and TearExposedSeal fact projection bounded independent static review",
+  "reviewer": "/root/audit_management",
+  "createdUtc": "2026-11-30T21:01:23.411390+00:00",
+  "baseline": "79faa9661c61f5a6dbc6b8e41b565d75108e8176",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "readOnlySourceReview": true,
+    "runtimeEdited": false,
+    "testsEdited": false,
+    "reviewerExecutedTests": false,
+    "runtimeChangedByReviewer": false,
+    "moduleAcceptance": "OPEN",
+    "separateReviewRequiredBy": "engine/AGENTS.md; docs/unity/DEVELOPMENT_BRIEF.md section14"
+  },
+  "result": "No unresolved concrete defect in the corrected pinned candidate. Four concrete findings corrected; initial failing execution and diagnostic remain retained. This is not full module acceptance.",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "BF-01",
+      "severity": "high",
+      "title": "New condition-dependent projections lacked the owning strict condition scope",
+      "initial": "TryReadCurrentV1 supplied NativeReadContextV1 but the callback did not enter ConditionResolutionScope.EnterRead. CombatConditions/CanSeeFerrySeal reached ConditionHistory.Project fallback Restore, detected by NativeReadInspection; initial End test returned all63 ProjectionUnavailable. Parent diagnosed this concurrently with independent source tracing. No authoritative state mutation was claimed.",
+      "sourceAnchors": [
+        "Runtime/Core/HostReadAccessV1.cs:28-52",
+        "Laboratory/Model/ConditionHistory.cs:105-124,159-176",
+        "Laboratory/Model/ConditionCombatPolicy.cs:10-26"
+      ],
+      "resolution": "ConnectedTacticalFactsV1 callback now enters EnterRead(context,current) before any fact or seal obligation read; scope disposes before owning callback returns. CurrentConditionProjectionV1 supplies immutable strict journal lookups; no read-time Restore/AdvanceTo, repair or Core-to-Lab dependency added."
+    },
+    {
+      "id": "BF-02",
+      "severity": "medium",
+      "title": "Missing required Presence recharge was described as absent",
+      "initial": "After own FrightenedUse/receipt authorization passed, missing named recharge row returned NotApplicable.",
+      "sourceAnchors": [
+        "Runtime/Core/FrightenedRecords.cs:197-208",
+        "Laboratory/Model/ConnectedBoundaryFactsV1.cs:85-97"
+      ],
+      "resolution": "Missing named row now throws to per-field ProjectionUnavailable. Only FrightenedProfile.SourceId is selected; absent owned use fails predicate without disclosing row existence."
+    },
+    {
+      "id": "BF-03",
+      "severity": "medium",
+      "title": "Missing required off-calendar activity was conflated with scheduled non-applicability",
+      "initial": "All missing WorldActivityIntervals returned NotApplicable.",
+      "sourceAnchors": [
+        "Runtime/Core/WorldActivityRecord.cs:489-494",
+        "Laboratory/Model/ConnectedBoundaryFactsV1.cs:124-139"
+      ],
+      "resolution": "Native OffCalendarActivitySchema and WorldTiming.ForActor==null identify required interval; its absence is ProjectionUnavailable. Scheduled actor absence remains NotApplicable. No synthetic interval or WorldInterval substitution."
+    },
+    {
+      "id": "BF-04",
+      "severity": "medium",
+      "title": "Technical fallback incorrectly applied observation privilege to A-only ended turn identity",
+      "initial": "No observation grant forced every non-clock field Withheld, including newly registered A-only turn.ended_id.",
+      "sourceAnchors": [
+        "TACTICAL_OPERATOR_FACT_REGISTRY_PROPOSAL.json#factDefinitions/TO-F115",
+        "Laboratory/Model/ConnectedTacticalFactsV1.cs:299-301"
+      ],
+      "resolution": "Exact key turn.ended_id exempted from the no-observation technical-failure mask. Stale reads still all Withheld; every other non-clock defender field stays protected."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "ConnectedAssessmentV1.cs:AssessSeatCommandBaseV1",
+      "matched": true,
+      "baselineNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e",
+      "currentNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e"
+    },
+    {
+      "id": "ConnectedAssessmentV1.cs:AssessDefenderCommandBaseV1",
+      "matched": true,
+      "baselineNormalizedSha256": "96626a75b3bebcc555d8aa8631d037847a81630ad0dfef5c83f4eb0a8e6a8c11",
+      "currentNormalizedSha256": "96626a75b3bebcc555d8aa8631d037847a81630ad0dfef5c83f4eb0a8e6a8c11"
+    },
+    {
+      "id": "ConnectedAssessmentV1.cs:AssessSessionCommandV1",
+      "matched": true,
+      "baselineNormalizedSha256": "e6a8b33c6dd09d61a964029b2c4810fdde32d84b640f7ce7350ea49cf6388e6c",
+      "currentNormalizedSha256": "e6a8b33c6dd09d61a964029b2c4810fdde32d84b640f7ce7350ea49cf6388e6c"
+    },
+    {
+      "id": "ConnectedTacticalFactsV1.cs:AssessCommandV1",
+      "matched": true,
+      "baselineNormalizedSha256": "ce4fadee24458789851fc6e04d31dce9ae844b2f699cea42af5d12d948f302fc",
+      "currentNormalizedSha256": "ce4fadee24458789851fc6e04d31dce9ae844b2f699cea42af5d12d948f302fc"
+    },
+    {
+      "id": "ConnectedTacticalFactsV1.cs:AssessDefenderCommandV1",
+      "matched": true,
+      "baselineNormalizedSha256": "b400171d820ced27633e8b13c0eddaa568c3aafe73aaa53f19c83b7f04e2e963",
+      "currentNormalizedSha256": "b400171d820ced27633e8b13c0eddaa568c3aafe73aaa53f19c83b7f04e2e963"
+    },
+    {
+      "id": "SharedFerrySeal.cs:CanSeeFerrySeal",
+      "matched": true,
+      "baselineNormalizedSha256": "f02dbd100736657c3e1aeddf9db5f1b412e07fc55899b7ce8089b85687c447b5",
+      "currentNormalizedSha256": "f02dbd100736657c3e1aeddf9db5f1b412e07fc55899b7ce8089b85687c447b5"
+    },
+    {
+      "id": "SharedFerrySeal.cs:AssessFerrySealConstraintV1",
+      "matched": true,
+      "baselineNormalizedSha256": "8482b1eb142d29129674595b179e5355dea353783363a6ef16f78a7a94163ce4",
+      "currentNormalizedSha256": "8482b1eb142d29129674595b179e5355dea353783363a6ef16f78a7a94163ce4"
+    },
+    {
+      "id": "SharedFerrySeal.cs:ResolveFerrySeal",
+      "matched": true,
+      "baselineNormalizedSha256": "3bf03ee4736c6c38c50d801f9d5bf5bb04585bc1ff1f0c54aed912900c5edd35",
+      "currentNormalizedSha256": "3bf03ee4736c6c38c50d801f9d5bf5bb04585bc1ff1f0c54aed912900c5edd35"
+    },
+    {
+      "id": "SharedWorldCombatPolicy.cs:ObserveCalendar",
+      "matched": true,
+      "baselineNormalizedSha256": "2a77a50ef5628e1d48406085468ca8d3ad488fb8cd32cd29d124d3fe0d46afc7",
+      "currentNormalizedSha256": "2a77a50ef5628e1d48406085468ca8d3ad488fb8cd32cd29d124d3fe0d46afc7"
+    },
+    {
+      "id": "SharedWorldCombatPolicy.cs:ResolveCalendarCombat",
+      "matched": true,
+      "baselineNormalizedSha256": "2970ff3b2fcffe01cd78911fe6b38a0e3245ac72e83b83ee1032a3e284e041bc",
+      "currentNormalizedSha256": "2970ff3b2fcffe01cd78911fe6b38a0e3245ac72e83b83ee1032a3e284e041bc"
+    },
+    {
+      "id": "ConditionCombatPolicy.cs:ConditionsFor",
+      "matched": true,
+      "baselineNormalizedSha256": "4040ef29920fdd815fd0ce3a4c79558da3a382a19336939d3a9ceba332d762a7",
+      "currentNormalizedSha256": "4040ef29920fdd815fd0ce3a4c79558da3a382a19336939d3a9ceba332d762a7"
+    },
+    {
+      "id": "ConditionCombatPolicy.cs:CombatConditions",
+      "matched": true,
+      "baselineNormalizedSha256": "7924bb9f51b3619787a3c53d7fa6b43f8f1eb965dfbe204b4980afb0f9055c9f",
+      "currentNormalizedSha256": "7924bb9f51b3619787a3c53d7fa6b43f8f1eb965dfbe204b4980afb0f9055c9f"
+    },
+    {
+      "id": "session-Submit",
+      "matched": true,
+      "baselineNormalizedSha256": "b542e48eb6bc5fe0ed9b916b0297b03ea805cd2325a81d78aeef022696b4263e",
+      "currentNormalizedSha256": "b542e48eb6bc5fe0ed9b916b0297b03ea805cd2325a81d78aeef022696b4263e"
+    },
+    {
+      "id": "session-SubmitSessionCommand",
+      "matched": true,
+      "baselineNormalizedSha256": "d6e0347277d1e1b96ad1cb9e7ace1bc8ce077b61ee20a5bc3182a127cd071bee",
+      "currentNormalizedSha256": "d6e0347277d1e1b96ad1cb9e7ace1bc8ce077b61ee20a5bc3182a127cd071bee"
+    },
+    {
+      "id": "session-SubmitDefenderIntimidatingPresence",
+      "matched": true,
+      "baselineNormalizedSha256": "05d175f772768a16ea81dc8771679ecef7239d6da372b5f572283bce13482951",
+      "currentNormalizedSha256": "05d175f772768a16ea81dc8771679ecef7239d6da372b5f572283bce13482951"
+    },
+    {
+      "id": "session-SubmitDefenderSanctuary",
+      "matched": true,
+      "baselineNormalizedSha256": "d3c1b522817befcbfb4f3ce52cfcc5fa432dce115db9596bb09b0a4311a18f30",
+      "currentNormalizedSha256": "d3c1b522817befcbfb4f3ce52cfcc5fa432dce115db9596bb09b0a4311a18f30"
+    },
+    {
+      "id": "session-Execute",
+      "matched": true,
+      "baselineNormalizedSha256": "aea8c90629abf52863ca93d131870961441f68bfabf59ffbface0200097ca689",
+      "currentNormalizedSha256": "aea8c90629abf52863ca93d131870961441f68bfabf59ffbface0200097ca689"
+    },
+    {
+      "id": "session-SeatGrant",
+      "matched": true,
+      "baselineNormalizedSha256": "a5da9e58f9b5aa50de156310f734bb87331eed58484ab3068eab47f846fdb099",
+      "currentNormalizedSha256": "a5da9e58f9b5aa50de156310f734bb87331eed58484ab3068eab47f846fdb099"
+    },
+    {
+      "id": "session-SeatCommandGrant",
+      "matched": true,
+      "baselineNormalizedSha256": "2547ccf282a77759c928301f1a0eebba1e4be96c90288bb4f6043a7a88dba405",
+      "currentNormalizedSha256": "2547ccf282a77759c928301f1a0eebba1e4be96c90288bb4f6043a7a88dba405"
+    },
+    {
+      "id": "session-ActingActor",
+      "matched": true,
+      "baselineNormalizedSha256": "5dbb54b3c5dd05690c1c6614a5e3da040776ada8a310dd7753cedf336d35200e",
+      "currentNormalizedSha256": "5dbb54b3c5dd05690c1c6614a5e3da040776ada8a310dd7753cedf336d35200e"
+    },
+    {
+      "id": "native-origin:SharedFerrySeal.cs:CanSeeFerrySeal",
+      "matched": true,
+      "baselineNormalizedSha256": "f02dbd100736657c3e1aeddf9db5f1b412e07fc55899b7ce8089b85687c447b5",
+      "currentNormalizedSha256": "f02dbd100736657c3e1aeddf9db5f1b412e07fc55899b7ce8089b85687c447b5"
+    },
+    {
+      "id": "native-origin:SharedFerrySeal.cs:ResolveFerrySeal",
+      "matched": true,
+      "baselineNormalizedSha256": "3bf03ee4736c6c38c50d801f9d5bf5bb04585bc1ff1f0c54aed912900c5edd35",
+      "currentNormalizedSha256": "3bf03ee4736c6c38c50d801f9d5bf5bb04585bc1ff1f0c54aed912900c5edd35"
+    },
+    {
+      "id": "native-origin:ConditionCombatPolicy.cs:CombatConditions",
+      "matched": true,
+      "baselineNormalizedSha256": "7924bb9f51b3619787a3c53d7fa6b43f8f1eb965dfbe204b4980afb0f9055c9f",
+      "currentNormalizedSha256": "7924bb9f51b3619787a3c53d7fa6b43f8f1eb965dfbe204b4980afb0f9055c9f"
+    },
+    {
+      "id": "native-origin:TestOnlySharedWorldPolicy.cs:ActivityInterval",
+      "matched": true,
+      "baselineNormalizedSha256": "041f3ba6d383c98df866dc97f3fbe6989f94a2ff2f7b869b7bc4c3b02bf45e79",
+      "currentNormalizedSha256": "041f3ba6d383c98df866dc97f3fbe6989f94a2ff2f7b869b7bc4c3b02bf45e79"
+    },
+    {
+      "id": "native-origin:SharedCharacterAdvancement.cs:RefreshNamedAbilityRecharge",
+      "matched": true,
+      "baselineNormalizedSha256": "9ee0a634084925f9bf9519048328b4366a2c0eeee3e12faf2370dac7a727f8e8",
+      "currentNormalizedSha256": "9ee0a634084925f9bf9519048328b4366a2c0eeee3e12faf2370dac7a727f8e8"
+    },
+    {
+      "id": "native-origin:ActorLifeRules.cs:Event",
+      "matched": true,
+      "baselineNormalizedSha256": "51b7c18b2d76bac115c8b9102518cd9819c8578815364b36661d65da59effb4d",
+      "currentNormalizedSha256": "51b7c18b2d76bac115c8b9102518cd9819c8578815364b36661d65da59effb4d"
+    }
+  ],
+  "fieldRegistryChecks": [
+    {
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "valueKind": "Time",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "valueKind": "Code",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "valueKind": "Identity",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "valueKind": "Quantity",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": "DistanceFeet",
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "valueKind": "Quantity",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": "DistanceFeet",
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "valueKind": "Quantity",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": "DistanceFeet",
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F047",
+      "key": "stance.actor_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F048",
+      "key": "stance.revision",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F049",
+      "key": "stance.turn_ordinal",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F050",
+      "key": "stance.selected",
+      "valueKind": "Code",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": "Decennium.Foundation.CombatStance",
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F051",
+      "key": "stance.expiry_boundary",
+      "valueKind": "Time",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F052",
+      "key": "stance.active.current",
+      "valueKind": "Code",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": "Decennium.Foundation.CombatStance",
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "valueKind": "Quantity",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": "DistanceFeet",
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "valueKind": "Code",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": false,
+      "matched": true
+    },
+    {
+      "definition": "TO-F006",
+      "key": "life.hp.before",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F007",
+      "key": "life.hp.after",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F008",
+      "key": "life.hp.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F009",
+      "key": "life.temporary_hp.before",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F010",
+      "key": "life.temporary_hp.after",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F011",
+      "key": "life.temporary_hp.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F012",
+      "key": "life.dead.before",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F013",
+      "key": "life.dead.after",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F014",
+      "key": "life.dead.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F015",
+      "key": "life.hp.delta.actual",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F016",
+      "key": "life.hp.delta.historical",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F017",
+      "key": "life.temporary_hp.delta.actual",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F018",
+      "key": "life.conditions.current",
+      "valueKind": "Code",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "List",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": "ConditionClause",
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F019",
+      "key": "life.event.subject_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F020",
+      "key": "life.event.kind",
+      "valueKind": "Code",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": "Decennium.Foundation.LifeEventKind",
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F021",
+      "key": "life.event.at",
+      "valueKind": "Time",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F022",
+      "key": "life.event.revision",
+      "valueKind": "Integer",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F112",
+      "key": "turn.boundary.revision",
+      "valueKind": "Integer",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F113",
+      "key": "turn.boundary.ordinal",
+      "valueKind": "Integer",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F114",
+      "key": "turn.boundary.at",
+      "valueKind": "Time",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F115",
+      "key": "turn.ended_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F131",
+      "key": "presence.recharge.remaining.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F132",
+      "key": "presence.recharge.last_local_start.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F133",
+      "key": "presence.recharge.last_start_at.current",
+      "valueKind": "Time",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F134",
+      "key": "presence.recharge.remaining.after_attempt",
+      "valueKind": "Integer",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F250",
+      "key": "dash.lock.applied_revision.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F251",
+      "key": "dash.lock.applied_at.current",
+      "valueKind": "Time",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F252",
+      "key": "dash.lock.deadline.current",
+      "valueKind": "Time",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F248",
+      "key": "dash.paid.after_attempt",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F249",
+      "key": "dash.payment.historical",
+      "valueKind": "Code",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": false,
+      "matched": true
+    },
+    {
+      "definition": "TO-F172",
+      "key": "activity.calendar_id.current",
+      "valueKind": "Identity",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F173",
+      "key": "activity.interval_index.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F174",
+      "key": "activity.action.current",
+      "valueKind": "Code",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": "Decennium.Foundation.WorldActionCommitment",
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F175",
+      "key": "activity.movement_spent.current",
+      "valueKind": "Quantity",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": "DistanceFeet",
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F176",
+      "key": "activity.dash_paid.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F177",
+      "key": "activity.action.command_id.current",
+      "valueKind": "Identity",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F178",
+      "key": "activity.action.revision.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F135",
+      "key": "seal.id.current",
+      "valueKind": "Identity",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F136",
+      "key": "seal.cell.x.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F137",
+      "key": "seal.cell.y.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F138",
+      "key": "seal.torn.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F139",
+      "key": "seal.tear.revision",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F140",
+      "key": "seal.tear.actor_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F141",
+      "key": "seal.tear.actor_cell.x",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F142",
+      "key": "seal.tear.actor_cell.y",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F143",
+      "key": "seal.tear.at",
+      "valueKind": "Time",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F144",
+      "key": "seal.tear.action_ledger",
+      "valueKind": "Code",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": "Decennium.Foundation.SealActionLedger",
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F145",
+      "key": "seal.tear.action_calendar_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F146",
+      "key": "seal.tear.action_interval",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F147",
+      "key": "seal.torn.after_attempt",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    },
+    {
+      "definition": "TO-F253",
+      "key": "seal.tear.in_initiative",
+      "valueKind": "Boolean",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "quantityDimension": null,
+      "codeFamily": null,
+      "availableValueAllowed": true,
+      "matched": true
+    }
+  ],
+  "operationOrderChecks": [
+    {
+      "kind": "SelectCombatStance",
+      "count": 29,
+      "matched": true,
+      "orderedKeys": [
+        "clock.before",
+        "clock.after",
+        "clock.current",
+        "clock.elapsed.actual",
+        "clock.elapsed.historical",
+        "decision.current.kind",
+        "decision.current.id",
+        "decision.current.actor_id",
+        "decision.current.turn_id",
+        "ledger.action_spent.before",
+        "ledger.action_spent.after",
+        "ledger.action_spent.current",
+        "ledger.dash_paid.before",
+        "ledger.dash_paid.after",
+        "ledger.dash_paid.current",
+        "ledger.movement_spent.before",
+        "ledger.movement_spent.after",
+        "ledger.movement_spent.current",
+        "ledger.reaction_available.before",
+        "ledger.reaction_available.after",
+        "ledger.reaction_available.current",
+        "ledger.interval_index.current",
+        "ledger.press_consumed.current",
+        "stance.actor_id",
+        "stance.revision",
+        "stance.turn_ordinal",
+        "stance.selected",
+        "stance.expiry_boundary",
+        "stance.active.current"
+      ],
+      "conditionalKeys": [
+        "stance.expiry_policy"
+      ]
+    },
+    {
+      "kind": "EndRegularTurn",
+      "count": 63,
+      "matched": true,
+      "orderedKeys": [
+        "clock.before",
+        "clock.after",
+        "clock.current",
+        "clock.elapsed.actual",
+        "clock.elapsed.historical",
+        "decision.current.kind",
+        "decision.current.id",
+        "decision.current.actor_id",
+        "decision.current.turn_id",
+        "ledger.action_spent.before",
+        "ledger.action_spent.after",
+        "ledger.action_spent.current",
+        "ledger.dash_paid.before",
+        "ledger.dash_paid.after",
+        "ledger.dash_paid.current",
+        "ledger.movement_spent.before",
+        "ledger.movement_spent.after",
+        "ledger.movement_spent.current",
+        "ledger.reaction_available.before",
+        "ledger.reaction_available.after",
+        "ledger.reaction_available.current",
+        "ledger.interval_index.current",
+        "ledger.press_consumed.current",
+        "cost.action.count.actual",
+        "cost.reaction.count.actual",
+        "cost.dash.count.actual",
+        "cost.movement.feet.actual",
+        "cost.press_entitlement.count.actual",
+        "cost.historical",
+        "life.hp.before",
+        "life.hp.after",
+        "life.hp.current",
+        "life.temporary_hp.before",
+        "life.temporary_hp.after",
+        "life.temporary_hp.current",
+        "life.dead.before",
+        "life.dead.after",
+        "life.dead.current",
+        "life.hp.delta.actual",
+        "life.hp.delta.historical",
+        "life.temporary_hp.delta.actual",
+        "life.conditions.current",
+        "life.event.subject_id",
+        "life.event.kind",
+        "life.event.at",
+        "life.event.revision",
+        "turn.boundary.revision",
+        "turn.boundary.ordinal",
+        "turn.boundary.at",
+        "turn.ended_id",
+        "stance.actor_id",
+        "stance.revision",
+        "stance.turn_ordinal",
+        "stance.selected",
+        "stance.expiry_boundary",
+        "stance.active.current",
+        "presence.recharge.remaining.current",
+        "presence.recharge.last_local_start.current",
+        "presence.recharge.last_start_at.current",
+        "presence.recharge.remaining.after_attempt",
+        "dash.lock.applied_revision.current",
+        "dash.lock.applied_at.current",
+        "dash.lock.deadline.current"
+      ],
+      "conditionalKeys": [
+        "turn.native_boundary_order"
+      ]
+    },
+    {
+      "kind": "EncounterDash",
+      "count": 34,
+      "matched": true,
+      "orderedKeys": [
+        "clock.before",
+        "clock.after",
+        "clock.current",
+        "clock.elapsed.actual",
+        "clock.elapsed.historical",
+        "decision.current.kind",
+        "decision.current.id",
+        "decision.current.actor_id",
+        "decision.current.turn_id",
+        "ledger.action_spent.before",
+        "ledger.action_spent.after",
+        "ledger.action_spent.current",
+        "ledger.dash_paid.before",
+        "ledger.dash_paid.after",
+        "ledger.dash_paid.current",
+        "ledger.movement_spent.before",
+        "ledger.movement_spent.after",
+        "ledger.movement_spent.current",
+        "ledger.reaction_available.before",
+        "ledger.reaction_available.after",
+        "ledger.reaction_available.current",
+        "ledger.interval_index.current",
+        "ledger.press_consumed.current",
+        "cost.action.count.actual",
+        "cost.reaction.count.actual",
+        "cost.dash.count.actual",
+        "cost.movement.feet.actual",
+        "cost.press_entitlement.count.actual",
+        "cost.historical",
+        "dash.paid.after_attempt",
+        "dash.payment.historical",
+        "dash.lock.applied_revision.current",
+        "dash.lock.applied_at.current",
+        "dash.lock.deadline.current"
+      ],
+      "conditionalKeys": [
+        "dash.native_payment"
+      ]
+    },
+    {
+      "kind": "TearExposedSeal",
+      "count": 50,
+      "matched": true,
+      "orderedKeys": [
+        "clock.before",
+        "clock.after",
+        "clock.current",
+        "clock.elapsed.actual",
+        "clock.elapsed.historical",
+        "decision.current.kind",
+        "decision.current.id",
+        "decision.current.actor_id",
+        "decision.current.turn_id",
+        "ledger.action_spent.before",
+        "ledger.action_spent.after",
+        "ledger.action_spent.current",
+        "ledger.dash_paid.before",
+        "ledger.dash_paid.after",
+        "ledger.dash_paid.current",
+        "ledger.movement_spent.before",
+        "ledger.movement_spent.after",
+        "ledger.movement_spent.current",
+        "ledger.reaction_available.before",
+        "ledger.reaction_available.after",
+        "ledger.reaction_available.current",
+        "ledger.interval_index.current",
+        "ledger.press_consumed.current",
+        "activity.calendar_id.current",
+        "activity.interval_index.current",
+        "activity.action.current",
+        "activity.movement_spent.current",
+        "activity.dash_paid.current",
+        "activity.action.command_id.current",
+        "activity.action.revision.current",
+        "cost.action.count.actual",
+        "cost.reaction.count.actual",
+        "cost.dash.count.actual",
+        "cost.movement.feet.actual",
+        "cost.press_entitlement.count.actual",
+        "cost.historical",
+        "seal.id.current",
+        "seal.cell.x.current",
+        "seal.cell.y.current",
+        "seal.torn.current",
+        "seal.tear.revision",
+        "seal.tear.actor_id",
+        "seal.tear.actor_cell.x",
+        "seal.tear.actor_cell.y",
+        "seal.tear.at",
+        "seal.tear.action_ledger",
+        "seal.tear.action_calendar_id",
+        "seal.tear.action_interval",
+        "seal.torn.after_attempt",
+        "seal.tear.in_initiative"
+      ],
+      "conditionalKeys": [
+        "seal.physical_action_cost"
+      ]
+    }
+  ],
+  "counts": {
+    "unchangedMethodComparisons": 26,
+    "allFourOperationDefinitions": 86,
+    "allFourOperationReferences": 176,
+    "newOperationDefinitions": 84,
+    "newOperationReferences": 113,
+    "newDefinitionsComparedWithBaseline": 46
+  },
+  "authorityAndCausality": [
+    "Original base seat/defender/operator assessment and authoritative submit/execute bodies remain unchanged. Projection runs after original assessment under the same gate; exact AlreadyCommitted receipt is selected by bound principal/ID/revision already fingerprint-checked by base admission.",
+    "Life current uses actual current O(subject), independent of tactical-ledger eligibility. TemporaryHp follows the exact ConsumeDecay actor or ClericLongRest native view applicability; HP/dead are current actual properties, never predicted damage.",
+    "Life events require the matching operation receipt revision and current O(event.ActorId); the four fixed scalar keys repeat in native relative order using typed LifeEvent instance context. Consecutive public ordinals are assigned after authorization filtering; no native index, protected subject, dice, RNG or hidden count is emitted. Authorized empty projection yields one no-value placeholder per key.",
+    "Turn boundary fields bind exact receipt revision to retained StartRevisions[index], ObservedOrdinals[index] and native StartAt. They do not enumerate roster or skipped starts. An End suspended before a recorded next start may legitimately have no boundary row. End identity is exact accepted Command.Target and is A-only.",
+    "End creates no StanceSelectionRecord. Its original stance group is NotApplicable after permission; current active stance remains independent. No previous selection is reparented to the End receipt.",
+    "Presence current requires current O and selected Recovery actor plus exact same-principal FrightenedUse CommandId/Revision receipt. Only named Presence recharge is read, with no current-time recomputation or other ability exposure.",
+    "Seal current uses unchanged native CanSeeFerrySeal through owning condition context. Physical ID/cell/torn status only. Retained rupture requires same actor plus exact command ID/revision and current physical visibility; stored ActionLedger/ActionCalendarId/ActionInterval/InInitiative are read directly. No Wraith/source/epoch/cycle/ExpiresAt/suppression fields or descriptors escape.",
+    "Activity is a distinct WorldActivityIntervalRecord. Cause ID/revision require same-principal exact receipt after current ledger rights. None/ActiveLabor have no command cause; ActiveLabor work reference with revision0 is never exported as command identity. Native validation already establishes Dash/Search/Seal action joins; no new fingerprint parse/replay in read.",
+    "Future obligations remain separate typed descriptors: native due-event/next-slot enforcement and physical Action payment; no forecast of event outcomes, successful next slot, suppression timer, resource payment or feasibility."
+  ],
+  "pureReadReview": {
+    "unchangedExecution": "SharedFerrySeal.ResolveFerrySeal effect suffix and SharedWorldCombatPolicy.ResolveCalendarCombat remain unchanged; original origin67f comparisons additionally cover seal, CombatConditions, ActivityInterval, RefreshNamedAbilityRecharge and life-event append.",
+    "newReadCalls": [
+      "ConditionResolutionScope.EnterRead",
+      "CombatConditions.Active",
+      "CanSeeFerrySeal",
+      "EncounterHistory.All/StartAt",
+      "WorldTiming.ForActor",
+      "owned record/receipt LINQ selectors",
+      "closed DTO construction"
+    ],
+    "prohibitedExecution": "New projection code contains no Resolve/Execute/Plan/reservation/RNG/AdvanceTo/lifecycle reconstruction/validation/replay or publication. The existing host read instrumentation remains responsible for detecting transitive violations.",
+    "conditionSource": "ConditionHistory strict Project routes CurrentConditionProjectionV1.Project when the supplied owning scope is active. CombatConditions preserves native zero-HP clauses and FromResolved ordering/deduplication; it does not expose source/effect IDs.",
+    "sourceOnlyLimit": "Static inspection confirms call structure; reviewer did not execute instrumentation, gameplay or persistence."
+  },
+  "representation": {
+    "closedCodes": [
+      "ConditionClause (exact normalized short family)",
+      "Decennium.Foundation.LifeEventKind",
+      "Decennium.Foundation.SealActionLedger",
+      "Decennium.Foundation.WorldActionCommitment"
+    ],
+    "conditions": "Code/List, native ConditionClauses.Active ordering, authorized empty Values allowed. Unavailable list has no Value/Values/context/cause.",
+    "instance": "Immutable internal-constructor ExpeditionFactInstanceV1, closed Kind, nonnegative post-filter Int32 ordinal, independently authorized optional subject. Existing scalar/list field metadata is unchanged.",
+    "widths": "Life HP Int64; turn ordinal Int32; revision Int64; recharge remaining Int32, local-start Int64; seal coordinates Int32, action interval Int64. Exact RuleTime and DistanceFeet RuleQuantity retained.",
+    "compatibility": "New obligation enum members append after prior values. Existing DTO constructor callers keep optional instance default null. New meta GUID178150c9138647a295afca727c6922f7 retained; no Unity work executed."
+  },
+  "testsInspected": [
+    {
+      "case": "int05_turn_boundary_facts_life_conditions_restore_and_history",
+      "coverage": "Real first encounter via first six QualityWalkthrough commands; actual End initial/current life/ConditionClause List, stale read, retained boundary/typed ordinal/ended-ID, original stance non-applicability, duplicate unchanged state, seat revocation, strict before-save restored continuation and fact signature parity."
+    },
+    {
+      "case": "int05_seal_assessment_reuses_qualified_save_and_owned_action",
+      "coverage": "Existing exact qualified seal predecessor, actual companion tear on original and restored session; physical before/after vs retained rupture, cause, action-ledger values, duplicate, known repeat denial and projection parity. Conditional OffCalendar assertions count only if the actual produced rupture uses that ledger."
+    }
+  ],
+  "retainedFailure": {
+    "report": "engine/artifacts/admitted-command-surface/boundary-facts/run-20261130T205454203Z-edc6b1a1/results.json",
+    "status": "FAIL",
+    "testsDiscovered": 1,
+    "passed": 0,
+    "failed": 1,
+    "actualExitFromParent": 1,
+    "compilation": "completed",
+    "cause": "Missing EnterRead scope in new condition-dependent fact projection; initial assertion was not weakened.",
+    "diagnostic": "engine/artifacts/admitted-command-surface/boundary-facts/first-diagnostic.json",
+    "diagnosticScope": "Parent read-only retained-input inspection reproduced admissible envelope with all63 facts ProjectionUnavailable; parent reports two preceding script serializer overload errors before the corrected diagnostic completed, not game test outcomes.",
+    "failedSourceArchive": "engine/artifacts/admitted-command-surface/boundary-facts/first-source.zip",
+    "parentOriginalBuildPurityEvidence": "engine/artifacts/admitted-command-surface/boundary-facts/first-diagnostic-purity.json",
+    "parentOriginalBuildPurity": "Original DLLs and retained turn-before save: canonical before/after SHA256 both0e92533c6964a3d3fb5163a0109c5c9922aef00a7e08846a56beb998e9fc8210; read remained admissible with63 unavailable rich facts. Reviewer inspected this record, did not rerun it."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs",
+      "sha256": "cdb6a28a5b5416eb23617b2143c24f2c7b0dc62328f240482c54886e2aad5512",
+      "bytes": 12441
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "586a65b25d0af9fc5d04bc22ed556c4f99c3e206da161fbb55c2814fecdbd510",
+      "bytes": 41020
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "030b7091729128bc2f773c1b455094cb0013b9d8cacf63317bc8510547004fa5",
+      "bytes": 15276
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs",
+      "sha256": "12639b27b1f5a1cc4355a4eaaae5bb43d97ac7af840eccdfaf0186bcee311319",
+      "bytes": 23153
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "b5c144ab0cd22db93963635ed0e7130cfddea42d3eba030b3bb8c69dc851e045",
+      "bytes": 127717
+    }
+  ],
+  "metadataPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs.meta",
+      "sha256": "94468580b0e99d947f560a62e2b2c7363304a6819afb22eea2e504741c9af44f",
+      "bytes": 251
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3",
+      "bytes": 51110
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "0e66f53609fcc101763042d7005efadca768149ebcccc38986608657199d2b6c",
+      "bytes": 32758
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "sha256": "47127bcd7ee41d7ce9d8ecc3d38c3efda1c704bc29e16799dacb4dab3fb4d484",
+      "bytes": 11655
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDailyProvisioning.cs",
+      "sha256": "69aa043c7f8b29ff6ee23325f223edcf366f5558de08ff8635ec30397c43786d",
+      "bytes": 32835
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "56192ec66f2f5daf5ac6412d8e4e92bcecb700f83af2691a70fcd434930f9783",
+      "bytes": 133497
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2",
+      "bytes": 53777
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "bytes": 2653
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab",
+      "bytes": 9674
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorldScheduleRecord.cs",
+      "sha256": "a2cb9acde071a683ca31655f750864fe7135216c4fbbe1a10cd3169e4d07ce4b",
+      "bytes": 9313
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/TacticalMovementRecords.cs",
+      "sha256": "5c8f02df3e9e513ca4c6707838a2430edb947a0dc1c25685b89bfa8db5835b69",
+      "bytes": 20972
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClubAttackRecords.cs",
+      "sha256": "f3c0c1e2abc697be2688e9957c431dcd53679fec6cd30189fd381764705ea23d",
+      "bytes": 13636
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FixedEncounterRecord.cs",
+      "sha256": "a86057c225f66162acf92e4664cb53cacb11aeae6a3adf3cb4c02def5161d13f",
+      "bytes": 10130
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/EncounterHistory.cs",
+      "sha256": "ac3c2210250b8a4bc064fb165df375e24937226e879c01d702729bc0e0f8040a",
+      "bytes": 4098
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/LaterEncounterRecords.cs",
+      "sha256": "490ccaf034a83c773751f5490dc8e3570a1ff7e479320173ce4734888a7701cc",
+      "bytes": 18977
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExpeditionProvisioningRecords.cs",
+      "sha256": "4e25f212f387a3d5cfed6d30c5cefb345979667082971834403e911f48e7cd38",
+      "bytes": 76959
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c486bb6964dd3059eb7a22aad7ec96cc50beeea3394392e3da6a12447985e8f6",
+      "bytes": 531111
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_VALUE_NORMALIZATION.json",
+      "sha256": "72524d120bbd1b341b2202318b2e1cf121b9fa1838bd4201af30541d1768bf83",
+      "bytes": 236606
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8",
+      "bytes": 13196
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CURRENT_FACT_HELPER_AUDIT.json",
+      "sha256": "033c0ec14e25ae4b99b7109d1b7ef4c1fe628842faacfc1e994c0d35324b2216",
+      "bytes": 15748
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+      "sha256": "d17b1abc927736e61998dbf49b85a2a0ffd3b00c1e63b8a7915b8dea308f7f0c",
+      "bytes": 7859
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "sha256": "e32bdc4005506ae24d8b79a83ae1c6e328a1a1966b3f8c80acb42dec6239c13f",
+      "bytes": 18948
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "sha256": "d19cc6a2be5d49733032bc0b48b736b1a6a15c78dfd02c4d3b891e0c8908e691",
+      "bytes": 75189
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ActorLifeRules.cs",
+      "sha256": "c0f99c73ad1c3580be4734168fcb475a08c8513077da76d03bd3fd08e95b7f98",
+      "bytes": 13102
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be",
+      "bytes": 13596
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "bytes": 11431
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd",
+      "bytes": 3554
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PlaytestConditions.cs",
+      "sha256": "8b0775dc10fbd421f08e2d9cfb8a648e42253eeb9e21dafe0f3121fea1b5c1dc",
+      "bytes": 9996
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "sha256": "905bec6dee7992d6023104e56bdb01cca34fd3e371026235e10acbf0beae838e",
+      "bytes": 18084
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ActorLifeRecords.cs",
+      "sha256": "de82d3fbc64d985c1128f6360c0bf45bcec9da4fec2396009f72032e398499d1",
+      "bytes": 7232
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FrightenedRecords.cs",
+      "sha256": "eca6ca8e1d44df15eb87a75fa97f140fd707164af07d228ef46f2740291f955e",
+      "bytes": 23652
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FerryWraithRecords.cs",
+      "sha256": "69f8d76956cff08a57fd55494bb6c9c8df921a7753568bf7fc988db62dda64c5",
+      "bytes": 25749
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorldActivityRecord.cs",
+      "sha256": "5e227e728da9e5b1216121fbe81b13ce43b60bd8b7138a136f84ae709d8a1bf9",
+      "bytes": 42556
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3",
+      "bytes": 6216
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeReadInspectionV1.cs",
+      "sha256": "6b7893ea7035497bb980c730ca237a6c61362946971e960b0e426096db812058",
+      "bytes": 1717
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81",
+      "bytes": 10288
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    }
+  ],
+  "currentBuildSourceBinding": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs",
+      "currentSha256": "cdb6a28a5b5416eb23617b2143c24f2c7b0dc62328f240482c54886e2aad5512",
+      "verifiedAgainstBuild": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "currentSha256": "586a65b25d0af9fc5d04bc22ed556c4f99c3e206da161fbb55c2814fecdbd510",
+      "verifiedAgainstBuild": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "currentSha256": "030b7091729128bc2f773c1b455094cb0013b9d8cacf63317bc8510547004fa5",
+      "verifiedAgainstBuild": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs",
+      "currentSha256": "12639b27b1f5a1cc4355a4eaaae5bb43d97ac7af840eccdfaf0186bcee311319",
+      "verifiedAgainstBuild": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "currentSha256": "b5c144ab0cd22db93963635ed0e7130cfddea42d3eba030b3bb8c69dc851e045",
+      "verifiedAgainstBuild": true
+    }
+  ],
+  "executionEvidence": {
+    "reviewerExecuted": false,
+    "reports": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/boundary-facts/corrected/run-20261130T205740159Z-3666108c/results.json",
+        "statusAtReview": "PASS",
+        "testsDiscovered": 1,
+        "passed": 1,
+        "failed": 0,
+        "actualExitFromParent": 0,
+        "caseRecordsAtReview": [
+          {
+            "name": "int05_turn_boundary_facts_life_conditions_restore_and_history",
+            "passed": true
+          }
+        ],
+        "scope": "Parent-owned execution, report inspected without running tests."
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/boundary-facts/corrected/static-20261130T205857085Z-3e349b3c/results.json",
+        "statusAtReview": "PASS",
+        "testsDiscovered": null,
+        "passed": null,
+        "failed": null,
+        "actualExitFromParent": 0,
+        "caseRecordsAtReview": [],
+        "scope": "Parent-owned execution, report inspected without running tests."
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/boundary-facts/focused/results.json",
+        "statusAtReview": "PASS",
+        "testsDiscovered": 9,
+        "passed": 9,
+        "failed": 0,
+        "actualExitFromParent": 0,
+        "caseRecordsAtReview": [
+          {
+            "name": "int05_seal_assessment_reuses_qualified_save_and_owned_action",
+            "passed": true
+          },
+          {
+            "name": "int05_stance_facts_owned_ledger_expiry_restore_and_revocation",
+            "passed": true
+          },
+          {
+            "name": "int05_dash_facts_reuse_qualified_save_payment_restore_and_history",
+            "passed": true
+          },
+          {
+            "name": "int05_tactical_facts_pending_decision_owner_and_current_actor_split",
+            "passed": true
+          },
+          {
+            "name": "int05_defender_assessment_automatic_restore_authority_and_retry",
+            "passed": true
+          },
+          {
+            "name": "int05_operator_facts_pending_manufacturing_restore_and_resolution",
+            "passed": true
+          },
+          {
+            "name": "int05_read_guard_detects_caught_execution_attempts",
+            "passed": true
+          },
+          {
+            "name": "int05_read_context_owner_generation_and_failure_isolation",
+            "passed": true
+          },
+          {
+            "name": "int05_materialized_conditions_strict_lookup_and_scope_cleanup",
+            "passed": true
+          }
+        ],
+        "scope": "Parent-owned execution, report inspected without running tests.",
+        "countsDerivedFromTerminalCaseRecords": true
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/boundary-facts/final-metadata/static-20261130T210250216Z-abba0a21/results.json",
+        "statusAtReview": "PASS",
+        "testsDiscovered": null,
+        "passed": null,
+        "failed": null,
+        "actualExitFromParent": 0,
+        "caseRecordsAtReview": [],
+        "scope": "Final package after metadata whitespace correction; parent-owned execution, report inspected without running tests."
+      }
+    ],
+    "focused": "Parent-owned focused9/9 PASS and corrected main1/1 PASS: ten distinct current-build cases, parent observed exits0. Corrected package PASS exit0. No pass transfer from earlier failed build."
+  },
+  "evidencePins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/run-20261130T205454203Z-edc6b1a1/results.json",
+      "sha256": "986faf4d36cd3e393be174efd3994d8ac0733c689bb68ae4ed0a79dac4849f9a",
+      "bytes": 95654
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/corrected/run-20261130T205740159Z-3666108c/results.json",
+      "sha256": "13468dfeb598db42f1af3c78bc7c343f105495496e354caf3c8bda6b1c64d614",
+      "bytes": 95196
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/corrected/static-20261130T205857085Z-3e349b3c/results.json",
+      "sha256": "e48c90f5fd6982a436590ba28c9343723cc869464733057262556e97e1ced99e",
+      "bytes": 201556
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/first-diagnostic.json",
+      "sha256": "cf4861f701fb5b9609ce29d7bf29a2cd268f1f673b8ce0e2a779aff92692c275",
+      "bytes": 11507
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/first-source.zip",
+      "sha256": "43bbb3b321fdab8d18b2355d2fc6a78c7d1a9f3f6df746bcc72a33f46181e619",
+      "bytes": 2248159
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/field-bindings.json",
+      "sha256": "5c1e5597bf32272078b61ff26e10c0ae834765e08995ca820851e5b87361a03a",
+      "bytes": 144790
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/first-diagnostic-purity.json",
+      "sha256": "62058c37f0d82089c9f035af31e7542bb1fa3b8949c498bdebc60bdeb8952b2e",
+      "bytes": 383
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/focused/results.json",
+      "sha256": "2b1c80745db35f9016cabffa592e26db17e2f18d07605cea5c83c18d37d7d731",
+      "bytes": 97800
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/boundary-facts/final-metadata/static-20261130T210250216Z-abba0a21/results.json",
+      "sha256": "d002e439d44faf561ee2b9c66161c5d63c04b71fd1a23bb17e92c4945fe2b17d",
+      "bytes": 201556
+    }
+  ],
+  "limits": [
+    "Full INT-05 runtime acceptance, all predecessor reconciliation, five complete frozen-candidate paths and engine/Unity readiness remain open.",
+    "No genuine repeated life-event mixed-ownership result was executed by reviewer; positive multi-event, hidden-event filtering, Presence recharge and wider condition branch qualification remain open until actual parent evidence demonstrates them.",
+    "The test restores a qualified original seal archive and does not restart accepted TAC10 qualification. No claim that all scheduled/off-calendar/initiative seal branches or post-suppression visibility branches were newly executed.",
+    "No historical before/after or per-effect damage reconstruction. Fresh/duplicate assessment does not create an AttemptInterval; immediate submission results remain separate module work.",
+    "No new source rule, permission, source authority promotion, supported-save mutation, production authority or Unity integration."
+  ],
+  "currentBuildSourceBindingNote": "All five changed current C# source hashes match both corrected main and terminal focused9 sourceHashes. Reviewer verified static identity, not test execution.",
+  "finalMetadataCorrection": {
+    "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs.meta",
+    "priorPin": {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs.meta",
+      "sha256": "5101daffde5081924135cff71a1fba47e7b517900fa72ed01d30927ef3c3a773",
+      "bytes": 254
+    },
+    "change": "Parent removed trailing spaces from three metadata lines only; GUID unchanged. All five C# source pins reverified unchanged. Prior passing package retained separately.",
+    "runtimeRetest": "Not rerun for metadata whitespace; existing corrected ten-case source identities unchanged.",
+    "reviewerExecutedTests": false
+  }
+}

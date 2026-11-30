@@ -23,6 +23,56 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedTacticalFactCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_turn_boundary_facts_life_conditions_restore_and_history",()=> {
+                var session=ConnectedExpeditionSession.Start();
+                foreach(var input in QualityWalkthrough().Take(6))CommitVialRoute(session,input);
+                var sim=CastingSimulation(session);var state=sim.Capture();const string actor=ConnectedExpeditionSession.FirstOpponent;
+                Require(state.Encounter.CurrentActor==actor,"Genuine turn predecessor changed.");
+                var command=new Command("facts-end",actor,state.Revision,CommandKind.EndRegularTurn,state.Encounter.CurrentTurnId);
+                string path=Path.Combine(directory,"turn-before.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                foreach(var current in new[]{session,restored}) {
+                    var source=CastingSimulation(current);var before=Bytes(source);
+                    var fresh=current.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,state.Revision);
+                    var own=current.View(ExpeditionSeat.FirstOpponent).Actors.Single(x=>x.Position.Id==actor);
+                    Require(fresh.Admissible&&fresh.KnownFacts.Select(x=>x.Key).Distinct().Count()==63
+                        &&fresh.KnownFacts.All(x=>x.Availability!=ExpeditionFactAvailabilityV1.ProjectionUnavailable)
+                        &&OperatorFact(fresh,"life.hp.current").Value.Integer==own.Hp
+                        &&OperatorFact(fresh,"life.temporary_hp.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&OperatorFact(fresh,"life.conditions.current").Cardinality==ExpeditionCardinalityV1.List
+                        &&OperatorFact(fresh,"life.conditions.current").Values.Select(x=>x.Code).SequenceEqual(own.Conditions.Select(x=>x.ToString()))
+                        &&OperatorFact(fresh,"life.conditions.current").Values.All(x=>x.CodeFamily=="ConditionClause")
+                        &&OperatorFact(fresh,"turn.ended_id").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&fresh.ConditionalObligations.Single().Key=="turn.native_boundary_order"
+                        &&before.SequenceEqual(Bytes(source)),"Fresh turn facts changed state, manufactured history or lost own life projection.");
+                    var stale=current.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,state.Revision-1);
+                    Require(stale.KnownFacts.All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld&&x.Instance==null&&x.Values==null),
+                        "Stale turn observation leaked values/instances.");
+                    Require(current.Submit(ExpeditionSeat.FirstOpponent,command).Response==ExpeditionResponse.Committed,"Native End failed.");
+                    var after=source.Capture();before=Bytes(source);
+                    var retry=current.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,after.Revision);
+                    Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                        &&retry.KnownFacts.All(x=>x.Availability!=ExpeditionFactAvailabilityV1.ProjectionUnavailable)
+                        &&OperatorFact(retry,"turn.ended_id").Value.Identity==command.Target
+                        &&OperatorFact(retry,"turn.boundary.ordinal").Value.Integer==after.Encounter.TurnOrdinal
+                        &&OperatorFact(retry,"turn.boundary.ordinal").IntegerWidth==ExpeditionIntegerWidthV1.Int32
+                        &&OperatorFact(retry,"turn.boundary.at").Value.Time==after.Encounter.StartAt(after.Encounter.TurnOrdinal)
+                        &&OperatorFact(retry,"turn.boundary.ordinal").Instance.Kind==ExpeditionFactInstanceKindV1.TurnBoundary
+                        &&OperatorFact(retry,"turn.boundary.ordinal").Instance.PublicOrdinal==0
+                        &&OperatorFact(retry,"stance.selected").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&OperatorFact(retry,"life.hp.delta.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained
+                        &&OperatorFact(retry,"turn.ended_id").Causes.Single().OperationId==command.Id
+                        &&current.Submit(ExpeditionSeat.FirstOpponent,command).Response==ExpeditionResponse.Duplicate
+                        &&before.SequenceEqual(Bytes(source)),"End receipt/current turn/stance history was conflated or retried execution.");
+                    current.SetSeatEnabled(ExpeditionSeat.FirstOpponent,false);
+                    var denied=current.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,after.Revision);
+                    Require(denied.Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized&&denied.KnownFacts.Count==0,"Revocation retained turn/life access.");
+                    current.SetSeatEnabled(ExpeditionSeat.FirstOpponent,true);
+                }
+                Require(Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored)))
+                    &&OperatorFactSignature(session.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,sim.Capture().Revision))
+                        ==OperatorFactSignature(restored.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,sim.Capture().Revision)),"Turn boundary facts differ after strict restore/replay.");
+            });
             cases.Add("int05_stance_facts_owned_ledger_expiry_restore_and_revocation",()=> {
                 foreach(var stance in new[]{CombatStance.Aggressive,CombatStance.Guarded,CombatStance.Focused}) {
                     var session=ConnectedExpeditionSession.Start();

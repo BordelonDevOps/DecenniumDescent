@@ -429,6 +429,11 @@ namespace Decennium.Foundation.Tests
                 foreach(var current in new[]{session,restored}) {
                     AssertNativeInitialAssessmentV1(CastingSimulation(current),command,CastingAuthority());
                     AssertPublicInteractionReadV1(current,command);
+                    var fresh=current.AssessCommandV1(ExpeditionSeat.Player,command,before.Revision);AssertTacticalFactShape(fresh,50);
+                    Require(OperatorFact(fresh,"seal.id.current").Value.Identity==FerryWraithProfile.Seal
+                        &&OperatorFact(fresh,"seal.torn.current").Value.Boolean==false
+                        &&OperatorFact(fresh,"seal.tear.revision").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&fresh.ConditionalObligations.Single().Key=="seal.physical_action_cost","Fresh seal facts invented a tear or hid physical access.");
                     Require(current.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Actual assessed seal tear failed.");
                 }
                 var sim=CastingSimulation(session);var after=sim.Capture();var bytes=Bytes(sim);
@@ -437,6 +442,25 @@ namespace Decennium.Foundation.Tests
                     &&after.RandomState==before.RandomState&&after.FerryWraith.Rupture.ExpiresAt==before.RuleClock.AddSeconds(6)
                     &&bytes.SequenceEqual(Bytes(CastingSimulation(restored))),"Seal changed source Action, deadline, clock/RNG or restore continuation.");
                 Require(session.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Duplicate&&bytes.SequenceEqual(Bytes(sim)),"Seal retry charged twice.");
+                var read=session.AssessCommandV1(ExpeditionSeat.Player,command,after.Revision);AssertTacticalFactShape(read,50);
+                var rupture=after.FerryWraith.Rupture;
+                Require(OperatorFact(read,"seal.torn.current").Value.Boolean==true
+                    &&OperatorFact(read,"seal.tear.revision").Value.Integer==rupture.Revision
+                    &&OperatorFact(read,"seal.tear.actor_id").Value.Identity==actor
+                    &&OperatorFact(read,"seal.tear.at").Value.Time==rupture.At
+                    &&OperatorFact(read,"seal.tear.action_ledger").Value.Code==rupture.ActionLedger.ToString()
+                    &&OperatorFact(read,"seal.tear.action_calendar_id").Value.Identity==rupture.ActionCalendarId
+                    &&OperatorFact(read,"seal.tear.in_initiative").Value.Boolean==rupture.InInitiative
+                    &&OperatorFact(read,"seal.tear.revision").Causes.Single().OperationId==command.Id
+                    &&OperatorFact(read,"seal.torn.after_attempt").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                    "Seal current physical state and retained paid tear were not correctly separated.");
+                if(rupture.ActionLedger==SealActionLedger.OffCalendar)Require(
+                    OperatorFact(read,"activity.action.current").Value.Code==nameof(WorldActionCommitment.SealTear)
+                    &&OperatorFact(read,"activity.action.command_id.current").Value.Identity==command.Id
+                    &&OperatorFact(read,"activity.action.revision.current").Value.Integer==rupture.Revision,
+                    "Off-calendar paid tear lost its own command cause.");
+                Require(OperatorFactSignature(read)==OperatorFactSignature(restored.AssessCommandV1(ExpeditionSeat.Player,command,after.Revision)),
+                    "Seal projections changed across restore/replay.");
                 var second=new Command("int05.seal.again",actor,after.Revision,CommandKind.TearExposedSeal,FerryWraithProfile.Seal);
                 AssertNativeInitialAssessmentV1(sim,second,CastingAuthority(),"ExposedSealAlreadyTorn");RejectUnchanged(sim,CastingAuthority(),second,"ExposedSealAlreadyTorn");
                 session.Save(Path.Combine(directory,"initial-seal-torn.ddsave"));

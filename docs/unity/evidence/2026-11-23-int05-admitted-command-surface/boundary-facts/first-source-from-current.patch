@@ -1,0 +1,15 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs
+@@ -92 +92 @@
+-                if(recharge==null)throw new InvalidOperationException("An owned Presence use requires its native recharge row.");
++                if(recharge==null){facts.Add(Absent());return true;}
+@@ -127,2 +126,0 @@
+-                if(activity==null&&s.SchemaVersion>=Snapshot.OffCalendarActivitySchema&&WorldTiming.ForActor(s,c.Actor)==null)
+-                    throw new InvalidOperationException("An off-calendar actor requires its native activity interval.");
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
+@@ -301 +301 @@
+-                !hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
++                !hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
+@@ -333 +332,0 @@
+-                    using var conditions=ConditionResolutionScope.EnterRead(context,current);

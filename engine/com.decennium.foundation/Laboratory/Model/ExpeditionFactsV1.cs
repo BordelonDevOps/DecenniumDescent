@@ -70,6 +70,26 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(ExpeditionDecisionKind),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ExpeditionDecisionKind).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfCondition(ConditionClause value)
+        {
+            if(!Enum.IsDefined(typeof(ConditionClause),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"ConditionClause",code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfLifeEvent(LifeEventKind value)
+        {
+            if(!Enum.IsDefined(typeof(LifeEventKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"Decennium.Foundation.LifeEventKind",code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfSealLedger(SealActionLedger value)
+        {
+            if(!Enum.IsDefined(typeof(SealActionLedger),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"Decennium.Foundation.SealActionLedger",code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfActivityAction(WorldActionCommitment value)
+        {
+            if(!Enum.IsDefined(typeof(WorldActionCommitment),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"Decennium.Foundation.WorldActionCommitment",code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfClockContact(PublicClockContactV1 value)
         {
             if(!Enum.IsDefined(typeof(PublicClockContactV1),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -118,6 +138,22 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary }
+    /// <summary>Authorized instance context; ordinal is assigned after filtering.
+    /// No native array index, hidden count or protected subject is exported.</summary>
+    public sealed class ExpeditionFactInstanceV1
+    {
+        public ExpeditionFactInstanceKindV1 Kind { get; }
+        public int PublicOrdinal { get; }
+        public string SubjectId { get; }
+        internal ExpeditionFactInstanceV1(ExpeditionFactInstanceKindV1 kind,int ordinal,string subjectId=null)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionFactInstanceKindV1),kind)||ordinal<0||subjectId=="")
+                throw new ArgumentException("Invalid authorized fact instance.");
+            Kind=kind;PublicOrdinal=ordinal;SubjectId=subjectId;
+        }
+    }
+
     /// <summary>One fixed registered fact. Unavailable facts carry no values or causes.
     /// List cardinality is independent of availability and does not expose hidden counts.</summary>
     public sealed class ExpeditionFactV1
@@ -128,12 +164,13 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionIntegerWidthV1? IntegerWidth { get; }
         public ExpeditionFactAvailabilityV1 Availability { get; }
         public ExpeditionTemporalMeaningV1 TemporalMeaning { get; }
+        public ExpeditionFactInstanceV1 Instance { get; }
         public ExpeditionValueV1 Value { get; }
         public IReadOnlyList<ExpeditionValueV1> Values { get; }
         public IReadOnlyList<ExpeditionFactCauseV1> Causes { get; }
 
         internal ExpeditionFactV1(ExpeditionFactDefinitionV1 definition,ExpeditionFactAvailabilityV1 availability,
-            ExpeditionValueV1 value=null,IEnumerable<ExpeditionValueV1> values=null,IEnumerable<ExpeditionFactCauseV1> causes=null)
+            ExpeditionValueV1 value=null,IEnumerable<ExpeditionValueV1> values=null,IEnumerable<ExpeditionFactCauseV1> causes=null,ExpeditionFactInstanceV1 instance=null)
         {
             if(definition==null)throw new ArgumentNullException(nameof(definition));
             var list=values?.ToArray();var causal=(causes??Array.Empty<ExpeditionFactCauseV1>()).ToArray();
@@ -148,7 +185,7 @@ namespace Decennium.Foundation.Laboratory
                 ||availability==ExpeditionFactAvailabilityV1.NotRetained&&current
                 ||causal.Any(x=>x==null))throw new ArgumentException("Invalid fact availability or temporal meaning.");
             if(available&&!definition.AvailableValueAllowed)throw new ArgumentException("This historical field has no available-value binding.");
-            if(!available&&(value!=null||list!=null||causal.Length!=0)
+            if(!available&&(value!=null||list!=null||causal.Length!=0||instance!=null)
                 ||available&&(definition.Cardinality==ExpeditionCardinalityV1.Scalar
                     ?value==null||list!=null:value!=null||list==null))throw new ArgumentException("Invalid fact cardinality or unavailable payload.");
             foreach(var scalar in list??(value==null?Array.Empty<ExpeditionValueV1>():new[]{value}))
@@ -161,14 +198,14 @@ namespace Decennium.Foundation.Laboratory
                     throw new ArgumentException("Value does not match the registered scalar kind or code family.");
             Key=definition.Key;ValueKind=definition.Kind;Cardinality=definition.Cardinality;TemporalMeaning=definition.TemporalMeaning;
             IntegerWidth=definition.IntegerWidth;
-            Availability=availability;Value=value;Values=list==null?null:Array.AsReadOnly(list);Causes=Array.AsReadOnly(causal);
+            Instance=instance;Availability=availability;Value=value;Values=list==null?null:Array.AsReadOnly(list);Causes=Array.AsReadOnly(causal);
         }
     }
 
     public enum ExpeditionObligationConditionV1
-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash }
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear }
     public enum ExpeditionObligationConsequenceV1
-    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment }
+    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment }
 
     /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
     public sealed class ExpeditionConditionalObligationV1
