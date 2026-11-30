@@ -28,7 +28,7 @@ namespace Decennium.Foundation.Tests
         }
         private static void CommitTac(Simulation s,Command c)
         {
-            if(IsAdmittedDeclarationKindV1(c.Kind)&&s.Capture().WorldSchedule!=null)
+            if((IsAdmittedDeclarationKindV1(c.Kind)||IsAdmittedFormationKindV1(c.Kind))&&s.Capture().WorldSchedule!=null)
                 AssertNativeInitialAssessmentV1(s,c,TacticalCombatFixture.Host());
             var r=s.Execute(TacticalCombatFixture.Host(),c);Require(r.Outcome==Outcome.Committed,c.Kind+" expected commit: "+r.Code);
         }

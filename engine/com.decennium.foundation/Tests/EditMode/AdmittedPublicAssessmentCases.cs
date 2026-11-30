@@ -21,6 +21,64 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_formation_pending_read_restore_shift_and_retry",()=> {
+                var policy=DefensiveFormationPolicy();var sim=World(policy);var host=TestOnlySharedWorldPolicy.Host();
+                AdvanceSoldierToDefensiveFormation(sim);BeginEncounter(sim);
+                var activation=ActivateFormation(sim,new[]{TestOnlyPolicy.ActorId},"assessment.formation");
+                var beforeActivation=sim.Capture();WorldCommit(sim,activation);var pending=sim.Capture();
+                Require(beforeActivation.BonusActions.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).Available
+                    &&!pending.BonusActions.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).Available
+                    &&pending.DefensiveFormations.Single().Shifts.Single().Status==DefensiveFormationShiftStatus.AwaitingResponse,
+                    "Formation did not spend its source Bonus Action and await the real recipient.");
+                var wrongKind=new Command("formation.wrong-kind",TestOnlyPolicy.ActorId,pending.Revision,CommandKind.RespondCommandStep,
+                    combat:new CombatRequest(pending.Encounter.CurrentTurnId));
+                AssertNativeInitialAssessmentV1(sim,wrongKind,host,"DefensiveFormationChoicePending");RejectUnchanged(sim,host,wrongKind,"DefensiveFormationChoicePending");
+                var wrongActor=new Command("formation.wrong-actor",TestOnlyPolicy.CompanionId,pending.Revision,CommandKind.RespondDefensiveFormation,
+                    activation.Id,combat:new CombatRequest(pending.Encounter.CurrentTurnId));
+                AssertNativeInitialAssessmentV1(sim,wrongActor,host,"WrongDefensiveFormationController");RejectUnchanged(sim,host,wrongActor,"WrongDefensiveFormationController");
+                var invalidDecline=new Command("formation.bad-decline",TestOnlyPolicy.ActorId,pending.Revision,CommandKind.RespondDefensiveFormation,
+                    activation.Id,x:1,combat:new CombatRequest(pending.Encounter.CurrentTurnId));
+                AssertNativeInitialAssessmentV1(sim,invalidDecline,host,"InvalidDefensiveFormationResponse");RejectUnchanged(sim,host,invalidDecline,"InvalidDefensiveFormationResponse");
+                var choice=sim.DiscoverCommands(host,TestOnlyPolicy.ActorId).First(x=>x.Command.Kind==CommandKind.RespondDefensiveFormation
+                    &&x.Command.Combat.Choice&&x.Query.Admissible).Command;
+                string path=Path.Combine(directory,"formation-assessment-pending.ddsave");var store=new FileSaveStore();store.Save(path,pending);
+                var restored=new Simulation(policy,store.Load(path),ExecutionProfile.Laboratory);
+                foreach(var current in new[]{sim,restored}) {
+                    AssertNativeInitialAssessmentV1(current,choice,host);AssertNativeInitialAssessmentV1(current,choice,host);WorldCommit(current,choice);
+                }
+                var after=sim.Capture();var bytes=Bytes(sim);
+                Require(after.DefensiveFormations.Single().Shifts.Single().Status==DefensiveFormationShiftStatus.Moved
+                    &&after.Actors.Single(x=>x.Id==TestOnlyPolicy.ActorId).X==choice.X&&after.Actors.Single(x=>x.Id==TestOnlyPolicy.ActorId).Y==choice.Y
+                    &&after.WorldIntervals.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).MovementSpent==pending.WorldIntervals.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).MovementSpent
+                    &&after.RandomState==pending.RandomState&&after.RuleClock==pending.RuleClock&&bytes.SequenceEqual(Bytes(restored)),
+                    "Assessed formation shift changed normal movement cost, RNG, time or replay identity.");
+                Require(sim.AssessCommandFactsV1(host,choice,after.Revision).Status==NativeAssessmentStatusV1.AlreadyCommitted
+                    &&sim.Execute(host,choice).Outcome==Outcome.Duplicate&&bytes.SequenceEqual(Bytes(sim)),"Formation response retry moved twice.");
+            });
+            cases.Add("int05_formation_outer_and_missing_choice_native_priority",()=> {
+                var host=TestOnlySharedWorldPolicy.Host();
+                foreach(var policy in new[]{new TestOnlySharedWorldPolicy(),DefensiveFormationPolicy()}) {
+                    var sim=World(policy);
+                    foreach(var kind in new[]{CommandKind.OfferCommandStep,CommandKind.RespondCommandStep,
+                        CommandKind.ActivateDefensiveFormation,CommandKind.RespondDefensiveFormation}) {
+                        var command=new Command("formation.outside."+kind,TestOnlyPolicy.ActorId,sim.Capture().Revision,kind,
+                            combat:kind!=CommandKind.ActivateDefensiveFormation?new CombatRequest("world.unstarted-turn"):null,
+                            defensiveFormation:kind==CommandKind.ActivateDefensiveFormation
+                                ?new DefensiveFormationRequest("world.unstarted-turn",new[]{TestOnlyPolicy.ActorId}):null);
+                        string code=kind==CommandKind.OfferCommandStep||kind==CommandKind.RespondCommandStep
+                            ?"CommandStepRequiresEncounter":"DefensiveFormationRequiresEncounter";
+                        AssertNativeInitialAssessmentV1(sim,command,host,code);RejectUnchanged(sim,host,command,code);
+                    }
+                }
+                var active=World(DefensiveFormationPolicy());BeginEncounter(active);
+                foreach(var kind in new[]{CommandKind.RespondCommandStep,CommandKind.RespondDefensiveFormation}) {
+                    var command=new Command("formation.missing."+kind,TestOnlyPolicy.ActorId,active.Capture().Revision,kind,
+                        combat:new CombatRequest("wrong.but.valid-turn"));
+                    string code=kind==CommandKind.RespondCommandStep?"NoPendingCommandStepChoice":"NoPendingDefensiveFormationChoice";
+                    AssertNativeInitialAssessmentV1(active,command,host,code);RejectUnchanged(active,host,command,code);
+                }
+            });
+
             cases.Add("int05_public_tactical_step_reads_restore_and_retry_without_motion",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
                 for(int i=0;i<3;i++) {

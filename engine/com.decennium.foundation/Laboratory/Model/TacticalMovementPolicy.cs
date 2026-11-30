@@ -189,9 +189,12 @@ namespace Decennium.Foundation.Laboratory
             BeginStep(s,offer.AllyActorId,x,y,TacticalMoveKind.CommandStep,parentCommandStep:offer.Id);AdvanceTacticalFlow(s);return null;
         }
         internal string CommandStepDestinationFailure(Snapshot s,CommandStepOfferRecord offer,int fromX,int fromY,int x,int y)
+            =>CommandStepDestinationConstraintV1(s,offer,fromX,fromY,x,y)?.NativeCode;
+
+        internal NativeCommandConstraintV1 CommandStepDestinationConstraintV1(Snapshot s,CommandStepOfferRecord offer,int fromX,int fromY,int x,int y)
         {
-            if(offer==null||offer.Status!=CommandStepOfferStatus.Pending)return "CommandStepOfferUnavailable";
-            return StepFailure(s,offer.AllyActorId,fromX,fromY,x,y,TacticalMoveKind.CommandStep,offer.Id);
+            if(offer==null||offer.Status!=CommandStepOfferStatus.Pending)return new NativeCommandConstraintV1("CommandStepOfferUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 175);
+            return StepConstraintV1(s,offer.AllyActorId,fromX,fromY,x,y,TacticalMoveKind.CommandStep,offer.Id);
         }
         internal string BeginDefensiveFormationShift(Snapshot s,string activationId,string actor,int x,int y)
         {
@@ -210,8 +213,11 @@ namespace Decennium.Foundation.Laboratory
             AdvanceTacticalFlow(s);return null;
         }
         internal string DefensiveFormationDestinationFailure(Snapshot s,string activationId,string actor,int fromX,int fromY,int x,int y)
+            =>DefensiveFormationDestinationConstraintV1(s,activationId,actor,fromX,fromY,x,y)?.NativeCode;
+
+        internal NativeCommandConstraintV1 DefensiveFormationDestinationConstraintV1(Snapshot s,string activationId,string actor,int fromX,int fromY,int x,int y)
         {
-            return StepFailure(s,actor,fromX,fromY,x,y,TacticalMoveKind.DefensiveFormationShift,defensiveFormationId:activationId);
+            return StepConstraintV1(s,actor,fromX,fromY,x,y,TacticalMoveKind.DefensiveFormationShift,defensiveFormationId:activationId);
         }
         private static TacticalMoveRecord NewStep(Snapshot s,string actor,int x,int y,TacticalMoveKind kind,string parent="",string parentCommandStep="",string parentDefensiveFormation="")
         {

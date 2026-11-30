@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
+                || IsFormationCommandKindV1(kind) || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -42,6 +42,18 @@ namespace Decennium.Foundation.Laboratory
             if (((ICommandAssessmentFactsPolicyV1)this).RequiresVerifiedAssessment(command.Kind))
                 throw new InvalidOperationException("This operation requires its owning verified checkpoint.");
             return AssessInitialFactsV1(context,current,command);
+        }
+
+        private static bool IsFormationCommandKindV1(CommandKind kind)
+            =>kind==CommandKind.OfferCommandStep||kind==CommandKind.RespondCommandStep
+                ||kind==CommandKind.ActivateDefensiveFormation||kind==CommandKind.RespondDefensiveFormation;
+
+        private static NativeCommandConstraintV1 FormationOutsideEncounterConstraintV1(Command c)
+        {
+            if(c.Kind==CommandKind.OfferCommandStep||c.Kind==CommandKind.RespondCommandStep)return new NativeCommandConstraintV1("CommandStepRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1053);
+            if(c.Kind==CommandKind.ActivateDefensiveFormation||c.Kind==CommandKind.RespondDefensiveFormation)
+                return new NativeCommandConstraintV1("DefensiveFormationRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1055);
+            return null;
         }
 
         private static bool IsTacticalDeclarationKindV1(CommandKind kind)
@@ -153,6 +165,13 @@ namespace Decennium.Foundation.Laboratory
                     if(IsSupplyCacheCommand(command))return BeforeWorkBranchConstraintV1(current,command)
                         ?? AssessSupplyCacheConstraintV1(current,command,out _,out _,out _);
                     return null; // Other native interaction families remain explicitly unavailable above.
+                case CommandKind.OfferCommandStep:
+                case CommandKind.RespondCommandStep:
+                case CommandKind.ActivateDefensiveFormation:
+                case CommandKind.RespondDefensiveFormation:
+                    return BeforeWorkBranchConstraintV1(current,command)
+                        ?? (connectedCombat!=null && current.InventoryCombat
+                            ?FormationCommandCalendarConstraintV1(current,command):FormationOutsideEncounterConstraintV1(command));
                 case CommandKind.TacticalStep:
                 case CommandKind.TacticalRepositionStep:
                 case CommandKind.ActivateTacticalReposition:

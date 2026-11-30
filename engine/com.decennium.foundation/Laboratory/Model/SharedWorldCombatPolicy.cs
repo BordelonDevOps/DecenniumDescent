@@ -437,6 +437,37 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.CurePeriodicRider)return AssessPeriodicMedicineConstraintV1(s,c,out _,out _,out _,out _);
             return bodies.AssessBodyMovementConstraintV1(s,c);
         }
+        private static NativeCommandConstraintV1 CalendarFormationPendingKindConstraintV1(Command c)
+        {
+            if(c.Kind!=CommandKind.RespondDefensiveFormation)return new NativeCommandConstraintV1("DefensiveFormationChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 303);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarNoFormationResponseConstraintV1(Command c)
+        {
+            if(c.Kind==CommandKind.RespondDefensiveFormation)return new NativeCommandConstraintV1("NoPendingDefensiveFormationChoice", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 311);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarCommandStepPendingKindConstraintV1(Command c)
+        {
+            if(c.Kind!=CommandKind.RespondCommandStep)return new NativeCommandConstraintV1("CommandStepChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 314);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarNoCommandStepResponseConstraintV1(Command c)
+        {
+            if(c.Kind==CommandKind.RespondCommandStep)return new NativeCommandConstraintV1("NoPendingCommandStepChoice", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 319);
+            return null;
+        }
+        private NativeCommandConstraintV1 FormationCommandCalendarConstraintV1(Snapshot s,Command c)
+        {
+            if(PendingDefensiveFormationShift(s)!=null)return CalendarFormationPendingKindConstraintV1(c)
+                ??AssessDefensiveFormationResponseConstraintV1(s,c,out _,out _);
+            var failure=CalendarNoFormationResponseConstraintV1(c);if(failure!=null)return failure;
+            if(PendingCommandStepOffer(s)!=null)return CalendarCommandStepPendingKindConstraintV1(c)
+                ??AssessCommandStepResponseConstraintV1(s,c,out _);
+            failure=CalendarNoCommandStepResponseConstraintV1(c);if(failure!=null)return failure;
+            if(c.Kind==CommandKind.OfferCommandStep)return AssessCommandStepOfferConstraintV1(s,c,out _);
+            return CalendarPendingNonResponseConstraintV1(s,c)??AssessDefensiveFormationConstraintV1(s,c,out _);
+        }
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
         {
             if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventory(s,c);
@@ -444,7 +475,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.AdvanceClock)return "TacticalDecisionClockPaused";
             var formationResponse=PendingDefensiveFormationShift(s);
             if(formationResponse!=null) {
-                if(c.Kind!=CommandKind.RespondDefensiveFormation)return "DefensiveFormationChoicePending";
+                var failureFormationPendingKind=CalendarFormationPendingKindConstraintV1(c);if(failureFormationPendingKind!=null)return failureFormationPendingKind.NativeCode;
                 string formationError=ResolveDefensiveFormationResponse(s,c);
                 if(formationError==null) {
                     string formationTriggerError=QueueCompletedMovementOverwatch(s);if(formationTriggerError!=null)return formationTriggerError;
@@ -452,15 +483,15 @@ namespace Decennium.Foundation.Laboratory
                 }
                 return formationError;
             }
-            if(c.Kind==CommandKind.RespondDefensiveFormation)return "NoPendingDefensiveFormationChoice";
+            var failureNoFormationResponse=CalendarNoFormationResponseConstraintV1(c);if(failureNoFormationResponse!=null)return failureNoFormationResponse.NativeCode;
             var commandStep=PendingCommandStepOffer(s);
             if(commandStep!=null) {
-                if(c.Kind!=CommandKind.RespondCommandStep)return "CommandStepChoicePending";
+                var failureCommandStepPendingKind=CalendarCommandStepPendingKindConstraintV1(c);if(failureCommandStepPendingKind!=null)return failureCommandStepPendingKind.NativeCode;
                 string stepError=ResolveCommandStepResponse(s,c);
                 if(stepError==null){string queued=QueueCompletedMovementOverwatch(s);if(queued!=null)return queued;NormalizePendingOverwatchOffers(s);NormalizePendingReadyOccurrences(s);}
                 return stepError;
             }
-            if(c.Kind==CommandKind.RespondCommandStep)return "NoPendingCommandStepChoice";
+            var failureNoCommandStepResponse=CalendarNoCommandStepResponseConstraintV1(c);if(failureNoCommandStepResponse!=null)return failureNoCommandStepResponse.NativeCode;
             if(c.Kind==CommandKind.OfferCommandStep)return ResolveCommandStepOffer(s,c);
             var riderChoice=s.OverwatchRiderChoices.SingleOrDefault(x=>x.Status==OverwatchRiderChoiceStatus.Pending);
             if(riderChoice!=null) {

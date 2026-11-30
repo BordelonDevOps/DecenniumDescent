@@ -1031,9 +1031,9 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
             if(c.Kind==CommandKind.TacticalAssessment)return RangedOutsideEncounterConstraintV1(c).NativeCode;
-            if(c.Kind==CommandKind.OfferCommandStep||c.Kind==CommandKind.RespondCommandStep)return "CommandStepRequiresEncounter";
-            if(c.Kind==CommandKind.ActivateDefensiveFormation||c.Kind==CommandKind.RespondDefensiveFormation)
-                return "DefensiveFormationRequiresEncounter";
+            if(c.Kind==CommandKind.OfferCommandStep||c.Kind==CommandKind.RespondCommandStep
+                ||c.Kind==CommandKind.ActivateDefensiveFormation||c.Kind==CommandKind.RespondDefensiveFormation)
+                return FormationOutsideEncounterConstraintV1(c).NativeCode;
             if(c.Kind==CommandKind.SuppressionFire)return RangedOutsideEncounterConstraintV1(c).NativeCode;
             if(c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
                 ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)

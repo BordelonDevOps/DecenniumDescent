@@ -279,6 +279,10 @@ namespace Decennium.Foundation.Tests
                 Require(firstOffer.Query.Admissible&&firstOffer.Command.Combat.WeaponId==action.Id,
                     "Command discovery did not bind its offer to the Soldier's completed Action receipt.");
                 WorldCommit(s,firstOffer.Command);var declined=s.Capture().CommandStepOffers.Single(x=>x.Id==firstOffer.Command.Id);
+                var wrongResponse=new Command("cmdstep.wrong-family",TestOnlyPolicy.ActorId,s.Capture().Revision,CommandKind.RespondDefensiveFormation,
+                    combat:new CombatRequest(turnId));
+                AssertNativeInitialAssessmentV1(s,wrongResponse,host,"NoPendingDefensiveFormationChoice");
+                RejectUnchanged(s,host,wrongResponse,"NoPendingDefensiveFormationChoice");
                 var decline=s.DiscoverCommands(host,TestOnlyPolicy.CompanionId).Single(x=>x.Command.Kind==CommandKind.RespondCommandStep&&!x.Command.Combat.Choice);
                 WorldCommit(s,decline.Command);
                 Require(declined.Status==CommandStepOfferStatus.Pending

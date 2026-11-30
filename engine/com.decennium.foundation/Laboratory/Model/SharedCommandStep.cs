@@ -45,53 +45,59 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCommandStepOffer(Snapshot s,Command c,out string actionId)
+            =>AssessCommandStepOfferConstraintV1(s,c,out actionId)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessCommandStepOfferConstraintV1(Snapshot s,Command c,out string actionId)
         {
             actionId="";
-            if(s.SchemaVersion<Snapshot.CommandStepSchema)return "CommandStepNotImplemented";
+            if(s.SchemaVersion<Snapshot.CommandStepSchema)return new NativeCommandConstraintV1("CommandStepNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 50);
             if(c.Kind!=CommandKind.OfferCommandStep||c.Inventory!=null||c.Advancement!=null||c.Ranged!=null||c.Combat==null
                 ||c.X!=0||c.Y!=0||c.Combat.Stance!=0||c.Combat.Choice||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome
-                ||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)return "InvalidCommandStepOffer";
-            if(!s.InventoryCombat||s.Encounter==null)return "CommandStepRequiresEncounter";
-            if(PendingCalendarChoice(s))return "TacticalChoicePending";
-            if(c.Actor!=s.Encounter.CurrentActor||c.Combat.TurnId!=s.Encounter.CurrentTurnId)return "WrongRegularTurn";
+                ||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)return new NativeCommandConstraintV1("InvalidCommandStepOffer", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 53);
+            if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("CommandStepRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 54);
+            if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 55);
+            if(c.Actor!=s.Encounter.CurrentActor||c.Combat.TurnId!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 56);
             if(!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterFeatureIds.CommandStep
-                &&x.ClassName=="Soldier"&&x.ClassLevel==3&&x.Origin==CharacterFeatureGrantOrigin.SelectedCard))return "FeatureNotOwned";
-            if(!TestOnlyClubAttackPolicy.ActionSpent(s))return "CommandStepRequiresCompletedAction";
+                &&x.ClassName=="Soldier"&&x.ClassLevel==3&&x.Origin==CharacterFeatureGrantOrigin.SelectedCard))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 58);
+            if(!TestOnlyClubAttackPolicy.ActionSpent(s))return new NativeCommandConstraintV1("CommandStepRequiresCompletedAction", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 59);
             if(CommandStepActionReceipt(s,c.Combat.WeaponId,c.Actor,s.Encounter.TurnOrdinal,s.Encounter.CurrentTurnId)==null)
-                return "CommandStepActionReceiptUnavailable";
+                return new NativeCommandConstraintV1("CommandStepActionReceiptUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 61);
             if(!s.TacticalAllies.Any(x=>x.Includes(c.Actor)&&x.Includes(c.Target))||c.Target==c.Actor
-                ||!s.WorldSchedule.Order.Contains(c.Target))return "CommandStepTargetMustBeAlly";
+                ||!s.WorldSchedule.Order.Contains(c.Target))return new NativeCommandConstraintV1("CommandStepTargetMustBeAlly", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 63);
             var source=s.Actors.Single(a=>a.Id==c.Actor);var ally=s.Actors.Single(a=>a.Id==c.Target);
             if(PlanarCombatGeometry.DistanceFeet(new CombatCell(source.X,source.Y),new CombatCell(ally.X,ally.Y))!=5)
-                return "CommandStepAllyMustBeAdjacent";
+                return new NativeCommandConstraintV1("CommandStepAllyMustBeAdjacent", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 66);
             int round=checked((int)(s.Encounter.Round - 1));
             if(s.CommandStepOffers.Any(x=>x.SoldierActorId==c.Actor&&x.RoundOrdinal==round&&x.Status==CommandStepOfferStatus.Accepted))
-                return "CommandStepAlreadyUsedThisRound";
-            if(s.CommandStepOffers.Length>=128)return "CommandStepHistoryCapacityReached";
-            if(PendingCommandStepOffer(s)!=null)return "CommandStepChoicePending";
+                return new NativeCommandConstraintV1("CommandStepAlreadyUsedThisRound", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 69);
+            if(s.CommandStepOffers.Length>=128)return new NativeCommandConstraintV1("CommandStepHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 70);
+            if(PendingCommandStepOffer(s)!=null)return new NativeCommandConstraintV1("CommandStepChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 71);
             actionId=c.Combat.WeaponId;return null;
         }
 
         private string AssessCommandStepResponse(Snapshot s,Command c,out CommandStepOfferRecord offer)
+            =>AssessCommandStepResponseConstraintV1(s,c,out offer)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessCommandStepResponseConstraintV1(Snapshot s,Command c,out CommandStepOfferRecord offer)
         {
             offer=PendingCommandStepOffer(s);
-            if(s.SchemaVersion<Snapshot.CommandStepSchema)return "CommandStepNotImplemented";
+            if(s.SchemaVersion<Snapshot.CommandStepSchema)return new NativeCommandConstraintV1("CommandStepNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 78);
             if(c.Kind!=CommandKind.RespondCommandStep||c.Inventory!=null||c.Advancement!=null||c.Ranged!=null||c.Combat==null
                 ||c.Combat.WeaponId!=""||c.Combat.Stance!=0||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome
                 ||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)
-                return "InvalidCommandStepResponse";
-            if(!s.InventoryCombat||s.Encounter==null)return "CommandStepRequiresEncounter";
-            if(offer==null)return "NoPendingCommandStepChoice";
+                return new NativeCommandConstraintV1("InvalidCommandStepResponse", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 82);
+            if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("CommandStepRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 83);
+            if(offer==null)return new NativeCommandConstraintV1("NoPendingCommandStepChoice", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 84);
             if(c.Target!=offer.Id||c.Actor!=offer.AllyActorId||c.Combat.TurnId!=s.Encounter.CurrentTurnId
-                ||offer.TurnId!=s.Encounter.CurrentTurnId||offer.TurnOrdinal!=s.Encounter.TurnOrdinal)return "WrongCommandStepResponder";
-            if(!c.Combat.Choice&&(c.X!=0||c.Y!=0))return "InvalidCommandStepDecline";
+                ||offer.TurnId!=s.Encounter.CurrentTurnId||offer.TurnOrdinal!=s.Encounter.TurnOrdinal)return new NativeCommandConstraintV1("WrongCommandStepResponder", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 86);
+            if(!c.Combat.Choice&&(c.X!=0||c.Y!=0))return new NativeCommandConstraintV1("InvalidCommandStepDecline", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 87);
             if(c.Combat.Choice) {
                 string allyId=offer.AllyActorId,soldierId=offer.SoldierActorId;int round=offer.RoundOrdinal;
                 var body=s.Actors.Single(x=>x.Id==allyId);
-                string failure=bodies.CommandStepDestinationFailure(s,offer,body.X,body.Y,c.X,c.Y);
+                var failure=bodies.CommandStepDestinationConstraintV1(s,offer,body.X,body.Y,c.X,c.Y);
                 if(failure!=null)return failure;
                 if(s.CommandStepOffers.Any(x=>x.SoldierActorId==soldierId&&x.RoundOrdinal==round
-                    &&x.Status==CommandStepOfferStatus.Accepted))return "CommandStepAlreadyUsedThisRound";
+                    &&x.Status==CommandStepOfferStatus.Accepted))return new NativeCommandConstraintV1("CommandStepAlreadyUsedThisRound", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 94);
             }
             return null;
         }
