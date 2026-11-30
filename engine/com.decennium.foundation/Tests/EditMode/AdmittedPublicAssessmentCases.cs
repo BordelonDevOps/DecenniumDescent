@@ -21,6 +21,89 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_melee_attack_preserves_rng_restore_and_retry",()=> {
+                var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
+                for(int i=0;i<3;i++) {
+                    var r=CastingSimulation(session).Capture().Revision;
+                    Require(session.Submit(ExpeditionSeat.Player,new Command("melee-approach-"+i,hero,r,CommandKind.BeginWorldStep,"walk",x:1)).Response==ExpeditionResponse.Committed,"Melee approach failed.");
+                    if(i<2)Require(session.SubmitSessionCommand(new Command("melee-time-"+i,hero,r+1,CommandKind.AdvanceClock,x:2,y:1)).Response==ExpeditionResponse.Committed,"Melee travel failed.");
+                }
+                const ExpeditionSeat seat=ExpeditionSeat.FirstOpponent;
+                var state=CastingSimulation(session).Capture();string actor=state.Encounter.CurrentActor,turn=state.Encounter.CurrentTurnId;
+                Require(session.Submit(seat,new Command("melee-stance",actor,state.Revision,CommandKind.SelectCombatStance,
+                    combat:new CombatRequest(turn,stance:(int)CombatStance.Aggressive))).Response==ExpeditionResponse.Committed,"Melee stance failed.");
+                Require(session.Submit(seat,new Command("melee-step",actor,CastingSimulation(session).Capture().Revision,
+                    CommandKind.TacticalStep,turn,x:3)).Response==ExpeditionResponse.Committed,"Melee approach step failed.");
+                state=CastingSimulation(session).Capture();var attack=new Command("melee-attack",actor,state.Revision,CommandKind.AttackClub,hero,
+                    combat:new CombatRequest(turn,AdditionalTacticalActor.ClubId));
+                string path=Path.Combine(directory,"public-melee-before-attack.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                foreach(var current in new[]{session,restored}) {
+                    var sim=CastingSimulation(current);var before=Bytes(sim);
+                    for(int i=0;i<3;i++) {
+                        var read=current.AssessCommandV1(seat,attack,state.Revision);
+                        Require(read.Admissible&&read.InitialEligibility==true&&read.CommitFeasibility==null
+                            &&before.SequenceEqual(Bytes(sim)),"Melee assessment rolled, paid or changed admission.");
+                    }
+                    Require(current.Submit(seat,attack).Response==ExpeditionResponse.Committed,"Assessed melee attack failed.");
+                }
+                var after=CastingSimulation(session).Capture();var bytes=Bytes(CastingSimulation(session));
+                Require(after.MeleeAttacks.Length==state.MeleeAttacks.Length+1&&after.RandomState!=state.RandomState
+                    &&after.WorldIntervals.Single(x=>x.ActorId==actor).ActionSpent
+                    &&bytes.SequenceEqual(Bytes(CastingSimulation(restored))),"Actual attack lost payment, RNG or deterministic continuation.");
+                Require(session.AssessCommandV1(seat,attack,after.Revision).Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                    &&session.Submit(seat,attack).Response==ExpeditionResponse.Duplicate&&bytes.SequenceEqual(Bytes(CastingSimulation(session))),"Melee retry rolled or paid twice.");
+            });
+
+            cases.Add("int05_melee_native_source_payload_order_and_unarmed",()=> {
+                var sim=ConnectedArena();var host=TestOnlySharedWorldPolicy.Host();string actor=TestOnlyPolicy.ActorId,target=AdditionalTacticalActor.Id;
+                void Deny(Command c,string code) {AssertNativeInitialAssessmentV1(sim,c,host,code);RejectUnchanged(sim,host,c,code);}
+                Deny(Tac(sim,CommandKind.AttackClub,TestOnlyPolicy.CompanionId,weapon:"missing"),"TargetOutsideEncounter");
+                Deny(Tac(sim,CommandKind.AttackClub,target,weapon:"missing"),"ClubNotHeld");
+                Deny(Tac(sim,CommandKind.AttackUnarmed,target,weapon:TestOnlyClubAttackPolicy.ActorClub),"InvalidUnarmedRequest");
+                var state=sim.Capture();var unsupported=new Command("melee-no-creature-source",actor,state.Revision,CommandKind.AttackCreatureFeature,target,
+                    combat:new CombatRequest(state.Encounter.CurrentTurnId,featureId:FerryWraithProfile.Feature));
+                var beforeSource=Bytes(sim);var sourceRead=sim.AssessCommandFactsV1(host,unsupported,state.Revision);
+                Require(sourceRead.Status==NativeAssessmentStatusV1.Rejected && sourceRead.InitialEligibility==null
+                    &&sourceRead.CommitFeasibility==null && sourceRead.Constraint?.NativeCode=="CreatureAttackSourceUnavailable"
+                    &&sourceRead.Constraint.SourcePath=="engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+                    &&sourceRead.Constraint.SourceLine==1325 && sourceRead.ProhibitedCallAttempts.All(x=>x==0)
+                    &&beforeSource.SequenceEqual(Bytes(sim)),"Core source rejection reached gameplay eligibility or changed state.");
+                RejectUnchanged(sim,host,unsupported,"CreatureAttackSourceUnavailable");
+                WorldCommit(sim,Tac(sim,CommandKind.AttackUnarmed,target));
+                Require(sim.Capture().MeleeAttacks.Last().WeaponId==CombatProfileIds.OrdinaryUnarmed&&WorldLedger(sim).ActionSpent,"Unarmed attack did not use its actual source and action.");
+                Deny(Tac(sim,CommandKind.AttackClub,target,weapon:"missing"),"ActionAlreadySpent");
+            });
+
+            cases.Add("int05_public_ferry_claw_initial_read_and_saved_attack",()=> {
+                var session=RunFerryAdmission(directory);const string hero=FerryWraithProfile.Hero,creature=FerryWraithProfile.Actor;
+                var state=ShortRestCapture(session);
+                BishopCommit(session,new Command("melee-ferry-guard",hero,state.Revision,CommandKind.SelectCombatStance,
+                    combat:new CombatRequest(state.Encounter.CurrentTurnId,stance:(int)CombatStance.Guarded)));
+                state=ShortRestCapture(session);BishopCommit(session,new Command("melee-ferry-end",hero,state.Revision,CommandKind.EndRegularTurn,state.Encounter.CurrentTurnId));
+                Command attack=null;
+                for(int i=0;i<16&&session.View(ExpeditionSeat.Player).NextSeat==ExpeditionTurnSeat.FerryOpponent;i++) {
+                    attack=session.DiscoverCastingCommands(ExpeditionSeat.FerryOpponent,creature)
+                        .FirstOrDefault(x=>x.Command.Kind==CommandKind.AttackCreatureFeature&&x.Query.Admissible)?.Command;
+                    if(attack!=null)break;
+                    Require(session.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed,"Real Ferry approach failed before Claw.");
+                }
+                Require(attack!=null,"No genuine legal regular Claw reached by existing controller.");
+                state=ShortRestCapture(session);string path=Path.Combine(directory,"public-ferry-before-claw.ddsave");session.Save(path);
+                var restored=NewFerryExpedition();restored.Restore(path);
+                foreach(var current in new[]{session,restored}) {
+                    var sim=CastingSimulation(current);var before=Bytes(sim);
+                    AssertNativeInitialAssessmentV1(sim,attack,FerryWraithController.CreatureAuthority());
+                    var read=current.AssessCommandV1(ExpeditionSeat.FerryOpponent,attack,state.Revision);
+                    Require(read.Admissible&&read.InitialEligibility==true&&read.CommitFeasibility==null&&before.SequenceEqual(Bytes(sim)),"Claw read changed source, outcome or state.");
+                    Require(current.Submit(ExpeditionSeat.FerryOpponent,attack).Response==ExpeditionResponse.Committed,"Assessed Claw failed.");
+                }
+                var after=ShortRestCapture(session);
+                Require(after.MeleeAttacks.Length==state.MeleeAttacks.Length+1&&after.MeleeAttacks.Last().WeaponId==FerryWraithProfile.Feature
+                    &&after.RandomState!=state.RandomState&&after.WorldIntervals.Single(x=>x.ActorId==creature).ActionSpent
+                    &&Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Genuine source Claw diverged after restore.");
+            });
+
             cases.Add("int05_public_stance_end_restore_and_authorized_retry",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
                 for(int i=0;i<3;i++) {

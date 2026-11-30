@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
+                || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -63,6 +63,8 @@ namespace Decennium.Foundation.Laboratory
             failure = failure ?? ActiveLongRestInterruptionV1(current, command);
             if (failure == null && current.ConnectedClericCasting && PendingSanctuary(current) != null)
                 failure = NonSanctuaryResponseConstraintV1(command);
+            if(IsRegularMeleeKindV1(command.Kind))
+                return InitialAssessmentV1(current,failure??MeleeInitialConstraintV1(current,command));
             failure = failure ?? GuidanceChoiceConstraintV1(current, command)
                 ?? SpellCastingProfile.PhysicalConstraintV1(current, command)
                 ?? SelectedInitialConstraintV1(current, command, passage);
@@ -357,6 +359,27 @@ namespace Decennium.Foundation.Laboratory
             // Encounter entry and movement settlement remain execution; this is only their initial gate.
             return facts.StartsEncounter?WorldStepEncounterConstraintV1(s)
                 ?? CalendarEntryConstraintV1(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.BeginFixedEncounter)):null;
+        }
+
+        private static bool IsRegularMeleeKindV1(CommandKind kind)
+            =>kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackCreatureFeature;
+
+        private NativeCommandConstraintV1 MeleeUnwardedConstraintV1(Snapshot s,Command c)
+            =>GuidanceChoiceConstraintV1(s,c)??SpellCastingProfile.PhysicalConstraintV1(s,c)
+                ??BeforeWorkBranchConstraintV1(s,c)
+                ??(connectedCombat!=null && s.InventoryCombat?MeleeCalendarConstraintV1(s,c):SharedUnimplementedConstraintV1(c));
+
+        // The existing Sanctuary probe includes this later attack-audit gate before its save.
+        // Normal melee reaches that gate only during CaptureAndConsume; leave its stage there.
+        private NativeCommandConstraintV1 MeleeSanctuaryPreflightConstraintV1(Snapshot s,Command c)
+            =>WorldOpeningConstraintV1(s,c)??ActiveLongRestInterruptionV1(s,c)
+                ??MeleeUnwardedConstraintV1(s,c)??SoldierTacticalFeatures.AttackAuditCapacityConstraintV1(s);
+
+        private NativeCommandConstraintV1 MeleeInitialConstraintV1(Snapshot s,Command c)
+        {
+            var ward=SanctuaryOn(s,c.Target);
+            if(ward==null)return MeleeUnwardedConstraintV1(s,c);
+            return MeleeSanctuaryPreflightConstraintV1(s,c)??SanctuaryAdmissionConstraintV1(s,c,ward,out _);
         }
 
         private static bool IsBasicTacticalKindV1(CommandKind kind)

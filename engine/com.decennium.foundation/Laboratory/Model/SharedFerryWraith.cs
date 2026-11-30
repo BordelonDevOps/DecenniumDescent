@@ -8,11 +8,13 @@ namespace Decennium.Foundation.Laboratory
     {
         private FerryWraithRecord ferryDeclaration;
         internal static string CreatureAttackFailure(Snapshot s,string actor,string feature)
+            =>CreatureAttackConstraintV1(s,actor,feature)?.NativeCode;
+        internal static NativeCommandConstraintV1 CreatureAttackConstraintV1(Snapshot s,string actor,string feature)
         {
             if(s.FerryWraith==null||actor!=FerryWraithProfile.Actor||feature!=FerryWraithProfile.Feature
-                ||!s.Creatures.Any(x=>x.ActorId==actor))return "CreatureAttackSourceUnavailable";
-            if(s.FerryWraith.Admission==null)return "FerryWraithHoldsAuthoredPosition";
-            if(s.FerryWraith.ClawSuppressed)return "CreatureAttackSourceSuppressed";
+                ||!s.Creatures.Any(x=>x.ActorId==actor))return new NativeCommandConstraintV1("CreatureAttackSourceUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 13);
+            if(s.FerryWraith.Admission==null)return new NativeCommandConstraintV1("FerryWraithHoldsAuthoredPosition", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 14);
+            if(s.FerryWraith.ClawSuppressed)return new NativeCommandConstraintV1("CreatureAttackSourceSuppressed", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 15);
             return null;
         }
         internal static bool HasOrdinaryMeleeSource(Snapshot s,string actor)

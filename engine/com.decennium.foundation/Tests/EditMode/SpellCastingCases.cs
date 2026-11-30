@@ -1047,17 +1047,23 @@ namespace Decennium.Foundation.Tests
                     spellCast:new SpellCastRequest("sanctuary",SpellCastingProfile.FocusId,true)));
                 Require(ShortRestCapture(session).ResonancePools.Single().Current==1,"Sanctuary must spend the real finite 2RP.");
                 session.Save(Path.Combine(directory,"tac08-active-sanctuary.ddsave"));
-                Snapshot gateBefore=null;
+                Snapshot gateBefore=null;int meleeReads=0;
                 for(int round=0;round<5&&ShortRestCapture(session).SanctuaryAdmissions.All(x=>!x.Pending);round++) {
                     if(round>0)ClericGuard(session,actor);
                     ClericEnd(session,actor);ClericGuard(session,hero);
                     ClericEnd(session,hero);
                     for(int step=0;step<12&&session.View(ExpeditionSeat.Player).NextSeat==ExpeditionTurnSeat.AutomaticDefender;step++) {
                         gateBefore=ShortRestCapture(session);
+                        var live=CastingSimulation(session);var grant=LaterDefenderController.DefenderAuthority();
+                        var planned=new LaterDefenderController(live,ClericPolicy(session)).Plan(grant).Primary;
+                        if(planned!=null&&IsAdmittedMeleeKindV1(planned.Kind)) {
+                            AssertNativeInitialAssessmentV1(live,planned,grant);meleeReads++;
+                        }
                         Require(session.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed,"Sanctuary defender step failed.");
                         if(ShortRestCapture(session).SanctuaryAdmissions.Any(x=>x.Pending))break;
                     }
                 }
+                Require(meleeReads>0,"No genuine Sanctuary melee read reached its native gate.");
                 var pendingState=ShortRestCapture(session);var pending=pendingState.SanctuaryAdmissions.Single(x=>x.Pending);
                 var save=pendingState.SpellSaves.Single(x=>x.Id==pending.SaveId);
                 File.WriteAllText(Path.Combine(directory,"tac08-sanctuary-pending-witness.json"),System.Text.Json.JsonSerializer.Serialize(new{
@@ -1099,6 +1105,7 @@ namespace Decennium.Foundation.Tests
                     "Forgoing an unresolved regular attack must preserve the unused Action and RNG.");
                 var original=CommandHistory.Read(pendingState.Receipts.Single(x=>x.Id==pending.SourceCommandId));
                 var retry=new Command("tac08.sanctuary.failed-target-retry",pending.ActorId,after.Revision,original.Kind,original.Target,combat:original.Combat);
+                AssertNativeInitialAssessmentV1(simulation,retry,authority,"SanctuaryTargetProhibitedThisInterval");
                 RetainClericDenial(simulation,authority,retry,"SanctuaryTargetProhibitedThisInterval",directory);
                 Require(forgone.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed,
                     "After forgo the controller must choose a legal different Action or End from known cache facts.");

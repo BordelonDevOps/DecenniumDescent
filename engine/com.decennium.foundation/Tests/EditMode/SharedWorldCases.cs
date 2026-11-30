@@ -11,13 +11,15 @@ namespace Decennium.Foundation.Tests
     {
         private static Simulation World(TestOnlySharedWorldPolicy p = null) { p = p ?? new TestOnlySharedWorldPolicy(); return new Simulation(p, p.Initial(), ExecutionProfile.Laboratory); }
         private static void WorldCommit(Simulation s, Command c) {
-            if (IsAdmittedBasicTacticalKindV1(c.Kind) || IsAdmittedFormulaKindV1(c.Kind) || IsAdmittedManufacturingKindV1(c.Kind) || IsAdmittedPortableKindV1(c.Kind) || IsAdmittedPhysicalInventoryKindV1(c.Kind)
+            if (IsAdmittedMeleeKindV1(c.Kind) || IsAdmittedBasicTacticalKindV1(c.Kind) || IsAdmittedFormulaKindV1(c.Kind) || IsAdmittedManufacturingKindV1(c.Kind) || IsAdmittedPortableKindV1(c.Kind) || IsAdmittedPhysicalInventoryKindV1(c.Kind)
                 || c.Kind==CommandKind.Interact && (c.Target==SupplyCacheFixture.CacheId || c.Target==SharedFishingTrapFixture.TrapId)
                 || c.Kind==CommandKind.BeginWorldStep || c.Kind==CommandKind.SuspendWorldStep || c.Kind==CommandKind.ResumeWorldStep)
                 AssertNativeInitialAssessmentV1(s,c,TestOnlySharedWorldPolicy.Host());
             var result = s.Execute(TestOnlySharedWorldPolicy.Host(), c);
             Require(result.Outcome == Outcome.Committed, c.Id + " (" + c.Kind + "): " + result.Code);
         }
+        private static bool IsAdmittedMeleeKindV1(CommandKind kind)
+            =>kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackCreatureFeature;
         private static bool IsAdmittedBasicTacticalKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.Dodge||kind==CommandKind.Disengage
                 ||kind==CommandKind.StandFromProne||kind==CommandKind.DropProne||kind==CommandKind.EncounterDash

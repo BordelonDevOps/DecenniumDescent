@@ -8,10 +8,12 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         internal static string SpellDamageCapacityFailure(Snapshot s,string target,int otherPossibleSaves=0)
+            =>SpellDamageCapacityConstraintV1(s,target,otherPossibleSaves)?.NativeCode;
+        internal static NativeCommandConstraintV1 SpellDamageCapacityConstraintV1(Snapshot s,string target,int otherPossibleSaves=0)
         {
             if(!s.ConnectedClericCasting)return null;
             int needed=otherPossibleSaves+(s.SpellEffects.Any(x=>x.Present&&x.RequiresConcentration&&x.CasterId==target)?1:0);
-            return needed>SpellCastingProfile.MaxSaves-s.SpellSaves.Length?"CastingHistoryFull":null;
+            return needed>SpellCastingProfile.MaxSaves-s.SpellSaves.Length?new NativeCommandConstraintV1("CastingHistoryFull", "engine/com.decennium.foundation/Laboratory/Model/SharedSpellEffects.cs", 14):null;
         }
         internal static int EffectiveArmorClass(Snapshot s,string target,int dexterity)
         {

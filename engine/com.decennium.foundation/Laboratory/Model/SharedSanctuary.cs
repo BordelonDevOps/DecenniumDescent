@@ -34,16 +34,23 @@ namespace Decennium.Foundation.Laboratory
         {
             ward=SanctuaryOn(s,SanctuaryAttackTarget(s,c));turn=null;
             if(ward==null)return null;
-            string failure=ResolveCore(s.Copy(),c,assessTactical:true,sanctuaryChecked:true);
+            string failure=IsRegularMeleeKindV1(c.Kind)
+                ?MeleeSanctuaryPreflightConstraintV1(s,c)?.NativeCode
+                :ResolveCore(s.Copy(),c,assessTactical:true,sanctuaryChecked:true);
             if(failure!=null)return failure;
-            turn=CurrentCastingTurn(s,c.Actor);if(turn==null)return "SanctuaryAttackerCalendarUnsupported";
+            return SanctuaryAdmissionConstraintV1(s,c,ward,out turn)?.NativeCode;
+        }
+
+        private static NativeCommandConstraintV1 SanctuaryAdmissionConstraintV1(Snapshot s,Command c,SpellEffectRecord ward,out SpellTurnIdentity turn)
+        {
+            turn=CurrentCastingTurn(s,c.Actor);if(turn==null)return new NativeCommandConstraintV1("SanctuaryAttackerCalendarUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 39);
             string wardId=ward.Id;var attackerTurn=turn;
             var prior=s.SpellSaves.SingleOrDefault(x=>x.Kind==SpellSaveKind.SanctuaryWisdom&&x.EffectId==wardId
                 &&x.SubjectId==c.Actor&&x.AttackerTurn.SameAs(attackerTurn));
-            if(prior!=null)return prior.Success?null:"SanctuaryTargetProhibitedThisInterval";
+            if(prior!=null)return prior.Success?null:new NativeCommandConstraintV1("SanctuaryTargetProhibitedThisInterval", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 43);
             if(SpellDamageCapacityFailure(s,ward.TargetId,otherPossibleSaves:1)!=null
                 || s.SanctuaryAdmissions.Length>=SpellCastingProfile.MaxAdmissions)
-                return "CastingHistoryFull";
+                return new NativeCommandConstraintV1("CastingHistoryFull", "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs", 46);
             return null;
         }
 

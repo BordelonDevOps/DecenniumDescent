@@ -391,6 +391,23 @@ namespace Decennium.Foundation.Laboratory
             return bodies.AssessBasicActionConstraintV1(s,c);
         }
 
+        private static NativeCommandConstraintV1 CalendarMeleeTargetConstraintV1(Snapshot s,Command c)
+        {
+            if ((c.Kind == CommandKind.AttackClub || c.Kind == CommandKind.AttackUnarmed || c.Kind==CommandKind.AttackCreatureFeature) && !s.Encounter.Order.Contains(c.Target))
+                return s.Reinforcement?.Pending == true && c.Target == s.Reinforcement.Definition.CompanionId
+                    ? new NativeCommandConstraintV1("ReinforcementPreAdmissionCombatUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 411) : new NativeCommandConstraintV1("TargetOutsideEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 411);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarMeleeZoneConstraintV1(Snapshot s,Command c)
+        {
+            if((c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature)&&AttackingFromActiveOverwatchZone(s,c.Actor,c.Target))
+                return new NativeCommandConstraintV1("OverwatchAttackTriggerNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 446);
+            return null;
+        }
+        private NativeCommandConstraintV1 MeleeCalendarConstraintV1(Snapshot s,Command c)
+            =>CalendarPendingNonResponseConstraintV1(s,c)??CalendarActorConstraintV1(s,c)
+                ??CalendarMeleeTargetConstraintV1(s,c)??CalendarMeleeZoneConstraintV1(s,c)
+                ??bodies.AssessRegularMeleeConstraintV1(s,c);
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
         {
             if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventory(s,c);
@@ -500,9 +517,7 @@ namespace Decennium.Foundation.Laboratory
             }
             var actorFailure=CalendarActorConstraintV1(s,c);if(actorFailure!=null)return actorFailure.NativeCode;
             var mobileFailure=CalendarMobileConstraintV1(c);if(mobileFailure!=null)return mobileFailure.NativeCode;
-            if ((c.Kind == CommandKind.AttackClub || c.Kind == CommandKind.AttackUnarmed || c.Kind==CommandKind.AttackCreatureFeature) && !s.Encounter.Order.Contains(c.Target))
-                return s.Reinforcement?.Pending == true && c.Target == s.Reinforcement.Definition.CompanionId
-                    ? "ReinforcementPreAdmissionCombatUnsupported" : "TargetOutsideEncounter";
+            var targetFailure=CalendarMeleeTargetConstraintV1(s,c);if(targetFailure!=null)return targetFailure.NativeCode;
             if(c.Kind==CommandKind.EncounterDash) {
                 var dashFailure=CalendarDashConstraintV1(s,c);if(dashFailure!=null)return dashFailure.NativeCode;
                 return assessTactical?AssessDashPayment(s,c.Actor,false):PayRun(s,c.Actor);
@@ -520,8 +535,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(c.Kind==CommandKind.Ready)return ResolveReadyDeclaration(s,c);
             if(c.Kind==CommandKind.CurePeriodicRider)return ResolvePeriodicMedicine(s,c);
-            if((c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature)&&AttackingFromActiveOverwatchZone(s,c.Actor,c.Target))
-                return "OverwatchAttackTriggerNotImplemented";
+            var zoneFailure=CalendarMeleeZoneConstraintV1(s,c);if(zoneFailure!=null)return zoneFailure.NativeCode;
             bool action=c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature||c.Kind==CommandKind.Disengage||c.Kind==CommandKind.Dodge;
             string failure = bodies.Resolve(s, c, assessTactical);
             if (failure != null || assessTactical) return failure;

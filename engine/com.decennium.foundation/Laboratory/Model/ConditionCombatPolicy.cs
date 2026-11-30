@@ -166,12 +166,14 @@ namespace Decennium.Foundation.Laboratory
             return permissions.Action ? null : new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 163);
         }
         internal static string PhysicalAttackFailure(Snapshot s, string actor)
+            =>PhysicalAttackConstraintV1(s,actor)?.NativeCode;
+        internal static NativeCommandConstraintV1 PhysicalAttackConstraintV1(Snapshot s,string actor)
         {
             if (!WithConditions(s)) return null;
-            if (!Aware(s, actor)) return "ActorUnaware";
+            if (!Aware(s, actor)) return new NativeCommandConstraintV1("ActorUnaware", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 168);
             // Delegated prototype completion: residual Stunned/Paralyzed prevents the bodily
             // execution of an ordinary Club/unarmed attack even without its Incapacitated component.
-            return CombatConditions(s, actor).Immobile ? "ConditionPreventsPhysicalAttack" : null;
+            return CombatConditions(s, actor).Immobile ? new NativeCommandConstraintV1("ConditionPreventsPhysicalAttack", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 171) : null;
         }
     }
 }

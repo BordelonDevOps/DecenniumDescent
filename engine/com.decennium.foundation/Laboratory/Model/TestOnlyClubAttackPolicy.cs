@@ -218,7 +218,7 @@ namespace Decennium.Foundation.Laboratory
                 var actor=TacticalActor(s,c.Actor);SetTactical(s,new ActorTacticalRecord(actor.ActorId,actor.LastRegularStart,actor.ReactionAvailable,actor.MobileFeet,actor.PressConsumed,e.TurnOrdinal));return null;
             }
             if(c.Kind==CommandKind.EncounterDash)return encounter.Resolve(s,c);
-            if(!HasStance(s))return "StanceRequired";
+            var stance=AttackStanceConstraintV1(s);if(stance!=null)return stance.NativeCode;
             return Attack(s, c, assessTactical: assessTactical);
         }
         private NativeCommandConstraintV1 BodyOpeningConstraintV1(Snapshot s,Command c,out bool combat)
@@ -275,8 +275,8 @@ namespace Decennium.Foundation.Laboratory
             if(ActionSpent(s))return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 226);
             return null;
         }
-        // Only non-response basic actions. Pending choices retain their native priority.
-        internal NativeCommandConstraintV1 AssessBasicActionConstraintV1(Snapshot s,Command c)
+        // Only non-response basic actions and regular melee. Pending choices retain their native priority.
+        private NativeCommandConstraintV1 BodyNonResponseActionConstraintV1(Snapshot s,Command c)
         {
             var failure=BodyOpeningConstraintV1(s,c,out bool combat);if(failure!=null)return failure;
             if(s.MeleeAttacks.SingleOrDefault(a=>a.Pending)!=null)
@@ -287,39 +287,69 @@ namespace Decennium.Foundation.Laboratory
             }
             failure=BodyRegularTurnConstraintV1(s,c,combat)??BodyAbilityConstraintV1(s,c);
             if(failure!=null)return failure;
+            return null;
+        }
+        internal NativeCommandConstraintV1 AssessBasicActionConstraintV1(Snapshot s,Command c)
+        {
+            var failure=BodyNonResponseActionConstraintV1(s,c);if(failure!=null)return failure;
             if(c.Kind==CommandKind.StandFromProne||c.Kind==CommandKind.DropProne)return BodyPostureConstraintV1(s,c);
             if(c.Kind==CommandKind.SelectCombatStance)return BodyStanceConstraintV1(s,c);
             if(c.Kind==CommandKind.Dodge)return AssessDodgeConstraintV1(s,c);
             return BodyActionSpentConstraintV1(s)??BodyDisengageConstraintV1(s,c);
         }
+        internal NativeCommandConstraintV1 AssessRegularMeleeConstraintV1(Snapshot s,Command c)
+            =>BodyNonResponseActionConstraintV1(s,c)??BodyActionSpentConstraintV1(s)
+                ??AttackStanceConstraintV1(s)??AssessMeleeAttackConstraintV1(s,c,out _);
+
+        private static NativeCommandConstraintV1 AttackStanceConstraintV1(Snapshot s)
+        {
+            if(!HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 232);
+            return null;
+        }
+        private sealed class MeleeAttackFactsV1
+        {
+            internal CombatRequest Request;
+            internal bool Unarmed,CreatureAttack;
+            internal ClubInstance Weapon;
+            internal ActorLifeRecord Attacker,Target;
+        }
+        private static NativeCommandConstraintV1 AssessMeleeAttackConstraintV1(Snapshot s,Command c,out MeleeAttackFactsV1 facts)
+        {
+            facts=null;
+            var physical=PhysicalAttackConstraintV1(s,c.Actor);if(physical!=null)return physical;
+            var request=c.Combat;
+            if(request.Stance!=0||request.Choice||s.SchemaVersion<Snapshot.TacticalMovementSchema&&request.PressInstruction!=PressHitInstruction.ArmOrReplace)return new NativeCommandConstraintV1("InvalidAttackRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 241);
+            if(s.MeleeAttacks.Length==128)return new NativeCommandConstraintV1("AttackHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 242);
+            if(s.FerryWraith!=null&&s.TypedDamage.Length>=TypedDamageRecord.MaxRecords)return new NativeCommandConstraintV1("TypedDamageHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 243);
+            bool unarmed=c.Kind==CommandKind.AttackUnarmed,creatureAttack=c.Kind==CommandKind.AttackCreatureFeature;
+            if(creatureAttack) {
+                var source=TestOnlySharedWorldPolicy.CreatureAttackConstraintV1(s,c.Actor,request.FeatureId);
+                if(source!=null)return source;
+                if(request.WeaponId!="")return new NativeCommandConstraintV1("InvalidCreatureAttackRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 248);
+            } else if(request.FeatureId!=""||s.Creatures.Any(x=>x.ActorId==c.Actor))return new NativeCommandConstraintV1("CreatureAttackSourceRequired", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 249);
+            if(unarmed&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||request.WeaponId!=""))return new NativeCommandConstraintV1("InvalidUnarmedRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 250);
+            var weapon=s.Clubs.SingleOrDefault(w=>w.Id==request.WeaponId);
+            var attacker=s.Lives.Single(l=>l.ActorId==c.Actor);
+            if(!unarmed&&!creatureAttack&&(weapon==null||weapon.ProfileId!=ClubProfile||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor||!attacker.HeldItems.Contains(weapon.Id)))return new NativeCommandConstraintV1("ClubNotHeld", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 253);
+            var target=s.Lives.SingleOrDefault(l=>l.ActorId==c.Target);
+            if(target==null||target.ActorId==c.Actor||target.Dead)return new NativeCommandConstraintV1("InvalidLivingTarget", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 255);
+            if(!DamageConditionCapacity(s,c.Target))return new NativeCommandConstraintV1("ConditionHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 256);
+            var a=s.Actors.Single(x=>x.Id==c.Actor);var t=s.Actors.Single(x=>x.Id==c.Target);
+            if(ObservationRules.Enabled(s)&&!ObservationRules.LocationKnown(s,c.Actor,c.Target))return new NativeCommandConstraintV1("TargetLocationUnknown", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 258);
+            if(ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target))return new NativeCommandConstraintV1("BlockedLineOfEffect", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 259);
+            if(PlanarCombatGeometry.DistanceFeet(new CombatCell(a.X,a.Y),new CombatCell(t.X,t.Y))>5)return new NativeCommandConstraintV1("TargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 260);
+            var spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityConstraintV1(s,c.Target);
+            if(spellCapacity!=null)return spellCapacity;
+            facts=new MeleeAttackFactsV1{Request=request,Unarmed=unarmed,CreatureAttack=creatureAttack,Weapon=weapon,Attacker=attacker,Target=target};
+            return null;
+        }
         private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result)
             =>new CombatDamageRoll(dice,total,diceWords,seed,result.NextRandomState,result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0);
         private static string Attack(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
         {
-            string physical=PhysicalAttackFailure(s,c.Actor);if(physical!=null)return physical;
-            var request=c.Combat;
-            if(request.Stance!=0||request.Choice||s.SchemaVersion<Snapshot.TacticalMovementSchema&&request.PressInstruction!=PressHitInstruction.ArmOrReplace)return "InvalidAttackRequest";
-            if(s.MeleeAttacks.Length==128)return "AttackHistoryCapacityReached";
-            if(s.FerryWraith!=null&&s.TypedDamage.Length>=TypedDamageRecord.MaxRecords)return "TypedDamageHistoryCapacityReached";
-            bool unarmed=c.Kind==CommandKind.AttackUnarmed,creatureAttack=c.Kind==CommandKind.AttackCreatureFeature;
-            if(creatureAttack) {
-                string source=TestOnlySharedWorldPolicy.CreatureAttackFailure(s,c.Actor,request.FeatureId);
-                if(source!=null)return source;
-                if(request.WeaponId!="")return "InvalidCreatureAttackRequest";
-            } else if(request.FeatureId!=""||s.Creatures.Any(x=>x.ActorId==c.Actor))return "CreatureAttackSourceRequired";
-            if(unarmed&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||request.WeaponId!=""))return "InvalidUnarmedRequest";
-            var weapon=s.Clubs.SingleOrDefault(w=>w.Id==request.WeaponId);
-            var attacker=s.Lives.Single(l=>l.ActorId==c.Actor);
-            if(!unarmed&&!creatureAttack&&(weapon==null||weapon.ProfileId!=ClubProfile||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor||!attacker.HeldItems.Contains(weapon.Id)))return "ClubNotHeld";
-            var target=s.Lives.SingleOrDefault(l=>l.ActorId==c.Target);
-            if(target==null||target.ActorId==c.Actor||target.Dead)return "InvalidLivingTarget";
-            if(!DamageConditionCapacity(s,c.Target))return "ConditionHistoryCapacityReached";
-            var a=s.Actors.Single(x=>x.Id==c.Actor);var t=s.Actors.Single(x=>x.Id==c.Target);
-            if(ObservationRules.Enabled(s)&&!ObservationRules.LocationKnown(s,c.Actor,c.Target))return "TargetLocationUnknown";
-            if(ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target))return "BlockedLineOfEffect";
-            if(PlanarCombatGeometry.DistanceFeet(new CombatCell(a.X,a.Y),new CombatCell(t.X,t.Y))>5)return "TargetOutOfReach";
-            string spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityFailure(s,c.Target);
-            if(spellCapacity!=null)return spellCapacity;
+            var failure=AssessMeleeAttackConstraintV1(s,c,out var facts);if(failure!=null)return failure.NativeCode;
+            var request=facts.Request;bool unarmed=facts.Unarmed,creatureAttack=facts.CreatureAttack;
+            var weapon=facts.Weapon;var attacker=facts.Attacker;var target=facts.Target;
             if (assessTactical) return SoldierTacticalFeatures.AttackAuditCapacityFailure(s);
             bool attackerInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Target,c.Actor);
             bool targetInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Actor,c.Target);
