@@ -1,0 +1,122 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
+@@ -1273,3 +1273,6 @@
+-                :kind==CommandKind.SuspendWorldStep?SuspendWorldStepFactKeysV1
+-                :kind==CommandKind.ResumeWorldStep?ResumeWorldStepFactKeysV1
+-                :kind==CommandKind.BeginReinforcementApproach?BeginReinforcementApproachFactKeysV1
++                :
++kind==CommandKind.SuspendWorldStep?SuspendWorldStepFactKeysV1
++                :
++kind==CommandKind.ResumeWorldStep?ResumeWorldStepFactKeysV1
++                :
++kind==CommandKind.BeginReinforcementApproach?BeginReinforcementApproachFactKeysV1
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTravelFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTravelFactsV1.cs
+@@ -59,6 +58,0 @@
+-        private static bool TravelControlMatchesV1(CommandReceipt receipt,WorldTraversalRecord edge)
+-        {
+-            var command=CommandHistory.Read(receipt);
+-            return command.Actor==edge.ActorId&&(command.Kind==CommandKind.SuspendWorldStep||command.Kind==CommandKind.ResumeWorldStep);
+-        }
+-
+@@ -96,2 +90,2 @@
+-                // Extended fields require an independently owned exact start/control
+-                // receipt. Current no-edge is already visible through the own-actor view.
++                // Extended fields require an independently owned exact start receipt;
++                // withhold even absence when that provenance permission is unavailable.
+@@ -99,4 +93 @@
+-                if(originField&&edge!=null&&origin==null&&!s.Receipts.Any(x=>x.Principal==authority.Principal
+-                    &&x.Revision>edge.StartedRevision&&TravelControlMatchesV1(x,edge))) {
+-                    facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;
+-                }
++                if(originField&&origin==null) {facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
+@@ -107,4 +97,0 @@
+-                if(originField) {
+-                    facts.Add(Present(key=="travel.edge.started_revision.current"?ExpeditionValueV1.OfInteger(edge.StartedRevision)
+-                        :ExpeditionValueV1.OfBoolean(edge.Running),ExpeditionFactAvailabilityV1.ObservedCurrent,origin));return true;
+-                }
+@@ -141,3 +127,0 @@
+-            bool ownOrigin=record.Began!=null&&s.Receipts.Any(x=>x.Principal==authority.Principal
+-                &&x.Id==record.Began.CommandId&&x.Revision==record.Began.Revision);
+-            bool EventAllowed(ReinforcementEvent e)=>ownOrigin||receipt!=null&&e.CommandId==receipt.Id&&e.Revision==receipt.Revision;
+@@ -145,3 +128,0 @@
+-                if(!ownOrigin&&(record.Joined==null||!EventAllowed(record.Joined))) {
+-                    facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;
+-                }
+@@ -162,6 +143,3 @@
+-            bool identities=key=="reinforcement.event.command_id";
+-            var events=record.Events.Where(e=>EventAllowed(e)&&(!identities||s.Receipts.Any(x=>x.Principal==authority.Principal
+-                &&x.Id==e.CommandId&&x.Revision==e.Revision))).ToArray();
+-            if(events.Length==0) {facts.Add(Absent(identities?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable));return true;}
+-            for(int i=0;i<events.Length;i++) {
+-                var e=events[i];
++            if(record.Events.Count==0) {facts.Add(Absent());return true;}
++            for(int i=0;i<record.Events.Count;i++) {
++                var e=record.Events[i];
+@@ -168,0 +147 @@
++                if(key=="reinforcement.event.command_id"&&cause==null) {facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));continue;}
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedTravelFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedTravelFactCases.cs
+@@ -68,19 +67,0 @@
+-                // Detached permission probes only; these do not establish a new reachable host origin.
+-                var detached=State();var startReceipt=detached.Receipts.Single(x=>x.Id==start.Id);
+-                startReceipt.Principal="TEST_ONLY.foreign-traveler";
+-                var grant=TestOnlySharedWorldPolicy.Host();
+-                var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-                var definitions=(System.Collections.IDictionary)typeof(ConnectedExpeditionSession).GetField("TacticalFactDefinitionsV1",flags).GetValue(null);
+-                ExpeditionFactV1 Probe(string key) {
+-                    var facts=new List<ExpeditionFactV1>();
+-                    typeof(ConnectedExpeditionSession).GetMethod("ProjectTravelFactV1",flags).Invoke(null,
+-                        new object[]{facts,definitions[key],detached,suspend,grant,grant,detached.Receipts.Single(x=>x.Id==suspend.Id),false,true});
+-                    return facts.Single();
+-                }
+-                Require(Probe("travel.edge.started_revision.current").Value.Integer==edge.StartedRevision
+-                    &&Probe("travel.edge.running.current").Value.Boolean==false
+-                    &&Probe("travel.edge.started_revision.current").Causes.Count==0,
+-                    "Exact own control did not authorize extension or leaked the foreign start cause.");
+-                detached.Receipts.Single(x=>x.Id==suspend.Id).Principal="TEST_ONLY.foreign-traveler";
+-                Require(Probe("travel.edge.running.current").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                    "Foreign start and control acquired private extension values.");
+@@ -96,2 +76,0 @@
+-                        &&OperatorFact(terminal,"travel.edge.started_revision.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(terminal,"travel.edge.running.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+@@ -127 +106 @@
+-                var session=StartVialScenario(NewWorkControlExpedition());
++                var session=StartVialScenario(NewClericExpedition());
+@@ -129,6 +108 @@
+-                var walk=new Command("travel-facts-off-calendar",ally,CastingSimulation(session).Capture().Revision,CommandKind.BeginWorldStep,"walk",x:-1);
+-                Require(session.Submit(ExpeditionSeat.Player,walk).Response==ExpeditionResponse.Committed,"Off-calendar walk failed.");
+-                var ordinary=ReadTravelFacts(session,walk);
+-                Require(OperatorFact(ordinary,"travel.edge.personal_start.current").Value.Boolean==false
+-                    &&OperatorFact(ordinary,"activity.calendar_id.current").Value.Identity!=null,
+-                    "Own off-calendar traversal acquired a tactical calendar or lost its activity ledger.");
++                ClericCommit(session,ally,CommandKind.BeginWorldStep,"walk",-1);
+@@ -153 +127 @@
+-                var restored=NewWorkControlExpedition();restored.Restore(path);
++                var restored=NewClericExpedition();restored.Restore(path);
+@@ -173 +147 @@
+-                        bool own=after.Receipts.Any(x=>x.Principal==TestOnlySharedWorldPolicy.Host().Principal&&x.Id==e.CommandId&&x.Revision==e.Revision);
++                        bool own=after.Receipts.Any(x=>x.Principal==ConnectedExpeditionSession.PlayerPrincipal&&x.Id==e.CommandId&&x.Revision==e.Revision);
+@@ -179,22 +152,0 @@
+-                // Detached receipt-ownership controls; no claim these substitutions are reachable saves.
+-                var detached=CastingSimulation(session).Capture();var recordForProbe=detached.Reinforcement;
+-                var grant=TestOnlySharedWorldPolicy.Host();var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-                var definitions=(System.Collections.IDictionary)typeof(ConnectedExpeditionSession).GetField("TacticalFactDefinitionsV1",flags).GetValue(null);
+-                ExpeditionFactV1[] Probe(string key,Command query) {
+-                    var facts=new List<ExpeditionFactV1>();
+-                    typeof(ConnectedExpeditionSession).GetMethod("ProjectTravelFactV1",flags).Invoke(null,
+-                        new object[]{facts,definitions[key],detached,query,grant,grant,detached.Receipts.Single(x=>x.Id==query.Id),false,true});
+-                    return facts.ToArray();
+-                }
+-                // Keep original and Resume owned, but make intervening Pause foreign.
+-                detached.Receipts.Single(x=>x.Id==pause.Id).Principal="TEST_ONLY.foreign-control";
+-                var ids=Probe("reinforcement.event.command_id",begin);
+-                Require(ids.All(x=>x.Value!=null&&x.Value.Identity!=pause.Id)
+-                    &&ids.Select(x=>x.Instance.PublicOrdinal).SequenceEqual(Enumerable.Range(0,ids.Length)),
+-                    "Foreign event identity created a placeholder count or a public ordinal gap.");
+-                detached.Receipts.Single(x=>x.Id==begin.Id).Principal="TEST_ONLY.foreign-start";
+-                var visible=Probe("reinforcement.event.kind",resume);
+-                Require(visible.Length==1&&visible[0].Value.Code==nameof(ReinforcementEventKind.Resumed)
+-                    &&visible[0].Instance.PublicOrdinal==0
+-                    &&Probe("reinforcement.carried.action_spent",resume).Single().Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                    "Own control inherited foreign origin history or unrelated admission resources.");

@@ -155,6 +155,41 @@ namespace Decennium.Foundation.Laboratory
                 { "opportunity.response.taken",new ExpeditionFactDefinitionV1("opportunity.response.taken",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F072
                 { "opportunity.response.knockout_instruction",new ExpeditionFactDefinitionV1("opportunity.response.knockout_instruction",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.ResolvingCommit,codeFamily:"Decennium.Foundation.AttackKnockoutMode") }, // TO-F073
                 { "opportunity.response.press_instruction",new ExpeditionFactDefinitionV1("opportunity.response.press_instruction",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.ResolvingCommit,codeFamily:"Decennium.Foundation.PressHitInstruction") }, // TO-F074
+                { "travel.edge.started_revision.current",new ExpeditionFactDefinitionV1("travel.edge.started_revision.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F148
+                { "travel.edge.from.x.current",new ExpeditionFactDefinitionV1("travel.edge.from.x.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F149
+                { "travel.edge.from.y.current",new ExpeditionFactDefinitionV1("travel.edge.from.y.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F150
+                { "travel.edge.to.x.current",new ExpeditionFactDefinitionV1("travel.edge.to.x.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F151
+                { "travel.edge.to.y.current",new ExpeditionFactDefinitionV1("travel.edge.to.y.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F152
+                { "travel.edge.distance_feet.current",new ExpeditionFactDefinitionV1("travel.edge.distance_feet.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentContinuation,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F153
+                { "travel.edge.running.current",new ExpeditionFactDefinitionV1("travel.edge.running.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F154
+                { "travel.edge.status.current",new ExpeditionFactDefinitionV1("travel.edge.status.current",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentContinuation,codeFamily:"Decennium.Foundation.WorldTraversalStatus") }, // TO-F155
+                { "travel.edge.exact.x.current",new ExpeditionFactDefinitionV1("travel.edge.exact.x.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentContinuation,quantityDimension:ExpeditionQuantityDimensionV1.GridCoordinate) }, // TO-F156
+                { "travel.edge.exact.y.current",new ExpeditionFactDefinitionV1("travel.edge.exact.y.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentContinuation,quantityDimension:ExpeditionQuantityDimensionV1.GridCoordinate) }, // TO-F157
+                { "travel.edge.remaining_feet.current",new ExpeditionFactDefinitionV1("travel.edge.remaining_feet.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentContinuation,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F158
+                { "travel.edge.calendar_id.current",new ExpeditionFactDefinitionV1("travel.edge.calendar_id.current",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F159
+                { "travel.edge.interval_index.current",new ExpeditionFactDefinitionV1("travel.edge.interval_index.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F160
+                { "travel.edge.personal_start.current",new ExpeditionFactDefinitionV1("travel.edge.personal_start.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F161
+                { "travel.edge.movement_spent.current",new ExpeditionFactDefinitionV1("travel.edge.movement_spent.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentContinuation,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F162
+                { "travel.edge.movement_remaining.current",new ExpeditionFactDefinitionV1("travel.edge.movement_remaining.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentContinuation,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F163
+                { "travel.edge_present.before",new ExpeditionFactDefinitionV1("travel.edge_present.before",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F164
+                { "travel.edge_present.after",new ExpeditionFactDefinitionV1("travel.edge_present.after",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F165
+                { "travel.edge_present.current",new ExpeditionFactDefinitionV1("travel.edge_present.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F166
+                { "travel.edge.after_attempt.started_revision",new ExpeditionFactDefinitionV1("travel.edge.after_attempt.started_revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F167
+                { "travel.edge.after_attempt.distance_feet",new ExpeditionFactDefinitionV1("travel.edge.after_attempt.distance_feet",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.AttemptInterval,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F168
+                { "travel.edge.after_attempt.status",new ExpeditionFactDefinitionV1("travel.edge.after_attempt.status",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.AttemptInterval,codeFamily:"Decennium.Foundation.WorldTraversalStatus") }, // TO-F169
+                { "travel.edge.terminal_historical",new ExpeditionFactDefinitionV1("travel.edge.terminal_historical",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.ResolvingCommit,availableValueAllowed:false) }, // TO-F170
+                { "travel.edge.completed.actual",new ExpeditionFactDefinitionV1("travel.edge.completed.actual",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F171
+                { "reinforcement.event.kind",new ExpeditionFactDefinitionV1("reinforcement.event.kind",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.ResolvingCommit,codeFamily:"Decennium.Foundation.ReinforcementEventKind") }, // TO-F179
+                { "reinforcement.event.revision",new ExpeditionFactDefinitionV1("reinforcement.event.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.ResolvingCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F180
+                { "reinforcement.event.at",new ExpeditionFactDefinitionV1("reinforcement.event.at",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F181
+                { "reinforcement.event.distance_feet",new ExpeditionFactDefinitionV1("reinforcement.event.distance_feet",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.ResolvingCommit,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F182
+                { "reinforcement.event.command_id",new ExpeditionFactDefinitionV1("reinforcement.event.command_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F183
+                { "reinforcement.pending.current",new ExpeditionFactDefinitionV1("reinforcement.pending.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F184
+                { "reinforcement.carried.movement_spent",new ExpeditionFactDefinitionV1("reinforcement.carried.movement_spent",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.ResolvingCommit,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F185
+                { "reinforcement.carried.action_spent",new ExpeditionFactDefinitionV1("reinforcement.carried.action_spent",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F186
+                { "reinforcement.carried.dash_paid",new ExpeditionFactDefinitionV1("reinforcement.carried.dash_paid",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F187
+                { "reinforcement.carried.reaction_available",new ExpeditionFactDefinitionV1("reinforcement.carried.reaction_available",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F188
+                { "reinforcement.carried.bonus_action_available",new ExpeditionFactDefinitionV1("reinforcement.carried.bonus_action_available",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F189
             };
         private static readonly string[] SelectCombatStanceFactKeysV1 = {
             "clock.before",
@@ -953,11 +988,292 @@ namespace Decennium.Foundation.Laboratory
             "press.offer.status.current",
             "press.arming.expiry_historical",
         };
+        private static readonly string[] BeginWorldStepFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "travel.edge.started_revision.current",
+            "travel.edge.from.x.current",
+            "travel.edge.from.y.current",
+            "travel.edge.to.x.current",
+            "travel.edge.to.y.current",
+            "travel.edge.distance_feet.current",
+            "travel.edge.running.current",
+            "travel.edge.status.current",
+            "travel.edge.exact.x.current",
+            "travel.edge.exact.y.current",
+            "travel.edge.remaining_feet.current",
+            "travel.edge.calendar_id.current",
+            "travel.edge.interval_index.current",
+            "travel.edge.personal_start.current",
+            "travel.edge.movement_spent.current",
+            "travel.edge.movement_remaining.current",
+            "travel.edge_present.before",
+            "travel.edge_present.after",
+            "travel.edge_present.current",
+            "travel.edge.after_attempt.started_revision",
+            "travel.edge.after_attempt.distance_feet",
+            "travel.edge.after_attempt.status",
+            "travel.edge.terminal_historical",
+            "travel.edge.completed.actual",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "activity.calendar_id.current",
+            "activity.interval_index.current",
+            "activity.action.current",
+            "activity.movement_spent.current",
+            "activity.dash_paid.current",
+            "activity.action.command_id.current",
+            "activity.action.revision.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "dash.lock.applied_revision.current",
+            "dash.lock.applied_at.current",
+            "dash.lock.deadline.current",
+        };
+        private static readonly string[] SuspendWorldStepFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "travel.edge.started_revision.current",
+            "travel.edge.from.x.current",
+            "travel.edge.from.y.current",
+            "travel.edge.to.x.current",
+            "travel.edge.to.y.current",
+            "travel.edge.distance_feet.current",
+            "travel.edge.running.current",
+            "travel.edge.status.current",
+            "travel.edge.exact.x.current",
+            "travel.edge.exact.y.current",
+            "travel.edge.remaining_feet.current",
+            "travel.edge.calendar_id.current",
+            "travel.edge.interval_index.current",
+            "travel.edge.personal_start.current",
+            "travel.edge.movement_spent.current",
+            "travel.edge.movement_remaining.current",
+            "travel.edge_present.before",
+            "travel.edge_present.after",
+            "travel.edge_present.current",
+            "travel.edge.after_attempt.started_revision",
+            "travel.edge.after_attempt.distance_feet",
+            "travel.edge.after_attempt.status",
+            "travel.edge.terminal_historical",
+            "travel.edge.completed.actual",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "activity.calendar_id.current",
+            "activity.interval_index.current",
+            "activity.action.current",
+            "activity.movement_spent.current",
+            "activity.dash_paid.current",
+            "activity.action.command_id.current",
+            "activity.action.revision.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "reinforcement.event.kind",
+            "reinforcement.event.revision",
+            "reinforcement.event.at",
+            "reinforcement.event.distance_feet",
+            "reinforcement.event.command_id",
+            "reinforcement.pending.current",
+        };
+        private static readonly string[] ResumeWorldStepFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "travel.edge.started_revision.current",
+            "travel.edge.from.x.current",
+            "travel.edge.from.y.current",
+            "travel.edge.to.x.current",
+            "travel.edge.to.y.current",
+            "travel.edge.distance_feet.current",
+            "travel.edge.running.current",
+            "travel.edge.status.current",
+            "travel.edge.exact.x.current",
+            "travel.edge.exact.y.current",
+            "travel.edge.remaining_feet.current",
+            "travel.edge.calendar_id.current",
+            "travel.edge.interval_index.current",
+            "travel.edge.personal_start.current",
+            "travel.edge.movement_spent.current",
+            "travel.edge.movement_remaining.current",
+            "travel.edge_present.before",
+            "travel.edge_present.after",
+            "travel.edge_present.current",
+            "travel.edge.after_attempt.started_revision",
+            "travel.edge.after_attempt.distance_feet",
+            "travel.edge.after_attempt.status",
+            "travel.edge.terminal_historical",
+            "travel.edge.completed.actual",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "activity.calendar_id.current",
+            "activity.interval_index.current",
+            "activity.action.current",
+            "activity.movement_spent.current",
+            "activity.dash_paid.current",
+            "activity.action.command_id.current",
+            "activity.action.revision.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "dash.lock.applied_revision.current",
+            "dash.lock.applied_at.current",
+            "dash.lock.deadline.current",
+            "reinforcement.event.kind",
+            "reinforcement.event.revision",
+            "reinforcement.event.at",
+            "reinforcement.event.distance_feet",
+            "reinforcement.event.command_id",
+            "reinforcement.pending.current",
+        };
+        private static readonly string[] BeginReinforcementApproachFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "travel.edge.started_revision.current",
+            "travel.edge.from.x.current",
+            "travel.edge.from.y.current",
+            "travel.edge.to.x.current",
+            "travel.edge.to.y.current",
+            "travel.edge.distance_feet.current",
+            "travel.edge.running.current",
+            "travel.edge.status.current",
+            "travel.edge.exact.x.current",
+            "travel.edge.exact.y.current",
+            "travel.edge.remaining_feet.current",
+            "travel.edge.calendar_id.current",
+            "travel.edge.interval_index.current",
+            "travel.edge.personal_start.current",
+            "travel.edge.movement_spent.current",
+            "travel.edge.movement_remaining.current",
+            "travel.edge_present.before",
+            "travel.edge_present.after",
+            "travel.edge_present.current",
+            "travel.edge.after_attempt.started_revision",
+            "travel.edge.after_attempt.distance_feet",
+            "travel.edge.after_attempt.status",
+            "travel.edge.terminal_historical",
+            "travel.edge.completed.actual",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "activity.calendar_id.current",
+            "activity.interval_index.current",
+            "activity.action.current",
+            "activity.movement_spent.current",
+            "activity.dash_paid.current",
+            "activity.action.command_id.current",
+            "activity.action.revision.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "reinforcement.event.kind",
+            "reinforcement.event.revision",
+            "reinforcement.event.at",
+            "reinforcement.event.distance_feet",
+            "reinforcement.event.command_id",
+            "reinforcement.pending.current",
+            "reinforcement.carried.movement_spent",
+            "reinforcement.carried.action_spent",
+            "reinforcement.carried.dash_paid",
+            "reinforcement.carried.reaction_available",
+            "reinforcement.carried.bonus_action_available",
+        };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind);
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind);
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.SelectCombatStance?SelectCombatStanceFactKeysV1
+            =>kind==CommandKind.BeginWorldStep?BeginWorldStepFactKeysV1
+                :kind==CommandKind.SuspendWorldStep?SuspendWorldStepFactKeysV1
+                :kind==CommandKind.ResumeWorldStep?ResumeWorldStepFactKeysV1
+                :kind==CommandKind.BeginReinforcementApproach?BeginReinforcementApproachFactKeysV1
+                :kind==CommandKind.SelectCombatStance?SelectCombatStanceFactKeysV1
                 :kind==CommandKind.EncounterDash?EncounterDashFactKeysV1
                 :kind==CommandKind.EndRegularTurn?EndRegularTurnFactKeysV1
                 :kind==CommandKind.TearExposedSeal?TearExposedSealFactKeysV1
@@ -1019,7 +1335,8 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(ResponseFactsKindV1(command.Kind))obligations=command.Kind==CommandKind.RespondSanctuary?SanctuaryResponseObligationsV1:OpportunityResponseObligationsV1;
+                    if(TravelFactsKindV1(command.Kind))obligations=TravelObligationsV1(current,command,observationGrant,commandGrant,receipt,ledgerAllowed);
+                    else if(ResponseFactsKindV1(command.Kind))obligations=command.Kind==CommandKind.RespondSanctuary?SanctuaryResponseObligationsV1:OpportunityResponseObligationsV1;
                     else if(MovementFactsKindV1(command.Kind)||command.Kind==CommandKind.ResolveKnockout)obligations=MovementObligationsV1;
                     else if(DirectAttackFactsKindV1(command.Kind))obligations=AttackObligationsV1;
                     else if(command.Kind==CommandKind.EndRegularTurn)obligations=TurnBoundaryObligationsV1;
@@ -1051,6 +1368,7 @@ namespace Decennium.Foundation.Laboratory
                 ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,bool causal=false)
                     =>new ExpeditionFactV1(definition,availability,value,causes:causal?new[]{new ExpeditionFactCauseV1(receipt.Id,receipt.Revision)}:null);
                 try {
+                    if(ProjectTravelFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict,ledgerAllowed))continue;
                     if(ProjectResponseFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectKnockoutFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectMovementFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;

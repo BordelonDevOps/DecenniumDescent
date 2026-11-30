@@ -1,0 +1,50 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTravelFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTravelFactsV1.cs
+@@ -162,4 +162,2 @@
+-            bool identities=key=="reinforcement.event.command_id";
+-            var events=record.Events.Where(e=>EventAllowed(e)&&(!identities||s.Receipts.Any(x=>x.Principal==authority.Principal
+-                &&x.Id==e.CommandId&&x.Revision==e.Revision))).ToArray();
+-            if(events.Length==0) {facts.Add(Absent(identities?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable));return true;}
++            var events=record.Events.Where(EventAllowed).ToArray();
++            if(events.Length==0) {facts.Add(Absent());return true;}
+@@ -168,0 +167 @@
++                if(key=="reinforcement.event.command_id"&&cause==null) {facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));continue;}
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedTravelFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedTravelFactCases.cs
+@@ -127 +127 @@
+-                var session=StartVialScenario(NewWorkControlExpedition());
++                var session=StartVialScenario(NewClericExpedition());
+@@ -129,6 +129 @@
+-                var walk=new Command("travel-facts-off-calendar",ally,CastingSimulation(session).Capture().Revision,CommandKind.BeginWorldStep,"walk",x:-1);
+-                Require(session.Submit(ExpeditionSeat.Player,walk).Response==ExpeditionResponse.Committed,"Off-calendar walk failed.");
+-                var ordinary=ReadTravelFacts(session,walk);
+-                Require(OperatorFact(ordinary,"travel.edge.personal_start.current").Value.Boolean==false
+-                    &&OperatorFact(ordinary,"activity.calendar_id.current").Value.Identity!=null,
+-                    "Own off-calendar traversal acquired a tactical calendar or lost its activity ledger.");
++                ClericCommit(session,ally,CommandKind.BeginWorldStep,"walk",-1);
+@@ -153 +148 @@
+-                var restored=NewWorkControlExpedition();restored.Restore(path);
++                var restored=NewClericExpedition();restored.Restore(path);
+@@ -179,22 +173,0 @@
+-                // Detached receipt-ownership controls; no claim these substitutions are reachable saves.
+-                var detached=CastingSimulation(session).Capture();var recordForProbe=detached.Reinforcement;
+-                var grant=TestOnlySharedWorldPolicy.Host();var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-                var definitions=(System.Collections.IDictionary)typeof(ConnectedExpeditionSession).GetField("TacticalFactDefinitionsV1",flags).GetValue(null);
+-                ExpeditionFactV1[] Probe(string key,Command query) {
+-                    var facts=new List<ExpeditionFactV1>();
+-                    typeof(ConnectedExpeditionSession).GetMethod("ProjectTravelFactV1",flags).Invoke(null,
+-                        new object[]{facts,definitions[key],detached,query,grant,grant,detached.Receipts.Single(x=>x.Id==query.Id),false,true});
+-                    return facts.ToArray();
+-                }
+-                // Keep original and Resume owned, but make intervening Pause foreign.
+-                detached.Receipts.Single(x=>x.Id==pause.Id).Principal="TEST_ONLY.foreign-control";
+-                var ids=Probe("reinforcement.event.command_id",begin);
+-                Require(ids.All(x=>x.Value!=null&&x.Value.Identity!=pause.Id)
+-                    &&ids.Select(x=>x.Instance.PublicOrdinal).SequenceEqual(Enumerable.Range(0,ids.Length)),
+-                    "Foreign event identity created a placeholder count or a public ordinal gap.");
+-                detached.Receipts.Single(x=>x.Id==begin.Id).Principal="TEST_ONLY.foreign-start";
+-                var visible=Probe("reinforcement.event.kind",resume);
+-                Require(visible.Length==1&&visible[0].Value.Code==nameof(ReinforcementEventKind.Resumed)
+-                    &&visible[0].Instance.PublicOrdinal==0
+-                    &&Probe("reinforcement.carried.action_spent",resume).Single().Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                    "Own control inherited foreign origin history or unrelated admission resources.");

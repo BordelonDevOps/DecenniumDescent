@@ -1,0 +1,4264 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F148",
+      "key": "travel.edge.started_revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F149",
+      "key": "travel.edge.from.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F150",
+      "key": "travel.edge.from.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F151",
+      "key": "travel.edge.to.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F152",
+      "key": "travel.edge.to.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F153",
+      "key": "travel.edge.distance_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F154",
+      "key": "travel.edge.running.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F155",
+      "key": "travel.edge.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F156",
+      "key": "travel.edge.exact.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F157",
+      "key": "travel.edge.exact.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F158",
+      "key": "travel.edge.remaining_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F159",
+      "key": "travel.edge.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F160",
+      "key": "travel.edge.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F161",
+      "key": "travel.edge.personal_start.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F162",
+      "key": "travel.edge.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F163",
+      "key": "travel.edge.movement_remaining.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F164",
+      "key": "travel.edge_present.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F165",
+      "key": "travel.edge_present.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F166",
+      "key": "travel.edge_present.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F167",
+      "key": "travel.edge.after_attempt.started_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F168",
+      "key": "travel.edge.after_attempt.distance_feet",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F169",
+      "key": "travel.edge.after_attempt.status",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F170",
+      "key": "travel.edge.terminal_historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F171",
+      "key": "travel.edge.completed.actual",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "Computed System.Boolean from exact real committed event binding, never private count",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F172",
+      "key": "activity.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F173",
+      "key": "activity.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F174",
+      "key": "activity.action.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldActionCommitment",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldActionCommitment",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F175",
+      "key": "activity.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F176",
+      "key": "activity.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F177",
+      "key": "activity.action.command_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F178",
+      "key": "activity.action.revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F250",
+      "key": "dash.lock.applied_revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F251",
+      "key": "dash.lock.applied_at.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginWorldStep",
+      "definition": "TO-F252",
+      "key": "dash.lock.deadline.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F148",
+      "key": "travel.edge.started_revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F149",
+      "key": "travel.edge.from.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F150",
+      "key": "travel.edge.from.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F151",
+      "key": "travel.edge.to.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F152",
+      "key": "travel.edge.to.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F153",
+      "key": "travel.edge.distance_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F154",
+      "key": "travel.edge.running.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F155",
+      "key": "travel.edge.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F156",
+      "key": "travel.edge.exact.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F157",
+      "key": "travel.edge.exact.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F158",
+      "key": "travel.edge.remaining_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F159",
+      "key": "travel.edge.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F160",
+      "key": "travel.edge.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F161",
+      "key": "travel.edge.personal_start.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F162",
+      "key": "travel.edge.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F163",
+      "key": "travel.edge.movement_remaining.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F164",
+      "key": "travel.edge_present.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F165",
+      "key": "travel.edge_present.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F166",
+      "key": "travel.edge_present.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F167",
+      "key": "travel.edge.after_attempt.started_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F168",
+      "key": "travel.edge.after_attempt.distance_feet",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F169",
+      "key": "travel.edge.after_attempt.status",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F170",
+      "key": "travel.edge.terminal_historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F171",
+      "key": "travel.edge.completed.actual",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "Computed System.Boolean from exact real committed event binding, never private count",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F172",
+      "key": "activity.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F173",
+      "key": "activity.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F174",
+      "key": "activity.action.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldActionCommitment",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldActionCommitment",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F175",
+      "key": "activity.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F176",
+      "key": "activity.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F177",
+      "key": "activity.action.command_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F178",
+      "key": "activity.action.revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F179",
+      "key": "reinforcement.event.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ReinforcementEventKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ReinforcementEventKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F180",
+      "key": "reinforcement.event.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F181",
+      "key": "reinforcement.event.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F182",
+      "key": "reinforcement.event.distance_feet",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F183",
+      "key": "reinforcement.event.command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "SuspendWorldStep",
+      "definition": "TO-F184",
+      "key": "reinforcement.pending.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F148",
+      "key": "travel.edge.started_revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F149",
+      "key": "travel.edge.from.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F150",
+      "key": "travel.edge.from.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F151",
+      "key": "travel.edge.to.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F152",
+      "key": "travel.edge.to.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F153",
+      "key": "travel.edge.distance_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F154",
+      "key": "travel.edge.running.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F155",
+      "key": "travel.edge.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F156",
+      "key": "travel.edge.exact.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F157",
+      "key": "travel.edge.exact.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F158",
+      "key": "travel.edge.remaining_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F159",
+      "key": "travel.edge.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F160",
+      "key": "travel.edge.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F161",
+      "key": "travel.edge.personal_start.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F162",
+      "key": "travel.edge.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F163",
+      "key": "travel.edge.movement_remaining.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F164",
+      "key": "travel.edge_present.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F165",
+      "key": "travel.edge_present.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F166",
+      "key": "travel.edge_present.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F167",
+      "key": "travel.edge.after_attempt.started_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F168",
+      "key": "travel.edge.after_attempt.distance_feet",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F169",
+      "key": "travel.edge.after_attempt.status",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F170",
+      "key": "travel.edge.terminal_historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F171",
+      "key": "travel.edge.completed.actual",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "Computed System.Boolean from exact real committed event binding, never private count",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F172",
+      "key": "activity.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F173",
+      "key": "activity.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F174",
+      "key": "activity.action.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldActionCommitment",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldActionCommitment",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F175",
+      "key": "activity.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F176",
+      "key": "activity.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F177",
+      "key": "activity.action.command_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F178",
+      "key": "activity.action.revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F250",
+      "key": "dash.lock.applied_revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F251",
+      "key": "dash.lock.applied_at.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F252",
+      "key": "dash.lock.deadline.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F179",
+      "key": "reinforcement.event.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ReinforcementEventKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ReinforcementEventKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F180",
+      "key": "reinforcement.event.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F181",
+      "key": "reinforcement.event.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F182",
+      "key": "reinforcement.event.distance_feet",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F183",
+      "key": "reinforcement.event.command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResumeWorldStep",
+      "definition": "TO-F184",
+      "key": "reinforcement.pending.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F148",
+      "key": "travel.edge.started_revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F149",
+      "key": "travel.edge.from.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F150",
+      "key": "travel.edge.from.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F151",
+      "key": "travel.edge.to.x.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F152",
+      "key": "travel.edge.to.y.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F153",
+      "key": "travel.edge.distance_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F154",
+      "key": "travel.edge.running.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F155",
+      "key": "travel.edge.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F156",
+      "key": "travel.edge.exact.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F157",
+      "key": "travel.edge.exact.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F158",
+      "key": "travel.edge.remaining_feet.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F159",
+      "key": "travel.edge.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F160",
+      "key": "travel.edge.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F161",
+      "key": "travel.edge.personal_start.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F162",
+      "key": "travel.edge.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F163",
+      "key": "travel.edge.movement_remaining.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F164",
+      "key": "travel.edge_present.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F165",
+      "key": "travel.edge_present.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F166",
+      "key": "travel.edge_present.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F167",
+      "key": "travel.edge.after_attempt.started_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F168",
+      "key": "travel.edge.after_attempt.distance_feet",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F169",
+      "key": "travel.edge.after_attempt.status",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldTraversalStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldTraversalStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F170",
+      "key": "travel.edge.terminal_historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F171",
+      "key": "travel.edge.completed.actual",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "Computed System.Boolean from exact real committed event binding, never private count",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F172",
+      "key": "activity.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F173",
+      "key": "activity.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F174",
+      "key": "activity.action.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldActionCommitment",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldActionCommitment",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F175",
+      "key": "activity.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F176",
+      "key": "activity.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F177",
+      "key": "activity.action.command_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F178",
+      "key": "activity.action.revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F179",
+      "key": "reinforcement.event.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ReinforcementEventKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ReinforcementEventKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F180",
+      "key": "reinforcement.event.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F181",
+      "key": "reinforcement.event.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F182",
+      "key": "reinforcement.event.distance_feet",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F183",
+      "key": "reinforcement.event.command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F184",
+      "key": "reinforcement.pending.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F185",
+      "key": "reinforcement.carried.movement_spent",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F186",
+      "key": "reinforcement.carried.action_spent",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F187",
+      "key": "reinforcement.carried.dash_paid",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F188",
+      "key": "reinforcement.carried.reaction_available",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginReinforcementApproach",
+      "definition": "TO-F189",
+      "key": "reinforcement.carried.bonus_action_available",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    }
+  ]
+}

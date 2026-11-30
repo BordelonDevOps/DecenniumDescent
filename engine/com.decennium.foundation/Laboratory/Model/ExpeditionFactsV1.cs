@@ -110,6 +110,16 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(SanctuaryAdmissionStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(SanctuaryAdmissionStatus).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfTraversalStatus(WorldTraversalStatus value)
+        {
+            if(!Enum.IsDefined(typeof(WorldTraversalStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(WorldTraversalStatus).FullName,code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfReinforcementEvent(ReinforcementEventKind value)
+        {
+            if(!Enum.IsDefined(typeof(ReinforcementEventKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ReinforcementEventKind).FullName,code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfMoveKind(TacticalMoveKind value)
         {
             if(!Enum.IsDefined(typeof(TacticalMoveKind),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -173,7 +183,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1
@@ -238,9 +248,9 @@ namespace Decennium.Foundation.Laboratory
     }
 
     public enum ExpeditionObligationConditionV1
-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture }
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival }
     public enum ExpeditionObligationConsequenceV1
-    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow }
+    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks }
 
     /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
     public sealed class ExpeditionConditionalObligationV1
