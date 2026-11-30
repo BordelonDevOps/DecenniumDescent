@@ -21,6 +21,86 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_operator_assessment_explore_combat_close_restore_and_retry",()=> {
+                var live=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
+                var initial=CastingSimulation(live);var genesis=Bytes(initial);
+                var clock=new Command("operator-clock",hero,0,CommandKind.AdvanceClock,x:1,y:2);
+                Require(live.AssessCommandV1(ExpeditionSeat.Player,clock,0).Disposition==ExpeditionAssessmentDispositionV1.Unavailable,
+                    "Player assessment acquired an operator route.");
+                live.SetSeatEnabled(ExpeditionSeat.Player,false);
+                Require(live.AssessSessionCommandV1(clock,0).Admissible,"Player revocation incorrectly revoked the independent operator.");
+                live.SetSeatEnabled(ExpeditionSeat.Player,true);
+                Require(live.AssessSessionCommandV1(null,99).Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized
+                    &&live.AssessSessionCommandV1(new Command("operator-other",ConnectedExpeditionSession.Companion,0,
+                        CommandKind.AdvanceClock,x:1,y:1),99).Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized,
+                    "Operator actor admission lost precedence over observation.");
+                Require(live.AssessSessionCommandV1(new Command("operator-wrong-kind",hero,0,CommandKind.BeginWorldStep,"walk",x:1),99)
+                    .Diagnostic?.Code==ExpeditionConstraintCodeV1.OperationNotSelected,"Operator kind admission lost precedence.");
+                Require(live.AssessSessionCommandV1(new Command("operator-bad-payload",hero,0,CommandKind.AdvanceClock,
+                    inventory:new InventoryRequest(Q(1),"unexpected-destination")),99).Diagnostic?.Code==ExpeditionConstraintCodeV1.InvalidRequest,
+                    "Operator shape check did not precede observation.");
+                Require(live.AssessSessionCommandV1(clock,1).Disposition==ExpeditionAssessmentDispositionV1.StaleObservation
+                    &&live.AssessSessionCommandV1(new Command("operator-stale",hero,9,CommandKind.AdvanceClock,"bad-target",x:1,y:1),0)
+                        .Diagnostic?.Code==ExpeditionConstraintCodeV1.CommandRevisionStale,
+                    "Operator read fence or native command revision order changed.");
+                Require(genesis.SequenceEqual(Bytes(initial)),"Operator admission probes changed authoritative state.");
+                // Reuse the accepted public route; no detached combat arrangement.
+                var route=QualityWalkthrough().Take(15).ToArray();
+                foreach(var command in route) {
+                    var sim=CastingSimulation(live);var before=Bytes(sim);
+                    bool op=command.Kind==CommandKind.AdvanceClock||command.Kind==CommandKind.EndFixedEncounter;
+                    if(op) {
+                        for(int i=0;i<3;i++) {
+                            var read=live.AssessSessionCommandV1(command,command.ExpectedRevision);
+                            Require(read.Admissible&&read.InitialEligibility==true&&read.CommitFeasibility==null
+                                &&before.SequenceEqual(Bytes(sim)),"Operator read advanced time, closed combat or promised full feasibility.");
+                        }
+                        if(command.Kind==CommandKind.EndFixedEncounter) {
+                            string path=Path.Combine(directory,"operator-before-close.ddsave");live.Save(path);
+                            var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                            Require(restored.AssessSessionCommandV1(command,command.ExpectedRevision).Admissible
+                                &&restored.SubmitSessionCommand(command).Response==ExpeditionResponse.Committed,
+                                "Restored operator closure failed.");
+                            Require(live.SubmitSessionCommand(command).Response==ExpeditionResponse.Committed
+                                &&Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored))),"Operator closure diverged after restore.");
+                            var after=Bytes(sim);long revision=sim.Capture().Revision;
+                            var retry=live.AssessSessionCommandV1(command,revision);
+                            Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                                &&retry.MatchingReceiptRevision==revision&&retry.InitialEligibility==null&&retry.CommitFeasibility==null
+                                &&live.SubmitSessionCommand(command).Response==ExpeditionResponse.Duplicate
+                                &&after.SequenceEqual(Bytes(sim)),"Exact closure retry reapplied current encounter target gates or executed twice.");
+                            continue;
+                        }
+                    }
+                    var result=op?live.SubmitSessionCommand(command)
+                        :live.Submit(command.Actor==ConnectedExpeditionSession.FirstOpponent?ExpeditionSeat.FirstOpponent:ExpeditionSeat.Player,command);
+                    Require(result.Response==ExpeditionResponse.Committed,"Existing route failed: "+command.Id);
+                    if(sim.Capture().Revision==5) {
+                        var paused=new Command("operator-paused",hero,5,CommandKind.AdvanceClock,x:1,y:1);
+                        var read=live.AssessSessionCommandV1(paused,5);var bytes=Bytes(sim);
+                        Require(read.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+                            &&read.Diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&read.Diagnostic.Stage==null
+                            &&read.InitialEligibility==null&&read.CommitFeasibility==null,
+                            "Operator learned a pending-decision cause or failed to report truthful refusal.");
+                        Require(live.SubmitSessionCommand(paused).Response==ExpeditionResponse.Unavailable
+                            &&bytes.SequenceEqual(Bytes(sim)),"Paused clock executed or changed state.");
+                        var prior=route[1];
+                        Require(live.AssessSessionCommandV1(prior,5).Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted,
+                            "Clock retry reran fresh paused-clock eligibility.");
+                        var conflict=new Command(prior.Id,hero,prior.ExpectedRevision,CommandKind.AdvanceClock,x:3,y:1);
+                        Require(live.AssessSessionCommandV1(conflict,5).Diagnostic?.Code==ExpeditionConstraintCodeV1.CommandIdentityConflict,
+                            "Operator receipt conflict was not assessed under its principal.");
+                    }
+                }
+                var final=CastingSimulation(live).Capture();
+                Require(final.Revision==15&&!final.InventoryCombat,"Actual assessed closure did not leave combat.");
+                var continuation=new Command("operator-continue",hero,final.Revision,CommandKind.AdvanceClock,x:1,y:2);
+                Require(live.AssessSessionCommandV1(continuation,final.Revision).Admissible
+                    &&live.SubmitSessionCommand(continuation).Response==ExpeditionResponse.Committed,
+                    "Operator could not continue shared time after closure.");
+                Require(CastingSimulation(live).Capture().RuleClock==new RuleTime(checked(2*final.RuleClock.Numerator+final.RuleClock.Denominator),checked(2*final.RuleClock.Denominator)),
+                    "Continued operator time was not exact.");
+            });
             cases.Add("int05_public_opportunity_commit_prefix_keeps_initial_and_later_stages",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
                 for(int i=0;i<3;i++) {

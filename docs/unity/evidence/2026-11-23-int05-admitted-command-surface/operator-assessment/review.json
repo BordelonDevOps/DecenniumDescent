@@ -1,0 +1,419 @@
+{
+  "review": "INT05 operator assessment frozen candidate independent static review",
+  "reviewer": "audit_management",
+  "createdUtc": "2026-11-30T19:11:26.797282+00:00",
+  "baseline": "dee20f81edcfb34b2967bc0c3b7c06083e12b755",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "changedRuntime": [
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs"
+    ],
+    "changedTests": [
+      "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs"
+    ],
+    "staticOnly": true,
+    "runtimeEdits": false,
+    "testsExecutedByReviewer": false,
+    "compilationExecutedByReviewer": false,
+    "moduleAcceptanceClaimed": false,
+    "operations": [
+      "AdvanceClock",
+      "EndFixedEncounter"
+    ],
+    "excluded": "No additional seat grants, operator response commands, pre-roll extraction, Ready expansion, successor or Unity work."
+  },
+  "result": "No unresolved concrete static defect in final pinned candidate. Existing operator authority/target execution behavior is preserved and the separate assessment endpoint respects the operator disclosure boundary.",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "OPERATOR-TEST-COMPILE-01",
+      "foundBy": "Parent compiler; result metadata read by reviewer",
+      "cause": "New test expected-time assertion called CampGreens.Add, unavailable in headless test assembly (CS0117).",
+      "resolution": "Test now computes the exact expected half-second as (2*n+d)/(2*d) using checked arithmetic for this finite route. Runtime source unchanged.",
+      "failedRun": "engine/artifacts/admitted-command-surface/operator-assessment/run-20261130T190731901Z-f40cee12/results.json",
+      "failedTestsDiscovered": 0,
+      "failedPassed": 0,
+      "failedFailed": 0,
+      "actualExitFromParent": 1,
+      "classification": "Compilation failure; zero tests is not a pass."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "Execute-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "aea8c90629abf52863ca93d131870961441f68bfabf59ffbface0200097ca689",
+      "currentNormalizedSha256": "aea8c90629abf52863ca93d131870961441f68bfabf59ffbface0200097ca689"
+    },
+    {
+      "id": "ValidHostPayloadV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "3a00d53744f26e041f51fa2387707ffd4482e96865881c26a2c3591e99a770cc",
+      "currentNormalizedSha256": "3a00d53744f26e041f51fa2387707ffd4482e96865881c26a2c3591e99a770cc"
+    },
+    {
+      "id": "ExposedPayload-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "d96d3dd30d9c798a40017576d1120e363a0b39b065b3448fbcc7782e6b1669aa",
+      "currentNormalizedSha256": "d96d3dd30d9c798a40017576d1120e363a0b39b065b3448fbcc7782e6b1669aa"
+    },
+    {
+      "id": "AssessCommandV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e",
+      "currentNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e"
+    },
+    {
+      "id": "TryProjectAssessmentConstraintV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "f69ad92e95165340f64be40821f4ade6ed06bff0c917d0b5a8a95c1b33d290d0",
+      "currentNormalizedSha256": "f69ad92e95165340f64be40821f4ade6ed06bff0c917d0b5a8a95c1b33d290d0"
+    },
+    {
+      "id": "PublicAssessmentStageV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "d24df35fd0b16fe9c0d1b0a9d7e96fd3819447d8e848030973ac746df58d9ffa",
+      "currentNormalizedSha256": "d24df35fd0b16fe9c0d1b0a9d7e96fd3819447d8e848030973ac746df58d9ffa"
+    },
+    {
+      "id": "legacy-operator-submit-exact-two-kind-switch-extraction",
+      "matched": true,
+      "baselineNormalizedSha256": "9264f8dc1342d9eb7e6e30cd22cf11682c0e2cf4e59c8b31f867a50b7ecb9ef0",
+      "currentNormalizedSha256": "9264f8dc1342d9eb7e6e30cd22cf11682c0e2cf4e59c8b31f867a50b7ecb9ef0"
+    },
+    {
+      "id": "owning-Core-current-assessment-and-authority-order-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "f192774935bad5d806082c1e47f461e93a7fe34bd1eee66b41ff4b3a1e544028",
+      "currentNormalizedSha256": "f192774935bad5d806082c1e47f461e93a7fe34bd1eee66b41ff4b3a1e544028"
+    }
+  ],
+  "comparisonMethod": "Bounded normalized source method comparisons. Legacy SubmitSessionCommand comparison reconstructs its exact original two-case switch from the extracted helpers; helper branch meanings were independently inspected. Other comparison bodies are unchanged.",
+  "originReconciliation": {
+    "operatorDetailedWhitelistCount": 10,
+    "newDiagnosticBindingCount": 2,
+    "all12OriginalCoordinatesVerified": true,
+    "rows": [
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1313,
+        "nativeCode": "InvalidCommand",
+        "matched": true,
+        "originalLineText": "                || !Enum.IsDefined(typeof(CommandKind), command.Kind)) return \"InvalidCommand\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1320,
+        "nativeCode": "UnexpectedCombatPayload",
+        "matched": true,
+        "originalLineText": "            if(combatKind!=(command.Combat!=null)||command.Combat!=null&&command.Inventory!=null)return \"UnexpectedCombatPayload\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1327,
+        "nativeCode": "UnexpectedCommandPayload",
+        "matched": true,
+        "originalLineText": "                ||command.Advancement!=null&&(command.Inventory!=null||command.Combat!=null))return \"UnexpectedCommandPayload\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1328,
+        "nativeCode": "CommandFingerprintTooLong",
+        "matched": true,
+        "originalLineText": "            if(command.Fingerprint.Length>512)return \"CommandFingerprintTooLong\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1329,
+        "nativeCode": "UnexpectedConsecratePayload",
+        "matched": true,
+        "originalLineText": "            if((command.Kind==CommandKind.UseConsecrate)!=(command.GetConsecrateRequest()!=null))return \"UnexpectedConsecratePayload\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1422,
+        "nativeCode": "NotAuthorized",
+        "matched": true,
+        "originalLineText": "                return \"NotAuthorized\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1439,
+        "nativeCode": "NotAuthorized",
+        "matched": true,
+        "originalLineText": "            if(requestedMiningAssistant!=\"\"&&!authority.Controls(requestedMiningAssistant))return \"NotAuthorized\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1563,
+        "nativeCode": "CommandIdConflict",
+        "matched": true,
+        "originalLineText": "            if (previous != null) return previous.Fingerprint == command.Fingerprint ? null : \"CommandIdConflict\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "originalLine": 1564,
+        "nativeCode": "StaleRevision",
+        "matched": true,
+        "originalLineText": "            if (command.ExpectedRevision != state.Revision) return \"StaleRevision\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+        "originalLine": 62,
+        "nativeCode": "InvalidWorldAdvance",
+        "matched": true,
+        "originalLineText": "                ? \"InvalidWorldAdvance\" : null;"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+        "originalLine": 300,
+        "nativeCode": "TacticalDecisionClockPaused",
+        "matched": true,
+        "originalLineText": "            if(c.Kind==CommandKind.AdvanceClock)return \"TacticalDecisionClockPaused\";"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+        "originalLine": 49,
+        "nativeCode": "TacticalAttackAuditCapacityReached",
+        "matched": true,
+        "originalLineText": "                ? \"TacticalAttackAuditCapacityReached\" : null;"
+      }
+    ]
+  },
+  "authorityAndOrderingChecks": [
+    {
+      "id": "EXACT-GRANTS",
+      "details": "SessionCommandGrantV1 chooses only existing ClockGrant or CloseGrant. Both retain SessionPrincipal and Hero command control, with original clock/world permission and no inventory owners. Caller rejects null/non-Hero before helper; Hero unsupported kind remains Unavailable. No seat enablement is needed for trusted operator, and player assessment cannot acquire operator exposure."
+    },
+    {
+      "id": "TARGETS",
+      "details": "Fresh AdvanceClock requires empty target. Fresh EndFixedEncounter requires InventoryCombat and target equal current Encounter?.CurrentTurnId. Same helper is used by legacy Execute target callback; wrong/absent encounter remains false. No actual exit or time advancement occurs in assessment."
+    },
+    {
+      "id": "READ-ORDER",
+      "details": "Operator actor/grant selection, host shape, observation revision, principal-specific previous receipt and fresh command revision precede fresh target. Existing receipts bypass fresh target checks, then Core current authority precedes identity/conflict/retry recognition. Exact closure retry works after the encounter is closed; exact clock retry works after entering paused combat. No receipt from another principal is searched."
+    },
+    {
+      "id": "PURE-READ",
+      "details": "Session gate locks capture and native assessment call. Targets are scalar current checks, requiring no condition query outside Core. simulation.AssessCommandFactsV1 owns the read context, strict policy condition scope and prohibited-operation audit; current native initial reads and unknown feasibility are reused. No direct resolver, candidate mutation, clock, roll or validation is called by the new endpoint."
+    },
+    {
+      "id": "SAFE-DETAILS",
+      "details": "Whitelist matches exact source path, line and token. Core1313/1320/1327/1328/1329 inspect only request shape;1422 is actor/clock/world grant authority;1439 is command-supplied assistant control;1563/1564 are principal-bound receipt identity/revision. SharedLaterEncounter62 is positive rational clock payload shape. Full original compound predicates were inspected, not just the token line."
+    },
+    {
+      "id": "PROTECTED-ORIGINS",
+      "details": "All other explicitly registered native origins are projected as RequestUnavailable for this operator, irrespective of its Controls(Hero). Unmapped origins remain ProjectionUnavailable. Existing public DTO constructors clear stage and both eligibility fields for RequestUnavailable. No hidden count, participant, character, inventory or pending-choice identity is added."
+    },
+    {
+      "id": "CLOCK-PAUSE",
+      "details": "Exact SharedWorldCombatPolicy300 mapping is existing vocabulary entry474 with OWN_PENDING and RequestUnavailable fallback. SessionPrincipal owns no player choices per DETAILED_RESULT_CONTRACT25, so operator receives protected refusal. This origin cannot be reached via an admitted player AdvanceClock route because no such seat route exists."
+    },
+    {
+      "id": "SOLDIER-MAPPING",
+      "details": "Retained visible GPT text authorizes only SoldierTacticalFeatures49/TacticalAttackAuditCapacityReached -> protected RequestUnavailable; stage remains native call-path-specific and public stage/eligibility are hidden. No same-token ranged/other origin is automatically mapped. The mapping creates no reachable capacity witness and no full feasibility claim."
+    },
+    {
+      "id": "FUTURE-BOUNDARY",
+      "details": "Available assessment still has CommitFeasibility=null. AdvanceClock may later stop/settle events; EndFixedEncounter executes outgoing-slot events and rechecks exit. The read does not promise full requested time or actual encounter closure."
+    }
+  ],
+  "testSourceInspection": {
+    "case": "int05_operator_assessment_explore_combat_close_restore_and_retry",
+    "route": "First15 existing QualityWalkthrough commands provide real exploration, time, tactical combat and actual closure. No detached combat or altered history state.",
+    "checks": [
+      "Independent operator remains available when player seat disabled; player assessment cannot acquire operator route.",
+      "Actor and command-kind admission precede observation fence; host payload precedes observation; stale command revision precedes fresh target.",
+      "Repeated operator reads leave byte identity unchanged and feasibility unknown.",
+      "Closure save/restore, actual equivalent execution and exact retry after context changes; later rational time continuation.",
+      "Paused tactical clock yields neutral refusal with stage and both booleans withheld, actual execution remains unavailable with unchanged state.",
+      "Prior clock retry bypasses fresh paused context; changed same-ID command reports principal-bound identity conflict."
+    ],
+    "reviewerExecution": "None. Result metadata read only; actual exits and execution are parent-owned."
+  },
+  "parentOwnedEvidence": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-assessment/run-20261130T190731901Z-f40cee12/results.json",
+      "sha256": "72dc9dd519291f2560f2f744bf3c53ef45195eb10cce2542bcd32859eea43f50",
+      "observedMetadata": {
+        "status": "FAIL",
+        "testsDiscovered": 0,
+        "passed": 0,
+        "failed": 0,
+        "error": "Named C# compilation failed: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\com.decennium.foundation\\Tests\\EditMode\\AdmittedPublicAssessmentCases.cs(101,81): error CS0117: 'CampGreens' does not contain a definition for 'Add'"
+      },
+      "exitCodeParentReported": 1,
+      "reviewerExecuted": false
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-assessment/corrected/run-20261130T190901508Z-35fd538e/results.json",
+      "sha256": "733a6baa39d4fff00f4f380ec0521804aaf1bdc5220966eb9d60ec90fb91ada8",
+      "observedMetadata": {
+        "status": "PASS",
+        "testsDiscovered": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "exitCodeParentReported": 0,
+      "reviewerExecuted": false
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-assessment/focused/results.json",
+      "sha256": "31a25bb8e87bc798fe95f676e1f8abd49bb47c0f1bbd30a2d9c10cbf2a319745",
+      "observedMetadata": {
+        "status": "PASS"
+      },
+      "exitCodeParentReported": 0,
+      "reviewerExecuted": false,
+      "parentReportedCounts": {
+        "passed": 8,
+        "failed": 0,
+        "sameBuildAsCorrectedMain": true
+      }
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-assessment/corrected/static-20261130T190953297Z-3a3206c7/results.json",
+      "sha256": "0eb2ce8b4604330aba334ec1781e00cc1ba4dd17fc79d0fa775cc3dcad817d1a",
+      "observedMetadata": {
+        "status": "PASS"
+      },
+      "exitCodeParentReported": 0,
+      "reviewerExecuted": false
+    }
+  ],
+  "actualGptScope": {
+    "path": "engine/artifacts/admitted-command-surface/operator-assessment/gpt-source-resolution.json",
+    "chatUrl": "https://chatgpt.com/g/g-p-67f17555a8dc8191a2b5b81e6d8adc12-dungeon-crawler/c/6afc835f-7e18-83e9-abab-c586b2dcc107",
+    "date": "2026-11-30",
+    "responseId": "Not exposed by visible UI; none invented.",
+    "decision": "Exact protected origin only; actual text explicitly says no extraction/test review and no broader authority or acceptance."
+  },
+  "relatedSeparateReview": {
+    "path": "engine/artifacts/admitted-command-surface/reviews/attack-audit-capacity-reachability-review-01.json",
+    "role": "Independent source invariant explaining abandoned unnecessary pre-roll extraction. Not a test, reachable witness or operator implementation acceptance."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "baselineSha256": "27116e98106bae3c966c2ac05d077ca1fa78b9ace33863691147dae97e27ca0c",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "2a0e37b27f14ada39f07764fd0bfeb3fdc84ad8838c7e57b4038126096abe044",
+      "baselineSha256": "c0793ca0ebfc64faa4dac7088407eaf0f7739cdad07c6824a08146c9146f8f81",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs",
+      "sha256": "4f7a83e822ab1c90e6f0f447d760e8dbb71f21ebd98ec8dd9ecf12e02d6e009b",
+      "baselineSha256": "e5c3c524e53d8781c30efd50b61090c2f3b2d78c27e6252985205c89f4588890",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "e46a69a7555495774ba3701296a0db08785f14730ed600e0e407e35e78df22e4",
+      "baselineSha256": "916be9989b8d5bb25e7b465a6bdc0abc9d3533dcbdb0c1858fea52fe32fbd79e",
+      "changedFromBaseline": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "733edce457dfe9d009994c5b8de42ef90c9c269726eefa7205b05305fd4157d1",
+      "baselineSha256": "733edce457dfe9d009994c5b8de42ef90c9c269726eefa7205b05305fd4157d1",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69",
+      "baselineSha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2",
+      "baselineSha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "sha256": "905bec6dee7992d6023104e56bdb01cca34fd3e371026235e10acbf0beae838e",
+      "baselineSha256": "905bec6dee7992d6023104e56bdb01cca34fd3e371026235e10acbf0beae838e",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+      "sha256": "f4200bdd41ea3f3067fffbc90b5c0df17af72b392f2531e03af899c421ca273b",
+      "baselineSha256": "f4200bdd41ea3f3067fffbc90b5c0df17af72b392f2531e03af899c421ca273b",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "baselineSha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "b82016c47b64eedbeda94751f170e804bf4551d7ea21187aed50437a8b8d12d8",
+      "baselineSha256": "b82016c47b64eedbeda94751f170e804bf4551d7ea21187aed50437a8b8d12d8",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "35cafa69abe2c2bf249c796ac0ae8f683007688eca0540ad27673f4676345832",
+      "baselineSha256": "35cafa69abe2c2bf249c796ac0ae8f683007688eca0540ad27673f4676345832",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "08339a8197901091a854591c9a25d18f907bc15c3cfe960f1b3e67cd0bcd8917",
+      "baselineSha256": "08339a8197901091a854591c9a25d18f907bc15c3cfe960f1b3e67cd0bcd8917",
+      "changedFromBaseline": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57",
+      "baselineSha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57",
+      "changedFromBaseline": false
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-assessment/gpt-source-resolution.json",
+      "sha256": "0caf22b68d3b68ba7f0ca56e3427fb9270d837e0bcb88fb48d2c6a4a9cef9893"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-assessment/compile-correction.json",
+      "sha256": "3a9191832ebd5b7b3384320359722709a661a8af5bec4fcfecd70fa5f75ea0a9"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/RESULT_FACTS_COMBAT_CLOCK_REST.md",
+      "sha256": "bdbd96c79e9e28519981cc02a438a9657a225df6536c2829e778dd5a0bbea7fa"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/reviews/attack-audit-capacity-reachability-review-01.json",
+      "sha256": "251106d49e2b891ee39e46cc3905065824dd9707e0ab223dd832a278c7130100"
+    }
+  ],
+  "remainingLimits": [
+    "This is bounded independent static review, not final INT05 module acceptance.",
+    "Public missing-origin projections remain explicit; no blanket unknown-origin denial was added.",
+    "Tests/evidence substantiate this increment only and do not establish complete command feasibility or engine/Unity readiness."
+  ],
+  "sourcePinVerification": {
+    "checked": 14,
+    "mismatches": [],
+    "method": "Final raw SHA256 recheck after all parent executions terminal."
+  }
+}

@@ -279,20 +279,24 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        private static Authority SessionCommandGrantV1(Command command)
+            => command?.Kind==CommandKind.AdvanceClock?ClockGrant
+                :command?.Kind==CommandKind.EndFixedEncounter?CloseGrant:null;
+
+        private static bool SessionTargetAllowedV1(Snapshot state,Command command)
+            => command.Kind==CommandKind.AdvanceClock?command.Target==""
+                :command.Kind==CommandKind.EndFixedEncounter&&state.InventoryCombat
+                    &&command.Target==state.Encounter?.CurrentTurnId;
+
         public ExpeditionActionResult SubmitSessionCommand(Command command)
         {
             lock (gate) {
                 var state = simulation.Capture();
                 if (command == null || command.Actor != Hero)
                     return new ExpeditionActionResult(ExpeditionResponse.NotAuthorized, state);
-                switch (command.Kind) {
-                    case CommandKind.AdvanceClock:
-                        return Execute(state, ClockGrant, command, () => command.Target == "");
-                    case CommandKind.EndFixedEncounter:
-                        return Execute(state, CloseGrant, command, () => state.InventoryCombat && command.Target == state.Encounter?.CurrentTurnId);
-                    default:
-                        return new ExpeditionActionResult(ExpeditionResponse.Unavailable, state);
-                }
+                var grant=SessionCommandGrantV1(command);
+                if(grant==null)return new ExpeditionActionResult(ExpeditionResponse.Unavailable,state);
+                return Execute(state,grant,command,()=>SessionTargetAllowedV1(state,command));
             }
         }
 

@@ -1,0 +1,311 @@
+{
+  "review": "INT05 attack-audit capacity reachability and pre-roll source audit",
+  "reviewer": "audit_management",
+  "createdUtc": "2026-11-30T19:04:13.255924+00:00",
+  "baseline": "dee20f81edcfb34b2967bc0c3b7c06083e12b755",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": "Independent read-only source audit. No runtime edits, compilation, tests, gameplay, replay or fabricated capacity state. Parent paused the proposed extraction when the invariant was identified. No module acceptance.",
+  "result": "No separate later attack-audit-capacity refusal is reachable after the ordinary regular/OA melee prefix succeeds in an owned validated snapshot. Preserve the existing native gate; pre-roll extraction is unnecessary solely to expose this denial.",
+  "proof": [
+    {
+      "id": "COUNT-LIMITS",
+      "source": [
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/ClubAttackRecords.cs",
+          "line": 175
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/RangedCombatRecords.cs",
+          "line": 142
+        }
+      ],
+      "fact": "Validation independently bounds M=MeleeAttacks.Length<=128 and R=RangedAttacks.Length<=128. Bounds apply before legacy-schema empty-ledger branches."
+    },
+    {
+      "id": "EXACT-JOIN",
+      "source": [
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/SoldierTacticalFeatureRecords.cs",
+          "line": 293
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/SoldierTacticalFeatureRecords.cs",
+          "line": 419
+        }
+      ],
+      "fact": "For schema>=29, attacks is every ranged entry concatenated with every melee entry, with no encounter/status/actor filter. Validation requires its count equal A=TacticalAttackAudits.Length and checks audit identities/actors/targets."
+    },
+    {
+      "id": "AUDIT-CAP",
+      "source": [
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/SoldierTacticalFeatureRecords.cs",
+          "line": 258
+        },
+        {
+          "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+          "line": 47
+        }
+      ],
+      "fact": "MaxAttackAudits=256; native audit guard denies at A>=256 only for schema>=SoldierTacticalTechniquesSchema. For earlier schemas audit guard is disabled and validation requires the ledger empty."
+    },
+    {
+      "id": "EARLIER-MELEE-GATE",
+      "source": [
+        {
+          "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+          "line": 341,
+          "originalGuardLine": 242
+        }
+      ],
+      "fact": "Unchanged AssessMeleeAttackConstraintV1 rejects M==128 before pre-roll calculations or CaptureAndConsume. On a valid state M<=128, prefix success implies M<=127."
+    },
+    {
+      "id": "IMPLICATION",
+      "fact": "At the start of a successful melee prefix, A=M+R<=127+128=255. Conversely A>=256 with both individual bounds forces M=R=128, so the earlier melee history guard fails. This is an arithmetic invariant, not a generated gameplay witness."
+    },
+    {
+      "id": "NO-INTERVENING-INCREMENT",
+      "source": [
+        {
+          "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+          "originalLine": 295
+        },
+        {
+          "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+          "originalLine": 297
+        },
+        {
+          "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+          "originalLine": 298
+        },
+        {
+          "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+          "line": 638
+        }
+      ],
+      "fact": "Regular melee does not append another attack/audit before entering Attack. OA response-index/Reaction updates do not change M/R/A. Pre-roll selectors do not append these ledgers. CaptureAndConsume checks before appending its one audit, while the attack record is appended after rolling; that transient internal mismatch is never an owning read boundary."
+    },
+    {
+      "id": "OWNING-BOUNDARY",
+      "source": [
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+          "line": 1247
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+          "line": 1253
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+          "line": 1260
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+          "line": 1302
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+          "line": 1627
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+          "line": 1629
+        }
+      ],
+      "fact": "FullReplay and VerifiedPrefix construction both run Snapshot validation through explicit or candidate-shape paths. Both commit branches validate shape before publishing owned state. Snapshot validation invokes Club, Ranged and Soldier validators at1145/1158/1162. No read-time validation is required or proposed."
+    },
+    {
+      "id": "HISTORY-PRESERVATION",
+      "fact": "Static assignment search found native attack/audit producers append only: Soldier CaptureAndConsume audit, melee Attack, ranged Attack and Overwatch. KO completion replaces one melee record without changing count. No production history trimming/reset path was found. Snapshot copy preserves arrays; codecs bound melee/ranged to128 and audits toMaxAttackAudits and validate loaded state."
+    }
+  ],
+  "preRollHelperAudit": {
+    "pureDependencies": "InvisibleRevealed/CurrentInvisibleEpisodeId compute from current condition projection and observer knowledge; CombatConditions and Frightened VisibleSource use current resolved condition/observation selectors; Soldier ForAttack builds local effect-ID arrays; ActorNumericFacts selects exactly one retained numeric origin; ExpeditionStrain.Current reads ordered retained point gains/removals at current time and checked Revision+1; Consecration AttackModifier/Contains read classification/current zone/geometry; EffectiveArmorClass reads source armor, worn shield, stance, defensive cover and current ward; DodgeEffective reads active Dodge/life/speed/current incapacitation.",
+    "dodgeTransitiveBoundary": "WalkingSpeed reads current strain/conditions, armor Strength penalty, snare/suppression and carried burden. PortableEquipmentRules.CarriedBurden builds local collections and calls PortableEquipmentValidation.Mass (a pure selector/arithmetic helper despite its class name), never global validation. With strict ConditionResolutionScope.Read, condition helpers use current projection rather than Restore.",
+    "exceptionOrderRisks": [
+      "ActorNumericFacts.ForActor requires exactly one numeric origin.",
+      "Dodge retains lazy evaluation and can throw if current carrying evidence is incomplete; do not eagerly compute it when earlier disadvantage short-circuits it.",
+      "Consecration attacker classification can be unknown/unqualified and throws; preserve before the audit check.",
+      "Strain point sum/revision increment, numeric modifiers, armor and geometry rational arithmetic can throw. Do not swallow these and return the later audit code.",
+      "Original Attack(assessTactical:true) returns AttackAuditCapacityFailure before these computations; do not move that legacy query/ward preflight branch when refactoring actual execution."
+    ],
+    "notExecution": "No helper was run against a snapshot. Source inspection only; no positive feasibility or future outcome established.",
+    "recommendation": "Do not perform the proposed extraction merely for audit capacity. If another concrete capability later requires these computations, share exact lazy order and immutable facts at the original execution location, and preserve throwing paths and warded initial semantics."
+  },
+  "diagnosticAuthority": {
+    "nativeOrigin": {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+      "originalLine": 49,
+      "nativeCode": "TacticalAttackAuditCapacityReached"
+    },
+    "exactMappingLocated": false,
+    "searchedInputs": [
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+        "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+        "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json",
+        "sha256": "47b524c098f7ce38b25f6b8d3db0d96b84369181491cf25fdc2ff6842232400b",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_CORRECTIONS.json",
+        "sha256": "e46bc67f705c3efb06fd68fd79129a706d3d2ac4d4aef99c569dc00604eedf46",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_REMAINING_NATIVE_ORIGINS_01.json",
+        "sha256": "1de1be32407b7214e9df22c715140dc48c90b3d20e9d7c92637547693dcd9c59",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_CANDIDATE_CLOSURE_01.json",
+        "sha256": "f36d98d83809e3833afa77726e471d04ad8582162883a137f7661cf534f7f246",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_UTILITY_AND_PLANNING_CLOSURE.json",
+        "sha256": "6ea56ab91b5f7828c67d02ff5e078cdac16b2351510624dc0cb0c38fe028a4f3",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/INDEPENDENT_MAGIC_CARE_PLAN_AND_MANAGEMENT_ORIGIN_REVIEW.json",
+        "sha256": "0d86ca8d5edc65fad8a634d127f3b3c1a3cca009633c2e78174c2cf45db4e6a9",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/INDEPENDENT_MANAGEMENT_PLAN_AND_MAGIC_ORIGIN_REVIEW.json",
+        "sha256": "205dd4493a69f1f6c33345ad3d8a6a00c8a7759be65f5b2b7ea073b1d2d11c01",
+        "exactTokenOccurrences": 0
+      },
+      {
+        "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_CARE_DENIAL_ORIGIN_MAPPING_PROPOSAL.json",
+        "sha256": "59537fd7fa57ecfeda6b90f9cc3e33c6fa1668ab2aa68492fb7d438afcbaf961",
+        "exactTokenOccurrences": 0
+      }
+    ],
+    "boundary": "Later extraction inventories contain the token, but they do not grant public disclosure. Parent sent a separate narrow GPT question. This report records no GPT decision. Preserve ProjectionUnavailable for an unmapped public origin unless an actual accepted mapping authorizes otherwise."
+  },
+  "limits": [
+    "This proves redundancy of this one later capacity refusal for ordinary regular/OA melee on owned validated state, not complete attack feasibility.",
+    "It does not eliminate native defensive checks or change source rules, save limits or schemas.",
+    "It does not justify an artificial positive runtime witness with an invalid256-audit snapshot.",
+    "Outcome-dependent damage/KO/settlement, shared tails and candidate validation remain separate work.",
+    "No Ready expansion or Unity work."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SoldierTacticalFeatureRecords.cs",
+      "sha256": "426cf152eeeff1d19627a4b4373fd6142e9d46fa0e2d930a637367a05e4f1f2a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClubAttackRecords.cs",
+      "sha256": "f3c0c1e2abc697be2688e9957c431dcd53679fec6cd30189fd381764705ea23d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/RangedCombatRecords.cs",
+      "sha256": "5b5768e7e9a39598e42c54282c05364e4b89853e5f03c6d9b223afea34138c2f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "35cafa69abe2c2bf249c796ac0ae8f683007688eca0540ad27673f4676345832"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorldScheduleRecord.cs",
+      "sha256": "a2cb9acde071a683ca31655f750864fe7135216c4fbbe1a10cd3169e4d07ce4b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "sha256": "d99822fda7926020e40ce3fc9f5c716b27824a7894c38882f741610ef3b9059b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "0e66f53609fcc101763042d7005efadca768149ebcccc38986608657199d2b6c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+      "sha256": "f4200bdd41ea3f3067fffbc90b5c0df17af72b392f2531e03af899c421ca273b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "sha256": "5a92d898f4be57da6c7bc9f7453e36f7dfbc13442cea6f50143d43fab00207cb"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+      "sha256": "9a667c23d440ce051ba7132b1aa85d261e49fd495d22da20be1afcda76112918"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellEffects.cs",
+      "sha256": "0958cd6cb17d6a89afe9043afabbad18840130c98ff1d330d1acee97b9c23823"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "sha256": "d19cc6a2be5d49733032bc0b48b736b1a6a15c78dfd02c4d3b891e0c8908e691"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDailyProvisioning.cs",
+      "sha256": "69aa043c7f8b29ff6ee23325f223edcf366f5558de08ff8635ec30397c43786d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs",
+      "sha256": "f625460d49503c23fa4ce2c2472e53c08e1814dbe8ff04c1f9d4c78c7571c774"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/FrightenedRules.cs",
+      "sha256": "2e4bd6f81ea71b7659b5fc740aee7f564047e2f8bc3abc1e43d19cfc499bbf72"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ActorNumericFacts.cs",
+      "sha256": "726f257c2dcf812c0f953caf8316cd54d071eff95ec5af826e0dc8345c744b73"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "sha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "sha256": "0ba90d2a4f3d13c8ed7730fece34791d1b605c8009ab866f7805b2cc95c303a5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs",
+      "sha256": "ca1db38f4a6c4c9970cb54064d15edab2d7bfce34b551c230512c78423e8f830"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/ClubAttackCodec.cs",
+      "sha256": "2a3b523e1733f4b10fe283215d72a295db4a2be2fdf1483befdc47620ef59ea1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/RangedCombatCodec.cs",
+      "sha256": "6dfc0b0f3375a08579f93e67fa3046e18c0c0c238df1b7d2b6f0248c2812744d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/SoldierTacticalFeatureCodec.cs",
+      "sha256": "6c9788fe26a3d97d7f5f642d2f89aa5ab845517455570c6f26cc1a1f265937ca"
+    }
+  ]
+}

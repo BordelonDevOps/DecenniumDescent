@@ -4,6 +4,11 @@ namespace Decennium.Foundation.Laboratory {
     internal static class AssessmentDiagnosticBindingsV1 {
         private static readonly Dictionary<(string,int,string),ExpeditionConstraintCodeV1> Codes =
             new Dictionary<(string,int,string),ExpeditionConstraintCodeV1> {
+                // Exact origin accepted in PUBLIC_DENIAL_VOCABULARY_PROPOSAL EXTRA-PENDING;
+                // SessionPrincipal has no OWN_PENDING entitlement and uses protected fallback.
+                { ("engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",300,"TacticalDecisionClockPaused"), ExpeditionConstraintCodeV1.ChoicePending },
+                // Exact protected origin resolved with GPT on 2026-11-30; never a token-wide mapping.
+                { ("engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",49,"TacticalAttackAuditCapacityReached"), ExpeditionConstraintCodeV1.RequestUnavailable },
                 { ("engine/com.decennium.foundation/Laboratory/Model/FrightenedRules.cs",98,"FrightenedPreventsWillingApproach"), ExpeditionConstraintCodeV1.RequestUnavailable },
                 { ("engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",29,"ContaminationPropagationUnsupported"), ExpeditionConstraintCodeV1.RequestUnavailable },
                 { ("engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",32,"Invalid unreserved portion."), ExpeditionConstraintCodeV1.RequestUnavailable },

@@ -33,6 +33,87 @@ namespace Decennium.Foundation.Laboratory
             return AssessmentDiagnosticBindingsV1.TryGet(constraint,out code);
         }
 
+        private static bool OperatorConstraintDisclosureV1(NativeCommandConstraintV1 constraint)
+        {
+            if(constraint.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs")
+                return constraint.SourceLine==62&&constraint.NativeCode=="InvalidWorldAdvance";
+            if(constraint.SourcePath!="engine/com.decennium.foundation/Runtime/Core/Simulation.cs")return false;
+            switch(constraint.SourceLine) {
+                case 1313:return constraint.NativeCode=="InvalidCommand";
+                case 1320:return constraint.NativeCode=="UnexpectedCombatPayload";
+                case 1327:return constraint.NativeCode=="UnexpectedCommandPayload";
+                case 1328:return constraint.NativeCode=="CommandFingerprintTooLong";
+                case 1329:return constraint.NativeCode=="UnexpectedConsecratePayload";
+                case 1422:return constraint.NativeCode=="NotAuthorized";
+                case 1439:return constraint.NativeCode=="NotAuthorized";
+                case 1563:return constraint.NativeCode=="CommandIdConflict";
+                case 1564:return constraint.NativeCode=="StaleRevision";
+                default:return false;
+            }
+        }
+
+        /// <summary>Trusted host assessment of the existing operator routes. The embedding
+        /// host must bind this separately from player seats, as with SubmitSessionCommand.
+        /// Clock/world permission supplies no character, inventory or pending-choice view.</summary>
+        public ExpeditionAssessmentV1 AssessSessionCommandV1(Command command,long expectedObservationRevision)
+        {
+            lock(gate) {
+                var observed=simulation.Capture();
+                string profile=observed.BishopEntry!=null?"TEST_ONLY.bishop-entry-v1"
+                    :observed.PostRecoveryEncounter!=null?"TEST_ONLY.post-recovery-encounter-v1":Profile;
+                bool authorized=command!=null&&command.Actor==Hero;
+                var grant=authorized?SessionCommandGrantV1(command):null;
+                bool supported=grant!=null;
+                ExpeditionAssessmentV1 Respond(ExpeditionAssessmentDispositionV1 disposition,
+                    ExpeditionConstraintCodeV1? code=null,ExpeditionDiagnosticStageV1? stage=null,
+                    bool? eligible=null,bool? feasible=null,long? receipt=null)
+                    =>new ExpeditionAssessmentV1(observed.Revision,profile,authorized?command.Actor:"",
+                        authorized?(CommandKind?)command.Kind:null,supported,disposition,
+                        code.HasValue?new ExpeditionDiagnosticV1(code.Value,stage):null,eligible,feasible,receipt);
+                ExpeditionAssessmentV1 ProjectionFailure()
+                    =>Respond(ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
+                        ExpeditionConstraintCodeV1.ProjectionUnavailable,ExpeditionDiagnosticStageV1.Projection);
+                if(!authorized)return Respond(ExpeditionAssessmentDispositionV1.NotAuthorized,
+                    ExpeditionConstraintCodeV1.AuthorityUnavailable,ExpeditionDiagnosticStageV1.HostAdmission);
+                if(!supported)return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
+                    ExpeditionConstraintCodeV1.OperationNotSelected,ExpeditionDiagnosticStageV1.HostAdmission);
+                if(!ValidHostPayloadV1(observed,command))return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
+                    ExpeditionConstraintCodeV1.InvalidRequest,ExpeditionDiagnosticStageV1.HostAdmission);
+                if(expectedObservationRevision!=observed.Revision)return Respond(ExpeditionAssessmentDispositionV1.StaleObservation,
+                    ExpeditionConstraintCodeV1.ObservationRevisionStale,ExpeditionDiagnosticStageV1.Observation);
+                var previous=observed.Receipts.FirstOrDefault(x=>x.Principal==grant.Principal&&x.Id==command.Id);
+                if(previous==null) {
+                    if(command.ExpectedRevision!=observed.Revision)return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
+                        ExpeditionConstraintCodeV1.CommandRevisionStale,ExpeditionDiagnosticStageV1.HostAdmission);
+                    if(!SessionTargetAllowedV1(observed,command))return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
+                        ExpeditionConstraintCodeV1.TargetUnavailable,ExpeditionDiagnosticStageV1.HostAdmission);
+                }
+                // Core retains current authority before conflict/receipt recognition and
+                // owns the read context. Exact retry bypasses fresh gameplay/target checks.
+                var native=simulation.AssessCommandFactsV1(grant,command,expectedObservationRevision);
+                if(native.Status==NativeAssessmentStatusV1.AlreadyCommitted)
+                    return Respond(ExpeditionAssessmentDispositionV1.AlreadyCommitted,receipt:native.MatchingReceiptRevision);
+                if(native.Status==NativeAssessmentStatusV1.Available)
+                    return Respond(ExpeditionAssessmentDispositionV1.Available,eligible:native.InitialEligibility,
+                        feasible:native.CommitFeasibility);
+                if(native.Status==NativeAssessmentStatusV1.VerificationUnavailable)
+                    return Respond(ExpeditionAssessmentDispositionV1.VerificationUnavailable,
+                        ExpeditionConstraintCodeV1.VerificationUnavailable,ExpeditionDiagnosticStageV1.Verification);
+                if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
+                    ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
+                if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code))return ProjectionFailure();
+                // Only exact registered request/authority/identity origins below have
+                // an operator disclosure predicate independent of character observation.
+                // Other known origins retain their protected fallback; missing bindings
+                // above remain projection defects rather than silently becoming a denial.
+                if(!OperatorConstraintDisclosureV1(native.Constraint))code=ExpeditionConstraintCodeV1.RequestUnavailable;
+                return Respond(code==ExpeditionConstraintCodeV1.AuthorityUnavailable
+                    ?ExpeditionAssessmentDispositionV1.NotAuthorized:ExpeditionAssessmentDispositionV1.Unavailable,
+                    code,code==ExpeditionConstraintCodeV1.RequestUnavailable?null:PublicAssessmentStageV1(native.NativeEnforcementStage),
+                    native.InitialEligibility,native.CommitFeasibility);
+            }
+        }
+
         public ExpeditionAssessmentV1 AssessCommandV1(ExpeditionSeat seat, Command command,
             long expectedObservationRevision)
         {
