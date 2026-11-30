@@ -34,8 +34,131 @@ namespace Decennium.Foundation.Tests
                         "Protected defender failure disclosed its cause or enforcement stage.");
             }
         }
+        private static ExpeditionFactV1 OperatorFact(ExpeditionAssessmentV1 read,string key)
+            =>read.KnownFacts.Single(x=>x.Key==key);
+        private static string OperatorFactSignature(ExpeditionAssessmentV1 read)
+            =>System.Text.Json.JsonSerializer.Serialize(new {read.KnownFacts,read.ConditionalObligations});
+        private static void AssertOperatorFactShape(ExpeditionAssessmentV1 read,int count)
+        {
+            Require(read.KnownFacts.Count==count&&read.KnownFacts.Select(x=>x.Key).Distinct().Count()==count,
+                "Operator fact shape omitted or duplicated a registered field.");
+            Require(OperatorFact(read,"clock.pending.owner_decision.current").Availability==ExpeditionFactAvailabilityV1.Withheld,
+                "Operator permission disclosed an owner decision.");
+            foreach(var fact in read.KnownFacts) {
+                bool available=fact.Availability==ExpeditionFactAvailabilityV1.ObservedCurrent||fact.Availability==ExpeditionFactAvailabilityV1.Retained;
+                Require(fact.Cardinality==ExpeditionCardinalityV1.Scalar&&fact.Values==null
+                    &&(available?fact.Value!=null&&fact.Value.Kind==fact.ValueKind:fact.Value==null&&fact.Causes.Count==0),
+                    "Unavailable fact carried a payload or available fact violated its registered type: "+fact.Key);
+                Require(fact.Availability!=ExpeditionFactAvailabilityV1.ProjectionUnavailable
+                    &&fact.Availability!=ExpeditionFactAvailabilityV1.Immediate,"Read fabricated an attempt or lost a projection: "+fact.Key);
+            }
+        }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_operator_facts_fractional_retry_privacy_and_restore",()=> {
+                var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
+                var sim=CastingSimulation(session);var before=Bytes(sim);
+                var command=new Command("facts-clock",hero,0,CommandKind.AdvanceClock,x:2,y:4);
+                var fresh=session.AssessSessionCommandV1(command,0);AssertOperatorFactShape(fresh,21);
+                Require(fresh.Admissible&&OperatorFact(fresh,"clock.current").Value.Time==new RuleTime(0)
+                    &&fresh.KnownFacts.Where(x=>x.Key!="clock.current"&&x.Key!="clock.pending.owner_decision.current")
+                        .All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable),
+                    "Fresh assessment invented an executed request, history or continuation.");
+                Require(fresh.ConditionalObligations.Count==1&&fresh.ConditionalObligations[0].ConditionCode==ExpeditionObligationConditionV1.NativeClockAdvance
+                    &&fresh.ConditionalObligations[0].ParameterReferences.SequenceEqual(new[]{"Command.X","Command.Y"}),
+                    "Future native clock requirement was missing or merged into observed facts.");
+                for(int i=0;i<3;i++)Require(OperatorFactSignature(fresh)==OperatorFactSignature(session.AssessSessionCommandV1(command,0))
+                    &&before.SequenceEqual(Bytes(sim)),"Repeated fact read changed state or disclosure.");
+                var stale=session.AssessSessionCommandV1(command,1);AssertOperatorFactShape(stale,21);
+                Require(stale.KnownFacts.All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Stale read disclosed current facts.");
+                var wrong=new Command("facts-wrong-actor",ConnectedExpeditionSession.Companion,0,CommandKind.AdvanceClock,x:1,y:1);
+                Require(session.AssessSessionCommandV1(wrong,0).KnownFacts.Count==0
+                    &&session.AssessSessionCommandV1(wrong,0).ConditionalObligations.Count==0,"Wrong actor received operator facts.");
+                bool immutable=false;try {((IList<ExpeditionFactV1>)fresh.KnownFacts).Clear();}catch(NotSupportedException){immutable=true;}
+                Require(immutable,"Caller can mutate the fact collection.");
+                immutable=false;try {((IList<string>)fresh.ConditionalObligations[0].ParameterReferences).Clear();}catch(NotSupportedException){immutable=true;}
+                Require(immutable,"Caller can mutate future parameter references.");
+                Require(session.SubmitSessionCommand(command).Response==ExpeditionResponse.Committed,"Actual fractional clock failed.");
+                string path=Path.Combine(directory,"operator-facts-clock.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                foreach(var current in new[]{session,restored}) {
+                    var bytes=Bytes(CastingSimulation(current));var read=current.AssessSessionCommandV1(command,1);AssertOperatorFactShape(read,21);
+                    Require(read.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                        &&OperatorFact(read,"clock.current").Value.Time==new RuleTime(1,2)
+                        &&OperatorFact(read,"clock.request.duration").Value.Time==new RuleTime(1,2)
+                        &&OperatorFact(read,"clock.request.numerator").Value.Integer==2
+                        &&OperatorFact(read,"clock.request.denominator").Value.Integer==4
+                        &&OperatorFact(read,"clock.request.numerator").IntegerWidth==ExpeditionIntegerWidthV1.Int32
+                        &&OperatorFact(read,"clock.request.numerator").Value.IntegerWidth==ExpeditionIntegerWidthV1.Int32,
+                        "Retry lost exact normalized duration or original command numerator/denominator.");
+                    Require(OperatorFact(read,"clock.elapsed.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained
+                        &&OperatorFact(read,"clock.native_suspended.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained
+                        &&OperatorFact(read,"clock.native_suspended.current").Value.Boolean==false
+                        &&OperatorFact(read,"clock.before").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&OperatorFact(read,"clock.elapsed.actual").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                        "Retry inferred historical elapsed time or confused a current read with execution.");
+                    Require(read.KnownFacts.Where(x=>x.Availability==ExpeditionFactAvailabilityV1.Retained)
+                        .All(x=>x.Causes.Count==1&&x.Causes[0].OperationId==command.Id&&x.Causes[0].Revision==1&&x.Causes[0].RecordId==null),
+                        "Retained request lacked an exact own causal join or exposed a private record.");
+                    var conflict=new Command(command.Id,hero,0,CommandKind.AdvanceClock,x:3,y:4);
+                    var denied=current.AssessSessionCommandV1(conflict,1);AssertOperatorFactShape(denied,21);
+                    Require(denied.Diagnostic?.Code==ExpeditionConstraintCodeV1.CommandIdentityConflict
+                        &&OperatorFact(denied,"clock.request.duration").Availability==ExpeditionFactAvailabilityV1.Withheld
+                        &&OperatorFact(denied,"clock.current").Value.Time==new RuleTime(1,2),
+                        "Conflicting payload learned the original request or lost independent current clock disclosure.");
+                    Require(current.SubmitSessionCommand(command).Response==ExpeditionResponse.Duplicate
+                        &&bytes.SequenceEqual(Bytes(CastingSimulation(current))),"Fact read/retry changed state.");
+                }
+                Require(OperatorFactSignature(session.AssessSessionCommandV1(command,1))==OperatorFactSignature(restored.AssessSessionCommandV1(command,1)),
+                    "Facts changed across strict restore.");
+                var next=new Command("facts-continue",hero,1,CommandKind.AdvanceClock,x:1,y:3);
+                foreach(var current in new[]{session,restored}) {
+                    Require(current.SubmitSessionCommand(next).Response==ExpeditionResponse.Committed,"Continued fractional time failed.");
+                    var read=current.AssessSessionCommandV1(command,2);
+                    Require(OperatorFact(read,"clock.current").Value.Time==new RuleTime(5,6)
+                        &&OperatorFact(read,"clock.request.duration").Value.Time==new RuleTime(1,2)
+                        &&OperatorFact(read,"clock.elapsed.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained,
+                        "Later current time was reinterpreted as original elapsed history.");
+                }
+                Require(Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored))),"Fact-bearing continued play diverged after restore.");
+            });
+            cases.Add("int05_operator_facts_pending_manufacturing_restore_and_resolution",()=> {
+                var session=ReachQualityChoice(2);var sim=CastingSimulation(session);var state=sim.Capture();
+                var pending=state.ManufacturingAdvance;Require(pending!=null,"Genuine route did not suspend native time.");
+                var command=QualityWalkthrough().Single(x=>x.Id==pending.CommandId);
+                string path=Path.Combine(directory,"operator-facts-pending-quality.ddsave");session.Save(path);
+                var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
+                foreach(var current in new[]{session,restored}) {
+                    var before=Bytes(CastingSimulation(current));var read=current.AssessSessionCommandV1(command,state.Revision);AssertOperatorFactShape(read,21);
+                    Require(read.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                        &&OperatorFact(read,"clock.native_suspended.current").Value.Boolean==true
+                        &&OperatorFact(read,"clock.pending.target.current").Value.Time==pending.Target
+                        &&OperatorFact(read,"clock.pending.original_revision.current").Value.Integer==pending.CommandRevision
+                        &&OperatorFact(read,"clock.pending.original_revision.current").IntegerWidth==ExpeditionIntegerWidthV1.Int64
+                        &&OperatorFact(read,"clock.pending.original_revision.current").Value.IntegerWidth==ExpeditionIntegerWidthV1.Int64
+                        &&OperatorFact(read,"clock.pending.exit_after_slot.current").Value.Boolean==pending.ExitAfterSlot,
+                        "Matching receipt did not retain its actual pending target and suspension.");
+                    Require(OperatorFact(read,"clock.native_suspended.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained
+                        &&OperatorFact(read,"clock.pending.target.current").Causes.Single().OperationId==command.Id
+                        &&before.SequenceEqual(Bytes(CastingSimulation(current))),"Pending read invented historical suspension or mutated the decision.");
+                }
+                Require(OperatorFactSignature(session.AssessSessionCommandV1(command,state.Revision))
+                    ==OperatorFactSignature(restored.AssessSessionCommandV1(command,state.Revision)),"Pending facts diverged after restore.");
+                var view=session.View(ExpeditionSeat.Player);
+                var choice=new Command("facts-quality-choice",ConnectedExpeditionSession.Companion,state.Revision,
+                    CommandKind.ResolveManufacturingQuality,view.DecisionId,x:(int)CraftQualityChoice.FullYield);
+                foreach(var current in new[]{session,restored}) {
+                    Require(current.Submit(ExpeditionSeat.Player,choice).Response==ExpeditionResponse.Committed,"Owned quality resolution failed.");
+                    var after=CastingSimulation(current).Capture();var read=current.AssessSessionCommandV1(command,after.Revision);
+                    AssertOperatorFactShape(read,21);
+                    Require(after.ManufacturingAdvance==null&&OperatorFact(read,"clock.native_suspended.current").Value.Boolean==false
+                        &&OperatorFact(read,"clock.pending.target.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&OperatorFact(read,"clock.request.duration").Availability==ExpeditionFactAvailabilityV1.Retained
+                        &&OperatorFact(read,"clock.native_suspended.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained,
+                        "Resolved continuation retained a stale current target or invented historical suspension.");
+                }
+                Require(Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored))),"Resolved quality continuation diverged after restore.");
+            });
             cases.Add("int05_defender_assessment_automatic_restore_authority_and_retry",()=> {
                 const string actor=TestOnlySharedWorldPolicy.LaterDefenderId,hero=ConnectedExpeditionSession.Hero;
                 var grant=LaterDefenderController.DefenderAuthority();var genesis=NewCastingExpedition();
@@ -132,6 +255,10 @@ namespace Decennium.Foundation.Tests
                                 &&before.SequenceEqual(Bytes(sim)),"Operator read advanced time, closed combat or promised full feasibility.");
                         }
                         if(command.Kind==CommandKind.EndFixedEncounter) {
+                            var freshClose=live.AssessSessionCommandV1(command,command.ExpectedRevision);AssertOperatorFactShape(freshClose,23);
+                            Require(OperatorFact(freshClose,"encounter.initiative_active.current").Value.Boolean==true
+                                &&OperatorFact(freshClose,"encounter.closure.at").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                                "Fresh closure assessment invented the future closure.");
                             string path=Path.Combine(directory,"operator-before-close.ddsave");live.Save(path);
                             var restored=ConnectedExpeditionSession.Start();restored.Restore(path);
                             Require(restored.AssessSessionCommandV1(command,command.ExpectedRevision).Admissible
@@ -140,7 +267,18 @@ namespace Decennium.Foundation.Tests
                             Require(live.SubmitSessionCommand(command).Response==ExpeditionResponse.Committed
                                 &&Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored))),"Operator closure diverged after restore.");
                             var after=Bytes(sim);long revision=sim.Capture().Revision;
-                            var retry=live.AssessSessionCommandV1(command,revision);
+                            var retry=live.AssessSessionCommandV1(command,revision);AssertOperatorFactShape(retry,23);
+                            var closed=sim.Capture().LaterEncounter.FirstExit;
+                            Require(closed!=null&&closed.ClosedRevision==revision,"First closure was not retained at its native source.");
+                            Require(OperatorFact(retry,"encounter.closure.encounter_id").Value.Identity==closed.Encounter.Id
+                                &&OperatorFact(retry,"encounter.closure.revision").Value.Integer==revision
+                                &&OperatorFact(retry,"encounter.closure.at").Value.Time==closed.ClosedAt
+                                &&OperatorFact(retry,"encounter.closure.command_id").Value.Identity==command.Id
+                                &&OperatorFact(retry,"encounter.initiative_active.current").Value.Boolean==false
+                                &&OperatorFact(retry,"encounter.closed.actual").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                                &&retry.ConditionalObligations.Count==2
+                                &&OperatorFactSignature(retry)==OperatorFactSignature(restored.AssessSessionCommandV1(command,revision)),
+                                "Closure read confused retained native closure, current initiative or actual execution.");
                             Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
                                 &&retry.MatchingReceiptRevision==revision&&retry.InitialEligibility==null&&retry.CommitFeasibility==null
                                 &&live.SubmitSessionCommand(command).Response==ExpeditionResponse.Duplicate

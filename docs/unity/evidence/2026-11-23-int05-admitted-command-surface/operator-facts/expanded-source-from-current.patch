@@ -1,0 +1,65 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -10 +9,0 @@
+-    public enum ExpeditionIntegerWidthV1 { Int32=32, Int64=64 }
+@@ -25 +23,0 @@
+-        public ExpeditionIntegerWidthV1? IntegerWidth { get; }
+@@ -38 +36 @@
+-            CombatCell? cell = null, ExpeditionIntegerWidthV1? integerWidth = null)
++            CombatCell? cell = null)
+@@ -40 +38 @@
+-            Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
++            Kind=kind; Boolean=boolean; Integer=integer; Quantity=quantity; UnitId=unit; Dimension=dimension;
+@@ -44,2 +42 @@
+-        internal static ExpeditionValueV1 OfInteger(int value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int32);
+-        internal static ExpeditionValueV1 OfInteger(long value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int64);
++        internal static ExpeditionValueV1 OfInteger(long value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value);
+@@ -91 +87,0 @@
+-        internal ExpeditionIntegerWidthV1? IntegerWidth { get; }
+@@ -93,8 +89,2 @@
+-            ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,string codeFamily=null,
+-            ExpeditionIntegerWidthV1? integerWidth=null)
+-        {
+-            if(kind==ExpeditionValueKindV1.Integer
+-                ?!integerWidth.HasValue||!Enum.IsDefined(typeof(ExpeditionIntegerWidthV1),integerWidth.Value)
+-                :integerWidth.HasValue)throw new ArgumentException("Native integer width must match the registered kind.");
+-            Key=key;Kind=kind;TemporalMeaning=temporal;Cardinality=cardinality;CodeFamily=codeFamily;IntegerWidth=integerWidth;
+-        }
++            ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,string codeFamily=null)
++        { Key=key;Kind=kind;TemporalMeaning=temporal;Cardinality=cardinality;CodeFamily=codeFamily; }
+@@ -110 +99,0 @@
+-        public ExpeditionIntegerWidthV1? IntegerWidth { get; }
+@@ -137,3 +126 @@
+-                    ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily
+-                    ||scalar.Kind==ExpeditionValueKindV1.Integer&&(scalar.IntegerWidth!=definition.IntegerWidth
+-                        ||scalar.IntegerWidth==ExpeditionIntegerWidthV1.Int32&&(scalar.Integer<int.MinValue||scalar.Integer>int.MaxValue)))
++                    ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily)
+@@ -142 +128,0 @@
+-            IntegerWidth=definition.IntegerWidth;
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs
+@@ -20,2 +20,2 @@
+-                { "clock.request.numerator", new ExpeditionFactDefinitionV1("clock.request.numerator",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F227
+-                { "clock.request.denominator", new ExpeditionFactDefinitionV1("clock.request.denominator",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F228
++                { "clock.request.numerator", new ExpeditionFactDefinitionV1("clock.request.numerator",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F227
++                { "clock.request.denominator", new ExpeditionFactDefinitionV1("clock.request.denominator",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F228
+@@ -29 +29 @@
+-                { "clock.pending.original_revision.current", new ExpeditionFactDefinitionV1("clock.pending.original_revision.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F236
++                { "clock.pending.original_revision.current", new ExpeditionFactDefinitionV1("clock.pending.original_revision.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F236
+@@ -38 +38 @@
+-                { "encounter.closure.revision", new ExpeditionFactDefinitionV1("encounter.closure.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.ResolvingCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F244
++                { "encounter.closure.revision", new ExpeditionFactDefinitionV1("encounter.closure.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F244
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -90,3 +90 @@
+-                        &&OperatorFact(read,"clock.request.denominator").Value.Integer==4
+-                        &&OperatorFact(read,"clock.request.numerator").IntegerWidth==ExpeditionIntegerWidthV1.Int32
+-                        &&OperatorFact(read,"clock.request.numerator").Value.IntegerWidth==ExpeditionIntegerWidthV1.Int32,
++                        &&OperatorFact(read,"clock.request.denominator").Value.Integer==4,
+@@ -137,2 +134,0 @@
+-                        &&OperatorFact(read,"clock.pending.original_revision.current").IntegerWidth==ExpeditionIntegerWidthV1.Int64
+-                        &&OperatorFact(read,"clock.pending.original_revision.current").Value.IntegerWidth==ExpeditionIntegerWidthV1.Int64
+@@ -271,2 +267 @@
+-                            var closed=sim.Capture().LaterEncounter.FirstExit;
+-                            Require(closed!=null&&closed.ClosedRevision==revision,"First closure was not retained at its native source.");
++                            var closed=sim.Capture().ClosedEncounters.Single(x=>x.ClosedRevision==revision);

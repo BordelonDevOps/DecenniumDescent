@@ -64,12 +64,28 @@ namespace Decennium.Foundation.Laboratory
                 bool authorized=command!=null&&command.Actor==Hero;
                 var grant=authorized?SessionCommandGrantV1(command):null;
                 bool supported=grant!=null;
+                bool factsCoherent=false,conflictingReceipt=false;
+                long? factReceiptRevision=null;
+                System.Collections.Generic.IReadOnlyList<ExpeditionFactV1> Facts(ExpeditionAssessmentDispositionV1 disposition)
+                {
+                    if(!authorized||!supported)return Array.Empty<ExpeditionFactV1>();
+                    if(!factsCoherent||disposition==ExpeditionAssessmentDispositionV1.NotAuthorized)
+                        return UnavailableOperatorFactsV1(command.Kind,ExpeditionFactAvailabilityV1.Withheld);
+                    bool projected=simulation.TryReadCurrentV1((Snapshot current,NativeReadContextV1 context,
+                        Func<Authority,Command,NativeCommandAssessmentV1> assess)=>
+                            ProjectOperatorAssessmentFactsV1(current,command,factReceiptRevision,conflictingReceipt),
+                        out System.Collections.Generic.IReadOnlyList<ExpeditionFactV1> facts);
+                    return projected?facts:UnavailableOperatorFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable);
+                }
+
                 ExpeditionAssessmentV1 Respond(ExpeditionAssessmentDispositionV1 disposition,
                     ExpeditionConstraintCodeV1? code=null,ExpeditionDiagnosticStageV1? stage=null,
                     bool? eligible=null,bool? feasible=null,long? receipt=null)
                     =>new ExpeditionAssessmentV1(observed.Revision,profile,authorized?command.Actor:"",
                         authorized?(CommandKind?)command.Kind:null,supported,disposition,
-                        code.HasValue?new ExpeditionDiagnosticV1(code.Value,stage):null,eligible,feasible,receipt);
+                        code.HasValue?new ExpeditionDiagnosticV1(code.Value,stage):null,eligible,feasible,receipt,
+                        Facts(disposition),authorized&&supported&&disposition!=ExpeditionAssessmentDispositionV1.NotAuthorized
+                            ?command.Kind==CommandKind.AdvanceClock?ClockObligationsV1:CloseObligationsV1:null);
                 ExpeditionAssessmentV1 ProjectionFailure()
                     =>Respond(ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
                         ExpeditionConstraintCodeV1.ProjectionUnavailable,ExpeditionDiagnosticStageV1.Projection);
@@ -81,7 +97,9 @@ namespace Decennium.Foundation.Laboratory
                     ExpeditionConstraintCodeV1.InvalidRequest,ExpeditionDiagnosticStageV1.HostAdmission);
                 if(expectedObservationRevision!=observed.Revision)return Respond(ExpeditionAssessmentDispositionV1.StaleObservation,
                     ExpeditionConstraintCodeV1.ObservationRevisionStale,ExpeditionDiagnosticStageV1.Observation);
+                factsCoherent=true;
                 var previous=observed.Receipts.FirstOrDefault(x=>x.Principal==grant.Principal&&x.Id==command.Id);
+                conflictingReceipt=previous!=null;
                 if(previous==null) {
                     if(command.ExpectedRevision!=observed.Revision)return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
                         ExpeditionConstraintCodeV1.CommandRevisionStale,ExpeditionDiagnosticStageV1.HostAdmission);
@@ -91,8 +109,10 @@ namespace Decennium.Foundation.Laboratory
                 // Core retains current authority before conflict/receipt recognition and
                 // owns the read context. Exact retry bypasses fresh gameplay/target checks.
                 var native=simulation.AssessCommandFactsV1(grant,command,expectedObservationRevision);
-                if(native.Status==NativeAssessmentStatusV1.AlreadyCommitted)
+                if(native.Status==NativeAssessmentStatusV1.AlreadyCommitted) {
+                    factReceiptRevision=native.MatchingReceiptRevision;conflictingReceipt=false;
                     return Respond(ExpeditionAssessmentDispositionV1.AlreadyCommitted,receipt:native.MatchingReceiptRevision);
+                }
                 if(native.Status==NativeAssessmentStatusV1.Available)
                     return Respond(ExpeditionAssessmentDispositionV1.Available,eligible:native.InitialEligibility,
                         feasible:native.CommitFeasibility);

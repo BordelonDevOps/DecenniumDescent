@@ -1528,10 +1528,12 @@ namespace Decennium.Foundation
             return null;
         }
         private bool AcceptedClockAwaitingChoice(CommandReceipt receipt)
-            => receipt != null && (state.ManufacturingAdvance != null
-                    && state.ManufacturingAdvance.CommandId == receipt.Id
-                    && state.ManufacturingAdvance.CommandRevision == receipt.Revision
-                || state.ExpeditionStrainRecoveryOffers.Any(x => x.Pending
+            => AcceptedClockAwaitingChoiceV1(state,receipt);
+        internal static bool AcceptedClockAwaitingChoiceV1(Snapshot observed,CommandReceipt receipt)
+            => receipt != null && (observed.ManufacturingAdvance != null
+                    && observed.ManufacturingAdvance.CommandId == receipt.Id
+                    && observed.ManufacturingAdvance.CommandRevision == receipt.Revision
+                || observed.ExpeditionStrainRecoveryOffers.Any(x => x.Pending
                     && x.InitiatingCommandId == receipt.Id && x.Revision == receipt.Revision));
         private CommandResult AcceptedResult(CommandReceipt receipt, Outcome outcome)
         {

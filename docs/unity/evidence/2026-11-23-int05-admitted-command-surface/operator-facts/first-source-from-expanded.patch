@@ -1,0 +1,22 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -143,14 +142,0 @@
+-                var view=session.View(ExpeditionSeat.Player);
+-                var choice=new Command("facts-quality-choice",ConnectedExpeditionSession.Companion,state.Revision,
+-                    CommandKind.ResolveManufacturingQuality,view.DecisionId,x:(int)CraftQualityChoice.FullYield);
+-                foreach(var current in new[]{session,restored}) {
+-                    Require(current.Submit(ExpeditionSeat.Player,choice).Response==ExpeditionResponse.Committed,"Owned quality resolution failed.");
+-                    var after=CastingSimulation(current).Capture();var read=current.AssessSessionCommandV1(command,after.Revision);
+-                    AssertOperatorFactShape(read,21);
+-                    Require(after.ManufacturingAdvance==null&&OperatorFact(read,"clock.native_suspended.current").Value.Boolean==false
+-                        &&OperatorFact(read,"clock.pending.target.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(read,"clock.request.duration").Availability==ExpeditionFactAvailabilityV1.Retained
+-                        &&OperatorFact(read,"clock.native_suspended.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained,
+-                        "Resolved continuation retained a stale current target or invented historical suspension.");
+-                }
+-                Require(Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored))),"Resolved quality continuation diverged after restore.");
+@@ -254,4 +239,0 @@
+-                            var freshClose=live.AssessSessionCommandV1(command,command.ExpectedRevision);AssertOperatorFactShape(freshClose,23);
+-                            Require(OperatorFact(freshClose,"encounter.initiative_active.current").Value.Boolean==true
+-                                &&OperatorFact(freshClose,"encounter.closure.at").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+-                                "Fresh closure assessment invented the future closure.");

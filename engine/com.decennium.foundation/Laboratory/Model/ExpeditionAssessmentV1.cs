@@ -1,4 +1,8 @@
 #if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Decennium.Foundation.Laboratory
 {
     public enum ExpeditionAssessmentDispositionV1
@@ -36,9 +40,12 @@ namespace Decennium.Foundation.Laboratory
         public bool? CommitFeasibility { get; }
         public long? MatchingReceiptRevision { get; }
         public ExpeditionDiagnosticV1 Diagnostic { get; }
+        public IReadOnlyList<ExpeditionFactV1> KnownFacts { get; }
+        public IReadOnlyList<ExpeditionConditionalObligationV1> ConditionalObligations { get; }
         internal ExpeditionAssessmentV1(long revision,string profile,string actor,CommandKind? kind,bool supported,
             ExpeditionAssessmentDispositionV1 disposition,ExpeditionDiagnosticV1 diagnostic=null,
-            bool? initialEligibility=null,bool? commitFeasibility=null,long? matchingReceiptRevision=null)
+            bool? initialEligibility=null,bool? commitFeasibility=null,long? matchingReceiptRevision=null,
+            IEnumerable<ExpeditionFactV1> knownFacts=null,IEnumerable<ExpeditionConditionalObligationV1> conditionalObligations=null)
         {
             ObservedRevision=revision;Profile=profile;Actor=actor;Kind=kind;Supported=supported;
             Disposition=disposition;Diagnostic=diagnostic;
@@ -49,6 +56,10 @@ namespace Decennium.Foundation.Laboratory
             InitialEligibility=protectedOrigin?null:initialEligibility;
             CommitFeasibility=protectedOrigin?null:commitFeasibility;
             MatchingReceiptRevision=matchingReceiptRevision;
+            var facts=(knownFacts??Array.Empty<ExpeditionFactV1>()).ToArray();
+            var obligations=(conditionalObligations??Array.Empty<ExpeditionConditionalObligationV1>()).ToArray();
+            if(facts.Any(x=>x==null)||obligations.Any(x=>x==null))throw new ArgumentException("Projection collections cannot contain null.");
+            KnownFacts=Array.AsReadOnly(facts);ConditionalObligations=Array.AsReadOnly(obligations);
         }
     }
 }

@@ -1,0 +1,844 @@
+{
+  "review": "INT05 operator assessment facts independent static review",
+  "reviewer": "audit_management",
+  "createdUtc": "2026-11-30T20:12:03.777425+00:00",
+  "baseline": "f6a68dbc2ac030c351b1ba2d0de3da5c44a31546",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "changedRuntime": [
+      "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+    ],
+    "changedTests": [
+      "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs"
+    ],
+    "staticOnly": true,
+    "runtimeEdits": false,
+    "testsExecutedByReviewer": false,
+    "compilationExecutedByReviewer": false,
+    "moduleAcceptanceClaimed": false,
+    "operations": [
+      "AdvanceClock",
+      "EndFixedEncounter"
+    ],
+    "limits": "Closed DTO/current operator assessment projection only. No submission carrier, result explanation, console encoding, other-family projection, successor or Unity acceptance."
+  },
+  "result": "No unresolved concrete static defect in the final pinned candidate. Declared integer-width omission was found and corrected. Fixed source registry, causal/disclosure boundaries and unchanged legacy guard/results were checked within this scope.",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "OPERATOR-FACT-WIDTH-01",
+      "foundBy": "Independent static review",
+      "initialDefect": "Initial value/definition carried every native Integer as long without declared native Int32/Int64 width, losing required representation information for clock X/Y versus revisions.",
+      "contract": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md:9; TACTICAL_OPERATOR_VALUE_NORMALIZATION TO-F227/228/236/244",
+      "resolution": "Closed ExpeditionIntegerWidthV1 declares32/64 on definitions, every public fact including unavailable placeholders, and available scalar values. Native int/long overloads preserve width; constructor validates matching width and Int32 range. Raw request X/Y remain Int32; pending/closure revisions remain Int64.",
+      "verified": true
+    },
+    {
+      "id": "OPERATOR-FIRST-CLOSURE-TEST-01",
+      "foundBy": "Parent static source correction before executing this assertion",
+      "initialDefect": "New first-closure assertion looked in ClosedEncounters before later encounter entry archives FirstExit there.",
+      "resolution": "Test reads native LaterEncounter.FirstExit and checks actual closure revision. Runtime closure helper already handled both retained locations without double-counting aliases.",
+      "runtimeChangedForThisFinding": false,
+      "failedTestRunClaimed": false
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "shared-pending-clock-selector-exact",
+      "matched": true,
+      "baselineNormalizedSha256": "fd83528d7eb4b2f4bc26d12162948ff5023421714cecb0f3a20f15acc4c7789c",
+      "currentNormalizedSha256": "fd83528d7eb4b2f4bc26d12162948ff5023421714cecb0f3a20f15acc4c7789c"
+    },
+    {
+      "id": "Simulation-AcceptedResult-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "62c39afba4e968cf25ef47131da1c443756ce07b15fc8bd94d353c8816e40215",
+      "currentNormalizedSha256": "62c39afba4e968cf25ef47131da1c443756ce07b15fc8bd94d353c8816e40215"
+    },
+    {
+      "id": "Simulation-Execute-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "7fd8af57016732983fce8d4a082d254959baa20b9a01a5dbaffb9f5017b53bd8",
+      "currentNormalizedSha256": "7fd8af57016732983fce8d4a082d254959baa20b9a01a5dbaffb9f5017b53bd8"
+    },
+    {
+      "id": "Simulation-AssessCommandAndAuthorityV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "4163de63510e42e9dbd63df4f1d937fbc095dc680fd6ff98cde4d01f6a9a87cc",
+      "currentNormalizedSha256": "4163de63510e42e9dbd63df4f1d937fbc095dc680fd6ff98cde4d01f6a9a87cc"
+    },
+    {
+      "id": "Simulation-AssessCommandAfterAuthorityV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "807683eafad422f42ef7fb3718d286136bd6e2c167f6659ef119d7b8d4cb834a",
+      "currentNormalizedSha256": "807683eafad422f42ef7fb3718d286136bd6e2c167f6659ef119d7b8d4cb834a"
+    },
+    {
+      "id": "AssessCommandV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e",
+      "currentNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e"
+    },
+    {
+      "id": "AssessDefenderCommandV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "96626a75b3bebcc555d8aa8631d037847a81630ad0dfef5c83f4eb0a8e6a8c11",
+      "currentNormalizedSha256": "96626a75b3bebcc555d8aa8631d037847a81630ad0dfef5c83f4eb0a8e6a8c11"
+    },
+    {
+      "id": "OperatorConstraintDisclosureV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "c27a5f464839bed4af65ce8e96d18ab87c41715b46526cdff8878c495306d81c",
+      "currentNormalizedSha256": "c27a5f464839bed4af65ce8e96d18ab87c41715b46526cdff8878c495306d81c"
+    },
+    {
+      "id": "operator-assessment-admission-dispatch-equivalence-with-projection-removed",
+      "matched": true,
+      "baselineNormalizedSha256": "a2a3d287c7db6d0ecc1ccc52b30c490d40f87603c656341d09c4ab13bd011933",
+      "currentNormalizedSha256": "a2a3d287c7db6d0ecc1ccc52b30c490d40f87603c656341d09c4ab13bd011933"
+    },
+    {
+      "id": "legacy-session-SubmitSessionCommand-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "d6e0347277d1e1b96ad1cb9e7ace1bc8ce077b61ee20a5bc3182a127cd071bee",
+      "currentNormalizedSha256": "d6e0347277d1e1b96ad1cb9e7ace1bc8ce077b61ee20a5bc3182a127cd071bee"
+    },
+    {
+      "id": "legacy-session-SessionCommandGrantV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "4427e8a12a450c2a495b6b9b50e8888387e8d1b00c1d9d0d2cd80dba83c826ae",
+      "currentNormalizedSha256": "4427e8a12a450c2a495b6b9b50e8888387e8d1b00c1d9d0d2cd80dba83c826ae"
+    },
+    {
+      "id": "legacy-session-SessionTargetAllowedV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "8da78ced69b0615c9951382c8a764ec19a634ad5fe576fb32690ab1fa7d881b1",
+      "currentNormalizedSha256": "8da78ced69b0615c9951382c8a764ec19a634ad5fe576fb32690ab1fa7d881b1"
+    },
+    {
+      "id": "legacy-session-Execute-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "aea8c90629abf52863ca93d131870961441f68bfabf59ffbface0200097ca689",
+      "currentNormalizedSha256": "aea8c90629abf52863ca93d131870961441f68bfabf59ffbface0200097ca689"
+    }
+  ],
+  "fieldRegistryChecks": [
+    {
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "valueKind": "Time",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F226",
+      "key": "clock.request.duration",
+      "valueKind": "Time",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F227",
+      "key": "clock.request.numerator",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "matched": true
+    },
+    {
+      "definition": "TO-F228",
+      "key": "clock.request.denominator",
+      "valueKind": "Integer",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 32,
+      "matched": true
+    },
+    {
+      "definition": "TO-F229",
+      "key": "clock.request.until.actual",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F230",
+      "key": "clock.core.reached_at.actual",
+      "valueKind": "Time",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F231",
+      "key": "clock.core.suspended.actual",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F232",
+      "key": "clock.native_suspended.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F233",
+      "key": "clock.native_suspended.historical",
+      "valueKind": "Boolean",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F234",
+      "key": "clock.recovery_pause.retained",
+      "valueKind": "Boolean",
+      "temporalMeaning": "OriginalCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F235",
+      "key": "clock.pending.target.current",
+      "valueKind": "Time",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F236",
+      "key": "clock.pending.original_revision.current",
+      "valueKind": "Integer",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "matched": true
+    },
+    {
+      "definition": "TO-F237",
+      "key": "clock.pending.exit_after_slot.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F238",
+      "key": "clock.pending.owner_decision.current",
+      "valueKind": "Identity",
+      "temporalMeaning": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F239",
+      "key": "clock.stop.retained_at",
+      "valueKind": "Time",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F240",
+      "key": "clock.contact.requested_until",
+      "valueKind": "Time",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F241",
+      "key": "clock.contact.status",
+      "valueKind": "Code",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F242",
+      "key": "encounter.closed.actual",
+      "valueKind": "Boolean",
+      "temporalMeaning": "AttemptInterval",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F247",
+      "key": "encounter.initiative_active.current",
+      "valueKind": "Boolean",
+      "temporalMeaning": "CurrentObservation",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F243",
+      "key": "encounter.closure.encounter_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F244",
+      "key": "encounter.closure.revision",
+      "valueKind": "Integer",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": 64,
+      "matched": true
+    },
+    {
+      "definition": "TO-F245",
+      "key": "encounter.closure.at",
+      "valueKind": "Time",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    },
+    {
+      "definition": "TO-F246",
+      "key": "encounter.closure.command_id",
+      "valueKind": "Identity",
+      "temporalMeaning": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "integerWidth": null,
+      "matched": true
+    }
+  ],
+  "operationOrderChecks": [
+    {
+      "kind": "AdvanceClock",
+      "count": 21,
+      "matched": true,
+      "orderedKeys": [
+        "clock.before",
+        "clock.after",
+        "clock.current",
+        "clock.elapsed.actual",
+        "clock.elapsed.historical",
+        "clock.request.duration",
+        "clock.request.numerator",
+        "clock.request.denominator",
+        "clock.request.until.actual",
+        "clock.core.reached_at.actual",
+        "clock.core.suspended.actual",
+        "clock.native_suspended.current",
+        "clock.native_suspended.historical",
+        "clock.recovery_pause.retained",
+        "clock.pending.target.current",
+        "clock.pending.original_revision.current",
+        "clock.pending.exit_after_slot.current",
+        "clock.pending.owner_decision.current",
+        "clock.stop.retained_at",
+        "clock.contact.requested_until",
+        "clock.contact.status"
+      ]
+    },
+    {
+      "kind": "EndFixedEncounter",
+      "count": 23,
+      "matched": true,
+      "orderedKeys": [
+        "clock.before",
+        "clock.after",
+        "clock.current",
+        "clock.elapsed.actual",
+        "clock.elapsed.historical",
+        "clock.core.reached_at.actual",
+        "clock.core.suspended.actual",
+        "clock.native_suspended.current",
+        "clock.native_suspended.historical",
+        "clock.recovery_pause.retained",
+        "clock.pending.target.current",
+        "clock.pending.original_revision.current",
+        "clock.pending.exit_after_slot.current",
+        "clock.pending.owner_decision.current",
+        "clock.stop.retained_at",
+        "clock.contact.requested_until",
+        "clock.contact.status",
+        "encounter.closed.actual",
+        "encounter.initiative_active.current",
+        "encounter.closure.encounter_id",
+        "encounter.closure.revision",
+        "encounter.closure.at",
+        "encounter.closure.command_id"
+      ]
+    }
+  ],
+  "privacyAndCausality": [
+    {
+      "id": "CURRENT-GRANT-FIRST",
+      "anchor": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+        "line": 67,
+        "needle": "bool factsCoherent=false"
+      },
+      "conclusion": "Wrong actor/unsupported operation yields no facts. Before shape/freshness coherence and on NotAuthorized, fixed selected-kind facts are Withheld. Current authorized clock and initiative facts do not inherit character/inventory/target rights."
+    },
+    {
+      "id": "EXACT-RECEIPT",
+      "anchor": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+        "line": 113,
+        "needle": "factReceiptRevision=native.MatchingReceiptRevision"
+      },
+      "conclusion": "Receipt revision is supplied only on Core AlreadyCommitted after current native authority and exact principal/fingerprint recognition. Projection then checks SessionPrincipal+ID+revision. Conflicting payload does not project original request/history; it retains independently authorized current clock. No cross-principal scan or fingerprint/payload export."
+    },
+    {
+      "id": "FIXED-SHAPE",
+      "anchor": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+        "line": 165,
+        "needle": "clock.pending.owner_decision.current\") {"
+      },
+      "conclusion": "All21/23 declared keys remain fixed ordered scalar rows. Owner decision is Withheld before any lookup, including no-receipt/failed-projection paths. No participant, private cause, hidden family count, reactor/worker/point identity or per-hidden-element placeholder is exposed."
+    },
+    {
+      "id": "TEMPORAL-SEPARATION",
+      "anchor": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+        "line": 168,
+        "needle": "No actual attempt occurred"
+      },
+      "conclusion": "Assessment never reports Immediate fields. Actual attempt fields remain NotApplicable, including retry. Fresh no-receipt history/continuation is NotApplicable only after authority; exact receipt request fields are Retained. Missing historical elapsed/general suspension is NotRetained, without reconstruction. Current clock/initiative and exact own pending state use ObservedCurrent."
+    },
+    {
+      "id": "NATIVE-SUSPENSION",
+      "anchor": {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "line": 1532,
+        "needle": "internal static bool AcceptedClockAwaitingChoiceV1"
+      },
+      "conclusion": "Extracted selector is exactly the old manufacturing ID/revision OR pending recovery initiating ID/revision condition. Actual recovery-pause proof may remain after resolution; no point/actor/type/count is exported. Manufacturing target/revision/exit fields require matching own initiating receipt."
+    },
+    {
+      "id": "BOUNDARY-PRECEDENCE",
+      "anchor": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+        "line": 116,
+        "needle": "private static OperatorBoundaryV1 OperatorBoundaryForReceiptV1"
+      },
+      "conclusion": "Retained stop selection preserves native AcceptedResult order: Reengagement contact, Later entry, interruption, Search/Hide end. Approved Recovery/Ferry contact joins follow and use only coarse Entered/Stopped, actual At and recorded RequestedUntil. No raw failure strings or claimed universal CommandResult contact field."
+    },
+    {
+      "id": "CLOSURE-JOIN",
+      "anchor": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+        "line": 140,
+        "needle": "private static ClosedEncounterRecord OperatorClosureForReceiptV1"
+      },
+      "conclusion": "ClosedRevision+Reason==exact command ID binds closure. Existing ClosedEncounters row is selected first, then FirstExit fallback, avoiding duplicate retained aliases after later entry. Encounter identity comes from the outgoing retained record; current initiative cannot reconstruct past closure."
+    }
+  ],
+  "dtoReview": [
+    "Seven closed scalar kinds and Scalar/List cardinality; immutable outer collections and copied list/causal/parameter arrays. No object/arbitrary JSON/native snapshot or authority value.",
+    "Unavailable facts carry neither Value nor Values nor causes. Available Scalar/List members are exclusive; elements match declared kind and Code family. ObservedCurrent is restricted to current meanings; Retained cannot claim AttemptInterval; NotRetained cannot claim current state.",
+    "Final operator integer definitions exactly match normalized native widths. Time retains RuleTime, raw request numerator/denominator preserve original X/Y independently of normalized duration.",
+    "PublicClockContactV1 is only Entered/Stopped, as specifically approved by Representation Decision07. Quantity dimensions are declarations for later exact producers, not grants or new mechanics.",
+    "Future constraints use separate typed obligations and immutable parameter references, with no observed availability/temporal values. Descriptor keys match the accepted operator registry. This static check does not establish complete future-family DTO/console implementation."
+  ],
+  "purityAndCompatibility": [
+    "New projection runs through unchanged TryReadCurrentV1 owning current context under the session gate. It reads current immutable/native collections and constructs DTOs only. No resolver, Execute, Plan, AdvanceTo, RNG, Reserve, lifecycle reducer, replay or validation is called to produce fields.",
+    "The extracted AcceptedClockAwaitingChoice selector is shared by legacy AcceptedResult and the new current continuation field; exact normalized predicate comparison matched.",
+    "Legacy Simulation.Execute/AcceptedResult/Core preflight, session Submit/Execute and existing seat/defender assessments are unchanged. Removing additive projection plumbing reconstructs the prior operator admission/receipt sequence exactly.",
+    "Per-field exceptions become ProjectionUnavailable for that field without changing native assessment disposition or fabricating committed facts; owning inspection/context failure marks the fixed fact projection unavailable. Future actual submission-carrier isolation remains outside this increment."
+  ],
+  "testsInspected": [
+    {
+      "name": "int05_operator_facts_fractional_retry_privacy_and_restore",
+      "purpose": "Genuine fractional command2/4, normalized duration1/2 plus raw Int32 values; repeated bytes/immutable collections, fresh/stale/wrong-actor shape, conflicting payload, exact retry, strict restore and later continued rational clock without historical reconstruction."
+    },
+    {
+      "name": "int05_operator_facts_pending_manufacturing_restore_and_resolution",
+      "purpose": "Genuine ReachQualityChoice pending producer; exact initiating receipt and current continuation with Int64 revision; restore equality; real FullYield resolution removes current target while retaining original request and historical limitations."
+    },
+    {
+      "name": "int05_operator_assessment_explore_combat_close_restore_and_retry",
+      "purpose": "Existing genuine explore/combat route adds fresh closure nonprediction and actual FirstExit retained facts; restore/duplicate equivalence and separate current initiative. Corrected native FirstExit source is used."
+    }
+  ],
+  "executionEvidence": {
+    "reviewerExecuted": false,
+    "parentReports": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/operator-facts/run-20261130T200449478Z-f5a9f08b/results.json",
+        "status": "PASS",
+        "passed": 1,
+        "failed": 0,
+        "testsDiscovered": 1,
+        "caseNames": [
+          "int05_operator_facts_fractional_retry_privacy_and_restore"
+        ],
+        "actualExitFromParent": null,
+        "binding": "Earlier source candidate; no transfer into current pass count"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/operator-facts/expanded/run-20261130T200605290Z-10bb347c/results.json",
+        "status": "PASS",
+        "passed": 1,
+        "failed": 0,
+        "testsDiscovered": 1,
+        "caseNames": [
+          "int05_operator_facts_pending_manufacturing_restore_and_resolution"
+        ],
+        "actualExitFromParent": null,
+        "binding": "Earlier source candidate; no transfer into current pass count"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/operator-facts/expanded/static-20261130T200624047Z-65600d74/results.json",
+        "status": "PASS",
+        "passed": null,
+        "failed": null,
+        "testsDiscovered": null,
+        "caseNames": [],
+        "actualExitFromParent": null,
+        "binding": "Earlier source candidate; no transfer into current pass count"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/operator-facts/corrected/run-20261130T200831795Z-6559857f/results.json",
+        "status": "PASS",
+        "passed": 1,
+        "failed": 0,
+        "testsDiscovered": 1,
+        "caseNames": [
+          "int05_operator_assessment_explore_combat_close_restore_and_retry"
+        ],
+        "actualExitFromParent": 0,
+        "binding": "Current frozen source candidate"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/operator-facts/corrected/static-20261130T200851661Z-cfea14ad/results.json",
+        "status": "PASS",
+        "passed": null,
+        "failed": null,
+        "testsDiscovered": null,
+        "caseNames": [],
+        "actualExitFromParent": 0,
+        "binding": "Current frozen source candidate"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/operator-facts/corrected-focused/results.json",
+        "status": "PASS",
+        "passed": null,
+        "failed": null,
+        "testsDiscovered": null,
+        "caseNames": [
+          "int05_operator_facts_fractional_retry_privacy_and_restore",
+          "int05_operator_facts_pending_manufacturing_restore_and_resolution",
+          "int05_read_guard_detects_caught_execution_attempts",
+          "int05_read_context_owner_generation_and_failure_isolation",
+          "int05_materialized_conditions_strict_lookup_and_scope_cleanup",
+          "int05_clock_assessment_fractional_work_movement_restore_and_retry"
+        ],
+        "actualExitFromParent": 0,
+        "binding": "Current frozen source candidate"
+      }
+    ],
+    "currentDistinctPassingCases": 7,
+    "interpretation": "Parent reports actual corrected process/package exits0. Reviewer read result metadata and verified the six current source hashes against corrected build report; did not compile/run. Earlier passes retain their own identities and are not added to current count."
+  },
+  "currentBuildSourceBinding": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "currentSha256": "31102b07b68acbba2da79110457915188c706af7c7e0f8e8a8b7d45c850325d5",
+      "reportedSha256": "31102b07b68acbba2da79110457915188c706af7c7e0f8e8a8b7d45c850325d5",
+      "matches": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+      "currentSha256": "baf8885732ac98c7142a63bdc5bd6967070d1582ea084abb54b652b305d49706",
+      "reportedSha256": "baf8885732ac98c7142a63bdc5bd6967070d1582ea084abb54b652b305d49706",
+      "matches": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "currentSha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518",
+      "reportedSha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518",
+      "matches": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "currentSha256": "161fc92c9f24bf2ba816ada7eb8b234b29dac09c42556d59d9f5c5c9540e8e2e",
+      "reportedSha256": "161fc92c9f24bf2ba816ada7eb8b234b29dac09c42556d59d9f5c5c9540e8e2e",
+      "matches": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "currentSha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "reportedSha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "matches": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "currentSha256": "b40b30ca10e0e91de365be8645168e1e8b433c28a3ee445d28b6aada9a5aec87",
+      "reportedSha256": "b40b30ca10e0e91de365be8645168e1e8b433c28a3ee445d28b6aada9a5aec87",
+      "matches": true
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "31102b07b68acbba2da79110457915188c706af7c7e0f8e8a8b7d45c850325d5",
+      "bytes": 10892
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+      "sha256": "baf8885732ac98c7142a63bdc5bd6967070d1582ea084abb54b652b305d49706",
+      "bytes": 20223
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518",
+      "bytes": 4456
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "161fc92c9f24bf2ba816ada7eb8b234b29dac09c42556d59d9f5c5c9540e8e2e",
+      "bytes": 23838
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "b40b30ca10e0e91de365be8645168e1e8b433c28a3ee445d28b6aada9a5aec87",
+      "bytes": 123387
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "sha256": "905bec6dee7992d6023104e56bdb01cca34fd3e371026235e10acbf0beae838e",
+      "bytes": 18084
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "bytes": 2653
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab",
+      "bytes": 9674
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ManufacturingRecords.cs",
+      "sha256": "0a86d1d96f844ae31ce60d2343b6a4762eb954ed99e25fecee4dfc6c2e907c6b",
+      "bytes": 10073
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExpeditionStrainRecoveryRecords.cs",
+      "sha256": "3d321bba89e44974858fb7c2b5dfb9384b0d75695cca1213a7955bd3e583076d",
+      "bytes": 8140
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/EncounterHistory.cs",
+      "sha256": "ac3c2210250b8a4bc064fb165df375e24937226e879c01d702729bc0e0f8040a",
+      "bytes": 4098
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReengagementRecords.cs",
+      "sha256": "77e5d4f11041e21c16f936ed4f4ef2280cb958b2f5d1accfc04f3af167d3ba0e",
+      "bytes": 4758
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/LaterEncounterRecords.cs",
+      "sha256": "490ccaf034a83c773751f5490dc8e3570a1ff7e479320173ce4734888a7701cc",
+      "bytes": 18977
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PostRecoveryEncounterRecords.cs",
+      "sha256": "6efa8d4acd1710180ed4fe63dfc84dad0b9cc0bb36e9a2117bfb76cf6e23533d",
+      "bytes": 10535
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FerryWraithRecords.cs",
+      "sha256": "69f8d76956cff08a57fd55494bb6c9c8df921a7753568bf7fc988db62dda64c5",
+      "bytes": 25749
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8",
+      "bytes": 13196
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SAFE_DIAGNOSTIC_CONTRACT_PROPOSAL.md",
+      "sha256": "3e7ede2d39ac6b7c7357ad12dd8d4d84844a560cfe3efb8ed24aa3e8c859becf",
+      "bytes": 8761
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c486bb6964dd3059eb7a22aad7ec96cc50beeea3394392e3da6a12447985e8f6",
+      "bytes": 531111
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_VALUE_NORMALIZATION.json",
+      "sha256": "72524d120bbd1b341b2202318b2e1cf121b9fa1838bd4201af30541d1768bf83",
+      "bytes": 236606
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273",
+      "bytes": 500259
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/GPT_HC_ACCEPTANCE_REVIEW_09.json",
+      "sha256": "3f997117342e37ad2b6ce5aa12a359f1219c6855feac01b1ea8dc6f05a292b5a",
+      "bytes": 13337
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/run-20261130T200449478Z-f5a9f08b/results.json",
+      "sha256": "6292caafb6ab366e4de1f39e0cc4cc62cd8cc775915ddda4fbcefbaa4c7f8f57",
+      "bytes": 94623
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/expanded/run-20261130T200605290Z-10bb347c/results.json",
+      "sha256": "dccf0132269815a49cb797b6f3a9bfd75a62ad50ab3c3a84497ae525049688d2",
+      "bytes": 94631
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/expanded/static-20261130T200624047Z-65600d74/results.json",
+      "sha256": "2be729e97aa16cf61ccf1429b4c98131a2f60a54bf574be7dafc3e138c4350e1",
+      "bytes": 200403
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/corrected/run-20261130T200831795Z-6559857f/results.json",
+      "sha256": "ea74bffbcd300c7735902ef7c1a1d870580a061634bf99ae472b398e76ee630a",
+      "bytes": 94630
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/corrected/static-20261130T200851661Z-cfea14ad/results.json",
+      "sha256": "7cd9bafbb65f1265e060d23c705d6489a64c436c796059fa64c5e28b08267680",
+      "bytes": 200403
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/corrected-focused/results.json",
+      "sha256": "a3d98ec87045dff00b74005fd9789a27341091023982fff08a40d4705cc77da7",
+      "bytes": 96588
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/before-width-ExpeditionFactsV1.cs.txt",
+      "sha256": "0fe1dc5c3d4cce116b1dc08c64c6f853ca344ab030159eaff1057d1b7c123e52",
+      "bytes": 9652
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/before-width-ConnectedOperatorFactsV1.cs.txt",
+      "sha256": "f1ad4765c2f711d89c3f480058b259743ec65db7aba6b4a8f259c02915f43cc4",
+      "bytes": 20047
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-facts/before-width-AdmittedPublicAssessmentCases.cs.txt",
+      "sha256": "cc56977e834f60dffc87cd2456f0008435a7dc33c9519948a45d10b8e0e29819",
+      "bytes": 122770
+    }
+  ],
+  "remainingQualification": [
+    "No dynamic witness for every retained contact/recovery-event branch was executed by this review. Current tests establish their named routes only. Full per-branch and predecessor qualification remains required.",
+    "Actual submission immediate facts, complete other families, result explanation, exact console value encoding and final INT05/whole-engine acceptance remain open. No supported save change or new persistence ledger is introduced."
+  ]
+}

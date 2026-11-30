@@ -1,0 +1,168 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Decennium.Foundation.Laboratory
+{
+    public enum ExpeditionValueKindV1 { Boolean, Integer, Quantity, Time, Identity, Code, GridCell }
+    public enum ExpeditionCardinalityV1 { Scalar, List }
+    public enum ExpeditionIntegerWidthV1 { Int32=32, Int64=64 }
+    public enum ExpeditionTemporalMeaningV1
+    { OriginalCommit, ResolvingCommit, AttemptInterval, CurrentObservation, CurrentContinuation }
+    public enum ExpeditionQuantityDimensionV1
+    { CopperValue, CommandScalar, ItemCount, MassPounds, PrintedLoad, DistanceFeet, GridCoordinate }
+    public enum PublicClockContactV1 { Entered, Stopped }
+
+    /// <summary>Closed scalar representation. Only the selected member is populated.
+    /// Native rationals remain exact; a Quantity has one unit or technical dimension.
+    /// Construction is internal to source-bound, authorized projection code.</summary>
+    public sealed class ExpeditionValueV1
+    {
+        public ExpeditionValueKindV1 Kind { get; }
+        public bool? Boolean { get; }
+        public long? Integer { get; }
+        public ExpeditionIntegerWidthV1? IntegerWidth { get; }
+        public RuleQuantity? Quantity { get; }
+        public string UnitId { get; }
+        public ExpeditionQuantityDimensionV1? Dimension { get; }
+        public RuleTime? Time { get; }
+        public string Identity { get; }
+        public string CodeFamily { get; }
+        public string Code { get; }
+        public CombatCell? GridCell { get; }
+
+        private ExpeditionValueV1(ExpeditionValueKindV1 kind, bool? boolean = null, long? integer = null,
+            RuleQuantity? quantity = null, string unit = null, ExpeditionQuantityDimensionV1? dimension = null,
+            RuleTime? time = null, string identity = null, string family = null, string code = null,
+            CombatCell? cell = null, ExpeditionIntegerWidthV1? integerWidth = null)
+        {
+            Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
+            Time=time; Identity=identity; CodeFamily=family; Code=code; GridCell=cell;
+        }
+        internal static ExpeditionValueV1 OfBoolean(bool value) => new ExpeditionValueV1(ExpeditionValueKindV1.Boolean,boolean:value);
+        internal static ExpeditionValueV1 OfInteger(int value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int32);
+        internal static ExpeditionValueV1 OfInteger(long value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int64);
+        internal static ExpeditionValueV1 OfTime(RuleTime value) => new ExpeditionValueV1(ExpeditionValueKindV1.Time,time:value);
+        internal static ExpeditionValueV1 OfIdentity(string value)
+        {
+            if(string.IsNullOrEmpty(value))throw new ArgumentException("A projected identity cannot be empty.");
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Identity,identity:value);
+        }
+        internal static ExpeditionValueV1 OfQuantity(RuleQuantity value,string unit)
+        {
+            if(string.IsNullOrEmpty(unit))throw new ArgumentException("A native quantity needs its authorized unit.");
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Quantity,quantity:value,unit:unit);
+        }
+        internal static ExpeditionValueV1 OfQuantity(RuleQuantity value,ExpeditionQuantityDimensionV1 dimension)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionQuantityDimensionV1),dimension))throw new ArgumentOutOfRangeException(nameof(dimension));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Quantity,quantity:value,dimension:dimension);
+        }
+        internal static ExpeditionValueV1 OfGridCell(CombatCell value) => new ExpeditionValueV1(ExpeditionValueKindV1.GridCell,cell:value);
+        internal static ExpeditionValueV1 OfClockContact(PublicClockContactV1 value)
+        {
+            if(!Enum.IsDefined(typeof(PublicClockContactV1),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(PublicClockContactV1),code:value.ToString());
+        }
+    }
+
+    public sealed class ExpeditionFactCauseV1
+    {
+        public string OperationId { get; }
+        public string RecordId { get; }
+        public long Revision { get; }
+        internal ExpeditionFactCauseV1(string operationId,long revision,string recordId=null)
+        {
+            if(string.IsNullOrEmpty(operationId)||revision<1||recordId=="")throw new ArgumentException("Invalid public causal reference.");
+            OperationId=operationId;Revision=revision;RecordId=recordId;
+        }
+    }
+
+    // Each producer uses a fixed, source-qualified definition, never a key generated
+    // from a private record identity. Other families add their approved definitions.
+    internal sealed class ExpeditionFactDefinitionV1
+    {
+        internal string Key { get; }
+        internal ExpeditionValueKindV1 Kind { get; }
+        internal ExpeditionCardinalityV1 Cardinality { get; }
+        internal ExpeditionTemporalMeaningV1 TemporalMeaning { get; }
+        internal string CodeFamily { get; }
+        internal ExpeditionIntegerWidthV1? IntegerWidth { get; }
+        internal ExpeditionFactDefinitionV1(string key,ExpeditionValueKindV1 kind,ExpeditionTemporalMeaningV1 temporal,
+            ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,string codeFamily=null,
+            ExpeditionIntegerWidthV1? integerWidth=null)
+        {
+            if(kind==ExpeditionValueKindV1.Integer
+                ?!integerWidth.HasValue||!Enum.IsDefined(typeof(ExpeditionIntegerWidthV1),integerWidth.Value)
+                :integerWidth.HasValue)throw new ArgumentException("Native integer width must match the registered kind.");
+            Key=key;Kind=kind;TemporalMeaning=temporal;Cardinality=cardinality;CodeFamily=codeFamily;IntegerWidth=integerWidth;
+        }
+    }
+
+    /// <summary>One fixed registered fact. Unavailable facts carry no values or causes.
+    /// List cardinality is independent of availability and does not expose hidden counts.</summary>
+    public sealed class ExpeditionFactV1
+    {
+        public string Key { get; }
+        public ExpeditionValueKindV1 ValueKind { get; }
+        public ExpeditionCardinalityV1 Cardinality { get; }
+        public ExpeditionIntegerWidthV1? IntegerWidth { get; }
+        public ExpeditionFactAvailabilityV1 Availability { get; }
+        public ExpeditionTemporalMeaningV1 TemporalMeaning { get; }
+        public ExpeditionValueV1 Value { get; }
+        public IReadOnlyList<ExpeditionValueV1> Values { get; }
+        public IReadOnlyList<ExpeditionFactCauseV1> Causes { get; }
+
+        internal ExpeditionFactV1(ExpeditionFactDefinitionV1 definition,ExpeditionFactAvailabilityV1 availability,
+            ExpeditionValueV1 value=null,IEnumerable<ExpeditionValueV1> values=null,IEnumerable<ExpeditionFactCauseV1> causes=null)
+        {
+            if(definition==null)throw new ArgumentNullException(nameof(definition));
+            var list=values?.ToArray();var causal=(causes??Array.Empty<ExpeditionFactCauseV1>()).ToArray();
+            bool available=availability==ExpeditionFactAvailabilityV1.Immediate||availability==ExpeditionFactAvailabilityV1.Retained
+                ||availability==ExpeditionFactAvailabilityV1.ObservedCurrent;
+            bool current=definition.TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentObservation
+                ||definition.TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentContinuation;
+            if(!Enum.IsDefined(typeof(ExpeditionFactAvailabilityV1),availability)
+                ||availability==ExpeditionFactAvailabilityV1.ObservedCurrent&&!current
+                ||availability==ExpeditionFactAvailabilityV1.Immediate&&current
+                ||availability==ExpeditionFactAvailabilityV1.Retained&&definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval
+                ||availability==ExpeditionFactAvailabilityV1.NotRetained&&current
+                ||causal.Any(x=>x==null))throw new ArgumentException("Invalid fact availability or temporal meaning.");
+            if(!available&&(value!=null||list!=null||causal.Length!=0)
+                ||available&&(definition.Cardinality==ExpeditionCardinalityV1.Scalar
+                    ?value==null||list!=null:value!=null||list==null))throw new ArgumentException("Invalid fact cardinality or unavailable payload.");
+            foreach(var scalar in list??(value==null?Array.Empty<ExpeditionValueV1>():new[]{value}))
+                if(scalar==null||scalar.Kind!=definition.Kind
+                    ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily
+                    ||scalar.Kind==ExpeditionValueKindV1.Integer&&(scalar.IntegerWidth!=definition.IntegerWidth
+                        ||scalar.IntegerWidth==ExpeditionIntegerWidthV1.Int32&&(scalar.Integer<int.MinValue||scalar.Integer>int.MaxValue)))
+                    throw new ArgumentException("Value does not match the registered scalar kind or code family.");
+            Key=definition.Key;ValueKind=definition.Kind;Cardinality=definition.Cardinality;TemporalMeaning=definition.TemporalMeaning;
+            IntegerWidth=definition.IntegerWidth;
+            Availability=availability;Value=value;Values=list==null?null:Array.AsReadOnly(list);Causes=Array.AsReadOnly(causal);
+        }
+    }
+
+    public enum ExpeditionObligationConditionV1
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate }
+    public enum ExpeditionObligationConsequenceV1
+    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility }
+
+    /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
+    public sealed class ExpeditionConditionalObligationV1
+    {
+        public string Key { get; }
+        public ExpeditionDiagnosticStageV1 NativeStage { get; }
+        public ExpeditionObligationConditionV1 ConditionCode { get; }
+        public ExpeditionObligationConsequenceV1 ConsequenceCode { get; }
+        public IReadOnlyList<string> ParameterReferences { get; }
+        internal ExpeditionConditionalObligationV1(string key,ExpeditionDiagnosticStageV1 stage,
+            ExpeditionObligationConditionV1 condition,ExpeditionObligationConsequenceV1 consequence,params string[] parameters)
+        {
+            Key=key;NativeStage=stage;ConditionCode=condition;ConsequenceCode=consequence;
+            ParameterReferences=Array.AsReadOnly((string[])(parameters??Array.Empty<string>()).Clone());
+        }
+    }
+}
+#endif
