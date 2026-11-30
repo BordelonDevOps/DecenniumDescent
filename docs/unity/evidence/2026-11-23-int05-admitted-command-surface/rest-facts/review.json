@@ -1,0 +1,673 @@
+{
+  "schemaVersion": 1,
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_RUNTIME_FINDING",
+  "baseline": "56e94e5e73e32159b3db632ab37d2281cb5a259a",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "module": "INT-05",
+    "routes": [
+      "BeginShortRest",
+      "InterruptShortRest",
+      "BeginMutationShortRest",
+      "BeginLongRest",
+      "InterruptLongRest",
+      "ResolveExpeditionStrainRecovery"
+    ],
+    "sourceFiles": 11,
+    "runtimeFiles": 4,
+    "testFiles": 4,
+    "newMetadataFiles": 3,
+    "reviewerExecution": false,
+    "runtimeEdits": false,
+    "testsRunByReviewer": false,
+    "fullModuleAcceptance": false,
+    "method": "Read-only source and contract inspection; Python text/JSON comparisons and SHA256 only. Original-native authority is inherited from prior accepted extraction; this increment leaves native execution files unchanged."
+  },
+  "metadataReconciliation": {
+    "definitions": 64,
+    "routes": 6,
+    "orderedReferences": 129,
+    "perRouteCounts": {
+      "BeginShortRest": 11,
+      "InterruptShortRest": 21,
+      "BeginMutationShortRest": 21,
+      "BeginLongRest": 33,
+      "InterruptLongRest": 33,
+      "ResolveExpeditionStrainRecovery": 10
+    },
+    "mismatches": [],
+    "checked": [
+      "exact ordered keys including supplement appendGroups",
+      "value kinds",
+      "temporal meanings",
+      "Int32/Int64 width",
+      "Scalar cardinality",
+      "code-family labels"
+    ],
+    "enumFactories": [
+      {
+        "factory": "OfShortRestOutcome",
+        "nativeEnum": "ShortRestOutcome",
+        "publicFamily": "ShortRestOutcome",
+        "closedNativeEnumCheck": true
+      },
+      {
+        "factory": "OfShortRestBenefit",
+        "nativeEnum": "ShortRestBenefit",
+        "publicFamily": "ShortRestBenefit",
+        "closedNativeEnumCheck": true
+      },
+      {
+        "factory": "OfShortRestInterruption",
+        "nativeEnum": "ShortRestInterruption",
+        "publicFamily": "ShortRestInterruption",
+        "closedNativeEnumCheck": true
+      },
+      {
+        "factory": "OfClericLongRestOutcome",
+        "nativeEnum": "ClericLongRestOutcome",
+        "publicFamily": "ClericLongRestOutcome",
+        "closedNativeEnumCheck": true
+      },
+      {
+        "factory": "OfClericLongRestBenefit",
+        "nativeEnum": "ClericLongRestBenefit",
+        "publicFamily": "ClericLongRestBenefit",
+        "closedNativeEnumCheck": true
+      },
+      {
+        "factory": "OfClericLongRestInterruption",
+        "nativeEnum": "ClericLongRestInterruption",
+        "publicFamily": "ClericLongRestInterruption",
+        "closedNativeEnumCheck": true
+      },
+      {
+        "factory": "OfExpeditionRecoveryKind",
+        "nativeEnum": "ExpeditionRecoveryKind",
+        "publicFamily": "ExpeditionRecoveryKind",
+        "closedNativeEnumCheck": true
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "id": "DTO prior implementation unchanged except seven closed enum factories and appended obligation condition",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "afccfde7b36b5965c990ce5414f75539ea7a866eb1f81a19b0893256ae41a8ef",
+      "candidateNormalizedSha256": "afccfde7b36b5965c990ce5414f75539ea7a866eb1f81a19b0893256ae41a8ef"
+    },
+    {
+      "id": "Existing tactical dispatcher and owning read unchanged except rest family registrations",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "5f0c2bd2e2d0e2c654851e3ea70261754321846aa463d70aaa710298f7e24775",
+      "candidateNormalizedSha256": "5f0c2bd2e2d0e2c654851e3ea70261754321846aa463d70aaa710298f7e24775"
+    },
+    {
+      "id": "Existing test registration unchanged except rest case addition",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "68407c1815932531ed7ed1d9ddf056b833cc1d293e2c3eb0dd65e321fcd34181",
+      "candidateNormalizedSha256": "68407c1815932531ed7ed1d9ddf056b833cc1d293e2c3eb0dd65e321fcd34181"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "e0a5d857626699c6121fc82b7e35438c1239a1a85caad1749958f5c8d60cf909",
+      "candidateNormalizedSha256": "e0a5d857626699c6121fc82b7e35438c1239a1a85caad1749958f5c8d60cf909"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "512cb5f4d63575a257b10d9c17b07cda774d27f7d8a683519214085a03da3a2d",
+      "candidateNormalizedSha256": "512cb5f4d63575a257b10d9c17b07cda774d27f7d8a683519214085a03da3a2d"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "a83ce94c0739ea355eb7fbc55df19436f07d087aba5a9fe3a39f5215c34656b6",
+      "candidateNormalizedSha256": "a83ce94c0739ea355eb7fbc55df19436f07d087aba5a9fe3a39f5215c34656b6"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "ed15d3732ff49b7e8a045a6066129803c39f8d2ad29a6aea1ec6bf754dad48d3",
+      "candidateNormalizedSha256": "ed15d3732ff49b7e8a045a6066129803c39f8d2ad29a6aea1ec6bf754dad48d3"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedShortRest.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "a1487b0ffa40335a04f0191e993c255d3e9c1ad47e5bc5913c0fd4981eadf310",
+      "candidateNormalizedSha256": "a1487b0ffa40335a04f0191e993c255d3e9c1ad47e5bc5913c0fd4981eadf310"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedFleshWarden.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "bc18ca5a3f3c7e25323cbaa2920cac0cabf9a3bf7e0f2fb397e9b7984f669183",
+      "candidateNormalizedSha256": "bc18ca5a3f3c7e25323cbaa2920cac0cabf9a3bf7e0f2fb397e9b7984f669183"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "8ce4ea4105d59a053e1334546c916deb52d592f09c6a94bfff6c907bb9d1b4ab",
+      "candidateNormalizedSha256": "8ce4ea4105d59a053e1334546c916deb52d592f09c6a94bfff6c907bb9d1b4ab"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "dbeaf68da75af9e0423bae3ad029881afd724b8e588136a5dbc098a817dadb24",
+      "candidateNormalizedSha256": "dbeaf68da75af9e0423bae3ad029881afd724b8e588136a5dbc098a817dadb24"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "daaa8131da7659df793e9c6b7a51b1f716f5bc416b36605f2f6cce1c320697a3",
+      "candidateNormalizedSha256": "daaa8131da7659df793e9c6b7a51b1f716f5bc416b36605f2f6cce1c320697a3"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "bcbb3e1d604c208c73c0aee5b98feb6e14cfc2b8d835431b04e1036737cd830e",
+      "candidateNormalizedSha256": "bcbb3e1d604c208c73c0aee5b98feb6e14cfc2b8d835431b04e1036737cd830e"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "2c3f5aea14ee65de775ea6d74424749cd305b89ed58f360873d80a8a5e9d191d",
+      "candidateNormalizedSha256": "2c3f5aea14ee65de775ea6d74424749cd305b89ed58f360873d80a8a5e9d191d"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "707c7108b4af9ef5b2304e24794e7726ce7185ce9c709830d15bc6f8ae69ddaa",
+      "candidateNormalizedSha256": "707c7108b4af9ef5b2304e24794e7726ce7185ce9c709830d15bc6f8ae69ddaa"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ShortRestRecord.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "cc4890122d944581dde5cadf21b1c29fdb4afe3ddc299adf2ae282f63bd891d3",
+      "candidateNormalizedSha256": "cc4890122d944581dde5cadf21b1c29fdb4afe3ddc299adf2ae282f63bd891d3"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/FleshWardenRecords.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "708e91bd167eba149b57f173b95ce91b3de6131c87cedb6f05daa3543751fde1",
+      "candidateNormalizedSha256": "708e91bd167eba149b57f173b95ce91b3de6131c87cedb6f05daa3543751fde1"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ClericLongRestRecords.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "4565f207d27e9765065c6d2092d2f614e47a04baac1734dfa0f13c44894028b6",
+      "candidateNormalizedSha256": "4565f207d27e9765065c6d2092d2f614e47a04baac1734dfa0f13c44894028b6"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ClericLongRestValidation.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "d3935caa86501af2603c4c6413f3717e9f386d6ba888169c7f39db90dac21017",
+      "candidateNormalizedSha256": "d3935caa86501af2603c4c6413f3717e9f386d6ba888169c7f39db90dac21017"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ExpeditionStrainRecoveryRecords.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "f3f500bb712adf12c331a190fbaf9df6b74be2cf7d7b4c35a9ac915b05c9f61b",
+      "candidateNormalizedSha256": "f3f500bb712adf12c331a190fbaf9df6b74be2cf7d7b4c35a9ac915b05c9f61b"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "e7b73934be4ac236b25f53a7bdadab715401e2c5f1f202c31f212d295fcb6169",
+      "candidateNormalizedSha256": "e7b73934be4ac236b25f53a7bdadab715401e2c5f1f202c31f212d295fcb6169"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "a9577abe4abce1e99d222209cadb1ab26cf6624a21d685c6261d7a412d8f066b",
+      "candidateNormalizedSha256": "a9577abe4abce1e99d222209cadb1ab26cf6624a21d685c6261d7a412d8f066b"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "6e5a07d2e88f95aba2f4482c490cdd321dca01daa9a4e154df72026c910b66e7",
+      "candidateNormalizedSha256": "6e5a07d2e88f95aba2f4482c490cdd321dca01daa9a4e154df72026c910b66e7"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Tests/EditMode/ConnectedShortRestCases.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "1e965258a875e19d00279f88cd780bf31d045698b170aede6a02c23a01353ff3",
+      "candidateNormalizedSha256": "1e965258a875e19d00279f88cd780bf31d045698b170aede6a02c23a01353ff3"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Tests/EditMode/ConnectedFleshWardenCases.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "d65da1f8dbaa1f3f837c8338396c8eab903e05cb12a868315a137a73a4696397",
+      "candidateNormalizedSha256": "d65da1f8dbaa1f3f837c8338396c8eab903e05cb12a868315a137a73a4696397"
+    },
+    {
+      "id": "Native execution body ResolveShortRest",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "55917d18b4cc729d91c63f70870d77066914da94dc757306d53584e3fa7cf023",
+      "candidateNormalizedSha256": "55917d18b4cc729d91c63f70870d77066914da94dc757306d53584e3fa7cf023"
+    },
+    {
+      "id": "Native execution body EndShortRest",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "780be646c8c4164d3f8dff12501bf3bc5d6c5ac6704b6bee595296ca9c8e4895",
+      "candidateNormalizedSha256": "780be646c8c4164d3f8dff12501bf3bc5d6c5ac6704b6bee595296ca9c8e4895"
+    },
+    {
+      "id": "Native execution body ReconcileShortRest",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "e202e042263f4ad557826d576e60f8d4fa0f8b0e951f92e1284fa75468817aaa",
+      "candidateNormalizedSha256": "e202e042263f4ad557826d576e60f8d4fa0f8b0e951f92e1284fa75468817aaa"
+    },
+    {
+      "id": "Native execution body CompleteMutationRest",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "7b0a113f1f841137a031c9683bbc5ab6caf74094d2b85d34edcd33dd4071d9bd",
+      "candidateNormalizedSha256": "7b0a113f1f841137a031c9683bbc5ab6caf74094d2b85d34edcd33dd4071d9bd"
+    },
+    {
+      "id": "Native execution body ApplyMutationCapacity",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "4faa34decf31e2e6d403e7b9846d86f8be3a7ea43904c7f0d424c7e79d6e3855",
+      "candidateNormalizedSha256": "4faa34decf31e2e6d403e7b9846d86f8be3a7ea43904c7f0d424c7e79d6e3855"
+    },
+    {
+      "id": "Native execution body CompleteClericLongRest",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "be03356d80cf69406d24576164dad3803511fc76f3781a00e82fef3513390fc4",
+      "candidateNormalizedSha256": "be03356d80cf69406d24576164dad3803511fc76f3781a00e82fef3513390fc4"
+    },
+    {
+      "id": "Native execution body ResolveStrainRecoveryChoice",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "4d88e4d41add899c8f6313a6ff3a21e604d04f3bbcc5de801228355b0718a418",
+      "candidateNormalizedSha256": "4d88e4d41add899c8f6313a6ff3a21e604d04f3bbcc5de801228355b0718a418"
+    },
+    {
+      "id": "Native execution body ResolveSchema65RecoveryChoice",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "b1c4a8a6d55b37f9c064e92f9b76f46b790d684fb4ad62fda9c8d995ca8b7ada",
+      "candidateNormalizedSha256": "b1c4a8a6d55b37f9c064e92f9b76f46b790d684fb4ad62fda9c8d995ca8b7ada"
+    }
+  ],
+  "checks": [
+    {
+      "id": "ownership-before-applicability",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs:10",
+      "finding": "Current Player observation, actual fixed command actor, control, existing actor and selected short/long/mutation profile are tested before receipt existence/applicability. Trusted defender observation is null; inherited revoked/stale protections retained."
+    },
+    {
+      "id": "receipt-authority",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs:1646",
+      "finding": "Exact matching current-principal receipt comes only from unchanged base AlreadyCommitted assessment. Same-principal ID conflict is Withheld; authorized fresh history is NotApplicable. Original/resolving scalar disclosure does not publish a foreign principal receipt; OwnRestCause filters each cause independently."
+    },
+    {
+      "id": "short-rest",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs:50",
+      "finding": "Starts match exact StartCommandId/Revision. Interrupts additionally match target interval and EndCommandId/Revision and Interrupted outcome. Current Outcome/Benefit are ObservedCurrent; ended time/healing are absent while Active. Exact native zero HitDice/ended healing preserved."
+    },
+    {
+      "id": "mutation",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs:59",
+      "finding": "Choice joins actual RestId and requested mutation. Completed mutation requires Change; active/interrupted changes absent. Same-card/native application/capacity semantics are not recomputed; stored Int64 values are read directly."
+    },
+    {
+      "id": "long-rest",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs:78",
+      "finding": "Start/interrupt identity is exact. Completed settlement requires matching RestId/EndCommandId/EndRevision/EndedAt/Benefit. Interrupted/active settlements are NotApplicable. Null Conviction and approved empty-lastspell/zero-revision sentinel use NA; actual zero Refrain remains available."
+    },
+    {
+      "id": "recovery",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs:104",
+      "finding": "Exact actor/chosen PointId/resolved receipt revision selects offer; removal has same actor/point/revision/kind/time. SecureLongRest links benefit identity, actor, offer, ActivityIntervalId, completion time and nonempty schema65 RecoveryCompletionId. RecordedAt remains offer completion time; pending is current; resolved request supplies resolving cause."
+    },
+    {
+      "id": "conditional-obligation",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs:16",
+      "finding": "Only fresh Available owned recovery request with actual pending selected point plus retained ManufacturingAdvance gets NativeContinuation descriptor. No prediction, time amount or success assertion. Interrupt routes produce empty descriptors."
+    },
+    {
+      "id": "purity",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs:1643",
+      "finding": "Unchanged session gate and owning TryReadCurrentV1 with published ConditionResolutionScope cover projection. New helper call graph contains finite array/LINQ selection, native immutable scalar getters and DTO construction only; no Resolve, Execute, Reserve, replay, validation, clock advance, RNG or life/condition reconstruction."
+    },
+    {
+      "id": "legacy-compatibility",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs:1617",
+      "finding": "Existing base assessment result and native execution remain unchanged. Only post-assessment rich projection/registry dispatch is added; individual projection defects retain ProjectionUnavailable isolation."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "REST-TEST-01",
+      "kind": "test-setup",
+      "severity": "medium",
+      "originalAnchor": "engine/com.decennium.foundation/Tests/EditMode/AdmittedRestFactCases.cs:59",
+      "problem": "Initial mutation test attempted a third beneficial BeginMutationShortRest after arrival first benefit and completed replacement second benefit. Native cadence correctly refused.",
+      "resolution": "Interruption start/cancel moved before the second completed rest. Later completion verifies older interruption remains its own history. Runtime cadence unchanged.",
+      "evidence": "Initial compilation succeeded; parent-owned initial case failed0/1 with actual exit1; report and exact initial source archive retained. Reviewer did not execute it."
+    }
+  ],
+  "unresolvedFindings": [],
+  "coverageLimits": [
+    "Static review only; parent-owned current corrected compilation/tests are separate evidence and were still in progress at report retention.",
+    "All64 registered rest facts are reviewed; this does not assert all broader conditional-description/submission/explanation capabilities or full INT-05 completion.",
+    "Only optional current recovery continuation descriptor is implemented here; richer begin-rest future descriptors and full module branch qualification remain broader work.",
+    "Medical/wound/decay runtime is not part of this candidate; retained CARE interpretation is a contract input, not implementation evidence."
+  ],
+  "parentEvidenceAtRetention": {
+    "initial": {
+      "path": "engine/artifacts/admitted-command-surface/rest-facts/run-20261130T234315207Z-f312dbe7/results.json",
+      "reportedCompile": "PASS",
+      "passed": 0,
+      "failed": 1,
+      "observedExit": 1
+    },
+    "corrected": "Parent reports corrected source frozen and build session3423 running; no passing-current-build claim by reviewer."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs",
+      "sha256": "b0b73d71b6c9c1855f38be437f1cbedd5f36ce341e043cad2da218ffe031f350",
+      "bytes": 19148
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "sha256": "6002fdb479db034e93d4c0fe4ec9f66694e2d12bf0074cda1192d22cb09c73b2",
+      "bytes": 21309
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "d62b67b7798a7363d63455ab47faa7876a51a43dcdaa3f879ec41864fe695d91",
+      "bytes": 124490
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "23bfcb0ad7403b460b42ab54889d4b32b6162c80ffedd8a552789d99ceb698fc",
+      "bytes": 23895
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedRestFactCases.cs",
+      "sha256": "7d64f281677f94bc8bef3bdb8e7e95fc96084a0af40c5dbd53f6a6c05fe54ad2",
+      "bytes": 7679
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "748be6d8a0b85679b3cd942780281db6430dd50ce1b67f5ec2c129d07f14a715",
+      "bytes": 129507
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedRecoveryCases.cs",
+      "sha256": "83ef9e80953af75cf2b0ca135c0b223a66509283f328aed127140d704635ebff",
+      "bytes": 22464
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedClericLongRestCases.cs",
+      "sha256": "e7d9b25237729b09f23f4a2efdb248c376dd4799d97006a26c67d36681cd32e8",
+      "bytes": 27364
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs.meta",
+      "sha256": "f05aeff0360af66f63ae8c0c96f6e6cef4b2523ced88db260899480c34f38159",
+      "bytes": 251
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs.meta",
+      "sha256": "1c3d62d8db7377248784992a32130fad8ecc52a3f2a8e0c9dd3d8dcc11356056",
+      "bytes": 251
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedRestFactCases.cs.meta",
+      "sha256": "d731be53411a778dc0f33425104bbc35009b0f8667ee8fb07f29cfd21ded6e02",
+      "bytes": 62
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518",
+      "bytes": 4456
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedShortRest.cs",
+      "sha256": "b3a66a416bfcec7fc59577f0d7fb8be352f2d85a658b27b5cc87eeee88dbf133",
+      "bytes": 9664
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFleshWarden.cs",
+      "sha256": "fda86735c54a08790829e761081940fef0923d03de8a0ceb315eaac02c88b82e",
+      "bytes": 7408
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",
+      "sha256": "1fece952dbd79dc65e11c358b9254a2318950edadb9816b0efc69547f4ee25ec",
+      "bytes": 17479
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",
+      "sha256": "4c49e9ab0ac46f64376fb35b6d82064ac1d214499d82ef2450f9a51339e4bc6e",
+      "bytes": 33679
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",
+      "sha256": "330b9d2f80b7cff5a8a9272eec29386846d19318a28fb3dad54968295a67f589",
+      "bytes": 49148
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69",
+      "bytes": 42916
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "bytes": 11431
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "0e66f53609fcc101763042d7005efadca768149ebcccc38986608657199d2b6c",
+      "bytes": 32758
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ShortRestRecord.cs",
+      "sha256": "10add867a36a11ab1bee5079b5012376ef741144260dc0ecd70023650c188700",
+      "bytes": 10206
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FleshWardenRecords.cs",
+      "sha256": "7b866e3e8157c1a6373e9ef6c58d5b78d0aaed546b489d0a874f0b2265bf368b",
+      "bytes": 14665
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClericLongRestRecords.cs",
+      "sha256": "595a7276d7ae6c6b2f2845f8edd261381380c55ce61cf3d9037ab08ddb6872b3",
+      "bytes": 12489
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClericLongRestValidation.cs",
+      "sha256": "b15c52d9279ac3d05724e725bc1432e698b37d1a2a01e97e8c9339f1186892e3",
+      "bytes": 11137
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExpeditionStrainRecoveryRecords.cs",
+      "sha256": "3d321bba89e44974858fb7c2b5dfb9384b0d75695cca1213a7955bd3e583076d",
+      "bytes": 8140
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "bytes": 2653
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3",
+      "bytes": 6216
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedShortRestCases.cs",
+      "sha256": "944268c87c7abe408fa43d69cacac345ada125b49772677e863f996f01675bea",
+      "bytes": 23152
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedFleshWardenCases.cs",
+      "sha256": "2b0034f3c6e004686edbf6a85b679464504c5c3045392129508bdf3a1fd6b9e2",
+      "bytes": 19102
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CARE_REST_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "11e98daf02080c9b50346f964a42f5c9718dc5d5ec90291e7bacbb82ebf516dd",
+      "bytes": 56371
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CARE_FACT_REGISTRY_SUPPLEMENT.json",
+      "sha256": "65a0a3efd0f7bcec8ec2b638809b37bee280bb9c4a736ef18058d336d1f019cd",
+      "bytes": 22969
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b",
+      "bytes": 634536
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "165003dc8417db417a7e2efaa6f37dc1331a80dcbc67ff60a38066d3df30f04d",
+      "bytes": 207666
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81",
+      "bytes": 10288
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/independent-presence-verification/CARE_CONTRACT_INTERPRETATION.md",
+      "sha256": "b11d87f3719a73f8b846be69e6d5e71f4a33a6acc76e6711783ddb92dafb9026",
+      "bytes": 4179
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/STRAIN_RECOVERY_WITNESS_PLAN.md",
+      "sha256": "8edbc47abf619361354854ade791c1fa80c3e39e6ad8a919e59924add713dddb",
+      "bytes": 6217
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/rest-facts/field-bindings.json",
+      "sha256": "b98ce28408f1cd718ca7a60569b2c9fffcf2d43b925acbbef615dbf7addb5a5a",
+      "bytes": 81127
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/rest-facts/named-cases.json",
+      "sha256": "60a694d8571b206c047935cd19a6566e87f045fe64d81289d858faa02552c23a",
+      "bytes": 335
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/rest-facts/observed-exits.json",
+      "sha256": "c64ecfc765acf9a58ce0eaaf1857c10b8ea5b653a5f1de80a74616a95896aa0c",
+      "bytes": 275
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/rest-facts/initial-source-inventory.json",
+      "sha256": "aa8f6a171268be76607e140f7c004c5c945c288eb4b0ab15f99bd6ef45046c68",
+      "bytes": 100723
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/rest-facts/qualified-source-inventory.json",
+      "sha256": "980d57698af6665ce1256efb1f5958060b26c38c5f40365e22d37c229e5fa1bc",
+      "bytes": 100723
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/rest-facts/run-20261130T234315207Z-f312dbe7/results.json",
+      "sha256": "82d101fb9fe5dcf56a8c7c810485f93401361a1137abf99de6344459ad56a856",
+      "bytes": 98965
+    }
+  ]
+}

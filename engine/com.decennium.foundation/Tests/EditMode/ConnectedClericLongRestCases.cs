@@ -180,6 +180,11 @@ namespace Decennium.Foundation.Tests
                 var partial=ShortRestCapture(session);
                 ClericCommit(session,ClericRpProfile.Actor,CommandKind.InterruptLongRest,ClericLongRestProfile.Active(partial).Id);
                 var interrupted=ShortRestCapture(session);
+                var interruptFacts=ReadRestFacts(session,RestCommand(session,interrupted.ClericLongRests.Single().EndCommandId));
+                Require(interruptFacts.ConditionalObligations.Count==0
+                    &&OperatorFact(interruptFacts,"rest.long.interruption").Value.Code=="Explicit"
+                    &&OperatorFact(interruptFacts,"rest.long.settlement.at").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                    "Interrupted Long Rest invented settlement or future obligations.");
                 Require(interrupted.ClericLongRests.Single().Outcome==ClericLongRestOutcome.Interrupted
                     &&interrupted.ClericLongRestSettlements.Length==0&&interrupted.ConvictionBalance==null
                     &&interrupted.ResonancePools.Single().Current==1&&interrupted.RuleClock==partial.RuleClock,
@@ -200,6 +205,12 @@ namespace Decennium.Foundation.Tests
                     active.Revision,CommandKind.BeginWorldStep,"walk",1),"LongRestRequiresInterruption",directory);
                 ClericCommit(session,ConnectedExpeditionSession.Hero,CommandKind.AdvanceClock,x:27800,y:1);
                 var after=ShortRestCapture(session);var result=after.ClericLongRestSettlements.Single();
+                var settlementFacts=ReadRestFacts(session,RestCommand(session,after.ClericLongRests.Last().StartCommandId));
+                Require(OperatorFact(settlementFacts,"rest.long.settlement.refrain").Value.Integer==1
+                    &&OperatorFact(settlementFacts,"rest.long.settlement.lastSpell").Value.Identity=="guidance"
+                    &&OperatorFact(settlementFacts,"rest.long.settlement.lastCastRevision").Value.Integer==result.LastCastRevision
+                    &&OperatorFact(settlementFacts,"rest.long.settlement.convictionBefore").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                    "Long Rest replaced actual last-cast history or nullable Conviction with defaults.");
                 Require(after.RuleClock==new RuleTime(86400) && result.Benefit==ClericLongRestBenefit.Eligible
                     && result.HpBefore==8 && result.HpAfter==13 && result.ActualHealing==5
                     && result.RpBefore==1 && result.RpAfter==4 && result.ConvictionBefore==null

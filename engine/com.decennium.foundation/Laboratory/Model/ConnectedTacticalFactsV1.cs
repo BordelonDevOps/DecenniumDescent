@@ -1576,9 +1576,10 @@ namespace Decennium.Foundation.Laboratory
         };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence;
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind);
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.UseIntimidatingPresence?UseIntimidatingPresenceFactKeysV1
+            =>RestFactsKindV1(kind)?RestFactKeysV1(kind)
+                :kind==CommandKind.UseIntimidatingPresence?UseIntimidatingPresenceFactKeysV1
                 :kind==CommandKind.Hide?HideFactKeysV1
                 :kind==CommandKind.Search?SearchFactKeysV1
                 :kind==CommandKind.CancelExplorationHide?CancelExplorationHideFactKeysV1
@@ -1604,7 +1605,7 @@ namespace Decennium.Foundation.Laboratory
                 ExpeditionObligationConditionV1.NativeUnpaidDash,ExpeditionObligationConsequenceV1.DashRequiresEligibleActionPayment)
         };
         private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true,bool hasTargetLifeGrant=true)
-            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],
+            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(AssessmentFactDefinitionV1(key),
                 (kind==CommandKind.UseIntimidatingPresence&&key.StartsWith("presence.target.save.",StringComparison.Ordinal)
                     ||kind==CommandKind.Hide&&key=="guidance.consumed.actual"
                     ||!hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"
@@ -1651,7 +1652,8 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(command.Kind==CommandKind.UseIntimidatingPresence)obligations=PresenceObligationsV1(current,command,observationGrant,receipt);
+                    if(RestFactsKindV1(command.Kind))obligations=RestObligationsV1(current,command,observationGrant,result.Admissible);
+                    else if(command.Kind==CommandKind.UseIntimidatingPresence)obligations=PresenceObligationsV1(current,command,observationGrant,receipt);
                     else if(ObservationFactsKindV1(command.Kind))obligations=ObservationObligationsV1(current,command,observationGrant,receipt);
                     else if(TravelFactsKindV1(command.Kind))obligations=TravelObligationsV1(current,command,observationGrant,commandGrant,receipt,ledgerAllowed);
                     else if(ResponseFactsKindV1(command.Kind))obligations=command.Kind==CommandKind.RespondSanctuary?SanctuaryResponseObligationsV1:OpportunityResponseObligationsV1;
@@ -1680,12 +1682,13 @@ namespace Decennium.Foundation.Laboratory
             bool ownsTurn=current.InventoryCombat&&observationGrant!=null
                 &&(ownsResponse||observationGrant.Controls(current.Encounter.CurrentActor));
             foreach(string key in TacticalFactKeysV1(command.Kind)) {
-                var definition=TacticalFactDefinitionsV1[key];
+                var definition=AssessmentFactDefinitionV1(key);
                 ExpeditionFactV1 Absent(ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
                     =>new ExpeditionFactV1(definition,availability);
                 ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,bool causal=false)
                     =>new ExpeditionFactV1(definition,availability,value,causes:causal?new[]{new ExpeditionFactCauseV1(receipt.Id,receipt.Revision)}:null);
                 try {
+                    if(ProjectRestFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectPresenceFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectObservationFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectTravelFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict,ledgerAllowed))continue;

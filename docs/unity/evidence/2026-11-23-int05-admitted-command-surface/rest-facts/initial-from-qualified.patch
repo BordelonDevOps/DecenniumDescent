@@ -1,0 +1,25 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedRestFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedRestFactCases.cs
+@@ -39,9 +38,0 @@
+-                        last=Make("rest-facts-next",kind,target);CommitVialRoute(current,last);
+-                        var interval=ShortRestCapture(current).ShortRests.Last();
+-                        cancel=Make("rest-facts-cancel",CommandKind.InterruptShortRest,interval.Id);CommitVialRoute(current,cancel);
+-                        var interrupted=ReadRestFacts(current,cancel);
+-                        Require(interrupted.ConditionalObligations.Count==0&&OperatorFact(interrupted,"rest.short.interruption").Value.Code=="Explicit"
+-                            &&OperatorFact(interrupted,"rest.short.endedAt").Causes.Single().OperationId==cancel.Id,"Interruption rebound old record or inherited an unrelated obligation.");
+-                        if(!mutation)Require(interrupted.KnownFacts.Where(x=>x.Key.StartsWith("rest.mutation.",StringComparison.Ordinal))
+-                            .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Unselected mutation profile leaked applicability.");
+-                        else Require(OperatorFact(interrupted,"rest.mutation.capacityClamp").Availability==ExpeditionFactAvailabilityV1.NotApplicable,"Interrupted mutation fabricated settlement.");
+@@ -68,2 +59,10 @@
+-                        Require(OperatorFact(ReadRestFacts(current,cancel),"rest.short.outcome").Value.Code=="Interrupted",
+-                            "Completed rest rebound the earlier interrupted history.");
++                        last=Make("rest-facts-next",kind,target);CommitVialRoute(current,last);
++                        var interval=ShortRestCapture(current).ShortRests.Last();
++                        cancel=Make("rest-facts-cancel",CommandKind.InterruptShortRest,interval.Id);CommitVialRoute(current,cancel);
++                        var interrupted=ReadRestFacts(current,cancel);
++                        Require(interrupted.ConditionalObligations.Count==0&&OperatorFact(interrupted,"rest.short.interruption").Value.Code=="Explicit"
++                            &&OperatorFact(interrupted,"rest.short.endedAt").Causes.Single().OperationId==cancel.Id
++                            &&OperatorFact(ReadRestFacts(current,first),"rest.short.outcome").Value.Code=="Completed","Interruption rebound old record or inherited an unrelated obligation.");
++                        if(!mutation)Require(interrupted.KnownFacts.Where(x=>x.Key.StartsWith("rest.mutation.",StringComparison.Ordinal))
++                            .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Unselected mutation profile leaked applicability.");
++                        else Require(OperatorFact(interrupted,"rest.mutation.capacityClamp").Availability==ExpeditionFactAvailabilityV1.NotApplicable,"Interrupted mutation fabricated settlement.");

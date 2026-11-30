@@ -33,6 +33,13 @@ namespace Decennium.Foundation.Tests
                 ClericCommit(session,actor,CommandKind.BeginLongRest,ClericLongRestProfile.SiteId);
                 LongRestAdvanceTo(session,86400);Save("first-rest");
                 var first=State();
+                var firstRestCommand=RestCommand(session,first.ClericLongRests.Single().StartCommandId);
+                var firstFacts=ReadRestFacts(session,firstRestCommand);
+                Require(OperatorFact(firstFacts,"rest.long.outcome").Value.Code=="Completed"
+                    &&OperatorFact(firstFacts,"rest.long.settlement.convictionBefore").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                    &&OperatorFact(firstFacts,"rest.long.settlement.convictionAfter").Value.Integer==5
+                    &&OperatorFact(firstFacts,"rest.long.settlement.actualHealing").Value.Integer==5,
+                    "First genuine Long Rest lost its retained settlement or nullable initial balance.");
                 Require(first.ExpeditionStrainGains.Any(x=>x.ActorId==actor&&x.AddedAmount==1)
                     &&!first.ExpeditionStrainRecoveryOffers.Any(x=>x.ActorId==actor&&x.Pending),
                     "The first genuine underprovisioned day must earn Strain without inventing recovery.");
@@ -74,9 +81,23 @@ namespace Decennium.Foundation.Tests
                 var command=new Command("int05.strain.resolve",actor,offered.Revision,
                     CommandKind.ResolveExpeditionStrainRecovery,selected);
                 AssertPureUtility(session,command);
+                var pendingFacts=ReadRestFacts(session,command);
+                Require(pendingFacts.KnownFacts.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable)
+                    &&pendingFacts.ConditionalObligations.Single().Key=="rest.pending_continuation",
+                    "Pending response invented committed history or lost actual suspended continuation.");
                 string path=Path.Combine(directory,"int05-strain-pending-offer.ddsave");session.Restore(path);
                 AssertPureUtility(session,command);CommitVialRoute(session,command);
                 var after=State();Save("resolved-continued");
+                var resolvedFacts=ReadRestFacts(session,command);
+                Require(OperatorFact(resolvedFacts,"rest.recovery.removedPoint").Value.Identity==selected
+                    &&OperatorFact(resolvedFacts,"rest.recovery.recordedAt").Value.Time==new RuleTime(172800)
+                    &&OperatorFact(resolvedFacts,"rest.recovery.recordedAt").Causes.Single().OperationId==command.Id
+                    &&OperatorFact(resolvedFacts,"rest.recovery.pending").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
+                    &&OperatorFact(resolvedFacts,"rest.recovery.pending").Value.Boolean==false
+                    &&resolvedFacts.ConditionalObligations.Count==0,"Resolved recovery lost actual causal time or current outcome.");
+                var replay=NewWorkControlExpedition();replay.Restore(path);CommitVialRoute(replay,command);
+                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(replay)))
+                    &&OperatorFactSignature(resolvedFacts)==OperatorFactSignature(ReadRestFacts(replay,command)),"Recovery restore and continued play diverged.");
                 Require(after.RuleClock==new RuleTime(172806)
                     &&after.ExpeditionStrainRemovals.Count(x=>x.ActorId==actor&&x.PointId==selected)==1
                     &&!after.ExpeditionStrainRecoveryOffers.Single(x=>x.Id==offer.Id).Pending,

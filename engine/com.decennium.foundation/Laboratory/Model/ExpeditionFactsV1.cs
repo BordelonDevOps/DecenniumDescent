@@ -130,6 +130,41 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(ObservationEvidenceKind),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ObservationEvidenceKind).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfShortRestOutcome(ShortRestOutcome value)
+        {
+            if(!Enum.IsDefined(typeof(ShortRestOutcome),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ShortRestOutcome),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfShortRestBenefit(ShortRestBenefit value)
+        {
+            if(!Enum.IsDefined(typeof(ShortRestBenefit),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ShortRestBenefit),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfShortRestInterruption(ShortRestInterruption value)
+        {
+            if(!Enum.IsDefined(typeof(ShortRestInterruption),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ShortRestInterruption),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfClericLongRestOutcome(ClericLongRestOutcome value)
+        {
+            if(!Enum.IsDefined(typeof(ClericLongRestOutcome),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ClericLongRestOutcome),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfClericLongRestBenefit(ClericLongRestBenefit value)
+        {
+            if(!Enum.IsDefined(typeof(ClericLongRestBenefit),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ClericLongRestBenefit),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfClericLongRestInterruption(ClericLongRestInterruption value)
+        {
+            if(!Enum.IsDefined(typeof(ClericLongRestInterruption),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ClericLongRestInterruption),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfExpeditionRecoveryKind(ExpeditionRecoveryKind value)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionRecoveryKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ExpeditionRecoveryKind),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfSearchOutcome(ObservationActionOutcome value)
         {
             if(value!=ObservationActionOutcome.SearchFound&&value!=ObservationActionOutcome.SearchNoFinding)throw new ArgumentOutOfRangeException(nameof(value));
@@ -273,7 +308,7 @@ namespace Decennium.Foundation.Laboratory
     }
 
     public enum ExpeditionObligationConditionV1
-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse }
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse, NativeStrainRecoveryChoice }
     public enum ExpeditionObligationConsequenceV1
     { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt, NativeRepeatAndRechargeRequireExecution }
 

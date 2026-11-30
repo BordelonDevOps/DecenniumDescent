@@ -1,0 +1,1953 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.id",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.actor",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/1",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.site",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/2",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/3",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.dueAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/4",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.outcome",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/5",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestOutcome",
+        "codeFamily": "ShortRestOutcome",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.benefit",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/6",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestBenefit",
+        "codeFamily": "ShortRestBenefit",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.interruption",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/7",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestInterruption",
+        "codeFamily": "ShortRestInterruption",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/8",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.hitDiceSpent",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/shortRestZero/fields/0",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "hit-die-count",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginShortRest",
+      "key": "rest.short.healing",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/shortRestZero/fields/1",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "hit-point",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.id",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.actor",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/1",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.site",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/2",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/3",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.dueAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/4",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.outcome",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/5",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestOutcome",
+        "codeFamily": "ShortRestOutcome",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.benefit",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/6",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestBenefit",
+        "codeFamily": "ShortRestBenefit",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.interruption",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/7",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestInterruption",
+        "codeFamily": "ShortRestInterruption",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/8",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.selected",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChoice/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.previous",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.baseMaximum",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/1",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.maximumBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/2",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.maximumAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/3",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.effectiveBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/4",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.effectiveAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/5",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.hpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/6",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.hpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/7",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.mutation.capacityClamp",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/8",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.hitDiceSpent",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/shortRestZero/fields/0",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "hit-die-count",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptShortRest",
+      "key": "rest.short.healing",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/shortRestZero/fields/1",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "hit-point",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.id",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.actor",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/1",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.site",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/2",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/3",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.dueAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/4",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.outcome",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/5",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestOutcome",
+        "codeFamily": "ShortRestOutcome",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.benefit",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/6",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestBenefit",
+        "codeFamily": "ShortRestBenefit",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.interruption",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/7",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ShortRestInterruption",
+        "codeFamily": "ShortRestInterruption",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/shortRest/fields/8",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.selected",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChoice/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.previous",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.baseMaximum",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/1",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.maximumBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/2",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.maximumAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/3",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.effectiveBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/4",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.effectiveAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/5",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.hpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/6",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.hpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/7",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.mutation.capacityClamp",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/mutationChange/fields/8",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.hitDiceSpent",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/shortRestZero/fields/0",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "hit-die-count",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginMutationShortRest",
+      "key": "rest.short.healing",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/shortRestZero/fields/1",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "hit-point",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.id",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/1",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.dueAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/2",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.outcome",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/3",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestOutcome",
+        "codeFamily": "ClericLongRestOutcome",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.benefit",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/4",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestBenefit",
+        "codeFamily": "ClericLongRestBenefit",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.interruption",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/5",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestInterruption",
+        "codeFamily": "ClericLongRestInterruption",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/6",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.at",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/0",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.benefit",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/1",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestBenefit",
+        "codeFamily": "ClericLongRestBenefit",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.hpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/2",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.effectiveMaximum",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/3",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.healingRequested",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/4",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.healingPotential",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/5",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.hpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/6",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.actualHealing",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/7",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.temporaryHpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/8",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.temporaryHpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/9",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.wounds",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/10",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.expendedHitDice",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/11",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.hitDiceAllowance",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/12",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.hitDiceRecovered",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/13",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.rpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/14",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.rpMaximum",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/15",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.rpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/16",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.convictionBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/17",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.convictionAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/18",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.dissonanceBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/19",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.dissonanceAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/20",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.lastSpell",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/21",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.refrain",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/22",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.lastCastRevision",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/23",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.resetsShortRestAllowance",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/24",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Boolean"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "BeginLongRest",
+      "key": "rest.long.settlement.shortRestAllowance",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/25",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.id",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/1",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.dueAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/2",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.outcome",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/3",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestOutcome",
+        "codeFamily": "ClericLongRestOutcome",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.benefit",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/4",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestBenefit",
+        "codeFamily": "ClericLongRestBenefit",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.interruption",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/5",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestInterruption",
+        "codeFamily": "ClericLongRestInterruption",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longRest/fields/6",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.at",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/0",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.benefit",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/1",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ClericLongRestBenefit",
+        "codeFamily": "ClericLongRestBenefit",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.hpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/2",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.effectiveMaximum",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/3",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.healingRequested",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/4",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.healingPotential",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/5",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.hpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/6",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.actualHealing",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/7",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.temporaryHpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/8",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.temporaryHpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/9",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.wounds",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/10",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.expendedHitDice",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/11",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.hitDiceAllowance",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/12",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.hitDiceRecovered",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/13",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.rpBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/14",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.rpMaximum",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/15",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.rpAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/16",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.convictionBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/17",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.convictionAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/18",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.dissonanceBefore",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/19",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.dissonanceAfter",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/20",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.lastSpell",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/21",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.refrain",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/22",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.lastCastRevision",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/23",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.resetsShortRestAllowance",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/24",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Boolean"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptLongRest",
+      "key": "rest.long.settlement.shortRestAllowance",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/longSettlement/fields/25",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.offer",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryOffer/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.rest",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryOffer/fields/1",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.kind",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryOffer/fields/2",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ExpeditionRecoveryKind",
+        "codeFamily": "ExpeditionRecoveryKind",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.completedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryOffer/fields/3",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.pending",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryOffer/fields/4",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Boolean"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.chosenPoint",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryOffer/fields/5",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.removal",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryRemoval/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.removedPoint",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryRemoval/fields/1",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.recordedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryRemoval/fields/2",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ResolveExpeditionStrainRecovery",
+      "key": "rest.recovery.removalKind",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/recoveryRemoval/fields/3",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "ExpeditionRecoveryKind",
+        "codeFamily": "ExpeditionRecoveryKind",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    }
+  ]
+}
