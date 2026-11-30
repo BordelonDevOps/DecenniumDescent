@@ -103,6 +103,7 @@ namespace Decennium.Foundation.Tests
                 var oldAdapterQuery=a.QueryCommand(host,unsupportedOldAdapter);
                 Require(!oldAdapterQuery.Supported,"Schema75 exposed the superseded schema74 Fresh-work adapter.");
                 var start=StartHarvestTreatment(a,treated);byte[] beforeQuery=Bytes(a);var query=a.QueryCommand(host,start);
+                AssertNativeInitialAssessmentV1(a,start,host);
                 Require(query.Supported&&query.Admissible&&query.Costs.Any(x=>x.Kind=="work-seconds"
                     &&x.Amount==HarvestPreservationTreatmentValidation.WorkSeconds)
                     &&beforeQuery.SequenceEqual(Bytes(a)),"Schema75 did not expose a pure, bounded 1,800-second treatment command query.");
@@ -234,7 +235,9 @@ namespace Decennium.Foundation.Tests
             cases.Add("mgt05b_failed_treatment_spends_supply_once_without_protection",()=>{
                 uint seed=HarvestTreatmentSeed(false);
                 var simulation=PreparedHarvestTreatment(seed,false,out var policy,out string target,out _);
-                var start=StartHarvestTreatment(simulation,target);WorldCommit(simulation,start);WorldAdvance(simulation,1800);
+                var start=StartHarvestTreatment(simulation,target);
+                AssertNativeInitialAssessmentV1(simulation,start,host);
+                WorldCommit(simulation,start);WorldAdvance(simulation,1800);
                 var state=simulation.Capture();var attempt=state.HarvestPreservationTreatmentAttempts.Single();
                 Require(attempt.Status==HarvestPreservationTreatmentStatus.Failure
                     &&(attempt.Degree==HarvestPreservationTreatmentDegree.Failure
@@ -301,12 +304,16 @@ namespace Decennium.Foundation.Tests
                     "Target was not Degraded immediately before the exact Spoiled completion deadline.");
                 RejectUnchanged(deadline,host,StartHarvestTreatment(deadline,deadlineLot),
                     "HarvestTreatmentCannotFinishBeforeSpoilage");
+                AssertNativeInitialAssessmentV1(deadline,StartHarvestTreatment(deadline,deadlineLot),host,
+                    "HarvestTreatmentCannotFinishBeforeSpoilage");
                 WorldAdvance(deadline,HarvestPreservationTreatmentValidation.WorkSeconds);
                 var spoiled=deadline.Capture();
                 Require(spoiled.RuleClock==spoilAt&&HarvestPreservationRules.TryProject(spoiled,deadlineLot,out var spoiledView)
                     &&spoiledView.State==HarvestPreservationState.Spoiled,
                     "Exact two-interval age did not derive Spoiled.");
                 RejectUnchanged(deadline,host,StartHarvestTreatment(deadline,deadlineLot),
+                    "HarvestTreatmentCannotRescueSpoiledMaterial");
+                AssertNativeInitialAssessmentV1(deadline,StartHarvestTreatment(deadline,deadlineLot),host,
                     "HarvestTreatmentCannotRescueSpoiledMaterial");
                 Require(spoiled.HarvestPreservationTreatmentAttempts.Length==0
                     &&spoiled.Work.Lots.Single(x=>x.Id==Mgt05bSupply).Amount==HarvestPreservationTreatmentValidation.SupplyAmount,

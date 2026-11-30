@@ -96,47 +96,53 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string BloodTreatmentAccess(Snapshot s, string actor)
+        { return BloodTreatmentAccessConstraintV1(s, actor)?.NativeCode; }
+
+        private NativeCommandConstraintV1 BloodTreatmentAccessConstraintV1(Snapshot s, string actor)
         {
             if (actor != ConnectedBloodSpecimen.Worker || !manufacturing.ToolTrained
                 || !s.Trades.Any(x => x.WorkerId == actor && x.TradeId == SharedCraftingFixture.TradeId && x.Level >= 5))
-                return "BloodTreatmentAlchemyTrainingRequired";
+                return new NativeCommandConstraintV1("BloodTreatmentAlchemyTrainingRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 102);
             if (!ConnectedResearchWorkshopAvailable(s) || TargetInActiveRepair(s, s.BloodSpecimen.ToolId))
-                return "BloodTreatmentToolUnavailable";
-            if (!ResearchCapable(s, actor)) return "BloodTreatmentWorkerUnavailable";
+                return new NativeCommandConstraintV1("BloodTreatmentToolUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 104);
+            if (!ResearchCapable(s, actor)) return new NativeCommandConstraintV1("BloodTreatmentWorkerUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 105);
 
             var body = s.Actors.Single(x => x.Id == actor);
             if (s.WorldTraversals.Any(x => x.ActorId == actor) || Math.Max(Math.Abs(body.X - 3), Math.Abs(body.Y - 3)) > 1)
-                return "BloodTreatmentEquipmentOutOfReach";
+                return new NativeCommandConstraintV1("BloodTreatmentEquipmentOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 109);
             var specimen = s.PortableEquipment.Single(x => x.Id == s.BloodSpecimen.LotId);
             var vessel = s.PortableEquipment.Single(x => x.Id == s.BloodSpecimen.VesselId);
             var supply = s.PortableEquipment.SingleOrDefault(x => x.Id == s.BloodSpecimen.SupplyLotId);
             if (!vessel.Open || supply == null || supply.ParentId != vessel.Id || specimen.ParentId != vessel.Id
                 || !PortableEquipmentValidation.FitsAuthoredMember(s, vessel, specimen)
                 || !PortableEquipmentValidation.FitsAuthoredMember(s, vessel, supply))
-                return "BloodTreatmentContainerFitNotEstablished";
+                return new NativeCommandConstraintV1("BloodTreatmentContainerFitNotEstablished", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 116);
             return PortableEquipmentRules.Accessible(s, actor, specimen) && PortableEquipmentRules.Accessible(s, actor, supply)
-                ? null : "BloodTreatmentEquipmentOutOfReach";
+                ? null : new NativeCommandConstraintV1("BloodTreatmentEquipmentOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 118);
         }
 
         private string AssessBloodTreatment(Snapshot s, Command c)
+        { return AssessBloodTreatmentConstraintV1(s, c)?.NativeCode; }
+
+        private NativeCommandConstraintV1 AssessBloodTreatmentConstraintV1(Snapshot s, Command c)
         {
             if (c.Target != s.BloodSpecimen.LotId || c.Inventory.Amount != new RuleQuantity(1))
-                return "BloodTreatmentRequiresBoundWholeSpecimen";
+                return new NativeCommandConstraintV1("BloodTreatmentRequiresBoundWholeSpecimen", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 124);
             if (!ConnectedExplorationObservation.StageOpen(s) || !IsOffCalendarActivity(s, c.Actor))
-                return "BloodTreatmentStageClosed";
-            if (PendingCalendarChoice(s)) return "TacticalChoicePending";
+                return new NativeCommandConstraintV1("BloodTreatmentStageClosed", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 126);
+            if (PendingCalendarChoice(s)) return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 127);
             if (!HarvestPreservationRules.TryProjectAt(s, c.Target,
                     s.RuleClock.AddSeconds(HarvestPreservationTreatmentValidation.WorkSeconds), out var atFinish)
                 || atFinish.State == HarvestPreservationState.Spoiled)
-                return "HarvestTreatmentCannotFinishBeforeSpoilage";
-            string access = BloodTreatmentAccess(s, c.Actor);
+                return new NativeCommandConstraintV1("HarvestTreatmentCannotFinishBeforeSpoilage", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 131);
+            var access = BloodTreatmentAccessConstraintV1(s, c.Actor);
             if (access != null) return access;
-            if (OrdinaryInventory.Busy(s, c.Actor)) return "WorkerBusy";
+            if (OrdinaryInventory.Busy(s, c.Actor)) return new NativeCommandConstraintV1("WorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 134);
             if (s.Work.AvailableAmount(c.Target) != c.Inventory.Amount
                 || s.Work.AvailableAmount(s.BloodSpecimen.SupplyLotId) != HarvestPreservationTreatmentValidation.SupplyAmount
                 || s.PortableEquipment.Where(x => x.Id == s.BloodSpecimen.VesselId || x.Id == c.Target
                     || x.Id == s.BloodSpecimen.SupplyLotId).Any(x => PortableEquipmentRules.HasPendingClaim(s, x)))
-                return "BloodTreatmentInputsUnavailable";
+                return new NativeCommandConstraintV1("BloodTreatmentInputsUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 139);
             return null;
         }
 

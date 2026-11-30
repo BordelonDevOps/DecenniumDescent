@@ -26,6 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
+                || HarvestPreservationTreatmentCommand(kind)
                 || kind == CommandKind.CloseExpeditionEpisode
                 || kind == CommandKind.StartNextCharterPlan
                 || kind == CommandKind.AwardCharacterMilestone || kind == CommandKind.AdvanceCharacterLevel;
@@ -111,6 +112,9 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.ResumeMining:
                     return BeforeWorkBranchConstraintV1(current,command) ?? (IsMiningCommand(command)
                         ?AssessMiningCommandConstraintV1(current,command,out _):UnimplementedBranchConstraintV1(current,command));
+                case CommandKind.StartHarvestPreservationTreatment:
+                    return BeforeWorkBranchConstraintV1(current,command)
+                        ?? AssessHarvestPreservationTreatmentConstraintV1(current,command,out _,out _);
                 case CommandKind.StartManufacturing:
                 case CommandKind.PauseManufacturing:
                 case CommandKind.ResumeManufacturing:

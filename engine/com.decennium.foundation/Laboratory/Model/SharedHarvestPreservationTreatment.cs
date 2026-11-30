@@ -365,37 +365,41 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessHarvestPreservationTreatment(Snapshot s,Command c,
             out HarvestPreservationTreatmentAttemptRecord current,out HarvestPreservationView preservation)
+        { return AssessHarvestPreservationTreatmentConstraintV1(s,c,out current,out preservation)?.NativeCode; }
+
+        private NativeCommandConstraintV1 AssessHarvestPreservationTreatmentConstraintV1(Snapshot s,Command c,
+            out HarvestPreservationTreatmentAttemptRecord current,out HarvestPreservationView preservation)
         {
             current=null;preservation=null;
             if(s.BloodSpecimen==null&&(!harvestPreservationTreatmentEnabled||(s.SchemaVersion!=Snapshot.HarvestPreservationTreatmentSchema
                     &&s.SchemaVersion!=Snapshot.HarvestPreservationExposureSchema)))
-                return "HarvestPreservationTreatmentNotSelected";
+                return new NativeCommandConstraintV1("HarvestPreservationTreatmentNotSelected", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 372);
             if(c.Kind!=CommandKind.StartHarvestPreservationTreatment||c.Inventory==null||c.Target==""
                 ||c.Inventory.Amount==default||c.Inventory.Destination!=""||c.Inventory.Handling!=HandlingKind.Pickup
                 ||c.X!=0||c.Y!=0||c.Combat!=null||c.Advancement!=null||c.Ranged!=null
                 ||c.OverwatchRider!=OverwatchRider.None||c.SuppressionFire!=null||c.DefensiveFormation!=null
                 ||c.ExpeditionAssignment!=null||c.HarvestSelection!=null||c.MiningSelection!=null
                 ||c.ProspectingExposure!=null||c.RouteMappingWork!=null)
-                return "InvalidHarvestPreservationTreatmentCommand";
-            if(s.InventoryCombat)return "HarvestTreatmentDuringCombatUnsupported";
-            if(s.HarvestPreservationTreatmentAttempts.Length!=0)return "HarvestTreatmentAlreadyAttempted";
-            if(s.BloodSpecimen!=null)return AssessBloodTreatment(s,c);
-            if(!s.WorldSchedule.Order.Contains(c.Actor))return "HarvestTreatmentRequiresScheduledWorker";
-            if(c.Actor!=TestOnlyPolicy.ActorId)return "HarvestTreatmentWorkerUnsupported";
+                return new NativeCommandConstraintV1("InvalidHarvestPreservationTreatmentCommand", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 379);
+            if(s.InventoryCombat)return new NativeCommandConstraintV1("HarvestTreatmentDuringCombatUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 380);
+            if(s.HarvestPreservationTreatmentAttempts.Length!=0)return new NativeCommandConstraintV1("HarvestTreatmentAlreadyAttempted", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 381);
+            if(s.BloodSpecimen!=null)return AssessBloodTreatmentConstraintV1(s,c);
+            if(!s.WorldSchedule.Order.Contains(c.Actor))return new NativeCommandConstraintV1("HarvestTreatmentRequiresScheduledWorker", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 383);
+            if(c.Actor!=TestOnlyPolicy.ActorId)return new NativeCommandConstraintV1("HarvestTreatmentWorkerUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 384);
             var training=s.SkillTraining.SingleOrDefault(x=>x.ActorId==c.Actor&&x.SkillId==HarvestPreservationTreatmentFixture.SkillId);
-            if(training==null||training.ProficiencyRank!=1)return "HarvestTreatmentCookingTrainingRequired";
-            if(!HarvestPreservationRules.TryProject(s,c.Target,out preservation))return "HarvestTreatmentNeedsHarvestedMass";
-            if(preservation.State==HarvestPreservationState.Spoiled)return "HarvestTreatmentCannotRescueSpoiledMaterial";
+            if(training==null||training.ProficiencyRank!=1)return new NativeCommandConstraintV1("HarvestTreatmentCookingTrainingRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 386);
+            if(!HarvestPreservationRules.TryProject(s,c.Target,out preservation))return new NativeCommandConstraintV1("HarvestTreatmentNeedsHarvestedMass", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 387);
+            if(preservation.State==HarvestPreservationState.Spoiled)return new NativeCommandConstraintV1("HarvestTreatmentCannotRescueSpoiledMaterial", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 388);
             var target=s.InventoryLots.Single(x=>x.LotId==c.Target);
             var resource=s.Work.Lots.Single(x=>x.Id==c.Target);
             if(resource.UnitId!=SharedHarvestFixture.MaterialUnit||resource.Amount<=default(RuleQuantity)
                 ||resource.Amount>new RuleQuantity(10)||c.Inventory.Amount!=resource.Amount
                 ||s.Work.AvailableAmount(c.Target)!=resource.Amount)
-                return "HarvestTreatmentRequiresWholeAvailableLotUnderTenPounds";
+                return new NativeCommandConstraintV1("HarvestTreatmentRequiresWholeAvailableLotUnderTenPounds", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 394);
             RuleTime finish=s.RuleClock.AddSeconds(HarvestPreservationTreatmentValidation.WorkSeconds);
             if(!HarvestPreservationRules.TryProjectAt(s,c.Target,finish,out var atFinish)
                 ||atFinish.State==HarvestPreservationState.Spoiled)
-                return "HarvestTreatmentCannotFinishBeforeSpoilage";
+                return new NativeCommandConstraintV1("HarvestTreatmentCannotFinishBeforeSpoilage", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 398);
 
             var targetPhysical=s.PortableEquipment.SingleOrDefault(x=>x.Id==target.LotId&&x.LinkKind==PortableLinkKind.InventoryLot
                 &&x.LinkedId==target.LotId&&x.MassBasis==PortableMassBasis.GenericPounds);
@@ -410,19 +414,19 @@ namespace Decennium.Foundation.Laboratory
                 ||!PortableEquipmentValidation.FitsAuthoredMember(s,container,supply)
                 ||!container.CapacityPounds.HasValue
                 ||PortableEquipmentValidation.Mass(s,targetPhysical)+PortableEquipmentValidation.Mass(s,supply)>container.CapacityPounds.Value)
-                return "HarvestTreatmentContainerFitNotEstablished";
+                return new NativeCommandConstraintV1("HarvestTreatmentContainerFitNotEstablished", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 413);
             if(s.Work.AvailableAmount(HarvestPreservationTreatmentFixture.SupplyLotId)
-                !=HarvestPreservationTreatmentValidation.SupplyAmount)return "HarvestTreatmentSupplyUnavailable";
+                !=HarvestPreservationTreatmentValidation.SupplyAmount)return new NativeCommandConstraintV1("HarvestTreatmentSupplyUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 415);
             if(!PortableEquipmentRules.Accessible(s,c.Actor,targetPhysical)
                 ||!PortableEquipmentRules.Accessible(s,c.Actor,supply)
                 ||!PortableEquipmentRules.Accessible(s,c.Actor,container)
-                ||!PortableEquipmentRules.Accessible(s,c.Actor,tool))return "HarvestTreatmentEquipmentOutOfReach";
+                ||!PortableEquipmentRules.Accessible(s,c.Actor,tool))return new NativeCommandConstraintV1("HarvestTreatmentEquipmentOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 419);
             if(PortableEquipmentRules.HasPendingClaim(s,targetPhysical)||PortableEquipmentRules.HasPendingClaim(s,supply)
                 ||PortableEquipmentRules.HasPendingClaim(s,container)||PortableEquipmentRules.HasPendingClaim(s,tool))
-                return "HarvestTreatmentEquipmentAlreadyReserved";
-            if(OrdinaryInventory.Busy(s,c.Actor)||!CapableWorker(s,c.Actor))return "HarvestTreatmentWorkerUnavailable";
+                return new NativeCommandConstraintV1("HarvestTreatmentEquipmentAlreadyReserved", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 422);
+            if(OrdinaryInventory.Busy(s,c.Actor)||!CapableWorker(s,c.Actor))return new NativeCommandConstraintV1("HarvestTreatmentWorkerUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 423);
             var check=AbilityCheckRules.Derive(s,c.Actor,HarvestPreservationTreatmentFixture.SkillId,CharacterAbility.Wisdom);
-            if(check.ProficiencyRank!=1)return "HarvestTreatmentCookingTrainingRequired";
+            if(check.ProficiencyRank!=1)return new NativeCommandConstraintV1("HarvestTreatmentCookingTrainingRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 425);
             current=null;
             return null;
         }

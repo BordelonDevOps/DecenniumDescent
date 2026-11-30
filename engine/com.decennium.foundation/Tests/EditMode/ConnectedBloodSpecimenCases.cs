@@ -68,11 +68,13 @@ namespace Decennium.Foundation.Tests
                     && ready.Work.AvailableAmount(definition.SupplyLotId) == new RuleQuantity(1, 2)
                     && !vessel.Open, "The one counted specimen, its physical fit, and its actual preservative must exist before play.");
                 FormulaDenial(sim, host, BloodTreatmentCommand(sim), "BloodTreatmentContainerFitNotEstablished");
+                AssertNativeInitialAssessmentV1(sim,BloodTreatmentCommand(sim),host,"BloodTreatmentContainerFitNotEstablished");
                 LaterCommit(sim, BloodVesselCommand(sim, CommandKind.OpenPortableContainer));
                 byte[] beforeQuery = Bytes(sim);
                 var start = sim.DiscoverCommands(host, ConnectedBloodSpecimen.Worker)
                     .Single(x => x.Command.Kind == CommandKind.StartHarvestPreservationTreatment);
                 Require(start.Query.Admissible && Bytes(sim).SequenceEqual(beforeQuery), "Treatment discovery changed the live state.");
+                AssertNativeInitialAssessmentV1(sim,start.Command,host);
                 LaterCommit(sim, start.Command);
                 Require(sim.Execute(host, start.Command).Outcome == Outcome.Duplicate, "Treatment start repeated its claims.");
                 FormulaDenial(sim, host, BloodVesselCommand(sim, CommandKind.ClosePortableContainer), "HarvestTreatmentInputsInUse");

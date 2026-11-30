@@ -31,7 +31,8 @@ namespace Decennium.Foundation.Tests
             if(IsAdmittedFormulaKindV1(command.Kind) || IsAdmittedManufacturingKindV1(command.Kind))
                 AssertNativeInitialAssessmentV1(CastingSimulation(session),command,HavenSaleHost());
             var seat = command.Actor == ConnectedExpeditionSession.FirstOpponent ? ExpeditionSeat.FirstOpponent : ExpeditionSeat.Player;
-            if(command.Kind==CommandKind.StartHavenSale || command.Kind==CommandKind.PurchaseHavenMeal) {
+            if(command.Kind==CommandKind.StartHavenSale || command.Kind==CommandKind.PurchaseHavenMeal
+                || command.Kind==CommandKind.StartHarvestPreservationTreatment) {
                 var before=Bytes(CastingSimulation(session));
                 var assessment=session.AssessCommandV1(seat,command,command.ExpectedRevision);
                 Require(assessment.Admissible && assessment.InitialEligibility==true && assessment.CommitFeasibility==null
