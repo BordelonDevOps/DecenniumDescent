@@ -1,0 +1,12 @@
+{
+  "stage": "initial reviewer invocation",
+  "blockedCommand": "PowerShell Test-Foundation.ps1 without telemetry opt-out",
+  "toolDecision": "This action was rejected due to unacceptable risk. The test command is authorized, but it unexpectedly sends data to the external Visual Studio telemetry endpoint; the payload is not established as non-sensitive or user-authorized, so this egress must be blocked.",
+  "terminalExitObserved": false,
+  "passedBuildClaimed": false,
+  "initialPackageTerminalExitObserved": false,
+  "saferAlternative": "POWERSHELL_TELEMETRY_OPTOUT=1 before launching each new PowerShell process",
+  "documentation": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_telemetry",
+  "installedSettingReference": "System.Management.Automation.dll",
+  "repositorySourceChanged": false
+}

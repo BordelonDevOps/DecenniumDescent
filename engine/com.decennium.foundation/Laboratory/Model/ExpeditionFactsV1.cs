@@ -110,6 +110,31 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(SanctuaryAdmissionStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(SanctuaryAdmissionStatus).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfExplorationHideStatus(ExplorationHideStatus value)
+        {
+            if(!Enum.IsDefined(typeof(ExplorationHideStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ExplorationHideStatus).FullName,code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfExplorationSearchStatus(ExplorationSearchViewStatus value)
+        {
+            if(!Enum.IsDefined(typeof(ExplorationSearchViewStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ExplorationSearchViewStatus).FullName,code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfObservationKind(ObservationActionKind value)
+        {
+            if(!Enum.IsDefined(typeof(ObservationActionKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ObservationActionKind).FullName,code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfObservationEvidence(ObservationEvidenceKind value)
+        {
+            if(!Enum.IsDefined(typeof(ObservationEvidenceKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ObservationEvidenceKind).FullName,code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfSearchOutcome(ObservationActionOutcome value)
+        {
+            if(value!=ObservationActionOutcome.SearchFound&&value!=ObservationActionOutcome.SearchNoFinding)throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ObservationActionOutcome),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfTraversalStatus(WorldTraversalStatus value)
         {
             if(!Enum.IsDefined(typeof(WorldTraversalStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -183,7 +208,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1
@@ -248,9 +273,9 @@ namespace Decennium.Foundation.Laboratory
     }
 
     public enum ExpeditionObligationConditionV1
-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival }
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt }
     public enum ExpeditionObligationConsequenceV1
-    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks }
+    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt }
 
     /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
     public sealed class ExpeditionConditionalObligationV1

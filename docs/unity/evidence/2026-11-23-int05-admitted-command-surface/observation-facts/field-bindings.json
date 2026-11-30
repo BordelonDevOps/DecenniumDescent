@@ -1,0 +1,2902 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "operation": "Hide",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F190",
+      "key": "hide.attempt.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F191",
+      "key": "hide.attempt.started_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F192",
+      "key": "hide.attempt.due_boundary",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F193",
+      "key": "hide.attempt.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationHideStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationHideStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F194",
+      "key": "hide.attempt.ended_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime?",
+        "nullableNative": true,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F195",
+      "key": "hide.attempt.status.after_attempt",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationHideStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationHideStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F196",
+      "key": "hide.attempt.start_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F197",
+      "key": "hide.attempt.end_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F198",
+      "key": "hide.attempt.end_command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F210",
+      "key": "observation.action.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F211",
+      "key": "observation.action.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F212",
+      "key": "observation.action.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ObservationActionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ObservationActionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F213",
+      "key": "observation.action.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F214",
+      "key": "observation.action.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F215",
+      "key": "observation.action.cell.x",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F216",
+      "key": "observation.action.cell.y",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F217",
+      "key": "hide.action.recorded",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "Computed System.Boolean from exact real committed event binding, never private count",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F220",
+      "key": "observation.known.actor_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F221",
+      "key": "observation.known.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F222",
+      "key": "observation.known.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F223",
+      "key": "observation.known.evidence.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ObservationEvidenceKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ObservationEvidenceKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F224",
+      "key": "observation.known.evidence_at.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Hide",
+      "definition": "TO-F225",
+      "key": "guidance.consumed.actual",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "Computed System.Boolean from exact real committed event binding, never private count",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F172",
+      "key": "activity.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F173",
+      "key": "activity.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F174",
+      "key": "activity.action.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldActionCommitment",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldActionCommitment",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F175",
+      "key": "activity.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F176",
+      "key": "activity.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F177",
+      "key": "activity.action.command_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F178",
+      "key": "activity.action.revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F199",
+      "key": "search.attempt.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F200",
+      "key": "search.attempt.started_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F201",
+      "key": "search.attempt.due_boundary",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F202",
+      "key": "search.attempt.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F203",
+      "key": "search.attempt.ended_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime?",
+        "nullableNative": true,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F204",
+      "key": "search.attempt.status.after_attempt",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F208",
+      "key": "search.found_cell.x",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F209",
+      "key": "search.found_cell.y",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F205",
+      "key": "search.attempt.start_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F206",
+      "key": "search.attempt.end_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F207",
+      "key": "search.attempt.end_command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F210",
+      "key": "observation.action.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F211",
+      "key": "observation.action.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F212",
+      "key": "observation.action.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ObservationActionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ObservationActionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F213",
+      "key": "observation.action.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F214",
+      "key": "observation.action.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F215",
+      "key": "observation.action.cell.x",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F216",
+      "key": "observation.action.cell.y",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F218",
+      "key": "search.action.outcome",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ObservationActionOutcome (SearchFound/SearchNoFinding only)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "ObservationActionOutcome",
+        "nativeEnumWidth": 32,
+        "allowedValues": [
+          "SearchFound",
+          "SearchNoFinding"
+        ],
+        "note": "Only exact already-approved Search public subset; no Hide observer/check outcome"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F219",
+      "key": "search.found_actor_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F220",
+      "key": "observation.known.actor_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F221",
+      "key": "observation.known.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F222",
+      "key": "observation.known.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F223",
+      "key": "observation.known.evidence.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ObservationEvidenceKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ObservationEvidenceKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F224",
+      "key": "observation.known.evidence_at.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "Search",
+      "definition": "TO-F225",
+      "key": "guidance.consumed.actual",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "Computed System.Boolean from exact real committed event binding, never private count",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F190",
+      "key": "hide.attempt.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F191",
+      "key": "hide.attempt.started_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F192",
+      "key": "hide.attempt.due_boundary",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F193",
+      "key": "hide.attempt.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationHideStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationHideStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F194",
+      "key": "hide.attempt.ended_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime?",
+        "nullableNative": true,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F195",
+      "key": "hide.attempt.status.after_attempt",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationHideStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationHideStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F196",
+      "key": "hide.attempt.start_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F197",
+      "key": "hide.attempt.end_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F198",
+      "key": "hide.attempt.end_command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F220",
+      "key": "observation.known.actor_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F221",
+      "key": "observation.known.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F222",
+      "key": "observation.known.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F223",
+      "key": "observation.known.evidence.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ObservationEvidenceKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ObservationEvidenceKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationHide",
+      "definition": "TO-F224",
+      "key": "observation.known.evidence_at.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F199",
+      "key": "search.attempt.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F200",
+      "key": "search.attempt.started_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F201",
+      "key": "search.attempt.due_boundary",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F202",
+      "key": "search.attempt.status.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F203",
+      "key": "search.attempt.ended_at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime?",
+        "nullableNative": true,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F204",
+      "key": "search.attempt.status.after_attempt",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ExplorationSearchViewStatus",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F208",
+      "key": "search.found_cell.x",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F209",
+      "key": "search.found_cell.y",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F205",
+      "key": "search.attempt.start_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F206",
+      "key": "search.attempt.end_revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F207",
+      "key": "search.attempt.end_command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F172",
+      "key": "activity.calendar_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F173",
+      "key": "activity.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F174",
+      "key": "activity.action.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.WorldActionCommitment",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.WorldActionCommitment",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F175",
+      "key": "activity.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F176",
+      "key": "activity.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F177",
+      "key": "activity.action.command_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F178",
+      "key": "activity.action.revision.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F220",
+      "key": "observation.known.actor_id.current",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F221",
+      "key": "observation.known.x.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F222",
+      "key": "observation.known.y.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "GridCoordinate"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F223",
+      "key": "observation.known.evidence.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.ObservationEvidenceKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.ObservationEvidenceKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "CancelExplorationSearch",
+      "definition": "TO-F224",
+      "key": "observation.known.evidence_at.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    }
+  ]
+}

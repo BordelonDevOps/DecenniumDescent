@@ -1,0 +1,125 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedObservationFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedObservationFactsV1.cs
+@@ -17,11 +17,5 @@
+-        private static ExpeditionConditionalObligationV1[] ObservationObligationsV1(Snapshot s,Command c,Authority observation,CommandReceipt receipt)
+-        {
+-            if(c.Kind!=CommandKind.Hide&&c.Kind!=CommandKind.Search)return Array.Empty<ExpeditionConditionalObligationV1>();
+-            bool hide=c.Kind==CommandKind.Hide;
+-            if(!OrdinaryObservationActorV1(s,c,observation,hide))return Array.Empty<ExpeditionConditionalObligationV1>();
+-            var h=hide?s.ExplorationHide.Pending:null;var q=!hide?s.ExplorationSearch.Pending:null;
+-            string id=hide?h?.Id:q?.Id,commandId=hide?h?.CommandId:q?.CommandId;
+-            long revision=hide?h?.Revision??0:q?.Revision??0;
+-            bool allowed=id!=null&&receipt!=null&&receipt.Id==commandId&&receipt.Revision==revision;
+-            return allowed?new[]{new ExpeditionConditionalObligationV1("observation.due_check",ExpeditionDiagnosticStageV1.NativeContinuation,
+-                ExpeditionObligationConditionV1.NativeOrdinaryObservationAttempt,ExpeditionObligationConsequenceV1.MayReachDueCheckOrEndBeforeIt)}
++        private static ExpeditionConditionalObligationV1[] ObservationObligationsV1(Snapshot s,Command c,Authority observation)
++            =>(c.Kind==CommandKind.Hide||c.Kind==CommandKind.Search)&&!s.InventoryCombat
++                &&OrdinaryObservationActorV1(s,c,observation,c.Kind==CommandKind.Hide)
++                ?new[]{new ExpeditionConditionalObligationV1("observation.due_check",ExpeditionDiagnosticStageV1.NativeContinuation,
++                    ExpeditionObligationConditionV1.NativeOrdinaryObservationAttempt,ExpeditionObligationConsequenceV1.MayReachDueCheckOrEndBeforeIt)}
+@@ -29 +22,0 @@
+-        }
+@@ -33,10 +25,0 @@
+-        private static bool TacticalObservationReceiptV1(Snapshot s,Command c,CommandReceipt receipt)
+-        {
+-            if(receipt==null||c.Kind!=CommandKind.Hide&&c.Kind!=CommandKind.Search)return false;
+-            var encounter=EncounterHistory.AtRevision(s,receipt.Revision);
+-            if(encounter==null)return false;
+-            int index=Enumerable.Range(0,encounter.StartRevisions.Count).Last(x=>encounter.StartRevisions[x]<=receipt.Revision);
+-            int ordinal=encounter.ObservedOrdinals[index];
+-            return c.Target==encounter.Id+".turn."+ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture)
+-                &&encounter.ActorAt(ordinal)==c.Actor;
+-        }
+@@ -45 +28 @@
+-            if(!TacticalObservationReceiptV1(s,c,receipt))return null;
++            if(receipt==null||c.Kind!=CommandKind.Hide&&c.Kind!=CommandKind.Search)return null;
+@@ -48,2 +31,4 @@
+-            if(action==null)throw new InvalidOperationException("Committed tactical observation action is missing.");
+-            if(action.Id!="observation."+receipt.Revision.ToString(System.Globalization.CultureInfo.InvariantCulture)
++            if(action==null)return null;
++            var encounter=EncounterHistory.AtRevision(s,receipt.Revision);
++            if(encounter==null||!c.Target.StartsWith(encounter.Id+".turn.",StringComparison.Ordinal)
++                ||action.Id!="observation."+receipt.Revision.ToString(System.Globalization.CultureInfo.InvariantCulture)
+@@ -84,5 +69 @@
+-                if(h==null&&q==null) {
+-                    if(receipt!=null&&!TacticalObservationReceiptV1(s,c,receipt))
+-                        throw new InvalidOperationException("Committed ordinary observation attempt is missing.");
+-                    facts.Add(Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable));return true;
+-                }
++                if(h==null&&q==null) {facts.Add(Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable));return true;}
+@@ -127,2 +108,4 @@
+-            // Independently authorized current knowledge does not depend on retained action history.
+-            if(known&&ConnectedExplorationObservation.IsSelected(s)&&OrdinaryObservationOpen(s)) {
++            var action=TacticalObservationActionV1(s,c,receipt);
++            bool tactical=s.ConnectedFrightened&&action!=null;
++            if(known) {
++                if(ConnectedExplorationObservation.IsSelected(s)&&OrdinaryObservationOpen(s)) {
+@@ -142,4 +125 @@
+-            }
+-            var action=TacticalObservationActionV1(s,c,receipt);
+-            bool tactical=s.ConnectedFrightened&&action!=null;
+-            if(known) {
++                }
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
+@@ -1525,2 +1525 @@
+-                (kind==CommandKind.Hide&&key=="guidance.consumed.actual"
+-                    ||!hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"
++                (!hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"
+@@ -1570 +1569 @@
+-                    if(ObservationFactsKindV1(command.Kind))obligations=ObservationObligationsV1(current,command,observationGrant,receipt);
++                    if(ObservationFactsKindV1(command.Kind))obligations=ObservationObligationsV1(current,command,observationGrant);
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -136 +136 @@
+-            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ObservationActionOutcome),code:value.ToString());
++            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ObservationActionOutcome).FullName,code:value.ToString());
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedObservationFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedObservationFactCases.cs
+@@ -27,9 +26,0 @@
+-        // Deliberately malformed detached copies test technical-failure disclosure only;
+-        // they are not saved, submitted or represented as reachable gameplay states.
+-        private static IReadOnlyList<ExpeditionFactV1> DetachedObservationFacts(Snapshot state,Command command)
+-        {
+-            var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-            var grant=TestOnlySharedWorldPolicy.Host();
+-            return (IReadOnlyList<ExpeditionFactV1>)typeof(ConnectedExpeditionSession).GetMethod("ProjectTacticalAssessmentFactsV1",flags)
+-                .Invoke(null,new object[]{state,command,grant,grant,state.Receipts.Single(x=>x.Id==command.Id),false,false,"",ExpeditionDecisionKind.None,""});
+-        }
+@@ -49 +40 @@
+-                Require(pose.X==4&&pose.Y==3,"Qualified approach predecessor moved Companion.");Walk(ally,-1,0);Walk(ally,0,-1);
++                Require(pose.X==3&&pose.Y==3,"Qualified approach predecessor moved Companion.");Walk(ally,0,-1);
+@@ -65,2 +56 @@
+-                        var fresh=ReadObservationFacts(current,hide);
+-                        Require(fresh.Admissible&&fresh.ConditionalObligations.Count==0,"Fresh Hide invented an already pending obligation.");CommitVialRoute(current,hide);
++                        Require(ReadObservationFacts(current,hide).Admissible,"Ordinary Hide assessment failed.");CommitVialRoute(current,hide);
+@@ -70,2 +60 @@
+-                        Require(read.ConditionalObligations.Single().Key=="observation.due_check"
+-                            &&OperatorFact(read,"hide.attempt.status.current").Value.Code==nameof(ExplorationHideStatus.Pending)
++                        Require(OperatorFact(read,"hide.attempt.status.current").Value.Code==nameof(ExplorationHideStatus.Pending)
+@@ -80,9 +68,0 @@
+-                        var missing=pending.Copy();missing.ExplorationHide=new ExplorationHideRecord(missing.ExplorationHide.Definition);
+-                        var broken=DetachedObservationFacts(missing,hide);
+-                        Require(broken.Single(x=>x.Key=="hide.attempt.id").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                            &&broken.Where(x=>x.Key.StartsWith("observation.known.",StringComparison.Ordinal)).All(x=>x.Availability!=ExpeditionFactAvailabilityV1.ProjectionUnavailable)
+-                            &&broken.Single(x=>x.Key=="guidance.consumed.actual").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                            "Missing ordinary history became absence, hid independent knowledge or disclosed Hide Guidance.");
+-                        missing=pending.Copy();missing.ExplorationSearch=new ExplorationSearchRecord(missing.ExplorationSearch.Definition);
+-                        Require(DetachedObservationFacts(missing,search).Single(x=>x.Key=="search.attempt.id").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable,
+-                            "Missing committed Search history became absence.");
+@@ -91 +71 @@
+-                            Require(ReadObservationFacts(current,hc).Admissible&&ReadObservationFacts(current,hc).ConditionalObligations.Count==0,"Hide pending cancellation unavailable.");CommitVialRoute(current,hc);
++                            Require(ReadObservationFacts(current,hc).Admissible,"Hide cancellation unavailable.");CommitVialRoute(current,hc);
+@@ -112 +91,0 @@
+-                        Require(read.ConditionalObligations.Count==0&&sr.ConditionalObligations.Count==0,"Ended attempt retained a pending due obligation.");
+@@ -153,10 +131,0 @@
+-                var missing=hidden.Copy();missing.ObservationActions=missing.ObservationActions.Where(x=>x.Revision!=hidden.Revision).ToArray();
+-                var broken=DetachedObservationFacts(missing,hide);
+-                Require(broken.Single(x=>x.Key=="observation.action.id").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                    &&broken.Single(x=>x.Key=="guidance.consumed.actual").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                    "Missing tactical history became absence or disclosed Hide Guidance.");
+-                var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-                var fallback=(IReadOnlyList<ExpeditionFactV1>)typeof(ConnectedExpeditionSession).GetMethod("UnavailableTacticalFactsV1",flags)
+-                    .Invoke(null,new object[]{CommandKind.Hide,ExpeditionFactAvailabilityV1.ProjectionUnavailable,true,true});
+-                Require(fallback.Single(x=>x.Key=="guidance.consumed.actual").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                    "Technical fallback changed fixed Hide Guidance privacy.");
