@@ -12,6 +12,61 @@ namespace Decennium.Foundation.Tests
     {
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_intake_partial_consumption_interrupt_restore_retry",()=> {
+                var session=NewWorkControlExpedition();string actor=ConnectedExpeditionSession.Hero;
+                Snapshot State()=>CastingSimulation(session).Capture();
+                Command Intake(string id,string lot,RuleQuantity amount)=>new Command(id,actor,State().Revision,
+                    CommandKind.StartIntake,lot,inventory:new InventoryRequest(amount));
+                void Assess(Command command) {
+                    var before=Bytes(CastingSimulation(session));
+                    var result=session.AssessCommandV1(ExpeditionSeat.Player,command,State().Revision);
+                    Require(result.Admissible && result.InitialEligibility==true && result.CommitFeasibility==null
+                        && before.SequenceEqual(Bytes(CastingSimulation(session))),"Public intake read failed or changed state: "+result.Disposition+"/"+result.Diagnostic?.Code);
+                }
+                void Submit(Command command) {
+                    Assess(command);
+                    Require(session.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed intake command failed.");
+                }
+                void Advance(string id,int seconds) {
+                    var command=new Command(id,actor,State().Revision,CommandKind.AdvanceClock,x:seconds,y:1);
+                    Require(session.SubmitSessionCommand(command).Response==ExpeditionResponse.Committed,"Shared intake time failed.");
+                }
+                void Prepare(CommandKind kind,string target,InventoryRequest request) {
+                    var command=new Command("intake-prepare-"+State().Revision,actor,State().Revision,kind,target,inventory:request);
+                    Require(session.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,
+                        "Existing physical supply preparation failed: "+kind+"/"+target);
+                }
+                Prepare(CommandKind.PortionInventory,PortableKitFixture.Rations,new InventoryRequest(new RuleQuantity(1,3)));
+                string serving=State().InventoryLots.Single(x=>x.ParentId==PortableKitFixture.Rations).LotId;
+                Prepare(CommandKind.HandlePortableEquipment,serving,new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve));
+                Advance("food-ready",6);
+                Prepare(CommandKind.HandlePortableEquipment,PortableKitFixture.Skin,new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve));
+                Advance("water-ready",6);
+                var food=Intake("public-food",serving,new RuleQuantity(1,3));Submit(food);
+                Advance("food-half",150);
+                Require(OrdinaryInventory.Consumed(State(),actor,NutritionKind.FoodPounds)==new RuleQuantity(1,6),
+                    "Food consumption did not follow the existing900 seconds per pound rate.");
+                var job=State().Intakes.Single(x=>x.Status==IntakeStatus.Working);
+                var stop=new Command("public-food-stop",actor,State().Revision,CommandKind.InterruptIntake,job.Id);Assess(stop);
+                string path=Path.Combine(directory,"public-intake-pending.ddsave");session.Save(path);
+                var restored=NewWorkControlExpedition();restored.Restore(path);
+                Require(restored.AssessCommandV1(ExpeditionSeat.Player,stop,State().Revision).Admissible,
+                    "Restored pending intake lost its interrupt assessment.");
+                Submit(stop);
+                Require(restored.Submit(ExpeditionSeat.Player,stop).Response==ExpeditionResponse.Committed
+                    && Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),
+                    "Pending intake interrupt diverged after restore.");
+                var water=Intake("public-water",PortableKitFixture.Water,new RuleQuantity(1,2));Submit(water);
+                Advance("water-half",15);
+                Require(OrdinaryInventory.Consumed(State(),actor,NutritionKind.WaterPints)==new RuleQuantity(1,4),
+                    "Water consumption did not follow the existing60 seconds per pint rate.");
+                var beforeRetry=Bytes(CastingSimulation(session));
+                var retry=session.AssessCommandV1(ExpeditionSeat.Player,water,State().Revision);
+                Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
+                    && session.Submit(ExpeditionSeat.Player,water).Response==ExpeditionResponse.Duplicate
+                    && beforeRetry.SequenceEqual(Bytes(CastingSimulation(session))),"Intake retry spent more resources or reran eligibility.");
+            });
+
             cases.Add("int05_protected_assessment_projection_withholds_progress",()=> {
                 // Projection-level paired carriers, not proof of reachable hidden gameplay states.
                 var diagnosticConstructor=typeof(ExpeditionDiagnosticV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single();

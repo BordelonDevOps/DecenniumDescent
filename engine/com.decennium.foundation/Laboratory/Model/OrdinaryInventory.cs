@@ -39,14 +39,23 @@ namespace Decennium.Foundation.Laboratory
         }
         public static void StartIntake(Snapshot s,string actor,string lotId,RuleQuantity amount)
         {
-            if(SpellCastingProfile.HasUnsafeContamination(s,lotId))throw new ArgumentException("UnsafeConsumableIntakeUnsupported");
+            var failure=StartIntakeConstraintV1(s,actor,lotId,amount);
+            if(failure!=null)throw new ArgumentException(failure.NativeCode);
             var item=s.InventoryLots.Single(x=>x.LotId==lotId);
-            if(s.InventoryCombat||Busy(s,actor)||!Fresh(s,item)||amount==default)throw new ArgumentException("Intake unavailable.");
             long rate=SecondsPerUnit(item.Nutrition);string job=Identity(s,"intake"),reservation=job+".stock";
             RuleTime end=CampGreens.Add(s.RuleClock,Duration(amount,rate));
             s.Work=s.Work.Reserve(job,new[]{new WorkerInterval(job+".labor",job,actor,s.RuleClock,end)},
                 new[]{new ResourceReservation(reservation,job,lotId,amount)});
             s.Intakes=s.Intakes.Concat(new[]{new IntakeRecord(job,actor,lotId,reservation,s.RuleClock,null,IntakeStatus.Working)}).ToArray();
+        }
+        internal static NativeCommandConstraintV1 StartIntakeConstraintV1(Snapshot s,string actor,string lotId,RuleQuantity amount)
+        {
+            if(SpellCastingProfile.HasUnsafeContamination(s,lotId))return new NativeCommandConstraintV1("UnsafeConsumableIntakeUnsupported",
+                "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",42);
+            var item=s.InventoryLots.Single(x=>x.LotId==lotId);
+            if(s.InventoryCombat||Busy(s,actor)||!Fresh(s,item)||amount==default)return new NativeCommandConstraintV1("Intake unavailable.",
+                "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",44);
+            return null;
         }
         public static void Interrupt(Snapshot s,IntakeRecord job,IntakeStatus status)
         {

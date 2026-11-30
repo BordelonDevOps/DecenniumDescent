@@ -24,6 +24,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.AcceptNextCharter || kind == CommandKind.StartCharterAttempt
                 || kind == CommandKind.ObserveCharterApproach
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
+                || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -107,6 +108,9 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.ResumeWaterFill:
                 case CommandKind.CancelWaterFill:
                     return WaterFillBranchConstraintV1(current,command);
+                case CommandKind.StartIntake:
+                case CommandKind.InterruptIntake:
+                    return IntakeBranchConstraintV1(current,command);
                 case CommandKind.StartMining:
                 case CommandKind.PauseMining:
                 case CommandKind.ResumeMining:
@@ -292,6 +296,16 @@ namespace Decennium.Foundation.Laboratory
             if(connectedCombat!=null && s.InventoryCombat)return UnimplementedCalendarConstraintV1(s,c);
             if(c.Combat!=null)return SharedUnimplementedConstraintV1(c);
             return OrdinaryManagementConstraintV1(s,c) ?? inventory.AssessWaterFillConstraintV1(s,c,out _);
+        }
+
+        private NativeCommandConstraintV1 IntakeBranchConstraintV1(Snapshot s,Command c)
+        {
+            var failure=BeforeWorkBranchConstraintV1(s,c);
+            if(failure!=null)return failure;
+            if(connectedCombat!=null && s.InventoryCombat)return UnimplementedCalendarConstraintV1(s,c);
+            if(c.Combat!=null)return SharedUnimplementedConstraintV1(c);
+            return OrdinaryManagementConstraintV1(s,c) ?? inventory.AssessIntakeConstraintV1(s,c,out _)
+                ?? (c.Kind==CommandKind.StartIntake?OrdinaryInventory.StartIntakeConstraintV1(s,c.Actor,c.Target,c.Inventory.Amount):null);
         }
 
         private NativeCommandConstraintV1 WorldOpeningConstraintV1(Snapshot s, Command c)

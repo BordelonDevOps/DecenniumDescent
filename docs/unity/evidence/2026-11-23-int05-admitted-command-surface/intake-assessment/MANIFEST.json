@@ -1,0 +1,85 @@
+{
+  "status": "INITIAL_INTAKE_ASSESSMENT_FOCUSED_VERIFICATION_NOT_MODULE_ACCEPTANCE",
+  "baseline": "275a42a673bdb68766b073d66745a7fab7fdaabe",
+  "commands": [
+    "StartIntake",
+    "InterruptIntake"
+  ],
+  "variants": [
+    "ordinary food",
+    "vessel water",
+    "working intake interruption"
+  ],
+  "actualExitCodes": {
+    "firstTestSetupFailure": 1,
+    "correctedBuildAndPublicCase": 0,
+    "focused": 0,
+    "package": 0
+  },
+  "currentBuildCasesPassed": 10,
+  "failures": [
+    {
+      "report": "failed-test-setup.json",
+      "actualCasesPassed": 0,
+      "actualCasesFailed": 1,
+      "cause": "Test requested older ready-stock IDs absent from the connected profile. Runtime correctly returned Unavailable. Corrected test uses existing portion/retrieve operations on actual Explorer pack supplies; no runtime behavior changed to make the case pass."
+    }
+  ],
+  "limits": [
+    "Initial eligibility only; commit feasibility remains unset.",
+    "Source-bound food/water rates and original primitive exception boundary retained. No consumption, reservation or advancement during reads.",
+    "Broader physical handling, traversal/reinforcement, tactical/choices/operator families and public rich APIs/final qualification remain open.",
+    "Independent review is static; no final GPT module or Unity acceptance claimed."
+  ],
+  "files": [
+    {
+      "path": "build.json",
+      "original": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/run-20261130T155027166Z-a6517801/results.json",
+      "sha256": "4c295b2dd7e07e0de254e3c1e748032d47ae173e679810027f68a228d3482b90"
+    },
+    {
+      "path": "focused.json",
+      "original": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/focused/results.json",
+      "sha256": "bb5ccefe82c2e3179f91f2d6fdae260101ecea24b332e4dd36f1833d4790b7d3"
+    },
+    {
+      "path": "package.json",
+      "original": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/static-20261130T155140839Z-30d4f345/results.json",
+      "sha256": "82821f2fe7e9dcdc1417215798cd5793fb31ff36291889aeeffbc07d113a1f1e"
+    },
+    {
+      "path": "review.json",
+      "original": "engine/artifacts/admitted-command-surface/reviews/intake-initial-assessment-review-01.json",
+      "sha256": "d607285a287906ef79157f72e6e51e503d9aa1fedda7f3e12cd81b17fb727a1f"
+    },
+    {
+      "path": "failed-test-setup.json",
+      "original": "engine/artifacts/admitted-command-surface/intake-assessment/run-20261130T154809812Z-ccdb8d7a/results.json",
+      "sha256": "0b1964839bf16409eb99e960b5194ceb1b61a3fd4b65f1df75de01866b1e6c8b"
+    },
+    {
+      "path": "public-intake-pending.ddsave",
+      "original": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/run-20261130T155027166Z-a6517801/saves/public-intake-pending.ddsave",
+      "sha256": "b41015d62cc994bd0efcb075ded0ad1a60ebdbba70a242d82f36cc96d53a83c2"
+    }
+  ],
+  "assemblies": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/run-20261130T155027166Z-a6517801/Decennium.Foundation.Core.dll",
+      "sha256": "b7e7ac81d4c544d3c1623cbaa3bc30a39274b841d883ba164f254ae64d00e5ac"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/run-20261130T155027166Z-a6517801/Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "811c3ffd8d5fbc1fbf70c19b1524c1d7805e4edd119954b64ac34f1b804a7a46"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/run-20261130T155027166Z-a6517801/Decennium.Foundation.LabModel.dll",
+      "sha256": "2e917646c5cb8296c61ce886980de429d176b99a91842221eb58d7f405c07601"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/intake-assessment-corrected/run-20261130T155027166Z-a6517801/Decennium.Foundation.Persistence.dll",
+      "sha256": "f5e1b2cadb75869f35ad481f74df3252d77f89200adb154c5d72d830295967d1"
+    }
+  ],
+  "sourceInputs": 504
+}

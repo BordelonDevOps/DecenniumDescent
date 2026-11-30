@@ -110,8 +110,30 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
 
+        internal NativeCommandConstraintV1 AssessIntakeConstraintV1(Snapshot s,Command c,out IntakeRecord job)
+        {
+            job=null;
+            var item=c.Kind==CommandKind.StartIntake?s.InventoryLots.SingleOrDefault(x=>x.LotId==c.Target):null;
+            if(item==null||item.Nutrition!=NutritionKind.WaterPints)return inventory.AssessIntakeConstraintV1(s,c,out job);
+            if(c.Inventory==null||c.Inventory.Amount==default||c.Inventory.Destination!=""||c.Inventory.Handling!=HandlingKind.Pickup||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidInventoryRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs", 122);
+            var lot=s.Work.Lots.Single(x=>x.Id==c.Target);
+            if(!WaterFilling.Accessible(s,c.Actor,lot))return new NativeCommandConstraintV1("InventoryOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs", 124);
+            if(c.Inventory.Amount>s.Work.AvailableAmount(lot.Id))return new NativeCommandConstraintV1("InventoryQuantityUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs", 125);
+            if(s.InventoryCombat)return new NativeCommandConstraintV1("TacticalIntakeNotAdopted", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs", 129);
+            if(OrdinaryInventory.Busy(s,c.Actor))return new NativeCommandConstraintV1("WorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs", 130);
+            if(!WaterFilling.ReadyForIntake(s,c.Actor,item,lot))return new NativeCommandConstraintV1("IntakeRequiresReadyCustody", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs", 131);
+            return null;
+        }
+
         public string Resolve(Snapshot s,Command c)
         {
+            if(c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.InterruptIntake) {
+                var failure=AssessIntakeConstraintV1(s,c,out var intake);
+                if(failure!=null)return failure.NativeCode;
+                if(c.Kind==CommandKind.InterruptIntake)OrdinaryInventory.Interrupt(s,intake,IntakeStatus.Interrupted);
+                else OrdinaryInventory.StartIntake(s,c.Actor,c.Target,c.Inventory.Amount);
+                return null;
+            }
             if(c.Kind==CommandKind.HandleVessel)return movable?VesselHandling.Resolve(s,c,Hands):"VesselMovementNotSupported";
             if(c.Kind==CommandKind.EnterInventoryCombat&&s.WaterFills.Any(j=>j.Pending))return "PendingFillEncounterTransitionUnsupported";
             if(IsWaterFillCommand(c.Kind)) {

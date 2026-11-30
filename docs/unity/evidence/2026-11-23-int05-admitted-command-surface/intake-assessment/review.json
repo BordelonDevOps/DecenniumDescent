@@ -1,0 +1,340 @@
+{
+  "id": "INT05-INTAKE-INITIAL-REVIEW-01",
+  "createdUtc": "2026-11-30T15:51:26.997793+00:00",
+  "reviewer": "audit_management independent agent",
+  "baseline": "275a42a673bdb68766b073d66745a7fab7fdaabe",
+  "nativeGuardAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "head": "275a42a673bdb68766b073d66745a7fab7fdaabe",
+  "scope": [
+    "StartIntake: ordinary food and selected water path",
+    "InterruptIntake"
+  ],
+  "result": "No concrete defect found in the bounded inspected extraction. Initial eligibility only; commit feasibility stays unset. Not full INT-05 acceptance.",
+  "runtimeEdits": false,
+  "testsOrBuildsRun": false,
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "d33bb9a2dd5a71ed8db1c968df197d02e62ec1c1186ee637cd20f46bd8c91ca8",
+      "baselineSha256": "7415d65e79aec053d1c5d23c0dbbe46852f528c2c91aafe4c0512b89c98903e8",
+      "bytes": 14832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "sha256": "e684765fc95861a1d6e74131f4fe960ded41f0c197853902fa03cd13839f967e",
+      "baselineSha256": "45615a356efdb4dc26a2dc9414c68326197fddd1100e7a7c0b321f4e6959817b",
+      "bytes": 25147
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "34364efe847af1c29161356e7008510142a26d3d446a10854b7e818591a3743f",
+      "baselineSha256": "96bd935a11a13081b599a84e99fa478add9f37ada6635669fb34b74d8a0a6ef4",
+      "bytes": 16249
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "4986b2dab335d6bf9144df49ee8d1c9a63b3b918182a5bc9e848bf7adfe21398",
+      "baselineSha256": "b787a71073d5799f2ff1fc5ec89b00ade03c5218d42515b2527f2a31bd7de0ea",
+      "bytes": 27021
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "de32f1366bc404cd3c82589513726133079e74f7b534997c632db1361a515b24",
+      "baselineSha256": "6d7e339035bf272fce2a5c6003792d19e2608b9c28b45b964ce30a834fc66b16",
+      "bytes": 14384
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "23a464a0013c5f39976b1ef8b1982d658af1414eef74fb404b8cb59ab67c2c87",
+      "baselineSha256": "23a464a0013c5f39976b1ef8b1982d658af1414eef74fb404b8cb59ab67c2c87",
+      "bytes": 128222
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "6b1c77dbceb19727684f8ad2fd3acc1d5266e06357a162d1cc910fac80c5880a",
+      "baselineSha256": "6b1c77dbceb19727684f8ad2fd3acc1d5266e06357a162d1cc910fac80c5880a",
+      "bytes": 38585
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "12b2047aa28d0cd46d2042f10a9b9e0fc757f3551f0d0f0d2d641de9323c02ee",
+      "baselineSha256": "12b2047aa28d0cd46d2042f10a9b9e0fc757f3551f0d0f0d2d641de9323c02ee",
+      "bytes": 37856
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/WaterFilling.cs",
+      "sha256": "68a88126835452361f5873ceda84b6a5dd6ce389599091e302d90abb65c2b255",
+      "baselineSha256": "68a88126835452361f5873ceda84b6a5dd6ce389599091e302d90abb65c2b255",
+      "bytes": 14641
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "f121511586e8fbe3376962a5327f9aa7de131878b51d7e1d9479ad32649e1b36",
+      "baselineSha256": "f121511586e8fbe3376962a5327f9aa7de131878b51d7e1d9479ad32649e1b36",
+      "bytes": 39463
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HarvestPreservationRecords.cs",
+      "sha256": "004d9a8c476fa669b44a7f7078b77a087f915e6d7af3a02b934fe6693eb156e2",
+      "baselineSha256": "004d9a8c476fa669b44a7f7078b77a087f915e6d7af3a02b934fe6693eb156e2",
+      "bytes": 58700
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "sha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc",
+      "baselineSha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc",
+      "bytes": 8579
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "f78879d0492e0a83786c60be3660e0fa3eeea08cbd423bac4f284f38c37544ff",
+      "baselineSha256": "f78879d0492e0a83786c60be3660e0fa3eeea08cbd423bac4f284f38c37544ff",
+      "bytes": 7871
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "baselineSha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "bytes": 11431
+    }
+  ],
+  "staticComparisons": [
+    {
+      "name": "primitive_initial_guard_prefix",
+      "matched": true
+    },
+    {
+      "name": "primitive_execution_suffix_from_rate",
+      "matched": true
+    },
+    {
+      "name": "Interrupt_body_unchanged",
+      "matched": true
+    },
+    {
+      "name": "food_applicable_guard_suffix",
+      "matched": true,
+      "qualification": "Nutrition.None native PortionInventory branches are unreachable for StartIntake; condensed to exact native line141 rejection."
+    },
+    {
+      "name": "water_applicable_guard_suffix",
+      "matched": true,
+      "qualification": "PortionInventory mutation branch cannot match StartIntake."
+    }
+  ],
+  "originChecks": [
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "code": "UnsafeConsumableIntakeUnsupported",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "acceptedLine": 42,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "code": "Intake unavailable.",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "acceptedLine": 44,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "UnexpectedInventoryPayload",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 90,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "InvalidIntakeRequest",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 103,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "NoActiveIntake",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 105,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "InvalidInventoryRequest",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 114,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "UnknownInventoryLot",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 116,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "HarvestTreatmentProtectionActive",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 121,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "UnsupportedInventoryProfile",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 141,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "InventoryOutOfReach",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 155,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "InventoryQuantityUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 156,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "InvalidIntakeRequest",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 162,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "TacticalIntakeNotAdopted",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 163,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "WorkerBusy",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 164,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "IntakeRequiresReadyCustody",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 165,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "code": "IntakeExpired",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "acceptedLine": 166,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "code": "InvalidInventoryRequest",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "acceptedLine": 122,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "code": "InventoryOutOfReach",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "acceptedLine": 124,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "code": "InventoryQuantityUnavailable",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "acceptedLine": 125,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "code": "TacticalIntakeNotAdopted",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "acceptedLine": 129,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "code": "WorkerBusy",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "acceptedLine": 130,
+      "matched": true
+    },
+    {
+      "helperPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "code": "IntakeRequiresReadyCustody",
+      "acceptedPath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "acceptedLine": 131,
+      "matched": true
+    }
+  ],
+  "nativeBlobPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "7415d65e79aec053d1c5d23c0dbbe46852f528c2c91aafe4c0512b89c98903e8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "sha256": "45615a356efdb4dc26a2dc9414c68326197fddd1100e7a7c0b321f4e6959817b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "5e9cecfa217e8d5efca14af33d3e19290313a33968b28c7aefc8e029464b2e27"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ROOT",
+      "status": "preserved",
+      "detail": "IntakeBranchConstraintV1 composes the existing BeforeWorkBranchConstraintV1 first. Connected tactical state follows the exact unsupported calendar guard sequence before ordinary management; these intake kinds are absent from TestOnlyClubAttackPolicy.Admitted. Otherwise Combat payload handoff rejection precedes OrdinaryManagementConstraintV1. Start requires capability; Interrupt retains its existing capability release exemption, with stationary traversal still required for both. Later timed-handling gates apply only HandleInventory/HandleVessel and are correctly absent. Start then composes family initial guard and primitive initial guard; Interrupt stops after its existing family assessment."
+    },
+    {
+      "id": "FOOD-ORDER",
+      "status": "preserved",
+      "detail": "Expected Inventory payload, XY/nonzero amount, actual lot, protection/current opening exception, Nutrition.None rejection, access, available quantity, destination/handling, tactical gate, busy, ready title/custody/location and freshness keep native order. Nutrition.None always rejects StartIntake at native line141: the earlier/later mass or counted portion paths require PortionInventory and are not accidentally admitted. Correct repeated quantity origin is156 and busy origin164."
+    },
+    {
+      "id": "WATER-ORDER",
+      "status": "preserved",
+      "detail": "Filling family chooses water solely for StartIntake with actual WaterPints lot, matching native branch choice before payload inspection. All other kinds/lots delegate to ordinary assessment. Water keeps combined payload/XY check, water-access, quantity, tactical, busy and ReadyForIntake order. It does not gain food-only protected-stock, direct actor-location or IntakeExpired gates. ReadyForIntake allows ready water in the actor-held vessel through actual VesselContents/Vessels. Correct busy origin is130. Primitive Fresh still checks expiry afterward with the native primitive exception message."
+    },
+    {
+      "id": "INTERRUPT",
+      "status": "preserved",
+      "detail": "Interrupt with Inventory payload returns UnexpectedInventoryPayload before XY and lookup. Zero XY then exact target/actor/Working status lookup precedes NoActiveIntake. No new current-custody, freshness, busy, item, nutrition, contamination or inventory permission check is added. Execution invokes unchanged OrdinaryInventory.Interrupt with Interrupted, releasing reservation and cancelling future booked work at current clock."
+    },
+    {
+      "id": "PRIMITIVE-EXCEPTION",
+      "status": "preserved",
+      "detail": "OrdinaryInventory.StartIntake still checks unsafe contamination first, then actual lot lookup, then the ordered InventoryCombat/Busy/Fresh/zero-amount compound guard. It throws new ArgumentException(failure.NativeCode), preserving original messages UnsafeConsumableIntakeUnsupported and Intake unavailable. Family Resolve helpers return null after family admission then call the primitive, so those primitive failures remain exceptions rather than being converted into new returned native strings during execution. Pure host composes primitive guard directly to avoid executing StartIntake. Primitive reservation/record append suffix remains identical."
+    },
+    {
+      "id": "PURE-DEPENDENCIES",
+      "status": "preserved in inspected chain",
+      "detail": "Fresh is current half-open time comparison; Busy reads current worker intervals/current work. Unsafe contamination is a selected-profile current Present-record lookup. Water access and ReadyForIntake read existing lot/vessel memberships and custody. Protected-stock checks use the previously inspected current preservation/retained evidence projections; ActiveOpeningForPortion is a current successful-treatment/opening/physical-access lookup. No new reservation, release, AdvanceTo, consumption credit, candidate validation, RNG or replay is in the assessment paths. Shared actor capability remains inside existing strict owner-bound condition read context."
+    },
+    {
+      "id": "PUBLIC-CASE",
+      "status": "statically reviewed, not executed",
+      "detail": "Corrected int05_public_intake_partial_consumption_interrupt_restore_retry first portions PortableKitFixture.Rations, retrieves the resulting serving and actual waterskin through existing commands, and advances their existing six-second handling durations. It then checks one-third-pound food with150 seconds -> one-sixth consumed; pending interrupt save/restore with byte-identical execution; half-pint PortableKitFixture.Water with15 seconds -> quarter consumed; exact old start retry AlreadyCommitted/Duplicate with unchanged bytes. Rate expectations match existing900 seconds/pound and60 seconds/pint. Public Assess helper checks eligibility/null feasibility and unchanged bytes, but does not independently enumerate internal prohibited-call counters. Revised preparation inspected statically; no runtime pass claimed."
+    }
+  ],
+  "limits": [
+    "Bounded source and patch review only; no tests, builds or gameplay executed.",
+    "Actual future work-ledger/candidate capacity and full public denial projection qualification remain outside initial eligibility.",
+    "Malformed unsupported snapshots and all historical save layouts were not requalified."
+  ],
+  "parentReportedEvidence": "Parent reports corrected public physical-preparation/partial-food/interrupt/restore-parity/partial-water/exact-retry case PASS1/1, nine selected existing native cases PASS9/9 on the same build, and package PASS. Original fixture-ID case FAIL0/1 exit1 retained separately; no runtime fix resulted from that failure. Reviewer did not execute or independently inspect these result artifacts.",
+  "concreteDefects": [],
+  "updatedUtc": "2026-11-30T15:52:06.051342+00:00"
+}
