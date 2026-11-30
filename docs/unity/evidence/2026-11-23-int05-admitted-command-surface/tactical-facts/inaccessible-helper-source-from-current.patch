@@ -1,0 +1,22 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
+@@ -238,4 +238,3 @@
+-                        bool required=key=="ledger.reaction_available.current"||key=="ledger.press_consumed.current"
+-                            ||key.StartsWith("ledger.",StringComparison.Ordinal)&&WorldTiming.ForActor(current,command.Actor)!=null;
+-                        facts.Add(value==null?Absent(required?ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                            :ExpeditionFactAvailabilityV1.NotApplicable):Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
++                        facts.Add(value==null?Absent(key.StartsWith("ledger.",StringComparison.Ordinal)
++                            ?ExpeditionFactAvailabilityV1.ProjectionUnavailable:ExpeditionFactAvailabilityV1.NotApplicable)
++                            :Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs
+@@ -88 +88 @@
+-                        if(!at.Stances.Any(t=>t.TurnOrdinal==at.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(at,t.Revision))) {
++                        if(!TestOnlyClubAttackPolicy.HasStance(at)) {
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -153,3 +153 @@
+-                        &&OperatorFact(ownerRead,"ledger.action_spent.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(ownerRead,"ledger.action_spent.before").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(ownerRead,"ledger.reaction_available.current").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
++                        &&OperatorFact(ownerRead,"ledger.action_spent.current").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent

@@ -142,7 +142,7 @@ namespace Decennium.Foundation.Laboratory
         /// <summary>Trusted LaterDefender assessment. Explicit Presence/Sanctuary retain
         /// their supplied grant; automatic kinds use the controller's canonical grant.
         /// This read adds no manual dispatch route and grants no party observation.</summary>
-        public ExpeditionAssessmentV1 AssessDefenderCommandV1(Authority grant,Command command,
+        private ExpeditionAssessmentV1 AssessDefenderCommandBaseV1(Authority grant,Command command,
             long expectedObservationRevision)
         {
             lock(gate) {
@@ -228,7 +228,7 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        public ExpeditionAssessmentV1 AssessCommandV1(ExpeditionSeat seat, Command command,
+        private ExpeditionAssessmentV1 AssessSeatCommandBaseV1(ExpeditionSeat seat, Command command,
             long expectedObservationRevision)
         {
             lock (gate) {

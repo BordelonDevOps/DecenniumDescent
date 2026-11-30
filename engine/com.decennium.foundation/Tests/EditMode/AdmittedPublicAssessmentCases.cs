@@ -29,6 +29,12 @@ namespace Decennium.Foundation.Tests
                 Require(result.Disposition==disposition && result.CommitFeasibility==null
                     &&result.InitialEligibility==(disposition==ExpeditionAssessmentDispositionV1.Available?(bool?)true:null)
                     &&before.SequenceEqual(Bytes(simulation)),"Defender read failed or changed state: "+command.Id+"/"+result.Disposition+"/"+result.Diagnostic?.Code);
+                if(command.Kind==CommandKind.SelectCombatStance) {
+                    AssertTacticalFactShape(result,29);
+                    Require(result.KnownFacts.Where(x=>!x.Key.StartsWith("clock.",StringComparison.Ordinal))
+                        .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld)&&result.ConditionalObligations.Count==0,
+                        "Trusted defender grant acquired ordinary own-seat tactical observation.");
+                }
                 if(disposition==ExpeditionAssessmentDispositionV1.Unavailable)
                     Require(result.Diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&result.Diagnostic.Stage==null,
                         "Protected defender failure disclosed its cause or enforcement stage.");
@@ -55,6 +61,7 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            AddAdmittedTacticalFactCases(cases,directory);
             cases.Add("int05_operator_facts_fractional_retry_privacy_and_restore",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
                 var sim=CastingSimulation(session);var before=Bytes(sim);
@@ -138,6 +145,17 @@ namespace Decennium.Foundation.Tests
                         &&OperatorFact(read,"clock.pending.original_revision.current").Value.IntegerWidth==ExpeditionIntegerWidthV1.Int64
                         &&OperatorFact(read,"clock.pending.exit_after_slot.current").Value.Boolean==pending.ExitAfterSlot,
                         "Matching receipt did not retain its actual pending target and suspension.");
+                    var ownerRead=current.AssessCommandV1(ExpeditionSeat.Player,new Command("facts-pending-owner",
+                        ConnectedExpeditionSession.Companion,state.Revision,CommandKind.SelectCombatStance,
+                        combat:new CombatRequest("facts-not-a-combat-turn",stance:(int)CombatStance.Guarded)),state.Revision);
+                    AssertTacticalFactShape(ownerRead,29);
+                    Require(!state.InventoryCombat&&!ownerRead.Admissible
+                        &&OperatorFact(ownerRead,"ledger.action_spent.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&OperatorFact(ownerRead,"ledger.action_spent.before").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                        &&OperatorFact(ownerRead,"ledger.reaction_available.current").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
+                        &&OperatorFact(ownerRead,"decision.current.kind").Value.Code==nameof(ExpeditionDecisionKind.ManufacturingQuality)
+                        &&OperatorFact(ownerRead,"decision.current.turn_id").Availability==ExpeditionFactAvailabilityV1.Withheld,
+                        "Owned manufacturing decision lost outside-combat ledger rights or acquired a tactical turn token.");
                     Require(OperatorFact(read,"clock.native_suspended.historical").Availability==ExpeditionFactAvailabilityV1.NotRetained
                         &&OperatorFact(read,"clock.pending.target.current").Causes.Single().OperationId==command.Id
                         &&before.SequenceEqual(Bytes(CastingSimulation(current))),"Pending read invented historical suspension or mutated the decision.");

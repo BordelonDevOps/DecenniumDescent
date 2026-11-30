@@ -1,0 +1,270 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class ConnectedExpeditionSession
+    {
+        // Fixed accepted registry metadata, ordered per native operation.
+        private static readonly IReadOnlyDictionary<string,ExpeditionFactDefinitionV1> TacticalFactDefinitionsV1 =
+            new Dictionary<string,ExpeditionFactDefinitionV1>(StringComparer.Ordinal) {
+                { "clock.before",new ExpeditionFactDefinitionV1("clock.before",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F001
+                { "clock.after",new ExpeditionFactDefinitionV1("clock.after",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F002
+                { "clock.current",new ExpeditionFactDefinitionV1("clock.current",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F003
+                { "clock.elapsed.actual",new ExpeditionFactDefinitionV1("clock.elapsed.actual",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F004
+                { "clock.elapsed.historical",new ExpeditionFactDefinitionV1("clock.elapsed.historical",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F005
+                { "decision.current.kind",new ExpeditionFactDefinitionV1("decision.current.kind",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentContinuation,codeFamily:"Decennium.Foundation.Laboratory.ExpeditionDecisionKind") }, // TO-F023
+                { "decision.current.id",new ExpeditionFactDefinitionV1("decision.current.id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F024
+                { "decision.current.actor_id",new ExpeditionFactDefinitionV1("decision.current.actor_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F025
+                { "decision.current.turn_id",new ExpeditionFactDefinitionV1("decision.current.turn_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F026
+                { "ledger.action_spent.before",new ExpeditionFactDefinitionV1("ledger.action_spent.before",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F027
+                { "ledger.action_spent.after",new ExpeditionFactDefinitionV1("ledger.action_spent.after",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F028
+                { "ledger.action_spent.current",new ExpeditionFactDefinitionV1("ledger.action_spent.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F029
+                { "ledger.dash_paid.before",new ExpeditionFactDefinitionV1("ledger.dash_paid.before",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F030
+                { "ledger.dash_paid.after",new ExpeditionFactDefinitionV1("ledger.dash_paid.after",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F031
+                { "ledger.dash_paid.current",new ExpeditionFactDefinitionV1("ledger.dash_paid.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F032
+                { "ledger.movement_spent.before",new ExpeditionFactDefinitionV1("ledger.movement_spent.before",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.AttemptInterval,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F033
+                { "ledger.movement_spent.after",new ExpeditionFactDefinitionV1("ledger.movement_spent.after",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.AttemptInterval,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F034
+                { "ledger.movement_spent.current",new ExpeditionFactDefinitionV1("ledger.movement_spent.current",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F035
+                { "ledger.reaction_available.before",new ExpeditionFactDefinitionV1("ledger.reaction_available.before",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F036
+                { "ledger.reaction_available.after",new ExpeditionFactDefinitionV1("ledger.reaction_available.after",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F037
+                { "ledger.reaction_available.current",new ExpeditionFactDefinitionV1("ledger.reaction_available.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F038
+                { "ledger.interval_index.current",new ExpeditionFactDefinitionV1("ledger.interval_index.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentObservation,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F039
+                { "ledger.press_consumed.current",new ExpeditionFactDefinitionV1("ledger.press_consumed.current",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F040
+                { "cost.action.count.actual",new ExpeditionFactDefinitionV1("cost.action.count.actual",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F041
+                { "cost.reaction.count.actual",new ExpeditionFactDefinitionV1("cost.reaction.count.actual",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F042
+                { "cost.dash.count.actual",new ExpeditionFactDefinitionV1("cost.dash.count.actual",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F043
+                { "cost.movement.feet.actual",new ExpeditionFactDefinitionV1("cost.movement.feet.actual",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.AttemptInterval,quantityDimension:ExpeditionQuantityDimensionV1.DistanceFeet) }, // TO-F044
+                { "cost.press_entitlement.count.actual",new ExpeditionFactDefinitionV1("cost.press_entitlement.count.actual",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F045
+                { "cost.historical",new ExpeditionFactDefinitionV1("cost.historical",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:null,availableValueAllowed:false) }, // TO-F046
+                { "stance.actor_id",new ExpeditionFactDefinitionV1("stance.actor_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F047
+                { "stance.revision",new ExpeditionFactDefinitionV1("stance.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F048
+                { "stance.turn_ordinal",new ExpeditionFactDefinitionV1("stance.turn_ordinal",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int32) }, // TO-F049
+                { "stance.selected",new ExpeditionFactDefinitionV1("stance.selected",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:"Decennium.Foundation.CombatStance") }, // TO-F050
+                { "stance.expiry_boundary",new ExpeditionFactDefinitionV1("stance.expiry_boundary",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F051
+                { "stance.active.current",new ExpeditionFactDefinitionV1("stance.active.current",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"Decennium.Foundation.CombatStance") }, // TO-F052
+                { "dash.paid.after_attempt",new ExpeditionFactDefinitionV1("dash.paid.after_attempt",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.AttemptInterval) }, // TO-F248
+                { "dash.payment.historical",new ExpeditionFactDefinitionV1("dash.payment.historical",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:null,availableValueAllowed:false) }, // TO-F249
+                { "dash.lock.applied_revision.current",new ExpeditionFactDefinitionV1("dash.lock.applied_revision.current",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.CurrentContinuation,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F250
+                { "dash.lock.applied_at.current",new ExpeditionFactDefinitionV1("dash.lock.applied_at.current",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F251
+                { "dash.lock.deadline.current",new ExpeditionFactDefinitionV1("dash.lock.deadline.current",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentContinuation) }, // TO-F252
+            };
+        private static readonly string[] SelectCombatStanceFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "stance.actor_id",
+            "stance.revision",
+            "stance.turn_ordinal",
+            "stance.selected",
+            "stance.expiry_boundary",
+            "stance.active.current",
+        };
+        private static readonly string[] EncounterDashFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "dash.paid.after_attempt",
+            "dash.payment.historical",
+            "dash.lock.applied_revision.current",
+            "dash.lock.applied_at.current",
+            "dash.lock.deadline.current",
+        };
+        private static bool TacticalFactsKindV1(CommandKind kind)
+            =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash;
+        private static string[] TacticalFactKeysV1(CommandKind kind)
+            =>kind==CommandKind.SelectCombatStance?SelectCombatStanceFactKeysV1:EncounterDashFactKeysV1;
+        private static readonly ExpeditionConditionalObligationV1[] StanceObligationsV1 = {
+            new ExpeditionConditionalObligationV1("stance.expiry_policy",ExpeditionDiagnosticStageV1.NativeContinuation,
+                ExpeditionObligationConditionV1.NativeOwnStart,ExpeditionObligationConsequenceV1.StanceUsesRecordedExpiryBoundary)
+        };
+        private static readonly ExpeditionConditionalObligationV1[] DashObligationsV1 = {
+            new ExpeditionConditionalObligationV1("dash.native_payment",ExpeditionDiagnosticStageV1.NativeContinuation,
+                ExpeditionObligationConditionV1.NativeUnpaidDash,ExpeditionObligationConsequenceV1.DashRequiresEligibleActionPayment)
+        };
+        private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true)
+            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],
+                !hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
+
+        // Keep the existing assessment transaction intact. Project only after its read
+        // context has ended, inside the same session gate and a new owning read scope.
+        public ExpeditionAssessmentV1 AssessCommandV1(ExpeditionSeat seat,Command command,long expectedObservationRevision)
+        {
+            lock(gate) {
+                var result=AssessSeatCommandBaseV1(seat,command,expectedObservationRevision);
+                return AttachTacticalFactsV1(result,command,SeatGrant(seat),SeatCommandGrant(simulation.Capture(),seat,command),expectedObservationRevision);
+            }
+        }
+        public ExpeditionAssessmentV1 AssessDefenderCommandV1(Authority grant,Command command,long expectedObservationRevision)
+        {
+            lock(gate) {
+                var result=AssessDefenderCommandBaseV1(grant,command,expectedObservationRevision);
+                // A trusted command grant carries no ordinary seat observation rights.
+                return AttachTacticalFactsV1(result,command,null,grant,expectedObservationRevision);
+            }
+        }
+        private ExpeditionAssessmentV1 AttachTacticalFactsV1(ExpeditionAssessmentV1 result,Command command,
+            Authority observationGrant,Authority commandGrant,long expectedObservationRevision)
+        {
+            if(command==null||!result.Supported||result.Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized
+                ||!TacticalFactsKindV1(command.Kind))return result;
+            IReadOnlyList<ExpeditionFactV1> facts;
+            IReadOnlyList<ExpeditionConditionalObligationV1> obligations=Array.Empty<ExpeditionConditionalObligationV1>();
+            var observed=simulation.Capture();
+            if(expectedObservationRevision!=observed.Revision||!ValidHostPayloadV1(observed,command))
+                facts=UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.Withheld);
+            else {
+                bool projected=simulation.TryReadCurrentV1((Snapshot current,NativeReadContextV1 context,
+                    Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
+                    var receipt=result.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                        ?current.Receipts.SingleOrDefault(x=>x.Principal==commandGrant.Principal&&x.Id==command.Id
+                            &&x.Revision==result.MatchingReceiptRevision):null;
+                    bool conflict=receipt==null&&current.Receipts.Any(x=>x.Principal==commandGrant.Principal&&x.Id==command.Id);
+                    bool ownsActor=observationGrant!=null&&observationGrant.Controls(command.Actor)
+                        &&current.Actors.Any(x=>x.Id==command.Actor);
+                    string acting=ActingActor(current,out var decision,out string decisionId);
+                    bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
+                        &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
+                    if(ledgerAllowed)obligations=command.Kind==CommandKind.SelectCombatStance?StanceObligationsV1:DashObligationsV1;
+                    return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,receipt,conflict,
+                        ledgerAllowed,acting,decision,decisionId);
+                },out IReadOnlyList<ExpeditionFactV1> projectedFacts);
+                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null);
+            }
+            return new ExpeditionAssessmentV1(result.ObservedRevision,result.Profile,result.Actor,result.Kind,result.Supported,
+                result.Disposition,result.Diagnostic,result.InitialEligibility,result.CommitFeasibility,result.MatchingReceiptRevision,facts,obligations);
+        }
+        private static IReadOnlyList<ExpeditionFactV1> ProjectTacticalAssessmentFactsV1(Snapshot current,Command command,
+            Authority observationGrant,CommandReceipt receipt,bool conflict,bool ledgerAllowed,string acting,
+            ExpeditionDecisionKind decision,string decisionId)
+        {
+            var facts=new List<ExpeditionFactV1>();
+            bool ownsDecision=observationGrant!=null&&observationGrant.Controls(acting);
+            bool ownsResponse=ownsDecision&&(decision==ExpeditionDecisionKind.Opportunity
+                ||decision==ExpeditionDecisionKind.Knockout||decision==ExpeditionDecisionKind.Press);
+            bool ownsTurn=current.InventoryCombat&&observationGrant!=null
+                &&(ownsResponse||observationGrant.Controls(current.Encounter.CurrentActor));
+            foreach(string key in TacticalFactKeysV1(command.Kind)) {
+                var definition=TacticalFactDefinitionsV1[key];
+                ExpeditionFactV1 Absent(ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
+                    =>new ExpeditionFactV1(definition,availability);
+                ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,bool causal=false)
+                    =>new ExpeditionFactV1(definition,availability,value,causes:causal?new[]{new ExpeditionFactCauseV1(receipt.Id,receipt.Revision)}:null);
+                try {
+                    if(key=="clock.current") {facts.Add(Present(ExpeditionValueV1.OfTime(current.RuleClock),ExpeditionFactAvailabilityV1.ObservedCurrent));continue;}
+                    if(key.StartsWith("decision.",StringComparison.Ordinal)) {
+                        bool allowed=key=="decision.current.turn_id"?ownsTurn:ownsDecision;
+                        if(!allowed) {facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));continue;}
+                        ExpeditionValueV1 value=key=="decision.current.kind"?ExpeditionValueV1.OfDecision(decision)
+                            :key=="decision.current.actor_id"?ExpeditionValueV1.OfIdentity(acting)
+                            :key=="decision.current.turn_id"?ExpeditionValueV1.OfIdentity(current.Encounter.CurrentTurnId)
+                            :decisionId==""?null:ExpeditionValueV1.OfIdentity(decisionId);
+                        facts.Add(value==null?Absent():Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
+                    }
+                    bool clock=key.StartsWith("clock.",StringComparison.Ordinal);
+                    if(!clock&&!ledgerAllowed) {facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));continue;}
+                    bool currentField=definition.TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentObservation
+                        ||definition.TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentContinuation;
+                    if(currentField) {
+                        var ledger=current.WorldIntervals.SingleOrDefault(x=>x.ActorId==command.Actor);
+                        var tactical=current.TacticalActors.SingleOrDefault(x=>x.ActorId==command.Actor);
+                        ExpeditionValueV1 value=null;
+                        switch(key) {
+                            case "ledger.action_spent.current":if(ledger!=null)value=ExpeditionValueV1.OfBoolean(ledger.ActionSpent);break;
+                            case "ledger.dash_paid.current":if(ledger!=null)value=ExpeditionValueV1.OfBoolean(ledger.DashPaid);break;
+                            case "ledger.movement_spent.current":if(ledger!=null)value=ExpeditionValueV1.OfQuantity(ledger.MovementSpent,ExpeditionQuantityDimensionV1.DistanceFeet);break;
+                            case "ledger.reaction_available.current":if(tactical!=null)value=ExpeditionValueV1.OfBoolean(tactical.ReactionAvailable);break;
+                            case "ledger.interval_index.current":if(ledger!=null)value=ExpeditionValueV1.OfInteger(ledger.LastStart);break;
+                            case "ledger.press_consumed.current":if(tactical!=null)value=ExpeditionValueV1.OfBoolean(tactical.PressConsumed);break;
+                            case "stance.active.current":var stance=TestOnlyClubAttackPolicy.ActiveStance(current,command.Actor);
+                                if(stance!=null)value=ExpeditionValueV1.OfStance(stance.Kind);break;
+                            case "dash.lock.applied_revision.current":
+                            case "dash.lock.applied_at.current":
+                            case "dash.lock.deadline.current":
+                                var dash=ExpeditionStrainRules.DashLocked(current,command.Actor)
+                                    ?current.ExpeditionDashLocks.Single(x=>x.ActorId==command.Actor):null;
+                                if(dash!=null)value=key=="dash.lock.applied_revision.current"?ExpeditionValueV1.OfInteger(dash.AppliedRevision)
+                                    :ExpeditionValueV1.OfTime(key=="dash.lock.applied_at.current"?dash.AppliedAt:dash.Deadline);break;
+                            default:throw new InvalidOperationException("Unbound current tactical field.");
+                        }
+                        bool required=key=="ledger.reaction_available.current"||key=="ledger.press_consumed.current"
+                            ||key.StartsWith("ledger.",StringComparison.Ordinal)&&WorldTiming.ForActor(current,command.Actor)!=null;
+                        facts.Add(value==null?Absent(required?ExpeditionFactAvailabilityV1.ProjectionUnavailable
+                            :ExpeditionFactAvailabilityV1.NotApplicable):Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
+                    }
+                    if(definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval&&key!="clock.elapsed.historical") {
+                        facts.Add(Absent());continue;
+                    }
+                    if(receipt==null) {facts.Add(Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable));continue;}
+                    if(key=="clock.elapsed.historical"||key=="cost.historical"||key=="dash.payment.historical") {
+                        facts.Add(Absent(ExpeditionFactAvailabilityV1.NotRetained));continue;
+                    }
+                    var selected=current.Stances.SingleOrDefault(x=>x.Revision==receipt.Revision&&x.ActorId==command.Actor);
+                    if(selected==null) {facts.Add(Absent(ExpeditionFactAvailabilityV1.ProjectionUnavailable));continue;}
+                    var encounter=EncounterHistory.AtRevision(current,receipt.Revision);
+                    if(!EncounterHistory.MatchesTurn(encounter,selected.TurnOrdinal,command.Actor)
+                        ||command.Combat==null||(int)selected.Kind!=command.Combat.Stance||command.Combat.TurnId!=encounter.Id+".turn."
+                            +selected.TurnOrdinal.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                        throw new InvalidOperationException("Missing exact retained stance turn binding.");
+                    ExpeditionValueV1 selectedValue=key=="stance.actor_id"?ExpeditionValueV1.OfIdentity(selected.ActorId)
+                        :key=="stance.revision"?ExpeditionValueV1.OfInteger(selected.Revision)
+                        :key=="stance.turn_ordinal"?ExpeditionValueV1.OfInteger(selected.TurnOrdinal)
+                        :key=="stance.selected"?ExpeditionValueV1.OfStance(selected.Kind)
+                        :key=="stance.expiry_boundary"?ExpeditionValueV1.OfTime(selected.ExpiresAt)
+                        :throw new InvalidOperationException("Unbound retained tactical field.");
+                    facts.Add(Present(selectedValue,ExpeditionFactAvailabilityV1.Retained,true));
+                } catch(Exception) {facts.Add(Absent(ExpeditionFactAvailabilityV1.ProjectionUnavailable));}
+            }
+            return Array.AsReadOnly(facts.ToArray());
+        }
+    }
+}
+#endif

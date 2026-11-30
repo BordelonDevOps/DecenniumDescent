@@ -1,0 +1,164 @@
+{
+  "status": "DEVELOPMENT_INCREMENT_NOT_FINAL_INT05_ACCEPTANCE",
+  "baseCommit": "f02ba53a4df9d372d044fe509bf0b28293b1881c",
+  "scope": "Actual SelectCombatStance and EncounterDash assessment projections:40 definitions,63 ordered references (29 stance,34 Dash). Five definitions overlap delivered operator facts, making62 unique definitions/107 ordered references across the four implemented routes. No gameplay execution or persistence changes.",
+  "evidence": {
+    "build": "engine\\artifacts\\admitted-command-surface\\tactical-facts\\final-corrected\\run-20261130T203452161Z-e1645ec9",
+    "focused": "engine\\artifacts\\admitted-command-surface\\tactical-facts\\focused-final",
+    "package": "engine\\artifacts\\admitted-command-surface\\tactical-facts\\final-corrected\\static-20261130T203813122Z-23d45383",
+    "actualExitCodes": {
+      "initialBuild": 1,
+      "initialPackage": 0,
+      "turnFailureBuild": 1,
+      "preCorrectionPackage": 0,
+      "inaccessibleHelperBuild": 1,
+      "correctedBuild": 0,
+      "correctedPackage": 0,
+      "correctedFocused": 0
+    },
+    "currentPassedCases": 10,
+    "sourceCount": 508,
+    "dllCount": 4,
+    "sourceArchive": "engine\\artifacts\\admitted-command-surface\\tactical-facts\\current-source.zip",
+    "sourceArchiveSha256": "499886eabc701dc928908ddac4788f57839c45f5d1e0bb30a59c127a6079082d",
+    "supersededSourceVerification": [
+      {
+        "candidate": "initial",
+        "sourcesVerified": 0,
+        "inventoryLimitation": "Compiler failed before runner emitted a source inventory. Patch uses preserved changed-source bytes and unchanged current baseline; no independently retained complete failed-build inventory exists.",
+        "preservedChangedSourceHashes": {
+          "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs": "3923b792c46840d133fc8024b51bbb82f72ee2daf96f6d55e877dad7a6afc364",
+          "engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs": "d42eb75ffd4ebbe373247b2002a974c1bd5040eebe0632e5c27e021b8b673fbd",
+          "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs": "8f635a4c65594fcb29de73b225083cdb1c787eb0ffe9c51b5dd516b2110bc96f"
+        },
+        "patch": "initial-source-from-current.patch",
+        "actualExitCode": 1,
+        "coreCompilation": null,
+        "passed": 0,
+        "failed": 0
+      },
+      {
+        "candidate": "turn-failure",
+        "sourcesVerified": 508,
+        "inventoryLimitation": null,
+        "preservedChangedSourceHashes": {
+          "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs": "447203162e5571702c818ffafa6332368c957ccd125edba145a7568f5c454aff",
+          "engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs": "04ba315587898bdb9a9bfbdf2d1b86f9d5a1c44e5a57aa70b7e17ac25bdbd854",
+          "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs": "c71499ace9d553dd95131b033057e3d3a5e0d7cfaaba11a8db18da27349ada6b"
+        },
+        "patch": "turn-failure-source-from-current.patch",
+        "actualExitCode": 1,
+        "coreCompilation": "PASS",
+        "passed": 0,
+        "failed": 1
+      },
+      {
+        "candidate": "inaccessible-helper",
+        "sourcesVerified": 0,
+        "inventoryLimitation": "Compiler failed before runner emitted a source inventory. Patch uses preserved changed-source bytes and unchanged current baseline; no independently retained complete failed-build inventory exists.",
+        "preservedChangedSourceHashes": {
+          "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs": "1f66689924380852653e9495c97926e7ecb2b7a32f8c58f308274e822693c930",
+          "engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs": "59b096dc1d03b86574c7461d6bc7b41e62ac3882b2759a0ab7e57f970ef3e6ef",
+          "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs": "963c98f3e236797246258dc587993ed7b35bc9b4bcfdcabb43a93e222d630cb7"
+        },
+        "patch": "inaccessible-helper-source-from-current.patch",
+        "actualExitCode": 1,
+        "coreCompilation": null,
+        "passed": 0,
+        "failed": 0
+      }
+    ]
+  },
+  "sourceRetention": "Current source ZIP/DLLs retained locally. Each zero-context patch reconstructs its named failed candidate from committed current source (git apply --unidiff-zero; preserve repository CRLF). The executed failing-test build has a complete hash-verified inventory. The two compiler failures emitted no source inventory: their patches retain preserved changed-source bytes plus the unchanged baseline, without claiming an independent complete failed-build inventory. No passes transferred between builds.",
+  "corrections": [
+    "Initial test syntax prevented compilation. After correction, real stance expiry continuation exposed a missing mandatory Hero stance in the test; native StanceRequired was preserved and the test now selects the real stance before ending turns.",
+    "An inaccessible internal HasStance test call then prevented test compilation; replaced by the exact public retained-stance predicate. Both compiler failures and the genuine test failure are retained separately; no interrupted run or transferred pass.",
+    "Static review corrected ledger permission for actual off-calendar owned decisions, active Dash-lock filtering, missing required rows versus genuine optional absence, exact retained stance binding and denied-rights fallback. Off-calendar Companion has no WorldInterval; no WorldActivityIntervals substitution."
+  ],
+  "reusedInput": {
+    "archive": "docs\\unity\\evidence\\2026-11-16-tac10-ferry-wraith-runtime\\public-dash-checkpoint\\public-dash.zip",
+    "member": "focused-build/saves/dash-companion-before.ddsave",
+    "sha256": "f8f57a6fe47314d2d9384b7bab20c4f4396133855fb50d0bad9ad5757770baf5",
+    "scope": "Existing qualified genuine companion Dash checkpoint, not reopened TAC-10 qualification."
+  },
+  "limits": [
+    "Only these two tactical assessment operations plus previously delivered operator routes have rich fact projections. Other operations, repeated instance/source-reference representations and full encoding remain open.",
+    "Positive, expired and replacement Dash-lock execution branches are not all exercised here; pure source-backed active-lock predicate and absence path are checked. Wider branch evidence remains required.",
+    "Assessment never invents actual-attempt deltas or historical payment; unavailable history remains NotRetained. Exact receipt does not grant extra observation rights. Defender has no actor-observation grant.",
+    "Complete immediate feasibility/disclosure, discovery/parameters/pending choices, detailed results/console, final frozen regression/five-path/performance qualification and actual final GPT acceptance remain open. No successor, Unity or production-authority claim."
+  ],
+  "files": [
+    {
+      "path": "build.json",
+      "sha256": "c491c051a7a67f1f687890e6f07bc390a3531f39d27c5351aa269dbf19853831"
+    },
+    {
+      "path": "field-bindings.json",
+      "sha256": "8a4e3db149979f5b06cac90db684344bded5c2433aa59cca6b5eb8f22683a513"
+    },
+    {
+      "path": "focused.json",
+      "sha256": "d62868bd3bdc493b6f04cdf7479b42faf32ffd378bf38cb012b0a87a77164916"
+    },
+    {
+      "path": "inaccessible-helper-build.json",
+      "sha256": "b50b84618c105902c0031e947f285a49c38c5fcb7ea8203ee6923fab5319e3d7"
+    },
+    {
+      "path": "inaccessible-helper-source-from-current.patch",
+      "sha256": "9832a59cc01a9e7a4bf8fc9550e6be2f4224acce85b957fea7ff7f91dea014b4"
+    },
+    {
+      "path": "initial-build.json",
+      "sha256": "71e0b2ee2e7cdb8e6d2c8e67ec83e78ff5e0276a318821275fb694e7281190c0"
+    },
+    {
+      "path": "initial-package.json",
+      "sha256": "66be1f81f3ba67484734821d586583a9715bbb9f0ce3f58f26abcb8a73ede2ac"
+    },
+    {
+      "path": "initial-source-from-current.patch",
+      "sha256": "ae44751c86253158ee767d96480ade9a3f79728e56ef3e4ea777d38aa5b722af"
+    },
+    {
+      "path": "named-cases.json",
+      "sha256": "7f122b16777170e93872da350f56205d68639967506867a03e385428f9d92334"
+    },
+    {
+      "path": "package.json",
+      "sha256": "c604935a0b6a2dc0f143b86171678bfeba1438aae60775842564959ef356a1e7"
+    },
+    {
+      "path": "pre-correction-package.json",
+      "sha256": "8c9d706378277e67e43ce5c5396c2ef15e7d9ad2ba77846ec57134d850bac617"
+    },
+    {
+      "path": "review.json",
+      "sha256": "4f4f6cbca357fffc26ee64bda2ed0763648a63f11bd9709f59ab3b5ef82ed643"
+    },
+    {
+      "path": "stance-before-Aggressive.ddsave",
+      "sha256": "0613ab3e1146532a19aefa363fef1e83ae0fe3d3c905a59a538e217273b111af"
+    },
+    {
+      "path": "stance-before-Focused.ddsave",
+      "sha256": "0613ab3e1146532a19aefa363fef1e83ae0fe3d3c905a59a538e217273b111af"
+    },
+    {
+      "path": "stance-before-Guarded.ddsave",
+      "sha256": "0613ab3e1146532a19aefa363fef1e83ae0fe3d3c905a59a538e217273b111af"
+    },
+    {
+      "path": "turn-diagnostic.json",
+      "sha256": "77977a0ec04712da114a14595d1e2591c7de4ad6c4f34010631e35107e9ab34a"
+    },
+    {
+      "path": "turn-failure-build.json",
+      "sha256": "906d9e26290633422621cdb19d27ca740840f79282b910f12c10ad3cd0c9be9f"
+    },
+    {
+      "path": "turn-failure-source-from-current.patch",
+      "sha256": "6924db33a6712c7d8de01041a2c3eac2d8a12a1075eca4773fdcf4634660e6e9"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
+@@ -133,3 +133,2 @@
+-        private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true)
+-            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],
+-                !hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
++        private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability)
++            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],availability)).ToArray());
+@@ -180 +179 @@
+-                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null);
++                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable);
+@@ -238,4 +237,3 @@
+-                        bool required=key=="ledger.reaction_available.current"||key=="ledger.press_consumed.current"
+-                            ||key.StartsWith("ledger.",StringComparison.Ordinal)&&WorldTiming.ForActor(current,command.Actor)!=null;
+-                        facts.Add(value==null?Absent(required?ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                            :ExpeditionFactAvailabilityV1.NotApplicable):Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
++                        facts.Add(value==null?Absent(key.StartsWith("ledger.",StringComparison.Ordinal)
++                            ?ExpeditionFactAvailabilityV1.ProjectionUnavailable:ExpeditionFactAvailabilityV1.NotApplicable)
++                            :Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs
+@@ -86,0 +87 @@
++                        var end=new Command("facts-end-"+at.Revision,who,at.Revision,CommandKind.EndRegularTurn,at.Encounter.CurrentTurnId);
+@@ -88,8 +88,0 @@
+-                        if(!at.Stances.Any(t=>t.TurnOrdinal==at.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(at,t.Revision))) {
+-                            var choose=new Command("facts-continue-stance-"+at.Revision,who,at.Revision,CommandKind.SelectCombatStance,
+-                                combat:new CombatRequest(at.Encounter.CurrentTurnId,stance:(int)CombatStance.Guarded));
+-                            foreach(var current in new[]{session,restored})Require(current.Submit(seat,choose).Response==ExpeditionResponse.Committed,
+-                                "Genuine intervening turn stance failed.");
+-                            at=sim.Capture();
+-                        }
+-                        var end=new Command("facts-end-"+at.Revision,who,at.Revision,CommandKind.EndRegularTurn,at.Encounter.CurrentTurnId);
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -32,6 +31,0 @@
+-                if(command.Kind==CommandKind.SelectCombatStance) {
+-                    AssertTacticalFactShape(result,29);
+-                    Require(result.KnownFacts.Where(x=>!x.Key.StartsWith("clock.",StringComparison.Ordinal))
+-                        .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld)&&result.ConditionalObligations.Count==0,
+-                        "Trusted defender grant acquired ordinary own-seat tactical observation.");
+-                }
+@@ -153,3 +147 @@
+-                        &&OperatorFact(ownerRead,"ledger.action_spent.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(ownerRead,"ledger.action_spent.before").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(ownerRead,"ledger.reaction_available.current").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
++                        &&OperatorFact(ownerRead,"ledger.action_spent.current").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent

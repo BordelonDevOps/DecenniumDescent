@@ -60,6 +60,16 @@ namespace Decennium.Foundation.Laboratory
             return new ExpeditionValueV1(ExpeditionValueKindV1.Quantity,quantity:value,dimension:dimension);
         }
         internal static ExpeditionValueV1 OfGridCell(CombatCell value) => new ExpeditionValueV1(ExpeditionValueKindV1.GridCell,cell:value);
+        internal static ExpeditionValueV1 OfStance(CombatStance value)
+        {
+            if(!Enum.IsDefined(typeof(CombatStance),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(CombatStance).FullName,code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfDecision(ExpeditionDecisionKind value)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionDecisionKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ExpeditionDecisionKind).FullName,code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfClockContact(PublicClockContactV1 value)
         {
             if(!Enum.IsDefined(typeof(PublicClockContactV1),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -89,14 +99,22 @@ namespace Decennium.Foundation.Laboratory
         internal ExpeditionTemporalMeaningV1 TemporalMeaning { get; }
         internal string CodeFamily { get; }
         internal ExpeditionIntegerWidthV1? IntegerWidth { get; }
+        internal ExpeditionQuantityDimensionV1? QuantityDimension { get; }
+        internal bool NativeUnit { get; }
+        internal bool AvailableValueAllowed { get; }
         internal ExpeditionFactDefinitionV1(string key,ExpeditionValueKindV1 kind,ExpeditionTemporalMeaningV1 temporal,
             ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,string codeFamily=null,
-            ExpeditionIntegerWidthV1? integerWidth=null)
+            ExpeditionIntegerWidthV1? integerWidth=null,ExpeditionQuantityDimensionV1? quantityDimension=null,
+            bool nativeUnit=false,bool availableValueAllowed=true)
         {
             if(kind==ExpeditionValueKindV1.Integer
                 ?!integerWidth.HasValue||!Enum.IsDefined(typeof(ExpeditionIntegerWidthV1),integerWidth.Value)
                 :integerWidth.HasValue)throw new ArgumentException("Native integer width must match the registered kind.");
+            if(kind==ExpeditionValueKindV1.Quantity
+                ?quantityDimension.HasValue==nativeUnit||quantityDimension.HasValue&&!Enum.IsDefined(typeof(ExpeditionQuantityDimensionV1),quantityDimension.Value)
+                :quantityDimension.HasValue||nativeUnit)throw new ArgumentException("Quantity needs exactly one registered unit or dimension binding.");
             Key=key;Kind=kind;TemporalMeaning=temporal;Cardinality=cardinality;CodeFamily=codeFamily;IntegerWidth=integerWidth;
+            QuantityDimension=quantityDimension;NativeUnit=nativeUnit;AvailableValueAllowed=availableValueAllowed;
         }
     }
 
@@ -129,12 +147,15 @@ namespace Decennium.Foundation.Laboratory
                 ||availability==ExpeditionFactAvailabilityV1.Retained&&definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval
                 ||availability==ExpeditionFactAvailabilityV1.NotRetained&&current
                 ||causal.Any(x=>x==null))throw new ArgumentException("Invalid fact availability or temporal meaning.");
+            if(available&&!definition.AvailableValueAllowed)throw new ArgumentException("This historical field has no available-value binding.");
             if(!available&&(value!=null||list!=null||causal.Length!=0)
                 ||available&&(definition.Cardinality==ExpeditionCardinalityV1.Scalar
                     ?value==null||list!=null:value!=null||list==null))throw new ArgumentException("Invalid fact cardinality or unavailable payload.");
             foreach(var scalar in list??(value==null?Array.Empty<ExpeditionValueV1>():new[]{value}))
                 if(scalar==null||scalar.Kind!=definition.Kind
                     ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily
+                    ||scalar.Kind==ExpeditionValueKindV1.Quantity&&(scalar.Dimension!=definition.QuantityDimension
+                        ||definition.NativeUnit==string.IsNullOrEmpty(scalar.UnitId))
                     ||scalar.Kind==ExpeditionValueKindV1.Integer&&(scalar.IntegerWidth!=definition.IntegerWidth
                         ||scalar.IntegerWidth==ExpeditionIntegerWidthV1.Int32&&(scalar.Integer<int.MinValue||scalar.Integer>int.MaxValue)))
                     throw new ArgumentException("Value does not match the registered scalar kind or code family.");
@@ -145,9 +166,9 @@ namespace Decennium.Foundation.Laboratory
     }
 
     public enum ExpeditionObligationConditionV1
-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate }
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash }
     public enum ExpeditionObligationConsequenceV1
-    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility }
+    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment }
 
     /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
     public sealed class ExpeditionConditionalObligationV1

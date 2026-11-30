@@ -1,0 +1,67 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs
+@@ -133,3 +133,2 @@
+-        private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true)
+-            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],
+-                !hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
++        private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability)
++            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],availability)).ToArray());
+@@ -175 +174 @@
+-                        &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
++                        &&(current.Encounter.CurrentActor==command.Actor||acting==command.Actor));
+@@ -180 +179 @@
+-                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null);
++                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable);
+@@ -232,2 +231 @@
+-                                var dash=ExpeditionStrainRules.DashLocked(current,command.Actor)
+-                                    ?current.ExpeditionDashLocks.Single(x=>x.ActorId==command.Actor):null;
++                                var dash=current.ExpeditionDashLocks.SingleOrDefault(x=>x.ActorId==command.Actor);
+@@ -238,4 +236 @@
+-                        bool required=key=="ledger.reaction_available.current"||key=="ledger.press_consumed.current"
+-                            ||key.StartsWith("ledger.",StringComparison.Ordinal)&&WorldTiming.ForActor(current,command.Actor)!=null;
+-                        facts.Add(value==null?Absent(required?ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                            :ExpeditionFactAvailabilityV1.NotApplicable):Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
++                        facts.Add(value==null?Absent():Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));continue;
+@@ -251 +246 @@
+-                    if(selected==null) {facts.Add(Absent(ExpeditionFactAvailabilityV1.ProjectionUnavailable));continue;}
++                    if(selected==null) {facts.Add(Absent());continue;}
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedTacticalFactCases.cs
+@@ -86,0 +87 @@
++                        var end=new Command("facts-end-"+at.Revision,who,at.Revision,CommandKind.EndRegularTurn,at.Encounter.CurrentTurnId);
+@@ -88,8 +88,0 @@
+-                        if(!at.Stances.Any(t=>t.TurnOrdinal==at.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(at,t.Revision))) {
+-                            var choose=new Command("facts-continue-stance-"+at.Revision,who,at.Revision,CommandKind.SelectCombatStance,
+-                                combat:new CombatRequest(at.Encounter.CurrentTurnId,stance:(int)CombatStance.Guarded));
+-                            foreach(var current in new[]{session,restored})Require(current.Submit(seat,choose).Response==ExpeditionResponse.Committed,
+-                                "Genuine intervening turn stance failed.");
+-                            at=sim.Capture();
+-                        }
+-                        var end=new Command("facts-end-"+at.Revision,who,at.Revision,CommandKind.EndRegularTurn,at.Encounter.CurrentTurnId);
+@@ -103 +96 @@
+-                        &&OperatorFactSignature(expired)==OperatorFactSignature(restored.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,sim.Capture().Revision)),
++                        &&OperatorFactSignature(expired)==OperatorFactSignature(restored.AssessCommandV1(ExpeditionSeat.FirstOpponent,command,sim.Capture().Revision))),
+@@ -160 +153 @@
+-                    var dash=ExpeditionStrainRules.DashLocked(after,actor)?after.ExpeditionDashLocks.Single(x=>x.ActorId==actor):null;
++                    var dash=after.ExpeditionDashLocks.SingleOrDefault(x=>x.ActorId==actor);
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -32,6 +31,0 @@
+-                if(command.Kind==CommandKind.SelectCombatStance) {
+-                    AssertTacticalFactShape(result,29);
+-                    Require(result.KnownFacts.Where(x=>!x.Key.StartsWith("clock.",StringComparison.Ordinal))
+-                        .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld)&&result.ConditionalObligations.Count==0,
+-                        "Trusted defender grant acquired ordinary own-seat tactical observation.");
+-                }
+@@ -148,11 +141,0 @@
+-                    var ownerRead=current.AssessCommandV1(ExpeditionSeat.Player,new Command("facts-pending-owner",
+-                        ConnectedExpeditionSession.Companion,state.Revision,CommandKind.SelectCombatStance,
+-                        combat:new CombatRequest("facts-not-a-combat-turn",stance:(int)CombatStance.Guarded)),state.Revision);
+-                    AssertTacticalFactShape(ownerRead,29);
+-                    Require(!state.InventoryCombat&&!ownerRead.Admissible
+-                        &&OperatorFact(ownerRead,"ledger.action_spent.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(ownerRead,"ledger.action_spent.before").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                        &&OperatorFact(ownerRead,"ledger.reaction_available.current").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
+-                        &&OperatorFact(ownerRead,"decision.current.kind").Value.Code==nameof(ExpeditionDecisionKind.ManufacturingQuality)
+-                        &&OperatorFact(ownerRead,"decision.current.turn_id").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                        "Owned manufacturing decision lost outside-combat ledger rights or acquired a tactical turn token.");
