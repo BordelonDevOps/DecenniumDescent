@@ -173,31 +173,34 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string BloodSpecimenHandlingFailure(Snapshot s, Command c)
+            => BloodSpecimenHandlingFailureConstraintV1(s,c)?.NativeCode;
+
+        private NativeCommandConstraintV1 BloodSpecimenHandlingFailureConstraintV1(Snapshot s, Command c)
         {
             var specimen = s.BloodSpecimen;
             if (specimen == null) return null;
-            string batchFailure = ConnectedRecipe4HandlingFailure(s, c);
+            var batchFailure = ConnectedRecipe4HandlingFailureConstraintV1(s, c);
             if (batchFailure != null) return batchFailure;
             if (c.Target == specimen.LotId || c.Target == specimen.SupplyLotId || c.Target == ConnectedBloodSpecimen.Packing)
-                return "BloodSpecimenRemainsInBoundVessel";
+                return new NativeCommandConstraintV1("BloodSpecimenRemainsInBoundVessel", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 173);
             if (c.Target != specimen.VesselId) return null;
             if (c.Actor != ConnectedBloodSpecimen.Worker || s.InventoryCombat)
-                return "BloodSpecimenHandlingRequiresOrdinaryOwner";
+                return new NativeCommandConstraintV1("BloodSpecimenHandlingRequiresOrdinaryOwner", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 176);
             if (!ConnectedExplorationObservation.StageOpen(s) && s.LaterEncounter?.Entry == null)
-                return "BloodSpecimenHandlingStageClosed";
-            if (ActiveBloodTreatment(s) != null) return "HarvestTreatmentInputsInUse";
+                return new NativeCommandConstraintV1("BloodSpecimenHandlingStageClosed", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 178);
+            if (ActiveBloodTreatment(s) != null) return new NativeCommandConstraintV1("HarvestTreatmentInputsInUse", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 179);
 
             var vessel = s.PortableEquipment.Single(x => x.Id == specimen.VesselId);
             if (c.Kind == CommandKind.OpenPortableContainer) {
                 if (!HarvestPreservationRules.IsProtectedAt(s, specimen.LotId, s.RuleClock)) return null;
                 return BloodVesselAtWorkshop(vessel) && ConnectedResearchWorkshopAvailable(s)
                     && !TargetInActiveRepair(s, specimen.ToolId) && ResearchCapable(s, c.Actor)
-                    ? null : "CleanPreservationToolUnavailable";
+                    ? null : new NativeCommandConstraintV1("CleanPreservationToolUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 186);
             }
             if (c.Kind == CommandKind.ClosePortableContainer) return null;
             if (c.Kind == CommandKind.HandlePortableEquipment && !vessel.Open && c.Inventory != null
                 && (c.Inventory.Handling == HandlingKind.Pickup || c.Inventory.Handling == HandlingKind.Drop)) return null;
-            return "BloodSpecimenRequiresClosedVesselMovement";
+            return new NativeCommandConstraintV1("BloodSpecimenRequiresClosedVesselMovement", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs", 191);
         }
 
         /// <summary>Assess this exact accessible input without admitting manufacturing or booking its first phase.</summary>

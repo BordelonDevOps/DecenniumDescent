@@ -12,6 +12,78 @@ namespace Decennium.Foundation.Tests
     {
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_portable_access_custody_restore_and_retry",()=> {
+                var session=NewWorkControlExpedition();
+                Snapshot State()=>CastingSimulation(session).Capture();
+                Command Request(string id,CommandKind kind,string target,HandlingKind handling=HandlingKind.Pickup,string destination="",string who=ConnectedExpeditionSession.Hero)
+                    =>new Command(id,who,State().Revision,kind,target,inventory:kind==CommandKind.HandlePortableEquipment
+                        ?new InventoryRequest(new RuleQuantity(1),destination,handling):null);
+                void Commit(ConnectedExpeditionSession target,Command command) {
+                    var sim=CastingSimulation(target);var before=Bytes(sim);var state=sim.Capture();
+                    for(int i=0;i<2;i++) {
+                        var read=target.AssessCommandV1(ExpeditionSeat.Player,command,state.Revision);
+                        Require(read.Admissible && read.InitialEligibility==true && read.CommitFeasibility==null
+                            && before.SequenceEqual(Bytes(sim)),"Portable assessment changed state or failed for "+command.Id+": "+read.Disposition+"/"+read.Diagnostic?.Code);
+                    }
+                    Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed portable operation failed.");
+                    Require(sim.Capture().RuleClock==state.RuleClock.AddSeconds(1),"Ordinary handling did not pay exactly one second.");
+                }
+                Commit(session,Request("portable-close",CommandKind.ClosePortableContainer,PortableKitFixture.Pack));
+                Commit(session,Request("portable-open",CommandKind.OpenPortableContainer,PortableKitFixture.Pack));
+                var retrieve=Request("portable-retrieve",CommandKind.HandlePortableEquipment,PortableKitFixture.Tools,HandlingKind.Retrieve);
+                Commit(session,retrieve);
+                Require(State().PortableEquipment.Single(x=>x.Id==PortableKitFixture.Tools).ParentId=="","Retrieval did not change actual access.");
+                string path=Path.Combine(directory,"public-portable-retrieved.ddsave");session.Save(path);
+                var restored=NewWorkControlExpedition();restored.Restore(path);
+                var stow=Request("portable-stow",CommandKind.HandlePortableEquipment,PortableKitFixture.Tools,HandlingKind.Stow,PortableKitFixture.Pack);
+                var deniedBefore=Bytes(CastingSimulation(session));
+                Require(session.AssessCommandV1(ExpeditionSeat.Player,stow,State().Revision).Diagnostic?.Code==ExpeditionConstraintCodeV1.InvalidRequest
+                    && session.Submit(ExpeditionSeat.Player,stow).Response!=ExpeditionResponse.Committed
+                    && deniedBefore.SequenceEqual(Bytes(CastingSimulation(session))),"Assessment widened the host's selected stow domain.");
+                var drop=Request("portable-tool-drop",CommandKind.HandlePortableEquipment,PortableKitFixture.Tools,HandlingKind.Drop);
+                Commit(session,drop);Commit(restored,drop);
+                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Physical custody diverged after restore.");
+                var beforeRetry=Bytes(CastingSimulation(session));var retry=session.AssessCommandV1(ExpeditionSeat.Player,retrieve,State().Revision);
+                Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
+                    && session.Submit(ExpeditionSeat.Player,retrieve).Response==ExpeditionResponse.Duplicate
+                    && beforeRetry.SequenceEqual(Bytes(CastingSimulation(session))),"Retrieval retry moved the now-grounded tool or paid twice.");
+                Commit(session,Request("portable-tool-pickup",CommandKind.HandlePortableEquipment,PortableKitFixture.Tools));
+                const string companion=ConnectedExpeditionSession.Companion;
+                Commit(session,Request("portable-focus-remove",CommandKind.RemovePortableItem,SpellCastingProfile.FocusId,who:companion));
+                Commit(session,Request("portable-focus-drop",CommandKind.HandlePortableEquipment,SpellCastingProfile.FocusId,HandlingKind.Drop,who:companion));
+                Commit(session,Request("portable-focus-pickup",CommandKind.HandlePortableEquipment,SpellCastingProfile.FocusId,who:companion));
+                Commit(session,Request("portable-focus-equip",CommandKind.EquipPortableItem,SpellCastingProfile.FocusId,who:companion));
+                Require(State().PortableEquipment.Single(x=>x.Id==SpellCastingProfile.FocusId).Placement==PortablePlacement.Worn
+                    && State().PortableEquipment.Single(x=>x.Id==PortableKitFixture.Tools).Placement==PortablePlacement.Carried,
+                    "Continued handling lost the worn focus or recovered tool.");
+            });
+
+            cases.Add("int05_portable_native_guards_and_source_paid_shield_doff",()=> {
+                var sim=PortableWorld();var host=TestOnlySharedWorldPolicy.Host();
+                void Denial(Simulation target,Command command,string expected) {
+                    var before=Bytes(target);var read=target.AssessCommandFactsV1(host,command,target.Capture().Revision);
+                    Require(!read.Admissible && read.Constraint?.NativeCode==expected
+                        && read.ProhibitedCallAttempts.All(x=>x==0) && before.SequenceEqual(Bytes(target))
+                        && target.Execute(host,command).Code==expected && before.SequenceEqual(Bytes(target)),"Portable guard/order/purity changed: "+expected);
+                }
+                Denial(sim,Portable(sim,CommandKind.HandlePortableEquipment,PortableKitFixture.Pack,handling:HandlingKind.Drop),"RemoveWornContainerFirst");
+                PortableCommit(sim,Portable(sim,CommandKind.ClosePortableContainer,PortableKitFixture.Pack));
+                Denial(sim,Portable(sim,CommandKind.HandlePortableEquipment,PortableKitFixture.Tools,handling:HandlingKind.Retrieve),"PortableItemOutOfReach");
+                var policy=TacticalTechniquePolicy();var soldier=World(policy);
+                string shield=soldier.Capture().InitialCharacterLoadouts.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).ShieldId;
+                Denial(soldier,Portable(soldier,CommandKind.DoffPortableShield,shield),"ShieldDoffRequiresTacticalCombat");
+                BeginEncounter(soldier);var before=soldier.Capture();
+                WorldCommit(soldier,Portable(soldier,CommandKind.DoffPortableShield,shield));
+                var after=soldier.Capture();
+                Require(after.RuleClock==before.RuleClock && WorldLedger(soldier).ActionSpent
+                    && after.PortableEquipment.Single(x=>x.Id==shield).HeldHands==1
+                    && after.RepeatingCrossbows.Single(x=>x.HeldBy==TestOnlyPolicy.ActorId).GripHands==1,
+                    "Shield doff failed its source Action/one-hand grip transition.");
+                string path=Path.Combine(directory,"portable-shield-doff.ddsave");new FileSaveStore().Save(path,after);
+                var restored=new Simulation(TacticalTechniquePolicy(),new FileSaveStore().Load(path),ExecutionProfile.Laboratory);
+                Require(Bytes(soldier).SequenceEqual(Bytes(restored)),"Paid shield removal failed replay-bound restore.");
+            });
+
             cases.Add("int05_public_movement_partial_pause_restore_continue_retry",()=> {
                 var session=NewWorkControlExpedition();const string actor=ConnectedExpeditionSession.Hero;
                 Snapshot State()=>CastingSimulation(session).Capture();

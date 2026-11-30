@@ -202,21 +202,24 @@ namespace Decennium.Foundation
             return load.Value;
         }
         public static string StorageDestinationFailure(Snapshot s,PortableEquipmentRecord container,PortableEquipmentRecord child)
+            => StorageDestinationFailureConstraintV1(s,container,child)?.NativeCode;
+
+        internal static NativeCommandConstraintV1 StorageDestinationFailureConstraintV1(Snapshot s,PortableEquipmentRecord container,PortableEquipmentRecord child)
         {
             var profile=Find(s,container?.ProfileId);
-            if(profile==null||profile.AllowedContainedProfileIds.Count==0)return "ContainerFitNotEstablished";
+            if(profile==null||profile.AllowedContainedProfileIds.Count==0)return new NativeCommandConstraintV1("ContainerFitNotEstablished", "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs", 207);
             if(profile.RequiresInstalledTemporaryCamp) {
                 var installations=s.TemporaryCampInstallations.Where(x=>x.LotId==container.Id
                     &&x.Kind==TemporaryCampFixtureKind.FittingPack).ToArray();
-                if(installations.Length>1)return "TemporaryCampStorageInstallationInvalid";
+                if(installations.Length>1)return new NativeCommandConstraintV1("TemporaryCampStorageInstallationInvalid", "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs", 211);
                 var installation=installations.SingleOrDefault();
                 if(installation==null||!TemporaryCampConstructionValidation.HasTemporaryCamp(s,installation.SiteId))
-                    return "TemporaryCampStorageNotInstalled";
+                    return new NativeCommandConstraintV1("TemporaryCampStorageNotInstalled", "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs", 214);
                 var capacity=TemporaryCampConstructionValidation.StorageCapacity(s,installation.SiteId);
                 if(container.CapacityPounds!=capacity.Pounds||container.CapacityCubicFeet!=capacity.CubicFeet)
-                    return "TemporaryCampStorageCapacityMismatch";
+                    return new NativeCommandConstraintV1("TemporaryCampStorageCapacityMismatch", "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs", 217);
             }
-            return CanContain(s,container,child)?null:"ContainerFitNotEstablished";
+            return CanContain(s,container,child)?null:new NativeCommandConstraintV1("ContainerFitNotEstablished", "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs", 219);
         }
         public static RuleQuantity ContentsVolume(Snapshot s,PortableEquipmentRecord container)
         {

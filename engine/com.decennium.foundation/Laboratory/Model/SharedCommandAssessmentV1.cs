@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || ReinforcementValidation.IsInstruction(kind)
+                || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -116,6 +116,15 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.SuspendWorldStep:
                 case CommandKind.ResumeWorldStep:
                     return MovementBranchConstraintV1(current,command);
+                case CommandKind.HandlePortableEquipment:
+                case CommandKind.EquipPortableItem:
+                case CommandKind.RemovePortableItem:
+                case CommandKind.DoffPortableShield:
+                case CommandKind.OpenPortableContainer:
+                case CommandKind.ClosePortableContainer:
+                    return BeforeWorkBranchConstraintV1(current,command)
+                        ?? HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(current,command)
+                        ?? AssessPortableEquipmentConstraintV1(current,command,out _);
                 case CommandKind.StartIntake:
                 case CommandKind.InterruptIntake:
                     return IntakeBranchConstraintV1(current,command);

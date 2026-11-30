@@ -122,14 +122,17 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string ConnectedRecipe4HandlingFailure(Snapshot s, Command c)
+            => ConnectedRecipe4HandlingFailureConstraintV1(s,c)?.NativeCode;
+
+        private static NativeCommandConstraintV1 ConnectedRecipe4HandlingFailureConstraintV1(Snapshot s, Command c)
         {
             var batch = s.ConnectedBatch;
             if (batch == null) return null;
             if (c.Target == batch.ApparatusId || c.Inventory?.Destination == batch.ApparatusId)
-                return "ConnectedRecipe4ApparatusIsFixed";
+                return new NativeCommandConstraintV1("ConnectedRecipe4ApparatusIsFixed", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs", 126);
             return batch.Disposition == ConnectedSpecimenDisposition.Charged
                 && (c.Target == batch.ReturnVesselId || c.Inventory?.Destination == batch.ReturnVesselId)
-                ? "ConnectedRecipe4ReturnVesselClaimed" : null;
+                ? new NativeCommandConstraintV1("ConnectedRecipe4ReturnVesselClaimed", "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs", 129) : null;
         }
 
         private IEnumerable<Command> DiscoverConnectedRecipe4(Snapshot s, string actor)

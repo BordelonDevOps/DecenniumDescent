@@ -1,0 +1,301 @@
+{
+  "id": "INT05-PORTABLE-INITIAL-REVIEW-01",
+  "createdUtc": "2026-11-30T16:26:12.907281+00:00",
+  "reviewer": "audit_management independent agent",
+  "baseline": "7dc072d4cb43720c35a5f5ec8aab090cbc959d56",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "head": "7dc072d4cb43720c35a5f5ec8aab090cbc959d56",
+  "scope": "Six portable command kinds, pre-projection initial guards only, including casting-club pickup, shield doff and preservation/blood/batch/storage-fit helper chain.",
+  "result": "No concrete defect found in the frozen reviewed source. Projection, later payment and future settlement feasibility remain explicitly unresolved; this is not full module acceptance.",
+  "runtimeEdits": false,
+  "testsOrBuildsRun": false,
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "0ff091127fd9a9c32e35d460d3aee5b1701405b1a8ab84cee625434bb37381a6",
+      "bytes": 44627,
+      "baselineSha256": "e33422430672992975426f5ea4eaee5153e772c043a311883c41a5fd4f55cfdc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "cd545db3dc422e518ee28ffe424d6be4514e75c1612329ad4ea5486df23c2734",
+      "bytes": 41438,
+      "baselineSha256": "20346300947c60cdb9ffe466922472d6002caa5a8895c72b8a854151c2c589f8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "9c4393643a01e8e02de1fd728bac7c9648cc23957b5f5bb76b961f538556183b",
+      "bytes": 22102,
+      "baselineSha256": "b1978d5b390feb84c36445e9706d46e07057ae868f270842906f603288157605"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+      "sha256": "2d2cea7a563cee9d487d127d28625497553da6334a6552b7546289e2af73a248",
+      "bytes": 15881,
+      "baselineSha256": "c1672136502d81b5c0524a5fa9fe755340c5fd6e369b0c81fd6a4ecadf82370d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "sha256": "d99822fda7926020e40ce3fc9f5c716b27824a7894c38882f741610ef3b9059b",
+      "bytes": 37948,
+      "baselineSha256": "670df6356d342dd5f7c4d5f263d06fecb894ab081b5338be694f38b94ddc90fc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "8229869cc2263cb54c76e8db7cf27b0e599b6ffdb08a8b59518b7295cab8f42b",
+      "bytes": 29449,
+      "baselineSha256": "cda77a260978ce372d31b78918000d770ed95e01ac48fffb3fe3518ef9b72921"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "95288b1349fe28e7fe7124afdfe93ee2de463b4fcc45057cbe61eab671d4be03",
+      "bytes": 128905,
+      "baselineSha256": "95288b1349fe28e7fe7124afdfe93ee2de463b4fcc45057cbe61eab671d4be03"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c",
+      "bytes": 26051,
+      "baselineSha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "bytes": 11431,
+      "baselineSha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "08339a8197901091a854591c9a25d18f907bc15c3cfe960f1b3e67cd0bcd8917",
+      "bytes": 1785,
+      "baselineSha256": "08339a8197901091a854591c9a25d18f907bc15c3cfe960f1b3e67cd0bcd8917"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "f78879d0492e0a83786c60be3660e0fa3eeea08cbd423bac4f284f38c37544ff",
+      "bytes": 7871,
+      "baselineSha256": "f78879d0492e0a83786c60be3660e0fa3eeea08cbd423bac4f284f38c37544ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/TemporaryCampConstructionRecords.cs",
+      "sha256": "c7e27c0eebfbe66aa0414bb1c0bc41e24e3bcabd7440e96f555ab1eb4bc07c6e",
+      "bytes": 17507,
+      "baselineSha256": "c7e27c0eebfbe66aa0414bb1c0bc41e24e3bcabd7440e96f555ab1eb4bc07c6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "6ea3ba2c86095e153e4d20b2e5a33a405fe113109b5344be7f58d3d79b7b5007",
+      "bytes": 31253,
+      "baselineSha256": "392f41c9ea205c23f2b170d116d5250d9ad42a1325c3b48738b8d839b9fb03af"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/PortableEquipmentCases.cs",
+      "sha256": "bf4dfaea97f92367f4bb0c614bd7a3bdd85efb3054ae0dd7f6f661910dd779a3",
+      "bytes": 19292,
+      "baselineSha256": "d1097c071654fa69659a6454f6604ba2b50d1c3ef7d04f49c7aac065a1a3d16d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SharedWorldCases.cs",
+      "sha256": "3ba224f24161d9f50b4f1dc7bf21a3e4d27a905497f57c37d1aed9844c25845e",
+      "bytes": 28202,
+      "baselineSha256": "b2b4ef454c865641694ae3545f3b7ec59eabac17b63ece21d83d8be36d97afb9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "sha256": "5cb2a8c8354b20f0fa352f90b1b7cbdd850daa9e8cd20b590767d9f21d984b0c",
+      "bytes": 65052,
+      "baselineSha256": "d2a81418d7c49d790f8471a9b24619d80bd3ab05507d5bdda2f76aae3f5d9c4b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "27116e98106bae3c966c2ac05d077ca1fa78b9ace33863691147dae97e27ca0c",
+      "bytes": 60708,
+      "baselineSha256": "27116e98106bae3c966c2ac05d077ca1fa78b9ace33863691147dae97e27ca0c"
+    }
+  ],
+  "staticComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "method": "AssessPortableShieldDoff",
+      "comparison": "whole native guard body after typed wrapper normalization",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "method": "HarvestPreservationTreatmentPortableHandlingFailure",
+      "comparison": "whole native guard body after typed wrapper normalization",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "method": "AssessProtectedHarvestOpening",
+      "comparison": "whole native guard body after typed wrapper normalization",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "method": "BloodSpecimenHandlingFailure",
+      "comparison": "whole native guard body after typed wrapper normalization",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+      "method": "ConnectedRecipe4HandlingFailure",
+      "comparison": "whole native guard body after typed wrapper normalization",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "method": "StorageDestinationFailure",
+      "comparison": "whole native guard body after typed wrapper normalization",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "method": "AssessPortableEquipmentConstraintV1",
+      "comparison": "exact pre-projection prefix, excluding local fact capture and equivalent club guard delegation",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "method": "AssessCastingClubPickupConstraintV1",
+      "comparison": "exact pre-projection prefix, excluding success-only out-reference capture",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "method": "ResolvePortableEquipment",
+      "comparison": "complete projection/payment/effect suffix",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "method": "CompleteCastingClubPickup",
+      "comparison": "complete projection/payment/effect suffix",
+      "matched": true
+    }
+  ],
+  "originCensus": {
+    "expectedPath": "engine/artifacts/admitted-command-surface/portable-assessment/extracted-origins.json",
+    "expectedSha256": "bb520cac4f1152a7a47d4a1b2a21e1501fb8adf0214f85832b38c26284cea88d",
+    "expected": 86,
+    "actual": 86,
+    "missing": [],
+    "added": [],
+    "originalAuthorityMismatches": []
+  },
+  "nativeAuthorityPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "b15398cc43ed88c57164c2d835a4c75f1d7ca844754cff20a36492db3304165b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "eb1c261b7e11ea657fa2b9c1b80d067ca8bf64c55a38a931b2c218d600b95af0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "sha256": "670df6356d342dd5f7c4d5f263d06fecb894ab081b5338be694f38b94ddc90fc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+      "sha256": "aea01683f9a46a642c9d6022578f3fd7101320f1d94affe5a08b2d9c2b84652d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "e33422430672992975426f5ea4eaee5153e772c043a311883c41a5fd4f55cfdc"
+    }
+  ],
+  "findings": [
+    {
+      "id": "P01-ROOT",
+      "status": "preserved",
+      "detail": "PortableCommand selects exactly HandlePortableEquipment, EquipPortableItem, RemovePortableItem, DoffPortableShield, OpenPortableContainer and ClosePortableContainer. Pure routing uses BeforeWorkBranchConstraintV1, then preservation handling, then portable initial checks. Native portable dispatch occurs before hunting trap/receptacle/mining/manufacturing and the connected tactical fallback; those later branches and ordinary-management capability/hand gates must not be substituted. Earlier reinforcement control cannot match these six kinds. The protected-opening selector and its later evidence append remain execution-side consumers, not additional eligibility rules."
+    },
+    {
+      "id": "P02-PREFIX",
+      "status": "preserved",
+      "detail": "Profile, transfer/payload, indivisible amount, exceptional casting-club branch, actual item, focus storage, exact selected vial/pack/tactical access, installed camp/trap, accessibility, busy/capability/hand exemptions, stationary interaction and operation-specific checks retain native order. Each operation still sets the same Before/After/From/To/Recipient/Operation values. Retrieval/stow/handover and final physical-move/close claim checks remain distinct native origins, including the installed temporary-camp exception and later cannot-move guard."
+    },
+    {
+      "id": "P03-EXCEPTIONAL-BRANCHES",
+      "status": "preserved",
+      "detail": "Casting club branches before ordinary item lookup and uses original operation, ownership, grounding, context, pending choice, reach, busy, capability, hand and traversal gates. Shield doff still runs common portable guards before its schema/payload/tactical/current-turn/busy/Action/physical-loadout/crossbow/ledger/ActionSpent guard chain. Existing hand exemptions for held-item drop, selected vial stow, shield doff and held focus remain exact. No generic payment guard is moved ahead of the native projection boundary."
+    },
+    {
+      "id": "P04-LOCAL-PLAN",
+      "status": "pure",
+      "detail": "PortableHandlingFactsV1 carries references to the existing item or club plus existing booleans, placement values, IDs and selected operation. It constructs no projected snapshot, changed item, future event, reservation, payment or settlement. Success-only selectedClub assignment fixes the C# out-parameter lambda capture while retaining the original local club lookup and predicate order."
+    },
+    {
+      "id": "P05-DEPENDENCIES",
+      "status": "pure in inspected chain",
+      "detail": "Preservation/blood/batch helpers preserve actual current treatment/claim/opening/stage/workshop/readiness selectors; their six typed helper bodies match baseline. Current access, descendants, fits-authored-member and pending claims use record lookups/local traversal only. StorageDestinationFailure uses existing current installation/HasTemporaryCamp/StorageCapacity and allowed-profile/PackedVolume checks. The Validation class names here do not imply calls to global snapshot validation. Capability/sight/hand checks remain under the owner-bound strict condition read scope. No resolver, copy-and-apply projection, clock, RNG or replay enters the assessment path."
+    },
+    {
+      "id": "P06-CORE-BOUNDARY",
+      "status": "preserved",
+      "detail": "The existing public Core StorageDestinationFailure signature remains a string wrapper. Its new typed helper is internal, depends only on Core types and native records, and is callable from the already-authorized DECENNIUM_TEST_ONLY LabModel friend assembly in HostReadAccessV1.cs. No Laboratory/Unity namespace or runtime dependency is introduced into Core. Trusted native origin data is not itself a public player diagnostic or production authority."
+    },
+    {
+      "id": "P07-EXECUTION",
+      "status": "preserved",
+      "detail": "Main and casting-club projection/payment/effect suffixes match baseline in full. ResolvePortableEquipment and CompleteCastingClubPickup now fence execution during V1 inspection. Outside read scope this fence does not change legacy execution. Projection still applies physical changes to a copy, synchronizes links and validates projected carrying/container state before later payment gates; actual time/Action payment still precedes actual custody changes and recorded handling. Post-time rechecks and source-specific shield/crossbow changes remain unchanged."
+    },
+    {
+      "id": "P08-LIMIT",
+      "status": "deliberate feasibility gap",
+      "detail": "The initial boundary ends before projected-state application. Generic tactical interaction budget/current-turn/Action payment checks located after projection, ordinary timed handling boundaries, projected carrying/container validation, actual post-time feasibility and future settlement are not asserted here. Shield-specific early Action checks remain initial because that is their original position. InitialAssessmentV1 continues null CommitFeasibility; a positive initial result does not certify that later execution succeeds."
+    },
+    {
+      "id": "P09-TEST-SOURCE",
+      "status": "reviewed but unexecuted",
+      "detail": "Corrected public portable case checks close/open/retrieve, saves actual retrieved state, explicitly rejects ordinary tool stow with InvalidRequest and unchanged bytes, then executes tool Drop on original/restored states with byte parity. Exact retrieval retry is AlreadyCommitted/Duplicate and unchanged; authorized tool Pickup and companion-focus Remove/Drop/Pickup/Equip continue through existing public domains. Existing native pack stow/remove tests remain separate coverage. Native guard/shield case and PortableCommit/WorldCommit/CommitVialRoute hooks are unchanged from the reviewed version. Source assertions were inspected; no tests executed by reviewer."
+    }
+  ],
+  "compileCorrection": {
+    "source": "parent report, statically confirmed correction",
+    "priorResult": "First compilation failed0/0 exit1 CS1628 because an out club variable was captured by Any lambda.",
+    "correction": "AssessCastingClubPickupConstraintV1 now keeps var club as the original local and assigns out selectedClub only at success. Exact pre-projection prefix comparison passes after excluding only output capture.",
+    "currentResult": "First corrected source compiled (as shown by coreCompilation PASS in the separately retained failed test result); latest test-only correction compilation3437 running per parent. Reviewer ran no compilation."
+  },
+  "limits": [
+    "Read-only static review; no builds, tests, gameplay, replay or edits to runtime/tests performed.",
+    "Initial eligibility does not close projected/payment/future feasibility and does not constitute INT-05 acceptance.",
+    "Unchanged whole-engine call graph and every supported save were not requalified."
+  ],
+  "concreteDefects": [],
+  "testSetupCorrection": {
+    "failureEvidencePath": "engine/artifacts/admitted-command-surface/portable-assessment-corrected/run-20261130T162433041Z-59690ff6/results.json",
+    "failureEvidenceSha256": "4f9dd096a330b72fb71acfbf205e5859bac9cf838cefbb1698395aee48e99bf2",
+    "observedStatus": "FAIL",
+    "observedPassed": 0,
+    "observedFailed": 1,
+    "observedCoreCompilation": "PASS",
+    "case": "int05_public_portable_access_custody_restore_and_retry",
+    "observedError": "System.Exception: Portable assessment changed state or failed: Unavailable/InvalidRequest\r\n   at Decennium.Foundation.Tests.FoundationCases.Require(Boolean condition, String message)\r\n   at Decennium.Foundation.Tests.FoundationCases.<AddAdmittedPublicAssessmentCases>g__Commit|14_12(ConnectedExpeditionSession target, Command command)\r\n   at Decennium.Foundation.Tests.FoundationCases.<>c__DisplayClass14_0.<AddAdmittedPublicAssessmentCases>b__0()\r\n   at Decennium.Foundation.Tests.FoundationCases.Run(String name, String directory)",
+    "exitCode": 1,
+    "exitCodeSource": "parent report; results.json has no exitCode field",
+    "cause": "The first public test incorrectly expected ordinary tool Stow to be admitted by the selected host. This is an unsupported test setup, not a native runtime regression.",
+    "sourceVerification": "ConnectedExpeditionSession.cs:530-538 restricts Stow to the actual selected vial/pack and otherwise admits only Pickup/Drop/Retrieve for ordinary portable payloads. Lines726-728 restrict public Equip/Remove to the selected focus. The corrected tool Drop/Pickup and companion focus operations follow these existing routes; the InvalidRequest assertion preserves the ordinary-stow refusal.",
+    "runtimeChange": false,
+    "sourceChangesObservedSincePriorReview": [
+      "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs"
+    ],
+    "currentExecutionEvidence": "An intervening compile failed before tests on unused local CS0219; see testOnlyCompilerCorrection. Latest compile37261 was running at review refresh; no corrected-test pass claimed."
+  },
+  "updatedUtc": "2026-11-30T16:28:11.161056+00:00",
+  "testOnlyCompilerCorrection": {
+    "failureEvidencePath": "engine/artifacts/admitted-command-surface/portable-assessment-final/run-20261130T162624517Z-f8d77545/results.json",
+    "failureEvidenceSha256": "e7999ebb8c0b028b70e5c1458a4633e4cd1cdea931241b054d2b284269e7d05d",
+    "observedStatus": "FAIL",
+    "testsDiscovered": 0,
+    "observedPassed": 0,
+    "observedFailed": 0,
+    "observedError": "Named C# compilation failed: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\com.decennium.foundation\\Tests\\EditMode\\AdmittedPublicAssessmentCases.cs(16,69): error CS0219: The variable 'actor' is assigned but its value is never used",
+    "exitCode": 1,
+    "exitCodeSource": "parent report; results.json has no exitCode field",
+    "correction": "Removed unused local const actor after request actor was parameterized; current test line16 now only creates the session. No runtime change.",
+    "currentExecutionEvidence": "Final2 compilation37261 running per parent; reviewer did not run tests or compilation."
+  }
+}

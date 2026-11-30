@@ -200,8 +200,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string HarvestPreservationTreatmentPortableHandlingFailure(Snapshot s,Command c)
+            => HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(s,c)?.NativeCode;
+
+        private NativeCommandConstraintV1 HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(Snapshot s,Command c)
         {
-            if(s.BloodSpecimen!=null)return BloodSpecimenHandlingFailure(s,c);
+            if(s.BloodSpecimen!=null)return BloodSpecimenHandlingFailureConstraintV1(s,c);
             if(!harvestPreservationTreatmentEnabled)return null;
             var item=s.PortableEquipment.SingleOrDefault(x=>x.Id==c.Target);if(item==null)return null;
             var active=s.HarvestPreservationTreatmentAttempts.Where(x=>x.Status==HarvestPreservationTreatmentStatus.Success
@@ -219,43 +222,47 @@ namespace Decennium.Foundation.Laboratory
                 if(wholeVesselMove)return null;
                 if(s.SchemaVersion==Snapshot.HarvestPreservationExposureSchema&&harvestPreservationExposureEnabled) {
                     if(item.Id==active.ContainerId&&c.Kind==CommandKind.OpenPortableContainer)
-                        return AssessProtectedHarvestOpening(s,c,active);
+                        return AssessProtectedHarvestOpeningConstraintV1(s,c,active);
                     if(item.Id==active.ContainerId&&c.Kind==CommandKind.ClosePortableContainer)
-                        return s.InventoryCombat?"HarvestPreservationHandlingRequiresExploration":null;
+                        return s.InventoryCombat?new NativeCommandConstraintV1("HarvestPreservationHandlingRequiresExploration", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 224):null;
                     bool protectedChild=item.Id!=active.InventoryLotId
                         &&s.HarvestPreservationEvidence.Any(x=>x.Kind==HarvestPreservationEvidenceKind.InVesselPortion
                             &&x.TreatmentAttemptId==active.Id&&x.ChildLotId==item.Id);
                     if(protectedChild&&c.Kind==CommandKind.HandlePortableEquipment&&c.Inventory!=null
                         &&c.Inventory.Handling==HandlingKind.Retrieve) {
-                        if(s.InventoryCombat)return "HarvestPreservationHandlingRequiresExploration";
+                        if(s.InventoryCombat)return new NativeCommandConstraintV1("HarvestPreservationHandlingRequiresExploration", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 230);
                         if(HarvestPreservationExposureFixture.ActiveOpening(s,active,c.Actor)!=null)return null;
                     }
                 }
-                return "HarvestTreatmentProtectionActive";
+                return new NativeCommandConstraintV1("HarvestTreatmentProtectionActive", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 234);
             }
             var working=s.HarvestPreservationTreatmentAttempts.SingleOrDefault(x=>x.Status==HarvestPreservationTreatmentStatus.Working
                 &&(x.ContainerId==item.Id||x.InventoryLotId==item.Id||x.SupplyLotId==item.Id||x.ToolId==item.Id
                     ||PortableInside(s,x.ContainerId,item.Id)));
-            return working==null?null:"HarvestTreatmentInputsInUse";
+            return working==null?null:new NativeCommandConstraintV1("HarvestTreatmentInputsInUse", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 239);
         }
 
         private string AssessProtectedHarvestOpening(Snapshot s,Command c,
             HarvestPreservationTreatmentAttemptRecord attempt)
+            => AssessProtectedHarvestOpeningConstraintV1(s,c,attempt)?.NativeCode;
+
+        private NativeCommandConstraintV1 AssessProtectedHarvestOpeningConstraintV1(Snapshot s,Command c,
+            HarvestPreservationTreatmentAttemptRecord attempt)
         {
             if(!harvestPreservationExposureEnabled||s.SchemaVersion!=Snapshot.HarvestPreservationExposureSchema)
-                return "HarvestTreatmentProtectionActive";
-            if(s.InventoryCombat)return "HarvestPreservationHandlingRequiresExploration";
+                return new NativeCommandConstraintV1("HarvestTreatmentProtectionActive", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 246);
+            if(s.InventoryCombat)return new NativeCommandConstraintV1("HarvestPreservationHandlingRequiresExploration", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 247);
             if(c.Inventory!=null||c.X!=0||c.Y!=0||c.Combat!=null||c.Advancement!=null||c.Ranged!=null
                 ||c.OverwatchRider!=OverwatchRider.None||c.SuppressionFire!=null||c.DefensiveFormation!=null
                 ||c.ExpeditionAssignment!=null||c.HarvestSelection!=null||c.MiningSelection!=null
                 ||c.ProspectingExposure!=null||c.RouteMappingWork!=null)
-                return "InvalidHarvestPreservationOpeningCommand";
-            if(c.Actor!=attempt.WorkerId||!s.WorldSchedule.Order.Contains(c.Actor))return "HarvestPreservationWorkerUnsupported";
+                return new NativeCommandConstraintV1("InvalidHarvestPreservationOpeningCommand", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 252);
+            if(c.Actor!=attempt.WorkerId||!s.WorldSchedule.Order.Contains(c.Actor))return new NativeCommandConstraintV1("HarvestPreservationWorkerUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 253);
             var binding=HarvestPreservationExposureFixture.CleanTool(HarvestPreservationExposureFixture.CleanCookUtensilsFactId);
             var tool=binding==null?null:s.PortableEquipment.SingleOrDefault(x=>x.Id==binding.ToolItemId);
             if(binding==null||!binding.Clean||binding.ToolItemId!=attempt.ToolId||tool==null
                 ||!PortableEquipmentRules.Accessible(s,c.Actor,tool)||PortableEquipmentRules.HasPendingClaim(s,tool))
-                return "CleanPreservationToolUnavailable";
+                return new NativeCommandConstraintV1("CleanPreservationToolUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 258);
             return null;
         }
 
