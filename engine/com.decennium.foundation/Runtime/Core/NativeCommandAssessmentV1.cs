@@ -88,24 +88,32 @@ namespace Decennium.Foundation
             long expectedObservationRevision)
         {
             RequireOwnerEntryV1();
+            using var inspection = NativeReadInspectionV1.Enter();
+            return AssessCurrentCommandFactsV1(authority, command, expectedObservationRevision, null, null, inspection);
+        }
+
+        private NativeCommandAssessmentV1 AssessCurrentCommandFactsV1(Authority authority, Command command,
+            long expectedObservationRevision, Snapshot captured, NativeReadContextV1 context,
+            NativeReadInspectionV1 inspection)
+        {
             long revision = state.Revision;
-            using (var inspection = NativeReadInspectionV1.Enter()) {
                 NativeCommandAssessmentV1 Result(NativeAssessmentStatusV1 status,
                     NativeCommandConstraintV1 constraint = null, long? receipt = null)
                     => new NativeCommandAssessmentV1(inspection.HasViolation ? NativeAssessmentStatusV1.ProjectionUnavailable : status,
                         revision, inspection.HasViolation ? null : constraint, inspection.HasViolation ? null : receipt,
                         attempts: inspection.Attempts());
                 try {
-                    if (!(policy is ICommandAssessmentFactsPolicyV1 assessor) || command == null
-                        || !assessor.SupportsAssessment(command.Kind)) return Result(NativeAssessmentStatusV1.Unsupported);
+                    if (command == null) return Result(NativeAssessmentStatusV1.Unsupported);
                     var authorityFailure = AssessCommandAndAuthorityV1(authority, command);
                     if (authorityFailure != null) return Result(NativeAssessmentStatusV1.Rejected, authorityFailure);
                     if (expectedObservationRevision != revision) return Result(NativeAssessmentStatusV1.StaleObservation);
                     var failure = AssessCommandAfterAuthorityV1(authority, command, out var previous);
                     if (failure != null) return Result(NativeAssessmentStatusV1.Rejected, failure);
                     if (previous != null) return Result(NativeAssessmentStatusV1.AlreadyCommitted, receipt: previous.Revision);
-                    var captured = state.Copy();
-                    var context = CurrentReadContextV1(captured);
+                    if (!(policy is ICommandAssessmentFactsPolicyV1 assessor)
+                        || !assessor.SupportsAssessment(command.Kind)) return Result(NativeAssessmentStatusV1.Unsupported);
+                    captured = captured ?? state.Copy();
+                    context = context ?? CurrentReadContextV1(captured);
                     if (context == null) return Result(NativeAssessmentStatusV1.ProjectionUnavailable);
                     NativeCommandAssessmentV1 assessed;
                     if (assessor.RequiresVerifiedAssessment(command.Kind)) {
@@ -119,7 +127,6 @@ namespace Decennium.Foundation
                 }
                 catch (Exception)
                 { return Result(NativeAssessmentStatusV1.ProjectionUnavailable); }
-            }
         }
     }
 }

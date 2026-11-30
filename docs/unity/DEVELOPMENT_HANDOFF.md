@@ -1,4 +1,8 @@
+Owner delivery override (2026-11-30): current INT-05 work accepted by owner; push and report to GPT, then stop. Remaining implementation/evidence stays explicit in INT05_CURRENT_BACKLOG.json.
+
 # Decennium C# gameplay simulation handoff
+
+Current direction (2026-11-30): Resume INT-05 under its agreed contract and the revised owner objective. Preserve the accepted9f09861bb increment. Implement public assessment/descriptions, discovery/choices, detailed results/console, then final integrated qualification; one final module acceptance review. [Authoritative current backlog](INT05_CURRENT_BACKLOG.json) distinguishes implementation, evidence and source gaps. Finish accepted push, then stop before any successor; Unity remains deferred.
 
 Owner acceptance (2026-11-24): The owner accepts the current INT-05 deliverable and orders immediate GitHub push and GPT handoff, superseding the prior GPT-before-push gate. Remaining implementation and qualification stay visible. Stop after delivery/handoff; no successor or Unity. [Acceptance, evidence and remaining work](evidence/2026-11-23-int05-admitted-command-surface/OWNER_ACCEPTANCE_AND_GPT_HANDOFF.md). Earlier entries are historical.
 

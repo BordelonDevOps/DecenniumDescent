@@ -241,12 +241,7 @@ namespace Decennium.Foundation.Laboratory
                         seat == ExpeditionSeat.Player || seat == ExpeditionSeat.FirstOpponent && FirstEncounterActive(state)
                         || seat == ExpeditionSeat.RecoveryOpponent && PostRecoveryProfile.Active(state)
                         || seat == ExpeditionSeat.FerryOpponent && FerryWraithProfile.Active(state));
-                if (seat == ExpeditionSeat.Player && command.Actor == Companion
-                    && ((command.Kind == CommandKind.StartHavenSale && command.Target == TestOnlyHavenSaleProfile.OfferVersionId)
-                        || (command.Kind == CommandKind.PurchaseHavenMeal && command.Target == TestOnlyHavenMealProfile.OfferVersionId)))
-                    grant = HavenTransactionGrant;
-                if (seat == ExpeditionSeat.Player && state.ConnectedClericSettlement && state.BishopEntry==null && command.Kind == CommandKind.AwardCharacterMilestone)
-                    grant = ClericMilestoneGrant;
+                grant = SubmissionGrantAfterHostPrefixV1(state, seat, command, grant);
                 return Execute(state, grant, command, () => KnownTarget(state, seat, command),
                     seat == ExpeditionSeat.Player || seat == ExpeditionSeat.FirstOpponent && FirstEncounterActive(state)
                         || seat == ExpeditionSeat.RecoveryOpponent && PostRecoveryProfile.Active(state)
@@ -390,13 +385,29 @@ namespace Decennium.Foundation.Laboratory
             return grant;
         }
 
+        private static Authority SubmissionGrantAfterHostPrefixV1(Snapshot state, ExpeditionSeat seat,
+            Command command, Authority grant)
+        {
+            if (seat == ExpeditionSeat.Player && command.Actor == Companion
+                && ((command.Kind == CommandKind.StartHavenSale && command.Target == TestOnlyHavenSaleProfile.OfferVersionId)
+                    || (command.Kind == CommandKind.PurchaseHavenMeal && command.Target == TestOnlyHavenMealProfile.OfferVersionId)))
+                grant = HavenTransactionGrant;
+            if (seat == ExpeditionSeat.Player && state.ConnectedClericSettlement && state.BishopEntry==null
+                && command.Kind == CommandKind.AwardCharacterMilestone)
+                grant = ClericMilestoneGrant;
+            return grant;
+        }
+
+        private static bool ValidHostPayloadV1(Snapshot state, Command command)
+            => Validation.ValidId(command.Id) && command.Target != null
+                && (command.Target == "" || Validation.ValidId(command.Target)) && ExposedPayload(state, command);
+
         private ExpeditionActionResult Execute(Snapshot state, Authority grant, Command command, Func<bool> targetAllowed,
             bool discloseTacticalSlot = true)
         {
             ExpeditionActionResult Respond(ExpeditionResponse response)
                 => new ExpeditionActionResult(response, state, discloseTacticalSlot);
-            if (!Validation.ValidId(command.Id) || command.Target == null
-                || (command.Target != "" && !Validation.ValidId(command.Target)) || !ExposedPayload(state, command))
+            if (!ValidHostPayloadV1(state, command))
                 return Respond(ExpeditionResponse.Unavailable);
             var previous = state.Receipts.FirstOrDefault(r => r.Principal == grant.Principal && r.Id == command.Id);
             if (previous != null) {

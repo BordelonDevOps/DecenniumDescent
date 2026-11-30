@@ -1,0 +1,48 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+namespace Decennium.Foundation.Laboratory
+{
+    public enum ExpeditionAssessmentDispositionV1
+    { Available, AlreadyCommitted, Unavailable, NotAuthorized, StaleObservation, VerificationUnavailable, ProjectionUnavailable }
+    public enum ExpeditionConstraintCodeV1 { InvalidRequest, OperationNotSelected, AuthorityUnavailable, CommandIdentityConflict, CommandRevisionStale, ObservationRevisionStale, TargetUnavailable, ChoicePending, ChoiceUnavailable, TurnRequired, ContextRequired, ActorUnavailable, HandsUnavailable, ActorBusy, AllowanceUnavailable, RangeConstraint, PathUnavailable, InventoryAccessUnavailable, OwnedResourceUnavailable, EquipmentRequired, WorkStateRequired, PrerequisiteRequired, RechargeRequired, WindowUnavailable, TimingConstraint, CapacityConstraint, RequestUnavailable, VerificationUnavailable, ProjectionUnavailable, ExecutionUnavailable }
+    public enum ExpeditionDiagnosticStageV1 { Observation, HostAdmission, CorePreflight, NativeEligibility, NativeContinuation, CommitValidation, Verification, Projection }
+    public enum ExpeditionFactAvailabilityV1
+    { Immediate, Retained, NotRetained, NotApplicable, Withheld, ProjectionUnavailable, ObservedCurrent }
+
+    public sealed class ExpeditionDiagnosticV1
+    {
+        public ExpeditionConstraintCodeV1 Code { get; }
+        public ExpeditionDiagnosticStageV1? Stage { get; }
+        public ExpeditionFactAvailabilityV1 StageAvailability { get; }
+        internal ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1 code, ExpeditionDiagnosticStageV1? stage)
+        {
+            Code=code; Stage=stage;
+            StageAvailability=stage.HasValue?ExpeditionFactAvailabilityV1.ObservedCurrent:ExpeditionFactAvailabilityV1.Withheld;
+        }
+    }
+
+    public sealed class ExpeditionAssessmentV1
+    {
+        public int ApiVersion => 1;
+        public long ObservedRevision { get; }
+        public string Profile { get; }
+        public bool TestOnly => true;
+        public string Actor { get; }
+        public CommandKind? Kind { get; }
+        public bool Supported { get; }
+        public ExpeditionAssessmentDispositionV1 Disposition { get; }
+        public bool Admissible => Disposition==ExpeditionAssessmentDispositionV1.Available;
+        public bool? InitialEligibility { get; }
+        public bool? CommitFeasibility { get; }
+        public long? MatchingReceiptRevision { get; }
+        public ExpeditionDiagnosticV1 Diagnostic { get; }
+        internal ExpeditionAssessmentV1(long revision,string profile,string actor,CommandKind? kind,bool supported,
+            ExpeditionAssessmentDispositionV1 disposition,ExpeditionDiagnosticV1 diagnostic=null,
+            bool? initialEligibility=null,bool? commitFeasibility=null,long? matchingReceiptRevision=null)
+        {
+            ObservedRevision=revision;Profile=profile;Actor=actor;Kind=kind;Supported=supported;
+            Disposition=disposition;Diagnostic=diagnostic;InitialEligibility=initialEligibility;
+            CommitFeasibility=commitFeasibility;MatchingReceiptRevision=matchingReceiptRevision;
+        }
+    }
+}
+#endif

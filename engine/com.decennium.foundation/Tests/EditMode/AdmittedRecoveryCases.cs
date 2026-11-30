@@ -13,6 +13,7 @@ namespace Decennium.Foundation.Tests
         {
             AddAdmittedObservationCases(cases,directory);
             AddAdmittedPlanningCases(cases,directory);
+            AddAdmittedPublicAssessmentCases(cases,directory);
             cases.Add("int05_genuine_provisioning_strain_offer_recovery_and_continuation",()=> {
                 var session=EarnClericObjective(true,directory,NewWorkControlExpedition());
                 AwardAndAdvanceCleric(session,directory);
