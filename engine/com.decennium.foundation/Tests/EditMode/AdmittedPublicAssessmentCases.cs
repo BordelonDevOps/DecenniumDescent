@@ -21,6 +21,74 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_reaction_pending_oa_press_reads_save_restore_and_retry",()=> {
+                var host=TestOnlySharedWorldPolicy.Host();var policy=ConnectedPolicy(seed:SeedForDeath(16));var sim=ConnectedArena(policy);
+                WorldCommit(sim,Tac(sim,CommandKind.AttackUnarmed,AdditionalTacticalActor.Id));
+                Require(sim.Capture().MeleeAttacks.Last().Attack.Hit,"Source hit did not arm Press.");
+                ConnectedEnd(sim);WorldCommit(sim,Tac(sim,CommandKind.SelectCombatStance,stance:(int)CombatStance.Aggressive));
+                TacStep(sim,4,1);TacStep(sim,4,2);var pending=sim.Capture();var move=TestOnlyClubAttackPolicy.PendingMove(pending);
+                Require(move!=null&&move.Reactors[move.ResponseIndex]==TestOnlyPolicy.ActorId,"Enemy departure did not produce the real hero OA.");
+                void Deny(Command command,string code) {AssertNativeInitialAssessmentV1(sim,command,host,code);RejectUnchanged(sim,host,command,code);}
+                Deny(Tac(sim,CommandKind.RespondPress,move.Id,TestOnlyPolicy.ActorId),"OpportunityChoicePending");
+                Deny(Tac(sim,CommandKind.RespondOpportunityAttack,move.Id,AdditionalTacticalActor.Id),"WrongReactionController");
+                // Native attack equipment rejection follows response-index and Reaction writes on
+                // the candidate. Initial eligibility must not silently absorb that later stage.
+                var badWeapon=Opportunity(sim,true,"not-held.club");
+                AssertNativeInitialAssessmentV1(sim,badWeapon,host);RejectUnchanged(sim,host,badWeapon,"ClubNotHeld");
+                Require(Bytes(sim).SequenceEqual(new SnapshotCodec().Encode(pending)),"Later rejected OA changed its pending state.");
+                var response=Opportunity(sim,false);var store=new FileSaveStore();
+                string path=Path.Combine(directory,"reaction-assessment-opportunity.ddsave");store.Save(path,pending);
+                var restored=new Simulation(policy,store.Load(path),ExecutionProfile.Laboratory);
+                foreach(var current in new[]{sim,restored}) {AssertNativeInitialAssessmentV1(current,response,host);WorldCommit(current,response);}
+                Require(Bytes(sim).SequenceEqual(Bytes(restored)),"Declined OA did not replay identically.");
+                var pressState=sim.Capture();var offer=TestOnlyClubAttackPolicy.CurrentPressOffer(pressState);
+                Require(offer!=null&&offer.ActorId==TestOnlyPolicy.ActorId&&WorldLedger(sim,TestOnlyPolicy.ActorId).ReactionAvailable
+                    &&pressState.RandomState==pending.RandomState,"Decline spent Reaction/RNG or lost the real Press offer.");
+                Deny(Tac(sim,CommandKind.RespondOpportunityAttack,offer.Id,TestOnlyPolicy.ActorId),"PressChoicePending");
+                Deny(Tac(sim,CommandKind.RespondPress,offer.Id,AdditionalTacticalActor.Id),"InvalidPressResponse");
+                path=Path.Combine(directory,"reaction-assessment-press.ddsave");store.Save(path,pressState);
+                restored=new Simulation(policy,store.Load(path),ExecutionProfile.Laboratory);var follow=PressChoice(sim,true);
+                foreach(var current in new[]{sim,restored}) {AssertNativeInitialAssessmentV1(current,follow,host);AssertNativeInitialAssessmentV1(current,follow,host);WorldCommit(current,follow);}
+                var after=sim.Capture();var bytes=Bytes(sim);
+                Require(Body(sim).X==4&&Body(sim).Y==1&&Resources(sim).PressConsumed&&after.RandomState==pressState.RandomState
+                    &&after.RuleClock==pressState.RuleClock&&WorldLedger(sim,TestOnlyPolicy.ActorId).MovementSpent
+                        ==pressState.WorldIntervals.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).MovementSpent
+                    &&bytes.SequenceEqual(Bytes(restored)),"Press follow changed ordinary movement, clock/RNG or replay identity.");
+                Require(sim.AssessCommandFactsV1(host,follow,after.Revision).Status==NativeAssessmentStatusV1.AlreadyCommitted
+                    &&sim.Execute(host,follow).Outcome==Outcome.Duplicate&&bytes.SequenceEqual(Bytes(sim)),"Press retry repeated movement.");
+            });
+            cases.Add("int05_knockout_response_pure_reads_preserve_both_saved_outcomes",()=> {
+                var host=TestOnlySharedWorldPolicy.Host();var policy=ConnectedPolicy(1,SeedForDeath(16));var original=ConnectedArena(policy);
+                WorldCommit(original,Tac(original,CommandKind.AttackUnarmed,AdditionalTacticalActor.Id,knockout:AttackKnockoutMode.AskIfEligible));
+                var pending=original.Capture();var attack=pending.MeleeAttacks.Single();Require(attack.Pending&&WorldLedger(original).ActionSpent,"Genuine paid attack did not suspend for knockout.");
+                var store=new FileSaveStore();string path=Path.Combine(directory,"reaction-assessment-knockout.ddsave");store.Save(path,pending);
+                foreach(bool choose in new[]{false,true}) {
+                    var sim=new Simulation(policy,store.Load(path),ExecutionProfile.Laboratory);
+                    var restored=new Simulation(policy,store.Load(path),ExecutionProfile.Laboratory);
+                    var wrong=Tac(sim,CommandKind.ResolveKnockout,attack.Id,actor:AdditionalTacticalActor.Id,choice:choose);
+                    AssertNativeInitialAssessmentV1(sim,wrong,host,"InvalidKnockoutChoice");RejectUnchanged(sim,host,wrong,"InvalidKnockoutChoice");
+                    var other=Tac(sim,CommandKind.RespondPress,attack.Id,actor:TestOnlyPolicy.ActorId);
+                    AssertNativeInitialAssessmentV1(sim,other,host,"KnockoutChoicePending");RejectUnchanged(sim,host,other,"KnockoutChoicePending");
+                    var response=Tac(sim,CommandKind.ResolveKnockout,attack.Id,choice:choose);
+                    foreach(var current in new[]{sim,restored}) {AssertNativeInitialAssessmentV1(current,response,host);AssertNativeInitialAssessmentV1(current,response,host);WorldCommit(current,response);}
+                    var bytes=Bytes(sim);var after=sim.Capture();
+                    Require(!after.MeleeAttacks.Single().Pending&&WorldLedger(sim).ActionSpent&&after.RuleClock==pending.RuleClock
+                        &&bytes.SequenceEqual(Bytes(restored))&&(!choose||after.Lives.Single(x=>x.ActorId==attack.TargetId).Stable),
+                        "Knockout choice changed paid Action, time or restored outcome.");
+                    Require(sim.AssessCommandFactsV1(host,response,after.Revision).Status==NativeAssessmentStatusV1.AlreadyCommitted
+                        &&sim.Execute(host,response).Outcome==Outcome.Duplicate&&bytes.SequenceEqual(Bytes(sim)),"Knockout retry settled twice.");
+                }
+            });
+            cases.Add("int05_reaction_outside_and_missing_choice_priority",()=> {
+                var host=TestOnlySharedWorldPolicy.Host();var outside=World(ConnectedPolicy());var active=ConnectedArena();
+                foreach(var kind in new[]{CommandKind.RespondOpportunityAttack,CommandKind.RespondPress,CommandKind.ResolveKnockout}) {
+                    var command=new Command("reaction.outside."+kind,TestOnlyPolicy.ActorId,outside.Capture().Revision,kind,
+                        combat:new CombatRequest("world.unstarted-turn"));
+                    AssertNativeInitialAssessmentV1(outside,command,host,"SharedCombatHandoffNotImplemented");RejectUnchanged(outside,host,command,"SharedCombatHandoffNotImplemented");
+                    command=Tac(active,kind);string code=kind==CommandKind.ResolveKnockout?"NoPendingKnockout":"NoPendingMovementChoice";
+                    AssertNativeInitialAssessmentV1(active,command,host,code);RejectUnchanged(active,host,command,code);
+                }
+            });
             cases.Add("int05_formation_pending_read_restore_shift_and_retry",()=> {
                 var policy=DefensiveFormationPolicy();var sim=World(policy);var host=TestOnlySharedWorldPolicy.Host();
                 AdvanceSoldierToDefensiveFormation(sim);BeginEncounter(sim);

@@ -1,0 +1,30 @@
+--- failed-build/com.decennium.foundation\Tests\EditMode\AdmittedPublicAssessmentCases.cs
++++ current-build/com.decennium.foundation\Tests\EditMode\AdmittedPublicAssessmentCases.cs
+@@ -26,7 +26,7 @@
+                 WorldCommit(sim,Tac(sim,CommandKind.AttackUnarmed,AdditionalTacticalActor.Id));
+                 Require(sim.Capture().MeleeAttacks.Last().Attack.Hit,"Source hit did not arm Press.");
+                 ConnectedEnd(sim);WorldCommit(sim,Tac(sim,CommandKind.SelectCombatStance,stance:(int)CombatStance.Aggressive));
+-                TacStep(sim,5,0);var pending=sim.Capture();var move=TestOnlyClubAttackPolicy.PendingMove(pending);
++                TacStep(sim,4,1);TacStep(sim,4,2);var pending=sim.Capture();var move=TestOnlyClubAttackPolicy.PendingMove(pending);
+                 Require(move!=null&&move.Reactors[move.ResponseIndex]==TestOnlyPolicy.ActorId,"Enemy departure did not produce the real hero OA.");
+                 void Deny(Command command,string code) {AssertNativeInitialAssessmentV1(sim,command,host,code);RejectUnchanged(sim,host,command,code);}
+                 Deny(Tac(sim,CommandKind.RespondPress,move.Id,TestOnlyPolicy.ActorId),"OpportunityChoicePending");
+@@ -50,7 +50,7 @@
+                 restored=new Simulation(policy,store.Load(path),ExecutionProfile.Laboratory);var follow=PressChoice(sim,true);
+                 foreach(var current in new[]{sim,restored}) {AssertNativeInitialAssessmentV1(current,follow,host);AssertNativeInitialAssessmentV1(current,follow,host);WorldCommit(current,follow);}
+                 var after=sim.Capture();var bytes=Bytes(sim);
+-                Require(Body(sim).X==4&&Resources(sim).PressConsumed&&after.RandomState==pressState.RandomState
++                Require(Body(sim).X==4&&Body(sim).Y==1&&Resources(sim).PressConsumed&&after.RandomState==pressState.RandomState
+                     &&after.RuleClock==pressState.RuleClock&&WorldLedger(sim,TestOnlyPolicy.ActorId).MovementSpent
+                         ==pressState.WorldIntervals.Single(x=>x.ActorId==TestOnlyPolicy.ActorId).MovementSpent
+                     &&bytes.SequenceEqual(Bytes(restored)),"Press follow changed ordinary movement, clock/RNG or replay identity.");
+--- failed-build/com.decennium.foundation\Tests\EditMode\SpellCastingCases.cs
++++ current-build/com.decennium.foundation\Tests\EditMode\SpellCastingCases.cs
+@@ -947,6 +947,7 @@
+                 var authority=LaterDefenderController.DefenderAuthority();var simulation=CastingSimulation(session);
+                 var controller=new LaterDefenderController(simulation,ClericPolicy(session));var decision=controller.Plan(authority);
+                 byte[] bytes=codec.Encode(before);
++                AssertNativeInitialAssessmentV1(simulation,decision.Primary,authority);
+                 var admission=simulation.AssessCommandAdmission(authority,decision.Primary);
+                 var query=simulation.QueryCommand(authority,decision.Primary);
+                 Require(decision.Intent.Kind==DefenderIntentKind.AcceptOpportunity

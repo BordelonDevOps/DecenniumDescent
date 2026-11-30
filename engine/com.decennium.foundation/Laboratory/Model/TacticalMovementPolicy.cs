@@ -305,15 +305,41 @@ namespace Decennium.Foundation.Laboratory
                 combat: new CombatRequest(request.TurnId, unarmed ? "" : request.WeaponId,
                     knockout: request.Knockout, pressInstruction: request.PressInstruction,featureId:request.FeatureId));
         }
+        private NativeCommandConstraintV1 OpportunityResponseConstraintV1(Snapshot s,Command c,TacticalMoveRecord move)
+        {
+            var r=c.Combat;
+            if(c.Kind!=CommandKind.RespondOpportunityAttack)return new NativeCommandConstraintV1("OpportunityChoicePending", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 288);
+            if(r==null||r.TurnId!=s.Encounter.CurrentTurnId||c.Target!=move.Id||c.X!=0||c.Y!=0||r.Stance!=0)return new NativeCommandConstraintV1("InvalidOpportunityResponse", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 289);
+            if(move.ResponseIndex>=move.Reactors.Count||c.Actor!=move.Reactors[move.ResponseIndex])return new NativeCommandConstraintV1("WrongReactionController", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 290);
+            if(!EligibleOpportunity(s,c.Actor,move))return new NativeCommandConstraintV1("OpportunityNoLongerEligible", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 291);
+            if(!r.Choice&&(r.WeaponId!=""||r.FeatureId!=""||r.Knockout!=AttackKnockoutMode.OrdinaryOutcome||r.PressInstruction!=PressHitInstruction.ArmOrReplace))return new NativeCommandConstraintV1("InvalidOpportunityResponse", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 292);
+            return null;
+        }
+        private NativeCommandConstraintV1 PressResponseConstraintV1(Snapshot s,Command c,PressOfferRecord offer)
+        {
+            var r=c.Combat;
+            if(c.Kind!=CommandKind.RespondPress)return new NativeCommandConstraintV1("PressChoicePending", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 304);
+            if(offer==null||r==null||c.Actor!=offer.ActorId||c.Target!=offer.Id||r.TurnId!=s.Encounter.CurrentTurnId||r.WeaponId!=""||r.Stance!=0
+                ||r.Knockout!=AttackKnockoutMode.OrdinaryOutcome||r.PressInstruction!=PressHitInstruction.ArmOrReplace||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidPressResponse", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 306);
+            if(!PressLegal(s,offer))return new NativeCommandConstraintV1("PressNoLongerEligible", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 307);
+            return null;
+        }
+        private NativeCommandConstraintV1 TacticalChoiceInitialConstraintV1(Snapshot s,Command c,bool sanctuaryPreflight)
+        {
+            var move=PendingMove(s);
+            if(move==null)return PressResponseConstraintV1(s,c,CurrentPressOffer(s));
+            var failure=OpportunityResponseConstraintV1(s,c,move);if(failure!=null)return failure;
+            // The Sanctuary pre-save branch already enforces these checks before rolling.
+            // Ordinary OA reaches Attack only after index advancement and Reaction spending.
+            if(!sanctuaryPreflight||!c.Combat.Choice)return null;
+            return AssessMeleeAttackConstraintV1(s,OpportunityAttackCommand(c,move),out _)
+                ??SoldierTacticalFeatures.AttackAuditCapacityConstraintV1(s);
+        }
         private string ResolveTacticalChoice(Snapshot s, Command c, bool assessTactical)
         {
             var move=PendingMove(s);var r=c.Combat;
             if(move!=null) {
-                if(c.Kind!=CommandKind.RespondOpportunityAttack)return "OpportunityChoicePending";
-                if(r==null||r.TurnId!=s.Encounter.CurrentTurnId||c.Target!=move.Id||c.X!=0||c.Y!=0||r.Stance!=0)return "InvalidOpportunityResponse";
-                if(move.ResponseIndex>=move.Reactors.Count||c.Actor!=move.Reactors[move.ResponseIndex])return "WrongReactionController";
-                if(!EligibleOpportunity(s,c.Actor,move))return "OpportunityNoLongerEligible";
-                if(!r.Choice&&(r.WeaponId!=""||r.FeatureId!=""||r.Knockout!=AttackKnockoutMode.OrdinaryOutcome||r.PressInstruction!=PressHitInstruction.ArmOrReplace))return "InvalidOpportunityResponse";
+                var responseFailure=OpportunityResponseConstraintV1(s,c,move);if(responseFailure!=null)return responseFailure.NativeCode;
                 var attack = r.Choice ? OpportunityAttackCommand(c, move) : null;
                 if (assessTactical) return attack == null ? null : Attack(s, attack, opportunity: true, assessTactical: true);
                 SetMove(s,move.Progress(move.ResponseIndex+1,move.Status));
@@ -325,10 +351,7 @@ namespace Decennium.Foundation.Laboratory
                 AdvanceTacticalFlow(s);return null;
             }
             var offer=CurrentPressOffer(s);
-            if(c.Kind!=CommandKind.RespondPress)return "PressChoicePending";
-            if(offer==null||r==null||c.Actor!=offer.ActorId||c.Target!=offer.Id||r.TurnId!=s.Encounter.CurrentTurnId||r.WeaponId!=""||r.Stance!=0
-                ||r.Knockout!=AttackKnockoutMode.OrdinaryOutcome||r.PressInstruction!=PressHitInstruction.ArmOrReplace||c.X!=0||c.Y!=0)return "InvalidPressResponse";
-            if(!PressLegal(s,offer))return "PressNoLongerEligible";
+            var pressFailure=PressResponseConstraintV1(s,c,offer);if(pressFailure!=null)return pressFailure.NativeCode;
             SetOffer(s,offer.Resolve(r.Choice?PressOfferStatus.Accepted:PressOfferStatus.Declined,s.Revision+1));
             if(r.Choice) {
                 var actor=TacticalActor(s,c.Actor);SetTactical(s,new ActorTacticalRecord(actor.ActorId,actor.LastRegularStart,actor.ReactionAvailable,actor.MobileFeet,true,actor.DisengageTurn));

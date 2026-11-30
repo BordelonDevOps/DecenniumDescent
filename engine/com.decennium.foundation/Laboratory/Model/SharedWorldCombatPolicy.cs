@@ -328,8 +328,8 @@ namespace Decennium.Foundation.Laboratory
             if(s.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending))return new NativeCommandConstraintV1("OverwatchRiderChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 323);
             if(TestOnlyClubAttackPolicy.PendingMove(s)==null) {
                 var postStep=NextPostStepChoice(s);
-                if(postStep==PostStepChoiceKind.Ready)return new NativeCommandConstraintV1("ReadyActionChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 335);
-                if(postStep==PostStepChoiceKind.Overwatch)return new NativeCommandConstraintV1("OverwatchChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 346);
+            if(postStep==PostStepChoiceKind.Ready)return new NativeCommandConstraintV1("ReadyActionChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 335);
+            if(postStep==PostStepChoiceKind.Overwatch)return new NativeCommandConstraintV1("OverwatchChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 346);
             }
             if(HasMovingDefensiveFormation(s))return new NativeCommandConstraintV1("DefensiveFormationContinuationPending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 363);
             return null;
@@ -468,6 +468,36 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.OfferCommandStep)return AssessCommandStepOfferConstraintV1(s,c,out _);
             return CalendarPendingNonResponseConstraintV1(s,c)??AssessDefensiveFormationConstraintV1(s,c,out _);
         }
+        private static NativeCommandConstraintV1 CalendarRiderPendingKindConstraintV1(Command c)
+        {
+            if(c.Kind!=CommandKind.ResolveOverwatchRider)return new NativeCommandConstraintV1("OverwatchRiderChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 323);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarReadyPendingKindConstraintV1(Command c)
+        {
+            if(c.Kind!=CommandKind.RespondReady)return new NativeCommandConstraintV1("ReadyActionChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 335);
+            return null;
+        }
+        private static NativeCommandConstraintV1 CalendarOverwatchPendingKindConstraintV1(Command c)
+        {
+            if(c.Kind!=CommandKind.RespondOverwatch)return new NativeCommandConstraintV1("OverwatchChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 346);
+            return null;
+        }
+        private NativeCommandConstraintV1 ReactionCalendarConstraintV1(Snapshot s,Command c,bool sanctuaryPreflight)
+        {
+            if(PendingDefensiveFormationShift(s)!=null)return CalendarFormationPendingKindConstraintV1(c);
+            if(PendingCommandStepOffer(s)!=null)return CalendarCommandStepPendingKindConstraintV1(c);
+            if(s.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending))return CalendarRiderPendingKindConstraintV1(c);
+            if(TestOnlyClubAttackPolicy.PendingMove(s)==null) {
+                var postStep=NextPostStepChoice(s);
+                if(postStep==PostStepChoiceKind.Ready)return CalendarReadyPendingKindConstraintV1(c);
+                if(postStep==PostStepChoiceKind.Overwatch)return CalendarOverwatchPendingKindConstraintV1(c);
+            }
+            // These three response kinds are expressly allowed during a moving formation.
+            return CalendarActorConstraintV1(s,c)??CalendarMobileConstraintV1(c)
+                ??CalendarMeleeTargetConstraintV1(s,c)??CalendarReinforcementTriggerConstraintV1(s,c)
+                ??CalendarMeleeZoneConstraintV1(s,c)??bodies.AssessReactionInitialConstraintV1(s,c,sanctuaryPreflight);
+        }
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
         {
             if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventory(s,c);
@@ -495,7 +525,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.OfferCommandStep)return ResolveCommandStepOffer(s,c);
             var riderChoice=s.OverwatchRiderChoices.SingleOrDefault(x=>x.Status==OverwatchRiderChoiceStatus.Pending);
             if(riderChoice!=null) {
-                if(c.Kind!=CommandKind.ResolveOverwatchRider)return "OverwatchRiderChoicePending";
+                var riderKindFailure=CalendarRiderPendingKindConstraintV1(c);if(riderKindFailure!=null)return riderKindFailure.NativeCode;
                 string riderError=ResolveOverwatchRiderChoice(s,c);if(riderError!=null)return riderError;
                 NormalizePendingReadyOccurrences(s);ResolveOrderedHuntingTrapTrigger(s,c);
                 bodies.ContinueTacticalFlow(s);string queueError=QueueCompletedMovementOverwatch(s);if(queueError!=null)return queueError;
@@ -507,7 +537,7 @@ namespace Decennium.Foundation.Laboratory
             if(pendingMove==null) {
                 var postStep=NextPostStepChoice(s);
                 if(postStep==PostStepChoiceKind.Ready) {
-                    if(c.Kind!=CommandKind.RespondReady)return "ReadyActionChoicePending";
+                    var readyKindFailure=CalendarReadyPendingKindConstraintV1(c);if(readyKindFailure!=null)return readyKindFailure.NativeCode;
                     string readyError=ResolveReadyResponse(s,c);if(readyError!=null)return readyError;
                     NormalizePendingReadyOccurrences(s);ResolveOrderedHuntingTrapTrigger(s,c);
                     if(!s.MeleeAttacks.Any(x=>x.Pending)) {
@@ -518,7 +548,7 @@ namespace Decennium.Foundation.Laboratory
                     return null;
                 }
                 if(postStep==PostStepChoiceKind.Overwatch) {
-                    if(c.Kind!=CommandKind.RespondOverwatch)return "OverwatchChoicePending";
+                    var overwatchKindFailure=CalendarOverwatchPendingKindConstraintV1(c);if(overwatchKindFailure!=null)return overwatchKindFailure.NativeCode;
                     string responseError=ResolveOverwatchResponse(s,c);if(responseError!=null)return responseError;
                     NormalizePendingReadyOccurrences(s);ResolveOrderedHuntingTrapTrigger(s,c);
                     if(!s.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending)) {

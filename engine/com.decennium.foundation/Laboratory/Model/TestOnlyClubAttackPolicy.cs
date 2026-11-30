@@ -159,13 +159,13 @@ namespace Decennium.Foundation.Laboratory
             var opening=BodyOpeningConstraintV1(s,c,out bool combat);if(opening!=null)return opening.NativeCode;
             var pending=s.MeleeAttacks.SingleOrDefault(a=>a.Pending);
             if(pending!=null) {
-                if(c.Kind!=CommandKind.ResolveKnockout)return "KnockoutChoicePending";
+                var knockoutKindFailure=BodyKnockoutKindConstraintV1(c);if(knockoutKindFailure!=null)return knockoutKindFailure.NativeCode;
                 string choiceError=Complete(s,c,pending);if(choiceError==null&&tactical!=null)AdvanceTacticalFlow(s);return choiceError;
             }
             if(c.Kind==CommandKind.DispatchConditionEvent)return DispatchCondition(s,c);
             if(tactical!=null&&(PendingMove(s)!=null||CurrentPressOffer(s)!=null))return ResolveTacticalChoice(s, c, assessTactical);
-            if(c.Kind==CommandKind.RespondOpportunityAttack||c.Kind==CommandKind.RespondPress)return "NoPendingMovementChoice";
-            if(c.Kind==CommandKind.ResolveKnockout)return "NoPendingKnockout";
+            var noMovementChoice=BodyNoMovementChoiceConstraintV1(c);if(noMovementChoice!=null)return noMovementChoice.NativeCode;
+            var noKnockout=BodyNoKnockoutConstraintV1(c);if(noKnockout!=null)return noKnockout.NativeCode;
             if(c.Kind==CommandKind.BeginFixedEncounter||c.Kind==CommandKind.AdvanceClock) {
                 string error=encounter.Resolve(s,c);if(error!=null)return error;
                 AdvanceConditions(s);
@@ -301,7 +301,7 @@ namespace Decennium.Foundation.Laboratory
             if(s.MeleeAttacks.SingleOrDefault(a=>a.Pending)!=null)
                 return new NativeCommandConstraintV1("KnockoutChoicePending","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",164);
             if(tactical!=null) {
-                if(PendingMove(s)!=null)return new NativeCommandConstraintV1("OpportunityChoicePending","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",288);
+            if(PendingMove(s)!=null)return new NativeCommandConstraintV1("OpportunityChoicePending","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",288);
                 if(CurrentPressOffer(s)!=null)return new NativeCommandConstraintV1("PressChoicePending","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",304);
             }
             failure=BodyRegularTurnConstraintV1(s,c,combat)??BodyAbilityConstraintV1(s,c);
@@ -428,14 +428,46 @@ namespace Decennium.Foundation.Laboratory
                 combat:new CombatRequest(s.Encounter.CurrentTurnId,weaponId,knockout:knockout,pressInstruction:PressHitInstruction.KeepExisting));
             return Attack(s,command,opportunity:false);
         }
-        private static string Complete(Snapshot s,Command c,MeleeAttackRecord pending)
+        private static NativeCommandConstraintV1 BodyKnockoutKindConstraintV1(Command c)
         {
+            if(c.Kind!=CommandKind.ResolveKnockout)return new NativeCommandConstraintV1("KnockoutChoicePending", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 164);
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyNoMovementChoiceConstraintV1(Command c)
+        {
+            if(c.Kind==CommandKind.RespondOpportunityAttack||c.Kind==CommandKind.RespondPress)return new NativeCommandConstraintV1("NoPendingMovementChoice", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 169);
+            return null;
+        }
+        private static NativeCommandConstraintV1 BodyNoKnockoutConstraintV1(Command c)
+        {
+            if(c.Kind==CommandKind.ResolveKnockout)return new NativeCommandConstraintV1("NoPendingKnockout", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 170);
+            return null;
+        }
+        private static NativeCommandConstraintV1 KnockoutInitialConstraintV1(Snapshot s,Command c,MeleeAttackRecord pending,
+            out ActorLifeRecord before,out CombatDamageRoll d)
+        {
+            before=null;d=null;
             var r=c.Combat;
             if(r==null||c.Actor!=pending.AttackerId||c.Target!=pending.Id||r.TurnId!=s.Encounter.CurrentTurnId||c.X!=0||c.Y!=0
-                ||r.WeaponId!=""||r.Stance!=0||r.Knockout!=AttackKnockoutMode.OrdinaryOutcome||r.PressInstruction!=PressHitInstruction.ArmOrReplace)return "InvalidKnockoutChoice";
-            var before=s.Lives.Single(l=>l.ActorId==pending.TargetId);var d=pending.Damage;
-            string spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityFailure(s,pending.TargetId);
+                ||r.WeaponId!=""||r.Stance!=0||r.Knockout!=AttackKnockoutMode.OrdinaryOutcome||r.PressInstruction!=PressHitInstruction.ArmOrReplace)return new NativeCommandConstraintV1("InvalidKnockoutChoice", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 326);
+            before=s.Lives.Single(l=>l.ActorId==pending.TargetId);d=pending.Damage;
+            var spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityConstraintV1(s,pending.TargetId);
             if(spellCapacity!=null)return spellCapacity;
+            return null;
+        }
+        internal NativeCommandConstraintV1 AssessReactionInitialConstraintV1(Snapshot s,Command c,bool sanctuaryPreflight)
+        {
+            var opening=BodyOpeningConstraintV1(s,c,out _);if(opening!=null)return opening;
+            var pending=s.MeleeAttacks.SingleOrDefault(a=>a.Pending);
+            if(pending!=null)return BodyKnockoutKindConstraintV1(c)??KnockoutInitialConstraintV1(s,c,pending,out _,out _);
+            if(tactical!=null&&(PendingMove(s)!=null||CurrentPressOffer(s)!=null))
+                return TacticalChoiceInitialConstraintV1(s,c,sanctuaryPreflight);
+            return BodyNoMovementChoiceConstraintV1(c)??BodyNoKnockoutConstraintV1(c);
+        }
+        private static string Complete(Snapshot s,Command c,MeleeAttackRecord pending)
+        {
+            var failure=KnockoutInitialConstraintV1(s,c,pending,out var before,out var d);if(failure!=null)return failure.NativeCode;
+            var r=c.Combat;
             // Reconstruct the immutable continuation from its retained seed and unchanged target facts.
             // The prior rolls are verified, never applied to the world random stream a second time.
             int constitutionSave=checked(ActorNumericFacts.ForActor(s,pending.TargetId).AbilityModifier(CharacterAbility.Constitution)

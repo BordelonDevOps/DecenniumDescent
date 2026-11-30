@@ -947,6 +947,7 @@ namespace Decennium.Foundation.Tests
                 var authority=LaterDefenderController.DefenderAuthority();var simulation=CastingSimulation(session);
                 var controller=new LaterDefenderController(simulation,ClericPolicy(session));var decision=controller.Plan(authority);
                 byte[] bytes=codec.Encode(before);
+                AssertNativeInitialAssessmentV1(simulation,decision.Primary,authority);
                 var admission=simulation.AssessCommandAdmission(authority,decision.Primary);
                 var query=simulation.QueryCommand(authority,decision.Primary);
                 Require(decision.Intent.Kind==DefenderIntentKind.AcceptOpportunity

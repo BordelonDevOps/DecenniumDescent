@@ -36,7 +36,7 @@ namespace Decennium.Foundation.Laboratory
             if(ward==null)return null;
             string failure=IsRegularMeleeKindV1(c.Kind)
                 ?MeleeSanctuaryPreflightConstraintV1(s,c)?.NativeCode
-                :ResolveCore(s.Copy(),c,assessTactical:true,sanctuaryChecked:true);
+                :OpportunitySanctuaryPreflightConstraintV1(s,c)?.NativeCode;
             if(failure!=null)return failure;
             return SanctuaryAdmissionConstraintV1(s,c,ward,out turn)?.NativeCode;
         }

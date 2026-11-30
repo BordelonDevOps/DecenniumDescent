@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || IsFormationCommandKindV1(kind) || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
+                || IsReactionAssessmentKindV1(kind) || IsFormationCommandKindV1(kind) || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -95,6 +95,8 @@ namespace Decennium.Foundation.Laboratory
                 failure = NonSanctuaryResponseConstraintV1(command);
             if(IsRegularMeleeKindV1(command.Kind))
                 return InitialAssessmentV1(current,failure??MeleeInitialConstraintV1(current,command));
+            if(IsReactionAssessmentKindV1(command.Kind))
+                return InitialAssessmentV1(current,failure??ReactionInitialConstraintV1(current,command));
             failure = failure ?? GuidanceChoiceConstraintV1(current, command)
                 ?? SpellCastingProfile.PhysicalConstraintV1(current, command)
                 ?? SelectedInitialConstraintV1(current, command, passage);
@@ -435,6 +437,26 @@ namespace Decennium.Foundation.Laboratory
             var ward=SanctuaryOn(s,c.Target);
             if(ward==null)return MeleeUnwardedConstraintV1(s,c);
             return MeleeSanctuaryPreflightConstraintV1(s,c)??SanctuaryAdmissionConstraintV1(s,c,ward,out _);
+        }
+
+        private static bool IsReactionAssessmentKindV1(CommandKind kind)
+            =>kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout;
+
+        private NativeCommandConstraintV1 ReactionUnwardedConstraintV1(Snapshot s,Command c,bool sanctuaryPreflight=false)
+            =>GuidanceChoiceConstraintV1(s,c)??SpellCastingProfile.PhysicalConstraintV1(s,c)
+                ??BeforeWorkBranchConstraintV1(s,c)
+                ??(connectedCombat!=null&&s.InventoryCombat
+                    ?ReactionCalendarConstraintV1(s,c,sanctuaryPreflight):SharedUnimplementedConstraintV1(c));
+
+        private NativeCommandConstraintV1 OpportunitySanctuaryPreflightConstraintV1(Snapshot s,Command c)
+            =>WorldOpeningConstraintV1(s,c)??ActiveLongRestInterruptionV1(s,c)??ReactionUnwardedConstraintV1(s,c,true);
+
+        private NativeCommandConstraintV1 ReactionInitialConstraintV1(Snapshot s,Command c)
+        {
+            var ward=c.Kind==CommandKind.RespondOpportunityAttack&&c.Combat?.Choice==true
+                ?SanctuaryOn(s,SanctuaryAttackTarget(s,c)):null;
+            if(ward==null)return ReactionUnwardedConstraintV1(s,c);
+            return OpportunitySanctuaryPreflightConstraintV1(s,c)??SanctuaryAdmissionConstraintV1(s,c,ward,out _);
         }
 
         private static bool IsBasicTacticalKindV1(CommandKind kind)
