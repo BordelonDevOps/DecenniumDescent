@@ -308,6 +308,13 @@ namespace Decennium.Foundation.Laboratory
         // These kinds have no tactical leaf. All intervening response branches reject them
         // before effects. Share that exact native rejection path with current-state reads.
         private NativeCommandConstraintV1 UnimplementedCalendarConstraintV1(Snapshot s,Command c)
+            =>CalendarNonResponsePrefixConstraintV1(s,c) ?? UnsupportedCalendarInventoryConstraintV1();
+
+        private static NativeCommandConstraintV1 UnsupportedCalendarInventoryConstraintV1()
+            =>new NativeCommandConstraintV1("ClubCommandNotImplemented",
+                "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",158);
+
+        private NativeCommandConstraintV1 CalendarNonResponsePrefixConstraintV1(Snapshot s,Command c)
         {
             if(PendingDefensiveFormationShift(s)!=null)return new NativeCommandConstraintV1("DefensiveFormationChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 303);
             if(PendingCommandStepOffer(s)!=null)return new NativeCommandConstraintV1("CommandStepChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 314);
@@ -319,12 +326,36 @@ namespace Decennium.Foundation.Laboratory
             }
             if(HasMovingDefensiveFormation(s))return new NativeCommandConstraintV1("DefensiveFormationContinuationPending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 363);
             if(!s.Encounter.Order.Contains(c.Actor))return new NativeCommandConstraintV1("ActorOutsideEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 407);
-            return new NativeCommandConstraintV1("ClubCommandNotImplemented",
-                "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",158);
+            return null;
         }
+        private NativeCommandConstraintV1 CalendarInventoryConstraintV1(Snapshot s,Command c)
+        {
+            var prefix=CalendarNonResponsePrefixConstraintV1(s,c);if(prefix!=null)return prefix;
+            if(c.Kind==CommandKind.PortionInventory||s.SchemaVersion<Snapshot.SupplyCacheSchema)return UnsupportedCalendarInventoryConstraintV1();
+                if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 432);
+                if(c.Actor!=s.Encounter.CurrentActor)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 433);
+                if(!CapableWorker(s,c.Actor))return new NativeCommandConstraintV1("WorkerCannotPerformTask", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 434);
+                if(AvailableHands(s,c.Actor)<1)return new NativeCommandConstraintV1("HandlingHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 435);
+                var interval=Interval(s,c.Actor);
+                if(s.InventoryInteractions!=interval.Interactions)return new NativeCommandConstraintV1("TacticalInteractionLedgerMismatch", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 437);
+                if(interval.Interactions>=2)return new NativeCommandConstraintV1("InteractionBudgetUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 438);
+                if(interval.Interactions==1&&interval.ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 439);
+                if(interval.Interactions==1&&!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 440);
+            return null;
+        }
+        private string ResolveCalendarInventory(Snapshot s,Command c)
+        {
+            NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
+            var failure=CalendarInventoryConstraintV1(s,c);if(failure!=null)return failure.NativeCode;
+                string handling=inventory.Resolve(s,c);if(handling!=null)return handling;
+                var spent=Interval(s,c.Actor).SpendInteraction();SetInterval(s,spent);s.InventoryInteractions=spent.Interactions;
+                PauseIncompatibleWork(s);return null;
+        }
+
 
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
         {
+            if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventory(s,c);
             if(UsesUnimplementedCalendarRouteV1(c.Kind))return UnimplementedCalendarConstraintV1(s,c).NativeCode;
             if(c.Kind==CommandKind.AdvanceClock)return "TacticalDecisionClockPaused";
             var formationResponse=PendingDefensiveFormationShift(s);
@@ -457,20 +488,6 @@ namespace Decennium.Foundation.Laboratory
             }
             if(c.Kind==CommandKind.Ready)return ResolveReadyDeclaration(s,c);
             if(c.Kind==CommandKind.CurePeriodicRider)return ResolvePeriodicMedicine(s,c);
-            if((c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.HandleVessel)&&s.SchemaVersion>=Snapshot.SupplyCacheSchema) {
-                if(PendingCalendarChoice(s))return "TacticalChoicePending";
-                if(c.Actor!=s.Encounter.CurrentActor)return "WrongRegularTurn";
-                if(!CapableWorker(s,c.Actor))return "WorkerCannotPerformTask";
-                if(AvailableHands(s,c.Actor)<1)return "HandlingHandRequired";
-                var interval=Interval(s,c.Actor);
-                if(s.InventoryInteractions!=interval.Interactions)return "TacticalInteractionLedgerMismatch";
-                if(interval.Interactions>=2)return "InteractionBudgetUnavailable";
-                if(interval.Interactions==1&&interval.ActionSpent)return "ActionAlreadySpent";
-                if(interval.Interactions==1&&!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
-                string handling=inventory.Resolve(s,c);if(handling!=null)return handling;
-                var spent=Interval(s,c.Actor).SpendInteraction();SetInterval(s,spent);s.InventoryInteractions=spent.Interactions;
-                PauseIncompatibleWork(s);return null;
-            }
             if((c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature)&&AttackingFromActiveOverwatchZone(s,c.Actor,c.Target))
                 return "OverwatchAttackTriggerNotImplemented";
             bool action=c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature||c.Kind==CommandKind.Disengage||c.Kind==CommandKind.Dodge;

@@ -11,11 +11,20 @@ namespace Decennium.Foundation.Tests
     {
         private static Simulation World(TestOnlySharedWorldPolicy p = null) { p = p ?? new TestOnlySharedWorldPolicy(); return new Simulation(p, p.Initial(), ExecutionProfile.Laboratory); }
         private static void WorldCommit(Simulation s, Command c) {
-            if (IsAdmittedFormulaKindV1(c.Kind) || IsAdmittedManufacturingKindV1(c.Kind) || IsAdmittedPortableKindV1(c.Kind)
+            if (IsAdmittedFormulaKindV1(c.Kind) || IsAdmittedManufacturingKindV1(c.Kind) || IsAdmittedPortableKindV1(c.Kind) || IsAdmittedPhysicalInventoryKindV1(c.Kind)
                 || c.Kind==CommandKind.BeginWorldStep || c.Kind==CommandKind.SuspendWorldStep || c.Kind==CommandKind.ResumeWorldStep)
                 AssertNativeInitialAssessmentV1(s,c,TestOnlySharedWorldPolicy.Host());
             var result = s.Execute(TestOnlySharedWorldPolicy.Host(), c);
             Require(result.Outcome == Outcome.Committed, c.Id + " (" + c.Kind + "): " + result.Code);
+        }
+        private static bool IsAdmittedPhysicalInventoryKindV1(CommandKind kind)
+            =>kind==CommandKind.HandleInventory || kind==CommandKind.PortionInventory || kind==CommandKind.HandleVessel;
+        private static void AssertNativeInventoryDenialV1(Simulation simulation,Command command,string expected)
+        {
+            var before=Bytes(simulation);
+            var read=simulation.AssessCommandFactsV1(TestOnlySharedWorldPolicy.Host(),command,simulation.Capture().Revision);
+            Require(!read.Admissible && read.Constraint?.NativeCode==expected && read.ProhibitedCallAttempts.All(x=>x==0)
+                && before.SequenceEqual(Bytes(simulation)),"Inventory assessment changed native denial/order/state: "+expected+"/"+read.Constraint?.NativeCode);
         }
         private static bool IsAdmittedPortableKindV1(CommandKind kind)
             => kind==CommandKind.HandlePortableEquipment || kind==CommandKind.EquipPortableItem
@@ -221,8 +230,10 @@ namespace Decennium.Foundation.Tests
             cases.Add("shared_world_handling_cannot_skip_condition_deadline_or_moving_recipient", () => {
                 var p = new TestOnlySharedWorldPolicy(30, new ConditionCombatFixture(CCApply("blind", "Blinded", expires: new ConditionStamp(T(1, 2)))));
                 var s = World(p); CCDispatch(s, "blind");
+                AssertNativeInventoryDenialV1(s,IC(s,CommandKind.HandleInventory,TestOnlyInventoryPolicy.FoodId,new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Stow)),"TimedHandlingBoundaryUnsupported");
                 RejectUnchanged(s, host, IC(s, CommandKind.HandleInventory, TestOnlyInventoryPolicy.FoodId, new InventoryRequest(new RuleQuantity(1), handling: HandlingKind.Stow)), "TimedHandlingBoundaryUnsupported");
                 WorldAdvance(s, 1); WorldStep(s, 1, 0);
+                AssertNativeInventoryDenialV1(s,IC(s,CommandKind.HandleVessel,TestOnlyFillingPolicy.FlaskId,new InventoryRequest(new RuleQuantity(1)),TestOnlyPolicy.CompanionId),"ConcurrentTraversalHandlingUnsupported");
                 RejectUnchanged(s, host, IC(s, CommandKind.HandleVessel, TestOnlyFillingPolicy.FlaskId, new InventoryRequest(new RuleQuantity(1)), TestOnlyPolicy.CompanionId), "ConcurrentTraversalHandlingUnsupported");
             });
             cases.Add("shared_world_boundary_refresh_does_not_automatically_resume_suspended_run", () => {

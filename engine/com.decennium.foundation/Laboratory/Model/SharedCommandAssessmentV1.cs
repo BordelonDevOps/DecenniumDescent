@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
                 || TestOnlyFillingPolicy.IsWaterFillCommand(kind)
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
-                || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind)
+                || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -125,6 +125,10 @@ namespace Decennium.Foundation.Laboratory
                     return BeforeWorkBranchConstraintV1(current,command)
                         ?? HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(current,command)
                         ?? AssessPortableEquipmentConstraintV1(current,command,out _);
+                case CommandKind.HandleInventory:
+                case CommandKind.PortionInventory:
+                case CommandKind.HandleVessel:
+                    return PhysicalInventoryBranchConstraintV1(current,command);
                 case CommandKind.StartIntake:
                 case CommandKind.InterruptIntake:
                     return IntakeBranchConstraintV1(current,command);
@@ -270,7 +274,10 @@ namespace Decennium.Foundation.Laboratory
         // Exact shared prefix for selected mining, formula and manufacturing commands; earlier dispatch families are excluded.
         private NativeCommandConstraintV1 BeforeWorkBranchConstraintV1(Snapshot s, Command c)
             => BeforeStabilizationBranchConstraintV1(s,c) ?? HavenMealServingConstraintV1(s,c)
-                ?? RouteTravelOuterConstraintV1(s,c) ?? OffCalendarWorkConstraintV1(s,c)
+                ?? WholeTenderPortionConstraintV1(s,c) ?? RouteTravelOuterConstraintV1(s,c)
+                ?? (s.BloodSpecimen!=null && (c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.PortionInventory)
+                    ?BloodSpecimenHandlingFailureConstraintV1(s,c):null)
+                ?? OffCalendarWorkConstraintV1(s,c)
                 ?? contentManifest?.CommandConstraintV1(s,c) ?? Recipe347WorkWatchConstraintV1(s,c)
                 ?? (ManufacturingChoicePending(s) && c.Kind!=CommandKind.ResolveManufacturingQuality
                     && c.Kind!=CommandKind.ResolveRecipe347Quality ? new NativeCommandConstraintV1("ManufacturingChoicePending",
@@ -331,6 +338,35 @@ namespace Decennium.Foundation.Laboratory
             // Encounter entry and movement settlement remain execution; this is only their initial gate.
             return facts.StartsEncounter?WorldStepEncounterConstraintV1(s)
                 ?? CalendarEntryConstraintV1(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.BeginFixedEncounter)):null;
+        }
+
+        private static bool IsPhysicalInventoryKindV1(CommandKind kind)
+            =>kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.HandleVessel;
+
+        private NativeCommandConstraintV1 PhysicalInventoryBranchConstraintV1(Snapshot s,Command c)
+        {
+            var failure=BeforeWorkBranchConstraintV1(s,c);if(failure!=null)return failure;
+            bool tactical=connectedCombat!=null && s.InventoryCombat;
+            if(tactical) {
+                failure=CalendarInventoryConstraintV1(s,c);if(failure!=null)return failure;
+            } else {
+                if(c.Combat!=null)return SharedUnimplementedConstraintV1(c);
+                failure=OrdinaryManagementConstraintV1(s,c) ?? SynchronousHandlingConstraintV1(s,c);
+                if(failure!=null)return failure;
+            }
+            if(c.Kind==CommandKind.HandleVessel) {
+                if(!tactical && (strainRecoveryProfile!=null||s.ConnectedClericCasting))
+                    return VesselHandling.AssessConstraintV1(s,c,actor=>AvailableHands(s,actor),
+                        id=>s.PortableEquipment.Length==0 && TestOnlyFillingPolicy.IsBaseFixtureVessel(id)
+                            ||s.ConnectedClericCasting&&id==TestOnlyFillingPolicy.FlaskId,out _);
+                return inventory.AssessVesselConstraintV1(s,c);
+            }
+            failure=inventory.AssessPhysicalInventoryConstraintV1(s,c,out _);
+            if(failure!=null)return failure;
+            // Portioning reaches its primitive immediately. Handling reaches it after payment;
+            // do not move that later execution check into initial eligibility.
+            return c.Kind==CommandKind.PortionInventory
+                ?OrdinaryInventory.DescendantConstraintV1(s,c.Target,OrdinaryInventory.Identity(s,"lot"),c.Inventory.Amount):null;
         }
 
         private NativeCommandConstraintV1 IntakeBranchConstraintV1(Snapshot s,Command c)

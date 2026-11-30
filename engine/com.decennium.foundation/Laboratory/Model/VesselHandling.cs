@@ -35,39 +35,53 @@ namespace Decennium.Foundation.Laboratory
             ||s.VesselContents.Where(x=>x.VesselId==vessel).Any(x=>s.Work.Reservations.Any(r=>r.LotId==x.LotId&&r.RemainingAmount!=default));
         private static bool Near(Snapshot s,string actor,string other)
         {var a=s.Actors.Single(x=>x.Id==actor);var b=s.Actors.Single(x=>x.Id==other);return Math.Abs((long)a.X-b.X)+Math.Abs((long)a.Y-b.Y)<=1;}
-        internal static string Resolve(Snapshot s,Command c,Func<string,int> hands,Func<string,bool> allowUnlinkedPortableVessel=null)
+        internal sealed class VesselHandlingFactsV1
         {
-            if(c.Inventory==null||c.Inventory.Amount!=new RuleQuantity(1)||c.X!=0||c.Y!=0)return "InvalidVesselHandling";
-            var vessel=s.Vessels.SingleOrDefault(v=>v.Id==c.Target);if(vessel==null)return "UnknownVessel";
+            internal WaterVesselRecord Vessel;
+            internal string Location,Custodian;
+        }
+        internal static NativeCommandConstraintV1 AssessConstraintV1(Snapshot s,Command c,Func<string,int> hands,
+            Func<string,bool> allowUnlinkedPortableVessel,out VesselHandlingFactsV1 facts)
+        {
+            facts=null;
+            if(c.Inventory==null||c.Inventory.Amount!=new RuleQuantity(1)||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidVesselHandling", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 40);
+            var vessel=s.Vessels.SingleOrDefault(v=>v.Id==c.Target);if(vessel==null)return new NativeCommandConstraintV1("UnknownVessel", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 41);
             if(s.SchemaVersion>=Snapshot.PortableEquipmentSchema) {
-                if(s.PortableEquipment.Any(x=>x.LinkKind==PortableLinkKind.WaterVessel&&x.LinkedId==vessel.Id))return "UsePortableEquipmentHandling";
-                if(allowUnlinkedPortableVessel==null||!allowUnlinkedPortableVessel(vessel.Id))return "PortableEquipmentRequired";
+                if(s.PortableEquipment.Any(x=>x.LinkKind==PortableLinkKind.WaterVessel&&x.LinkedId==vessel.Id))return new NativeCommandConstraintV1("UsePortableEquipmentHandling", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 43);
+                if(allowUnlinkedPortableVessel==null||!allowUnlinkedPortableVessel(vessel.Id))return new NativeCommandConstraintV1("PortableEquipmentRequired", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 44);
             }
-            if(hands(c.Actor)<1)return "HandlingHandRequired";
-            if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
-            if(PendingUse(s,vessel.Id))return "VesselHasPendingWork";
-            if(!WaterFilling.Accessible(s,c.Actor,vessel))return "VesselOutOfReach";
+            if(hands(c.Actor)<1)return new NativeCommandConstraintV1("HandlingHandRequired", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 46);
+            if(OrdinaryInventory.Busy(s,c.Actor))return new NativeCommandConstraintV1("WorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 47);
+            if(PendingUse(s,vessel.Id))return new NativeCommandConstraintV1("VesselHasPendingWork", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 48);
+            if(!WaterFilling.Accessible(s,c.Actor,vessel))return new NativeCommandConstraintV1("VesselOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 49);
             string location,custodian;bool held=vessel.LocationId==c.Actor&&vessel.CustodianId==c.Actor;
             switch(c.Inventory.Handling) {
                 case HandlingKind.Pickup:
-                    if(held||!(vessel.LocationId==TestOnlyCropPolicy.PlotId||SupplyCacheRules.Accessible(s,c.Actor,vessel.LocationId))||c.Inventory.Destination!="")return "InvalidVesselPickup";
+                    if(held||!(vessel.LocationId==TestOnlyCropPolicy.PlotId||SupplyCacheRules.Accessible(s,c.Actor,vessel.LocationId))||c.Inventory.Destination!="")return new NativeCommandConstraintV1("InvalidVesselPickup", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 53);
                     location=c.Actor;custodian=c.Actor;break;
                 case HandlingKind.Drop:
-                    if(!held||!WaterFilling.AtPlot(s,c.Actor)||c.Inventory.Destination!="")return "UnsupportedVesselPlacement";
+                    if(!held||!WaterFilling.AtPlot(s,c.Actor)||c.Inventory.Destination!="")return new NativeCommandConstraintV1("UnsupportedVesselPlacement", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 56);
                     location=TestOnlyCropPolicy.PlotId;custodian=c.Actor;break;
                 case HandlingKind.Handover:
-                    if(!held||c.Inventory.Destination==c.Actor||!s.Actors.Any(a=>a.Id==c.Inventory.Destination)||!Near(s,c.Actor,c.Inventory.Destination))return "InvalidVesselHandover";
-                    if(hands(c.Inventory.Destination)<1||OrdinaryInventory.Busy(s,c.Inventory.Destination))return "RecipientHandsUnavailable";
+                    if(!held||c.Inventory.Destination==c.Actor||!s.Actors.Any(a=>a.Id==c.Inventory.Destination)||!Near(s,c.Actor,c.Inventory.Destination))return new NativeCommandConstraintV1("InvalidVesselHandover", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 59);
+                    if(hands(c.Inventory.Destination)<1||OrdinaryInventory.Busy(s,c.Inventory.Destination))return new NativeCommandConstraintV1("RecipientHandsUnavailable", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 60);
                     location=c.Inventory.Destination;custodian=location;break;
-                default:return "VesselStorageNotEstablished";
+                default:return new NativeCommandConstraintV1("VesselStorageNotEstablished", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 62);
             }
-            if(s.InventoryCombat&&(s.InventoryTurnActor!=c.Actor||s.InventoryInteractions>=2))return "InteractionBudgetUnavailable";
+            if(s.InventoryCombat&&(s.InventoryTurnActor!=c.Actor||s.InventoryInteractions>=2))return new NativeCommandConstraintV1("InteractionBudgetUnavailable", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 64);
             if(s.Actors.Any(a=>a.Id==location)) {
                 var burden=TestOnlyInventoryPolicy.CarriedBurden(s,location);
-                if(!burden.Pounds.HasValue||!burden.Load.HasValue)return "CarryingCapacityNotEstablished";
+                if(!burden.Pounds.HasValue||!burden.Load.HasValue)return new NativeCommandConstraintV1("CarryingCapacityNotEstablished", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 67);
                 var pounds=burden.Pounds.Value+WaterFilling.Tare(vessel.Profile)+WaterFilling.Contents(s,vessel.Id);
-                if(!Fits(pounds))return "CarryingCapacityExceeded";
+                if(!Fits(pounds))return new NativeCommandConstraintV1("CarryingCapacityExceeded", "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs", 69);
             }
+            facts=new VesselHandlingFactsV1 {Vessel=vessel,Location=location,Custodian=custodian};return null;
+        }
+        internal static string Resolve(Snapshot s,Command c,Func<string,int> hands,Func<string,bool> allowUnlinkedPortableVessel=null)
+        {
+            var failure=AssessConstraintV1(s,c,hands,allowUnlinkedPortableVessel,out var facts);
+            if(failure!=null)return failure.NativeCode;
+            var vessel=facts.Vessel;string location=facts.Location,custodian=facts.Custodian;
             string id=OrdinaryInventory.Identity(s,"vessel-move");RuleTime start=s.RuleClock;
             if(s.InventoryCombat)s.InventoryInteractions++;
             else {

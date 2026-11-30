@@ -24,12 +24,19 @@ namespace Decennium.Foundation.Laboratory
         public static RuleQuantity EdibleFood(Snapshot s)=>RuleQuantity.Sum(s.InventoryLots.Where(x=>x.Nutrition==NutritionKind.FoodPounds&&Fresh(s,x))
             .Select(x=>s.Work.Lots.Single(l=>l.Id==x.LotId).Amount));
 
-        public static void Descendant(Snapshot s,string sourceId,string childId,RuleQuantity amount,string location,string custodian,InventoryAccess access)
+        internal static NativeCommandConstraintV1 DescendantConstraintV1(Snapshot s,string sourceId,string childId,RuleQuantity amount)
         {
-            if(SpellCastingProfile.HasUnsafeContamination(s,sourceId))throw new ArgumentException("ContaminationPropagationUnsupported");
+            if(SpellCastingProfile.HasUnsafeContamination(s,sourceId))return new NativeCommandConstraintV1("ContaminationPropagationUnsupported", "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs", 29);
             var source=s.InventoryLots.Single(x=>x.LotId==sourceId);var lot=s.Work.Lots.Single(x=>x.Id==sourceId);
             if(amount==default||amount>s.Work.AvailableAmount(sourceId)||s.InventoryLots.Any(x=>x.LotId==childId))
-                throw new ArgumentException("Invalid unreserved portion.");
+                return new NativeCommandConstraintV1("Invalid unreserved portion.", "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs", 32);
+            return null;
+        }
+        public static void Descendant(Snapshot s,string sourceId,string childId,RuleQuantity amount,string location,string custodian,InventoryAccess access)
+        {
+            var failure=DescendantConstraintV1(s,sourceId,childId,amount);
+            if(failure!=null)throw new ArgumentException(failure.NativeCode);
+            var source=s.InventoryLots.Single(x=>x.LotId==sourceId);var lot=s.Work.Lots.Single(x=>x.Id==sourceId);
             s.Work=new WorkLedger(s.Work.Lots.Select(x=>x.Id==sourceId?new ResourceLot(x.Id,x.UnitId,x.Amount-amount,x.LocationId,x.CustodianId):x)
                 .Concat(new[]{new ResourceLot(childId,lot.UnitId,amount,location,custodian)}),s.Work.WorkerIntervals,s.Work.Reservations);
             s.InventoryLots=s.InventoryLots.Concat(new[]{new InventoryLotRecord(childId,sourceId,source.OwnerId,amount,s.RuleClock,

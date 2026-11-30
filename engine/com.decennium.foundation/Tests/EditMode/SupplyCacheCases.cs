@@ -24,7 +24,7 @@ namespace Decennium.Foundation.Tests
             Require(actor.X==1&&actor.Y==1,"The authored cache approach did not reach its adjacent interaction point.");
         }
         private static void SupplyCommit(Simulation s,Command c)
-        {var result=s.Execute(TestOnlySharedWorldPolicy.Host(),c);Require(result.Outcome==Outcome.Committed,c.Kind+" x="+c.X+" y="+c.Y+" target="+c.Target+" rev="+c.ExpectedRevision+": "+result.Code);}
+        {if(IsAdmittedPhysicalInventoryKindV1(c.Kind))AssertNativeInitialAssessmentV1(s,c,TestOnlySharedWorldPolicy.Host());var result=s.Execute(TestOnlySharedWorldPolicy.Host(),c);Require(result.Outcome==Outcome.Committed,c.Kind+" x="+c.X+" y="+c.Y+" target="+c.Target+" rev="+c.ExpectedRevision+": "+result.Code);}
         private static uint FailedThenSuccessSeed()
         {
             for(uint seed=1;seed<100000;seed++) {
@@ -208,6 +208,10 @@ namespace Decennium.Foundation.Tests
                     &&s.Capture().InventoryInteractions==2&&s.Capture().InventoryLots.Any(x=>x.LotId==child),
                     "The second tactical interaction failed to spend and record its Action.");
                 RejectUnchanged(s,host,Tac(s,CommandKind.EncounterDash),"ActionAlreadySpent");
+                AssertNativeInventoryDenialV1(s,IC(s,CommandKind.HandleVessel,TestOnlyFillingPolicy.ActorSkinId,new InventoryRequest(new RuleQuantity(1))),"InteractionBudgetUnavailable");
+                var portion=IC(s,CommandKind.PortionInventory,child,new InventoryRequest(new RuleQuantity(1,2)));
+                AssertNativeInventoryDenialV1(s,portion,"ClubCommandNotImplemented");
+                RejectUnchanged(s,host,portion,"ClubCommandNotImplemented");
                 RejectUnchanged(s,host,IC(s,CommandKind.HandleVessel,TestOnlyFillingPolicy.ActorSkinId,
                     new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Pickup)),"InteractionBudgetUnavailable");
             });
@@ -218,6 +222,7 @@ namespace Decennium.Foundation.Tests
                 SupplyCommit(s,SupplyCommand(s,SupplyCacheInteraction.Open,id:"cache-sleep-open"));
                 CCDispatch(s,"cache-tactical-sleep");BeginEncounter(s);
                 for(int i=0;i<3&&s.Capture().Encounter.CurrentActor!=TestOnlyPolicy.ActorId;i++)ConnectedEnd(s);
+                AssertNativeInventoryDenialV1(s,IC(s,CommandKind.HandleInventory,TestOnlyInventoryPolicy.FoodId,new InventoryRequest(new RuleQuantity(2))),"WorkerCannotPerformTask");
                 RejectUnchanged(s,host,IC(s,CommandKind.HandleInventory,TestOnlyInventoryPolicy.FoodId,
                     new InventoryRequest(new RuleQuantity(2))),"WorkerCannotPerformTask");
             });

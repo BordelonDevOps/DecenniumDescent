@@ -950,8 +950,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.PurchaseHavenMeal)return ResolveHavenMealPurchase(s,c,out _);
             string mealServingFailure=HavenMealServingCommandFailure(s,c);
             if(mealServingFailure!=null)return mealServingFailure;
-            if(havenSaleProfile!=null&&c.Kind==CommandKind.PortionInventory&&c.Target==TestOnlyHavenSaleProfile.TenderLotId)
-                return "HavenSaleWholeTenderOnly";
+            var tenderFailure=WholeTenderPortionConstraintV1(s,c);
+            if(tenderFailure!=null)return tenderFailure.NativeCode;
             if (IsTemporaryCampConstructionCommand(c.Kind)) return ResolveTemporaryCampConstruction(s,c);
             if(c.Kind==CommandKind.EnterInventoryCombat&&HasActiveMoraleRest(s))
                 return "MoraleRestInterruptionAuthorityUnsupported";
@@ -1104,60 +1104,8 @@ namespace Decennium.Foundation.Laboratory
             // Handling has its own one-second synchronous cost. Its existing stationary procedure
             // cannot observe an intervening capability change or another body's exact partial
             // position. Keep those combinations explicitly gated until that procedure is resumable.
-            if ((c.Kind == CommandKind.HandleInventory || c.Kind == CommandKind.HandleVessel) && s.WorldTraversals.Length != 0) return "ConcurrentTraversalHandlingUnsupported";
-            if (c.Kind == CommandKind.HandleInventory || c.Kind == CommandKind.HandleVessel) {
-                var searchDue = s.ExplorationSearch?.Pending?.DueAt;
-                if (searchDue.HasValue && searchDue.Value <= s.RuleClock.AddSeconds(1)) return "TimedHandlingBoundaryUnsupported";
-                var hideDue = s.ExplorationHide?.Pending?.DueAt;
-                if (hideDue.HasValue && hideDue.Value <= s.RuleClock.AddSeconds(1)) return "TimedHandlingBoundaryUnsupported";
-                var bufferDeadline = NextConsumeDecayDeadline(s);
-                if (bufferDeadline.HasValue && bufferDeadline.Value <= s.RuleClock.AddSeconds(1)) return "TimedHandlingBoundaryUnsupported";
-                var shortRest = ShortRestBerth.Active(s);
-                if (shortRest != null && shortRest.DueAt <= s.RuleClock.AddSeconds(1)) return "TimedHandlingBoundaryUnsupported";
-                var groundDeadline=NextConsecrationBoundary(s);
-                if(groundDeadline.HasValue&&groundDeadline.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var sealDeadline=NextFerrySealBoundary(s);
-                if(sealDeadline.HasValue&&sealDeadline.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var deadline = NextConditionDeadline(s);
-                if (deadline.HasValue && deadline.Value <= s.RuleClock.AddSeconds(1)) return "TimedHandlingBoundaryUnsupported";
-                var fearDeadline = NextFrightenedRepeatDeadline(s);
-                if (fearDeadline.HasValue && fearDeadline.Value <= s.RuleClock.AddSeconds(1)) return "TimedHandlingBoundaryUnsupported";
-                var periodic = NextPeriodicMarker(s);
-                if(periodic.HasValue&&periodic.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var formula = NextFormulaBoundary(s);
-                if(formula.HasValue&&formula.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var dying=NextDyingMarker(s);if(dying.HasValue&&dying.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var remedy=NextRemedyBoundary(s);if(remedy.HasValue&&remedy.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var repairBoundary=NextRepairBoundary(s);if(repairBoundary.HasValue&&repairBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var manufacturingBoundary=NextManufacturingBoundary(s);if(manufacturingBoundary.HasValue&&manufacturingBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var recipe347Boundary=NextRecipe347Boundary(s);if(recipe347Boundary.HasValue&&recipe347Boundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var miningBoundary=NextMiningBoundary(s);if(miningBoundary.HasValue&&miningBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var appraisalBoundary=NextAppraisalBoundary(s);if(appraisalBoundary.HasValue&&appraisalBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var saleBoundary=NextHavenSaleBoundary(s);if(saleBoundary.HasValue&&saleBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var billBoundary=NextExpeditionBillBoundary(s);if(billBoundary.HasValue&&billBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var planBoundary=NextCharterPlanBoundary(s);if(planBoundary.HasValue&&planBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var attemptBoundary=NextCharterAttemptBoundary(s);if(attemptBoundary.HasValue&&attemptBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var prospectingBoundary=NextProspectingBoundary(s);if(prospectingBoundary.HasValue&&prospectingBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var miningAssayBoundary=NextMiningAssayBoundary(s);if(miningAssayBoundary.HasValue&&miningAssayBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var mineralPreparationBoundary=NextMineralPreparationBoundary(s);if(mineralPreparationBoundary.HasValue&&mineralPreparationBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var cacheExcavationBoundary=NextCacheExcavationBoundary(s);if(cacheExcavationBoundary.HasValue&&cacheExcavationBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var tacticalFeatureBoundary=SoldierTacticalFeatures.NextDeadline(s);
-                if(tacticalFeatureBoundary.HasValue&&tacticalFeatureBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var routeMappingWorkBoundary=NextRouteMappingWorkBoundary(s);
-                if(routeMappingWorkBoundary.HasValue&&routeMappingWorkBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var routeReconnaissanceBoundary=NextRouteReconnaissanceBoundary(s);
-                if(routeReconnaissanceBoundary.HasValue&&routeReconnaissanceBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var restDebtBoundary=NextRestDebtBoundary(s);
-                if(restDebtBoundary.HasValue&&restDebtBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var moraleRestBoundary=NextMoraleRestBoundary(s);
-                if(moraleRestBoundary.HasValue&&moraleRestBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var havenCareBoundary=NextHavenCareBoundary(s);
-                if(havenCareBoundary.HasValue&&havenCareBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var pressureBoundary=NextExpeditionPressureBoundary(s) ?? NextLocalRetreatPressureBoundary(s);
-                if(pressureBoundary.HasValue&&pressureBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-                var campConstructionBoundary=NextTemporaryCampConstructionBoundary(s);
-                if(campConstructionBoundary.HasValue&&campConstructionBoundary.Value<=s.RuleClock.AddSeconds(1))return "TimedHandlingBoundaryUnsupported";
-            }
+            var timingFailure=SynchronousHandlingConstraintV1(s,c);
+            if(timingFailure!=null)return timingFailure.NativeCode;
             if (assessFilling) return inventory.AssessWaterFill(s, c, out _);
             var openingForPortion=c.Kind==CommandKind.PortionInventory
                 ?HarvestPreservationExposureFixture.ActiveOpeningForPortion(s,c.Actor,c.Target):null;
@@ -1206,6 +1154,70 @@ namespace Decennium.Foundation.Laboratory
                 string restDebtError=s.ConnectedClericLongRest?null:ProcessRestDebtBoundary(s);if(restDebtError!=null)return restDebtError;
                 ClampExpeditionStrainLife(s);
                 string recoveryOfferError=s.ConnectedClericLongRest?ProcessClericLongRestBoundary(s,c):OpenStrainRecoveryOffers(s,c);if(recoveryOfferError!=null)return recoveryOfferError;
+            }
+            return null;
+        }
+        private NativeCommandConstraintV1 WholeTenderPortionConstraintV1(Snapshot s,Command c)
+        {
+            if(havenSaleProfile!=null&&c.Kind==CommandKind.PortionInventory&&c.Target==TestOnlyHavenSaleProfile.TenderLotId)
+                return new NativeCommandConstraintV1("HavenSaleWholeTenderOnly", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 960);
+            return null;
+        }
+        private NativeCommandConstraintV1 SynchronousHandlingConstraintV1(Snapshot s,Command c)
+        {
+            if ((c.Kind == CommandKind.HandleInventory || c.Kind == CommandKind.HandleVessel) && s.WorldTraversals.Length != 0) return new NativeCommandConstraintV1("ConcurrentTraversalHandlingUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1131);
+            if (c.Kind == CommandKind.HandleInventory || c.Kind == CommandKind.HandleVessel) {
+                var searchDue = s.ExplorationSearch?.Pending?.DueAt;
+                if (searchDue.HasValue && searchDue.Value <= s.RuleClock.AddSeconds(1)) return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1134);
+                var hideDue = s.ExplorationHide?.Pending?.DueAt;
+                if (hideDue.HasValue && hideDue.Value <= s.RuleClock.AddSeconds(1)) return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1136);
+                var bufferDeadline = NextConsumeDecayDeadline(s);
+                if (bufferDeadline.HasValue && bufferDeadline.Value <= s.RuleClock.AddSeconds(1)) return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1138);
+                var shortRest = ShortRestBerth.Active(s);
+                if (shortRest != null && shortRest.DueAt <= s.RuleClock.AddSeconds(1)) return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1140);
+                var groundDeadline=NextConsecrationBoundary(s);
+                if(groundDeadline.HasValue&&groundDeadline.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1142);
+                var sealDeadline=NextFerrySealBoundary(s);
+                if(sealDeadline.HasValue&&sealDeadline.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1144);
+                var deadline = NextConditionDeadline(s);
+                if (deadline.HasValue && deadline.Value <= s.RuleClock.AddSeconds(1)) return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1146);
+                var fearDeadline = NextFrightenedRepeatDeadline(s);
+                if (fearDeadline.HasValue && fearDeadline.Value <= s.RuleClock.AddSeconds(1)) return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1148);
+                var periodic = NextPeriodicMarker(s);
+                if(periodic.HasValue&&periodic.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1150);
+                var formula = NextFormulaBoundary(s);
+                if(formula.HasValue&&formula.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1152);
+                var dying=NextDyingMarker(s);if(dying.HasValue&&dying.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1153);
+                var remedy=NextRemedyBoundary(s);if(remedy.HasValue&&remedy.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1154);
+                var repairBoundary=NextRepairBoundary(s);if(repairBoundary.HasValue&&repairBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1155);
+                var manufacturingBoundary=NextManufacturingBoundary(s);if(manufacturingBoundary.HasValue&&manufacturingBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1156);
+                var recipe347Boundary=NextRecipe347Boundary(s);if(recipe347Boundary.HasValue&&recipe347Boundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1157);
+                var miningBoundary=NextMiningBoundary(s);if(miningBoundary.HasValue&&miningBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1158);
+                var appraisalBoundary=NextAppraisalBoundary(s);if(appraisalBoundary.HasValue&&appraisalBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1159);
+                var saleBoundary=NextHavenSaleBoundary(s);if(saleBoundary.HasValue&&saleBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1160);
+                var billBoundary=NextExpeditionBillBoundary(s);if(billBoundary.HasValue&&billBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1161);
+                var planBoundary=NextCharterPlanBoundary(s);if(planBoundary.HasValue&&planBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1162);
+                var attemptBoundary=NextCharterAttemptBoundary(s);if(attemptBoundary.HasValue&&attemptBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1163);
+                var prospectingBoundary=NextProspectingBoundary(s);if(prospectingBoundary.HasValue&&prospectingBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1164);
+                var miningAssayBoundary=NextMiningAssayBoundary(s);if(miningAssayBoundary.HasValue&&miningAssayBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1165);
+                var mineralPreparationBoundary=NextMineralPreparationBoundary(s);if(mineralPreparationBoundary.HasValue&&mineralPreparationBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1166);
+                var cacheExcavationBoundary=NextCacheExcavationBoundary(s);if(cacheExcavationBoundary.HasValue&&cacheExcavationBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1167);
+                var tacticalFeatureBoundary=SoldierTacticalFeatures.NextDeadline(s);
+                if(tacticalFeatureBoundary.HasValue&&tacticalFeatureBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1169);
+                var routeMappingWorkBoundary=NextRouteMappingWorkBoundary(s);
+                if(routeMappingWorkBoundary.HasValue&&routeMappingWorkBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1171);
+                var routeReconnaissanceBoundary=NextRouteReconnaissanceBoundary(s);
+                if(routeReconnaissanceBoundary.HasValue&&routeReconnaissanceBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1173);
+                var restDebtBoundary=NextRestDebtBoundary(s);
+                if(restDebtBoundary.HasValue&&restDebtBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1175);
+                var moraleRestBoundary=NextMoraleRestBoundary(s);
+                if(moraleRestBoundary.HasValue&&moraleRestBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1177);
+                var havenCareBoundary=NextHavenCareBoundary(s);
+                if(havenCareBoundary.HasValue&&havenCareBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1179);
+                var pressureBoundary=NextExpeditionPressureBoundary(s) ?? NextLocalRetreatPressureBoundary(s);
+                if(pressureBoundary.HasValue&&pressureBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1181);
+                var campConstructionBoundary=NextTemporaryCampConstructionBoundary(s);
+                if(campConstructionBoundary.HasValue&&campConstructionBoundary.Value<=s.RuleClock.AddSeconds(1))return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1183);
             }
             return null;
         }

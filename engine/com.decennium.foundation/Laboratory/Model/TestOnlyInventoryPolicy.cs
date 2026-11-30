@@ -114,6 +114,101 @@ namespace Decennium.Foundation.Laboratory
                 return null;
         }
 
+        internal sealed class InventoryHandlingFactsV1
+        {
+            internal InventoryLotRecord Item;
+            internal ResourceLot Lot;
+            internal bool Portion;
+            internal string Location,Custodian;
+            internal InventoryAccess Access;
+        }
+        internal NativeCommandConstraintV1 AssessPhysicalInventoryConstraintV1(Snapshot s,Command c,out InventoryHandlingFactsV1 facts)
+        {
+            facts=null;
+            if(true!=(c.Inventory!=null))return new NativeCommandConstraintV1("UnexpectedInventoryPayload", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 90);
+            if(c.X!=0||c.Y!=0||c.Inventory.Amount==default)return new NativeCommandConstraintV1("InvalidInventoryRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 114);
+            var item=s.InventoryLots.SingleOrDefault(x=>x.LotId==c.Target);
+            if(item==null)return new NativeCommandConstraintV1("UnknownInventoryLot", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 116);
+            var lot=s.Work.Lots.Single(x=>x.Id==item.LotId);
+            bool protectedStock=HarvestPreservationRules.IsProtectedAt(s,item.LotId,s.RuleClock);
+            if(protectedStock&&!(s.SchemaVersion==Snapshot.HarvestPreservationExposureSchema
+                &&HarvestPreservationExposureFixture.ActiveOpeningForPortion(s,c.Actor,item.LotId)!=null))
+                return new NativeCommandConstraintV1("HarvestTreatmentProtectionActive", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 121);
+            if(item.Nutrition==NutritionKind.None) {
+                if(c.Kind==CommandKind.PortionInventory
+                    &&(s.SchemaVersion==Snapshot.HarvestPreservationSchema
+                        ||s.SchemaVersion==Snapshot.HarvestPreservationTreatmentSchema
+                        ||s.SchemaVersion==Snapshot.HarvestPreservationExposureSchema)
+                    &&c.Inventory.Destination==""&&c.Inventory.Handling==HandlingKind.Pickup
+                    &&HarvestPreservationRules.TryProject(s,item.LotId,out _)) {
+                    var massItem=s.PortableEquipment.SingleOrDefault(x=>x.Id==item.LotId
+                        &&x.LinkKind==PortableLinkKind.InventoryLot&&x.LinkedId==item.LotId
+                        &&x.MassBasis==PortableMassBasis.GenericPounds);
+                    if(massItem==null)return new NativeCommandConstraintV1("UnsupportedInventoryProfile", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 132);
+                    if(!PortableEquipmentRules.Accessible(s,c.Actor,massItem))return new NativeCommandConstraintV1("InventoryOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 133);
+                    if(c.Inventory.Amount>s.Work.AvailableAmount(lot.Id))return new NativeCommandConstraintV1("InventoryQuantityUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 134);
+                    facts=new InventoryHandlingFactsV1 {Item=item,Lot=lot,Portion=true,Location=lot.LocationId,Custodian=lot.CustodianId,Access=item.Access};return null;
+                }
+                if(c.Kind!=CommandKind.PortionInventory||s.SchemaVersion<Snapshot.PortableCountedLotSchema
+                    ||c.Inventory.Destination!=""||c.Inventory.Handling!=HandlingKind.Pickup)
+                    return new NativeCommandConstraintV1("UnsupportedInventoryProfile", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 141);
+                var physical=s.PortableEquipment.SingleOrDefault(x=>x.LinkKind==PortableLinkKind.InventoryLot&&x.LinkedId==item.LotId);
+                if(physical==null||physical.MassBasis!=PortableMassBasis.CountedQuantity
+                    ||PortableStorageProfileValidation.Find(s,physical.ProfileId) is not PortableStorageProfileRecord profile
+                    ||profile.QuantityUnitId!=lot.UnitId||!profile.MassPerUnitLb.HasValue
+                    ||!profile.PackedVolumePerUnitCubicFeet.HasValue)
+                    return new NativeCommandConstraintV1("UnsupportedInventoryProfile", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 147);
+                if(!PortableEquipmentRules.Accessible(s,c.Actor,physical))return new NativeCommandConstraintV1("InventoryOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 148);
+                if(c.Inventory.Amount.Denominator!=1)return new NativeCommandConstraintV1("CountedInventoryMustBeWhole", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 149);
+                if(c.Inventory.Amount>s.Work.AvailableAmount(lot.Id))return new NativeCommandConstraintV1("InventoryQuantityUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 150);
+                facts=new InventoryHandlingFactsV1 {Item=item,Lot=lot,Portion=true,Location=lot.LocationId,Custodian=lot.CustodianId,Access=item.Access};return null;
+            }
+            if(!Accessible(s,c.Actor,item,lot))return new NativeCommandConstraintV1("InventoryOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 155);
+            if(c.Inventory.Amount>s.Work.AvailableAmount(lot.Id))return new NativeCommandConstraintV1("InventoryQuantityUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 156);
+            if(c.Kind==CommandKind.PortionInventory) {
+                if(c.Inventory.Destination!=""||c.Inventory.Handling!=HandlingKind.Pickup)return new NativeCommandConstraintV1("InvalidPortionRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 158);
+                facts=new InventoryHandlingFactsV1 {Item=item,Lot=lot,Portion=true,Location=lot.LocationId,Custodian=lot.CustodianId,Access=item.Access};return null;
+            }
+
+            if(OrdinaryInventory.Busy(s,c.Actor))return new NativeCommandConstraintV1("WorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 169);
+            if(item.Nutrition!=NutritionKind.FoodPounds)return new NativeCommandConstraintV1("VesselProcedureNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 170);
+            string location=c.Actor,custodian=c.Actor;InventoryAccess access=InventoryAccess.Ready;
+            switch(c.Inventory.Handling) {
+                case HandlingKind.Pickup:
+                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Ground)return new NativeCommandConstraintV1("InvalidPickup", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 174);break;
+                case HandlingKind.Drop:
+                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Ready||!AtPlot(s.Actors.Single(x=>x.Id==c.Actor)))return new NativeCommandConstraintV1("InvalidDrop", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 176);
+                    location=TestOnlyCropPolicy.PlotId;access=InventoryAccess.Ground;break;
+                case HandlingKind.Stow:
+                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Ready)return new NativeCommandConstraintV1("InvalidStow", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 179);
+                    if(!FitsSuppliedPouch(s,item))return new NativeCommandConstraintV1("ContainerFitNotEstablished", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 180);
+                    access=InventoryAccess.Stowed;break;
+                case HandlingKind.Retrieve:
+                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Stowed)return new NativeCommandConstraintV1("InvalidRetrieval", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 183);break;
+                case HandlingKind.Handover:
+                    var receiver=s.Actors.SingleOrDefault(x=>x.Id==c.Inventory.Destination);
+                    if(item.Access!=InventoryAccess.Ready||receiver==null||receiver.Id==c.Actor
+                        ||!Near(s.Actors.Single(x=>x.Id==c.Actor),receiver))return new NativeCommandConstraintV1("InvalidHandover", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 187);
+                    if(s.WaterFills.Any(j=>j.WorkerId==receiver.Id&&j.Status==WaterFillStatus.Working))return new NativeCommandConstraintV1("RecipientHandsReserved", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 188);
+                    location=receiver.Id;custodian=receiver.Id;break;
+                default:return new NativeCommandConstraintV1("InvalidHandling", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 190);
+            }
+            if(access!=InventoryAccess.Ground) {
+                var burden=CarriedBurden(s,custodian);
+                if(!burden.Pounds.HasValue||!burden.Load.HasValue)return new NativeCommandConstraintV1("CarryingCapacityNotEstablished", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 194);
+                if(!Capacity(s,custodian,lot.LocationId==location?default:c.Inventory.Amount))return new NativeCommandConstraintV1("CarryingCapacityExceeded", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 195);
+            }
+            if(s.InventoryCombat&&(s.InventoryTurnActor!=c.Actor||s.InventoryInteractions>=2))return new NativeCommandConstraintV1("InteractionBudgetUnavailable", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs", 197);
+            facts=new InventoryHandlingFactsV1 {Item=item,Lot=lot,Location=location,Custodian=custodian,Access=access};return null;
+        }
+        internal static void CompletePhysicalInventory(Snapshot s,Command c,InventoryHandlingFactsV1 facts)
+        {
+            NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
+            if(facts.Portion)OrdinaryInventory.Descendant(s,facts.Lot.Id,OrdinaryInventory.Identity(s,"lot"),c.Inventory.Amount,
+                facts.Location,facts.Custodian,facts.Access);
+            else OrdinaryInventory.Handle(s,c,facts.Location,facts.Custodian,facts.Access);
+        }
+
         public string Resolve(Snapshot s,Command c)
         {
             if(c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.InterruptIntake) {
@@ -142,85 +237,11 @@ namespace Decennium.Foundation.Laboratory
                 // Synthetic token chest is not a physical inventory closure or a free ready-storage operation.
                 return crops.Resolve(s,c);
             }
-            if(c.X!=0||c.Y!=0||c.Inventory.Amount==default)return "InvalidInventoryRequest";
-            var item=s.InventoryLots.SingleOrDefault(x=>x.LotId==c.Target);
-            if(item==null)return "UnknownInventoryLot";
-            var lot=s.Work.Lots.Single(x=>x.Id==item.LotId);
-            bool protectedStock=HarvestPreservationRules.IsProtectedAt(s,item.LotId,s.RuleClock);
-            if(protectedStock&&!(s.SchemaVersion==Snapshot.HarvestPreservationExposureSchema
-                &&HarvestPreservationExposureFixture.ActiveOpeningForPortion(s,c.Actor,item.LotId)!=null))
-                return "HarvestTreatmentProtectionActive";
-            if(item.Nutrition==NutritionKind.None) {
-                if(c.Kind==CommandKind.PortionInventory
-                    &&(s.SchemaVersion==Snapshot.HarvestPreservationSchema
-                        ||s.SchemaVersion==Snapshot.HarvestPreservationTreatmentSchema
-                        ||s.SchemaVersion==Snapshot.HarvestPreservationExposureSchema)
-                    &&c.Inventory.Destination==""&&c.Inventory.Handling==HandlingKind.Pickup
-                    &&HarvestPreservationRules.TryProject(s,item.LotId,out _)) {
-                    var massItem=s.PortableEquipment.SingleOrDefault(x=>x.Id==item.LotId
-                        &&x.LinkKind==PortableLinkKind.InventoryLot&&x.LinkedId==item.LotId
-                        &&x.MassBasis==PortableMassBasis.GenericPounds);
-                    if(massItem==null)return "UnsupportedInventoryProfile";
-                    if(!PortableEquipmentRules.Accessible(s,c.Actor,massItem))return "InventoryOutOfReach";
-                    if(c.Inventory.Amount>s.Work.AvailableAmount(lot.Id))return "InventoryQuantityUnavailable";
-                    OrdinaryInventory.Descendant(s,lot.Id,OrdinaryInventory.Identity(s,"lot"),c.Inventory.Amount,
-                        lot.LocationId,lot.CustodianId,item.Access);
-                    return null;
-                }
-                if(c.Kind!=CommandKind.PortionInventory||s.SchemaVersion<Snapshot.PortableCountedLotSchema
-                    ||c.Inventory.Destination!=""||c.Inventory.Handling!=HandlingKind.Pickup)
-                    return "UnsupportedInventoryProfile";
-                var physical=s.PortableEquipment.SingleOrDefault(x=>x.LinkKind==PortableLinkKind.InventoryLot&&x.LinkedId==item.LotId);
-                if(physical==null||physical.MassBasis!=PortableMassBasis.CountedQuantity
-                    ||PortableStorageProfileValidation.Find(s,physical.ProfileId) is not PortableStorageProfileRecord profile
-                    ||profile.QuantityUnitId!=lot.UnitId||!profile.MassPerUnitLb.HasValue
-                    ||!profile.PackedVolumePerUnitCubicFeet.HasValue)
-                    return "UnsupportedInventoryProfile";
-                if(!PortableEquipmentRules.Accessible(s,c.Actor,physical))return "InventoryOutOfReach";
-                if(c.Inventory.Amount.Denominator!=1)return "CountedInventoryMustBeWhole";
-                if(c.Inventory.Amount>s.Work.AvailableAmount(lot.Id))return "InventoryQuantityUnavailable";
-                OrdinaryInventory.Descendant(s,lot.Id,OrdinaryInventory.Identity(s,"lot"),c.Inventory.Amount,
-                    lot.LocationId,lot.CustodianId,item.Access);
-                return null;
-            }
-            if(!Accessible(s,c.Actor,item,lot))return "InventoryOutOfReach";
-            if(c.Inventory.Amount>s.Work.AvailableAmount(lot.Id))return "InventoryQuantityUnavailable";
-            if(c.Kind==CommandKind.PortionInventory) {
-                if(c.Inventory.Destination!=""||c.Inventory.Handling!=HandlingKind.Pickup)return "InvalidPortionRequest";
-                OrdinaryInventory.Descendant(s,lot.Id,OrdinaryInventory.Identity(s,"lot"),c.Inventory.Amount,lot.LocationId,lot.CustodianId,item.Access);return null;
-            }
-
-            if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
-            if(item.Nutrition!=NutritionKind.FoodPounds)return "VesselProcedureNotImplemented";
-            string location=c.Actor,custodian=c.Actor;InventoryAccess access=InventoryAccess.Ready;
-            switch(c.Inventory.Handling) {
-                case HandlingKind.Pickup:
-                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Ground)return "InvalidPickup";break;
-                case HandlingKind.Drop:
-                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Ready||!AtPlot(s.Actors.Single(x=>x.Id==c.Actor)))return "InvalidDrop";
-                    location=TestOnlyCropPolicy.PlotId;access=InventoryAccess.Ground;break;
-                case HandlingKind.Stow:
-                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Ready)return "InvalidStow";
-                    if(!FitsSuppliedPouch(s,item))return "ContainerFitNotEstablished";
-                    access=InventoryAccess.Stowed;break;
-                case HandlingKind.Retrieve:
-                    if(c.Inventory.Destination!=""||item.Access!=InventoryAccess.Stowed)return "InvalidRetrieval";break;
-                case HandlingKind.Handover:
-                    var receiver=s.Actors.SingleOrDefault(x=>x.Id==c.Inventory.Destination);
-                    if(item.Access!=InventoryAccess.Ready||receiver==null||receiver.Id==c.Actor
-                        ||!Near(s.Actors.Single(x=>x.Id==c.Actor),receiver))return "InvalidHandover";
-                    if(s.WaterFills.Any(j=>j.WorkerId==receiver.Id&&j.Status==WaterFillStatus.Working))return "RecipientHandsReserved";
-                    location=receiver.Id;custodian=receiver.Id;break;
-                default:return "InvalidHandling";
-            }
-            if(access!=InventoryAccess.Ground) {
-                var burden=CarriedBurden(s,custodian);
-                if(!burden.Pounds.HasValue||!burden.Load.HasValue)return "CarryingCapacityNotEstablished";
-                if(!Capacity(s,custodian,lot.LocationId==location?default:c.Inventory.Amount))return "CarryingCapacityExceeded";
-            }
-            if(s.InventoryCombat&&(s.InventoryTurnActor!=c.Actor||s.InventoryInteractions>=2))return "InteractionBudgetUnavailable";
-            OrdinaryInventory.Handle(s,c,location,custodian,access);return null;
+            var physicalFailure=AssessPhysicalInventoryConstraintV1(s,c,out var physicalFacts);
+            if(physicalFailure!=null)return physicalFailure.NativeCode;
+            CompletePhysicalInventory(s,c,physicalFacts);return null;
         }
+
         public string ValidateState(Snapshot s)=>ValidateInventoryState(s,false);
         internal string ValidateInventoryState(Snapshot s,bool filling,bool movable=false,bool encounter=false,bool actorLife=false,bool ordinaryAttack=false,bool posture=false,bool tactical=false,bool conditions=false)
         {

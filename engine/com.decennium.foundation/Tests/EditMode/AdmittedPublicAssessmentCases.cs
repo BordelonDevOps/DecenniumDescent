@@ -12,6 +12,56 @@ namespace Decennium.Foundation.Tests
     {
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_public_inventory_portions_preserve_quantity_restore_and_retry",()=> {
+                var session=NewWorkControlExpedition();const string actor=ConnectedExpeditionSession.Hero;
+                Snapshot State()=>CastingSimulation(session).Capture();
+                Command Portion(string id,string target,RuleQuantity amount)=>new Command(id,actor,State().Revision,
+                    CommandKind.PortionInventory,target,inventory:new InventoryRequest(amount));
+                void Commit(ConnectedExpeditionSession target,Command command) {
+                    var simulation=CastingSimulation(target);var before=Bytes(simulation);var state=simulation.Capture();
+                    for(int i=0;i<2;i++) {
+                        var read=target.AssessCommandV1(ExpeditionSeat.Player,command,state.Revision);
+                        Require(read.Admissible && read.InitialEligibility==true && read.CommitFeasibility==null
+                            && before.SequenceEqual(Bytes(simulation)),"Portion assessment failed for "+command.Id+": "+read.Disposition+"/"+read.Diagnostic?.Code);
+                    }
+                    Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed
+                        && simulation.Capture().RuleClock==state.RuleClock,"Portioning failed or charged time.");
+                }
+                var food=Portion("public-food-portion",PortableKitFixture.Rations,new RuleQuantity(1,3));
+                var originalFood=State().Work.Lots.Single(x=>x.Id==PortableKitFixture.Rations).Amount;
+                Commit(session,food);
+                var child=State().InventoryLots.Single(x=>x.ParentId==PortableKitFixture.Rations);
+                Require(child.OwnerId==actor && child.CreatedAmount==new RuleQuantity(1,3)
+                    && State().Work.Lots.Single(x=>x.Id==PortableKitFixture.Rations).Amount==originalFood-new RuleQuantity(1,3),
+                    "Food portion changed title or failed exact conservation.");
+                var enclosedWater=Portion("public-enclosed-water",PortableKitFixture.Water,new RuleQuantity(1,2));
+                AssertNativeInventoryDenialV1(CastingSimulation(session),enclosedWater,"InventoryOutOfReach");
+                var retrieve=new Command("public-water-ready",actor,State().Revision,CommandKind.HandlePortableEquipment,
+                    PortableKitFixture.Skin,inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve));
+                var beforeRetrieval=State().RuleClock;
+                Require(session.AssessCommandV1(ExpeditionSeat.Player,retrieve,State().Revision).Admissible
+                    && session.Submit(ExpeditionSeat.Player,retrieve).Response==ExpeditionResponse.Committed
+                    && State().RuleClock==beforeRetrieval.AddSeconds(1),"Water preparation did not retrieve the actual skin at its paid cost.");
+                string path=Path.Combine(directory,"public-inventory-portioned.ddsave");session.Save(path);
+                var restored=NewWorkControlExpedition();restored.Restore(path);
+                var water=Portion("public-water-portion",PortableKitFixture.Water,new RuleQuantity(1,2));
+                var originalWater=State().Work.Lots.Single(x=>x.Id==PortableKitFixture.Water);
+                Commit(session,water);Commit(restored,water);
+                var liquid=State().InventoryLots.Single(x=>x.ParentId==PortableKitFixture.Water);
+                Require(State().Work.Lots.Single(x=>x.Id==liquid.LotId).LocationId==originalWater.LocationId
+                    && State().Work.Lots.Single(x=>x.Id==PortableKitFixture.Water).Amount==originalWater.Amount-new RuleQuantity(1,2)
+                    && Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),
+                    "Water portion moved its vessel, lost quantity or diverged after restore.");
+                var before=Bytes(CastingSimulation(session));
+                Require(session.AssessCommandV1(ExpeditionSeat.Player,food,State().Revision).Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted
+                    && session.Submit(ExpeditionSeat.Player,food).Response==ExpeditionResponse.Duplicate
+                    && before.SequenceEqual(Bytes(CastingSimulation(session))),"Portion retry duplicated a descendant.");
+                var excessive=Portion("public-excessive-portion",PortableKitFixture.Rations,new RuleQuantity(100));
+                Require(!session.AssessCommandV1(ExpeditionSeat.Player,excessive,State().Revision).Admissible
+                    && session.Submit(ExpeditionSeat.Player,excessive).Response!=ExpeditionResponse.Committed
+                    && before.SequenceEqual(Bytes(CastingSimulation(session))),"Unavailable portion mutated stock.");
+            });
+
             cases.Add("int05_public_portable_access_custody_restore_and_retry",()=> {
                 var session=NewWorkControlExpedition();
                 Snapshot State()=>CastingSimulation(session).Capture();
