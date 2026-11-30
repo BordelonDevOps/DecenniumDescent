@@ -1,0 +1,454 @@
+{
+  "review": "INT05 trusted defender assessment independent static review",
+  "reviewer": "audit_management",
+  "createdUtc": "2026-11-30T19:44:41.196215+00:00",
+  "baseline": "8a292ec967de393877fc775320c77d86b5c7c4b8",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "changedRuntime": [
+      "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedLaterDefenderDecision.cs",
+      "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs"
+    ],
+    "changedTests": [
+      "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "engine/com.decennium.foundation/Tests/EditMode/FrightenedLifecycleCases.cs",
+      "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs"
+    ],
+    "staticOnly": true,
+    "runtimeEdits": false,
+    "testsExecutedByReviewer": false,
+    "compilationExecutedByReviewer": false,
+    "moduleAcceptanceClaimed": false,
+    "automaticKinds": [
+      "SelectCombatStance",
+      "AttackClub",
+      "TacticalStep",
+      "EndRegularTurn",
+      "RespondOpportunityAttack"
+    ],
+    "explicitKinds": [
+      "UseIntimidatingPresence",
+      "RespondSanctuary"
+    ],
+    "excluded": "No new manual dispatch, Ferry endpoint, Ready, rich result implementation, final module qualification, successor, or Unity."
+  },
+  "result": "No unresolved concrete static defect in the corrected pinned candidate. Exact native preflight/context ordering and legacy execution routing are preserved; the accepted missing Presence denial binding is restored as a protected fallback.",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "DEFENDER-MISSING-ACCEPTED-DIAGNOSTIC-01",
+      "foundBy": "Independent static review; parent focused run independently reproduced",
+      "initialFinding": "SharedFrightened.cs original52 ActionAlreadySpent lacked an exact runtime diagnostic binding. A genuine fresh spent Presence request produced ProjectionUnavailable instead of the accepted protected fallback, causing the newly added expected-Unavailable test to fail.",
+      "decision": "Retain the test and add only this exact-origin RequestUnavailable binding. Initial reviewer test-correction suggestion was superseded after inspection of the accepted effective contract.",
+      "contract": "DIAGNOSTIC_ORIGIN_INDEX.json /origins/413 -> PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json /rows/115. The own-actor/exact-public-ledger detail predicate permits AllowanceUnavailable; its explicit otherwise branch is RequestUnavailable with no stage. No override in PUBLIC_DENIAL_PHYSICAL_TACTICAL_CORRECTIONS.json applies. Actual HC09 accepts the effective packet despite frozen proposal/approved:false labels.",
+      "limit": "The narrow protected fallback does not implement or waive required independent authorized ledger/rich-result disclosures.",
+      "resolutionVerified": "Only exact path/line/token binding added; original native guard, endpoint and test behavior otherwise unchanged.",
+      "interruptedEvidence": "engine/artifacts/admitted-command-surface/defender-assessment/interruption.json"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "Core-full-assessment-inlined-preflight-equivalence",
+      "matched": true,
+      "baselineNormalizedSha256": "f192774935bad5d806082c1e47f461e93a7fe34bd1eee66b41ff4b3a1e544028",
+      "currentNormalizedSha256": "f192774935bad5d806082c1e47f461e93a7fe34bd1eee66b41ff4b3a1e544028"
+    },
+    {
+      "id": "Core-extracted-preflight-guards-receipts-order",
+      "matched": true,
+      "baselineNormalizedSha256": "ce89eed4450e41b294b5e41cf6d2498ebc93a5036b4ddd8eb005a6be9bda761c",
+      "currentNormalizedSha256": "ce89eed4450e41b294b5e41cf6d2498ebc93a5036b4ddd8eb005a6be9bda761c"
+    },
+    {
+      "id": "existing-owning-read-bridge-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "af013224943a0c7073cd0d670d7209de595307721fb24b338277765b1b53b3e8",
+      "currentNormalizedSha256": "af013224943a0c7073cd0d670d7209de595307721fb24b338277765b1b53b3e8"
+    },
+    {
+      "id": "exact-defender-context-predicate",
+      "matched": true,
+      "baselineNormalizedSha256": "975eac2f412e20d858fe7484d8a24442a2922de6484d5fdf4e4542be728ade82",
+      "currentNormalizedSha256": "975eac2f412e20d858fe7484d8a24442a2922de6484d5fdf4e4542be728ade82"
+    },
+    {
+      "id": "legacy-admission-effect-dispatch-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "198cf1d9557089f3bb063652d024db64efffb7ec8e4f5e7e05d2fde8ba7cbbef",
+      "currentNormalizedSha256": "198cf1d9557089f3bb063652d024db64efffb7ec8e4f5e7e05d2fde8ba7cbbef"
+    },
+    {
+      "id": "UsesLaterDefenderController-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "be7e513255b8a2d5a8783507e0a947f9d2e2efe3a20ac39447661b6501d4be5d",
+      "currentNormalizedSha256": "be7e513255b8a2d5a8783507e0a947f9d2e2efe3a20ac39447661b6501d4be5d"
+    },
+    {
+      "id": "AssessSessionCommandV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "a2a3d287c7db6d0ecc1ccc52b30c490d40f87603c656341d09c4ab13bd011933",
+      "currentNormalizedSha256": "a2a3d287c7db6d0ecc1ccc52b30c490d40f87603c656341d09c4ab13bd011933"
+    },
+    {
+      "id": "AssessCommandV1-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e",
+      "currentNormalizedSha256": "896eea7916c2af84516464a0c0a10508c115ad5df5b9576809ee5a6425886b0e"
+    },
+    {
+      "id": "SubmitDefenderIntimidatingPresence-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "05d175f772768a16ea81dc8771679ecef7239d6da372b5f572283bce13482951",
+      "currentNormalizedSha256": "05d175f772768a16ea81dc8771679ecef7239d6da372b5f572283bce13482951"
+    },
+    {
+      "id": "SubmitDefenderSanctuary-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "d3c1b522817befcbfb4f3ce52cfcc5fa432dce115db9596bb09b0a4311a18f30",
+      "currentNormalizedSha256": "d3c1b522817befcbfb4f3ce52cfcc5fa432dce115db9596bb09b0a4311a18f30"
+    },
+    {
+      "id": "HasGrant-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "67e92fc37349666c473cb56a523023b0391b6eebd333da5576f3fa59058b5603",
+      "currentNormalizedSha256": "67e92fc37349666c473cb56a523023b0391b6eebd333da5576f3fa59058b5603"
+    },
+    {
+      "id": "DefenderAuthority-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "d7532bf4f7ee8e12667ced1f52daad5699ecee10be79068aad0f5f233c7816de",
+      "currentNormalizedSha256": "d7532bf4f7ee8e12667ced1f52daad5699ecee10be79068aad0f5f233c7816de"
+    },
+    {
+      "id": "Dispatch-unchanged",
+      "matched": true,
+      "baselineNormalizedSha256": "9a65683a417e85fa6a183d56052891e2461ae154a1e0d516c6909c28c72dc3d1",
+      "currentNormalizedSha256": "9a65683a417e85fa6a183d56052891e2461ae154a1e0d516c6909c28c72dc3d1"
+    },
+    {
+      "id": "only-correction-is-exact-accepted-Presence52-binding",
+      "matched": true,
+      "baselineNormalizedSha256": "afc9b45032ea3356d901d8459cab7b8d293f05bb0dda46ee91662ed3a3d3b0a6",
+      "currentNormalizedSha256": "afc9b45032ea3356d901d8459cab7b8d293f05bb0dda46ee91662ed3a3d3b0a6"
+    }
+  ],
+  "originVerification": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterDefenderDecision.cs",
+      "line": 26,
+      "nativeToken": "DefenderAdmissionUnavailable",
+      "originalStatement": "return \"DefenderAdmissionUnavailable\";",
+      "originalFileSha256": "e49a8d0fc947c665096a4547317cc2ae109bc0d1f65c933d344519f2288d5ca5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "line": 52,
+      "nativeToken": "ActionAlreadySpent",
+      "originalStatement": "if (Interval(state, command.Actor).ActionSpent) return \"ActionAlreadySpent\";",
+      "originalFileSha256": "a3cb8ddd47e7deaa07370b4cde0135107d6586ece5f9b25fab7b063fc413b4f0"
+    }
+  ],
+  "routingReview": [
+    {
+      "id": "DEFENDER-HOST-SCOPE",
+      "finding": "Grant requires actual defender principal, actor and inventory control through existing HasGrant, then exact defender actor. Five automatic kinds retain native SupportsAdmission before Core. Explicit Presence/Sanctuary retain their selected-profile gates and supplied grants. No broader native nine-kind support set or Ferry admission alternative is promoted into the public route."
+    },
+    {
+      "id": "DEFENDER-EXPLICIT-ORDER",
+      "finding": "Existing host ValidHostPayload -> observation fence -> principal-scoped receipt lookup -> fresh expected revision -> explicit current target -> Core order is preserved. Prior receipt bypasses fresh target availability, but current grant and request authority still apply."
+    },
+    {
+      "id": "DEFENDER-AUTOMATIC-ORDER",
+      "finding": "After host support, canonical DefenderAuthority is used. Shared Core shape/authority precedes observation fence, original receipt/conflict/revision/actor/capacity checks and exact retry. Fresh context follows successful Core preflight. AlreadyCommitted returns before current defender context, preserving retries after encounter/context change."
+    },
+    {
+      "id": "CORE-AVAILABLE-BOUNDARY",
+      "finding": "Internal Core-only Available has null initial eligibility and null commit feasibility; it is only a proceed signal and is never returned as the public fresh successful assessment. Host callback then performs exact current context and owning policy assessment. Existing full native assessment reconstructs to its prior guard sequence exactly."
+    },
+    {
+      "id": "DEFENDER-CONTEXT",
+      "finding": "New leaf preserves original SharedLaterDefenderDecision26 complete short-circuit predicate including the Ferry alternative. SupportsAdmission is separate. Legacy AssessAdmission still invokes its original ResolveCore only after the shared guard; the new read never invokes that legacy resolver."
+    }
+  ],
+  "purityReview": [
+    "Core hook uses owner-entry guard and NativeReadInspection, existing pure authority/shape/receipt selectors, and immutable result construction. No state write, Plan, Resolve, Execute, Advance, reservation, RNG, save validation, replay, or condition reconstruction was introduced.",
+    "TryReadCurrentV1 is unchanged, captures owned current snapshot/context, prevents retained-delegate use and checks scope/context integrity. Fresh native assessment runs inside its existing strict condition scope; context guard itself uses only current profile, retained encounter selectors and roster membership.",
+    "UsesLaterDefenderController, WorldTiming.IsLaterActive and FerryWraithProfile.Active are pure current selectors; native IsDefenderAdmissionCommand ordering remains unchanged.",
+    "All calls remain inside the session gate. Separate Core and owned-policy reads observe the same serialized session state. Actual native execution and controller Plan/Dispatch are unchanged; tests may use Plan solely to obtain real requests outside the assessment."
+  ],
+  "privacyReview": [
+    "Exact original26 context refusal maps to RequestUnavailable as actually agreed by GPT; no roster/context/cause details, stage, initial eligibility or feasibility escape. GPT review covered only this source-origin allocation, not endpoint acceptance.",
+    "Detailed diagnostic release uses only the existing exact Core request/authority/receipt whitelist, additionally constrained to the Simulation.cs origin path. A defender grant does not confer party inventory, target or pending-choice observation.",
+    "Known other exact origins use protected RequestUnavailable. Unknown origins remain ProjectionUnavailable and remain qualification defects, rather than invented gameplay reasons. The corrected Presence52 origin is explicitly accepted, not a token-wide fallback.",
+    "ExpeditionDiagnosticV1 removes stage for RequestUnavailable; ExpeditionAssessmentV1 removes both eligibility values. No additional detail facts or hidden counts are returned.",
+    "Explicit fresh target refusal reveals only the existing host route result. Exact retry receipt lookup is scoped to the effective principal and is reached only after present grant/request controls."
+  ],
+  "testsInspected": [
+    {
+      "name": "int05_defender_assessment_automatic_restore_authority_and_retry",
+      "scope": "Real casting expedition and native controller planning/dispatch; repeated pure reads and bytes; canonical wider grant, seat non-authority, malformed/support/observation/revision/context ordering; owned Core-only null eligibility; same-ID conflict; revoked retry; save/restore continuation; completed exact retries. Parent-reported actual delivered kinds are EndRegularTurn, SelectCombatStance and UseIntimidatingPresence. This does not prove all five automatic kinds executed."
+    },
+    {
+      "name": "tac05_frightened_connected_activation_restore_and_recharge",
+      "scope": "Existing genuine repeated recharged Presence route adds public before-use, exact-retry and fresh spent-action protected refusal checks. Original native assertion establishes ActionAlreadySpent. The raw missing-binding failure is retained."
+    },
+    {
+      "name": "tac08_genuine_sanctuary_pending_retarget_forgo_and_restore",
+      "scope": "Existing genuine pending Sanctuary uses explicit session submissions for retarget and restored forgo, adds repeated reads and prior-receipt retry after pending choice disappears. Prior save/action/attack assertions are retained."
+    }
+  ],
+  "executionEvidence": {
+    "reviewerExecuted": false,
+    "parentReports": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/defender-assessment/run-20261130T192548474Z-4a565e45/results.json",
+        "statusFromReport": "PASS",
+        "passed": 1,
+        "failed": 0,
+        "testsDiscovered": 1,
+        "actualExitFromParent": 0,
+        "binding": "Original candidate before the one-row correction; not transferred as a corrected-build pass."
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/defender-assessment/focused/results.json",
+        "rawStatus": "RUNNING",
+        "actualExitFromParent": 1,
+        "completedPass": 1,
+        "completedFail": 1,
+        "interruptedCase": "tac10_later_defender_connected_decisions_restore_and_continue",
+        "notStartedCount": 6,
+        "status": "INTERRUPTED_WITH_RETAINED_FAILURE",
+        "detail": "Parent terminated the verified single runner after disproportionate broad campaign runtime. No completed focused regression or TAC10 pass is claimed. interruption.json records the full names and stated reason."
+      },
+      {
+        "status": "CORRECTED_CANDIDATE_RUNNING_AT_REVIEW",
+        "detail": "Parent reports corrected compilation/new case and bounded eight-case selection in progress. No outcome is claimed by this review; authoritative subsequent parent reports carry exact final source and binary identities."
+      }
+    ]
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs",
+      "sha256": "09987306ee91645d07665f164aa849669f462a7508ee786b53f6aca20a90b8a9",
+      "bytes": 99718
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "50cba64bd8829c62284eb03c364d8dd034ea1446951d1853a9a9dd21d29103e0",
+      "bytes": 22273
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterDefenderDecision.cs",
+      "sha256": "ebf1255696ddf4d2b3dd266fc329ffad893d6e8f57062c8dfe4f028f98cf0c9f",
+      "bytes": 9464
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "bytes": 2653
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab",
+      "bytes": 9674
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "abb0d20190d4d97a6fa3481e1b6ee47f9ba1d351eed13e8699d120aa063cb4af",
+      "bytes": 108953
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/FrightenedLifecycleCases.cs",
+      "sha256": "bbd083c5e64d9165a8997183d293eeeb5c10ff9455a5bd655ec1c04a8e7dd17d",
+      "bytes": 50719
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "155acb2fca7b491bd76903fe81827812ecc08fe8715a44fb1d2110a1587d9a59",
+      "bytes": 153458
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs",
+      "sha256": "b5d6a4f57a8d1d3b459c668486829f23c6e557a8a88051f1d37b5829c1d32d64",
+      "bytes": 16217
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "sha256": "e32bdc4005506ae24d8b79a83ae1c6e328a1a1966b3f8c80acb42dec6239c13f",
+      "bytes": 18948
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "733edce457dfe9d009994c5b8de42ef90c9c269726eefa7205b05305fd4157d1",
+      "bytes": 3655
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",
+      "sha256": "905bec6dee7992d6023104e56bdb01cca34fd3e371026235e10acbf0beae838e",
+      "bytes": 18084
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "56192ec66f2f5daf5ac6412d8e4e92bcecb700f83af2691a70fcd434930f9783",
+      "bytes": 133497
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "35cafa69abe2c2bf249c796ac0ae8f683007688eca0540ad27673f4676345832",
+      "bytes": 138302
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/LaterEncounterRecords.cs",
+      "sha256": "490ccaf034a83c773751f5490dc8e3570a1ff7e479320173ce4734888a7701cc",
+      "bytes": 18977
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FerryWraithRecords.cs",
+      "sha256": "69f8d76956cff08a57fd55494bb6c9c8df921a7753568bf7fc988db62dda64c5",
+      "bytes": 25749
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/GPT_HC_ACCEPTANCE_REVIEW_09.json",
+      "sha256": "3f997117342e37ad2b6ce5aa12a359f1219c6855feac01b1ea8dc6f05a292b5a",
+      "bytes": 13337
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab",
+      "bytes": 1457470
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json",
+      "sha256": "47b524c098f7ce38b25f6b8d3db0d96b84369181491cf25fdc2ff6842232400b",
+      "bytes": 461487
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_CORRECTIONS.json",
+      "sha256": "e46bc67f705c3efb06fd68fd79129a706d3d2ac4d4aef99c569dc00604eedf46",
+      "bytes": 4193
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-assessment/gpt-source-resolution.json",
+      "sha256": "3b3c54b9994ad64f6c4ac173a0f5d08a7150fd8cacc068f973c5063a3f256df8",
+      "bytes": 1243
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557",
+      "bytes": 9800
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f",
+      "bytes": 41454
+    }
+  ],
+  "limits": [
+    "Static review, not dynamic proof. Parent-owned test records retain their exact source/binary identity; earlier passes are not transferred to corrected builds.",
+    "CommitFeasibility remains null for successful endpoint reads except already implemented downstream specific native constraints; this endpoint adds no general feasibility guarantee.",
+    "Complete diagnostic coverage, rich per-field disclosure, all-path qualification and final INT05 acceptance remain open. No engine/Unity/production readiness is claimed.",
+    "The interrupted original TAC10 campaign is neither a gameplay defect diagnosis nor a regression pass. Complete predecessor qualification remains required; no interruption waiver is inferred."
+  ],
+  "previousBuildBindingCheck": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs",
+      "originalBuildSha256": "a1bd9130a6cb5d8a8c4fcd2842817ae4479a7793b8d6dda4927047bc7165242d",
+      "currentSha256": "09987306ee91645d07665f164aa849669f462a7508ee786b53f6aca20a90b8a9",
+      "matched": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "originalBuildSha256": "50cba64bd8829c62284eb03c364d8dd034ea1446951d1853a9a9dd21d29103e0",
+      "currentSha256": "50cba64bd8829c62284eb03c364d8dd034ea1446951d1853a9a9dd21d29103e0",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterDefenderDecision.cs",
+      "originalBuildSha256": "ebf1255696ddf4d2b3dd266fc329ffad893d6e8f57062c8dfe4f028f98cf0c9f",
+      "currentSha256": "ebf1255696ddf4d2b3dd266fc329ffad893d6e8f57062c8dfe4f028f98cf0c9f",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "originalBuildSha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "currentSha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "originalBuildSha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab",
+      "currentSha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "originalBuildSha256": "abb0d20190d4d97a6fa3481e1b6ee47f9ba1d351eed13e8699d120aa063cb4af",
+      "currentSha256": "abb0d20190d4d97a6fa3481e1b6ee47f9ba1d351eed13e8699d120aa063cb4af",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/FrightenedLifecycleCases.cs",
+      "originalBuildSha256": "bbd083c5e64d9165a8997183d293eeeb5c10ff9455a5bd655ec1c04a8e7dd17d",
+      "currentSha256": "bbd083c5e64d9165a8997183d293eeeb5c10ff9455a5bd655ec1c04a8e7dd17d",
+      "matched": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "originalBuildSha256": "155acb2fca7b491bd76903fe81827812ecc08fe8715a44fb1d2110a1587d9a59",
+      "currentSha256": "155acb2fca7b491bd76903fe81827812ecc08fe8715a44fb1d2110a1587d9a59",
+      "matched": true
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-assessment/run-20261130T192548474Z-4a565e45/results.json",
+      "sha256": "2627aedf594345f64820d1c1083b87f3d0ba797f6ccf99dd69e4206727d2a653",
+      "bytes": 94256
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-assessment/focused/results.json",
+      "sha256": "d4077c28d4348bb48c8e9648b39090ffa19091b93156251f65840403b2a8c669",
+      "bytes": 96415
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-assessment/interruption.json",
+      "sha256": "b40b1b0b7807b769a72f5ef89a934a4c35e9f2fee5e63611d90ad790ba4cb9de",
+      "bytes": 1974
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-assessment/correction.json",
+      "sha256": "4bb00296c69f291a3ed0c5a95f10942294ffc210ae0849a8e43f1a401897bcf2",
+      "bytes": 966
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-assessment/failed-bindings.cs.txt",
+      "sha256": "a1bd9130a6cb5d8a8c4fcd2842817ae4479a7793b8d6dda4927047bc7165242d",
+      "bytes": 99553
+    }
+  ]
+}

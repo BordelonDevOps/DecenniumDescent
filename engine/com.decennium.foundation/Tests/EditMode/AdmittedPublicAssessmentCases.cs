@@ -19,8 +19,84 @@ namespace Decennium.Foundation.Tests
                     && before.SequenceEqual(Bytes(simulation)),"Interaction read failed or changed state: "+command.Id+"/"+result.Diagnostic?.Code);
             }
         }
+        private static void AssertPublicDefenderReadV1(ConnectedExpeditionSession session,Command command,
+            ExpeditionAssessmentDispositionV1 disposition=ExpeditionAssessmentDispositionV1.Available)
+        {
+            var simulation=CastingSimulation(session);var before=Bytes(simulation);
+            for(int i=0;i<2;i++) {
+                var result=session.AssessDefenderCommandV1(LaterDefenderController.DefenderAuthority(),command,
+                    simulation.Capture().Revision);
+                Require(result.Disposition==disposition && result.CommitFeasibility==null
+                    &&result.InitialEligibility==(disposition==ExpeditionAssessmentDispositionV1.Available?(bool?)true:null)
+                    &&before.SequenceEqual(Bytes(simulation)),"Defender read failed or changed state: "+command.Id+"/"+result.Disposition+"/"+result.Diagnostic?.Code);
+                if(disposition==ExpeditionAssessmentDispositionV1.Unavailable)
+                    Require(result.Diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&result.Diagnostic.Stage==null,
+                        "Protected defender failure disclosed its cause or enforcement stage.");
+            }
+        }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_defender_assessment_automatic_restore_authority_and_retry",()=> {
+                const string actor=TestOnlySharedWorldPolicy.LaterDefenderId,hero=ConnectedExpeditionSession.Hero;
+                var grant=LaterDefenderController.DefenderAuthority();var genesis=NewCastingExpedition();
+                var guard=new Command("defender-before-encounter",actor,0,CommandKind.SelectCombatStance,
+                    combat:new CombatRequest("not-entered",stance:(int)CombatStance.Guarded));
+                AssertPublicDefenderReadV1(genesis,guard,ExpeditionAssessmentDispositionV1.Unavailable);
+                var zero=Bytes(CastingSimulation(genesis));
+                Require(genesis.AssessDefenderCommandV1(null,guard,99).Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized
+                    &&genesis.AssessDefenderCommandV1(new Authority(grant.Principal,new[]{actor}),guard,99).Disposition
+                        ==ExpeditionAssessmentDispositionV1.NotAuthorized,
+                    "Defender current grant must precede observation and context.");
+                Require(genesis.AssessDefenderCommandV1(grant,new Command("defender-wrong-kind",actor,0,CommandKind.AdvanceClock,x:1,y:1),99)
+                    .Diagnostic?.Code==ExpeditionConstraintCodeV1.OperationNotSelected,"Unselected defender kind reached Core or observation.");
+                Require(genesis.AssessDefenderCommandV1(grant,new Command("defender-missing-combat",actor,0,CommandKind.SelectCombatStance),99)
+                    .Diagnostic?.Code==ExpeditionConstraintCodeV1.InvalidRequest,"Automatic Core shape no longer precedes observation.");
+                Require(genesis.AssessDefenderCommandV1(grant,guard,99).Disposition==ExpeditionAssessmentDispositionV1.StaleObservation
+                    &&genesis.AssessDefenderCommandV1(grant,new Command("defender-stale",actor,99,guard.Kind,combat:guard.Combat),0)
+                        .Diagnostic?.Code==ExpeditionConstraintCodeV1.CommandRevisionStale,
+                    "Defender fences were replaced by fresh context denial.");
+                Require(zero.SequenceEqual(Bytes(CastingSimulation(genesis))),"Defender admission probes changed genesis.");
+                var session=CastingFirstOwnTurn();
+                ClericEnd(session,ClericRpProfile.Actor);ClericGuard(session,hero);ClericEnd(session,hero);
+                string path=Path.Combine(directory,"int05-defender-before-automatic.ddsave");session.Save(path);
+                var restored=NewCastingExpedition();restored.Restore(path);
+                var kinds=new HashSet<CommandKind>();int delivered=0;Command last=null;
+                for(int step=0;step<12&&session.View(ExpeditionSeat.Player).NextSeat==ExpeditionTurnSeat.AutomaticDefender;step++) {
+                    var sim=CastingSimulation(session);var before=sim.Capture();var bytes=Bytes(sim);
+                    // Test setup may plan the existing controller; the read API cannot.
+                    var planned=new LaterDefenderController(sim,ClericPolicy(session)).Plan(grant).Primary;
+                    Require(planned!=null,"Actual automatic slot had no candidate.");
+                    AssertPublicDefenderReadV1(session,planned);AssertPublicDefenderReadV1(restored,planned);
+                    var core=(NativeCommandAssessmentV1)typeof(Simulation).GetMethod("AssessHostPreflightV1",BindingFlags.Instance|BindingFlags.NonPublic)
+                        .Invoke(sim,new object[]{grant,planned,before.Revision});
+                    Require(core.Status==NativeAssessmentStatusV1.Available&&core.InitialEligibility==null&&core.CommitFeasibility==null
+                        &&core.ProhibitedCallAttempts.All(x=>x==0),"Core-only preflight fabricated gameplay eligibility or invoked execution.");
+                    var wide=new Authority(grant.Principal,new[]{actor,hero,ClericRpProfile.Actor},canAdvanceClock:true,
+                        canModifyWorld:true,inventoryOwners:new[]{actor,hero,ClericRpProfile.Actor});
+                    Require(session.AssessDefenderCommandV1(wide,planned,before.Revision).Admissible
+                        &&session.AssessCommandV1(ExpeditionSeat.Player,planned,before.Revision).Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized
+                        &&session.Submit(ExpeditionSeat.Player,planned).Response==ExpeditionResponse.NotAuthorized
+                        &&bytes.SequenceEqual(Bytes(sim)),"Defender assessment granted player dispatch or mutated a candidate.");
+                    Require(session.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed
+                        &&restored.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed
+                        &&Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored))),"Assessed automatic delivery diverged after restore.");
+                    var after=sim.Capture();var receipt=after.Receipts.Single(x=>x.Principal==grant.Principal&&x.Id==planned.Id);
+                    Require(receipt.Revision==before.Revision+1,"Automatic route executed a different candidate.");
+                    AssertPublicDefenderReadV1(session,planned,ExpeditionAssessmentDispositionV1.AlreadyCommitted);
+                    var revoked=new Authority(grant.Principal,new[]{actor});
+                    Require(session.AssessDefenderCommandV1(revoked,planned,after.Revision).Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized,
+                        "Matching receipt bypassed current defender authority.");
+                    var conflict=new Command(planned.Id,actor,planned.ExpectedRevision,CommandKind.EndRegularTurn,"different-target");
+                    Require(session.AssessDefenderCommandV1(grant,conflict,after.Revision).Diagnostic?.Code
+                        ==ExpeditionConstraintCodeV1.CommandIdentityConflict,"Defender conflict was hidden by fresh eligibility.");
+                    kinds.Add(planned.Kind);delivered++;last=planned;
+                }
+                Require(delivered>=2&&kinds.Contains(CommandKind.SelectCombatStance)&&kinds.Contains(CommandKind.EndRegularTurn),
+                    "Genuine automatic turn did not assess and deliver stance and End.");
+                AssertPublicDefenderReadV1(session,last,ExpeditionAssessmentDispositionV1.AlreadyCommitted);
+                File.WriteAllText(Path.Combine(directory,"int05-defender-assessed-kinds.json"),System.Text.Json.JsonSerializer.Serialize(
+                    new{delivered,kinds=kinds.OrderBy(x=>(int)x).Select(x=>x.ToString()),revision=CastingSimulation(session).Capture().Revision}));
+            });
             cases.Add("int05_operator_assessment_explore_combat_close_restore_and_retry",()=> {
                 var live=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
                 var initial=CastingSimulation(live);var genesis=Bytes(initial);

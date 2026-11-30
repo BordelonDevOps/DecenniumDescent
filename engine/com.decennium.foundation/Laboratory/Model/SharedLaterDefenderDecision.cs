@@ -20,11 +20,18 @@ namespace Decennium.Foundation.Laboratory
         {
             // ResolveCore shares the outer admission gates. These five commands stop before the
             // first tactical write, payment, clock advance or draw in their existing resolver.
+            var failure = DefenderAdmissionContextConstraintV1(snapshot, command);
+            if (failure != null) return failure.NativeCode;
+            return ResolveCore(snapshot, command, assessTactical: true);
+        }
+
+        internal NativeCommandConstraintV1 DefenderAdmissionContextConstraintV1(Snapshot snapshot, Command command)
+        {
             if (command == null || !IsDefenderAdmissionCommand(command.Kind)
                 || !(UsesLaterDefenderController(snapshot)&&command.Actor==LaterDefenderId
                     || snapshot.ContentFingerprint==ContentFingerprint&&FerryWraithProfile.Active(snapshot)&&command.Actor==FerryWraithProfile.Actor))
-                return "DefenderAdmissionUnavailable";
-            return ResolveCore(snapshot, command, assessTactical: true);
+                return new NativeCommandConstraintV1("DefenderAdmissionUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterDefenderDecision.cs", 26);
+            return null;
         }
 
         private bool UsesLaterDefenderController(Snapshot state)

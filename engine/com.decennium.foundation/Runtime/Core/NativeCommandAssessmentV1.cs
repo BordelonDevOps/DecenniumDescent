@@ -102,6 +102,27 @@ namespace Decennium.Foundation
             return AssessCurrentCommandFactsV1(authority, command, expectedObservationRevision, null, null, inspection);
         }
 
+        // Core-only result is internal: Available means proceed to native eligibility,
+        // never that the gameplay command is eligible or feasible.
+        private NativeCommandAssessmentV1 AssessCorePreflightV1(Authority authority, Command command,
+            long expectedObservationRevision, NativeReadInspectionV1 inspection)
+        {
+            long revision = state.Revision;
+            NativeCommandAssessmentV1 Result(NativeAssessmentStatusV1 status,
+                NativeCommandConstraintV1 constraint = null, long? receipt = null)
+                => new NativeCommandAssessmentV1(inspection.HasViolation ? NativeAssessmentStatusV1.ProjectionUnavailable : status,
+                    revision, inspection.HasViolation ? null : constraint, inspection.HasViolation ? null : receipt,
+                    attempts: inspection.Attempts());
+            if (command == null) return Result(NativeAssessmentStatusV1.Unsupported);
+            var authorityFailure = AssessCommandAndAuthorityV1(authority, command);
+            if (authorityFailure != null) return Result(NativeAssessmentStatusV1.Rejected, authorityFailure);
+            if (expectedObservationRevision != revision) return Result(NativeAssessmentStatusV1.StaleObservation);
+            var failure = AssessCommandAfterAuthorityV1(authority, command, out var previous);
+            if (failure != null) return Result(NativeAssessmentStatusV1.Rejected, failure);
+            if (previous != null) return Result(NativeAssessmentStatusV1.AlreadyCommitted, receipt: previous.Revision);
+            return Result(NativeAssessmentStatusV1.Available);
+        }
+
         private NativeCommandAssessmentV1 AssessCurrentCommandFactsV1(Authority authority, Command command,
             long expectedObservationRevision, Snapshot captured, NativeReadContextV1 context,
             NativeReadInspectionV1 inspection)
@@ -113,13 +134,8 @@ namespace Decennium.Foundation
                         revision, inspection.HasViolation ? null : constraint, inspection.HasViolation ? null : receipt,
                         attempts: inspection.Attempts());
                 try {
-                    if (command == null) return Result(NativeAssessmentStatusV1.Unsupported);
-                    var authorityFailure = AssessCommandAndAuthorityV1(authority, command);
-                    if (authorityFailure != null) return Result(NativeAssessmentStatusV1.Rejected, authorityFailure);
-                    if (expectedObservationRevision != revision) return Result(NativeAssessmentStatusV1.StaleObservation);
-                    var failure = AssessCommandAfterAuthorityV1(authority, command, out var previous);
-                    if (failure != null) return Result(NativeAssessmentStatusV1.Rejected, failure);
-                    if (previous != null) return Result(NativeAssessmentStatusV1.AlreadyCommitted, receipt: previous.Revision);
+                    var preflight = AssessCorePreflightV1(authority, command, expectedObservationRevision, inspection);
+                    if (preflight.Status != NativeAssessmentStatusV1.Available) return preflight;
                     if (!(policy is ICommandAssessmentFactsPolicyV1 assessor)
                         || !assessor.SupportsAssessment(command.Kind)) return Result(NativeAssessmentStatusV1.Unsupported);
                     captured = captured ?? state.Copy();

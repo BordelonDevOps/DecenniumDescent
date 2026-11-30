@@ -8,6 +8,21 @@ namespace Decennium.Foundation
 {
     public sealed partial class Simulation
     {
+        // Automatic defender admission selects support before Core and checks its fresh
+        // context only after Core receipts. This internal read shares the same preflight
+        // as full assessment; it supplies no gameplay eligibility or owning capability.
+        internal NativeCommandAssessmentV1 AssessHostPreflightV1(Authority authority, Command command,
+            long expectedObservationRevision)
+        {
+            RequireOwnerEntryV1();
+            using var inspection = NativeReadInspectionV1.Enter();
+            try { return AssessCorePreflightV1(authority, command, expectedObservationRevision, inspection); }
+            catch (Exception) {
+                return new NativeCommandAssessmentV1(NativeAssessmentStatusV1.ProjectionUnavailable,
+                    state.Revision, attempts: inspection.Attempts());
+            }
+        }
+
         // Trusted host projection only. Neither this entry point nor its owning read context
         // is available through the player-facing session or a production assembly.
         internal bool TryReadCurrentV1<T>(Func<Snapshot, NativeReadContextV1,

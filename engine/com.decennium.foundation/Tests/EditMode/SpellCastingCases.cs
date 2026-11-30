@@ -1087,6 +1087,7 @@ namespace Decennium.Foundation.Tests
                 var retarget=new Command("tac08.sanctuary.retarget",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
                     sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Retarget,actor));
                 AssertNativeInitialAssessmentV1(simulation,retarget,authority);
+                AssertPublicDefenderReadV1(session,retarget);
                 var noRetarget=new Command("int05.sanctuary.prohibited-retarget",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
                     sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Retarget,pending.OriginalTargetId));
                 AssertNativeInitialAssessmentV1(simulation,noRetarget,authority,"SanctuaryTargetProhibitedThisInterval");
@@ -1112,7 +1113,7 @@ namespace Decennium.Foundation.Tests
                     &&bytes.SequenceEqual(codec.Encode(ShortRestCapture(session))),"Legal retarget query must not reroll or pay: "+retargetQuery.Code);
                 Require(simulation.Execute(CastingAuthority(),retarget).Outcome==Outcome.Rejected
                     &&bytes.SequenceEqual(codec.Encode(ShortRestCapture(session))),"A player grant cannot answer for the defender.");
-                Require(simulation.Execute(authority,retarget).Outcome==Outcome.Committed,"The original controller could not retarget its real attack.");
+                Require(session.SubmitDefenderSanctuary(authority,retarget).Response==ExpeditionResponse.Committed,"The original controller could not retarget its real attack.");
                 var resolved=ShortRestCapture(session);
                 Require(resolved.SanctuaryAdmissions.Single().Status==SanctuaryAdmissionStatus.Retargeted
                     &&resolved.MeleeAttacks.Last().TargetId==actor&&resolved.MeleeAttacks.Last().Attack.RandomBefore==save.RandomAfter
@@ -1120,6 +1121,7 @@ namespace Decennium.Foundation.Tests
                     &&resolved.WorldIntervals.Single(x=>x.ActorId==pending.ActorId).ActionSpent,
                     "Retarget must use the same remaining attack budget after the retained WIS save.");
                 byte[] result=codec.Encode(resolved);
+                AssertPublicDefenderReadV1(session,retarget,ExpeditionAssessmentDispositionV1.AlreadyCommitted);
                 Require(simulation.Execute(authority,retarget).Outcome==Outcome.Duplicate&&result.SequenceEqual(codec.Encode(ShortRestCapture(session))),
                     "Duplicate retarget must not repeat the attack or save.");
                 session.Save(Path.Combine(directory,"tac08-sanctuary-retargeted.ddsave"));
@@ -1127,7 +1129,8 @@ namespace Decennium.Foundation.Tests
                 var forgo=new Command("tac08.sanctuary.forgo",pending.ActorId,pendingState.Revision,CommandKind.RespondSanctuary,pending.Id,
                     sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Forgo));
                 AssertNativeInitialAssessmentV1(simulation,forgo,authority);
-                Require(simulation.Execute(authority,forgo).Outcome==Outcome.Committed,"The original controller could not forgo its attack.");
+                AssertPublicDefenderReadV1(forgone,forgo);
+                Require(forgone.SubmitDefenderSanctuary(authority,forgo).Response==ExpeditionResponse.Committed,"The original controller could not forgo its attack.");
                 var after=ShortRestCapture(forgone);
                 Require(after.RandomState==pendingState.RandomState&&after.MeleeAttacks.Length==pendingState.MeleeAttacks.Length
                     &&!after.WorldIntervals.Single(x=>x.ActorId==pending.ActorId).ActionSpent,
