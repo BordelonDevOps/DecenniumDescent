@@ -1,0 +1,65 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAttackFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAttackFactsV1.cs
+@@ -38,3 +38 @@
+-            bool originalVisible=owned&&AttackTargetVisibleV1(s,observation,c.Actor,c.Target);
+-            bool independentResolvedTarget=key=="sanctuary.resolved_target_id";
+-            if(!owned||!originalVisible&&!independentResolvedTarget) {
++            if(!owned||!AttackTargetVisibleV1(s,observation,c.Actor,c.Target)) {
+@@ -44 +42 @@
+-                if(receipt==null){facts.Add(Absent(conflict||!originalVisible?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable));return true;}
++                if(receipt==null){facts.Add(Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable));return true;}
+@@ -46 +44 @@
+-                if(admission==null){facts.Add(Absent(originalVisible?ExpeditionFactAvailabilityV1.NotApplicable:ExpeditionFactAvailabilityV1.Withheld));return true;}
++                if(admission==null){facts.Add(Absent());return true;}
+@@ -54 +52 @@
+-                if(resolving&&admission.Pending){facts.Add(Absent(originalVisible?ExpeditionFactAvailabilityV1.NotApplicable:ExpeditionFactAvailabilityV1.Withheld));return true;}
++                if(resolving&&admission.Pending){facts.Add(Absent());return true;}
+@@ -59 +57 @@
+-                    if(admission.ResolvedTargetId==""){facts.Add(Absent(originalVisible?ExpeditionFactAvailabilityV1.NotApplicable:ExpeditionFactAvailabilityV1.Withheld));return true;}
++                    if(admission.ResolvedTargetId==""){facts.Add(Absent());return true;}
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedAttackFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedAttackFactCases.cs
+@@ -12,11 +11,0 @@
+-        // Isolated projection regressions below use detached copies of genuine public
+-        // states. Altered observation/record controls are not executable gameplay saves.
+-        private static ExpeditionFactV1 AttackProjectionProbe(Snapshot state,Command command,Authority observation,CommandReceipt receipt,string key)
+-        {
+-            var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+-            var definitions=(System.Collections.IDictionary)typeof(ConnectedExpeditionSession).GetField("TacticalFactDefinitionsV1",flags).GetValue(null);
+-            var facts=new List<ExpeditionFactV1>();
+-            typeof(ConnectedExpeditionSession).GetMethod("ProjectAttackFactV1",flags)
+-                .Invoke(null,new object[]{facts,definitions[key],state,command,observation,observation,receipt,false});
+-            return facts.Single();
+-        }
+@@ -102,13 +90,0 @@
+-                    if(resolved.ResolvedTargetId!="") {
+-                        var detached=CastingSimulation(qualified).Capture();detached.InventoryCombat=false;
+-                        var receipt=detached.Receipts.Single(x=>x.Id==resolved.SourceCommandId);var source=CommandHistory.Read(receipt);
+-                        var observation=new Authority(receipt.Principal,new[]{source.Actor,resolved.ResolvedTargetId});
+-                        var target=AttackProjectionProbe(detached,source,observation,receipt,"sanctuary.resolved_target_id");
+-                        Require(target.Availability==ExpeditionFactAvailabilityV1.Retained&&target.Value.Identity==resolved.ResolvedTargetId
+-                            &&target.Causes.Single().OperationId==response.Id
+-                            &&AttackProjectionProbe(detached,source,observation,receipt,"sanctuary.original_target_id").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                            "Independent resolved-target permission was conflated with protected original-target context.");
+-                        var hidden=new Authority(receipt.Principal,new[]{source.Actor});
+-                        Require(AttackProjectionProbe(detached,source,hidden,receipt,"sanctuary.resolved_target_id").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                            "Hidden resolved target was exposed by its old receipt.");
+-                    }
+@@ -120,4 +95,0 @@
+-                        var detached=sim.Capture();detached.InventoryCombat=false;
+-                        var sourceReceipt=detached.Receipts.Single(x=>x.Id==original.Id);
+-                        Require(AttackProjectionProbe(detached,original,new Authority(sourceReceipt.Principal,new[]{original.Actor}),sourceReceipt,"sanctuary.resolved_target_id")
+-                            .Availability==ExpeditionFactAvailabilityV1.Withheld,"Hidden pending original exposed absence of a resolved target.");
+@@ -183,12 +154,0 @@
+-                    var receipt=after.Receipts.Single(x=>x.Id==command.Id);
+-                    var detached=source.Capture();detached.InventoryCombat=false;
+-                    var noInventory=new Authority(receipt.Principal,new[]{command.Actor,command.Target});
+-                    Require(AttackProjectionProbe(detached,command,noInventory,receipt,"press.active.target_id.current").Value.Identity==command.Target
+-                        &&AttackProjectionProbe(detached,command,noInventory,receipt,"attack.id").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                        "Current Press acquired the separate physical weapon-inventory disclosure requirement.");
+-                    detached.MeleeAttacks=Array.Empty<MeleeAttackRecord>();
+-                    var owner=new Authority(receipt.Principal,detached.Actors.Select(x=>x.Id),inventoryOwners:detached.Clubs.Select(x=>x.OwnerId));
+-                    bool missingRequired=false;
+-                    try {AttackProjectionProbe(detached,command,owner,receipt,"attack.id");}
+-                    catch(System.Reflection.TargetInvocationException error) {missingRequired=error.InnerException is InvalidOperationException;}
+-                    Require(missingRequired,"Missing required attack history was silently treated as a blocked Sanctuary request.");

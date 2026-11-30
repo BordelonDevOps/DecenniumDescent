@@ -48,23 +48,28 @@ namespace Decennium.Foundation.Laboratory
                     }
                     return true;
                 }
+                bool attackSubject=DirectAttackFactsKindV1(c.Kind);
+                string subject=attackSubject?c.Target:c.Actor;
+                bool ownsLife=observation!=null&&observation.Controls(subject)&&s.Actors.Any(x=>x.Id==subject);
+                if(!ownsLife){facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
+                var subjectContext=attackSubject?new ExpeditionFactInstanceV1(ExpeditionFactInstanceKindV1.AffectedTarget,0,subject):null;
                 if(key=="life.conditions.current") {
-                    var values=TestOnlyClubAttackPolicy.CombatConditions(s,c.Actor).Active.Select(ExpeditionValueV1.OfCondition).ToArray();
-                    facts.Add(new ExpeditionFactV1(definition,ExpeditionFactAvailabilityV1.ObservedCurrent,values:values));return true;
+                    var values=TestOnlyClubAttackPolicy.CombatConditions(s,subject).Active.Select(ExpeditionValueV1.OfCondition).ToArray();
+                    facts.Add(new ExpeditionFactV1(definition,ExpeditionFactAvailabilityV1.ObservedCurrent,values:values,instance:subjectContext));return true;
                 }
                 if(key=="life.hp.delta.historical") {
                     facts.Add(Absent(receipt==null?MissingHistory():ExpeditionFactAvailabilityV1.NotRetained));return true;
                 }
                 if(definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval) {facts.Add(Absent());return true;}
-                if(key=="life.temporary_hp.current"&&!(s.ConnectedClericLongRest||s.ConnectedConsumeDecay&&c.Actor==ConsumeDecaySite.Actor)) {
+                if(key=="life.temporary_hp.current"&&!(s.ConnectedClericLongRest||s.ConnectedConsumeDecay&&subject==ConsumeDecaySite.Actor)) {
                     facts.Add(Absent());return true;
                 }
-                var life=s.Lives.Single(x=>x.ActorId==c.Actor);
+                var life=s.Lives.Single(x=>x.ActorId==subject);
                 var current=key=="life.hp.current"?ExpeditionValueV1.OfInteger(life.Hp)
                     :key=="life.dead.current"?ExpeditionValueV1.OfBoolean(life.Dead)
                     :key=="life.temporary_hp.current"?ExpeditionValueV1.OfInteger(life.TemporaryHp)
                     :throw new InvalidOperationException("Unbound life field.");
-                facts.Add(Present(current,ExpeditionFactAvailabilityV1.ObservedCurrent));return true;
+                facts.Add(Present(current,ExpeditionFactAvailabilityV1.ObservedCurrent,subjectContext));return true;
             }
             if(key.StartsWith("turn.boundary.",StringComparison.Ordinal)) {
                 if(!ledgerAllowed){facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
