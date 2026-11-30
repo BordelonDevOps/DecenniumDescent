@@ -273,9 +273,9 @@ namespace Decennium.Foundation.Laboratory
     }
 
     public enum ExpeditionObligationConditionV1
-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt }
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse }
     public enum ExpeditionObligationConsequenceV1
-    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt }
+    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt, NativeRepeatAndRechargeRequireExecution }
 
     /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
     public sealed class ExpeditionConditionalObligationV1

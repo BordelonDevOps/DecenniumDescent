@@ -226,6 +226,21 @@ namespace Decennium.Foundation.Laboratory
                 { "search.attempt.end_command_id",new ExpeditionFactDefinitionV1("search.attempt.end_command_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F207
                 { "search.action.outcome",new ExpeditionFactDefinitionV1("search.action.outcome",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:"ObservationActionOutcome") }, // TO-F218
                 { "search.found_actor_id.current",new ExpeditionFactDefinitionV1("search.found_actor_id.current",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) }, // TO-F219
+                { "presence.use.id",new ExpeditionFactDefinitionV1("presence.use.id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F116
+                { "presence.use.command_id",new ExpeditionFactDefinitionV1("presence.use.command_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F117
+                { "presence.use.revision",new ExpeditionFactDefinitionV1("presence.use.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F118
+                { "presence.use.actor_id",new ExpeditionFactDefinitionV1("presence.use.actor_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F119
+                { "presence.use.ability_id",new ExpeditionFactDefinitionV1("presence.use.ability_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F120
+                { "presence.use.at",new ExpeditionFactDefinitionV1("presence.use.at",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F121
+                { "presence.use.epoch_id",new ExpeditionFactDefinitionV1("presence.use.epoch_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) }, // TO-F122
+                { "presence.use.local_start",new ExpeditionFactDefinitionV1("presence.use.local_start",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F123
+                { "presence.targets",new ExpeditionFactDefinitionV1("presence.targets",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit,cardinality:ExpeditionCardinalityV1.List) }, // TO-F124
+                { "presence.target.save.target_id",new ExpeditionFactDefinitionV1("presence.target.save.target_id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F125
+                { "presence.target.save.revision",new ExpeditionFactDefinitionV1("presence.target.save.revision",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.ResolvingCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) }, // TO-F126
+                { "presence.target.save.at",new ExpeditionFactDefinitionV1("presence.target.save.at",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F127
+                { "presence.target.save.repeat",new ExpeditionFactDefinitionV1("presence.target.save.repeat",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F128
+                { "presence.target.save.success",new ExpeditionFactDefinitionV1("presence.target.save.success",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F129
+                { "presence.target.save.admission_prevented",new ExpeditionFactDefinitionV1("presence.target.save.admission_prevented",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) }, // TO-F130
             };
         private static readonly string[] SelectCombatStanceFactKeysV1 = {
             "clock.before",
@@ -1492,11 +1507,79 @@ namespace Decennium.Foundation.Laboratory
             "observation.known.evidence.current",
             "observation.known.evidence_at.current",
         };
+        private static readonly string[] UseIntimidatingPresenceFactKeysV1 = {
+            "clock.before",
+            "clock.after",
+            "clock.current",
+            "clock.elapsed.actual",
+            "clock.elapsed.historical",
+            "decision.current.kind",
+            "decision.current.id",
+            "decision.current.actor_id",
+            "decision.current.turn_id",
+            "ledger.action_spent.before",
+            "ledger.action_spent.after",
+            "ledger.action_spent.current",
+            "ledger.dash_paid.before",
+            "ledger.dash_paid.after",
+            "ledger.dash_paid.current",
+            "ledger.movement_spent.before",
+            "ledger.movement_spent.after",
+            "ledger.movement_spent.current",
+            "ledger.reaction_available.before",
+            "ledger.reaction_available.after",
+            "ledger.reaction_available.current",
+            "ledger.interval_index.current",
+            "ledger.press_consumed.current",
+            "cost.action.count.actual",
+            "cost.reaction.count.actual",
+            "cost.dash.count.actual",
+            "cost.movement.feet.actual",
+            "cost.press_entitlement.count.actual",
+            "cost.historical",
+            "life.hp.before",
+            "life.hp.after",
+            "life.hp.current",
+            "life.temporary_hp.before",
+            "life.temporary_hp.after",
+            "life.temporary_hp.current",
+            "life.dead.before",
+            "life.dead.after",
+            "life.dead.current",
+            "life.hp.delta.actual",
+            "life.hp.delta.historical",
+            "life.temporary_hp.delta.actual",
+            "life.conditions.current",
+            "life.event.subject_id",
+            "life.event.kind",
+            "life.event.at",
+            "life.event.revision",
+            "presence.use.id",
+            "presence.use.command_id",
+            "presence.use.revision",
+            "presence.use.actor_id",
+            "presence.use.ability_id",
+            "presence.use.at",
+            "presence.use.epoch_id",
+            "presence.use.local_start",
+            "presence.targets",
+            "presence.target.save.target_id",
+            "presence.target.save.revision",
+            "presence.target.save.at",
+            "presence.target.save.repeat",
+            "presence.target.save.success",
+            "presence.target.save.admission_prevented",
+            "presence.recharge.remaining.current",
+            "presence.recharge.last_local_start.current",
+            "presence.recharge.last_start_at.current",
+            "presence.recharge.remaining.after_attempt",
+        };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind);
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence;
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.Hide?HideFactKeysV1
+            =>kind==CommandKind.UseIntimidatingPresence?UseIntimidatingPresenceFactKeysV1
+                :kind==CommandKind.Hide?HideFactKeysV1
                 :kind==CommandKind.Search?SearchFactKeysV1
                 :kind==CommandKind.CancelExplorationHide?CancelExplorationHideFactKeysV1
                 :kind==CommandKind.CancelExplorationSearch?CancelExplorationSearchFactKeysV1
@@ -1522,7 +1605,8 @@ namespace Decennium.Foundation.Laboratory
         };
         private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true,bool hasTargetLifeGrant=true)
             =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(TacticalFactDefinitionsV1[key],
-                (kind==CommandKind.Hide&&key=="guidance.consumed.actual"
+                (kind==CommandKind.UseIntimidatingPresence&&key.StartsWith("presence.target.save.",StringComparison.Ordinal)
+                    ||kind==CommandKind.Hide&&key=="guidance.consumed.actual"
                     ||!hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"
                     ||(DirectAttackFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind))&&!hasTargetLifeGrant&&key.StartsWith("life.",StringComparison.Ordinal)
                         &&!key.StartsWith("life.event.",StringComparison.Ordinal))?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
@@ -1567,7 +1651,8 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(ObservationFactsKindV1(command.Kind))obligations=ObservationObligationsV1(current,command,observationGrant,receipt);
+                    if(command.Kind==CommandKind.UseIntimidatingPresence)obligations=PresenceObligationsV1(current,command,observationGrant,receipt);
+                    else if(ObservationFactsKindV1(command.Kind))obligations=ObservationObligationsV1(current,command,observationGrant,receipt);
                     else if(TravelFactsKindV1(command.Kind))obligations=TravelObligationsV1(current,command,observationGrant,commandGrant,receipt,ledgerAllowed);
                     else if(ResponseFactsKindV1(command.Kind))obligations=command.Kind==CommandKind.RespondSanctuary?SanctuaryResponseObligationsV1:OpportunityResponseObligationsV1;
                     else if(MovementFactsKindV1(command.Kind)||command.Kind==CommandKind.ResolveKnockout)obligations=MovementObligationsV1;
@@ -1601,6 +1686,7 @@ namespace Decennium.Foundation.Laboratory
                 ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,bool causal=false)
                     =>new ExpeditionFactV1(definition,availability,value,causes:causal?new[]{new ExpeditionFactCauseV1(receipt.Id,receipt.Revision)}:null);
                 try {
+                    if(ProjectPresenceFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectObservationFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectTravelFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict,ledgerAllowed))continue;
                     if(ProjectResponseFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;

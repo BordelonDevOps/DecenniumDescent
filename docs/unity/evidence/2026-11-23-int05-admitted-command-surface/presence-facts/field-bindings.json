@@ -1,0 +1,1009 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F001",
+      "key": "clock.before",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F002",
+      "key": "clock.after",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F003",
+      "key": "clock.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F004",
+      "key": "clock.elapsed.actual",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native RuleTime before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F005",
+      "key": "clock.elapsed.historical",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F023",
+      "key": "decision.current.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.Laboratory.ExpeditionDecisionKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F024",
+      "key": "decision.current.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F025",
+      "key": "decision.current.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F026",
+      "key": "decision.current.turn_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F027",
+      "key": "ledger.action_spent.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F028",
+      "key": "ledger.action_spent.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F029",
+      "key": "ledger.action_spent.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F030",
+      "key": "ledger.dash_paid.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F031",
+      "key": "ledger.dash_paid.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F032",
+      "key": "ledger.dash_paid.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F033",
+      "key": "ledger.movement_spent.before",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F034",
+      "key": "ledger.movement_spent.after",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F035",
+      "key": "ledger.movement_spent.current",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleQuantity",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F036",
+      "key": "ledger.reaction_available.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F037",
+      "key": "ledger.reaction_available.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F038",
+      "key": "ledger.reaction_available.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F039",
+      "key": "ledger.interval_index.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F040",
+      "key": "ledger.press_consumed.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F041",
+      "key": "cost.action.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F042",
+      "key": "cost.reaction.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F043",
+      "key": "cost.dash.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F044",
+      "key": "cost.movement.feet.actual",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "representation": {
+          "dimension": "DistanceFeet"
+        },
+        "dimensionStatus": "PROPOSED_EXACT_NATIVE_SEMANTIC_DIMENSION_REQUIRES_GPT",
+        "nativeUnitId": null,
+        "rationale": "Native RuleQuantity has no ResourceLot.UnitId. Preserve literal movement feet or exact grid-coordinate meaning; no conversion or invented resource unit."
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F045",
+      "key": "cost.press_entitlement.count.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Actual committed native payment event/carrier required; count as System.Int64 or feet as RuleQuantity, not an existing general journal property",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F046",
+      "key": "cost.historical",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.String (allowlisted Code)",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "availableValueAllowed": false,
+        "allowedValues": [],
+        "codeFamily": null,
+        "note": "Unavailable-only historical placeholder under current contract; no native code value exists, so no arbitrary code/family is invented. Value and Values are omitted."
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F006",
+      "key": "life.hp.before",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F007",
+      "key": "life.hp.after",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F008",
+      "key": "life.hp.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F009",
+      "key": "life.temporary_hp.before",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F010",
+      "key": "life.temporary_hp.after",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F011",
+      "key": "life.temporary_hp.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F012",
+      "key": "life.dead.before",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F013",
+      "key": "life.dead.after",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F014",
+      "key": "life.dead.current",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F015",
+      "key": "life.hp.delta.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native System.Int64 before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F016",
+      "key": "life.hp.delta.historical",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "No retained native property for this historical field; proposed DTO type System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F017",
+      "key": "life.temporary_hp.delta.actual",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "Computed exact difference of real native System.Int64 before/after",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F018",
+      "key": "life.conditions.current",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "List",
+        "nativeType": "System.Collections.Generic.IReadOnlyList<ConditionClause> requires reviewed safe code projection; no raw clause export",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "ConditionClause",
+        "nativeEnumWidth": 32,
+        "allowedValues": [
+          "Blinded",
+          "Dazed",
+          "Frightened",
+          "Grappled",
+          "Incapacitated",
+          "Invisible",
+          "Paralyzed",
+          "Petrified",
+          "Poisoned",
+          "Prone",
+          "Restrained",
+          "Staggered",
+          "Stunned",
+          "Unconscious"
+        ],
+        "source": "ConnectedExpeditionView.cs96,124; PlaytestConditions.cs10-11",
+        "availableDisposition": "ObservedCurrent after valid context; missing context ProjectionUnavailable; unauthorized Withheld",
+        "collectionScope": "Authorized projection of the native collection; empty Values asserts no authorized values, not underlying emptiness",
+        "order": "Native relative order; public ordinals after filtering; no hidden-count/filtered flag",
+        "nullElements": false,
+        "nestedLists": false
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F019",
+      "key": "life.event.subject_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F020",
+      "key": "life.event.kind",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.LifeEventKind",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "codeFamily": "Decennium.Foundation.LifeEventKind",
+        "nativeEnumWidth": 32,
+        "allowedValues": "Exact pinned native enum restricted by original field applicability/profile/predicate; no arbitrary strings or unknown numeric values"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F021",
+      "key": "life.event.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F022",
+      "key": "life.event.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F116",
+      "key": "presence.use.id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F117",
+      "key": "presence.use.command_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F118",
+      "key": "presence.use.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F119",
+      "key": "presence.use.actor_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F120",
+      "key": "presence.use.ability_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F121",
+      "key": "presence.use.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F122",
+      "key": "presence.use.epoch_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F123",
+      "key": "presence.use.local_start",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F124",
+      "key": "presence.targets",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "List",
+        "nativeType": "System.Collections.Generic.IReadOnlyList<string>",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity",
+        "collectionScope": "Authorized projection of the native collection; empty Values asserts no authorized values, not underlying emptiness",
+        "order": "Native relative order; public ordinals after filtering; no hidden-count/filtered flag",
+        "nullElements": false,
+        "nestedLists": false
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F125",
+      "key": "presence.target.save.target_id",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "nativeType": "System.String",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "identityScope": "Exact independently authorized native identity; empty native sentinel is NotApplicable only after field authorization/applicability, never an existing identity"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F126",
+      "key": "presence.target.save.revision",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F127",
+      "key": "presence.target.save.at",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F128",
+      "key": "presence.target.save.repeat",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F129",
+      "key": "presence.target.save.success",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F130",
+      "key": "presence.target.save.admission_prevented",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "nativeType": "System.Boolean",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F131",
+      "key": "presence.recharge.remaining.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F132",
+      "key": "presence.recharge.last_local_start.current",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int64",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 64,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F133",
+      "key": "presence.recharge.last_start_at.current",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "nativeType": "Decennium.Foundation.RuleTime",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "unit": "second",
+        "normalization": "Native RuleTime; field key/temporal meaning distinguishes absolute versus duration"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "UseIntimidatingPresence",
+      "definition": "TO-F134",
+      "key": "presence.recharge.remaining.after_attempt",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "nativeType": "System.Int32",
+        "nullableNative": false,
+        "authority": "FIELD_POLICY_DECISIONS_05.md plus exact original field predicate; type mapping adds no access",
+        "width": 32,
+        "encoding": "Canonical signed decimal string, native bound preserved"
+      },
+      "temporalMeaning": "AttemptInterval"
+    }
+  ]
+}

@@ -90,18 +90,6 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.EndRegularTurn&&key.StartsWith("stance.",StringComparison.Ordinal)&&key!="stance.active.current") {
                 facts.Add(Absent(ledgerAllowed?ExpeditionFactAvailabilityV1.NotApplicable:ExpeditionFactAvailabilityV1.Withheld));return true;
             }
-            if(key.StartsWith("presence.recharge.",StringComparison.Ordinal)) {
-                bool allowed=owned&&s.ConnectedFrightened&&c.Actor==FrightenedProfile.Actor
-                    &&s.FrightenedUses.Any(x=>x.ActorId==c.Actor&&s.Receipts.Any(r=>r.Principal==authority.Principal&&r.Id==x.CommandId&&r.Revision==x.Revision));
-                if(!allowed){facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
-                if(definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval){facts.Add(Absent());return true;}
-                var recharge=s.AbilityRecharges.SingleOrDefault(x=>x.ActorId==c.Actor&&x.AbilityId==FrightenedProfile.SourceId);
-                if(recharge==null)throw new InvalidOperationException("An owned Presence use requires its native recharge row.");
-                var value=key=="presence.recharge.remaining.current"?ExpeditionValueV1.OfInteger(recharge.Remaining)
-                    :key=="presence.recharge.last_local_start.current"?ExpeditionValueV1.OfInteger(recharge.LastLocalStart)
-                    :ExpeditionValueV1.OfTime(recharge.LastStartAt);
-                facts.Add(Present(value,ExpeditionFactAvailabilityV1.ObservedCurrent));return true;
-            }
             if(key.StartsWith("seal.",StringComparison.Ordinal)) {
                 if(!owned||!TestOnlySharedWorldPolicy.CanSeeFerrySeal(s,c.Actor)) {facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;}
                 if(definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval){facts.Add(Absent());return true;}
