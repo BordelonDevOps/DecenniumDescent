@@ -1576,9 +1576,9 @@ namespace Decennium.Foundation.Laboratory
         };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind)||CareFactsKindV1(kind)||PhysicalFactsKindV1(kind)||EconomyFactsKindV1(kind)||CharterFactsKindV1(kind)||WaterFillFactsKindV1(kind)||MiningFactsKindV1(kind)||KnowledgeWorkFactsKindV1(kind)||kind==CommandKind.CloseExpeditionEpisode||AdvancementFactsKindV1(kind)||MagicUtilityFactsKindV1(kind)||kind==CommandKind.CastKnownSpell||kind==CommandKind.UseHealingRite;
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind)||CareFactsKindV1(kind)||PhysicalFactsKindV1(kind)||EconomyFactsKindV1(kind)||CharterFactsKindV1(kind)||WaterFillFactsKindV1(kind)||MiningFactsKindV1(kind)||KnowledgeWorkFactsKindV1(kind)||kind==CommandKind.CloseExpeditionEpisode||AdvancementFactsKindV1(kind)||MagicUtilityFactsKindV1(kind)||kind==CommandKind.CastKnownSpell||kind==CommandKind.UseHealingRite||FinalMagicFactsKindV1(kind);
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.UseHealingRite?RiteFactKeysV1:kind==CommandKind.CastKnownSpell?CastFactKeysV1:MagicUtilityFactsKindV1(kind)?MagicUtilityFactKeysV1(kind):AdvancementFactsKindV1(kind)?AdvancementFactKeysV1(kind):kind==CommandKind.CloseExpeditionEpisode?CloseFactKeysV1:KnowledgeWorkFactsKindV1(kind)?KnowledgeWorkFactKeysV1(kind):MiningFactsKindV1(kind)?MiningFactKeysV1(kind):WaterFillFactsKindV1(kind)?WaterFillFactKeysV1():CharterFactsKindV1(kind)?CharterFactKeysV1(kind)
+            =>FinalMagicFactsKindV1(kind)?FinalMagicFactKeysV1(kind):kind==CommandKind.UseHealingRite?RiteFactKeysV1:kind==CommandKind.CastKnownSpell?CastFactKeysV1:MagicUtilityFactsKindV1(kind)?MagicUtilityFactKeysV1(kind):AdvancementFactsKindV1(kind)?AdvancementFactKeysV1(kind):kind==CommandKind.CloseExpeditionEpisode?CloseFactKeysV1:KnowledgeWorkFactsKindV1(kind)?KnowledgeWorkFactKeysV1(kind):MiningFactsKindV1(kind)?MiningFactKeysV1(kind):WaterFillFactsKindV1(kind)?WaterFillFactKeysV1():CharterFactsKindV1(kind)?CharterFactKeysV1(kind)
                 :EconomyFactsKindV1(kind)?EconomyFactKeysV1(kind)
                 :PhysicalFactsKindV1(kind)?PhysicalFactKeysV1(kind)
                 :CareFactsKindV1(kind)?CareFactKeysV1(kind)
@@ -1626,6 +1626,7 @@ namespace Decennium.Foundation.Laboratory
             =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(AssessmentKindFactDefinitionV1(kind,key),
                 (kind==CommandKind.UseIntimidatingPresence&&key.StartsWith("presence.target.save.",StringComparison.Ordinal)
                     ||kind==CommandKind.Hide&&key=="guidance.consumed.actual"
+                    ||kind==CommandKind.UseConsecrate&&key=="consecrate.attack-contributions"
                     ||!hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"
                     ||(DirectAttackFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind))&&!hasTargetLifeGrant&&key.StartsWith("life.",StringComparison.Ordinal)
                         &&!key.StartsWith("life.event.",StringComparison.Ordinal))?ExpeditionFactAvailabilityV1.Withheld:availability)).ToArray());
@@ -1670,7 +1671,7 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(EconomyFactsKindV1(command.Kind)||CharterFactsKindV1(command.Kind)||WaterFillFactsKindV1(command.Kind)||MiningFactsKindV1(command.Kind)||KnowledgeWorkFactsKindV1(command.Kind)||command.Kind==CommandKind.CloseExpeditionEpisode||AdvancementFactsKindV1(command.Kind)||MagicUtilityFactsKindV1(command.Kind)||command.Kind==CommandKind.CastKnownSpell||command.Kind==CommandKind.UseHealingRite)obligations=Array.Empty<ExpeditionConditionalObligationV1>();
+                    if(EconomyFactsKindV1(command.Kind)||CharterFactsKindV1(command.Kind)||WaterFillFactsKindV1(command.Kind)||MiningFactsKindV1(command.Kind)||KnowledgeWorkFactsKindV1(command.Kind)||command.Kind==CommandKind.CloseExpeditionEpisode||AdvancementFactsKindV1(command.Kind)||MagicUtilityFactsKindV1(command.Kind)||command.Kind==CommandKind.CastKnownSpell||command.Kind==CommandKind.UseHealingRite||FinalMagicFactsKindV1(command.Kind))obligations=Array.Empty<ExpeditionConditionalObligationV1>();
                     else if(PhysicalFactsKindV1(command.Kind))obligations=PhysicalObligationsV1(current,command,observationGrant,receipt);
                     else if(CareFactsKindV1(command.Kind))obligations=CareObligationsV1(current,command,observationGrant,receipt);
                     else if(RestFactsKindV1(command.Kind))obligations=RestObligationsV1(current,command,observationGrant,result.Admissible);
@@ -1685,6 +1686,7 @@ namespace Decennium.Foundation.Laboratory
                         if(ownsActor&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(current,command.Actor))obligations=SealObligationsV1;
                     } else if(ledgerAllowed)obligations=command.Kind==CommandKind.SelectCombatStance?StanceObligationsV1:DashObligationsV1;
                     if(AdvancementFactsKindV1(command.Kind))return ProjectAdvancementAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+                    if(FinalMagicFactsKindV1(command.Kind))return ProjectFinalMagicAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
                     if(command.Kind==CommandKind.UseHealingRite)return ProjectRiteAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
                     if(command.Kind==CommandKind.CastKnownSpell)return ProjectCastAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
                     if(MagicUtilityFactsKindV1(command.Kind))return ProjectMagicUtilityAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);

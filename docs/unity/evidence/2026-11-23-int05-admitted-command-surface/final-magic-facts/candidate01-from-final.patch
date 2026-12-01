@@ -1,0 +1,49 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedFinalMagicFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedFinalMagicFactCases.cs
+@@ -74,6 +74 @@
+-                } else {
+-                    var endFact=OperatorFact(read,"consecrate.end.at");var ending=state.Receipts.Single(x=>x.Revision==zone.EndRevision);
+-                    Require(endFact.Value.Time==zone.EndAt&&(ending.Principal==owner.Principal
+-                        ?endFact.Causes.Single().OperationId==ending.Id&&endFact.Causes.Single().Revision==ending.Revision:endFact.Causes.Count==0),
+-                        "Ended terrain lost its actual time or independently permitted resolving cause.");
+-                }
++                } else Require(OperatorFact(read,"consecrate.end.at").Value.Time==zone.EndAt,"Ended terrain lost its actual ending time.");
+@@ -92 +86,0 @@
+-                            &&hidden.Single(x=>x.Key=="consecrate.end.at").Causes.Count==0
+@@ -99,5 +92,0 @@
+-                        var noOriginal=state.Copy();noOriginal.Consecration=state.Consecration.WithZones(Array.Empty<ConsecrationZone>());
+-                        hidden=ProbeFinalMagicFactsV1(c,noOriginal,owner);
+-                        Require(hidden.Single(x=>x.Key=="consecrate.end.at").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                            &&hidden.Where(x=>x.Key=="consecrate.end.cause"||x.Key=="consecrate.end.revision").All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),
+-                            "Missing original terrain disclosed unproven resolving-cause availability.");
+@@ -113,7 +101,0 @@
+-                var fresh=NewWorkControlExpedition();var before=Bytes(CastingSimulation(fresh));
+-                var unelected=new Command("invocation.before-earning",ClericRpProfile.Actor,ShortRestCapture(fresh).Revision,CommandKind.UseDivineInvocation,
+-                    divineInvocation:new DivineInvocationRequest(new[]{ClericRpProfile.Actor}));
+-                var current=fresh.AssessCommandV1(ExpeditionSeat.Player,unelected,ShortRestCapture(fresh).Revision);
+-                Require(OperatorFact(current,"invocation.recharge.current").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+-                    &&OperatorFact(current,"invocation.rp.paid").Availability==ExpeditionFactAvailabilityV1.Withheld
+-                    &&before.SequenceEqual(Bytes(CastingSimulation(fresh))),"Pre-earned Bishop current view was confused with Invocation history permission.");
+@@ -134,2 +116 @@
+-                        changed.Revision=revision;changed.Receipts=state.Receipts.Append(new CommandReceipt {Id=command.Id,Revision=revision,Principal=owner.Principal,
+-                            Fingerprint=(string)typeof(Command).GetProperty("Fingerprint",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(command)}).ToArray();
++                        changed.Revision=revision;changed.Receipts=state.Receipts.Append(new CommandReceipt {Id=command.Id,Revision=revision,Principal=owner.Principal,Fingerprint=command.Fingerprint}).ToArray();
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactsV1.cs
+@@ -94,0 +95 @@
++                        if(!OwnInvocationFactsV1(s,observation,c.Actor)) {Absent(ExpeditionFactAvailabilityV1.Withheld);continue;}
+@@ -96,6 +97,2 @@
+-                            if(!OwnSettlementFactAccessV1(s,observation,c.Actor)||s.BishopEntry==null)Absent(ExpeditionFactAvailabilityV1.Withheld);
+-                            else if(!BishopProfile.Earned(s))Absent();
+-                            else Present(ExpeditionValueV1.OfInteger(s.AbilityRecharges.SingleOrDefault(x=>x.ActorId==c.Actor&&x.AbilityId==BishopProfile.Invocation)?.Remaining??0));
+-                            continue;
+-                        }
+-                        if(!OwnInvocationFactsV1(s,observation,c.Actor)) {Absent(ExpeditionFactAvailabilityV1.Withheld);continue;}
++                            Present(ExpeditionValueV1.OfInteger(s.AbilityRecharges.SingleOrDefault(x=>x.ActorId==c.Actor&&x.AbilityId==BishopProfile.Invocation)?.Remaining??0));continue;
++                        }
+@@ -172 +169 @@
+-                        if(candidate==null||candidate.End!=ConsecrationEnd.Active
++                        if(candidate!=null&&candidate.End!=ConsecrationEnd.Active
+@@ -182 +179 @@
+-                        else if(key=="consecrate.end.at")Present(ExpeditionValueV1.OfTime(zone.EndAt),MagicDisclosedCauseV1(ending,authority));
++                        else if(key=="consecrate.end.at")Present(ExpeditionValueV1.OfTime(zone.EndAt),receipt);

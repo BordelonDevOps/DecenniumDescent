@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-final-magic-review-01",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "dd83d758d1f50216f4b950790305ce75198a3e82",
+    "contractBaseline": "67f3d201b interpreted through HC_ACCEPTANCE and CONTRACT_DECISION_ORDER",
+    "operations": [
+      "UseDivineInvocation",
+      "UseConsecrate"
+    ],
+    "definitionCount": 64,
+    "additionalDefinitions": 50,
+    "sharedCurrentDefinitions": 14,
+    "operationReferences": 73,
+    "operationReferenceCounts": {
+      "UseDivineInvocation": 42,
+      "UseConsecrate": 31
+    },
+    "method": "Bounded static review of current implementation, test source, native joins, fixed fact registry/normalization and exact final SHA256 pins. Three concrete findings corrected by parent and re-read.",
+    "notPerformed": [
+      "No compilation, test execution or gameplay by reviewer.",
+      "No runtime/test/source edits; only this requested ignored review artifact was written.",
+      "No full INT-05 qualification, final module/API acceptance, whole-engine completion, Unity readiness or production authority claim."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "FINALMAGIC-F01",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Missing original zone bypassed independent ending-cause permission",
+      "problem": "The first draft gated only a present ended candidate, so absent original zone yielded ProjectionUnavailable for cause/revision before independent resolving-cause permission could be established.",
+      "resolution": "ConnectedFinalMagicFactsV1.cs:169-175 now withholds cause/revision for candidate==null or ended candidate without same-principal exact EndRevision receipt. Authorized scalar integrity remains separately ProjectionUnavailable.",
+      "regressionSource": "AdmittedFinalMagicFactCases.cs:99-103 detached missing-original-zone probe."
+    },
+    {
+      "id": "FINALMAGIC-F02",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Resolving ending time cited original casting receipt",
+      "problem": "consecrate.end.at was marked ResolvingCommit but its Causes contained the original zone receipt instead of the independently authorized ending receipt.",
+      "resolution": "ConnectedFinalMagicFactsV1.cs:182 now uses MagicDisclosedCauseV1(ending,authority); foreign resolving proof supports safe time with empty Causes, own resolving proof carries exact actual ending ID/revision.",
+      "regressionSource": "AdmittedFinalMagicFactCases.cs:74-78 actual ending assertion and 88-94 detached foreign-principal probe."
+    },
+    {
+      "id": "FINALMAGIC-F03",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Current Invocation recharge incorrectly required earned history permission",
+      "problem": "The original ordering gated the current B-subview key through N_INVOCATION, yielding Withheld before earning where the normalized native nullable Bishop view requires NotApplicable.",
+      "resolution": "ConnectedFinalMagicFactsV1.cs:95-101 handles current recharge under OwnSettlementFactAccessV1 plus actual BishopEntry; unearned is NotApplicable, earned missing row uses native zero, historical Invocation keys retain earned/current grant permission.",
+      "regressionSource": "AdmittedFinalMagicFactCases.cs:113-119 genuine fresh selected-profile denied read, history Withheld and byte stability."
+    }
+  ],
+  "sourceFindings": [
+    {
+      "topic": "Invocation source and recipient binding",
+      "locations": [
+        "ConnectedFinalMagicFactsV1.cs:10-24,94-148",
+        "DivineInvocationRecords.cs:16-25,71-87,125-145",
+        "SharedDivineInvocation.cs:74-113"
+      ],
+      "finding": "Own current earned Invocation grant and exact own receipt precede retained history. Choice fingerprint includes native sorted TargetIds plus cure target/preference. Exact activity kind, command/revision/time/full Turn and OMA context are reused; no carried origin is manufactured. Recipients are authorized using current own-actor projection before enumeration, preserve native relative order and receive contiguous public AffectedTarget ordinals. Hidden target rows do not erase independently permitted payment/shared requested-healing facts; zero authorized recipients produces fixed Withheld fields without hidden count."
+    },
+    {
+      "topic": "Cure election and immutable proof",
+      "locations": [
+        "ConnectedFinalMagicFactsV1.cs:26-42,102-112,141-145"
+      ],
+      "finding": "No cure election makes all three cure fields NotApplicable after Invocation permission/proof. Selected cure requires its independently owned patient. Empty operation plus empty ended IDs gives false; actual positive cure requires exact target journal Cure operation, full CureAt, preference Subject, command.invocation.cure ID and each eligible recorded Apply with matching kind, GenericCureAllowed and start/expiry bounds. No application IDs/count, current-absence inference, condition fold, settlement or RNG reconstruction crosses the public surface."
+    },
+    {
+      "topic": "Historical terrain and distinct current visible terrain",
+      "locations": [
+        "ConnectedFinalMagicFactsV1.cs:44-57,150-161,177-199",
+        "SharedConsecration.cs:240-248",
+        "ConsecrationRecords.cs:45-61,150"
+      ],
+      "finding": "Own historical zone joins original receipt/owner/cell and activity/OMA context; it remains available after expiry/replacement. The four current terrain keys independently select the sole currently Present zone under the native observer/PerceivesCenter route before requiring historical ownership/receipt. They expose only center/radius/expiry and independently visible owner, never zone-command identity. Current fields are ObservedCurrent with empty Causes. An old receipt does not relabel the replacement terrain as its historical cell."
+    },
+    {
+      "topic": "Actual ending proof and independent cause",
+      "locations": [
+        "ConnectedFinalMagicFactsV1.cs:58-74,169-184",
+        "ConsecrationRecords.cs:49-52,225-245",
+        "SharedConsecration.cs:160-164,190-194"
+      ],
+      "finding": "Exact unique EndRevision receipt is resolved only inside verified current state. Expiry uses recorded deadline EndAt==ExpiresAt with bounded revision/time. Replacement additionally binds the same-owner later zone at EndRevision/EndAt and its actual UseConsecrate command/payload/activity. No timestamp-only cause inference, invented EndCauseId, guessed incomplete writer whitelist or read-time validation/replay. Active ending detail is NotApplicable. Missing independently authorized cause remains Withheld before integrity faults; safe scalar endpoint may be ProjectionUnavailable for missing required proof."
+    },
+    {
+      "topic": "Recharge applicability and temporal distinction",
+      "locations": [
+        "ConnectedFinalMagicFactsV1.cs:95-109,162-168",
+        "ExpeditionBishopView.cs:26-27",
+        "MAGIC_VALUE_NORMALIZATION.json:invocation.recharge.current/consecrate.recharge.current"
+      ],
+      "finding": "Current Invocation recharge uses the selected Bishop current subview: unearned NotApplicable, earned absent record native observed Int32 zero. Consecrate directly projects the exact current owner/ability record; absent is NotApplicable, including no inherited zero default. Present zero remains an actual observation. Original assigned recharge and Action-spent before/after stay NotRetained on read assessments, never backfilled from source constant3 or later mutable cursor."
+    },
+    {
+      "topic": "Protected family and pure owning read",
+      "locations": [
+        "ConnectedFinalMagicFactsV1.cs:83-93,150-157,200-201",
+        "ConnectedTacticalFactsV1.cs:1626-1633,1662-1691",
+        "ExpeditionFactsV1.cs:52-56"
+      ],
+      "finding": "Consecration attack contributions are fixed Withheld before record inspection and in generic fallback, with null Value/Values and empty Causes. New helpers only select immutable records, compare exact identities/stamps and read scalar getters. Runtime dispatch uses owning current read plus strict materialized condition scope; current PerceivesCenter/CanSee consume that context. No resolver, validation, copied-state gameplay, RNG, clock advance or condition reconstruction. OfConsecrationEnd is a closed native enum code factory. No legacy gameplay/save schema or authority changes were reviewed in this increment."
+    }
+  ],
+  "testSourceReview": {
+    "newCases": [
+      "int05_final_magic_original_consecration_checkpoint_history"
+    ],
+    "instrumentedExistingCases": [
+      "tac01_ordinary_magic_genuine_bishop_consumers_and_long_rest"
+    ],
+    "genuineRouteSource": "Existing schema116 consumer case calls FundBishop(NewOrdinaryMagicExpedition), then actual late Consecrate and two-recipient Invocation through paid producer. Added assertions check source payment, shared/individual healing, actual OMA origin, current/ending terrain, exact retries, byte stability and later continued-play reads after existing strict checkpoints. The new case also performs an actual fresh selected WorkControl pre-earned read.",
+    "retainedInputSource": "New predecessor case strictly restores two actual schema115 Consecration saves retained by the prior Rite increment, reads the original active/expired zone receipt, repeats supported save/restore and compares fact signatures. This is new public-read instrumentation on accepted prior gameplay, not a new from-genesis campaign.",
+    "detachedControls": "Recipient grant filtering, absent recharge rows, foreign/missing resolving receipt, absent original zone, technical fallback, and synthetic replacement/missing-replacement probes are detached states/reflection projector checks. They are explicitly not lawful gameplay, new supported save producers or any of the five final execution paths. The replacement probe constructs an earlier recharge-bypassing state solely to verify exact joins/current-versus-historical projection.",
+    "coverageLimits": [
+      "Positive public invocation.cure.applied=true is not newly exercised by these additions. The genuine instrumented Invocation selects no cure; historical native cure cases alone do not close this public true branch. Preserve for final INT-05 qualification.",
+      "The replacement join is checked by a detached synthetic control, not a demonstrated genuine replacement command route.",
+      "These bounded sources do not establish all five full execution paths, every factory/semantic branch, full regression or final INT-05 acceptance.",
+      "Reviewer ran none of these cases; producer execution and compilation evidence must remain separate."
+    ],
+    "producerReportedFailures": "Parent reported initial candidate compilation failed because the new detached test directly accessed internal Command.Fingerprint (0/0); current test line135 uses existing reflection access. Parent also reported initial runner quoting failure and subsequent BadImageFormat loading incomplete output, with no pass claimed. These are parent-reported execution observations, not reviewer test execution; candidate evidence retained by parent."
+  },
+  "staticMetadataComparison": {
+    "uniqueDefinitions": 64,
+    "newDefinitions": 50,
+    "sharedDefinitions": 14,
+    "operationReferences": 73,
+    "orderedRegistryMatches": {
+      "UseDivineInvocation": true,
+      "UseConsecrate": true
+    },
+    "normalizedKindWidthTemporalCardinalityAndCodeFamilyMismatches": [],
+    "method": "Read-only Python parsing of source declarations against fixed MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL and MAGIC_VALUE_NORMALIZATION; no C# compilation/execution."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactsV1.cs",
+      "sha256": "48576f89cd3f07a5de2ac79c86d7c83bd59b9f104d650ddbadf8b5e24b529f5f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactsV1.cs.meta",
+      "sha256": "78fb83045b82fd2aebbbbf408b30275ae09e41dfc7fb80c654d2d0f2f3c672ab"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactMetadataV1.cs",
+      "sha256": "82e3fdc4924e5f81b68d93041657b6a8c348d53771cd65ecec7d6d27feb8b360"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactMetadataV1.cs.meta",
+      "sha256": "8532434893307671c0a832d42cc7d8a0673b0ba1ea9b00c4fea455f8117dcd72"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedFinalMagicFactCases.cs",
+      "sha256": "6ed38e814918bb5dca448d96e4651932185e15eba5b94ce58549e9f8468b17ef"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedFinalMagicFactCases.cs.meta",
+      "sha256": "f8157018c4c865107b0630fddb67a5b8129089973216b7ce7ee3ee0f877dd2d3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "a2c8c91935bfdce3918ce7bf6f7c189a9c66af1f89997bb5af48104c9ace7c23"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "92c1ca44e9c024935e9f7a2cfad158faee92f3fa4c8412e077957d2090f80b8a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "b51563b86bd33b10250bdb1076082ed70a25d9dec7d9a03c7ae70c92c36ee474"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "c5e0e0d22c58eeaf6155a5bf547618f2246f5b64225a2c9f1d5e26ddf50707e6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/OrdinaryMagicConsumerCases.cs",
+      "sha256": "0b307896f95bcb2b5f8db9a0a276c87e97475e10d449b66dcd2367a95b045044"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs",
+      "sha256": "4340da59c947fb9d63e2e8f80ff0e953bfce8ddcbf5dcbab0024711b00c506a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs",
+      "sha256": "9cab0d18f953c522ce5111cf3b2ae6157bfcde16cac212e5721f3e0095495bb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionBishopView.cs",
+      "sha256": "cec0ac7f7759936c63abce3be18db81a8d9f40f5d5f27bbd189ca54710781da7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDivineInvocation.cs",
+      "sha256": "13b00eb6bac31cb46ce402ff8e334471b083b8617d4432adbb3bd08b4b115497"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs",
+      "sha256": "f625460d49503c23fa4ce2c2472e53c08e1814dbe8ff04c1f9d4c78c7571c774"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryMagic.cs",
+      "sha256": "c3b8a3d247842529999bc304a55f452ee7cde8be969e6abef3b214b9b0926048"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDeclaredGeometry.cs",
+      "sha256": "67c2073e9807247bf1fefdcf80f47e05b5387a1876ba34e26633a2a4a631ded1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "sha256": "0ba90d2a4f3d13c8ed7730fece34791d1b605c8009ab866f7805b2cc95c303a5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "sha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/DivineInvocationRecords.cs",
+      "sha256": "5e0307039db2c111b6bc86467979a36f8487e25f7810c8323050285595374b9f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConsecrationRecords.cs",
+      "sha256": "aa617c9d83c5a967d0c2cbd17f9c8263066fe34ca6d60e829bdd50dcfafb8e4b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/BishopEntryRecords.cs",
+      "sha256": "a486d4d55589d42ca3ca9c76f51433e41fb4fb031684156a0977044ec4a8292e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FrightenedRecords.cs",
+      "sha256": "eca6ca8e1d44df15eb87a75fa97f140fd707164af07d228ef46f2740291f955e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/BishopEntryCases.cs",
+      "sha256": "2d640adf6c75ece434511faea7a54d600fe84dee80b6e54248a94f27e4739a82"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConsecrationCases.cs",
+      "sha256": "3eb8e09e7e9901ea6e8dddfd8183832f8eafbccd326460a37bc82443d1fcc89b"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    }
+  ],
+  "retainedInputPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/rite-facts/saves/focused/cases/chr05_consecration_genuine_paid_zone_rite_and_expiry/consecration-rite.ddsave",
+      "sha256": "aab01f1f930075a1e6c4c896955e3d4515e5004a35e64689bd43ec3b5296a79c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/rite-facts/saves/focused/cases/chr05_consecration_genuine_paid_zone_rite_and_expiry/consecration-expired.ddsave",
+      "sha256": "33b59374ed1b4e89c0c771cb051fac46c0ded5a5029baec9acd993f533c272e1"
+    }
+  ]
+}

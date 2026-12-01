@@ -82,6 +82,7 @@ namespace Decennium.Foundation.Tests
                     Require(options.Any(x => x.Query.Admissible && x.Command.Kind == command.Kind && x.Command.Target == command.Target)
                         && before.SequenceEqual(codec.Encode(State())), "Late consumer discovery omitted a lawful operation or mutated state: " + command.Kind);
                     BishopCommit(session, command);
+                    if(command.Kind==CommandKind.UseDivineInvocation||command.Kind==CommandKind.UseConsecrate)AssertFinalMagicFactsV1(session,command,true);
                     var activity = State().OrdinaryMagic.Activities.Single(x => x.CommandId == command.Id);
                     var epoch = WorldTiming.FindEpoch(State(), activity.Origin.EpochId);
                     Require(!activity.InInitiative && activity.At == epoch.Start(activity.Origin.LocalStart).AddSeconds(3)
@@ -134,6 +135,8 @@ namespace Decennium.Foundation.Tests
                     && State().SpellEffects.Any(x => x.Present && x.SpellId == "detect-magic"),
                     "Passive concentration prevented exclusive Grounding reduction.");
                 BishopCheckpoint(session, directory, "ordinary-consumers-continued");
+                foreach(string id in new[]{"oma.consumers.consecrate","oma.consumers.invocation"})
+                    AssertFinalMagicFactsV1(session,CommandHistory.Read(State().Receipts.Single(x=>x.Id==id)),true);
                 File.WriteAllText(Path.Combine(directory, "ordinary-consumer-facts.json"), System.Text.Json.JsonSerializer.Serialize(new {
                     scope = "Fresh genuine acquire/combat/earn/long-rest/manage/prepare prefix, late Consecrate/Invocation/spell/focus/Grounding, captured expiry/recharge, continued outside play",
                     State().Revision, State().RuleClock, State().OrdinaryMagic, State().CastingStrain, State().AbilityRecharges
