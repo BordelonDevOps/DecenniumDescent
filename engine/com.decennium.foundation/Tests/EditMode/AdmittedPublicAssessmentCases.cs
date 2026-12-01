@@ -75,6 +75,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedDefenderCatalogCases(cases,directory);
             AddAdmittedDiscoveryCases(cases,directory);
             AddAdmittedSubmissionCarrierCases(cases,directory);
+            AddAdmittedOperatorResultCases(cases,directory);
             AddAdmittedTacticalFactCases(cases,directory);
             AddAdmittedAttackFactCases(cases,directory);
             AddAdmittedMovementFactCases(cases,directory);

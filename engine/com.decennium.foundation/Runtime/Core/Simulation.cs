@@ -1015,8 +1015,13 @@ namespace Decennium.Foundation
         public bool IsSuspended { get; }
         public RuleTime? TacticalDecisionAt { get; }
         public RuleTime? ReachedClock { get; }
+        // Trusted metadata from the actual rejecting check, not another assessment.
+        // Uncaptured resolver origins remain absent; Code alone never establishes origin.
+        internal NativeCommandConstraintV1 FailureConstraint { get; }
+        internal NativeAssessmentEnforcementStageV1? FailureStage { get; }
         internal CommandResult(Outcome outcome, string code, long revision, bool suspended = false,
-            RuleTime? tacticalDecisionAt = null, RuleTime? reachedClock = null)
+            RuleTime? tacticalDecisionAt = null, RuleTime? reachedClock = null,
+            NativeCommandConstraintV1 failureConstraint = null, NativeAssessmentEnforcementStageV1? failureStage = null)
         {
             Outcome = outcome;
             Code = code;
@@ -1024,6 +1029,8 @@ namespace Decennium.Foundation
             IsSuspended = suspended;
             TacticalDecisionAt = tacticalDecisionAt;
             ReachedClock = tacticalDecisionAt ?? reachedClock;
+            FailureConstraint = failureConstraint;
+            FailureStage = failureStage;
         }
     }
 
@@ -1602,8 +1609,11 @@ namespace Decennium.Foundation
         {
             RequireOwnerEntryV1();
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
-            string preflightFailure = PreflightCommand(authority, command, out var previous);
-            if (preflightFailure != null) return Reject(preflightFailure);
+            CommandReceipt previous = null;
+            var preflightFailure = AssessCommandAndAuthorityV1(authority, command)
+                ?? AssessCommandAfterAuthorityV1(authority, command, out previous);
+            if (preflightFailure != null) return new CommandResult(Outcome.Rejected,preflightFailure.NativeCode,state.Revision,
+                failureConstraint:preflightFailure,failureStage:NativeAssessmentEnforcementStageV1.CorePreflight);
             if (previous != null) return AcceptedResult(previous, Outcome.Duplicate);
             Snapshot candidate = state.Copy();
             string failure;

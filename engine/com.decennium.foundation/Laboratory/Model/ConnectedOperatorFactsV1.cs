@@ -146,7 +146,7 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static IReadOnlyList<ExpeditionFactV1> ProjectOperatorAssessmentFactsV1(Snapshot current,Command command,
-            long? matchingReceiptRevision,bool conflictingReceipt)
+            long? matchingReceiptRevision,bool conflictingReceipt,bool explainReceipt=false)
         {
             // The caller supplies matchingReceiptRevision only after Core has checked
             // current authority and exact same-principal private fingerprint equality.
@@ -165,9 +165,11 @@ namespace Decennium.Foundation.Laboratory
                     if(key=="clock.pending.owner_decision.current") { facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));continue; }
                     if(key=="clock.current") { facts.Add(Present(ExpeditionValueV1.OfTime(current.RuleClock),ExpeditionFactAvailabilityV1.ObservedCurrent));continue; }
                     if(key=="encounter.initiative_active.current") { facts.Add(Present(ExpeditionValueV1.OfBoolean(current.InventoryCombat),ExpeditionFactAvailabilityV1.ObservedCurrent));continue; }
-                    // No actual attempt occurred in an assessment, including a retry read.
+                    // No actual attempt occurs in a read. An authorized explanation of
+                    // a receipt cannot recover these original before/after observations.
                     if(definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval&&key!="clock.elapsed.historical") {
-                        facts.Add(Absent());continue;
+                        facts.Add(Absent(explainReceipt&&receipt!=null?ExpeditionFactAvailabilityV1.NotRetained
+                            :ExpeditionFactAvailabilityV1.NotApplicable));continue;
                     }
                     if(receipt==null) {
                         facts.Add(Absent(matchingReceiptRevision.HasValue?ExpeditionFactAvailabilityV1.ProjectionUnavailable

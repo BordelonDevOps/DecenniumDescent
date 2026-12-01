@@ -17,11 +17,12 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionConstraintCodeV1 Code { get; }
         public ExpeditionDiagnosticStageV1? Stage { get; }
         public ExpeditionFactAvailabilityV1 StageAvailability { get; }
-        internal ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1 code, ExpeditionDiagnosticStageV1? stage)
+        internal ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1 code, ExpeditionDiagnosticStageV1? stage,
+            ExpeditionFactAvailabilityV1 stageAvailability=ExpeditionFactAvailabilityV1.ObservedCurrent)
         {
             Code=code;
             Stage=code==ExpeditionConstraintCodeV1.RequestUnavailable?null:stage;
-            StageAvailability=Stage.HasValue?ExpeditionFactAvailabilityV1.ObservedCurrent:ExpeditionFactAvailabilityV1.Withheld;
+            StageAvailability=Stage.HasValue?stageAvailability:ExpeditionFactAvailabilityV1.Withheld;
         }
     }
 
