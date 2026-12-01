@@ -1,0 +1,1680 @@
+{
+  "schemaVersion": 1,
+  "review": "economy-facts-review-01",
+  "reviewer": "/root/audit_management",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewedAtUtc": "2026-12-01T02:15:19.254431+00:00",
+  "baseline": "9bdb83b99b645737e414ada3bae58e29d61a339b",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "kinds": [
+      "StartHavenAppraisal",
+      "StartHavenSale",
+      "PurchaseHavenMeal",
+      "StartExpeditionBill"
+    ],
+    "definitions": 48,
+    "orderedReferences": 48,
+    "staticOnly": true,
+    "runtimeOrTestEdits": false,
+    "reviewerExecutedTests": false,
+    "reviewerExecutedGameplay": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [
+    {
+      "id": "ECON-OBLIGATION-01",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "severity": "medium",
+      "initial": "New economy route could fall through shared ledgerAllowed obligation chain to DashObligationsV1 on own receipt.",
+      "correction": "Explicit economy branch assigns empty descriptors; ReadEconomyFactsV1 asserts no unrelated obligations. Actual economic descriptor backlog is not waived."
+    },
+    {
+      "id": "ECON-METADATA-01",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "severity": "high",
+      "initial": "15 metadata rows used nonexistent closed enum members TimeInstant/TimeDuration; CopperValue constructor passed dimension instead of quantityDimension.",
+      "correction": "Uses existing Time kind and quantityDimension named parameter; all48 normalized definitions/temporals/cardinalities now exactly reconciled. No new DTO kinds.",
+      "compilerFailureClaim": false
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "MW-F001",
+      "key": "appraisal.id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_APPRAISAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:75-107: HavenAppraisalRecord.Id",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          85
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F002",
+      "key": "appraisal.started_at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_APPRAISAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:75-107: HavenAppraisalRecord.StartedAt",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          86
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F003",
+      "key": "appraisal.status.current",
+      "result": "MATCH",
+      "normalizedKind": "Code",
+      "typeRef": "Code.HavenAppraisalStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:75-107: HavenAppraisalRecord.Status",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          69,
+          70,
+          74,
+          75
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: independent current ProjectWork status/remaining or controlled-seller aggregate; W_BASE remains available when report terms are revoked; no historical cause."
+    },
+    {
+      "id": "MW-F004",
+      "key": "appraisal.status.after_attempt",
+      "result": "MATCH",
+      "normalizedKind": "Code",
+      "typeRef": "Code.HavenAppraisalStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "AttemptInterval",
+      "currentPredicate": "P_APPRAISAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:75-107: actual post record.Status",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          80,
+          81
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: retained assessment cannot reconstruct an actual attempted interval; exact own retained history emits NotRetained, no value/cause. Fresh no receipt is NotApplicable after report permission."
+    },
+    {
+      "id": "MW-F005",
+      "key": "appraisal.remaining.current",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:75-107: HavenAppraisalRecord.Work.Remaining",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          69,
+          70,
+          72,
+          73
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: independent current ProjectWork status/remaining or controlled-seller aggregate; W_BASE remains available when report terms are revoked; no historical cause."
+    },
+    {
+      "id": "MW-F006",
+      "key": "appraisal.remaining.after_attempt",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "AttemptInterval",
+      "currentPredicate": "P_APPRAISAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:75-107: actual post record.Work.Remaining",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          80,
+          81
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: retained assessment cannot reconstruct an actual attempted interval; exact own retained history emits NotRetained, no value/cause. Fresh no receipt is NotApplicable after report permission."
+    },
+    {
+      "id": "MW-F007",
+      "key": "appraisal.result.copper",
+      "result": "MATCH",
+      "normalizedKind": "Quantity",
+      "typeRef": "Q.CopperValue",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "ResolvingCommit",
+      "currentPredicate": "P_APPRAISAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:88: ResultCopper; native completed report, not BaseCopper",
+      "causalJoin": "START_REV plus when Status==Completed, UpdatedRevision -> actual terminal receipt; terminal record is closed.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          92
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": {
+        "typeRef": "Q.CopperValue",
+        "valuePath": "HavenAppraisalRecord.ResultCopper.Value",
+        "availabilityBranch": "Retained only after Completed and HasValue; null is not zero. Existing P_APPRAISAL applies first.",
+        "source": "HavenAppraisalRecords.cs:88"
+      },
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F008",
+      "key": "appraisal.report.at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "ResolvingCommit",
+      "currentPredicate": "P_APPRAISAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:84 UpdatedAt",
+      "causalJoin": "START_REV plus terminal UpdatedRevision receipt",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          89,
+          90,
+          91,
+          93
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F009",
+      "key": "appraisal.subject_id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_APPRAISAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs:44 Basis.UnitId",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          87
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F010",
+      "key": "sale.id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:67-112: HavenSaleRecord.Id",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          97
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F011",
+      "key": "sale.started_at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:67-112: HavenSaleRecord.StartedAt",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          98
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F012",
+      "key": "sale.status.current",
+      "result": "MATCH",
+      "normalizedKind": "Code",
+      "typeRef": "Code.HavenSaleStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:67-112: HavenSaleRecord.Status",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          69,
+          70,
+          74,
+          75
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: independent current ProjectWork status/remaining or controlled-seller aggregate; W_BASE remains available when report terms are revoked; no historical cause."
+    },
+    {
+      "id": "MW-F013",
+      "key": "sale.status.after_attempt",
+      "result": "MATCH",
+      "normalizedKind": "Code",
+      "typeRef": "Code.HavenSaleStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "AttemptInterval",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:67-112: actual post record.Status",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          80,
+          81
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: retained assessment cannot reconstruct an actual attempted interval; exact own retained history emits NotRetained, no value/cause. Fresh no receipt is NotApplicable after report permission."
+    },
+    {
+      "id": "MW-F014",
+      "key": "sale.remaining.current",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:67-112: HavenSaleRecord.Work.Remaining",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          69,
+          70,
+          72,
+          73
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: independent current ProjectWork status/remaining or controlled-seller aggregate; W_BASE remains available when report terms are revoked; no historical cause."
+    },
+    {
+      "id": "MW-F015",
+      "key": "sale.remaining.after_attempt",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "AttemptInterval",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:67-112: actual post record.Work.Remaining",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          80,
+          81
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: retained assessment cannot reconstruct an actual attempted interval; exact own retained history emits NotRetained, no value/cause. Fresh no receipt is NotApplicable after report permission."
+    },
+    {
+      "id": "MW-F016",
+      "key": "sale.payment.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "ResolvingCommit",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:79 PaymentCopper",
+      "causalJoin": "START_REV plus Status==Paid: UpdatedRevision -> actual settlement receipt. SharedHavenSale finalization writes paid record and delivery together.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          104
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F017",
+      "key": "sale.goods.quantity",
+      "result": "MATCH",
+      "normalizedKind": "Quantity",
+      "typeRef": "Q.MineralPounds",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "ResolvingCommit",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:25 Basis.GoodsQuantity only after Paid",
+      "causalJoin": "START_REV plus Paid UpdatedRevision receipt",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          105
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": {
+        "typeRef": "Q.MineralPounds",
+        "valuePath": "paid HavenSaleRecord.Basis.GoodsQuantity",
+        "unitBinding": "Selected appraised/extracted goods are explicitly required to have ResourceLot.UnitId == mass-pound; read the retained paid amount, not current stock availability.",
+        "source": "HavenSaleRecords.cs:25,79; SharedHavenSale.cs:198-206,263-269"
+      },
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F018",
+      "key": "sale.goods.id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:21 Basis.GoodsLotId",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          99
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F019",
+      "key": "sale.payment.at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "ResolvingCommit",
+      "currentPredicate": "P_SALE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs:75 UpdatedAt whenPaid",
+      "causalJoin": "START_REV plus Paid UpdatedRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          101,
+          102,
+          103,
+          106
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F020",
+      "key": "sale.total_received.current",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView591 HistoricalSaleCopper: native sum of controlled seller PaymentCopper",
+      "causalJoin": "Current authorized View only; aggregate is not sole-cause result of this command",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          45
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: independent current ProjectWork status/remaining or controlled-seller aggregate; W_BASE remains available when report terms are revoked; no historical cause."
+    },
+    {
+      "id": "MW-F021",
+      "key": "meal.id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 Id",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          111
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F022",
+      "key": "meal.started_at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 StartedAt",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          112
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F023",
+      "key": "meal.ended_at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 EndedAt",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          113
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F024",
+      "key": "meal.payment.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 PaymentCopper",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          114
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F025",
+      "key": "meal.serving.id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 Offer.MealLotId",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          115
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F026",
+      "key": "meal.serving.pounds",
+      "result": "MATCH",
+      "normalizedKind": "Quantity",
+      "typeRef": "Q.Food",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 Offer.ServingPounds",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          116
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": {
+        "typeRef": "Q.Food",
+        "valuePath": "HavenMealPurchaseRecord.Offer.ServingPounds",
+        "unitBinding": "Exact native food-unit measurement, not physical item-count CommandScalar.",
+        "source": "HavenMealPurchaseRecords.cs:19; TestOnlyInventoryPolicy.cs:18"
+      },
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F027",
+      "key": "meal.serving.fresh_until",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 Offer.FreshUntil",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          117
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F028",
+      "key": "meal.prior_sale.id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 PriorSaleId",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          118
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F029",
+      "key": "meal.prior_sale.payment_revision",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_MEAL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs:57-85 PriorPaymentRevision",
+      "causalJoin": "HavenMealPurchaseRecord.Revision -> actual PurchaseHavenMeal receipt; Offer matches request, PriorSaleId/PriorPaymentRevision links actual earlier Paid sale; no current inventory inference.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          119
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F030",
+      "key": "meal.stock.available.current",
+      "result": "MATCH",
+      "normalizedKind": "Quantity",
+      "typeRef": "Q.NativeLot",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "I_VIEW",
+      "nativeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView654-682 authorized ProjectItems row for exact current meal lot/descendant, Available",
+      "causalJoin": "MEAL original lot -> actual InventoryLot.ParentId ancestry; current item row only",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          36
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": {
+        "typeRef": "Q.NativeLot",
+        "valuePath": "exact currently authorized meal lot/descendant ExpeditionOwnedItem.Available.Value",
+        "unitPath": "same lot or provenance descendant -> state.Work.Lots.Id -> ResourceLot.UnitId",
+        "selectedUnit": "TEST_ONLY.ration-pound",
+        "source": "ConnectedExpeditionView.cs:654-682; TestOnlyInventoryPolicy.cs:18",
+        "availabilityBranch": "Current native lot-projection membership and Available.HasValue; never substitute a nullable unrelated portable-item availability with zero."
+      },
+      "conclusion": "MATCH within this Purchase route: exact fixed purchased root ProjectItems.Available and native unit only, independently I_VIEW-authorized; no arbitrary descendant selection, sum, original serving reconstruction or vendor stock access."
+    },
+    {
+      "id": "MW-F031",
+      "key": "bill.id",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:175-221: ExpeditionBillRecord.Id",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          126
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F032",
+      "key": "bill.started_at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:175-221: ExpeditionBillRecord.StartedAt",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          127
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F033",
+      "key": "bill.status.current",
+      "result": "MATCH",
+      "normalizedKind": "Code",
+      "typeRef": "Code.ExpeditionBillStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:175-221: ExpeditionBillRecord.Status",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          69,
+          70,
+          74,
+          75
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: independent current ProjectWork status/remaining or controlled-seller aggregate; W_BASE remains available when report terms are revoked; no historical cause."
+    },
+    {
+      "id": "MW-F034",
+      "key": "bill.status.after_attempt",
+      "result": "MATCH",
+      "normalizedKind": "Code",
+      "typeRef": "Code.ExpeditionBillStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "AttemptInterval",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:175-221: actual post record.Status",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          80,
+          81
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: retained assessment cannot reconstruct an actual attempted interval; exact own retained history emits NotRetained, no value/cause. Fresh no receipt is NotApplicable after report permission."
+    },
+    {
+      "id": "MW-F035",
+      "key": "bill.remaining.current",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "CurrentObservation",
+      "currentPredicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:175-221: ExpeditionBillRecord.Work.Remaining",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          69,
+          70,
+          72,
+          73
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: independent current ProjectWork status/remaining or controlled-seller aggregate; W_BASE remains available when report terms are revoked; no historical cause."
+    },
+    {
+      "id": "MW-F036",
+      "key": "bill.remaining.after_attempt",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "AttemptInterval",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:175-221: actual post record.Work.Remaining",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          80,
+          81
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: retained assessment cannot reconstruct an actual attempted interval; exact own retained history emits NotRetained, no value/cause. Fresh no receipt is NotApplicable after report permission."
+    },
+    {
+      "id": "MW-F037",
+      "key": "bill.gross.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.GrossSaleCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          128
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F038",
+      "key": "bill.meal_expense.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.MealExpenseCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          129
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F039",
+      "key": "bill.direct_tax.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.DirectTaxCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          130
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F040",
+      "key": "bill.mandatory.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.MandatoryRescueQuarantineCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          131
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F041",
+      "key": "bill.sponsor_base.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.SponsorBaseCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          132
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F042",
+      "key": "bill.sponsor_share.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.SponsorShareCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          133
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F043",
+      "key": "bill.net_expedition.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.NetExpeditionCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          134
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F044",
+      "key": "bill.accounted_cash_change.copper",
+      "result": "MATCH",
+      "normalizedKind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:87-158 Basis.AccountedCashChangeCopper",
+      "causalJoin": "START_REV; Basis.SaleId/SalePaymentRevision and MealId/MealPaymentRevision bind exact paid receipts, frozen at AccountingCutoff/CutoffRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          135
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F045",
+      "key": "bill.cutoff.at",
+      "result": "MATCH",
+      "normalizedKind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:101 Basis.AccountingCutoff",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          136
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F046",
+      "key": "bill.profit.knowledge",
+      "result": "MATCH",
+      "normalizedKind": "Code",
+      "typeRef": "Code.RepresentationKnowledge",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "OriginalCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:110 TrueProfitAfterReservesCopper==null -> explicit Unrepresented; not0",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          137
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: existing frozen native Basis property (including its pure native arithmetic getter where applicable) or explicitly Unrepresented profit; no new bookkeeping computation or profit inference."
+    },
+    {
+      "id": "MW-F047",
+      "key": "bill.report.tender_count",
+      "result": "MATCH",
+      "normalizedKind": "Quantity",
+      "typeRef": "Q.Tender",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "ResolvingCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:188 Report.PhysicalCount",
+      "causalJoin": "START_REV plus Reconciled UpdatedRevision -> actual report receipt",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          138,
+          141
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": {
+        "typeRef": "Q.Tender",
+        "valuePath": "ExpeditionBillRecord.Report.PhysicalCount",
+        "unitBinding": "Physical count of exact selected TestOnlyHavenSaleProfile.CurrencyUnitId, not CopperValue valuation.",
+        "source": "ExpeditionBillRecords.cs:160-172; SharedHavenSale.cs:25"
+      },
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    },
+    {
+      "id": "MW-F048",
+      "key": "bill.report.tender_owner",
+      "result": "MATCH",
+      "normalizedKind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporalMeaning": "ResolvingCommit",
+      "currentPredicate": "P_BILL",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs:162 Report.OwnerId",
+      "causalJoin": "START_REV plus Reconciled UpdatedRevision",
+      "runtimeSource": {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "lines": [
+          138
+        ]
+      },
+      "metadataSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "quantityBinding": null,
+      "conclusion": "MATCH: exact registered source/temporal/value and current predicate; original/resolving causes remain separately bound."
+    }
+  ],
+  "crossCuttingChecks": [
+    {
+      "id": "EC01",
+      "topic": "Owning read and authority",
+      "source": "ConnectedTacticalFactsV1.cs:1645-1688; ConnectedEconomyFactsV1.cs:31-32,55-61",
+      "result": "MATCH",
+      "detail": "Existing session gate and TryReadCurrentV1/ConditionResolutionScope preserved. Current actual Player actor/control and exact selected Companion/target precede applicability. Own start receipt comes from matching base-assessment receipt and principal; CommandHistory canonical decoding validates requested kind/actor/target."
+    },
+    {
+      "id": "EC02",
+      "topic": "Appraisal report survives title transfer",
+      "source": "SharedEconomyFactAccessV1.cs:10-21; SharedHavenAppraisal.cs:79-84",
+      "result": "MATCH",
+      "detail": "Reuses only current cleared/evidence/terms owner helper and exact immutable basis identity bindings. Does not rerun AppraisalSubject or require current title/custody of sold goods; private BaseCopper/demand internals are not exposed."
+    },
+    {
+      "id": "EC03",
+      "topic": "Sale report is separate from buyer inventory",
+      "source": "SharedEconomyFactAccessV1.cs:24-39; SharedHavenSale.cs:174-180",
+      "result": "MATCH",
+      "detail": "Current buyer mandate/disposition/exemption/currency terms, selected offer/basis IDs/window and retained completed appraisal binding. No fresh SaleAssets/current goods or buyer inventory grant; actual payment/whole goods report uses native record."
+    },
+    {
+      "id": "EC04",
+      "topic": "Meal immutable purchase/predecessor",
+      "source": "SharedEconomyFactAccessV1.cs:42-59; HavenMealPurchaseRecords.cs:57-84",
+      "result": "MATCH",
+      "detail": "All selected immutable offer terms and actual paid PriorSaleId/PriorPaymentRevision/seller/buyer/tender/currency/payment match. Current stock quantity independent from report terms and historical payment."
+    },
+    {
+      "id": "EC05",
+      "topic": "Bill authority/basis pure reuse",
+      "source": "SharedEconomyFactAccessV1.cs:62-67; SharedExpeditionBill.cs:104-113; ExpeditionBillRecords.cs:142-155",
+      "result": "MATCH",
+      "detail": "Selected charter binding, representative authorization, records accessibility, exact coverage and native immutable Basis.MatchesReceipts. This helper reads stored records only; no resolver/replay/current title transfer or rebuilding BillInputs."
+    },
+    {
+      "id": "EC06",
+      "topic": "Report-specific cross-principal terminal cause",
+      "source": "ConnectedEconomyFactsV1.cs:10-16,89-93,101-106,138-142; GPT_CAUSE_REVIEW.txt",
+      "result": "MATCH",
+      "detail": "Only after own start, current report access, appropriate Completed/Paid/Reconciled state and required result/report does exact later UpdatedRevision resolve receipt ID/revision, including SessionPrincipal. Missing required receipt faults per field. Same-principal OwnFactReceiptV1 unchanged; no operator payload/current buyer rights."
+    },
+    {
+      "id": "EC07",
+      "topic": "NotRetained is not missing-required fallback",
+      "source": "ConnectedEconomyFactsV1.cs:62-81,89-102,138-148",
+      "result": "MATCH",
+      "detail": "Missing own required record/worker, required terminal result/report or receipt produces technical ProjectionUnavailable. Only actual attempt-interval history unsupported by retention is NotRetained. No hidden value/cause in absent fields."
+    },
+    {
+      "id": "EC08",
+      "topic": "Current source selectors",
+      "source": "ConnectedEconomyFactsV1.cs:36-47,69-76; ConnectedExpeditionView.cs:591,654-678,702-707",
+      "result": "MATCH",
+      "detail": "Stock exact current root ProjectItems with approved native-unit predicate; aggregate repeats current controlled-seller View expression; work fields use ProjectWork membership. No arbitrary descendant/root aggregation, hardcoded missing zero, or retrospective work claim."
+    },
+    {
+      "id": "EC09",
+      "topic": "No unrelated obligations",
+      "source": "ConnectedTacticalFactsV1.cs:1669; AdmittedEconomyFactCases.cs:23",
+      "result": "MATCH",
+      "detail": "Explicit economy empty obligation branch prevents falling into Dash descriptors for own retained receipts. Actual economy conditional descriptor implementation remains outside this fact increment and is not claimed completed."
+    },
+    {
+      "id": "EC10",
+      "topic": "Closed DTO binding",
+      "source": "ConnectedEconomyFactMetadataV1.cs; ExpeditionFactsV1.cs:43-59",
+      "result": "MATCH",
+      "detail": "48 Scalar definitions,12 native Int64 fields; conceptual TimeInstant/TimeDuration map to closed Time; CopperValue dimension distinct from three exact physical unit IDs; native enum families and fixed RepresentationKnowledge.Unrepresented retained."
+    },
+    {
+      "id": "EC11",
+      "topic": "Independent numerical assertions",
+      "source": "AdmittedEconomyFactCases.cs:49-90",
+      "result": "MATCH",
+      "detail": "Tests assert7.5 copper appraisal,2 copper actual sale/payment,1 mass-pound goods,2/3 ration-pound serving, prior payment revision28, exact1second meal, frozen bill figures and vendor-owned2-unit tender observation. Native work/status matches accompany independent constants; actual terminal cause is asserted cross-principal."
+    },
+    {
+      "id": "EC12",
+      "topic": "Genuine route/replay/restore",
+      "source": "AdmittedEconomyFactCases.cs:119-147",
+      "result": "MATCH",
+      "detail": "Existing QualityWalkthrough first55 commands run on paired default sessions with repeated pure reads/byte parity, five specified pending/terminal save-restores and real duplicate submissions. Five checkpoints are not five complete qualification paths."
+    },
+    {
+      "id": "EC13",
+      "topic": "Privacy controls classified honestly",
+      "source": "AdmittedEconomyFactCases.cs:94-116,148-187",
+      "result": "MATCH",
+      "detail": "Genuine paid revision30 supplies positive stock/report independence controls. Policy reflection revocation, narrowed observation grant and missing-terminal-receipt corrupt copy are isolated controls, not fabricated executable gameplay history. Real seat disable verifies authorization before retry."
+    },
+    {
+      "id": "EC14",
+      "topic": "Legacy execution and source boundaries",
+      "source": "All changed source/meta pins; baseline9bdb83b99",
+      "result": "MATCH",
+      "detail": "New runtime in existing TEST_ONLY guarded LabModel partials only. Four native economy handlers, four record files, Core Simulation and CommandHistory byte-identical to baseline. No save schema/native rule/transaction handler or grant change."
+    },
+    {
+      "id": "EC15",
+      "topic": "Existing source byte compatibility",
+      "source": "ConnectedRestFactMetadataV1.cs; ConnectedTacticalFactsV1.cs; ExpeditionFactsV1.cs; AdmittedPublicAssessmentCases.cs",
+      "result": "MATCH",
+      "detail": "Unchanged existing runtime text lines preserve exact native line terminators; only existing test change is strict raw-byte insertion of case registration. New source/meta files have their own pinned bytes."
+    }
+  ],
+  "variants": [
+    {
+      "kind": "StartHavenAppraisal",
+      "orderedKeys": [
+        "appraisal.id",
+        "appraisal.started_at",
+        "appraisal.status.current",
+        "appraisal.status.after_attempt",
+        "appraisal.remaining.current",
+        "appraisal.remaining.after_attempt",
+        "appraisal.result.copper",
+        "appraisal.report.at",
+        "appraisal.subject_id"
+      ],
+      "count": 9,
+      "exactOrderMatch": true
+    },
+    {
+      "kind": "StartHavenSale",
+      "orderedKeys": [
+        "sale.id",
+        "sale.started_at",
+        "sale.status.current",
+        "sale.status.after_attempt",
+        "sale.remaining.current",
+        "sale.remaining.after_attempt",
+        "sale.payment.copper",
+        "sale.goods.quantity",
+        "sale.goods.id",
+        "sale.payment.at",
+        "sale.total_received.current"
+      ],
+      "count": 11,
+      "exactOrderMatch": true
+    },
+    {
+      "kind": "PurchaseHavenMeal",
+      "orderedKeys": [
+        "meal.id",
+        "meal.started_at",
+        "meal.ended_at",
+        "meal.payment.copper",
+        "meal.serving.id",
+        "meal.serving.pounds",
+        "meal.serving.fresh_until",
+        "meal.prior_sale.id",
+        "meal.prior_sale.payment_revision",
+        "meal.stock.available.current"
+      ],
+      "count": 10,
+      "exactOrderMatch": true
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "orderedKeys": [
+        "bill.id",
+        "bill.started_at",
+        "bill.status.current",
+        "bill.status.after_attempt",
+        "bill.remaining.current",
+        "bill.remaining.after_attempt",
+        "bill.gross.copper",
+        "bill.meal_expense.copper",
+        "bill.direct_tax.copper",
+        "bill.mandatory.copper",
+        "bill.sponsor_base.copper",
+        "bill.sponsor_share.copper",
+        "bill.net_expedition.copper",
+        "bill.accounted_cash_change.copper",
+        "bill.cutoff.at",
+        "bill.profit.knowledge",
+        "bill.report.tender_count",
+        "bill.report.tender_owner"
+      ],
+      "count": 18,
+      "exactOrderMatch": true
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+      "sha256": "4c1267d29d4624bf7050d3c88125372f34e4e33284188f42932763764247332f",
+      "bytes": 11673
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+      "sha256": "aa98999fbf42bc56b0673f31bc422ff480911c2cc0769dc22d5768a8d58e0f4d",
+      "bytes": 13296
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedEconomyFactAccessV1.cs",
+      "sha256": "ba36204437dcfdf23b5963faeb54790527d2ccca59946d8104f853a835837761",
+      "bytes": 4740
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "aa1af9f872f0f35b282694b9658d9b539468654979fe838b7a1d3bcdef8a93cd",
+      "bytes": 126636
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "sha256": "bb4e33407a8e871c9c6a23c849204720c9f66428a3c1f8bf34599d3f0d306e96",
+      "bytes": 21555
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "6b9bcd872b328c905bc04ab53c813c6315f22dc1f414b94d1e4e0b99f78e157f",
+      "bytes": 32577
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedEconomyFactCases.cs",
+      "sha256": "87092862cd3cc150280b7aad21cb2e0b448f484fbb9608122da4a1546da9b90d",
+      "bytes": 17797
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "a5abd2278934b0cc3da69adf30f49c7a7b1c87d93fc63b0df00695d8d667e6bc",
+      "bytes": 131039
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs.meta",
+      "sha256": "2d31e48d9141ffb833598d5294fa379db8e2dafc0835e1a4fb167882ccd63439",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs.meta",
+      "sha256": "3579832c7576733b37c5f1e27ece98f8db230cfe2c9b96143ad1ae6b6acccaff",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedEconomyFactAccessV1.cs.meta",
+      "sha256": "5e721c06a63b63429a6712b9abc11268e249b734676c506e0754c9dd35b923df",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedEconomyFactCases.cs.meta",
+      "sha256": "dbaaaf3a8046c5d31c783a1c057427af4cec18404a57a19af1bf9ae41f833fe3",
+      "bytes": 62
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39",
+      "bytes": 16268
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs",
+      "sha256": "489f6261a06ef1e23f43ef4bfdecf99c7ab90d7985b2949d1f9a2fbfe98a57f2",
+      "bytes": 23310
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "12b57442b82dae2a81a8a0dc498c54c088ec12e6ab8d837f9e607e3d6e5d2495",
+      "bytes": 33447
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615",
+      "bytes": 21398
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sha256": "566d48c8d3892dcbbd387b43d4426033a05e5bace9bf3adc257b1e5b400ee711",
+      "bytes": 25432
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs",
+      "sha256": "10ad421954ca3f7c78800c8a9cb37c026f2e13e83e76691206d670e9333a2b00",
+      "bytes": 9932
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs",
+      "sha256": "68a6fb9d92ec572f8338fa7137f35e2b205ab7e6fc5378b39b3625c9feba3ea6",
+      "bytes": 11298
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs",
+      "sha256": "a0b749e94ecfb840e2583e925281d2e92bfada286fc9b239e5efaae3a89072cc",
+      "bytes": 7856
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs",
+      "sha256": "aae75d577e78ba76c16ad348bff87337f02d34e2e5d9009f61b48bceb636fd49",
+      "bytes": 19032
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeReadInspectionV1.cs",
+      "sha256": "6b7893ea7035497bb980c730ca237a6c61362946971e960b0e426096db812058",
+      "bytes": 1717
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "sha256": "afd79597401c6cf5f9ce64fc2a66815b40a8a3efc0bf23a7d4b30b7fb1442baa",
+      "bytes": 66028
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5",
+      "bytes": 487793
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_VALUE_NORMALIZATION.json",
+      "sha256": "71a96ae33f051d454ea991065dc981eb49273766252caa4539631540c1bdcf58",
+      "bytes": 271740
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81",
+      "bytes": 10288
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557",
+      "bytes": 9800
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f",
+      "bytes": 41454
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/economy-facts/GPT_CAUSE_REVIEW.txt",
+      "sha256": "1e3b4f31ef607a0de968d6553ca0bbfa8be9e69fc6a6dc82fd9aeac7f41ef0db",
+      "bytes": 1897
+    }
+  ],
+  "byteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "unchangedLineEndingsPreserved": true,
+      "strictByteInsertionOnly": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "unchangedLineEndingsPreserved": true,
+      "strictByteInsertionOnly": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "unchangedLineEndingsPreserved": true,
+      "strictByteInsertionOnly": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "unchangedLineEndingsPreserved": true,
+      "strictByteInsertionOnly": true
+    }
+  ],
+  "nativeFilesByteIdenticalToBaseline": [
+    "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+    "engine/com.decennium.foundation/Runtime/Core/HavenAppraisalRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/HavenSaleRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/HavenMealPurchaseRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+    "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+  ],
+  "sourceBoundary": "All new runtime partials are TEST_ONLY and gated UNITY_EDITOR/DEVELOPMENT_BUILD/HEADLESS_TESTS in existing LabModel boundary; test source gated TEST_ONLY plus UNITY_EDITOR/HEADLESS_TESTS. Metadata GUIDs are separately pinned.",
+  "supersededEvidence": {
+    "archive": {
+      "path": "engine/artifacts/admitted-command-surface/economy-facts/candidate01-sources.zip",
+      "sha256": "e917a2f25db2f74e174bbc1dff9edb21df3966fdb142fbfc1a010c5404c9e6d5",
+      "bytes": 2370303
+    },
+    "sourcePins": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactMetadataV1.cs",
+        "sha256": "4c1267d29d4624bf7050d3c88125372f34e4e33284188f42932763764247332f"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+        "sha256": "aa98999fbf42bc56b0673f31bc422ff480911c2cc0769dc22d5768a8d58e0f4d"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedEconomyFactAccessV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/SharedEconomyFactAccessV1.cs",
+        "sha256": "ba36204437dcfdf23b5963faeb54790527d2ccca59946d8104f853a835837761"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "sha256": "aa1af9f872f0f35b282694b9658d9b539468654979fe838b7a1d3bcdef8a93cd"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+        "sha256": "bb4e33407a8e871c9c6a23c849204720c9f66428a3c1f8bf34599d3f0d306e96"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "sha256": "6b9bcd872b328c905bc04ab53c813c6315f22dc1f414b94d1e4e0b99f78e157f"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedEconomyFactCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/AdmittedEconomyFactCases.cs",
+        "sha256": "b59dcfe5d50e7e559c9f5621681f831aaa2e98be5d1ae99cf192c3018e775dc8"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "sha256": "a5abd2278934b0cc3da69adf30f49c7a7b1c87d93fc63b0df00695d8d667e6bc"
+      }
+    ],
+    "actualExitRecord": {
+      "path": "engine/artifacts/admitted-command-surface/economy-facts/candidate01-exits.json",
+      "sha256": "757c330855518a5d07429f16f74fcd7b89cdfa2eee26525a0a155dbf92d2581b",
+      "bytes": 391
+    },
+    "parentReported": "First build1 + same-DLL focused3 + package PASS actualexit0. Only positive permission-independence test coverage was then added; runtime unchanged. No failing compiler/test candidate is claimed. Prior passes are not transferred to final test-source build."
+  },
+  "executionEvidence": {
+    "reviewerExecutedNone": true,
+    "owner": "parent /root",
+    "finalBuildSession": 27059,
+    "statusAtRetention": "RUNNING per parent; no final current-build pass claimed by reviewer",
+    "namedCases": {
+      "path": "engine/artifacts/admitted-command-surface/economy-facts/named-cases.json",
+      "sha256": "37fac9df58f49b9626cfbfe7dfcea555026ac2a1ae395b0b0c60243b4665bbea",
+      "bytes": 204
+    }
+  },
+  "testLimits": [
+    "55-command paired replay plus five restore checkpoints is one genuine connected route, not five complete execution paths.",
+    "Report policy/grant changes and deliberately missing terminal receipt are isolated projection controls over genuine state; not normal public commands or executable corrupt saves.",
+    "New assertions do not establish every profile-flag combination, all foreign/missing-start branches, interrupted economy lifecycle branch or wider full-module qualification.",
+    "Actual attempted interval/detail submission result and conditional obligation coverage remain incomplete; retained assessment output intentionally does not reconstruct them."
+  ],
+  "completionLimits": [
+    "No runtime test/build/gameplay performed by this reviewer. Static scripts only reconcile source bytes, metadata and hashes.",
+    "No new mechanic, authority expansion, save migration, source promotion, successor module, Unity integration or complete INT-05 acceptance."
+  ]
+}

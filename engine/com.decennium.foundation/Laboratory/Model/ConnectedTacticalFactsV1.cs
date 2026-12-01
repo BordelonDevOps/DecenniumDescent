@@ -1576,9 +1576,10 @@ namespace Decennium.Foundation.Laboratory
         };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind)||CareFactsKindV1(kind)||PhysicalFactsKindV1(kind);
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind)||CareFactsKindV1(kind)||PhysicalFactsKindV1(kind)||EconomyFactsKindV1(kind);
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>(PhysicalFactsKindV1(kind))?PhysicalFactKeysV1(kind)
+            =>EconomyFactsKindV1(kind)?EconomyFactKeysV1(kind)
+                :PhysicalFactsKindV1(kind)?PhysicalFactKeysV1(kind)
                 :CareFactsKindV1(kind)?CareFactKeysV1(kind)
                 :RestFactsKindV1(kind)?RestFactKeysV1(kind)
                 :kind==CommandKind.UseIntimidatingPresence?UseIntimidatingPresenceFactKeysV1
@@ -1665,7 +1666,8 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(PhysicalFactsKindV1(command.Kind))obligations=PhysicalObligationsV1(current,command,observationGrant,receipt);
+                    if(EconomyFactsKindV1(command.Kind))obligations=Array.Empty<ExpeditionConditionalObligationV1>();
+                    else if(PhysicalFactsKindV1(command.Kind))obligations=PhysicalObligationsV1(current,command,observationGrant,receipt);
                     else if(CareFactsKindV1(command.Kind))obligations=CareObligationsV1(current,command,observationGrant,receipt);
                     else if(RestFactsKindV1(command.Kind))obligations=RestObligationsV1(current,command,observationGrant,result.Admissible);
                     else if(command.Kind==CommandKind.UseIntimidatingPresence)obligations=PresenceObligationsV1(current,command,observationGrant,receipt);
@@ -1678,6 +1680,7 @@ namespace Decennium.Foundation.Laboratory
                     else if(command.Kind==CommandKind.TearExposedSeal) {
                         if(ownsActor&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(current,command.Actor))obligations=SealObligationsV1;
                     } else if(ledgerAllowed)obligations=command.Kind==CommandKind.SelectCombatStance?StanceObligationsV1:DashObligationsV1;
+                    if(EconomyFactsKindV1(command.Kind))return ProjectEconomyAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
                     return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,
                         ledgerAllowed,acting,decision,decisionId);
                 },out IReadOnlyList<ExpeditionFactV1> projectedFacts);

@@ -40,6 +40,23 @@ namespace Decennium.Foundation.Laboratory
             Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
             Time=time; Identity=identity; CodeFamily=family; Code=code; GridCell=cell;
         }
+        internal static ExpeditionValueV1 OfHavenAppraisalStatus(HavenAppraisalStatus value)
+        {
+            if(!Enum.IsDefined(typeof(HavenAppraisalStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(HavenAppraisalStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfHavenSaleStatus(HavenSaleStatus value)
+        {
+            if(!Enum.IsDefined(typeof(HavenSaleStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(HavenSaleStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfExpeditionBillStatus(ExpeditionBillStatus value)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionBillStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ExpeditionBillStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfUnrepresentedProfitV1()
+            =>new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"RepresentationKnowledge",code:"Unrepresented");
         internal static ExpeditionValueV1 OfBoolean(bool value) => new ExpeditionValueV1(ExpeditionValueKindV1.Boolean,boolean:value);
         internal static ExpeditionValueV1 OfInteger(int value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int32);
         internal static ExpeditionValueV1 OfInteger(long value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int64);

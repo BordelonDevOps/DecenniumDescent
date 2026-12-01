@@ -1,0 +1,25 @@
+Actual GPT Part3 response; UI footer/trailing spaces omitted. Raw capture SHA256: 1e3b4f31ef607a0de968d6553ca0bbfa8be9e69fc6a6dc82fd9aeac7f41ef0db
+
+Concur with your interpretation. At 9bdb83b9, the accepted report-specific joins authorize the exact terminal receipt’s cause ID/revision even when settlement ran under SessionPrincipal.
+
+The registry explicitly requires:
+
+Completed appraisal:
+UpdatedRevision → actual terminal receipt.
+Paid sale:
+UpdatedRevision → actual settlement receipt.
+Reconciled bill:
+UpdatedRevision → actual report receipt.
+
+Native record updates store the committing revision, and their validators require a receipt at that revision without imposing start-principal equality. OwnFactReceiptV1 therefore cannot serve this particular terminal lookup unchanged.
+
+The existing conditions remain:
+
+Authenticate the exact own start receipt and record binding.
+Apply current P_APPRAISAL, P_SALE or P_BILL, including their selected-profile, control, evidence/terms, basis and scoped-authority conditions.
+Require the appropriate terminal state and retained result/report. An in-progress UpdatedRevision is not a settlement cause.
+Resolve the exact stored revision. A missing required receipt or inconsistent binding is an integrity/projection fault, not NotRetained or permission to substitute another receipt.
+
+This authorization comes from the authorized report’s explicit causal join. It supplies no general cross-principal receipt lookup, operator payload access, clock facts or buyer inventory permission. Keep the same-principal helper’s existing behavior for other families. Meal retains its separate exact purchase-revision join.
+
+I found no contrary settled clause. This conclusion follows actual contract and native-source inspection only; no candidate implementation or tests were reviewed or executed. Coordination remains here, with final INT-05 qualification and acceptance open.
