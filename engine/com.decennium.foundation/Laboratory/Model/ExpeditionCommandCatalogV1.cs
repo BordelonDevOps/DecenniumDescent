@@ -10,9 +10,10 @@ namespace Decennium.Foundation.Laboratory
     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
     public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished, HostUnavailable }
     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
-    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime, ConsumedInventory, GuidanceEffect, ScheduledCheckDelay, ReservedReceiver }
-    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation, NativeCareReservation, NativeDoseUse, NativeMedicineCheck, NativeTreatmentStart, NativeInteractionWorkReservation, NativeTrapSetupStart }
+    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime, ConsumedInventory, GuidanceEffect, ScheduledCheckDelay, ReservedReceiver, ReservedCapacity, UsableHands, WorkPhaseDuration }
+    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation, NativeCareReservation, NativeDoseUse, NativeMedicineCheck, NativeTreatmentStart, NativeInteractionWorkReservation, NativeTrapSetupStart, NativeWorkReservation }
     public enum ExpeditionSourceStatusV1 { OriginalRule, AdoptedProvisionalDecision, ExplicitFixture }
+    public enum ExpeditionCostFormulaV1 { None, MiningSelectedCategoryDuration }
 
     internal static class ExpeditionCatalogCollectionsV1
     {
@@ -25,7 +26,8 @@ namespace Decennium.Foundation.Laboratory
     }
 
     /// <summary>A source-bound request domain, not a set of permission tokens.
-    /// Empty identity sentinels are allowed only in parameter values, never facts.</summary>
+    /// Empty identity sentinels are allowed only in parameter values, never facts.
+    /// All applicable domains for a parameter are conjunctive; their bounds intersect.</summary>
     public sealed class ExpeditionParameterDomainV1
     {
         public string ParameterPath { get; }
@@ -105,12 +107,34 @@ namespace Decennium.Foundation.Laboratory
         public string WhenParameterPath { get; }
         public ExpeditionValueV1 WhenValue { get; }
         public IReadOnlyList<string> ParameterReferences { get; }
+        public ExpeditionCostFormulaV1 Formula { get; }
+        public IReadOnlyList<ExpeditionValueV1> FormulaArguments { get; }=Array.Empty<ExpeditionValueV1>();
         internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,
             ExpeditionValueV1 amount=null,params string[] parameters)
             :this(key,kind,ExpeditionCostTriggerV1.Request,amount,parameters) { }
         internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,ExpeditionCostTriggerV1 trigger,
             ExpeditionValueV1 amount=null,params string[] parameters)
         { Key=key;Kind=kind;Trigger=trigger;Amount=amount;ParameterReferences=ExpeditionCatalogCollectionsV1.Copy(parameters); }
+        internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,ExpeditionCostTriggerV1 trigger,
+            ExpeditionValueV1 amount,string whenPath,ExpeditionValueV1 whenValue,IEnumerable<string> parameters)
+            :this(key,kind,trigger,amount,parameters?.ToArray())
+        {
+            if(whenPath!="Command.Target"||whenValue?.Kind!=ExpeditionValueKindV1.Identity)
+                throw new ArgumentException("A public target must qualify remaining work.");
+            WhenParameterPath=whenPath;WhenValue=whenValue;
+        }
+        // Arguments[0] is the current publicly visible accessible category count.
+        // The source formula uses selected CategoryIds.Count and Hurried; examples carry its exact result.
+        internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,ExpeditionCostTriggerV1 trigger,
+            ExpeditionCostFormulaV1 formula,IEnumerable<ExpeditionValueV1> arguments,params string[] parameters)
+            :this(key,kind,trigger,null,parameters)
+        {
+            FormulaArguments=ExpeditionCatalogCollectionsV1.Copy(arguments);
+            if(formula!=ExpeditionCostFormulaV1.MiningSelectedCategoryDuration||FormulaArguments.Count!=1
+                ||FormulaArguments[0].Kind!=ExpeditionValueKindV1.Integer||FormulaArguments[0].Integer<=0)
+                throw new ArgumentException("The mining duration formula needs a positive public category count.");
+            Formula=formula;
+        }
         // Amount is a rate per one exact source unit; references identify the requested multiplier.
         internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,ExpeditionCostTriggerV1 trigger,
             ExpeditionValueV1 amount,string perUnit,string whenPath,ExpeditionValueV1 whenValue,IEnumerable<string> parameters)

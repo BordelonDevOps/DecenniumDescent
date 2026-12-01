@@ -1,0 +1,68 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs
+@@ -35,11 +35,6 @@
+                 if(own&&c.Actor==Hero)code=ExpeditionConstraintCodeV1.OperationNotSelected;
+                 return true;
+             }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs"
+-                &&(c.Kind==CommandKind.StartMining||c.Kind==CommandKind.ResumeMining)&&Bound(625,"WorkerBusy")) {
+-                if(PublicBooking())code=ExpeditionConstraintCodeV1.ActorBusy;
+-                return true;
+-            }
+             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+                 &&fill&&Bound(407,"ActorOutsideEncounter")) {
+                 if(own&&s.InventoryCombat&&s.Encounter!=null&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+@@ -47,7 +42,7 @@
+             }
+             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs") {
+                 // This compound ledger has no complete public projection.
+-                if(Bound(990,"OffCalendarActionAlreadySpent")&&(fill||research||manufacture||c.Kind==CommandKind.StartMining||c.Kind==CommandKind.ResumeMining))return true;
++                if(Bound(990,"OffCalendarActionAlreadySpent")&&(fill||research||manufacture))return true;
+                 if(Bound(1124,"TraversalRequiresStationaryInteraction")&&fill) {
+                     if(own&&s.WorldTraversals.Any(t=>t.ActorId==c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+                     return true;
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs
+@@ -39,12 +39,7 @@
+             var commands=unique.Select((c,i)=>CatalogReidentifyV1(c,ids.Allocate(s.Revision,kind,ordinal,i))).ToArray();
+             var known=costs.ToArray();
+             return new CommandDescriptionDraftV1{Kind=kind,Variant=variant,Ordinal=ordinal,Support=ExpeditionOperationSupportV1.Selected,
+-                Parameters=parameters.ToArray(),Costs=known,Obligations=(kind==CommandKind.StartFormulaResearch||kind==CommandKind.PauseFormulaWork||kind==CommandKind.ResumeFormulaWork
+-                    ||kind==CommandKind.CancelFormulaWork||kind==CommandKind.StartManufacturing||kind==CommandKind.PauseManufacturing
+-                    ||kind==CommandKind.ResumeManufacturing||kind==CommandKind.CancelManufacturing||kind==CommandKind.ResolveManufacturingQuality
+-                    ?obligations.Append(new ExpeditionConditionalObligationV1("work.receipt-payload-kind",ExpeditionDiagnosticStageV1.CommitValidation,
+-                        ExpeditionObligationConditionV1.LegacyMiningPayloadSupplied,ExpeditionObligationConsequenceV1.NonMiningReceiptCannotEncodeMiningPayload,"Command.MiningSelection"))
+-                    :obligations).ToArray(),Examples=commands,
++                Parameters=parameters.ToArray(),Costs=known,Obligations=obligations.ToArray(),Examples=commands,
+                 ExampleCosts=commands.Select(c=>exampleCosts!=null?exampleCosts(c):known.Where(cost=>cost.WhenParameterPath==null||cost.WhenValue.Identity==c.Target).ToArray()).ToArray(),
+                 Present=payload==null?Array.Empty<string>():new[]{payload},
+                 Absent=FerryEmptyCatalogPayloadsV1.Where(p=>p!=payload && (p!="Command.MiningSelection" || kind==CommandKind.StartWaterFill || kind==CommandKind.PauseWaterFill || kind==CommandKind.ResumeWaterFill || kind==CommandKind.CancelWaterFill || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining)).Append("Command.GetConsecrateRequest()").ToArray()};
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -624,9 +624,9 @@
+     }
+ 
+     public enum ExpeditionObligationConditionV1
+-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse, NativeStrainRecoveryChoice, NativeWoundTreatmentInterval, NativeHarvestPreservationInterval, NativeOrdinaryHandling, NativeTacticalInteraction, NativeProtectedSpecimenContainerAccess, NativeIntakeWork, NativeIntakeInterruption, NativeDoseUse, NativeStabilization, NativeCareInterruption, NativeConsumeDecay, NativeShortRest, NativeMutationRest, NativeLongRest, NativeCachePick, NativeCacheInterruption, NativeTrapSetup, NativeTrapPause, NativeTrapCancellation, NativeTrapRetrieval, NativeWaterFilling, NativeMiningWork, NativeResearchWork, NativeManufacturingWork, NativeManufacturingQuality, LegacyMiningPayloadSupplied }
++    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse, NativeStrainRecoveryChoice, NativeWoundTreatmentInterval, NativeHarvestPreservationInterval, NativeOrdinaryHandling, NativeTacticalInteraction, NativeProtectedSpecimenContainerAccess, NativeIntakeWork, NativeIntakeInterruption, NativeDoseUse, NativeStabilization, NativeCareInterruption, NativeConsumeDecay, NativeShortRest, NativeMutationRest, NativeLongRest, NativeCachePick, NativeCacheInterruption, NativeTrapSetup, NativeTrapPause, NativeTrapCancellation, NativeTrapRetrieval, NativeWaterFilling, NativeMiningWork, NativeResearchWork, NativeManufacturingWork, NativeManufacturingQuality }
+     public enum ExpeditionObligationConsequenceV1
+-    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt, NativeRepeatAndRechargeRequireExecution, RequiresNativeTreatmentCheckAndSettlement, PhysicalChangeRequiresCompletedHandling, SecondInteractionRequiresEligibleAction, PreserveNativeExposureCutoffAndAge, IntakeRequiresElapsedWorkAndMayStop, RetainConsumedReleaseUntouchedAndCancelFutureWork, RequiresActualHealingRollAndRecipientCap, RequiresMedicineCheckAndConditionalStableRecovery, RetainSpentResourcesAndElapsedTimeReleaseFutureClaims, NativeTemporaryHpStrongestOnly, RequiresUninterruptedHourAndNativeBenefitEligibility, ApplySelectedMutationOnlyOnCompletedRest, RequiresUninterruptedIntervalAndSeparateBenefitEligibility, RequiresNativeCheckAtPaidEndpoint, MayCommitBaitOpportunityAndLaterCheck, RetainProgressAndOriginalSchedule, ReleaseUnconsumedBaitAndOpportunity, RequiresRetainedReceiverAndNativeCompletion, CancelFutureWorkerBooking, CompleteFillAfterNativeRevalidation, RetainFillClaimsReleaseFutureWorkerAndOpening, ReleaseFillClaimsWithoutTransfer, MiningWholeSelectedUnitsAndCheck, RetainWorkAndOriginalSelection, ResearchWorkUsesFixedWindowsAndRealCheck, ManufacturingLosesPartialPhaseRetainsLabor, ManufacturingCancellationSettlesByActualLabor, ManufacturingCheckMayCreateQualityChoice, ResumeOriginalManufacturingAdvance, NativeBatchDeclarationPermanent, CloseResearchWithoutKnowledgeOrCheck, ActualFirstPhaseStabilizesBloodWithSpoilageBeforeTies, FundedQualityOutputAndDueEventsRequired, NonMiningReceiptCannotEncodeMiningPayload }
++    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt, NativeRepeatAndRechargeRequireExecution, RequiresNativeTreatmentCheckAndSettlement, PhysicalChangeRequiresCompletedHandling, SecondInteractionRequiresEligibleAction, PreserveNativeExposureCutoffAndAge, IntakeRequiresElapsedWorkAndMayStop, RetainConsumedReleaseUntouchedAndCancelFutureWork, RequiresActualHealingRollAndRecipientCap, RequiresMedicineCheckAndConditionalStableRecovery, RetainSpentResourcesAndElapsedTimeReleaseFutureClaims, NativeTemporaryHpStrongestOnly, RequiresUninterruptedHourAndNativeBenefitEligibility, ApplySelectedMutationOnlyOnCompletedRest, RequiresUninterruptedIntervalAndSeparateBenefitEligibility, RequiresNativeCheckAtPaidEndpoint, MayCommitBaitOpportunityAndLaterCheck, RetainProgressAndOriginalSchedule, ReleaseUnconsumedBaitAndOpportunity, RequiresRetainedReceiverAndNativeCompletion, CancelFutureWorkerBooking, CompleteFillAfterNativeRevalidation, RetainFillClaimsReleaseFutureWorkerAndOpening, ReleaseFillClaimsWithoutTransfer, MiningWholeSelectedUnitsAndCheck, RetainWorkAndOriginalSelection, ResearchWorkUsesFixedWindowsAndRealCheck, ManufacturingLosesPartialPhaseRetainsLabor, ManufacturingCancellationSettlesByActualLabor, ManufacturingCheckMayCreateQualityChoice, ResumeOriginalManufacturingAdvance, NativeBatchDeclarationPermanent, CloseResearchWithoutKnowledgeOrCheck, ActualFirstPhaseStabilizesBloodWithSpoilageBeforeTies, FundedQualityOutputAndDueEventsRequired }
+ 
+     /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
+     public sealed class ExpeditionConditionalObligationV1
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkCatalogCases.cs
+@@ -158,11 +158,7 @@
+                     miningSelection:QualityWalkthrough().Single(c=>c.Kind==CommandKind.StartMining).MiningSelection);
+                 var sim=CastingSimulation(live);before=Bytes(sim);var assessment=live.AssessCommandV1(ExpeditionSeat.Player,legacy,sim.Capture().Revision);
+                 Require(assessment.Admissible&&before.SequenceEqual(Bytes(sim)),"Native accepted unused mining payload was tightened or mutated.");
+-                Require(assessment.InitialEligibility==true&&assessment.CommitFeasibility==null
+-                    &&research.ConditionalObligations.Any(o=>o.ConsequenceCode==ExpeditionObligationConsequenceV1.NonMiningReceiptCannotEncodeMiningPayload),
+-                    "Later receipt constraint was mislabeled as an initial guard or a proven feasible commit.");
+-                Require(live.Submit(ExpeditionSeat.Player,legacy).Response==ExpeditionResponse.Unavailable
+-                    &&before.SequenceEqual(Bytes(sim)),"Existing receipt-validation refusal did not roll back atomically.");
++                CommitVialRoute(live,legacy);
+             });
+         }
+     }

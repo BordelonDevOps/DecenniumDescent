@@ -1,0 +1,586 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/audit_management",
+  "reviewType": "Independent bounded static source review",
+  "createdUtc": "2026-12-01T12:00:59.875373+00:00",
+  "baseline": "00230c398e802f69065001c5e2545439be215262",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "kinds": 16,
+    "variants": 26,
+    "description": "Current work-management description/runtime DTO/diagnostic increment only; no new module, native mechanics, persistence or execution changes.",
+    "sourceFiles": 10,
+    "metadataFiles": 4
+  },
+  "disposition": "No unresolved semantic defect identified in inspected candidate03 changes; deterministic commit-feasibility and full INT-05 acceptance remain open.",
+  "reviewerExecutedTests": false,
+  "reviewerExecutedGameplay": false,
+  "reviewerModifiedRuntimeOrTests": false,
+  "variantReconciliation": [
+    {
+      "kind": "StartWaterFill",
+      "variant": "fill.start",
+      "ordinal": 0
+    },
+    {
+      "kind": "PauseWaterFill",
+      "variant": "fill.pause",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResumeWaterFill",
+      "variant": "fill.resume",
+      "ordinal": 0
+    },
+    {
+      "kind": "CancelWaterFill",
+      "variant": "fill.cancel",
+      "ordinal": 0
+    },
+    {
+      "kind": "StartMining",
+      "variant": "mining.start",
+      "ordinal": 0
+    },
+    {
+      "kind": "PauseMining",
+      "variant": "mining.pause.working",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResumeMining",
+      "variant": "mining.resume.paused",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResumeMining",
+      "variant": "mining.resume.awaitingcheck",
+      "ordinal": 1
+    },
+    {
+      "kind": "StartFormulaResearch",
+      "variant": "research.start",
+      "ordinal": 0
+    },
+    {
+      "kind": "PauseFormulaWork",
+      "variant": "research.pause.working",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResumeFormulaWork",
+      "variant": "research.resume.paused",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResumeFormulaWork",
+      "variant": "research.resume.awaitingcheck",
+      "ordinal": 1
+    },
+    {
+      "kind": "CancelFormulaWork",
+      "variant": "research.cancel.working",
+      "ordinal": 0
+    },
+    {
+      "kind": "CancelFormulaWork",
+      "variant": "research.cancel.paused",
+      "ordinal": 1
+    },
+    {
+      "kind": "CancelFormulaWork",
+      "variant": "research.cancel.awaitingcheck",
+      "ordinal": 2
+    },
+    {
+      "kind": "StartManufacturing",
+      "variant": "manufacture.recipe4.start",
+      "ordinal": 0
+    },
+    {
+      "kind": "PauseManufacturing",
+      "variant": "manufacture.pause.working",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResumeManufacturing",
+      "variant": "manufacture.resume.paused",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResumeManufacturing",
+      "variant": "manufacture.resume.awaitingcheck",
+      "ordinal": 1
+    },
+    {
+      "kind": "CancelManufacturing",
+      "variant": "manufacture.cancel.working",
+      "ordinal": 0
+    },
+    {
+      "kind": "CancelManufacturing",
+      "variant": "manufacture.cancel.paused",
+      "ordinal": 1
+    },
+    {
+      "kind": "CancelManufacturing",
+      "variant": "manufacture.cancel.awaitingcheck",
+      "ordinal": 2
+    },
+    {
+      "kind": "ResolveManufacturingQuality",
+      "variant": "manufacture.quality.exceptional.fullyield",
+      "ordinal": 0
+    },
+    {
+      "kind": "ResolveManufacturingQuality",
+      "variant": "manufacture.quality.exceptional.durability",
+      "ordinal": 1
+    },
+    {
+      "kind": "ResolveManufacturingQuality",
+      "variant": "manufacture.quality.masterwork.fullyield",
+      "ordinal": 2
+    },
+    {
+      "kind": "ResolveManufacturingQuality",
+      "variant": "manufacture.quality.masterwork.durability",
+      "ordinal": 3
+    }
+  ],
+  "comparisons": [
+    "Shared descriptors use exact actor/target/status variants, fixed X/Y, native payload defaults and canonical example ordering. Current source/destination fill bounds intersect without quantity quantum.",
+    "Mining category/preference domains are constrained visible inputs, not private ranked/damaged shortlists. Preclaim mass remains symbolic; source-native duration formula and exact example costs are separate.",
+    "Research and manufacturing retained work, phase loss, paused versus AwaitingCheck resumes, cancellation and current real quality decision remain distinct. Numeric recipe component/phase costs and blood-specific descriptor require recipe access.",
+    "Diagnostics match exact source/token/operation triples. Current own public worker bookings prove only the exposed Busy disjunction; actual own FormulaOpen can independently prove Formula262. Exact owned batch joins authorize lifecycle-only explanation.",
+    "Current research knowledge explanation requires policy.ResearchOutcomeFactAccessV1 plus exact same-principal canonical original receipt, not raw knowledge or actor control alone. Station geometry and unexposed credential/ledger causes remain protected.",
+    "GPT exact StartWaterFill SpellCastingProfile37/41 supplement preserves identical protected response. Existing ExpeditionAssessmentV1 strips stage/eligibility/feasibility for RequestUnavailable.",
+    "Description calls remain inside existing owning read and ConditionResolutionScope. Reviewed new selectors/constructors do not reserve, roll, advance time, replay, validate a candidate or invoke legacy resolver/discovery.",
+    "New tests use genuine work-control predecessors, generated commands, paired restore/replay and exact independent quantity/duration/retention assertions; inspection does not establish their execution results."
+  ],
+  "resolvedFindings": [
+    {
+      "id": "payload-mask",
+      "correction": "Research/manufacturing no longer incorrectly require MiningSelection absent; exact actual Core/host masks retained.",
+      "at": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs:45"
+    },
+    {
+      "id": "domain-defaults",
+      "correction": "Mining CategoryIds and both preferences now Constrained; Hurried/Assistant retain optional native defaults; fill Handling is required.",
+      "at": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningCatalogV1.cs:20-31"
+    },
+    {
+      "id": "future-obligations",
+      "correction": "Worker-release/cancel-without-new-research-knowledge, manufacturing blood phase tie, quality funding/due events and original continuation descriptors are explicit; no observed future outcome.",
+      "at": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs:109-176"
+    },
+    {
+      "id": "cost-disclosure",
+      "correction": "Raw preclaim mining mass not disclosed; recipe costs/phase detail require actual knowledge/source/inventory gate. WorkPhaseDuration distinguishes components from total reserved duration.",
+      "at": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs:131-151"
+    },
+    {
+      "id": "test-legacy-payload-commit",
+      "correction": "Candidate03 test no longer expects a successful commit; it distinguishes initial admission from unchanged later receipt-validation refusal and asserts atomic rollback. Prior candidate02 failing expectation/source trace retained.",
+      "at": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkCatalogCases.cs:159-165"
+    }
+  ],
+  "unresolvedFindings": [],
+  "formattingObservation": {
+    "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+    "note": "Current candidate registration changes the existing AddAdmittedInteractionCatalogCases line ending LF to CRLF as well as adding one registration; not claimed bytewise insertion-only. Nonsemantic, reported to parent."
+  },
+  "executionEvidence": {
+    "owner": "Parent /root",
+    "statusAtReview": "Candidate03 compile/test pending per parent. Candidate02 reported three focused passes plus failed legacy research commit expectation remains separate; no reviewer execution or transfer of passes.",
+    "frozenInput": "candidate03-sources.zip"
+  },
+  "limits": [
+    "Genuine AwaitingCheck producer gaps for mining/research/manufacturing remain; no invented fixture or Masterwork producer.",
+    "New mining test interrupts during setup at0.5 seconds, not the first positive removal boundary.",
+    "Paired saves/checkpoints are not five independently complete paths.",
+    "Review is scoped static verification, not final HC/module acceptance or Unity readiness.",
+    "Known deterministic non-mining receipt encoding rejection is described at CommitValidation but AssessCommandV1 still reports CommitFeasibility=null. This increment does not complete the remaining native feasibility assessment work."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "46192a4a2e1688246fd1abf82802d9ec592c68e9e7ece814294e4cde089da930",
+      "bytes": 34612
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "7de6805541e8c78856d213dccb1e5a381e9e21877d3e796ea89fcf020cbb1d52",
+      "bytes": 32445
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "1f2924a088532c066259f242deaec13c152c7fe1d7446d7a90429950316c64b4",
+      "bytes": 15730
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "a924dd5f69698ec378cc9f13018249f3c2901e2803720bb4ef59cae4658317a2",
+      "bytes": 49793
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "7dd142f00c47cc66d98c3db21ca1c3060815497a3dfe020c56c58fe307802e20",
+      "bytes": 21048
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "26ac86b57a75449f72e91ac4cd8e18e9a590fd6164c9856e01fdea4dd6a1777f",
+      "bytes": 132197
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs",
+      "sha256": "9e3183cc24238b98d8a32ece5934b7299f9fedd9ea2ad6809e45c989de39368d",
+      "bytes": 21659
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningCatalogV1.cs",
+      "sha256": "580621b418029d4200027e9bbfa2d740ee98b378144b9e1838265b7ab272a521",
+      "bytes": 8033
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs",
+      "sha256": "5fccfa3ce8e4b7d47e21e660f27ae6d9a88e4eeed28c2ce272f84b3f4eb74f7b",
+      "bytes": 7012
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkCatalogCases.cs",
+      "sha256": "c072bf37e96c178f710d214a80ef80bc884038907c457169ef498e23db60cc2a",
+      "bytes": 16726
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs.meta",
+      "sha256": "e067e171143f4aa1b4e050a6db402ca159f1a40b91449aad57d9335ad5eccd2b",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningCatalogV1.cs.meta",
+      "sha256": "49a797804c4ab30b43bd2dfa9de14a0afbc089cebd0f1c4ecd98291668616365",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs.meta",
+      "sha256": "35441929ad422d6eafca2507bd431a6c19e5c4bf39c8ad2ee0b1feee9c64174f",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkCatalogCases.cs.meta",
+      "sha256": "09fdcf38a1bab79a477e879bef2a256ea27afd9d96d0d2822987e643af731c9b",
+      "bytes": 62
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+      "sha256": "ad12a333d1a36d4ffbab8ab054edde1342fd5cef20151f0b853410f40df40f21",
+      "bytes": 14754
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlViews.cs",
+      "sha256": "dc8c2a8927898ccecca6e1ccdef7ddf1bd24c0acea7a1941d348ff1405cade57",
+      "bytes": 7919
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactsV1.cs",
+      "sha256": "c7e7b66febdf85fcfd408a2c78cc08319312179be0d6a688aea6f0760cf5d37d",
+      "bytes": 21415
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedKnowledgeWorkFactAccessV1.cs",
+      "sha256": "4c48036c1279e417d5b63c49fa35e5294ed163fb9a1d54ac3e4035d25d133bcb",
+      "bytes": 2936
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",
+      "sha256": "9037f184206e8e4e70834bd7fc911154e4d538907dc9af19f18edf29aeb7601a",
+      "bytes": 28801
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedFormulaResearch.cs",
+      "sha256": "3560b44531557de55bd47c3653480a66ca512889ec9aa93f707250b37adbcc28",
+      "bytes": 10601
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "sha256": "ad8b5144d93b722edde4c73a9f81848a6e9cb0accd1ecd51adb60de8983a9e9b",
+      "bytes": 56203
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+      "sha256": "2d2cea7a563cee9d487d127d28625497553da6334a6552b7546289e2af73a248",
+      "bytes": 15881
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "sha256": "ec3c3a68b9f1f9e68a9f7d89085826d92294df0840e33baebd8d54aa89feb674",
+      "bytes": 120731
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "dd35fe3f4909e5ea4040961a20a12fcc1c289a53aa72075358aa4b9a91fd4043",
+      "bytes": 17036
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/WaterFilling.cs",
+      "sha256": "68a88126835452361f5873ceda84b6a5dd6ce389599091e302d90abb65c2b255",
+      "bytes": 14641
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "0732327dec5f944bea6741375cde0ac351ba59b8c56578c46b59127e271a55ac",
+      "bytes": 15453
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceContentResolution.cs",
+      "sha256": "acb56108d6def61fdbcd1cbc5db58bffcb62afc3fe6834e8d69483a9fbde6a44",
+      "bytes": 38441
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518",
+      "bytes": 4456
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "sha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc",
+      "bytes": 8579
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/MiningRecords.cs",
+      "sha256": "c188872251f0ec336396dffd0e8873e663b21492659ecd5e49264dc37d552a49",
+      "bytes": 92997
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingValidation.cs",
+      "sha256": "e5625a633765377f416590f83f3bb1f57d2089842eca62b6ef4e971edc821200",
+      "bytes": 30546
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/VerifiedSharedWorldCheckpoint.cs",
+      "sha256": "d570f21b4882e52175f378e0091a5a7d96c8f83ad7df5710228151394b745241",
+      "bytes": 14076
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "dceccb62b7c73726615d8767cc90840d590269818e7a3fb9d9e7837068e53d54",
+      "bytes": 407685
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_EXAMPLE_RECIPES.json",
+      "sha256": "5b703bdff718b4872f961fbcebeaf996e59c1267e3e694f542854d0871e126e5",
+      "bytes": 123763
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/COMMON_PARAMETER_CONTRACT_PROPOSAL.md",
+      "sha256": "705a51ae8bbbbed78bb2b5691d890ef2ecd2768bc0575c93e5a02a1cccbd5873",
+      "bytes": 5481
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d",
+      "bytes": 768664
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/INDEPENDENT_MAGIC_CARE_PLAN_AND_MANAGEMENT_ORIGIN_REVIEW.json",
+      "sha256": "0d86ca8d5edc65fad8a634d127f3b3c1a3cca009633c2e78174c2cf45db4e6a9",
+      "bytes": 271991
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-catalog/GPT_EXACT_ORIGIN_RAW.txt",
+      "sha256": "0bc9424756d93e763f83bd78ae1a381570dfe4d19a2db92fa92cf1e83e4406bf",
+      "bytes": 3263
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-catalog/candidate01/origin-diagnostics.json",
+      "sha256": "a6b5b6257a4ec7071299bb90d66c760958e664243d2639d857689e4844cf7139",
+      "bytes": 26489
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-catalog/candidate02-sources.json",
+      "sha256": "0f11e9bc73dbdb4168aac39eaf9767e3aff41bbbc7457559a2d786462e7137d8",
+      "bytes": 109547
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-catalog/candidate02-sources.zip",
+      "sha256": "45b8b644c5e4d8b71c5d0975350b665bfda82365254fbc91ad0b11fccff832ac",
+      "bytes": 2573974
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-catalog/candidate03-sources.json",
+      "sha256": "614177a3e1330c91f24afc1e7d19800af5fb60a97144de32e151c9057b3c9556",
+      "bytes": 109547
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-catalog/candidate03-sources.zip",
+      "sha256": "aad37924feab2e96d0a9f1c5ab7a6ec390b4848b99ceb7b62210b8888b3068ba",
+      "bytes": 2574347
+    }
+  ],
+  "nativeAndDependencyByteChecks": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlViews.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactsV1.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedKnowledgeWorkFactAccessV1.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedFormulaResearch.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/WaterFilling.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceContentResolution.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/MiningRecords.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingValidation.cs",
+      "unchangedFromHead": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/VerifiedSharedWorldCheckpoint.cs",
+      "unchangedFromHead": true
+    }
+  ],
+  "supplementalTrace": {
+    "updatedUtc": "2026-12-01T12:06:36.245924+00:00",
+    "trigger": "Parent reported candidate02 privacy/native-payload test passes initial assessment but actual Submit is Unavailable.",
+    "sourceConclusion": "Unused MiningSelection passes research initial guards but its full appended receipt is not decodable as a StartFormulaResearch command. Native CommandHistory146-155 only accepts mining-selection-v1/v2 for StartMining.",
+    "chain": [
+      "SharedFormulaResearch295-304 applies research to detached candidate after initial guard success",
+      "Simulation1620-1624 appends complete submitted fingerprint",
+      "Simulation1300-1302/1631 validates candidate shape",
+      "Selected SpellCastingValidation64 necessarily parses every receipt with CommandHistory.Read",
+      "CommandHistory147 or152-153 throws ArgumentException for non-StartMining",
+      "Simulation1637 rejects InvalidResult before state assignment1641"
+    ],
+    "firstValidationCaller": "Not established; cited selected casting scan is a mandatory rejecting path, not a claim no earlier validator encounters it.",
+    "baselineCheck": "Same mining parser kind checks directly inspected in original67f3d201b.",
+    "initialVsCommit": "No new initial all-null prohibition; initial eligibility and unknown commit feasibility remain distinct. Test must not claim successful native commit of this unused field.",
+    "reviewerExecution": false
+  },
+  "candidate03Review": {
+    "reviewedUtc": "2026-12-01T12:09:05.451429+00:00",
+    "changedSourcePins": [
+      "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs",
+      "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkCatalogCases.cs"
+    ],
+    "checks": [
+      "Exact SharedMining625 Start/Resume mapping reuses independently public owned booking proof; native source625 and Resume current-status/access ordering1194-1197 inspected.",
+      "OffCalendar990 protected mapping now includes Start/ResumeMining without disclosing the compound activity ledger.",
+      "Research/manufacturing descriptors explicitly carry LegacyMiningPayloadSupplied / NonMiningReceiptCannotEncodeMiningPayload at CommitValidation; payload is not reclassified as an initial null guard.",
+      "Corrected test asserts InitialEligibility true, CommitFeasibility null, explicit later descriptor, actual public Unavailable and byte-identical state rollback."
+    ],
+    "execution": "Parent reports candidate03 compiling/testing; no result claimed by reviewer."
+  }
+}

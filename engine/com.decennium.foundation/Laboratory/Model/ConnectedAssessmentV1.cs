@@ -17,9 +17,10 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
+        private bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
         {
+            if(TryProjectWorkCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectInteractionCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectCareCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectQuantityCatalogConstraintV1(state,observation,command,constraint,out code))return true;
