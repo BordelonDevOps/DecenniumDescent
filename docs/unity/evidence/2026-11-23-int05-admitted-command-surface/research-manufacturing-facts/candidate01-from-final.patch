@@ -1,0 +1,40 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedKnowledgeWorkFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedKnowledgeWorkFactCases.cs
+@@ -128 +128 @@
+-                            State().Revision,kind,kind==CommandKind.AdvanceClock?"":id,x:n,y:d);
++                            State().Revision,kind,kind==CommandKind.AdvanceClock?null:id,x:n,y:d);
+@@ -169,21 +168,0 @@
+-                var missingClaims=ProbeKnowledgeFactsV1(session,manufacture,clone,owner);
+-                Require(missingClaims.Single(x=>x.Key=="work.claim.amount").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                    &&missingClaims.Single(x=>x.Key=="manufacture.specimen.disposition.current").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable,
+-                    "Missing authorized claim scalar/specimen join bypassed integrity handling.");
+-                clone=state.Copy();clone.FormulaWork=Array.Empty<FormulaWorkRecord>();
+-                Require(ProbeKnowledgeFactsV1(session,research,clone,owner).Single(x=>x.Key=="research.recipe_id").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable,
+-                    "Missing committed research record masqueraded as revoked evidence permission.");
+-                clone=state.Copy();clone.ManufacturingOrders=Array.Empty<ManufacturingOrderRecord>();
+-                Require(ProbeKnowledgeFactsV1(session,manufacture,clone,owner).Single(x=>x.Key=="manufacture.recipe_id").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                    &&ProbeKnowledgeFactsV1(session,manufacture,clone,narrow).Single(x=>x.Key=="manufacture.recipe_id").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                    "Missing committed manufacturing record erased a valid disclosure grant or exposed unavailable permission.");
+-                // Detached branch control: this is not a new genuine host Masterwork producer.
+-                clone=state.Copy();var exceptional=clone.ManufacturingOrders.Single();
+-                clone.ManufacturingOrders=new[]{new ManufacturingOrderRecord(exceptional.Id,exceptional.WorkerId,exceptional.RecipeId,exceptional.MaterialSet,
+-                    exceptional.ExtraVials,exceptional.TakeTen,exceptional.Status,exceptional.Work,exceptional.StartedAt,exceptional.UpdatedAt,exceptional.StabilizedAt,
+-                    exceptional.First,exceptional.Second,exceptional.Natural,CraftQuality.Masterwork,exceptional.Choice,exceptional.RetainedCatalyst,
+-                    exceptional.Mishap,exceptional.XpAward,exceptional.FindingId,exceptional.MishapIncidentId)};
+-                var masterwork=ProbeKnowledgeFactsV1(session,manufacture,clone,owner);
+-                Require(masterwork.Single(x=>x.Key=="manufacture.quality.current").Value.Code=="Masterwork"
+-                    &&masterwork.Single(x=>x.Key=="manufacture.continuation.original_cause_id").Availability==ExpeditionFactAvailabilityV1.Withheld,
+-                    "Exceptional pending permission incorrectly suppressed other actual permitted quality or exposed continuation cause.");
+@@ -202,12 +180,0 @@
+-                var quality=new Command("knowledge-privacy-quality",ConnectedExpeditionSession.Companion,state.Revision,
+-                    CommandKind.ResolveManufacturingQuality,state.ConnectedBatch.OrderId,x:(int)CraftQualityChoice.Durability);
+-                CommitVialRoute(session,quality);state=CastingSimulation(session).Capture();clone=state.Copy();
+-                // Detached ownership control over an actual produced dose. Filtering must precede public ordinals.
+-                var hiddenDose=clone.AlchemyDoses.First(x=>!clone.PortableEquipment.Any(p=>p.LinkKind==PortableLinkKind.AlchemyDose&&p.LinkedId==x.Id));
+-                clone.AlchemyDoses=clone.AlchemyDoses.Select(d=>d.Id!=hiddenDose.Id?d:new AlchemyDoseRecord(d.Id,d.OrderId,d.RecipeId,d.MakerId,
+-                    ConnectedExpeditionSession.FirstOpponent,ConnectedExpeditionSession.FirstOpponent,d.LocationId,d.CreatedAt,d.MaximumHp,d.Hp,
+-                    d.UsedAt,d.UserId,d.RecipientId,d.FirstD4,d.SecondD4,d.PotentialHealing,d.ActualHealing)).ToArray();
+-                var filtered=ProbeKnowledgeFactsV1(session,manufacture,clone,owner);var publicIds=filtered.Single(x=>x.Key=="manufacture.output.ids").Values.Select(x=>x.Identity).ToArray();
+-                var publicRows=filtered.Where(x=>x.Key=="manufacture.output.created_at").ToArray();
+-                Require(publicIds.Length==4&&!publicIds.Contains(hiddenDose.Id)&&publicRows.Select(x=>x.Instance.SubjectId).SequenceEqual(publicIds)
+-                    &&publicRows.Select(x=>x.Instance.PublicOrdinal).SequenceEqual(Enumerable.Range(0,4)),"Hidden output leaked an identity/count placeholder or public ordinal gap.");

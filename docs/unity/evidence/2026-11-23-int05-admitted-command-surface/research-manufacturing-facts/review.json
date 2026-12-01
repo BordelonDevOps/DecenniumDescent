@@ -1,0 +1,1891 @@
+{
+  "schemaVersion": 1,
+  "review": "INT-05 research and manufacturing assessment facts",
+  "reviewer": "/root/audit_management",
+  "status": "STATIC_REVIEW_COMPLETE_NO_UNRESOLVED_FINDINGS",
+  "reviewedAtUtc": "2026-12-01T03:35:27.377068+00:00",
+  "baseline": "89e7357a2946a09d09273de29d42bd6892ba7748",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "operationCount": 9,
+    "definitionCount": 141,
+    "orderedReferenceCount": 399,
+    "operations": [
+      {
+        "kind": "StartFormulaResearch",
+        "references": 36,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "PauseFormulaWork",
+        "references": 36,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "ResumeFormulaWork",
+        "references": 36,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "CancelFormulaWork",
+        "references": 36,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "StartManufacturing",
+        "references": 51,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "PauseManufacturing",
+        "references": 51,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "ResumeManufacturing",
+        "references": 51,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "CancelManufacturing",
+        "references": 51,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      },
+      {
+        "kind": "ResolveManufacturingQuality",
+        "references": 51,
+        "orderedRefsMatch": true,
+        "phaseDescriptorStillOpen": true
+      }
+    ],
+    "staticOnly": true,
+    "runtimeEditsByReviewer": false,
+    "testsBuildsGameplayByReviewer": false
+  },
+  "findings": [
+    {
+      "id": "KW-01",
+      "status": "RESOLVED_BEFORE_CANDIDATE01_BUILD",
+      "issue": "Authorized missing required manufacturing claims were hidden by the empty scalar claim gate.",
+      "resolution": "Independent expected-source owner gate permits integrity validation; unauthorized subjects still yield the fixed empty list/Withheld scalar shape.",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:111-115,155-164",
+        "SharedKnowledgeWorkFactAccessV1.cs:23-43"
+      ]
+    },
+    {
+      "id": "KW-02",
+      "status": "RESOLVED_BEFORE_CANDIDATE01_BUILD",
+      "issue": "Specimen disposition lacked its exact I_CLAIM component3 join.",
+      "resolution": "After current owner and origin permission, verify claim ID, JobId, selected specimen LotId and native amount1.",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:116-118,135",
+        "SharedKnowledgeWorkFactAccessV1.cs:15-20"
+      ]
+    },
+    {
+      "id": "KW-03",
+      "status": "RESOLVED_BEFORE_CANDIDATE01_BUILD",
+      "issue": "Exceptional-only current pending selector overrestricted native Masterwork AwaitingChoice quality.",
+      "resolution": "Only Exceptional AwaitingChoice quality uses OwnedQualityOrder; other actual quality uses P_MANUFACTURE_OUTCOME. Pending cause always requires the existing current pending selector.",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:106-108",
+        "SharedManufacturing.cs:412-413",
+        "ConnectedExpeditionQualityExplanation.cs:98-107"
+      ]
+    },
+    {
+      "id": "KW-04",
+      "status": "RESOLVED_BEFORE_CANDIDATE01_BUILD",
+      "issue": "A missing required committed outcome record could remove the permission subject before the required-record fault.",
+      "resolution": "Exact own original receipt supplies the current permission subject only; missing required record then faults if authorized. Revoked current evidence/inventory rights remain Withheld first.",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:65-77,97-104,123-125"
+      ]
+    },
+    {
+      "id": "KW-T01",
+      "status": "RESOLVED_TEST_ONLY_CANDIDATE02",
+      "issue": "Fractional controls test passed null as the AdvanceClock target, which Core preflight rejects.",
+      "resolution": "Use the native empty-string payload; no runtime or host admission change. Candidate01 original failure and archive remain separate."
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "MW-F229",
+      "key": "work.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 12,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F230",
+      "key": "work.started_at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 13,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F231",
+      "key": "work.status.current",
+      "typeRef": "Code.FormulaWorkStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 14,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F232",
+      "key": "work.status.before_attempt",
+      "typeRef": "Code.FormulaWorkStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 15,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F233",
+      "key": "work.status.after_attempt",
+      "typeRef": "Code.FormulaWorkStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 16,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F234",
+      "key": "work.labor.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 17,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F235",
+      "key": "work.labor.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 18,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F236",
+      "key": "work.labor.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 19,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F237",
+      "key": "work.retained.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 20,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F238",
+      "key": "work.retained.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 21,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F239",
+      "key": "work.retained.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 22,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F240",
+      "key": "work.remaining.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 23,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F241",
+      "key": "work.remaining.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 24,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F242",
+      "key": "work.remaining.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 25,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F243",
+      "key": "work.claim.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 26,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F244",
+      "key": "work.claim.amount",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 27,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F245",
+      "key": "work.claim.consumed",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 28,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F246",
+      "key": "work.claim.released",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 29,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F247",
+      "key": "work.claim.remaining",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 30,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F248",
+      "key": "work.claim.status",
+      "typeRef": "Code.ReservationStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 31,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F249",
+      "key": "work.booking.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 32,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F250",
+      "key": "work.booking.start",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 33,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F251",
+      "key": "work.booking.end",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 34,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F252",
+      "key": "work.booking.includes_future",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 35,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F253",
+      "key": "work.completed_phases",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 36,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F254",
+      "key": "work.partial_phase",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 37,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F255",
+      "key": "research.recipe_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 38,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F256",
+      "key": "research.evidence_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 39,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F257",
+      "key": "research.method_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 40,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F258",
+      "key": "research.previous_attempt_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 41,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F259",
+      "key": "research.known.current",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 42,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F260",
+      "key": "research.check.first_die.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 43,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F261",
+      "key": "research.check.second_die.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 44,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F262",
+      "key": "research.check.natural.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 45,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F263",
+      "key": "research.check.modifier.immediate",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 46,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F264",
+      "key": "research.resolution.cause_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 47,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F265",
+      "key": "work.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 48,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F266",
+      "key": "work.started_at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 49,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F267",
+      "key": "work.status.current",
+      "typeRef": "Code.FormulaWorkStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 50,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F268",
+      "key": "work.status.before_attempt",
+      "typeRef": "Code.FormulaWorkStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 51,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F269",
+      "key": "work.status.after_attempt",
+      "typeRef": "Code.FormulaWorkStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 52,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F270",
+      "key": "work.labor.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 53,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F271",
+      "key": "work.labor.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 54,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F272",
+      "key": "work.labor.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 55,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F273",
+      "key": "work.retained.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 56,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F274",
+      "key": "work.retained.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 57,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F275",
+      "key": "work.retained.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 58,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F276",
+      "key": "work.remaining.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 59,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F277",
+      "key": "work.remaining.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 60,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F278",
+      "key": "work.remaining.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 61,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F279",
+      "key": "work.claim.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 62,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F280",
+      "key": "work.claim.amount",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 63,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F281",
+      "key": "work.claim.consumed",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 64,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F282",
+      "key": "work.claim.released",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 65,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F283",
+      "key": "work.claim.remaining",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 66,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F284",
+      "key": "work.claim.status",
+      "typeRef": "Code.ReservationStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 67,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F285",
+      "key": "work.booking.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 68,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F286",
+      "key": "work.booking.start",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 69,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F287",
+      "key": "work.booking.end",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 70,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F288",
+      "key": "work.booking.includes_future",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 71,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F289",
+      "key": "work.completed_phases",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 72,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F290",
+      "key": "work.partial_phase",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 73,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F291",
+      "key": "work.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 74,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F292",
+      "key": "work.started_at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 75,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F293",
+      "key": "work.status.current",
+      "typeRef": "Code.ManufacturingStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 76,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F294",
+      "key": "work.status.before_attempt",
+      "typeRef": "Code.ManufacturingStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 77,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F295",
+      "key": "work.status.after_attempt",
+      "typeRef": "Code.ManufacturingStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 78,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F296",
+      "key": "work.labor.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 79,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F297",
+      "key": "work.labor.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 80,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F298",
+      "key": "work.labor.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 81,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F299",
+      "key": "work.retained.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 82,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F300",
+      "key": "work.retained.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 83,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F301",
+      "key": "work.retained.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 84,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F302",
+      "key": "work.remaining.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 85,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F303",
+      "key": "work.remaining.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 86,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F304",
+      "key": "work.remaining.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 87,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F305",
+      "key": "work.claim.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 88,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F306",
+      "key": "work.claim.amount",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 89,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F307",
+      "key": "work.claim.consumed",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 90,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F308",
+      "key": "work.claim.released",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 91,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F309",
+      "key": "work.claim.remaining",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 92,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F310",
+      "key": "work.claim.status",
+      "typeRef": "Code.ReservationStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 93,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F311",
+      "key": "work.booking.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 94,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F312",
+      "key": "work.booking.start",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 95,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F313",
+      "key": "work.booking.end",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 96,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F314",
+      "key": "work.booking.includes_future",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 97,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F315",
+      "key": "work.completed_phases",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 98,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F316",
+      "key": "work.partial_phase",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 99,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F317",
+      "key": "manufacture.recipe_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 100,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F318",
+      "key": "manufacture.material_set",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 101,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F319",
+      "key": "manufacture.supplementary_vials_reserved",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 102,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F320",
+      "key": "manufacture.stabilized_at.current",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 103,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F321",
+      "key": "manufacture.quality.current",
+      "typeRef": "Code.CraftQuality",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 104,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F322",
+      "key": "manufacture.settlement.choice",
+      "typeRef": "Code.CraftQualityChoice",
+      "kind": "Code",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 105,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F323",
+      "key": "manufacture.settlement.retained_catalyst_index",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 106,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F324",
+      "key": "manufacture.settlement.xp_awarded",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 107,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F325",
+      "key": "manufacture.settlement.mishap_code",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 108,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F326",
+      "key": "manufacture.specimen.disposition",
+      "typeRef": "Code.ConnectedSpecimenDisposition",
+      "kind": "Code",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 109,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F327",
+      "key": "manufacture.settlement.revision",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 110,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F328",
+      "key": "manufacture.output.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "ResolvingCommit",
+      "cardinality": "List",
+      "metadataLine": 111,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F329",
+      "key": "manufacture.output.created_at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 112,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F330",
+      "key": "manufacture.output.maximum_structural_hp",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 113,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F331",
+      "key": "manufacture.output.hp.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 114,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F332",
+      "key": "manufacture.check.modifier.immediate",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 115,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F333",
+      "key": "manufacture.continuation.clock.before",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 116,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F334",
+      "key": "manufacture.continuation.clock.after",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 117,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F335",
+      "key": "manufacture.continuation.original_cause_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentContinuation",
+      "cardinality": "Scalar",
+      "metadataLine": 118,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F336",
+      "key": "manufacture.check.first_die.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 119,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F337",
+      "key": "manufacture.check.second_die.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 120,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F338",
+      "key": "manufacture.check.natural.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 121,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F339",
+      "key": "manufacture.settlement.claim.consumed",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 122,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F340",
+      "key": "manufacture.settlement.claim.released",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 123,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F341",
+      "key": "manufacture.specimen.disposition.current",
+      "typeRef": "Code.ConnectedSpecimenDisposition",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 124,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F342",
+      "key": "work.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 125,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F343",
+      "key": "work.started_at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 126,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F344",
+      "key": "work.status.current",
+      "typeRef": "Code.ManufacturingStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 127,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F345",
+      "key": "work.status.before_attempt",
+      "typeRef": "Code.ManufacturingStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 128,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F346",
+      "key": "work.status.after_attempt",
+      "typeRef": "Code.ManufacturingStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 129,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F347",
+      "key": "work.labor.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 130,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F348",
+      "key": "work.labor.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 131,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F349",
+      "key": "work.labor.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 132,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F350",
+      "key": "work.retained.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 133,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F351",
+      "key": "work.retained.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 134,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F352",
+      "key": "work.retained.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 135,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F353",
+      "key": "work.remaining.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 136,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F354",
+      "key": "work.remaining.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 137,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F355",
+      "key": "work.remaining.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 138,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F356",
+      "key": "work.claim.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 139,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F357",
+      "key": "work.claim.amount",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 140,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F358",
+      "key": "work.claim.consumed",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 141,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F359",
+      "key": "work.claim.released",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 142,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F360",
+      "key": "work.claim.remaining",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 143,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F361",
+      "key": "work.claim.status",
+      "typeRef": "Code.ReservationStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 144,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F362",
+      "key": "work.booking.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 145,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F363",
+      "key": "work.booking.start",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 146,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F364",
+      "key": "work.booking.end",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 147,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F365",
+      "key": "work.booking.includes_future",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 148,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F366",
+      "key": "work.completed_phases",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 149,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F367",
+      "key": "work.partial_phase",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 150,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F368",
+      "key": "manufacture.specimen.disposition",
+      "typeRef": "Code.ConnectedSpecimenDisposition",
+      "kind": "Code",
+      "temporal": "ResolvingCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 151,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F369",
+      "key": "manufacture.specimen.disposition.current",
+      "typeRef": "Code.ConnectedSpecimenDisposition",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 152,
+      "result": "MATCH"
+    }
+  ],
+  "crossCuttingChecks": [
+    {
+      "check": "Origin/history scope",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:11-32,128-134"
+      ],
+      "detail": "Canonical native job revision and own actual Start receipt, worker, evidence/method/recipe or material/vial inputs; predecessor ResumeFormulaWork allowed without enabling controls."
+    },
+    {
+      "check": "Manufacturing output entitlement/order",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:43-47,120-122,179-184",
+        "ConnectedExpeditionView.cs:654-682"
+      ],
+      "detail": "Current exact ProjectItems membership or its actual linked portable-dose membership, native AlchemyDoses order, ordinals after filtering; no hidden output count. Structural/current HP widths Int32."
+    },
+    {
+      "check": "Settlement cause",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:145-153",
+        "SharedConnectedRecipe4Batch.cs:100-121",
+        "ConnectedEconomyFactsV1.cs:12-16"
+      ],
+      "detail": "Exact batch/order/charge/settlement revision and terminal Returned/Consumed state bind actual resolving receipt, including clock principal; no latest-timestamp reconstruction."
+    },
+    {
+      "check": "Current/attempt temporal separation",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedKnowledgeWorkFactsV1.cs:80-88,136-143,188-225"
+      ],
+      "detail": "Current fields have no cause; retrospective AttemptInterval facts remain NotRetained after permission; no modifier reconstruction; own current pending cause is separately protected."
+    },
+    {
+      "check": "Pure owning read and unchanged execution",
+      "result": "MATCH",
+      "detail": "Only immutable record selectors, ProjectItems/ProjectWork/ActingActor and existing published read context used. No Query/Plan, lifecycle transition, Reserve, validation/replay, copied resolver, clock or RNG execution."
+    },
+    {
+      "check": "Focused tests statically inspected",
+      "result": "INSPECTED_NOT_EXECUTED",
+      "detail": "Three named cases inspected, including genuine connected play/paired replay/save-restore, fractional control/cancel route, predecessor scope and isolated privacy/integrity controls. Candidate02 adds required missing-claim scalar/specimen checks, missing outcome records, explicitly detached Masterwork and output filtering controls."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactMetadataV1.cs",
+      "sha256": "69b1d77c5a9d4b24507f36c7acc1de1744e333457f0c15218e61f19c13417fb0",
+      "bytes": 31079
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactMetadataV1.cs.meta",
+      "sha256": "d03bfae8593351795cccd2e327fe0c14e8f0cb52ac59127afedb79b048f55324",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactsV1.cs",
+      "sha256": "c7e7b66febdf85fcfd408a2c78cc08319312179be0d6a688aea6f0760cf5d37d",
+      "bytes": 21415
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactsV1.cs.meta",
+      "sha256": "064a8ad2a08b04bbc26b6be6c45bc6b64900d0adf537ac17965a06c7bd24879e",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedKnowledgeWorkFactAccessV1.cs",
+      "sha256": "4c48036c1279e417d5b63c49fa35e5294ed163fb9a1d54ac3e4035d25d133bcb",
+      "bytes": 2936
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedKnowledgeWorkFactAccessV1.cs.meta",
+      "sha256": "5188d1fbfeec8e9a6a172087e2f685756df1bd614241a846e350248b5087cbc7",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "c45d4b7e0fffada77ef5fde8b21483ea188b2ce19f4a71ba9736dc18a91435d2",
+      "bytes": 13318
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "a63e16e1bc928943937f3484e3db21a8fcb351bbcafe39f8c3d5f668dc3ec595",
+      "bytes": 127781
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "f3d842228297bc6e41d40560a2b0aae6c2e13e547699f3e739fe16327ca90b53",
+      "bytes": 38933
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedKnowledgeWorkFactCases.cs",
+      "sha256": "19e88e80d67baed43f0a638934d4219c335181ef65a4ae78604cc53f3dcf7623",
+      "bytes": 22901
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedKnowledgeWorkFactCases.cs.meta",
+      "sha256": "a1422f722a9e70a0d961e1d0f239e6dc9556ed2ca254cee013917f92a72a1c8d",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "d8d0f762ebf5e45a22e1d4f3c5c569db18ee677bc59665dbc73e3f374bed8b43",
+      "bytes": 131282
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+      "sha256": "ad12a333d1a36d4ffbab8ab054edde1342fd5cef20151f0b853410f40df40f21",
+      "bytes": 14754
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionQualityExplanation.cs",
+      "sha256": "6e1a28eab999e47d748676f056b00ff2ef9cd84168b96b74eb45209c0fd2308b",
+      "bytes": 6196
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+      "sha256": "aa98999fbf42bc56b0673f31bc422ff480911c2cc0769dc22d5768a8d58e0f4d",
+      "bytes": 13296
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",
+      "sha256": "9037f184206e8e4e70834bd7fc911154e4d538907dc9af19f18edf29aeb7601a",
+      "bytes": 28801
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedFormulaResearch.cs",
+      "sha256": "3560b44531557de55bd47c3653480a66ca512889ec9aa93f707250b37adbcc28",
+      "bytes": 10601
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "sha256": "ad8b5144d93b722edde4c73a9f81848a6e9cb0accd1ecd51adb60de8983a9e9b",
+      "bytes": 56203
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+      "sha256": "2d2cea7a563cee9d487d127d28625497553da6334a6552b7546289e2af73a248",
+      "bytes": 15881
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FormulaWorkRecord.cs",
+      "sha256": "ab6acc5f26d8b14ea71d586cbccb515ad813e814c4dc761f7010adc9ffd7307d",
+      "bytes": 4099
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ManufacturingRecords.cs",
+      "sha256": "0a86d1d96f844ae31ce60d2343b6a4762eb954ed99e25fecee4dfc6c2e907c6b",
+      "bytes": 10073
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedRecipe4Batch.cs",
+      "sha256": "35d492fb2703db283f5fd461fb88a2b849e126519ba6b0b21000cb16efaeecc0",
+      "bytes": 12145
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ActiveWorkProgress.cs",
+      "sha256": "72135d678686204b824eec5ddbc94f971f0f26b1e229e7842be88fd78424f9bd",
+      "bytes": 3160
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5",
+      "bytes": 487793
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_VALUE_NORMALIZATION.json",
+      "sha256": "71a96ae33f051d454ea991065dc981eb49273766252caa4539631540c1bdcf58",
+      "bytes": 271740
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    }
+  ],
+  "byteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "result": "EXACT_INSERTION_ONLY",
+      "detail": "Removing the one CRLF registration line restores baseline bytes."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "result": "EXACT_DECLARED_INSERTIONS_ONLY",
+      "detail": "Removing the five factory methods and appended ManufacturingOutput enum item restores baseline bytes; original mixed endings preserved."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "result": "EXACT_DECLARED_PREFIX_INSERTION_ONLY"
+    },
+    {
+      "scope": "candidate01 source archive versus candidate02 current C#",
+      "result": "ONLY_NEW_TEST_CHANGED",
+      "changed": [
+        "com.decennium.foundation/Tests/EditMode/AdmittedKnowledgeWorkFactCases.cs"
+      ],
+      "runtimeChanged": false,
+      "changes": "One null-to-empty test payload replacement plus isolated regression additions; archive members compared byte-for-byte."
+    }
+  ],
+  "nativeFilesByteIdenticalToBaseline": [
+    "engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedFormulaResearch.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+    "engine/com.decennium.foundation/Runtime/Core/FormulaWorkRecord.cs",
+    "engine/com.decennium.foundation/Runtime/Core/ManufacturingRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/ConnectedRecipe4Batch.cs",
+    "engine/com.decennium.foundation/Runtime/Core/ActiveWorkProgress.cs",
+    "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+    "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+    "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+  ],
+  "executionEvidence": {
+    "owner": "parent /root",
+    "reviewerExecutedNone": true,
+    "candidate": "candidate02",
+    "build": {
+      "session": 49468,
+      "chunk": "cc5a66",
+      "parentReported": "PASS1 actual exit0",
+      "reportObserved": "PASS1 failed0"
+    },
+    "focused": {
+      "session": 98206,
+      "chunk": "22dff3",
+      "parentReported": "PASS5 actual exit0",
+      "reportObserved": "Five named cases Passed=true"
+    },
+    "package": {
+      "chunk": "8061b7",
+      "parentReported": "PASS actual exit0",
+      "reportObserved": "PASS"
+    },
+    "distinctCurrentBuildCases": 6,
+    "parentReportedRestoreCheckpoints": 9,
+    "restoreQualificationLimit": "Nine real restore checkpoints are not five complete execution paths.",
+    "compiledSourceCount": 557,
+    "packageSourceCount": 561,
+    "reportPins": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/research-manufacturing-facts/candidate02/run-20261201T033330312Z-eac85298/results.json",
+        "sha256": "a43fc48a8e658ede3a9c4e5ab14548e0394d3752f63ff153711ecae09b47e7ce",
+        "bytes": 104373
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/research-manufacturing-facts/candidate02/focused/results.json",
+        "sha256": "2b1ce060cd10bce03fc92a2714dd9d18d2c0bd24c61acf1471cd3b1fdb0af027",
+        "bytes": 106176
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/research-manufacturing-facts/candidate02/static-20261201T033354403Z-be10bff9/results.json",
+        "sha256": "592fbff6b0d2ac38787a84d3a119240b70bab8618a573cc1cca5ff19e7fea22a",
+        "bytes": 220140
+      }
+    ],
+    "modelEvidenceLimit": "Native Masterwork model and detached controls do not establish a new admitted host producer or close genuine AwaitingCheck gaps."
+  },
+  "limits": [
+    "Static bounded review only; no reviewer execution or whole-module/HC acceptance claim.",
+    "Registered work.phases conditional descriptors remain an implementation backlog; empty current descriptor arrays do not satisfy that contract.",
+    "Genuine AwaitingCheck producer remains open; model or detached state probes do not establish host reachability.",
+    "No direct branch qualification asserted for every quality result, catalyst/mishap branch, non-Normal second die, or foreign settlement cause."
+  ],
+  "supersededEvidence": {
+    "candidate": "candidate01",
+    "parentReported": "Main1 PASS; focused4 PASS/1 FAIL, actual null clock target input; package PASS. Results are not transferred to candidate02.",
+    "runtimeIdenticalToCandidate02": true,
+    "currentDifference": [
+      "Test-only null-to-empty target correction and bounded additional regression assertions"
+    ],
+    "pins": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/research-manufacturing-facts/candidate01-sources.zip",
+        "sha256": "6365e10a3eda96a2e0e52e587610d50ab1380b2efd6d5a62ee36fdd947d28c8a",
+        "bytes": 2415407
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/research-manufacturing-facts/candidate01/focused/results.json",
+        "sha256": "f05e4b23692d876334bcf9f0422d758c07b681b81a2baa88b6bbf2a5d96ea398",
+        "bytes": 106844
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/research-manufacturing-facts/candidate01/run-20261201T032809026Z-20a07b0c/results.json",
+        "sha256": "b1a3670b044cc6923eebc25ca661a4066cb14bbb79ad13191f172d74555892f6",
+        "bytes": 104373
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/research-manufacturing-facts/candidate01/static-20261201T032833696Z-f7be42b2/results.json",
+        "sha256": "0697c1b347092671850eb826cafe6465d552898418160727b1caf9d0a0f3f45a",
+        "bytes": 220140
+      }
+    ]
+  }
+}

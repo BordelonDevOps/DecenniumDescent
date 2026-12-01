@@ -40,6 +40,31 @@ namespace Decennium.Foundation.Laboratory
             Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
             Time=time; Identity=identity; CodeFamily=family; Code=code; GridCell=cell;
         }
+        internal static ExpeditionValueV1 OfFormulaWorkStatus(FormulaWorkStatus value)
+        {
+            if(!Enum.IsDefined(typeof(FormulaWorkStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(FormulaWorkStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfManufacturingStatus(ManufacturingStatus value)
+        {
+            if(!Enum.IsDefined(typeof(ManufacturingStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ManufacturingStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfCraftQuality(CraftQuality value)
+        {
+            if(!Enum.IsDefined(typeof(CraftQuality),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(CraftQuality),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfCraftQualityChoice(CraftQualityChoice value)
+        {
+            if(!Enum.IsDefined(typeof(CraftQualityChoice),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(CraftQualityChoice),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfConnectedSpecimenDisposition(ConnectedSpecimenDisposition value)
+        {
+            if(!Enum.IsDefined(typeof(ConnectedSpecimenDisposition),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ConnectedSpecimenDisposition),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfMiningAttemptStatus(MiningAttemptStatus value)
         {
             if(!Enum.IsDefined(typeof(MiningAttemptStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -414,7 +439,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking, MiningUnit }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking, MiningUnit, ManufacturingOutput }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1
