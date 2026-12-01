@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-physical-catalog-nonquantity-runtime-review-03",
+  "reviewer": "independent agent /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_RUNTIME_SCOPE",
+  "findings": [],
+  "scope": {
+    "baseline": "65e1868513f967e67fc8121af265ff8951b57d44",
+    "method": "Read-only static source/contract review; no compilation, tests, gameplay, or public API execution by reviewer.",
+    "runtimeKinds": [
+      "HandlePortableEquipment",
+      "OpenPortableContainer",
+      "ClosePortableContainer",
+      "EquipPortableItem",
+      "RemovePortableItem",
+      "HandleVessel"
+    ],
+    "variantCount": 15,
+    "fullRequestedFamilyKindCount": 8,
+    "fullRequestedFamilyVariantCount": 19,
+    "excludedCurrentWork": "HandleInventory cache.ration-pickup plus three PortionInventory variants remain unimplemented. Test sources added by parent are not reviewed or executed in this report. Full module acceptance and final qualification are outside this review.",
+    "sourceEdits": "None. Only this explicitly requested ignored report is written.",
+    "candidate": "candidate05",
+    "diagnosticDelta": "15 exact origins /29 explicit origin-kind bindings including exact protected pack217. Latest review is only the added217 fallback; prior source review remains retained. Reinforcement126 remains outside this helper."
+  },
+  "resolvedFindings": [
+    {
+      "id": "PHYS-CAT-F01",
+      "originalLocation": "ConnectedPhysicalCatalogV1.cs:73 before correction",
+      "problem": "RequiredAbsentPayloads used nonexistent property-like path Command.GetConsecrateRequest.",
+      "correction": "Current line76 uses exact Command.GetConsecrateRequest() accessor path, matching Core Simulation775 and fixed magic payload contract.",
+      "status": "RESOLVED_BY_SOURCE_INSPECTION"
+    },
+    {
+      "id": "PHYS-CAT-F02",
+      "originalLocation": "ConnectedPhysicalCatalogV1.cs:53-68 before correction",
+      "problem": "Open/Close descriptions omitted accepted protected-specimen exposure cutoff/age continuation requirement.",
+      "correction": "Current lines69-71 add NativeProtectedSpecimenContainerAccess -> PreserveNativeExposureCutoffAndAge independently of hidden current treatment state; enum values appended without renumbering previous members. Exact native cutoff and age remain authoritative, not forecast/settled during read.",
+      "status": "RESOLVED_BY_SOURCE_INSPECTION"
+    },
+    {
+      "id": "PHYS-CAT-F03",
+      "originalLocation": "ConnectedPhysicalCatalogV1.cs:98-99 before correction",
+      "problem": "Work.Lots.Any treated missing required vessel-content lot as absent/zero instead of preserving exact native required-row integrity.",
+      "correction": "Current lines100-102 use exact Single resource lookup, zero-amount exemption and exact nonzero inventory-title lookup. Missing or duplicate required row fails the owning projection rather than widening target disclosure.",
+      "status": "RESOLVED_BY_SOURCE_INSPECTION"
+    },
+    {
+      "id": "PHYS-CAT-F04",
+      "problem": "Parent reported candidate01 DTO construction failure: HandlingKind descriptor used FullName while OfHandlingKind uses nameof(HandlingKind).",
+      "correction": "Current ConnectedPhysicalCatalogV1 line45 uses nameof(HandlingKind), matching the scalar factory exactly.",
+      "status": "PRODUCER_REPORTED_FAILURE; CORRECTION_VERIFIED_BY_STATIC_SOURCE_ONLY"
+    }
+  ],
+  "reviewedConclusions": [
+    "Six kinds/fifteen variants use fixed contract ordinals: portable pickup/drop/retrieve, vial stow, focus handover, Companion Club pickup, container open/close, focus wear/remove and five Flask operations. NativeUnavailable explicitly marks Flask Retrieve/Stow; their generated commands are negative assessed examples, not positive support.",
+    "Portable IDs come from current authorized ProjectItems intersected with actual KnownTarget; private capacity/access/claim/protection eligibility does not prune the generic portable/container target set. Club remains its native Club adapter, with no fabricated PortableEquipment row.",
+    "Focus selects the exact source identity and actual actor custody. Selected vial stow uses actual selected vial/pack identities, current Player control and native source profile. Distinct Party recipients are independently observable; command assessment obtains existing effective handover consent grant after the owning projection, not a new consent Boolean.",
+    "Flask identity requires selected casting, current own actor, vessel inventory-title/custody authorization, and native nonzero contents-owner authorization. No location, contents identifiers, quantities, capacity, or pending-use facts are emitted or used as eligibility filters. Existing contents-owner authorization itself remains an intentional contract target predicate.",
+    "Ordinary cost is prospective one-second handling; ordinary-only vial stow/Club pickup preserve their branch cost even when current native combat admission denies. Tactical descriptors distinguish one interaction from conditional second-interaction Action via distinct triggers; no Action payment is asserted for the first interaction. Actual native deadlines, candidate validation and execution remain authoritative.",
+    "Whole-item amount is the exact scoped CommandScalar 1/1. ResourceLot.Amount exists as public exact RuleQuantity and CommandScalar exists in the current scalar dimension union. No fake resource unit or ItemCount substitution is introduced.",
+    "Inventory required/absent declarations are complementary; unrelated payloads use the complete physical-family null set, exact Consecrate accessor and OverwatchRider.None. New descriptions do not alter native legacy shape enforcement.",
+    "Canonical Core comparison/coalescing precedes principal-scoped ID allocation, and all final commands receive actual AssessCommandV1 after the owning condition-read callback. New selectors are finite immutable reads and use no resolver, reserve, validation, clock advance, historical reconstruction or RNG.",
+    "PortableDescriptionSelectedV1 exactly mirrors existing initial native profile-selection disjunction. Composition counts only implemented kinds; selected missing families keep top-level ProjectionUnavailable rather than falsely Unsupported or complete.",
+    "Exact path/line/token and operation membership control diagnostic overrides. Native guard order and outcome are unchanged. Unknown pairs fall through to existing mappings; they do not receive token-wide treatment.",
+    "Portable228 and Vessel49/56 preserve RequestUnavailable: identity/ownership does not independently authorize compound access geometry, hidden parent/root location or Plot placement. No native eligibility is reconstructed for these reasons.",
+    "Portable246 uses public Worn placement; Portable299/304 require independently public Open true/false. A capacity-only failure remains protected. Portable284 requires exact selected visible focus and public non-Carried placement, without inferring hidden Wearable/parent/custody causes.",
+    "Portable193 and Vessel62 disclose only exact selected focus storage and Flask Retrieve/Stow restrictions under their operation and payload boundaries. No candidate removal or storage authority is introduced.",
+    "Blood173 preserves protected fallback. Blood176/191 require the exact selected current specimen/vessel envelope through OwnSelectedTreatmentV1, public actual target, and independently denying actor/context or handling/Open facts. Treatment/protection/claim history is not disclosed.",
+    "Actual GPT exact supplement approves Recipe4 original126 only for HandlePortableEquipment/OpenPortableContainer/ClosePortableContainer when Player observation controls actual actor, current ProjectItems inventory owner/custody rights and KnownTarget permit the actual target, selected batch exists, and c.Target equals batch.ApparatusId. Implementation matches. Destination-only matches, origin129, other kinds and batch contents/status/claims remain excluded.",
+    "Latest Portable211 uses vocabulary nativeMappings39 only for three physical kinds and exact known selected vial; OperationNotSelected requires independently public nonhandling kind, wrong fixed carrier, Drop or Handover. Selected pack, tactical access and hidden placement causes retain fallback. Each public disjunct independently fails the actual native disjunction at SharedPortableEquipment235-237.",
+    "Existing RequestUnavailable response carrier withholds stage, eligibility and feasibility while preserving actual coarse native result. No fresh reason invents a gameplay permission or commit success.",
+    "Candidate05 exact delta: SharedPortableEquipment original217 / ConnectedVialPackHandlingUnsupported is recognized only for HandlePortableEquipment, OpenPortableContainer and ClosePortableContainer. Accepted vocabulary nativeMappings40 supplies protected RequestUnavailable fallback; current code keeps that fallback unconditionally because pack contents/tactical-access relation has no independent public cause proof. Source-path and exact line/token gates remain mandatory, native guard order is unchanged, and no candidate is removed or eligibility granted. Existing carrier retains fixed null protected stage/eligibility/feasibility."
+  ],
+  "limits": [
+    "This is source inspection only, not a compile or behavioral pass. Parent-reported new test additions and their execution are not evidence from this reviewer.",
+    "No claim of complete INT-05, all selected-profile coverage, five-path qualification, public denial mapping completeness, deterministic replay validation, performance qualification, or Unity readiness.",
+    "Future target-dependent quantity-domain implementation must preserve exact target/unit/bounds coupling. No present approval or implementation is supplied for those four variants.",
+    "Initial eligibility remains separate from terminal candidate validation/commit feasibility; this review does not establish guaranteed commit success.",
+    "Candidate02 observed BeginReinforcementApproach / SharedReinforcement126 remains an explicit separate exploration diagnostic gap; this physical increment does not close it."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogV1.cs",
+      "sha256": "2a3e69b0655f211f99ae2c12b4fac5fdf03ce6ec3b018d55b0d2eebf8b5cb71d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogV1.cs.meta",
+      "sha256": "1e53e947075bd3cab8012af2b6556b27a70b4c179dbc5f9a2cb2688afb6c0f63"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "33d6044360861dd70f3d3ac6dc40df272e0e47d363569792b42b49e95739a9ed"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "0715f4e468d32d2473bef96c809edfdf7243a57969d217803b2ff4f9862a55bd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "8aa97b1ec017cefe0b5c273249685756ad52653f0d58fbe73743d90a86939e48"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "f7b14545b357116af92a9a4db64fba76f648ba939bc9823d7a8a8c3c1fba5218"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs",
+      "sha256": "93b981657af1b932a0f456cbffff368e3a84eb73f1312ff3d86d88b7867b8b14"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs.meta",
+      "sha256": "171293bf7a6fa0e62f3bdb5b485b5847c0ccd4e9ccc767be55744868e06068f4"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "1e44f40bccca4c38115ed72ae409b40474c16acc78b20f3106d0bb32476b58d3"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs",
+      "sha256": "90a19da17c91c9d94dc760a9e48637e71c9217753156187443275f7053cb2637"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "9c4393643a01e8e02de1fd728bac7c9648cc23957b5f5bb76b961f538556183b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedRecipe4Batch.cs",
+      "sha256": "2d2cea7a563cee9d487d127d28625497553da6334a6552b7546289e2af73a248"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedRecipe4Batch.cs",
+      "sha256": "35d492fb2703db283f5fd461fb88a2b849e126519ba6b0b21000cb16efaeecc0"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "165003dc8417db417a7e2efaa6f37dc1331a80dcbc67ff60a38066d3df30f04d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_EXAMPLE_RECIPES.json",
+      "sha256": "a18bae883d3935194af164c6eab1e4af49b6dd5f668d4df99d4e14ecc2382020"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PARAMETER_CONTRACT_CORRECTIONS_05.md",
+      "sha256": "99cd9d044dbd6857cefb5cdb1591f9b5e432dac3844fe8e803f39c683f9c6d3e"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "ab729a0ab00697c93219a2160116397c9ba200fe8576d8292d87e43e12e3bc78"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_BINDINGS.json",
+      "sha256": "29f3ad15fa6f5778c4d1e7444dfd248030f7079f63e095bc9621dc87621fb9ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json",
+      "sha256": "47b524c098f7ce38b25f6b8d3db0d96b84369181491cf25fdc2ff6842232400b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_CORRECTIONS.json",
+      "sha256": "e46bc67f705c3efb06fd68fd79129a706d3d2ac4d4aef99c569dc00604eedf46"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab"
+    }
+  ],
+  "producerEvidenceContext": {
+    "reportedByParent": "Candidate01 DTO family failure; candidate02 compilation then diagnostic mapping misses; candidate03 main focus/Club PASS and package PASS, focused3PASS/1FAIL selected vial211; candidate04 source frozen and building at review request. No reviewer executed these steps.",
+    "inspectedRetainedDiagnostic": "candidate02/origin-diagnostics.json contains22 origin/kind rows.",
+    "actualGPT": "GPT_EXACT_ORIGIN_RAW.txt expressly accepts only the exact Recipe4 target-only supplement; response excludes review of uncommitted source/tests and final INT-05 acceptance.",
+    "candidate04ReportedByParent": "Main focus PASS, focused5PASS/1FAIL and package PASS. Actual flask pickup/drop/pickup/handover and privacy checks passed; closed-pack vial route found original217 mapping omission. Candidate05 main vial run live at request. None executed by reviewer."
+  },
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-catalog/review-before-diagnostics.json",
+      "sha256": "1b7c82ad7dbb5c87956cb29cb8e307d66b0e2c2a2ae8c312d6362ad5667cb72c"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-catalog/GPT_EXACT_ORIGIN_RAW.txt",
+      "sha256": "703957042fb180f83289024742cfbdf66947061d16a82ac355a750650306ab72"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-catalog/candidate02/origin-diagnostics.json",
+      "sha256": "1376b23aff8bd970ef758bd9368e9ab70ef834a9f0000160c7b252e20397c822"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-catalog/candidate04-sources.json",
+      "sha256": "9a5e1773ed33a691966a37b7ea2bde2edddc813e7b0183786d4650a7fe1f16db"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-catalog/review-before-pack.json",
+      "sha256": "96043b5db9bad38356264a18f5266aec574f27005c345882f0467f2fdb7e4512"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-catalog/candidate05-sources.json",
+      "sha256": "a7dbc23bed115c8229a9a13939928ba4140c6323813f4a1e52d30ed18a65eb85"
+    }
+  ],
+  "frozenSourceBinding": {
+    "inventory": "engine/artifacts/admitted-command-surface/physical-catalog/candidate05-sources.json",
+    "inventoryEntryCount": 590,
+    "reviewedRuntimeCsCount": 7,
+    "allReviewedRuntimeCsMatch": true,
+    "notClaimed": "Latest independent static review inspects only exact217 fallback; retained prior review supplies unchanged source scope. No build/test/execution result inferred."
+  }
+}

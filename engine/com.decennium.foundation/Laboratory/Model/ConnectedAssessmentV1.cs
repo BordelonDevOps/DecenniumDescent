@@ -20,6 +20,7 @@ namespace Decennium.Foundation.Laboratory
         private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
         {
+            if(TryProjectPhysicalCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             // Accepted exact origin: PUBLIC_DENIAL_VOCABULARY_PROPOSAL /nativeMappings/234.
             // OWN_ACTOR and OWN_ITEMS use the established owned-club view predicate.

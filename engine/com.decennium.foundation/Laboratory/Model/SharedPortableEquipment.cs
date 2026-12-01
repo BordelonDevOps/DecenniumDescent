@@ -129,6 +129,7 @@ namespace Decennium.Foundation.Laboratory
         }
         // One shared ordinary-handling payment path; legacy Club admission uses exactly the
         // same reservations, boundary denials and shared-time advancement as portable items.
+        internal bool PortableDescriptionSelectedV1=>portableKit!=null||soldierCharacterBuild!=null||harvestFixture!=null||ordinaryReceptacles!=null||huntingTrapFixture!=null;
         private string PayOrdinaryPortableHandling(Snapshot s,Command c)
         {
             RuleTime start=s.RuleClock,end=start.AddSeconds(1);

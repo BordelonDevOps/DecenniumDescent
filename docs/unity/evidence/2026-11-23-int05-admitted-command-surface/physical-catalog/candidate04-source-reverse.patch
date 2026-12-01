@@ -1,0 +1,12 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs
+@@ -23,9 +23,6 @@
+                 // Vocabulary202: public ownership does not disclose the compound access
+                 // guard's parent/root location. No private geometry is emitted.
+                 if(Bound(228,"PortableItemOutOfReach")&&(portable||equipment))return true;
+-                // Vocabulary40: selection alone does not disclose the compound
+-                // pack-contents/tactical-access relation. Keep its exact protected fallback.
+-                if(Bound(217,"ConnectedVialPackHandlingUnsupported")&&portable)return true;
+                 // Vocabulary39: the selected vial exposes only its admitted handling
+                 // operations. Hidden pack/tactical-access dependencies retain fallback.
+                 if(Bound(211,"ConnectedVialHandlingUnsupported")&&portable) {
