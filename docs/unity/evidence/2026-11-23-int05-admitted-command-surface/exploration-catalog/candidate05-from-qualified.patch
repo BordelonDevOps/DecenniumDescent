@@ -1,0 +1,23 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -120,20 +120,6 @@
+                     var actor=own?s.Actors.Single(x=>x.Id==c.Actor):null;
+                     if(actor!=null&&(KnownBlocked(c.X,c.Y)||KnownBlocked(c.X,actor.Y)&&KnownBlocked(actor.X,c.Y)))
+                         code=ExpeditionConstraintCodeV1.PathUnavailable;
+-                    return true;
+-                }
+-            }
+-            // Existing vocabulary /nativeMappings/49 and /455. World movement
+-            // remains an assessed candidate in combat, not a tactical movement grant.
+-            if(c.Kind==CommandKind.BeginWorldStep&&s.InventoryCombat&&s.Encounter!=null) {
+-                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+-                    &&Bound(158,"ClubCommandNotImplemented")) {
+-                    if(own&&s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.OperationNotSelected;
+-                    return true;
+-                }
+-                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+-                    &&Bound(407,"ActorOutsideEncounter")) {
+-                    if(own&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+                     return true;
+                 }
+             }

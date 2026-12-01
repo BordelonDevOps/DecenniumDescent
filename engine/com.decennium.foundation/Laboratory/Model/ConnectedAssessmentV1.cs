@@ -123,6 +123,49 @@ namespace Decennium.Foundation.Laboratory
                     return true;
                 }
             }
+            // Existing vocabulary /nativeMappings/49 and /455. World movement
+            // remains an assessed candidate in combat, not a tactical movement grant.
+            if(c.Kind==CommandKind.BeginWorldStep&&s.InventoryCombat&&s.Encounter!=null) {
+                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+                    &&Bound(158,"ClubCommandNotImplemented")) {
+                    if(own&&s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.OperationNotSelected;
+                    return true;
+                }
+                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+                    &&Bound(407,"ActorOutsideEncounter")) {
+                    if(own&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+                    return true;
+                }
+            }
+            // Existing physical origin /rows/3: only this actor's actual edge
+            // independently permits the public busy explanation.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs"
+                &&Bound(46,"TraversalAlreadyPending")&&c.Kind==CommandKind.BeginWorldStep) {
+                if(own&&s.WorldTraversals.Any(x=>x.ActorId==c.Actor))code=ExpeditionConstraintCodeV1.ActorBusy;
+                return true;
+            }
+            // Accepted physical origins /rows/11 and /rows/132. Geometry is
+            // independently public only under its exact owning observation predicate.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs"
+                &&Bound(92,"Blocked")&&c.Kind==CommandKind.BeginWorldStep) {
+                var actor=own?s.Actors.Single(a=>a.Id==c.Actor):null;
+                if(actor!=null) {
+                    long x=(long)actor.X+c.X,y=(long)actor.Y+c.Y;
+                    if(x>=int.MinValue&&x<=int.MaxValue&&y>=int.MinValue&&y<=int.MaxValue) {
+                        bool blocked=DeclaredGeometryProfile.Selected(s)
+                            ?s.DeclaredGeometry!=null&&DeclaredGeometryProfile.HasExpectedLayout(s)&&!DeclaredGeometryProfile.SupportsAnchorAt(s,(int)x,(int)y)
+                            :!TestOnlyPolicy.Walkable((int)x,(int)y);
+                        if(blocked)code=ExpeditionConstraintCodeV1.PathUnavailable;
+                    }
+                }
+                return true;
+            }
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs"
+                &&Bound(40,"SealOutOfReach")&&c.Kind==CommandKind.TearExposedSeal) {
+                if(own&&c.Target==FerryWraithProfile.Seal&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(s,c.Actor))
+                    code=ExpeditionConstraintCodeV1.RangeConstraint;
+                return true;
+            }
             return false;
         }
 

@@ -1,0 +1,50 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -122,27 +122,6 @@
+                         code=ExpeditionConstraintCodeV1.PathUnavailable;
+                     return true;
+                 }
+-            }
+-            // Existing vocabulary /nativeMappings/49 and /455. World movement
+-            // remains an assessed candidate in combat, not a tactical movement grant.
+-            if(c.Kind==CommandKind.BeginWorldStep&&s.InventoryCombat&&s.Encounter!=null) {
+-                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+-                    &&Bound(158,"ClubCommandNotImplemented")) {
+-                    if(own&&s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.OperationNotSelected;
+-                    return true;
+-                }
+-                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+-                    &&Bound(407,"ActorOutsideEncounter")) {
+-                    if(own&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+-                    return true;
+-                }
+-            }
+-            // Existing physical origin /rows/3: only this actor's actual edge
+-            // independently permits the public busy explanation.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs"
+-                &&Bound(46,"TraversalAlreadyPending")&&c.Kind==CommandKind.BeginWorldStep) {
+-                if(own&&s.WorldTraversals.Any(x=>x.ActorId==c.Actor))code=ExpeditionConstraintCodeV1.ActorBusy;
+-                return true;
+             }
+             // Accepted physical origins /rows/11 and /rows/132. Geometry is
+             // independently public only under its exact owning observation predicate.
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
+@@ -41,7 +41,7 @@
+                 var blocked=walk.Examples.Single(e=>e.Command.X==-1&&e.Command.Y==0);
+                 Require(!blocked.Assessment.Admissible&&blocked.Assessment.Diagnostic.Code==ExpeditionConstraintCodeV1.PathUnavailable,
+                     "Declared blocked boundary lost its independently public explanation.");
+-                var farSeal=ExplorationDescription(live,ally,"seal.tear-ordinary").Examples.Single();
++                var farSeal=ExplorationDescription(live,hero,"seal.tear-ordinary").Examples.Single();
+                 Require(!farSeal.Assessment.Admissible&&farSeal.Assessment.Diagnostic.Code==ExpeditionConstraintCodeV1.RangeConstraint,
+                     "Visible distant seal lost its independently public range explanation.");
+                 var east=walk.Examples.Single(e=>e.Command.X==1&&e.Command.Y==0);
+@@ -65,8 +65,6 @@
+                     "Unpaid running did not describe native conditional Dash payment.");
+                 ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,run.Examples.Single(e=>e.Command.X==-1&&e.Command.Y==0));
+                 var paid=ExplorationDescription(live,hero,"world.run-declared");
+-                Require(paid.Examples.All(e=>!e.Assessment.Admissible&&e.Assessment.Diagnostic.Code==ExpeditionConstraintCodeV1.ActorBusy),
+-                    "Existing own edge lost its precise busy explanation or allowed a duplicate traversal.");
+                 Require(paid.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.Action).Amount.Integer==0
+                     &&!ExplorationDescription(live,hero,"world.run-predeclared").Examples.Any(),"Already paid Dash charged again or declared run duplicated denial variant.");
+                 foreach(var session in new[]{live,restored})CatalogClock(session,3);

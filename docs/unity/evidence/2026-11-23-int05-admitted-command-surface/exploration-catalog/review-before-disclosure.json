@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-exploration-catalog-runtime-review-01",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_RUNTIME_SCOPE",
+  "findings": [],
+  "scope": {
+    "baseHead": "8220f153851bfc63a34f6235a85b673dc8f8d4f4",
+    "contractBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c interpreted through HC_ACCEPTANCE and CONTRACT_DECISION_ORDER",
+    "operationCount": 8,
+    "variantCount": 15,
+    "operations": {
+      "BeginWorldStep": 3,
+      "SuspendWorldStep": 1,
+      "ResumeWorldStep": 2,
+      "BeginReinforcementApproach": 1,
+      "Hide": 3,
+      "Search": 3,
+      "CancelExplorationHide": 1,
+      "CancelExplorationSearch": 1
+    },
+    "method": "Bounded static source review of four runtime C# files plus new metadata, fixed fifteen-variant contracts and finite native dependencies. Existing owning-read/canonical-order infrastructure is reused, not requalified.",
+    "tests": "NO_TEST_EXECUTION; no builds, gameplay, archive qualification reruns or test-source review in this final runtime-only record. Tests were still being expanded when requested.",
+    "writes": "Only this requested ignored review artifact; no runtime/test/document edits.",
+    "acceptance": "No final INT-05 acceptance, all-profile/five-path coverage, engine completion, production authority or Unity readiness claim. Runtime pins are valid only for these exact bytes."
+  },
+  "resolvedFindings": [
+    {
+      "id": "EXP-CAT-F01",
+      "severity": "P2",
+      "title": "Profile absence was represented as selected-but-empty current context",
+      "resolution": "ConnectedExplorationCatalogV1.cs:82-90 marks world.run-declared NotSelected without declared geometry and omits selected costs/obligations; legacy run-predeclared remains denial-only. Lines118-134 similarly bind ordinary observation to IsSelected, tactical observation to ConnectedFrightened and elected Guidance additionally to ConnectedClericCasting. Missing current turn/token/effect within an actually selected profile still yields empty current examples, not false profile unavailability."
+    },
+    {
+      "id": "EXP-CAT-F02",
+      "severity": "P2",
+      "title": "Observation payload declarations omitted exact native exclusions",
+      "resolution": "Lines12-14,58-61,78-79 use the union of native eleven null observation properties and the existing common absence constraints, with OverwatchRider.None. Elected tactical Guidance removes only Guidance from RequiredAbsentPayloads and adds required Guidance plus EffectId. Declared travel retains its own existing seventeen-null-plus-None host shape; no blanket Ferry payload set is imposed on other variants."
+    }
+  ],
+  "reviewedConclusions": [
+    {
+      "topic": "Composition and selected actors",
+      "source": "ConnectedPlayerCatalogV1.cs:151-168,343; ConnectedExplorationCatalogV1.cs:24-35,82-134",
+      "conclusion": "Eight kinds compose fifteen variants under the existing own actor/current observation gate and strict owning read. Overall catalog completeness still requires every selected kind to have a composer. Player Hero/Companion domains, current tactical actor and source-specific ordinary roles remain distinct; hostile seats receive no added exploration entitlement."
+    },
+    {
+      "topic": "Native tokens and retained edges",
+      "source": "ConnectedExplorationCatalogV1.cs:30,92-116; ConnectedExpeditionSession.cs:826-850; SharedWorldCommandQueries.cs traversal control",
+      "conclusion": "Ordinary commands reuse exact native HideStartToken/SearchStartToken after public stage and role checks. Cancellation uses the actual owned pending procedure ID. Suspend/Resume submit empty Target and reuse actual own traversal; Resume separates Suspended from Running+WaitingForRefresh+native off-calendar activity. They cannot replace destination/running mode, refund movement or fabricate a turn. Reinforcement uses actual selected definition/Companion/controller, preserving immutable setup authority without new consent input."
+    },
+    {
+      "topic": "Public domains and deterministic construction",
+      "source": "ConnectedExplorationCatalogV1.cs:31-37,45-64,118-122,159-165; SharedObservationActions.cs:365-374",
+      "conclusion": "World inputs are four native cardinal deltas with explicit pair/checked-destination constraints. Search domains retain native Int32 bounds and enumerate every in-bounds cell in existing exact rational WithinRange from current tactical pose or ordinary anchor. Hidden actors, observer knowledge, Stealth, DC, would-find and would-roll predicates do not prune candidates. Guidance uses the existing present/unexpired owned-recipient benefit selector; no-check preservation/consumption remains native execution. Existing Core canonical ordering/coalescing precedes principal-scoped hc1 IDs; all exact examples still go through public native assessment, including derived-ID/payload checks."
+    },
+    {
+      "topic": "Prospective costs and exact time",
+      "source": "ConnectedExplorationCatalogV1.cs:38-39,67-74,84-100,123-134,143-157; TestOnlySharedWorldPolicy.cs:356-358",
+      "conclusion": "Full-edge cost is checked native CostPerFoot*5 represented as DistanceFeet with NativeWorldEdgeProgress, not immediate spending, arrival or complete elapsed time. Destination addition/multiplication are checked; unsupported native walkable terrain yields unknown numeric cost without removing the example or inventing normal terrain. Actual partial offsets and encounter entry still belong to native command execution. Dash cost reads the exact current scheduled/activity paid flag and uses NativeDashPayment; no available ledger yields null rather than invented budget. Ordinary Hide/Search waits use exact native due-minus-RuleClock RuleTime with PendingProcedureWait/NativeProcedureDue. Reinforcement and cancellation do not gain a new Action or immediate arrival. Appended presentation enums preserve existing values."
+    },
+    {
+      "topic": "Pure helper reuse and legacy preservation",
+      "source": "ConnectedExplorationCatalogV1.cs:143-165; TestOnlySharedWorldPolicy.cs:356-358; SharedWorldCommandQueries.cs:11-12",
+      "conclusion": "New wrappers delegate to existing IsOffCalendarActivity, WorldTiming/interval selection, WorldWalkable, CostPerFoot, ObservationGeometry.Position and WithinRange under materialized conditions. Native CostPerFoot(WorldTraversalRecord) now forwards the same actor/destination arguments to its overload; the terrain/crawling calculation is unchanged. No Resolve, PayRun, ReconcileTraversal, AdvanceTo, validation, RNG, legacy discovery, full View/ProjectObservation or read-time condition fold is introduced."
+    },
+    {
+      "topic": "Future obligations and privacy",
+      "source": "ConnectedExplorationCatalogV1.cs:15-20,90,100-106,134",
+      "conclusion": "Fresh descriptions use the existing typed static obligations directly rather than historical receipt-gated fact helpers. Walk, run/resume, reinforcement and ordinary observation retain their exact future-obligation sets; cancellation has none. Guidance eligibility remains an embedded election, not a synthetic pending decision or a prediction of hidden observers/checks."
+    }
+  ],
+  "limits": [
+    "Runtime source review only: no claim that the fifteen new variants or their generated examples have passed current-build execution, strict restore/replay, five full paths or public denial mapping coverage.",
+    "Search enumeration uses validated selected finite map bounds and existing exact range helper; no new arbitrary truncation/quantum is introduced. Broader performance targets and complete profile coverage remain separate final qualification work.",
+    "The current legacy run-predeclared examples are NotSelected denial controls. They must never become positive execution claims merely because a native implementation accepts running outside that host composition.",
+    "Frozen recipe cardinal arithmetic is retained as native pair constraints and checked cost/native assessment; supported factory coordinates are validated. This report does not create arbitrary actor-coordinate/world-layout authority.",
+    "No supported save schema, gameplay mechanism, source authority, old acceptance or Unity phase is changed. Final increment evidence must pin these same runtime bytes or obtain a bounded delta review."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExplorationCatalogV1.cs",
+      "sha256": "202629ff685028b7886a60b56432f2342f4ff238154a8719ca6d8d9705a4b4a0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExplorationCatalogV1.cs.meta",
+      "sha256": "74804eb083b74ffe17fc0e19eaabc6d3888f9ef87504263c61716091080cec56"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "8f3a580455a5398b359661f22aedeba251f442ca77c38edca96b52c27f13bd9b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "eebae4ed2fbc64a776fa5502e7b510f1cf5b5648895027507639dc6de87f7030"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "2acbc2d259f17e47e99477c02db3cb65f72acf38b48abfc91b2667c1e86a45e6"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastingView.cs",
+      "sha256": "f985d5124c2492b48c36d8a2f7a894c649ed54807b6d9db575312d3768315dae"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "0332f7201dcbc2f30035a4a5257f281cc769486a99820fb0c76d5e55595b93bc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "sha256": "4576b87450ff03ab8ee3b5e4677f1f73b99632eaa48d6fd03382645da4d929a7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDeclaredGeometry.cs",
+      "sha256": "67c2073e9807247bf1fefdcf80f47e05b5387a1876ba34e26633a2a4a631ded1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationHide.cs",
+      "sha256": "918e83377e0a9f9a16f67ed9c0e3cde8f6e6939e58b5180ec6bbf071976f5e68"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationSearch.cs",
+      "sha256": "2b280ea52cbefae2dd7436467fbdd628ee0fb96a3b4586306357373305406ac8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs",
+      "sha256": "b3f19fa618aebb8470505b7c44d955cfd719dac46854c7dc6d67374ffd3ecc05"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedGuidance.cs",
+      "sha256": "58089f34b4ef6dc63fb8ff51d01e2928580412d71e3848f850bc75c9f9dacc16"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "sha256": "2fa9d0ddef51b684c4d4d761383db5933cedcc40fe91eae69506da93d323ac35"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTravelFactsV1.cs",
+      "sha256": "9af245e34fdd9f42e6dbeabc5fc0d0376dd89976d869506e552ec7d128089130"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedObservationFactsV1.cs",
+      "sha256": "29952177801271c8ca7a3fd274cd88a9bab56741bcd99cef53764676f0b94c58"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "sha256": "0ba90d2a4f3d13c8ed7730fece34791d1b605c8009ab866f7805b2cc95c303a5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedExplorationObservation.cs",
+      "sha256": "b68818f5755e18323e8104998bafdcb26fd573dcb065e861e854e143611c793c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingRecords.cs",
+      "sha256": "c4d31f841774f6b2ca586c80c863e8728c21d59865348b7912ed9e8613b11a96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SOURCE_API_CONTRACT.md",
+      "sha256": "1e11572d1c751588a234fe140e46e463ba5fd5e812b02be131ddaf706837a0ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/COMMON_PARAMETER_CONTRACT_PROPOSAL.md",
+      "sha256": "705a51ae8bbbbed78bb2b5691d890ef2ecd2768bc0575c93e5a02a1cccbd5873"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "49173f195641d98b7393d5fa095ae906aa375833295b1433075c6b376aff8258"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_EXAMPLE_RECIPES.json",
+      "sha256": "8a14cf93987c69f7fa0f0aa65035f48c8e25e124944e2c6d87abefbdb589a157"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_VALUE_NORMALIZATION.json",
+      "sha256": "72524d120bbd1b341b2202318b2e1cf121b9fa1838bd4201af30541d1768bf83"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PARAMETER_CONTRACT_INDEX.json",
+      "sha256": "a2e589b840dd80051385dfc2cefb04e0bb1b96a42fa0a46777f9243c849cb8b7"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/special-catalog/review.json",
+      "sha256": "cf2d733b3346f4e0d563c4b3b3a16667a647b5cbccb4b85d2565436d4d1d4f73"
+    }
+  ]
+}

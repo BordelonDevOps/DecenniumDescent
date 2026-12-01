@@ -1,0 +1,7 @@
+# Exploration command descriptions
+
+DescribeCommandsV1 adds fifteen source-bound variants across eight travel and observation command kinds. It preserves four cardinal candidate directions, exact own pending traversal/procedure tokens, explicit Guidance elections, public map/range Search cells, conditional Dash payments and exact rational procedure waits. It uses existing native geometry and movement-cost helpers inside the owning read scope; gameplay handlers, saves and clock semantics are unchanged. Five exact diagnostic mappings use the existing accepted physical-origin/vocabulary contract and independent disclosure rights, including world requests during actual tactical combat.
+
+The frozen candidate passed eight selected cases and package validation. Five new cases exercise generated world walk/run/fractional suspend/restore/resume, ordinary Hide/Search completion and cancellation, guided/unguided tactical Hide, guided tactical Search, and genuine reinforcement approach through end-round admission. Three affected existing catalog tests also pass on this same build. Earlier failed builds, test producers and missing diagnostic bindings retain separate reports and source identities; no passes transfer between builds.
+
+Description implementation is40/145;105 remain. The waiting-running-activity positive execution path remains unproved: an attempted real boundary crossing automatically paid Dash and stayed Moving. This is a development checkpoint, not final INT-05 acceptance, full branch qualification or Unity readiness.

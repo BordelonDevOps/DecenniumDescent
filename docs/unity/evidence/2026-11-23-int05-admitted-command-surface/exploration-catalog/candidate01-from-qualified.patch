@@ -1,0 +1,188 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -122,49 +122,6 @@
+                         code=ExpeditionConstraintCodeV1.PathUnavailable;
+                     return true;
+                 }
+-            }
+-            // Existing vocabulary /nativeMappings/49 and /455. World movement
+-            // remains an assessed candidate in combat, not a tactical movement grant.
+-            if(c.Kind==CommandKind.BeginWorldStep&&s.InventoryCombat&&s.Encounter!=null) {
+-                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+-                    &&Bound(158,"ClubCommandNotImplemented")) {
+-                    if(own&&s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.OperationNotSelected;
+-                    return true;
+-                }
+-                if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+-                    &&Bound(407,"ActorOutsideEncounter")) {
+-                    if(own&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+-                    return true;
+-                }
+-            }
+-            // Existing physical origin /rows/3: only this actor's actual edge
+-            // independently permits the public busy explanation.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs"
+-                &&Bound(46,"TraversalAlreadyPending")&&c.Kind==CommandKind.BeginWorldStep) {
+-                if(own&&s.WorldTraversals.Any(x=>x.ActorId==c.Actor))code=ExpeditionConstraintCodeV1.ActorBusy;
+-                return true;
+-            }
+-            // Accepted physical origins /rows/11 and /rows/132. Geometry is
+-            // independently public only under its exact owning observation predicate.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs"
+-                &&Bound(92,"Blocked")&&c.Kind==CommandKind.BeginWorldStep) {
+-                var actor=own?s.Actors.Single(a=>a.Id==c.Actor):null;
+-                if(actor!=null) {
+-                    long x=(long)actor.X+c.X,y=(long)actor.Y+c.Y;
+-                    if(x>=int.MinValue&&x<=int.MaxValue&&y>=int.MinValue&&y<=int.MaxValue) {
+-                        bool blocked=DeclaredGeometryProfile.Selected(s)
+-                            ?s.DeclaredGeometry!=null&&DeclaredGeometryProfile.HasExpectedLayout(s)&&!DeclaredGeometryProfile.SupportsAnchorAt(s,(int)x,(int)y)
+-                            :!TestOnlyPolicy.Walkable((int)x,(int)y);
+-                        if(blocked)code=ExpeditionConstraintCodeV1.PathUnavailable;
+-                    }
+-                }
+-                return true;
+-            }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs"
+-                &&Bound(40,"SealOutOfReach")&&c.Kind==CommandKind.TearExposedSeal) {
+-                if(own&&c.Target==FerryWraithProfile.Seal&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(s,c.Actor))
+-                    code=ExpeditionConstraintCodeV1.RangeConstraint;
+-                return true;
+             }
+             return false;
+         }
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedExplorationCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedExplorationCatalogV1.cs
+@@ -9,9 +9,6 @@
+         private static readonly CommandKind[] ExplorationCatalogKindsV1={CommandKind.BeginWorldStep,CommandKind.SuspendWorldStep,
+             CommandKind.ResumeWorldStep,CommandKind.BeginReinforcementApproach,CommandKind.Hide,CommandKind.Search,
+             CommandKind.CancelExplorationHide,CommandKind.CancelExplorationSearch};
+-        private static readonly string[] ObservationCatalogPayloadsV1={"Command.Inventory","Command.Combat","Command.Advancement","Command.Ranged",
+-            "Command.SuppressionFire","Command.DefensiveFormation","Command.ExpeditionAssignment","Command.HarvestSelection","Command.MiningSelection",
+-            "Command.ProspectingExposure","Command.RouteMappingWork","Command.IntimidatingPresence","Command.Guidance","Command.SanctuaryResponse"};
+         private static readonly ExpeditionConditionalObligationV1[] CatalogTravelObligationsV1={
+             new ExpeditionConditionalObligationV1("travel.future_progress",ExpeditionDiagnosticStageV1.NativeContinuation,
+                 ExpeditionObligationConditionV1.NativePartialTraversal,ExpeditionObligationConsequenceV1.ProgressRequiresNativeClockAndAllowance)};
+@@ -55,8 +52,7 @@
+                     else parameters.Add(CatalogIntegerV1(axis,0));
+                 }
+                 bool declaredTravel=declared&&(kind==CommandKind.BeginWorldStep||kind==CommandKind.SuspendWorldStep||kind==CommandKind.ResumeWorldStep);
+-                bool observation=ObservationFactsKindV1(kind);
+-                if(declaredTravel||observation)parameters.Add(CatalogCodesV1("Command.OverwatchRider",typeof(OverwatchRider).FullName,
++                if(declaredTravel)parameters.Add(CatalogCodesV1("Command.OverwatchRider",typeof(OverwatchRider).FullName,
+                     new[]{ExpeditionValueV1.OfOverwatchRiderV1(OverwatchRider.None)}));
+                 if(guidance)parameters.Add(CatalogIdentityV1("Command.Guidance.EffectId",effects??Array.Empty<string>()));
+                 var commands=recipes.ToArray();Array.Sort(commands,CommandCanonicalOrderV1.Compare);
+@@ -75,7 +71,7 @@
+                 result.Add(new CommandDescriptionDraftV1{Kind=kind,Variant=variant,Ordinal=ordinal,Support=support,Parameters=parameters.ToArray(),
+                     Costs=known,Obligations=(obligations??Array.Empty<ExpeditionConditionalObligationV1>()).ToArray(),Examples=commands,
+                     ExampleCosts=commands.Select(ExampleCosts).ToArray(),
+-                    Absent=(declaredTravel?FerryEmptyCatalogPayloadsV1:observation?ObservationCatalogPayloadsV1:EmptyCatalogPayloadsV1).Where(p=>!guidance||p!="Command.Guidance").ToArray(),
++                    Absent=(declaredTravel?FerryEmptyCatalogPayloadsV1:EmptyCatalogPayloadsV1).Where(p=>!guidance||p!="Command.Guidance").ToArray(),
+                     Present=guidance?new[]{"Command.Guidance"}:Array.Empty<string>()});
+             }
+             foreach(var kind in selected.Where(ExplorationCatalogKindsV1.Contains)) {
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
+@@ -21,8 +21,6 @@
+                 "Exploration examples not canonical and distinct.");
+             return description;
+         }
+-        private static RuleTime CatalogExpectedWait(RuleTime end,RuleTime start)
+-            =>new RuleTime(checked(end.Numerator*start.Denominator-start.Numerator*end.Denominator),checked(end.Denominator*start.Denominator));
+         private static void CatalogClock(ConnectedExpeditionSession session,int numerator,int denominator=1)
+         {
+             var s=CastingSimulation(session).Capture();
+@@ -38,12 +36,6 @@
+                 var walk=ExplorationDescription(live,hero,"world.walk");AssertFerryEmptyCatalog(walk);
+                 Require(walk.Examples.Count==4&&walk.Examples.Select(e=>e.Command.X+","+e.Command.Y).OrderBy(x=>x)
+                     .SequenceEqual(new[]{"-1,0","0,-1","0,1","1,0"}.OrderBy(x=>x)),"World cardinal domain pruned denied directions.");
+-                var blocked=walk.Examples.Single(e=>e.Command.X==-1&&e.Command.Y==0);
+-                Require(!blocked.Assessment.Admissible&&blocked.Assessment.Diagnostic.Code==ExpeditionConstraintCodeV1.PathUnavailable,
+-                    "Declared blocked boundary lost its independently public explanation.");
+-                var farSeal=ExplorationDescription(live,ally,"seal.tear-ordinary").Examples.Single();
+-                Require(!farSeal.Assessment.Admissible&&farSeal.Assessment.Diagnostic.Code==ExpeditionConstraintCodeV1.RangeConstraint,
+-                    "Visible distant seal lost its independently public range explanation.");
+                 var east=walk.Examples.Single(e=>e.Command.X==1&&e.Command.Y==0);
+                 Require(east.KnownCosts.Single().Trigger==ExpeditionCostTriggerV1.NativeWorldEdgeProgress
+                     &&east.KnownCosts.Single().Amount.Quantity==new RuleQuantity(5),"Full edge cost became immediate spending or wrong terrain cost.");
+@@ -65,8 +57,6 @@
+                     "Unpaid running did not describe native conditional Dash payment.");
+                 ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,run.Examples.Single(e=>e.Command.X==-1&&e.Command.Y==0));
+                 var paid=ExplorationDescription(live,hero,"world.run-declared");
+-                Require(paid.Examples.All(e=>!e.Assessment.Admissible&&e.Assessment.Diagnostic.Code==ExpeditionConstraintCodeV1.ActorBusy),
+-                    "Existing own edge lost its precise busy explanation or allowed a duplicate traversal.");
+                 Require(paid.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.Action).Amount.Integer==0
+                     &&!ExplorationDescription(live,hero,"world.run-predeclared").Examples.Any(),"Already paid Dash charged again or declared run duplicated denial variant.");
+                 foreach(var session in new[]{live,restored})CatalogClock(session,3);
+@@ -84,7 +74,7 @@
+                     var initial=CastingSimulation(live).Capture();var hd=ExplorationDescription(live,hero,"hide.ordinary");
+                     var due=initial.WorldSchedule.Start(initial.WorldIntervals.Single(a=>a.ActorId==hero).LastStart+initial.WorldSchedule.Order.Count);
+                     Require(hd.Examples.Single().Command.Target==live.View(ExpeditionSeat.Player).Observation.HideStartId
+-                        &&hd.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.PendingProcedureWait).Amount.Time==CatalogExpectedWait(due,initial.RuleClock)
++                        &&hd.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.PendingProcedureWait).Amount.Time==CampGreens.Subtract(due,initial.RuleClock)
+                         &&hd.ConditionalObligations.Single().Key=="observation.due_check","Ordinary Hide token/wait/future due check changed.");
+                     ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,hd.Examples.Single());
+                     var sd=ExplorationDescription(live,ally,"search.ordinary");var s=CastingSimulation(live).Capture();
+@@ -93,7 +83,7 @@
+                         if(5L*Math.Max(Math.Abs((long)x-anchor.X),Math.Abs((long)y-anchor.Y))<=range)expected++;
+                     Require(sd.Examples.Count==expected&&sd.Examples.All(e=>e.Command.Guidance==null),"Search pruned public candidate cells or elected ordinary Guidance.");
+                     var searchDue=WorldActivityIntervalRecord.EndAt(s.WorldSchedule,s.WorldActivityIntervals.Single(a=>a.ActorId==ally).IntervalIndex);
+-                    Require(sd.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.PendingProcedureWait).Amount.Time==CatalogExpectedWait(searchDue,s.RuleClock),
++                    Require(sd.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.PendingProcedureWait).Amount.Time==CampGreens.Subtract(searchDue,s.RuleClock),
+                         "Ordinary Search wait rounded or used tactical deadline.");
+                     ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,sd.Examples.Single(e=>e.Command.X==1&&e.Command.Y==0));
+                     Require(CastingSimulation(live).Capture().RuleClock==initial.RuleClock,"Starting observation advanced time.");
+@@ -112,53 +102,6 @@
+                     var after=CastingSimulation(live).Capture();
+                     Require(after.ExplorationHide.Pending==null&&after.ExplorationSearch.Pending==null
+                         &&Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(restored))),"Actual ordinary completion/cancellation diverged after restore.");
+-                }
+-            });
+-            cases.Add("int05_exploration_catalog_reinforcement_approach_restore",()=> {
+-                var live=StartVialScenario(NewWorkControlExpedition());
+-                ClericCommit(live,ally,CommandKind.BeginWorldStep,"walk",-1);CatalogClock(live,6);
+-                ClericCommit(live,hero,CommandKind.BeginWorldStep,"walk",-1);CatalogClock(live,12);
+-                string path=Path.Combine(directory,"catalog-reinforcement-before.ddsave");live.Save(path);
+-                var restored=NewWorkControlExpedition();restored.Restore(path);var before=CastingSimulation(live).Capture();
+-                var begin=ExplorationDescription(live,ally,"reinforcement.begin");
+-                Require(begin.Examples.Single().Command.Target==before.Reinforcement.Definition.Id&&begin.KnownCosts.Count==0
+-                    &&begin.ConditionalObligations.Select(o=>o.Key).SequenceEqual(new[]{"reinforcement.end_round_admission","travel.future_progress"}),
+-                    "Fresh approach lacked immutable target/future admission or invented a new payment.");
+-                Require(!ExplorationDescription(live,hero,"reinforcement.begin").Examples.Any(),"Hero acquired companion approach selection.");
+-                ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,begin.Examples.Single());
+-                var begun=CastingSimulation(live).Capture();
+-                Require(begun.RuleClock==before.RuleClock&&begun.RandomState==before.RandomState&&begun.Reinforcement.Admission==null,
+-                    "Beginning approach advanced clock or granted admission initiative.");
+-                ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,ExplorationDescription(live,ally,"world.suspend").Examples.Single());
+-                path=Path.Combine(directory,"catalog-reinforcement-paused.ddsave");live.Save(path);restored.Restore(path);
+-                ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,ExplorationDescription(live,ally,"world.resume-suspended").Examples.Single());
+-                foreach(var session in new[]{live,restored}) {
+-                    ClericGuard(session,hero);ClericCommit(session,hero,CommandKind.TacticalStep,session.View(ExpeditionSeat.Player).TurnId,y:2);
+-                    ClericDefender(session);ClericEnd(session,hero);ClericDefender(session);
+-                    var after=CastingSimulation(session).Capture();Require(after.Reinforcement.Admission!=null&&after.Reinforcement.Arrival!=null
+-                        &&after.Reinforcement.Joined!=null,"Generated approach did not reach real end-round admission.");
+-                }
+-                Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(restored))),"Restored approach/admission diverged.");
+-            });
+-            cases.Add("int05_exploration_catalog_tactical_guidance_hide_restore",()=> {
+-                var ready=CastingFirstOwnTurn();const string cleric=ClericRpProfile.Actor;
+-                CommitVialRoute(ready,new Command("catalog-hide-benefit",cleric,ShortRestCapture(ready).Revision,CommandKind.CastKnownSpell,hero,
+-                    spellCast:new SpellCastRequest("guidance",willingTarget:true)));
+-                ClericEnd(ready,cleric);ClericGuard(ready,hero);
+-                ClericCommit(ready,hero,CommandKind.TacticalStep,ready.View(ExpeditionSeat.Player).TurnId,1,1);ClericDefender(ready);
+-                ClericCommit(ready,hero,CommandKind.TacticalStep,ready.View(ExpeditionSeat.Player).TurnId,2,0);ClericDefender(ready);
+-                string path=Path.Combine(directory,"catalog-guided-hide-before.ddsave");ready.Save(path);
+-                foreach(bool guided in new[]{false,true}) {
+-                    var live=NewCastingExpedition();live.Restore(path);var restored=NewCastingExpedition();restored.Restore(path);
+-                    var before=ShortRestCapture(live);var description=ExplorationDescription(live,hero,guided?"hide.tactical-guidance":"hide.tactical-decline");
+-                    Require(description.Examples.Count==1&&description.KnownCosts.Single().Kind==ExpeditionCostKindV1.Action
+-                        &&description.ConditionalObligations.Count==0,"Tactical Hide fabricated ordinary wait/check or lost its election.");
+-                    ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,description.Examples.Single());
+-                    var after=ShortRestCapture(live);Require(after.RuleClock==before.RuleClock&&after.ObservationActions.Length==before.ObservationActions.Length+1,
+-                        "Generated Hide lost actual action record or advanced clock.");
+-                    if(!guided)Require(after.GuidanceUses.Length==before.GuidanceUses.Length,"Declined Guidance was consumed.");
+-                    // Guidance consumption for Hide depends on its actual check. The public
+-                    // descriptor never forecasts that private branch or its roll.
+                 }
+             });
+             cases.Add("int05_exploration_catalog_tactical_guidance_search_restore",()=> {

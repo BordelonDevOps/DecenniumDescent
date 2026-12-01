@@ -1,0 +1,172 @@
+{
+  "module": "INT-05",
+  "scope": "Exploration descriptions: 8 kinds / 15 variants, within the fixed module contract",
+  "baseCommit": "8220f153851bfc63a34f6235a85b673dc8f8d4f4",
+  "variants": [
+    "world.walk",
+    "world.run-declared",
+    "world.run-predeclared",
+    "world.suspend",
+    "world.resume-suspended",
+    "world.resume-waiting-running-activity",
+    "reinforcement.begin",
+    "hide.ordinary",
+    "hide.tactical-decline",
+    "hide.tactical-guidance",
+    "search.ordinary",
+    "search.tactical-decline",
+    "search.tactical-guidance",
+    "hide.cancel",
+    "search.cancel"
+  ],
+  "candidate": "candidate06",
+  "compiledSources": 587,
+  "totalImplementedDescriptionVariants": 40,
+  "remainingDescriptionVariants": 105,
+  "finalCases": {
+    "main": 1,
+    "focused": 7,
+    "total": 8
+  },
+  "package": "PASS",
+  "dllHashes": [
+    {
+      "name": "Decennium.Foundation.Core.dll",
+      "sha256": "e71007038a2583949c7a8adc5c5f7455a152a2ae72ae67002499148d1f7e5908"
+    },
+    {
+      "name": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "b9475da7076624b0261e7e1ea3ba87ac53197b9c1b18ede73cb249ddd1d9a087"
+    },
+    {
+      "name": "Decennium.Foundation.LabModel.dll",
+      "sha256": "94e96165736e2c40f2cb01a742d2f4f15a8bb2919c3443459cea6256eb6bffa4"
+    },
+    {
+      "name": "Decennium.Foundation.Persistence.dll",
+      "sha256": "fe980762174367f10de907a02dd1fbbd51566f716a401b6b3e8f44d2dcf432b4"
+    }
+  ],
+  "review": {
+    "path": "review.json",
+    "sha256": "13e5513a5a81e091878f34f256f455fe47bb66b450aef59f1bcbc3315d36837f",
+    "executedTests": false
+  },
+  "localSourceArchiveSha256": "9735716f06b9ad6558181ac900dbd9d459003cb0005f8958b1579aa6791627da",
+  "earlierCandidates": [
+    {
+      "candidate": "candidate01",
+      "reports": {
+        "build": "FAIL"
+      },
+      "sourceArchiveSha256": "35a9f526c90204fa7c0d5bb0ba91790830adead975f642e49e5eabfab7e5063f"
+    },
+    {
+      "candidate": "candidate02",
+      "reports": {
+        "build": "FAIL",
+        "focused-observation": "FAIL",
+        "focused-reinforcement": "PASS"
+      },
+      "sourceArchiveSha256": "b2fe4e0bfbbd3c304be97b299b8a39419b74dc72af240674432c05ba7ac6533d"
+    },
+    {
+      "candidate": "candidate03",
+      "reports": {
+        "build": "FAIL",
+        "focused": "PASS"
+      },
+      "sourceArchiveSha256": "8822d8d6bd49e1c53d68765b1a5d36efb05b35a7f906e7cd2f5fa1f0bec20c56"
+    },
+    {
+      "candidate": "candidate04",
+      "reports": {
+        "build": "FAIL"
+      },
+      "sourceArchiveSha256": "12f8c2bd2b54681c7f6a77eaa4d57fc689210349420d676e0533a6cc4ede7d26"
+    },
+    {
+      "candidate": "candidate05",
+      "reports": {
+        "build": "PASS",
+        "focused": "FAIL"
+      },
+      "sourceArchiveSha256": "456d4605fc2d97e4150ee1a0a60bfba9f2f3df168d4a124efa7716893e46e435"
+    }
+  ],
+  "originalInputs": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/observation-facts/before-ordinary-observation.ddsave",
+      "sha256": "0943a8d14fb82c4b9e31c9c6767faebd5598cdfb2e3f26206b396fdd5744c596"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/observation-facts/before-guided-search.ddsave",
+      "sha256": "5729ddb56d66bec7372b2a9a0b955f637e0d2be5e1fdaf499527265cf2b5bd33"
+    }
+  ],
+  "newCheckpoints": [
+    {
+      "path": "saves/catalog-ordinary-pending-False.ddsave",
+      "sha256": "af617f3e8a2044ae6691117eb2b16efb17560796f16a11ea43eaebfd117d2d24"
+    },
+    {
+      "path": "saves/catalog-ordinary-pending-True.ddsave",
+      "sha256": "af617f3e8a2044ae6691117eb2b16efb17560796f16a11ea43eaebfd117d2d24"
+    },
+    {
+      "path": "saves/catalog-reinforcement-before.ddsave",
+      "sha256": "93ac0dc2bc428943fef224e8f30212077b675db1085197a2a2efb6bb66e233c1"
+    },
+    {
+      "path": "saves/catalog-reinforcement-paused.ddsave",
+      "sha256": "a374dd963ffc9a75c80ae4f9dd7111f5416e3aadf4ff27bc943fb0c8eddf6eb8"
+    },
+    {
+      "path": "saves/catalog-guided-hide-before.ddsave",
+      "sha256": "d9dcebb034c69a2fc6a6bc42f15fc670615db64f69fa35a1b0b45c4a107675ee"
+    },
+    {
+      "path": "saves/tactical.command.14.ddsave",
+      "sha256": "ebd5a43fde7082acf89455773aeb72664273a5744f13e075e4e44045af670789"
+    },
+    {
+      "path": "saves/tactical.command.7.ddsave",
+      "sha256": "39257ea672a3fd99246be8d87d1ab538d0c0ac7a58922b3676f01171f0ae0dd4"
+    },
+    {
+      "path": "saves/exploration-catalog-partial.ddsave",
+      "sha256": "a570066b6af24cc89ee873c74bc28af833af4d8a03af4f569d221028ab7dde72"
+    }
+  ],
+  "diagnosticBindings": {
+    "document": "../PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json",
+    "rows": [
+      3,
+      11,
+      132
+    ],
+    "vocabularyDocument": "../PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+    "vocabularyEntries": [
+      49,
+      455
+    ],
+    "exactPairs": [
+      "SharedWorldCommandQueries46/TraversalAlreadyPending/BeginWorldStep",
+      "SharedWorldCommandQueries92/Blocked/BeginWorldStep",
+      "SharedFerrySeal40/SealOutOfReach/TearExposedSeal",
+      "TestOnlyClubAttackPolicy158/ClubCommandNotImplemented/BeginWorldStep",
+      "SharedWorldCombatPolicy407/ActorOutsideEncounter/BeginWorldStep"
+    ],
+    "newSourceDecision": false
+  },
+  "limits": [
+    "Player remains ProjectionUnavailable because other selected families lack composers.",
+    "The actual WaitingForRefresh running-activity positive route remains unproved: the retained attempted boundary route automatically paid native Dash and stayed Moving. Empty/mismatched variant selection is tested; no global unreachable claim.",
+    "All24-factory and full branch qualification, remaining descriptions/discovery/choices, results/console, final regression and five complete execution paths remain open.",
+    "These focused tests do not prove exhaustive hidden-state noninterference or transitive purity.",
+    "Final GPT module acceptance remains open."
+  ],
+  "unity": "NOT RUN",
+  "production": "NOT PROMOTED",
+  "moduleAcceptance": "OPEN"
+}

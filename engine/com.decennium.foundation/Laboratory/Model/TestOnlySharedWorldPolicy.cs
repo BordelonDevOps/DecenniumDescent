@@ -353,8 +353,9 @@ namespace Decennium.Foundation.Laboratory
             var a = Interval(s, actor); var available = new RuleQuantity(Speed(s, actor)).Scale(a.DashPaid ? 2 : 1);
             return available > a.MovementSpent ? available - a.MovementSpent : default;
         }
-        private long CostPerFoot(Snapshot s, WorldTraversalRecord edge) => PrototypeTraversal.MovementCost(1, OrdinaryTraversal.Walk,
-            terrain: SharedDeclaredGeometry.TerrainAt(s, terrain, edge.ToX, edge.ToY), crawling: View(s, edge.ActorId).Has(ConditionKind.Prone));
+        private long CostPerFoot(Snapshot s, WorldTraversalRecord edge) => CostPerFoot(s, edge.ActorId, edge.ToX, edge.ToY);
+        private long CostPerFoot(Snapshot s, string actor, int x, int y) => PrototypeTraversal.MovementCost(1, OrdinaryTraversal.Walk,
+            terrain: SharedDeclaredGeometry.TerrainAt(s, terrain, x, y), crawling: View(s, actor).Has(ConditionKind.Prone));
         private static bool CapableWorker(Snapshot s, string actor)
         {
             var view = View(s, actor);
