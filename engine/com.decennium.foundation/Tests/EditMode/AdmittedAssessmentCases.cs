@@ -58,6 +58,43 @@ namespace Decennium.Foundation.Tests
 
         private static void AddAdmittedAssessmentCases(Dictionary<string, Action> cases, string directory)
         {
+#if HEADLESS_TESTS
+            cases.Add("int05_outer_read_audit_detects_swallowed_and_outside_scope_work", () => {
+                var flags=System.Reflection.BindingFlags.NonPublic;
+                var auditType=typeof(NativeReadInspectionV1).Assembly.GetType("Decennium.Foundation.NativeReadAuditV1",true);
+                IDisposable Begin()=>(IDisposable)auditType.GetMethod("Begin",flags|System.Reflection.BindingFlags.Static).Invoke(null,null);
+                long[] Counts(IDisposable audit)=>(long[])auditType.GetMethod("Attempts",flags|System.Reflection.BindingFlags.Instance).Invoke(audit,null);
+                long Entries(IDisposable audit)=>(long)auditType.GetProperty("ScopeEntries",flags|System.Reflection.BindingFlags.Instance).GetValue(audit);
+                var policy=new AssessmentProbePolicy();var sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory);
+                var before=Bytes(sim);
+                using(var audit=Begin()) {
+                    Require(sim.AssessCommandFactsV1(TestOnlyPolicy.Host(),Open(),0).Admissible
+                        &&Entries(audit)>0&&Counts(audit).All(x=>x==0),"A genuine pure read lacks independently observed clean scopes.");
+                }
+                policy.DuringRead=s=> {try {DiceStream.Draw(1,6);}catch(InvalidOperationException) { }};
+                using(var audit=Begin()) {
+                    var denied=sim.AssessCommandFactsV1(TestOnlyPolicy.Host(),Open(),0);
+                    Require(denied.Status==NativeAssessmentStatusV1.ProjectionUnavailable
+                        &&Counts(audit)[(int)NativeReadOperationV1.RandomDraw]==1,
+                        "A swallowed forbidden call disappeared from the outer qualification observer.");
+                }
+                using(var audit=Begin()) {
+                    // Deliberate detached test of misplaced read-scope work, not gameplay.
+                    var draw=DiceStream.Draw(1,6);
+                    Require(draw.NextState!=1&&Entries(audit)==0&&Counts(audit)[(int)NativeReadOperationV1.RandomDraw]==1,
+                        "The observer missed work outside an inner scope or changed existing execution behavior.");
+                }
+                Require(before.SequenceEqual(Bytes(sim)),"Read observer changed authoritative state.");
+                var session=NewWorkControlExpedition();before=Bytes(CastingSimulation(session));
+                using(var audit=Begin()) {
+                    var description=session.DescribeCommandsV1(ExpeditionSeat.Player,ConnectedExpeditionSession.Hero,0);
+                    var choices=session.DescribeChoicesV1(ExpeditionSeat.Player,ConnectedExpeditionSession.Hero,0);
+                    Require(description.Operations.Count>0&&choices!=null&&Entries(audit)>0&&Counts(audit).All(x=>x==0),
+                        "Actual public descriptions/choices attempted execution or escaped owning inspection.");
+                }
+                Require(before.SequenceEqual(Bytes(CastingSimulation(session))),"Audited public reads changed canonical state.");
+            });
+#endif
             cases.Add("int05_native_assessment_authority_retry_and_verified_routing", () => {
                 var policy=new AssessmentProbePolicy(); var sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory);
                 var grant=TestOnlyPolicy.Host(); var command=Open(); var before=Bytes(sim);

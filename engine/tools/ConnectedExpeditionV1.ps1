@@ -86,36 +86,11 @@ function Read-ConsoleValueV1($value, [type]$type) {
     return $ctors[0].Invoke($arguments)
 }
 
+if (-not ('Decennium.ConsoleTransport.ProjectionV1' -as [type])) {
+    Add-Type -Path (Join-Path $PSScriptRoot 'ConsoleProjectionV1.cs')
+}
 function ConvertTo-ConsoleValueV1($value) {
-    if ($null -eq $value) { return $null }
-    $type = $value.GetType()
-    if ($type.IsEnum) { return $value.ToString() }
-    if ($value -is [string] -or $type.IsPrimitive -or $value -is [decimal]) { return $value }
-    if ($value -is [System.Collections.IEnumerable]) {
-        $items = [Collections.Generic.List[object]]::new()
-        foreach ($item in $value) { $items.Add((ConvertTo-ConsoleValueV1 $item)) }
-        return ,$items.ToArray()
-    }
-    $result = [ordered]@{}
-    if ($value -is [Decennium.Foundation.CharacterAdvancementRequest]) {
-        if ($value.UsesClericSettlementReceipt) { $result.ReceiptForm='ClericSettlement'; $fields=@('FeatureIds','InvocationPath','EarnedSpell') }
-        elseif ($value.UsesLegacyPairReceipt) { $result.ReceiptForm='LegacyPair'; $fields=@('FeatureOne','FeatureTwo') }
-        elseif ($value.AsiAbilityIncreases.Count -ne 0 -or $value.FeatId -ne '') { $result.ReceiptForm='AsiFeat'; $fields=@('FeatureIds','AsiAbilityIncreases','FeatId') }
-        else { $result.ReceiptForm='Features'; $fields=@('FeatureIds') }
-    } elseif ($type.Namespace -ceq 'Decennium.Foundation' -and $script:ConsolePayloadsV1.ContainsKey($type.Name)) {
-        $fields = $script:ConsolePayloadsV1[$type.Name]
-    } else {
-        # Only already disclosed public DTO properties are emitted. No private fields,
-        # fingerprints, receipt payloads, simulation state or host grants are reflected.
-        if ($type.Namespace -cne 'Decennium.Foundation.Laboratory' -and $type.Namespace -cne 'Decennium.Foundation') { throw 'Unsupported output type.' }
-        $fields = @($type.GetProperties() | Where-Object { $_.CanRead -and $_.GetIndexParameters().Count -eq 0 } | ForEach-Object Name)
-    }
-    foreach ($field in $fields) {
-        $item = $value.$field
-        if ($value -is [Decennium.Foundation.Command] -and $field -ceq 'Consecrate') { $item = $value.GetConsecrateRequest() }
-        $result[$field] = ConvertTo-ConsoleValueV1 $item
-    }
-    return $result
+    return ,([Decennium.ConsoleTransport.ProjectionV1]::Convert($value,$script:ConsolePayloadsV1))
 }
 
 function Invoke-ConsoleV1($request) {

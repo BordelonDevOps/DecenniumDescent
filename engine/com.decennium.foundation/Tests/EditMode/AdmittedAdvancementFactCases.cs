@@ -133,6 +133,17 @@ namespace Decennium.Foundation.Tests
                 session.Save(Path.Combine(directory,"advancement-facts-continued.ddsave"));
             });
             cases.Add("int05_advancement_facts_predecessor_and_genesis_provenance",()=> {
+                var unfunded=NewWorkControlExpedition();
+                var unfundedAward=new Command("advancement-facts-unfunded",ClericRpProfile.Actor,0,
+                    CommandKind.AwardCharacterMilestone,ClericMilestoneDeclaration.FixedId);
+                Require(ShortRestCapture(unfunded).ConnectedClericLongRest&&ShortRestCapture(unfunded).ConvictionBalance==null
+                    &&OperatorFact(ReadAdvancementFactsV1(unfunded,unfundedAward),"character.current.conviction").Availability
+                        ==ExpeditionFactAvailabilityV1.NotApplicable,
+                    "Before actual eligible rest funding, the current Conviction balance must remain unavailable without a projection failure.");
+                string unfundedPath=Path.Combine(directory,"advancement-facts-unfunded.ddsave");
+                unfunded.Save(unfundedPath);unfunded=NewWorkControlExpedition();unfunded.Restore(unfundedPath);
+                Require(OperatorFact(ReadAdvancementFactsV1(unfunded,unfundedAward),"character.current.conviction").Availability
+                    ==ExpeditionFactAvailabilityV1.NotApplicable,"Strict restore invented an unfunded Conviction balance.");
                 var initial=NewRepertoireExpedition();var acquire=new Command("advancement-facts-genesis",ClericRpProfile.Actor,0,CommandKind.AcquireEarnedSpell,"detect-magic");
                 var genesis=ReadAdvancementFactsV1(initial,acquire);
                 Require(genesis.KnownFacts.Where(x=>x.Key=="repertoire.current.acquired-revision").All(x=>x.Value.Integer==0&&x.Value.IntegerWidth==ExpeditionIntegerWidthV1.Int64&&x.Causes.Count==0)

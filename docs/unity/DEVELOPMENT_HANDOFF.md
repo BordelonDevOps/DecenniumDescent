@@ -1,3 +1,5 @@
+INT-05 connected read repairs (2026-12-01): 46 exact diagnostic origins implemented; one frozen633-source candidate passes six focused Foundation cases,86 genuine saved-state denial checks and six console cases/532assertions. Prior broad development runs remain FAIL and are retained. Mandatory arithmetic coverage and final regression/compatibility/five paths/GPT acceptance remain open. [Current evidence](evidence/2026-11-23-int05-admitted-command-surface/connected-read-repairs/README.md). Finish INT-05, push accepted work, then stop.
+
 Owner resumed INT-05 (2026-11-30) and requested continued GPT conference. Prior increment acceptance stands. Current scope and remaining work: INT05_CURRENT_BACKLOG.json. Finish INT-05 through final acceptance and push, then stop; no successor or Unity.
 
 # Decennium C# gameplay simulation handoff

@@ -44,6 +44,7 @@ namespace Decennium.Foundation.Laboratory
             if(TryProjectQuantityCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectPhysicalCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+            if(TryProjectConnectedReadConstraintV1(state,observation,command,constraint,out code))return true;
             // Accepted exact origin: PUBLIC_DENIAL_VOCABULARY_PROPOSAL /nativeMappings/234.
             // OWN_ACTOR and OWN_ITEMS use the established owned-club view predicate.
             if(constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
@@ -55,6 +56,121 @@ namespace Decennium.Foundation.Laboratory
                 return true;
             }
             return AssessmentDiagnosticBindingsV1.TryGet(constraint,out code);
+        }
+
+        private static bool TryProjectConnectedReadConstraintV1(Snapshot s,Authority observation,Command c,
+            NativeCommandConstraintV1 origin,out ExpeditionConstraintCodeV1 code)
+        {
+            code=ExpeditionConstraintCodeV1.RequestUnavailable;if(origin==null)return false;
+            bool Bound(string file,int line,string token)=>origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+file+".cs"
+                &&origin.SourceLine==line&&origin.NativeCode==token;
+            bool own=OwnPhysicalActorV1(s,observation,c.Actor);
+            bool casting=c.Kind==CommandKind.CastKnownSpell||c.Kind==CommandKind.GroundCastingStrain;
+            bool physical=c.Kind==CommandKind.HandlePortableEquipment||c.Kind==CommandKind.OpenPortableContainer
+                ||c.Kind==CommandKind.ClosePortableContainer||c.Kind==CommandKind.EquipPortableItem||c.Kind==CommandKind.RemovePortableItem;
+            bool ownTurn=own&&s.InventoryCombat&&s.Encounter?.CurrentActor==c.Actor;
+            string acting=ActingActor(s,out var decision,out var decisionId);
+            bool ledger=own&&(ownTurn||acting==c.Actor)&&WorldTiming.ForActor(s,c.Actor)!=null
+                &&s.WorldIntervals.Count(x=>x.ActorId==c.Actor)==1;
+            if(Bound("SharedSupplyCache",132,"WorkerCannotPerformTask")&&c.Kind==CommandKind.Interact&&c.Target==SupplyCacheFixture.CacheId
+                ||Bound("TestOnlySharedWorldPolicy",1126,"WorkerCannotPerformTask")
+                    &&(c.Kind==CommandKind.HandleVessel||c.Kind==CommandKind.PortionInventory||c.Kind==CommandKind.StartIntake)) {
+                if(own)code=ExpeditionConstraintCodeV1.ActorUnavailable;return true;
+            }
+            if(Bound("SharedWorldCommandQueries",51,"ConditionPreventsMovement")&&c.Kind==CommandKind.BeginWorldStep) {
+                if(own) {
+                    var conditions=TestOnlyClubAttackPolicy.CombatConditions(s,c.Actor);
+                    if(s.Lives.Any(l=>l.ActorId==c.Actor&&(l.Dead||l.Hp==0))||conditions.Immobile
+                        ||conditions.Has(ConditionClause.Grappled)||conditions.Has(ConditionClause.Restrained))
+                        code=ExpeditionConstraintCodeV1.ActorUnavailable;
+                }
+                return true;
+            }
+            if(Bound("SharedWorldCombatPolicy",407,"ActorOutsideEncounter")&&c.Kind==CommandKind.HandleVessel) {
+                if(own&&s.InventoryCombat&&s.Encounter!=null&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+                return true;
+            }
+            if(Bound("SharedConnectedFormulaResearch",54,"ResearchParticipantInCombat")&&c.Kind==CommandKind.StartFormulaResearch) {
+                if(own&&s.InventoryCombat&&s.Encounter!=null&&s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+                return true;
+            }
+            if(Bound("SharedCompanionStabilization",37,"WrongRegularTurn")&&c.Kind==CommandKind.StabilizeCompanion
+                ||Bound("SharedResonance",124,"WrongRegularTurn")&&c.Kind==CommandKind.UseHealingRite
+                ||Bound("SharedSpellCasting",91,"WrongRegularTurn")&&casting
+                ||Bound("SharedWorldCombatPolicy",433,"WrongRegularTurn")&&c.Kind==CommandKind.HandleVessel
+                ||Bound("SharedConsecration",124,"ConsecrateOpenOwnerSlotRequired")&&c.Kind==CommandKind.UseConsecrate) {
+                // Current public turn mismatch suffices. A hidden epoch/closed-slot
+                // component does not gain disclosure merely from the native denial.
+                if(own&&s.InventoryCombat&&s.Encounter!=null&&s.Encounter.CurrentActor!=c.Actor)
+                    code=ExpeditionConstraintCodeV1.TurnRequired;
+                return true;
+            }
+            if(Bound("SharedSpellCasting",102,"StanceRequired")&&casting) {
+                if(ownTurn)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+            }
+            if(Bound("SharedFerrySeal",52,"ActionAlreadySpent")&&c.Kind==CommandKind.TearExposedSeal
+                ||Bound("SharedManufacturing",502,"ActionAlreadySpent")&&c.Kind==CommandKind.UseAlchemyDose
+                ||Bound("SharedObservationActions",95,"ActionAlreadySpent")&&(c.Kind==CommandKind.Hide||c.Kind==CommandKind.Search)) {
+                if(ledger&&s.WorldIntervals.Single(x=>x.ActorId==c.Actor).ActionSpent)code=ExpeditionConstraintCodeV1.AllowanceUnavailable;
+                return true;
+            }
+            bool manufacturing=Bound("TestOnlySharedWorldPolicy",1003,"ManufacturingChoicePending")
+                &&(physical||c.Kind==CommandKind.BeginWorldStep||c.Kind==CommandKind.HandleVessel||c.Kind==CommandKind.Interact
+                    ||c.Kind==CommandKind.PortionInventory||c.Kind==CommandKind.StartHarvestPreservationTreatment
+                    ||c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.TearExposedSeal);
+            if(manufacturing||Bound("SharedClericLongRest",91,"LongRestPendingChoice")&&c.Kind==CommandKind.BeginLongRest
+                ||Bound("SharedReinforcement",123,"TacticalChoicePending")&&c.Kind==CommandKind.BeginReinforcementApproach) {
+                if(own&&observation.Controls(acting)&&!string.IsNullOrEmpty(decisionId)&&decision!=ExpeditionDecisionKind.None
+                    &&(!manufacturing||decision==ExpeditionDecisionKind.ManufacturingQuality))code=ExpeditionConstraintCodeV1.ChoicePending;
+                else if(!manufacturing&&own&&s.ConnectedClericLongRest&&observation.Controls(ClericRpProfile.Actor)
+                    &&s.ExpeditionStrainRecoveryOffers.Any(o=>o.Pending&&observation.Controls(o.ActorId)))
+                    code=ExpeditionConstraintCodeV1.ChoicePending;
+                return true;
+            }
+            if(Bound("SharedShortRest",30,"ShortRestRequiresStationaryBerthAccess")
+                &&(c.Kind==CommandKind.BeginShortRest||c.Kind==CommandKind.BeginMutationShortRest)) {
+                if(own&&s.ConnectedShortRest&&c.Actor==ShortRestBerth.Actor
+                    &&(s.Actors.Any(a=>a.Id==c.Actor&&(a.X!=ShortRestBerth.X||a.Y!=ShortRestBerth.Y))
+                        ||s.WorldTraversals.Any(t=>t.ActorId==c.Actor)))code=ExpeditionConstraintCodeV1.ContextRequired;
+                return true;
+            }
+            if(Bound("SharedFleshWarden",38,"MutationRestCadenceUnsupported")&&c.Kind==CommandKind.BeginMutationShortRest) {
+                if(own&&s.ConnectedFleshWarden&&c.Actor==FleshWardenProfile.Actor)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+                return true;
+            }
+            if(Bound("TestOnlyClubAttackPolicy",158,"ClubCommandNotImplemented")&&c.Kind==CommandKind.StartWaterFill) {
+                if(own&&s.InventoryCombat)code=ExpeditionConstraintCodeV1.OperationNotSelected;return true;
+            }
+            if(Bound("SharedResonance",122,"HealingRiteContextUnsupported")&&c.Kind==CommandKind.UseHealingRite) {
+                if(OwnClericFactAccessV1(s,observation,c.Actor)&&!s.InventoryCombat)code=ExpeditionConstraintCodeV1.ContextRequired;
+                return true;
+            }
+            if(Bound("SharedConsecration",134,"ConsecrateRequiresStationaryAccess")&&c.Kind==CommandKind.UseConsecrate
+                ||Bound("SharedSpellCasting",101,"SpellcastingRequiresStationaryAccess")&&casting
+                ||Bound("SharedResonance",134,"HealingRiteRequiresStationaryAccess")&&c.Kind==CommandKind.UseHealingRite) {
+                if(own&&(s.WorldTraversals.Any(t=>t.ActorId==c.Actor)||PublicOrdinaryWorkerBookingV1(s,observation,c.Actor)
+                    ||c.Kind==CommandKind.UseHealingRite&&OwnPhysicalActorV1(s,observation,c.Target)
+                        &&s.WorldTraversals.Any(t=>t.ActorId==c.Target)))code=ExpeditionConstraintCodeV1.ContextRequired;
+                return true;
+            }
+            if(c.Kind==CommandKind.UseAlchemyDose&&Bound("SharedManufacturing",511,"AlchemyDoseOutOfReach")) {
+                if(own&&(s.WorldTraversals.Any(t=>t.ActorId==c.Actor)
+                    ||OwnPhysicalActorV1(s,observation,c.Inventory?.Destination)&&s.WorldTraversals.Any(t=>t.ActorId==c.Inventory.Destination)
+                    ||c.Target==ConnectedVialRules.SelectedId(s)&&PhysicalItemV1(s,observation,c.Target)!=null
+                        &&PhysicalItemV1(s,observation,c.Target).Placement!="Carried"))code=ExpeditionConstraintCodeV1.RangeConstraint;
+                return true;
+            }
+            if(c.Kind==CommandKind.UseAlchemyDose&&Bound("SharedManufacturing",516,"AlchemyRecipientOutOfReach")) {
+                string recipient=c.Inventory?.Destination;
+                bool visible=OwnPhysicalActorV1(s,observation,recipient)||ownTurn&&s.Encounter.Order.Contains(recipient)
+                    &&s.Actors.Any(a=>a.Id==recipient)&&ObservationRules.CanSee(s,c.Actor,recipient);
+                if(own&&visible) {
+                    var a=s.Actors.Single(x=>x.Id==c.Actor);var b=s.Actors.Single(x=>x.Id==recipient);
+                    if(Math.Max(Math.Abs((long)a.X-b.X),Math.Abs((long)a.Y-b.Y))>1)code=ExpeditionConstraintCodeV1.RangeConstraint;
+                }
+                return true;
+            }
+            return false;
         }
 
         // Exact origin/operation pairs only. Native eligibility has already run; these
@@ -69,6 +185,35 @@ namespace Decennium.Foundation.Laboratory
                 &&(observation.Controls(actor)||own&&s.InventoryCombat&&s.Encounter.Order.Contains(c.Actor)
                     &&s.Encounter.Order.Contains(actor)&&ObservationRules.CanSee(s,c.Actor,actor));
             bool Bound(int line,string token)=>origin.SourceLine==line&&origin.NativeCode==token;
+            // Exact missing-origin supplements accepted in Part3 (011bc0ec).
+            // Retained activity-interval overlap is not necessarily current work.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs"
+                &&Bound(418,"OffCalendarLaborOverlapsActivity")
+                &&(c.Kind==CommandKind.BeginWorldStep&&c.Target=="run"
+                    ||c.Kind==CommandKind.ResumeWorldStep&&s.WorldTraversals.Any(x=>x.ActorId==c.Actor&&x.Running)))return true;
+            // Meal identity/ownership alone does not disclose the complete purchase,
+            // custody, location and positive-lineage guard. This admits no new operation.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs"
+                &&Bound(245,"HavenMealUnpackedTakeawayUnsupported")
+                &&(c.Kind==CommandKind.BeginWorldStep||c.Kind==CommandKind.ResumeWorldStep
+                    ||c.Kind==CommandKind.StartRouteTravel||c.Kind==CommandKind.ResumeRouteTravel
+                    ||c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep||c.Kind==CommandKind.Move))return true;
+            // Exact omitted Dash guard accepted in Part3 on 2026-12-01. Match the
+            // selected native ledger and existing current-field permission; no
+            // activity permission follows merely from owning a scheduled interval.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs"
+                &&Bound(420,"ActionAlreadySpent")
+                &&(c.Kind==CommandKind.BeginWorldStep&&c.Target=="run"
+                    ||c.Kind==CommandKind.ResumeWorldStep&&s.WorldTraversals.Any(x=>x.ActorId==c.Actor&&x.Running))) {
+                bool scheduled=c.Kind==CommandKind.BeginWorldStep?WorldTiming.ForActor(s,c.Actor)!=null
+                    :!TestOnlySharedWorldPolicy.WorldOffCalendarDescriptionV1(s,c.Actor)&&WorldTiming.ForActor(s,c.Actor)!=null;
+                bool ledgerAllowed=own&&(s.InventoryCombat&&s.Encounter.CurrentActor==c.Actor||ActingActor(s,out _,out _)==c.Actor);
+                if(scheduled&&ledgerAllowed&&s.WorldIntervals.Count(x=>x.ActorId==c.Actor)==1) {
+                    var ledger=s.WorldIntervals.Single(x=>x.ActorId==c.Actor);
+                    if(ledger.ActionSpent&&!ledger.DashPaid)code=ExpeditionConstraintCodeV1.AllowanceUnavailable;
+                }
+                return true;
+            }
             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs") {
                 // Exact219/232/226 supplement reviewed in Part3 on 2026-12-01.
                 if(Bound(219,"StanceRequired")&&c.Kind==CommandKind.TacticalStep

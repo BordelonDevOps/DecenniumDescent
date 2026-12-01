@@ -32,6 +32,93 @@ namespace Decennium.Foundation.Tests
         private static void AddAdmittedExplorationCatalogCases(Dictionary<string,Action> cases,string directory)
         {
             const string hero=ConnectedExpeditionSession.Hero,ally=ConnectedExpeditionSession.Companion;
+            cases.Add("int05_connected_denial_origins_genuine_restore_and_privacy",()=> {
+                var probes=new (int Revision,string Hash,string File,int Line,string Token,ExpeditionConstraintCodeV1 Code,Command Command)[]{
+                    (16,"84587e676176e20006a81281b1436ec3ee95f8b89460fba85926e0616cd9a7a9","TestOnlyFillingPolicy.cs",130,"WorkerBusy",ExpeditionConstraintCodeV1.ActorBusy,
+                        new Command("connected-origin-16-130","TEST_ONLY.companion",16,CommandKind.StartIntake,"TEST_ONLY.clean-pool",0,0,inventory:new InventoryRequest(new RuleQuantity(16,1),"",HandlingKind.Pickup))),
+                    (16,"84587e676176e20006a81281b1436ec3ee95f8b89460fba85926e0616cd9a7a9","VesselHandling.cs",47,"WorkerBusy",ExpeditionConstraintCodeV1.ActorBusy,
+                        new Command("connected-origin-16-47","TEST_ONLY.companion",16,CommandKind.HandleVessel,"TEST_ONLY.plot-flask",0,0,inventory:new InventoryRequest(new RuleQuantity(1,1),"",HandlingKind.Pickup))),
+                    (16,"84587e676176e20006a81281b1436ec3ee95f8b89460fba85926e0616cd9a7a9","SharedWorldCommandQueries.cs",50,"WorkerBusy",ExpeditionConstraintCodeV1.ActorBusy,
+                        new Command("connected-origin-16-50","TEST_ONLY.companion",16,CommandKind.BeginWorldStep,"walk",-1,0,inventory:null)),
+                    (16,"84587e676176e20006a81281b1436ec3ee95f8b89460fba85926e0616cd9a7a9","SharedPortableEquipment.cs",229,"WorkerBusy",ExpeditionConstraintCodeV1.ActorBusy,
+                        new Command("connected-origin-16-229","TEST_ONLY.companion",16,CommandKind.HandlePortableEquipment,"TEST_ONLY.cleric-casting.holy-symbol",0,0,inventory:new InventoryRequest(new RuleQuantity(1,1),"",HandlingKind.Pickup))),
+                    (16,"84587e676176e20006a81281b1436ec3ee95f8b89460fba85926e0616cd9a7a9","SharedPortableEquipment.cs",165,"WorkerBusy",ExpeditionConstraintCodeV1.ActorBusy,
+                        new Command("connected-origin-16-165","TEST_ONLY.companion",16,CommandKind.HandlePortableEquipment,"TEST_ONLY.companion-club",0,0,inventory:new InventoryRequest(new RuleQuantity(1,1),"",HandlingKind.Pickup))),
+                    (17,"6c0fddde1819d4350da3976ec80329490843692c909d9e4e30bd5c28fe62da6b","TestOnlySharedWorldPolicy.cs",418,"OffCalendarLaborOverlapsActivity",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("connected-origin-17-418","TEST_ONLY.companion",17,CommandKind.BeginWorldStep,"run",-1,0,inventory:null)),
+                    (27,"9642060263f7aedf423ba2b1208fac8eb531d8cb6b75bd6134f7ffd706c16a6e","TestOnlySharedWorldPolicy.cs",990,"OffCalendarActionAlreadySpent",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("connected-origin-27-990","TEST_ONLY.companion",27,CommandKind.StartIntake,"TEST_ONLY.pack-rations",0,0,inventory:new InventoryRequest(new RuleQuantity(10,1),"",HandlingKind.Pickup))),
+                    (30,"925ebe48bfc3b86623efd9383da6f73057a632b5073443aff3d9a8a20ba27f42","SharedHavenMeal.cs",245,"HavenMealUnpackedTakeawayUnsupported",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("connected-origin-30-245","TEST_ONLY.companion",30,CommandKind.BeginWorldStep,"walk",-1,0,inventory:null)),
+                    (94,"fa5bf5a434f9b6347b258ea2c7e13f84ae465d48d1121532da0c184a723c60f9","SharedSupplyCache.cs",158,"ActualThievesToolsRequired",ExpeditionConstraintCodeV1.EquipmentRequired,
+                        new Command("connected-origin-94-158","TEST_ONLY.actor",94,CommandKind.Interact,"TEST_ONLY.supply-cache",2,0,inventory:null)),
+                    (94,"fa5bf5a434f9b6347b258ea2c7e13f84ae465d48d1121532da0c184a723c60f9","SharedConnectedBloodSpecimen.cs",186,"CleanPreservationToolUnavailable",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("connected-origin-94-186","TEST_ONLY.companion",94,CommandKind.OpenPortableContainer,"TEST_ONLY.preservation.sealable-vessel",0,0,inventory:null))
+                };
+                var flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+                var type=typeof(ConnectedExpeditionSession);
+                foreach(var p in probes)foreach(bool restored in new[]{false,true}) {
+                    string path=CatalogInput(directory,"2026-11-23-int05-admitted-command-surface/connected-read-repairs/r"+p.Revision.ToString("D3")+".ddsave",p.Hash,"connected-origin-"+p.Revision);
+                    var session=NewWorkControlExpedition();session.Restore(path);
+                    if(restored) {
+                        string again=Path.Combine(directory,"connected-origin-again.ddsave");session.Save(again);
+                        session=NewWorkControlExpedition();session.Restore(again);
+                    }
+                    var sim=CastingSimulation(session);var before=Bytes(sim);var s=sim.Capture();var c=p.Command;
+                    var grant=(Authority)type.GetMethod("SeatCommandGrant",flags).Invoke(session,new object[]{s,ExpeditionSeat.Player,c});
+                    grant=(Authority)type.GetMethod("SubmissionGrantAfterHostPrefixV1",flags).Invoke(session,new object[]{s,ExpeditionSeat.Player,c,grant});
+                    var native=sim.AssessCommandFactsV1(grant,c,s.Revision);
+                    Require(native.Constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+p.File
+                        &&native.Constraint.SourceLine==p.Line&&native.Constraint.NativeCode==p.Token
+                        &&native.InitialEligibility==false&&native.ProhibitedCallAttempts.All(x=>x==0),"Connected exact origin changed: "+p.File+":"+p.Line);
+                    var read=session.AssessCommandV1(ExpeditionSeat.Player,c,s.Revision);
+                    Require(read.Disposition==ExpeditionAssessmentDispositionV1.Unavailable&&!read.Admissible
+                        &&read.Diagnostic.Code==p.Code,"Connected denial mapping mismatch: "+p.File+":"+p.Line+" got "+read.Diagnostic.Code);
+                    if(p.Code==ExpeditionConstraintCodeV1.RequestUnavailable)
+                        Require(read.Diagnostic.Stage==null&&read.InitialEligibility==null&&read.CommitFeasibility==null,"Protected cause disclosed assessment progress.");
+                    // Independently remove observation rights while preserving the actual native origin.
+                    // This is a disclosure unit control, not a new gameplay state or producer.
+                    var restricted=new Authority("TEST_ONLY.origin-review",Array.Empty<string>());
+                    var args=new object[]{s,grant,restricted,c,native.Constraint,default(ExpeditionConstraintCodeV1)};
+                    Require((bool)type.GetMethod("TryProjectAssessmentConstraintV1",flags).Invoke(session,args)
+                        &&(ExpeditionConstraintCodeV1)args[5]==ExpeditionConstraintCodeV1.RequestUnavailable,"Origin disclosed a cause without independent observation rights.");
+                    Require(before.SequenceEqual(Bytes(sim)),"Connected assessment or disclosure mutated canonical state.");
+                    var result=session.SubmitCommandV1(ExpeditionSeat.Player,c);
+                    Require(result.Legacy.Response==ExpeditionResponse.Unavailable&&result.Diagnostic.Code==p.Code
+                        &&before.SequenceEqual(Bytes(sim)),"Connected rejected submission changed state/outcome: "+p.File+":"+p.Line);
+                }
+            });
+            cases.Add("int05_world_run_spent_action_exact_origin_and_restore",()=> {
+                string path=CatalogInput(directory,"2026-11-23-int05-admitted-command-surface/connected-read-repairs/r015.ddsave",
+                    "070a9665da1dd14b42e6510ecdc277c32b836cca3963132838cf1d338e355596","world-run-spent-action");
+                foreach(bool restored in new[]{false,true}) {
+                    var session=NewWorkControlExpedition();session.Restore(path);
+                    if(restored) {
+                        string again=Path.Combine(directory,"world-run-restored.ddsave");session.Save(again);
+                        session=NewWorkControlExpedition();session.Restore(again);
+                    }
+                    var sim=CastingSimulation(session);var before=Bytes(sim);var state=sim.Capture();
+                    var c=new Command("world-run-denied",hero,state.Revision,CommandKind.BeginWorldStep,"run",-1,0);
+                    var flags=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+                    var grant=(Authority)typeof(ConnectedExpeditionSession).GetField("PlayerGrant",flags).GetValue(null);
+                    var native=sim.AssessCommandFactsV1(grant,c,state.Revision);
+                    Require(native.Constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs"
+                        &&native.Constraint.SourceLine==420&&native.Constraint.NativeCode=="ActionAlreadySpent"
+                        &&native.InitialEligibility==false&&native.ProhibitedCallAttempts.All(x=>x==0),
+                        "Genuine route must retain its exact native Dash allowance denial.");
+                    var read=session.AssessCommandV1(ExpeditionSeat.Player,c,state.Revision);
+                    Require(read.Disposition==ExpeditionAssessmentDispositionV1.Unavailable&&!read.Admissible
+                        &&read.Diagnostic.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&read.Diagnostic.Stage==null
+                        &&read.InitialEligibility==null&&read.CommitFeasibility==null
+                        &&read.KnownFacts.Where(x=>x.Key.StartsWith("ledger.")).All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),
+                        "A private action ledger must yield a coarse denial without projection failure or progress disclosure.");
+                    ExplorationDescription(session,hero,"world.run-declared");
+                    Require(before.SequenceEqual(Bytes(sim)),"Running description or assessment changed the genuine saved state.");
+                    var result=session.SubmitCommandV1(ExpeditionSeat.Player,c);
+                    Require(result.Legacy.Response==ExpeditionResponse.Unavailable&&result.Diagnostic.Code==ExpeditionConstraintCodeV1.RequestUnavailable
+                        &&before.SequenceEqual(Bytes(sim)),"Actual denied run changed state or exposed its protected allowance cause.");
+                }
+            });
             cases.Add("int05_exploration_catalog_fractional_world_run_suspend_restore",()=> {
                 var live=NewWorkControlExpedition();var restored=NewWorkControlExpedition();
                 Snapshot State()=>CastingSimulation(live).Capture();var origin=State();

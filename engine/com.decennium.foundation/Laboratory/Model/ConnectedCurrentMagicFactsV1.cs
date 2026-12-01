@@ -59,7 +59,8 @@ namespace Decennium.Foundation.Laboratory
             }
             if(key.StartsWith("character.current.",StringComparison.Ordinal)) {
                 if(!OwnSettlementFactAccessV1(s,observation,actor)) {Absent(ExpeditionFactAvailabilityV1.Withheld);return rows;}
-                if(key=="character.current.conviction"&&s.ConnectedClericLongRest&&s.ConvictionBalance==null)
+                if(key=="character.current.conviction"&&s.ConnectedClericLongRest&&s.ConvictionBalance==null
+                    &&s.ClericLongRestSettlements.Any(x=>x.Benefit==ClericLongRestBenefit.Eligible))
                     throw new InvalidOperationException("Required current Conviction balance is missing.");
                 var settlement=new ExpeditionClericSettlementView(s);
                 if(key=="character.current.invocation-path") {

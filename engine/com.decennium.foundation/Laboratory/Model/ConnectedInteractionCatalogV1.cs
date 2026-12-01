@@ -19,6 +19,18 @@ namespace Decennium.Foundation.Laboratory
                         ||c.X==(int)FishingTrapInteraction.Retrieve||c.X==(int)FishingTrapInteraction.ResumeRetrieval)))return true;
             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs") {
                 var cache=c.Actor==Hero&&c.Target==SupplyCacheFixture.CacheId&&OwnPhysicalActorV1(s,observation,c.Actor)?ProjectCache(s):null;
+                if(Bound(133,"HandlingHandRequired")&&c.Target==SupplyCacheFixture.CacheId) {
+                    if(cache!=null&&PublicHandsUnavailableV1(s,observation,c.Actor))code=ExpeditionConstraintCodeV1.HandsUnavailable;
+                    return true;
+                }
+                if(Bound(158,"ActualThievesToolsRequired")&&c.Target==SupplyCacheFixture.CacheId
+                    &&c.X==(int)SupplyCacheInteraction.PickWithTools) {
+                    var tools=cache!=null?PhysicalItemV1(s,observation,PortableKitFixture.Tools):null;
+                    if(tools!=null&&(tools.OwnerId!=c.Actor||tools.Placement=="Ground"
+                        ||tools.Placement=="Contained"||tools.Placement=="Attached"))
+                        code=ExpeditionConstraintCodeV1.EquipmentRequired;
+                    return true;
+                }
                 if(Bound(128,"NoActiveSupplyCacheAttempt")&&c.X==(int)SupplyCacheInteraction.Interrupt) {
                     if(cache!=null&&string.IsNullOrEmpty(cache.PickAttemptId))code=ExpeditionConstraintCodeV1.WorkStateRequired;
                     return true;
