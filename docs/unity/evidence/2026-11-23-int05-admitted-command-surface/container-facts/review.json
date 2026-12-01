@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "review": "container-facts-review-01",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewer": "/root/audit_management",
+  "reviewedAtUtc": "2026-12-01T01:07:23.517268+00:00",
+  "baseline": "93da6320087e0a83a05279ffce25df7dbead2a71",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "kinds": [
+      "OpenPortableContainer",
+      "ClosePortableContainer"
+    ],
+    "newDefinitions": 5,
+    "orderedReferences": 38,
+    "fieldsPerRoute": 19,
+    "staticOnly": true,
+    "runtimeOrTestFilesEdited": false,
+    "reviewerExecutedTests": false,
+    "reviewerExecutedGameplay": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [],
+  "comparisons": [
+    {
+      "id": "C01",
+      "source": "ConnectedContainerFactsV1.cs:12-22",
+      "topic": "Selected treatment permission",
+      "result": "MATCH",
+      "basis": "Exact selected BloodSpecimen id/vessel, own current Companion, actual vessel and specimen ProjectItems, actual specimen owner/custodian, exact KnownTarget Start target; no generic contents or treatment grant."
+    },
+    {
+      "id": "C02",
+      "source": "ConnectedContainerFactsV1.cs:34-47",
+      "topic": "Rights before applicability",
+      "result": "MATCH",
+      "basis": "Own requesting actor/selected target/current item first; protection rights precede treatment or evidence existence, including ordinary pack and narrow inventory grant."
+    },
+    {
+      "id": "C03",
+      "source": "ConnectedContainerFactsV1.cs:38-43",
+      "topic": "Independent current closure",
+      "result": "MATCH",
+      "basis": "Actual portable CapacityPounds container/Open value; no Flask closure invented; authorized non-container is NA, current state has no receipt cause."
+    },
+    {
+      "id": "C04",
+      "source": "ConnectedContainerFactsV1.cs:50-56",
+      "topic": "Current treatment binding",
+      "result": "MATCH",
+      "basis": "Exact selected lot/container/Companion/tool/supply; native one-attempt constraint permits SingleOrDefault. No treatment yields authorized NA, actual treatment uses current native protection."
+    },
+    {
+      "id": "C05",
+      "source": "HarvestPreservationRecords.cs:219-236,402-434",
+      "topic": "Protection helper purity",
+      "result": "MATCH",
+      "basis": "Exact IsProtectedAt/ProtectionEnd selectors and rational times; existing expiry/opening/close/exposure/retrieval rules reused. No reservation, advance, RNG, lifecycle, validation or replay."
+    },
+    {
+      "id": "C06",
+      "source": "ConnectedContainerFactsV1.cs:58-63",
+      "topic": "History branch absence",
+      "result": "MATCH",
+      "basis": "No receipt=>NA or conflictWithheld after rights; Close never gets an older opening; initial Open with no treatment/evidence legitimately NA."
+    },
+    {
+      "id": "C07",
+      "source": "ConnectedContainerFactsV1.cs:61-67",
+      "topic": "Exact opening causal join",
+      "result": "MATCH",
+      "basis": "CommandId/AppliedRevision, ControlledOpening kind, actual treatment/vessel, native canonical portable ID, revision/actor/item/Open and EndedAt==evidence.At."
+    },
+    {
+      "id": "C08",
+      "source": "SharedHarvestPreservationTreatment.cs:307-319; HarvestPreservationRecords.cs:114-132",
+      "topic": "Unchanged native source parity",
+      "result": "MATCH",
+      "basis": "Actual writer and validator bind the same opening/handling/treatment identities. Native optional no-evidence Open is preserved; no inferred event from time alone."
+    },
+    {
+      "id": "C09",
+      "source": "ConnectedContainerFactsV1.cs:31-33,68-71",
+      "topic": "Retained versus current",
+      "result": "MATCH",
+      "basis": "Opening history OriginalCommit with exact own queried receipt cause; currentOpen/currentProtection ObservedCurrent with no historical cause."
+    },
+    {
+      "id": "C10",
+      "source": "ConnectedPhysicalFactsV1.cs:57-58,96-99",
+      "topic": "Shared portable dispatch",
+      "result": "MATCH",
+      "basis": "Only container keys routed to container helper; shared portable event join uses native Open/Close operation. Other admitted branch semantics preserved."
+    },
+    {
+      "id": "C11",
+      "source": "ConnectedPhysicalFactMetadataV1.cs",
+      "topic": "Exact fixed metadata",
+      "result": "MATCH",
+      "basis": "Five new definitions and38 ordered field references across2 routes; prior51 definition expressions unchanged. New fields kind/cardinality/temporal/code-family match normalized contract."
+    },
+    {
+      "id": "C12",
+      "source": "ExpeditionFactsV1.cs:148-152",
+      "topic": "Closed code family",
+      "result": "MATCH",
+      "basis": "Native HarvestPreservationEvidenceKind checked by enum allowlist; emitted exact registered family. Projection selects only ControlledOpening for these fields."
+    },
+    {
+      "id": "C13",
+      "source": "ConnectedExpeditionSession.cs:80,189; ConnectedBloodSpecimen.cs:12-17,44-64",
+      "topic": "Genuine producer identity",
+      "result": "MATCH",
+      "basis": "Default Start selects connected specimen whose exact id is manufacture.recipe14.set0.component2. QualityWalkthrough is a valid selected public prefix, not mislabeled generic/native-only evidence."
+    },
+    {
+      "id": "C14",
+      "source": "AdmittedContainerFactCases.cs:48-101",
+      "topic": "Actual opening and restored continuation assertions",
+      "result": "MATCH",
+      "basis": "Existing public walkthrough throughi-101; before-treatment/current/no-history assertions, actual successful selected treatment, paired real opening after save/restore and exact retained evidence."
+    },
+    {
+      "id": "C15",
+      "source": "AdmittedContainerFactCases.cs:104-141",
+      "topic": "Native protection boundary assertions",
+      "result": "MATCH",
+      "basis": "Actual wait58/59 plus paid1-second Close produces opening+59/+60; compares current native coverage, earlier opening retained data, paired replay and exact duplicate no new time."
+    },
+    {
+      "id": "C16",
+      "source": "AdmittedContainerFactCases.cs:143-156",
+      "topic": "Narrow observation controls",
+      "result": "MATCH",
+      "basis": "Explicit isolated projection controls over before-treatment/opened real state; actor-only/noinventory yields all19Withheld with no values/causes; not new public grants or submitted saves."
+    },
+    {
+      "id": "C17",
+      "source": "AdmittedPublicAssessmentCases.cs",
+      "topic": "Existing tests preserved",
+      "result": "MATCH",
+      "basis": "Only registration and ordinary-container hook inserted; every original line byte/terminator preserved. Existing portable route semantics and assertions unchanged."
+    },
+    {
+      "id": "C18",
+      "source": "Changed runtime and native sources",
+      "topic": "No execution/persistence changes",
+      "result": "MATCH",
+      "basis": "Only fact metadata, projection dispatch/value factory and new projection source changed. Native Core, execution writers, save schema and legacy outcomes are unchanged."
+    }
+  ],
+  "metadataReconciliation": {
+    "operations": [
+      {
+        "kind": "OpenPortableContainer",
+        "expected": 19,
+        "actual": 19,
+        "exactOrder": true
+      },
+      {
+        "kind": "ClosePortableContainer",
+        "expected": 19,
+        "actual": 19,
+        "exactOrder": true
+      }
+    ],
+    "newDefinitions": [
+      {
+        "key": "physical.container.currentOpen",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.container.controlledOpeningAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.container.openingEvidenceId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.container.openingKind",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.container.currentProtection",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      }
+    ],
+    "prior51DefinitionsPreservedExactly": true,
+    "totalPhysicalDefinitionsNow": 56
+  },
+  "testBytePreservation": {
+    "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+    "algorithm": "Byte-valued lines with keepends=True; no newline normalization",
+    "insertionOnly": true,
+    "opcodes": [
+      [
+        "insert",
+        71,
+        71,
+        71,
+        72
+      ],
+      [
+        "insert",
+        997,
+        997,
+        998,
+        1000
+      ]
+    ],
+    "baselineSha256": "5ba1395e4b25827c0a4977f57906dcd2301023965aeb6bce4ea3abcd0e06e2e8",
+    "currentSha256": "6509b98636b9d20a314e012e4bd8259931c8bda5493732ea3ec7ecc71e4cb860"
+  },
+  "runtimeUnchangedLinePreservation": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "unchangedTextLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "unchangedTextLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "unchangedTextLineBytesPreserved": true
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "sha256": "4720144ac4069f60dfc9573d26f968da8b7ae7e866a7fafd3e0a38105ebba36c",
+      "bytes": 19242
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "5554dc9bbc2531159c3fe879d1e266f90bfcf2c28c7caf0a8735832f16430c7f",
+      "bytes": 10356
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "8f09f393ef6444acb79471b30eb1671c9f4a8d57d8fbf5e4da3e39418e19eb98",
+      "bytes": 27517
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedContainerFactsV1.cs",
+      "sha256": "a7db6a2e66822e1f73b86c1958fcf7df5e5b13e4422912dd3b558128cac70cb1",
+      "bytes": 5292
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedContainerFactsV1.cs.meta",
+      "sha256": "0e2e0f43ef049ea62a7f7ce236009d13318494a92702e63b78ca2e4a6fe295a3",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedContainerFactCases.cs",
+      "sha256": "68bbdf40eb2a6bee3a4540a2cea548eb146834df28095fcaa320b36afa03a1df",
+      "bytes": 12444
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedContainerFactCases.cs.meta",
+      "sha256": "107200f316f7b17d9516cc6089126cb92860c177334c9ae4954d5d2adcfe3461",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "6509b98636b9d20a314e012e4bd8259931c8bda5493732ea3ec7ecc71e4cb860",
+      "bytes": 130302
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "6afd874db50803c54f1c77bac2ddee752aee5f20be80d1ca6719e5b37c52875b",
+      "bytes": 125199
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "sha256": "cd899fda62cfb69529a69274ad96e6a40ddb79124ca09730dd66a5ee7d7c0050",
+      "bytes": 21471
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39",
+      "bytes": 16268
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "0ff091127fd9a9c32e35d460d3aee5b1701405b1a8ab84cee625434bb37381a6",
+      "bytes": 44627
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "cd545db3dc422e518ee28ffe424d6be4514e75c1612329ad4ea5486df23c2734",
+      "bytes": 41438
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "9c4393643a01e8e02de1fd728bac7c9648cc23957b5f5bb76b961f538556183b",
+      "bytes": 22102
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HarvestPreservationRecords.cs",
+      "sha256": "004d9a8c476fa669b44a7f7078b77a087f915e6d7af3a02b934fe6693eb156e2",
+      "bytes": 58700
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedBloodSpecimen.cs",
+      "sha256": "4be39af72db53c5226715dc9203e9c3cc5b5fce82af44ad0c5f1086ea2cae05c",
+      "bytes": 8976
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "sha256": "d99822fda7926020e40ce3fc9f5c716b27824a7894c38882f741610ef3b9059b",
+      "bytes": 37948
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57",
+      "bytes": 32328
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedBloodSpecimenCases.cs",
+      "sha256": "9f6c5a24eb3d0505c9a268de83b62f0a3950bd51bf7d385a075d555cf73f1ef5",
+      "bytes": 25153
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs",
+      "sha256": "7aeb242dfa5814e405cabcb3b569878db24288b219cc05351d4167a2038cc477",
+      "bytes": 13795
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "ce5ad3cf1072039e2efa7fdff09dd71935ad00cea646f9e82ef42e864ed0984d",
+      "bytes": 116292
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273",
+      "bytes": 500259
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b",
+      "bytes": 634536
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/VALUE_NORMALIZATION_INDEX.json",
+      "sha256": "51030478cd8c54cb30c7e0bd8bd1e1249252070d52cb1ae06b36cff4f1077268",
+      "bytes": 310434
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8",
+      "bytes": 13196
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    }
+  ],
+  "reviewerClarification": {
+    "earlierAdvisory": "Reviewer initially warned that QualityWalkthrough recipe14 component2 might be generic rather than selected; source inspection disproved that distinction.",
+    "resolvedSource": "Default Start -> ExpeditionPolicy.EnableConnectedBloodSpecimen; ConnectedBloodSpecimen.SpecimenId exactly manufacture.recipe14.set0.component2.",
+    "status": "CORRECTED_BEFORE_CANDIDATE_REVIEW"
+  },
+  "parentExecutionEvidence": {
+    "stateAtReviewRequest": "Parent compilation/test session94921 live. Reviewer did not execute or wait on that process and claims no observed final exit.",
+    "test": "int05_container_opening_protection_history_boundaries_and_restore",
+    "limits": "Source assertions reviewed; passing execution is separately parent-owned evidence."
+  },
+  "limits": [
+    "Only these2 fact routes reviewed; remaining physical routes and fullINT05 qualification remain open.",
+    "No exhaustive changed-grant, malformed-snapshot, all-branch, five-path, full-regression or performance execution performed.",
+    "Narrowed reflection controls are explicitly isolated current-disclosure tests, not reachable gameplay or public privilege evidence.",
+    "No new source authority, production rule, Unity readiness or final acceptance claimed."
+  ]
+}

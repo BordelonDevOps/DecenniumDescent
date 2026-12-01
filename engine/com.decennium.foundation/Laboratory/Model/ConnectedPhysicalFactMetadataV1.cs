@@ -59,6 +59,11 @@ namespace Decennium.Foundation.Laboratory
                 { "physical.vessel.tactical",new ExpeditionFactDefinitionV1("physical.vessel.tactical",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.OriginalCommit) },
                 { "physical.vessel.currentOwnerId",new ExpeditionFactDefinitionV1("physical.vessel.currentOwnerId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
                 { "physical.vessel.currentCustodianId",new ExpeditionFactDefinitionV1("physical.vessel.currentCustodianId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.container.currentOpen",new ExpeditionFactDefinitionV1("physical.container.currentOpen",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.container.controlledOpeningAt",new ExpeditionFactDefinitionV1("physical.container.controlledOpeningAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.container.openingEvidenceId",new ExpeditionFactDefinitionV1("physical.container.openingEvidenceId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.container.openingKind",new ExpeditionFactDefinitionV1("physical.container.openingKind",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:"HarvestPreservationEvidenceKind") },
+                { "physical.container.currentProtection",new ExpeditionFactDefinitionV1("physical.container.currentProtection",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) },
             };
         private static readonly string[] HandlePortableEquipmentPhysicalKeysV1 = {
             "physical.portable.eventId",
@@ -175,10 +180,32 @@ namespace Decennium.Foundation.Laboratory
             "physical.vessel.currentOwnerId",
             "physical.vessel.currentCustodianId",
         };
+        private static readonly string[] ContainerPhysicalKeysV1 = {
+            "physical.portable.eventId",
+            "physical.portable.itemId",
+            "physical.portable.operation",
+            "physical.portable.placementBefore",
+            "physical.portable.placementAfter",
+            "physical.portable.parentBeforeId",
+            "physical.portable.parentAfterId",
+            "physical.portable.recipientId",
+            "physical.portable.startedAt",
+            "physical.portable.endedAt",
+            "physical.portable.tactical",
+            "physical.portable.currentPlacement",
+            "physical.portable.currentOwnerId",
+            "physical.portable.currentQuantity",
+            "physical.container.currentOpen",
+            "physical.container.controlledOpeningAt",
+            "physical.container.openingEvidenceId",
+            "physical.container.openingKind",
+            "physical.container.currentProtection",
+        };
         private static bool PhysicalFactsKindV1(CommandKind kind)
-            =>kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem||kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.StartIntake||kind==CommandKind.InterruptIntake||kind==CommandKind.HandleVessel;
+            =>kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem||kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.StartIntake||kind==CommandKind.InterruptIntake||kind==CommandKind.HandleVessel||kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer;
         private static string[] PhysicalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.HandleVessel?HandleVesselPhysicalKeysV1
+            =>kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer?ContainerPhysicalKeysV1
+                :kind==CommandKind.HandleVessel?HandleVesselPhysicalKeysV1
                 :kind==CommandKind.HandlePortableEquipment?HandlePortableEquipmentPhysicalKeysV1
                 :kind==CommandKind.EquipPortableItem?EquipPortableItemPhysicalKeysV1
                 :kind==CommandKind.RemovePortableItem?RemovePortableItemPhysicalKeysV1

@@ -145,6 +145,11 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(IntakeStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(IntakeStatus),code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfHarvestPreservationEvidenceKind(HarvestPreservationEvidenceKind value)
+        {
+            if(!Enum.IsDefined(typeof(HarvestPreservationEvidenceKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(HarvestPreservationEvidenceKind),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfPortableOperation(PortableOperation value)
         {
             if(!Enum.IsDefined(typeof(PortableOperation),value))throw new ArgumentOutOfRangeException(nameof(value));

@@ -54,6 +54,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.InterruptIntake)
                 return ProjectIntakeFactV1(facts,definition,s,c,observation,authority,receipt,conflict);
             if(c.Kind==CommandKind.HandleVessel)return ProjectVesselFactV1(facts,definition,s,c,observation,receipt,conflict);
+            if(definition.Key.StartsWith("physical.container.",StringComparison.Ordinal))
+                return ProjectContainerFactV1(facts,definition,s,c,observation,receipt,conflict);
             string key=definition.Key;
             void Absent(ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
                 =>facts.Add(new ExpeditionFactV1(definition,availability));
@@ -91,7 +93,9 @@ namespace Decennium.Foundation.Laboratory
             }
             if(receipt==null) {Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable);return true;}
             PortableOperation operation;
-            if(c.Kind==CommandKind.EquipPortableItem)operation=PortableOperation.Wear;
+            if(c.Kind==CommandKind.OpenPortableContainer)operation=PortableOperation.Open;
+            else if(c.Kind==CommandKind.ClosePortableContainer)operation=PortableOperation.Close;
+            else if(c.Kind==CommandKind.EquipPortableItem)operation=PortableOperation.Wear;
             else if(c.Kind==CommandKind.RemovePortableItem)operation=PortableOperation.Remove;
             else switch(c.Inventory.Handling) {
                 case HandlingKind.Pickup:operation=PortableOperation.Pickup;break;

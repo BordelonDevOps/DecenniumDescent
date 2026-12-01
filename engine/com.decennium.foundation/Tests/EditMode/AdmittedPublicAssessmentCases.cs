@@ -69,6 +69,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedTravelFactCases(cases,directory);
             AddAdmittedObservationFactCases(cases,directory);
             AddAdmittedPresenceFactCases(cases,directory);
+            AddAdmittedContainerFactCases(cases,directory);
             AddAdmittedRestFactCases(cases,directory);
             cases.Add("int05_operator_facts_fractional_retry_privacy_and_restore",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
@@ -995,6 +996,8 @@ namespace Decennium.Foundation.Tests
                     }
                     Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed portable operation failed.");
                     Require(sim.Capture().RuleClock==state.RuleClock.AddSeconds(1),"Ordinary handling did not pay exactly one second.");
+                    if(command.Kind==CommandKind.OpenPortableContainer||command.Kind==CommandKind.ClosePortableContainer)
+                        AssertContainerHistoryV1(target,command);
                     if(command.Kind==CommandKind.HandlePortableEquipment||command.Kind==CommandKind.EquipPortableItem
                         ||command.Kind==CommandKind.RemovePortableItem)AssertPortableHistoryV1(target,command);
                 }
