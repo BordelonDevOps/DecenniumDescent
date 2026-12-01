@@ -1,0 +1,103 @@
+{
+  "module": "INT-05",
+  "status": "INCREMENT_VERIFIED_MODULE_OPEN",
+  "nativeRuntimeCommit": "d90797f69c421eeca084678b488a36acd7111930",
+  "compiledSourceInventory": "../physical-results/FINAL_SOURCES.json",
+  "unchangedCompiledSources": 628,
+  "binaries": [
+    {
+      "name": "Decennium.Foundation.Core.dll",
+      "sha256": "7fe2184b8e8f19f125a8961f7656936a0cc180f7cfab33ca6ef052d51788be1b"
+    },
+    {
+      "name": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "62e5326099820fe0464e4976d09b76c74ff64c89542f55805b91c1e1ce7455ff"
+    },
+    {
+      "name": "Decennium.Foundation.LabModel.dll",
+      "sha256": "d32d100da0889c6ea3ffe600f39b03d20f4c72f307dffeaef40e6dbc0ab8f8a4"
+    },
+    {
+      "name": "Decennium.Foundation.Persistence.dll",
+      "sha256": "06b8f46076f856a573e717a19ab49a1fa73be93963086c451278eccdde77f05c"
+    }
+  ],
+  "scripts": [
+    {
+      "path": "engine/tools/Open-ConnectedExpedition.ps1",
+      "sha256": "2131cd5a417f03b8dc923f4e070d9a2e41b08b4c8753e50dc5f3ec400210781c"
+    },
+    {
+      "path": "engine/tools/ConnectedExpeditionV1.ps1",
+      "sha256": "bf028c0a12bc0c67e812f7c5bc730e78a7745e3795a44685ae63e15da379e1c1"
+    },
+    {
+      "path": "engine/tools/Test-ConnectedExpeditionV1.ps1",
+      "sha256": "501728bd13d94b262b9fd1b403994a86cbe2dc82ff5f26b86f5487475e596840"
+    }
+  ],
+  "evidenceMode": "INCREMENTAL_SAME_NATIVE_BINARIES_WITH_RETAINED_SCRIPT_REVISIONS",
+  "checks": [
+    {
+      "name": "catalog_and_read_api_console_parity",
+      "status": "PASS",
+      "elapsedMs": 58667,
+      "assertions": 426,
+      "report": "candidate02/results.json"
+    },
+    {
+      "assertions": 21,
+      "status": "PASS",
+      "elapsedMs": 3046,
+      "name": "submission_retry_restore_operator_and_automatic_parity",
+      "report": "candidate04/results.json"
+    },
+    {
+      "assertions": 61,
+      "status": "PASS",
+      "elapsedMs": 776,
+      "name": "all_payloads_preserve_exact_native_receipt_identity",
+      "report": "candidate04/results.json"
+    },
+    {
+      "assertions": 6,
+      "status": "PASS",
+      "elapsedMs": 72,
+      "name": "formatting_fault_preserves_commit_without_second_dispatch",
+      "report": "candidate04/results.json"
+    },
+    {
+      "assertions": 13,
+      "status": "PASS",
+      "elapsedMs": 51,
+      "name": "transport_rejects_coercion_and_authority_without_mutation",
+      "report": "candidate04/results.json"
+    },
+    {
+      "status": "PASS",
+      "elapsedMs": 1842,
+      "assertions": 5,
+      "name": "jsonl_launcher_matches_typed_commands_and_legacy_save",
+      "report": "candidate05/results.json"
+    }
+  ],
+  "fullFinalQualification": false,
+  "failuresRetained": [
+    "candidate01: scalar collapse of one-element native choice array; production formatter corrected",
+    "candidate02: test setup used nonexistent HandlingKind.Portion; corrected to Handover"
+  ],
+  "observedExits": {
+    "candidate01": 1,
+    "candidate02": 1,
+    "candidate03": 0,
+    "candidate04": 0,
+    "candidate05": 0,
+    "package": 0
+  },
+  "review": "INDEPENDENT_REVIEW.json",
+  "archive": {
+    "path": "RAW_EVIDENCE.zip",
+    "sha256": "e4d8bc2014254976499a91d49a916cf668e9075e8a0cb3e539c12771170f6a36",
+    "members": 45
+  }
+}

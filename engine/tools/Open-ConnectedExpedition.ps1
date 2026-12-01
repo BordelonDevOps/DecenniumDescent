@@ -136,6 +136,8 @@ $DeclaredGeometry = $DeclaredGeometry -or $FerryWraith
 $BishopEntry = $BishopEntry -or $DeclaredGeometry
 $PostRecoveryEncounter = $PostRecoveryEncounter -or $BishopEntry
 
+. (Join-Path $PSScriptRoot 'ConnectedExpeditionV1.ps1')
+
 function New-SessionCommand($request, $view, $kind) {
     if ($kind -eq 'BeginLongRest' -or $kind -eq 'InterruptLongRest') {
         $allowed=@('op','kind','id','actor','revision','target','seat','x','y')
@@ -328,6 +330,10 @@ function Invoke-SessionInput($request) {
 function Write-SessionResponse([string]$line) {
     try {
         $request = ConvertFrom-Json -AsHashtable -InputObject $line
+        if ($request.op -is [string] -and $request.op.EndsWith('-v1',[StringComparison]::Ordinal)) {
+            Write-ConsoleV1 $request
+            return
+        }
         $response = Invoke-SessionInput $request
         if ($response -is [Decennium.Foundation.Laboratory.ExpeditionSeatView]) {
             $targets = [ordered]@{}
@@ -362,6 +368,8 @@ if ($InputPath) {
 [Console]::WriteLine('Decennium Descent TEST_ONLY connected expedition. One JSON input per line. Type help or quit.')
 while ($null -ne ($line = [Console]::ReadLine()) -and $line -ne 'quit') {
     if ($line -eq 'help') {
+        [Console]::WriteLine('V1: describe-v1/discover-v1/choices-v1 require seat, actor and expectedObservationRevision. assess-v1/explain-v1 also take a complete nested command from a V1 example; submit-v1 takes seat and command. Explicit fields preserve exact choices and retry identity.')
+        [Console]::WriteLine('Operator: describe-session-v1, assess-session-v1, submit-session-v1, explain-session-v1. Trusted defender: describe-defender-v1, choices-defender-v1, assess-defender-v1, explain-defender-v1, defender-presence-v1, defender-sanctuary-v1, auto-v1. Read operations require expectedObservationRevision; command operations require command. No JSON authority field is accepted.')
         [Console]::WriteLine('View: {"op":"view","seat":"Player"} or use "FirstOpponent".')
         [Console]::WriteLine('Walk: {"op":"submit","actor":"TEST_ONLY.actor","kind":"BeginWorldStep","target":"walk","x":1,"y":0}')
         [Console]::WriteLine('Advance 2 seconds: {"op":"clock","x":2,"y":1}. Use "auto" for one automatic defender action and "close" for a legal encounter exit.')

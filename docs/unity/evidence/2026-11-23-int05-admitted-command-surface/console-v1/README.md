@@ -1,0 +1,13 @@
+# INT-05 versioned console transport
+
+The existing JSONL/interactive launcher now exposes all 17 public V1 routes for descriptions, assessment, discovery, choices, submission and receipt explanations. Legacy operations remain unchanged. Each V1 operation calls the corresponding C# API once; JSON cannot supply authority. Explicit commands preserve IDs, revision, pending targets, rational amounts, ordered selections and every native payload, including Consecration and all four advancement receipt forms.
+
+Read operations require `expectedObservationRevision`. Player operations require `seat`; description/discovery/choices also require `actor`. Command operations take a complete nested `command`, using the wire representation of a returned V1 example. No field defaults select gameplay choices. Operator/defender routes use the existing trusted local adapter. Run the launcher with `help` for operation names.
+
+Six distinct incremental checks pass (see MANIFEST.json): public typed/console response parity; actual submission/retry/strict restore and save equality; all native payload fingerprint round trips; truthful committed/duplicate response after a forced formatting fault; malformed input/authority rejection without mutation; and actual JSONL launcher/legacy-save parity. Static package validation passes. The original array-collapse defect and a subsequent wrong-enum test setup failure remain retained. Independent source review found no concrete blocker and executed no tests.
+
+All 628 C# sources and the four reused physical-results candidate02 assemblies are unchanged. This is proportional console validation against those exact binaries, not a new C# build or final frozen module qualification. The archive retains every script revision, report and save. The catalog/read test predates only the isolated formatting fallback expansion and added test cases; later checks exercise the updated fallback. Automatic nested fallback is source-reviewed; positive automatic execution under an injected formatter failure is not claimed here.
+
+Actual cost/modifier/completion events, exact execution diagnostic origins, deterministic commit feasibility, remaining positive branches and final single-build regression/five-path/profile/purity/performance qualification remain open in INT05_CURRENT_BACKLOG.json. Final GPT/Codex module acceptance remains open. No successor or Unity integration started.
+
+Reproduce with `pwsh -NoProfile -File engine/tools/Test-ConnectedExpeditionV1.ps1 -AssemblyRoot <bound assembly directory> -ResultsRoot <new directory>`. `-CaseFilter` selects an incremental check. Run `collect.py` from this checkout only before the next C# change; it verifies all reused source hashes and retained script bindings.
