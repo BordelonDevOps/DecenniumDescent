@@ -19,6 +19,77 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedQuantityCatalogCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_immediate_arithmetic_feasibility_genuine_restore_and_priority",()=>{
+                const string actor=ConnectedExpeditionSession.Hero;
+                var session=NewWorkControlExpedition();
+                Snapshot State()=>CastingSimulation(session).Capture();
+                Command Make(string id,CommandKind kind,string target,RuleQuantity amount)=>new Command(id,actor,State().Revision,kind,target,
+                    inventory:new InventoryRequest(amount));
+                void Impossible(Command c,bool disclose,bool clock=false) {
+                    string path=Path.Combine(directory,c.Id+".ddsave");session.Save(path);
+                    for(int restored=0;restored<2;restored++) {
+                        if(restored!=0)session.Restore(path);
+                        var sim=CastingSimulation(session);var before=Bytes(sim);
+                        var native=sim.AssessCommandFactsV1(HavenSaleHost(),c,State().Revision);
+                        Require(!native.Admissible&&native.InitialEligibility==true&&native.CommitFeasibility==false
+                            &&native.Constraint==null&&native.NativeEnforcementStage==NativeAssessmentEnforcementStageV1.NativeEligibility
+                            &&native.ProhibitedCallAttempts.All(x=>x==0),"Exact immediate arithmetic lacks a pure assessed impossibility: "+c.Id);
+                        var read=clock?session.AssessSessionCommandV1(c,State().Revision):session.AssessCommandV1(ExpeditionSeat.Player,c,State().Revision);
+                        Require(!read.Admissible&&read.Diagnostic?.Code==(disclose?ExpeditionConstraintCodeV1.InvalidRequest:ExpeditionConstraintCodeV1.RequestUnavailable)
+                            &&(disclose?read.InitialEligibility==true&&read.CommitFeasibility==false&&read.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility
+                                :read.InitialEligibility==null&&read.CommitFeasibility==null&&read.Diagnostic.Stage==null)
+                            &&before.SequenceEqual(Bytes(sim)),"Arithmetic operand permissions or immutable read failed: "+c.Id);
+                        var actual=sim.Execute(HavenSaleHost(),c);
+                        Require(actual.Outcome==Outcome.Rejected&&actual.Code=="PolicyFailure"&&before.SequenceEqual(Bytes(sim)),
+                            "Arithmetic proof changed the independent native rejection/rollback: "+c.Id);
+                        var projected=clock?session.SubmitSessionCommandV1(c):session.SubmitCommandV1(ExpeditionSeat.Player,c);
+                        Require(projected.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&before.SequenceEqual(Bytes(sim)),
+                            "Detailed submission turned arithmetic failure into progress.");
+                    }
+                }
+                var tiny=new RuleQuantity(1,long.MaxValue);
+                var stock=State().Work.Lots.Single(x=>x.Id==PortableKitFixture.Rations).Amount;
+                var numerator=(System.Numerics.BigInteger)stock.Numerator*long.MaxValue-stock.Denominator;
+                var denominator=(System.Numerics.BigInteger)stock.Denominator*long.MaxValue;
+                var divisor=System.Numerics.BigInteger.GreatestCommonDivisor(numerator,denominator);
+                Require(numerator/divisor>long.MaxValue,"Original finite rations must prove unrepresentable remainder independently.");
+                Impossible(Make("arithmetic.portion",CommandKind.PortionInventory,PortableKitFixture.Rations,tiny),false);
+                CommitVialRoute(session,Make("arithmetic.valid-portion",CommandKind.PortionInventory,PortableKitFixture.Rations,new RuleQuantity(1,3)));
+                string serving=State().InventoryLots.Single(x=>x.ParentId==PortableKitFixture.Rations).LotId;
+                CommitVialRoute(session,new Command("arithmetic.retrieve",actor,State().Revision,CommandKind.HandlePortableEquipment,serving,
+                    inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve)));
+                CommitVialRoute(session,new Command("arithmetic.ready",actor,State().Revision,CommandKind.AdvanceClock,x:6,y:1));
+                Require(State().RuleClock.Denominator==1&&State().RuleClock.Numerator>0
+                    &&System.Numerics.BigInteger.GreatestCommonDivisor(long.MaxValue,900)==1,
+                    "Intake witness requires genuine positive whole-second clock and coprime selected food rate.");
+                Impossible(Make("arithmetic.intake",CommandKind.StartIntake,serving,tiny),true);
+                var earlier=Make("arithmetic.zero",CommandKind.StartIntake,serving,default);
+                var denied=CastingSimulation(session).AssessCommandFactsV1(HavenSaleHost(),earlier,State().Revision);
+                Require(!denied.Admissible&&denied.InitialEligibility==false&&denied.Constraint!=null,
+                    "Arithmetic feasibility replaced an earlier actual native denial.");
+                var valid=Make("arithmetic.valid-intake",CommandKind.StartIntake,serving,new RuleQuantity(1,6));
+                Require(session.AssessCommandV1(ExpeditionSeat.Player,valid,State().Revision).CommitFeasibility==null,
+                    "Representability falsely certified all future commitment.");
+                CommitVialRoute(session,valid);var bytes=Bytes(CastingSimulation(session));
+                var retry=session.AssessCommandV1(ExpeditionSeat.Player,valid,State().Revision);
+                Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted&&retry.InitialEligibility==null
+                    &&retry.CommitFeasibility==null&&session.SubmitCommandV1(ExpeditionSeat.Player,valid).Disposition==ExpeditionSubmissionDispositionV1.Duplicate
+                    &&bytes.SequenceEqual(Bytes(CastingSimulation(session))),"Exact retry rechecked new arithmetic or paid twice.");
+                session.Save(Path.Combine(directory,"arithmetic-valid-intake.ddsave"));
+                session=NewWorkControlExpedition();
+                CommitVialRoute(session,new Command("arithmetic.clock-seven",actor,State().Revision,CommandKind.AdvanceClock,x:7,y:1));
+                CommitVialRoute(session,new Command("arithmetic.clock-first-fraction",actor,State().Revision,CommandKind.AdvanceClock,x:1,y:int.MaxValue));
+                var current=State().RuleClock;int nextDenominator=int.MaxValue-18;
+                numerator=(System.Numerics.BigInteger)current.Numerator*nextDenominator+current.Denominator;
+                denominator=(System.Numerics.BigInteger)current.Denominator*nextDenominator;
+                divisor=System.Numerics.BigInteger.GreatestCommonDivisor(numerator,denominator);
+                Require(numerator/divisor>long.MaxValue||denominator/divisor>long.MaxValue,
+                    "Genuine clock sum must independently exceed exact normalized capacity.");
+                Impossible(new Command("arithmetic.clock-endpoint",actor,State().Revision,CommandKind.AdvanceClock,x:1,y:nextDenominator),true,true);
+                var next=new Command("arithmetic.clock-valid",actor,State().Revision,CommandKind.AdvanceClock,x:1,y:int.MaxValue);
+                Require(session.AssessSessionCommandV1(next,State().Revision).CommitFeasibility==null,"Safe clock sum became a full future-settlement certificate.");
+                CommitVialRoute(session,next);session.Save(Path.Combine(directory,"arithmetic-clock-continued.ddsave"));
+            });
             cases.Add("int05_quantity_catalog_target_units_and_denied_candidates",()=>{
                 var session=NewCastingExpedition();var sim=CastingSimulation(session);var state=sim.Capture();var before=Bytes(sim);
                 const string actor=ConnectedExpeditionSession.Companion;

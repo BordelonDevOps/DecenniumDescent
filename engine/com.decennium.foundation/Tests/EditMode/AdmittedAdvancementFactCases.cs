@@ -139,7 +139,11 @@ namespace Decennium.Foundation.Tests
                     &&genesis.KnownFacts.Where(x=>x.Key=="repertoire.current.origin").All(x=>x.Value.Code=="InitialClassRepertoire"),"Genesis knowledge became an earned command outcome.");
                 var session=EarnClericObjective(false,selected:NewClericSettlement());var before=ShortRestCapture(session);
                 var award=new Command("advancement-facts-predecessor-award",ClericRpProfile.Actor,before.Revision,CommandKind.AwardCharacterMilestone,ClericMilestoneDeclaration.FixedId);
-                ReadAdvancementFactsV1(session,award);CommitVialRoute(session,award);
+                ReadAdvancementFactsV1(session,award);
+                var actualAward=SubmitStateResultV1(session,ExpeditionSeat.Player,award,directory,"milestone.awarded-at");
+                Require(ResultFactV1(actualAward,"milestone.awarded-at").Value.Time==before.RuleClock
+                    &&ShortRestCapture(session).RuleClock==before.RuleClock,
+                    "Actual milestone time must match the source's zero-time award at the existing clock.");
                 var advance=new Command("advancement-facts-predecessor-advance",ClericRpProfile.Actor,ShortRestCapture(session).Revision,
                     CommandKind.AdvanceCharacterLevel,ClericMilestoneDeclaration.FixedId,advancement:ClericEarnedChoices());
                 ReadAdvancementFactsV1(session,advance);CommitVialRoute(session,advance);CheckEarnedAdvancementFactsV1(session,advance);

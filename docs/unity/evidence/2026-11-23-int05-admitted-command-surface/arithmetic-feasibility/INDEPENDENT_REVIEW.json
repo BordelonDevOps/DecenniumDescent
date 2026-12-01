@@ -1,0 +1,450 @@
+{
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "reviewKind": "Independent static review and read-only terminal evidence verification",
+  "baseline": "42da8b3eec2ee0302c83497b02b10314c4cd81bc",
+  "scope": [
+    "Four arithmetic files reviewed against candidate02 and the actual retained GPT arithmetic decision. Four magic files are byte-identical to the separately retained bounded magic review.",
+    "Three operation-specific necessary representability proofs only. No native resolver, gameplay guard, RNG, save schema or authority change.",
+    "633 candidate02 current/frozen ZIP/inventory hashes match; no mismatch. Main/focused source inventories match candidate02."
+  ],
+  "findings": [],
+  "correctedFindings": [
+    {
+      "id": "ARITHMETIC-COMPILE-01",
+      "status": "RESOLVED",
+      "detail": "Candidate01 compiler rejected undefined defender-local current. Frozen02 uses observed in that explicit defender path. Only ConnectedAssessmentV1 differs between candidate01/02 source inventories; original compile failure and zero-test report retained."
+    }
+  ],
+  "proofReview": [
+    {
+      "kind": "StartIntake",
+      "proof": "IntakeScheduleArithmetic",
+      "nativeOrder": "After shared exact eligibility, OrdinaryInventory.Duration(amount, SecondsPerUnit(nutrition)) reduces to RuleTime, then CampGreens.Add(current RuleClock, duration) reduces again. Overflow only is caught. No algebraic final-expression shortcut.",
+      "disclosure": "Own controlled actor plus PublicQuantityAmountWitnessV1 and OwnedPhysicalLotUnitV1 selected food/water rate. Every contributing operand is independently current-public or supplied by caller. Public InvalidRequest / NativeEligibility / ObservedCurrent, initial true and feasibility false."
+    },
+    {
+      "kind": "PortionInventory",
+      "proof": "PortionRemainderArithmetic",
+      "nativeOrder": "After current physical/Descendant guards, exact ResourceLot.Amount minus request Amount uses the same RuleQuantity subtraction before constructing WorkLedger. No HandleInventory after-payment branch is included.",
+      "disclosure": "Internal proof may use total stock. Public current owning inventory exposes available stock only, so no current total permission is inferred from ownership, historical close/Purify amounts, or hidden absence of reservations. Public RequestUnavailable, null stage/eligibility/feasibility."
+    },
+    {
+      "kind": "AdvanceClock",
+      "proof": "ClockEndpointArithmetic",
+      "nativeOrder": "After opening and route/payload guards, current RuleClock plus new RuleTime(X,Y), before AdvanceTo. CalendarClock denial wins before this proof.",
+      "disclosure": "Richer arithmetic diagnostic is bound to existing authorized session operator plus AdvanceClock; current public clock and caller ratio supply operands. No character or inventory access is granted."
+    }
+  ],
+  "semantics": [
+    "Core immutable marker is separate from Constraint and carries no native origin, exception text or fabricated actual rejection. WithAudit retains marker. Existing SelectedReceiptGrammar retains CommitValidation; the three arithmetic proofs use NativeEligibility as assessed constraints.",
+    "Earlier native failures, host/Core authority, shape, receipt and revision checks remain prior. Exact retry bypasses fresh arithmetic. Successful arithmetic preserves unknown feasibility; no commitment guarantee is introduced.",
+    "Public RequestUnavailable constructor independently clears stage and both eligibility fields, including trusted defender fallback.",
+    "Actual Execute and public submissions do not reuse the assessed marker or execute twice because of assessment. Existing actual OverflowException rejection remains independent PolicyFailure with unknown actual stage."
+  ],
+  "testInspection": [
+    "One genuine new case produces portion/intake/clock arithmetic failures from existing supported NewWorkControlExpedition, validates independent BigInteger premises, strict save/restore and actual native rollback, earlier zero-amount denial, valid continuation and exact retry.",
+    "Three completed same-build focused cases cover public partial intake/interrupt/restore/retry, exact rational duration boundary and previous receipt-grammar feasibility. No reviewer executed tests."
+  ],
+  "evidence": {
+    "candidate02MainPassed": 1,
+    "candidate02FocusedPassed": 3,
+    "candidate02StaticPackagePassed": 18,
+    "sameBuildDllHashesVerified": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02/run-20261201T195147498Z-7b2a3e6c/Decennium.Foundation.Core.dll",
+        "sha256": "0839a844392659974495dc384eb7441a116f724ec64197a2cc23dcdeb90ab369"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02/run-20261201T195147498Z-7b2a3e6c/Decennium.Foundation.HeadlessTests.dll",
+        "sha256": "edb6a75e823cb6cfa47c02a5eb8ee4058eee065b2c5fc7497ab40a2579a423e7"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02/run-20261201T195147498Z-7b2a3e6c/Decennium.Foundation.LabModel.dll",
+        "sha256": "3e22189b6334a4b69f3122cb4913e8d99e6532ad38dc60a8bc86eec69c31b515"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02/run-20261201T195147498Z-7b2a3e6c/Decennium.Foundation.Persistence.dll",
+        "sha256": "64ef1345f7d74d60628ddbab11e452952a76cf9c86b57028eddd8e51a32a8a3c"
+      }
+    ],
+    "candidate01": "Compile FAIL CS0103 undefined current; testsDiscovered/passed/failed all zero. Preserved rather than relabelled.",
+    "magicEvidence": "Earlier magic-result-witnesses review and build evidence remain separate; no transfer to this arithmetic build claimed.",
+    "toolExitLimitation": "Observed-exits.json is pinned as retained; completed report inspection does not fabricate tool-exit rows not present."
+  },
+  "remainingFiniteSourceCensus": [
+    {
+      "families": "Water fill start/resume",
+      "source": "WaterFilling.cs:77\u201399",
+      "expression": "now + (60 - Progress)",
+      "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+      "ordering": "Start reserves stock before Book; Resume books before replacing job. A current-public progress observation does not automatically grant all source/capacity operands."
+    },
+    {
+      "families": "Formula research start/ordinary resume",
+      "source": "SharedFormulaResearch.cs:174\u2013178,307\u2013326",
+      "expression": "now + Work.Remaining before clipping to ResearchWindowEnd",
+      "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+      "ordering": "Research start and ordinary resume book before append/update. Copy reserves supplies first but is outside admitted host scope; AwaitingCheck is a different RNG branch."
+    },
+    {
+      "families": "Manufacturing start/ordinary resume",
+      "source": "SharedManufacturing.cs:294\u2013297,515\u2013539",
+      "expression": "now + Work.Remaining before window clipping",
+      "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+      "ordering": "Start reserves components before booking. Ordinary resume books before update; AwaitingCheck/quality continuation cannot inherit a pre-mutation phase."
+    },
+    {
+      "families": "Mining start/ordinary resume",
+      "source": "SharedMining.cs:757\u2013771,1227\u20131246",
+      "expression": "now + (Duration - WorkDone)",
+      "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+      "ordering": "Book arithmetic precedes its Reserve, but Start may already append tool-use evidence. Ordinary resume differs from AwaitingCheck."
+    },
+    {
+      "families": "Ordinary portable/container/equipment, inventory and vessel handling",
+      "source": "SharedPortableEquipment.cs:142\u2013154; OrdinaryInventory.cs:116\u2013127; VesselHandling.cs:83\u201398",
+      "expression": "now + 1; HandleInventory also total stock - amount",
+      "classification": "IMMEDIATE_ARITHMETIC_SITES_NOT_NEWLY_QUALIFIED",
+      "ordering": "One-second endpoint precedes booking; HandleInventory remainder follows actual interaction payment or Reserve/AdvanceTo. Only Portion is covered by the new pre-mutation remainder proof."
+    },
+    {
+      "families": "Interact supply cache open/pick",
+      "source": "SharedSupplyCache.cs:237,247\u2013249",
+      "expression": "now + 1 or now + 6",
+      "classification": "IMMEDIATE_ARITHMETIC_SITES_NOT_NEWLY_QUALIFIED",
+      "ordering": "Ordinary pick endpoint precedes Action/Reserve. Ordinary open has an existing guard-time endpoint check as well."
+    },
+    {
+      "families": "Interact trap set/resume/retrieval",
+      "source": "SharedFishingTrap.cs:623\u2013627,649\u2013652,789\u2013803,816\u2013820",
+      "expression": "now + 300; now + 3300; now + (300 - accumulated work)",
+      "classification": "IMMEDIATE_ARITHMETIC_SITES_NOT_NEWLY_QUALIFIED",
+      "ordering": "Set +3300 follows mutations although +300 booking precedes them; resume/retrieval endpoints precede their reserves. Independent current view operands remain required."
+    },
+    {
+      "families": "BeginShortRest / BeginMutationShortRest",
+      "source": "SharedShortRest.cs:72\u2013104",
+      "expression": "StartedAt + ShortRestBerth.DurationSeconds",
+      "classification": "LAZY_GUARD_UNCONDITIONAL_BOOKING_SITE_NOT_NEWLY_QUALIFIED",
+      "ordering": "Guard computes endpoint only inside matching WorkerIntervals.Any; unconditional rest.DueAt occurs in booking before reserve. Empty matching intervals can skip guard arithmetic."
+    },
+    {
+      "families": "StartWoundTreatment",
+      "source": "SharedWoundTreatment.cs:93\u2013133",
+      "expression": "StartedAt + WoundTreatmentStation.DurationSeconds",
+      "classification": "LAZY_GUARD_UNCONDITIONAL_BOOKING_SITE_NOT_NEWLY_QUALIFIED",
+      "ordering": "Analogous lazy overlap guard; unconditional job.DueAt evaluated by booking. No permission to infer hidden patient or supply facts."
+    },
+    {
+      "families": "CastKnownSpell persistent effects / UseConsecrate",
+      "source": "SharedSpellCasting.cs:239\u2013255; SharedConsecration.cs:160\u2013176",
+      "expression": "spell +60/+600 or epoch start; Consecrate +18 or epoch deadline",
+      "classification": "BRANCH_SPECIFIC_EFFECT_DEADLINE_SITES_NOT_NEWLY_QUALIFIED",
+      "ordering": "Spell expiry occurs after Action/RP/activity/concentration mutation; Consecrate deadline precedes payment. Cannot apply Intake stage wholesale."
+    },
+    {
+      "families": "Appraisal/Sale/Bill/NextCharterPlan/Meal/LongRest/Preservation/ordinary Hide-Search",
+      "source": "SharedHavenAppraisal.cs:215\u2013225; SharedHavenSale.cs:359\u2013370; SharedExpeditionBill.cs:207\u2013218; SharedNextCharterPlan.cs:221\u2013234; SharedHavenMeal.cs:206\u2013209; SharedClericLongRest.cs:68; SharedHarvestPreservationTreatment.cs:426; SharedExplorationSearch.cs:85\u201386",
+      "expression": "current endpoint, work remainder or selected interval deadline",
+      "classification": "ARITHMETIC_ALREADY_REACHED_BY_EXISTING_PURE_GUARD",
+      "ordering": "These are not blanket uninspected resolver-only gaps. Exact overflow representation and source-permitted operands require bounded review before adding a marker."
+    },
+    {
+      "families": "Subsequent work settlement, AwaitingCheck, Frightened post-save timing, world-edge movement, ConsumeDecay active grant",
+      "source": "SharedFrightened.cs:115\u2013121; SharedConsumeDecay.cs:56\u201369; Runtime/Core/ConsumeDecayRecord.cs:15,56\u201369",
+      "classification": "CONDITIONAL_OR_LATER_LIFECYCLE_NOT_AUTOMATIC_IMMEDIATE_PROOF",
+      "ordering": "Do not predict a future outcome, replay settlement, or assign an inherited NativeEligibility stage merely because a later formula is deterministic."
+    }
+  ],
+  "censusQualification": "These are explicitly remaining finite source sites, not demonstrated reachable overflows, mandatory richer disclosures or a claim that every arithmetic path has been exhaustively qualified. Subsequent implementations need exact branch/source/predicate binding under the agreed class, not another routine approval gate. Only the three proof witnesses above are newly executed by parent.",
+  "limitations": [
+    "No full INT-05 acceptance, all-profile/branch completion, final frozen regression/purity/performance qualification or Unity integration claim.",
+    "No widened diagnostics, source authority, hidden stock entitlement, candidate construction, Reserve, validation replay, resolver or settlement in the new read path.",
+    "Additional restored/profile/disclosure branches remain final qualification work; this bounded test does not claim paired hidden-world or all-profile execution."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "253749292c56b43d07ec8a1153f51ac23278818ba8eb7c1512ff53d05eeb88f9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "0cb77ec291af86e342c82939c6a2c7104a844bbcc74c4418dd66ff80b6009fd3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "50e9e0e168df9a08046f2c51ee55a26e5f7c8e6db033208e5a22d879958869c4"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs",
+      "sha256": "9982c5ba00e256d33a6d168b62cdf8de42f32273f21adeb2e1b65c4209f8268a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicCatalogDiagnosticsV1.cs",
+      "sha256": "1e43aa62fd3be63b6fb6c5f94b36fdc33ff281acab832bb8b67ee70b0c8584e5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedAdvancementFactCases.cs",
+      "sha256": "1752a5ae3c59eb822171dc2811ac07540f36e08b5792cd0965a0fd08b8d17ca3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSpellCases.cs",
+      "sha256": "760bc41b2280a5beb4b137c1c47ae62c1e1ad40dfb504051bf807c359d4e5f8c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "329a25bc9bf3ebc3f17b1c9f6a48240dcc2d458389a3aa3bddc11301476f335c"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/RuleTime.cs",
+      "sha256": "0a78dc0dfca9412cc97af5f17709f9c9ccc4dca378c36e9644a3f6a0b66dad46"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/RuleQuantity.cs",
+      "sha256": "53638b2d6187197a5fabfb61bce9c84cff3b7882aafcd1151373aca929b80c6b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "4a8ce64df8f8b20467e0af273e20ca8cd2006879affb6f5a968ae0d9d78b969a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampGreens.cs",
+      "sha256": "e2f0b8cff76052d0154d0d69793249c5ed0656273dd8c35d39e700eaaa0fa5d5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "0732327dec5f944bea6741375cde0ac351ba59b8c56578c46b59127e271a55ac"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "75a9b8d2ddf3bbaa2bd291954c121b2b776a074b562c3ab1dbf576961c28fab1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "sha256": "c0043c323f0491a32ba8738629e1b93e56e5ed9cc7c73c67eb16fcc22c1499e9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "3ebf6b855ba1e8dbc4e3f501a47d76dc81a69d189a6df6d574005b2abba9b293"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "da3cc62d412a9b1c3007833321fb85fb4b7b778b99e36b4481f06ed33929f67e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs",
+      "sha256": "b571188ee9246df35765241a92435d285dc7f687fcf5380bf140a3f40f918f70"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "fc26796df4848383360e8cf7d75ea62d624ef83c2bacd9efa21ed171e97dee08"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs",
+      "sha256": "8284e565e0c78a63df21260a3ffc8022b75df21d8b50c2f72c29bbefccd287d7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCloseFactsV1.cs",
+      "sha256": "e7307cc90412328241b860c5f2c87dace5a33aecb15b59ffd542949e6f51c602"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/WaterFilling.cs",
+      "sha256": "7c1ff08061962583323d82f73d00eba0ad07674bf6b56bb8436c7a544b922199"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",
+      "sha256": "fbdde99708fcb03578a0269c76124d1ad4e1976872f3339dbe5e053c973e1096"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "sha256": "c67b165ff87a6ced7c376dbb13f1042bb39cf2592d84329f03507a91231dd71e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "sha256": "4777d807f3b7042888295c916efa2194ae5a145de4cc35de8efaf49bbb0af3d2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "2a792d17af62761c7d264f78e221e4d6447c0daf343a0052b6883adde9d8402b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs",
+      "sha256": "ac519ffb8692760da63d3b62033c19130e6b6a0268972151c08e0712904b10de"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs",
+      "sha256": "f5564fe8b8f43c222e9cb9851450f880019eca0f63b79223092ac0fd25651619"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",
+      "sha256": "f19c67ea5ba599ce5350cb4e51c586a15d112c43f4e58f618ba7cf4cafca95ed"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedShortRest.cs",
+      "sha256": "b7c6b6bf29f664e38d0387763dfee2052bf291ba69c57a1e7672663b31ef4aee"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWoundTreatment.cs",
+      "sha256": "e9f29464d79f7f8e02e87d6d4e1f87140030bf25c0b9d3c51e35e67ea1394755"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs",
+      "sha256": "ca8006336fb4f3f446d46d9d88d37ff5f7ee25cf459f90a653147dfa0f67a068"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs",
+      "sha256": "7663de4bef7b145100eeac16e4f8939ffa3ca43d59d30bf8d00267c5423c544f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs",
+      "sha256": "5440beaf48a21b830df975ce0bc9e1f46dfe900609fb84964f9dda7d055e64fe"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "3708581fc6a134e306ce1cf82e810c65340e32a4f6c22010af5e0f14930cfa21"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sha256": "d7b96edf45b5beaf78daacc91da7d4316b4c48725156501735c1da5c88dab539"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",
+      "sha256": "960080833e7986d898878987d2ab7194bb6c1f162fbb45823611a640a0f01e1b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "7f2ee96d5a2cc1e803208e547cda4c845d95c43824f868c9afacdb9e04137cf5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",
+      "sha256": "2af751953134ba1e078ccdf58cf2aac5425f2a2db280d0d56ecc079b5b7d001b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "24967b7c11d011e37ae40c502a09234e953de6fa2ef79dfad00e6a082b0739e2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationSearch.cs",
+      "sha256": "902f70aa9070d851d0bba6213d7aab40fcb252842108439f5b4321fef8682842"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "sha256": "9410a837caf21f1e50f8ecafec285985a4115446124404dfc1a6751fa69b0537"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConsumeDecay.cs",
+      "sha256": "d3d9349dd50b39bf015c1efff2f1fc0b8c5c99ce6d45ecbec3226b15d26d1561"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConsumeDecayRecord.cs",
+      "sha256": "536587faee6023e0ac30469837c1ef470719fb5007a6d5c923e11442b801f396"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SAFE_DIAGNOSTIC_CONTRACT_PROPOSAL.md",
+      "sha256": "3e7ede2d39ac6b7c7357ad12dd8d4d84844a560cfe3efb8ed24aa3e8c859becf"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate01-sources.json",
+      "sha256": "d2e3b5e6843628855b57311d6a8f552d9821f2eff0824e1a40745d8ae50891bb"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate01-sources.zip",
+      "sha256": "f80632f7be3dade87e054478d41caa1ff92a70b47c16ccbc031b55f87cdbc775"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate01.diff",
+      "sha256": "82fa10fcf4756168a4cbdc5a56370563175e4b78faec5711b3595cd2a96f880a"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02-sources.json",
+      "sha256": "bb1f6f4093307c35e892e26180ba70bde7f4fce891c02d4c0f9bdbf0524fe9d5"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02-sources.zip",
+      "sha256": "9840e888cb9fadd016c2c5309781859568bc95ae09ce2ca76599874a0668389a"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02.diff",
+      "sha256": "7452ea00c9f671130cc846b2ee83d45819e2378b55214060e16950d394d623fb"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/GPT_ARITHMETIC_REQUEST.txt",
+      "sha256": "633b2e819113caa262dc2461af373ddfa4eefe49af9bf36d82e4fbb1479c0784"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/GPT_ARITHMETIC_DECISION.txt",
+      "sha256": "425a25d8b8dd22fefb428215284101ce2167e4c6417a26e79052ed497eaf1038"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/GPT_ARITHMETIC_DECISION.json",
+      "sha256": "4ca64c583cd19b93c015bbe11d99af9a3c8a285840bf3a0917581ec89ef1be3f"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/GPT_ARITHMETIC_DECISION.jpg",
+      "sha256": "f850fd3e9792f5af5eac24dd1a50ae97d89f38f7876abd9ee5aa04bf2c218c48"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/observed-exits.json",
+      "sha256": "38716fd12ac3432d5b777d99a029a60646ddb1566453adb1f50cb19b06a88700"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate01/run-20261201T195016879Z-a199ca7d/results.json",
+      "sha256": "280132b75c861a159cfcbef4db0dfc0ae591ef076dd70a074fa2bd09b97e61b6"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02/run-20261201T195147498Z-7b2a3e6c/results.json",
+      "sha256": "640627452c36469a917be38cd49b7f8d16b21c6c90ab4dca9eb6294c77be7270"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02-focused/results.json",
+      "sha256": "bc8a5b93d839325f24be8ed56ff8116dc4c437ebd801d8dc0c4996b72ed98b0f"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/arithmetic-feasibility/candidate02-package/static-20261201T195308703Z-5e30df02/results.json",
+      "sha256": "a1a98dc053ca40d0c3bdf54b85526ba7257089297115067b761cbe1fec5a3d4d"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/INDEPENDENT_REVIEW.json",
+      "sha256": "88bf4fa20f4b657ad1294b5df28623f7d4b8f9449a994f36b4953ac513061d95"
+    }
+  ]
+}

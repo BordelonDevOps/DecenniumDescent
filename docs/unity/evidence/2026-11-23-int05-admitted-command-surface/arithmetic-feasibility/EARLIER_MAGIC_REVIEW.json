@@ -1,0 +1,213 @@
+{
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "reviewKind": "Independent static source, test assertion and terminal evidence inspection; no execution by reviewer",
+  "baseline": "42da8b3ee",
+  "scope": [
+    "Four changed source files in candidate02; three exact CastKnownSpell disclosure mappings and five previously implemented result fields now asserted on existing genuine routes.",
+    "No native predicates, save schema, authority grants or source permissions are changed by this increment.",
+    "Current 633 source inventory hashes were compared with both frozen candidate02 ZIP contents and current working files; zero mismatches."
+  ],
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "MAGIC-DIAGNOSTICS-119",
+      "disposition": "Resolved",
+      "detail": "Original SharedSpellCasting:119 SpellNotKnown is scoped to CastKnownSpell and exact source path/line/token. OwnRepertoireFactAccessV1 independently requires current controlled own actor and selected own repertoire before PrerequisiteRequired; otherwise RequestUnavailable."
+    },
+    {
+      "id": "MAGIC-DIAGNOSTICS-128",
+      "disposition": "Resolved",
+      "detail": "Original SharedSpellCasting:128 SpellFocusUnavailable uses independent own actor plus current public ProjectItems identity. Unknown focus remains protected RequestUnavailable; a known owned wrong focus may disclose EquipmentRequired. No supplied identity grants inventory access."
+    },
+    {
+      "id": "MAGIC-DIAGNOSTICS-133",
+      "disposition": "Resolved",
+      "detail": "Original SharedSpellCasting:133 FocusedSpellBenefitUnavailable discloses EquipmentRequired only with own actor/current public item and an independently evident supplied non-Sanctuary spell or current non-Focused stance. Existing prior Focused-election records are not queried or inferred to justify public disclosure."
+    }
+  ],
+  "sourceChecks": [
+    "Native spell guard order and source-origin coordinates remain unchanged. ActiveStance is a current immutable LastOrDefault selection; the new projector has no resolver, validation, clock, RNG or journal reconstruction call.",
+    "Five-field assertions exercise actual committed Spare HP-before/after and Stable, Purify finite batch amount with original unit, and zero-time milestone timestamp. Existing SubmitStateResultV1 checks actual cause, NotRetained historical interval, exact legacy byte parity across strict before restore, after restore explanation and duplicate retry.",
+    "New genuine spell denial assertions cover unknown spell, unknown focus, current publicly owned wrong focus, and non-Focused Sanctuary election. They check assessment plus actual rejection and byte rollback; unknown focus assessment additionally checks null stage/eligibility/feasibility."
+  ],
+  "evidenceReconciliation": {
+    "candidate02": {
+      "compiledSources": 633,
+      "terminalCases": 1,
+      "case": "int05_genuine_cast_assessment_denials_payment_and_retry",
+      "packageChecks": 18,
+      "packageCurrentHashesChecked": 1307
+    },
+    "candidate01EarlierBuild": {
+      "terminalCases": 3,
+      "cases": [
+        "tac08_genuine_spare_stabilizes_actual_combat_patient",
+        "int05_advancement_facts_predecessor_and_genesis_provenance",
+        "tac08_genuine_purify_finite_water_and_measured_intake"
+      ],
+      "sameBuildFocusedDllsVerified": [
+        {
+          "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01/run-20261201T193503035Z-552211fa/Decennium.Foundation.Core.dll",
+          "sha256": "4658cc1a075972bd5d792c290f4b872ee264fab894c109815b12bf7bc9db18ac"
+        },
+        {
+          "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01/run-20261201T193503035Z-552211fa/Decennium.Foundation.HeadlessTests.dll",
+          "sha256": "b253cc6b0b2d3b7b669b9a16412e3245f68bd9236c65465b05d0dbe1c92360b9"
+        },
+        {
+          "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01/run-20261201T193503035Z-552211fa/Decennium.Foundation.LabModel.dll",
+          "sha256": "7d16d1d2daa3460f7dd5d1bb0621b7662e246452c1bb79261d911215643be1a9"
+        },
+        {
+          "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01/run-20261201T193503035Z-552211fa/Decennium.Foundation.Persistence.dll",
+          "sha256": "6a1f8240c482db4533f83904f48557dbcb15a3ceffb7db68d6cb34c6d6185ae9"
+        }
+      ]
+    },
+    "candidate01To02": "Exactly two of 633 sources changed: ConnectedMagicCatalogDiagnosticsV1.cs and AdmittedSpellCases.cs. 631 sources remained identical. Candidate01 passes are explicitly earlier-build evidence; no raw DLL identity or final single-build qualification is claimed.",
+    "observedToolExits": "Retained observed-exits.json records a35701,7c3599,e0905f exit0. Terminal static package report was inspected independently; this review does not invent an absent observed package tool-exit row."
+  },
+  "limitations": [
+    "Bounded increment review, not final INT-05 acceptance, all-profile/axis qualification or production authority.",
+    "No new executed null-observation, wrong-operation or already-used-Focused-election privacy controls are claimed. Protected fallback semantics were inspected statically; broader qualification remains separate.",
+    "Existing genuine scenario inputs and source mechanics are preserved; no reopened TAC-10 qualification or invented witness.",
+    "Arithmetic-impossibility work is a separate pending increment and is outside this reviewed source freeze."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicCatalogDiagnosticsV1.cs",
+      "sha256": "1e43aa62fd3be63b6fb6c5f94b36fdc33ff281acab832bb8b67ee70b0c8584e5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedAdvancementFactCases.cs",
+      "sha256": "1752a5ae3c59eb822171dc2811ac07540f36e08b5792cd0965a0fd08b8d17ca3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSpellCases.cs",
+      "sha256": "760bc41b2280a5beb4b137c1c47ae62c1e1ad40dfb504051bf807c359d4e5f8c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "329a25bc9bf3ebc3f17b1c9f6a48240dcc2d458389a3aa3bddc11301476f335c"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "28099ce5acb92d2731ccc68c5cff57e4b27c4e864ba6e1c0d677fa2e4e366830"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs",
+      "sha256": "9cab0d18f953c522ce5111cf3b2ae6157bfcde16cac212e5721f3e0095495bb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactsV1.cs",
+      "sha256": "a451e819286c363426d17f493fb76b1426b5358e6acc484db7ccbacf5d4aa445"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkResourceResultsV1.cs",
+      "sha256": "43bf992767cd7f77aad50088386717128eec0a4f37284ad249ae32bb9ff8ba6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs",
+      "sha256": "690e5f98b7b084978d284d53acc30aae3df79cb2f0f06aea8142fa13c4c5e633"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "f43706bab34d241110a49d141bacdb93465e7262e78227b2f20f2184d045ae96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs",
+      "sha256": "ca8006336fb4f3f446d46d9d88d37ff5f7ee25cf459f90a653147dfa0f67a068"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "7e08d0a885a00c2b2b53c71e1b9f0cc59ea11ad8aa1a47bff2024a590c1c4db7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs",
+      "sha256": "11df71fbaa303badd6ab9c07fb8fb061cb3ed34d67792745e20280baa6130046"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SAFE_DIAGNOSTIC_CONTRACT_PROPOSAL.md",
+      "sha256": "3e7ede2d39ac6b7c7357ad12dd8d4d84844a560cfe3efb8ed24aa3e8c859becf"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01-sources.json",
+      "sha256": "db269c05c34afa0dc901a2f09189d315d46f2c307691a9617c6658863ca8feab"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01-sources.zip",
+      "sha256": "88e57433aaf7585a0b0c75ba428a1c3a54b9f9d803f46ec78d190f45cb8740ec"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01.diff",
+      "sha256": "bc58610a119ffa6335beef1a5c573492779b857909692b473ce7a91e833bc490"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate02-sources.json",
+      "sha256": "05c003ee859a04a3695b1c47c5b08d590042444748bd41609e94037bafc8ba3f"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate02-sources.zip",
+      "sha256": "a63c81a80726818ed1e2f0dd4c9bf39b84efafe8d0331d6cabf21ea0dc775211"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate02.diff",
+      "sha256": "606c1096b87614288d4eae8306b5721b1593f27280b734bcdf942d0ecf17a2a3"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/observed-exits.json",
+      "sha256": "a1002b7e66137480479f9faba6dc6cd4394b42f953a41d9b8dad945cea2c35f1"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01/run-20261201T193503035Z-552211fa/results.json",
+      "sha256": "f0cea05fa7b53b0e4dedbd4b557657d2c61f342fe616542be46b4f57562c5155"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate01-focused/results.json",
+      "sha256": "12f164bb2c9d25525ef439ce4107bea7d2e262dd9d8ca47ce5beb8fa5be0dff5"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate02/run-20261201T194017663Z-dafe5e78/results.json",
+      "sha256": "63599a6d4673ae1438f055d8a2ed6decab193827da9905d22467c7c8b8efbc04"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/magic-result-witnesses/candidate02-package/static-20261201T194320255Z-51dcd9a8/results.json",
+      "sha256": "9069c9f2907611d0712c5896f8bd12de8aa829d0ec667f390b11f1beb6791a88"
+    }
+  ]
+}

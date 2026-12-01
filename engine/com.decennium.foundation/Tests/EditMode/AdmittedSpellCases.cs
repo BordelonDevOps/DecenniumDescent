@@ -24,6 +24,19 @@ namespace Decennium.Foundation.Tests
                     var actual=sim.Execute(CastingAuthority(),command);
                     Require(actual.Outcome==Outcome.Rejected && actual.Code==expected && bytes.SequenceEqual(Bytes(sim)),
                         "A pure casting denial disagreed with execution or changed state: "+expected);
+                    if(expected=="SpellNotKnown"||expected=="SpellFocusUnavailable"||expected=="FocusedSpellBenefitUnavailable") {
+                        bool protectedFocus=expected=="SpellFocusUnavailable"&&!session.View(ExpeditionSeat.Player).Items.Any(x=>x.Id==focus);
+                        var expectedPublic=protectedFocus?ExpeditionConstraintCodeV1.RequestUnavailable
+                            :expected=="SpellNotKnown"?ExpeditionConstraintCodeV1.PrerequisiteRequired:ExpeditionConstraintCodeV1.EquipmentRequired;
+                        var publicRead=session.AssessCommandV1(ExpeditionSeat.Player,command,before.Revision);
+                        var result=session.SubmitCommandV1(ExpeditionSeat.Player,command);
+                        Require(!publicRead.Admissible&&publicRead.Diagnostic?.Code==expectedPublic
+                            &&result.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&result.Diagnostic?.Code==expectedPublic
+                            &&bytes.SequenceEqual(Bytes(sim)),"Public spell denial lost exact authorized origin or rejection rollback: "+expected);
+                        Require(protectedFocus?publicRead.Diagnostic.Stage==null&&publicRead.InitialEligibility==null&&publicRead.CommitFeasibility==null
+                            :publicRead.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility&&publicRead.InitialEligibility==false,
+                            "Spell denial fabricated a projection defect or disclosed protected progression.");
+                    }
                     denials.Add(new { expected, read.Constraint.SourcePath, read.Constraint.SourceLine });
                 }
                 Deny("SpellNotKnown","detect-magic",SpellCastingProfile.FocusId);
@@ -31,6 +44,9 @@ namespace Decennium.Foundation.Tests
                 Deny("SpellClassLevelDenied",BishopProfile.Dispel);
                 Deny("SpellSourceAdmissionUnsupported","light");
                 Deny("SpellFocusUnavailable","arcane-ward","focus.missing",true);
+                var knownWrongFocus=session.View(ExpeditionSeat.Player).Items.First(x=>x.Id!=SpellCastingProfile.FocusId
+                    &&before.PortableEquipment.Any(y=>y.Id==x.Id)).Id;
+                Deny("SpellFocusUnavailable","arcane-ward",knownWrongFocus,true);
                 Deny("UnexpectedSpellFocusSelection","guidance",SpellCastingProfile.FocusId,true);
                 Deny("SpellWillingTargetSelectionRequired","guidance");
                 Deny("FocusedSpellBenefitUnavailable","sanctuary",SpellCastingProfile.FocusId,true,true);

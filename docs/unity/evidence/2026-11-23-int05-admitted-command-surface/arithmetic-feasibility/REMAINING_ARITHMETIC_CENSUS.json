@@ -1,0 +1,85 @@
+[
+  {
+    "families": "Water fill start/resume",
+    "source": "WaterFilling.cs:77\u201399",
+    "expression": "now + (60 - Progress)",
+    "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+    "ordering": "Start reserves stock before Book; Resume books before replacing job. A current-public progress observation does not automatically grant all source/capacity operands."
+  },
+  {
+    "families": "Formula research start/ordinary resume",
+    "source": "SharedFormulaResearch.cs:174\u2013178,307\u2013326",
+    "expression": "now + Work.Remaining before clipping to ResearchWindowEnd",
+    "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+    "ordering": "Research start and ordinary resume book before append/update. Copy reserves supplies first but is outside admitted host scope; AwaitingCheck is a different RNG branch."
+  },
+  {
+    "families": "Manufacturing start/ordinary resume",
+    "source": "SharedManufacturing.cs:294\u2013297,515\u2013539",
+    "expression": "now + Work.Remaining before window clipping",
+    "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+    "ordering": "Start reserves components before booking. Ordinary resume books before update; AwaitingCheck/quality continuation cannot inherit a pre-mutation phase."
+  },
+  {
+    "families": "Mining start/ordinary resume",
+    "source": "SharedMining.cs:757\u2013771,1227\u20131246",
+    "expression": "now + (Duration - WorkDone)",
+    "classification": "RESOLVER_SCHEDULE_SITE_NOT_NEWLY_QUALIFIED",
+    "ordering": "Book arithmetic precedes its Reserve, but Start may already append tool-use evidence. Ordinary resume differs from AwaitingCheck."
+  },
+  {
+    "families": "Ordinary portable/container/equipment, inventory and vessel handling",
+    "source": "SharedPortableEquipment.cs:142\u2013154; OrdinaryInventory.cs:116\u2013127; VesselHandling.cs:83\u201398",
+    "expression": "now + 1; HandleInventory also total stock - amount",
+    "classification": "IMMEDIATE_ARITHMETIC_SITES_NOT_NEWLY_QUALIFIED",
+    "ordering": "One-second endpoint precedes booking; HandleInventory remainder follows actual interaction payment or Reserve/AdvanceTo. Only Portion is covered by the new pre-mutation remainder proof."
+  },
+  {
+    "families": "Interact supply cache open/pick",
+    "source": "SharedSupplyCache.cs:237,247\u2013249",
+    "expression": "now + 1 or now + 6",
+    "classification": "IMMEDIATE_ARITHMETIC_SITES_NOT_NEWLY_QUALIFIED",
+    "ordering": "Ordinary pick endpoint precedes Action/Reserve. Ordinary open has an existing guard-time endpoint check as well."
+  },
+  {
+    "families": "Interact trap set/resume/retrieval",
+    "source": "SharedFishingTrap.cs:623\u2013627,649\u2013652,789\u2013803,816\u2013820",
+    "expression": "now + 300; now + 3300; now + (300 - accumulated work)",
+    "classification": "IMMEDIATE_ARITHMETIC_SITES_NOT_NEWLY_QUALIFIED",
+    "ordering": "Set +3300 follows mutations although +300 booking precedes them; resume/retrieval endpoints precede their reserves. Independent current view operands remain required."
+  },
+  {
+    "families": "BeginShortRest / BeginMutationShortRest",
+    "source": "SharedShortRest.cs:72\u2013104",
+    "expression": "StartedAt + ShortRestBerth.DurationSeconds",
+    "classification": "LAZY_GUARD_UNCONDITIONAL_BOOKING_SITE_NOT_NEWLY_QUALIFIED",
+    "ordering": "Guard computes endpoint only inside matching WorkerIntervals.Any; unconditional rest.DueAt occurs in booking before reserve. Empty matching intervals can skip guard arithmetic."
+  },
+  {
+    "families": "StartWoundTreatment",
+    "source": "SharedWoundTreatment.cs:93\u2013133",
+    "expression": "StartedAt + WoundTreatmentStation.DurationSeconds",
+    "classification": "LAZY_GUARD_UNCONDITIONAL_BOOKING_SITE_NOT_NEWLY_QUALIFIED",
+    "ordering": "Analogous lazy overlap guard; unconditional job.DueAt evaluated by booking. No permission to infer hidden patient or supply facts."
+  },
+  {
+    "families": "CastKnownSpell persistent effects / UseConsecrate",
+    "source": "SharedSpellCasting.cs:239\u2013255; SharedConsecration.cs:160\u2013176",
+    "expression": "spell +60/+600 or epoch start; Consecrate +18 or epoch deadline",
+    "classification": "BRANCH_SPECIFIC_EFFECT_DEADLINE_SITES_NOT_NEWLY_QUALIFIED",
+    "ordering": "Spell expiry occurs after Action/RP/activity/concentration mutation; Consecrate deadline precedes payment. Cannot apply Intake stage wholesale."
+  },
+  {
+    "families": "Appraisal/Sale/Bill/NextCharterPlan/Meal/LongRest/Preservation/ordinary Hide-Search",
+    "source": "SharedHavenAppraisal.cs:215\u2013225; SharedHavenSale.cs:359\u2013370; SharedExpeditionBill.cs:207\u2013218; SharedNextCharterPlan.cs:221\u2013234; SharedHavenMeal.cs:206\u2013209; SharedClericLongRest.cs:68; SharedHarvestPreservationTreatment.cs:426; SharedExplorationSearch.cs:85\u201386",
+    "expression": "current endpoint, work remainder or selected interval deadline",
+    "classification": "ARITHMETIC_ALREADY_REACHED_BY_EXISTING_PURE_GUARD",
+    "ordering": "These are not blanket uninspected resolver-only gaps. Exact overflow representation and source-permitted operands require bounded review before adding a marker."
+  },
+  {
+    "families": "Subsequent work settlement, AwaitingCheck, Frightened post-save timing, world-edge movement, ConsumeDecay active grant",
+    "source": "SharedFrightened.cs:115\u2013121; SharedConsumeDecay.cs:56\u201369; Runtime/Core/ConsumeDecayRecord.cs:15,56\u201369",
+    "classification": "CONDITIONAL_OR_LATER_LIFECYCLE_NOT_AUTOMATIC_IMMEDIATE_PROOF",
+    "ordering": "Do not predict a future outcome, replay settlement, or assign an inherited NativeEligibility stage merely because a later formula is deterministic."
+  }
+]

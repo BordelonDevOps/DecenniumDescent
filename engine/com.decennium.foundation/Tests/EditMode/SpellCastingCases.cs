@@ -883,7 +883,13 @@ namespace Decennium.Foundation.Tests
                 byte[] bytes=codec.Encode(dying);
                 Require(CastingSimulation(session).QueryCommand(CastingAuthority(),cast).Admissible
                     &&bytes.SequenceEqual(codec.Encode(ShortRestCapture(session))),"Spare preflight must neither heal nor roll the Stable deadline.");
-                CommitVialRoute(session,cast);AssertInstantCastFactsV1(session,cast);var after=ShortRestCapture(session);var stable=after.Lives.Single(x=>x.ActorId==hero);
+                var actualResult=SubmitStateResultV1(session,ExpeditionSeat.Player,cast,directory,
+                    "cast.spare.hp-before","cast.spare.hp-after","cast.spare.stable-after");
+                AssertInstantCastFactsV1(session,cast);var after=ShortRestCapture(session);var stable=after.Lives.Single(x=>x.ActorId==hero);
+                Require(ResultFactV1(actualResult,"cast.spare.hp-before").Value.Integer==0
+                    &&ResultFactV1(actualResult,"cast.spare.hp-after").Value.Integer==0
+                    &&ResultFactV1(actualResult,"cast.spare.stable-after").Value.Boolean==true,
+                    "Actual Spare result must disclose zero HP on both sides and its new Stable outcome.");
                 var draw=DiceStream.Draw(dying.RandomState,4);var record=after.SpellCasts.Single();
                 Require(stable.Stable&&!stable.Dead&&stable.Hp==0&&stable.DeathSuccesses==0&&stable.DeathFailures==0
                     &&stable.StableUntil==dying.RuleClock.AddSeconds((draw.Value+1)*3600L)
@@ -905,7 +911,12 @@ namespace Decennium.Foundation.Tests
                     AssertPureUtility(campaign,command);
                     var query=CastingSimulation(campaign).QueryCommand(CastingAuthority(),command);
                     Require(query.Admissible,"The actual finite flask must be perceived and in range: "+query.Code);
-                    CommitVialRoute(campaign,command);AssertInstantCastFactsV1(campaign,command);purified=ShortRestCapture(campaign);
+                    var actualResult=SubmitStateResultV1(campaign,ExpeditionSeat.Player,command,directory,"cast.purify.batch-amount");
+                    AssertInstantCastFactsV1(campaign,command);purified=ShortRestCapture(campaign);
+                    var actualAmount=ResultFactV1(actualResult,"cast.purify.batch-amount").Value;
+                    Require(actualAmount.Quantity==new RuleQuantity(1)
+                        &&actualAmount.UnitId==beforeCast.Work.Lots.Single(x=>x.Id==command.Target).UnitId,
+                        "Actual Purify result must retain the finite one-unit batch with its original dimension.");
                     Require(!purified.ConsumableContamination.Single().Present&&purified.ResonancePools.Single().Current==1
                         &&purified.RandomState==beforeCast.RandomState&&purified.RuleClock==beforeCast.RuleClock
                         &&purified.Work.Lots.Single(x=>x.Id==SpellCastingProfile.ContaminatedWaterId).Amount==new RuleQuantity(1)

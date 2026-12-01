@@ -23,7 +23,7 @@ namespace Decennium.Foundation
 
     // A proved necessary condition for commitment, not a captured native rejection.
     // This marker contains no payload, exception text, or invented native guard identity.
-    internal enum NativeCommitImpossibilityV1 { SelectedReceiptGrammar }
+    internal enum NativeCommitImpossibilityV1 { SelectedReceiptGrammar, IntakeScheduleArithmetic, PortionRemainderArithmetic, ClockEndpointArithmetic }
 
     public enum NativeAssessmentStatusV1
     {
@@ -55,6 +55,14 @@ namespace Decennium.Foundation
                 initialEligibility:true,commitFeasibility:false,
                 commitImpossibility:NativeCommitImpossibilityV1.SelectedReceiptGrammar);
 
+        internal static NativeCommandAssessmentV1 ArithmeticImpossibleAtV1(long revision,NativeCommitImpossibilityV1 proof)
+        {
+            if(proof!=NativeCommitImpossibilityV1.IntakeScheduleArithmetic&&proof!=NativeCommitImpossibilityV1.PortionRemainderArithmetic
+                &&proof!=NativeCommitImpossibilityV1.ClockEndpointArithmetic)throw new ArgumentOutOfRangeException(nameof(proof));
+            return new NativeCommandAssessmentV1(NativeAssessmentStatusV1.Unavailable,revision,
+                initialEligibility:true,commitFeasibility:false,commitImpossibility:proof);
+        }
+
         public NativeCommandAssessmentV1(long revision, bool initialEligibility, bool? commitFeasibility,
             NativeCommandConstraintV1 constraint = null,
             NativeAssessmentEnforcementStageV1? enforcementStage = null)
@@ -80,7 +88,9 @@ namespace Decennium.Foundation
             MatchingReceiptRevision = matchingReceiptRevision; InitialEligibility = initialEligibility;
             CommitFeasibility = commitFeasibility;
             CommitImpossibilityV1=commitImpossibility;
-            NativeEnforcementStage = commitImpossibility.HasValue ? NativeAssessmentEnforcementStageV1.CommitValidation
+            NativeEnforcementStage = commitImpossibility.HasValue
+                ?(commitImpossibility==NativeCommitImpossibilityV1.SelectedReceiptGrammar
+                    ?NativeAssessmentEnforcementStageV1.CommitValidation:NativeAssessmentEnforcementStageV1.NativeEligibility)
                 : constraint == null ? null : enforcementStage
                 ?? (status == NativeAssessmentStatusV1.Rejected ? NativeAssessmentEnforcementStageV1.CorePreflight
                     : NativeAssessmentEnforcementStageV1.NativeEligibility);

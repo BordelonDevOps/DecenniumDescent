@@ -79,7 +79,10 @@ namespace Decennium.Foundation.Laboratory
             Snapshot current, Command command, PlanningPassage? passage = null)
         {
             var initial=AssessEligibilityFactsV1(context,current,command,passage);
-            if(!initial.Admissible||initial.InitialEligibility!=true||current.Consecration==null)return initial;
+            if(!initial.Admissible||initial.InitialEligibility!=true)return initial;
+            var arithmetic=ImmediateArithmeticImpossibilityV1(current,command);
+            if(arithmetic.HasValue)return NativeCommandAssessmentV1.ArithmeticImpossibleAtV1(current.Revision,arithmetic.Value);
+            if(current.Consecration==null)return initial;
             // Consecration validation unconditionally decodes every committed receipt.
             // A successful candidate cannot remove its selected envelope. Check only
             // immutable grammar, never a candidate, resolver, RNG or historical replay.
@@ -91,6 +94,34 @@ namespace Decennium.Foundation.Laboratory
                 return NativeCommandAssessmentV1.ReceiptGrammarImpossibleAtV1(current.Revision);
             }
             return initial;
+        }
+
+        // Required arithmetic after shared guards and before candidate mutation. Each
+        // reduction is in native order; this is not a forecast PolicyFailure or new rule.
+        private static NativeCommitImpossibilityV1? ImmediateArithmeticImpossibilityV1(Snapshot s,Command c)
+        {
+            NativeCommitImpossibilityV1 proof;
+            switch(c.Kind) {
+                case CommandKind.AdvanceClock:proof=NativeCommitImpossibilityV1.ClockEndpointArithmetic;break;
+                case CommandKind.StartIntake:proof=NativeCommitImpossibilityV1.IntakeScheduleArithmetic;break;
+                case CommandKind.PortionInventory:proof=NativeCommitImpossibilityV1.PortionRemainderArithmetic;break;
+                default:return null;
+            }
+            try {
+                if(c.Kind==CommandKind.AdvanceClock) {
+                    // TestOnlySharedWorldPolicy: endpoint before AdvanceTo.
+                    _=CampGreens.Add(s.RuleClock,new RuleTime(c.X,c.Y));
+                } else if(c.Kind==CommandKind.StartIntake) {
+                    // OrdinaryInventory.StartIntake: duration reduction, then end reduction.
+                    var item=s.InventoryLots.Single(x=>x.LotId==c.Target);
+                    var duration=OrdinaryInventory.Duration(c.Inventory.Amount,OrdinaryInventory.SecondsPerUnit(item.Nutrition));
+                    _=CampGreens.Add(s.RuleClock,duration);
+                } else {
+                    // OrdinaryInventory.Descendant: remainder before WorkLedger creation.
+                    _=s.Work.Lots.Single(x=>x.Id==c.Target).Amount-c.Inventory.Amount;
+                }
+            } catch(OverflowException) {return proof;}
+            return null;
         }
 
         private NativeCommandAssessmentV1 AssessEligibilityFactsV1(NativeReadContextV1 context,

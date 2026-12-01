@@ -17,6 +17,22 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        private static bool DiscloseAssessedImpossibilityV1(Snapshot s,Authority observation,Command c,
+            NativeCommitImpossibilityV1 proof,bool sessionOperator=false)
+        {
+            if(proof==NativeCommitImpossibilityV1.SelectedReceiptGrammar)return true;
+            if(proof==NativeCommitImpossibilityV1.ClockEndpointArithmetic)return sessionOperator&&c.Kind==CommandKind.AdvanceClock;
+            // Portion needs total stock, not only publicly available stock. Its protected
+            // cause/progress is withheld; do not infer rights from a hidden reservation count.
+            if(proof!=NativeCommitImpossibilityV1.IntakeScheduleArithmetic||c.Kind!=CommandKind.StartIntake
+                ||!OwnPhysicalActorV1(s,observation,c.Actor)||!PublicQuantityAmountWitnessV1(s,observation,c.Target))return false;
+            var item=s.InventoryLots.SingleOrDefault(x=>x.LotId==c.Target);
+            var lot=s.Work.Lots.SingleOrDefault(x=>x.Id==c.Target);
+            // Same unit and selected food/water rate rights as the quantity catalog.
+            return OwnedPhysicalLotUnitV1(s,observation,item,lot)
+                &&(item.Nutrition==NutritionKind.FoodPounds||item.Nutrition==NutritionKind.WaterPints);
+        }
+
         private bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
         {
@@ -268,9 +284,13 @@ namespace Decennium.Foundation.Laboratory
                         ExpeditionConstraintCodeV1.VerificationUnavailable,ExpeditionDiagnosticStageV1.Verification);
                 if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                     ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
-                if(native.CommitImpossibilityV1==NativeCommitImpossibilityV1.SelectedReceiptGrammar)
-                    return Respond(ExpeditionAssessmentDispositionV1.Unavailable,ExpeditionConstraintCodeV1.InvalidRequest,
-                        ExpeditionDiagnosticStageV1.CommitValidation,eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
+                if(native.CommitImpossibilityV1.HasValue) {
+                    bool disclose=DiscloseAssessedImpossibilityV1(observed,null,command,native.CommitImpossibilityV1.Value,true);
+                    return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
+                        disclose?ExpeditionConstraintCodeV1.InvalidRequest:ExpeditionConstraintCodeV1.RequestUnavailable,
+                        disclose?PublicAssessmentStageV1(native.NativeEnforcementStage):null,
+                        eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
+                }
                 if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code))return ProjectionFailure();
                 // Only exact registered request/authority/identity origins below have
                 // an operator disclosure predicate independent of character observation.
@@ -331,9 +351,13 @@ namespace Decennium.Foundation.Laboratory
                             ExpeditionConstraintCodeV1.VerificationUnavailable,ExpeditionDiagnosticStageV1.Verification);
                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
-                    if(native.CommitImpossibilityV1==NativeCommitImpossibilityV1.SelectedReceiptGrammar)
-                        return Respond(ExpeditionAssessmentDispositionV1.Unavailable,ExpeditionConstraintCodeV1.InvalidRequest,
-                            ExpeditionDiagnosticStageV1.CommitValidation,eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
+                    if(native.CommitImpossibilityV1.HasValue) {
+                        bool disclose=DiscloseAssessedImpossibilityV1(observed,null,command,native.CommitImpossibilityV1.Value);
+                        return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
+                            disclose?ExpeditionConstraintCodeV1.InvalidRequest:ExpeditionConstraintCodeV1.RequestUnavailable,
+                            disclose?PublicAssessmentStageV1(native.NativeEnforcementStage):null,
+                            eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
+                    }
                     if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code)) {
                         if(!RegisteredDefenderCatalogConstraintV1(command.Kind,native.Constraint))return ProjectionFailure();
                         code=ExpeditionConstraintCodeV1.RequestUnavailable;
@@ -438,9 +462,13 @@ namespace Decennium.Foundation.Laboratory
                             eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
-                    if(native.CommitImpossibilityV1==NativeCommitImpossibilityV1.SelectedReceiptGrammar)
-                        return Respond(ExpeditionAssessmentDispositionV1.Unavailable,ExpeditionConstraintCodeV1.InvalidRequest,
-                            ExpeditionDiagnosticStageV1.CommitValidation,eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
+                    if(native.CommitImpossibilityV1.HasValue) {
+                        bool disclose=DiscloseAssessedImpossibilityV1(current,observationGrant,command,native.CommitImpossibilityV1.Value);
+                        return Respond(ExpeditionAssessmentDispositionV1.Unavailable,
+                            disclose?ExpeditionConstraintCodeV1.InvalidRequest:ExpeditionConstraintCodeV1.RequestUnavailable,
+                            disclose?PublicAssessmentStageV1(native.NativeEnforcementStage):null,
+                            eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
+                    }
                     if(!TryProjectAssessmentConstraintV1(current,grant,observationGrant,command,native.Constraint,out var code))return ProjectionFailure();
                     var stage=code==ExpeditionConstraintCodeV1.RequestUnavailable
                         ?(ExpeditionDiagnosticStageV1?)null:PublicAssessmentStageV1(native.NativeEnforcementStage);

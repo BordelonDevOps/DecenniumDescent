@@ -14,6 +14,24 @@ namespace Decennium.Foundation.Laboratory
                 &&origin.SourceLine==line&&origin.NativeCode==token;
             bool progression=c.Kind==CommandKind.AwardCharacterMilestone||c.Kind==CommandKind.AdvanceCharacterLevel;
             bool own=OwnPhysicalActorV1(s,observation,c.Actor);
+            // Accepted vocabulary mappings294/237/238. Permission precedes subject lookup.
+            if(c.Kind==CommandKind.CastKnownSpell&&Bound("SharedSpellCasting",119,"SpellNotKnown")) {
+                if(OwnRepertoireFactAccessV1(s,observation,c.Actor))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+                return true;
+            }
+            if(c.Kind==CommandKind.CastKnownSpell&&Bound("SharedSpellCasting",128,"SpellFocusUnavailable")) {
+                if(own&&c.SpellCast!=null&&PhysicalItemV1(s,observation,c.SpellCast.FocusItemId)!=null)
+                    code=ExpeditionConstraintCodeV1.EquipmentRequired;
+                return true;
+            }
+            if(c.Kind==CommandKind.CastKnownSpell&&Bound("SharedSpellCasting",133,"FocusedSpellBenefitUnavailable")) {
+                // Input and the current owned stance can establish the failure independently.
+                // A prior election's existence is not inferred from this rejection.
+                if(own&&c.SpellCast!=null&&PhysicalItemV1(s,observation,c.SpellCast.FocusItemId)!=null
+                    &&(c.SpellCast.SpellId!="sanctuary"||TestOnlyClubAttackPolicy.ActiveStance(s,c.Actor)?.Kind!=CombatStance.Focused))
+                    code=ExpeditionConstraintCodeV1.EquipmentRequired;
+                return true;
+            }
             bool award=Bound("SharedClericSettlement",61,"MilestoneAlreadyAwarded")||Bound("SharedBishopEntry",55,"MilestoneAlreadyAwarded");
             bool consumed=Bound("SharedClericSettlement",67,"MilestoneAlreadyConsumed")||Bound("SharedBishopEntry",61,"MilestoneAlreadyConsumed");
             if(progression&&(Bound("SharedClericSettlement",58,"MilestoneObjectiveIncomplete")||Bound("SharedBishopEntry",52,"MilestoneObjectiveIncomplete")
