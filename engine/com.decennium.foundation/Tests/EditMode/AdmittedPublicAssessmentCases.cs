@@ -70,6 +70,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedObservationFactCases(cases,directory);
             AddAdmittedPresenceFactCases(cases,directory);
             AddAdmittedContainerFactCases(cases,directory);
+            AddAdmittedInteractionFactCases(cases,directory);
             AddAdmittedDosePreservationFactCases(cases,directory);
             AddAdmittedRestFactCases(cases,directory);
             cases.Add("int05_operator_facts_fractional_retry_privacy_and_restore",()=> {
@@ -884,7 +885,9 @@ namespace Decennium.Foundation.Tests
                         ?new InventoryRequest(default,new SharedFishingTrapFixture().ReceiverIdentity,HandlingKind.Retrieve):null);
                 void Commit(ConnectedExpeditionSession target,Command command) {
                     AssertPublicInteractionReadV1(target,command);
+                    AssertInteractionCurrentV1(target,command);
                     Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed trap operation failed: "+command.Id);
+                    AssertInteractionCurrentV1(target,command);
                 }
                 void Advance(ConnectedExpeditionSession target,string id,int seconds) {
                     var state=CastingSimulation(target).Capture();
@@ -892,6 +895,7 @@ namespace Decennium.Foundation.Tests
                         CommandKind.AdvanceClock,x:seconds,y:1)).Response==ExpeditionResponse.Committed,"Trap time failed: "+id);
                 }
                 Commit(session,Request("public-trap-set",FishingTrapInteraction.Set));
+                var originalSet=CommandHistory.Read(State().Receipts.Single(x=>x.Id=="public-trap-set"));
                 Advance(session,"public-trap-first-labor",120);
                 Commit(session,Request("public-trap-pause",FishingTrapInteraction.Pause));
                 Require(State().FishingTrapAttempts.Single().SetupLabor==new RuleTime(120),"Pause lost paid trap setup.");
@@ -910,6 +914,9 @@ namespace Decennium.Foundation.Tests
                 Advance(session,"public-trap-retrieval-finish",290);Advance(restored,"public-trap-retrieval-finish",290);
                 Require(State().FishingTrapRetrievals.Single().Status==FishingTrapRetrievalStatus.Complete
                     && Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Actual trap retrieval diverged after restore.");
+                AssertTrapExactHistoryV1(session,originalSet,retrieve);AssertTrapExactHistoryV1(restored,originalSet,retrieve);
+                AssertTrapResumeHistoryV1(session,originalSet,"public-trap-resume");
+                AssertTrapResumeHistoryV1(restored,originalSet,"public-trap-resume-retrieval");
                 var before=Bytes(CastingSimulation(session));var retry=session.AssessCommandV1(ExpeditionSeat.Player,retrieve,State().Revision);
                 Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
                     && session.Submit(ExpeditionSeat.Player,retrieve).Response==ExpeditionResponse.Duplicate

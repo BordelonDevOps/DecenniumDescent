@@ -32,7 +32,16 @@ namespace Decennium.Foundation.Tests
                     => Request(CommandKind.Interact, cacheId, (int)operation, actor: actor);
                 void CommitCache(SupplyCacheInteraction operation) {
                     var command=CacheAction(operation);AssertPublicInteractionReadV1(session,command);
+                    AssertInteractionCurrentV1(session,command);
                     Commit(session.Submit(player,command));
+                    AssertInteractionCurrentV1(session,command);
+                    if(operation==SupplyCacheInteraction.PickWithTools)AssertCachePickHistoryV1(session,command);
+                    if(operation==SupplyCacheInteraction.Interrupt) {
+                        var history=ReadInteractionFactsV1(session,command).KnownFacts.Skip(6).ToArray();
+                        Require(history.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotRetained&&x.Value==null&&x.Causes.Count==0)
+                            &&history.Single(x=>x.Key=="physical.cache.attemptStatus").TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentObservation,
+                            "Cache control lost the distinction between unretained subject and current status.");
+                    }
                 }
                 void Advance(int seconds)
                     => Commit(session.SubmitSessionCommand(Request(CommandKind.AdvanceClock, x: seconds, y: 1)));
@@ -77,6 +86,7 @@ namespace Decennium.Foundation.Tests
                 var firstPick = CacheAction(SupplyCacheInteraction.PickWithTools);
                 AssertPublicInteractionReadV1(session,firstPick);
                 Commit(session.Submit(player, firstPick));
+                AssertCachePickHistoryV1(session,firstPick);
                 var booked = session.View(player);
                 Require(booked.Clock == beforePick.RuleClock && booked.Cache.PickAttemptId != ""
                     && booked.Cache.PickDueAt == booked.Clock.AddSeconds(6) && booked.Cache.Locked,
@@ -84,6 +94,7 @@ namespace Decennium.Foundation.Tests
                 Advance(2);
                 CommitCache(SupplyCacheInteraction.Interrupt);
                 session.Save(file);
+                AssertCachePickHistoryV1(session,firstPick);
                 var interrupted = store.Load(file);
                 var attempt = interrupted.SupplyCacheAttempts.Single();
                 var actualWork = interrupted.MiningAttempts.Single();
@@ -114,6 +125,7 @@ namespace Decennium.Foundation.Tests
                 Require(!session.View(player).Cache.Locked && !session.View(player).Cache.Open,
                     "The real tool check must unlock without opening.");
                 CommitCache(SupplyCacheInteraction.Open);
+                AssertCachePickHistoryV1(session,firstPick);
                 var open = session.View(player).Cache;
                 Require(open.Open && open.StockId == ration && open.AvailablePounds == new RuleQuantity(2)
                     && session.Submit(player, Request(CommandKind.PortionInventory, open.StockId,
@@ -132,6 +144,14 @@ namespace Decennium.Foundation.Tests
                     && session.View(player).Cache.AvailablePounds == new RuleQuantity(3, 2)
                     && session.View(player).Items.Any(x => x.Id == child.LotId) && session.View(player).Items.All(x => x.Id != ration),
                     "Partial pickup must preserve root remainder and expose the actual carried child.");
+                var emptied=ConnectedExpeditionSession.Start();emptied.Restore(file);
+                var drain=new Command("cache-facts-drain",hero,emptied.View(player).Revision,CommandKind.HandleInventory,ration,
+                    inventory:new InventoryRequest(new RuleQuantity(3,2)));
+                Require(emptied.Submit(player,drain).Response==ExpeditionResponse.Committed,"Genuine cache remainder pickup failed.");
+                AssertInteractionCurrentV1(emptied,firstPick);
+                Require(OperatorFact(ReadInteractionFactsV1(emptied,firstPick),"physical.cache.availableRations").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                    "Authorized empty open cache lost its nullable-zero convention.");
+                emptied.Save(Path.Combine(directory,"interaction-cache-empty.ddsave"));
                 Commit(session.Submit(player, Request(CommandKind.PortionInventory, child.LotId,
                     inventory: new InventoryRequest(new RuleQuantity(1, 4)))));
 

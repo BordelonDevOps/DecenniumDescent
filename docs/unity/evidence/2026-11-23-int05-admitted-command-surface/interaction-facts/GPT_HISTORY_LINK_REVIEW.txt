@@ -1,0 +1,17 @@
+Visible GPT response; trailing spaces and UI footer omitted. Raw local capture SHA256: 1579fbb0edbd48af5580a6b6f2e59a9b59e35c74994155849ed3c93fdd87a4e1
+
+Concur for retained assessment/explanation history, with the immediate-submission distinction preserved. I inspected the named native boundaries, registry joins and HC acceptance at b1e835c9.
+
+Cache Interrupt and trap Pause/Cancel/PauseRetrieval: the native operations mutate currently selected work without storing a control-revision→job binding. An authenticated command payload does not recover that historical selection. After disclosure checks, the affected job-history fields are NotRetained; current/latest selection or timestamp inference cannot substitute.
+Resume/ResumeRetrieval: the revision-specific interval supplies an exact link when retained, provided its full ID, JobId, WorkerId, requested operation/target and independently authorized origin receipt all match.
+CancelFutureWork can legitimately remove an interval cancelled at its start. Its absence therefore need not indicate projection failure.
+Current fields and canonical origins: independently authorized current views remain available. Pick/Set/Retrieve history uses the exact canonical origin joins. A foreign or otherwise unauthorized origin remains Withheld, not NotRetained.
+
+Two boundaries matter:
+
+This is not a blanket missing-data fallback. A missing required canonical origin/job record or an inconsistent retained binding still needs the applicable technical-failure handling.
+J_ATTEMPT and the terminal joins permit the actual submission’s captured authoritative context to identify its immediate result/resolver. Lack of persisted linkage must not erase that permitted immediate evidence. Later explanation cannot recreate it.
+
+An exactly bound job’s stored terminal time can remain available without an available terminal receipt identity. No invented resolver cause follows.
+
+This was source/contract inspection only; I have not inspected your candidate implementation or executed tests. No new gate or contract expansion.

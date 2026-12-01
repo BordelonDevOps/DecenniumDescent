@@ -1,0 +1,923 @@
+{
+  "schemaVersion": 1,
+  "review": "interaction-facts-review-01",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewer": "/root/audit_management",
+  "reviewedAtUtc": "2026-12-01T01:45:42.621628+00:00",
+  "baseline": "b1e835c9e9f4fdc343d15de597caf10af9db9720",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "kind": "Interact",
+    "variants": {
+      "cache": 11,
+      "trap": 17
+    },
+    "newDefinitions": 28,
+    "newOrderedReferences": 28,
+    "staticOnly": true,
+    "runtimeOrTestEdits": false,
+    "reviewerExecutedTests": false,
+    "reviewerExecutedGameplay": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [
+    {
+      "id": "INTERACTION-STATUS-01",
+      "status": "RESOLVED",
+      "severity": "medium",
+      "discoveredBy": "parent executed cache regression; independently source-reviewed",
+      "initial": "Cache Interrupt returned NotRetained for physical.cache.attemptStatus, but generic DTO prohibited NotRetained on every CurrentObservation field, turning projection into technical failure.",
+      "correction": "Internal key- and temporal-scoped RetainedSubjectRequired permits that exact historical-subject status to remain CurrentObservation/NotRetained with no value or cause. Unrelated physical.cache.open remains rejected and has explicit negative assertion.",
+      "mechanicsChanged": false
+    },
+    {
+      "id": "INTERACTION-BYTES-01",
+      "status": "RESOLVED",
+      "severity": "low",
+      "discoveredBy": "independent static raw-byte comparison",
+      "initial": "Three unchanged old test lines had LF changed to CRLF: AdmittedPublicAssessmentCases baseline887/894 and ConnectedExpeditionCacheCases baseline35.",
+      "correction": "Restored original endings; all three changed existing test files are strict raw-byte insertion-only. No native/test semantic change from restoration."
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "IF01",
+      "topic": "Public variant shape",
+      "source": "ConnectedTacticalFactsV1.cs:1609-1618",
+      "result": "MATCH",
+      "basis": "Exactly11 cache or17 trap fields selected by public command.Target, not snapshot contents; unsupported other targets have no fabricated selected-family fields."
+    },
+    {
+      "id": "IF02",
+      "topic": "All28 metadata bindings",
+      "source": "ConnectedPhysicalFactMetadataV1.cs:97-124",
+      "result": "MATCH",
+      "basis": "Exact ordered registry keys, normalized Scalar types/code families and explanation temporal meanings; prior84 definitions unchanged."
+    },
+    {
+      "id": "IF03",
+      "topic": "Current retained-subject exception",
+      "source": "ExpeditionFactsV1.cs:317-334,382-390",
+      "result": "MATCH",
+      "basis": "Only physical.cache.attemptStatus with CurrentObservation may opt into NotRetained; all unavailable values/causes remain absent; ordinary current fields still reject it."
+    },
+    {
+      "id": "IF04",
+      "topic": "Enum domains and families",
+      "source": "ExpeditionFactsV1.cs:133-162",
+      "result": "MATCH",
+      "basis": "Six native enum factories validate Enum.IsDefined and use exact normalized bare code-family names; no numeric or string domain invention."
+    },
+    {
+      "id": "IF05",
+      "topic": "Cache current permission",
+      "source": "ConnectedInteractionFactsV1.cs:22-28; ConnectedExpeditionSession.cs:602-606",
+      "result": "MATCH",
+      "basis": "Player current Hero control/presence and admitted Pick/Open/Interrupt; actual ReachableCache preserves selected owner, burial, traversal and encounter restrictions before applicability."
+    },
+    {
+      "id": "IF06",
+      "topic": "Cache current source",
+      "source": "ConnectedInteractionFactsV1.cs:40-46; ConnectedExpeditionView.cs:643-651",
+      "result": "MATCH",
+      "basis": "Uses existing ProjectCache current view; active pick ID/due do not masquerade as requested original attempt."
+    },
+    {
+      "id": "IF07",
+      "topic": "Cache stock privacy",
+      "source": "ConnectedInteractionFactsV1.cs:30-37; ConnectedExpeditionSession.cs:644-649",
+      "result": "MATCH",
+      "basis": "Open cache, inventory permission, selected stock/location, Hero custody/ownership and Ground access precede amount/zero; native AvailableAmount and ration UnitId preserved."
+    },
+    {
+      "id": "IF08",
+      "topic": "Cache optional stock",
+      "source": "ConnectedInteractionFactsV1.cs:36-37; ConnectedExpeditionCacheCases.cs:142-149",
+      "result": "MATCH",
+      "basis": "Authorized depleted retained stock maps native nullable-zero view to NotApplicable; unopened/unauthorized stock stays Withheld."
+    },
+    {
+      "id": "IF09",
+      "topic": "Cache original join",
+      "source": "ConnectedInteractionFactsV1.cs:48-57; SharedSupplyCache.cs:236-243",
+      "result": "MATCH",
+      "basis": "Own exact queried receipt supplied by existing dispatcher; canonical inventory.<revision>.cache-attempt matches selected cache, actor and ThievesTools. Missing canonical required row throws technical failure."
+    },
+    {
+      "id": "IF10",
+      "topic": "Cache interrupt history retention",
+      "source": "ConnectedInteractionFactsV1.cs:49-51; SharedSupplyCache.cs:221-223",
+      "result": "MATCH",
+      "basis": "Open has no attempt; historical Interrupt cannot recover former Working selection and returns NotRetained after rights. No latest or timestamp substitution."
+    },
+    {
+      "id": "IF11",
+      "topic": "Cache status and terminal result",
+      "source": "ConnectedInteractionFactsV1.cs:58-62; SharedSupplyCache.cs:89-110",
+      "result": "MATCH",
+      "basis": "Current status comes from exactly requested old attempt; terminal time/actual automatic-failure retain native result only, without invented resolver. No automaticFailure value for working/interrupted attempts."
+    },
+    {
+      "id": "IF12",
+      "topic": "Trap remote rights",
+      "source": "ConnectedInteractionFactsV1.cs:93-101; ConnectedExpeditionView.cs:602-612",
+      "result": "MATCH",
+      "basis": "Selected Companion/Player actor and Companion inventory grant precede fields/applicability. Native Abandon remains unadmitted; Retrieve receiver remains exactly selected."
+    },
+    {
+      "id": "IF13",
+      "topic": "Trap current versus old request",
+      "source": "ConnectedInteractionFactsV1.cs:106-118; ConnectedExpeditionView.cs:365-387",
+      "result": "MATCH",
+      "basis": "Current keys reuse actual latest public view, including restricted setup status, real current retrieval work/status and null sentinels; historical keys bind separately."
+    },
+    {
+      "id": "IF14",
+      "topic": "Trap local privacy",
+      "source": "ConnectedInteractionFactsV1.cs:103-105; ConnectedExpeditionSession.cs:638-642",
+      "result": "MATCH",
+      "basis": "Native current local observation gate controls physicalStatus/checkOutcome/capturedBody/checkResolvedAt before historical absence. No opportunity/candidate/DC/dice exposure."
+    },
+    {
+      "id": "IF15",
+      "topic": "Trap canonical Set",
+      "source": "ConnectedInteractionFactsV1.cs:122-124; SharedFishingTrap.cs:773-790",
+      "result": "MATCH",
+      "basis": "Exact fishing.trap.<receiptRevision>, selected trap and Companion setter. Required missing row throws; later attempt is never substitute."
+    },
+    {
+      "id": "IF16",
+      "topic": "Trap canonical Retrieve",
+      "source": "ConnectedInteractionFactsV1.cs:125-130; SharedFishingTrap.cs:612-618",
+      "result": "MATCH",
+      "basis": "Exact fishing.trap.retrieval.<receiptRevision>, requested destination/selected trap/worker; AttemptId authenticates original set. Required missing retrieval or set faults."
+    },
+    {
+      "id": "IF17",
+      "topic": "Resume exact native interval",
+      "source": "ConnectedInteractionFactsV1.cs:131-148; SharedFishingTrap.cs:638-645,803-809",
+      "result": "MATCH",
+      "basis": "Receipt-revision-specific .work./.setup. interval, exact full ID==JobId+suffix and WorkerId, selected target, and required native job/attempt. No time-based reconstruction."
+    },
+    {
+      "id": "IF18",
+      "topic": "Erased resume interval",
+      "source": "ConnectedInteractionFactsV1.cs:136-137; WorkLedger.cs:183-191",
+      "result": "MATCH",
+      "basis": "Zero-paid interval can be removed by CancelFutureWork. Lack of this optional retained link gives NotRetained, not invented history or technical failure."
+    },
+    {
+      "id": "IF19",
+      "topic": "Pause/Cancel unretained selection",
+      "source": "ConnectedInteractionFactsV1.cs:149; SharedFishingTrap.cs:428-432,793-822",
+      "result": "MATCH",
+      "basis": "Pause/Cancel/PauseRetrieval mutate selected current work without persisting their command-to-job binding. Explained history remains NotRetained per actual GPT source interpretation."
+    },
+    {
+      "id": "IF20",
+      "topic": "Origin identity/receipt rights",
+      "source": "ConnectedInteractionFactsV1.cs:70-86,150-159; CommandHistory.cs:174-176",
+      "result": "MATCH",
+      "basis": "Canonical origin ID parse/re-encode, actual receipt existence, own principal and exact reconstructed operation/actor/target/receiver checked. Missing required origin faults; foreign origin remains Withheld; foreign identity never causes public fact."
+    },
+    {
+      "id": "IF21",
+      "topic": "Original retrieval facts through set",
+      "source": "ConnectedInteractionFactsV1.cs:155-164",
+      "result": "MATCH",
+      "basis": "Linked actual retrieval matches exact original AttemptId, selected trap/worker/receiver; own retrieval cause is independently authenticated. No retrieval yields authorized absence; later different attempt is excluded."
+    },
+    {
+      "id": "IF22",
+      "topic": "Terminal causality",
+      "source": "ConnectedInteractionFactsV1.cs:152-164; PHYSICAL_FACT_REGISTRY_PROPOSAL.json:196-200",
+      "result": "MATCH",
+      "basis": "Stored CheckResolvedAt/CompletedAt may be retained without a terminal receipt; renderer deliberately supplies no guessed terminal causes."
+    },
+    {
+      "id": "IF23",
+      "topic": "Owning condition/read purity",
+      "source": "ConnectedTacticalFactsV1.cs:1655-1668; ConnectedExpeditionSession.cs:638-642",
+      "result": "MATCH",
+      "basis": "Existing session gate plus TryReadCurrentV1 and published ConditionResolutionScope cover reused view/condition selectors; new projection contains no resolver/Reserve/AdvanceTo/validation/replay or snapshot writes."
+    },
+    {
+      "id": "IF24",
+      "topic": "Fresh/conflict and fallback shape",
+      "source": "ConnectedInteractionFactsV1.cs:48,120; ConnectedTacticalFactsV1.cs:1609-1618,1653-1662",
+      "result": "MATCH",
+      "basis": "Authorized fresh history is NotApplicable; conflicting request history Withheld. Stale/malformed fallback preserves requested public variant count; no observation grant means all selected-family fields Withheld."
+    },
+    {
+      "id": "IF25",
+      "topic": "Legacy compatibility",
+      "source": "Working diff against b1e835c9e9f4fdc343d15de597caf10af9db9720",
+      "result": "MATCH",
+      "basis": "Only projection/DTO helpers and test additions changed; native execution/Core/persistence sources unchanged in this increment. No new host operation or authority grant."
+    },
+    {
+      "id": "IF26",
+      "topic": "Genuine repeated history tests",
+      "source": "AdmittedInteractionFactCases.cs:113-146; AdmittedPublicAssessmentCases.cs:885-922",
+      "result": "MATCH",
+      "basis": "Tests use existing StartWithFishingTrap, real Set/Pause/Resume/Cancel/second Set, exact retained resume intervals, actual partial retrieval and save/restore. Test source examined, not executed by reviewer."
+    },
+    {
+      "id": "IF27",
+      "topic": "Existing tests and byte preservation",
+      "source": "AdmittedPublicAssessmentCases.cs; ConnectedExpeditionCacheCases.cs; ConnectedExpeditionSessionCases.cs",
+      "result": "MATCH",
+      "basis": "Three existing tests independently verified strict raw-byte insertion-only after line-ending correction; no prior assertions removed or rewritten."
+    },
+    {
+      "id": "IF28",
+      "topic": "Negative controls are scoped",
+      "source": "AdmittedInteractionFactCases.cs:147-161",
+      "result": "MATCH",
+      "basis": "Unrelated current NotRetained constructor rejection is explicit; narrow inventory grant is an isolated direct projection control; actual seat revocation is separately exercised. No detached control presented as gameplay."
+    }
+  ],
+  "metadata": {
+    "priorDefinitionsUnchanged": 84,
+    "currentPhysicalDefinitions": 112,
+    "newFields": [
+      {
+        "key": "physical.cache.id",
+        "kind": "Identity",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "SupplyCacheRecord.Id",
+        "predicate": "P_CACHE",
+        "receiptJoin": "J_REQUEST",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.locked",
+        "kind": "Boolean",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "SupplyCacheRecord.Locked",
+        "predicate": "P_CACHE",
+        "receiptJoin": "J_REQUEST",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.open",
+        "kind": "Boolean",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "SupplyCacheRecord.Open",
+        "predicate": "P_CACHE",
+        "receiptJoin": "J_REQUEST",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.pickAttemptId",
+        "kind": "Identity",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "SupplyCacheAttemptRecord.Id",
+        "predicate": "P_CACHE",
+        "receiptJoin": "J_CACHE",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.pickDueAt",
+        "kind": "Time",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "Work.WorkerIntervals.Single(JobId==attempt.Id && WorkerId==Hero).End",
+        "predicate": "P_CACHE",
+        "receiptJoin": "J_CACHE",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.availableRations",
+        "kind": "Quantity",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "AvailableCacheRations(state,cache), same null-at-zero as ExpeditionCacheView.AvailablePounds",
+        "predicate": "P_CACHE_STOCK",
+        "receiptJoin": "J_REQUEST",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.attemptMethod",
+        "kind": "Code",
+        "temporal": "OriginalCommit",
+        "cardinality": "Scalar",
+        "codeFamily": "SupplyCacheUnlockMethod",
+        "nativeSource": "SupplyCacheAttemptRecord.Method",
+        "predicate": "N_CACHE_HISTORY",
+        "receiptJoin": "J_CACHE",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.attemptStartedAt",
+        "kind": "Time",
+        "temporal": "OriginalCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "SupplyCacheAttemptRecord.StartedAt",
+        "predicate": "N_CACHE_HISTORY",
+        "receiptJoin": "J_CACHE",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.attemptEndedAt",
+        "kind": "Time",
+        "temporal": "ResolvingCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "SupplyCacheAttemptRecord.EndedAt",
+        "predicate": "N_CACHE_HISTORY",
+        "receiptJoin": "J_CACHE_TERMINAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.attemptStatus",
+        "kind": "Code",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": "SupplyCacheAttemptStatus",
+        "nativeSource": "SupplyCacheAttemptRecord.Status",
+        "predicate": "N_CACHE_HISTORY",
+        "receiptJoin": "J_CACHE",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.cache.automaticFailure",
+        "kind": "Boolean",
+        "temporal": "ResolvingCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "SupplyCacheAttemptRecord.AutomaticFailure",
+        "predicate": "N_CACHE_HISTORY",
+        "receiptJoin": "J_CACHE_TERMINAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.id",
+        "kind": "Identity",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapPhysicalRecord.TrapId",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_REQUEST",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.attemptId",
+        "kind": "Identity",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "ExpeditionFishingTrapView.AttemptId",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_TRAP",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.setupLabor",
+        "kind": "Time",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapAttemptRecord.SetupLabor",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_TRAP",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.deployedAt",
+        "kind": "Time",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapAttemptRecord.SetupCompletedAt",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_TRAP_TERMINAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.checkDueAt",
+        "kind": "Time",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapAttemptRecord.CheckDueAt",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_TRAP",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.setupStatus",
+        "kind": "Code",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": "FishingTrapAttemptStatus",
+        "nativeSource": "ExpeditionFishingTrapView.SetupStatus",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_TRAP",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.retrievalLabor",
+        "kind": "Time",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapRetrievalRecord.WorkDone",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_TRAP_RETRIEVAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.retrievalStatus",
+        "kind": "Code",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": "FishingTrapRetrievalStatus",
+        "nativeSource": "FishingTrapRetrievalRecord.Status",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_TRAP_RETRIEVAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.observedLocally",
+        "kind": "Boolean",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "CanObserveTrap(state,trap.X,trap.Y)",
+        "predicate": "P_TRAP_REMOTE",
+        "receiptJoin": "J_REQUEST",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.physicalStatus",
+        "kind": "Code",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": "FishingTrapPhysicalStatus",
+        "nativeSource": "FishingTrapPhysicalRecord.Status",
+        "predicate": "P_TRAP_LOCAL",
+        "receiptJoin": "J_REQUEST",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.checkOutcome",
+        "kind": "Code",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": "FishingTrapCheckOutcome",
+        "nativeSource": "FishingTrapAttemptRecord.CheckOutcome",
+        "predicate": "P_TRAP_LOCAL",
+        "receiptJoin": "J_TRAP_TERMINAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.capturedBodyId",
+        "kind": "Identity",
+        "temporal": "CurrentObservation",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapAttemptRecord.CapturedCreatureId",
+        "predicate": "P_TRAP_LOCAL",
+        "receiptJoin": "J_TRAP_TERMINAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.retrievalId",
+        "kind": "Identity",
+        "temporal": "OriginalCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapRetrievalRecord.Id",
+        "predicate": "N_TRAP_HISTORY",
+        "receiptJoin": "J_TRAP_RETRIEVAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.retrievalDestinationId",
+        "kind": "Identity",
+        "temporal": "OriginalCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapRetrievalRecord.DestinationId",
+        "predicate": "N_TRAP_HISTORY",
+        "receiptJoin": "J_TRAP_RETRIEVAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.retrievalStartedAt",
+        "kind": "Time",
+        "temporal": "OriginalCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapRetrievalRecord.StartedAt",
+        "predicate": "N_TRAP_HISTORY",
+        "receiptJoin": "J_TRAP_RETRIEVAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.retrievalCompletedAt",
+        "kind": "Time",
+        "temporal": "ResolvingCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapRetrievalRecord.CompletedAt",
+        "predicate": "N_TRAP_HISTORY",
+        "receiptJoin": "J_TRAP_RETRIEVAL_TERMINAL",
+        "definitionMatches": true
+      },
+      {
+        "key": "physical.trap.checkResolvedAt",
+        "kind": "Time",
+        "temporal": "ResolvingCommit",
+        "cardinality": "Scalar",
+        "codeFamily": null,
+        "nativeSource": "FishingTrapAttemptRecord.CheckResolvedAt",
+        "predicate": "N_TRAP_HISTORY_LOCAL",
+        "receiptJoin": "J_TRAP_TERMINAL",
+        "definitionMatches": true
+      }
+    ],
+    "variants": [
+      {
+        "variant": "cache",
+        "keys": [
+          "physical.cache.id",
+          "physical.cache.locked",
+          "physical.cache.open",
+          "physical.cache.pickAttemptId",
+          "physical.cache.pickDueAt",
+          "physical.cache.availableRations",
+          "physical.cache.attemptMethod",
+          "physical.cache.attemptStartedAt",
+          "physical.cache.attemptEndedAt",
+          "physical.cache.attemptStatus",
+          "physical.cache.automaticFailure"
+        ],
+        "orderedReferences": 11,
+        "exactRegistryOrder": true
+      },
+      {
+        "variant": "trap",
+        "keys": [
+          "physical.trap.id",
+          "physical.trap.attemptId",
+          "physical.trap.setupLabor",
+          "physical.trap.deployedAt",
+          "physical.trap.checkDueAt",
+          "physical.trap.setupStatus",
+          "physical.trap.retrievalLabor",
+          "physical.trap.retrievalStatus",
+          "physical.trap.observedLocally",
+          "physical.trap.physicalStatus",
+          "physical.trap.checkOutcome",
+          "physical.trap.capturedBodyId",
+          "physical.trap.retrievalId",
+          "physical.trap.retrievalDestinationId",
+          "physical.trap.retrievalStartedAt",
+          "physical.trap.retrievalCompletedAt",
+          "physical.trap.checkResolvedAt"
+        ],
+        "orderedReferences": 17,
+        "exactRegistryOrder": true
+      }
+    ],
+    "currentNotRetainedExceptionOnly": "physical.cache.attemptStatus"
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionFactsV1.cs",
+      "sha256": "d03b4f130a2c6ff4c94c03832c7f593b8fed52bfc1cd49379c61ae90816e467e",
+      "bytes": 14941
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "sha256": "b1e78cc5b54ffe6718b5718e61056705c9015ca01122bcc60b6f5dd00a2838cb",
+      "bytes": 33972
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "a5cc17c7fe0c779ad5b58be8ee677d82a53491581866d8961d534caf6875ad84",
+      "bytes": 126260
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "c056525d77f425e9a9dce59fc321ecdaf4fdb0f51020847becae0d8dbf46fe47",
+      "bytes": 31307
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionFactCases.cs",
+      "sha256": "e0ad0ee3e6abb3e493182da07594df1cd73f2275f0cf442498812f5acabc81f7",
+      "bytes": 15343
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "8159f895f2b3e5e4b2a4db796dd6a2fead8365e59373f9d8c8311cb45451e9fa",
+      "bytes": 130980
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+      "sha256": "462fb5fbba8646e7703213f3e6db178051ca1bcd9a8472e17092be099a584efa",
+      "bytes": 15009
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionSessionCases.cs",
+      "sha256": "2a46cd6ed07ed235d2c3eb941847bcb121a6510791e678a91be9a7ef36b5f8eb",
+      "bytes": 43077
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionFactsV1.cs.meta",
+      "sha256": "47593e2a2b0640bac76b96dce9beb4b2e0dbb5054037a11d46989371ef13ee93",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionFactCases.cs.meta",
+      "sha256": "698ed6dd85563e3d5c3256d0cd4f41122c04866a7c60427ede51a7dcc71503c4",
+      "bytes": 60
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39",
+      "bytes": 16268
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs",
+      "sha256": "97364439612a951207e1e003a6fbc0f3c5581e829b013426104350129f669b19",
+      "bytes": 23355
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",
+      "sha256": "8c5f4835292836fe85074d5ebc27b50994988f8dbf81efce71e9769206d4e8e4",
+      "bytes": 75046
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be",
+      "bytes": 13596
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDosePreservationFactsV1.cs",
+      "sha256": "87a0dd37b63095c044f70366b2fe563cc03697f14bae1a9e18e74c3518726d69",
+      "bytes": 10794
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SupplyCacheRecords.cs",
+      "sha256": "35c119c585d37dda2c47b286bc1e204119f8cd7766d7a23c6dbbe09503830aa2",
+      "bytes": 10736
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FishingTrapRecords.cs",
+      "sha256": "772f71a729ff890bc769b9d4703378d85cec1dd60e913eab854935c27ef98b83",
+      "bytes": 58130
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeReadInspectionV1.cs",
+      "sha256": "6b7893ea7035497bb980c730ca237a6c61362946971e960b0e426096db812058",
+      "bytes": 1717
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "ce5ad3cf1072039e2efa7fdff09dd71935ad00cea646f9e82ef42e864ed0984d",
+      "bytes": 116292
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b",
+      "bytes": 634536
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81",
+      "bytes": 10288
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557",
+      "bytes": 9800
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f",
+      "bytes": 41454
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/interaction-facts/GPT_HISTORY_LINK_REVIEW.txt",
+      "sha256": "1579fbb0edbd48af5580a6b6f2e59a9b59e35c74994155849ed3c93fdd87a4e1",
+      "bytes": 2038
+    }
+  ],
+  "byteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "unchangedTextLineEndingsPreserved": true,
+      "strictByteInsertionOnly": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "unchangedTextLineEndingsPreserved": true,
+      "strictByteInsertionOnly": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "unchangedTextLineEndingsPreserved": true,
+      "strictByteInsertionOnly": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "unchangedTextLineEndingsPreserved": true,
+      "strictByteInsertionOnly": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "unchangedTextLineEndingsPreserved": true,
+      "strictByteInsertionOnly": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+      "unchangedTextLineEndingsPreserved": true,
+      "strictByteInsertionOnly": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionSessionCases.cs",
+      "unchangedTextLineEndingsPreserved": true,
+      "strictByteInsertionOnly": true
+    }
+  ],
+  "supersededCandidate": {
+    "archive": {
+      "path": "engine/artifacts/admitted-command-surface/interaction-facts/candidate01-sources.zip",
+      "sha256": "6d91a7faa691073f87c2912c7dd44893a3c578f70f9f115a833b6ad6540c4901",
+      "bytes": 2359030
+    },
+    "sourcePinsFromArchive": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedInteractionFactsV1.cs",
+        "sha256": "d03b4f130a2c6ff4c94c03832c7f593b8fed52bfc1cd49379c61ae90816e467e"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+        "sha256": "8e06fd6c3e2b81e8564602168b2028dcb6eac369db1ba316c21323f7eb70641f"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+        "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "sha256": "a5cc17c7fe0c779ad5b58be8ee677d82a53491581866d8961d534caf6875ad84"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "sha256": "36ddef34dd1ff5cb40d701caf71c9ad6fabd74dda0b00ae73489874f233ac293"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionFactCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/AdmittedInteractionFactCases.cs",
+        "sha256": "65062f37c89e7050368bfa71033b0532fc61622f763605a1b35169936b584de3"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "sha256": "ad44d346b71848774d1187d376863f6bb4d3850aec87e5e8222ff8e955e012b0"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+        "sha256": "bf9f03e85841c77e30a69eeb5e6671244191f40ac824a00867f4ac0507d26e14"
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionSessionCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/ConnectedExpeditionSessionCases.cs",
+        "sha256": "2a46cd6ed07ed235d2c3eb941847bcb121a6510791e678a91be9a7ef36b5f8eb"
+      }
+    ],
+    "observedExits": {
+      "path": "engine/artifacts/admitted-command-surface/interaction-facts/observed-exits.json",
+      "sha256": "376062b6f32657986537bbd6d9bf5af14dbea3a801d551efab54d3974fc626e9",
+      "bytes": 208
+    },
+    "parentReported": "Initial build trap case and package passed. Focused suite failed cache Interrupt projection at attemptStatus; original failure remains retained. Prior passing cases do not transfer to corrected current build."
+  },
+  "executionEvidence": {
+    "owner": "parent /root",
+    "reviewerRanNone": true,
+    "correctedBuildSessionAtReview": 71710,
+    "correctedBuildStatusAtReview": "Parent reports terminal PASS: build71710 cache1, same-DLL focused4, package, all actual exits0; reviewer did not execute.",
+    "namedCases": {
+      "path": "engine/artifacts/admitted-command-surface/interaction-facts/named-cases.json",
+      "sha256": "e4b02bb1c28364076ad26b07df846eb22c41cfe6c7d124aa18d2eae163913a18",
+      "bytes": 265
+    },
+    "byteRestorationReport": {
+      "path": "engine/artifacts/admitted-command-surface/interaction-facts/byte-change-check.json",
+      "sha256": "1ddc7695278f3f240438f2cdd484e8ff7b8c0eff16918f5f309a3332aef3d2fc",
+      "bytes": 1867
+    },
+    "parentReportedDistinctCurrentBuildCases": 5
+  },
+  "limits": [
+    "This review covers retained assessment/explanation projection only; detailed immediate submission/result context and terminal captured resolver joins remain later INT-05 work.",
+    "All current/historical fields remain source-bound TEST_ONLY; no mechanics, save schema, authority, Unity integration or successor module approval.",
+    "No reviewer execution. Missing-canonical-record and foreign-origin branches were source-reviewed but not claimed genuinely executed by this review.",
+    "Historical control selection absent from native retention is not reconstructed by replay, timestamps or latest/current view. Exact erased resume and current/history distinction tests were inspected without execution.",
+    "No full module regression, five-path qualification, performance or final acceptance is established here."
+  ],
+  "finalPinReverification": "All11 source/meta,15 dependency and13 contract pins match disk after parent reports terminal current candidate."
+}

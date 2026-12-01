@@ -1606,6 +1606,17 @@ namespace Decennium.Foundation.Laboratory
             new ExpeditionConditionalObligationV1("dash.native_payment",ExpeditionDiagnosticStageV1.NativeContinuation,
                 ExpeditionObligationConditionV1.NativeUnpaidDash,ExpeditionObligationConsequenceV1.DashRequiresEligibleActionPayment)
         };
+        // Variant shape depends only on the caller-supplied public target, never hidden state.
+        private static string[] RequestedFactKeysV1(Command command)
+            =>command.Kind!=CommandKind.Interact?TacticalFactKeysV1(command.Kind)
+                :command.Target==SupplyCacheFixture.CacheId?CacheInteractionKeysV1
+                :command.Target==SharedFishingTrapFixture.TrapId?TrapInteractionKeysV1:Array.Empty<string>();
+        private static IReadOnlyList<ExpeditionFactV1> UnavailableRequestedFactsV1(Command command,ExpeditionFactAvailabilityV1 availability,
+            bool hasObservationGrant=true,bool hasTargetLifeGrant=true)
+            =>command.Kind==CommandKind.Interact
+                ?Array.AsReadOnly(RequestedFactKeysV1(command).Select(key=>new ExpeditionFactV1(AssessmentFactDefinitionV1(key),
+                    hasObservationGrant?availability:ExpeditionFactAvailabilityV1.Withheld)).ToArray())
+                :UnavailableTacticalFactsV1(command.Kind,availability,hasObservationGrant,hasTargetLifeGrant);
         private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true,bool hasTargetLifeGrant=true)
             =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(AssessmentFactDefinitionV1(key),
                 (kind==CommandKind.UseIntimidatingPresence&&key.StartsWith("presence.target.save.",StringComparison.Ordinal)
@@ -1640,7 +1651,7 @@ namespace Decennium.Foundation.Laboratory
             IReadOnlyList<ExpeditionConditionalObligationV1> obligations=Array.Empty<ExpeditionConditionalObligationV1>();
             var observed=simulation.Capture();
             if(expectedObservationRevision!=observed.Revision||!ValidHostPayloadV1(observed,command))
-                facts=UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.Withheld);
+                facts=UnavailableRequestedFactsV1(command,ExpeditionFactAvailabilityV1.Withheld);
             else {
                 bool projected=simulation.TryReadCurrentV1((Snapshot current,NativeReadContextV1 context,
                     Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
@@ -1670,7 +1681,7 @@ namespace Decennium.Foundation.Laboratory
                     return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,
                         ledgerAllowed,acting,decision,decisionId);
                 },out IReadOnlyList<ExpeditionFactV1> projectedFacts);
-                facts=projected?projectedFacts:UnavailableTacticalFactsV1(command.Kind,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null,OwnsTacticalFactLifeV1(observed,command,observationGrant,commandGrant));
+                facts=projected?projectedFacts:UnavailableRequestedFactsV1(command,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null,OwnsTacticalFactLifeV1(observed,command,observationGrant,commandGrant));
             }
             return new ExpeditionAssessmentV1(result.ObservedRevision,result.Profile,result.Actor,result.Kind,result.Supported,
                 result.Disposition,result.Diagnostic,result.InitialEligibility,result.CommitFeasibility,result.MatchingReceiptRevision,facts,obligations);
@@ -1685,7 +1696,7 @@ namespace Decennium.Foundation.Laboratory
                 ||decision==ExpeditionDecisionKind.Knockout||decision==ExpeditionDecisionKind.Press);
             bool ownsTurn=current.InventoryCombat&&observationGrant!=null
                 &&(ownsResponse||observationGrant.Controls(current.Encounter.CurrentActor));
-            foreach(string key in TacticalFactKeysV1(command.Kind)) {
+            foreach(string key in RequestedFactKeysV1(command)) {
                 var definition=AssessmentFactDefinitionV1(key);
                 ExpeditionFactV1 Absent(ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
                     =>new ExpeditionFactV1(definition,availability);

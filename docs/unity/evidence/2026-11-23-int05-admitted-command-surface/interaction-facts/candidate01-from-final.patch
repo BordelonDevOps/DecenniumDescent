@@ -1,0 +1,51 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs
+@@ -105 +105 @@
+-                { "physical.cache.attemptStatus",new ExpeditionFactDefinitionV1("physical.cache.attemptStatus",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"SupplyCacheAttemptStatus",retainedSubjectRequired:true) },
++                { "physical.cache.attemptStatus",new ExpeditionFactDefinitionV1("physical.cache.attemptStatus",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"SupplyCacheAttemptStatus") },
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -317 +316,0 @@
+-        internal bool RetainedSubjectRequired { get; }
+@@ -321 +320 @@
+-            bool nativeUnit=false,bool availableValueAllowed=true,bool ownedItemQuantity=false,bool retainedSubjectRequired=false)
++            bool nativeUnit=false,bool availableValueAllowed=true,bool ownedItemQuantity=false)
+@@ -331,4 +329,0 @@
+-            // This current status belongs to the exact historical request's attempt, not the current active pick.
+-            if(retainedSubjectRequired&&(key!="physical.cache.attemptStatus"||temporal!=ExpeditionTemporalMeaningV1.CurrentObservation))
+-                throw new ArgumentException("Retained subject metadata requires the registered cache attempt status.");
+-            RetainedSubjectRequired=retainedSubjectRequired;
+@@ -385 +380 @@
+-                ||availability==ExpeditionFactAvailabilityV1.NotRetained&&current&&!definition.RetainedSubjectRequired
++                ||availability==ExpeditionFactAvailabilityV1.NotRetained&&current
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionFactCases.cs
+@@ -148,6 +147,0 @@
+-                var currentDefinition=type.GetMethod("AssessmentFactDefinitionV1",flags).Invoke(null,new object[]{"physical.cache.open"});
+-                bool rejectedCurrent=false;
+-                try { typeof(ExpeditionFactV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single()
+-                    .Invoke(new object[]{currentDefinition,ExpeditionFactAvailabilityV1.NotRetained,null,null,null,null}); }
+-                catch(TargetInvocationException e) when(e.InnerException is ArgumentException) {rejectedCurrent=true;}
+-                Require(rejectedCurrent,"Cache historical-subject exception weakened unrelated current fact validation.");
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -889 +889 @@
+-                    Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed trap operation failed: "+command.Id);
++                    Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed trap operation failed: "+command.Id);
+@@ -897 +897 @@
+-                Commit(session,Request("public-trap-set",FishingTrapInteraction.Set));
++                Commit(session,Request("public-trap-set",FishingTrapInteraction.Set));
+--- a/engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs
+@@ -36 +36 @@
+-                    Commit(session.Submit(player,command));
++                    Commit(session.Submit(player,command));
+@@ -38,7 +38 @@
+-                    if(operation==SupplyCacheInteraction.PickWithTools)AssertCachePickHistoryV1(session,command);
+-                    if(operation==SupplyCacheInteraction.Interrupt) {
+-                        var history=ReadInteractionFactsV1(session,command).KnownFacts.Skip(6).ToArray();
+-                        Require(history.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotRetained&&x.Value==null&&x.Causes.Count==0)
+-                            &&history.Single(x=>x.Key=="physical.cache.attemptStatus").TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentObservation,
+-                            "Cache control lost the distinction between unretained subject and current status.");
+-                    }
++                    if(operation==SupplyCacheInteraction.PickWithTools)AssertCachePickHistoryV1(session,command);

@@ -130,6 +130,36 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(ObservationEvidenceKind),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ObservationEvidenceKind).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfSupplyCacheUnlockMethod(SupplyCacheUnlockMethod value)
+        {
+            if(!Enum.IsDefined(typeof(SupplyCacheUnlockMethod),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(SupplyCacheUnlockMethod),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfSupplyCacheAttemptStatus(SupplyCacheAttemptStatus value)
+        {
+            if(!Enum.IsDefined(typeof(SupplyCacheAttemptStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(SupplyCacheAttemptStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfFishingTrapAttemptStatus(FishingTrapAttemptStatus value)
+        {
+            if(!Enum.IsDefined(typeof(FishingTrapAttemptStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(FishingTrapAttemptStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfFishingTrapRetrievalStatus(FishingTrapRetrievalStatus value)
+        {
+            if(!Enum.IsDefined(typeof(FishingTrapRetrievalStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(FishingTrapRetrievalStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfFishingTrapPhysicalStatus(FishingTrapPhysicalStatus value)
+        {
+            if(!Enum.IsDefined(typeof(FishingTrapPhysicalStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(FishingTrapPhysicalStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfFishingTrapCheckOutcome(FishingTrapCheckOutcome value)
+        {
+            if(!Enum.IsDefined(typeof(FishingTrapCheckOutcome),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(FishingTrapCheckOutcome),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfInventoryAccess(InventoryAccess value)
         {
             if(!Enum.IsDefined(typeof(InventoryAccess),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -284,10 +314,11 @@ namespace Decennium.Foundation.Laboratory
         internal bool NativeUnit { get; }
         internal bool OwnedItemQuantity { get; }
         internal bool AvailableValueAllowed { get; }
+        internal bool RetainedSubjectRequired { get; }
         internal ExpeditionFactDefinitionV1(string key,ExpeditionValueKindV1 kind,ExpeditionTemporalMeaningV1 temporal,
             ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,string codeFamily=null,
             ExpeditionIntegerWidthV1? integerWidth=null,ExpeditionQuantityDimensionV1? quantityDimension=null,
-            bool nativeUnit=false,bool availableValueAllowed=true,bool ownedItemQuantity=false)
+            bool nativeUnit=false,bool availableValueAllowed=true,bool ownedItemQuantity=false,bool retainedSubjectRequired=false)
         {
             if(kind==ExpeditionValueKindV1.Integer
                 ?!integerWidth.HasValue||!Enum.IsDefined(typeof(ExpeditionIntegerWidthV1),integerWidth.Value)
@@ -297,6 +328,10 @@ namespace Decennium.Foundation.Laboratory
                 :quantityDimension.HasValue||nativeUnit)throw new ArgumentException("Quantity needs exactly one registered unit or dimension binding.");
             if(ownedItemQuantity&&(key!="physical.portable.currentQuantity"||kind!=ExpeditionValueKindV1.Quantity||!nativeUnit))
                 throw new ArgumentException("Owned-item alternatives require the registered physical quantity key.");
+            // This current status belongs to the exact historical request's attempt, not the current active pick.
+            if(retainedSubjectRequired&&(key!="physical.cache.attemptStatus"||temporal!=ExpeditionTemporalMeaningV1.CurrentObservation))
+                throw new ArgumentException("Retained subject metadata requires the registered cache attempt status.");
+            RetainedSubjectRequired=retainedSubjectRequired;
             OwnedItemQuantity=ownedItemQuantity;
             Key=key;Kind=kind;TemporalMeaning=temporal;Cardinality=cardinality;CodeFamily=codeFamily;IntegerWidth=integerWidth;
             QuantityDimension=quantityDimension;NativeUnit=nativeUnit;AvailableValueAllowed=availableValueAllowed;
@@ -347,7 +382,7 @@ namespace Decennium.Foundation.Laboratory
                 ||availability==ExpeditionFactAvailabilityV1.ObservedCurrent&&!current
                 ||availability==ExpeditionFactAvailabilityV1.Immediate&&current
                 ||availability==ExpeditionFactAvailabilityV1.Retained&&definition.TemporalMeaning==ExpeditionTemporalMeaningV1.AttemptInterval
-                ||availability==ExpeditionFactAvailabilityV1.NotRetained&&current
+                ||availability==ExpeditionFactAvailabilityV1.NotRetained&&current&&!definition.RetainedSubjectRequired
                 ||causal.Any(x=>x==null))throw new ArgumentException("Invalid fact availability or temporal meaning.");
             if(available&&!definition.AvailableValueAllowed)throw new ArgumentException("This historical field has no available-value binding.");
             if(!available&&(value!=null||list!=null||causal.Length!=0||instance!=null)

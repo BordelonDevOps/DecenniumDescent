@@ -1,5 +1,6 @@
 #if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
 using System;
+using System.Linq;
 using System.Collections.Generic;
 
 namespace Decennium.Foundation.Laboratory
@@ -92,6 +93,34 @@ namespace Decennium.Foundation.Laboratory
                 { "physical.preservation.targetClaimAmount",new ExpeditionFactDefinitionV1("physical.preservation.targetClaimAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
                 { "physical.preservation.supplyClaimAmount",new ExpeditionFactDefinitionV1("physical.preservation.supplyClaimAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
                 { "physical.preservation.supplyConsumed",new ExpeditionFactDefinitionV1("physical.preservation.supplyConsumed",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,nativeUnit:true) },
+                { "physical.cache.id",new ExpeditionFactDefinitionV1("physical.cache.id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.cache.locked",new ExpeditionFactDefinitionV1("physical.cache.locked",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.cache.open",new ExpeditionFactDefinitionV1("physical.cache.open",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.cache.pickAttemptId",new ExpeditionFactDefinitionV1("physical.cache.pickAttemptId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.cache.pickDueAt",new ExpeditionFactDefinitionV1("physical.cache.pickDueAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.cache.availableRations",new ExpeditionFactDefinitionV1("physical.cache.availableRations",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,nativeUnit:true) },
+                { "physical.cache.attemptMethod",new ExpeditionFactDefinitionV1("physical.cache.attemptMethod",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:"SupplyCacheUnlockMethod") },
+                { "physical.cache.attemptStartedAt",new ExpeditionFactDefinitionV1("physical.cache.attemptStartedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.cache.attemptEndedAt",new ExpeditionFactDefinitionV1("physical.cache.attemptEndedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) },
+                { "physical.cache.attemptStatus",new ExpeditionFactDefinitionV1("physical.cache.attemptStatus",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"SupplyCacheAttemptStatus",retainedSubjectRequired:true) },
+                { "physical.cache.automaticFailure",new ExpeditionFactDefinitionV1("physical.cache.automaticFailure",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.ResolvingCommit) },
+                { "physical.trap.id",new ExpeditionFactDefinitionV1("physical.trap.id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.attemptId",new ExpeditionFactDefinitionV1("physical.trap.attemptId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.setupLabor",new ExpeditionFactDefinitionV1("physical.trap.setupLabor",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.deployedAt",new ExpeditionFactDefinitionV1("physical.trap.deployedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.checkDueAt",new ExpeditionFactDefinitionV1("physical.trap.checkDueAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.setupStatus",new ExpeditionFactDefinitionV1("physical.trap.setupStatus",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"FishingTrapAttemptStatus") },
+                { "physical.trap.retrievalLabor",new ExpeditionFactDefinitionV1("physical.trap.retrievalLabor",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.retrievalStatus",new ExpeditionFactDefinitionV1("physical.trap.retrievalStatus",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"FishingTrapRetrievalStatus") },
+                { "physical.trap.observedLocally",new ExpeditionFactDefinitionV1("physical.trap.observedLocally",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.physicalStatus",new ExpeditionFactDefinitionV1("physical.trap.physicalStatus",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"FishingTrapPhysicalStatus") },
+                { "physical.trap.checkOutcome",new ExpeditionFactDefinitionV1("physical.trap.checkOutcome",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"FishingTrapCheckOutcome") },
+                { "physical.trap.capturedBodyId",new ExpeditionFactDefinitionV1("physical.trap.capturedBodyId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.trap.retrievalId",new ExpeditionFactDefinitionV1("physical.trap.retrievalId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.trap.retrievalDestinationId",new ExpeditionFactDefinitionV1("physical.trap.retrievalDestinationId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.trap.retrievalStartedAt",new ExpeditionFactDefinitionV1("physical.trap.retrievalStartedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.trap.retrievalCompletedAt",new ExpeditionFactDefinitionV1("physical.trap.retrievalCompletedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) },
+                { "physical.trap.checkResolvedAt",new ExpeditionFactDefinitionV1("physical.trap.checkResolvedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) },
             };
         private static readonly string[] HandlePortableEquipmentPhysicalKeysV1 = {
             "physical.portable.eventId",
@@ -261,10 +290,44 @@ namespace Decennium.Foundation.Laboratory
             "physical.preservation.supplyClaimAmount",
             "physical.preservation.supplyConsumed",
         };
+        private static readonly string[] CacheInteractionKeysV1 = {
+            "physical.cache.id",
+            "physical.cache.locked",
+            "physical.cache.open",
+            "physical.cache.pickAttemptId",
+            "physical.cache.pickDueAt",
+            "physical.cache.availableRations",
+            "physical.cache.attemptMethod",
+            "physical.cache.attemptStartedAt",
+            "physical.cache.attemptEndedAt",
+            "physical.cache.attemptStatus",
+            "physical.cache.automaticFailure",
+        };
+        private static readonly string[] TrapInteractionKeysV1 = {
+            "physical.trap.id",
+            "physical.trap.attemptId",
+            "physical.trap.setupLabor",
+            "physical.trap.deployedAt",
+            "physical.trap.checkDueAt",
+            "physical.trap.setupStatus",
+            "physical.trap.retrievalLabor",
+            "physical.trap.retrievalStatus",
+            "physical.trap.observedLocally",
+            "physical.trap.physicalStatus",
+            "physical.trap.checkOutcome",
+            "physical.trap.capturedBodyId",
+            "physical.trap.retrievalId",
+            "physical.trap.retrievalDestinationId",
+            "physical.trap.retrievalStartedAt",
+            "physical.trap.retrievalCompletedAt",
+            "physical.trap.checkResolvedAt",
+        };
+        private static readonly string[] InteractPhysicalKeysV1 = CacheInteractionKeysV1.Concat(TrapInteractionKeysV1).ToArray();
         private static bool PhysicalFactsKindV1(CommandKind kind)
-            =>kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem||kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.StartIntake||kind==CommandKind.InterruptIntake||kind==CommandKind.HandleVessel||kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer||kind==CommandKind.UseAlchemyDose||kind==CommandKind.StartHarvestPreservationTreatment;
+            =>kind==CommandKind.Interact||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem||kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.StartIntake||kind==CommandKind.InterruptIntake||kind==CommandKind.HandleVessel||kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer||kind==CommandKind.UseAlchemyDose||kind==CommandKind.StartHarvestPreservationTreatment;
         private static string[] PhysicalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.UseAlchemyDose?UseAlchemyDosePhysicalKeysV1
+            =>kind==CommandKind.Interact?InteractPhysicalKeysV1
+                :kind==CommandKind.UseAlchemyDose?UseAlchemyDosePhysicalKeysV1
                 :kind==CommandKind.StartHarvestPreservationTreatment?StartHarvestPreservationTreatmentPhysicalKeysV1
                 :kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer?ContainerPhysicalKeysV1
                 :kind==CommandKind.HandleVessel?HandleVesselPhysicalKeysV1

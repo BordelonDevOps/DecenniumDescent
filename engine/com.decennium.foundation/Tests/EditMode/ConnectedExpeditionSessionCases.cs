@@ -270,6 +270,7 @@ namespace Decennium.Foundation.Tests
                     && session.Submit(player, start).Response == ExpeditionResponse.Duplicate
                     && session.View(player).Revision == 5, "A fresh remote Resume and exact receipt retry must differ.");
                 session.Save(remote);
+                AssertInteractionCurrentV1(session,start);
                 File.WriteAllBytes(remote, new byte[] { 1, 2, 3 });
                 session.RecoverBackup(remote);
                 Require(session.View(player).FishingTrap.SetupLabor == new RuleTime(1, 2),
