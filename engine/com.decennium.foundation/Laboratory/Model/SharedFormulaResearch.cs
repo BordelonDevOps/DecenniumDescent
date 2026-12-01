@@ -212,6 +212,8 @@ namespace Decennium.Foundation.Laboratory
                     if (status == FormulaWorkStatus.AwaitingCheck) ready.Add(job.Id);
                 } else if (!s.Work.WorkerIntervals.Any(w => w.JobId == job.Id && w.Start <= s.RuleClock && w.End > s.RuleClock)) status = FormulaWorkStatus.Paused;
                 PutFormula(s, ChangeFormula(s, job, status, progress));
+                if(status==FormulaWorkStatus.Success)
+                    NativeExecutionCaptureV1.RecordWork(s,job.WorkerId,NativeExecutionEventKindV1.ResearchResolved,job.Id);
             }
         }
         private void FinishFormulaCheck(Snapshot s, FormulaWorkRecord job)
@@ -227,6 +229,8 @@ namespace Decennium.Foundation.Laboratory
             s.RandomState = roll.NextRandomState;
             var status = FormulaResearchRules.Succeeds(roll.Natural, modifier, SharedResearchFixture.Difficulty(job.RecipeId)) ? FormulaWorkStatus.Success : FormulaWorkStatus.Failure;
             PutFormula(s, ChangeFormula(s, job, status, first: roll.First, second: roll.Second ?? 0, natural: roll.Natural));
+            NativeExecutionCaptureV1.RecordWork(s,job.WorkerId,NativeExecutionEventKindV1.ResearchModifier,job.Id,modifier);
+            NativeExecutionCaptureV1.RecordWork(s,job.WorkerId,NativeExecutionEventKindV1.ResearchResolved,job.Id);
         }
 
         private string ResearchStationIneligibility(Snapshot s,FormulaWorkRecord job)
@@ -307,7 +311,9 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.CancelFormulaWork) {
                 s.Work = s.Work.CancelFutureWork(current.Id, s.RuleClock);
                 if (current.Kind == FormulaWorkKind.Copy && current.Work.Labor == default) s.Work = s.Work.Release(current.Id, current.Id + ".supplies");
-                PutFormula(s, ChangeFormula(s, current, FormulaWorkStatus.Cancelled)); return null;
+                PutFormula(s, ChangeFormula(s, current, FormulaWorkStatus.Cancelled));
+                NativeExecutionCaptureV1.RecordWork(s,current.WorkerId,NativeExecutionEventKindV1.ResearchResolved,current.Id);
+                return null;
             }
             if (c.Kind == CommandKind.ResumeFormulaWork) {
                 if (current.Status == FormulaWorkStatus.AwaitingCheck) { FinishFormulaCheck(s, current); return null; }

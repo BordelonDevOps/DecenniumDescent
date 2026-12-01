@@ -208,6 +208,7 @@ namespace Decennium.Foundation.Laboratory
             }
             state.NextCharterAgreement = new NextCharterAgreementRecord(nextCharterAgreementTerms, plan.Id, plan.Report.Revision,
                 plan.PriorCloseRevision, command.Id, state.Revision + 1, assessment.CurrentObservation);
+            NativeExecutionCaptureV1.RecordWork(state,command.Actor,NativeExecutionEventKindV1.AgreementAccepted,command.Target);
             return null;
         }
     }

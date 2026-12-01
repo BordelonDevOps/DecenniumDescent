@@ -49,6 +49,98 @@ namespace Decennium.Foundation.Tests
 
         private static void AddAdmittedExecutionEvidenceCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_work_execution_fill_cancel_complete_restore",()=> {
+                var live=NewWorkControlExpedition();const string actor=ConnectedExpeditionSession.Companion;
+                var start=new Command("work-event.fill",actor,0,CommandKind.StartWaterFill,TestOnlyFillingPolicy.SupplyId,
+                    inventory:new InventoryRequest(new RuleQuantity(1,2),TestOnlyFillingPolicy.CompanionSkinId));
+                var started=live.SubmitCommandV1(ExpeditionSeat.Player,start);
+                Require(started.Disposition==ExpeditionSubmissionDispositionV1.Committed
+                    &&ResultFactV1(started,"fill.resolution.cause_id").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                    "A started fill fabricated terminal causation.");
+                string save=Path.Combine(directory,"work-event-fill-start.ddsave");live.Save(save);
+                var restored=NewWorkControlExpedition();restored.Restore(save);
+                var cancel=new Command("work-event.fill-cancel",actor,1,CommandKind.CancelWaterFill,"inventory.1.fill");
+                var result=live.SubmitCommandV1(ExpeditionSeat.Player,cancel);
+                var fact=ResultFactV1(result,"fill.resolution.cause_id");
+                Require(result.Disposition==ExpeditionSubmissionDispositionV1.Committed&&fact.Availability==ExpeditionFactAvailabilityV1.Immediate
+                    &&fact.Value.Identity==cancel.Id&&fact.Causes.Single().Revision==2,"Actual cancellation cause was not bound to its command.");
+                Require(live.ExplainResultV1(ExpeditionSeat.Player,cancel,2).Facts.Single(x=>x.Key==fact.Key).Availability==ExpeditionFactAvailabilityV1.NotRetained,
+                    "History fabricated unretained cancellation identity.");
+                Require(live.SubmitCommandV1(ExpeditionSeat.Player,cancel).Facts.All(x=>x.Availability!=ExpeditionFactAvailabilityV1.Immediate),
+                    "Fill retry fabricated a second terminal transition.");
+                live.SetSeatEnabled(ExpeditionSeat.Player,false);
+                Require(live.ExplainResultV1(ExpeditionSeat.Player,cancel,2).Facts.Count==0,"Revoked fill receipt leaked a cause.");
+                live.SetSeatEnabled(ExpeditionSeat.Player,true);live.Restore(save);
+                var complete=new Command("work-event.fill-complete",ConnectedExpeditionSession.Hero,1,CommandKind.AdvanceClock,x:60,y:1);
+                foreach(var session in new[]{live,restored}) {
+                    var captured=CaptureRouteV1(session,complete);AssertCapturedCommitV1(captured,complete);
+                    var evidence=ExecutionEvidenceV1(CarrierValueV1<CommandResult>(captured,"NativeResult"));
+                    var terminal=ExecutionEventsV1(evidence).Single(x=>ExecutionValueV1<object>(x,"Kind").ToString()=="FillResolved");
+                    Require(ExecutionValueV1<string>(terminal,"Actor")==actor&&ExecutionValueV1<string>(terminal,"SubjectId")=="inventory.1.fill"
+                        &&ExecutionValueV1<string>(terminal,"CauseId")==complete.Id,"Clock completion lost its real worker/job/resolver.");
+                    Require(CastingSimulation(session).Capture().WaterFills.Single().Status==WaterFillStatus.Complete,"Fill never completed.");
+                }
+                Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(restored))),"Fill execution evidence changed restored gameplay.");
+                live.Save(Path.Combine(directory,"work-event-fill-complete.ddsave"));
+            });
+            cases.Add("int05_work_execution_connected_checks_agreement_and_cancel",()=> {
+                var live=NewWorkControlExpedition();var legacy=NewWorkControlExpedition();
+                var counts=new Dictionary<string,int>();int agreements=0,cancellations=0;
+                foreach(var command in QualityWalkthrough()) {
+                    if(command.Kind==CommandKind.AdvanceClock||command.Kind==CommandKind.EndFixedEncounter) {
+                        var captured=CaptureRouteV1(live,command);AssertCapturedCommitV1(captured,command);
+                        var evidence=ExecutionEvidenceV1(CarrierValueV1<CommandResult>(captured,"NativeResult"));
+                        Require(evidence!=null&&ExecutionValueV1<bool>(evidence,"Complete"),"Connected clock lost its actual event carrier.");
+                        var after=CarrierValueV1<Snapshot>(captured,"After");
+                        foreach(var item in ExecutionEventsV1(evidence)) {
+                            string kind=ExecutionValueV1<object>(item,"Kind").ToString();
+                            if(kind!="ResearchModifier"&&kind!="ManufacturingModifier"&&kind!="ResearchResolved"&&kind!="MiningResolved")continue;
+                            counts[kind]=counts.TryGetValue(kind,out int n)?n+1:1;
+                            string actor=ExecutionValueV1<string>(item,"Actor"),subject=ExecutionValueV1<string>(item,"SubjectId");
+                            Require(actor==ConnectedExpeditionSession.Companion&&ExecutionValueV1<string>(item,"CauseId")==command.Id,
+                                "Actual work check acquired another actor or replay cause.");
+                            if(kind=="ResearchModifier"||kind=="ManufacturingModifier") {
+                                // This genuine route uses ordinary suitable tools, no authored research-station bonus.
+                                Require(!after.Structures.Any(x=>x.ProfileId==TestOnlyResearchStationProfile.StructureProfileId),"Unexpected station premise.");
+                                var facts=CharacterStateFacts.ForActor(after,actor);
+                                long expected=facts.Rules.AbilityModifier(CharacterAbility.Intelligence)+facts.Rules.ProficiencyBonus
+                                    +facts.InjuryPenalty(CharacterAbility.Intelligence,toolCheck:true);
+                                Require(ExecutionValueV1<long>(item,"Integer")==expected,"Actual native check modifier differs from source INT + proficiency + injury.");
+                                Require(kind=="ResearchModifier"?after.FormulaWork.Any(x=>x.Id==subject):after.ManufacturingOrders.Any(x=>x.Id==subject),
+                                    "Check modifier lost exact work identity.");
+                            } else Require(kind=="ResearchResolved"?after.FormulaWork.Single(x=>x.Id==subject).Natural>0
+                                :after.MiningAttempts.Single(x=>x.Id==subject).Natural>0,"Terminal cause was recorded without its actual native check.");
+                        }
+                    } else {
+                        var seat=command.Actor==ConnectedExpeditionSession.FirstOpponent?ExpeditionSeat.FirstOpponent:ExpeditionSeat.Player;
+                        var result=live.SubmitCommandV1(seat,command);
+                        Require(result.Disposition==ExpeditionSubmissionDispositionV1.Committed,"Connected work execution rejected: "+command.Id);
+                        if(command.Kind==CommandKind.AcceptNextCharter) {
+                            agreements++;var fact=ResultFactV1(result,"agreement.departure.executed");
+                            Require(fact.Availability==ExpeditionFactAvailabilityV1.Immediate&&fact.Value.Boolean==false,
+                                "Agreement acceptance falsely departed or failed to expose actual no-departure.");
+                            Require(ExplanationFactV1(live.ExplainResultV1(seat,command,result.AfterObservationRevision),fact.Key).Availability==ExpeditionFactAvailabilityV1.NotRetained,
+                                "History predicted a departure interval.");
+                        }
+                        if(command.Kind==CommandKind.StartFormulaResearch) {
+                            string save=Path.Combine(directory,"work-event-research-start.ddsave");live.Save(save);
+                            var state=CastingSimulation(live).Capture();var job=state.FormulaWork.Single();
+                            var cancel=new Command("work-event.research-cancel",command.Actor,state.Revision,CommandKind.CancelFormulaWork,job.Id);
+                            var cancelled=live.SubmitCommandV1(seat,cancel);var fact=ResultFactV1(cancelled,"research.resolution.cause_id");
+                            Require(cancelled.Disposition==ExpeditionSubmissionDispositionV1.Committed&&fact.Availability==ExpeditionFactAvailabilityV1.Immediate
+                                &&fact.Value.Identity==cancel.Id,"Research cancellation lost its actual resolver identity.");
+                            Require(ResultFactV1(cancelled,"research.check.modifier.immediate").Availability==ExpeditionFactAvailabilityV1.NotApplicable,
+                                "Cancellation fabricated an unperformed check modifier.");
+                            cancellations++;live.Restore(save);
+                        }
+                    }
+                    CommitVialRoute(legacy,command);
+                    Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(legacy))),"Work-event capture changed legacy gameplay: "+command.Id);
+                }
+                Require(agreements==1&&cancellations==1&&new[]{"ResearchModifier","ManufacturingModifier","ResearchResolved","MiningResolved"}
+                    .All(x=>counts.TryGetValue(x,out int n)&&n==1),"Connected route omitted or duplicated a native work check.");
+                live.Save(Path.Combine(directory,"work-event-quality-pending.ddsave"));
+            });
             cases.Add("int05_execution_evidence_candidate_scope_replay_rollback_and_capacity",()=> {
                 foreach(string mode in new[]{"commit","resolver-reject","validation-reject","overflow"}) {
                     var policy=new ExecutionProbePolicyV1();var initial=new TestOnlyPolicy().Initial();

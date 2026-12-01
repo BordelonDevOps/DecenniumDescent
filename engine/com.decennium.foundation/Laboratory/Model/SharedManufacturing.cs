@@ -410,6 +410,7 @@ namespace Decennium.Foundation.Laboratory
             var recipe=ManufacturingRules.Recipe(j.RecipeId);if(recipe==null)throw new InvalidOperationException("ManufacturingRecipeUnavailable");
             var quality=ManufacturingRules.Quality(roll.Natural,modifier,recipe.Difficulty);
             j=ChangeOrder(s,j,ManufacturingStatus.AwaitingChoice,first:roll.First,second:roll.Second??0,natural:roll.Natural,quality:quality);PutOrder(s,j);
+            NativeExecutionCaptureV1.RecordWork(s,j.WorkerId,NativeExecutionEventKindV1.ManufacturingModifier,j.Id,modifier);
             if(quality>=CraftQuality.Exceptional)return;
             if(quality==CraftQuality.Mishap){
                 // Source ordering: actual consumed inputs are lost before the d6 and its consequences.

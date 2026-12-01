@@ -103,6 +103,7 @@ namespace Decennium.Foundation.Laboratory
             if(!job.Pending)throw new ArgumentException("Fill is already terminal.");
             s.Work=s.Work.Release(job.Id,job.ReservationId).CancelFutureWork(job.Id,s.RuleClock);
             Replace(s,Changed(job,WaterFillStatus.Cancelled,job.Progress,s.RuleClock));
+            NativeExecutionCaptureV1.RecordWork(s,job.WorkerId,NativeExecutionEventKindV1.FillResolved,job.Id);
         }
         internal static void CreditWork(Snapshot s,RuleTime elapsed)
         {
@@ -119,6 +120,7 @@ namespace Decennium.Foundation.Laboratory
                 OrdinaryInventory.Descendant(s,job.SourceLotId,child,job.Amount,dest.Id,dest.CustodianId,
                     dest.LocationId==TestOnlyCropPolicy.PlotId?InventoryAccess.Ground:InventoryAccess.Ready);
                 Replace(s,Changed(job,WaterFillStatus.Complete,job.Progress,s.RuleClock,child));
+                NativeExecutionCaptureV1.RecordWork(s,job.WorkerId,NativeExecutionEventKindV1.FillResolved,job.Id);
             }
         }
         public static string Validate(Snapshot s)

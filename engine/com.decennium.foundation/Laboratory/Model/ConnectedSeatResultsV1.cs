@@ -119,7 +119,8 @@ namespace Decennium.Foundation.Laboratory
                     ||fact.Availability==ExpeditionFactAvailabilityV1.NotRetained&&fact.Key.EndsWith(".historical",StringComparison.Ordinal)) {facts.Add(fact);continue;}
                 var definition=AssessmentKindFactDefinitionV1(command.Kind,fact.Key);
                 try {
-                    var immediate=ProjectExecutionResultV1(command,receipt,attempt,explain,definition)
+                    var immediate=ProjectWorkExecutionResultV1(command,receipt,attempt,explain,definition,fact)
+                        ??ProjectExecutionResultV1(command,receipt,attempt,explain,definition)
                         ??ProjectWorkResourceResultV1(current,command,receipt,attempt,explain,definition,fact)
                         ??ProjectImmediateStateFactV1(current,command,observation,grant,receipt,attempt,explain,definition);
                     if(immediate!=null) {facts.Add(immediate);continue;}

@@ -1025,6 +1025,7 @@ namespace Decennium.Foundation.Laboratory
                 roll.Selection==D20Selection.Normal?MiningDiceSelection.Normal:roll.Selection==D20Selection.Advantage?MiningDiceSelection.Advantage:MiningDiceSelection.Disadvantage,
                 roll.First,roll.Second??0,roll.Natural,modifier,d4,damage,d4==0?"":"bludgeoning",wound,injuryRoll,
                 randomBefore,s.RandomState,words,assistantBonus));
+            NativeExecutionCaptureV1.RecordWork(s,prior.WorkerId,NativeExecutionEventKindV1.MiningResolved,prior.Id,causeId:cause?.Id??"");
             if(toolUse!=null)PutMiningToolUse(s,toolUse.WithOutcome(toolQualified,reserveAwarded,dressedAwarded));
             SettleSpellDamage(s,prior.WorkerId,"",cause?.Id,damage,false);
             ReconcileDyingCadences(s);PauseIncompatibleWork(s);

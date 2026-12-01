@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Decennium.Foundation
 {
-    internal enum NativeExecutionEventKindV1 { Action, Reaction, Dash, MovementFeet, PressEntitlement, WorldEdgeCompleted }
+    internal enum NativeExecutionEventKindV1 { Action, Reaction, Dash, MovementFeet, PressEntitlement, WorldEdgeCompleted, ResearchModifier, ManufacturingModifier, ResearchResolved, MiningResolved, FillResolved, AgreementAccepted }
 
     // Transient evidence of actual native operations. Never persisted, never a
     // gameplay ledger, and never an authorization to disclose its actor/value.
@@ -12,8 +12,12 @@ namespace Decennium.Foundation
         internal string Actor { get; }
         internal NativeExecutionEventKindV1 Kind { get; }
         internal RuleQuantity Amount { get; }
-        internal NativeExecutionEventV1(string actor,NativeExecutionEventKindV1 kind,RuleQuantity amount)
-        { Actor=actor;Kind=kind;Amount=amount; }
+        internal string SubjectId { get; }
+        internal string CauseId { get; }
+        internal long Integer { get; }
+        internal NativeExecutionEventV1(string actor,NativeExecutionEventKindV1 kind,RuleQuantity amount,
+            string subjectId=null,long integer=0,string causeId=null)
+        { Actor=actor;Kind=kind;Amount=amount;SubjectId=subjectId;Integer=integer;CauseId=causeId; }
     }
 
     internal sealed class NativeExecutionEvidenceV1
@@ -48,6 +52,17 @@ namespace Decennium.Foundation
         { if(current!=null&&ReferenceEquals(current.candidate,state))current.supported=true; }
         internal static void Record(Snapshot state,string actor,NativeExecutionEventKindV1 kind,RuleQuantity amount)
         {
+            Append(state,actor,kind,amount,null,0,null);
+        }
+        // Work details are captured where the native check/terminal transition happens.
+        // A null cause means the actual executing command; an explicit empty cause
+        // stays empty and cannot be presented as a known resolver identity.
+        internal static void RecordWork(Snapshot state,string actor,NativeExecutionEventKindV1 kind,
+            string subjectId,long integer=0,string causeId=null)
+        { Append(state,actor,kind,default,subjectId,integer,causeId); }
+        private static void Append(Snapshot state,string actor,NativeExecutionEventKindV1 kind,
+            RuleQuantity amount,string subjectId,long integer,string causeId)
+        {
             var capture=current;
             if(capture==null||capture.disposed||!ReferenceEquals(capture.candidate,state))return;
             // Evidence capacity is not a gameplay limit. A failed/incomplete
@@ -55,7 +70,7 @@ namespace Decennium.Foundation
             if(capture.failed)return;
             try {
                 if(capture.events.Count>=8192) {capture.failed=true;return;}
-                capture.events.Add(new NativeExecutionEventV1(actor,kind,amount));
+                capture.events.Add(new NativeExecutionEventV1(actor,kind,amount,subjectId,integer,causeId??capture.command.Id));
             } catch(Exception) {capture.failed=true;}
         }
         internal NativeExecutionEvidenceV1 Freeze()
