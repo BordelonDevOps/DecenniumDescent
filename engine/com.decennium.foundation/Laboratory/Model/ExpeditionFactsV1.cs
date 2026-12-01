@@ -7,6 +7,7 @@ namespace Decennium.Foundation.Laboratory
 {
     public enum ExpeditionValueKindV1 { Boolean, Integer, Quantity, Time, Identity, Code, GridCell }
     public enum ExpeditionCardinalityV1 { Scalar, List }
+    public enum ExpeditionIdentityRoleV1 { PublicSourceRevision, PublicProcedureSha256 }
     public enum ExpeditionIntegerWidthV1 { Int32=32, Int64=64 }
     public enum ExpeditionTemporalMeaningV1
     { OriginalCommit, ResolvingCommit, AttemptInterval, CurrentObservation, CurrentContinuation }
@@ -39,6 +40,39 @@ namespace Decennium.Foundation.Laboratory
         {
             Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
             Time=time; Identity=identity; CodeFamily=family; Code=code; GridCell=cell;
+        }
+        internal static bool ValidPublicSourceIdentityV1(string value,ExpeditionIdentityRoleV1 role)
+            =>value!=null&&value.Length==(role==ExpeditionIdentityRoleV1.PublicSourceRevision?40:64)
+                &&value.All(c=>c>='0'&&c<='9'||c>='a'&&c<='f'||c>='A'&&c<='F');
+        internal static ExpeditionValueV1 OfPublicSourceIdentityV1(string value,ExpeditionIdentityRoleV1 role)
+        {
+            if(!ValidPublicSourceIdentityV1(value,role))throw new ArgumentException("Invalid source-qualified identity.");
+            return OfIdentity(value);
+        }
+        internal static ExpeditionValueV1 OfPublicClassV1(string value)
+        {
+            if(value!="Cleric")throw new ArgumentException("Unknown selected class code.");
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"public-class",code:value);
+        }
+        internal static ExpeditionValueV1 OfPublicSchoolV1(string value)
+        {
+            if(value!="Abjuration"&&value!="Universal"&&value!="Necromancy"&&value!="Divination")throw new ArgumentException("Unknown selected school code.");
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"public-school",code:value);
+        }
+        internal static ExpeditionValueV1 OfSpellAcquisitionOrigin(SpellAcquisitionOrigin value)
+        {
+            if(!Enum.IsDefined(typeof(SpellAcquisitionOrigin),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(SpellAcquisitionOrigin),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfCharacterFeatureGrantOrigin(CharacterFeatureGrantOrigin value)
+        {
+            if(!Enum.IsDefined(typeof(CharacterFeatureGrantOrigin),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(CharacterFeatureGrantOrigin),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfHitPointGainMethod(HitPointGainMethod value)
+        {
+            if(!Enum.IsDefined(typeof(HitPointGainMethod),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(HitPointGainMethod),code:value.ToString());
         }
         internal static ExpeditionValueV1 OfExpeditionCloseMetric(ExpeditionCloseMetric value)
         {
@@ -433,6 +467,7 @@ namespace Decennium.Foundation.Laboratory
         internal string CodeFamily { get; }
         internal ExpeditionIntegerWidthV1? IntegerWidth { get; }
         internal ExpeditionQuantityDimensionV1? QuantityDimension { get; }
+        internal ExpeditionIdentityRoleV1? IdentityRole { get; }
         internal bool NativeUnit { get; }
         internal bool OwnedItemQuantity { get; }
         internal bool AvailableValueAllowed { get; }
@@ -440,7 +475,7 @@ namespace Decennium.Foundation.Laboratory
         internal ExpeditionFactDefinitionV1(string key,ExpeditionValueKindV1 kind,ExpeditionTemporalMeaningV1 temporal,
             ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,string codeFamily=null,
             ExpeditionIntegerWidthV1? integerWidth=null,ExpeditionQuantityDimensionV1? quantityDimension=null,
-            bool nativeUnit=false,bool availableValueAllowed=true,bool ownedItemQuantity=false,bool retainedSubjectRequired=false)
+            bool nativeUnit=false,bool availableValueAllowed=true,bool ownedItemQuantity=false,bool retainedSubjectRequired=false,ExpeditionIdentityRoleV1? identityRole=null)
         {
             if(kind==ExpeditionValueKindV1.Integer
                 ?!integerWidth.HasValue||!Enum.IsDefined(typeof(ExpeditionIntegerWidthV1),integerWidth.Value)
@@ -453,6 +488,8 @@ namespace Decennium.Foundation.Laboratory
             // This current status belongs to the exact historical request's attempt, not the current active pick.
             if(retainedSubjectRequired&&(key!="physical.cache.attemptStatus"||temporal!=ExpeditionTemporalMeaningV1.CurrentObservation))
                 throw new ArgumentException("Retained subject metadata requires the registered cache attempt status.");
+            if(identityRole.HasValue&&(kind!=ExpeditionValueKindV1.Identity||!Enum.IsDefined(typeof(ExpeditionIdentityRoleV1),identityRole.Value)))throw new ArgumentException("Invalid public source identity role.");
+            IdentityRole=identityRole;
             RetainedSubjectRequired=retainedSubjectRequired;
             OwnedItemQuantity=ownedItemQuantity;
             Key=key;Kind=kind;TemporalMeaning=temporal;Cardinality=cardinality;CodeFamily=codeFamily;IntegerWidth=integerWidth;
@@ -460,7 +497,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking, MiningUnit, ManufacturingOutput, CloseMember, CloseCondition, CloseStock, CloseCoverage }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking, MiningUnit, ManufacturingOutput, CloseMember, CloseCondition, CloseStock, CloseCoverage, KnownSpell, AdvancementFeature, AdvancementSpell, AdvancementHitDie }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1
@@ -486,6 +523,7 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionIntegerWidthV1? IntegerWidth { get; }
         public ExpeditionFactAvailabilityV1 Availability { get; }
         public ExpeditionTemporalMeaningV1 TemporalMeaning { get; }
+        public ExpeditionIdentityRoleV1? IdentityRole { get; }
         public ExpeditionFactInstanceV1 Instance { get; }
         public ExpeditionValueV1 Value { get; }
         public IReadOnlyList<ExpeditionValueV1> Values { get; }
@@ -512,6 +550,7 @@ namespace Decennium.Foundation.Laboratory
                     ?value==null||list!=null:value!=null||list==null))throw new ArgumentException("Invalid fact cardinality or unavailable payload.");
             foreach(var scalar in list??(value==null?Array.Empty<ExpeditionValueV1>():new[]{value}))
                 if(scalar==null||scalar.Kind!=definition.Kind
+                    ||definition.IdentityRole.HasValue&&!ExpeditionValueV1.ValidPublicSourceIdentityV1(scalar.Identity,definition.IdentityRole.Value)
                     ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily
                     ||scalar.Kind==ExpeditionValueKindV1.Quantity
                         &&!(definition.OwnedItemQuantity&&scalar.Dimension==ExpeditionQuantityDimensionV1.ItemCount&&scalar.UnitId==null)
@@ -521,7 +560,7 @@ namespace Decennium.Foundation.Laboratory
                         ||scalar.IntegerWidth==ExpeditionIntegerWidthV1.Int32&&(scalar.Integer<int.MinValue||scalar.Integer>int.MaxValue)))
                     throw new ArgumentException("Value does not match the registered scalar kind or code family.");
             Key=definition.Key;ValueKind=definition.Kind;Cardinality=definition.Cardinality;TemporalMeaning=definition.TemporalMeaning;
-            IntegerWidth=definition.IntegerWidth;
+            IntegerWidth=definition.IntegerWidth;IdentityRole=definition.IdentityRole;
             Instance=instance;Availability=availability;Value=value;Values=list==null?null:Array.AsReadOnly(list);Causes=Array.AsReadOnly(causal);
         }
     }

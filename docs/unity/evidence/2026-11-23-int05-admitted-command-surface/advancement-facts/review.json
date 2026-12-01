@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "advancement-facts-review-01",
+  "reviewer": "independent /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "585f14294a330c3e0e003e511589f3434c0f38a6",
+    "contractBaseline": "67f3d201b with HC_ACCEPTANCE and CONTRACT_DECISION_ORDER precedence",
+    "operations": [
+      "AwardCharacterMilestone",
+      "AdvanceCharacterLevel",
+      "AcquireEarnedSpell"
+    ],
+    "definitionCount": 75,
+    "operationReferences": 90,
+    "sharedCurrentGroups": "9 current magic +10 current repertoire +5 current Cleric definitions; current helpers are reusable by later magic routes, but this dispatch batch connects only the three listed operations.",
+    "method": "Static comparison of current working-tree candidate, source-derived contract/source checks, new test-source inspection and exact content hashes.",
+    "notPerformed": [
+      "No compilation, test execution or gameplay by reviewer.",
+      "No runtime/test edits; only this requested review artifact was written.",
+      "No final module/API acceptance, full magic completion or new gameplay/profile/schema authority."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "ADV-FACTS-01",
+      "priorIssue": "Missing required supported Conviction balance was treated as optional absence.",
+      "correction": "ConnectedCurrentMagicFactsV1.cs62-63 checks the exact current-balance field after OwnSettlementFactAccessV1 and throws for ConnectedClericLongRest with null ConvictionBalance. The caller maps this to ProjectionUnavailable. Actual pre-LongRest absence retains NotApplicable.",
+      "regressionSource": "AdmittedAdvancementFactCases.cs112-114 removes the supported balance in a detached projection probe; predecessor case147-150 separately preserves actual unsupported-balance absence.",
+      "status": "STATIC_CORRECTION_VERIFIED; runtime evidence is parent-owned"
+    },
+    {
+      "id": "ADV-FACTS-02",
+      "priorIssue": "Missing required acquired feature/spell records became Withheld, and partial feature history could shrink silently.",
+      "correction": "ConnectedAdvancementFactsV1.cs92-99 verifies the exact selected feature identity/origin set before current-owned-card filtering. Cleric2 includes selected cards plus earned automatic Attunement/Radiance; Bishop3 includes its selected cards. Lines115-121 require exactly one fully bound earned spell. Authorization still precedes the integrity checks.",
+      "regressionSource": "AdmittedAdvancementFactCases.cs88-98 checks denied observation before missing advancement, a missing required feature, and missing earned Dispel. Required Hit Die absence is independently checked at115-117.",
+      "status": "STATIC_CORRECTION_VERIFIED; runtime evidence is parent-owned"
+    },
+    {
+      "id": "ADV-FACTS-03",
+      "priorIssue": "A foreign earlier award principal erased independently owned advancement outcomes.",
+      "correction": "ConnectedAdvancementFactsV1.cs79-85 obtains the earlier receipt as internal source proof and verifies its operation/actor/milestone without publishing its ID. Output causes remain the current exact owned advancement receipt. Award explanation's consumed-revision still independently authorizes the later consume receipt; consumed-now remains separately observable.",
+      "regressionSource": "AdmittedAdvancementFactCases.cs99-111 checks foreign award proof retains owned level outcome without award identity, and foreign consumption keeps the authorized Boolean while withholding the consume revision.",
+      "status": "STATIC_CORRECTION_VERIFIED; foreign-principal probes are detached controls, not supported-save/gameplay producer evidence"
+    }
+  ],
+  "sourceFindings": {
+    "authorization": [
+      "Conflict or mismatched receipt and loss of current own-actor observation return fixed Withheld per key before historical record selection.",
+      "OwnCleric, OwnRepertoire and OwnSettlement access reuse the current Player own-actor boundary plus their selected profile and exact Cleric actor.",
+      "OwnAdvancement selects ClericMilestoneDeclaration.FixedId or BishopProfile.Milestone by the actual target; BishopEntry presence alone does not select Bishop3 or erase the earlier Cleric2 route.",
+      "Feature/repertoire current permission is checked before their acquired-record integrity checks; public instance ordinals are compact after authorization filtering.",
+      "Current field output has ObservedCurrent and no fabricated causal receipt. Fresh denied AcquireEarnedSpell provides current repertoire only and does not become an acquisition producer."
+    ],
+    "currentReadPurity": [
+      "ExpeditionClericView performs current character/pool selections and ValidInitialGrant/ValidEarnedGrant/BishopProfile.ValidGrant predicates; these methods are finite current-ledger queries, not state validators.",
+      "ExpeditionRepertoireView selects owned KnownSpellRecords in ordinal SpellId order and projects existing immutable public source definitions.",
+      "ExpeditionCastingView receives an empty aura input and only its registered scalar fields are used. No ObserveCasting/aura sensing, full ExpeditionOwnActor view, condition reconstruction or implied empty public aura observation is added.",
+      "CharacterRuleFacts and CastingStrainRecord.Limit use current character selection and bounded numeric arithmetic. Missing mandatory casting strain fails rather than synthesizing zero.",
+      "ExpeditionClericSettlementView reads retained/current records only. Genuine optional empty path/concentration/last-spell and pre-LongRest balance retain explicit absence; supported missing balance is corrected.",
+      "The new dispatch executes inside the existing owning read and strict current-condition scope. The changed code calls no resolver, RNG, Reserve, journal Restore/Advance, trial execution or gameplay setter."
+    ],
+    "causalJoins": [
+      "Current matching receipt is exact by principal, id and fingerprint; decoded commands are used internally to verify kind/actor/target and selected choices, never exported as fingerprints or arbitrary payloads.",
+      "Milestone award joins exact actor/milestone/AwardedRevision and a strictly preceding selected Cleric or Bishop objective.",
+      "Advancement joins current exact receipt revision, milestone.ConsumedRevision, earlier actual award receipt, Cleric class/selected level, NewTotalLevel and selected feature array.",
+      "Feature rows bind ActorId, GrantedRevision, MilestoneId, ClassName, ClassLevel and the exact selected origin set; current OwnedCards filtering remains separate.",
+      "Known-spell rows bind selected spell, EarnedClassLevel origin, actor/class/class-level/total-level ordinal, milestone and acquired revision; current repertoire permission remains required.",
+      "Hit Die joins actor/class/NewTotalLevel and reads current Spent separately. There is no invented acquired-revision property or historical initial-Spent backfill.",
+      "Cleric2 path and Conviction pool acquisition bind their own milestone/revision/actor. Bishop3 returns NotApplicable for these acquisition fields rather than claiming reacquisition.",
+      "Cross-principal earlier award proof stays internal; foreign later consumption identity is withheld independently from the current consumed Boolean."
+    ],
+    "valuesAndOrdering": [
+      "All75 metadata definitions match accepted kind, temporal meaning, Scalar/List cardinality, native integer width and public source identity role; 12/68/10 key orders match FACT_REGISTRY_INDEX exactly.",
+      "Public source revision/procedure identifiers remain Identity with fixed40/64 hexadecimal validation and role metadata. Exact text/case is preserved; no new scalar kind or private hash is exported.",
+      "The new class/school/origin/HP-method code constructors use closed source-bound families; no free-form value channel is added.",
+      "Historical HP fields preserve Int64, native levels/gains/pools preserve Int32, acquired revisions preserve Int64 including genuine initial-repertoire zero.",
+      "Feature instances use the registry's ordinal FeatureId order; current repertoire uses existing ordinal SpellId order; the selected-feature List preserves the actual native SelectedFeatureIds ordering.",
+      "Transaction-only award/advance time, historical pre/post RP and initial Hit Die Spent are NotRetained under permitted historical assessment; current values cannot fill them."
+    ],
+    "dispatchAndCompatibility": [
+      "AdvancementFactsKindV1 adds only the three exact admitted kinds. Definition lookup, key lookup and projected-fact dispatch are connected consistently.",
+      "The existing command/authority/observation/receipt boundary remains unchanged by this increment; no new authoritative operation or dispatch is introduced.",
+      "The existing shared actual advancement producers and persistence schemas are untouched. New source/meta files are presentation/read infrastructure.",
+      "The test registration adds the new cases to the existing AdmittedPublicAssessmentCases registration path."
+    ]
+  },
+  "testSourceReview": {
+    "names": [
+      "int05_advancement_facts_two_earned_levels_restore_replay_and_privacy",
+      "int05_advancement_facts_predecessor_and_genesis_provenance"
+    ],
+    "genuineRoute": "Main case runs the existing FundBishop helper twice with NewWorkControlExpedition. Source inspection of FundBishop confirms actual Cleric objective/award/advance, paid Long Rest, positive Rite, paid departure and Bishop award/advance commands. It compares final authoritative bytes, reads the four actual progression commands, checks duplicate no-payment, saves/restores and advances both continuations.",
+    "independentExpectations": "Fixed selected progression gives Cleric2/Bishop3 total levels2/3, base HP gain5, maximum HP8→13→18, d8 hit dice, selected Detect Magic/Dispel acquisitions, and seven owned spells after both earned levels. These match the unchanged source-bound producers rather than inferred hypothetical new rules.",
+    "currentAndHistorical": "Checks separate retained original advancement causes, resolving milestone-consumption causes, current views with no causes, absent historical transaction-only values, Bishop non-reacquisition, public source identity role/length, and legitimate genesis Int64 zero.",
+    "privacyAndIntegrityControls": "Reflection invokes the private projector on detached altered copies for missing advancement/feature/spell/balance/die, narrowed observation rights, foreign receipt principals and spent-current-die controls. These are explicitly classified as mechanical projection tests, not authentic supported saves or public gameplay producers.",
+    "predecessor": "The predecessor route uses NewClericSettlement and actual objective/award/advance commands, preserves unsupported casting/balance disposition and restores the original selected profile.",
+    "limitations": "Reviewer read the tests only. Runtime outcomes, build identity, exits and full required module qualification must come from the parent's retained evidence. These two cases do not complete the remaining seven magic routes, all fields, final five paths or whole-engine acceptance."
+  },
+  "staticMetadataComparison": {
+    "definitions": 75,
+    "routes": [
+      {
+        "kind": "AwardCharacterMilestone",
+        "references": 12,
+        "exactIndexOrderMatch": true
+      },
+      {
+        "kind": "AdvanceCharacterLevel",
+        "references": 68,
+        "exactIndexOrderMatch": true
+      },
+      {
+        "kind": "AcquireEarnedSpell",
+        "references": 10,
+        "exactIndexOrderMatch": true
+      }
+    ],
+    "issues": []
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactMetadataV1.cs",
+      "sha256": "dc65deb0fea18d9d77234977081751256ae3efd2ff0f4500920f9a9e61a0b385"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactMetadataV1.cs.meta",
+      "sha256": "c50198d0e1201bd5edd0e9e36174f448880d4db81d598432c66b81ade6c7f6a1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs",
+      "sha256": "9cab0d18f953c522ce5111cf3b2ae6157bfcde16cac212e5721f3e0095495bb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs.meta",
+      "sha256": "d3b83bb0c047d458d27ad187a817a0ca850e3a79a8c944d33ebab47b339b95d5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactsV1.cs",
+      "sha256": "14aa78890b0a1d931aa8659eb1016c65ccf3103fecee873490b609685369af42"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactsV1.cs.meta",
+      "sha256": "d46a683a3e03225db26175dc671eda8a04943d42049e28ee4618442098cf877e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "dd04a2c1cacace1f75de240edb3cf06b76c8a09d1054fbf0b97efce7ad42f30d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "9f1e5a2660cfd6257ed85c41250b391d78dbe65a1d66fe1a138fefa5f03656c3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "bcfd20ef0b86ebf1e8a0c94b67d58be446130726d039fc52ac3008e958c37a19"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedAdvancementFactCases.cs",
+      "sha256": "a0dd41eceaeb559f61e3dc94075795e4e730aa0cebce86e648d3506f377f7d32"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedAdvancementFactCases.cs.meta",
+      "sha256": "45f69ad5f9a7ca14fd86f2bc179d07b0ef5193f38edf99e58496a5a56d2cb684"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "f76397232480f9f48757e0853a47c46bbb753a7f93eb7d428e78caac16c94ade"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastingView.cs",
+      "sha256": "f985d5124c2492b48c36d8a2f7a894c649ed54807b6d9db575312d3768315dae"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRepertoireView.cs",
+      "sha256": "57f89dc9a7aec4676b43924064b4e1a6b2a70ed037a7401c44f1025aa6cc98bd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CharacterRuleFacts.cs",
+      "sha256": "e7ce21c902fe6aeb1c2101cb0f2c918f9819b8348d0b7d817506eeb65b7b3aa0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PlaytestCharacters.cs",
+      "sha256": "65d3d84483547d09afa4fc9764154416900924ab0e34c5bf21e501cd49892b8c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedClericSettlement.cs",
+      "sha256": "ccdd15c75097e764d22706944c43f8df85dbcf2d40d3aac384e68d76299d39d7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedBishopEntry.cs",
+      "sha256": "19321b81cffa58b0f3797f58e7b66adbf26e228af79c691cc822c1119809a9f0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClericSettlementRecords.cs",
+      "sha256": "67546f29fe012147e5022d5ed34b3481c35b4c7fc03697a1b36cc914fd1f2c2f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/BishopEntryRecords.cs",
+      "sha256": "a486d4d55589d42ca3ca9c76f51433e41fb4fb031684156a0977044ec4a8292e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ResonanceRecords.cs",
+      "sha256": "4e5dbc06481e1298d7b5790455a31a1b10c5acae8c0cc29150d39a6144c26019"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellSourceCatalog.cs",
+      "sha256": "b342fbdbe85f97e48841f88a7574299846cba8f2790afe8003ed9039c9f4f1cd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingRecords.cs",
+      "sha256": "c4d31f841774f6b2ca586c80c863e8728c21d59865348b7912ed9e8613b11a96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellRepertoireRecords.cs",
+      "sha256": "bd7a659ca3a90901fbbf5ac38dbb4b5cbf0b2226d2efce85dcd4ee3074a6521b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CharacterAdvancementRecords.cs",
+      "sha256": "9936bbf7dc6f1391800d020876f0e12f2641276fe1b1d80b55b0ceceb0bdc524"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/BishopEntryCases.cs",
+      "sha256": "00cba638d6ee37d75c9999d0df3ccadacbbeb9b3b98601b5770c504381b63a22"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    }
+  ]
+}
