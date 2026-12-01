@@ -1,0 +1,1006 @@
+{
+  "schemaVersion": 1,
+  "review": "INT-05 mining assessment facts",
+  "reviewer": "independent agent /root/audit_management",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewedAtUtc": "2026-12-01T03:11:04.154607+00:00",
+  "baseline": "e1077df3f605f1091e104b86dac4edd611da6e8f",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "operationKinds": [
+      "StartMining",
+      "PauseMining",
+      "ResumeMining"
+    ],
+    "definitionIds": 66,
+    "uniquePublicKeys": 40,
+    "orderedReferences": 120,
+    "staticOnly": true,
+    "runtimeOrTestEdits": false,
+    "reviewerExecutedTests": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [
+    {
+      "id": "MINING-FRESH-CLAIM-PERMISSION-01",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "issue": "Fresh Start claim scalar applicability preceded inventory-owner permission.",
+      "resolution": "Actual selected-source owner permission is checked before job absence; no inventory permission yields fixed scalar Withheld.",
+      "source": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactsV1.cs:78"
+    },
+    {
+      "id": "MINING-REQUIRED-CLAIM-02",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "issue": "Missing authorized required selected-unit reservation became empty IDs/Withheld scalars instead of a required-record fault.",
+      "resolution": "Exact MiningIds.Reservation(job.Id,index), job/source/amount checks apply only for currently authorized selected source owners; hidden claims retain empty authorized ID projection.",
+      "source": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactsV1.cs:97",
+      "native": "engine/com.decennium.foundation/Runtime/Core/MiningRecords.cs:468"
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "MW-F163",
+      "key": "work.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 12,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F164",
+      "key": "work.started_at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 13,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F165",
+      "key": "work.status.current",
+      "typeRef": "Code.MiningAttemptStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 14,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F166",
+      "key": "work.status.before_attempt",
+      "typeRef": "Code.MiningAttemptStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 15,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F167",
+      "key": "work.status.after_attempt",
+      "typeRef": "Code.MiningAttemptStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 16,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F168",
+      "key": "work.labor.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 17,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F169",
+      "key": "work.labor.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 18,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F170",
+      "key": "work.labor.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 19,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F171",
+      "key": "work.retained.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 20,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F172",
+      "key": "work.retained.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 21,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F173",
+      "key": "work.retained.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 22,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F174",
+      "key": "work.remaining.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 23,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F175",
+      "key": "work.remaining.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 24,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F176",
+      "key": "work.remaining.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 25,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F177",
+      "key": "work.claim.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 26,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F178",
+      "key": "work.claim.amount",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 27,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F179",
+      "key": "work.claim.consumed",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 28,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F180",
+      "key": "work.claim.released",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 29,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F181",
+      "key": "work.claim.remaining",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 30,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F182",
+      "key": "work.claim.status",
+      "typeRef": "Code.ReservationStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 31,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F183",
+      "key": "work.booking.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 32,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F184",
+      "key": "work.booking.start",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 33,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F185",
+      "key": "work.booking.end",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 34,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F186",
+      "key": "work.booking.includes_future",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 35,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F187",
+      "key": "mining.stage.current",
+      "typeRef": "Code.MiningWorkStage",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 36,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F188",
+      "key": "mining.committed_at.current",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 37,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F189",
+      "key": "mining.visible_unit.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 38,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F190",
+      "key": "mining.visible_unit.category.current",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 39,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F191",
+      "key": "mining.visible_unit.status.current",
+      "typeRef": "Code.MiningUnitStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 40,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F192",
+      "key": "mining.visible_unit.received_lot.current",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 41,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F193",
+      "key": "mining.check.degree.current",
+      "typeRef": "Code.MiningCheckDegree",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 42,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F194",
+      "key": "mining.check.first_die.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 43,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F195",
+      "key": "mining.check.second_die.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 44,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F196",
+      "key": "mining.check.natural.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 45,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F197",
+      "key": "mining.check.modifier.current",
+      "typeRef": "Int32",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 46,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F198",
+      "key": "mining.check.resolved_at.current",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 47,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F199",
+      "key": "mining.accident.packet_damage.current",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 48,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F200",
+      "key": "actor.hp.before_attempt",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 49,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F201",
+      "key": "actor.hp.after_attempt",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 50,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F202",
+      "key": "mining.resolution.cause_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 51,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F203",
+      "key": "work.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 52,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F204",
+      "key": "work.started_at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 53,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F205",
+      "key": "work.status.current",
+      "typeRef": "Code.MiningAttemptStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 54,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F206",
+      "key": "work.status.before_attempt",
+      "typeRef": "Code.MiningAttemptStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 55,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F207",
+      "key": "work.status.after_attempt",
+      "typeRef": "Code.MiningAttemptStatus",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 56,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F208",
+      "key": "work.labor.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 57,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F209",
+      "key": "work.labor.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 58,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F210",
+      "key": "work.labor.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 59,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F211",
+      "key": "work.retained.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 60,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F212",
+      "key": "work.retained.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 61,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F213",
+      "key": "work.retained.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 62,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F214",
+      "key": "work.remaining.current",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 63,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F215",
+      "key": "work.remaining.before_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 64,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F216",
+      "key": "work.remaining.after_attempt",
+      "typeRef": "TimeDuration",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "metadataLine": 65,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F217",
+      "key": "work.claim.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 66,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F218",
+      "key": "work.claim.amount",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 67,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F219",
+      "key": "work.claim.consumed",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 68,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F220",
+      "key": "work.claim.released",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 69,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F221",
+      "key": "work.claim.remaining",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 70,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F222",
+      "key": "work.claim.status",
+      "typeRef": "Code.ReservationStatus",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 71,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F223",
+      "key": "work.booking.ids",
+      "typeRef": "IdentityList",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "metadataLine": 72,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F224",
+      "key": "work.booking.start",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 73,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F225",
+      "key": "work.booking.end",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 74,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F226",
+      "key": "work.booking.includes_future",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 75,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F227",
+      "key": "mining.stage.current",
+      "typeRef": "Code.MiningWorkStage",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 76,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F228",
+      "key": "mining.committed_at.current",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "metadataLine": 77,
+      "result": "MATCH"
+    }
+  ],
+  "crossCuttingChecks": [
+    {
+      "topic": "Exact origin and selected categories",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedMiningFactsV1.cs:11-33",
+        "Simulation.cs:697-729",
+        "SharedMining.cs:1113-1122",
+        "SharedMining.cs:1219-1224"
+      ],
+      "detail": "Own canonical mining.extraction revision receipt binds worker/deposit/version/ability/hurried/categories/preferences/assistant. Both request and retained categories are ordinal canonical. Unit expansion is internal exact category membership, not a payload unit/value/damage shortlist; no native eligibility rerun."
+    },
+    {
+      "topic": "Predecessor and current rights",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedMiningFactsV1.cs:55-95",
+        "ConnectedExpeditionView.cs:615-629",
+        "ConnectedExpeditionView.cs:698"
+      ],
+      "detail": "Start preserves P_WORK_HISTORY/P_CLAIM_HISTORY on admitted predecessor profiles; Pause/Resume require selected work-control. M_LOCAL precedes unit/check applicability/count. Own current actor supplies life permission; no operator/foreign grant extension."
+    },
+    {
+      "topic": "Independent local units and cardinality",
+      "result": "MATCH",
+      "detail": "Exact ProjectMiningSite native Units order and accessible categories, independently current before historical lookup. Received-lot nonempty rows use per-field gap-free MiningUnit instances; fixed NotApplicable if no authorized present values. No hidden value/condition/rank/DC, per-hidden placeholders or copied native indices."
+    },
+    {
+      "topic": "Claims, bookings and units",
+      "result": "MATCH",
+      "detail": "Owner-filtered claim IDs ordinal Id; exact ResourceLot.UnitId and reservation quantities/status, no I_VIEW/custody/unit-table gate. Booking Start then Id for actual worker, current endpoints and End>clock; no historical progress reconstructed from future reservations."
+    },
+    {
+      "topic": "Roll and accident semantics",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedMiningFactsV1.cs:132-148",
+        "MiningRecords.cs:174-199",
+        "SharedMining.cs:943-950"
+      ],
+      "detail": "Four resolved states only; actual retained Int32 faces/modifier and Normal SecondDie0 => NotApplicable. CriticalFailure packet DamageApplied is Int64 reduced damage before life application, not HP delta. No DC/RNG/private selection disclosure."
+    },
+    {
+      "topic": "Temporal, causality and purity",
+      "result": "MATCH",
+      "detail": "Original started_at keeps own Start receipt. Current values have no causes; retrospective attempt HP/status/progress/resolution cause remain NotRetained after respective permissions. No timestamp inference, replay, resolver, query, reserve, validation, clock advance or random draw. Existing owning condition scope and empty registered obligations reused."
+    },
+    {
+      "topic": "Test source inspection",
+      "result": "MATCH",
+      "detail": "Real work-control prefix15 exploration/encounter commands then fractional start/pause/resume/removal boundary/completion/retrieval/remote history with replay and restore; predecessor Start and narrowed/foreign/revoked permission checks. Missing job/claim clones are isolated integrity controls, not gameplay saves."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactMetadataV1.cs",
+      "sha256": "b34b56a89607f98d2b188f394e260fa1440029e561ddf192c2262563dc8cd346",
+      "bytes": 14314
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactMetadataV1.cs.meta",
+      "sha256": "86c2cb7467fcdcd1417f5e7862e7526df5511bc164eca58ecb0bef89948d032f",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactsV1.cs",
+      "sha256": "2a1b3bb540fa7ceba5e451ef273d4e1b114a55a4d14d1f922daf068f91a4988b",
+      "bytes": 14471
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactsV1.cs.meta",
+      "sha256": "43a54ea463f8c38bf89b416c9a5720777beae913a6b1e6576007e78733fb4a6a",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "3cb93cfeba5970ec0aa913ebed3efecd90ba8b592d3eda84148d0b643fa4648b",
+      "bytes": 13247
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "690467420c679dde6510eeac615e7bbf7d29c5cee88df70717d2d38425d30a7d",
+      "bytes": 127475
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "da8342a72c6f8c53872b2ffa8a2e117b9fb9069ceeec14e2a954ec9b69182d1e",
+      "bytes": 37101
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedMiningFactCases.cs",
+      "sha256": "bcac9716ef44ae133d41ad1c453ce8f4673a3ba041404384f2a13253a2dff7ae",
+      "bytes": 15278
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedMiningFactCases.cs.meta",
+      "sha256": "31d00c480ea55611d3b9eb8c25aeb35c1c126aadb409253fe7a18de62a57862b",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "7917ed59c2f04672166558cd6d1096dd1f1d2c6518ead69eec9d9eb7a2070ce7",
+      "bytes": 131217
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "sha256": "ec3c3a68b9f1f9e68a9f7d89085826d92294df0840e33baebd8d54aa89feb674",
+      "bytes": 120731
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+      "sha256": "ad12a333d1a36d4ffbab8ab054edde1342fd5cef20151f0b853410f40df40f21",
+      "bytes": 14754
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlViews.cs",
+      "sha256": "dc8c2a8927898ccecca6e1ccdef7ddf1bd24c0acea7a1941d348ff1405cade57",
+      "bytes": 7919
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/MiningRecords.cs",
+      "sha256": "c188872251f0ec336396dffd0e8873e663b21492659ecd5e49264dc37d552a49",
+      "bytes": 92997
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedWorkControlCases.cs",
+      "sha256": "99554780082f148d578743770cf87999f458ded5231757d0d88bc07d45de9203",
+      "bytes": 33145
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "sha256": "afd79597401c6cf5f9ce64fc2a66815b40a8a3efc0bf23a7d4b30b7fb1442baa",
+      "bytes": 66028
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5",
+      "bytes": 487793
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_VALUE_NORMALIZATION.json",
+      "sha256": "71a96ae33f051d454ea991065dc981eb49273766252caa4539631540c1bdcf58",
+      "bytes": 271740
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557",
+      "bytes": 9800
+    }
+  ],
+  "byteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "strictByteInsertionOnly": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "exactAddedMethodBlockAndEnumReversalEqualsBaseline": true
+    }
+  ],
+  "nativeFilesByteIdenticalToBaseline": [
+    "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlViews.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+    "engine/com.decennium.foundation/Runtime/Core/MiningRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+    "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+    "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+  ],
+  "executionEvidence": {
+    "owner": "parent /root",
+    "reviewerExecutedNone": true,
+    "candidate": "candidate02",
+    "build": {
+      "session": 43894,
+      "chunk": "c42393",
+      "parentReported": "PASS1 actual exit0"
+    },
+    "focused": {
+      "chunk": "f20790",
+      "parentReported": "PASS4 actual exit0",
+      "scope": "new predecessor/privacy case, two existing native AwaitingCheck model cases, read guard"
+    },
+    "package": {
+      "chunk": "254477",
+      "parentReported": "PASS actual exit0"
+    },
+    "distinctCurrentBuildCases": 5,
+    "reportPins": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/mining-facts/candidate02/run-20261201T031056707Z-9fa7ea32/results.json",
+        "sha256": "6ca27bde400f835511be849e6bf24ebbeca657495f127fb7acbd98ef1241f55b",
+        "bytes": 103584
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/mining-facts/candidate02/focused/results.json",
+        "sha256": "1df531467e35056b3a0e614e0b90656edae049c5b0d4d074397f82b4732088c2",
+        "bytes": 105091
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/mining-facts/candidate02/static-20261201T031141532Z-947868d4/results.json",
+        "sha256": "437606dc63d54ad194bb199efb8dd9e5d3420ad025af39326277e59f1eac32ea",
+        "bytes": 218544
+      }
+    ],
+    "modelEvidenceLimit": "Existing native AwaitingCheck model checks do not close the genuine host producer gap."
+  },
+  "limits": [
+    "Static source/contract/test inspection only; reviewer ran no tests, compiler or gameplay.",
+    "New tests do not independently demonstrate CriticalFailure accident packet, non-Normal second die, TerminalNoCheck or genuine AwaitingCheck host producer. Native/model predecessor evidence is not silently promoted.",
+    "Inherited genuine AwaitingCheck producer gap remains open; no new fixture, mechanics, source authority or MGT-02 requalification.",
+    "Limited cases/restore checkpoints do not establish five complete module execution paths, detailed actual-result capture, full INT-05 acceptance or Unity readiness."
+  ],
+  "supersededEvidence": {
+    "candidate": "candidate01",
+    "compilerStatus": "FAIL exit1; zero tests",
+    "parentSession": 93885,
+    "parentChunk": "cb6393",
+    "reason": "Test assembly cannot call internal CampGreens.Subtract; Lab runtime compiled.",
+    "correction": "Only test expected remaining expression changed to exact RuleTime.FromFraction(duration*denominator-numerator,denominator). No runtime change.",
+    "sourceArchive": {
+      "path": "engine/artifacts/admitted-command-surface/mining-facts/candidate01-sources.zip",
+      "sha256": "2742ee03e900c22d0dccc308a1da19048e868ce526a54770134f151af8c3d957"
+    },
+    "testBeforeCorrection": {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedMiningFactCases.cs",
+      "sha256": "0c03f3e7ec2e102c26b5f3351cef56e3fa85caf0bdfeec87aca5332fbe76f22f",
+      "bytes": 15230
+    },
+    "exactSingleExpressionReplacementVerified": true,
+    "package": "Parent reported PASS on candidate01; not a candidate02 pass."
+  }
+}

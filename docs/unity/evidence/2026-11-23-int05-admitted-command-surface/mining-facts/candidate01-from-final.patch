@@ -1,0 +1,5 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedMiningFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedMiningFactCases.cs
+@@ -33 +33 @@
+-                &&OperatorFact(read,"work.remaining.current").Value.Time==RuleTime.FromFraction(job.DurationSeconds*job.WorkDone.Denominator-job.WorkDone.Numerator,job.WorkDone.Denominator)
++                &&OperatorFact(read,"work.remaining.current").Value.Time==CampGreens.Subtract(new RuleTime(job.DurationSeconds),job.WorkDone)

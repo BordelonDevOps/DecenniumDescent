@@ -40,6 +40,26 @@ namespace Decennium.Foundation.Laboratory
             Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
             Time=time; Identity=identity; CodeFamily=family; Code=code; GridCell=cell;
         }
+        internal static ExpeditionValueV1 OfMiningAttemptStatus(MiningAttemptStatus value)
+        {
+            if(!Enum.IsDefined(typeof(MiningAttemptStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(MiningAttemptStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfMiningWorkStage(MiningWorkStage value)
+        {
+            if(!Enum.IsDefined(typeof(MiningWorkStage),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(MiningWorkStage),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfMiningUnitStatus(MiningUnitStatus value)
+        {
+            if(!Enum.IsDefined(typeof(MiningUnitStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(MiningUnitStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfMiningCheckDegree(MiningCheckDegree value)
+        {
+            if(!Enum.IsDefined(typeof(MiningCheckDegree),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(MiningCheckDegree),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfWaterFillStatus(WaterFillStatus value)
         {
             if(!Enum.IsDefined(typeof(WaterFillStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -394,7 +414,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking, MiningUnit }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1
