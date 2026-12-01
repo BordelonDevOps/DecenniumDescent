@@ -1,0 +1,509 @@
+{
+  "reviewer": "independent agent /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "candidate": "candidate05",
+  "baseline": "66be2bcf8a3fe52a2aa43f26856cda2928529117",
+  "scope": "Bounded static review of 32 additional INT-05 work/economy/magic actual-transaction keys, the result dispatcher hook, and three focused test sources. No build, tests, gameplay, native resolver execution, source edit, whole-module acceptance or new approval gate. Only this ignored review artifact is written.",
+  "candidateBinding": {
+    "sourceCount": 626,
+    "allInventoryHashesMatchCurrentBytes": true,
+    "qualificationMeaning": "Source identity only; not compilation or execution evidence.",
+    "previousCandidate": "candidate04",
+    "onlyChangedSource": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkResourceResultCases.cs",
+    "unchangedSourceCount": 625,
+    "rawByteReplacementVerified": true
+  },
+  "findings": [],
+  "correctedFindings": [
+    {
+      "id": "WRR-01",
+      "severity": "runtime_projection_defect",
+      "status": "CORRECTED_IN_CANDIDATE04",
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkResourceResultsV1.cs:88",
+      "description": "ObserveCasting originally received attempt.After, a different detached Snapshot from the current owning read. AuraPerceived reaches ConditionsFor and RequireReadSnapshot, whose NativeReadContextV1 binding uses ReferenceEquals; the original call therefore failed strict scope and returned ProjectionUnavailable.",
+      "correction": "The helper now receives the exact current owning snapshot from ProjectResultFactsV1 and calls ObserveCasting(current,c.Actor). ConnectedSeatResultsV1 retains its current.Revision == attempt.After.Revision fence under the session gate. No binding relaxation, condition reconstruction or re-execution.",
+      "regressionSource": "int05_work_results_pinned_earned_magic_restore submits the original paid FocusDetectedAura transaction and requires Immediate cell equality to the public aura view, strict restore, exact retry and legacy state parity. Static inspection only; no execution claim."
+    },
+    {
+      "id": "WRR-02",
+      "severity": "test_assertion_defect",
+      "status": "CORRECTED_IN_CANDIDATE05",
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkResourceResultCases.cs:66",
+      "description": "The original management test counted every work-bearing command as a new job and required zero labor after it. The genuine walkthrough also resumes an existing FormulaWork job, so this assertion failed after the exact work-state comparator had succeeded.",
+      "correction": "CheckWorkResultV1 still checks every work-bearing command. Only StartMining, StartFormulaResearch and StartManufacturing increment jobs and require zero new labor. The expected three starts remains valid; existing resumed work is no longer misclassified.",
+      "sourceDelta": "Exactly one raw CRLF byte block replacement. Fill and pinned-magic cases, all helpers and625 other source files are byte-identical to candidate04. No native or result-projector source changed."
+    },
+    {
+      "id": "WRR-03",
+      "severity": "evidence_metadata_label",
+      "status": "CORRECTED_WITHOUT_SOURCE_CHANGE",
+      "location": "engine/artifacts/admitted-command-surface/work-resource-results/TEST_CORRECTION.json",
+      "description": "Original beforeSha256/afterSha256 values were hashes of LF-normalized text rather than frozen raw CRLF bytes.",
+      "correction": "The correction record now explicitly retains normalizedTextBeforeSha256/normalizedTextAfterSha256 and supplies the exact raw beforeSha256/afterSha256. All four values independently checked against frozen ZIP members."
+    }
+  ],
+  "reviewedConclusions": [
+    "The result dispatcher first runs existing per-family projection under current permissions. Withheld and ProjectionUnavailable bypass the helper; the helper replaces only NotRetained and preserves already-inapplicable branches. Permission denial is not converted into record existence or numeric data.",
+    "Fresh fields use the one committed carrier Before/After and exact authorized receipt cause. Historical explanation returns the existing NotRetained shape. Duplicate returns the existing assessment projection without generating another interval. Missing required actual records become per-field ProjectionUnavailable, preserving the committed outcome.",
+    "Four work sources retain separate native status code families. New start IDs use the same receipt-derived fill/mining/formula/manufacturing formats as owning projectors; controls use the exact command target. Worker equality is checked. Pre-start absence is NotApplicable; required control/post records cannot silently become absent.",
+    "Fill/mining retained work is their native Progress/WorkDone. Formula/manufacturing use ActiveWorkProgress.Labor, Retained and Remaining separately, preserving manufacturing partial-phase loss. Remaining fill time is exact 60 seconds minus progress; mining uses exact DurationSeconds minus WorkDone. No rounding or production rate is invented.",
+    "Appraisal/sale/bill/plan post records use their unique StartRevision matching the actual receipt; the preceding owning family checks selected actor, terms/report permission and exact source records. All four statuses and remaining-work values come from actual post records.",
+    "Manufacturing continuation clocks apply only to ResolveManufacturingQuality and use actual transaction RuleClock bounds, including resumed continuation. They do not attribute all downstream effects to the quality response.",
+    "Mining HP uses actual acting actor; Rite/Spare HP uses actual target after existing own-recipient permission. Int64 HP, Int32 recharge, Boolean Stable/new die, Time and GridCell remain their existing metadata kinds. Purify uses original actual target ResourceLot.Amount/UnitId before the committed cast, only after independent current lot/unit permission.",
+    "Advancement time and new die use exact actor/milestone/receipt revision joins; the selected die is ClassName plus NewTotalLevel and must not exist in Before. Current recharge fields are not reinterpreted as historical assignment. No historical rule constant backfill is added.",
+    "No native policy, save schema, RNG, resolver or lifecycle behavior is changed by the reviewed patch. Aura perception is the only new transitive condition read and now consumes the current owning projection.",
+    "Candidate05 is a test-only correction. The actual compiled runtime pairs differ solely in parsed COFF timestamp/Module.Mvid metadata; raw identities remain distinct. Identified candidate04 passes plus corrected candidate05 management support bounded composite incremental evidence, not one-build final qualification."
+  ],
+  "implementedKeys": [
+    "work.status.before_attempt",
+    "work.status.after_attempt",
+    "work.labor.before_attempt",
+    "work.labor.after_attempt",
+    "work.retained.before_attempt",
+    "work.retained.after_attempt",
+    "work.remaining.before_attempt",
+    "work.remaining.after_attempt",
+    "appraisal.status.after_attempt",
+    "appraisal.remaining.after_attempt",
+    "sale.status.after_attempt",
+    "sale.remaining.after_attempt",
+    "bill.status.after_attempt",
+    "bill.remaining.after_attempt",
+    "plan.status.after_attempt",
+    "plan.remaining.after_attempt",
+    "manufacture.continuation.clock.before",
+    "manufacture.continuation.clock.after",
+    "actor.hp.before_attempt",
+    "actor.hp.after_attempt",
+    "rite.interval.hp-before",
+    "rite.interval.hp-after",
+    "cast.spare.hp-before",
+    "cast.spare.hp-after",
+    "cast.spare.stable-after",
+    "cast.purify.batch-amount",
+    "aura.focus.cell-at-attempt",
+    "invocation.recharge.assigned",
+    "consecrate.recharge.assigned",
+    "milestone.awarded-at",
+    "advancement.at",
+    "advancement.hit-die.initial-spent"
+  ],
+  "testSourceReview": {
+    "cases": [
+      "int05_work_results_fractional_fill_controls_restore",
+      "int05_work_results_connected_management_and_quality",
+      "int05_work_results_pinned_earned_magic_restore"
+    ],
+    "observations": [
+      "Fill case starts an actual half-pint fill, advances one-half second, then pauses/resumes/cancels with exact fractional labor/remaining assertions, no transferred liquid and no new RNG.",
+      "Management case preserves the original QualityWalkthrough route against a parallel legacy session. Genuine mining pause/resume and research/manufacturing pause/resume/cancel branches are restored to their saved original route. Mining has no invented CancelMining command. Source assertions distinguish manufacturing retained-phase loss from retained research/mining labor.",
+      "Quality response requires actual AwaitingChoice to Complete and the actual resumed clock interval, plus native six-dose FullYield output.",
+      "Five magic transactions reuse ten hash-verified original before/after archive members; no edited snapshot producer. Each uses the existing SubmitStateResultV1 strict restore/legacy comparison/exact retry helper. The helper reacquires the live Simulation after restore.",
+      "Test compilation corrections reported by parent are reflected in source: public rational subtraction, public session casting view, nullable GridCell.Value.Equals. Reviewer later inspected the retained terminal reports; no compiler or test was executed by reviewer.",
+      "Candidate05 narrows only the zero-labor/count check to actual starts. Exact work-state checks still run on the original ResumeFormulaWork command and all added control branches; no failed route or native expectation was removed."
+    ]
+  },
+  "knownLimitations": [
+    "Reviewer executed no build/tests/gameplay. Existing reports inspected: candidate04 fill1PASS, magic1PASS, affected3PASS, plus its management1FAIL; candidate05 corrected management1PASS and packagePASS. These constitute six distinct passing cases across two builds, not six runs on candidate05.",
+    "Positive public Spare-the-Dying, Purify batch amount and milestone-awarded-at execution remain outside these cases. The complete corrected management/control/quality path passed in the inspected candidate05 report; no wider branch/profile coverage is inferred.",
+    "The test work-value comparator reads corresponding native records; stronger independent checks cover exact half-second retention, manufacturing partial loss, zero productive work on starts, completion and legacy byte parity. It is not standalone proof of native gameplay correctness.",
+    "All-profile, protected-authority counterpart coverage, complete five-path qualification, remaining result/event/cost fields, native diagnostics, console and full INT-05/module acceptance remain outside this bounded review. Required unavailable fields are not waived.",
+    "The captured interval includes every native due effect in the transaction. This report does not establish per-effect causal attribution or transfer older qualification passes to this candidate."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkResourceResultsV1.cs",
+      "sha256": "43bf992767cd7f77aad50088386717128eec0a4f37284ad249ae32bb9ff8ba6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkResourceResultsV1.cs.meta",
+      "sha256": "9369b9f553d629440bd5deab630a961b37709b10d4d109737bbf598409b943e5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs",
+      "sha256": "6e7f9be5aa748d5b5f8246eff75413394c573d249f582577323488d06d01ff0f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkResourceResultCases.cs",
+      "sha256": "6c625109f0e4545b1ee07e635c9d168a81f0900ebf67300301d4b77fe3b1646e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkResourceResultCases.cs.meta",
+      "sha256": "8a273f8682f451075fe03cf7b14382fa772a91a8e556773d08ff513873553ef2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSeatResultCases.cs",
+      "sha256": "5ba43a301d7fc225d90d97cbb81c680ba1d6c86e419839ee6bbbb724c50a1eb6"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactsV1.cs",
+      "sha256": "c7e7b66febdf85fcfd408a2c78cc08319312179be0d6a688aea6f0760cf5d37d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactsV1.cs",
+      "sha256": "2a1b3bb540fa7ceba5e451ef273d4e1b114a55a4d14d1f922daf068f91a4988b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactsV1.cs",
+      "sha256": "9060673ac2358892c16e507742087241d56b1ebf0d7bc7f298b851c51e4dce15"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+      "sha256": "aa98999fbf42bc56b0673f31bc422ff480911c2cc0769dc22d5768a8d58e0f4d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "sha256": "c06a727739e58786d1630bf330bd13110bdf19e50a3c43ba296194dcfef70e09"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactsV1.cs",
+      "sha256": "a451e819286c363426d17f493fb76b1426b5358e6acc484db7ccbacf5d4aa445"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRiteFactsV1.cs",
+      "sha256": "e285441a212ade18b77f51707ff180cb434887bd0473efe6ed7b72f2033b1ad1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs",
+      "sha256": "4340da59c947fb9d63e2e8f80ff0e953bfce8ddcbf5dcbab0024711b00c506a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactsV1.cs",
+      "sha256": "14aa78890b0a1d931aa8659eb1016c65ccf3103fecee873490b609685369af42"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactsV1.cs",
+      "sha256": "48576f89cd3f07a5de2ac79c86d7c83bd59b9f104d650ddbadf8b5e24b529f5f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnowledgeWorkFactMetadataV1.cs",
+      "sha256": "69b1d77c5a9d4b24507f36c7acc1de1744e333457f0c15218e61f19c13417fb0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMiningFactMetadataV1.cs",
+      "sha256": "b34b56a89607f98d2b188f394e260fa1440029e561ddf192c2262563dc8cd346"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactMetadataV1.cs",
+      "sha256": "16af90a7f19728696113e6a8e7dddbf7fa57ffba3d892315be6e59e624b5f2a0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactMetadataV1.cs",
+      "sha256": "c9211a5b4359646d97612db2487a66a545f7f636bda821a3d0313ce3d89ea9cc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactMetadataV1.cs",
+      "sha256": "82e3fdc4924e5f81b68d93041657b6a8c348d53771cd65ecec7d6d27feb8b360"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactMetadataV1.cs",
+      "sha256": "dc65deb0fea18d9d77234977081751256ae3efd2ff0f4500920f9a9e61a0b385"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs",
+      "sha256": "e15fde2bc5c2f6d3143e2932c98a34bdfcbd63aa4e32cb7800d362f1b869ebb1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "sha256": "ad8b5144d93b722edde4c73a9f81848a6e9cb0accd1ecd51adb60de8983a9e9b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",
+      "sha256": "9037f184206e8e4e70834bd7fc911154e4d538907dc9af19f18edf29aeb7601a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "sha256": "ec3c3a68b9f1f9e68a9f7d89085826d92294df0840e33baebd8d54aa89feb674"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedClericSettlement.cs",
+      "sha256": "ccdd15c75097e764d22706944c43f8df85dbcf2d40d3aac384e68d76299d39d7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedBishopEntry.cs",
+      "sha256": "19321b81cffa58b0f3797f58e7b66adbf26e228af79c691cc822c1119809a9f0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "sha256": "d19cc6a2be5d49733032bc0b48b736b1a6a15c78dfd02c4d3b891e0c8908e691"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SubmissionAttemptV1.cs",
+      "sha256": "0b0eb7751a149fab00a7e603615bd404b33028987d32b29d7feed403920fb549"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "2eba8de9a8822b019daf3fcc1b9cfb981365d276603917173b11057cfce25129"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ActiveWorkProgress.cs",
+      "sha256": "72135d678686204b824eec5ddbc94f971f0f26b1e229e7842be88fd78424f9bd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs",
+      "sha256": "11df71fbaa303badd6ab9c07fb8fb061cb3ed34d67792745e20280baa6130046"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557"
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04-sources.json",
+      "sha256": "d77c6b017e11371a281d76ada9f64cb1154d2809e03eece7207496683b26773e"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04-sources.zip",
+      "sha256": "2e86d0f315e7dcda16da06b361aae3beee174eeb95c4ce4cb5c1c2d87d006135"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05-sources.json",
+      "sha256": "03c9f991944ab8b997965178106d6f7d56800fda87c4af8eea88c6081cf6cfd0"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05-sources.zip",
+      "sha256": "11334f6bfb089669843e48e266bcec2b534f268a94db967bdca1eb160442eaa5"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/TEST_CORRECTION.json",
+      "sha256": "3b4a9bb14f0643b776a9a827b39cd7dc95eda087cac3f75b43a8e198a23e4849"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/focused/results.json",
+      "sha256": "0176acfef6a91e1542823d921a97f96b38eb905cd93f66540600686b056ba59d"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/affected/results.json",
+      "sha256": "218708489de1248a61ab4a50a0f72d835eedab7bd3dd914aca58b167a9a4b77f"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/run-20261201T170213458Z-99186216/results.json",
+      "sha256": "b68845704ec611a4e87ac173bc2d6bb843450e9e4763a8b99ce4b7ae3d221282"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "sha256": "9ec83ec36ae2753da42bc7ad632c38090b4ff8454b5819b9534d3bd1f4c56d2a"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/verify_runtime_equivalence.py",
+      "sha256": "198cedc1c07f98da11a73a2e50b146910fd9d552507786ec2f167144a33b8891"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/RUNTIME_BINARY_EQUIVALENCE.json",
+      "sha256": "d48a2072c1dce1ced1a53da8e1f49566a8c28638743c1d2f7a5f265322d75b98"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05/run-20261201T171009358Z-51b99fb2/results.json",
+      "sha256": "577f09a0808675be647e1c424043d9b65a13b15aec5e8dcc1a0bdc4a7828e1d5"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05/package/static-20261201T171027641Z-4850a622/results.json",
+      "sha256": "db939e736fdfadf9e22c920027ce274a38d407a91476006f72717b87c0969ef7"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/run-20261201T170213458Z-99186216/Decennium.Foundation.Core.dll",
+      "sha256": "01fae21f22eca4712f016cc3affb3ae2ab814144c0c3e232e8994700479c0eea"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05/run-20261201T171009358Z-51b99fb2/Decennium.Foundation.Core.dll",
+      "sha256": "34a42c62bf8f44aec0198e8f4bffe6bb20914b95161963d3ed2e721d897b4ec8"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/run-20261201T170213458Z-99186216/Decennium.Foundation.Persistence.dll",
+      "sha256": "60ad57ed4a659e34e4b4bd32d19a6646763348e9d19cfd4cb90df091f7d046b9"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05/run-20261201T171009358Z-51b99fb2/Decennium.Foundation.Persistence.dll",
+      "sha256": "479913c1f4407763b3b5e15112498d71352c90bd35287000eb97b42db28d90d9"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/run-20261201T170213458Z-99186216/Decennium.Foundation.LabModel.dll",
+      "sha256": "da3495e34f89482b11d88683884b1dcecf1fb62fc2816edef25569c3e03e6da7"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05/run-20261201T171009358Z-51b99fb2/Decennium.Foundation.LabModel.dll",
+      "sha256": "d82bf36007018350c05c9a6b5b4e3e1029dc353ff6b59e76a68f0b51eb82e6af"
+    }
+  ],
+  "originalInputMembers": [
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_bishop_action_intervals/state-result-219-UseDivineInvocation-before.ddsave",
+      "sha256": "f4c309209ceee337d9fd1d9e586c5af0eb0f8ee1b3a538452367b7185dc08e19",
+      "bytes": 136066
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_bishop_action_intervals/state-result-219-UseDivineInvocation-after.ddsave",
+      "sha256": "07f29e222b5f926a210c821d217fa98e7a5cd17b5c96f99a76e9beacff0d816b",
+      "bytes": 136919
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_bishop_action_intervals/state-result-219-UseHealingRite-before.ddsave",
+      "sha256": "f4c309209ceee337d9fd1d9e586c5af0eb0f8ee1b3a538452367b7185dc08e19",
+      "bytes": 136066
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_bishop_action_intervals/state-result-219-UseHealingRite-after.ddsave",
+      "sha256": "fd0a5d2378218418b01e8e76fd14960a806c2f87bcd622c9b1b9f9ffc560a99d",
+      "bytes": 136709
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_bishop_action_intervals/state-result-221-UseConsecrate-before.ddsave",
+      "sha256": "3afc4f173678415e8af6d94d0373eb0e1e54bfb4a10860c6ee34b0177f3e1b5b",
+      "bytes": 137397
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_bishop_action_intervals/state-result-221-UseConsecrate-after.ddsave",
+      "sha256": "6da0368cefdf93a8287adccf96d347da04d8f1d70e8f0f0af73c64318f141862",
+      "bytes": 138189
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_earned_magic_and_resonance/state-result-217-AdvanceCharacterLevel-before.ddsave",
+      "sha256": "007c1db942c438faa24baf02323d903cb93a2eb0d372abf5d1edc6ce24469998",
+      "bytes": 122454
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_earned_magic_and_resonance/state-result-217-AdvanceCharacterLevel-after.ddsave",
+      "sha256": "9f6854d330085b6e8b44407b41cab0edc802aaadb01f74ffecdb762b35ccbdd8",
+      "bytes": 123936
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_earned_magic_and_resonance/state-result-223-FocusDetectedAura-before.ddsave",
+      "sha256": "f5db0f86833569d7be7258a597d1825b4e787368bbc7776a8781137f9c17a5d2",
+      "bytes": 127351
+    },
+    {
+      "archive": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/immediate-state-results/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_immediate_state_earned_magic_and_resonance/state-result-223-FocusDetectedAura-after.ddsave",
+      "sha256": "003975b84e552be2af3becb09c1a0e9726bdc9a6b04b5eccbd88eccb38436e78",
+      "bytes": 128051
+    }
+  ],
+  "previousReview": {
+    "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04-INDEPENDENT_REVIEW.json",
+    "sha256": "55993a7a1eaa28e5b809049ce2958e14ca983ec200482f2db10396d96e5b64fb"
+  },
+  "compositeEvidenceReview": {
+    "sourceIdentity": "All626 candidate05 inventory hashes match current bytes. Only documented test file differs from04; raw replacement exact. All runtime source bytes and reused test bodies/helpers unchanged.",
+    "observedRetainedReports": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/run-20261201T170213458Z-99186216/results.json",
+        "status": "PASS",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/focused/results.json",
+        "status": "FAIL",
+        "passed": 1,
+        "failed": 1,
+        "failure": "int05_work_results_connected_management_and_quality: New job invented productive labor.",
+        "passingCase": "int05_work_results_pinned_earned_magic_restore"
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate04/affected/results.json",
+        "status": "PASS",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05/run-20261201T171009358Z-51b99fb2/results.json",
+        "status": "PASS",
+        "passed": 1,
+        "failed": 0,
+        "passingCase": "int05_work_results_connected_management_and_quality"
+      }
+    ],
+    "pendingAtReview": "None for this bounded reconciliation: existing candidate05 management and package reports were inspected after termination. Overall module qualification remains open.",
+    "qualificationBoundary": "Composite incremental evidence only; full final qualification still requires one frozen final build. Retain actual04 failure and all actual exits.",
+    "observedPackageReport": {
+      "path": "engine/artifacts/admitted-command-surface/work-resource-results/candidate05/package/static-20261201T171027641Z-4850a622/results.json",
+      "status": "PASS"
+    },
+    "runtimeComparison": "Verified exact file identity against RUNTIME_BINARY_EQUIVALENCE.json; equality of all bytes except the independently parsed COFF timestamp and Module.Mvid fields. Raw hashes differ and are retained.",
+    "distinctPassingCases": 6
+  },
+  "binaryProofReview": {
+    "status": "COMPATIBLE_WITH_BOUNDED_COMPOSITE_INCREMENTAL_EVIDENCE",
+    "method": "Inspected finite Python parser and existing proof, then independently read and parsed all six pinned PE/CLI DLL files as data. No assembly was loaded or executed; no test or build run by reviewer.",
+    "parserAssessment": "For these actual PE32 inputs, DOS/PE headers, CLI metadata directory, BSJB root, #~ table mask/counts, Module row and #GUID heap locate precisely COFF TimeDateStamp and the Module.Mvid GUID. Independent checks established one Module row, Mvid heap index1, raw section-backed RVAs and in-bounds heap entries. The parent parser uses the correct index widths and table offset for these inputs.",
+    "byteComparison": "Exact raw file hashes match the proof. Same-length comparisons show all differing bytes lie within the parsed4-byte COFF timestamp and16-byte Module MVID fields. Core has16 differing bytes; Persistence18; LabModel18. Every other byte, including IL, metadata tables and resources, is identical; normalized hashes match the proof.",
+    "rawIdentity": "Raw DLL hashes and MVIDs differ. Metadata-normalized equivalence is not raw DLL identity; these identities remain separately pinned.",
+    "finiteScope": "This is a checked comparison of the exact three assembly pairs, not general parser hardening or a universal claim that MVID/timestamp are unobservable. A scoped runtime/Lab source search found no ModuleVersionId/TimeDateStamp/GetPEKind consumer.",
+    "compatibility": "Together with625 unchanged source files and the exact one-block test correction, this supports retaining candidate04 fill, magic and three affected passes as identified earlier-build evidence, plus the newly executed corrected candidate05 management case. It does not transfer those runs to candidate05 or meet final one-build qualification."
+  }
+}

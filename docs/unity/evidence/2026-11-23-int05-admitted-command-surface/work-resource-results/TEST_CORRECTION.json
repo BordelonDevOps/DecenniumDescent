@@ -1,0 +1,10 @@
+{
+  "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWorkResourceResultCases.cs",
+  "removed": "                        jobs++;CheckWorkResultV1(result,before,after);\n                        Require(ResultFactV1(result,\"work.labor.after_attempt\").Value.Time==default(RuleTime),\"New job invented productive labor.\");",
+  "added": "                        CheckWorkResultV1(result,before,after);\n                        if(command.Kind==CommandKind.StartMining||command.Kind==CommandKind.StartFormulaResearch||command.Kind==CommandKind.StartManufacturing) {\n                            jobs++;Require(ResultFactV1(result,\"work.labor.after_attempt\").Value.Time==default(RuleTime),\"New job invented productive labor.\");\n                        }",
+  "scope": "Only start-command zero-labor assertion/count; CheckWorkResultV1 remains on every work-bearing command. Helpers, fill and pinned magic test unchanged.",
+  "normalizedTextBeforeSha256": "beb2a44c50d0a2dea2afe217383ad46827102cecc86577d96e5c761cc9b4b1f8",
+  "normalizedTextAfterSha256": "2c8013b7906519e107c779161dd75db11788efa8c23c2cf65c6f8c97b37df985",
+  "beforeSha256": "440cef7a9f19d8d4240aa51061cfa419aae2e2194dac5b7e5dee2b87b59bb7e3",
+  "afterSha256": "6c625109f0e4545b1ee07e635c9d168a81f0900ebf67300301d4b77fe3b1646e"
+}
