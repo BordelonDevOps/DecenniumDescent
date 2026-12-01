@@ -150,7 +150,7 @@ namespace Decennium.Foundation.Laboratory
                 if(expectedObservationRevision!=state.Revision)return new ExpeditionCommandCatalogV1(state.Revision,profile,actor,
                     ExpeditionCatalogDispositionV1.StaleObservation,diagnostic:new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.ObservationRevisionStale,ExpeditionDiagnosticStageV1.Observation));
                 var selected=RegisteredSeatCatalogKindsV1.Where(k=>ExposedCommand(state,seat,k)).ToArray();
-                bool complete=selected.All(k=>CombatCatalogKindsV1.Contains(k)||ExplorationCatalogKindsV1.Contains(k)||PhysicalCatalogKindsV1.Contains(k)||QuantityCatalogKindsV1.Contains(k)||CareCatalogKindsV1.Contains(k));
+                bool complete=selected.All(k=>CombatCatalogKindsV1.Contains(k)||ExplorationCatalogKindsV1.Contains(k)||PhysicalCatalogKindsV1.Contains(k)||QuantityCatalogKindsV1.Contains(k)||CareCatalogKindsV1.Contains(k)||k==CommandKind.Interact);
                 bool read=simulation.TryReadCurrentV1((Snapshot current,NativeReadContextV1 context,
                     Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
                     using var conditions=ConditionResolutionScope.EnterRead(context,current);
@@ -344,6 +344,7 @@ namespace Decennium.Foundation.Laboratory
             result.AddRange(BuildPhysicalCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             result.AddRange(BuildQuantityCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             result.AddRange(BuildCareCatalogDraftsV1(s,seat,actor,grant,selected,ids));
+            result.AddRange(BuildInteractionCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             return result;
         }
     }

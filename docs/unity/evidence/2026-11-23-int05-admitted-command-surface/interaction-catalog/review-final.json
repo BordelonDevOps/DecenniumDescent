@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-interaction-catalog-candidate06-final-static-review",
+  "reviewer": "audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "findings": [],
+  "scope": {
+    "baselineHead": "2e982aeaf6e2160427acd02afa80426dcd5002a7",
+    "acceptedContractBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "candidate": "candidate06",
+    "kinds": 1,
+    "variants": 12,
+    "newNamedTestCases": 3,
+    "mode": "Independent static source/API/test-source review. No compilation, test execution, gameplay, native query, restore, replay, runtime/test edits or external messages performed by reviewer. This ignored review artifact is the only file written.",
+    "acceptance": "No new approval gate and no final INT-05, engine, production or Unity acceptance implied."
+  },
+  "correctedFindings": [
+    {
+      "id": "INTERACT-CATALOG-01",
+      "issue": "The original750 Resume range mapping initially referenced nonexistent ExpeditionFishingTrapView.X/Y members.",
+      "resolution": "Corrected to SiteX/SiteY. These public authored site coordinates match FishingSetupResumeInReach profile.TrapX/TrapY; FishingAccessFrom is the exact Manhattan-distance<=1 predicate. No hidden obstacle or catch information is used."
+    },
+    {
+      "id": "INTERACT-CATALOG-02",
+      "issue": "Pause, pause-retrieval and cancel omitted the contract-required cancellation of future worker booking from typed descriptors.",
+      "resolution": "CancelFutureWorkerBooking is now a separate consequence on these three controls. Paused progress/original schedule and retained receiver remain separate. Resume uses the schedule descriptor without the cancellation consequence, so its new booking is not described as cancelled."
+    }
+  ],
+  "parentDetectedCorrections": [
+    "Intermediate genuine catalog scans exposed finite missing diagnostic origins; exact path/line/token/operation mappings were added without dropping denied candidates or changing handlers. The new all-Interact-examples assertion checks completeness before every generated command.",
+    "Candidate05 test source used .Consequence instead of actual DTO .ConsequenceCode. Candidate06 changes only this test member name; current property was verified in ExpeditionFactsV1. Parent reports candidate05 compile failure retained, not a test pass."
+  ],
+  "reviewedConclusions": [
+    {
+      "topic": "Registered variants and host limits",
+      "detail": "The exact12 variants/local ordinals remain present when Interact is exposed. cache.key and trap.abandon are HostUnavailable with no examples, costs or obligations; trap family is NotSelected when its actual selected trap is absent. No raw native key/abandon option becomes host authority. Selected actor and target domains remain distinct from current initial eligibility."
+    },
+    {
+      "topic": "Public selectors and privacy",
+      "detail": "Cache targets require own Hero plus existing ReachableCache/ProjectCache. Trap targets require own Companion plus ProjectFishingTrap, which independently requires inventory rights. Remote trap identity and public own labor remain described; Retrieve destination/examples additionally require exact KnownTrapInteraction and CanObserveTrap, with the actual selected receiver. No hidden opportunity, catch, creature, outcome, DC, receiver capacity or raw bait balance becomes a candidate. Null withheld setup/physical status is never interpreted as a committed/deployed state."
+    },
+    {
+      "topic": "Payloads, ordering and purity",
+      "detail": "X is exact native Int32 operation, Y0, Overwatch.None, Inventory absent except Retrieve with exact zero CommandScalar/selected destination/Retrieve. Guidance and unrelated payloads, including exact Command.GetConsecrateRequest(), remain absent. Core canonical comparison/coalescing and existing principal-scoped hc1 allocator are reused; native revision-based trap/cache derived IDs remain unchanged. Construction occurs inside owning strict condition read; actual pure assessments occur after callback under the existing session gate. No new resolver, Reserve, validation/replay, RNG, clock advance or snapshot mutation is introduced."
+    },
+    {
+      "topic": "Exact costs and continuation",
+      "detail": "Ordinary cache Pick pays one Action then reserves6seconds; tactical Pick pays Action and performs immediate native check. Open uses ordinary1second or native tactical interaction plus conditional second-Action cost. Trap Set reserves300seconds and1 exact native bait unit, with3300seconds from setup start as authored schedule offset, not predicted outcome. Resume costs use public exact300-minus-labor through rational BigInteger arithmetic, or null if labor is unavailable. Retrieve reserves300seconds and actual receiver; pause/resume preserve receiver. No Action is invented for trap commands and no scheduled delay is claimed as immediate elapsed time."
+    },
+    {
+      "topic": "Finite diagnostic mappings",
+      "detail": "Exact990 protected fallback is restricted to cache Pick and trap Set/Resume/Retrieve/ResumeRetrieval. Cache128 uses public own absence of a Working pick;135/136/156 use independently public Locked/Open state, without stock disclosure. Trap699 and737 retain protected fallback.685 uses current own public retrieval status or TargetUnavailable for no job.739/747/762 require present incompatible public SetupStatus;595 requires present non-Complete retrieval status;591 requires present physical status other than Deployed/Abandoned.750 uses public own actor and authored site coordinates. Null observation, wrong actor/target and withheld status cannot satisfy these specific disclosure predicates."
+    },
+    {
+      "topic": "Original-coordinate reconciliation",
+      "detail": "Original67f source737/750 were checked directly with git-show;739/747 likewise preserve the original extracted guards. The frozen index omits these duplicate execution-origin coordinates while listing equivalent assessment351/353/355 and range341/597 clauses. This review does not falsely claim those exact coordinates were already enumerated; it records the exact source-bound mapping reconciliation and preserves fixed protected fallback/category meanings."
+    },
+    {
+      "topic": "Test-source classification",
+      "detail": "Three named tests start genuine current factories. Generated requests are saved before use, strict-restored into a matching factory, submitted on both routes, retried exactly, and compared byte-for-byte by the existing ExecuteCatalogPair. They exercise trap setup/pause/resume/cancel/redeployment, original schedule, retrieval pause/resume/settlement; cache ordinary pick/interruption/repeated attempts/open; remote labor/target versus receiver filtering; host-unavailable and unselected controls; stale/revoked read denial. AssertInteractionCatalogComplete checks all12 descriptions and every generated assessment at intermediate states without calling execution during catalog reads. These are static observations of test code, not reviewer-executed passes."
+    }
+  ],
+  "limits": [
+    "Parent owns candidate06 compilation/execution evidence. Earlier reported passes/failures are not transferred to this candidate or independently reproduced here.",
+    "Three new named test bodies do not establish every selected factory, tactical cache Action/first/second interaction path, all failure branches, paired hidden-state noninterference, or exhaustive original/current save qualification.",
+    "Direct null-observation, wrong-operation/target and status-disclosure helper probes are not added by these three tests; source guards were reviewed, with no claim that those detached or paired reachable branches executed.",
+    "The current catalog remains truthfully ProjectionUnavailable while unrelated selected family descriptions remain incomplete; completion of these12 variants is not completion of the whole endpoint or INT-05.",
+    "No successor, gameplay/profile/schema change, production promotion or Unity integration is authorized by this review."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionCatalogV1.cs",
+      "sha256": "627c18c1102809ac8248948e1770e31c60bdcd6bad0bd7130a26b5de0221b440"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionCatalogV1.cs.meta",
+      "sha256": "1eed49f7b49ec504cb0ba70d4790f8ebf57082d84ae41dbc3381945383d78127"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3f03d8f7a52ec1ffd5834650c1c5e2ddb75e80b4f83a0fddbc16317297f3e711"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "8332f27a4cb9ebcb9e2a7f92c1c29f7f40c29aa6c603f12ec45fefd5400512bf"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "953732398520564a032d993dc60bd763043aa349635163b2c0337f1665c39147"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "5ab9e62af22f47fcc26d927ba83ad81054da1958f2f7b6ab27b499a2e6604d9d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs",
+      "sha256": "0c21ea7ab3a1f99dcbe63cf5bbc4bcfa4f1b2b07835aaf359ebd598af88ee039"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs.meta",
+      "sha256": "33e557f2ffddb9db22945268ee089d2d8aaa26fcbbf952d6aa2131b628c9d4d8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "f2e552acbade309840274af9dd12fce1dd01acb428bb768169180046b025beb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "7cb81cd7dbc089be28004a5af145bc7bbb9246da1f0893de3a58d06e5536c4b3"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogV1.cs",
+      "sha256": "2a3e69b0655f211f99ae2c12b4fac5fdf03ce6ec3b018d55b0d2eebf8b5cb71d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs",
+      "sha256": "97364439612a951207e1e003a6fbc0f3c5581e829b013426104350129f669b19"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",
+      "sha256": "8c5f4835292836fe85074d5ebc27b50994988f8dbf81efce71e9769206d4e8e4"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampGreens.cs",
+      "sha256": "e2f0b8cff76052d0154d0d69793249c5ed0656273dd8c35d39e700eaaa0fa5d5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "2acbc2d259f17e47e99477c02db3cb65f72acf38b48abfc91b2667c1e86a45e6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FishingTrapRecords.cs",
+      "sha256": "772f71a729ff890bc769b9d4703378d85cec1dd60e913eab854935c27ef98b83"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SupplyCacheRecords.cs",
+      "sha256": "35c119c585d37dda2c47b286bc1e204119f8cd7766d7a23c6dbbe09503830aa2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/RuleTime.cs",
+      "sha256": "0a78dc0dfca9412cc97af5f17709f9c9ccc4dca378c36e9644a3f6a0b66dad46"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalCatalogCases.cs",
+      "sha256": "cdfa25ebb85940276304cf48a5dd16622de570b04bf2078f54012e8ca4db1010"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs",
+      "sha256": "2a7e253893ded0970be9cee85cfbfd4d1a31713321d6779ea122600929d79075"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "165003dc8417db417a7e2efaa6f37dc1331a80dcbc67ff60a38066d3df30f04d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_EXAMPLE_RECIPES.json",
+      "sha256": "a18bae883d3935194af164c6eab1e4af49b6dd5f668d4df99d4e14ecc2382020"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/EXAMPLE_DOMAIN_ORDER.md",
+      "sha256": "1e2622783f600966c448b31e6bc00ccfab913eec43e433aafab88199a2f9f9dd"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_CANDIDATE_CLOSURE_01.json",
+      "sha256": "f36d98d83809e3833afa77726e471d04ad8582162883a137f7661cf534f7f246"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81"
+    }
+  ],
+  "baselineSourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",
+      "commit": "67f3d201b202ab2f815ab69940682f04e78c511c",
+      "sha256": "a7c6848af175dd7e0939febe7c067fed525bb15b1a45e41da881509860f5d52b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs",
+      "commit": "67f3d201b202ab2f815ab69940682f04e78c511c",
+      "sha256": "b709840f4c171d80fba342ab28cce9e03fa517a2b364d9644e2ac1524e5def74"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/interaction-catalog/candidate06-sources.json",
+      "sha256": "d59fb2162eaa6522363d631515b494ae8e3b92ceef7c716a9bca5fa236321298"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/interaction-catalog/candidate06-sources.zip",
+      "sha256": "5d5f4dce1f39e23be8aff243b433379314b92f4696b9afbb293fe79afb62ae63"
+    }
+  ],
+  "candidateReconciliation": {
+    "frozenSourceCount": 596,
+    "changedCSharpFilesChecked": 8,
+    "allChangedCSharpBytesMatch": true,
+    "metaFilesPinnedSeparately": 2
+  }
+}

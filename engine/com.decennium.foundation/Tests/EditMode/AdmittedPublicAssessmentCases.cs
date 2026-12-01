@@ -68,6 +68,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedPhysicalCatalogCases(cases,directory);
             AddAdmittedQuantityCatalogCases(cases,directory);
             AddAdmittedCareCatalogCases(cases,directory);
+            AddAdmittedInteractionCatalogCases(cases,directory);
             AddAdmittedTacticalFactCases(cases,directory);
             AddAdmittedAttackFactCases(cases,directory);
             AddAdmittedMovementFactCases(cases,directory);

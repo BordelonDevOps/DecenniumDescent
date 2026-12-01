@@ -1,0 +1,11 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs
+@@ -36,7 +36,7 @@
+                 void Execute(string variant)=>InteractionExecute(live,ConnectedExpeditionSession.StartWithFishingTrap,directory,actor,variant);
+                 void Advance(int seconds)=>ClericCommit(live,hero,CommandKind.AdvanceClock,x:seconds,y:1);
+                 foreach(string variant in new[]{"trap.pause","trap.pause-retrieval","trap.cancel"})
+-                    Require(PhysicalDescription(live,actor,variant).ConditionalObligations.Any(o=>o.ConsequenceCode==ExpeditionObligationConsequenceV1.CancelFutureWorkerBooking),
++                    Require(PhysicalDescription(live,actor,variant).ConditionalObligations.Any(o=>o.Consequence==ExpeditionObligationConsequenceV1.CancelFutureWorkerBooking),
+                         "Trap pause/cancel omitted future worker release.");
+                 var before=State();var set=PhysicalDescription(live,actor,"trap.set");
+                 Require(set.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedWorkDuration).Amount.Time==new RuleTime(300)

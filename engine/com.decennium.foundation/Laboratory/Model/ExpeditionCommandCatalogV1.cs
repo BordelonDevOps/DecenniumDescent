@@ -8,10 +8,10 @@ namespace Decennium.Foundation.Laboratory
     public enum ExpeditionParameterDisclosureV1 { Described, Withheld }
     public enum ExpeditionParameterRequirementV1 { Required, Optional, NativeConditional }
     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
-    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished }
+    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished, HostUnavailable }
     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
-    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime, ConsumedInventory, GuidanceEffect }
-    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation, NativeCareReservation, NativeDoseUse, NativeMedicineCheck, NativeTreatmentStart }
+    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime, ConsumedInventory, GuidanceEffect, ScheduledCheckDelay, ReservedReceiver }
+    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation, NativeCareReservation, NativeDoseUse, NativeMedicineCheck, NativeTreatmentStart, NativeInteractionWorkReservation, NativeTrapSetupStart }
     public enum ExpeditionSourceStatusV1 { OriginalRule, AdoptedProvisionalDecision, ExplicitFixture }
 
     internal static class ExpeditionCatalogCollectionsV1

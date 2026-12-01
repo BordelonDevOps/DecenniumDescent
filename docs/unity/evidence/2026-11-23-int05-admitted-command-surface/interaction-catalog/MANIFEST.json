@@ -1,0 +1,390 @@
+{
+  "module": "INT-05",
+  "status": "IMPLEMENTED_INCREMENT_NOT_FINAL_ACCEPTANCE",
+  "baseline": "2e982aeaf6e2160427acd02afa80426dcd5002a7",
+  "finalCandidate": "candidate06",
+  "variants": [
+    "cache.pick",
+    "cache.open",
+    "cache.interrupt",
+    "trap.set",
+    "trap.pause",
+    "trap.resume",
+    "trap.cancel",
+    "trap.retrieve",
+    "trap.pause-retrieval",
+    "trap.resume-retrieval",
+    "trap.abandon",
+    "cache.key"
+  ],
+  "descriptionCount": 90,
+  "remainingDescriptions": 55,
+  "compiledSourceCount": 596,
+  "sourceInventory": "candidate06-sources.json",
+  "build": "engine\\artifacts\\admitted-command-surface\\interaction-catalog\\candidate06\\run-20261201T112141211Z-1e512000",
+  "assemblies": [
+    {
+      "path": "Decennium.Foundation.Core.dll",
+      "sha256": "e7b17f82b24c59f8dfc8b5e43a29a22570e38c340a212dc8609e018b2af8ce22"
+    },
+    {
+      "path": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "333f4d1a3a52ace8afcbd741afad468c550f6da45869d0e4653b008f584c3d29"
+    },
+    {
+      "path": "Decennium.Foundation.LabModel.dll",
+      "sha256": "5db57db5e3ded91e59655731ff70abb992e2d7a55cf91a2d1c5df48d216d93ab"
+    },
+    {
+      "path": "Decennium.Foundation.Persistence.dll",
+      "sha256": "fb453e870816677618ba2c6fccbd2935897f8fa2dcbb76957e9f582c61a18b48"
+    }
+  ],
+  "checks": {
+    "main": {
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    "focused": {
+      "status": "PASS",
+      "passed": 2,
+      "failed": 0
+    },
+    "affected": {
+      "status": "PASS",
+      "passed": 4,
+      "failed": 0
+    },
+    "package": {
+      "status": "PASS",
+      "passed": null,
+      "failed": null
+    }
+  },
+  "earlierCandidates": [
+    {
+      "candidate": "candidate01",
+      "sourceZipSha256": "6f356712fb20b47af8cc7b6feaf80ba33b86916447ab04d91962d8aa1b323810",
+      "reports": [
+        {
+          "retained": "candidate01-focused-results.json",
+          "status": "FAIL",
+          "passed": 1,
+          "failed": 1
+        },
+        {
+          "retained": "candidate01-run-20261201T111008649Z-cf33b6ae-results.json",
+          "status": "FAIL",
+          "passed": 0,
+          "failed": 1
+        }
+      ]
+    },
+    {
+      "candidate": "candidate02",
+      "sourceZipSha256": "d989065acd5c60e235a208608587354ff8eb8086dacc0901a5baf2c9026ab059",
+      "reports": [
+        {
+          "retained": "candidate02-run-20261201T111251812Z-d651b108-results.json",
+          "status": "FAIL",
+          "passed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "candidate": "candidate03",
+      "sourceZipSha256": "666e4e94aad81a006cb347a94465321afcedf84b8380fde73494b72a684964cb",
+      "reports": [
+        {
+          "retained": "candidate03-affected-results.json",
+          "status": "PASS",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "retained": "candidate03-focused-results.json",
+          "status": "PASS",
+          "passed": 2,
+          "failed": 0
+        },
+        {
+          "retained": "candidate03-package-static-20261201T111444557Z-a0ca5c1a-results.json",
+          "status": "PASS",
+          "passed": null,
+          "failed": null
+        },
+        {
+          "retained": "candidate03-run-20261201T111341749Z-3a6f589f-results.json",
+          "status": "PASS",
+          "passed": 1,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "candidate": "candidate04",
+      "sourceZipSha256": "45500b027a0b3bbe30ee3e22c8dcfdb6a4ba95594af27158e84fc877486456e1",
+      "reports": [
+        {
+          "retained": "candidate04-focused-results.json",
+          "status": "FAIL",
+          "passed": 0,
+          "failed": 2
+        },
+        {
+          "retained": "candidate04-run-20261201T111726506Z-705b534c-results.json",
+          "status": "FAIL",
+          "passed": 0,
+          "failed": 1
+        }
+      ]
+    },
+    {
+      "candidate": "candidate05",
+      "sourceZipSha256": "e0ffba23db344ce118ee0b20af12cb48a233061c61db25e4f3ddbcaf43c981d9",
+      "reports": [
+        {
+          "retained": "candidate05-run-20261201T112038072Z-b7ee3e24-results.json",
+          "status": "FAIL",
+          "passed": 0,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "candidate": "candidate06",
+      "sourceZipSha256": "5d5f4dce1f39e23be8aff243b433379314b92f4696b9afbb293fe79afb62ae63",
+      "reports": []
+    }
+  ],
+  "saves": [
+    {
+      "path": "saves/interaction-trap-complete.ddsave",
+      "sha256": "3b6fd054e77f48be65fbf4c34941f0e264ef26cf6b615bedf6f0bf38902f09c1",
+      "producerReport": "run-20261201T112141211Z-1e512000\\saves\\interaction-trap-complete.ddsave"
+    },
+    {
+      "path": "saves/interaction-retrieval-pending.ddsave",
+      "sha256": "63f665b36209198cb0dff4c1f71078798827deeaf6f3cd2f670b18f53720fe2c",
+      "producerReport": "run-20261201T112141211Z-1e512000\\saves\\interaction-retrieval-pending.ddsave"
+    },
+    {
+      "path": "saves/interaction-cache-open.ddsave",
+      "sha256": "58b2446d325652e7fe8014f8d1f1e5784645ade1303564aa817253f238386f27",
+      "producerReport": "focused\\cases\\int05_interaction_catalog_cache_generated_interrupt_open\\interaction-cache-open.ddsave"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/unity/INT05_CURRENT_BACKLOG.json",
+      "sha256": "6fb7796de5bd7ebfec369b0779e98ffb1c778b5a6cc585772fac5d14f2c468b4"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/Diagnose.ps1",
+      "sha256": "3f3a2a3d9fc58ef8d5085ea320bfaf0dd6ab791b696a33f1b4c15d231f55075f"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/DiagnoseAll.ps1",
+      "sha256": "5006d65a9c641ac9efd6b5ef8e9013d7406917e28088a36cd1b45c2230ffb61e"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/DiagnoseCurrent.ps1",
+      "sha256": "c5627f71a2ca98ee390bb22801fcd4460b53a791c2a610e4f7729a24de058d6e"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/README.md",
+      "sha256": "3f03133b65f3ea2df566f59a6713558ee2e95e3ba4c0c3185270dc04f4d48e35"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/Run-SelectedCases.ps1",
+      "sha256": "39dea860a021ae139cdc475715f7874c6bccf1d70efbf9913a7fdb6c9c9aed0f"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/affected-results.json",
+      "sha256": "8f77767d14dfec99872f89115c436bd9393d7a7f978406a88c23d1397c71fd19"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate01-focused-results.json",
+      "sha256": "c8c35a0313e8872ffaa7c323ab986aed4ff4814c2d9901117d10e8745cde22c3"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate01-origin-diagnostics.json",
+      "sha256": "66995c3b220bbc868ab8378b1d4db2c8ecb36a0f77196d0c7e91e05bc22061da"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate01-run-20261201T111008649Z-cf33b6ae-results.json",
+      "sha256": "8888fd56d96118a961cf76b764b1348924384622a878d0854a6a48241ed03ffb"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate01-source-reverse.patch",
+      "sha256": "c86e8042739f1c18c9c9337a1a9e7c2e14c6b8772566a8b358514558147804f4"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate01-sources.json",
+      "sha256": "d32252d6c2d3a8c0672d74712bc0d97bd7870a17ed40c7bcdd895e70ec9c59e3"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate02-run-20261201T111251812Z-d651b108-results.json",
+      "sha256": "5c2750bf839d4f3cf305c2f9b55f36ca323b8a8944f1a546a559fa3e164bf67e"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate02-source-reverse.patch",
+      "sha256": "cf633610e7497dde0464afdee58e598a40f15f3ad7bddfeefbd3d1764f16706d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate02-sources.json",
+      "sha256": "61c8de975a6c8bb5e06b8411a5d3b4eedb9269d04a4e9f850260b85233e680c9"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate03-affected-results.json",
+      "sha256": "ca04dd59392a1135a7ad0afa9ca284903788fddf532b4ab0bf6acd6be6b63908"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate03-focused-results.json",
+      "sha256": "0272db39de607af85a56e29cbd25a3be2bd72d7edeeb87ae7975394152a4c769"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate03-origin-diagnostics.json",
+      "sha256": "f40cea02f2854dabc3910947a3de7e802bb8aa0f00c8396ac0af470c67dc8f5c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate03-package-static-20261201T111444557Z-a0ca5c1a-results.json",
+      "sha256": "ad6ac7722eecefb72093f72d788b9f73e81fb525f07208fb7d0f25043374aced"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate03-run-20261201T111341749Z-3a6f589f-results.json",
+      "sha256": "93fe2976c498d49f1155469f41b4a836b904b3cd8466e8b48d79c9c574bc2608"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate03-source-reverse.patch",
+      "sha256": "4801ae30dd18e2827a60d4e7e238a749a7272e264c219e9258c5ae9f0b717ad6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate03-sources.json",
+      "sha256": "b8e8deb90d4fec4cc865e2e28a26d2fa872a48facce098ed282dfa7c5ace97c8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate04-focused-results.json",
+      "sha256": "66f67f04b5ebb752826462b22d218a799073c1cdd7daa66c8ccebcb837a60566"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate04-origin-diagnostics.json",
+      "sha256": "a1c4d1a6ff78e7c2f0274e2364ecaa900a8006ca4d7ba67799ad31bb0bd87780"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate04-run-20261201T111726506Z-705b534c-results.json",
+      "sha256": "67c22577975698718541840f30266ae13ec8be9e48496243201e35c47e14f5da"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate04-source-reverse.patch",
+      "sha256": "ea2e8a6bbc4da953b5054a4dd304bbba33313df144dc2dfcd579b7cdab811aec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate04-sources.json",
+      "sha256": "1f1e821ef6dd684a96cb6eb98a687af49bb1f55c55a2a165d533674baa15fe7a"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate05-run-20261201T112038072Z-b7ee3e24-results.json",
+      "sha256": "19e80f894cc8fd8b0ef7167d2141b336ce1167012781a17380a2ed4e93fc685f"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate05-source-reverse.patch",
+      "sha256": "751a7e483423f4406423010e631d7b08b670c7dcf68615057f5777eb8dee11c0"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate05-sources.json",
+      "sha256": "e24b084147470257e1cca983114ad931647af1416ebd80b64a969b9a6a57f06a"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate06-source-reverse.patch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/candidate06-sources.json",
+      "sha256": "d59fb2162eaa6522363d631515b494ae8e3b92ceef7c716a9bca5fa236321298"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/collect.py",
+      "sha256": "3e2b3768f8524f11fe57085d77c7288cf28957ee99071a47400a7dc88883f105"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/focused-results.json",
+      "sha256": "5c03120a2da7217235a9292f27327bdc97d314c93409542a31350efceb6e510b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/freeze.py",
+      "sha256": "a859f31ad2391b62b69823bea8afe52d34e1037855b09ca4f7f98ee4ad65392d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/main-results.json",
+      "sha256": "42850978bd2d625230c1f6b6f918923cf25c971c3b153a6f9b58feed4a48dcb8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/observed-exits.json",
+      "sha256": "95526c9dfe4c128ba3bd0cbdfccb82bee84587ba50c625bc28a56fc002120acf"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/package-results.json",
+      "sha256": "4a8ebdce18442e732a97cb115bb07e3bc342efb44e97f0662afb27c0ca605af4"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/review-final.json",
+      "sha256": "e3083e0abfad5ccb3fca1ad42eade84171d36ded3a4b9de44e876d492592d41d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/saves/interaction-cache-open.ddsave",
+      "sha256": "58b2446d325652e7fe8014f8d1f1e5784645ade1303564aa817253f238386f27"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/saves/interaction-retrieval-pending.ddsave",
+      "sha256": "63f665b36209198cb0dff4c1f71078798827deeaf6f3cd2f670b18f53720fe2c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/interaction-catalog/saves/interaction-trap-complete.ddsave",
+      "sha256": "3b6fd054e77f48be65fbf4c34941f0e264ef26cf6b615bedf6f0bf38902f09c1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3f03d8f7a52ec1ffd5834650c1c5e2ddb75e80b4f83a0fddbc16317297f3e711"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionCatalogV1.cs",
+      "sha256": "627c18c1102809ac8248948e1770e31c60bdcd6bad0bd7130a26b5de0221b440"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionCatalogV1.cs.meta",
+      "sha256": "1eed49f7b49ec504cb0ba70d4790f8ebf57082d84ae41dbc3381945383d78127"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "8332f27a4cb9ebcb9e2a7f92c1c29f7f40c29aa6c603f12ec45fefd5400512bf"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "953732398520564a032d993dc60bd763043aa349635163b2c0337f1665c39147"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "5ab9e62af22f47fcc26d927ba83ad81054da1958f2f7b6ab27b499a2e6604d9d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs",
+      "sha256": "0c21ea7ab3a1f99dcbe63cf5bbc4bcfa4f1b2b07835aaf359ebd598af88ee039"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs.meta",
+      "sha256": "33e557f2ffddb9db22945268ee089d2d8aaa26fcbbf952d6aa2131b628c9d4d8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "f2e552acbade309840274af9dd12fce1dd01acb428bb768169180046b025beb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "7cb81cd7dbc089be28004a5af145bc7bbb9246da1f0893de3a58d06e5536c4b3"
+    }
+  ],
+  "limits": "Implemented90/145 description variants: two operators,23 tactical,15 exploration,15 physical item/container/vessel,7 quantity/intake,16 care/dose/preservation/rest and12 Interact variants. Interact descriptors preserve independently public cache/trap targets, source Action/handling/labor costs, retained schedules/receivers and protected diagnostic origins; cache.key/trap.abandon remain host-unavailable with no executable examples. Seven focused/affected checks and package validation pass against the current596-source build, including generated cache interruption/unlocking/opening and trap cancellation/restart/pause/check/retrieval, strict restore and deterministic continuation. Player remains ProjectionUnavailable while selected composers are absent. Remaining55 variants, defender catalogs, remaining domains/choices and discovery remain missing implementation. Generated positive stabilization/Guidance/ConsumeDecay, tactical cache description execution, all24-factory/branch coverage, positive counted-lot/tactical handling and waiting-running-activity execution remain missing evidence. Generic-harvest host route stays unestablished; separate ReinforcementAlreadyAttempted126 mapping remains to implement. Final full frozen regression/five paths and actual module acceptance remain open."
+}

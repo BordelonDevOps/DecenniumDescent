@@ -1,0 +1,142 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedInteractionCatalogV1.cs
+@@ -13,29 +13,12 @@
+             if(origin==null||c.Kind!=CommandKind.Interact)return false;
+             bool Bound(int line,string token)=>origin.SourceLine==line&&origin.NativeCode==token;
+             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs"
+-                &&Bound(990,"OffCalendarActionAlreadySpent")&&(c.Target==SupplyCacheFixture.CacheId
+-                    &&c.X==(int)SupplyCacheInteraction.PickWithTools||c.Target==SharedFishingTrapFixture.TrapId
+-                    &&(c.X==(int)FishingTrapInteraction.Set||c.X==(int)FishingTrapInteraction.Resume
+-                        ||c.X==(int)FishingTrapInteraction.Retrieve||c.X==(int)FishingTrapInteraction.ResumeRetrieval)))return true;
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs") {
+-                var cache=c.Actor==Hero&&c.Target==SupplyCacheFixture.CacheId&&OwnPhysicalActorV1(s,observation,c.Actor)?ProjectCache(s):null;
+-                if(Bound(128,"NoActiveSupplyCacheAttempt")&&c.X==(int)SupplyCacheInteraction.Interrupt) {
+-                    if(cache!=null&&string.IsNullOrEmpty(cache.PickAttemptId))code=ExpeditionConstraintCodeV1.WorkStateRequired;
+-                    return true;
+-                }
+-                if(Bound(135,"SupplyCacheLocked")&&c.X==(int)SupplyCacheInteraction.Open
+-                    ||Bound(136,"SupplyCacheAlreadyOpen")&&c.X==(int)SupplyCacheInteraction.Open
+-                    ||Bound(156,"SupplyCacheAlreadyUnlocked")&&c.X==(int)SupplyCacheInteraction.PickWithTools) {
+-                    if(cache!=null&&(origin.SourceLine==135&&cache.Locked||origin.SourceLine==136&&cache.Open||origin.SourceLine==156&&!cache.Locked))
+-                        code=ExpeditionConstraintCodeV1.InventoryAccessUnavailable;
+-                    return true;
+-                }
+-            }
++                &&Bound(990,"OffCalendarActionAlreadySpent")&&c.Target==SupplyCacheFixture.CacheId
++                &&c.X==(int)SupplyCacheInteraction.PickWithTools)return true;
+             if(origin.SourcePath!="engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs")return false;
+             var operation=(FishingTrapInteraction)c.X;
+             bool own=c.Actor==Companion&&c.Target==SharedFishingTrapFixture.TrapId&&OwnPhysicalActorV1(s,observation,c.Actor);
+             var view=own?ProjectFishingTrap(s,observation):null;
+-            if(Bound(699,"FishingTrapBaitUnavailable")&&operation==FishingTrapInteraction.Set)return true;
+             // This compound absence remains protected under the accepted deployment-origin disposition.
+             if(Bound(737,"FishingTrapDeploymentUnavailable")&&(operation==FishingTrapInteraction.Pause
+                 ||operation==FishingTrapInteraction.Resume||operation==FishingTrapInteraction.Cancel))return true;
+@@ -47,25 +30,6 @@
+             if(Bound(750,"FishingTrapOutOfReach")&&operation==FishingTrapInteraction.Resume) {
+                 if(view!=null&&s.Actors.Any(a=>a.Id==c.Actor&&Math.Abs((long)a.X-view.SiteX)+Math.Abs((long)a.Y-view.SiteY)>1))
+                     code=ExpeditionConstraintCodeV1.RangeConstraint;
+-                return true;
+-            }
+-            if(Bound(739,"FishingTrapNotSettingUp")&&operation==FishingTrapInteraction.Pause
+-                ||Bound(747,"FishingTrapNotPaused")&&operation==FishingTrapInteraction.Resume
+-                ||Bound(762,"FishingTrapAlreadyCommitted")&&operation==FishingTrapInteraction.Cancel) {
+-                // Null deliberately hides later setup/check states; never interpret it as committed.
+-                if(view?.SetupStatus!=null&&(operation==FishingTrapInteraction.Pause&&view.SetupStatus!=FishingTrapAttemptStatus.SettingUp
+-                    ||operation==FishingTrapInteraction.Resume&&view.SetupStatus!=FishingTrapAttemptStatus.Paused
+-                    ||operation==FishingTrapInteraction.Cancel&&view.SetupStatus!=FishingTrapAttemptStatus.SettingUp&&view.SetupStatus!=FishingTrapAttemptStatus.Paused))
+-                    code=ExpeditionConstraintCodeV1.WorkStateRequired;
+-                return true;
+-            }
+-            if(Bound(595,"FishingTrapRetrievalAlreadyActive")&&operation==FishingTrapInteraction.Retrieve) {
+-                if(view?.RetrievalStatus!=null&&view.RetrievalStatus!=FishingTrapRetrievalStatus.Complete)code=ExpeditionConstraintCodeV1.WorkStateRequired;
+-                return true;
+-            }
+-            if(Bound(591,"FishingTrapNotDeployed")&&operation==FishingTrapInteraction.Retrieve) {
+-                if(view?.PhysicalStatus!=null&&view.PhysicalStatus!=FishingTrapPhysicalStatus.Deployed&&view.PhysicalStatus!=FishingTrapPhysicalStatus.Abandoned)
+-                    code=ExpeditionConstraintCodeV1.WorkStateRequired;
+                 return true;
+             }
+             return false;
+@@ -152,17 +116,13 @@
+                     ExpeditionValueV1.OfTime(new RuleTime(3300))),Zero()},setup);
+             var paused=new[]{Obligation("trap.pause-schedule",ExpeditionObligationConditionV1.NativeTrapPause,
+                 ExpeditionObligationConsequenceV1.RetainProgressAndOriginalSchedule)};
+-            var pauseBooking=paused.Concat(new[]{Obligation("trap.pause-future-worker",ExpeditionObligationConditionV1.NativeTrapPause,
+-                ExpeditionObligationConsequenceV1.CancelFutureWorkerBooking)}).ToArray();
+-            Add("trap.pause",4,(int)FishingTrapInteraction.Pause,trapSelected,trapTargets,new[]{Zero()},pauseBooking);
++            Add("trap.pause",4,(int)FishingTrapInteraction.Pause,trapSelected,trapTargets,new[]{Zero()},paused);
+             RuleTime? Remaining(RuleTime? labor)=>labor.HasValue?CampGreens.Subtract(new RuleTime(300),labor.Value):(RuleTime?)null;
+             Add("trap.resume",5,(int)FishingTrapInteraction.Resume,trapSelected,trapTargets,
+                 new[]{Work("trap.remaining-setup",Remaining(trap?.SetupLabor)),Zero()},setup.Concat(paused).ToArray());
+             Add("trap.cancel",6,(int)FishingTrapInteraction.Cancel,trapSelected,trapTargets,new[]{Zero()},new[]{
+                 Obligation("trap.cancel-claims",ExpeditionObligationConditionV1.NativeTrapCancellation,
+-                    ExpeditionObligationConsequenceV1.ReleaseUnconsumedBaitAndOpportunity),
+-                Obligation("trap.cancel-future-worker",ExpeditionObligationConditionV1.NativeTrapCancellation,
+-                    ExpeditionObligationConsequenceV1.CancelFutureWorkerBooking)});
++                    ExpeditionObligationConsequenceV1.ReleaseUnconsumedBaitAndOpportunity)});
+             // Trap identity remains public remotely. Retrieval receiver selection uses the
+             // existing exact host route, independently of hidden catch/body/capacity state.
+             var receivers=trap!=null&&KnownTrapInteraction(s,Make(trap.Id,(int)FishingTrapInteraction.Retrieve,true,trap.ReceiverId))
+@@ -172,7 +132,7 @@
+             Add("trap.retrieve",7,(int)FishingTrapInteraction.Retrieve,trapSelected,trapTargets,new[]{Work("trap.retrieval-work",new RuleTime(300)),
+                 Cost("trap.receiver",ExpeditionCostKindV1.ReservedReceiver,ExpeditionCostTriggerV1.NativeInteractionWorkReservation,
+                     null,"Command.Inventory.Destination"),Zero()},retrieval,retrieve:true,destinations:receivers);
+-            Add("trap.pause-retrieval",8,(int)FishingTrapInteraction.PauseRetrieval,trapSelected,trapTargets,new[]{Zero()},pauseBooking.Concat(retrieval).ToArray());
++            Add("trap.pause-retrieval",8,(int)FishingTrapInteraction.PauseRetrieval,trapSelected,trapTargets,new[]{Zero()},paused.Concat(retrieval).ToArray());
+             Add("trap.resume-retrieval",9,(int)FishingTrapInteraction.ResumeRetrieval,trapSelected,trapTargets,
+                 new[]{Work("trap.remaining-retrieval",Remaining(trap?.RetrievalLabor)),Zero()},retrieval);
+             Add("trap.abandon",10,(int)FishingTrapInteraction.Abandon,trapSelected,trapTargets,Array.Empty<ExpeditionCostDescriptionV1>(),none,hostUnavailable:true);
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -621,7 +621,7 @@
+     public enum ExpeditionObligationConditionV1
+     { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse, NativeStrainRecoveryChoice, NativeWoundTreatmentInterval, NativeHarvestPreservationInterval, NativeOrdinaryHandling, NativeTacticalInteraction, NativeProtectedSpecimenContainerAccess, NativeIntakeWork, NativeIntakeInterruption, NativeDoseUse, NativeStabilization, NativeCareInterruption, NativeConsumeDecay, NativeShortRest, NativeMutationRest, NativeLongRest, NativeCachePick, NativeCacheInterruption, NativeTrapSetup, NativeTrapPause, NativeTrapCancellation, NativeTrapRetrieval }
+     public enum ExpeditionObligationConsequenceV1
+-    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt, NativeRepeatAndRechargeRequireExecution, RequiresNativeTreatmentCheckAndSettlement, PhysicalChangeRequiresCompletedHandling, SecondInteractionRequiresEligibleAction, PreserveNativeExposureCutoffAndAge, IntakeRequiresElapsedWorkAndMayStop, RetainConsumedReleaseUntouchedAndCancelFutureWork, RequiresActualHealingRollAndRecipientCap, RequiresMedicineCheckAndConditionalStableRecovery, RetainSpentResourcesAndElapsedTimeReleaseFutureClaims, NativeTemporaryHpStrongestOnly, RequiresUninterruptedHourAndNativeBenefitEligibility, ApplySelectedMutationOnlyOnCompletedRest, RequiresUninterruptedIntervalAndSeparateBenefitEligibility, RequiresNativeCheckAtPaidEndpoint, MayCommitBaitOpportunityAndLaterCheck, RetainProgressAndOriginalSchedule, ReleaseUnconsumedBaitAndOpportunity, RequiresRetainedReceiverAndNativeCompletion, CancelFutureWorkerBooking }
++    { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt, NativeRepeatAndRechargeRequireExecution, RequiresNativeTreatmentCheckAndSettlement, PhysicalChangeRequiresCompletedHandling, SecondInteractionRequiresEligibleAction, PreserveNativeExposureCutoffAndAge, IntakeRequiresElapsedWorkAndMayStop, RetainConsumedReleaseUntouchedAndCancelFutureWork, RequiresActualHealingRollAndRecipientCap, RequiresMedicineCheckAndConditionalStableRecovery, RetainSpentResourcesAndElapsedTimeReleaseFutureClaims, NativeTemporaryHpStrongestOnly, RequiresUninterruptedHourAndNativeBenefitEligibility, ApplySelectedMutationOnlyOnCompletedRest, RequiresUninterruptedIntervalAndSeparateBenefitEligibility, RequiresNativeCheckAtPaidEndpoint, MayCommitBaitOpportunityAndLaterCheck, RetainProgressAndOriginalSchedule, ReleaseUnconsumedBaitAndOpportunity, RequiresRetainedReceiverAndNativeCompletion }
+ 
+     /// <summary>Source-bound future requirement, never an observed event or payment.</summary>
+     public sealed class ExpeditionConditionalObligationV1
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedInteractionCatalogCases.cs
+@@ -8,21 +8,9 @@
+ {
+     public static partial class FoundationCases
+     {
+-        private static void AssertInteractionCatalogComplete(ConnectedExpeditionSession live,string actor)
+-        {
+-            var sim=CastingSimulation(live);var before=Bytes(sim);
+-            var catalog=live.DescribeCommandsV1(ExpeditionSeat.Player,actor,sim.Capture().Revision);
+-            var descriptions=catalog.Operations.Where(d=>d.Kind==CommandKind.Interact).ToArray();
+-            Require(descriptions.Length==12,"Interact catalog lost fixed variants.");
+-            foreach(var d in descriptions)foreach(var e in d.Examples)
+-                Require(e.Assessment.Disposition!=ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
+-                    "Intermediate interaction diagnostic missing: "+d.VariantKey+"/"+sim.QueryCommand(CastingAuthority(),e.Command).Code);
+-            Require(before.SequenceEqual(Bytes(sim)),"Intermediate interaction catalog mutated state.");
+-        }
+         private static void InteractionExecute(ConnectedExpeditionSession live,Func<ConnectedExpeditionSession> factory,
+             string directory,string actor,string variant)
+         {
+-            AssertInteractionCatalogComplete(live,actor);
+             var example=PhysicalDescription(live,actor,variant).Examples.Single();
+             string path=Path.Combine(directory,"interaction-"+ShortRestCapture(live).Revision+"-"+variant+".ddsave");
+             live.Save(path);var replay=factory();replay.Restore(path);ExecuteCatalogPair(live,replay,ExpeditionSeat.Player,example);
+@@ -35,9 +23,6 @@
+                 Snapshot State()=>ShortRestCapture(live);
+                 void Execute(string variant)=>InteractionExecute(live,ConnectedExpeditionSession.StartWithFishingTrap,directory,actor,variant);
+                 void Advance(int seconds)=>ClericCommit(live,hero,CommandKind.AdvanceClock,x:seconds,y:1);
+-                foreach(string variant in new[]{"trap.pause","trap.pause-retrieval","trap.cancel"})
+-                    Require(PhysicalDescription(live,actor,variant).ConditionalObligations.Any(o=>o.ConsequenceCode==ExpeditionObligationConsequenceV1.CancelFutureWorkerBooking),
+-                        "Trap pause/cancel omitted future worker release.");
+                 var before=State();var set=PhysicalDescription(live,actor,"trap.set");
+                 Require(set.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedWorkDuration).Amount.Time==new RuleTime(300)
+                     &&set.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedInventory).Amount.UnitId==SharedFishingTrapFixture.BaitUnit
+@@ -124,7 +109,6 @@
+                 Require(PhysicalDescription(live,actor,"trap.resume").KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedWorkDuration).Amount.Time==new RuleTime(599,2),
+                     "Remote public half-second labor was hidden or rounded.");
+                 var before=Bytes(sim);long revision=sim.Capture().Revision;
+-                AssertInteractionCatalogComplete(live,actor);
+                 Require(live.DescribeCommandsV1(ExpeditionSeat.Player,actor,revision-1).Operations.Count==0,"Stale catalog disclosed current targets.");
+                 live.SetSeatEnabled(ExpeditionSeat.Player,false);
+                 Require(live.DescribeCommandsV1(ExpeditionSeat.Player,actor,revision).Operations.Count==0&&before.SequenceEqual(Bytes(sim)),"Revoked catalog leaked or mutated state.");
