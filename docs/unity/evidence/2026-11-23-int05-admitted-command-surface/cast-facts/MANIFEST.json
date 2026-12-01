@@ -1,0 +1,74 @@
+{
+  "module": "INT-05",
+  "scope": "TEST_ONLY CastKnownSpell assessment facts; no gameplay or save changes.",
+  "baseCommit": "6bcf9c11676f1cf8313617538c915127ebb35daa",
+  "registryDefinitions": 67,
+  "additionalDefinitions": 48,
+  "sharedCurrentDefinitions": 19,
+  "operationRoutes": 1,
+  "orderedReferences": 67,
+  "cumulative": {
+    "routes": 77,
+    "definitions": 1007,
+    "references": 2728
+  },
+  "remainingFacts": {
+    "routes": 3,
+    "definitions": 90,
+    "references": 122
+  },
+  "finalCases": 6,
+  "compiledSources": 571,
+  "packageCSharpSources": 575,
+  "dllHashes": [
+    {
+      "name": "Decennium.Foundation.Core.dll",
+      "sha256": "830913b0f3bf3546b94c77d068d278410ba1ed025c54ae3e4c1ed414930f5b62"
+    },
+    {
+      "name": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "a00bd5b683758997879854f8eb9bca34f950a297d0b1348ac7e3198def756e5e"
+    },
+    {
+      "name": "Decennium.Foundation.LabModel.dll",
+      "sha256": "987c929a0c59b4fb1766f3dc2ed5cee19c38e1b5b28d786e501fe566532bc6b6"
+    },
+    {
+      "name": "Decennium.Foundation.Persistence.dll",
+      "sha256": "501642aaa45a5b287d10ba8fe597ee50f4dfcd22f3e9bcded4c45aa095e97576"
+    }
+  ],
+  "review": {
+    "path": "review.json",
+    "sha256": "b50df00132420483db6bbff4ba6d93fc91258d55006107385babd6d28d662270",
+    "executedTests": false
+  },
+  "sourceArchiveLocalSha256": "c880e29b17348ccc16b62e153b097e1d1b072eaa3334b2eee86d977876d10000",
+  "failedCandidates": [
+    {
+      "candidate": "candidate01",
+      "compile": "PASS",
+      "main": "FAIL 0/1 before gameplay; required native quantity unit metadata omitted",
+      "sourceArchiveLocalSha256": "681b5c47dd7f3d7dd888bd209289da5b4d0d9665f402035c475a6562aa1b2f53",
+      "changedSourcesFromFinal": [
+        "com.decennium.foundation/Tests/EditMode/AdmittedCastFactCases.cs",
+        "com.decennium.foundation/Laboratory/Model/ConnectedCastFactMetadataV1.cs"
+      ]
+    },
+    {
+      "candidate": "candidate02",
+      "compile": "PASS",
+      "main": "FAIL 0/1 after both genuine routes; test incorrectly dereferenced intentionally omitted Values",
+      "sourceArchiveLocalSha256": "4ddeaba2a357455bf9b31784d7311c392642308570ceb99d1ccf621be1ec5cfb",
+      "changedSourcesFromFinal": [
+        "com.decennium.foundation/Tests/EditMode/AdmittedCastFactCases.cs"
+      ]
+    }
+  ],
+  "qualification": "Focused increment only. Full regression, five complete final paths, remaining facts, descriptions/discovery/choices, actual execution carriers/results/console, feasibility and final acceptance remain open.",
+  "nativeGameplayChanged": false,
+  "supportedSaveFormatChanged": false,
+  "unity": "NOT RUN",
+  "production": "NOT PROMOTED",
+  "moduleAcceptance": "OPEN"
+}

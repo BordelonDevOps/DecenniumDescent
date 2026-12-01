@@ -82,7 +82,7 @@ namespace Decennium.Foundation.Laboratory
         private static ExpeditionFactDefinitionV1 CharterFactDefinitionV1(CommandKind kind,string key)
             =>CharterFactIdsV1[kind].Select(id=>CharterFactDefinitionsV1[id]).Single(x=>x.Key==key);
         private static ExpeditionFactDefinitionV1 AssessmentKindFactDefinitionV1(CommandKind kind,string key)
-            =>MagicUtilityFactsKindV1(kind)?MagicUtilityFactDefinitionsV1[key]:AdvancementFactsKindV1(kind)?AdvancementFactDefinitionsV1[key]:kind==CommandKind.CloseExpeditionEpisode?CloseFactDefinitionsV1[key]:KnowledgeWorkFactsKindV1(kind)?KnowledgeWorkFactDefinitionV1(kind,key):MiningFactsKindV1(kind)?MiningFactDefinitionV1(kind,key):WaterFillFactsKindV1(kind)?WaterFillFactDefinitionV1(key):CharterFactsKindV1(kind)?CharterFactDefinitionV1(kind,key):AssessmentFactDefinitionV1(key);
+            =>kind==CommandKind.CastKnownSpell?CastFactDefinitionsV1[key]:MagicUtilityFactsKindV1(kind)?MagicUtilityFactDefinitionsV1[key]:AdvancementFactsKindV1(kind)?AdvancementFactDefinitionsV1[key]:kind==CommandKind.CloseExpeditionEpisode?CloseFactDefinitionsV1[key]:KnowledgeWorkFactsKindV1(kind)?KnowledgeWorkFactDefinitionV1(kind,key):MiningFactsKindV1(kind)?MiningFactDefinitionV1(kind,key):WaterFillFactsKindV1(kind)?WaterFillFactDefinitionV1(key):CharterFactsKindV1(kind)?CharterFactDefinitionV1(kind,key):AssessmentFactDefinitionV1(key);
     }
 }
 #endif

@@ -1,0 +1,9 @@
+# Cast assessment facts
+
+CastKnownSpell exposes the registered 67 fields (48 new, 19 shared current), with exact owned cast/acquisition/activity/effect proofs and independent recipient, item and cause permissions. Guidance ending/status and Purify removals remain fixed Withheld, including technical fallback; permitted current views retain existing behavior. Native life/condition ending identities remain private event proof. Historical transaction-only life/batch/Action observations are not reconstructed.
+
+The final candidate passed one main connected case plus five same-DLL focused cases and package checks. The main executes the existing genuine earned magic route twice from genesis, with retry, restore and continued play. Focused coverage includes actual tactical Ward expiry, genuine Spare stabilization, Purify/consumption and Bishop Dispel, plus the read guard. Detached privacy/integrity and synthetic life-event probes are expressly not genuine gameplay producers or supported saves.
+
+Candidate01 compiled but failed before gameplay because quantity metadata omitted its native unit binding. Candidate02 then completed both routes but failed a test assertion that dereferenced intentionally omitted Values; its raw report, source inventory and reverse patch are also retained. The final candidate03 corrects only that assertion. The raw failures, inventories and reverse patches remain separate. No passes transfer across builds. Independent bounded static review found active effects incorrectly withholding absent end-cause fields; corrected before candidate01 and exercised in final candidate03. Current final source pins and review limits are in review.json.
+
+This is an incremental INT-05 delivery, not final module or engine acceptance. The single current backlog remains authoritative.

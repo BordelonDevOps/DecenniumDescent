@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-cast-facts-review-01",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "6bcf9c11676f1cf8313617538c915127ebb35daa",
+    "contractBaseline": "67f3d201b with HC_ACCEPTANCE, CONTRACT_DECISION_ORDER and retained exact GPT Guidance clarification",
+    "candidate": "candidate02 current frozen source",
+    "operations": [
+      "CastKnownSpell"
+    ],
+    "definitionCount": 67,
+    "additionalDefinitions": 48,
+    "sharedCurrentDefinitions": 19,
+    "operationReferences": 67,
+    "method": "Bounded read-only source/test-source review, exact metadata reconciliation and final SHA256 pins. Current source includes the reviewer active-ending correction and parent runtime-discovered Quantity metadata correction.",
+    "notPerformed": [
+      "No compilation, tests or gameplay executed by reviewer.",
+      "No runtime/test edits; only this requested ignored review artifact was written.",
+      "No full INT-05 qualification, module/API acceptance, whole-engine completion, Unity readiness, new schema or production authority."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "CAST-F01",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Active ending cause fields incorrectly reported Withheld",
+      "problem": "The original cause authorization gate applied to active effects whose legitimate EndCauseId empty/EndRevision0 sentinels have no receipt. This bypassed the contracted NotApplicable branch for nonexistent ending events.",
+      "resolution": "ConnectedCastFactsV1.cs:119-124 now gates missing effects and actual ended cause fields, while an exact authorized active effect proceeds through original effect proof to NotApplicable for all four ending fields. Guidance fixed withholding remains earlier and independent.",
+      "regressionSource": "AdmittedCastFactCases.cs:109-112 checks restored active Detect and131-140 checks actual active Ward, including all ending fields. Foreign/missing actual ending causes remain separately tested."
+    }
+  ],
+  "producerDiscoveredCorrections": [
+    {
+      "id": "CAST-P01",
+      "discoveredBy": "parent executing candidate01",
+      "classification": "Actual producer-reported compile-pass/main-failure before gameplay, not independently executed or discovered by this reviewer",
+      "problem": "cast.purify.batch-amount Quantity definition omitted nativeUnit:true; ExpeditionFactDefinitionV1 rejects a Quantity with neither native unit nor declared dimension.",
+      "currentCorrection": "ConnectedCastFactMetadataV1.cs:51 has nativeUnit:true. Static final verification explicitly checks this exact binding against ExpeditionFactsV1.cs:505-507 and the normalized native-lot quantity. Parent states candidate01 source/failure and corrected generator are retained separately.",
+      "noPassTransfer": "Candidate02 execution remains the parent task; no candidate01/other pass is claimed for current source."
+    }
+  ],
+  "sourceFindings": [
+    {
+      "topic": "Fixed protected shapes",
+      "locations": [
+        "ConnectedCastFactsV1.cs:10-14",
+        "ConnectedCastFactsV1.cs:83-85",
+        "ConnectedTacticalFactsV1.cs:1615-1622"
+      ],
+      "finding": "Purify removals is always a single fixed Withheld list-family field. All four Guidance terminal fields and recorded-present-now are fixed Withheld from the submitted authorized spell identity before private effect/use reads, including missing records and technical fallback. Retained GPT Part3 text explicitly concurs; no condition on actual Hide/use/end presence creates an availability discriminator."
+    },
+    {
+      "topic": "Own cast and repertoire source join",
+      "locations": [
+        "ConnectedCastFactsV1.cs:25-34",
+        "ConnectedCastFactsV1.cs:87-110",
+        "ConnectedCastFactsV1.cs:143-167"
+      ],
+      "finding": "Current own casting/repertoire permission precedes history. Exact receipt actor/target/spell/focus/consent/Focused-DC payload matches retained cast; current known spell matches acquired revision. Exact activity full origin/time and selected OMA context remain joined. Recorded payment/class/rank/strain/refrain and native widths are projected, not recalculated; genesis acquired revision0 remains legitimate."
+    },
+    {
+      "topic": "Target, item and units",
+      "locations": [
+        "ConnectedCastFactsV1.cs:15-24",
+        "ConnectedCastFactsV1.cs:92-108",
+        "ConnectedPhysicalFactsV1.cs:15-45",
+        "ConnectedExpeditionView.cs:654-683"
+      ],
+      "finding": "Character target/effect requires current own actual recipient. Purify requires the independently public exact lot identity plus InventoryLot owner/ResourceLot custodian and existing cache/trap exclusions; a different linked portable identity is not exported. Native unit disclosure uses the existing finite approved root/lineage predicate separately. Original empty focus yields no Identity and actual retained false Held; nonempty unavailable focus withholds both fields. Source-known nonpersistent/election-inapplicable fields become NotApplicable without demanding a nonexistent actor target."
+    },
+    {
+      "topic": "Opaque Dispel history",
+      "locations": [
+        "ConnectedCastFactsV1.cs:36-52",
+        "ConnectedCastFactsV1.cs:111-114",
+        "Runtime/Core/BishopDispelRecord.cs:32-63"
+      ],
+      "finding": "Earned Bishop/current own authority, exact cast/dispel command/revision/time/opaque observation, actual ended Guidance and detector/original-cast joins are internal proof. No current surviving aura is required. Only opaque observation, actual ended Boolean/time and permitted own cast bookkeeping leave the boundary; original effect/source/rank association stays internal."
+    },
+    {
+      "topic": "Persistent lifecycle and independent cause",
+      "locations": [
+        "ConnectedCastFactsV1.cs:56-68",
+        "ConnectedCastFactsV1.cs:116-141",
+        "SpellCastingValidation.cs:85-93",
+        "ConditionCombatPolicy.cs:62-64",
+        "SharedSpellEffects.cs:35-39"
+      ],
+      "finding": "Exact original effect/cast proof preserves permitted expiry metadata and current recorded lifecycle. Active ending is NotApplicable, same-revision replacement is allowed, and deadline alone is not ending proof. Ended cause identities/revisions first require an independently owned exact receipt; foreign/missing cause stays Withheld while safe scalar proof remains separate. Finite native life/condition consequence IDs use immutable ID/journal membership plus actual end-revision receipt as internal proof and return no public receipt Cause. They are never relabeled synthetic public command identities."
+    },
+    {
+      "topic": "Purity and truthful time categories",
+      "locations": [
+        "ConnectedCastFactsV1.cs:54-68",
+        "ConnectedCastFactsV1.cs:77-80",
+        "ConnectedCastFactsV1.cs:108",
+        "ConnectedTacticalFactsV1.cs:1658-1689"
+      ],
+      "finding": "Projection dispatch remains inside owning TryReadCurrentV1/strict condition scope. Added paths only select immutable current/retained records, parse exact source receipts through existing helpers and construct output. No resolver, RNG, clock advancement, full snapshot validation, condition Restore/fold/AdvanceTo, eligibility replay or trial candidate is added. Attempt HP/stability/pre-batch amount/ActionSpent is NotRetained on reads, never inferred from current state. Current groups remain ObservedCurrent with no fabricated causes."
+    }
+  ],
+  "testSourceReview": {
+    "newCases": [
+      "int05_cast_facts_genuine_earned_restore_replay_and_privacy",
+      "int05_cast_facts_tactical_ward_expiry_origin"
+    ],
+    "instrumentedExistingCases": [
+      "tac08_genuine_spare_stabilizes_actual_combat_patient",
+      "tac08_genuine_purify_finite_water_and_measured_intake",
+      "chr03_bishop_connected_earned_funded_cure_aura_dispel_continue"
+    ],
+    "genuineRoutes": "The main case reuses the existing complete RunMagicUtilityPathV1 twice with NewWorkControlExpedition, then reads actual Guidance/Detect receipts, compares repeat-route facts and final bytes, tests duplicate no-payment and restores the actual focused checkpoint. The Ward case performs a native tactical cast, observes next-own-start metadata, saves/restores and observes actual expiry. Existing genuine Spare/Purify/Bishop Dispel command sites now call the same public fact assertions.",
+    "independentSourceExpectations": "Guidance acquired revision0, no focus/held false,60-second source expiry; Detect600-second source expiry and actual voluntary end; Ward NextCasterStart with later local-start origin and actual expiry equal to original deadline; Spare base RP0 with no reconstructed patient life; Purify base RP2 with no reconstructed amount; Dispel base RP3 and opaque historical outcome.",
+    "detachedControls": "Synthetic Guidance consumed/expired copies, missing effect/cast/fallback, restricted recipient authority, foreign/missing ending receipt and synthetic life-ending event are explicitly private projector controls. They do not establish genuine Hide consumption, condition/life gameplay producers, supported saves or final coverage. No legacy condition projection is needed by these scalar/current helper paths.",
+    "privacyChecks": "Fixed Guidance five-field shape omits Value/Values/Causes; target denial preserves permitted own cast payment metadata; foreign cause withholds identity while scalar remains; missing cause distinguishes authorized proof failure from protected cause; life-event IDs never become public receipt Causes; Dispel assertions reject underlying ended effect/original cast identity output.",
+    "executionStatus": "Parent is executing candidate02 separately. This artifact asserts source intent and inspection only; it records no reviewer build/test pass and does not close five-path/full-regression qualification."
+  },
+  "staticMetadataComparison": {
+    "definitions": 67,
+    "additionalDefinitions": 48,
+    "sharedCurrentDefinitions": 19,
+    "references": 67,
+    "exactIndexOrderMatch": true,
+    "kindTemporalIntegerWidthCodeFamilyCardinalityNativeUnitIssues": [],
+    "sourceIdentityRolesChecked": true,
+    "runtimeFactRowCount": "Shared current repertoire fields may have multiple authorized KnownSpell instances;67 is definition/reference count, not a promise of67 physical rows."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactMetadataV1.cs",
+      "sha256": "c9211a5b4359646d97612db2487a66a545f7f636bda821a3d0313ce3d89ea9cc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactMetadataV1.cs.meta",
+      "sha256": "19c01294f2d20dff267e9862c34d1c7fcafdca4dd52ad2b42c76fbf88bddfa12"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactsV1.cs",
+      "sha256": "a451e819286c363426d17f493fb76b1426b5358e6acc484db7ccbacf5d4aa445"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactsV1.cs.meta",
+      "sha256": "f9cd75c1a6d3c894cdf3110f945f51002acd85c7e240219a932caafb62c0a654"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "7ef4cac0259d94c90711b47dcedfac8f4ae12ba3bac8e0d9466a244a70092f29"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "b8f1b3f117af80c8e9c4fce48c9f9c4374b3f9d263cde7d89c48b0709ec4d1a0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "acad86754144b316282617b79d77acf752d546e7c8d0a87faf0df52e12251a00"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCastFactCases.cs",
+      "sha256": "5c486853146c578bdfa76888b3fdf0ec3ca4b7cfc9e38244d82e9074554d4dc8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCastFactCases.cs.meta",
+      "sha256": "5c6fb815f48013505e7044ef1dbb5a62187ee7bc3208ef8ee0cff819a53777ea"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "866ab9c796a65864cb5f21c3a3db550ef2b5efd02ee8376ba99bd97c365593fd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "1e8c469a5299d3026b31e9309c964a0883b00e440a91bf6169a4a0eb35bdd080"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/BishopEntryCases.cs",
+      "sha256": "2d640adf6c75ece434511faea7a54d600fe84dee80b6e54248a94f27e4739a82"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs",
+      "sha256": "4340da59c947fb9d63e2e8f80ff0e953bfce8ddcbf5dcbab0024711b00c506a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs",
+      "sha256": "9cab0d18f953c522ce5111cf3b2ae6157bfcde16cac212e5721f3e0095495bb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastingView.cs",
+      "sha256": "f985d5124c2492b48c36d8a2f7a894c649ed54807b6d9db575312d3768315dae"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRepertoireView.cs",
+      "sha256": "57f89dc9a7aec4676b43924064b4e1a6b2a70ed037a7401c44f1025aa6cc98bd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs",
+      "sha256": "fba1260f72f8bdda2535ff63a64573f5e5c85aecd52bb6632a4f83bc1bf4c233"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedBishopDispel.cs",
+      "sha256": "f1fdb6511bb6f79eb6a5775ad56c6c3baee95876c71a79ec9f61b5e291ab1e1b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellEffects.cs",
+      "sha256": "0958cd6cb17d6a89afe9043afabbad18840130c98ff1d330d1acee97b9c23823"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedGuidance.cs",
+      "sha256": "58089f34b4ef6dc63fb8ff51d01e2928580412d71e3848f850bc75c9f9dacc16"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingHistory.cs",
+      "sha256": "43b6d60be147c671491760ded72a4d89f606d6a48f4331bddfb50f3b3cc0a923"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingRecords.cs",
+      "sha256": "c4d31f841774f6b2ca586c80c863e8728c21d59865348b7912ed9e8613b11a96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingValidation.cs",
+      "sha256": "e5625a633765377f416590f83f3bb1f57d2089842eca62b6ef4e971edc821200"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "sha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/BishopDispelRecord.cs",
+      "sha256": "0e4b1850b6987b3b20802c0bd75dc96a3e3f17cda0ccb5c06c481735da896b28"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicUtilityFactCases.cs",
+      "sha256": "ba9ad81fb8f41a1b80e38b1f2383f7f9fd794b48d5b9693fe452e572c50acf98"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_BINDINGS.json",
+      "sha256": "29f3ad15fa6f5778c4d1e7444dfd248030f7079f63e095bc9621dc87621fb9ec"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/cast-facts/GPT_GUIDANCE_POLICY.txt",
+      "sha256": "7f8afd5e9d53ae28cd237a30aeaff7ca9fb8758b624c56323958a8139f49080e"
+    }
+  ]
+}

@@ -883,7 +883,7 @@ namespace Decennium.Foundation.Tests
                 byte[] bytes=codec.Encode(dying);
                 Require(CastingSimulation(session).QueryCommand(CastingAuthority(),cast).Admissible
                     &&bytes.SequenceEqual(codec.Encode(ShortRestCapture(session))),"Spare preflight must neither heal nor roll the Stable deadline.");
-                CommitVialRoute(session,cast);var after=ShortRestCapture(session);var stable=after.Lives.Single(x=>x.ActorId==hero);
+                CommitVialRoute(session,cast);AssertInstantCastFactsV1(session,cast);var after=ShortRestCapture(session);var stable=after.Lives.Single(x=>x.ActorId==hero);
                 var draw=DiceStream.Draw(dying.RandomState,4);var record=after.SpellCasts.Single();
                 Require(stable.Stable&&!stable.Dead&&stable.Hp==0&&stable.DeathSuccesses==0&&stable.DeathFailures==0
                     &&stable.StableUntil==dying.RuleClock.AddSeconds((draw.Value+1)*3600L)
@@ -905,7 +905,7 @@ namespace Decennium.Foundation.Tests
                     AssertPureUtility(campaign,command);
                     var query=CastingSimulation(campaign).QueryCommand(CastingAuthority(),command);
                     Require(query.Admissible,"The actual finite flask must be perceived and in range: "+query.Code);
-                    CommitVialRoute(campaign,command);purified=ShortRestCapture(campaign);
+                    CommitVialRoute(campaign,command);AssertInstantCastFactsV1(campaign,command);purified=ShortRestCapture(campaign);
                     Require(!purified.ConsumableContamination.Single().Present&&purified.ResonancePools.Single().Current==1
                         &&purified.RandomState==beforeCast.RandomState&&purified.RuleClock==beforeCast.RuleClock
                         &&purified.Work.Lots.Single(x=>x.Id==SpellCastingProfile.ContaminatedWaterId).Amount==new RuleQuantity(1)
