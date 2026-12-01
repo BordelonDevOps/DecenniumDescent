@@ -13,6 +13,7 @@ namespace Decennium.Foundation.Tests
         {
             AddAdmittedImmediateStateResultCases(cases,directory);
             AddAdmittedWorkResourceResultCases(cases,directory);
+            AddAdmittedPhysicalResultCases(cases,directory);
             cases.Add("int05_seat_results_connected_legacy_parity_restore_and_history",()=> {
                 var live=NewWorkControlExpedition();var legacy=NewWorkControlExpedition();int seats=0,immediate=0;
                 Command first=null;ExpeditionSubmissionV1 firstResult=null;string firstSignature=null;

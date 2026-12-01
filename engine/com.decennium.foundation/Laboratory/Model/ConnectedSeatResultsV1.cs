@@ -104,9 +104,16 @@ namespace Decennium.Foundation.Laboratory
             bool ownsActor=observation!=null&&observation.Controls(command.Actor)&&current.Actors.Any(x=>x.Id==command.Actor);
             bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat&&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
             var observed=ProjectSelectedCommandFactsV1(current,command,observation,grant,receipt,false,ledgerAllowed,acting,decision,decisionId);
-            if(attempt==null&&!explain)return observed; // A duplicate has no new attempt interval.
             var facts=new List<ExpeditionFactV1>();
             foreach(var fact in observed) {
+                if(PhysicalResultFieldV1(fact.Key)) {
+                    var physicalDefinition=AssessmentKindFactDefinitionV1(command.Kind,fact.Key);
+                    if(attempt!=null)physicalDefinition=PhysicalAttemptDefinitionV1(physicalDefinition);
+                    try {facts.Add(ProjectPhysicalResultFactV1(current,command,grant,receipt,attempt,explain,physicalDefinition,fact));}
+                    catch(Exception) {facts.Add(new ExpeditionFactV1(physicalDefinition,ExpeditionFactAvailabilityV1.ProjectionUnavailable));}
+                    continue;
+                }
+                if(attempt==null&&!explain) {facts.Add(fact);continue;} // A duplicate has no new interval.
                 if(fact.TemporalMeaning!=ExpeditionTemporalMeaningV1.AttemptInterval||fact.Availability==ExpeditionFactAvailabilityV1.Withheld
                     ||fact.Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable
                     ||fact.Availability==ExpeditionFactAvailabilityV1.NotRetained&&fact.Key.EndsWith(".historical",StringComparison.Ordinal)) {facts.Add(fact);continue;}
