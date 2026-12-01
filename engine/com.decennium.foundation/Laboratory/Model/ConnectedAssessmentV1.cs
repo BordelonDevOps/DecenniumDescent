@@ -17,9 +17,10 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Command command,
+        private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
         {
+            if(TryProjectCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             // Accepted exact origin: PUBLIC_DENIAL_VOCABULARY_PROPOSAL /nativeMappings/234.
             // OWN_ACTOR and OWN_ITEMS use the established owned-club view predicate.
             if(constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
@@ -31,6 +32,69 @@ namespace Decennium.Foundation.Laboratory
                 return true;
             }
             return AssessmentDiagnosticBindingsV1.TryGet(constraint,out code);
+        }
+
+        // Exact origin/operation pairs only. Native eligibility has already run; these
+        // predicates authorize disclosure and never reconstruct the rejected operation.
+        private static bool TryProjectCatalogConstraintV1(Snapshot s,Authority observation,Command c,
+            NativeCommandConstraintV1 origin,out ExpeditionConstraintCodeV1 code)
+        {
+            code=ExpeditionConstraintCodeV1.RequestUnavailable;if(origin==null)return false;
+            bool own=observation!=null&&observation.Controls(c.Actor)&&s.Actors.Any(x=>x.Id==c.Actor);
+            bool turn=own&&s.InventoryCombat&&s.Encounter!=null&&s.Encounter.CurrentActor==c.Actor&&s.Encounter.Order.Contains(c.Actor);
+            bool PublicPosition(string actor)=>observation!=null&&s.Actors.Any(x=>x.Id==actor)
+                &&(observation.Controls(actor)||own&&s.InventoryCombat&&s.Encounter.Order.Contains(c.Actor)
+                    &&s.Encounter.Order.Contains(actor)&&ObservationRules.CanSee(s,c.Actor,actor));
+            bool Bound(int line,string token)=>origin.SourceLine==line&&origin.NativeCode==token;
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs") {
+                // Exact219/232/226 supplement reviewed in Part3 on 2026-12-01.
+                if(Bound(219,"StanceRequired")&&c.Kind==CommandKind.TacticalStep
+                    ||Bound(232,"StanceRequired")&&c.Kind==CommandKind.AttackClub
+                    ||(Bound(206,"StanceAlreadySelected")||Bound(207,"NoApplicableCargoPenalty"))&&c.Kind==CommandKind.SelectCombatStance) {
+                    if(turn)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+                }
+                if(Bound(226,"ActionAlreadySpent")&&c.Kind==CommandKind.AttackClub) {
+                    // Current public ledger.action_spent.current owns this exact world
+                    // interval. No authority for the distinct fixed-encounter composite
+                    // is inferred from current-turn identity alone.
+                    if(turn&&s.WorldSchedule!=null&&s.WorldIntervals.Count(x=>x.ActorId==c.Actor)==1)
+                        code=ExpeditionConstraintCodeV1.AllowanceUnavailable;
+                    return true;
+                }
+                if(Bound(184,"ActorCannotAct")&&(c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.TacticalStep)) {
+                    if(own)code=ExpeditionConstraintCodeV1.ActorUnavailable;return true;
+                }
+                if(Bound(260,"TargetOutOfReach")&&c.Kind==CommandKind.AttackClub) {
+                    if(own&&PublicPosition(c.Target))code=ExpeditionConstraintCodeV1.RangeConstraint;return true;
+                }
+            }
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs") {
+                if(Bound(389,"StanceRequired")&&c.Kind==CommandKind.EndRegularTurn) {
+                    if(turn)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+                }
+                if(Bound(408,"SharedMobileDistanceNotImplemented")&&c.Kind==CommandKind.SelectCombatStance&&c.Combat?.Stance==(int)CombatStance.Mobile) {
+                    code=ExpeditionConstraintCodeV1.OperationNotSelected;return true;
+                }
+            }
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs"&&c.Kind==CommandKind.TacticalStep) {
+                if(Bound(54,"OccupiedTacticalStep")) {
+                    if(own&&(s.Actors.Any(x=>x.Id!=c.Actor&&x.X==c.X&&x.Y==c.Y&&PublicPosition(x.Id))
+                        ||s.WorldTraversals.Any(x=>x.ActorId!=c.Actor&&observation.Controls(x.ActorId)&&x.ToX==c.X&&x.ToY==c.Y)))
+                        code=ExpeditionConstraintCodeV1.PathUnavailable;
+                    return true;
+                }
+                if(Bound(53,"BlockedTacticalStep")) {
+                    // These selected maps are fixed public declarations. An additional
+                    // observation-only obstruction is not authorized by coordinates.
+                    bool KnownBlocked(int x,int y)=>DeclaredGeometryProfile.Selected(s)
+                        ?s.DeclaredGeometry!=null&&DeclaredGeometryProfile.HasExpectedLayout(s)&&!DeclaredGeometryProfile.SupportsAnchorAt(s,x,y):!TestOnlyPolicy.Walkable(x,y);
+                    var actor=own?s.Actors.Single(x=>x.Id==c.Actor):null;
+                    if(actor!=null&&(KnownBlocked(c.X,c.Y)||KnownBlocked(c.X,actor.Y)&&KnownBlocked(actor.X,c.Y)))
+                        code=ExpeditionConstraintCodeV1.PathUnavailable;
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static bool OperatorConstraintDisclosureV1(NativeCommandConstraintV1 constraint)
@@ -236,6 +300,7 @@ namespace Decennium.Foundation.Laboratory
                 string profile=observed.BishopEntry!=null?"TEST_ONLY.bishop-entry-v1"
                     :observed.PostRecoveryEncounter!=null?"TEST_ONLY.post-recovery-encounter-v1":Profile;
                 var grant=SeatCommandGrant(observed,seat,command);
+                var observationGrant=SeatGrant(seat);
                 bool authorized=grant!=null && command!=null && grant.Controls(command.Actor);
                 bool supported=false;
                 ExpeditionAssessmentV1 Respond(ExpeditionAssessmentDispositionV1 disposition,
@@ -281,7 +346,7 @@ namespace Decennium.Foundation.Laboratory
                             eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
-                    if(!TryProjectAssessmentConstraintV1(current,grant,command,native.Constraint,out var code))return ProjectionFailure();
+                    if(!TryProjectAssessmentConstraintV1(current,grant,observationGrant,command,native.Constraint,out var code))return ProjectionFailure();
                     var stage=code==ExpeditionConstraintCodeV1.RequestUnavailable
                         ?(ExpeditionDiagnosticStageV1?)null:PublicAssessmentStageV1(native.NativeEnforcementStage);
                     return Respond(code==ExpeditionConstraintCodeV1.AuthorityUnavailable

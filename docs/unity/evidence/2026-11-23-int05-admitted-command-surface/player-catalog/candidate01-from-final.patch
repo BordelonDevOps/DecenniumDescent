@@ -1,0 +1,223 @@
+--- final/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ candidate01/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -17,10 +17,9 @@
+             }
+         }
+ 
+-        private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
++        private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Command command,
+             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
+         {
+-            if(TryProjectCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             // Accepted exact origin: PUBLIC_DENIAL_VOCABULARY_PROPOSAL /nativeMappings/234.
+             // OWN_ACTOR and OWN_ITEMS use the established owned-club view predicate.
+             if(constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+@@ -32,69 +31,6 @@
+                 return true;
+             }
+             return AssessmentDiagnosticBindingsV1.TryGet(constraint,out code);
+-        }
+-
+-        // Exact origin/operation pairs only. Native eligibility has already run; these
+-        // predicates authorize disclosure and never reconstruct the rejected operation.
+-        private static bool TryProjectCatalogConstraintV1(Snapshot s,Authority observation,Command c,
+-            NativeCommandConstraintV1 origin,out ExpeditionConstraintCodeV1 code)
+-        {
+-            code=ExpeditionConstraintCodeV1.RequestUnavailable;if(origin==null)return false;
+-            bool own=observation!=null&&observation.Controls(c.Actor)&&s.Actors.Any(x=>x.Id==c.Actor);
+-            bool turn=own&&s.InventoryCombat&&s.Encounter!=null&&s.Encounter.CurrentActor==c.Actor&&s.Encounter.Order.Contains(c.Actor);
+-            bool PublicPosition(string actor)=>observation!=null&&s.Actors.Any(x=>x.Id==actor)
+-                &&(observation.Controls(actor)||own&&s.InventoryCombat&&s.Encounter.Order.Contains(c.Actor)
+-                    &&s.Encounter.Order.Contains(actor)&&ObservationRules.CanSee(s,c.Actor,actor));
+-            bool Bound(int line,string token)=>origin.SourceLine==line&&origin.NativeCode==token;
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs") {
+-                // Exact219/232/226 supplement reviewed in Part3 on 2026-12-01.
+-                if(Bound(219,"StanceRequired")&&c.Kind==CommandKind.TacticalStep
+-                    ||Bound(232,"StanceRequired")&&c.Kind==CommandKind.AttackClub
+-                    ||(Bound(206,"StanceAlreadySelected")||Bound(207,"NoApplicableCargoPenalty"))&&c.Kind==CommandKind.SelectCombatStance) {
+-                    if(turn)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-                }
+-                if(Bound(226,"ActionAlreadySpent")&&c.Kind==CommandKind.AttackClub) {
+-                    // Current public ledger.action_spent.current owns this exact world
+-                    // interval. No authority for the distinct fixed-encounter composite
+-                    // is inferred from current-turn identity alone.
+-                    if(turn&&s.WorldSchedule!=null&&s.WorldIntervals.Count(x=>x.ActorId==c.Actor)==1)
+-                        code=ExpeditionConstraintCodeV1.AllowanceUnavailable;
+-                    return true;
+-                }
+-                if(Bound(184,"ActorCannotAct")&&(c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.TacticalStep)) {
+-                    if(own)code=ExpeditionConstraintCodeV1.ActorUnavailable;return true;
+-                }
+-                if(Bound(260,"TargetOutOfReach")&&c.Kind==CommandKind.AttackClub) {
+-                    if(own&&PublicPosition(c.Target))code=ExpeditionConstraintCodeV1.RangeConstraint;return true;
+-                }
+-            }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs") {
+-                if(Bound(389,"StanceRequired")&&c.Kind==CommandKind.EndRegularTurn) {
+-                    if(turn)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-                }
+-                if(Bound(408,"SharedMobileDistanceNotImplemented")&&c.Kind==CommandKind.SelectCombatStance&&c.Combat?.Stance==(int)CombatStance.Mobile) {
+-                    code=ExpeditionConstraintCodeV1.OperationNotSelected;return true;
+-                }
+-            }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs"&&c.Kind==CommandKind.TacticalStep) {
+-                if(Bound(54,"OccupiedTacticalStep")) {
+-                    if(own&&(s.Actors.Any(x=>x.Id!=c.Actor&&x.X==c.X&&x.Y==c.Y&&PublicPosition(x.Id))
+-                        ||s.WorldTraversals.Any(x=>x.ActorId!=c.Actor&&observation.Controls(x.ActorId)&&x.ToX==c.X&&x.ToY==c.Y)))
+-                        code=ExpeditionConstraintCodeV1.PathUnavailable;
+-                    return true;
+-                }
+-                if(Bound(53,"BlockedTacticalStep")) {
+-                    // These selected maps are fixed public declarations. An additional
+-                    // observation-only obstruction is not authorized by coordinates.
+-                    bool KnownBlocked(int x,int y)=>DeclaredGeometryProfile.Selected(s)
+-                        ?s.DeclaredGeometry!=null&&DeclaredGeometryProfile.HasExpectedLayout(s)&&!DeclaredGeometryProfile.SupportsAnchorAt(s,x,y):!TestOnlyPolicy.Walkable(x,y);
+-                    var actor=own?s.Actors.Single(x=>x.Id==c.Actor):null;
+-                    if(actor!=null&&(KnownBlocked(c.X,c.Y)||KnownBlocked(c.X,actor.Y)&&KnownBlocked(actor.X,c.Y)))
+-                        code=ExpeditionConstraintCodeV1.PathUnavailable;
+-                    return true;
+-                }
+-            }
+-            return false;
+         }
+ 
+         private static bool OperatorConstraintDisclosureV1(NativeCommandConstraintV1 constraint)
+@@ -300,7 +236,6 @@
+                 string profile=observed.BishopEntry!=null?"TEST_ONLY.bishop-entry-v1"
+                     :observed.PostRecoveryEncounter!=null?"TEST_ONLY.post-recovery-encounter-v1":Profile;
+                 var grant=SeatCommandGrant(observed,seat,command);
+-                var observationGrant=SeatGrant(seat);
+                 bool authorized=grant!=null && command!=null && grant.Controls(command.Actor);
+                 bool supported=false;
+                 ExpeditionAssessmentV1 Respond(ExpeditionAssessmentDispositionV1 disposition,
+@@ -346,7 +281,7 @@
+                             eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
+                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
+                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
+-                    if(!TryProjectAssessmentConstraintV1(current,grant,observationGrant,command,native.Constraint,out var code))return ProjectionFailure();
++                    if(!TryProjectAssessmentConstraintV1(current,grant,command,native.Constraint,out var code))return ProjectionFailure();
+                     var stage=code==ExpeditionConstraintCodeV1.RequestUnavailable
+                         ?(ExpeditionDiagnosticStageV1?)null:PublicAssessmentStageV1(native.NativeEnforcementStage);
+                     return Respond(code==ExpeditionConstraintCodeV1.AuthorityUnavailable
+--- final/engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
++++ candidate01/engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
+@@ -175,7 +175,7 @@
+             string responseTurn=inRoster&&ownResponse?s.Encounter.CurrentTurnId:null;
+             string[] targets=inRoster?s.Encounter.Order.Where(t=>t!=actor&&ObservationRules.CanSee(s,actor,t)).OrderBy(t=>t,StringComparer.Ordinal).ToArray():Array.Empty<string>();
+             var life=s.Lives.SingleOrDefault(x=>x.ActorId==actor);
+-            string[] clubs=life==null?Array.Empty<string>():s.Clubs.Where(x=>x.OwnerId==actor&&grant.MayUseInventory(x.OwnerId)
++            string[] clubs=!activeSeat||life==null?Array.Empty<string>():s.Clubs.Where(x=>x.OwnerId==actor&&grant.MayUseInventory(x.OwnerId)
+                 &&x.CustodianId==actor&&x.HeldBy==actor&&x.ProfileId==TestOnlyClubAttackPolicy.ClubProfile&&life.HeldItems.Contains(x.Id))
+                 .Select(x=>x.Id).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+             bool ferry=seat==ExpeditionSeat.FerryOpponent&&actor==FerryWraithProfile.Actor&&s.FerryWraith!=null;
+@@ -217,14 +217,8 @@
+                 var unique=new List<Command>();foreach(var c in sorted)if(unique.Count==0||CommandCanonicalOrderV1.Compare(unique[unique.Count-1],c)!=0)unique.Add(c);
+                 var commands=unique.Select((c,i)=>CatalogReidentifyV1(c,ids.Allocate(s.Revision,kind,ordinal,i))).ToArray();
+                 var known=costs??Array.Empty<ExpeditionCostDescriptionV1>();
+-                ExpeditionCostDescriptionV1[] ExampleCosts(Command c) {
+-                    if(kind!=CommandKind.TacticalStep)return known;
+-                    long? amount=policy.TacticalStepDescriptionCostV1(s,actor,c.X,c.Y);
+-                    return new[]{new ExpeditionCostDescriptionV1("move.native-cost",ExpeditionCostKindV1.MovementFeet,
+-                        ExpeditionCostTriggerV1.NativeMovementCompletion,amount.HasValue?ExpeditionValueV1.OfQuantity(new RuleQuantity(amount.Value),
+-                            ExpeditionQuantityDimensionV1.DistanceFeet):null,"Command.X","Command.Y")};
+-                }
+-                var exampleCosts=commands.Select(ExampleCosts).ToArray();
++                var exampleCosts=commands.Select(c=>kind==CommandKind.TacticalStep?new[]{new ExpeditionCostDescriptionV1("move.native-cost",ExpeditionCostKindV1.MovementFeet,
++                    ExpeditionCostTriggerV1.NativeMovementCompletion,ExpeditionValueV1.OfQuantity(new RuleQuantity(policy.TacticalStepDescriptionCostV1(s,actor,c.X,c.Y)),ExpeditionQuantityDimensionV1.DistanceFeet),"Command.X","Command.Y")}:known).ToArray();
+                 result.Add(new CommandDescriptionDraftV1{Kind=kind,Variant=variant,Ordinal=ordinal,Support=support,Parameters=parameters.ToArray(),Costs=known,
+                     Obligations=obligations??Array.Empty<ExpeditionConditionalObligationV1>(),Examples=commands,ExampleCosts=exampleCosts,
+                     Absent=EmptyCatalogPayloadsV1.Where(p=>!combat||p!="Command.Combat").ToArray(),Present=combat?new[]{"Command.Combat"}:Array.Empty<string>()});
+@@ -282,16 +276,14 @@
+     }
+     public sealed partial class TestOnlySharedWorldPolicy
+     {
+-        internal long? TacticalStepDescriptionCostV1(Snapshot state,string actor,int x,int y)
++        internal long TacticalStepDescriptionCostV1(Snapshot state,string actor,int x,int y)
+             =>bodies.TacticalStepDescriptionCostV1(state,actor,x,y);
+     }
+     public sealed partial class TestOnlyClubAttackPolicy
+     {
+         // The host supplies its owning read scope and authorized current origin. This
+         // is exactly the native cost, separate from eligibility and actual spending.
+-        internal long? TacticalStepDescriptionCostV1(Snapshot state,string actor,int x,int y)
+-            =>DeclaredGeometryProfile.Selected(state)&&!DeclaredGeometryProfile.SupportsAnchorAt(state,x,y)
+-                ?(long?)null:StepCost(state,actor,x,y);
++        internal long TacticalStepDescriptionCostV1(Snapshot state,string actor,int x,int y)=>StepCost(state,actor,x,y);
+     }
+ }
+ #endif
+--- final/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
++++ candidate01/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
+@@ -101,60 +101,6 @@
+                 }
+                 Require(generated==9&&sawNativeCost&&sawDeadTarget,"Genuine catalog branch coverage was not executed.");
+             });
+-            cases.Add("int05_player_catalog_exact_diagnostic_disclosure_boundaries",()=> {
+-                var live=ConnectedExpeditionSession.Start();foreach(var c in QualityWalkthrough().Take(6))CommitVialRoute(live,c);
+-                var state=CastingSimulation(live).Capture();
+-                var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Static;
+-                var grant=(Authority)typeof(ConnectedExpeditionSession).GetMethod("SeatGrant",flags).Invoke(live,new object[]{ExpeditionSeat.FirstOpponent});
+-                var project=typeof(ConnectedExpeditionSession).GetMethod("TryProjectCatalogConstraintV1",flags);
+-                const string body="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs";
+-                const string movement="engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs";
+-                ExpeditionConstraintCodeV1 Check(Snapshot s,Authority observation,CommandKind kind,string path,int line,string token,bool mapped=true,int x=0,int y=0) {
+-                    var command=new Command("catalog.disclosure",ConnectedExpeditionSession.FirstOpponent,s.Revision,kind,s.Encounter?.CurrentTurnId??"",x,y);
+-                    object[] args={s,observation,command,new NativeCommandConstraintV1(token,path,line),null};
+-                    Require((bool)project.Invoke(null,args)==mapped,"Exact origin/operation scope changed: "+token+"/"+line);
+-                    return (ExpeditionConstraintCodeV1)args[4];
+-                }
+-                foreach(var pair in new[]{(219,CommandKind.TacticalStep),(232,CommandKind.AttackClub)}) {
+-                    Require(Check(state,grant,pair.Item2,body,pair.Item1,"StanceRequired")==ExpeditionConstraintCodeV1.PrerequisiteRequired,
+-                        "Own current-turn prerequisite disclosure was lost.");
+-                    Require(Check(state,null,pair.Item2,body,pair.Item1,"StanceRequired")==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                        "Submission without observation revealed a stance reason.");
+-                    Check(state,grant,CommandKind.EncounterDash,body,pair.Item1,"StanceRequired",false);
+-                }
+-                Require(Check(state,grant,CommandKind.AttackClub,body,226,"ActionAlreadySpent")==ExpeditionConstraintCodeV1.AllowanceUnavailable,
+-                    "Exact world action-ledger entitlement was lost.");
+-                var detached=CastingSimulation(live).Capture();detached.WorldSchedule=null;
+-                Require(Check(detached,grant,CommandKind.AttackClub,body,226,"ActionAlreadySpent")==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                    "Current turn alone disclosed the distinct fixed-encounter composite ledger.");
+-                Check(state,grant,CommandKind.EncounterDash,body,226,"ActionAlreadySpent",false);
+-                Check(state,grant,CommandKind.AttackClub,body,99999,"ActionAlreadySpent",false);
+-                var hidden=state.Actors.Single(a=>a.Id==ConnectedExpeditionSession.Companion);
+-                Require(!state.Encounter.Order.Contains(hidden.Id),"Boundary setup needs a real non-roster actor.");
+-                Require(Check(state,grant,CommandKind.TacticalStep,movement,54,"OccupiedTacticalStep",x:hidden.X,y:hidden.Y)==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                    "Hidden non-roster occupancy became public path detail.");
+-                var visible=state.Actors.Single(a=>a.Id==ConnectedExpeditionSession.Hero);
+-                Require(Check(state,grant,CommandKind.TacticalStep,movement,54,"OccupiedTacticalStep",x:visible.X,y:visible.Y)==ExpeditionConstraintCodeV1.PathUnavailable,
+-                    "Independently visible sufficient occupancy cause was lost.");
+-                var malformed=CastingSimulation(NewDeclaredGeometryExpedition()).Capture();malformed.DeclaredGeometry=null;
+-                Require(Check(malformed,grant,CommandKind.TacticalStep,movement,53,"BlockedTacticalStep",x:-1,y:0)==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                    "Invalid declared metadata was presented as known static obstruction.");
+-                // This is an isolated disclosure-predicate probe, not native execution,
+-                // a reachable private-state pair, or a supported-save assertion.
+-            });
+-            cases.Add("int05_player_catalog_declared_undefined_cost_keeps_candidates",()=> {
+-                var live=NewDeclaredGeometryExpedition();
+-                foreach(var c in QualityWalkthrough().Take(6))CommitVialRoute(live,c);
+-                var s=CastingSimulation(live).Capture();
+-                var read=ReadCombatCatalog(live,ExpeditionSeat.FirstOpponent,ConnectedExpeditionSession.FirstOpponent);
+-                var move=read.Operations.Single(x=>x.Kind==CommandKind.TacticalStep);
+-                Require(move.Examples.Count==8,"Undefined terrain removed geometric candidates.");
+-                var undefined=move.Examples.Where(x=>!DeclaredGeometryProfile.SupportsAnchorAt(s,x.Command.X,x.Command.Y)).ToArray();
+-                Require(undefined.Length>0&&undefined.All(x=>x.KnownCosts.Single().Amount==null),
+-                    "Unsupported declared cells invented a cost or failed the complete catalog.");
+-                Require(move.Examples.Where(x=>DeclaredGeometryProfile.SupportsAnchorAt(s,x.Command.X,x.Command.Y))
+-                    .All(x=>x.KnownCosts.Single().Amount!=null),"Defined native terrain cost was lost.");
+-            });
+             cases.Add("int05_player_catalog_real_opportunity_knockout_and_press",()=> {
+                 var pending=ConnectedExpeditionSession.Start();foreach(var c in QualityWalkthrough().Take(7))CommitVialRoute(pending,c);
+                 var state=CastingSimulation(pending).Capture();var step=new Command("catalog.oa.depart",ConnectedExpeditionSession.FirstOpponent,state.Revision,
+@@ -181,11 +127,6 @@
+                     }
+                     Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(clone))),"Response continuation diverged after restore.");
+                 }
+-                var inactive=NewFerryExpedition();
+-                var inactiveRead=ReadCombatCatalog(inactive,ExpeditionSeat.FerryOpponent,FerryWraithProfile.Actor);
+-                var inactiveFeature=inactiveRead.Operations.Single(x=>x.VariantKey=="oa.take-ferry-feature");
+-                Require(inactiveFeature.Support==ExpeditionOperationSupportV1.Selected&&inactiveFeature.Examples.Count==0,
+-                    "Selected Ferry feature depended on an active encounter or invented a pending response.");
+                 // Reuse original accepted genuine Ferry Press checkpoint, not detached setup.
+                 string archive=Path.Combine(Directory.GetCurrentDirectory(),"docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/press-knockout-checkpoint/press-knockout.zip");
+                 byte[] bytes;using(var zip=System.IO.Compression.ZipFile.OpenRead(archive))using(var stream=zip.GetEntry("executed/press/source-press-pending.ddsave").Open())

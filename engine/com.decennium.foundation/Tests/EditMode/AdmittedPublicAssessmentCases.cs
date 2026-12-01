@@ -62,6 +62,7 @@ namespace Decennium.Foundation.Tests
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
             AddAdmittedOperatorCatalogCases(cases,directory);
+            AddAdmittedPlayerCatalogCases(cases,directory);
             AddAdmittedTacticalFactCases(cases,directory);
             AddAdmittedAttackFactCases(cases,directory);
             AddAdmittedMovementFactCases(cases,directory);

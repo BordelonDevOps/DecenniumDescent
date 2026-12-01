@@ -1,0 +1,61 @@
+--- final/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ candidate02/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -87,7 +87,7 @@
+                     // These selected maps are fixed public declarations. An additional
+                     // observation-only obstruction is not authorized by coordinates.
+                     bool KnownBlocked(int x,int y)=>DeclaredGeometryProfile.Selected(s)
+-                        ?s.DeclaredGeometry!=null&&DeclaredGeometryProfile.HasExpectedLayout(s)&&!DeclaredGeometryProfile.SupportsAnchorAt(s,x,y):!TestOnlyPolicy.Walkable(x,y);
++                        ?!DeclaredGeometryProfile.SupportsAnchorAt(s,x,y):!TestOnlyPolicy.Walkable(x,y);
+                     var actor=own?s.Actors.Single(x=>x.Id==c.Actor):null;
+                     if(actor!=null&&(KnownBlocked(c.X,c.Y)||KnownBlocked(c.X,actor.Y)&&KnownBlocked(actor.X,c.Y)))
+                         code=ExpeditionConstraintCodeV1.PathUnavailable;
+--- final/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
++++ candidate02/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
+@@ -101,47 +101,6 @@
+                 }
+                 Require(generated==9&&sawNativeCost&&sawDeadTarget,"Genuine catalog branch coverage was not executed.");
+             });
+-            cases.Add("int05_player_catalog_exact_diagnostic_disclosure_boundaries",()=> {
+-                var live=ConnectedExpeditionSession.Start();foreach(var c in QualityWalkthrough().Take(6))CommitVialRoute(live,c);
+-                var state=CastingSimulation(live).Capture();
+-                var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Static;
+-                var grant=(Authority)typeof(ConnectedExpeditionSession).GetMethod("SeatGrant",flags).Invoke(live,new object[]{ExpeditionSeat.FirstOpponent});
+-                var project=typeof(ConnectedExpeditionSession).GetMethod("TryProjectCatalogConstraintV1",flags);
+-                const string body="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs";
+-                const string movement="engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs";
+-                ExpeditionConstraintCodeV1 Check(Snapshot s,Authority observation,CommandKind kind,string path,int line,string token,bool mapped=true,int x=0,int y=0) {
+-                    var command=new Command("catalog.disclosure",ConnectedExpeditionSession.FirstOpponent,s.Revision,kind,s.Encounter?.CurrentTurnId??"",x,y);
+-                    object[] args={s,observation,command,new NativeCommandConstraintV1(token,path,line),null};
+-                    Require((bool)project.Invoke(null,args)==mapped,"Exact origin/operation scope changed: "+token+"/"+line);
+-                    return (ExpeditionConstraintCodeV1)args[4];
+-                }
+-                foreach(var pair in new[]{(219,CommandKind.TacticalStep),(232,CommandKind.AttackClub)}) {
+-                    Require(Check(state,grant,pair.Item2,body,pair.Item1,"StanceRequired")==ExpeditionConstraintCodeV1.PrerequisiteRequired,
+-                        "Own current-turn prerequisite disclosure was lost.");
+-                    Require(Check(state,null,pair.Item2,body,pair.Item1,"StanceRequired")==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                        "Submission without observation revealed a stance reason.");
+-                    Check(state,grant,CommandKind.EncounterDash,body,pair.Item1,"StanceRequired",false);
+-                }
+-                Require(Check(state,grant,CommandKind.AttackClub,body,226,"ActionAlreadySpent")==ExpeditionConstraintCodeV1.AllowanceUnavailable,
+-                    "Exact world action-ledger entitlement was lost.");
+-                var detached=CastingSimulation(live).Capture();detached.WorldSchedule=null;
+-                Require(Check(detached,grant,CommandKind.AttackClub,body,226,"ActionAlreadySpent")==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                    "Current turn alone disclosed the distinct fixed-encounter composite ledger.");
+-                Check(state,grant,CommandKind.EncounterDash,body,226,"ActionAlreadySpent",false);
+-                Check(state,grant,CommandKind.AttackClub,body,99999,"ActionAlreadySpent",false);
+-                var hidden=state.Actors.Single(a=>a.Id==ConnectedExpeditionSession.Companion);
+-                Require(!state.Encounter.Order.Contains(hidden.Id),"Boundary setup needs a real non-roster actor.");
+-                Require(Check(state,grant,CommandKind.TacticalStep,movement,54,"OccupiedTacticalStep",x:hidden.X,y:hidden.Y)==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                    "Hidden non-roster occupancy became public path detail.");
+-                var visible=state.Actors.Single(a=>a.Id==ConnectedExpeditionSession.Hero);
+-                Require(Check(state,grant,CommandKind.TacticalStep,movement,54,"OccupiedTacticalStep",x:visible.X,y:visible.Y)==ExpeditionConstraintCodeV1.PathUnavailable,
+-                    "Independently visible sufficient occupancy cause was lost.");
+-                var malformed=CastingSimulation(NewDeclaredGeometryExpedition()).Capture();malformed.DeclaredGeometry=null;
+-                Require(Check(malformed,grant,CommandKind.TacticalStep,movement,53,"BlockedTacticalStep",x:-1,y:0)==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                    "Invalid declared metadata was presented as known static obstruction.");
+-                // This is an isolated disclosure-predicate probe, not native execution,
+-                // a reachable private-state pair, or a supported-save assertion.
+-            });
+             cases.Add("int05_player_catalog_declared_undefined_cost_keeps_candidates",()=> {
+                 var live=NewDeclaredGeometryExpedition();
+                 foreach(var c in QualityWalkthrough().Take(6))CommitVialRoute(live,c);

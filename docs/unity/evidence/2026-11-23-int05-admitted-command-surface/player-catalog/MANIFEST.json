@@ -1,0 +1,91 @@
+{
+  "module": "INT-05",
+  "scope": "Seven tactical seat command kinds,15 description variants and exact disclosed diagnostic origins; partial player catalog",
+  "baseCommit": "39c9de6c8766a4aac4bc311d30150445b183f23e",
+  "endpoint": "DescribeCommandsV1(ExpeditionSeat,string,long)",
+  "variants": [
+    "stance.aggressive",
+    "stance.guarded",
+    "stance.mobile",
+    "stance.focused",
+    "stance.carrying",
+    "attack.club",
+    "move.tactical-step",
+    "turn.end",
+    "oa.decline",
+    "oa.take-club",
+    "oa.take-ferry-feature",
+    "ko.ordinary",
+    "ko.knockout",
+    "press.decline",
+    "press.follow"
+  ],
+  "approvedOverallScope": {
+    "kinds": 80,
+    "variants": 145,
+    "axes": 204
+  },
+  "totalImplementedDescriptionVariants": 17,
+  "remainingDescriptionVariants": 128,
+  "compiledSources": 584,
+  "finalCases": {
+    "main": 1,
+    "focused": 5,
+    "total": 6
+  },
+  "package": "PASS",
+  "dllHashes": [
+    {
+      "name": "Decennium.Foundation.Core.dll",
+      "sha256": "29b82f5028b0ed2eabbd4a40be771a91050438a9ba4cf54fb44cfdc54c0f8894"
+    },
+    {
+      "name": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "bfaea6c7598d6d4c4f6c90fd355b3e46e4c56fdba8a715c955cb4301ea91e469"
+    },
+    {
+      "name": "Decennium.Foundation.LabModel.dll",
+      "sha256": "eb387470df4431f04b7f7ce42f24fa5e2dd097480d9769ddd80257b5715478b7"
+    },
+    {
+      "name": "Decennium.Foundation.Persistence.dll",
+      "sha256": "5764862aadc35c4620b4a4e699a8ff13720f31de76cedfb3856227f5af257ce7"
+    }
+  ],
+  "review": {
+    "path": "review.json",
+    "sha256": "05cea11ec93668ad291576ecf19b31b6627122a8debd4ffe1cc1ea8b62319d32",
+    "executedTests": false
+  },
+  "sourceArchiveLocalSha256": "eecbf9c52f6586ad74baddb55bf565c8df139782cdeac47ace5de732cc5591e0",
+  "earlierCandidates": [
+    {
+      "candidate": "candidate01",
+      "main": "FAIL",
+      "focused": "FAIL",
+      "sourceArchiveLocalSha256": "8185b527e0a7af74a045c4413791fb095449fa1390cddc59642213db8d4f9790",
+      "reversePatch": "candidate01-from-final.patch",
+      "passesTransferred": false
+    },
+    {
+      "candidate": "candidate02",
+      "main": "PASS",
+      "focused": "PASS",
+      "sourceArchiveLocalSha256": "eaf65fd479cc3645066e6b63fa834cbc0b178602cafb025658e6e9cc45ae9afb",
+      "reversePatch": "candidate02-from-final.patch",
+      "passesTransferred": false
+    }
+  ],
+  "retainedSaves": 6,
+  "nativeGameplayChanged": false,
+  "supportedSaveFormatChanged": false,
+  "coverageLimits": [
+    "FirstOpponent complete for selected7 kinds; other selected families intentionally keep ProjectionUnavailable until their composers exist.",
+    "Actual generated combat,OA,KO,original accepted Press save branches and declared-map edge tested; not all24 factories or five complete final paths.",
+    "Exact diagnostic helper probes are detached permission/scope controls, not reachable hidden-state-pair qualification or supported-save claims.",
+    "Remaining descriptions/domains,defender,choices/discovery,results/console,native closure and final frozen qualification/acceptance remain open."
+  ],
+  "unity": "NOT RUN",
+  "production": "NOT PROMOTED",
+  "moduleAcceptance": "OPEN"
+}

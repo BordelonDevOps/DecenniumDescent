@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-player-tactical-catalog-review-01",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "39c9de6c8766a4aac4bc311d30150445b183f23e",
+    "contractBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c interpreted through HC_ACCEPTANCE and CONTRACT_DECISION_ORDER; bounded actual Part3 supplement for Club origins219/232/226 retained in GPT_ORIGIN_REVIEW_RAW.txt",
+    "publicEndpoint": "DescribeCommandsV1(ExpeditionSeat seat,string actor,long expectedObservationRevision)",
+    "operations": [
+      "SelectCombatStance",
+      "AttackClub",
+      "TacticalStep",
+      "EndRegularTurn",
+      "RespondOpportunityAttack",
+      "ResolveKnockout",
+      "RespondPress"
+    ],
+    "operationCount": 7,
+    "variantCount": 15,
+    "newSourceAndMetaCount": 7,
+    "method": "Independent bounded static review of current source, fixed contracts, actual GPT origin response and test source, followed by exact byte hashes. Native gameplay policies were inspected as dependencies, not modified or requalified.",
+    "notPerformed": [
+      "No compilation, test execution, gameplay or archived qualification rerun by reviewer.",
+      "No runtime/test/source edits; only this requested ignored review artifact was written.",
+      "No full INT-05 contract/runtime acceptance, all24-factory/five-path qualification, engine completion, Unity readiness or production authority claim."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "PLAYER-CAT-F01",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "A controlled actor could borrow another controlled actor regular turn",
+      "problem": "Original turn selection used grant.Controls(CurrentActor), producing Companion regular examples on Hero turn.",
+      "resolution": "ConnectedPlayerCatalogV1.cs:169-175 separates exact requested current regular actor turn from that actor owned current response; :194-204 and :232-239 use the appropriate actual token.",
+      "regressionSource": "AdmittedPlayerCatalogCases.cs:72-76 checks no Companion regular examples during Hero turn; actual OA test separately checks no Companion response."
+    },
+    {
+      "id": "PLAYER-CAT-F02",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Opportunity obligations were wrong for decline and duplicated for take",
+      "problem": "Decline inherited attack obligations; taken OA concatenated an already-inclusive array, repeating three keys.",
+      "resolution": "ConnectedPlayerCatalogV1.cs:260-267 assigns only movement to decline and the exact unique Sanctuary/knockout/Press/movement set to each taken variant.",
+      "regressionSource": "AdmittedPlayerCatalogCases.cs:21-37 checks uniqueness and the exact ordered decline/take sets."
+    },
+    {
+      "id": "PLAYER-CAT-F03",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Duplicate enum factories changed existing native Code families",
+      "problem": "New factories used short nameof families for KO/Press enums already represented by accepted full-name factories.",
+      "resolution": "Catalog uses existing OfKnockoutInstruction/OfPressInstruction and typeof(...).FullName metadata at ConnectedPlayerCatalogV1.cs:207-213. ExpeditionFactsV1.cs is unchanged from the delivered base and is pinned as a dependency."
+    },
+    {
+      "id": "PLAYER-CAT-F04",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Ferry operation selection incorrectly depended on active encounter",
+      "problem": "oa.take-ferry-feature became NotSelected before admission or outside the active Ferry encounter.",
+      "resolution": "ConnectedPlayerCatalogV1.cs:181 uses exact Ferry seat/actor/profile presence for selection. Actual active roster/response context separately controls concrete examples.",
+      "regressionSource": "AdmittedPlayerCatalogCases.cs:184-188 reads a genuine fresh selected Ferry session and requires Selected with zero pending examples."
+    },
+    {
+      "id": "PLAYER-CAT-F05",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Undefined declared terrain cost could fail the entire catalog",
+      "problem": "StepCost was evaluated for all eight geometric examples, but native DeclaredGeometryProfile.TerrainCostAt throws for unsupported destinations that native execution rejects before cost evaluation.",
+      "resolution": "ConnectedPlayerCatalogV1.cs:220-227 and :292-294 retain all candidates and prospective cost semantics, but return no numeric amount when the declared destination has no native terrain cost. No normal-terrain default, zero, or copied eligibility/resolver is substituted.",
+      "regressionSource": "AdmittedPlayerCatalogCases.cs:145-156 uses a genuine declared-geometry session and original first6 command prefix; all eight candidates remain, unsupported destinations have null Amount, defined costs remain present."
+    },
+    {
+      "id": "PLAYER-CAT-F06",
+      "discoveredBy": "parent source self-review with independent concurrence",
+      "severity": "P2",
+      "title": "Inactive encounter gate narrowed the authorized held-club domain",
+      "problem": "An added !activeSeat gate erased equipment still exposed by the existing own-actor view.",
+      "resolution": "ConnectedPlayerCatalogV1.cs:177-180 removes that extra gate and retains exact owner/custodian/HeldBy/profile/HeldItems and inventory-authority joins. Inactive tactical turn/target/response examples remain empty."
+    },
+    {
+      "id": "PLAYER-CAT-F07",
+      "discoveredBy": "parent source self-review with independent verification",
+      "severity": "P2",
+      "title": "Malformed declared layout could be treated as a known wall",
+      "problem": "SupportsAnchorAt returns false for missing/malformed selected declaration as well as actual unsupported cells, so negating it alone could label integrity failure as public obstruction.",
+      "resolution": "ConnectedAssessmentV1.cs:89-90 requires nonnull declaration and HasExpectedLayout before the static-map failure may support PathUnavailable.",
+      "regressionSource": "AdmittedPlayerCatalogCases.cs:139-143 is explicitly a detached disclosure-predicate probe and requires RequestUnavailable for missing declared metadata."
+    }
+  ],
+  "runtimeDiscoveredGap": {
+    "discoveredBy": "parent execution and retained exact diagnostic traversal",
+    "candidate": "candidate01",
+    "reportedResult": "Compilation passed; main case FAIL0/1, actual exit1. The true native StanceRequired denial at SharedWorldCombatPolicy original389 had no public subject mapping, causing ProjectionUnavailable.",
+    "resolution": "Finite eleven-origin TryProjectCatalogConstraintV1 adds only exact path/line/token/operation bindings. Three origins missing from the accepted index (Club219 TacticalStep StanceRequired; Club232 AttackClub StanceRequired; Club226 AttackClub ActionAlreadySpent) received an actual precise GPT Part3 supplement, retained verbatim. Other eight use their previously accepted exact mappings. No blanket token alias, generic protected fallback waiver or native gameplay change.",
+    "testSourceBoundary": "The real route continues to require each generated native assessment to avoid mapping ProjectionUnavailable. The direct helper regression is separately labelled detached and does not establish genuine native execution, supported-save validity or reachable private-state pairs."
+  },
+  "sourceFindings": [
+    {
+      "topic": "Selected coverage and coherent pure read",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:134-165",
+        "HostReadAccessV1.cs:28-52",
+        "ConnectedAssessmentV1.cs:300-357"
+      ],
+      "finding": "Enabled seat/control and observation freshness precede projection. The fixed78-kind registry intersects existing ExposedCommand; seven implemented kinds compose fifteen variants. FirstOpponent may have an Available complete selected catalog; Player/Recovery/Ferry retain ProjectionUnavailable with their bounded partial descriptions when selected composers are missing, never false unsupported classifications. Grants are captured outside the owning callback; domains build under current owning context and strict EnterRead, then native public assessments run after that callback ends under the same session gate. No full legacy View, discovery/query, controller Plan, resolver, RNG, clock movement or read-time condition reconstruction enters this new path."
+    },
+    {
+      "topic": "Actor, target, source and pending domains",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:168-215,232-276",
+        "ConnectedExpeditionSession.cs:433-465,547-575,696-719",
+        "ConnectedExpeditionView.cs:106-134,498-512"
+      ],
+      "finding": "Regular turn and current response are bound to the requested actor; a seat controlling both party actors does not lend one actor a turn or decision. Attack targets are actual visible nonself roster actors, including permitted controlled actors, with no private health/alive filter. Clubs use the exact held owned source join. Pending IDs come only from native ActingActor priority and the requested actual owner; no queued reactor or future offer enumeration. Press has no caller destination election, and KO preserves the original attack rather than re-electing source instructions. Mobile/Carrying remain native-unavailable control variants; missing context produces no fabricated example."
+    },
+    {
+      "topic": "Native domain representation and deterministic examples",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:106-132,194-239",
+        "ExpeditionCommandCatalogV1.cs:24-75,105-146",
+        "CommandCanonicalOrderV1.cs",
+        "ConnectedCommandExampleIdsV1.cs"
+      ],
+      "finding": "Native integer widths, empty string sentinels, exact Boolean/native enum alternatives and required present/absent payloads are explicit. Tactical coordinates remain complete constrained Int32 pair domains, with eight checked geometric candidate directions rather than an eligibility-filtered movement list. Existing Core canonical ordering precedes local variant ordinals/IDs, using same-principal collisions only; current fixed payload loops have no distinct effective equal-key pair. Constructor/actual V1 preflight remains authoritative. Selected actor/revision-derived attack/move/Press identities are not synthesized from hc1 IDs or silently replaced with arbitrary targets."
+    },
+    {
+      "topic": "Prospective costs without predicted execution",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:219-239,248-276,283-294",
+        "TacticalMovementPolicy.cs:37,44-75",
+        "DeclaredGeometryRecords.cs:95-105",
+        "ExpeditionCommandCatalogV1.cs:9-14,79-91,105-113"
+      ],
+      "finding": "Attack Action/Reaction costs have NativeAttackExecution trigger; movement uses the exact native MovementCost/terrain/effective-Prone calculation under the materialized current read, expressed in DistanceFeet with NativeMovementCompletion trigger. Undefined declared destination cost has null numeric Amount while the candidate remains. Press entitlement is tied to native acceptance, not completed follow displacement. Native conditional obligations stay separate; no paid resource, roll, damage, successful movement or fixed closing duration is forecast. Collections copy inputs and remain read-only."
+    },
+    {
+      "topic": "Exact GPT supplement and protected carrier",
+      "locations": [
+        "ConnectedAssessmentV1.cs:39-98,300-357",
+        "TestOnlyClubAttackPolicy.cs:85,154,227,292-295,325",
+        "ExpeditionAssessmentV1.cs:20-24,52-57",
+        "GPT_ORIGIN_REVIEW_RAW.txt:last actual response"
+      ],
+      "finding": "The diagnostic helper uses the actual SeatGrant observation authority independently of effective submission grants. The219/232 mappings require the requested actual regular actor and authorize the already-returned current-turn prerequisite, without substituting ActiveStance for HasStance or re-running native rejection. Origin226 discloses only the exact owned WorldIntervals ledger when WorldSchedule is present and its actor row is unique; no entitlement to the distinct fixed-encounter composite is inferred. Other operations/unknown origins remain unmapped. Failed disclosure yields RequestUnavailable and the existing fixed null stage/eligibility/feasibility carrier, while native Unavailable remains unchanged."
+    },
+    {
+      "topic": "Independently public geometry causes",
+      "locations": [
+        "ConnectedAssessmentV1.cs:45-47,67-94",
+        "SharedWorldDefinitions.cs:185-200",
+        "DeclaredGeometryRecords.cs:57-60,90-105",
+        "ConnectedExpeditionView.cs:74-85,125-131,137-156"
+      ],
+      "finding": "Range requires independently exposed endpoint positions. Occupancy requires at least one sufficient public actor-position blocker or controlled own traversal destination; an unseen non-roster actor or another actor future reservation is not disclosed merely from requested coordinates. Static blockage uses the exact fixed legacy map or valid declared known-static-map layout, including the native two-side corner condition. Additional observation-only obstruction without that public cause stays RequestUnavailable. Malformed declared layout does not become public terrain. Native first-guard ordering is untouched."
+    },
+    {
+      "topic": "Test-source evidence classification",
+      "locations": [
+        "AdmittedPlayerCatalogCases.cs:51-205",
+        "ConnectedExpeditionQualityCases.cs:180-206"
+      ],
+      "finding": "The primary test substitutes nine generated requests into the genuine first15 connected route, checks repeat reads, strict restore and continued identical states, and preserves visible-dead-target and eight-direction assertions. Further source tests exercise genuine OA decline/take with later actual KO, selected inactive Ferry, genuine declared boundary, and the hash-pinned accepted original Press save for false/true follow. Reflection/malformed copies are explicitly detached disclosure controls; they are not presented as gameplay or save producers."
+    }
+  ],
+  "executionEvidenceBoundary": {
+    "reviewerExecution": "NOT_RUN",
+    "parentReportedCandidate01": "Compile passed, main FAIL0/1 exit1; preserved, not erased or transferred.",
+    "parentReportedCandidate02": "Main PASS1 and focused PASS4 plus package PASS, all exit0; this predates the final malformed-map correction/direct helper regression.",
+    "parentReportedFinalCandidate03": "Main PASS1 (c28a04), same-DLL focused PASS5 (b0e692), package PASS (f4777f), all exit0;584 compiled input hashes. These are producer reports, not independent execution by this reviewer.",
+    "testCasesInspected": [
+      "int05_player_catalog_genuine_combat_generated_commands_restore",
+      "int05_player_catalog_exact_diagnostic_disclosure_boundaries",
+      "int05_player_catalog_declared_undefined_cost_keeps_candidates",
+      "int05_player_catalog_real_opportunity_knockout_and_press"
+    ],
+    "originalPressMember": {
+      "archiveMember": "executed/press/source-press-pending.ddsave",
+      "sha256AssertedByTest": "109eb9daee84d3cdedb7e4ee1d718356f7981a682d99db0bfd4662d1284210fd",
+      "classification": "Reused accepted genuine input, no archived qualification rerun by reviewer."
+    }
+  },
+  "limits": [
+    "This increment implements15 seat-description variants in seven kinds; together with the prior two operators this is17/145 descriptions, not complete discovery/choices/detailed results or final INT-05 acceptance.",
+    "Not all24 profiles, all204 semantic axes, all native diagnostic origins or five complete frozen paths are qualified by these bounded checks.",
+    "The direct disclosure-helper regression does not independently instrument transitive purity or prove a pair of reachable private states. Public owning-read behavior and broader noninterference remain subject to final qualification.",
+    "The exact11-origin mapping helper is finite. Additional genuine unmapped origins must retain ProjectionUnavailable until their precise existing disposition or reviewed supplement is implemented.",
+    "All TEST_ONLY, supported-save, source-authority, predecessor acceptance and successor/Unity deferral boundaries remain."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "be000e93f71acf49d455a32b62a048c023b71aaf9863a333109040294140eccf"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs.meta",
+      "sha256": "3fdaef6880cf8863be9f83e8e4886a7f0b84606fb9284dabb1ff6200427acb81"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "08bcc26e1739ba2efca77b4a7b05aad4de2fe4d02e2196e3a893b1a150a052f0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "2a8785c633c37507e7aaa22325a420dac9a1311abd5e3998aba85ab421365687"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "6185660277d7298471081273901c361c98ef5ea0016d23b284e51e81be9b1190"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs.meta",
+      "sha256": "0ecdf171a316a9f76d4826738bf06bc88734a71ada6b38a8efd66d85ae89ba23"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "11a6149f520e937061b80bc481d4ed2125e23138544dbff353e68c82ef3f9647"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClubAttackRecords.cs",
+      "sha256": "f3c0c1e2abc697be2688e9957c431dcd53679fec6cd30189fd381764705ea23d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/DeclaredGeometryRecords.cs",
+      "sha256": "f297ee628a3be8104c630cdab93cae00fe97a3f1cf6b6355fd700447cb40765f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FerryWraithRecords.cs",
+      "sha256": "69f8d76956cff08a57fd55494bb6c9c8df921a7753568bf7fc988db62dda64c5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorCatalogV1.cs",
+      "sha256": "a28e7d8f3c07647d902b1a52a29a5d9f5d1fd4b9c90797a7d15919ff441204ed"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "9a7fd79924d82d0e2f960c77dc118ce98092db2a4a650e2ad16a5d9722be6876"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs",
+      "sha256": "09987306ee91645d07665f164aa849669f462a7508ee786b53f6aca20a90b8a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "92c1ca44e9c024935e9f7a2cfad158faee92f3fa4c8412e077957d2090f80b8a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAttackFactsV1.cs",
+      "sha256": "eb167cd9ff08968e05c71f6c438ed26e40fd9e81c309b500f8e82d1abbb9159d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedResponseFactsV1.cs",
+      "sha256": "dbb99998370067f962fdd44f390fa35fef89ba6e0388bdcb77c42d44adb936f6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "0e66f53609fcc101763042d7005efadca768149ebcccc38986608657199d2b6c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDeclaredGeometry.cs",
+      "sha256": "67c2073e9807247bf1fefdcf80f47e05b5387a1876ba34e26633a2a4a631ded1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldDefinitions.cs",
+      "sha256": "d33512c0ad8876d3651decb0cf3ca2e296036d48d3bcb61df6c542cace060fd6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PlanarCombatGeometry.cs",
+      "sha256": "9bc2587e15daaf85582e14d88cb2983901aade3ebdbdbb4a2db961719028c2ab"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PlaytestCombatBudgets.cs",
+      "sha256": "cc29179f08204b6631a03f5097accef1b56d198d929fd7b2418847462e913f2a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "sha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "sha256": "0ba90d2a4f3d13c8ed7730fece34791d1b605c8009ab866f7805b2cc95c303a5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyPolicy.cs",
+      "sha256": "c9395f32c069f2d7298dfbe55484dcf1b61d7f5ced395c2eaaba83eeacd7707f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SOURCE_API_CONTRACT.md",
+      "sha256": "1e11572d1c751588a234fe140e46e463ba5fd5e812b02be131ddaf706837a0ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/COMMON_PARAMETER_CONTRACT_PROPOSAL.md",
+      "sha256": "705a51ae8bbbbed78bb2b5691d890ef2ecd2768bc0575c93e5a02a1cccbd5873"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "49173f195641d98b7393d5fa095ae906aa375833295b1433075c6b376aff8258"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_EXAMPLE_RECIPES.json",
+      "sha256": "8a14cf93987c69f7fa0f0aa65035f48c8e25e124944e2c6d87abefbdb589a157"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c486bb6964dd3059eb7a22aad7ec96cc50beeea3394392e3da6a12447985e8f6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_VALUE_NORMALIZATION.json",
+      "sha256": "72524d120bbd1b341b2202318b2e1cf121b9fa1838bd4201af30541d1768bf83"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PARAMETER_CONTRACT_INDEX.json",
+      "sha256": "a2e589b840dd80051385dfc2cefb04e0bb1b96a42fa0a46777f9243c849cb8b7"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_CORRECTIONS.json",
+      "sha256": "e46bc67f705c3efb06fd68fd79129a706d3d2ac4d4aef99c569dc00604eedf46"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/player-catalog/GPT_ORIGIN_REVIEW_RAW.txt",
+      "sha256": "82046ba000e82c26746e771598025832f9d94b97fb16836cc59e7d13dbbc8a05"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/operator-catalog/review.json",
+      "sha256": "185f11d1f9a7f9c3ba7c441676cde4a76c0fe4b7416b3c8a4d951693ef27eac6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/press-knockout-checkpoint/press-knockout.zip",
+      "sha256": "766d54f7e6c6058c112b1456cb3e3b50b38445cab2204d184f7e099403b527a1"
+    }
+  ]
+}

@@ -9,7 +9,8 @@ namespace Decennium.Foundation.Laboratory
     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
     public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable }
     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
-    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary }
+    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement }
+    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance }
     public enum ExpeditionSourceStatusV1 { OriginalRule, AdoptedProvisionalDecision, ExplicitFixture }
 
     internal static class ExpeditionCatalogCollectionsV1
@@ -83,10 +84,14 @@ namespace Decennium.Foundation.Laboratory
         public string Key { get; }
         public ExpeditionCostKindV1 Kind { get; }
         public ExpeditionValueV1 Amount { get; }
+        public ExpeditionCostTriggerV1 Trigger { get; }
         public IReadOnlyList<string> ParameterReferences { get; }
         internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,
             ExpeditionValueV1 amount=null,params string[] parameters)
-        { Key=key;Kind=kind;Amount=amount;ParameterReferences=ExpeditionCatalogCollectionsV1.Copy(parameters); }
+            :this(key,kind,ExpeditionCostTriggerV1.Request,amount,parameters) { }
+        internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,ExpeditionCostTriggerV1 trigger,
+            ExpeditionValueV1 amount=null,params string[] parameters)
+        { Key=key;Kind=kind;Trigger=trigger;Amount=amount;ParameterReferences=ExpeditionCatalogCollectionsV1.Copy(parameters); }
     }
     public sealed class ExpeditionPublicSourceV1
     {
@@ -100,8 +105,10 @@ namespace Decennium.Foundation.Laboratory
         public int ExampleOrdinal { get; }
         public Command Command { get; }
         public ExpeditionAssessmentV1 Assessment { get; }
-        internal ExpeditionCommandExampleV1(int ordinal,Command command,ExpeditionAssessmentV1 assessment)
-        { ExampleOrdinal=ordinal;Command=command??throw new ArgumentNullException(nameof(command));Assessment=assessment??throw new ArgumentNullException(nameof(assessment)); }
+        public IReadOnlyList<ExpeditionCostDescriptionV1> KnownCosts { get; }
+        internal ExpeditionCommandExampleV1(int ordinal,Command command,ExpeditionAssessmentV1 assessment,
+            IEnumerable<ExpeditionCostDescriptionV1> knownCosts=null)
+        { ExampleOrdinal=ordinal;Command=command??throw new ArgumentNullException(nameof(command));Assessment=assessment??throw new ArgumentNullException(nameof(assessment));KnownCosts=ExpeditionCatalogCollectionsV1.Copy(knownCosts); }
     }
     public sealed class ExpeditionCommandDescriptionV1
     {
@@ -112,6 +119,7 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionOperationSupportV1 Support { get; }
         public IReadOnlyList<ExpeditionParameterDomainV1> Parameters { get; }
         public IReadOnlyList<string> RequiredAbsentPayloads { get; }
+        public IReadOnlyList<string> RequiredPresentPayloads { get; }
         public IReadOnlyList<ExpeditionCostDescriptionV1> KnownCosts { get; }
         public IReadOnlyList<ExpeditionConditionalObligationV1> ConditionalObligations { get; }
         public IReadOnlyList<ExpeditionPublicSourceV1> Sources { get; }
@@ -121,10 +129,11 @@ namespace Decennium.Foundation.Laboratory
             ExpeditionOperationSupportV1 support,IEnumerable<ExpeditionParameterDomainV1> parameters,
             IEnumerable<ExpeditionCostDescriptionV1> costs,IEnumerable<ExpeditionConditionalObligationV1> obligations,
             IEnumerable<ExpeditionPublicSourceV1> sources,ExpeditionDomainKindV1 exampleCoverage,
-            IEnumerable<ExpeditionCommandExampleV1> examples,IEnumerable<string> requiredAbsentPayloads=null)
+            IEnumerable<ExpeditionCommandExampleV1> examples,IEnumerable<string> requiredAbsentPayloads=null,IEnumerable<string> requiredPresentPayloads=null)
         {
             Kind=kind;VariantKey=variant;VariantOrdinal=ordinal;DispatchRoute=route;Support=support;
             RequiredAbsentPayloads=ExpeditionCatalogCollectionsV1.Copy(requiredAbsentPayloads);
+            RequiredPresentPayloads=ExpeditionCatalogCollectionsV1.Copy(requiredPresentPayloads);
             Parameters=ExpeditionCatalogCollectionsV1.Copy(parameters);KnownCosts=ExpeditionCatalogCollectionsV1.Copy(costs);
             ConditionalObligations=ExpeditionCatalogCollectionsV1.Copy(obligations);Sources=ExpeditionCatalogCollectionsV1.Copy(sources);
             ExampleCoverage=exampleCoverage;Examples=ExpeditionCatalogCollectionsV1.Copy(examples);
