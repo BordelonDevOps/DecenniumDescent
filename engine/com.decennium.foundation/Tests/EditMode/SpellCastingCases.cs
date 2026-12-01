@@ -921,6 +921,7 @@ namespace Decennium.Foundation.Tests
                 var handling=ShortRestCapture(session);
                 CommitVialRoute(session,new Command("tac08.purified-flask-pickup",actor,handling.Revision,CommandKind.HandleVessel,
                     TestOnlyFillingPolicy.FlaskId,inventory:new InventoryRequest(new RuleQuantity(1))));
+                AssertVesselPickupFactsV1(session,"tac08.purified-flask-pickup");
                 var ready=ShortRestCapture(session);
                 Require(ready.Vessels.Single(x=>x.Id==TestOnlyFillingPolicy.FlaskId).CustodianId==actor
                     &&ready.RuleClock==handling.RuleClock.AddSeconds(1),"The same flask must be reached and picked up through paid handling.");
@@ -934,6 +935,12 @@ namespace Decennium.Foundation.Tests
                     &&after.ResonancePools.Single().Current==1&&!after.ConsumableContamination.Single().Present
                     &&after.Work.Lots.Where(x=>x.Id!=SpellCastingProfile.ContaminatedWaterId).All(x=>ready.Work.Lots.Any(y=>y.Id==x.Id&&y.Amount==x.Amount)),
                     "Measured consumption must use exactly the same one pint in one minute without stock or RP gains.");
+                var intakeCommand=CommandHistory.Read(after.Receipts.Single(x=>x.Id=="tac08.purified-water-intake"));
+                AssertIntakeAmountsV1(session,intakeCommand,new RuleQuantity(1),new RuleQuantity(1),default,default);
+                var intakeFacts=ReadInventoryFactsV1(session,intakeCommand);
+                Require(OperatorFact(intakeFacts,"physical.intake.status").Value.Code=="Complete"
+                    &&OperatorFact(intakeFacts,"physical.intake.endedAt").Causes.Count==0,
+                    "Automatic intake endpoint invented a resolving command identity.");
                 string path=Path.Combine(directory,"tac08-purified-water-consumed.ddsave");session.Save(path);
                 var bytes=codec.Encode(after);string viewBefore=System.Text.Json.JsonSerializer.Serialize(session.View(ExpeditionSeat.Player));session.Restore(path);
                 Require(bytes.SequenceEqual(codec.Encode(ShortRestCapture(session))),"Purify, carrying, and measured intake failed independent restore.");

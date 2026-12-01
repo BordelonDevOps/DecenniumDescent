@@ -1,0 +1,91 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs
+@@ -143,15 +143 @@
+-            if(job==null) {
+-                if(receipt!=null&&(start||status))throw new InvalidOperationException("Committed intake lacks its required native job.");
+-                if(!start&&!status) {
+-                    // Missing interrupt details have no current stock grant merely from actor control.
+-                    // An exact committed interrupt can recover only its own validated original stock binding.
+-                    var origin=receipt==null?null:OwnFactReceiptV1(s,authority,VesselHandling.CreationRevision(c.Target));
+-                    var originCommand=origin==null?null:CommandHistory.Read(origin);
+-                    if(originCommand!=null&&originCommand.Kind==CommandKind.StartIntake&&originCommand.Actor==c.Actor
+-                        &&PhysicalIdentityV1(origin.Revision,"intake")==c.Target
+-                        &&PhysicalItemV1(s,observation,originCommand.Target)!=null&&PhysicalLotRightsV1(s,observation,originCommand.Target))
+-                        throw new InvalidOperationException("Authorized committed interrupt lacks its required native job.");
+-                    Absent(ExpeditionFactAvailabilityV1.Withheld);return true;
+-                }
+-                Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable);return true;
+-            }
++            if(job==null) {Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable);return true;}
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -269 +269 @@
+-        internal bool NativeUnit { get; }
++        internal bool NativeUnit { get; }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs
+@@ -91,28 +90,0 @@
+-        private static void AssertMissingIntakeBoundaryV1(ConnectedExpeditionSession session,Command originalCommand)
+-        {
+-            var state=CastingSimulation(session).Capture();var flags=BindingFlags.NonPublic|BindingFlags.Static;
+-            var type=typeof(ConnectedExpeditionSession);var owner=(Authority)type.GetField("PlayerGrant",flags).GetValue(null);
+-            var project=type.GetMethod("ProjectTacticalAssessmentFactsV1",flags);var receipt=state.Receipts.Single(x=>x.Id==originalCommand.Id);
+-            var job=state.Intakes.Single(x=>x.Id=="inventory."+receipt.Revision+".intake");
+-            var missing=state.Copy();missing.Intakes=Array.Empty<IntakeRecord>();
+-            var failed=(IReadOnlyList<ExpeditionFactV1>)project.Invoke(null,new object[]{missing,originalCommand,owner,owner,receipt,false,false,"",ExpeditionDecisionKind.None,""});
+-            Require(failed.Count==11&&failed.All(x=>x.Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable),
+-                "Missing required committed intake was mislabeled inapplicable.");
+-            var narrow=new Authority(owner.Principal,new[]{ConnectedExpeditionSession.Hero,ConnectedExpeditionSession.Companion});
+-            var fresh=new Command("intake-fresh-boundary",originalCommand.Actor,state.Revision,CommandKind.StartIntake,
+-                originalCommand.Target,inventory:originalCommand.Inventory);
+-            foreach(var grant in new[]{owner,narrow}) {
+-                var unstarted=(IReadOnlyList<ExpeditionFactV1>)project.Invoke(null,new object[]{state,fresh,grant,owner,null,false,false,"",ExpeditionDecisionKind.None,""});
+-                if(grant==owner)Require(unstarted.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable),
+-                    "Authorized fresh StartIntake was mistaken for missing private interrupt history.");
+-                else Require(unstarted.Where(x=>x.Key!="physical.intake.id"&&x.Key!="physical.intake.status")
+-                    .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Fresh StartIntake details bypassed source permission.");
+-            }
+-            var interrupt=new Command("intake-private-probe",originalCommand.Actor,state.Revision,CommandKind.InterruptIntake,job.Id);
+-            foreach(var snapshot in new[]{state,missing}) {
+-                var result=(IReadOnlyList<ExpeditionFactV1>)project.Invoke(null,new object[]{snapshot,interrupt,narrow,owner,null,false,false,"",ExpeditionDecisionKind.None,""});
+-                Require(result.Where(x=>x.Key!="physical.intake.id"&&x.Key!="physical.intake.status")
+-                    .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld&&x.Value==null&&x.Causes.Count==0),
+-                    "Missing intake detail applicability escaped current stock disclosure.");
+-            }
+-        }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -945 +945 @@
+-                        && simulation.Capture().RuleClock==state.RuleClock,"Portioning failed or charged time.");
++                        && simulation.Capture().RuleClock==state.RuleClock,"Portioning failed or charged time.");
+@@ -997 +997 @@
+-                    Require(sim.Capture().RuleClock==state.RuleClock.AddSeconds(1),"Ordinary handling did not pay exactly one second.");
++                    Require(sim.Capture().RuleClock==state.RuleClock.AddSeconds(1),"Ordinary handling did not pay exactly one second.");
+@@ -1016 +1016 @@
+-                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Physical custody diverged after restore.");
++                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Physical custody diverged after restore.");
+@@ -1208 +1208 @@
+-                Advance("food-half",150);
++                Advance("food-half",150);
+@@ -1221 +1221 @@
+-                    "Pending intake interrupt diverged after restore.");
++                    "Pending intake interrupt diverged after restore.");
+@@ -1226,3 +1226,2 @@
+-                Advance("water-half",15);
+-                AssertIntakeAmountsV1(session,water,new RuleQuantity(1,2),new RuleQuantity(1,4),new RuleQuantity(1,4),default);
+-                AssertMissingIntakeBoundaryV1(session,food);
++                Advance("water-half",15);
++                AssertIntakeAmountsV1(session,water,new RuleQuantity(1,2),new RuleQuantity(1,4),new RuleQuantity(1,4),default);
+--- a/engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs
+@@ -126 +126 @@
+-                Commit(partial);
++                Commit(partial);
+--- a/engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs
+@@ -772 +772 @@
+-                var remote = Saved(session, "vial-remote");
++                var remote = Saved(session, "vial-remote");
+@@ -787 +787 @@
+-                    var empty = used.AlchemyDoses.Single(x => x.Id == VialId);
++                    var empty = used.AlchemyDoses.Single(x => x.Id == VialId);

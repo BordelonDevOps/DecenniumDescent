@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "review": "portable-facts-review-01",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDING",
+  "baseline": "ca3157c71c0f587a3156f50be4b0e00306761ddb",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "reviewer": "/root/audit_management",
+  "reviewedAtUtc": "2026-12-01T00:34:52.234093+00:00",
+  "scope": {
+    "kinds": [
+      "HandlePortableEquipment",
+      "EquipPortableItem",
+      "RemovePortableItem"
+    ],
+    "definitions": 14,
+    "orderedReferences": 42,
+    "separateReviewRequirement": "engine/AGENTS.md / DEVELOPMENT_BRIEF section14",
+    "staticOnly": true,
+    "reviewerExecutedTests": false,
+    "reviewerExecutedGameplay": false,
+    "runtimeOrTestFilesEdited": false,
+    "fullPhysicalFamilyComplete": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [],
+  "comparisons": [
+    {
+      "id": "P01",
+      "source": "ConnectedPhysicalFactsV1.cs:11-16",
+      "topic": "Own actor and exact ProjectItems branch",
+      "result": "MATCH",
+      "basis": "Enabled Player principal/current actor control is necessary; ProjectItems supplies exact current owner/custodian item view."
+    },
+    {
+      "id": "P02",
+      "source": "ConnectedPhysicalFactsV1.cs:58-63",
+      "topic": "Authorization before applicability",
+      "result": "MATCH",
+      "basis": "Current actor/selected target/item authorization precedes receipt absence and native history lookup."
+    },
+    {
+      "id": "P03",
+      "source": "ConnectedPhysicalFactsV1.cs:64-65",
+      "topic": "Independent current fields",
+      "result": "MATCH",
+      "basis": "Current placement/owner read current ExpeditionOwnedItem, are ObservedCurrent and have no historical cause."
+    },
+    {
+      "id": "P04",
+      "source": "ConnectedPhysicalFactsV1.cs:20-45",
+      "topic": "Approved finite unit table",
+      "result": "MATCH",
+      "basis": "Five explicit native unit/root bindings plus actual lineage; no unit-string-only authority, cache/trap stock bypass or arbitrary root prefix."
+    },
+    {
+      "id": "P05",
+      "source": "ConnectedPhysicalFactsV1.cs:66-85",
+      "topic": "Quantity representation",
+      "result": "MATCH",
+      "basis": "Actual available quantity uses Work.AvailableAmount, source UnitId, linked-dose ItemCount0/1, and authorized native null NotApplicable."
+    },
+    {
+      "id": "P06",
+      "source": "ConnectedPhysicalFactsV1.cs:68-74",
+      "topic": "Linked dose rights",
+      "result": "MATCH",
+      "basis": "Explicit dose owner/custodian check is consistent with native ConnectedVialRules.ValidateLink owner/custodian equality; no unlinked spent dose visibility introduced."
+    },
+    {
+      "id": "P07",
+      "source": "ConnectedPhysicalFactsV1.cs:87-98",
+      "topic": "Receipt absence and native operation",
+      "result": "MATCH",
+      "basis": "Fresh authorized history NotApplicable; conflicting identity Withheld. Handle mapping preserves HandlingKind semantics; admitted focus Wear/Remove remains exact."
+    },
+    {
+      "id": "P08",
+      "source": "ConnectedPhysicalFactsV1.cs:99-102",
+      "topic": "Exact receipt-native event join",
+      "result": "MATCH",
+      "basis": "Revision + canonical inventory.<revision>.portable + actor/item/operation match J_PORTABLE, native normal event409-411 and companion Club special event187-188."
+    },
+    {
+      "id": "P09",
+      "source": "ConnectedPhysicalFactsV1.cs:103-109",
+      "topic": "Independent parent/recipient rights",
+      "result": "MATCH",
+      "basis": "Nonempty parent needs own current ProjectItems; recipient needs own current actor. Empty native identity is NotApplicable. No other party/location inference."
+    },
+    {
+      "id": "P10",
+      "source": "ConnectedPhysicalFactsV1.cs:111-119",
+      "topic": "Retained actual event",
+      "result": "MATCH",
+      "basis": "OriginalCommit values use actual PortableHandlingRecord, actual times/tactical flag and exact own matching receipt cause."
+    },
+    {
+      "id": "P11",
+      "source": "ConnectedTacticalFactsV1.cs:1576-1695",
+      "topic": "Composite owning read",
+      "result": "MATCH",
+      "basis": "Original assessment remains first inside session gate; projection stays in TryReadCurrentV1/ConditionResolutionScope.EnterRead; no native effects or condition reconstruction added."
+    },
+    {
+      "id": "P12",
+      "source": "ConnectedTacticalFactsV1.cs:1657",
+      "topic": "Descriptors",
+      "result": "MATCH",
+      "basis": "Portable handling produces no unrelated tactical future descriptor; current increment introduces no guessed future execution."
+    },
+    {
+      "id": "P13",
+      "source": "ConnectedTacticalFactsV1.cs:1609-1615",
+      "topic": "Technical fallback",
+      "result": "MATCH",
+      "basis": "Existing no-observation fallback keeps all portable keys Withheld; stale/invalid shape remains fixed Withheld."
+    },
+    {
+      "id": "P14",
+      "source": "ExpeditionFactsV1.cs:133-148",
+      "topic": "Code family representation",
+      "result": "MATCH",
+      "basis": "Native operation/placement codes retain registered bare family names; public placement remains a separate existing-view code family."
+    },
+    {
+      "id": "P15",
+      "source": "ExpeditionFactsV1.cs:251-274,326-337",
+      "topic": "Closed quantity alternative",
+      "result": "MATCH",
+      "basis": "Native UnitId or ItemCount is limited to the exact registered currentQuantity key; no public discriminator, floating conversion, generic dimension expansion or both-unit-and-dimension value."
+    },
+    {
+      "id": "P16",
+      "source": "ConnectedPhysicalFactMetadataV1.cs:10-45",
+      "topic": "Fixed registry reconciliation",
+      "result": "MATCH",
+      "basis": "Exactly14 unique definitions and42 ordered references across3 selected routes;11 OriginalCommit plus3 CurrentObservation, scalar shape."
+    },
+    {
+      "id": "P17",
+      "source": "AdmittedPhysicalFactCases.cs:12-59",
+      "topic": "Genuine route assertions and isolated controls",
+      "result": "MATCH",
+      "basis": "Source assertions compare exact native record/current separation, cause, purity,20-pound native ration quantity, fixed shape and no receipt event. Narrow grant probes are explicitly isolated projection controls."
+    },
+    {
+      "id": "P18",
+      "source": "AdmittedPublicAssessmentCases.cs:982-1043",
+      "topic": "Insertion-only affected existing case",
+      "result": "MATCH",
+      "basis": "Original normalized line content preserved, with3 insertion blocks adding history/current/restore assertions. Existing paid1-second and retry checks retained."
+    },
+    {
+      "id": "P19",
+      "source": "Runtime/Core/WorkLedger.cs:132-137",
+      "topic": "Transitive quantity purity",
+      "result": "MATCH",
+      "basis": "AvailableAmount selects current lot/reserved totals and exact rational arithmetic only; no Reserve/Consume/clock/RNG/validation/replay."
+    },
+    {
+      "id": "P20",
+      "source": "SharedPortableEquipment.cs and Runtime/Core",
+      "topic": "Legacy execution compatibility",
+      "result": "MATCH",
+      "basis": "No changes to shared native command execution, Core, or persistence files in reviewed diff; selected event joins use unchanged authoritative writers."
+    }
+  ],
+  "metadataReconciliation": [
+    {
+      "kind": "HandlePortableEquipment",
+      "expectedCount": 14,
+      "actualCount": 14,
+      "orderedFieldsMatch": true
+    },
+    {
+      "kind": "EquipPortableItem",
+      "expectedCount": 14,
+      "actualCount": 14,
+      "orderedFieldsMatch": true
+    },
+    {
+      "kind": "RemovePortableItem",
+      "expectedCount": 14,
+      "actualCount": 14,
+      "orderedFieldsMatch": true
+    }
+  ],
+  "testContentComparison": {
+    "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+    "normalization": "Split lines ignores CRLF/LF only; all old line text remains exactly in order.",
+    "nonEqualOpcodes": [
+      [
+        "insert",
+        996,
+        996,
+        996,
+        998
+      ],
+      [
+        "insert",
+        997,
+        997,
+        999,
+        1000
+      ],
+      [
+        "insert",
+        1012,
+        1012,
+        1015,
+        1023
+      ]
+    ],
+    "insertionOnly": true
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "4696fbe8d37ea0ef04904f4899bc1fbb8b8edcfbfe3600bf5fcc8d258ba23de6",
+      "bytes": 9450
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs.meta",
+      "sha256": "947c86978bcd97383258601b9d563cdc28f2fa24a9f9ed983bbd82c857ee9cd6",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "sha256": "688b50a38a5281348022380f6724ecfc62d735ab1d5ef37f3f2c708ace3fa38f",
+      "bytes": 4354
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs.meta",
+      "sha256": "875b3bdb40fbfa9309fa0759c8571565feea7cc1d599734b5af6213861cec41a",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "sha256": "cd899fda62cfb69529a69274ad96e6a40ddb79124ca09730dd66a5ee7d7c0050",
+      "bytes": 21471
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "6afd874db50803c54f1c77bac2ddee752aee5f20be80d1ca6719e5b37c52875b",
+      "bytes": 125199
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "4fed8994d8c931ae98926a2977156aafdcb664465550b17bd3ec0fddc1f79d7b",
+      "bytes": 26090
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs",
+      "sha256": "4fd72fea599a727392cf3409bb989ab077f9a228054e9cb390a7578bbc2d683b",
+      "bytes": 5090
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs.meta",
+      "sha256": "5a167040587b91c27443d78a4e9937bd157f95ba6f0c5ed7e8926eb7aa2ea7ed",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "4c5865167390feae31f260753bfa93e60e8351fcd809ea48f15b0715406bf0c1",
+      "bytes": 129324
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "0ff091127fd9a9c32e35d460d3aee5b1701405b1a8ab84cee625434bb37381a6",
+      "bytes": 44627
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c",
+      "bytes": 26051
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "0732327dec5f944bea6741375cde0ac351ba59b8c56578c46b59127e271a55ac",
+      "bytes": 15453
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "sha256": "02e09f8e09cd9c2b097670cd303011f568df258a59896c6e009431aeb37d5123",
+      "bytes": 29614
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "dd35fe3f4909e5ea4040961a20a12fcc1c289a53aa72075358aa4b9a91fd4043",
+      "bytes": 17036
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "sha256": "ec3c3a68b9f1f9e68a9f7d89085826d92294df0840e33baebd8d54aa89feb674",
+      "bytes": 120731
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "9c4393643a01e8e02de1fd728bac7c9648cc23957b5f5bb76b961f538556183b",
+      "bytes": 22102
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615",
+      "bytes": 21398
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "12b57442b82dae2a81a8a0dc498c54c088ec12e6ab8d837f9e607e3d6e5d2495",
+      "bytes": 33447
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "sha256": "d99822fda7926020e40ce3fc9f5c716b27824a7894c38882f741610ef3b9059b",
+      "bytes": 37948
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/InventoryRecords.cs",
+      "sha256": "f8a52e5dea4117e6e9a73cba97c80334301722de76bdd26b7b10e1a241fb0a9d",
+      "bytes": 9318
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedVialRules.cs",
+      "sha256": "686615bb9942da15602f95f2910ec9dfb20aa3f4cddcd14a9a76512e0a0aa233",
+      "bytes": 6729
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "sha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc",
+      "bytes": 8579
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "ce5ad3cf1072039e2efa7fdff09dd71935ad00cea646f9e82ef42e864ed0984d",
+      "bytes": 116292
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273",
+      "bytes": 500259
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b",
+      "bytes": 634536
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/VALUE_NORMALIZATION_INDEX.json",
+      "sha256": "51030478cd8c54cb30c7e0bd8bd1e1249252070d52cb1ae06b36cff4f1077268",
+      "bytes": 310434
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_BINDINGS.json",
+      "sha256": "29f3ad15fa6f5778c4d1e7444dfd248030f7079f63e095bc9621dc87621fb9ec",
+      "bytes": 27186
+    }
+  ],
+  "parentExecutionEvidence": {
+    "state": "Parent reported compilation/test session32564 active at review request. Reviewer did not launch, wait, or verify process exit; runtime results belong to separately retained parent reports.",
+    "targetCase": "int05_public_portable_access_custody_restore_and_retry"
+  },
+  "limits": [
+    "This increment is3 of the13 physical fact routes; no claim about remaining10 implementation.",
+    "Current code statically covers linked-dose ItemCount, other approved units, parent/recipient revocation and companion Club event; new test source does not independently qualify all these branches.",
+    "No full regression, five complete paths, privacy matrix, performance, production authority, Unity readiness or final module acceptance is asserted.",
+    "Fixed contract decisions supersede historical proposal/open labels only in their exact accepted scope."
+  ]
+}

@@ -770,6 +770,7 @@ namespace Decennium.Foundation.Tests
                 VialWalk(session, "vial.return", 111, -1);
                 VialWalk(session, "vial.entry", 113, -1, 12);
                 var remote = Saved(session, "vial-remote");
+                AssertPhysicalDoseQuantityV1(session,VialId,false);
                 var actor = remote.Actors.Single(x => x.Id == hero);
                 Require(remote.InventoryCombat && remote.Encounter.CurrentActor == hero && actor.X == 0 && actor.Y == 3,
                     "The hero must reach the actual later turn beyond workshop reach.");
@@ -784,6 +785,7 @@ namespace Decennium.Foundation.Tests
                     CommitVialRoute(active, use);
                     var used = Saved(active, active == session ? "vial-used" : "vial-used-restored");
                     var empty = used.AlchemyDoses.Single(x => x.Id == VialId);
+                    AssertPhysicalDoseQuantityV1(active,VialId,true);
                     var after = PortableEquipmentRules.CarriedBurden(used, hero);
                     var before = PortableEquipmentRules.CarriedBurden(remote, hero);
                     Require(empty.Spent && empty.Id == dose.Id && empty.OwnerId == companion && empty.CustodianId == hero

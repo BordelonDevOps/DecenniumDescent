@@ -1,0 +1,17 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs
+@@ -145 +145 @@
+-                if(!start&&!status) {
++                if(!status) {
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs
+@@ -102,9 +101,0 @@
+-            var fresh=new Command("intake-fresh-boundary",originalCommand.Actor,state.Revision,CommandKind.StartIntake,
+-                originalCommand.Target,inventory:originalCommand.Inventory);
+-            foreach(var grant in new[]{owner,narrow}) {
+-                var unstarted=(IReadOnlyList<ExpeditionFactV1>)project.Invoke(null,new object[]{state,fresh,grant,owner,null,false,false,"",ExpeditionDecisionKind.None,""});
+-                if(grant==owner)Require(unstarted.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable),
+-                    "Authorized fresh StartIntake was mistaken for missing private interrupt history.");
+-                else Require(unstarted.Where(x=>x.Key!="physical.intake.id"&&x.Key!="physical.intake.status")
+-                    .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Fresh StartIntake details bypassed source permission.");
+-            }

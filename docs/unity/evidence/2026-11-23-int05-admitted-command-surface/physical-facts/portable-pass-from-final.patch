@@ -1,0 +1,515 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs
++++ /dev/null
+@@ -1,194 +0,0 @@
+-#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+-using System;
+-using System.Collections.Generic;
+-using System.Globalization;
+-using System.Linq;
+-
+-namespace Decennium.Foundation.Laboratory
+-{
+-    public sealed partial class ConnectedExpeditionSession
+-    {
+-        private static string PhysicalIdentityV1(long revision,string suffix)
+-            =>"inventory."+revision.ToString(CultureInfo.InvariantCulture)+"."+suffix;
+-        private static void PhysicalAbsentV1(List<ExpeditionFactV1> facts,ExpeditionFactDefinitionV1 definition,
+-            ExpeditionFactAvailabilityV1 availability=ExpeditionFactAvailabilityV1.NotApplicable)
+-            =>facts.Add(new ExpeditionFactV1(definition,availability));
+-        private static void PhysicalPresentV1(List<ExpeditionFactV1> facts,ExpeditionFactDefinitionV1 definition,
+-            ExpeditionValueV1 value,CommandReceipt cause=null)
+-        {
+-            if(value==null) {PhysicalAbsentV1(facts,definition);return;}
+-            bool current=definition.TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentObservation
+-                ||definition.TemporalMeaning==ExpeditionTemporalMeaningV1.CurrentContinuation;
+-            facts.Add(new ExpeditionFactV1(definition,current?ExpeditionFactAvailabilityV1.ObservedCurrent:ExpeditionFactAvailabilityV1.Retained,
+-                value,causes:current||cause==null?null:new[]{new ExpeditionFactCauseV1(cause.Id,cause.Revision)}));
+-        }
+-        private static bool PhysicalLotRightsV1(Snapshot s,Authority observation,string id)
+-        {
+-            var provenance=s.InventoryLots.SingleOrDefault(x=>x.LotId==id);
+-            var lot=s.Work.Lots.SingleOrDefault(x=>x.Id==id);
+-            return provenance!=null&&lot!=null&&observation.MayUseInventory(provenance.OwnerId)&&observation.Controls(lot.CustodianId);
+-        }
+-        private static bool PhysicalCacheStockV1(Snapshot s,Authority observation,string id)
+-        {
+-            if(!OwnPhysicalActorV1(s,observation,Hero)||!observation.MayUseInventory(Hero))return false;
+-            var cache=ReachableCache(s);
+-            return cache?.RationLotId==id&&cache.Open&&AvailableCacheRations(s,cache)>default(RuleQuantity);
+-        }
+-        private static bool PhysicalSourceVisibleV1(Snapshot s,Authority observation,string id)
+-            =>PhysicalItemV1(s,observation,id)!=null||PhysicalCacheStockV1(s,observation,id);
+-
+-        private static bool ProjectInventoryFactV1(List<ExpeditionFactV1> facts,ExpeditionFactDefinitionV1 definition,
+-            Snapshot s,Command c,Authority observation,Authority authority,CommandReceipt receipt,bool conflict)
+-        {
+-            void Absent(ExpeditionFactAvailabilityV1 a=ExpeditionFactAvailabilityV1.NotApplicable)=>PhysicalAbsentV1(facts,definition,a);
+-            void Present(ExpeditionValueV1 v)=>PhysicalPresentV1(facts,definition,v,receipt);
+-            if(!OwnPhysicalActorV1(s,observation,c.Actor)) {
+-                Absent(ExpeditionFactAvailabilityV1.Withheld);return true;
+-            }
+-            if(receipt==null) {
+-                // No guessed next revision/child identity, including when an unrelated item exists.
+-                Absent(conflict||!PhysicalLotRightsV1(s,observation,c.Target)||!PhysicalSourceVisibleV1(s,observation,c.Target)
+-                    ?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable);return true;
+-            }
+-            string id=PhysicalIdentityV1(receipt.Revision,"lot");
+-            if(PhysicalItemV1(s,observation,id)==null||!PhysicalLotRightsV1(s,observation,id)) {
+-                Absent(ExpeditionFactAvailabilityV1.Withheld);return true;
+-            }
+-            var child=s.InventoryLots.Single(x=>x.LotId==id);var lot=s.Work.Lots.Single(x=>x.Id==id);
+-            string key=definition.Key;
+-            if(key=="physical.inventory.currentOwnerId") {Present(ExpeditionValueV1.OfIdentity(child.OwnerId));return true;}
+-            if(key=="physical.inventory.currentAvailable") {Present(ExpeditionValueV1.OfQuantity(s.Work.AvailableAmount(id),lot.UnitId));return true;}
+-            if(key=="physical.inventory.currentAccess") {Present(ExpeditionValueV1.OfInventoryAccess(child.Access));return true;}
+-            if(!PhysicalLotRightsV1(s,observation,c.Target)) {Absent(ExpeditionFactAvailabilityV1.Withheld);return true;}
+-            if(child.ParentId!=c.Target||child.CreatedAmount!=c.Inventory.Amount
+-                ||lot.UnitId!=s.Work.Lots.Single(x=>x.Id==c.Target).UnitId)
+-                throw new InvalidOperationException("Inventory child differs from exact committed source/amount/unit.");
+-            if(key=="physical.inventory.parentId") {
+-                if(!PhysicalSourceVisibleV1(s,observation,child.ParentId))Absent(ExpeditionFactAvailabilityV1.Withheld);
+-                else Present(ExpeditionValueV1.OfIdentity(child.ParentId));return true;
+-            }
+-            switch(key) {
+-                case "physical.inventory.childId":Present(ExpeditionValueV1.OfIdentity(child.LotId));return true;
+-                case "physical.inventory.createdAmount":Present(ExpeditionValueV1.OfQuantity(child.CreatedAmount,lot.UnitId));return true;
+-                case "physical.inventory.createdAt":Present(ExpeditionValueV1.OfTime(child.CreatedAt));return true;
+-                // Native title is replaceable; this read has no captured original owner.
+-                case "physical.inventory.createdOwnerId":Absent(ExpeditionFactAvailabilityV1.NotRetained);return true;
+-                case "physical.inventory.freshUntil":Present(child.FreshUntil.HasValue?ExpeditionValueV1.OfTime(child.FreshUntil.Value):null);return true;
+-            }
+-            var handling=s.Handling.SingleOrDefault(x=>x.Id==PhysicalIdentityV1(receipt.Revision,"handling")
+-                &&x.ActorId==c.Actor&&x.SourceId==c.Target&&x.ChildId==id&&x.Kind==c.Inventory.Handling);
+-            if(handling==null)throw new InvalidOperationException("Committed handling lacks exact native source/child/event binding.");
+-            switch(key) {
+-                case "physical.inventory.handlingId":Present(ExpeditionValueV1.OfIdentity(handling.Id));break;
+-                case "physical.inventory.handlingKind":Present(ExpeditionValueV1.OfHandlingKind(handling.Kind));break;
+-                case "physical.inventory.handlingStartedAt":Present(ExpeditionValueV1.OfTime(handling.StartedAt));break;
+-                case "physical.inventory.handlingEndedAt":Present(ExpeditionValueV1.OfTime(handling.EndedAt));break;
+-                case "physical.inventory.handlingTactical":Present(ExpeditionValueV1.OfBoolean(handling.Tactical));break;
+-                default:throw new InvalidOperationException("Unbound inventory fact.");
+-            }
+-            return true;
+-        }
+-        private static bool ProjectVesselFactV1(List<ExpeditionFactV1> facts,ExpeditionFactDefinitionV1 definition,
+-            Snapshot s,Command c,Authority observation,CommandReceipt receipt,bool conflict)
+-        {
+-            void Absent(ExpeditionFactAvailabilityV1 a=ExpeditionFactAvailabilityV1.NotApplicable)=>PhysicalAbsentV1(facts,definition,a);
+-            void Present(ExpeditionValueV1 value)=>PhysicalPresentV1(facts,definition,value,receipt);
+-            if(!OwnPhysicalActorV1(s,observation,c.Actor)) {Absent(ExpeditionFactAvailabilityV1.Withheld);return true;}
+-            var vessel=s.Vessels.SingleOrDefault(x=>x.Id==c.Target);
+-            if(vessel==null||!observation.MayUseInventory(vessel.OwnerId)||!observation.Controls(vessel.CustodianId)
+-                ||!KnownTarget(s,ExpeditionSeat.Player,c)) {Absent(ExpeditionFactAvailabilityV1.Withheld);return true;}
+-            string key=definition.Key;
+-            if(key=="physical.vessel.currentOwnerId") {Present(ExpeditionValueV1.OfIdentity(vessel.OwnerId));return true;}
+-            if(key=="physical.vessel.currentCustodianId") {Present(ExpeditionValueV1.OfIdentity(vessel.CustodianId));return true;}
+-            if(receipt==null) {Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable);return true;}
+-            var move=s.VesselMoves.SingleOrDefault(x=>x.Sequence==receipt.Revision&&x.Id==PhysicalIdentityV1(receipt.Revision,"vessel-move")
+-                &&x.ActorId==c.Actor&&x.VesselId==c.Target&&x.Kind==c.Inventory.Handling);
+-            if(move==null||move.Kind==HandlingKind.Handover&&(move.ToLocation!=c.Inventory.Destination||move.ToCustodian!=c.Inventory.Destination)
+-                ||move.Kind==HandlingKind.Pickup&&(move.ToLocation!=c.Actor||move.ToCustodian!=c.Actor)
+-                ||move.Kind==HandlingKind.Drop&&move.ToLocation!=TestOnlyCropPolicy.PlotId)
+-                throw new InvalidOperationException("Vessel history differs from exact committed event/destination.");
+-            if(key=="physical.vessel.locationBeforeId"||key=="physical.vessel.locationAfterId"
+-                ||key=="physical.vessel.custodianBeforeId"||key=="physical.vessel.custodianAfterId") {
+-                string id=key=="physical.vessel.locationBeforeId"?move.FromLocation:key=="physical.vessel.locationAfterId"?move.ToLocation
+-                    :key=="physical.vessel.custodianBeforeId"?move.FromCustodian:move.ToCustodian;
+-                // Fixed-contract GPT interpretation: native Plot eligibility is not a public location grant.
+-                // The admitted flask's nonactor Plot endpoint is independently Withheld, never absent.
+-                if(!OwnPhysicalActorV1(s,observation,id))Absent(ExpeditionFactAvailabilityV1.Withheld);
+-                else Present(ExpeditionValueV1.OfIdentity(id));return true;
+-            }
+-            switch(key) {
+-                case "physical.vessel.eventId":Present(ExpeditionValueV1.OfIdentity(move.Id));break;
+-                case "physical.vessel.id":Present(ExpeditionValueV1.OfIdentity(move.VesselId));break;
+-                case "physical.vessel.handlingKind":Present(ExpeditionValueV1.OfHandlingKind(move.Kind));break;
+-                case "physical.vessel.startedAt":Present(ExpeditionValueV1.OfTime(move.StartedAt));break;
+-                case "physical.vessel.endedAt":Present(ExpeditionValueV1.OfTime(move.EndedAt));break;
+-                case "physical.vessel.tactical":Present(ExpeditionValueV1.OfBoolean(move.Tactical));break;
+-                default:throw new InvalidOperationException("Unbound vessel fact.");
+-            }
+-            return true;
+-        }
+-        private static bool ProjectIntakeFactV1(List<ExpeditionFactV1> facts,ExpeditionFactDefinitionV1 definition,
+-            Snapshot s,Command c,Authority observation,Authority authority,CommandReceipt receipt,bool conflict)
+-        {
+-            void Absent(ExpeditionFactAvailabilityV1 a=ExpeditionFactAvailabilityV1.NotApplicable)=>PhysicalAbsentV1(facts,definition,a);
+-            if(!OwnPhysicalActorV1(s,observation,c.Actor)) {Absent(ExpeditionFactAvailabilityV1.Withheld);return true;}
+-            bool start=c.Kind==CommandKind.StartIntake;
+-            bool status=definition.Key=="physical.intake.id"||definition.Key=="physical.intake.status";
+-            // A start request names its actual stock even before any intake exists.
+-            if(start&&!status&&(PhysicalItemV1(s,observation,c.Target)==null||!PhysicalLotRightsV1(s,observation,c.Target))) {
+-                Absent(ExpeditionFactAvailabilityV1.Withheld);return true;
+-            }
+-            var job=start?(receipt==null?null:s.Intakes.SingleOrDefault(x=>x.Id==PhysicalIdentityV1(receipt.Revision,"intake")))
+-                :s.Intakes.SingleOrDefault(x=>x.Id==c.Target&&x.ActorId==c.Actor);
+-            if(job==null) {
+-                if(receipt!=null&&(start||status))throw new InvalidOperationException("Committed intake lacks its required native job.");
+-                if(!start&&!status) {
+-                    // Missing interrupt details have no current stock grant merely from actor control.
+-                    // An exact committed interrupt can recover only its own validated original stock binding.
+-                    var origin=receipt==null?null:OwnFactReceiptV1(s,authority,VesselHandling.CreationRevision(c.Target));
+-                    var originCommand=origin==null?null:CommandHistory.Read(origin);
+-                    if(originCommand!=null&&originCommand.Kind==CommandKind.StartIntake&&originCommand.Actor==c.Actor
+-                        &&PhysicalIdentityV1(origin.Revision,"intake")==c.Target
+-                        &&PhysicalItemV1(s,observation,originCommand.Target)!=null&&PhysicalLotRightsV1(s,observation,originCommand.Target))
+-                        throw new InvalidOperationException("Authorized committed interrupt lacks its required native job.");
+-                    Absent(ExpeditionFactAvailabilityV1.Withheld);return true;
+-                }
+-                Absent(conflict?ExpeditionFactAvailabilityV1.Withheld:ExpeditionFactAvailabilityV1.NotApplicable);return true;
+-            }
+-            if(job.ActorId!=c.Actor||start&&job.LotId!=c.Target)throw new InvalidOperationException("Intake actor/stock differs from exact requested job.");
+-            if(status) {
+-                PhysicalPresentV1(facts,definition,definition.Key=="physical.intake.id"?ExpeditionValueV1.OfIdentity(job.Id):ExpeditionValueV1.OfIntakeStatus(job.Status));return true;
+-            }
+-            if(PhysicalItemV1(s,observation,job.LotId)==null||!PhysicalLotRightsV1(s,observation,job.LotId)) {
+-                Absent(ExpeditionFactAvailabilityV1.Withheld);return true;
+-            }
+-            var claim=s.Work.Reservations.SingleOrDefault(x=>x.Id==job.ReservationId&&x.Id==job.Id+".stock"
+-                &&x.JobId==job.Id&&x.LotId==job.LotId);
+-            if(claim==null)throw new InvalidOperationException("Intake lacks its exact native stock claim.");
+-            var original=OwnFactReceiptV1(s,authority,VesselHandling.CreationRevision(job.Id));
+-            if(original==null) {Absent(ExpeditionFactAvailabilityV1.Withheld);return true;}
+-            var originalCommand=CommandHistory.Read(original);
+-            if(originalCommand.Kind!=CommandKind.StartIntake||originalCommand.Actor!=job.ActorId||originalCommand.Target!=job.LotId
+-                ||originalCommand.Inventory.Amount!=claim.Amount)throw new InvalidOperationException("Intake origin does not match native start/claim.");
+-            string unit=s.Work.Lots.Single(x=>x.Id==job.LotId).UnitId;
+-            void Present(ExpeditionValueV1 v,CommandReceipt cause=null)=>PhysicalPresentV1(facts,definition,v,cause??original);
+-            switch(definition.Key) {
+-                case "physical.intake.lotId":Present(ExpeditionValueV1.OfIdentity(job.LotId));break;
+-                case "physical.intake.reservationId":Present(ExpeditionValueV1.OfIdentity(job.ReservationId));break;
+-                case "physical.intake.reservedAmount":Present(ExpeditionValueV1.OfQuantity(claim.Amount,unit));break;
+-                case "physical.intake.startedAt":Present(ExpeditionValueV1.OfTime(job.StartedAt));break;
+-                case "physical.intake.endedAt":
+-                    // Endpoint retained; no invented clock/automatic-interruption cause.
+-                    PhysicalPresentV1(facts,definition,job.EndedAt.HasValue?ExpeditionValueV1.OfTime(job.EndedAt.Value):null,
+-                        !start&&receipt!=null&&job.Status==IntakeStatus.Interrupted?receipt:null);break;
+-                case "physical.intake.consumedAmount":Present(ExpeditionValueV1.OfQuantity(claim.ConsumedAmount,unit));break;
+-                case "physical.intake.releasedAmount":Present(ExpeditionValueV1.OfQuantity(claim.ReleasedAmount,unit));break;
+-                case "physical.intake.remainingClaimAmount":Present(ExpeditionValueV1.OfQuantity(claim.RemainingAmount,unit));break;
+-                case "physical.intake.attemptConsumedDelta":Absent(start||receipt==null?ExpeditionFactAvailabilityV1.NotApplicable:ExpeditionFactAvailabilityV1.NotRetained);break;
+-                default:throw new InvalidOperationException("Unbound intake fact.");
+-            }
+-            return true;
+-        }
+-    }
+-}
+-#endif
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs
+@@ -25,37 +24,0 @@
+-                { "physical.inventory.childId",new ExpeditionFactDefinitionV1("physical.inventory.childId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.parentId",new ExpeditionFactDefinitionV1("physical.inventory.parentId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.createdAmount",new ExpeditionFactDefinitionV1("physical.inventory.createdAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
+-                { "physical.inventory.createdAt",new ExpeditionFactDefinitionV1("physical.inventory.createdAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.createdOwnerId",new ExpeditionFactDefinitionV1("physical.inventory.createdOwnerId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.currentOwnerId",new ExpeditionFactDefinitionV1("physical.inventory.currentOwnerId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+-                { "physical.inventory.currentAvailable",new ExpeditionFactDefinitionV1("physical.inventory.currentAvailable",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,nativeUnit:true) },
+-                { "physical.inventory.currentAccess",new ExpeditionFactDefinitionV1("physical.inventory.currentAccess",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"InventoryAccess") },
+-                { "physical.inventory.freshUntil",new ExpeditionFactDefinitionV1("physical.inventory.freshUntil",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.handlingId",new ExpeditionFactDefinitionV1("physical.inventory.handlingId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.handlingKind",new ExpeditionFactDefinitionV1("physical.inventory.handlingKind",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:"HandlingKind") },
+-                { "physical.inventory.handlingStartedAt",new ExpeditionFactDefinitionV1("physical.inventory.handlingStartedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.handlingEndedAt",new ExpeditionFactDefinitionV1("physical.inventory.handlingEndedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.inventory.handlingTactical",new ExpeditionFactDefinitionV1("physical.inventory.handlingTactical",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.intake.id",new ExpeditionFactDefinitionV1("physical.intake.id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+-                { "physical.intake.status",new ExpeditionFactDefinitionV1("physical.intake.status",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"IntakeStatus") },
+-                { "physical.intake.lotId",new ExpeditionFactDefinitionV1("physical.intake.lotId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.intake.reservationId",new ExpeditionFactDefinitionV1("physical.intake.reservationId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.intake.reservedAmount",new ExpeditionFactDefinitionV1("physical.intake.reservedAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
+-                { "physical.intake.startedAt",new ExpeditionFactDefinitionV1("physical.intake.startedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.intake.endedAt",new ExpeditionFactDefinitionV1("physical.intake.endedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) },
+-                { "physical.intake.consumedAmount",new ExpeditionFactDefinitionV1("physical.intake.consumedAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,nativeUnit:true) },
+-                { "physical.intake.releasedAmount",new ExpeditionFactDefinitionV1("physical.intake.releasedAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,nativeUnit:true) },
+-                { "physical.intake.remainingClaimAmount",new ExpeditionFactDefinitionV1("physical.intake.remainingClaimAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,nativeUnit:true) },
+-                { "physical.intake.attemptConsumedDelta",new ExpeditionFactDefinitionV1("physical.intake.attemptConsumedDelta",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
+-                { "physical.vessel.eventId",new ExpeditionFactDefinitionV1("physical.vessel.eventId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.id",new ExpeditionFactDefinitionV1("physical.vessel.id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.handlingKind",new ExpeditionFactDefinitionV1("physical.vessel.handlingKind",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:"HandlingKind") },
+-                { "physical.vessel.locationBeforeId",new ExpeditionFactDefinitionV1("physical.vessel.locationBeforeId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.locationAfterId",new ExpeditionFactDefinitionV1("physical.vessel.locationAfterId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.custodianBeforeId",new ExpeditionFactDefinitionV1("physical.vessel.custodianBeforeId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.custodianAfterId",new ExpeditionFactDefinitionV1("physical.vessel.custodianAfterId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.startedAt",new ExpeditionFactDefinitionV1("physical.vessel.startedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.endedAt",new ExpeditionFactDefinitionV1("physical.vessel.endedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.tactical",new ExpeditionFactDefinitionV1("physical.vessel.tactical",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.OriginalCommit) },
+-                { "physical.vessel.currentOwnerId",new ExpeditionFactDefinitionV1("physical.vessel.currentOwnerId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+-                { "physical.vessel.currentCustodianId",new ExpeditionFactDefinitionV1("physical.vessel.currentCustodianId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation) },
+@@ -63 +26 @@
+-        private static readonly string[] HandlePortableEquipmentPhysicalKeysV1 = {
++        private static readonly string[] PortableFactKeysV1 = {
+@@ -79,99 +41,0 @@
+-        private static readonly string[] EquipPortableItemPhysicalKeysV1 = {
+-            "physical.portable.eventId",
+-            "physical.portable.itemId",
+-            "physical.portable.operation",
+-            "physical.portable.placementBefore",
+-            "physical.portable.placementAfter",
+-            "physical.portable.parentBeforeId",
+-            "physical.portable.parentAfterId",
+-            "physical.portable.recipientId",
+-            "physical.portable.startedAt",
+-            "physical.portable.endedAt",
+-            "physical.portable.tactical",
+-            "physical.portable.currentPlacement",
+-            "physical.portable.currentOwnerId",
+-            "physical.portable.currentQuantity",
+-        };
+-        private static readonly string[] RemovePortableItemPhysicalKeysV1 = {
+-            "physical.portable.eventId",
+-            "physical.portable.itemId",
+-            "physical.portable.operation",
+-            "physical.portable.placementBefore",
+-            "physical.portable.placementAfter",
+-            "physical.portable.parentBeforeId",
+-            "physical.portable.parentAfterId",
+-            "physical.portable.recipientId",
+-            "physical.portable.startedAt",
+-            "physical.portable.endedAt",
+-            "physical.portable.tactical",
+-            "physical.portable.currentPlacement",
+-            "physical.portable.currentOwnerId",
+-            "physical.portable.currentQuantity",
+-        };
+-        private static readonly string[] HandleInventoryPhysicalKeysV1 = {
+-            "physical.inventory.childId",
+-            "physical.inventory.parentId",
+-            "physical.inventory.createdAmount",
+-            "physical.inventory.createdAt",
+-            "physical.inventory.createdOwnerId",
+-            "physical.inventory.currentOwnerId",
+-            "physical.inventory.currentAvailable",
+-            "physical.inventory.currentAccess",
+-            "physical.inventory.freshUntil",
+-            "physical.inventory.handlingId",
+-            "physical.inventory.handlingKind",
+-            "physical.inventory.handlingStartedAt",
+-            "physical.inventory.handlingEndedAt",
+-            "physical.inventory.handlingTactical",
+-        };
+-        private static readonly string[] PortionInventoryPhysicalKeysV1 = {
+-            "physical.inventory.childId",
+-            "physical.inventory.parentId",
+-            "physical.inventory.createdAmount",
+-            "physical.inventory.createdAt",
+-            "physical.inventory.createdOwnerId",
+-            "physical.inventory.currentOwnerId",
+-            "physical.inventory.currentAvailable",
+-            "physical.inventory.currentAccess",
+-            "physical.inventory.freshUntil",
+-        };
+-        private static readonly string[] StartIntakePhysicalKeysV1 = {
+-            "physical.intake.id",
+-            "physical.intake.status",
+-            "physical.intake.lotId",
+-            "physical.intake.reservationId",
+-            "physical.intake.reservedAmount",
+-            "physical.intake.startedAt",
+-            "physical.intake.endedAt",
+-            "physical.intake.consumedAmount",
+-            "physical.intake.releasedAmount",
+-            "physical.intake.remainingClaimAmount",
+-            "physical.intake.attemptConsumedDelta",
+-        };
+-        private static readonly string[] InterruptIntakePhysicalKeysV1 = {
+-            "physical.intake.id",
+-            "physical.intake.status",
+-            "physical.intake.lotId",
+-            "physical.intake.reservationId",
+-            "physical.intake.reservedAmount",
+-            "physical.intake.startedAt",
+-            "physical.intake.endedAt",
+-            "physical.intake.consumedAmount",
+-            "physical.intake.releasedAmount",
+-            "physical.intake.remainingClaimAmount",
+-            "physical.intake.attemptConsumedDelta",
+-        };
+-        private static readonly string[] HandleVesselPhysicalKeysV1 = {
+-            "physical.vessel.eventId",
+-            "physical.vessel.id",
+-            "physical.vessel.handlingKind",
+-            "physical.vessel.locationBeforeId",
+-            "physical.vessel.locationAfterId",
+-            "physical.vessel.custodianBeforeId",
+-            "physical.vessel.custodianAfterId",
+-            "physical.vessel.startedAt",
+-            "physical.vessel.endedAt",
+-            "physical.vessel.tactical",
+-            "physical.vessel.currentOwnerId",
+-            "physical.vessel.currentCustodianId",
+-        };
+@@ -179,10 +43,2 @@
+-            =>kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem||kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.StartIntake||kind==CommandKind.InterruptIntake||kind==CommandKind.HandleVessel;
+-        private static string[] PhysicalFactKeysV1(CommandKind kind)
+-            =>kind==CommandKind.HandleVessel?HandleVesselPhysicalKeysV1
+-                :kind==CommandKind.HandlePortableEquipment?HandlePortableEquipmentPhysicalKeysV1
+-                :kind==CommandKind.EquipPortableItem?EquipPortableItemPhysicalKeysV1
+-                :kind==CommandKind.RemovePortableItem?RemovePortableItemPhysicalKeysV1
+-                :kind==CommandKind.HandleInventory?HandleInventoryPhysicalKeysV1
+-                :kind==CommandKind.PortionInventory?PortionInventoryPhysicalKeysV1
+-                :kind==CommandKind.StartIntake?StartIntakePhysicalKeysV1
+-                :InterruptIntakePhysicalKeysV1;
++            =>kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem;
++        private static string[] PhysicalFactKeysV1(CommandKind kind)=>PortableFactKeysV1;
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs
+@@ -52,5 +51,0 @@
+-            if(c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.PortionInventory)
+-                return ProjectInventoryFactV1(facts,definition,s,c,observation,authority,receipt,conflict);
+-            if(c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.InterruptIntake)
+-                return ProjectIntakeFactV1(facts,definition,s,c,observation,authority,receipt,conflict);
+-            if(c.Kind==CommandKind.HandleVessel)return ProjectVesselFactV1(facts,definition,s,c,observation,receipt,conflict);
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -133,15 +132,0 @@
+-        internal static ExpeditionValueV1 OfInventoryAccess(InventoryAccess value)
+-        {
+-            if(!Enum.IsDefined(typeof(InventoryAccess),value))throw new ArgumentOutOfRangeException(nameof(value));
+-            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(InventoryAccess),code:value.ToString());
+-        }
+-        internal static ExpeditionValueV1 OfHandlingKind(HandlingKind value)
+-        {
+-            if(!Enum.IsDefined(typeof(HandlingKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+-            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(HandlingKind),code:value.ToString());
+-        }
+-        internal static ExpeditionValueV1 OfIntakeStatus(IntakeStatus value)
+-        {
+-            if(!Enum.IsDefined(typeof(IntakeStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+-            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(IntakeStatus),code:value.ToString());
+-        }
+@@ -269 +254 @@
+-        internal bool NativeUnit { get; }
++        internal bool NativeUnit { get; }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs
+@@ -50,90 +49,0 @@
+-        private static ExpeditionAssessmentV1 ReadInventoryFactsV1(ConnectedExpeditionSession session,Command c)
+-        {
+-            var sim=CastingSimulation(session);var before=Bytes(sim);
+-            var read=session.AssessCommandV1(ExpeditionSeat.Player,c,sim.Capture().Revision);
+-            int count=c.Kind==CommandKind.HandleVessel?12:c.Kind==CommandKind.HandleInventory?14:c.Kind==CommandKind.PortionInventory?9:11;
+-            Require(read.KnownFacts.Count==count,"Inventory/intake field shape changed.");
+-            Require(read.KnownFacts.All(x=>x.Availability!=ExpeditionFactAvailabilityV1.ProjectionUnavailable
+-                &&x.Availability!=ExpeditionFactAvailabilityV1.Immediate),"Inventory/intake projection unavailable or fabricated execution.");
+-            Require(before.SequenceEqual(Bytes(sim)),"Inventory/intake read mutated gameplay state.");return read;
+-        }
+-        private static void AssertInventoryHistoryV1(ConnectedExpeditionSession session,Command c)
+-        {
+-            var state=CastingSimulation(session).Capture();var receipt=state.Receipts.Single(x=>x.Id==c.Id);
+-            var child=state.InventoryLots.Single(x=>x.LotId=="inventory."+receipt.Revision+".lot");
+-            var lot=state.Work.Lots.Single(x=>x.Id==child.LotId);var read=ReadInventoryFactsV1(session,c);
+-            Require(OperatorFact(read,"physical.inventory.childId").Value.Identity==child.LotId
+-                &&OperatorFact(read,"physical.inventory.parentId").Value.Identity==c.Target
+-                &&OperatorFact(read,"physical.inventory.createdAmount").Value.Quantity==c.Inventory.Amount
+-                &&OperatorFact(read,"physical.inventory.createdAmount").Value.UnitId==lot.UnitId
+-                &&OperatorFact(read,"physical.inventory.currentAvailable").Value.Quantity==state.Work.AvailableAmount(child.LotId)
+-                &&OperatorFact(read,"physical.inventory.currentAvailable").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
+-                &&OperatorFact(read,"physical.inventory.createdOwnerId").Availability==ExpeditionFactAvailabilityV1.NotRetained,
+-                "Inventory projection replaced actual portion, native unit/current balance or unretained original title.");
+-            if(c.Kind==CommandKind.HandleInventory)Require(OperatorFact(read,"physical.inventory.handlingKind").Value.Code=="Pickup"
+-                &&OperatorFact(read,"physical.inventory.handlingId").Value.Identity=="inventory."+receipt.Revision+".handling",
+-                "Cache pickup lost its exact native handling identity/kind.");
+-        }
+-        private static void AssertIntakeAmountsV1(ConnectedExpeditionSession session,Command c,RuleQuantity reserved,RuleQuantity consumed,RuleQuantity remaining,RuleQuantity released)
+-        {
+-            var read=ReadInventoryFactsV1(session,c);
+-            Require(OperatorFact(read,"physical.intake.reservedAmount").Value.Quantity==reserved
+-                &&OperatorFact(read,"physical.intake.consumedAmount").Value.Quantity==consumed
+-                &&OperatorFact(read,"physical.intake.remainingClaimAmount").Value.Quantity==remaining
+-                &&OperatorFact(read,"physical.intake.releasedAmount").Value.Quantity==released,
+-                "Intake original amount, current consumption, remaining or release changed.");
+-            Require(OperatorFact(read,"physical.intake.consumedAmount").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
+-                &&OperatorFact(read,"physical.intake.consumedAmount").Causes.Count==0
+-                &&OperatorFact(read,"physical.intake.attemptConsumedDelta").Availability==(c.Kind==CommandKind.StartIntake
+-                    ?ExpeditionFactAvailabilityV1.NotApplicable:ExpeditionFactAvailabilityV1.NotRetained),
+-                "Current intake balance was turned into an original-attempt delta.");
+-        }
+-        private static void AssertMissingIntakeBoundaryV1(ConnectedExpeditionSession session,Command originalCommand)
+-        {
+-            var state=CastingSimulation(session).Capture();var flags=BindingFlags.NonPublic|BindingFlags.Static;
+-            var type=typeof(ConnectedExpeditionSession);var owner=(Authority)type.GetField("PlayerGrant",flags).GetValue(null);
+-            var project=type.GetMethod("ProjectTacticalAssessmentFactsV1",flags);var receipt=state.Receipts.Single(x=>x.Id==originalCommand.Id);
+-            var job=state.Intakes.Single(x=>x.Id=="inventory."+receipt.Revision+".intake");
+-            var missing=state.Copy();missing.Intakes=Array.Empty<IntakeRecord>();
+-            var failed=(IReadOnlyList<ExpeditionFactV1>)project.Invoke(null,new object[]{missing,originalCommand,owner,owner,receipt,false,false,"",ExpeditionDecisionKind.None,""});
+-            Require(failed.Count==11&&failed.All(x=>x.Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable),
+-                "Missing required committed intake was mislabeled inapplicable.");
+-            var narrow=new Authority(owner.Principal,new[]{ConnectedExpeditionSession.Hero,ConnectedExpeditionSession.Companion});
+-            var fresh=new Command("intake-fresh-boundary",originalCommand.Actor,state.Revision,CommandKind.StartIntake,
+-                originalCommand.Target,inventory:originalCommand.Inventory);
+-            foreach(var grant in new[]{owner,narrow}) {
+-                var unstarted=(IReadOnlyList<ExpeditionFactV1>)project.Invoke(null,new object[]{state,fresh,grant,owner,null,false,false,"",ExpeditionDecisionKind.None,""});
+-                if(grant==owner)Require(unstarted.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable),
+-                    "Authorized fresh StartIntake was mistaken for missing private interrupt history.");
+-                else Require(unstarted.Where(x=>x.Key!="physical.intake.id"&&x.Key!="physical.intake.status")
+-                    .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Fresh StartIntake details bypassed source permission.");
+-            }
+-            var interrupt=new Command("intake-private-probe",originalCommand.Actor,state.Revision,CommandKind.InterruptIntake,job.Id);
+-            foreach(var snapshot in new[]{state,missing}) {
+-                var result=(IReadOnlyList<ExpeditionFactV1>)project.Invoke(null,new object[]{snapshot,interrupt,narrow,owner,null,false,false,"",ExpeditionDecisionKind.None,""});
+-                Require(result.Where(x=>x.Key!="physical.intake.id"&&x.Key!="physical.intake.status")
+-                    .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld&&x.Value==null&&x.Causes.Count==0),
+-                    "Missing intake detail applicability escaped current stock disclosure.");
+-            }
+-        }
+-        private static void AssertVesselPickupFactsV1(ConnectedExpeditionSession session,string commandId)
+-        {
+-            var state=CastingSimulation(session).Capture();var command=CommandHistory.Read(state.Receipts.Single(x=>x.Id==commandId));
+-            var read=ReadInventoryFactsV1(session,command);
+-            var hidden=OperatorFact(read,"physical.vessel.locationBeforeId");
+-            Require(hidden.Availability==ExpeditionFactAvailabilityV1.Withheld&&hidden.Value==null&&hidden.Causes.Count==0
+-                &&OperatorFact(read,"physical.vessel.locationAfterId").Value.Identity==command.Actor
+-                &&OperatorFact(read,"physical.vessel.currentCustodianId").Value.Identity==command.Actor
+-                &&OperatorFact(read,"physical.vessel.handlingKind").Value.Code=="Pickup"
+-                &&OperatorFact(read,"physical.vessel.endedAt").Value.Time==OperatorFact(read,"physical.vessel.startedAt").Value.Time.Value.AddSeconds(1),
+-                "Actual flask pickup lost timing/actor history or exposed the unauthorized Plot endpoint.");
+-        }
+-        private static void AssertPhysicalDoseQuantityV1(ConnectedExpeditionSession session,string id,bool spent)
+-        {
+-            var state=CastingSimulation(session).Capture();var command=new Command("physical-dose-read",ConnectedExpeditionSession.Hero,
+-                state.Revision,CommandKind.HandlePortableEquipment,id,inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Drop));
+-            var f=OperatorFact(ReadPortableFactsV1(session,command),"physical.portable.currentQuantity");
+-            Require(f.Value.Quantity==new RuleQuantity(spent?0:1)&&f.Value.Dimension==ExpeditionQuantityDimensionV1.ItemCount
+-                &&f.Value.UnitId==null&&f.Availability==ExpeditionFactAvailabilityV1.ObservedCurrent,
+-                "Actual linked dose lost its authorized one-or-zero ItemCount branch.");
+-        }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs
+@@ -946 +945,0 @@
+-                    AssertInventoryHistoryV1(target,command);
+@@ -997 +996 @@
+-                    Require(sim.Capture().RuleClock==state.RuleClock.AddSeconds(1),"Ordinary handling did not pay exactly one second.");
++                    Require(sim.Capture().RuleClock==state.RuleClock.AddSeconds(1),"Ordinary handling did not pay exactly one second.");
+@@ -1016 +1015 @@
+-                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Physical custody diverged after restore.");
++                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Physical custody diverged after restore.");
+@@ -1209 +1207,0 @@
+-                AssertIntakeAmountsV1(session,food,new RuleQuantity(1,3),new RuleQuantity(1,6),new RuleQuantity(1,6),default);
+@@ -1222,3 +1219,0 @@
+-                AssertIntakeAmountsV1(session,stop,new RuleQuantity(1,3),new RuleQuantity(1,6),default,new RuleQuantity(1,6));
+-                Require(OperatorFactSignature(ReadInventoryFactsV1(session,stop))==OperatorFactSignature(ReadInventoryFactsV1(restored,stop)),
+-                    "Intake retained/current facts diverged after restore.");
+@@ -1227,2 +1221,0 @@
+-                AssertIntakeAmountsV1(session,water,new RuleQuantity(1,2),new RuleQuantity(1,4),new RuleQuantity(1,4),default);
+-                AssertMissingIntakeBoundaryV1(session,food);
+--- a/engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs
+@@ -127 +126,0 @@
+-                AssertInventoryHistoryV1(session,CommandHistory.Read(CastingSimulation(session).Capture().Receipts.OrderBy(x=>x.Revision).Last()));
+--- a/engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs
+@@ -773 +772,0 @@
+-                AssertPhysicalDoseQuantityV1(session,VialId,false);
+@@ -788 +786,0 @@
+-                    AssertPhysicalDoseQuantityV1(active,VialId,true);
+--- a/engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs
+@@ -924 +923,0 @@
+-                AssertVesselPickupFactsV1(session,"tac08.purified-flask-pickup");
+@@ -938,6 +936,0 @@
+-                var intakeCommand=CommandHistory.Read(after.Receipts.Single(x=>x.Id=="tac08.purified-water-intake"));
+-                AssertIntakeAmountsV1(session,intakeCommand,new RuleQuantity(1),new RuleQuantity(1),default,default);
+-                var intakeFacts=ReadInventoryFactsV1(session,intakeCommand);
+-                Require(OperatorFact(intakeFacts,"physical.intake.status").Value.Code=="Complete"
+-                    &&OperatorFact(intakeFacts,"physical.intake.endedAt").Causes.Count==0,
+-                    "Automatic intake endpoint invented a resolving command identity.");

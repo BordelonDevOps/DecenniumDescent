@@ -1,0 +1,1318 @@
+{
+  "schemaVersion": 1,
+  "review": "expanded-physical-facts-review-01",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewer": "/root/audit_management",
+  "reviewedAtUtc": "2026-12-01T00:49:34.372822+00:00",
+  "baseline": "ca3157c71c0f587a3156f50be4b0e00306761ddb",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "staticOnly": true,
+    "runtimeOrTestEdits": false,
+    "reviewerExecutedTests": false,
+    "reviewerExecutedGameplay": false,
+    "definitionCount": 51,
+    "orderedReferenceCount": 99,
+    "routeCount": 8,
+    "full13PhysicalRoutesComplete": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "priorPortableReview": {
+    "path": "engine/artifacts/admitted-command-surface/physical-facts/reviews/portable-facts-review-01.json",
+    "sha256": "5fe64db4a9259353a0bd57a981be0841f978f4e6ae30692c2bb26b3e5e5058c3",
+    "bytes": 17355
+  },
+  "portableBodyPreservation": {
+    "sourceArchive": {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/portable-pass-sources.zip",
+      "sha256": "5f7a5c3306e670d34efb9d533591a6f8f83c84babf2e0629fb4076a6c8b1082a",
+      "bytes": 2332120
+    },
+    "entry": "com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+    "normalizedLineComparisonOnlyForThisBody": true,
+    "difference": "Exactly five dispatch lines inserted; prior portable body otherwise unchanged.",
+    "opcodes": [
+      [
+        "insert",
+        51,
+        51,
+        51,
+        56
+      ]
+    ]
+  },
+  "findings": [
+    {
+      "id": "PHYS-INTAKE-01",
+      "severity": "medium",
+      "status": "RESOLVED",
+      "initial": "Committed StartIntake missing its required IntakeRecord returned NotApplicable.",
+      "correction": "Required committed missing job throws into per-field ProjectionUnavailable after disclosure checks.",
+      "finalSource": "ConnectedInventoryFactsV1.cs:138-144",
+      "regression": "AssertMissingIntakeBoundaryV1 missing-start control; parent initial DLL probe retained."
+    },
+    {
+      "id": "PHYS-INTAKE-02",
+      "severity": "medium",
+      "status": "RESOLVED",
+      "initial": "Missing InterruptIntake job yielded9 detail NA before stock authority, while an existing hidden job yieldedWithheld.",
+      "correction": "Missing interrupt detail path requires exact independently owned origin/stock proof for PU; otherwise fixed Withheld.",
+      "finalSource": "ConnectedInventoryFactsV1.cs:145-154",
+      "regression": "Paired actual/missing job under narrow observation; parent initial probe retained."
+    },
+    {
+      "id": "PHYS-INTAKE-03",
+      "severity": "medium",
+      "status": "RESOLVED",
+      "initial": "First correction applied missing-interrupt branch to fresh authorized Start, producing9Withheld instead of known NA.",
+      "correction": "Restrict branch to !start&&!status.",
+      "finalSource": "ConnectedInventoryFactsV1.cs:145",
+      "regression": "Full/narrow fresh-start controls104-109; parent intermediate DLL probe retained."
+    },
+    {
+      "id": "PHYS-BYTES-01",
+      "severity": "low",
+      "status": "RESOLVED",
+      "initial": "Nine existing test line endings and one existing runtime line ending changed LF toCRLF at insertion boundaries.",
+      "correction": "All ten exact old terminators restored; independent strict byte checks now pass.",
+      "evidence": "line-ending-preservation.json"
+    },
+    {
+      "id": "PHYS-EVIDENCE-01",
+      "severity": "low",
+      "status": "RESOLVED",
+      "initial": "GPT_VESSEL_LOCATION_REPLY.md contained the question copied from stale clipboard, not the reported response.",
+      "correction": "File now contains actual parent-captured rendered response beginning Confirmed; no invented response ID.",
+      "evidence": "GPT_VESSEL_LOCATION_REPLY.md"
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "X01",
+      "source": "ConnectedPhysicalFactsV1.cs:51-56",
+      "topic": "Expanded dispatch only",
+      "result": "MATCH",
+      "basis": "Prior portable implementation preserved; five inserted lines route inventory/intake/vessel to disjoint family projectors."
+    },
+    {
+      "id": "X02",
+      "source": "ConnectedInventoryFactsV1.cs:11-23",
+      "topic": "Identity and temporal carrier",
+      "result": "MATCH",
+      "basis": "Canonical native revision identity; current values get ObservedCurrent/no cause; retained original/resolving values use exact allowed receipt only."
+    },
+    {
+      "id": "X03",
+      "source": "ConnectedInventoryFactsV1.cs:25-38",
+      "topic": "Current source visibility",
+      "result": "MATCH",
+      "basis": "Native owner/custodian claims remain necessary; cache parent identity uses current reachable/open stock and existing zero-stock empty convention, not private source balance."
+    },
+    {
+      "id": "X04",
+      "source": "ConnectedInventoryFactsV1.cs:45-56",
+      "topic": "Inventory applicability",
+      "result": "MATCH",
+      "basis": "Current actor first; no guessed future child for no receipt; current exact child P_ITEM/source-native rights before retained lookup."
+    },
+    {
+      "id": "X05",
+      "source": "ConnectedInventoryFactsV1.cs:57-62",
+      "topic": "Independent current child facts",
+      "result": "MATCH",
+      "basis": "Current owner/available/access use actual child and remain independent of current source rights needed by historical fields."
+    },
+    {
+      "id": "X06",
+      "source": "ConnectedInventoryFactsV1.cs:63-68",
+      "topic": "Child provenance and parent",
+      "result": "MATCH",
+      "basis": "Exact parent, original committed amount and same native source UnitId; parent disclosure additionally needs current source visibility."
+    },
+    {
+      "id": "X07",
+      "source": "ConnectedInventoryFactsV1.cs:70-76",
+      "topic": "Original child facts",
+      "result": "MATCH",
+      "basis": "Actual created amount/time/fresh endpoint; replaceable current OwnerId is never reconstructed as creation owner. Historical assessment createdOwnerId is NotRetained."
+    },
+    {
+      "id": "X08",
+      "source": "ConnectedInventoryFactsV1.cs:78-86",
+      "topic": "Handling join",
+      "result": "MATCH",
+      "basis": "Canonical handling ID with actor/source/child/native HandlingKind; actual start/end/tactical values, no separate Portion handling event."
+    },
+    {
+      "id": "X09",
+      "source": "ConnectedInventoryFactsV1.cs:96-103",
+      "topic": "Vessel permission/current values",
+      "result": "MATCH",
+      "basis": "Selected Flask actual owner/custodian rights precede history; current owner/custodian are current, no content title grant or Open state."
+    },
+    {
+      "id": "X10",
+      "source": "ConnectedInventoryFactsV1.cs:104-109",
+      "topic": "Vessel native event",
+      "result": "MATCH",
+      "basis": "Sequence and canonical ID plus actor/vessel/kind and exact native destination branch; no timestamp-only join."
+    },
+    {
+      "id": "X11",
+      "source": "ConnectedInventoryFactsV1.cs:110-117",
+      "topic": "Independent endpoints",
+      "result": "MATCH",
+      "basis": "Actor endpoints require own current actor projection. Plot endpoint remains Withheld with no value/cause per actual retained GPT interpretation."
+    },
+    {
+      "id": "X12",
+      "source": "ConnectedInventoryFactsV1.cs:119-125",
+      "topic": "Vessel original facts",
+      "result": "MATCH",
+      "basis": "Actual native event ID/type/start/end/tactical retained under original receipt. Native handover preserves vessel/content owner."
+    },
+    {
+      "id": "X13",
+      "source": "ConnectedInventoryFactsV1.cs:134-144",
+      "topic": "Intake start disclosure and required history",
+      "result": "MATCH",
+      "basis": "Current actor then exact requested source rights for details; own committed missing job yields PU after rights, not NA."
+    },
+    {
+      "id": "X14",
+      "source": "ConnectedInventoryFactsV1.cs:143-156",
+      "topic": "Fresh-start versus missing-interrupt",
+      "result": "MATCH",
+      "basis": "Fresh authorized Start no receipt reaches NA; narrow source grant stays Withheld. Missing interrupt details cannot infer rights from actor control."
+    },
+    {
+      "id": "X15",
+      "source": "ConnectedInventoryFactsV1.cs:148-154",
+      "topic": "Missing committed interrupt proof",
+      "result": "MATCH",
+      "basis": "Only exact own canonical original Start receipt/actor plus actual visible stock rights can establish technical missing-job PU; otherwise Withheld."
+    },
+    {
+      "id": "X16",
+      "source": "ConnectedInventoryFactsV1.cs:158-164",
+      "topic": "Intake job versus lot",
+      "result": "MATCH",
+      "basis": "Own current id/status do not require inventory grant; lot/claim fields do, before claim lookup or applicability."
+    },
+    {
+      "id": "X17",
+      "source": "ConnectedInventoryFactsV1.cs:165-172",
+      "topic": "Exact intake claim/origin",
+      "result": "MATCH",
+      "basis": "Reservation ID=job+.stock; JobId/LotId exact; original own principal receipt revision, StartIntake kind/actor/lot/amount all match."
+    },
+    {
+      "id": "X18",
+      "source": "ConnectedInventoryFactsV1.cs:176-186",
+      "topic": "Original versus current claim amounts",
+      "result": "MATCH",
+      "basis": "Original amount/start retain original cause; consumed/released/remaining are current totals and do not inherit that historical cause."
+    },
+    {
+      "id": "X19",
+      "source": "ConnectedInventoryFactsV1.cs:180-187",
+      "topic": "Terminal time and unavailable delta",
+      "result": "MATCH",
+      "basis": "Actual endpoint retained; only actual explicit committed interruption gets its cause; automatic endpoints have none. No zero-preclaim or later-current-minus-historical delta invented."
+    },
+    {
+      "id": "X20",
+      "source": "VesselHandling.cs:12-18; CommandHistory.cs:11+",
+      "topic": "Transitive receipt inspection purity",
+      "result": "MATCH",
+      "basis": "CreationRevision and strict receipt parsing are pure; no historical vessel rewind, intake replay, resolver, clock, RNG, reservation or snapshot validation called."
+    },
+    {
+      "id": "X21",
+      "source": "ConnectedPhysicalFactMetadataV1.cs",
+      "topic": "Registry metadata",
+      "result": "MATCH",
+      "basis": "51 definitions,99 exact ordered references across8 routes; kinds/scalar/code families/explanation temporal meanings machine-reconciled."
+    },
+    {
+      "id": "X22",
+      "source": "ExpeditionFactsV1.cs:133-162",
+      "topic": "Native code families",
+      "result": "MATCH",
+      "basis": "InventoryAccess,HandlingKind,IntakeStatus exact native enum labels in fixed registered bare families; no numeric remapping."
+    },
+    {
+      "id": "X23",
+      "source": "AdmittedPhysicalFactCases.cs:50-89,119-138",
+      "topic": "Genuine physical assertions",
+      "result": "MATCH",
+      "basis": "Tests compare source-bound quantities/times/types against actual histories on existing public portion/intake/cache/vessel/dose routes."
+    },
+    {
+      "id": "X24",
+      "source": "AdmittedPhysicalFactCases.cs:91-117",
+      "topic": "Isolated correction regressions",
+      "result": "MATCH",
+      "basis": "Copied genuine state removed-job controls and full/narrow grants are isolated direct projections; no claim they are playable saves or public authority producers."
+    },
+    {
+      "id": "X25",
+      "source": "Existing four test files",
+      "topic": "Byte preservation",
+      "result": "MATCH",
+      "basis": "All original line bytes remain in order including their exact mixed terminators; additions are insertion-only without normalization."
+    },
+    {
+      "id": "X26",
+      "source": "Native execution/Core/persistence",
+      "topic": "Compatibility boundary",
+      "result": "MATCH",
+      "basis": "No current diff in Runtime source or any native execution writer; existing mutable operations remain untouched."
+    }
+  ],
+  "metadataReconciliation": {
+    "routes": [
+      {
+        "kind": "HandlePortableEquipment",
+        "expectedCount": 14,
+        "actualCount": 14,
+        "orderedMatch": true
+      },
+      {
+        "kind": "EquipPortableItem",
+        "expectedCount": 14,
+        "actualCount": 14,
+        "orderedMatch": true
+      },
+      {
+        "kind": "RemovePortableItem",
+        "expectedCount": 14,
+        "actualCount": 14,
+        "orderedMatch": true
+      },
+      {
+        "kind": "HandleInventory",
+        "expectedCount": 14,
+        "actualCount": 14,
+        "orderedMatch": true
+      },
+      {
+        "kind": "PortionInventory",
+        "expectedCount": 9,
+        "actualCount": 9,
+        "orderedMatch": true
+      },
+      {
+        "kind": "StartIntake",
+        "expectedCount": 11,
+        "actualCount": 11,
+        "orderedMatch": true
+      },
+      {
+        "kind": "InterruptIntake",
+        "expectedCount": 11,
+        "actualCount": 11,
+        "orderedMatch": true
+      },
+      {
+        "kind": "HandleVessel",
+        "expectedCount": 12,
+        "actualCount": 12,
+        "orderedMatch": true
+      }
+    ],
+    "definitions": [
+      {
+        "key": "physical.portable.eventId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.itemId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.operation",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.placementBefore",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.placementAfter",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.parentBeforeId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.parentAfterId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.recipientId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.startedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.endedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.tactical",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.currentPlacement",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.currentOwnerId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.portable.currentQuantity",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.childId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.parentId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.createdAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.createdAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.createdOwnerId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.currentOwnerId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.currentAvailable",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.currentAccess",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.freshUntil",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.handlingId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.handlingKind",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.handlingStartedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.handlingEndedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.inventory.handlingTactical",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.id",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.status",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.lotId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.reservationId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.reservedAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.startedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.endedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.consumedAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.releasedAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.remainingClaimAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.intake.attemptConsumedDelta",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.eventId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.id",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.handlingKind",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.locationBeforeId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.locationAfterId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.custodianBeforeId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.custodianAfterId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.startedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.endedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.tactical",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.currentOwnerId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      },
+      {
+        "key": "physical.vessel.currentCustodianId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "temporalMatch": true,
+        "codeFamilyMatch": true
+      }
+    ],
+    "mismatches": []
+  },
+  "finalStrictByteTestComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "algorithm": "byte lines with keepends=True; no CRLF/LF normalization",
+      "strictByteInsertionOnly": true,
+      "opcodes": [
+        [
+          "insert",
+          945,
+          945,
+          945,
+          946
+        ],
+        [
+          "insert",
+          996,
+          996,
+          997,
+          999
+        ],
+        [
+          "insert",
+          997,
+          997,
+          1000,
+          1001
+        ],
+        [
+          "insert",
+          1012,
+          1012,
+          1016,
+          1024
+        ],
+        [
+          "insert",
+          1196,
+          1196,
+          1208,
+          1209
+        ],
+        [
+          "insert",
+          1208,
+          1208,
+          1221,
+          1224
+        ],
+        [
+          "insert",
+          1210,
+          1210,
+          1226,
+          1228
+        ]
+      ],
+      "baselineSha256": "87dfb86396e572cc75236f3342975f021cdaf79992021e4fb982df4414881038",
+      "finalSha256": "5ba1395e4b25827c0a4977f57906dcd2301023965aeb6bce4ea3abcd0e06e2e8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+      "algorithm": "byte lines with keepends=True; no CRLF/LF normalization",
+      "strictByteInsertionOnly": true,
+      "opcodes": [
+        [
+          "insert",
+          126,
+          126,
+          126,
+          127
+        ]
+      ],
+      "baselineSha256": "ae7ed138db296200f96244ee549fe64f1b658dcc3708aee80d2732e76723bad0",
+      "finalSha256": "29bd6f2cb326907f9b976542c4d7ac147f092afda888382ea534b2e86bde697b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "algorithm": "byte lines with keepends=True; no CRLF/LF normalization",
+      "strictByteInsertionOnly": true,
+      "opcodes": [
+        [
+          "insert",
+          772,
+          772,
+          772,
+          773
+        ],
+        [
+          "insert",
+          786,
+          786,
+          787,
+          788
+        ]
+      ],
+      "baselineSha256": "b761b116c428ccf7df0b4d74565a389f0d5e0691cf202cc5eec51173787ef43b",
+      "finalSha256": "d1585e6d6b5fd67d267254c102e0d9c47e78f663a9e7c58f855a1d8b53b78f1f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "algorithm": "byte lines with keepends=True; no CRLF/LF normalization",
+      "strictByteInsertionOnly": true,
+      "opcodes": [
+        [
+          "insert",
+          923,
+          923,
+          923,
+          924
+        ],
+        [
+          "insert",
+          936,
+          936,
+          937,
+          943
+        ]
+      ],
+      "baselineSha256": "f07ab12a4eb5a826f97c2c138303c2f7d48727c1a24e168664de9699eb79c4f6",
+      "finalSha256": "798e0ce664c43af650c91979cd5379971cefb106460e5c0c47c885b4312427e2"
+    }
+  ],
+  "finalRuntimeUnchangedLineComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "unchangedTextLinesHaveIdenticalBytes": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "unchangedTextLinesHaveIdenticalBytes": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "unchangedTextLinesHaveIdenticalBytes": true
+    }
+  ],
+  "supersededInitialCandidate": {
+    "baseline": "ca3157c71c0f587a3156f50be4b0e00306761ddb",
+    "sourcePins": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+        "sha256": "d310bfd0225da397e43cc71e443c84ef9eb162d8fec5fa01e8a722b1c4666b97",
+        "bytes": 9970
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs.meta",
+        "sha256": "947c86978bcd97383258601b9d563cdc28f2fa24a9f9ed983bbd82c857ee9cd6",
+        "bytes": 62
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+        "sha256": "820c6293b7a322845e4a3b6bfeadd851c9ce60ebfefa52fc3cd3be99adc8dd8c",
+        "bytes": 16997
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs.meta",
+        "sha256": "875b3bdb40fbfa9309fa0759c8571565feea7cc1d599734b5af6213861cec41a",
+        "bytes": 62
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+        "sha256": "cd4726783ebf88a8dac5967f31c0de9b012a5f632bc769e9528862faded58dab",
+        "bytes": 15062
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs.meta",
+        "sha256": "4b20aeb3046937228650185ba0191bcef7775b30b4e13dfcd627793df31c55ac",
+        "bytes": 62
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+        "sha256": "cd899fda62cfb69529a69274ad96e6a40ddb79124ca09730dd66a5ee7d7c0050",
+        "bytes": 21471
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "sha256": "6afd874db50803c54f1c77bac2ddee752aee5f20be80d1ca6719e5b37c52875b",
+        "bytes": 125199
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "sha256": "51bcf049e85860da5ac223141597518113d3d75bac7f731141d654f14c7d3458",
+        "bytes": 27107
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs",
+        "sha256": "e9f5e425a8d87f2a2124f970e2a40edeeec60d617a2d7f3514bcb594173763e9",
+        "bytes": 10935
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs.meta",
+        "sha256": "5a167040587b91c27443d78a4e9937bd157f95ba6f0c5ed7e8926eb7aa2ea7ed",
+        "bytes": 62
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "sha256": "e1d17ef00bdd9289e136558b3af383dd20bb36d15fc52abb44c115fb24df8dfd",
+        "bytes": 129995
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+        "sha256": "8412bc84deca6939e5a0c72b4d9aaf9d176c442a11bb9412b31334742ccc3783",
+        "bytes": 13125
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+        "sha256": "6f208edf85cb8515b781aa82c6ea4ce5cde4f81f2531b8b9e3ec5aba7a7b770e",
+        "bytes": 65935
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+        "sha256": "798e0ce664c43af650c91979cd5379971cefb106460e5c0c47c885b4312427e2",
+        "bytes": 154476
+      }
+    ],
+    "testByteComparisons": [
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "strictByteInsertionOnly": false,
+        "byteOpcodes": [
+          [
+            "replace",
+            944,
+            945,
+            944,
+            946
+          ],
+          [
+            "replace",
+            995,
+            996,
+            996,
+            999
+          ],
+          [
+            "insert",
+            997,
+            997,
+            1000,
+            1001
+          ],
+          [
+            "replace",
+            1011,
+            1012,
+            1015,
+            1024
+          ],
+          [
+            "replace",
+            1195,
+            1196,
+            1207,
+            1209
+          ],
+          [
+            "replace",
+            1207,
+            1208,
+            1220,
+            1224
+          ],
+          [
+            "replace",
+            1209,
+            1210,
+            1225,
+            1227
+          ]
+        ]
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+        "strictByteInsertionOnly": false,
+        "byteOpcodes": [
+          [
+            "replace",
+            125,
+            126,
+            125,
+            127
+          ]
+        ]
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+        "strictByteInsertionOnly": false,
+        "byteOpcodes": [
+          [
+            "replace",
+            771,
+            772,
+            771,
+            773
+          ],
+          [
+            "replace",
+            785,
+            786,
+            786,
+            788
+          ]
+        ]
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+        "strictByteInsertionOnly": true,
+        "byteOpcodes": [
+          [
+            "insert",
+            923,
+            923,
+            923,
+            924
+          ],
+          [
+            "insert",
+            936,
+            936,
+            937,
+            943
+          ]
+        ]
+      }
+    ],
+    "gptEvidencePin": {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/GPT_VESSEL_LOCATION_REPLY.md",
+      "sha256": "0406a3235137ead8bd054fd517899a9fd36a1b101ec0ee1c5082f3149d8dc33f",
+      "bytes": 1471
+    }
+  },
+  "finalSourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "d310bfd0225da397e43cc71e443c84ef9eb162d8fec5fa01e8a722b1c4666b97",
+      "bytes": 9970
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs.meta",
+      "sha256": "947c86978bcd97383258601b9d563cdc28f2fa24a9f9ed983bbd82c857ee9cd6",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "sha256": "820c6293b7a322845e4a3b6bfeadd851c9ce60ebfefa52fc3cd3be99adc8dd8c",
+      "bytes": 16997
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs.meta",
+      "sha256": "875b3bdb40fbfa9309fa0759c8571565feea7cc1d599734b5af6213861cec41a",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39",
+      "bytes": 16268
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs.meta",
+      "sha256": "4b20aeb3046937228650185ba0191bcef7775b30b4e13dfcd627793df31c55ac",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "sha256": "cd899fda62cfb69529a69274ad96e6a40ddb79124ca09730dd66a5ee7d7c0050",
+      "bytes": 21471
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "6afd874db50803c54f1c77bac2ddee752aee5f20be80d1ca6719e5b37c52875b",
+      "bytes": 125199
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "038c2101c22f0d93b47ede971c306a1e08661b7aedeb52c5f1d878788592125d",
+      "bytes": 27106
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs",
+      "sha256": "7aeb242dfa5814e405cabcb3b569878db24288b219cc05351d4167a2038cc477",
+      "bytes": 13795
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalFactCases.cs.meta",
+      "sha256": "5a167040587b91c27443d78a4e9937bd157f95ba6f0c5ed7e8926eb7aa2ea7ed",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "5ba1395e4b25827c0a4977f57906dcd2301023965aeb6bce4ea3abcd0e06e2e8",
+      "bytes": 130051
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionCacheCases.cs",
+      "sha256": "29bd6f2cb326907f9b976542c4d7ac147f092afda888382ea534b2e86bde697b",
+      "bytes": 13124
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "sha256": "d1585e6d6b5fd67d267254c102e0d9c47e78f663a9e7c58f855a1d8b53b78f1f",
+      "bytes": 65933
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "798e0ce664c43af650c91979cd5379971cefb106460e5c0c47c885b4312427e2",
+      "bytes": 154476
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "0ff091127fd9a9c32e35d460d3aee5b1701405b1a8ab84cee625434bb37381a6",
+      "bytes": 44627
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c",
+      "bytes": 26051
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "0732327dec5f944bea6741375cde0ac351ba59b8c56578c46b59127e271a55ac",
+      "bytes": 15453
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs",
+      "sha256": "90a19da17c91c9d94dc760a9e48637e71c9217753156187443275f7053cb2637",
+      "bytes": 14062
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "sha256": "02e09f8e09cd9c2b097670cd303011f568df258a59896c6e009431aeb37d5123",
+      "bytes": 29614
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "dd35fe3f4909e5ea4040961a20a12fcc1c289a53aa72075358aa4b9a91fd4043",
+      "bytes": 17036
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",
+      "sha256": "ec3c3a68b9f1f9e68a9f7d89085826d92294df0840e33baebd8d54aa89feb674",
+      "bytes": 120731
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "9c4393643a01e8e02de1fd728bac7c9648cc23957b5f5bb76b961f538556183b",
+      "bytes": 22102
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615",
+      "bytes": 21398
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "12b57442b82dae2a81a8a0dc498c54c088ec12e6ab8d837f9e607e3d6e5d2495",
+      "bytes": 33447
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "sha256": "d99822fda7926020e40ce3fc9f5c716b27824a7894c38882f741610ef3b9059b",
+      "bytes": 37948
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/InventoryRecords.cs",
+      "sha256": "f8a52e5dea4117e6e9a73cba97c80334301722de76bdd26b7b10e1a241fb0a9d",
+      "bytes": 9318
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/VesselHandlingRecord.cs",
+      "sha256": "86c3d43c0990c70470a257a0c126cf84f366e697245c2766d1a613c1636eec2d",
+      "bytes": 2758
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WaterVesselRecords.cs",
+      "sha256": "53ccad179ac816bbd019ef516c0a47c91fe269972e5914d06f5918d85de490d1",
+      "bytes": 6726
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedVialRules.cs",
+      "sha256": "686615bb9942da15602f95f2910ec9dfb20aa3f4cddcd14a9a76512e0a0aa233",
+      "bytes": 6729
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "sha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc",
+      "bytes": 8579
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "ce5ad3cf1072039e2efa7fdff09dd71935ad00cea646f9e82ef42e864ed0984d",
+      "bytes": 116292
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273",
+      "bytes": 500259
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b",
+      "bytes": 634536
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/VALUE_NORMALIZATION_INDEX.json",
+      "sha256": "51030478cd8c54cb30c7e0bd8bd1e1249252070d52cb1ae06b36cff4f1077268",
+      "bytes": 310434
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_BINDINGS.json",
+      "sha256": "29f3ad15fa6f5778c4d1e7444dfd248030f7079f63e095bc9621dc87621fb9ec",
+      "bytes": 27186
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8",
+      "bytes": 13196
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/GPT_VESSEL_LOCATION_REPLY.md",
+      "sha256": "0406a3235137ead8bd054fd517899a9fd36a1b101ec0ee1c5082f3149d8dc33f",
+      "bytes": 1471
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/line-ending-preservation.json",
+      "sha256": "3e225a9378403f91c77f1aece3bb749405dc991bc5228cba40e323c455c45fd8",
+      "bytes": 702
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/initial-intake-probe.json",
+      "sha256": "5fcd81c12b2c268177dfae4a57e2c1535b1e2f4abd5a35b17ef36f167d5ab051",
+      "bytes": 4926
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/fresh-start-regression-probe.json",
+      "sha256": "0f98c5834ea3e0d928000da989fe4cc6410ce66f3af9a9fefe875452c863e5d8",
+      "bytes": 7575
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/portable-pass-sources.zip",
+      "sha256": "5f7a5c3306e670d34efb9d533591a6f8f83c84babf2e0629fb4076a6c8b1082a",
+      "bytes": 2332120
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/expanded-before-correction-sources.zip",
+      "sha256": "c4a6f5be10e0f8d50f7eb560df94477d322138458e4b6e3fec66f27c6af9b6d4",
+      "bytes": 2337548
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/fresh-start-regression-sources.zip",
+      "sha256": "44526a43f220318d4f2cdfe6fad53486f11ef707aaf55e946fa9ad3dfdf287c5",
+      "bytes": 2338081
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-facts/expanded-named-cases.json",
+      "sha256": "e42ce6a9a6b9521c97db91d07e91464d7a54c07c81c5861a217527ea0fee9439",
+      "bytes": 525
+    }
+  ],
+  "assessmentModeClarification": "AssessCommandV1 is a pure current/historical read, not an actual duplicate submission. Unstored original owner and interruption attempt delta are NotRetained as historical explanations; fresh Start has no prior claim and remains NA. Detailed actual duplicate submissions must separately preserve their fixed NA attempt-field mode; no such delivery implementation is claimed here.",
+  "parentExecutionEvidence": {
+    "earlierExpanded": "Parent reports original expanded compilation1 +same-build focused8 +package terminalPASS actualexit0, prior to corrections; retained under expanded/. Reviewer did not execute them.",
+    "intermediate": "Parent reports intermediate compilation1/packagePASS; isolated probe confirmed required-job and privacy fixes plus fresh-start regression. No intermediate focused suite claimed.",
+    "final": "Corrected final source frozen for new build at report preparation; no final-candidate runtime pass claimed by reviewer.",
+    "probeLimits": "Isolated copied-state/projection controls are not valid public replay states or reachable-leak gameplay proof. Two parent probe setup errors were reported retained, not treated as gameplay failures."
+  },
+  "limits": [
+    "Current increment implements8 of13 physical fact routes only.",
+    "Detailed submission/duplicate result capture, remaining descriptors, other physical branches and all-module qualification remain separately open.",
+    "Source assertions do not independently qualify all native enum/role/ownership/revocation/unit branches.",
+    "No independent runtime execution, full regression, five complete paths, performance or Unity readiness asserted."
+  ]
+}

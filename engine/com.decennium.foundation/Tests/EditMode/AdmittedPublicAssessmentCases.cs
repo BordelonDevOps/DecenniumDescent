@@ -943,6 +943,7 @@ namespace Decennium.Foundation.Tests
                     }
                     Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed
                         && simulation.Capture().RuleClock==state.RuleClock,"Portioning failed or charged time.");
+                    AssertInventoryHistoryV1(target,command);
                 }
                 var food=Portion("public-food-portion",PortableKitFixture.Rations,new RuleQuantity(1,3));
                 var originalFood=State().Work.Lots.Single(x=>x.Id==PortableKitFixture.Rations).Amount;
@@ -994,7 +995,10 @@ namespace Decennium.Foundation.Tests
                     }
                     Require(target.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Committed,"Assessed portable operation failed.");
                     Require(sim.Capture().RuleClock==state.RuleClock.AddSeconds(1),"Ordinary handling did not pay exactly one second.");
+                    if(command.Kind==CommandKind.HandlePortableEquipment||command.Kind==CommandKind.EquipPortableItem
+                        ||command.Kind==CommandKind.RemovePortableItem)AssertPortableHistoryV1(target,command);
                 }
+                AssertPortableRationQuantityV1(session);
                 Commit(session,Request("portable-close",CommandKind.ClosePortableContainer,PortableKitFixture.Pack));
                 Commit(session,Request("portable-open",CommandKind.OpenPortableContainer,PortableKitFixture.Pack));
                 var retrieve=Request("portable-retrieve",CommandKind.HandlePortableEquipment,PortableKitFixture.Tools,HandlingKind.Retrieve);
@@ -1010,6 +1014,14 @@ namespace Decennium.Foundation.Tests
                 var drop=Request("portable-tool-drop",CommandKind.HandlePortableEquipment,PortableKitFixture.Tools,HandlingKind.Drop);
                 Commit(session,drop);Commit(restored,drop);
                 Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Physical custody diverged after restore.");
+                var prior=ReadPortableFactsV1(session,retrieve);
+                Require(OperatorFact(prior,"physical.portable.placementBefore").Value.Code=="Contained"
+                    &&OperatorFact(prior,"physical.portable.placementAfter").Value.Code=="Carried"
+                    &&OperatorFact(prior,"physical.portable.currentPlacement").Value.Code=="Ground"
+                    &&OperatorFact(prior,"physical.portable.parentBeforeId").Value.Identity==PortableKitFixture.Pack
+                    &&OperatorFact(prior,"physical.portable.parentAfterId").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                    &&OperatorFactSignature(prior)==OperatorFactSignature(ReadPortableFactsV1(restored,retrieve)),
+                    "Older retrieval history was replaced by current placement or diverged on restore.");
                 var beforeRetry=Bytes(CastingSimulation(session));var retry=session.AssessCommandV1(ExpeditionSeat.Player,retrieve,State().Revision);
                 Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
                     && session.Submit(ExpeditionSeat.Player,retrieve).Response==ExpeditionResponse.Duplicate
@@ -1194,6 +1206,7 @@ namespace Decennium.Foundation.Tests
                 Advance("water-ready",6);
                 var food=Intake("public-food",serving,new RuleQuantity(1,3));Submit(food);
                 Advance("food-half",150);
+                AssertIntakeAmountsV1(session,food,new RuleQuantity(1,3),new RuleQuantity(1,6),new RuleQuantity(1,6),default);
                 Require(OrdinaryInventory.Consumed(State(),actor,NutritionKind.FoodPounds)==new RuleQuantity(1,6),
                     "Food consumption did not follow the existing900 seconds per pound rate.");
                 var job=State().Intakes.Single(x=>x.Status==IntakeStatus.Working);
@@ -1206,8 +1219,13 @@ namespace Decennium.Foundation.Tests
                 Require(restored.Submit(ExpeditionSeat.Player,stop).Response==ExpeditionResponse.Committed
                     && Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),
                     "Pending intake interrupt diverged after restore.");
+                AssertIntakeAmountsV1(session,stop,new RuleQuantity(1,3),new RuleQuantity(1,6),default,new RuleQuantity(1,6));
+                Require(OperatorFactSignature(ReadInventoryFactsV1(session,stop))==OperatorFactSignature(ReadInventoryFactsV1(restored,stop)),
+                    "Intake retained/current facts diverged after restore.");
                 var water=Intake("public-water",PortableKitFixture.Water,new RuleQuantity(1,2));Submit(water);
                 Advance("water-half",15);
+                AssertIntakeAmountsV1(session,water,new RuleQuantity(1,2),new RuleQuantity(1,4),new RuleQuantity(1,4),default);
+                AssertMissingIntakeBoundaryV1(session,food);
                 Require(OrdinaryInventory.Consumed(State(),actor,NutritionKind.WaterPints)==new RuleQuantity(1,4),
                     "Water consumption did not follow the existing60 seconds per pint rate.");
                 var beforeRetry=Bytes(CastingSimulation(session));

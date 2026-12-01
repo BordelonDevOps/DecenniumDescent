@@ -124,6 +124,7 @@ namespace Decennium.Foundation.Tests
                 var partial = session.Submit(player, Request(CommandKind.HandleInventory, open.StockId,
                     inventory: new InventoryRequest(new RuleQuantity(1, 2))));
                 Commit(partial);
+                AssertInventoryHistoryV1(session,CommandHistory.Read(CastingSimulation(session).Capture().Receipts.OrderBy(x=>x.Revision).Last()));
                 session.Save(file);
                 var carried = store.Load(file);
                 var child = carried.InventoryLots.Single(x => x.ParentId == ration);

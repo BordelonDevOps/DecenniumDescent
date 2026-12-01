@@ -130,6 +130,37 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(ObservationEvidenceKind),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ObservationEvidenceKind).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfInventoryAccess(InventoryAccess value)
+        {
+            if(!Enum.IsDefined(typeof(InventoryAccess),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(InventoryAccess),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfHandlingKind(HandlingKind value)
+        {
+            if(!Enum.IsDefined(typeof(HandlingKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(HandlingKind),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfIntakeStatus(IntakeStatus value)
+        {
+            if(!Enum.IsDefined(typeof(IntakeStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(IntakeStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfPortableOperation(PortableOperation value)
+        {
+            if(!Enum.IsDefined(typeof(PortableOperation),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(PortableOperation),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfPortablePlacement(PortablePlacement value)
+        {
+            if(!Enum.IsDefined(typeof(PortablePlacement),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(PortablePlacement),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfPortablePublicPlacement(string value)
+        {
+            if(value!="Carried"&&value!="Worn"&&value!="Contained"&&value!="Attached"&&value!="Ground"
+                &&value!="Held"&&value!="Ready"&&value!="Stowed"&&value!="Dose")throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"PortablePublicPlacement",code:value);
+        }
         internal static ExpeditionValueV1 OfWoundTreatmentOutcome(WoundTreatmentOutcome value)
         {
             if(!Enum.IsDefined(typeof(WoundTreatmentOutcome),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -236,11 +267,12 @@ namespace Decennium.Foundation.Laboratory
         internal ExpeditionIntegerWidthV1? IntegerWidth { get; }
         internal ExpeditionQuantityDimensionV1? QuantityDimension { get; }
         internal bool NativeUnit { get; }
+        internal bool OwnedItemQuantity { get; }
         internal bool AvailableValueAllowed { get; }
         internal ExpeditionFactDefinitionV1(string key,ExpeditionValueKindV1 kind,ExpeditionTemporalMeaningV1 temporal,
             ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,string codeFamily=null,
             ExpeditionIntegerWidthV1? integerWidth=null,ExpeditionQuantityDimensionV1? quantityDimension=null,
-            bool nativeUnit=false,bool availableValueAllowed=true)
+            bool nativeUnit=false,bool availableValueAllowed=true,bool ownedItemQuantity=false)
         {
             if(kind==ExpeditionValueKindV1.Integer
                 ?!integerWidth.HasValue||!Enum.IsDefined(typeof(ExpeditionIntegerWidthV1),integerWidth.Value)
@@ -248,6 +280,9 @@ namespace Decennium.Foundation.Laboratory
             if(kind==ExpeditionValueKindV1.Quantity
                 ?quantityDimension.HasValue==nativeUnit||quantityDimension.HasValue&&!Enum.IsDefined(typeof(ExpeditionQuantityDimensionV1),quantityDimension.Value)
                 :quantityDimension.HasValue||nativeUnit)throw new ArgumentException("Quantity needs exactly one registered unit or dimension binding.");
+            if(ownedItemQuantity&&(key!="physical.portable.currentQuantity"||kind!=ExpeditionValueKindV1.Quantity||!nativeUnit))
+                throw new ArgumentException("Owned-item alternatives require the registered physical quantity key.");
+            OwnedItemQuantity=ownedItemQuantity;
             Key=key;Kind=kind;TemporalMeaning=temporal;Cardinality=cardinality;CodeFamily=codeFamily;IntegerWidth=integerWidth;
             QuantityDimension=quantityDimension;NativeUnit=nativeUnit;AvailableValueAllowed=availableValueAllowed;
         }
@@ -306,7 +341,9 @@ namespace Decennium.Foundation.Laboratory
             foreach(var scalar in list??(value==null?Array.Empty<ExpeditionValueV1>():new[]{value}))
                 if(scalar==null||scalar.Kind!=definition.Kind
                     ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily
-                    ||scalar.Kind==ExpeditionValueKindV1.Quantity&&(scalar.Dimension!=definition.QuantityDimension
+                    ||scalar.Kind==ExpeditionValueKindV1.Quantity
+                        &&!(definition.OwnedItemQuantity&&scalar.Dimension==ExpeditionQuantityDimensionV1.ItemCount&&scalar.UnitId==null)
+                        &&(scalar.Dimension!=definition.QuantityDimension
                         ||definition.NativeUnit==string.IsNullOrEmpty(scalar.UnitId))
                     ||scalar.Kind==ExpeditionValueKindV1.Integer&&(scalar.IntegerWidth!=definition.IntegerWidth
                         ||scalar.IntegerWidth==ExpeditionIntegerWidthV1.Int32&&(scalar.Integer<int.MinValue||scalar.Integer>int.MaxValue)))

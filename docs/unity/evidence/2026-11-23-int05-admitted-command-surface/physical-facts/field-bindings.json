@@ -1,0 +1,1459 @@
+{
+  "operations": [
+    {
+      "kind": "HandlePortableEquipment",
+      "family": "inventory",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/1",
+      "fieldCount": 14,
+      "orderedFields": [
+        {
+          "key": "physical.portable.eventId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/0"
+        },
+        {
+          "key": "physical.portable.itemId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/1"
+        },
+        {
+          "key": "physical.portable.operation",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/2"
+        },
+        {
+          "key": "physical.portable.placementBefore",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/3"
+        },
+        {
+          "key": "physical.portable.placementAfter",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/4"
+        },
+        {
+          "key": "physical.portable.parentBeforeId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/5"
+        },
+        {
+          "key": "physical.portable.parentAfterId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/6"
+        },
+        {
+          "key": "physical.portable.recipientId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/7"
+        },
+        {
+          "key": "physical.portable.startedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/8"
+        },
+        {
+          "key": "physical.portable.endedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/9"
+        },
+        {
+          "key": "physical.portable.tactical",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/10"
+        },
+        {
+          "key": "physical.portable.currentPlacement",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/11"
+        },
+        {
+          "key": "physical.portable.currentOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/12"
+        },
+        {
+          "key": "physical.portable.currentQuantity",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/13"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    },
+    {
+      "kind": "HandleInventory",
+      "family": "inventory",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/4",
+      "fieldCount": 14,
+      "orderedFields": [
+        {
+          "key": "physical.inventory.childId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/0"
+        },
+        {
+          "key": "physical.inventory.parentId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/1"
+        },
+        {
+          "key": "physical.inventory.createdAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/2"
+        },
+        {
+          "key": "physical.inventory.createdAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/3"
+        },
+        {
+          "key": "physical.inventory.createdOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/4"
+        },
+        {
+          "key": "physical.inventory.currentOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/5"
+        },
+        {
+          "key": "physical.inventory.currentAvailable",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/6"
+        },
+        {
+          "key": "physical.inventory.currentAccess",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/7"
+        },
+        {
+          "key": "physical.inventory.freshUntil",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/8"
+        },
+        {
+          "key": "physical.inventory.handlingId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/5/fields/0"
+        },
+        {
+          "key": "physical.inventory.handlingKind",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/5/fields/1"
+        },
+        {
+          "key": "physical.inventory.handlingStartedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/5/fields/2"
+        },
+        {
+          "key": "physical.inventory.handlingEndedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/5/fields/3"
+        },
+        {
+          "key": "physical.inventory.handlingTactical",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/5/fields/4"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    },
+    {
+      "kind": "PortionInventory",
+      "family": "inventory",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/5",
+      "fieldCount": 9,
+      "orderedFields": [
+        {
+          "key": "physical.inventory.childId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/0"
+        },
+        {
+          "key": "physical.inventory.parentId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/1"
+        },
+        {
+          "key": "physical.inventory.createdAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/2"
+        },
+        {
+          "key": "physical.inventory.createdAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/3"
+        },
+        {
+          "key": "physical.inventory.createdOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/4"
+        },
+        {
+          "key": "physical.inventory.currentOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/5"
+        },
+        {
+          "key": "physical.inventory.currentAvailable",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/6"
+        },
+        {
+          "key": "physical.inventory.currentAccess",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/7"
+        },
+        {
+          "key": "physical.inventory.freshUntil",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/4/fields/8"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    },
+    {
+      "kind": "EquipPortableItem",
+      "family": "inventory",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/6",
+      "fieldCount": 14,
+      "orderedFields": [
+        {
+          "key": "physical.portable.eventId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/0"
+        },
+        {
+          "key": "physical.portable.itemId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/1"
+        },
+        {
+          "key": "physical.portable.operation",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/2"
+        },
+        {
+          "key": "physical.portable.placementBefore",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/3"
+        },
+        {
+          "key": "physical.portable.placementAfter",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/4"
+        },
+        {
+          "key": "physical.portable.parentBeforeId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/5"
+        },
+        {
+          "key": "physical.portable.parentAfterId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/6"
+        },
+        {
+          "key": "physical.portable.recipientId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/7"
+        },
+        {
+          "key": "physical.portable.startedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/8"
+        },
+        {
+          "key": "physical.portable.endedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/9"
+        },
+        {
+          "key": "physical.portable.tactical",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/10"
+        },
+        {
+          "key": "physical.portable.currentPlacement",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/11"
+        },
+        {
+          "key": "physical.portable.currentOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/12"
+        },
+        {
+          "key": "physical.portable.currentQuantity",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/13"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    },
+    {
+      "kind": "RemovePortableItem",
+      "family": "inventory",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/7",
+      "fieldCount": 14,
+      "orderedFields": [
+        {
+          "key": "physical.portable.eventId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/0"
+        },
+        {
+          "key": "physical.portable.itemId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/1"
+        },
+        {
+          "key": "physical.portable.operation",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/2"
+        },
+        {
+          "key": "physical.portable.placementBefore",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/3"
+        },
+        {
+          "key": "physical.portable.placementAfter",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/4"
+        },
+        {
+          "key": "physical.portable.parentBeforeId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/5"
+        },
+        {
+          "key": "physical.portable.parentAfterId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/6"
+        },
+        {
+          "key": "physical.portable.recipientId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/7"
+        },
+        {
+          "key": "physical.portable.startedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/8"
+        },
+        {
+          "key": "physical.portable.endedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/9"
+        },
+        {
+          "key": "physical.portable.tactical",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/10"
+        },
+        {
+          "key": "physical.portable.currentPlacement",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/11"
+        },
+        {
+          "key": "physical.portable.currentOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/12"
+        },
+        {
+          "key": "physical.portable.currentQuantity",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/2/fields/13"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    },
+    {
+      "kind": "HandleVessel",
+      "family": "inventory",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/8",
+      "fieldCount": 12,
+      "orderedFields": [
+        {
+          "key": "physical.vessel.eventId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/0"
+        },
+        {
+          "key": "physical.vessel.id",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/1"
+        },
+        {
+          "key": "physical.vessel.handlingKind",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/2"
+        },
+        {
+          "key": "physical.vessel.locationBeforeId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/3"
+        },
+        {
+          "key": "physical.vessel.locationAfterId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/4"
+        },
+        {
+          "key": "physical.vessel.custodianBeforeId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/5"
+        },
+        {
+          "key": "physical.vessel.custodianAfterId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/6"
+        },
+        {
+          "key": "physical.vessel.startedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/7"
+        },
+        {
+          "key": "physical.vessel.endedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/8"
+        },
+        {
+          "key": "physical.vessel.tactical",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/9"
+        },
+        {
+          "key": "physical.vessel.currentOwnerId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/10"
+        },
+        {
+          "key": "physical.vessel.currentCustodianId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/6/fields/11"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    },
+    {
+      "kind": "StartIntake",
+      "family": "intake",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/9",
+      "fieldCount": 11,
+      "orderedFields": [
+        {
+          "key": "physical.intake.id",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/0"
+        },
+        {
+          "key": "physical.intake.status",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/1"
+        },
+        {
+          "key": "physical.intake.lotId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/2"
+        },
+        {
+          "key": "physical.intake.reservationId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/3"
+        },
+        {
+          "key": "physical.intake.reservedAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/4"
+        },
+        {
+          "key": "physical.intake.startedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/5"
+        },
+        {
+          "key": "physical.intake.endedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/6"
+        },
+        {
+          "key": "physical.intake.consumedAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/7"
+        },
+        {
+          "key": "physical.intake.releasedAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/8"
+        },
+        {
+          "key": "physical.intake.remainingClaimAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/9"
+        },
+        {
+          "key": "physical.intake.attemptConsumedDelta",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/10"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    },
+    {
+      "kind": "InterruptIntake",
+      "family": "intake",
+      "proposal": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/operations/10",
+      "fieldCount": 11,
+      "orderedFields": [
+        {
+          "key": "physical.intake.id",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/0"
+        },
+        {
+          "key": "physical.intake.status",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/1"
+        },
+        {
+          "key": "physical.intake.lotId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/2"
+        },
+        {
+          "key": "physical.intake.reservationId",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/3"
+        },
+        {
+          "key": "physical.intake.reservedAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/4"
+        },
+        {
+          "key": "physical.intake.startedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/5"
+        },
+        {
+          "key": "physical.intake.endedAt",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/6"
+        },
+        {
+          "key": "physical.intake.consumedAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/7"
+        },
+        {
+          "key": "physical.intake.releasedAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/8"
+        },
+        {
+          "key": "physical.intake.remainingClaimAmount",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/9"
+        },
+        {
+          "key": "physical.intake.attemptConsumedDelta",
+          "definition": "PHYSICAL_FACT_REGISTRY_PROPOSAL.json#/factGroups/7/fields/10"
+        }
+      ],
+      "status": "EXACT_FIELD_PROPOSAL_WITH_GPT05_BOUNDED_POLICY_CORRECTIONS_FULL_CONTRACT_OPEN",
+      "newApiQualified": false,
+      "effectiveDisclosurePolicy": "FIELD_POLICY_DECISIONS_05.md"
+    }
+  ],
+  "definitions": [
+    {
+      "key": "physical.portable.eventId",
+      "type": "Identity",
+      "native": "PortableHandlingRecord.Id",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.itemId",
+      "type": "Identity",
+      "native": "PortableHandlingRecord.ItemId",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.operation",
+      "type": "Code:PortableOperation",
+      "native": "PortableHandlingRecord.Operation",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.placementBefore",
+      "type": "Code:PortablePlacement",
+      "native": "PortableHandlingRecord.Before",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.placementAfter",
+      "type": "Code:PortablePlacement",
+      "native": "PortableHandlingRecord.After",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.parentBeforeId",
+      "type": "Identity?",
+      "native": "PortableHandlingRecord.FromParentId",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_PARENT_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.parentAfterId",
+      "type": "Identity?",
+      "native": "PortableHandlingRecord.ToParentId",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_PARENT_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.recipientId",
+      "type": "Identity?",
+      "native": "PortableHandlingRecord.RecipientId",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_RECIPIENT_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.startedAt",
+      "type": "Time",
+      "native": "PortableHandlingRecord.StartedAt",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.endedAt",
+      "type": "Time",
+      "native": "PortableHandlingRecord.EndedAt",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.tactical",
+      "type": "Boolean",
+      "native": "PortableHandlingRecord.Tactical",
+      "receiptJoin": "J_PORTABLE",
+      "predicate": "N_PORTABLE_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.currentPlacement",
+      "type": "Code:PortablePublicPlacement",
+      "native": "ExpeditionOwnedItem.Placement from exact ProjectItems portable/Club branch",
+      "receiptJoin": "J_REQUEST",
+      "predicate": "P_ITEM",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": "Allowlist native PortablePlacement enum names plus existing Club Held/Ground labels; Held and Carried/Stowed/Contained are distinct. No current-held inference from custody."
+    },
+    {
+      "key": "physical.portable.currentOwnerId",
+      "type": "Identity",
+      "native": "ExpeditionOwnedItem.OwnerId",
+      "receiptJoin": "J_REQUEST",
+      "predicate": "P_ITEM",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.portable.currentQuantity",
+      "type": "Quantity:owned-item-unit?",
+      "native": "ExpeditionOwnedItem.Available from actual ProjectItems branch (ConnectedExpeditionView.cs:184,659-668)",
+      "receiptJoin": "J_REQUEST",
+      "predicate": "P_ITEM",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": "Exact existing availability: linked inventory uses its ResourceLot.UnitId; linked dose uses native one-or-zero count with item-count presentation unit; absent value stays absent. No mass/volume inference."
+    },
+    {
+      "key": "physical.inventory.childId",
+      "type": "Identity",
+      "native": "InventoryLotRecord.LotId",
+      "receiptJoin": "J_CHILD",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.parentId",
+      "type": "Identity",
+      "native": "InventoryLotRecord.ParentId",
+      "receiptJoin": "J_CHILD",
+      "predicate": "N_INVENTORY_PARENT_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.createdAmount",
+      "type": "Quantity:native-lot-unit",
+      "native": "InventoryLotRecord.CreatedAmount",
+      "receiptJoin": "J_CHILD",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.createdAt",
+      "type": "Time",
+      "native": "InventoryLotRecord.CreatedAt",
+      "receiptJoin": "J_CHILD",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.createdOwnerId",
+      "type": "Identity",
+      "native": "Actual new InventoryLotRecord.OwnerId captured immediately after this committed PortionInventory/HandleInventory transaction",
+      "receiptJoin": "J_CHILD",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "attempt",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "NotApplicable",
+        "explanation": "NotRetained"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": "InventoryLotRecord.OwnerId is replaceable by real title transfer (SharedHavenSale.cs:254-260), so present OwnerId is not original owner. No generic retained original-owner ledger is assumed; currentOwnerId remains separately available."
+    },
+    {
+      "key": "physical.inventory.currentOwnerId",
+      "type": "Identity",
+      "native": "InventoryLotRecord.OwnerId",
+      "receiptJoin": "J_CHILD",
+      "predicate": "P_ITEM",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.currentAvailable",
+      "type": "Quantity:native-lot-unit",
+      "native": "Work.AvailableAmount(child.LotId) through ProjectItems",
+      "receiptJoin": "J_CHILD",
+      "predicate": "P_ITEM",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": "Not a historical original debit or creation amount."
+    },
+    {
+      "key": "physical.inventory.currentAccess",
+      "type": "Code:InventoryAccess",
+      "native": "InventoryLotRecord.Access through ProjectItems",
+      "receiptJoin": "J_CHILD",
+      "predicate": "P_ITEM",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.freshUntil",
+      "type": "Time?",
+      "native": "InventoryLotRecord.FreshUntil",
+      "receiptJoin": "J_CHILD",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": "Native inherited source endpoint; do not infer current eligibility solely from this date."
+    },
+    {
+      "key": "physical.inventory.handlingId",
+      "type": "Identity",
+      "native": "HandlingRecord.Id",
+      "receiptJoin": "J_HANDLING",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.handlingKind",
+      "type": "Code:HandlingKind",
+      "native": "HandlingRecord.Kind",
+      "receiptJoin": "J_HANDLING",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.handlingStartedAt",
+      "type": "Time",
+      "native": "HandlingRecord.StartedAt",
+      "receiptJoin": "J_HANDLING",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.handlingEndedAt",
+      "type": "Time",
+      "native": "HandlingRecord.EndedAt",
+      "receiptJoin": "J_HANDLING",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.inventory.handlingTactical",
+      "type": "Boolean",
+      "native": "HandlingRecord.Tactical",
+      "receiptJoin": "J_HANDLING",
+      "predicate": "N_INVENTORY_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.eventId",
+      "type": "Identity",
+      "native": "VesselHandlingRecord.Id",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.id",
+      "type": "Identity",
+      "native": "VesselHandlingRecord.VesselId",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.handlingKind",
+      "type": "Code:HandlingKind",
+      "native": "VesselHandlingRecord.Kind",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.locationBeforeId",
+      "type": "Identity",
+      "native": "VesselHandlingRecord.FromLocation",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_LOCATION_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.locationAfterId",
+      "type": "Identity",
+      "native": "VesselHandlingRecord.ToLocation",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_LOCATION_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.custodianBeforeId",
+      "type": "Identity",
+      "native": "VesselHandlingRecord.FromCustodian",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_PARTICIPANT_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.custodianAfterId",
+      "type": "Identity",
+      "native": "VesselHandlingRecord.ToCustodian",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_PARTICIPANT_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.startedAt",
+      "type": "Time",
+      "native": "VesselHandlingRecord.StartedAt",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.endedAt",
+      "type": "Time",
+      "native": "VesselHandlingRecord.EndedAt",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.tactical",
+      "type": "Boolean",
+      "native": "VesselHandlingRecord.Tactical",
+      "receiptJoin": "J_VESSEL",
+      "predicate": "N_VESSEL_HISTORY",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.vessel.currentOwnerId",
+      "type": "Identity",
+      "native": "WaterVesselRecord.OwnerId",
+      "receiptJoin": "J_REQUEST",
+      "predicate": "N_VESSEL_CURRENT",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": "Handover transfers custody, not vessel/content ownership."
+    },
+    {
+      "key": "physical.vessel.currentCustodianId",
+      "type": "Identity",
+      "native": "WaterVesselRecord.CustodianId",
+      "receiptJoin": "J_REQUEST",
+      "predicate": "N_VESSEL_CURRENT",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.id",
+      "type": "Identity",
+      "native": "IntakeRecord.Id",
+      "receiptJoin": "J_INTAKE",
+      "predicate": "P_INTAKE_JOB",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.status",
+      "type": "Code:IntakeStatus",
+      "native": "IntakeRecord.Status",
+      "receiptJoin": "J_INTAKE",
+      "predicate": "P_INTAKE_JOB",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.lotId",
+      "type": "Identity",
+      "native": "IntakeRecord.LotId",
+      "receiptJoin": "J_INTAKE",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.reservationId",
+      "type": "Identity",
+      "native": "IntakeRecord.ReservationId",
+      "receiptJoin": "J_INTAKE_CLAIM",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.reservedAmount",
+      "type": "Quantity:native-lot-unit",
+      "native": "ResourceReservation.Amount",
+      "receiptJoin": "J_INTAKE_CLAIM",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.startedAt",
+      "type": "Time",
+      "native": "IntakeRecord.StartedAt",
+      "receiptJoin": "J_INTAKE",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "historical",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "OriginalCommit",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.endedAt",
+      "type": "Time?",
+      "native": "IntakeRecord.EndedAt",
+      "receiptJoin": "J_INTAKE_TERMINAL",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "resolved",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "Retained",
+        "explanation": "Retained"
+      },
+      "temporalMeaning": {
+        "fresh": "ResolvingCommit",
+        "duplicate": "ResolvingCommit",
+        "explanation": "ResolvingCommit"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.consumedAmount",
+      "type": "Quantity:native-lot-unit",
+      "native": "ResourceReservation.ConsumedAmount",
+      "receiptJoin": "J_INTAKE_CLAIM",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.releasedAmount",
+      "type": "Quantity:native-lot-unit",
+      "native": "ResourceReservation.ReleasedAmount",
+      "receiptJoin": "J_INTAKE_CLAIM",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": ""
+    },
+    {
+      "key": "physical.intake.remainingClaimAmount",
+      "type": "Quantity:native-lot-unit",
+      "native": "ResourceReservation.RemainingAmount",
+      "receiptJoin": "J_INTAKE_CLAIM",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "current",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "ObservedCurrent",
+        "explanation": "ObservedCurrent"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "CurrentObservation",
+        "explanation": "CurrentObservation"
+      },
+      "note": "Remaining reservation, not unconsumed returned inventory; interruption never refunds consumed quantity."
+    },
+    {
+      "key": "physical.intake.attemptConsumedDelta",
+      "type": "Quantity:native-lot-unit",
+      "native": "Actual same-claim post.ConsumedAmount minus pre.ConsumedAmount under one submission gate",
+      "receiptJoin": "J_ATTEMPT",
+      "predicate": "N_INTAKE_DETAILS",
+      "mode": "attempt",
+      "availability": {
+        "fresh": "Immediate",
+        "duplicate": "NotApplicable",
+        "explanation": "NotRetained"
+      },
+      "temporalMeaning": {
+        "fresh": "AttemptInterval",
+        "duplicate": "OriginalCommit",
+        "explanation": "OriginalCommit"
+      },
+      "note": "Only nonnegative actual settled interval change; no original-command attribution of unrelated later intake. Applies only when the exact claim existed before and after the actual attempt (for example InterruptIntake). StartIntake has no prior claim: this key is NotApplicable, not a fabricated zero pre-record."
+    }
+  ]
+}
