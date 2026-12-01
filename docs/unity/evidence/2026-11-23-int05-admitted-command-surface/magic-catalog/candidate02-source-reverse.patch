@@ -1,0 +1,482 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -20,7 +20,6 @@
+         private bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
+             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
+         {
+-            if(TryProjectMagicCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectManagementCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectWorkCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectInteractionCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicCatalogDiagnosticsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicCatalogDiagnosticsV1.cs
+@@ -1,88 +0,0 @@
+-#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+-using System;
+-using System.Linq;
+-namespace Decennium.Foundation.Laboratory
+-{
+-    public sealed partial class ConnectedExpeditionSession
+-    {
+-        private static bool TryProjectMagicCatalogConstraintV1(Snapshot s,Authority observation,Command c,
+-            NativeCommandConstraintV1 origin,out ExpeditionConstraintCodeV1 code)
+-        {
+-            code=ExpeditionConstraintCodeV1.RequestUnavailable;
+-            if(origin==null||!MagicCatalogKindsV1.Contains(c.Kind))return false;
+-            bool Bound(string file,int line,string token)=>origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+file+".cs"
+-                &&origin.SourceLine==line&&origin.NativeCode==token;
+-            bool progression=c.Kind==CommandKind.AwardCharacterMilestone||c.Kind==CommandKind.AdvanceCharacterLevel;
+-            bool own=OwnPhysicalActorV1(s,observation,c.Actor);
+-            bool award=Bound("SharedClericSettlement",61,"MilestoneAlreadyAwarded")||Bound("SharedBishopEntry",55,"MilestoneAlreadyAwarded");
+-            bool consumed=Bound("SharedClericSettlement",67,"MilestoneAlreadyConsumed")||Bound("SharedBishopEntry",61,"MilestoneAlreadyConsumed");
+-            if(progression&&(Bound("SharedClericSettlement",58,"MilestoneObjectiveIncomplete")||Bound("SharedBishopEntry",52,"MilestoneObjectiveIncomplete")
+-                ||Bound("SharedClericSettlement",66,"MilestoneNotAvailable")||Bound("SharedBishopEntry",60,"MilestoneNotAvailable"))) {
+-                // The selected own objective and existence of its award are public independently.
+-                if(OwnAdvancementFactAccessV1(s,observation,c))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+-                return true;
+-            }
+-            if(award&&c.Kind==CommandKind.AwardCharacterMilestone||consumed&&c.Kind==CommandKind.AdvanceCharacterLevel) {
+-                var milestone=OwnAdvancementFactAccessV1(s,observation,c)?s.CharacterMilestones.SingleOrDefault(x=>x.ActorId==c.Actor&&x.MilestoneId==c.Target):null;
+-                if(milestone!=null) {
+-                    long revision=consumed?milestone.ConsumedRevision:milestone.AwardedRevision;
+-                    var receipt=OwnFactReceiptV1(s,observation,revision);
+-                    if(receipt!=null) {
+-                        var original=CommandHistory.Read(receipt);
+-                        if(original.Actor==c.Actor&&original.Target==c.Target&&original.Kind==c.Kind)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+-                    }
+-                }
+-                return true;
+-            }
+-            if(c.Kind==CommandKind.UseDivineInvocation&&Bound("SharedDivineInvocation",33,"DivineInvocationNotOwned")
+-                ||c.Kind==CommandKind.UseHealingRite&&Bound("SharedRadiance",82,"RadianceNotOwned")) {
+-                if(OwnSettlementFactAccessV1(s,observation,c.Actor)&&OwnClericFactAccessV1(s,observation,c.Actor))
+-                    code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+-                return true;
+-            }
+-            if(c.Kind==CommandKind.UseHealingRite&&Bound("SharedResonance",132,"ActionAlreadySpent")
+-                ||(c.Kind==CommandKind.CastKnownSpell||c.Kind==CommandKind.GroundCastingStrain||c.Kind==CommandKind.FocusDetectedAura
+-                    ||c.Kind==CommandKind.UseDivineInvocation)&&Bound("SharedSpellCasting",98,"ActionAlreadySpent")
+-                ||c.Kind==CommandKind.UseConsecrate&&Bound("SharedConsecration",132,"ActionAlreadySpent")) {
+-                bool ledger=own&&(s.InventoryCombat&&s.Encounter.CurrentActor==c.Actor||ActingActor(s,out _,out _)==c.Actor);
+-                if(ledger&&s.WorldIntervals.Count(x=>x.ActorId==c.Actor)==1)code=ExpeditionConstraintCodeV1.AllowanceUnavailable;
+-                return true;
+-            }
+-            if(c.Kind==CommandKind.UseHealingRite&&Bound("SharedResonance",148,"InsufficientResonance")
+-                ||c.Kind==CommandKind.CastKnownSpell&&Bound("SharedSpellCasting",158,"InsufficientResonance")
+-                ||c.Kind==CommandKind.UseDivineInvocation&&Bound("SharedDivineInvocation",36,"InsufficientResonance")
+-                ||c.Kind==CommandKind.UseConsecrate&&Bound("SharedConsecration",144,"InsufficientResonance")) {
+-                if(OwnClericFactAccessV1(s,observation,c.Actor))code=ExpeditionConstraintCodeV1.OwnedResourceUnavailable;
+-                return true;
+-            }
+-            if(c.Kind==CommandKind.UseDivineInvocation&&Bound("SharedDivineInvocation",41,"DivineInvocationRecharging")) {
+-                if(OwnSettlementFactAccessV1(s,observation,c.Actor)&&s.BishopEntry!=null&&BishopProfile.Earned(s)
+-                    &&s.AbilityRecharges.Any(x=>x.ActorId==c.Actor&&x.AbilityId==BishopProfile.Invocation&&x.Remaining>0))
+-                    code=ExpeditionConstraintCodeV1.RechargeRequired;
+-                return true;
+-            }
+-            if(c.Kind==CommandKind.UseConsecrate&&Bound("SharedConsecration",136,"ConsecrateRecharging")) {
+-                if(OwnConsecrateFactsV1(s,observation,c.Actor)
+-                    &&s.AbilityRecharges.Any(x=>x.ActorId==c.Actor&&x.AbilityId==ConsecrationProfile.Consecrate&&x.Remaining>0))
+-                    code=ExpeditionConstraintCodeV1.RechargeRequired;
+-                return true;
+-            }
+-            if(c.Kind==CommandKind.UseDivineInvocation&&Bound("SharedDivineInvocation",38,"InsufficientConviction")) {
+-                if(OwnSettlementFactAccessV1(s,observation,c.Actor)&&s.ConnectedClericLongRest&&s.ConvictionBalance!=null)
+-                    code=ExpeditionConstraintCodeV1.OwnedResourceUnavailable;
+-                return true;
+-            }
+-            // Current context consumption is not a public field. Retained consumed-at-use
+-            // belongs to an earlier receipt and grants no current-origin disclosure.
+-            if(c.Kind==CommandKind.GroundCastingStrain&&Bound("SharedSpellCasting",369,"GroundingSettlementAlreadyConsumed"))return true;
+-            if(c.Kind==CommandKind.CastKnownSpell&&(Bound("SharedSpellCasting",193,"PurifyBatchLocationUnsupported")
+-                ||Bound("SharedSpellCasting",147,"SpellTargetUnavailable"))) {
+-                // A public lot/actor identity does not establish all native geometry or life predicates.
+-                // Preserve the truthful refusal without disclosing the protected cause or stage.
+-                return true;
+-            }
+-            return false;
+-        }
+-    }
+-}
+-#endif
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicCatalogV1.cs
+@@ -99,7 +99,7 @@
+                 bool known=casting&&sourceSelected&&new ExpeditionRepertoireView(s,actor).KnownSpells.Any(k=>k.Id==spell);
+                 bool focusKnown=casting&&PhysicalItemV1(s,observation,SpellCastingProfile.FocusId)!=null;
+                 IEnumerable<string> targets=Array.Empty<string>();
+-                if(known) {
++                if(known&&(!focus||focusKnown)) {
+                     if(spell==BishopProfile.Dispel)targets=auras;
+                     else if(spell=="detect-magic")targets=new[]{actor};
+                     else if(spell=="purify-food-and-drink")targets=policy.PublicPurifyLotCandidatesV1(s,observation,actor)
+@@ -111,7 +111,7 @@
+                 }
+                 var domain=targets.Distinct().OrderBy(t=>t,StringComparer.Ordinal).ToArray();
+                 bool focused=casting&&TestOnlyClubAttackPolicy.ActiveStance(s,actor)?.Kind==CombatStance.Focused;
+-                var examples=domain.Where(t=>!focus||focusKnown).SelectMany(t=>(spell=="sanctuary"&&focused?new[]{false,true}:new[]{false})
++                var examples=domain.SelectMany(t=>(spell=="sanctuary"&&focused?new[]{false,true}:new[]{false})
+                     .Select(e=>Make(CommandKind.CastKnownSpell,t,new SpellCastRequest(spell,focus?SpellCastingProfile.FocusId:"",willing,e))));
+                 var extra=new[]{CatalogIdentityV1("Command.SpellCast.SpellId",new[]{spell}),
+                     CatalogIdentityV1("Command.SpellCast.FocusItemId",!focus?new[]{""}:focusKnown?new[]{SpellCastingProfile.FocusId}:Array.Empty<string>()),
+@@ -157,18 +157,7 @@
+                     MagicObligationV1("rite.owner-cadence",ExpeditionObligationConsequenceV1.RadianceAvailabilityUsesActualOwnerCadence)},"Command.HealingRite",true,
+                 idConstraints:new[]{"rite.elected-cure-command-id-derived-cure-and-sync-must-be-native-valid-ids"});
+ 
+-            AddInvocationAndConsecrateCatalogV1(result,s,seat,actor,observation,selected,ids);
+-            foreach(var draft in result) {
+-                if(draft.Kind==CommandKind.CastKnownSpell&&draft.Ordinal<7) {
+-                    string spell=MagicCatalogSpellsV1[draft.Ordinal];
+-                    draft.Effect=spell=="arcane-ward"?new ExpeditionEffectDescriptionV1(ExpeditionEffectDurationKindV1.NextActualCasterStart)
+-                        :spell=="guidance"||spell=="sanctuary"||spell=="detect-magic"
+-                            ?new ExpeditionEffectDescriptionV1(ExpeditionEffectDurationKindV1.ElapsedTime,spell!="guidance",new RuleTime(spell=="detect-magic"?600:60))
+-                            :new ExpeditionEffectDescriptionV1(ExpeditionEffectDurationKindV1.NoPersistentEffect);
+-                } else if(draft.Kind==CommandKind.UseConsecrate)draft.Effect=s.InventoryCombat
+-                    ?new ExpeditionEffectDescriptionV1(ExpeditionEffectDurationKindV1.ThirdOriginalOwnerStart,radius:new RuleQuantity(15))
+-                    :new ExpeditionEffectDescriptionV1(ExpeditionEffectDurationKindV1.ElapsedTime,duration:new RuleTime(18),radius:new RuleQuantity(15));
+-            }
++            AddInvocationAndConsecrateCatalogV1(result,s,seat,actor,observation,selected,ids);
+             return result;
+         }
+     }
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
+@@ -100,8 +100,7 @@
+         private sealed class CommandDescriptionDraftV1
+         {
+             internal CommandKind Kind;internal string Variant;internal int Ordinal;
+-            internal ExpeditionOperationSupportV1 Support;
+-            internal ExpeditionEffectDescriptionV1 Effect;
++            internal ExpeditionOperationSupportV1 Support;
+             internal ExpeditionParameterDomainV1[] Parameters;
+             internal ExpeditionCostDescriptionV1[] Costs;
+             internal IReadOnlyList<ExpeditionConditionalObligationV1> Obligations;
+@@ -164,7 +163,7 @@
+                 var descriptions=drafts.OrderBy(d=>(int)d.Kind).ThenBy(d=>d.Ordinal).Select(d=>new ExpeditionCommandDescriptionV1(
+                     d.Kind,d.Variant,d.Ordinal,ExpeditionDispatchRouteV1.Player,d.Support,d.Parameters,d.Costs,d.Obligations,
+                     new[]{new ExpeditionPublicSourceV1(profile,ExpeditionSourceStatusV1.ExplicitFixture)},ExpeditionDomainKindV1.IllustrativeOnly,
+-                    d.Examples.Select((c,i)=>new ExpeditionCommandExampleV1(i,c,AssessCommandV1(seat,c,state.Revision),d.ExampleCosts[i])),d.Absent,d.Present,d.Effect)).ToArray();
++                    d.Examples.Select((c,i)=>new ExpeditionCommandExampleV1(i,c,AssessCommandV1(seat,c,state.Revision),d.ExampleCosts[i])),d.Absent,d.Present)).ToArray();
+                 return new ExpeditionCommandCatalogV1(state.Revision,profile,actor,
+                     complete?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable,descriptions,
+                     complete?null:new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.ProjectionUnavailable,ExpeditionDiagnosticStageV1.Projection));
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
+@@ -164,24 +164,6 @@
+             IEnumerable<ExpeditionCostDescriptionV1> knownCosts=null)
+         { ExampleOrdinal=ordinal;Command=command??throw new ArgumentNullException(nameof(command));Assessment=assessment??throw new ArgumentNullException(nameof(assessment));KnownCosts=ExpeditionCatalogCollectionsV1.Copy(knownCosts); }
+     }
+-    public enum ExpeditionEffectDurationKindV1 { NoPersistentEffect, ElapsedTime, NextActualCasterStart, ThirdOriginalOwnerStart }
+-    /// <summary>Source declaration only; no prediction that execution creates or retains an effect.</summary>
+-    public sealed class ExpeditionEffectDescriptionV1
+-    {
+-        public ExpeditionEffectDurationKindV1 DurationKind { get; }
+-        public ExpeditionValueV1 Duration { get; }
+-        public bool RequiresConcentration { get; }
+-        public ExpeditionValueV1 Radius { get; }
+-        internal ExpeditionEffectDescriptionV1(ExpeditionEffectDurationKindV1 kind,bool concentration=false,
+-            RuleTime? duration=null,RuleQuantity? radius=null)
+-        {
+-            if((kind==ExpeditionEffectDurationKindV1.ElapsedTime)!=duration.HasValue)
+-                throw new ArgumentException("Elapsed effect duration requires its exact source time.");
+-            DurationKind=kind;RequiresConcentration=concentration;
+-            Duration=duration.HasValue?ExpeditionValueV1.OfTime(duration.Value):null;
+-            Radius=radius.HasValue?ExpeditionValueV1.OfQuantity(radius.Value,ExpeditionQuantityDimensionV1.DistanceFeet):null;
+-        }
+-    }
+     public sealed class ExpeditionCommandDescriptionV1
+     {
+         public CommandKind Kind { get; }
+@@ -189,7 +171,6 @@
+         public int VariantOrdinal { get; }
+         public ExpeditionDispatchRouteV1 DispatchRoute { get; }
+         public ExpeditionOperationSupportV1 Support { get; }
+-        public ExpeditionEffectDescriptionV1 Effect { get; }
+         public IReadOnlyList<ExpeditionParameterDomainV1> Parameters { get; }
+         public IReadOnlyList<string> RequiredAbsentPayloads { get; }
+         public IReadOnlyList<string> RequiredPresentPayloads { get; }
+@@ -202,10 +183,9 @@
+             ExpeditionOperationSupportV1 support,IEnumerable<ExpeditionParameterDomainV1> parameters,
+             IEnumerable<ExpeditionCostDescriptionV1> costs,IEnumerable<ExpeditionConditionalObligationV1> obligations,
+             IEnumerable<ExpeditionPublicSourceV1> sources,ExpeditionDomainKindV1 exampleCoverage,
+-            IEnumerable<ExpeditionCommandExampleV1> examples,IEnumerable<string> requiredAbsentPayloads=null,IEnumerable<string> requiredPresentPayloads=null,
+-            ExpeditionEffectDescriptionV1 effect=null)
+-        {
+-            Kind=kind;VariantKey=variant;VariantOrdinal=ordinal;DispatchRoute=route;Support=support;Effect=effect;
++            IEnumerable<ExpeditionCommandExampleV1> examples,IEnumerable<string> requiredAbsentPayloads=null,IEnumerable<string> requiredPresentPayloads=null)
++        {
++            Kind=kind;VariantKey=variant;VariantOrdinal=ordinal;DispatchRoute=route;Support=support;
+             RequiredAbsentPayloads=ExpeditionCatalogCollectionsV1.Copy(requiredAbsentPayloads);
+             RequiredPresentPayloads=ExpeditionCatalogCollectionsV1.Copy(requiredPresentPayloads);
+             Parameters=ExpeditionCatalogCollectionsV1.Copy(parameters);KnownCosts=ExpeditionCatalogCollectionsV1.Copy(costs);
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicCatalogCases.cs
+@@ -1,143 +1,125 @@
+-#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || HEADLESS_TESTS)
+-using System;
+-using System.Collections.Generic;
+-using System.IO;
+-using System.Linq;
+-using Decennium.Foundation.Laboratory;
+-namespace Decennium.Foundation.Tests
+-{
+-    public static partial class FoundationCases
+-    {
+-        private static readonly CommandKind[] MagicDescriptionKinds={CommandKind.AwardCharacterMilestone,CommandKind.AdvanceCharacterLevel,
+-            CommandKind.AcquireEarnedSpell,CommandKind.CastKnownSpell,CommandKind.GroundCastingStrain,CommandKind.EndSpellConcentration,
+-            CommandKind.FocusDetectedAura,CommandKind.UseHealingRite,CommandKind.UseDivineInvocation,CommandKind.UseConsecrate};
+-        private static ExpeditionCommandCatalogV1 ReadMagicCatalog(ConnectedExpeditionSession session)
+-        {
+-            var sim=CastingSimulation(session);var state=sim.Capture();var before=Bytes(sim);
+-            var catalog=session.DescribeCommandsV1(ExpeditionSeat.Player,ClericRpProfile.Actor,state.Revision);
+-            Require(catalog.Disposition==ExpeditionCatalogDispositionV1.Available,"Magic catalog is incomplete.");
+-            var magic=catalog.Operations.Where(d=>MagicDescriptionKinds.Contains(d.Kind)).ToArray();
+-            Require(magic.Length==19&&magic.Select(d=>d.VariantKey).Distinct().Count()==19,"Selected magic census differs from fixed nineteen variants.");
+-            foreach(var d in magic) {
+-                Require(d.KnownCosts.All(c=>c.Amount==null||c.Amount.Kind!=ExpeditionValueKindV1.Integer
+-                    ||c.Amount.IntegerWidth==ExpeditionIntegerWidthV1.Int64),"Command cost lost Int64 width.");
+-                for(int i=0;i<d.Examples.Count;i++) {
+-                    var e=d.Examples[i];Require(e.ExampleOrdinal==i&&e.Command.ExpectedRevision==state.Revision,"Magic example origin/order changed.");
+-                    if(i>0)Require(CommandCanonicalOrderV1.Compare(d.Examples[i-1].Command,e.Command)<0,"Magic examples are not canonical unique commands.");
+-                    if(e.Assessment.Disposition==ExpeditionAssessmentDispositionV1.ProjectionUnavailable) {
+-                        var type=typeof(ConnectedExpeditionSession);var flags=System.Reflection.BindingFlags.NonPublic;
+-                        var grant=(Authority)type.GetMethod("SeatCommandGrant",flags|System.Reflection.BindingFlags.Instance)
+-                            .Invoke(session,new object[]{state,ExpeditionSeat.Player,e.Command});
+-                        grant=(Authority)type.GetMethod("SubmissionGrantAfterHostPrefixV1",flags|System.Reflection.BindingFlags.Static)
+-                            .Invoke(null,new object[]{state,ExpeditionSeat.Player,e.Command,grant});
+-                        var origin=sim.AssessCommandFactsV1(grant,e.Command,state.Revision).Constraint;
+-                        throw new Exception("Magic projection failed: "+d.VariantKey+"/"+e.Command.Target+"/"+origin?.SourcePath+":"+origin?.SourceLine+"/"+origin?.NativeCode);
+-                    }
+-                    if(e.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable)
+-                        Require(e.Assessment.Diagnostic.Stage==null&&e.Assessment.InitialEligibility==null&&e.Assessment.CommitFeasibility==null,
+-                            "Protected magic reason leaked stage/eligibility/feasibility.");
+-                }
+-            }
+-            Require(before.SequenceEqual(Bytes(sim)),"Magic description mutated authoritative state.");
+-            Require(OperatorCatalogSignature(catalog)==OperatorCatalogSignature(session.DescribeCommandsV1(ExpeditionSeat.Player,ClericRpProfile.Actor,state.Revision)),
+-                "Repeated description was not deterministic.");
+-            return catalog;
+-        }
+-        private static Command MagicExample(ConnectedExpeditionSession session,string variant,Func<Command,bool> match=null)
+-        {
+-            var d=ReadMagicCatalog(session).Operations.Single(x=>x.VariantKey==variant);
+-            var e=d.Examples.First(x=>match==null||match(x.Command));
+-            Require(e.Assessment.Admissible,"Generated magic request was not admissible: "+variant);return e.Command;
+-        }
+-        private static void MagicRestoreAndRetry(ConnectedExpeditionSession session,Command command,string directory,string name)
+-        {
+-            string save=Path.Combine(directory,name+".ddsave");session.Save(save);var before=Bytes(CastingSimulation(session));
+-            string signature=OperatorCatalogSignature(ReadMagicCatalog(session));session.Restore(save);
+-            Require(signature==OperatorCatalogSignature(ReadMagicCatalog(session))&&before.SequenceEqual(Bytes(CastingSimulation(session))),"Magic restore changed projection/state.");
+-            Require(session.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Duplicate
+-                &&before.SequenceEqual(Bytes(CastingSimulation(session))),"Magic exact retry repeated payment or settlement.");
+-        }
+-        private static void AddAdmittedMagicCatalogCases(Dictionary<string,Action> cases,string directory)
+-        {
+-            cases.Add("int05_magic_catalog_domains_and_denied_candidates",()=>{
+-                var session=NewWorkControlExpedition();var catalog=ReadMagicCatalog(session);
+-                var acquire=catalog.Operations.Single(d=>d.Kind==CommandKind.AcquireEarnedSpell);
+-                Require(acquire.Parameters.Single(p=>p.ParameterPath=="Command.Target").Alternatives.Count==7
+-                    &&acquire.Support==ExpeditionOperationSupportV1.NativeUnavailable&&acquire.Examples.Count==0,"Acquire lost source catalog or invented positive acquisition.");
+-                Require(catalog.Operations.Single(d=>d.VariantKey=="cast.detect-magic").Examples.Count==0
+-                    &&catalog.Operations.Single(d=>d.VariantKey=="cast.dispel-magic-lesser").Examples.Count==0,"Declaration granted unearned repertoire.");
+-                foreach(var variant in new[]{"advance.cleric2","advance.bishop3"}) {
+-                    var d=catalog.Operations.Single(x=>x.VariantKey==variant);var c=d.Examples.Single().Command;
+-                    Require(!d.Examples.Single().Assessment.Admissible&&d.KnownCosts.Count==0,"Advancement declaration became award/payment.");
+-                    Require(c.Advancement.UsesClericSettlementReceipt&&!c.Advancement.UsesLegacyPairReceipt
+-                        &&c.Advancement.AsiAbilityIncreases.Count==0&&c.Advancement.FeatId=="","Explicit advancement constructor changed.");
+-                    Require(d.Parameters.Count(p=>!p.CallerSettable)==4,"Derived advancement aliases became caller inputs.");
+-                }
+-                var invocation=catalog.Operations.Single(d=>d.Kind==CommandKind.UseDivineInvocation);
+-                Require(invocation.Examples.Count==11&&invocation.Examples.All(e=>!e.Assessment.Admissible),"Unowned Invocation filtered structural elections or granted ability.");
+-                Require(invocation.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ResonancePoints).Amount.Integer==3
+-                    &&invocation.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ConvictionPoints).Amount.Integer==2,"Invocation payment multiplied by recipients.");
+-                var rite=catalog.Operations.Single(d=>d.Kind==CommandKind.UseHealingRite);
+-                Require(rite.Examples.Count==8&&rite.Examples.Count(e=>e.Command.HealingRite==null)==2,"Rite lost null versus explicit None or filtered hidden cures.");
+-                foreach(var spell in new[]{"arcane-ward","guidance","purify-food-and-drink","sanctuary","spare-the-dying","detect-magic","dispel-magic-lesser"}) {
+-                    var effect=catalog.Operations.Single(d=>d.VariantKey=="cast."+spell).Effect;
+-                    Require(effect!=null&&effect.RequiresConcentration==(spell=="sanctuary"||spell=="detect-magic"),"Source concentration declaration missing.");
+-                    if(spell=="arcane-ward")Require(effect.DurationKind==ExpeditionEffectDurationKindV1.NextActualCasterStart&&effect.Duration==null,"Ward became fixed elapsed duration.");
+-                    else if(spell=="guidance"||spell=="sanctuary"||spell=="detect-magic")Require(effect.Duration.Time==new RuleTime(spell=="detect-magic"?600:60),"Fixed spell duration changed.");
+-                    else Require(effect.DurationKind==ExpeditionEffectDurationKindV1.NoPersistentEffect&&effect.Duration==null,"Nonpersistent spell acquired a duration.");
+-                }
+-                var zone=catalog.Operations.Single(d=>d.Kind==CommandKind.UseConsecrate);
+-                Require(zone.Effect.Radius.Quantity==new RuleQuantity(15)&&zone.Effect.Duration.Time==new RuleTime(18),"Ordinary Consecrate radius/lifetime missing.");
+-                foreach(var p in zone.Parameters.Where(p=>p.ParameterPath.StartsWith("Command.GetConsecrateRequest().")))
+-                    Require(p.DomainKind==ExpeditionDomainKindV1.Constrained&&p.LowerBound.Integer==int.MinValue&&p.UpperBound.Integer==int.MaxValue,"Consecrate narrowed signed native coordinate domain.");
+-                Require(zone.Examples.Count<=1&&zone.Examples.All(e=>e.Command.X==0&&e.Command.Y==0),"Consecrate grid search or outer-coordinate confusion.");
+-                session.SetSeatEnabled(ExpeditionSeat.Player,false);
+-                Require(session.DescribeCommandsV1(ExpeditionSeat.Player,ClericRpProfile.Actor,0).Disposition==ExpeditionCatalogDispositionV1.NotAuthorized,"Revocation retained magic disclosure.");
+-            });
+-            cases.Add("int05_magic_catalog_generated_earned_utility_restore_replay",()=>{
+-                const string hero=ConnectedExpeditionSession.Hero;
+-                var endings=new List<byte[]>();
+-                for(int path=0;path<2;path++) {
+-                    var session=EarnClericObjective(false,selected:NewWorkControlExpedition());
+-                    var award=MagicExample(session,"AwardCharacterMilestone.native",c=>c.Target==ClericMilestoneDeclaration.FixedId);CommitVialRoute(session,award);
+-                    var advance=MagicExample(session,"advance.cleric2");CommitVialRoute(session,advance);
+-                    MagicRestoreAndRetry(session,advance,directory,"magic-cleric2-"+path);
+-                    ReachClericOwnSlot(session);
+-                    var guidance=MagicExample(session,"cast.guidance",c=>c.Target==hero);CommitVialRoute(session,guidance);
+-                    ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
+-                    var detect=MagicExample(session,"cast.detect-magic");CommitVialRoute(session,detect);
+-                    ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
+-                    var focus=MagicExample(session,"FocusDetectedAura.native");CommitVialRoute(session,focus);
+-                    MagicRestoreAndRetry(session,focus,directory,"magic-focused-"+path);
+-                    Require(ReadMagicCatalog(session).Operations.Single(d=>d.Kind==CommandKind.FocusDetectedAura).Examples.Any(e=>e.Command.Target==focus.Target),"Already-focused aura disappeared from candidate domain.");
+-                    var end=MagicExample(session,"EndSpellConcentration.native");
+-                    Require(ReadMagicCatalog(session).Operations.Single(d=>d.Kind==CommandKind.EndSpellConcentration).KnownCosts.Count==0,"Free end gained Action or Time0 cost.");
+-                    CommitVialRoute(session,end);ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
+-                    var ground=MagicExample(session,"GroundCastingStrain.native");CommitVialRoute(session,ground);
+-                    MagicRestoreAndRetry(session,ground,directory,"magic-ground-pending-"+path);
+-                    ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);endings.Add(Bytes(CastingSimulation(session)));
+-                }
+-                Require(endings[0].SequenceEqual(endings[1]),"Generated magic continuation did not replay deterministically.");
+-            });
+-            cases.Add("int05_magic_catalog_generated_bishop_invocation_consecrate",()=>{
+-                const string actor=ClericRpProfile.Actor,hero=ConnectedExpeditionSession.Hero;
+-                var session=FundBishop(directory,expedition:NewWorkControlExpedition());
+-                string funded=Path.Combine(directory,"magic-funded.ddsave");session.Save(funded);
+-                session.Restore(Path.Combine(directory,"earned3-awarded.ddsave"));
+-                var before=ShortRestCapture(session);var advance=MagicExample(session,"advance.bishop3");CommitVialRoute(session,advance);
+-                var after=ShortRestCapture(session);
+-                Require(after.ResonancePools.Single().Current==before.ResonancePools.Single().Current
+-                    &&after.Lives.Single(l=>l.ActorId==actor).Hp==before.Lives.Single(l=>l.ActorId==actor).Hp,"Generated advancement refilled funding or health.");
+-                MagicRestoreAndRetry(session,advance,directory,"magic-bishop3");session.Restore(funded);ReachClericOwnSlot(session);
+-                var invocation=MagicExample(session,"UseDivineInvocation.native",c=>c.DivineInvocation.TargetIds.Count==2&&c.DivineInvocation.CurePreference==RadianceCurePreference.None);
+-                before=ShortRestCapture(session);CommitVialRoute(session,invocation);after=ShortRestCapture(session);
+-                Require(before.ResonancePools.Single().Current-after.ResonancePools.Single().Current==3
+-                    &&before.ConvictionBalance.Current-after.ConvictionBalance.Current==2,"Invocation failed exact total payment.");
+-                MagicRestoreAndRetry(session,invocation,directory,"magic-invocation");ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
+-                var consecrate=MagicExample(session,"UseConsecrate.native");CommitVialRoute(session,consecrate);
+-                MagicRestoreAndRetry(session,consecrate,directory,"magic-consecrate");
+-            });
+-        }
+-    }
+-}
+-#endif
++#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || HEADLESS_TESTS)
++using System;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using Decennium.Foundation.Laboratory;
++namespace Decennium.Foundation.Tests
++{
++    public static partial class FoundationCases
++    {
++        private static readonly CommandKind[] MagicDescriptionKinds={CommandKind.AwardCharacterMilestone,CommandKind.AdvanceCharacterLevel,
++            CommandKind.AcquireEarnedSpell,CommandKind.CastKnownSpell,CommandKind.GroundCastingStrain,CommandKind.EndSpellConcentration,
++            CommandKind.FocusDetectedAura,CommandKind.UseHealingRite,CommandKind.UseDivineInvocation,CommandKind.UseConsecrate};
++        private static ExpeditionCommandCatalogV1 ReadMagicCatalog(ConnectedExpeditionSession session)
++        {
++            var sim=CastingSimulation(session);var state=sim.Capture();var before=Bytes(sim);
++            var catalog=session.DescribeCommandsV1(ExpeditionSeat.Player,ClericRpProfile.Actor,state.Revision);
++            Require(catalog.Disposition==ExpeditionCatalogDispositionV1.Available,"Magic catalog is incomplete.");
++            var magic=catalog.Operations.Where(d=>MagicDescriptionKinds.Contains(d.Kind)).ToArray();
++            Require(magic.Length==19&&magic.Select(d=>d.VariantKey).Distinct().Count()==19,"Selected magic census differs from fixed nineteen variants.");
++            foreach(var d in magic) {
++                Require(d.KnownCosts.All(c=>c.Amount==null||c.Amount.Kind!=ExpeditionValueKindV1.Integer
++                    ||c.Amount.IntegerWidth==ExpeditionIntegerWidthV1.Int64),"Command cost lost Int64 width.");
++                for(int i=0;i<d.Examples.Count;i++) {
++                    var e=d.Examples[i];Require(e.ExampleOrdinal==i&&e.Command.ExpectedRevision==state.Revision,"Magic example origin/order changed.");
++                    if(i>0)Require(CommandCanonicalOrderV1.Compare(d.Examples[i-1].Command,e.Command)<0,"Magic examples are not canonical unique commands.");
++                    Require(e.Assessment.Disposition!=ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
++                        "Magic assessment projection failed: "+d.VariantKey+"/"+e.Command.Target);
++                }
++            }
++            Require(before.SequenceEqual(Bytes(sim)),"Magic description mutated authoritative state.");
++            Require(OperatorCatalogSignature(catalog)==OperatorCatalogSignature(session.DescribeCommandsV1(ExpeditionSeat.Player,ClericRpProfile.Actor,state.Revision)),
++                "Repeated description was not deterministic.");
++            return catalog;
++        }
++        private static Command MagicExample(ConnectedExpeditionSession session,string variant,Func<Command,bool> match=null)
++        {
++            var d=ReadMagicCatalog(session).Operations.Single(x=>x.VariantKey==variant);
++            var e=d.Examples.First(x=>match==null||match(x.Command));
++            Require(e.Assessment.Admissible,"Generated magic request was not admissible: "+variant);return e.Command;
++        }
++        private static void MagicRestoreAndRetry(ConnectedExpeditionSession session,Command command,string directory,string name)
++        {
++            string save=Path.Combine(directory,name+".ddsave");session.Save(save);var before=Bytes(CastingSimulation(session));
++            string signature=OperatorCatalogSignature(ReadMagicCatalog(session));session.Restore(save);
++            Require(signature==OperatorCatalogSignature(ReadMagicCatalog(session))&&before.SequenceEqual(Bytes(CastingSimulation(session))),"Magic restore changed projection/state.");
++            Require(session.Submit(ExpeditionSeat.Player,command).Response==ExpeditionResponse.Duplicate
++                &&before.SequenceEqual(Bytes(CastingSimulation(session))),"Magic exact retry repeated payment or settlement.");
++        }
++        private static void AddAdmittedMagicCatalogCases(Dictionary<string,Action> cases,string directory)
++        {
++            cases.Add("int05_magic_catalog_domains_and_denied_candidates",()=>{
++                var session=NewWorkControlExpedition();var catalog=ReadMagicCatalog(session);
++                var acquire=catalog.Operations.Single(d=>d.Kind==CommandKind.AcquireEarnedSpell);
++                Require(acquire.Parameters.Single(p=>p.ParameterPath=="Command.Target").Alternatives.Count==7
++                    &&acquire.Support==ExpeditionOperationSupportV1.NativeUnavailable&&acquire.Examples.Count==0,"Acquire lost source catalog or invented positive acquisition.");
++                Require(catalog.Operations.Single(d=>d.VariantKey=="cast.detect-magic").Examples.Count==0
++                    &&catalog.Operations.Single(d=>d.VariantKey=="cast.dispel-magic-lesser").Examples.Count==0,"Declaration granted unearned repertoire.");
++                foreach(var variant in new[]{"advance.cleric2","advance.bishop3"}) {
++                    var d=catalog.Operations.Single(x=>x.VariantKey==variant);var c=d.Examples.Single().Command;
++                    Require(!d.Examples.Single().Assessment.Admissible&&d.KnownCosts.Count==0,"Advancement declaration became award/payment.");
++                    Require(c.Advancement.UsesClericSettlementReceipt&&!c.Advancement.UsesLegacyPairReceipt
++                        &&c.Advancement.AsiAbilityIncreases.Count==0&&c.Advancement.FeatId=="","Explicit advancement constructor changed.");
++                    Require(d.Parameters.Count(p=>!p.CallerSettable)==4,"Derived advancement aliases became caller inputs.");
++                }
++                var invocation=catalog.Operations.Single(d=>d.Kind==CommandKind.UseDivineInvocation);
++                Require(invocation.Examples.Count==11&&invocation.Examples.All(e=>!e.Assessment.Admissible),"Unowned Invocation filtered structural elections or granted ability.");
++                Require(invocation.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ResonancePoints).Amount.Integer==3
++                    &&invocation.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ConvictionPoints).Amount.Integer==2,"Invocation payment multiplied by recipients.");
++                var rite=catalog.Operations.Single(d=>d.Kind==CommandKind.UseHealingRite);
++                Require(rite.Examples.Count==8&&rite.Examples.Count(e=>e.Command.HealingRite==null)==2,"Rite lost null versus explicit None or filtered hidden cures.");
++                var zone=catalog.Operations.Single(d=>d.Kind==CommandKind.UseConsecrate);
++                foreach(var p in zone.Parameters.Where(p=>p.ParameterPath.StartsWith("Command.GetConsecrateRequest().")))
++                    Require(p.DomainKind==ExpeditionDomainKindV1.Constrained&&p.LowerBound.Integer==int.MinValue&&p.UpperBound.Integer==int.MaxValue,"Consecrate narrowed signed native coordinate domain.");
++                Require(zone.Examples.Count<=1&&zone.Examples.All(e=>e.Command.X==0&&e.Command.Y==0),"Consecrate grid search or outer-coordinate confusion.");
++                session.SetSeatEnabled(ExpeditionSeat.Player,false);
++                Require(session.DescribeCommandsV1(ExpeditionSeat.Player,ClericRpProfile.Actor,0).Disposition==ExpeditionCatalogDispositionV1.NotAuthorized,"Revocation retained magic disclosure.");
++            });
++            cases.Add("int05_magic_catalog_generated_earned_utility_restore_replay",()=>{
++                const string hero=ConnectedExpeditionSession.Hero;
++                var endings=new List<byte[]>();
++                for(int path=0;path<2;path++) {
++                    var session=EarnClericObjective(false,selected:NewWorkControlExpedition());
++                    var award=MagicExample(session,"AwardCharacterMilestone.native",c=>c.Target==ClericMilestoneDeclaration.FixedId);CommitVialRoute(session,award);
++                    var advance=MagicExample(session,"advance.cleric2");CommitVialRoute(session,advance);
++                    MagicRestoreAndRetry(session,advance,directory,"magic-cleric2-"+path);
++                    ReachClericOwnSlot(session);
++                    var guidance=MagicExample(session,"cast.guidance",c=>c.Target==hero);CommitVialRoute(session,guidance);
++                    ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
++                    var detect=MagicExample(session,"cast.detect-magic");CommitVialRoute(session,detect);
++                    ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
++                    var focus=MagicExample(session,"FocusDetectedAura.native");CommitVialRoute(session,focus);
++                    MagicRestoreAndRetry(session,focus,directory,"magic-focused-"+path);
++                    Require(ReadMagicCatalog(session).Operations.Single(d=>d.Kind==CommandKind.FocusDetectedAura).Examples.Any(e=>e.Command.Target==focus.Target),"Already-focused aura disappeared from candidate domain.");
++                    var end=MagicExample(session,"EndSpellConcentration.native");
++                    Require(ReadMagicCatalog(session).Operations.Single(d=>d.Kind==CommandKind.EndSpellConcentration).KnownCosts.Count==0,"Free end gained Action or Time0 cost.");
++                    CommitVialRoute(session,end);ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
++                    var ground=MagicExample(session,"GroundCastingStrain.native");CommitVialRoute(session,ground);
++                    MagicRestoreAndRetry(session,ground,directory,"magic-ground-pending-"+path);
++                    ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);endings.Add(Bytes(CastingSimulation(session)));
++                }
++                Require(endings[0].SequenceEqual(endings[1]),"Generated magic continuation did not replay deterministically.");
++            });
++            cases.Add("int05_magic_catalog_generated_bishop_invocation_consecrate",()=>{
++                const string actor=ClericRpProfile.Actor,hero=ConnectedExpeditionSession.Hero;
++                var session=FundBishop(directory,expedition:NewWorkControlExpedition());
++                string funded=Path.Combine(directory,"magic-funded.ddsave");session.Save(funded);
++                session.Restore(Path.Combine(directory,"earned3-awarded.ddsave"));
++                var before=ShortRestCapture(session);var advance=MagicExample(session,"advance.bishop3");CommitVialRoute(session,advance);
++                var after=ShortRestCapture(session);
++                Require(after.ResonancePools.Single().Current==before.ResonancePools.Single().Current
++                    &&after.Lives.Single(l=>l.ActorId==actor).Hp==before.Lives.Single(l=>l.ActorId==actor).Hp,"Generated advancement refilled funding or health.");
++                MagicRestoreAndRetry(session,advance,directory,"magic-bishop3");session.Restore(funded);ReachClericOwnSlot(session);
++                var invocation=MagicExample(session,"UseDivineInvocation.native",c=>c.DivineInvocation.TargetIds.Count==2&&c.DivineInvocation.CurePreference==RadianceCurePreference.None);
++                before=ShortRestCapture(session);CommitVialRoute(session,invocation);after=ShortRestCapture(session);
++                Require(before.ResonancePools.Single().Current-after.ResonancePools.Single().Current==3
++                    &&before.ConvictionBalance.Current-after.ConvictionBalance.Current==2,"Invocation failed exact total payment.");
++                MagicRestoreAndRetry(session,invocation,directory,"magic-invocation");ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
++                var consecrate=MagicExample(session,"UseConsecrate.native");CommitVialRoute(session,consecrate);
++                MagicRestoreAndRetry(session,consecrate,directory,"magic-consecrate");
++            });
++        }
++    }
++}
++#endif

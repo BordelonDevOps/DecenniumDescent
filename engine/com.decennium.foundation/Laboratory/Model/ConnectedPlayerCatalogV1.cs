@@ -101,6 +101,7 @@ namespace Decennium.Foundation.Laboratory
         {
             internal CommandKind Kind;internal string Variant;internal int Ordinal;
             internal ExpeditionOperationSupportV1 Support;
+            internal ExpeditionEffectDescriptionV1 Effect;
             internal ExpeditionParameterDomainV1[] Parameters;
             internal ExpeditionCostDescriptionV1[] Costs;
             internal IReadOnlyList<ExpeditionConditionalObligationV1> Obligations;
@@ -150,7 +151,7 @@ namespace Decennium.Foundation.Laboratory
                 if(expectedObservationRevision!=state.Revision)return new ExpeditionCommandCatalogV1(state.Revision,profile,actor,
                     ExpeditionCatalogDispositionV1.StaleObservation,diagnostic:new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.ObservationRevisionStale,ExpeditionDiagnosticStageV1.Observation));
                 var selected=RegisteredSeatCatalogKindsV1.Where(k=>ExposedCommand(state,seat,k)).ToArray();
-                bool complete=selected.All(k=>CombatCatalogKindsV1.Contains(k)||ExplorationCatalogKindsV1.Contains(k)||PhysicalCatalogKindsV1.Contains(k)||QuantityCatalogKindsV1.Contains(k)||CareCatalogKindsV1.Contains(k)||k==CommandKind.Interact||WorkCatalogKindsV1.Contains(k)||ManagementCatalogKindsV1.Contains(k));
+                bool complete=selected.All(k=>CombatCatalogKindsV1.Contains(k)||ExplorationCatalogKindsV1.Contains(k)||PhysicalCatalogKindsV1.Contains(k)||QuantityCatalogKindsV1.Contains(k)||CareCatalogKindsV1.Contains(k)||k==CommandKind.Interact||WorkCatalogKindsV1.Contains(k)||ManagementCatalogKindsV1.Contains(k)||MagicCatalogKindsV1.Contains(k));
                 bool read=simulation.TryReadCurrentV1((Snapshot current,NativeReadContextV1 context,
                     Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
                     using var conditions=ConditionResolutionScope.EnterRead(context,current);
@@ -163,7 +164,7 @@ namespace Decennium.Foundation.Laboratory
                 var descriptions=drafts.OrderBy(d=>(int)d.Kind).ThenBy(d=>d.Ordinal).Select(d=>new ExpeditionCommandDescriptionV1(
                     d.Kind,d.Variant,d.Ordinal,ExpeditionDispatchRouteV1.Player,d.Support,d.Parameters,d.Costs,d.Obligations,
                     new[]{new ExpeditionPublicSourceV1(profile,ExpeditionSourceStatusV1.ExplicitFixture)},ExpeditionDomainKindV1.IllustrativeOnly,
-                    d.Examples.Select((c,i)=>new ExpeditionCommandExampleV1(i,c,AssessCommandV1(seat,c,state.Revision),d.ExampleCosts[i])),d.Absent,d.Present)).ToArray();
+                    d.Examples.Select((c,i)=>new ExpeditionCommandExampleV1(i,c,AssessCommandV1(seat,c,state.Revision),d.ExampleCosts[i])),d.Absent,d.Present,d.Effect)).ToArray();
                 return new ExpeditionCommandCatalogV1(state.Revision,profile,actor,
                     complete?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable,descriptions,
                     complete?null:new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.ProjectionUnavailable,ExpeditionDiagnosticStageV1.Projection));
@@ -347,6 +348,7 @@ namespace Decennium.Foundation.Laboratory
             result.AddRange(BuildInteractionCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             result.AddRange(BuildWorkCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             result.AddRange(BuildManagementCatalogDraftsV1(s,seat,actor,grant,selected,ids));
+            result.AddRange(BuildMagicCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             return result;
         }
     }

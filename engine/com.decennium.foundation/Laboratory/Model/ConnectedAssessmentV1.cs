@@ -20,6 +20,7 @@ namespace Decennium.Foundation.Laboratory
         private bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
         {
+            if(TryProjectMagicCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectManagementCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectWorkCatalogConstraintV1(state,observation,command,constraint,out code))return true;
             if(TryProjectInteractionCatalogConstraintV1(state,observation,command,constraint,out code))return true;

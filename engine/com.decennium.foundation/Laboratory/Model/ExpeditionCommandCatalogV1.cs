@@ -10,8 +10,8 @@ namespace Decennium.Foundation.Laboratory
     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
     public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished, HostUnavailable }
     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
-    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime, ConsumedInventory, GuidanceEffect, ScheduledCheckDelay, ReservedReceiver, ReservedCapacity, UsableHands, WorkPhaseDuration, ServiceFee, QuotedValue, ConditionalPayment, ConditionalAcquisition, PlannedSupport, NonexclusiveDesignation }
-    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation, NativeCareReservation, NativeDoseUse, NativeMedicineCheck, NativeTreatmentStart, NativeInteractionWorkReservation, NativeTrapSetupStart, NativeWorkReservation, NativeMealDelivery }
+    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime, ConsumedInventory, GuidanceEffect, ScheduledCheckDelay, ReservedReceiver, ReservedCapacity, UsableHands, WorkPhaseDuration, ServiceFee, QuotedValue, ConditionalPayment, ConditionalAcquisition, PlannedSupport, NonexclusiveDesignation, ResonancePoints, ConvictionPoints }
+    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation, NativeCareReservation, NativeDoseUse, NativeMedicineCheck, NativeTreatmentStart, NativeInteractionWorkReservation, NativeTrapSetupStart, NativeWorkReservation, NativeMealDelivery, NativeMagicalPayment }
     public enum ExpeditionSourceStatusV1 { OriginalRule, AdoptedProvisionalDecision, ExplicitFixture }
     public enum ExpeditionCostFormulaV1 { None, MiningSelectedCategoryDuration }
 
@@ -31,6 +31,7 @@ namespace Decennium.Foundation.Laboratory
     public sealed class ExpeditionParameterDomainV1
     {
         public string ParameterPath { get; }
+        public bool CallerSettable { get; }
         public ExpeditionParameterDisclosureV1 Disclosure { get; }
         public string WhenParameterPath { get; }
         public ExpeditionValueV1 WhenValue { get; }
@@ -57,7 +58,7 @@ namespace Decennium.Foundation.Laboratory
             ExpeditionQuantityDimensionV1? dimension=null,IEnumerable<string> constraints=null,
             ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,
             string whenParameterPath=null,ExpeditionValueV1 whenValue=null,
-            ExpeditionParameterDisclosureV1 disclosure=ExpeditionParameterDisclosureV1.Described)
+            ExpeditionParameterDisclosureV1 disclosure=ExpeditionParameterDisclosureV1.Described,bool callerSettable=true)
         {
             if(string.IsNullOrEmpty(path)||!path.StartsWith("Command.",StringComparison.Ordinal))throw new ArgumentException("Native parameter path required.");
             if((whenParameterPath==null)!=(whenValue==null)||whenParameterPath!=null
@@ -87,7 +88,7 @@ namespace Decennium.Foundation.Laboratory
                 if(value.Kind!=kind||value.IntegerWidth!=width||value.CodeFamily!=codeFamily
                     ||value.UnitId!=unit||value.Dimension!=dimension)
                     throw new ArgumentException("Parameter value does not match its declared domain.");
-            Disclosure=disclosure;WhenParameterPath=whenParameterPath;WhenValue=whenValue;
+            CallerSettable=callerSettable;Disclosure=disclosure;WhenParameterPath=whenParameterPath;WhenValue=whenValue;
             ParameterPath=path;ValueKind=kind;Cardinality=cardinality;IntegerWidth=width;CodeFamily=codeFamily;
             UnitId=unit;Dimension=dimension;Requirement=requirement;DomainKind=domain;
             LowerBound=lower;UpperBound=upper;LowerInclusive=lowerInclusive;UpperInclusive=upperInclusive;
@@ -163,6 +164,24 @@ namespace Decennium.Foundation.Laboratory
             IEnumerable<ExpeditionCostDescriptionV1> knownCosts=null)
         { ExampleOrdinal=ordinal;Command=command??throw new ArgumentNullException(nameof(command));Assessment=assessment??throw new ArgumentNullException(nameof(assessment));KnownCosts=ExpeditionCatalogCollectionsV1.Copy(knownCosts); }
     }
+    public enum ExpeditionEffectDurationKindV1 { NoPersistentEffect, ElapsedTime, NextActualCasterStart, ThirdOriginalOwnerStart }
+    /// <summary>Source declaration only; no prediction that execution creates or retains an effect.</summary>
+    public sealed class ExpeditionEffectDescriptionV1
+    {
+        public ExpeditionEffectDurationKindV1 DurationKind { get; }
+        public ExpeditionValueV1 Duration { get; }
+        public bool RequiresConcentration { get; }
+        public ExpeditionValueV1 Radius { get; }
+        internal ExpeditionEffectDescriptionV1(ExpeditionEffectDurationKindV1 kind,bool concentration=false,
+            RuleTime? duration=null,RuleQuantity? radius=null)
+        {
+            if((kind==ExpeditionEffectDurationKindV1.ElapsedTime)!=duration.HasValue)
+                throw new ArgumentException("Elapsed effect duration requires its exact source time.");
+            DurationKind=kind;RequiresConcentration=concentration;
+            Duration=duration.HasValue?ExpeditionValueV1.OfTime(duration.Value):null;
+            Radius=radius.HasValue?ExpeditionValueV1.OfQuantity(radius.Value,ExpeditionQuantityDimensionV1.DistanceFeet):null;
+        }
+    }
     public sealed class ExpeditionCommandDescriptionV1
     {
         public CommandKind Kind { get; }
@@ -170,6 +189,7 @@ namespace Decennium.Foundation.Laboratory
         public int VariantOrdinal { get; }
         public ExpeditionDispatchRouteV1 DispatchRoute { get; }
         public ExpeditionOperationSupportV1 Support { get; }
+        public ExpeditionEffectDescriptionV1 Effect { get; }
         public IReadOnlyList<ExpeditionParameterDomainV1> Parameters { get; }
         public IReadOnlyList<string> RequiredAbsentPayloads { get; }
         public IReadOnlyList<string> RequiredPresentPayloads { get; }
@@ -182,9 +202,10 @@ namespace Decennium.Foundation.Laboratory
             ExpeditionOperationSupportV1 support,IEnumerable<ExpeditionParameterDomainV1> parameters,
             IEnumerable<ExpeditionCostDescriptionV1> costs,IEnumerable<ExpeditionConditionalObligationV1> obligations,
             IEnumerable<ExpeditionPublicSourceV1> sources,ExpeditionDomainKindV1 exampleCoverage,
-            IEnumerable<ExpeditionCommandExampleV1> examples,IEnumerable<string> requiredAbsentPayloads=null,IEnumerable<string> requiredPresentPayloads=null)
+            IEnumerable<ExpeditionCommandExampleV1> examples,IEnumerable<string> requiredAbsentPayloads=null,IEnumerable<string> requiredPresentPayloads=null,
+            ExpeditionEffectDescriptionV1 effect=null)
         {
-            Kind=kind;VariantKey=variant;VariantOrdinal=ordinal;DispatchRoute=route;Support=support;
+            Kind=kind;VariantKey=variant;VariantOrdinal=ordinal;DispatchRoute=route;Support=support;Effect=effect;
             RequiredAbsentPayloads=ExpeditionCatalogCollectionsV1.Copy(requiredAbsentPayloads);
             RequiredPresentPayloads=ExpeditionCatalogCollectionsV1.Copy(requiredPresentPayloads);
             Parameters=ExpeditionCatalogCollectionsV1.Copy(parameters);KnownCosts=ExpeditionCatalogCollectionsV1.Copy(costs);

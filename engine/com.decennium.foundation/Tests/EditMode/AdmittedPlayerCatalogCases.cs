@@ -8,11 +8,10 @@ namespace Decennium.Foundation.Tests
 {
     public static partial class FoundationCases
     {
-        // Only profiles selecting unfinished magic/advancement families remain partial.
+        // Selected Player descriptions are complete; trusted routes have separate descriptions.
         // A complete selected catalog does not assert module or whole-engine completion.
         private static ExpeditionCatalogDispositionV1 ExpectedPlayerCatalogDispositionV1(Snapshot s)
-            =>s.ConnectedClericRepertoire||s.ConnectedClericCasting||s.ConnectedClericSettlement||s.ConnectedClericRp
-                ||s.Consecration!=null||s.BishopEntry!=null?ExpeditionCatalogDispositionV1.ProjectionUnavailable:ExpeditionCatalogDispositionV1.Available;
+            =>ExpeditionCatalogDispositionV1.Available;
         private static ExpeditionCommandCatalogV1 ReadCombatCatalog(ConnectedExpeditionSession session,ExpeditionSeat seat,string actor)
         {
             var sim=CastingSimulation(session);var s=sim.Capture();var before=Bytes(sim);
@@ -20,7 +19,8 @@ namespace Decennium.Foundation.Tests
             int count=15+(seat==ExpeditionSeat.FerryOpponent&&s.FerryWraith!=null?4:0)
                 +(seat==ExpeditionSeat.RecoveryOpponent&&s.PostRecoveryEncounter!=null?1+(s.ConnectedClericCasting?3:0):0)
                 +(seat==ExpeditionSeat.Player?(s.ConnectedClericCasting?3:0)+(s.FerryWraith!=null?3:0)
-                    +59+(ConnectedWorkControlProfile.SelectedFingerprint(s.ContentFingerprint)?17:0)+(s.ConnectedCompanionStabilization||s.ConnectedClericCasting?2:0)+(s.ConnectedWoundTreatment?2:0)
+                    +(s.ConnectedClericRepertoire?10:0)+(s.ConnectedClericCasting?3:0)+(s.ConnectedClericSettlement?3:0)
+                    +(s.ConnectedClericRp?1:0)+(s.BishopEntry!=null?1:0)+(s.Consecration!=null?1:0)+59+(ConnectedWorkControlProfile.SelectedFingerprint(s.ContentFingerprint)?17:0)+(s.ConnectedCompanionStabilization||s.ConnectedClericCasting?2:0)+(s.ConnectedWoundTreatment?2:0)
                     +(s.ConnectedConsumeDecay?1:0)+(s.ConnectedShortRest||s.ConnectedClericRp?2:0)+(s.ConnectedShortRest?1:0)
                     +(s.ConnectedFleshWarden?2:0)+(s.ConnectedClericLongRest?3:0)+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
             Require(read.Operations.Count==count&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==count,
