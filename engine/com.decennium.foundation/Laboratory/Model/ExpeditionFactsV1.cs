@@ -49,6 +49,23 @@ namespace Decennium.Foundation.Laboratory
             if(!ValidPublicSourceIdentityV1(value,role))throw new ArgumentException("Invalid source-qualified identity.");
             return OfIdentity(value);
         }
+        internal static ExpeditionValueV1 OfCastingActivityKind(CastingActivityKind value)
+        {
+            if(!Enum.IsDefined(typeof(CastingActivityKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(CastingActivityKind),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfSpellEffectEndReason(SpellEffectEndReason value)
+        {
+            if(!Enum.IsDefined(typeof(SpellEffectEndReason),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(SpellEffectEndReason),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfMagicalSettlementReason(MagicalSettlementReason value)
+        {
+            if(!Enum.IsDefined(typeof(MagicalSettlementReason),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(MagicalSettlementReason),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfGroundSettlementStatus(bool settled)
+            =>new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"GroundSettlementStatus",code:settled?"Settled":"PendingAsObserved");
         internal static ExpeditionValueV1 OfPublicClassV1(string value)
         {
             if(value!="Cleric")throw new ArgumentException("Unknown selected class code.");

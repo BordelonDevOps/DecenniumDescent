@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-magic-utility-facts-review-02",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "57d192484e1a1c2b090e2f22ff04c750a652527f",
+    "contractBaseline": "67f3d201b with HC_ACCEPTANCE and CONTRACT_DECISION_ORDER precedence",
+    "operations": [
+      "GroundCastingStrain",
+      "EndSpellConcentration",
+      "FocusDetectedAura"
+    ],
+    "definitionCount": 58,
+    "newOperationDefinitions": 49,
+    "sharedCurrentDefinitions": 9,
+    "operationReferences": 76,
+    "method": "Bounded static verification of candidate03 changes relative to retained review01/candidate02: exact same-principal cause-field gates before referenced proof/temporal faults, focused regression-source inspection, unchanged earlier corrections and metadata, and final SHA256 pins. No execution.",
+    "notPerformed": [
+      "No compilation, test execution or gameplay by this reviewer.",
+      "No runtime or test edits; only this requested ignored review artifact was written.",
+      "No final API/module acceptance, whole-engine or Unity readiness claim; no new gameplay, profile, schema or production authority."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "MU-F01",
+      "severity": "P2",
+      "title": "Ground Settled status preceded required resolving proof",
+      "originalLocation": "ConnectedMagicUtilityFactsV1.cs:143 (candidate01)",
+      "problem": "The status field emitted Settled on a matching-origin row before receipt/time proof. A missing resolving receipt could produce Settled while dependent fields were ProjectionUnavailable.",
+      "resolution": "Candidate03 lines147-159 separates no row from a row requiring exact resolving receipt and nonpreceding time/revision before emitting Settled. No row remains PendingAsObserved; missing required accounting proof fails closed. Cause fields additionally use the independent permission-first correction MU-F03.",
+      "regressionSource": "AdmittedMagicUtilityFactCases.cs:150-154 removes the actual resolving receipt on a detached copy and requires status ProjectionUnavailable while protected cause/revision remain Withheld. This is an integrity/privacy control, not a supported save."
+    },
+    {
+      "id": "MU-F02",
+      "severity": "P2",
+      "title": "Old Focus school could bypass current school withholding",
+      "originalLocation": "ConnectedMagicUtilityFactsV1.cs:104 (candidate01)",
+      "problem": "An earlier unprotected focus could emit its retained BroadSchool while a later same-observation focus made the current aura SchoolCategory Unavailable.",
+      "resolution": "Candidate03 line104 requires original SchoolWithheld false and current aura school neither Unavailable nor empty, in addition to exact current opaque observation. Earlier correction is unchanged.",
+      "regressionSource": "AdmittedMagicUtilityFactCases.cs:80-93 appends an explicitly detached protected-focus input, binds the existing owning condition projection via ProbeReadContext/EnterRead and requires both school fields Withheld while retaining safe opaque history. No gameplay school-protection producer is claimed."
+    },
+    {
+      "id": "MU-F03",
+      "severity": "P2",
+      "title": "Protected cause fields exposed proof availability before independent authorization",
+      "originalLocation": "ConnectedMagicUtilityFactsV1.cs:120-126 and147-150 (candidate02)",
+      "problem": "The raw receipt proof could throw ProjectionUnavailable for the cause identity/revision fields when the referenced receipt was missing, whereas a present foreign receipt produced Withheld. Own bookkeeping permission does not confer independent N_CAUSE authorization to disclose that cause proof distinction.",
+      "contract": "V1_DTO_PROPOSAL.md:55 and DETAILED_RESULT_CONTRACT.md:77 require field-specific disclosure before private existence/cause; N_CAUSE requires independent current A for referenced original/resolving receipt.",
+      "resolution": "Candidate03 End original-cast fields check exact ID/revision/current principal at120-123 before terminal/cast proof. Ground cause/revision fields check exact ID/revision/current principal at153-156 before timing/raw receipt proof. Absent or foreign independently authorized receipt yields Withheld for those fields; authorized own accounting fields still require their real source joins and can be ProjectionUnavailable. No authority expansion or legacy/gameplay change.",
+      "regressionSource": "AdmittedMagicUtilityFactCases.cs:118-122 requires missing original receipt =>original-cast fields Withheld and reason ProjectionUnavailable;150-154 requires missing resolver =>status ProjectionUnavailable and cause/revision Withheld. Existing foreign-present assertions remain, distinguishing safely retained scalar outcome from protected identity."
+    }
+  ],
+  "sourceFindings": [
+    {
+      "topic": "Current authority and protected shape",
+      "locations": [
+        "ConnectedMagicUtilityFactsV1.cs:73-78",
+        "ConnectedMagicUtilityFactsV1.cs:110-124",
+        "ConnectedTacticalFactsV1.cs:1647-1664"
+      ],
+      "finding": "Receipt conflict/current own actor permission precedes private historical selection; own casting/profile and End own repertoire/actual target permissions precede the terminal projection. Missing End effect is Withheld because no independent actual recipient scope can be established. Public attachment remains under the owning current read and strict current condition scope, with observation grant separate from command grant."
+    },
+    {
+      "topic": "Ground accounting",
+      "locations": [
+        "ConnectedMagicUtilityFactsV1.cs:21-34",
+        "ConnectedMagicUtilityFactsV1.cs:141-186",
+        "SharedOrdinaryMagic.cs:45-82"
+      ],
+      "finding": "Activity joins exact command/revision/kind/actor; selected OMA context joins full Origin.SameAs plus time and kind. Tactical settlement joins full Turn.SameAs; OMA joins full origin, allowing segment transitions. Actual recorded Int32 PB/dissonance and Int64 context/origin values are projected; no settlement calculation, current PB backfill or predicted benefit. Signed carried origin values and zero carried-admission sentinel are preserved."
+    },
+    {
+      "topic": "Independent resolving/original cause",
+      "locations": [
+        "ConnectedMagicUtilityFactsV1.cs:13-20",
+        "ConnectedMagicUtilityFactsV1.cs:120-137",
+        "ConnectedMagicUtilityFactsV1.cs:151-178"
+      ],
+      "finding": "Referenced receipts are exact raw internal proof. End original-cast and Ground resolving cause fields first require the exact same-principal receipt before raw proof faults can disclose integrity; absent or foreign principal yields Withheld. Separately authorized own accounting fields still require source proof. A present foreign operator/cast principal does not suppress otherwise permitted scalar outcome and cannot escape through Causes. Current status/observation facts never acquire causal receipts."
+    },
+    {
+      "topic": "Concentration and hidden Guidance",
+      "locations": [
+        "ConnectedMagicUtilityFactsV1.cs:110-137",
+        "SharedGuidance.cs:25-33",
+        "SharedSpellCasting.cs:390-392"
+      ],
+      "finding": "End history requires the exact voluntary end receipt, ended time, concentration effect, original cast/effect/command join and owned matching acquired spell. It does not require a CastingActivityRecord. No generic ended-effect listing or GuidanceConsumed/Hide cause linkage is added. Original cast identity is separately withheld for a foreign principal."
+    },
+    {
+      "topic": "Opaque aura proof and current route",
+      "locations": [
+        "ConnectedMagicUtilityFactsV1.cs:79-108",
+        "SharedSpellCasting.cs:337-364",
+        "ConnectedCastingView.cs:8-17",
+        "ConditionHistory.cs:150-164"
+      ],
+      "finding": "Current aura facts reuse actual ObserveCasting under the owning strict scope. Active detection, present unexpired source-bound effect, stationary positions, distance/LoE, current condition/sight and opaque ID selection remain native. Focus history binds exact original receipt, activity full origin/time and internal detection/observed original cast proof. Internal effect, spell/source/hash inputs and hidden observer details do not escape. Current missing aura is fixed Withheld; authorized unfocused school empty is NotApplicable; unavailable/protected school is Withheld."
+    },
+    {
+      "topic": "Read-only temporal truth",
+      "locations": [
+        "ConnectedMagicUtilityFactsV1.cs:67-70",
+        "ConnectedMagicUtilityFactsV1.cs:93",
+        "ConnectedMagicUtilityFactsV1.cs:118",
+        "ConnectedMagicUtilityFactsV1.cs:139"
+      ],
+      "finding": "Attempt ActionSpent/cell data remains NotRetained on assessment/retry; free End does not invent false ActionSpent. Current observation/continuation is ObservedCurrent without cause. Required historical join failure maps ProjectionUnavailable after authorization. New helpers select retained records/construct output only; no native mutation, resolver, clock advance, RNG, full state validation, journal Restore/AdvanceTo or candidate trial is introduced."
+    }
+  ],
+  "testSourceReview": {
+    "names": [
+      "int05_magic_utility_facts_genuine_focus_end_ground_restore_replay",
+      "int05_magic_utility_facts_tactical_ground_and_free_end"
+    ],
+    "genuineRoute": "Main case uses EarnClericObjective on NewWorkControlExpedition, genuine award/advance and paid Guidance/Detect Magic/Focus commands, exact free End, Ground, real advancing operator, save/restore, duplicate retry and two complete repetitions from the selected genesis. Tactical case uses CastingFirstOwnTurn, genuine Sanctuary/free End and actual own-turn Ground settlement, save/restore and revocation.",
+    "sourceExpectedValues": "Universal for focused Guidance aura is taken from the selected source spell; Ground uses actual retained before value and fixed source PB2 accounting. New focus/end reads are checked for byte preservation and honest temporal categories.",
+    "realOperatorCauseCorrection": "The retained candidate01 test expectation dereferenced the real AdvanceClock cause, although operator and player principals differ. Candidate03 retains the correction requiring cause/revision Withheld and no settlement Causes while actual own accounting remains readable. Parent reported candidate02 main1/focused3/package passes; reviewer did not execute or independently certify those results.",
+    "detachedControls": "Altered foreign cast/clock principal, missing activity/resolving receipt, restricted observation authority, segment ordinal and later protected-focus copies are explicitly mechanical privacy/integrity controls; no authentic supported-save or actual school-protection/segment-transition producer is inferred from them.",
+    "limitations": "Candidate03 compilation/test execution belongs to the parent task and is not asserted here. Five-path/full-module coverage and broader INT-05 backlog remain outside this bounded review.",
+    "protectedCauseOrdering": "New detached missing-resolver and missing-original receipt controls assert Withheld for their specifically protected cause identity/revision fields while authorized own proof-dependent fields fail ProjectionUnavailable. Present foreign references retain independently permitted scalar facts without cause leakage."
+  },
+  "staticMetadataComparison": {
+    "definitions": 58,
+    "newOperationDefinitions": 49,
+    "sharedCurrentDefinitions": 9,
+    "references": 76,
+    "routes": [
+      {
+        "kind": "GroundCastingStrain",
+        "references": 35,
+        "exactIndexOrderMatch": true
+      },
+      {
+        "kind": "EndSpellConcentration",
+        "references": 17,
+        "exactIndexOrderMatch": true
+      },
+      {
+        "kind": "FocusDetectedAura",
+        "references": 24,
+        "exactIndexOrderMatch": true
+      }
+    ],
+    "kindTemporalIntegerWidthCodeFamilyIssues": []
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactMetadataV1.cs",
+      "sha256": "f4a28ac78926e3055c9463221bac550fc142c67d7d468f6fbf9cff1c2fd2ab4d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactMetadataV1.cs.meta",
+      "sha256": "09f553ed60c773a0767df774b8a635c5883e82d6234d228c1f75275cd56d80c6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs",
+      "sha256": "4340da59c947fb9d63e2e8f80ff0e953bfce8ddcbf5dcbab0024711b00c506a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs.meta",
+      "sha256": "e9069d7d00904668610152590b1b0d401e7bb9f1a0698200ce2c18f8993671e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "87e1e2f483fb04f0f9b8f0643c39782617e5f1ad17a0264274a7ce5b691b1142"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "2e9c0c4d132da1815b0f4970e94cb705acc57c5d6602d9f6d2f81f56664a3786"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "63506a64a0e686fb4d9c7cfb9e1fc5182d1a48c66faaf73fa7e3a73b629a6451"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicUtilityFactCases.cs",
+      "sha256": "ba9ad81fb8f41a1b80e38b1f2383f7f9fd794b48d5b9693fe452e572c50acf98"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicUtilityFactCases.cs.meta",
+      "sha256": "b00050274201d0a57f2bd98c5629512757954ab2ddc3bf0f5da5df710680308b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "16c4e98cc80f788907bd7aadfa92046d82e3aaa320825508e05b19c8033a6fa8"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs",
+      "sha256": "fba1260f72f8bdda2535ff63a64573f5e5c85aecd52bb6632a4f83bc1bf4c233"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryMagic.cs",
+      "sha256": "c3b8a3d247842529999bc304a55f452ee7cde8be969e6abef3b214b9b0926048"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedGuidance.cs",
+      "sha256": "58089f34b4ef6dc63fb8ff51d01e2928580412d71e3848f850bc75c9f9dacc16"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs",
+      "sha256": "9cab0d18f953c522ce5111cf3b2ae6157bfcde16cac212e5721f3e0095495bb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastingView.cs",
+      "sha256": "f985d5124c2492b48c36d8a2f7a894c649ed54807b6d9db575312d3768315dae"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRepertoireView.cs",
+      "sha256": "57f89dc9a7aec4676b43924064b4e1a6b2a70ed037a7401c44f1025aa6cc98bd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CharacterRuleFacts.cs",
+      "sha256": "e7ce21c902fe6aeb1c2101cb0f2c918f9819b8348d0b7d817506eeb65b7b3aa0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingRecords.cs",
+      "sha256": "c4d31f841774f6b2ca586c80c863e8728c21d59865348b7912ed9e8613b11a96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingHistory.cs",
+      "sha256": "43b6d60be147c671491760ded72a4d89f606d6a48f4331bddfb50f3b3cc0a923"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingValidation.cs",
+      "sha256": "e5625a633765377f416590f83f3bb1f57d2089842eca62b6ef4e971edc821200"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/OrdinaryMagicRecords.cs",
+      "sha256": "27e3e1877a6c19a76a73806d7d391e7bf270df8b4caabda6a639cc77c8797753"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedReadContextCases.cs",
+      "sha256": "c52a74ec1a00d25fb9b0fde1a4fbe5854ade2c6bc0d2b82270d0bf4eed8e6676"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CURRENT_PERMISSION_SIGHT_AUDIT.json",
+      "sha256": "066c948a1814658125ea801307072618f9f4e8f191d9570cb86b631b48c9a634"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_READ_EXTRACTION_PLAN.json",
+      "sha256": "52b126bb69f4761c8e6f3018e42897c00bd87cb46d502c483a2cfca733f8ef71"
+    }
+  ],
+  "priorReview": {
+    "path": "engine/artifacts/admitted-command-surface/magic-utility-facts/reviews/magic-utility-facts-review-01.json",
+    "sha256": "5fdb44fd19d03a365d9c4caf916d413d53f25dc42704cae60e48078f88abaabc",
+    "preservedUnchanged": true,
+    "meaning": "Review01 covered candidate02 before the later protected-cause permission/integrity ordering finding. This review pins candidate03 and includes all three resolved findings; it is not runtime or module acceptance."
+  }
+}

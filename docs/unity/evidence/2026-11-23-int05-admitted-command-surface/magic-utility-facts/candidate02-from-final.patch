@@ -1,0 +1,23 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicUtilityFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicUtilityFactCases.cs
+@@ -118,5 +117,0 @@
+-            var missingCast=state.Copy();missingCast.Receipts=missingCast.Receipts.Where(x=>x.Id!=detect.Id).ToArray();
+-            var missingCastFacts=ProbeMagicUtilityFactsV1(end,missingCast,owner);
+-            Require(missingCastFacts.Where(x=>x.Key.StartsWith("concentration.end.original-cast")).All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld)
+-                &&missingCastFacts.Single(x=>x.Key=="concentration.end.reason").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable,
+-                "Missing original receipt exposed protected cause integrity or fabricated a proven End outcome.");
+@@ -153,2 +147,0 @@
+-            Require(ProbeMagicUtilityFactsV1(ground,missingReceipt,owner).Where(x=>x.Key=="ground.settlement.cause"||x.Key=="ground.settlement.revision")
+-                .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Missing resolving receipt disclosed protected cause integrity.");
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs
+@@ -120,4 +119,0 @@
+-                        if(key.StartsWith("concentration.end.original-cast",StringComparison.Ordinal)
+-                            &&!s.Receipts.Any(x=>x.Id==effect.CastId&&x.Revision==effect.CastRevision&&authority!=null&&x.Principal==authority.Principal)) {
+-                            Absent(ExpeditionFactAvailabilityV1.Withheld);continue;
+-                        }
+@@ -153,4 +148,0 @@
+-                        if((key=="ground.settlement.cause"||key=="ground.settlement.revision")
+-                            &&!s.Receipts.Any(x=>x.Id==id&&x.Revision==revision&&authority!=null&&x.Principal==authority.Principal)) {
+-                            Absent(ExpeditionFactAvailabilityV1.Withheld);continue;
+-                        }

@@ -1,0 +1,59 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicUtilityFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedMagicUtilityFactCases.cs
+@@ -80,14 +79,0 @@
+-            // Detached later protection input: the native cohort has no gameplay school-protection producer.
+-            var protectedFocus=current.Copy();var originalFocus=current.DetectMagicFocuses.Single(x=>x.CommandId==focus.Id);
+-            protectedFocus.DetectMagicFocuses=protectedFocus.DetectMagicFocuses.Append(new DetectMagicFocusRecord("utility.protected-focus",current.Revision+1,
+-                actor,originalFocus.DetectionEffectId,originalFocus.ObservedEffectId,originalFocus.ObservationId,originalFocus.Turn,originalFocus.At,true,"")).ToArray();
+-            var readContext=ProbeReadContext(CastingSimulation(session),protectedFocus);
+-            var scope=typeof(ConditionHistory).Assembly.GetType("Decennium.Foundation.Laboratory.ConditionResolutionScope");
+-            var projectionOwner=(Authority)typeof(ConnectedExpeditionSession).GetField("PlayerGrant",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+-            using((IDisposable)scope.GetMethod("EnterRead",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{readContext,protectedFocus})) {
+-                var protectedFacts=ProbeMagicUtilityFactsV1(focus,protectedFocus,projectionOwner);
+-                Require(protectedFacts.Single(x=>x.Key=="aura.focus.school").Availability==ExpeditionFactAvailabilityV1.Withheld
+-                    &&protectedFacts.Single(x=>x.Key=="aura.current.school").Availability==ExpeditionFactAvailabilityV1.Withheld
+-                    &&protectedFacts.Single(x=>x.Key=="aura.focus.observation").Value.Identity==focus.Target,
+-                    "Earlier Focus disclosed a school withheld by the later current aura view.");
+-            }
+@@ -118,5 +103,0 @@
+-            var missingCast=state.Copy();missingCast.Receipts=missingCast.Receipts.Where(x=>x.Id!=detect.Id).ToArray();
+-            var missingCastFacts=ProbeMagicUtilityFactsV1(end,missingCast,owner);
+-            Require(missingCastFacts.Where(x=>x.Key.StartsWith("concentration.end.original-cast")).All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld)
+-                &&missingCastFacts.Single(x=>x.Key=="concentration.end.reason").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable,
+-                "Missing original receipt exposed protected cause integrity or fabricated a proven End outcome.");
+@@ -137,3 +118 @@
+-                &&OperatorFact(read,"ground.settlement.cause").Availability==ExpeditionFactAvailabilityV1.Withheld
+-                &&OperatorFact(read,"ground.settlement.revision").Availability==ExpeditionFactAvailabilityV1.Withheld
+-                &&read.KnownFacts.Where(x=>x.Key.StartsWith("ground.settlement.")).All(x=>x.Causes.Count==0),
++                &&OperatorFact(read,"ground.settlement.cause").Value.Identity==clock.Id,
+@@ -150,5 +128,0 @@
+-            var missingReceipt=state.Copy();missingReceipt.Receipts=missingReceipt.Receipts.Where(x=>x.Id!=clock.Id).ToArray();
+-            Require(ProbeMagicUtilityFactsV1(ground,missingReceipt,owner).Single(x=>x.Key=="ground.settlement.status-now").Availability
+-                ==ExpeditionFactAvailabilityV1.ProjectionUnavailable,"A settlement with no resolving receipt was reported as Settled.");
+-            Require(ProbeMagicUtilityFactsV1(ground,missingReceipt,owner).Where(x=>x.Key=="ground.settlement.cause"||x.Key=="ground.settlement.revision")
+-                .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Missing resolving receipt disclosed protected cause integrity.");
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs
+@@ -104 +104 @@
+-                        if(key=="aura.focus.school"&&(focus.SchoolWithheld||aura.SchoolCategory=="Unavailable"||aura.SchoolCategory=="")) {Absent(ExpeditionFactAvailabilityV1.Withheld);continue;}
++                        if(key=="aura.focus.school"&&focus.SchoolWithheld) {Absent(ExpeditionFactAvailabilityV1.Withheld);continue;}
+@@ -120,4 +119,0 @@
+-                        if(key.StartsWith("concentration.end.original-cast",StringComparison.Ordinal)
+-                            &&!s.Receipts.Any(x=>x.Id==effect.CastId&&x.Revision==effect.CastRevision&&authority!=null&&x.Principal==authority.Principal)) {
+-                            Absent(ExpeditionFactAvailabilityV1.Withheld);continue;
+-                        }
+@@ -147,4 +143,2 @@
+-                        if(!settled) {
+-                            if(key=="ground.settlement.status-now")Present(ExpeditionValueV1.OfGroundSettlementStatus(false));else Absent();
+-                            continue;
+-                        }
++                        if(key=="ground.settlement.status-now") {Present(ExpeditionValueV1.OfGroundSettlementStatus(settled));continue;}
++                        if(!settled||ordinary==null&&key.StartsWith("ground.settlement.oma.",StringComparison.Ordinal)) {Absent();continue;}
+@@ -153,4 +146,0 @@
+-                        if((key=="ground.settlement.cause"||key=="ground.settlement.revision")
+-                            &&!s.Receipts.Any(x=>x.Id==id&&x.Revision==revision&&authority!=null&&x.Principal==authority.Principal)) {
+-                            Absent(ExpeditionFactAvailabilityV1.Withheld);continue;
+-                        }
+@@ -159,2 +148,0 @@
+-                        if(key=="ground.settlement.status-now") {Present(ExpeditionValueV1.OfGroundSettlementStatus(true));continue;}
+-                        if(ordinary==null&&key.StartsWith("ground.settlement.oma.",StringComparison.Ordinal)) {Absent();continue;}
