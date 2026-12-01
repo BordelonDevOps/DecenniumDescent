@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "int05-seat-results-candidate02-independent-static-review",
+  "reviewer": "audit_magic",
+  "reviewedAtUtc": "2026-12-01T15:44:46.697024+00:00",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "scope": {
+    "module": "INT-05",
+    "candidate": "candidate02",
+    "baseHead": "d7891b9b2001b612642b9f793fafb92063851223",
+    "nativeBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "runtimeCSharpFiles": 2,
+    "testCSharpFiles": 2,
+    "metaFiles": 2,
+    "work": "Independent static review of seat SubmitCommandV1/ExplainResultV1, exact shared fact-dispatch extraction, actual bounded clock/ledger/travel projection, and two new test definitions/registration. Consulted finite existing carrier, Core preflight and field-permission dependencies; not an exhaustive re-audit of every dependency file.",
+    "excluded": "No C# or test edits, builds, tests, gameplay execution, wider result interval implementation, defender/automatic result endpoints, console or final INT-05 acceptance. Only this ignored review artifact is written."
+  },
+  "findings": [],
+  "correctedFindings": [
+    {
+      "id": "CANDIDATE01-DISPATCHER-INSTANCE-OWNERSHIP",
+      "origin": "Parent-reported compilation correction; reviewed current source and baseline extraction",
+      "status": "RESOLVED_IN_CANDIDATE02",
+      "detail": "ProjectSelectedCommandFactsV1 and ProjectResultFactsV1 are instance methods, preserving the four existing instance family projectors. The original ordered dispatcher body is retained. Reviewer did not execute candidate01 or candidate02 compilation."
+    }
+  ],
+  "reviewedConclusions": [
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:10",
+      "finding": "The wrapper holds the same outer session gate across SubmitCapturedV1 and optional rich projection. Exactly one existing actual native attempt supplies legacy disposition, before/after snapshots and original native receipt revision. Legacy Submit remains independent of rich projection."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:26",
+      "finding": "Post-attempt projection uses the owning current read plus strict current condition scope and checks the captured after revision. The supplied native assessor delegate is never called. Actual Core rejection diagnostics use the captured origin and existing exact disclosure mapper; absent/unmapped origin is explicitly opaque RequestUnavailable with detail ProjectionUnavailable, not reconstructed eligibility."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:37",
+      "finding": "Accepted projection binds the actual same-principal command ID and native receipt revision. Duplicate calls pass no actual interval carrier. Public output is existing immutable fact/result DTOs, without Snapshot, Authority, raw native origin or fingerprint."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:57",
+      "finding": "Explanation preserves seat control, exposed operation, exact effective transaction grant and host payload prefix before existing Core current authority, observation freshness and exact own receipt lookup. It does not rerun fresh KnownTarget, tactical turn, native eligibility, controller planning or execution. No-receipt classification is limited to Available and the exact Core post-authority stale-revision/unknown-actor/capacity origins; conflicts remain distinct."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs:1695",
+      "finding": "Extraction preserves the original ordered family selection and arguments, including independent observation versus command grant, receipt/conflict and current decision/ledger permission. It removes no family-specific authority, causal join or protected field logic."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:104",
+      "finding": "Interval adaptation starts from the existing permission-first family projection and preserves Withheld/ProjectionUnavailable plus explicitly unretained historical keys. Fixed protected Guidance and other established shapes therefore do not become interval existence or value oracles. Unbound required interval keys are explicitly ProjectionUnavailable, not silently advertised as implemented."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:116",
+      "finding": "Implemented historical interval keys become NotRetained without reconstructing old state. Fresh bound values come only from actual Before/After RuleClock, actor WorldIntervalRecord, ActorTacticalRecord and surviving own WorldTraversalRecord; exact rational subtraction measures the actual elapsed interval. A surviving edge is not treated as completed travel. Each Immediate scalar binds the initiating command receipt, without attributing every due effect to that command."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:42",
+      "finding": "Owning projection failure leaves the captured committed/duplicate/rejected result and safe receipt/observation metadata intact. Existing unavailable-fact fallback preserves protected Guidance/Presence/target-life shapes; no second Execute or reassessment is used to repair details."
+    }
+  ],
+  "testSourceReview": {
+    "cases": [
+      {
+        "name": "int05_seat_results_connected_legacy_parity_restore_and_history",
+        "classification": "Genuine existing QualityWalkthrough route plus actual quality continuation",
+        "coverage": "Every seat command is submitted through V1 beside the existing legacy wrapper, comparing actual canonical bytes and native/legacy revisions. It checks actual immediate clock/edge values and receipt causes, retained result immutability, history versus duplicate intervals, supported strict save/restore and deterministic current-choice continuation.",
+        "limits": "The legacy comparator uses the same current carrier implementation, not a predecessor binary oracle. Aggregate operation/immediate counts are not per-family or per-field coverage; assertions do not independently check every new ledger scalar or all accepted factories."
+      },
+      {
+        "name": "int05_seat_results_authority_receipts_and_projection_fault",
+        "classification": "Genuine short connected prefix plus malformed/unauthorized requests and explicitly detached infrastructure fault injection",
+        "coverage": "Actual edge interval, explicit unfinished completion field, current observation fence, conflicting exact payload, absent receipt without native eligibility, actual Core shape rejection and unchanged state, revoked seat, real committed carrier followed by temporary read-publication invalidation, truthful outcome/receipt preservation and exact retry.",
+        "limits": "Clearing readStateV1 by reflection is a detached projection-failure control, not reachable gameplay, supported corrupted save, or new producer evidence."
+      }
+    ],
+    "registrationVerified": true,
+    "executionClaim": "No tests executed by this reviewer and no running-worker outcomes are inferred from source inspection."
+  },
+  "knownLimitations": [
+    "This increment implements only the listed bound clock/ledger/travel immediate keys. Other family interval, event and cost requirements remain explicit ProjectionUnavailable and required unfinished INT-05 work.",
+    "Uncaptured native resolver/continuation/validation failure origins remain explicit required diagnostic-coverage gaps; the result wrapper does not manufacture or re-assess them.",
+    "Historical implemented intervals are NotRetained; no original elapsed/payment ledger or save schema is added. Duplicate observations do not imply a new transaction interval.",
+    "This finite review does not establish all-profile or all-branch execution, complete result field qualification, final module acceptance, full regression or Unity readiness."
+  ],
+  "frozenSourceVerification": {
+    "inventory": "engine/artifacts/admitted-command-surface/seat-results/candidate02-sources.json",
+    "count": 619,
+    "allCurrentFilesMatch": true,
+    "mismatches": [],
+    "meaning": "Raw SHA256 equality only, not compilation or execution."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs",
+      "sha256": "1716a267ab6afb880d6c5be6f327b315f04ce4ed8b61525dad2a84c77cbccb1f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs.meta",
+      "sha256": "455b5ee94d85a0bccc606c6d5d934392742c2b69eb9144824c832c96886c7ae1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "05aa0c7b5626b936b3da831278d0867acb736432bfb3673966b7fec431f78bb0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSeatResultCases.cs",
+      "sha256": "1ef1c95d4c1c07a2d1865137efef4b6ccc8ddb5e63a0c90bc6eafc3379e9ec88"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSeatResultCases.cs.meta",
+      "sha256": "13dc213754777b60dd833537c8c2cb63e02d048c8dc707952c24a09f9e39f1b3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "3a9c8f0f83d55e804fe5bd21bed6d6d6bfed7b18f84df6669c3d6540291e2b73"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "f43706bab34d241110a49d141bacdb93465e7262e78227b2f20f2184d045ae96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SubmissionAttemptV1.cs",
+      "sha256": "0b0eb7751a149fab00a7e603615bd404b33028987d32b29d7feed403920fb549"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorResultsV1.cs",
+      "sha256": "42fcfd1ffc414198892c84dfbc17f02d63c4b25eda92f5356360f8ed857e5e4c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionSubmissionV1.cs",
+      "sha256": "8f06f32802a0b4c3600efdb796e4a1f1d02ef8e4eee8b227487c0c07cc1f0083"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "fc26796df4848383360e8cf7d75ea62d624ef83c2bacd9efa21ed171e97dee08"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "a5131921d2aa148cca2a3472df6ea5cdd8c2820df2a94f67a811fc265dd85717"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTravelFactsV1.cs",
+      "sha256": "9af245e34fdd9f42e6dbeabc5fc0d0376dd89976d869506e552ec7d128089130"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnockoutFactsV1.cs",
+      "sha256": "f50656b19b6a0622231e73d67a1bfb4ef16fcb222962fd252a6cf6492c905989"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "a2c8c91935bfdce3918ce7bf6f7c189a9c66af1f89997bb5af48104c9ace7c23"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "efa9a3fd625704d1f0752286b1aa569196bf60160fabe21075f2c6d49ddd93e8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c486bb6964dd3059eb7a22aad7ec96cc50beeea3394392e3da6a12447985e8f6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_VALUE_NORMALIZATION.json",
+      "sha256": "72524d120bbd1b341b2202318b2e1cf121b9fa1838bd4201af30541d1768bf83"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557"
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/seat-results/candidate02-sources.json",
+      "sha256": "7cc699e6a7a06dcc98e56be680f0148812d2f296fffc10b620712fbba9d63622"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/seat-results/candidate02-sources.zip",
+      "sha256": "4c63b676cf8151362829f40a0305a7162ae7c1a414912f1cf553f980f1971d66"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/seat-results/candidate02-tracked.patch",
+      "sha256": "c548fbb1c77631cb4756614541409456791bfca98c681ee0d0d2038f44adb5be"
+    }
+  ]
+}

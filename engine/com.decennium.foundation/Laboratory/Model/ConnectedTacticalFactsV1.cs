@@ -1685,25 +1685,32 @@ namespace Decennium.Foundation.Laboratory
                     else if(command.Kind==CommandKind.TearExposedSeal) {
                         if(ownsActor&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(current,command.Actor))obligations=SealObligationsV1;
                     } else if(ledgerAllowed)obligations=command.Kind==CommandKind.SelectCombatStance?StanceObligationsV1:DashObligationsV1;
-                    if(AdvancementFactsKindV1(command.Kind))return ProjectAdvancementAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(FinalMagicFactsKindV1(command.Kind))return ProjectFinalMagicAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(command.Kind==CommandKind.UseHealingRite)return ProjectRiteAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(command.Kind==CommandKind.CastKnownSpell)return ProjectCastAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(MagicUtilityFactsKindV1(command.Kind))return ProjectMagicUtilityAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(command.Kind==CommandKind.CloseExpeditionEpisode)return ProjectCloseAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(KnowledgeWorkFactsKindV1(command.Kind))return ProjectKnowledgeWorkAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(MiningFactsKindV1(command.Kind))return ProjectMiningAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(WaterFillFactsKindV1(command.Kind))return ProjectWaterFillAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(CharterFactsKindV1(command.Kind))return ProjectCharterAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    if(EconomyFactsKindV1(command.Kind))return ProjectEconomyAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
-                    return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,
-                        ledgerAllowed,acting,decision,decisionId);
+                    return ProjectSelectedCommandFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,ledgerAllowed,acting,decision,decisionId);
                 },out IReadOnlyList<ExpeditionFactV1> projectedFacts);
                 facts=projected?projectedFacts:UnavailableRequestedFactsV1(command,ExpeditionFactAvailabilityV1.ProjectionUnavailable,observationGrant!=null,OwnsTacticalFactLifeV1(observed,command,observationGrant,commandGrant));
             }
             return new ExpeditionAssessmentV1(result.ObservedRevision,result.Profile,result.Actor,result.Kind,result.Supported,
                 result.Disposition,result.Diagnostic,result.InitialEligibility,result.CommitFeasibility,result.MatchingReceiptRevision,facts,obligations);
         }
+        private IReadOnlyList<ExpeditionFactV1> ProjectSelectedCommandFactsV1(Snapshot current,Command command,
+            Authority observationGrant,Authority commandGrant,CommandReceipt receipt,bool conflict,bool ledgerAllowed,string acting,
+            ExpeditionDecisionKind decision,string decisionId)
+        {
+            if(AdvancementFactsKindV1(command.Kind))return ProjectAdvancementAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(FinalMagicFactsKindV1(command.Kind))return ProjectFinalMagicAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(command.Kind==CommandKind.UseHealingRite)return ProjectRiteAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(command.Kind==CommandKind.CastKnownSpell)return ProjectCastAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(MagicUtilityFactsKindV1(command.Kind))return ProjectMagicUtilityAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(command.Kind==CommandKind.CloseExpeditionEpisode)return ProjectCloseAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(KnowledgeWorkFactsKindV1(command.Kind))return ProjectKnowledgeWorkAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(MiningFactsKindV1(command.Kind))return ProjectMiningAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(WaterFillFactsKindV1(command.Kind))return ProjectWaterFillAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(CharterFactsKindV1(command.Kind))return ProjectCharterAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            if(EconomyFactsKindV1(command.Kind))return ProjectEconomyAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
+            return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,
+                ledgerAllowed,acting,decision,decisionId);
+        }
+
         private static IReadOnlyList<ExpeditionFactV1> ProjectTacticalAssessmentFactsV1(Snapshot current,Command command,
             Authority observationGrant,Authority commandGrant,CommandReceipt receipt,bool conflict,bool ledgerAllowed,string acting,
             ExpeditionDecisionKind decision,string decisionId)
