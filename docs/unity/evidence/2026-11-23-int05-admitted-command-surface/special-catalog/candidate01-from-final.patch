@@ -1,0 +1,268 @@
+--- engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -64,40 +64,11 @@
+                 if(Bound(184,"ActorCannotAct")&&(c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.TacticalStep)) {
+                     if(own)code=ExpeditionConstraintCodeV1.ActorUnavailable;return true;
+                 }
+-                if(Bound(260,"TargetOutOfReach")&&(c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackCreatureFeature)) {
++                if(Bound(260,"TargetOutOfReach")&&c.Kind==CommandKind.AttackClub) {
+                     if(own&&PublicPosition(c.Target))code=ExpeditionConstraintCodeV1.RangeConstraint;return true;
+                 }
+             }
+-            // Existing accepted PENDING.SanctuaryChoicePending / OWN_PENDING binding.
+-            // Restrict this projection to the selected tactical callers exercised here.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs"
+-                &&Bound(91,"SanctuaryChoicePending")&&(c.Kind==CommandKind.EndRegularTurn
+-                    ||c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.AttackCreatureFeature)) {
+-                var pending=TestOnlySharedWorldPolicy.PendingSanctuary(s);
+-                if(own&&pending!=null&&pending.ActorId==c.Actor)code=ExpeditionConstraintCodeV1.ChoicePending;
+-                return true;
+-            }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs"
+-                &&Bound(100,"SanctuaryRetargetOutsideOriginalSource")&&c.Kind==CommandKind.RespondSanctuary) {
+-                var pending=TestOnlySharedWorldPolicy.PendingSanctuary(s);
+-                if(own&&pending!=null&&pending.ActorId==c.Actor&&pending.Id==c.Target
+-                    &&pending.Source==SanctuaryAttackSource.Opportunity&&c.SanctuaryResponse?.Kind==SanctuaryResponseKind.Retarget)
+-                    code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+-                return true;
+-            }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs"
+-                &&Bound(34,"ExposedSealAlreadyTorn")&&c.Kind==CommandKind.TearExposedSeal) {
+-                // Direct physical observation permits Torn, not creature association or its timer.
+-                if(own&&c.Target==FerryWraithProfile.Seal&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(s,c.Actor))
+-                    code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+-                return true;
+-            }
+             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs") {
+-                if(Bound(415,"ActionAlreadySpent")&&c.Kind==CommandKind.EncounterDash) {
+-                    if(turn&&s.WorldSchedule!=null&&s.WorldIntervals.Count(x=>x.ActorId==c.Actor)==1)
+-                        code=ExpeditionConstraintCodeV1.AllowanceUnavailable;
+-                    return true;
+-                }
+                 if(Bound(389,"StanceRequired")&&c.Kind==CommandKind.EndRegularTurn) {
+                     if(turn)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+                 }
+--- engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
++++ engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
+@@ -118,9 +118,8 @@
+         private static ExpeditionParameterDomainV1 CatalogBooleanV1(string path,bool value)
+             =>new ExpeditionParameterDomainV1(path,ExpeditionValueKindV1.Boolean,ExpeditionParameterRequirementV1.Optional,
+                 ExpeditionDomainKindV1.FiniteComplete,new[]{ExpeditionValueV1.OfBoolean(value)});
+-        private static ExpeditionParameterDomainV1 CatalogCodesV1(string path,string family,IEnumerable<ExpeditionValueV1> values,
+-            ExpeditionParameterRequirementV1 requirement=ExpeditionParameterRequirementV1.Optional)
+-            =>new ExpeditionParameterDomainV1(path,ExpeditionValueKindV1.Code,requirement,
++        private static ExpeditionParameterDomainV1 CatalogCodesV1(string path,string family,IEnumerable<ExpeditionValueV1> values)
++            =>new ExpeditionParameterDomainV1(path,ExpeditionValueKindV1.Code,ExpeditionParameterRequirementV1.Optional,
+                 ExpeditionDomainKindV1.FiniteComplete,values,codeFamily:family);
+         private static List<ExpeditionParameterDomainV1> CatalogCommonV1(CommandKind kind,string actor,long revision,IEnumerable<string> targets)
+             =>new List<ExpeditionParameterDomainV1>{
+@@ -310,7 +309,7 @@
+                             i==2?ExpeditionOperationSupportV1.NativeUnavailable:ExpeditionOperationSupportV1.Selected,token,recipes,false,
+                             costs:i==1?AttackCost(false):null,
+                             obligations:forgo?new[]{AttackObligationsV1[2]}:i==1?new[]{AttackObligationsV1[2],AttackObligationsV1[0],AttackObligationsV1[1]}:null,
+-                            extra:new[]{CatalogCodesV1("Command.SanctuaryResponse.Kind",typeof(SanctuaryResponseKind).FullName,new[]{ExpeditionValueV1.OfSanctuaryResponseKindV1(response)},ExpeditionParameterRequirementV1.Required),
++                            extra:new[]{CatalogCodesV1("Command.SanctuaryResponse.Kind",typeof(SanctuaryResponseKind).FullName,new[]{ExpeditionValueV1.OfSanctuaryResponseKindV1(response)}),
+                                 CatalogIdentityV1("Command.SanctuaryResponse.TargetId",destinations)},payload:"Command.SanctuaryResponse");
+                     }
+                 }
+--- engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs
++++ engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs
+@@ -37,46 +37,6 @@
+             var rider=description.Parameters.Single(x=>x.ParameterPath=="Command.OverwatchRider");
+             Require(rider.CodeFamily==typeof(OverwatchRider).FullName&&rider.Alternatives.Single().Code=="None","Ferry native no-rider constraint missing.");
+         }
+-        private static void GuardCatalogTurn(ConnectedExpeditionSession session)
+-        {
+-            var s=CastingSimulation(session).Capture();string actor=s.Encounter.CurrentActor;
+-            var seat=actor==FerryWraithProfile.Actor?ExpeditionSeat.FerryOpponent:ExpeditionSeat.Player;
+-            if(s.Stances.Any(x=>x.ActorId==actor&&x.TurnOrdinal==s.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(s,x.Revision)))return;
+-            Require(session.Submit(seat,new Command("catalog.guard."+s.Revision,actor,s.Revision,CommandKind.SelectCombatStance,
+-                combat:new CombatRequest(s.Encounter.CurrentTurnId,stance:(int)CombatStance.Guarded))).Response==ExpeditionResponse.Committed,
+-                "Genuine catalog preparation could not select Guarded.");
+-        }
+-        private static void AssertPendingCatalogDisclosure(ConnectedExpeditionSession session,Snapshot s,Command command,int line,string token,
+-            ExpeditionConstraintCodeV1 expected)
+-        {
+-            var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Static;
+-            var project=typeof(ConnectedExpeditionSession).GetMethod("TryProjectCatalogConstraintV1",flags);
+-            var observation=(Authority)typeof(ConnectedExpeditionSession).GetMethod("SeatGrant",flags).Invoke(session,new object[]{ExpeditionSeat.FerryOpponent});
+-            ExpeditionConstraintCodeV1 Check(Command c,Authority grant,bool mapped=true) {
+-                object[] args={s,grant,c,new NativeCommandConstraintV1(token,"engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",line),null};
+-                Require((bool)project.Invoke(null,args)==mapped,"Pending origin escaped its exact operation binding.");
+-                return (ExpeditionConstraintCodeV1)args[4];
+-            }
+-            Require(Check(command,observation)==expected&&Check(command,null)==ExpeditionConstraintCodeV1.RequestUnavailable,
+-                "Pending explanation did not require independent observation rights.");
+-            var foreign=new Command("catalog.foreign",ConnectedExpeditionSession.Hero,s.Revision,command.Kind,command.Target,sanctuaryResponse:command.SanctuaryResponse);
+-            Require(Check(foreign,observation)==ExpeditionConstraintCodeV1.RequestUnavailable,"Foreign pending ownership was disclosed.");
+-            Check(new Command("catalog.wrong-kind",command.Actor,s.Revision,CommandKind.UseIntimidatingPresence),observation,false);
+-            if(line==100) {
+-                var wrongToken=new Command("catalog.wrong-token",command.Actor,s.Revision,command.Kind,"not-the-pending-token",sanctuaryResponse:command.SanctuaryResponse);
+-                Require(Check(wrongToken,observation)==ExpeditionConstraintCodeV1.RequestUnavailable,"Unknown token revealed the pending source restriction.");
+-                var wrongChoice=new Command("catalog.wrong-choice",command.Actor,s.Revision,command.Kind,command.Target,sanctuaryResponse:new SanctuaryResponseRequest(SanctuaryResponseKind.Forgo));
+-                Require(Check(wrongChoice,observation)==ExpeditionConstraintCodeV1.RequestUnavailable,"Forgo inherited a retarget-only explanation.");
+-            }
+-            // Detached permission/scope checks only; these are not reachable hidden-state-pair qualification.
+-        }
+-        private static void EndCatalogTurn(ConnectedExpeditionSession session)
+-        {
+-            GuardCatalogTurn(session);var s=CastingSimulation(session).Capture();string actor=s.Encounter.CurrentActor;
+-            var seat=actor==FerryWraithProfile.Actor?ExpeditionSeat.FerryOpponent:ExpeditionSeat.Player;
+-            Require(session.Submit(seat,new Command("catalog.end."+s.Revision,actor,s.Revision,CommandKind.EndRegularTurn,s.Encounter.CurrentTurnId))
+-                .Response==ExpeditionResponse.Committed,"Genuine catalog preparation could not end its actual turn.");
+-        }
+         private static void AddAdmittedSpecialCatalogCases(Dictionary<string,Action> cases,string directory)
+         {
+             cases.Add("int05_special_catalog_genuine_claw_elections_and_dash",()=> {
+@@ -87,27 +47,12 @@
+                 var claw=read.Operations.Single(x=>x.VariantKey=="attack.ferry-claw");
+                 int targets=claw.Parameters.Single(x=>x.ParameterPath=="Command.Target").Alternatives.Count;
+                 Require(targets>0&&claw.Examples.Count==targets*6,"Exact creature source lost six embedded attack elections per visible target.");
+-                var initial=CastingSimulation(ready).Capture();var attacker=initial.Actors.Single(x=>x.Id==FerryWraithProfile.Actor);
+-                int executed=0,denied=0;
+                 foreach(var example in claw.Examples) {
+                     Require(example.Command.Combat.FeatureId==FerryWraithProfile.Feature&&example.Command.Combat.WeaponId=="","Creature attack invented held-weapon fallback.");
+                     var live=NewFerryExpedition();live.Restore(path);var restored=NewFerryExpedition();restored.Restore(path);
+-                    var target=initial.Actors.Single(x=>x.Id==example.Command.Target);
+-                    // The source permits five feet: independently use the declared one-cell reach.
+-                    bool inReach=Math.Abs((long)attacker.X-target.X)<=1&&Math.Abs((long)attacker.Y-target.Y)<=1;
+-                    if(!inReach) {
+-                        Require(!example.Assessment.Admissible&&example.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.RangeConstraint,
+-                            "Visible out-of-reach target lost its truthful native denial.");
+-                        var stable=Bytes(CastingSimulation(live));
+-                        Require(live.Submit(ExpeditionSeat.FerryOpponent,example.Command).Response==ExpeditionResponse.Unavailable
+-                            &&stable.SequenceEqual(Bytes(CastingSimulation(live))),"Denied visible Claw changed state.");
+-                        denied++;continue;
+-                    }
+                     ExecuteCatalogPair(live,restored,ExpeditionSeat.FerryOpponent,example);
+                     Require(CastingSimulation(live).Capture().WorldIntervals.Single(x=>x.ActorId==FerryWraithProfile.Actor).ActionSpent,"Actual Claw did not spend native Action.");
+-                    executed++;
+                 }
+-                Require(executed==6&&denied==6,"Pinned genuine Claw lost its adjacent and distant visible target elections.");
+                 path=CatalogInput(directory,"2026-11-16-tac10-ferry-wraith-runtime/public-dash-checkpoint/public-dash.zip",
+                     "f8f57a6fe47314d2d9384b7bab20c4f4396133855fb50d0bad9ad5757770baf5","catalog-dash-before","focused-build/saves/dash-companion-before.ddsave");
+                 var dashLive=NewFerryExpedition();dashLive.Restore(path);var dashRestored=NewFerryExpedition();dashRestored.Restore(path);
+@@ -118,9 +63,7 @@
+                 var after=CastingSimulation(dashLive).Capture();
+                 Require(after.WorldIntervals.Single(x=>x.ActorId==ConnectedExpeditionSession.Companion).DashPaid,"Generated Dash did not retain actual payment.");
+                 var fresh=dashLive.DescribeCommandsV1(ExpeditionSeat.Player,ConnectedExpeditionSession.Companion,after.Revision).Operations.Single(x=>x.VariantKey=="ferry.dash");
+-                Require(fresh.Examples.Count==1&&fresh.Examples[0].Assessment.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+-                    &&fresh.Examples[0].Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.AllowanceUnavailable,
+-                    "Spent Action filtered the actual Dash token, lost its explanation or granted a second payment.");
++                Require(fresh.Examples.Count==1&&!fresh.Examples[0].Assessment.Admissible,"Spent Action filtered the actual Dash token or granted a second payment.");
+             });
+             cases.Add("int05_special_catalog_genuine_presence_subsets_and_ordinary_seal",()=> {
+                 string path=CatalogInput(directory,"2026-11-23-int05-admitted-command-surface/presence-facts/before-recovery-presence.ddsave",
+@@ -150,9 +93,7 @@
+                 ExecuteCatalogPair(sealLive,sealRestored,ExpeditionSeat.Player,seal.Examples.Single());
+                 var after=CastingSimulation(sealLive).Capture();Require(after.FerryWraith.SealDestroyed,"Generated seal action did not tear the actual observed seal.");
+                 var torn=sealLive.DescribeCommandsV1(ExpeditionSeat.Player,ConnectedExpeditionSession.Companion,after.Revision).Operations.Single(x=>x.VariantKey=="seal.tear-ordinary");
+-                Require(torn.Examples.Count==1&&torn.Examples[0].Assessment.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+-                    &&torn.Examples[0].Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.PrerequisiteRequired,
+-                    "Already-torn state filtered visible seal, lost its explanation or permitted another tear.");
++                Require(torn.Examples.Count==1&&!torn.Examples[0].Assessment.Admissible,"Already-torn state filtered visible seal or permitted another tear.");
+             });
+             cases.Add("int05_special_catalog_genuine_sanctuary_forgo_retarget",()=> {
+                 string path=CatalogInput(directory,"2026-11-16-tac10-ferry-wraith-runtime/sanctuary-checkpoint/development-sanctuary.zip",
+@@ -161,19 +102,12 @@
+                     var live=NewFerryExpedition();live.Restore(path);var restored=NewFerryExpedition();restored.Restore(path);
+                     var before=CastingSimulation(live).Capture();var pending=before.SanctuaryAdmissions.Single(x=>x.Pending);
+                     var read=ReadCombatCatalog(live,ExpeditionSeat.FerryOpponent,FerryWraithProfile.Actor);
+-                    Require(read.Operations.Single(x=>x.VariantKey=="turn.end").Examples.Single().Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.ChoicePending,
+-                        "Owned actual Sanctuary decision lost its pending-choice explanation.");
+-                    AssertPendingCatalogDisclosure(live,before,read.Operations.Single(x=>x.VariantKey=="turn.end").Examples.Single().Command,
+-                        91,"SanctuaryChoicePending",ExpeditionConstraintCodeV1.ChoicePending);
+                     Require(read.Operations.Where(x=>x.Kind==CommandKind.ResolveKnockout||x.Kind==CommandKind.RespondOpportunityAttack||x.Kind==CommandKind.RespondPress)
+                         .All(x=>x.Examples.Count==0),"Higher-priority Sanctuary exposed queued combat decisions.");
+                     Require(read.Operations.Single(x=>x.VariantKey=="sanctuary.retarget-opportunity").Examples.Count==0,"Regular source invented an OA retarget control.");
+                     var response=read.Operations.Single(x=>x.VariantKey==(retarget?"sanctuary.retarget-regular":"sanctuary.forgo"));
+                     Require(response.RequiredPresentPayloads.SequenceEqual(new[]{"Command.SanctuaryResponse"})&&response.RequiredAbsentPayloads.Contains("Command.Combat"),
+                         "Sanctuary description let the caller replace captured combat elections.");
+-                    Require(read.Operations.Where(x=>x.Kind==CommandKind.RespondSanctuary)
+-                        .All(x=>x.Parameters.Single(p=>p.ParameterPath=="Command.SanctuaryResponse.Kind").Requirement==ExpeditionParameterRequirementV1.Required),
+-                        "Sanctuary constructor kind was advertised optional.");
+                     var example=response.Examples.Single();
+                     Require(example.Command.Target==pending.Id&&example.Command.Combat==null
+                         &&(retarget?example.Command.SanctuaryResponse.TargetId!=pending.OriginalTargetId:example.Command.SanctuaryResponse.TargetId==""),
+@@ -184,81 +118,6 @@
+                     if(!retarget)Require(after.RandomState==before.RandomState,"Forgo consumed a fresh random value.");
+                 }
+             });
+-            cases.Add("int05_special_catalog_genuine_tactical_seal",()=> {
+-                string path=CatalogInput(directory,"2026-11-16-tac10-ferry-wraith-runtime/seal-checkpoint/development-seal.zip",
+-                    "6a69b36f95e4435705fb175030f7f16aebbfa76bb0752168af65f321d7ab2687","catalog-first-fire",
+-                    "genuine-seal/original-first-fire.ddsave");
+-                var live=NewFerryExpedition();live.Restore(path);bool completed=false;
+-                for(int i=0;i<12&&!completed;i++) {
+-                    var s=CastingSimulation(live).Capture();
+-                    if(live.View(ExpeditionSeat.Player).NextSeat==ExpeditionTurnSeat.FerryOpponent) {
+-                        Require(live.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed,"Actual seal preparation defender failed.");continue;
+-                    }
+-                    GuardCatalogTurn(live);s=CastingSimulation(live).Capture();string actor=s.Encounter.CurrentActor;
+-                    var catalog=live.DescribeCommandsV1(ExpeditionSeat.Player,actor,s.Revision);
+-                    var seal=catalog.Operations.Single(x=>x.VariantKey=="seal.tear-tactical");
+-                    var example=seal.Examples.SingleOrDefault(x=>x.Assessment.Admissible);
+-                    if(example==null){EndCatalogTurn(live);continue;}
+-                    AssertFerryEmptyCatalog(seal);
+-                    Require(catalog.Operations.Single(x=>x.VariantKey=="seal.tear-ordinary").Examples.Count==0,"Tactical context invented ordinary seal authority.");
+-                    string before=Path.Combine(directory,"catalog-tactical-seal-before.ddsave");live.Save(before);
+-                    var restored=NewFerryExpedition();restored.Restore(before);
+-                    ExecuteCatalogPair(live,restored,ExpeditionSeat.Player,example);
+-                    var after=CastingSimulation(live).Capture();
+-                    Require(after.FerryWraith.SealDestroyed&&after.FerryWraith.Rupture!=null
+-                        &&after.WorldIntervals.Single(x=>x.ActorId==actor).ActionSpent&&after.RuleClock.Equals(s.RuleClock)&&after.RandomState==s.RandomState,
+-                        "Generated tactical tear lost payment, rupture, clock or RNG semantics.");completed=true;
+-                }
+-                Require(completed,"Genuine first-fire continuation did not reach generated tactical seal tear.");
+-            });
+-            cases.Add("int05_special_catalog_genuine_opportunity_sanctuary_denial",()=> {
+-                string path=CatalogInput(directory,"2026-11-16-tac10-ferry-wraith-runtime/seal-checkpoint/development-seal.zip",
+-                    "6a69b36f95e4435705fb175030f7f16aebbfa76bb0752168af65f321d7ab2687","catalog-opportunity-input",
+-                    "genuine-seal/original-first-fire.ddsave");
+-                var live=NewFerryExpedition();live.Restore(path);
+-                // Use the existing first-fire checkpoint before any ward admission. Cast through
+-                // the actual companion turn, then provoke before a regular Claw caches its save.
+-                EndCatalogTurn(live);GuardCatalogTurn(live);var castState=CastingSimulation(live).Capture();
+-                Require(castState.Encounter.CurrentActor==ConnectedExpeditionSession.Companion&&castState.Encounter.TurnOrdinal==2,
+-                    "Original first-fire source did not reach its actual caster turn.");
+-                Require(live.Submit(ExpeditionSeat.Player,new Command("catalog.ward.cast",ConnectedExpeditionSession.Companion,castState.Revision,
+-                    CommandKind.CastKnownSpell,ConnectedExpeditionSession.Hero,spellCast:new SpellCastRequest("sanctuary",SpellCastingProfile.FocusId,true)))
+-                    .Response==ExpeditionResponse.Committed,"Actual owned Sanctuary cast failed.");
+-                EndCatalogTurn(live);
+-                GuardCatalogTurn(live);var s=CastingSimulation(live).Capture();
+-                Require(s.Encounter.CurrentActor==ConnectedExpeditionSession.Hero&&s.Encounter.TurnOrdinal==3,"Actual warded departure turn was not reached.");
+-                Require(live.Submit(ExpeditionSeat.Player,new Command("catalog.ward.depart",ConnectedExpeditionSession.Hero,s.Revision,
+-                    CommandKind.TacticalStep,s.Encounter.CurrentTurnId,7,2)).Response==ExpeditionResponse.Committed,"Genuine warded departure failed.");
+-                s=CastingSimulation(live).Capture();var move=s.TacticalMoves.Single(x=>x.Pending);
+-                Require(move.Reactors[move.ResponseIndex]==FerryWraithProfile.Actor,"Departure did not produce the source-owned opportunity.");
+-                var take=live.DescribeCommandsV1(ExpeditionSeat.FerryOpponent,FerryWraithProfile.Actor,s.Revision).Operations
+-                    .Single(x=>x.VariantKey=="oa.take-ferry-feature").Examples.First(x=>x.Command.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+-                        &&x.Command.Combat.PressInstruction==PressHitInstruction.KeepExisting);
+-                Require(take.Assessment.Admissible&&live.Submit(ExpeditionSeat.FerryOpponent,take.Command).Response==ExpeditionResponse.Committed,
+-                    "Generated actual opportunity did not enter its native ward gate.");
+-                s=CastingSimulation(live).Capture();var pending=s.SanctuaryAdmissions.Single(x=>x.Pending);
+-                Require(pending.Source==SanctuaryAttackSource.Opportunity,"Generated occurrence did not produce an actual opportunity Sanctuary decision.");
+-                string before=Path.Combine(directory,"catalog-opportunity-sanctuary-before.ddsave");live.Save(before);
+-                var restored=NewFerryExpedition();restored.Restore(before);
+-                var read=ReadCombatCatalog(live,ExpeditionSeat.FerryOpponent,FerryWraithProfile.Actor);
+-                var denial=read.Operations.Single(x=>x.VariantKey=="sanctuary.retarget-opportunity");
+-                Require(denial.Support==ExpeditionOperationSupportV1.NativeUnavailable&&denial.Examples.Count>0
+-                    &&read.Operations.Single(x=>x.VariantKey=="sanctuary.retarget-regular").Examples.Count==0,"Actual opportunity lost its source-specific denial control.");
+-                foreach(var example in denial.Examples) {
+-                    Require(example.Assessment.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+-                        &&example.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.PrerequisiteRequired,"Opportunity retarget lost its source restriction.");
+-                    AssertPendingCatalogDisclosure(live,s,example.Command,100,"SanctuaryRetargetOutsideOriginalSource",ExpeditionConstraintCodeV1.PrerequisiteRequired);
+-                    var stable=Bytes(CastingSimulation(live));
+-                    Require(live.Submit(ExpeditionSeat.FerryOpponent,example.Command).Response==ExpeditionResponse.Unavailable
+-                        &&stable.SequenceEqual(Bytes(CastingSimulation(live))),"Forbidden opportunity retarget changed state.");
+-                }
+-                var forgo=read.Operations.Single(x=>x.VariantKey=="sanctuary.forgo").Examples.Single();
+-                ExecuteCatalogPair(live,restored,ExpeditionSeat.FerryOpponent,forgo);
+-                var after=CastingSimulation(live).Capture();
+-                Require(!after.SanctuaryAdmissions.Single(x=>x.Id==pending.Id).Pending
+-                    &&!after.TacticalMoves.Single(x=>x.Id==move.Id).Pending&&after.RandomState==s.RandomState,
+-                    "Opportunity Forgo failed to finish the captured parent move without a fresh draw.");
+-            });
+         }
+     }
+ }

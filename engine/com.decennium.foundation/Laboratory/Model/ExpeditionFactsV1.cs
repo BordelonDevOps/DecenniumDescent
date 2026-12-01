@@ -298,6 +298,16 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(PressHitInstruction),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(PressHitInstruction).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfOverwatchRiderV1(OverwatchRider value)
+        {
+            if(!Enum.IsDefined(typeof(OverwatchRider),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(OverwatchRider).FullName,code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfSanctuaryResponseKindV1(SanctuaryResponseKind value)
+        {
+            if(!Enum.IsDefined(typeof(SanctuaryResponseKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(SanctuaryResponseKind).FullName,code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfSanctuarySource(SanctuaryAttackSource value)
         {
             if(!Enum.IsDefined(typeof(SanctuaryAttackSource),value))throw new ArgumentOutOfRangeException(nameof(value));

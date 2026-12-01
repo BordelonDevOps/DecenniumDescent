@@ -90,8 +90,13 @@ namespace Decennium.Foundation.Laboratory
             CommandKind.UseConsecrate
         };
         private static readonly CommandKind[] CombatCatalogKindsV1={CommandKind.SelectCombatStance,CommandKind.AttackClub,
-            CommandKind.TacticalStep,CommandKind.EndRegularTurn,CommandKind.RespondOpportunityAttack,CommandKind.ResolveKnockout,CommandKind.RespondPress};
+            CommandKind.TacticalStep,CommandKind.EndRegularTurn,CommandKind.RespondOpportunityAttack,CommandKind.ResolveKnockout,CommandKind.RespondPress,
+            CommandKind.AttackCreatureFeature,CommandKind.EncounterDash,CommandKind.UseIntimidatingPresence,CommandKind.TearExposedSeal,CommandKind.RespondSanctuary};
         private static readonly string[] EmptyCatalogPayloadsV1={"Command.Combat","Command.Inventory","Command.IntimidatingPresence","Command.Guidance","Command.SanctuaryResponse"};
+        private static readonly string[] FerryEmptyCatalogPayloadsV1={"Command.Inventory","Command.Combat","Command.Advancement","Command.Ranged",
+            "Command.SuppressionFire","Command.DefensiveFormation","Command.ExpeditionAssignment","Command.HarvestSelection","Command.MiningSelection",
+            "Command.ProspectingExposure","Command.RouteMappingWork","Command.IntimidatingPresence","Command.HealingRite","Command.SpellCast",
+            "Command.Guidance","Command.SanctuaryResponse","Command.DivineInvocation"};
         private sealed class CommandDescriptionDraftV1
         {
             internal CommandKind Kind;internal string Variant;internal int Ordinal;
@@ -113,8 +118,9 @@ namespace Decennium.Foundation.Laboratory
         private static ExpeditionParameterDomainV1 CatalogBooleanV1(string path,bool value)
             =>new ExpeditionParameterDomainV1(path,ExpeditionValueKindV1.Boolean,ExpeditionParameterRequirementV1.Optional,
                 ExpeditionDomainKindV1.FiniteComplete,new[]{ExpeditionValueV1.OfBoolean(value)});
-        private static ExpeditionParameterDomainV1 CatalogCodesV1(string path,string family,IEnumerable<ExpeditionValueV1> values)
-            =>new ExpeditionParameterDomainV1(path,ExpeditionValueKindV1.Code,ExpeditionParameterRequirementV1.Optional,
+        private static ExpeditionParameterDomainV1 CatalogCodesV1(string path,string family,IEnumerable<ExpeditionValueV1> values,
+            ExpeditionParameterRequirementV1 requirement=ExpeditionParameterRequirementV1.Optional)
+            =>new ExpeditionParameterDomainV1(path,ExpeditionValueKindV1.Code,requirement,
                 ExpeditionDomainKindV1.FiniteComplete,values,codeFamily:family);
         private static List<ExpeditionParameterDomainV1> CatalogCommonV1(CommandKind kind,string actor,long revision,IEnumerable<string> targets)
             =>new List<ExpeditionParameterDomainV1>{
@@ -185,11 +191,13 @@ namespace Decennium.Foundation.Laboratory
                 long x=(long)ownActor.X+dx,y=(long)ownActor.Y+dy;
                 if((dx!=0||dy!=0)&&x>=int.MinValue&&x<=int.MaxValue&&y>=int.MinValue&&y<=int.MaxValue)cells.Add(new CombatCell((int)x,(int)y));
             }
-            Command Make(CommandKind kind,string target="",int x=0,int y=0,CombatRequest combat=null)
-                =>new Command("hc1.temporary",actor,s.Revision,kind,target,x,y,combat:combat);
+            Command Make(CommandKind kind,string target="",int x=0,int y=0,CombatRequest combat=null,
+                IntimidatingPresenceRequest presence=null,SanctuaryResponseRequest sanctuary=null)
+                =>new Command("hc1.temporary",actor,s.Revision,kind,target,x,y,combat:combat,intimidatingPresence:presence,sanctuaryResponse:sanctuary);
             void Add(CommandKind kind,string variant,int ordinal,ExpeditionOperationSupportV1 support,string[] targetDomain,
                 IEnumerable<Command> recipes,bool combat,int stance=0,bool choice=false,bool attacks=false,bool feature=false,
-                ExpeditionCostDescriptionV1[] costs=null,IReadOnlyList<ExpeditionConditionalObligationV1> obligations=null)
+                ExpeditionCostDescriptionV1[] costs=null,IReadOnlyList<ExpeditionConditionalObligationV1> obligations=null,
+                IEnumerable<ExpeditionParameterDomainV1> extra=null,string payload=null)
             {
                 bool response=kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.ResolveKnockout||kind==CommandKind.RespondPress;
                 string payloadTurn=response?responseTurn:turn;
@@ -213,6 +221,10 @@ namespace Decennium.Foundation.Laboratory
                             .Select(ExpeditionValueV1.OfPressInstruction)));
                     parameters.Add(CatalogIdentityV1("Command.Combat.FeatureId",feature?(ferry?new[]{FerryWraithProfile.Feature}:Array.Empty<string>()):new[]{""}));
                 }
+                bool ferryEmpty=kind==CommandKind.EncounterDash||kind==CommandKind.TearExposedSeal;
+                if(ferryEmpty)parameters.Add(CatalogCodesV1("Command.OverwatchRider",typeof(OverwatchRider).FullName,
+                    new[]{ExpeditionValueV1.OfOverwatchRiderV1(OverwatchRider.None)}));
+                if(extra!=null)parameters.AddRange(extra);
                 var sorted=recipes.ToArray();Array.Sort(sorted,CommandCanonicalOrderV1.Compare);
                 var unique=new List<Command>();foreach(var c in sorted)if(unique.Count==0||CommandCanonicalOrderV1.Compare(unique[unique.Count-1],c)!=0)unique.Add(c);
                 var commands=unique.Select((c,i)=>CatalogReidentifyV1(c,ids.Allocate(s.Revision,kind,ordinal,i))).ToArray();
@@ -227,7 +239,8 @@ namespace Decennium.Foundation.Laboratory
                 var exampleCosts=commands.Select(ExampleCosts).ToArray();
                 result.Add(new CommandDescriptionDraftV1{Kind=kind,Variant=variant,Ordinal=ordinal,Support=support,Parameters=parameters.ToArray(),Costs=known,
                     Obligations=obligations??Array.Empty<ExpeditionConditionalObligationV1>(),Examples=commands,ExampleCosts=exampleCosts,
-                    Absent=EmptyCatalogPayloadsV1.Where(p=>!combat||p!="Command.Combat").ToArray(),Present=combat?new[]{"Command.Combat"}:Array.Empty<string>()});
+                    Absent=(ferryEmpty?FerryEmptyCatalogPayloadsV1:EmptyCatalogPayloadsV1).Where(p=>(!combat||p!="Command.Combat")&&p!=payload).ToArray(),
+                    Present=combat?new[]{"Command.Combat"}:payload==null?Array.Empty<string>():new[]{payload}});
             }
             IEnumerable<Command> AttackRecipes(CommandKind kind,IEnumerable<string> chosenTargets,IEnumerable<string> sources,bool opportunity,bool feature)
             {
@@ -240,6 +253,8 @@ namespace Decennium.Foundation.Laboratory
             }
             ExpeditionCostDescriptionV1[] AttackCost(bool reaction)=>new[]{new ExpeditionCostDescriptionV1(reaction?"attack.reaction":"attack.action",
                 reaction?ExpeditionCostKindV1.Reaction:ExpeditionCostKindV1.Action,ExpeditionCostTriggerV1.NativeAttackExecution,ExpeditionValueV1.OfInteger(1))};
+            ExpeditionCostDescriptionV1[] ActionCost(string key)=>new[]{new ExpeditionCostDescriptionV1(key,ExpeditionCostKindV1.Action,
+                ExpeditionCostTriggerV1.NativeActionExecution,ExpeditionValueV1.OfInteger(1))};
             foreach(var kind in selected.Where(CombatCatalogKindsV1.Contains).OrderBy(k=>(int)k)) {
                 if(kind==CommandKind.SelectCombatStance) {
                     var names=new[]{"aggressive","guarded","mobile","focused","carrying"};
@@ -251,6 +266,54 @@ namespace Decennium.Foundation.Laboratory
                     }
                 } else if(kind==CommandKind.AttackClub)Add(kind,"attack.club",0,ExpeditionOperationSupportV1.Selected,targets,
                     AttackRecipes(kind,targets,clubs,false,false),true,attacks:true,costs:AttackCost(false),obligations:AttackObligationsV1);
+                else if(kind==CommandKind.AttackCreatureFeature)Add(kind,"attack.ferry-claw",0,ExpeditionOperationSupportV1.Selected,targets,
+                    AttackRecipes(kind,targets,ferry?new[]{FerryWraithProfile.Feature}:Array.Empty<string>(),false,true),true,
+                    attacks:true,feature:true,costs:AttackCost(false),obligations:AttackObligationsV1);
+                else if(kind==CommandKind.EncounterDash) {
+                    var dash=seat==ExpeditionSeat.Player&&FerryWraithProfile.Active(s)&&turn!=null?new[]{turn}:Array.Empty<string>();
+                    Add(kind,"ferry.dash",0,ExpeditionOperationSupportV1.Selected,dash,dash.Select(id=>Make(kind,id)),false,
+                        costs:ActionCost("dash.native-action"),obligations:DashObligationsV1);
+                } else if(kind==CommandKind.UseIntimidatingPresence) {
+                    var visibleParty=targets.Where(Party.Contains).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+                    var requests=new List<Command>();
+                    if(turn!=null&&seat==ExpeditionSeat.RecoveryOpponent&&actor==PostRecoveryEncounterDefinition.Actor)
+                        for(int mask=1;mask<(1<<visibleParty.Length);mask++)requests.Add(Make(kind,presence:new IntimidatingPresenceRequest(
+                            visibleParty.Where((id,index)=>(mask&(1<<index))!=0))));
+                    var domain=new ExpeditionParameterDomainV1("Command.IntimidatingPresence.TargetIds",ExpeditionValueKindV1.Identity,
+                        ExpeditionParameterRequirementV1.Required,ExpeditionDomainKindV1.FiniteComplete,visibleParty.Select(ExpeditionValueV1.OfIdentity),
+                        constraints:new[]{"presence.nonempty-distinct-subset-of-authorized-party","presence.native-canonical-identity-order"},cardinality:ExpeditionCardinalityV1.List);
+                    Add(kind,"presence.recovery-source",0,ExpeditionOperationSupportV1.Selected,new[]{""},requests,false,
+                        costs:ActionCost("presence.native-action"),obligations:new[]{new ExpeditionConditionalObligationV1("presence.repeat_and_recharge",
+                            ExpeditionDiagnosticStageV1.NativeContinuation,ExpeditionObligationConditionV1.NativePresenceUse,
+                            ExpeditionObligationConsequenceV1.NativeRepeatAndRechargeRequireExecution)},extra:new[]{domain},payload:"Command.IntimidatingPresence");
+                } else if(kind==CommandKind.TearExposedSeal) {
+                    var seal=seat==ExpeditionSeat.Player&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(s,actor)?new[]{FerryWraithProfile.Seal}:Array.Empty<string>();
+                    for(int i=0;i<2;i++) {
+                        bool tactical=i==0;bool context=tactical?turn!=null:!s.InventoryCombat;
+                        Add(kind,tactical?"seal.tear-tactical":"seal.tear-ordinary",i,ExpeditionOperationSupportV1.Selected,seal,
+                            context?seal.Select(id=>Make(kind,id)):Array.Empty<Command>(),false,costs:ActionCost("seal.native-action"),obligations:SealObligationsV1);
+                    }
+                } else if(kind==CommandKind.RespondSanctuary) {
+                    var pending=activeSeat&&acting==actor&&decision==ExpeditionDecisionKind.Sanctuary?TestOnlySharedWorldPolicy.PendingSanctuary(s):null;
+                    bool opportunity=pending?.Source==SanctuaryAttackSource.Opportunity;
+                    bool regular=pending!=null&&(pending.Source==SanctuaryAttackSource.RegularMelee||pending.Source==SanctuaryAttackSource.RegularUnarmed
+                        ||pending.Source==SanctuaryAttackSource.RegularCreatureFeature);
+                    var alternatives=pending==null?Array.Empty<string>():targets.Where(t=>t!=pending.OriginalTargetId
+                        &&(Party.Contains(t)||t==TestOnlySharedWorldPolicy.LaterDefenderId||s.PostRecoveryEncounter!=null&&t==PostRecoveryEncounterDefinition.Actor)).ToArray();
+                    for(int i=0;i<3;i++) {
+                        bool forgo=i==0;bool context=forgo?pending!=null:i==1?regular:opportunity;
+                        var token=context?new[]{pending.Id}:Array.Empty<string>();
+                        var destinations=forgo?new[]{""}:context?alternatives:Array.Empty<string>();
+                        var response=forgo?SanctuaryResponseKind.Forgo:SanctuaryResponseKind.Retarget;
+                        var recipes=token.SelectMany(id=>destinations.Select(t=>Make(kind,id,sanctuary:new SanctuaryResponseRequest(response,t))));
+                        Add(kind,forgo?"sanctuary.forgo":i==1?"sanctuary.retarget-regular":"sanctuary.retarget-opportunity",i,
+                            i==2?ExpeditionOperationSupportV1.NativeUnavailable:ExpeditionOperationSupportV1.Selected,token,recipes,false,
+                            costs:i==1?AttackCost(false):null,
+                            obligations:forgo?new[]{AttackObligationsV1[2]}:i==1?new[]{AttackObligationsV1[2],AttackObligationsV1[0],AttackObligationsV1[1]}:null,
+                            extra:new[]{CatalogCodesV1("Command.SanctuaryResponse.Kind",typeof(SanctuaryResponseKind).FullName,new[]{ExpeditionValueV1.OfSanctuaryResponseKindV1(response)},ExpeditionParameterRequirementV1.Required),
+                                CatalogIdentityV1("Command.SanctuaryResponse.TargetId",destinations)},payload:"Command.SanctuaryResponse");
+                    }
+                }
                 else if(kind==CommandKind.TacticalStep)Add(kind,"move.tactical-step",0,ExpeditionOperationSupportV1.Selected,turn==null?Array.Empty<string>():new[]{turn},
                     turn==null?Array.Empty<Command>():cells.Select(p=>Make(kind,turn,p.X,p.Y)),false,
                     costs:new[]{new ExpeditionCostDescriptionV1("move.native-cost",ExpeditionCostKindV1.MovementFeet,ExpeditionCostTriggerV1.NativeMovementCompletion,parameters:new[]{"Command.X","Command.Y"})},obligations:MovementObligationsV1);

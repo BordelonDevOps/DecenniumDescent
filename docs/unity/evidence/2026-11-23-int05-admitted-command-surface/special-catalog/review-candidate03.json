@@ -1,0 +1,374 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-special-tactical-catalog-review-01",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "cef0c71ee4837d8e19e15b6d589d204fdd05be49",
+    "contractBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c interpreted through HC_ACCEPTANCE and CONTRACT_DECISION_ORDER",
+    "endpoint": "DescribeCommandsV1(ExpeditionSeat seat,string actor,long expectedObservationRevision)",
+    "operations": [
+      "AttackCreatureFeature",
+      "EncounterDash",
+      "UseIntimidatingPresence",
+      "TearExposedSeal",
+      "RespondSanctuary"
+    ],
+    "operationCount": 5,
+    "newSeatVariantCount": 8,
+    "variants": [
+      "attack.ferry-claw",
+      "ferry.dash",
+      "presence.recovery-source",
+      "seal.tear-tactical",
+      "seal.tear-ordinary",
+      "sanctuary.forgo",
+      "sanctuary.retarget-regular",
+      "sanctuary.retarget-opportunity"
+    ],
+    "reviewedChangedSourceAndMetaCount": 8,
+    "executionQualificationAtReview": "UNQUALIFIED_UNTIL_EXECUTION",
+    "method": "Bounded independent static review of exact current source, native dependencies, fixed parameter/recipe/diagnostic contracts and test source. Shared canonical/owning-read infrastructure reuses the pinned prior player-catalog review; no repeat of archived TAC-10 qualification.",
+    "notPerformed": [
+      "No build, compilation, tests, gameplay or archive qualification execution by reviewer.",
+      "No runtime/test/source edits; only this requested ignored review artifact was written.",
+      "No full INT-05 acceptance, all-profile/five-path qualification, engine-completion, Unity-readiness or production-authority claim."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "SPECIAL-CAT-F01",
+      "severity": "P2",
+      "discoveredBy": "independent source reviewer during preimplementation review",
+      "title": "Dash and seal descriptors omitted native payload exclusions",
+      "resolution": "ConnectedPlayerCatalogV1.cs:96-99,224-226,242 exactly mirrors the 17 null payload properties plus OverwatchRider.None in FerryWraithRecords.cs:228-240. It does not add a GetConsecrateRequest absence that these native guards do not require.",
+      "regressionSource": "AdmittedSpecialCatalogCases.AssertFerryEmptyCatalog compares the exact ordered 17-property set and native None Code family; applied to Dash and both seal variants."
+    },
+    {
+      "id": "SPECIAL-CAT-F02",
+      "severity": "P2",
+      "discoveredBy": "independent static reviewer",
+      "title": "Sanctuary response Kind was advertised optional",
+      "resolution": "CatalogCodesV1 now accepts a requirement with Optional default; the three Sanctuary variants supply Required at ConnectedPlayerCatalogV1.cs:313. This matches SpellCastingRecords.cs:38 and fixed parameterTypes.Command.SanctuaryResponse.Kind. Existing Combat enum and OverwatchRider defaults remain unchanged.",
+      "regressionSource": "AdmittedSpecialCatalogCases.cs:144-146 asserts Required across all three response descriptions."
+    }
+  ],
+  "sourceFindings": [
+    {
+      "topic": "Selected support and domain boundaries",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:92-99,171-195,267-315",
+        "ConnectedExpeditionSession.cs:547-575,657-784"
+      ],
+      "finding": "Five selected seat kinds add eight variants. Ferry source/profile selection remains separate from current active context. Recovery Presence contains only the recovery-source variant; trusted later-defender Presence remains unimplemented. Complete hostile-seat selected registries may return Available; missing Player family composers retain ProjectionUnavailable rather than false unsupported status."
+    },
+    {
+      "topic": "Attack and Presence candidates",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:177-182,246-269,275-288",
+        "SharedFrightened.cs:41-80",
+        "FrightenedRecords.cs:10-23"
+      ],
+      "finding": "Claw uses the exact Ferry feature, empty WeaponId, actual current source turn and six KO/Press elections per visible nonself roster target. Visible distant targets are retained for native denial. Presence uses all nonempty subsets of independently source-visible Hero/Companion, without private HP/dead/readiness/reverse-sight filtering. Flat Identity member alternatives use List cardinality and nonempty/distinct/canonical-order constraints. Selected host has at most two members; native one-to-three capacity is not promoted into a third host recipient. Fresh Presence obligations are constructed directly, not incorrectly gated on an old receipt."
+    },
+    {
+      "topic": "Physical seal and native costs",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:255-257,270-274,289-295",
+        "SharedFerrySeal.cs:21-57",
+        "ConnectedBoundaryFactsV1.cs:14-16"
+      ],
+      "finding": "Seal target uses current CanSeeFerrySeal under strict owning conditions, without filtering already-torn state or exposing hidden suppression duration/association. Tactical examples require requested actor actual turn; ordinary examples require no InventoryCombat. No synthetic turn/calendar is made. NativeActionExecution is appended to the presentation trigger enum and used for prospective Dash/Presence/seal Action costs; native obligations stay separate from observed payment and elapsed time. No native gameplay or persistence schema changes."
+    },
+    {
+      "topic": "Sanctuary decision ownership and fixed continuation",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:296-315",
+        "SharedSanctuary.cs:97-133",
+        "ConnectedExpeditionSession.cs:433-465,776-784"
+      ],
+      "finding": "Only actual highest-priority owned pending Sanctuary admission supplies a token. Retarget alternatives are currently visible nonself roster members distinct from OriginalTargetId and intersect the existing host Party/LaterDefender/selected Recovery allowlist; Ferry actor is not silently added. No private ward/save cache filters alternatives. Combat stays null, preserving original source/turn/KO/Press. Forgo has empty TargetId; regular retarget and native-unavailable Opportunity retarget remain separate. Obligation sets are exact and nonduplicated, with no invented movement or new attack source."
+    },
+    {
+      "topic": "Exact additional diagnostic origins",
+      "locations": [
+        "ConnectedAssessmentV1.cs:39-78",
+        "PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json:/nativeMappings/122",
+        "PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json:/nativeMappings/213",
+        "DIAGNOSTIC_ORIGIN_INDEX.json"
+      ],
+      "finding": "The existing Club260 TargetOutOfReach mapping now also covers AttackCreatureFeature, requiring owned actor and independently public target position. SharedSanctuary91 SanctuaryChoicePending is bound only to EndRegularTurn, SelectCombatStance, TacticalStep and AttackCreatureFeature; disclosure requires the independent observation grant controls the requested actor and the actual pending ActorId equals that actor. Missing authority or another owner returns RequestUnavailable through the existing null stage/eligibility/feasibility carrier. No blanket token mapping, caller authority expansion, native guard reordering or new supplement to prior Club219/232/226 was introduced."
+    },
+    {
+      "topic": "Read purity and immutable representation",
+      "locations": [
+        "ConnectedPlayerCatalogV1.cs:142-169,220-244",
+        "ExpeditionCommandCatalogV1.cs",
+        "ExpeditionFactsV1.cs:301-310"
+      ],
+      "finding": "New domains use existing finite immutable selectors, actor geometry, condition views and payload constructors within current owning EnterRead. Assessments follow outside that callback under the same session lock. No legacy discovery/View/controller planning, Resolve, RNG, clock advance, validation or condition-history fold was introduced to catalog reads. Existing Core canonical comparison, same-principal ID allocator and immutable DTO collection copying are reused. New enum factories reject undefined values and retain full native type Code families."
+    },
+    {
+      "topic": "Frozen test-source classification",
+      "locations": [
+        "AdmittedSpecialCatalogCases.cs:58-225",
+        "AdmittedPlayerCatalogCases.cs:11-45"
+      ],
+      "finding": "Tests pin genuine original Claw, Dash, recovery Presence, ordinary seal and regular Sanctuary inputs, create real generated requests, use strict-restored comparison sessions and exact retry checks. Claw splits six adjacent executions from six unchanged distant denials by independently declared five-foot geometry. Tactical seal continues a pinned first-fire save using actual commands. Opportunity Sanctuary attempts a fresh native interval/warded departure and generated source OA before testing denied retarget and Forgo. These last paths are test plans in frozen source until execution succeeds, not established witnesses merely because code exists. No detached state is presented as a supported-save producer."
+    }
+  ],
+  "executionEvidenceBoundary": {
+    "reviewerExecution": "NOT_RUN",
+    "candidate": "candidate03",
+    "frozenInventoryEntryCount": 585,
+    "reviewedCsInventoryMatches": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+        "matches": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+        "matches": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+        "matches": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "matches": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+        "matches": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "matches": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs",
+        "matches": true
+      }
+    ],
+    "parentReportedCandidate01": "Same-DLL diagnostic traversal exposed exact missing public mappings and visible distant Claw candidates. No final current-build pass is inferred.",
+    "parentReportedCandidate02": "Compile failed on ExpeditionTurnSeat versus ExpeditionSeat comparison in new tactical-seal test; no pass. Current source uses ExpeditionTurnSeat.FerryOpponent.",
+    "candidate03AtReview": "Parent reports compilation/test process live. This review records no candidate03 pass or runtime acceptance.",
+    "testCasesInspected": [
+      "int05_special_catalog_genuine_claw_elections_and_dash",
+      "int05_special_catalog_genuine_presence_subsets_and_ordinary_seal",
+      "int05_special_catalog_genuine_sanctuary_forgo_retarget",
+      "int05_special_catalog_genuine_tactical_seal",
+      "int05_special_catalog_genuine_opportunity_sanctuary_denial"
+    ]
+  },
+  "limits": [
+    "Eight variants in five kinds are statically reviewed but unqualified until successful execution. This brings implemented description variants to 25/145 including the prior two operators and fifteen seat variants; that arithmetic is not module completion.",
+    "Trusted later-defender Presence, other remaining description families, complete discovery/pending-choice APIs and full INT-05 qualification remain outside this increment.",
+    "The new Sanctuary pending-origin mapping currently has a genuine positive ownership assertion in test source, but no dedicated detached null-observation, foreign-pending-owner, wrong-origin/wrong-operation or malformed-pending negative test. Earlier player-catalog detached tests cover other exact origins; their evidence does not automatically transfer to this new origin. Static checks found the current predicates scoped correctly; targeted runtime negatives remain coverage work, not a claimed pass.",
+    "Claw range geometry has an actual visible-distant denial assertion in source; protected endpoint/no-observation branch qualification is not newly established by those genuine visible cases.",
+    "The source test for Opportunity retarget requires native Unavailable, unchanged bytes and NativeUnavailable description; it does not itself assert every public diagnostic carrier field or establish every protected-state noninterference pair.",
+    "No all24-factory, all204-axis, every-origin or five-complete-path acceptance follows from this bounded review; original sources, TEST_ONLY status, supported saves and prior accepted qualifications remain unchanged."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "54016ab382f1180fb3db1baccaa80613d6c063890c4bde386754e83f5bf60a12"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "1ed2d2a3321d6c9ac33dda31a11117098d65d49552bd06e15cacedde7067c418"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "0495d0e87b2181659ffbc223b362a52cffcc81ce5d7d6788be46efd63320129d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "0332f7201dcbc2f30035a4a5257f281cc769486a99820fb0c76d5e55595b93bc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "62b7d25d6b6ecb402373f6117e44b77ed218992ac5c32abd24200e27053d7414"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "09dfce5949c31a84a82136f893a289fa7ce9f6c4df13f8cc44b74f1b2914b889"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs",
+      "sha256": "15cd7a2be25fc1eedac8caa13a17ee9459f59d84a55dbfb4c085261f594a7298"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs.meta",
+      "sha256": "8526076ab2111700c0c7e70d74bf08237bab29487eace8f79380fa4035bea908"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FerryWraithRecords.cs",
+      "sha256": "69f8d76956cff08a57fd55494bb6c9c8df921a7753568bf7fc988db62dda64c5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/FrightenedRecords.cs",
+      "sha256": "eca6ca8e1d44df15eb87a75fa97f140fd707164af07d228ef46f2740291f955e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingRecords.cs",
+      "sha256": "c4d31f841774f6b2ca586c80c863e8728c21d59865348b7912ed9e8613b11a96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs",
+      "sha256": "09987306ee91645d07665f164aa849669f462a7508ee786b53f6aca20a90b8a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "sha256": "47127bcd7ee41d7ce9d8ecc3d38c3efda1c704bc29e16799dacb4dab3fb4d484"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "sha256": "e32bdc4005506ae24d8b79a83ae1c6e328a1a1966b3f8c80acb42dec6239c13f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs",
+      "sha256": "d17b1abc927736e61998dbf49b85a2a0ffd3b00c1e63b8a7915b8dea308f7f0c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPresenceFactsV1.cs",
+      "sha256": "939d1d103a1f006ed488df324c3fa001d0b841648488c00b72ac107237fed3ad"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAttackFactsV1.cs",
+      "sha256": "eb167cd9ff08968e05c71f6c438ed26e40fd9e81c309b500f8e82d1abbb9159d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs",
+      "sha256": "eaa51aa1154e248411d24df0dfcc0be32a1b5ebc6f2ffe462d5e406a88d52755"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedResponseFactsV1.cs",
+      "sha256": "dbb99998370067f962fdd44f390fa35fef89ba6e0388bdcb77c42d44adb936f6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "92c1ca44e9c024935e9f7a2cfad158faee92f3fa4c8412e077957d2090f80b8a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "sha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "sha256": "0ba90d2a4f3d13c8ed7730fece34791d1b605c8009ab866f7805b2cc95c303a5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SOURCE_API_CONTRACT.md",
+      "sha256": "1e11572d1c751588a234fe140e46e463ba5fd5e812b02be131ddaf706837a0ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/COMMON_PARAMETER_CONTRACT_PROPOSAL.md",
+      "sha256": "705a51ae8bbbbed78bb2b5691d890ef2ecd2768bc0575c93e5a02a1cccbd5873"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "49173f195641d98b7393d5fa095ae906aa375833295b1433075c6b376aff8258"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_EXAMPLE_RECIPES.json",
+      "sha256": "8a14cf93987c69f7fa0f0aa65035f48c8e25e124944e2c6d87abefbdb589a157"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PARAMETER_CONTRACT_INDEX.json",
+      "sha256": "a2e589b840dd80051385dfc2cefb04e0bb1b96a42fa0a46777f9243c849cb8b7"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/player-catalog/review.json",
+      "sha256": "05cea11ec93668ad291576ecf19b31b6627122a8debd4ffe1cc1ea8b62319d32"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/special-catalog/candidate03-source-inventory.json",
+      "sha256": "aa3f08a720ac8fac0157169ce69517e66901ebeb1ed834546e399bc9e591257c"
+    }
+  ]
+}

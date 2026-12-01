@@ -1,0 +1,30 @@
+--- engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs
++++ engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs
+@@ -212,21 +212,14 @@
+                 Require(completed,"Genuine first-fire continuation did not reach generated tactical seal tear.");
+             });
+             cases.Add("int05_special_catalog_genuine_opportunity_sanctuary_denial",()=> {
+-                string path=CatalogInput(directory,"2026-11-16-tac10-ferry-wraith-runtime/seal-checkpoint/development-seal.zip",
+-                    "6a69b36f95e4435705fb175030f7f16aebbfa76bb0752168af65f321d7ab2687","catalog-opportunity-input",
+-                    "genuine-seal/original-first-fire.ddsave");
++                string path=CatalogInput(directory,"2026-11-16-tac10-ferry-wraith-runtime/sanctuary-checkpoint/development-sanctuary.zip",
++                    "678c4622fa5b3aa3d566b3d3028be6b56bf3c30f2eca0a6f9f3fd4b7760ec656","catalog-opportunity-input","opportunity/verified-input.ddsave");
+                 var live=NewFerryExpedition();live.Restore(path);
+-                // Use the existing first-fire checkpoint before any ward admission. Cast through
+-                // the actual companion turn, then provoke before a regular Claw caches its save.
+-                EndCatalogTurn(live);GuardCatalogTurn(live);var castState=CastingSimulation(live).Capture();
+-                Require(castState.Encounter.CurrentActor==ConnectedExpeditionSession.Companion&&castState.Encounter.TurnOrdinal==2,
+-                    "Original first-fire source did not reach its actual caster turn.");
+-                Require(live.Submit(ExpeditionSeat.Player,new Command("catalog.ward.cast",ConnectedExpeditionSession.Companion,castState.Revision,
+-                    CommandKind.CastKnownSpell,ConnectedExpeditionSession.Hero,spellCast:new SpellCastRequest("sanctuary",SpellCastingProfile.FocusId,true)))
+-                    .Response==ExpeditionResponse.Committed,"Actual owned Sanctuary cast failed.");
+-                EndCatalogTurn(live);
++                // Preserve the actual ward; let the previous source prohibition expire at its next Start.
++                // No attack or save is fabricated during these genuine public turn boundaries.
++                for(int i=0;i<4;i++)EndCatalogTurn(live);
+                 GuardCatalogTurn(live);var s=CastingSimulation(live).Capture();
+-                Require(s.Encounter.CurrentActor==ConnectedExpeditionSession.Hero&&s.Encounter.TurnOrdinal==3,"Actual warded departure turn was not reached.");
++                Require(s.Encounter.CurrentActor==ConnectedExpeditionSession.Hero&&s.Encounter.TurnOrdinal==9,"Fresh opportunity source interval was not reached.");
+                 Require(live.Submit(ExpeditionSeat.Player,new Command("catalog.ward.depart",ConnectedExpeditionSession.Hero,s.Revision,
+                     CommandKind.TacticalStep,s.Encounter.CurrentTurnId,7,2)).Response==ExpeditionResponse.Committed,"Genuine warded departure failed.");
+                 s=CastingSimulation(live).Capture();var move=s.TacticalMoves.Single(x=>x.Pending);

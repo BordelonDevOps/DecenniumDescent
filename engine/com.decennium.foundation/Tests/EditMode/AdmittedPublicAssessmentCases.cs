@@ -63,6 +63,7 @@ namespace Decennium.Foundation.Tests
         {
             AddAdmittedOperatorCatalogCases(cases,directory);
             AddAdmittedPlayerCatalogCases(cases,directory);
+            AddAdmittedSpecialCatalogCases(cases,directory);
             AddAdmittedTacticalFactCases(cases,directory);
             AddAdmittedAttackFactCases(cases,directory);
             AddAdmittedMovementFactCases(cases,directory);

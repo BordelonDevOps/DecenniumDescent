@@ -1,0 +1,179 @@
+{
+  "module": "INT-05",
+  "scope": "Five tactical command kinds, eight description variants; partial catalog extension",
+  "baseCommit": "cef0c71ee4837d8e19e15b6d589d204fdd05be49",
+  "variants": [
+    "attack.ferry-claw",
+    "ferry.dash",
+    "presence.recovery-source",
+    "seal.tear-tactical",
+    "seal.tear-ordinary",
+    "sanctuary.forgo",
+    "sanctuary.retarget-regular",
+    "sanctuary.retarget-opportunity"
+  ],
+  "approvedOverallScope": {
+    "kinds": 80,
+    "variants": 145,
+    "axes": 204
+  },
+  "totalImplementedDescriptionVariants": 25,
+  "remainingDescriptionVariants": 120,
+  "candidate": "candidate05",
+  "compiledSources": 585,
+  "finalCases": {
+    "main": 1,
+    "focused": 5,
+    "total": 6
+  },
+  "package": "PASS",
+  "dllHashes": [
+    {
+      "name": "Decennium.Foundation.Core.dll",
+      "sha256": "244e477e8e9204e7be3aff484908e46f89582d139fccdc580d5a962ee5ea7a2f"
+    },
+    {
+      "name": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "55bd0efa820ded61806a222f156d889e54028740dfd3f558431edd49cc9a4922"
+    },
+    {
+      "name": "Decennium.Foundation.LabModel.dll",
+      "sha256": "090d07cf492a5d71ff6f342b06a044e5e8f2729dc75d7c8c033f18f76ce3b4f3"
+    },
+    {
+      "name": "Decennium.Foundation.Persistence.dll",
+      "sha256": "94351825e7038b79e51c2f3da87088e8c1bc310ed52a0a09110f97788f1517bc"
+    }
+  ],
+  "review": {
+    "path": "review.json",
+    "sha256": "cf2d733b3346f4e0d563c4b3b3a16667a647b5cbccb4b85d2565436d4d1d4f73",
+    "executedTests": false
+  },
+  "localSourceArchiveSha256": "bc844d12185376aef5bc4cc77df26e3b300a42ac5c9ff6a1399b29348bea0b6d",
+  "earlierCandidates": [
+    {
+      "candidate": "candidate01",
+      "reports": {
+        "build": "FAIL",
+        "focused": "FAIL"
+      },
+      "localArchiveSha256": "42444864d6bdce6293c75e550756c558756f9490615d7d884e29f852316e9055",
+      "reversePatch": "candidate01-from-final.patch",
+      "passesTransferred": false
+    },
+    {
+      "candidate": "candidate02",
+      "reports": {
+        "build": "FAIL"
+      },
+      "localArchiveSha256": "a8181e33f94b29133f5b83805c835b434c7c3cf770161c92b4b8db5772beaba1",
+      "reversePatch": "candidate02-from-final.patch",
+      "passesTransferred": false
+    },
+    {
+      "candidate": "candidate03",
+      "reports": {
+        "build": "PASS"
+      },
+      "localArchiveSha256": "61e69f76fe447a80e6bd89b7485e17fbf2b4b583bd25e52cc952288fc9aa9608",
+      "reversePatch": "candidate03-from-final.patch",
+      "passesTransferred": false
+    },
+    {
+      "candidate": "candidate04",
+      "reports": {
+        "build": "PASS",
+        "focused-claw": "PASS",
+        "focused-other": "FAIL"
+      },
+      "localArchiveSha256": "92fdbb153ba33c06d77f8e0197a1f8e41a76874be9dcef9154de0530945b9a6b",
+      "reversePatch": "candidate04-from-final.patch",
+      "passesTransferred": false
+    }
+  ],
+  "originalInputs": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/melee-assessment/public-ferry-before-claw.ddsave",
+      "member": null,
+      "sha256": "5a1eab68c3d484823a333012f58c29c3c42e9fbd59f40c16118a80abf6ae1f54"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/public-dash-checkpoint/public-dash.zip",
+      "member": "focused-build/saves/dash-companion-before.ddsave",
+      "sha256": "f8f57a6fe47314d2d9384b7bab20c4f4396133855fb50d0bad9ad5757770baf5"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/presence-facts/before-recovery-presence.ddsave",
+      "member": null,
+      "sha256": "121d57bedcceb073be80a14c388018aaa8e8a91fe150f6d12afb866005c82615"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/boundary-facts/seal-before.ddsave",
+      "member": null,
+      "sha256": "54fc97d2e7ee3ceea76a2737392594870fd2cdb345d2e7327735eacd167509fa"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/sanctuary-checkpoint/development-sanctuary.zip",
+      "member": "regular/pending-source-claw.ddsave",
+      "sha256": "328f6bfade08e10bea863ed78a1ef59e9c407439e361ae8e81329b0eba518042"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/seal-checkpoint/development-seal.zip",
+      "member": "genuine-seal/original-first-fire.ddsave",
+      "sha256": "6a69b36f95e4435705fb175030f7f16aebbfa76bb0752168af65f321d7ab2687"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-16-tac10-ferry-wraith-runtime/seal-checkpoint/development-seal.zip",
+      "member": "genuine-seal/original-first-fire.ddsave",
+      "sha256": "6a69b36f95e4435705fb175030f7f16aebbfa76bb0752168af65f321d7ab2687"
+    }
+  ],
+  "newCheckpoints": [
+    {
+      "path": "saves/catalog-opportunity-sanctuary-before.ddsave",
+      "sha256": "43a69f7fe28b8f0d04331e6144c0ca2b02eaf800ecc07aab79071083a9bd1681"
+    },
+    {
+      "path": "saves/catalog-tactical-seal-before.ddsave",
+      "sha256": "dbcbccca60d03d580ec11018b26027a982306d68f7de1cbbda6b20dd7ed6b142"
+    }
+  ],
+  "diagnosticBindings": {
+    "acceptedVocabulary": "../PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+    "indices": [
+      122,
+      213,
+      166,
+      406
+    ],
+    "physicalTacticalRow": 128,
+    "newOperationPairs": [
+      "ClubAttackPolicy260/TargetOutOfReach/AttackCreatureFeature",
+      "SharedSanctuary91/SanctuaryChoicePending/EndRegularTurn",
+      "SharedSanctuary91/SanctuaryChoicePending/SelectCombatStance",
+      "SharedSanctuary91/SanctuaryChoicePending/TacticalStep",
+      "SharedSanctuary91/SanctuaryChoicePending/AttackCreatureFeature",
+      "SharedWorldCombatPolicy415/ActionAlreadySpent/EncounterDash",
+      "SharedFerrySeal34/ExposedSealAlreadyTorn/TearExposedSeal",
+      "SharedSanctuary100/SanctuaryRetargetOutsideOriginalSource/RespondSanctuary"
+    ],
+    "newSourceDecision": false
+  },
+  "retainedReviewInputs": {
+    "engine/artifacts/admitted-command-surface/player-catalog/review.json": "../player-catalog/review.json",
+    "engine/artifacts/admitted-command-surface/special-catalog/candidate05-source-inventory.json": "source-inventory.json",
+    "engine/artifacts/admitted-command-surface/special-catalog/review-candidate03.json": "review-candidate03.json",
+    "engine/artifacts/admitted-command-surface/special-catalog/review-candidate04.json": "review-candidate04.json"
+  },
+  "nativeGameplayChanged": false,
+  "supportedSaveFormatChanged": false,
+  "limits": [
+    "Descriptions remain partial: 120 variants, defender catalogs, remaining domains/choices/discovery, results/console and native closure remain open.",
+    "Focused genuine continuations are not the five complete final module paths or complete 24-factory qualification.",
+    "Final frozen regression, noninterference/transitive-purity qualification and actual GPT module acceptance remain open."
+  ],
+  "unity": "NOT RUN",
+  "production": "NOT PROMOTED",
+  "moduleAcceptance": "OPEN"
+}

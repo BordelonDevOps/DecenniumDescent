@@ -64,11 +64,40 @@ namespace Decennium.Foundation.Laboratory
                 if(Bound(184,"ActorCannotAct")&&(c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.TacticalStep)) {
                     if(own)code=ExpeditionConstraintCodeV1.ActorUnavailable;return true;
                 }
-                if(Bound(260,"TargetOutOfReach")&&c.Kind==CommandKind.AttackClub) {
+                if(Bound(260,"TargetOutOfReach")&&(c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackCreatureFeature)) {
                     if(own&&PublicPosition(c.Target))code=ExpeditionConstraintCodeV1.RangeConstraint;return true;
                 }
             }
+            // Existing accepted PENDING.SanctuaryChoicePending / OWN_PENDING binding.
+            // Restrict this projection to the selected tactical callers exercised here.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs"
+                &&Bound(91,"SanctuaryChoicePending")&&(c.Kind==CommandKind.EndRegularTurn
+                    ||c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.AttackCreatureFeature)) {
+                var pending=TestOnlySharedWorldPolicy.PendingSanctuary(s);
+                if(own&&pending!=null&&pending.ActorId==c.Actor)code=ExpeditionConstraintCodeV1.ChoicePending;
+                return true;
+            }
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs"
+                &&Bound(100,"SanctuaryRetargetOutsideOriginalSource")&&c.Kind==CommandKind.RespondSanctuary) {
+                var pending=TestOnlySharedWorldPolicy.PendingSanctuary(s);
+                if(own&&pending!=null&&pending.ActorId==c.Actor&&pending.Id==c.Target
+                    &&pending.Source==SanctuaryAttackSource.Opportunity&&c.SanctuaryResponse?.Kind==SanctuaryResponseKind.Retarget)
+                    code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+                return true;
+            }
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedFerrySeal.cs"
+                &&Bound(34,"ExposedSealAlreadyTorn")&&c.Kind==CommandKind.TearExposedSeal) {
+                // Direct physical observation permits Torn, not creature association or its timer.
+                if(own&&c.Target==FerryWraithProfile.Seal&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(s,c.Actor))
+                    code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
+                return true;
+            }
             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs") {
+                if(Bound(415,"ActionAlreadySpent")&&c.Kind==CommandKind.EncounterDash) {
+                    if(turn&&s.WorldSchedule!=null&&s.WorldIntervals.Count(x=>x.ActorId==c.Actor)==1)
+                        code=ExpeditionConstraintCodeV1.AllowanceUnavailable;
+                    return true;
+                }
                 if(Bound(389,"StanceRequired")&&c.Kind==CommandKind.EndRegularTurn) {
                     if(turn)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
                 }

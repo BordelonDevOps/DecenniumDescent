@@ -12,9 +12,12 @@ namespace Decennium.Foundation.Tests
         {
             var sim=CastingSimulation(session);var s=sim.Capture();var before=Bytes(sim);
             var read=session.DescribeCommandsV1(seat,actor,s.Revision);
-            Require(read.Operations.Count==15&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==15,
+            int count=15+(seat==ExpeditionSeat.FerryOpponent&&s.FerryWraith!=null?4:0)
+                +(seat==ExpeditionSeat.RecoveryOpponent&&s.PostRecoveryEncounter!=null?1+(s.ConnectedClericCasting?3:0):0)
+                +(seat==ExpeditionSeat.Player?(s.ConnectedClericCasting?3:0)+(s.FerryWraith!=null?3:0):0);
+            Require(read.Operations.Count==count&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==count,
                 "Combat catalog lost registered variants: "+seat+"/"+read.Disposition);
-            Require(read.Disposition==(seat==ExpeditionSeat.FirstOpponent?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable),
+            Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable),
                 "Missing selected family became unsupported or falsely complete.");
             Require(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).SequenceEqual(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).OrderBy(x=>x)),
                 "Native kind/variant order changed.");
