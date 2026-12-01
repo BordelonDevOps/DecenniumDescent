@@ -1,0 +1,1922 @@
+{
+  "schemaVersion": 1,
+  "review": "charter-facts-review-01",
+  "reviewer": "/root/audit_management",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewedAtUtc": "2026-12-01T02:39:25.009480+00:00",
+  "baseline": "c27ed4c68fa6d6cfa576c231855234a3f57f94ff",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "definitionIds": 59,
+    "uniquePublicKeys": 55,
+    "orderedReferences": 63,
+    "staticOnly": true,
+    "runtimeOrTestEdits": false,
+    "reviewerExecutedTests": false,
+    "reviewerExecutedGameplay": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [
+    {
+      "id": "CHARTER-SUPPLY-PERMISSION-01",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "initial": "Fresh/pending supply applicability preceded current inventory rights.",
+      "correction": "Necessary selected-root current rights gate before applicability; exact per-bucket rights remain; no-inventory fresh/pending/completed assertions."
+    },
+    {
+      "id": "CHARTER-REQUIRED-LINK-01",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "initial": "Authenticated missing mandatory predecessor/report/attempt could become Withheld or NotApplicable, including Observe dynamic target.",
+      "correction": "Separated current null-record permission from mandatory-link checks; added required report/close/attempt faults and exact-receipt-only Observe fallback; current outcome retains fault semantics."
+    },
+    {
+      "id": "CHARTER-TEST-PROPERTY-01",
+      "status": "RESOLVED_AFTER_COMPILE_FAILURE",
+      "initial": "Test referenced nonexistent Instance.Ordinal.",
+      "correction": "Only test property references changed to PublicOrdinal. Candidate01 compile exit1/zero tests retained; runtime bytes unchanged."
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "MW-F072",
+      "key": "plan.id",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:228-281: NextCharterPlanRecord.Id",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        102
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F073",
+      "key": "plan.started_at",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:228-281: NextCharterPlanRecord.StartedAt",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        103
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F074",
+      "key": "plan.status.current",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.NextCharterPlanStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "CurrentObservation",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:228-281: NextCharterPlanRecord.Status",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        104
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F075",
+      "key": "plan.status.after_attempt",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.NextCharterPlanStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "AttemptInterval",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:228-281: actual post record.Status",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        106
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F076",
+      "key": "plan.remaining.current",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "CurrentObservation",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:228-281: NextCharterPlanRecord.Work.Remaining",
+      "causalJoin": "record.StartRevision -> exact receipt.Revision, native kind/actor/target binding verified through CommandHistory internally; A confirms receipt principal/id/fingerprint. UpdatedRevision is a separate current/terminal mutation, never the start.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        105
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F077",
+      "key": "plan.remaining.after_attempt",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeDuration",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "AttemptInterval",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:228-281: actual post record.Work.Remaining",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        106
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F078",
+      "key": "plan.report.at",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:167-225 Report.At",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        129
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F079",
+      "key": "plan.report.revision",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:167-225 Report.Revision",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        130
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F080",
+      "key": "plan.report.walkable",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:167-225 Report.Walkable",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        131
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F081",
+      "key": "plan.report.scout_capable",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:167-225 Report.ScoutCapable",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        132
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F082",
+      "key": "plan.report.scout_at_stage",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:167-225 Report.ScoutAtStage",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        133
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F083",
+      "key": "plan.report.hazard_safety_established",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:167-225 Report.HazardSafetyEstablished",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        134
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F084",
+      "key": "plan.report.departure_permitted",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:167-225 Report.DeparturePermitted",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        135
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F085",
+      "key": "plan.report.pressure.knowledge",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.RepresentationKnowledge",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanObservation.Pressure nullable: explicit Unrepresented on null, not0/false",
+      "causalJoin": "START_REV plus Report.Revision",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        136
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F086",
+      "key": "plan.report.strain.knowledge",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.RepresentationKnowledge",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanObservation.Strain nullable: explicit Unrepresented on null, not0/false",
+      "causalJoin": "START_REV plus Report.Revision",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        137
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F087",
+      "key": "plan.report.rest_debt.knowledge",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.RepresentationKnowledge",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanObservation.RestDebt nullable: explicit Unrepresented on null, not0/false",
+      "causalJoin": "START_REV plus Report.Revision",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        138
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F088",
+      "key": "plan.report.supply.root_id",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN + I_VIEW",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterSupplyObservation129-143 RootId",
+      "causalJoin": "START_REV plus Report.Revision; supply RootId and all included Lots explicitly bound",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        121
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F089",
+      "key": "plan.report.supply.ready_available",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Quantity",
+      "typeRef": "Q.PlanSupply",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN + I_VIEW",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterSupplyObservation129-143 ReadyAvailable",
+      "causalJoin": "START_REV plus Report.Revision; supply RootId and all included Lots explicitly bound",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        122
+      ],
+      "quantityBinding": {
+        "typeRef": "Q.PlanSupply",
+        "valuePath": "NextCharterSupplyObservation.ReadyAvailable",
+        "branches": [
+          {
+            "when": "exact Report supply RootId == Terms.RationRoot and VesselId == empty; Matches(terms) supply[0]",
+            "unit": "TEST_ONLY.ration-pound"
+          },
+          {
+            "when": "exact RootId == Terms.WaterRoot and VesselId == Terms.WaterVessel; Matches(terms) supply[1]",
+            "unit": "prototype.potable-water.pint"
+          },
+          {
+            "when": "exact RootId == Terms.ReserveWaterRoot and VesselId == Terms.ReserveWaterVessel; Matches(terms) supply[2]",
+            "unit": "prototype.potable-water.pint"
+          }
+        ],
+        "source": "NextCharterPlanRecords.cs:139-141,219-225; SharedNextCharterPlan.cs:339-383",
+        "scope": "Existing aggregate predicate requires every contributing lot currently authorized; do not filter contributors and mislabel partial sum as the retained total. Unit selection is fixed by exact bound supply role, including a legitimate zero aggregate."
+      }
+    },
+    {
+      "id": "MW-F090",
+      "key": "plan.report.occupied",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:172-174 Report.Occupied",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        139
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F091",
+      "key": "plan.report.path_reserved",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:172-174 Report.PathReserved",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        140
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F092",
+      "key": "plan.report.tactical_transition",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:172-174 Report.TacticalTransition",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        141
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F093",
+      "key": "plan.report.approach_access.state",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.NullableBooleanState",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:175-181 Report.ApproachAccess nullable -> fixed True/False/Unrepresented representation Code",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        142
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F094",
+      "key": "plan.report.can_carry.state",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.NullableBooleanState",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:175-181 Report.CanCarry nullable -> fixed True/False/Unrepresented representation Code",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        143
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F095",
+      "key": "plan.report.burdened.state",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.NullableBooleanState",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:175-181 Report.Burdened nullable -> fixed True/False/Unrepresented representation Code",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        144
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F096",
+      "key": "plan.report.actual_pounds",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Quantity",
+      "typeRef": "Q.BurdenPounds.OPEN",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:178-179 Report.ActualPounds",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        145
+      ],
+      "quantityBinding": {
+        "typeRef": "Q.BurdenPounds.OPEN",
+        "valuePath": "NextCharterPlanObservation.ActualPounds.Value",
+        "availabilityBranch": "After P_PLAN, HasValue -> retained native numeric amount; null -> existing NotRetained/Unrepresented knowledge pair. Neither branch may reconstruct current or historical carrying.",
+        "source": "NextCharterPlanRecords.cs:178,208; SharedNextCharterPlan.cs:330-346; PlaytestCarrying.cs:120-139",
+        "decisionRef": "OPEN-MW-QUANTITY-01",
+        "caveat": "Pounds may include existing native operational fallback from printed Load. This record does not retain PoundsDocumented, and this field must not assert a fresh measurement or documented mass."
+      }
+    },
+    {
+      "id": "MW-F097",
+      "key": "plan.report.actual_pounds.knowledge",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.RepresentationKnowledge",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanObservation.ActualPounds.HasValue -> Known/Unrepresented",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        151
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F098",
+      "key": "plan.report.actual_load",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Quantity",
+      "typeRef": "Q.PrintedLoad.OPEN",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs:178-179 Report.ActualLoad",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        148
+      ],
+      "quantityBinding": {
+        "typeRef": "Q.PrintedLoad.OPEN",
+        "valuePath": "NextCharterPlanObservation.ActualLoad.Value",
+        "availabilityBranch": "After P_PLAN, HasValue -> retained native numeric amount; null -> existing NotRetained/Unrepresented knowledge pair. No null value element or invented zero.",
+        "source": "NextCharterPlanRecords.cs:179,209; SharedNextCharterPlan.cs:330-346; PlaytestCarrying.cs:120-139",
+        "decisionRef": "OPEN-MW-QUANTITY-02"
+      }
+    },
+    {
+      "id": "MW-F099",
+      "key": "plan.report.actual_load.knowledge",
+      "result": "MATCH",
+      "operations": [
+        "StartNextCharterPlan"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.RepresentationKnowledge",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_PLAN",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanObservation.ActualLoad.HasValue -> Known/Unrepresented",
+      "causalJoin": "START_REV plus record.Report.Revision -> actual completion receipt; same Report remains frozen",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        152
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F100",
+      "key": "agreement.charter_id",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:142-189 Terms.CharterId",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        166
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F101",
+      "key": "agreement.accepted_at",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:142-189 AcceptedAt",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        167
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F102",
+      "key": "agreement.plan_id",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:142-189 PlanId",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        168
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F103",
+      "key": "agreement.plan_report_revision",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:142-189 PlanReportRevision",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        169
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F104",
+      "key": "agreement.prior_close_revision",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:142-189 PriorCloseRevision",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        170
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F105",
+      "key": "agreement.observed_at",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:142-189 Observation.At",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        171
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F106",
+      "key": "agreement.observed_scout_ready",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:142-189 Observation.ScoutAtStage",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        172
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F107",
+      "key": "agreement.status.current",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.NextCharterAgreementStatus",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "CurrentObservation",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs:182 StatusAt(current RuleClock)",
+      "causalJoin": "NextCharterAgreement.CommandId + AcceptedRevision -> exact acceptance receipt; PlanId/PlanReportRevision/PriorCloseRevision distinct. Observation.Revision=AcceptedRevision-1 is observed precommit, not another resolving receipt.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        173
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F108",
+      "key": "agreement.departure.executed",
+      "result": "MATCH",
+      "operations": [
+        "AcceptNextCharter"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "AttemptInterval",
+      "predicate": "P_AGREEMENT",
+      "nativeSource": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement199-200 only agreement assignment, no departure; actual immediate pre/post world traversal unchanged",
+      "causalJoin": "Actual internal carrier binds the one real attempted command/principal and committed receipt after rollback boundary; before/after values come from this execution only. Duplicate/rejection do not create deltas.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        163
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F109",
+      "key": "charter.id",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt",
+        "ObserveCharterApproach"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptRecords.cs:161-245 Id",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        193
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F110",
+      "key": "charter.charter_id",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt",
+        "ObserveCharterApproach"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptRecords.cs:161-245 CharterId",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        194
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F111",
+      "key": "charter.agreement_revision",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt",
+        "ObserveCharterApproach"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptRecords.cs:161-245 AgreementRevision",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        195
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F112",
+      "key": "charter.outcome.current",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt",
+        "ObserveCharterApproach"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.CharterAttemptOutcome",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "CurrentObservation",
+      "predicate": "W_BASE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptRecord.Outcome",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        66
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F113",
+      "key": "charter.event.kind",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.CharterAttemptEventKind",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 Kind",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        203
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F114",
+      "key": "charter.event.command_id",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 CommandId",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        204
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F115",
+      "key": "charter.event.revision",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 Revision",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        205
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F116",
+      "key": "charter.event.at",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 At",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        205
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F117",
+      "key": "charter.admission.strain",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int32",
+      "integerWidth": 32,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER + OWN_LIFE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptReadiness103 Admission.Strain",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        196
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F118",
+      "key": "charter.admission.rest_debt",
+      "result": "MATCH",
+      "operations": [
+        "StartCharterAttempt"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "OriginalCommit",
+      "predicate": "P_CHARTER + OWN_LIFE",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptReadiness104 Admission.RestDebtOwed",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        197
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F119",
+      "key": "charter.event.kind",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.CharterAttemptEventKind",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 Kind",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        203
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F120",
+      "key": "charter.event.command_id",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 CommandId",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        204
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F121",
+      "key": "charter.event.revision",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int64",
+      "integerWidth": 64,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 Revision",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        205
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F122",
+      "key": "charter.event.at",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Time",
+      "typeRef": "TimeInstant",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptEvent117-135 At",
+      "causalJoin": "Events each carry CommandId+Revision+At; Admitted identifies original StartCharterAttempt. Observed identifies ObserveCharterApproach. Continued and Observed can share receipt: retain array order; no event renumbering or inferred movement.",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        205
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F123",
+      "key": "charter.observation.method",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Code",
+      "typeRef": "Code.CharterApproachMethod",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 MethodId",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        214
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F124",
+      "key": "charter.observation.x",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int32",
+      "integerWidth": 32,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 X",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        215
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F125",
+      "key": "charter.observation.y",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Integer",
+      "typeRef": "Int32",
+      "integerWidth": 32,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 Y",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        216
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F126",
+      "key": "charter.observation.stage_walkable",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 StageSurfaceWalkable",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        217
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F127",
+      "key": "charter.observation.approach_walkable",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 ApproachSurfaceWalkable",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        218
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F128",
+      "key": "charter.observation.permission_version",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Identity",
+      "typeRef": "Identity",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 PermissionVersionId",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        219
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F129",
+      "key": "charter.observation.hidden_established",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 HiddenConditionsEstablished",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        220
+      ],
+      "quantityBinding": null
+    },
+    {
+      "id": "MW-F130",
+      "key": "charter.observation.future_passage_established",
+      "result": "MATCH",
+      "operations": [
+        "ObserveCharterApproach"
+      ],
+      "kind": "Boolean",
+      "typeRef": "Boolean",
+      "integerWidth": null,
+      "cardinality": "Scalar",
+      "temporal": "ResolvingCommit",
+      "predicate": "P_CHARTER",
+      "nativeSource": "engine/com.decennium.foundation/Runtime/Core/CharterApproachObservation137-158 FuturePassageEstablished",
+      "causalJoin": "CHARTER: specifically record.Observed.CommandId/Revision; observation belongs to that actual event",
+      "runtimeSource": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "runtimeLines": [
+        221
+      ],
+      "quantityBinding": null
+    }
+  ],
+  "crossCuttingChecks": [
+    {
+      "id": "CH01",
+      "topic": "Owning read/purity",
+      "source": "ConnectedTacticalFactsV1:1655-1687; SharedCharterFactAccessV1:8-46",
+      "result": "MATCH",
+      "conclusion": "Existing gate, TryReadCurrentV1 and condition scope retained. New helpers have no Reserve/Resolve/AdvanceTo/validation/replay or snapshot writes."
+    },
+    {
+      "id": "CH02",
+      "topic": "Null-plan replay exclusion",
+      "source": "SharedCharterFactAccessV1:12-22; SharedNextCharterPlan:99-130",
+      "result": "MATCH",
+      "conclusion": "Null-job permission stops at profile flags/terms. BasisFailure receives only actual non-null retained plan, whose PassageRevision short-circuits FindPlanningPassage. No fake plan/current report reconstruction."
+    },
+    {
+      "id": "CH03",
+      "topic": "Current authority versus historical readiness",
+      "source": "SharedCharterFactAccessV1:25-45",
+      "result": "MATCH",
+      "conclusion": "Uses current assent/records/resource/provenance gate and retained identity chain. Does not rerun current departure, expiry, fatigue, pressure/camp/travel or physical readiness; expiry does not erase access."
+    },
+    {
+      "id": "CH04",
+      "topic": "Mandatory records after permission",
+      "source": "ConnectedCharterFactsV1:24-30,66-100,108-115,157-186",
+      "result": "MATCH",
+      "conclusion": "Missing authenticated plan/report/close/agreement/attempt is ProjectionUnavailable; pending absence legitimate. Dynamic Observe target fallback requires exact own receipt. Independent current outcome still faults when committed mandatory attempt missing."
+    },
+    {
+      "id": "CH05",
+      "topic": "Exact plan source/cause",
+      "source": "ConnectedCharterFactsV1:87-115",
+      "result": "MATCH",
+      "conclusion": "Own StartRevision/canonical ID, exact stored passage receipt kind/witness/direction and selected close/terms. Report.Revision is actual completion cause, potentially operator-owned; not latest update, passage or original receipt."
+    },
+    {
+      "id": "CH06",
+      "topic": "Independent supply permissions",
+      "source": "ConnectedCharterFactsV1:78-80,116-124",
+      "result": "MATCH",
+      "conclusion": "Current necessary selected-root rights precede applicability. Each stored aggregate requires all included lots authorized. Emit independent permitted buckets in native order, public ordinals after filtering; single fixed Withheld per key if none, no placeholders for hidden roots."
+    },
+    {
+      "id": "CH07",
+      "topic": "Supply root and units",
+      "source": "ConnectedCharterFactsV1:33-43; NextCharterPlanRecords:129-163,219-225",
+      "result": "MATCH",
+      "conclusion": "Root must already appear in Lots, so Append(root)/Distinct is redundant. Current ProjectItems retains authorized zero quantities. Selected ration/water roots and descendants match existing unit bindings; no arbitrary descendant or partial aggregate."
+    },
+    {
+      "id": "CH08",
+      "topic": "Nullable report representations",
+      "source": "ConnectedCharterFactsV1:136-152; REPRESENTATION_DECISIONS_07:item4",
+      "result": "MATCH",
+      "conclusion": "ActualPounds/ActualLoad use MassPounds/PrintedLoad dimensions; null is NotRetained with Unrepresented knowledge. Nullable bool emits True/False/Unrepresented. Pressure/strain/debt expose knowledge only. No conversions/documented-mass claim."
+    },
+    {
+      "id": "CH09",
+      "topic": "Acceptance temporal identity",
+      "source": "ConnectedCharterFactsV1:157-176; NextCharterAgreementRecords:148-185",
+      "result": "MATCH",
+      "conclusion": "Own CommandId/AcceptedRevision; observation revision is precommit, not separate cause. observed_scout_ready uses ScoutAtStage. StatusAt(current clock) pure, including Expired/Withdrawn."
+    },
+    {
+      "id": "CH10",
+      "topic": "Original versus observed charter cause",
+      "source": "ConnectedCharterFactsV1:178-224",
+      "result": "MATCH",
+      "conclusion": "Admitted own receipt authenticates original identity; queried Admitted or Observed exact ID/revision. Observation fields bind specifically to Observed; original identity keeps Admitted cause. Foreign origin withheld; missing required origin technical fault."
+    },
+    {
+      "id": "CH11",
+      "topic": "Repeated operation-scoped events",
+      "source": "ConnectedCharterFactMetadataV1:73-85; SharedCharterAttempt:275-303",
+      "result": "MATCH",
+      "conclusion": "59 IDs/55 public keys/63 refs. Four reused event keys retain Start OriginalCommit versus Observe ResolvingCommit, including unavailable fallback. Exact receipt filter preserves Continued then Observed native order; typed public ordinals have no gaps."
+    },
+    {
+      "id": "CH12",
+      "topic": "Independent life/outcome rights",
+      "source": "ConnectedCharterFactsV1:61,66-73,192-197",
+      "result": "MATCH",
+      "conclusion": "Actual own Player Hero control/presence supplies admission life subject rights; no operator/foreign shortcut. Current outcome follows independent ProjectWork, remains available when record authority revoked, has no historical cause."
+    },
+    {
+      "id": "CH13",
+      "topic": "No tactical descriptor fallthrough",
+      "source": "ConnectedTacticalFactsV1:1669; AdmittedCharterFactCases:19-21",
+      "result": "MATCH",
+      "conclusion": "Explicit charter empty obligation branch prevents Dash fallback; actual future descriptor backlog is not waived."
+    },
+    {
+      "id": "CH14",
+      "topic": "Genuine test routes",
+      "source": "AdmittedCharterFactCases:105-154",
+      "result": "MATCH",
+      "conclusion": "90-command existing QualityWalkthrough paired replay with seven restore checkpoints, historical reads, exact retry/stale checks. Separate real Drop/Pickup interruption produces Continued+Observed; real return/clock advance checks expiry retention. Seven checkpoints are not seven complete paths."
+    },
+    {
+      "id": "CH15",
+      "topic": "Privacy/integrity tests classified",
+      "source": "AdmittedCharterFactCases:31-38,155-183",
+      "result": "MATCH",
+      "conclusion": "Fresh/pending/completed inventory denial; records revocation with current outcome preserved; missing plan/attempt; filtered root ordinals; foreign principal and seat-disable checks. Policy reflection and corrupted copies explicitly isolated, not saved gameplay states."
+    },
+    {
+      "id": "CH16",
+      "topic": "Independent expected values",
+      "source": "AdmittedCharterFactCases:55-101",
+      "result": "MATCH",
+      "conclusion": "Asserts no hazard/departure authority, fixed ration/water units, report revision67/prior close53, admission strain0/debtfalse, direct surface coordinates3,3/method, and source-native report values. Dimensions and cause principals independently checked."
+    }
+  ],
+  "variants": [
+    {
+      "kind": "StartNextCharterPlan",
+      "orderedDefinitionIds": [
+        "MW-F072",
+        "MW-F073",
+        "MW-F074",
+        "MW-F075",
+        "MW-F076",
+        "MW-F077",
+        "MW-F078",
+        "MW-F079",
+        "MW-F080",
+        "MW-F081",
+        "MW-F082",
+        "MW-F083",
+        "MW-F084",
+        "MW-F085",
+        "MW-F086",
+        "MW-F087",
+        "MW-F088",
+        "MW-F089",
+        "MW-F090",
+        "MW-F091",
+        "MW-F092",
+        "MW-F093",
+        "MW-F094",
+        "MW-F095",
+        "MW-F096",
+        "MW-F097",
+        "MW-F098",
+        "MW-F099"
+      ],
+      "orderedKeys": [
+        "plan.id",
+        "plan.started_at",
+        "plan.status.current",
+        "plan.status.after_attempt",
+        "plan.remaining.current",
+        "plan.remaining.after_attempt",
+        "plan.report.at",
+        "plan.report.revision",
+        "plan.report.walkable",
+        "plan.report.scout_capable",
+        "plan.report.scout_at_stage",
+        "plan.report.hazard_safety_established",
+        "plan.report.departure_permitted",
+        "plan.report.pressure.knowledge",
+        "plan.report.strain.knowledge",
+        "plan.report.rest_debt.knowledge",
+        "plan.report.supply.root_id",
+        "plan.report.supply.ready_available",
+        "plan.report.occupied",
+        "plan.report.path_reserved",
+        "plan.report.tactical_transition",
+        "plan.report.approach_access.state",
+        "plan.report.can_carry.state",
+        "plan.report.burdened.state",
+        "plan.report.actual_pounds",
+        "plan.report.actual_pounds.knowledge",
+        "plan.report.actual_load",
+        "plan.report.actual_load.knowledge"
+      ]
+    },
+    {
+      "kind": "AcceptNextCharter",
+      "orderedDefinitionIds": [
+        "MW-F100",
+        "MW-F101",
+        "MW-F102",
+        "MW-F103",
+        "MW-F104",
+        "MW-F105",
+        "MW-F106",
+        "MW-F107",
+        "MW-F108"
+      ],
+      "orderedKeys": [
+        "agreement.charter_id",
+        "agreement.accepted_at",
+        "agreement.plan_id",
+        "agreement.plan_report_revision",
+        "agreement.prior_close_revision",
+        "agreement.observed_at",
+        "agreement.observed_scout_ready",
+        "agreement.status.current",
+        "agreement.departure.executed"
+      ]
+    },
+    {
+      "kind": "StartCharterAttempt",
+      "orderedDefinitionIds": [
+        "MW-F109",
+        "MW-F110",
+        "MW-F111",
+        "MW-F112",
+        "MW-F113",
+        "MW-F114",
+        "MW-F115",
+        "MW-F116",
+        "MW-F117",
+        "MW-F118"
+      ],
+      "orderedKeys": [
+        "charter.id",
+        "charter.charter_id",
+        "charter.agreement_revision",
+        "charter.outcome.current",
+        "charter.event.kind",
+        "charter.event.command_id",
+        "charter.event.revision",
+        "charter.event.at",
+        "charter.admission.strain",
+        "charter.admission.rest_debt"
+      ]
+    },
+    {
+      "kind": "ObserveCharterApproach",
+      "orderedDefinitionIds": [
+        "MW-F109",
+        "MW-F110",
+        "MW-F111",
+        "MW-F112",
+        "MW-F119",
+        "MW-F120",
+        "MW-F121",
+        "MW-F122",
+        "MW-F123",
+        "MW-F124",
+        "MW-F125",
+        "MW-F126",
+        "MW-F127",
+        "MW-F128",
+        "MW-F129",
+        "MW-F130"
+      ],
+      "orderedKeys": [
+        "charter.id",
+        "charter.charter_id",
+        "charter.agreement_revision",
+        "charter.outcome.current",
+        "charter.event.kind",
+        "charter.event.command_id",
+        "charter.event.revision",
+        "charter.event.at",
+        "charter.observation.method",
+        "charter.observation.x",
+        "charter.observation.y",
+        "charter.observation.stage_walkable",
+        "charter.observation.approach_walkable",
+        "charter.observation.permission_version",
+        "charter.observation.hidden_established",
+        "charter.observation.future_passage_established"
+      ]
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "fa478a836242fb7e33a13013432acde9d5373e8eab1ef382f9a3a20198a2363c",
+      "bytes": 13132
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "sha256": "c06a727739e58786d1630bf330bd13110bdf19e50a3c43ba296194dcfef70e09",
+      "bytes": 20704
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterFactAccessV1.cs",
+      "sha256": "5fa0b948cf94dd847dd3c6c9110e676cbf75d0fc0682c385491825514a9a2512",
+      "bytes": 3088
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "06cab41507bac5f7287b1faae269260d86eec834397c336b9f85dd1da62257e9",
+      "bytes": 126933
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "3dfda4ba37e780faa1da4c6cec25bd4001e08daec9785726813a5f15996eba5c",
+      "bytes": 34947
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCharterFactCases.cs",
+      "sha256": "330ca42cd8147d13b9592733468a9c5adec4e4b7e9f0a5c0acb925be4dafae6a",
+      "bytes": 19972
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "17ffa58101756b9f6bff7ff3132e72016227e961fe44eb872ccc86bac6d265d2",
+      "bytes": 131098
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs.meta",
+      "sha256": "b72fe0ebd808d0ec1c42faab33eed8e10d7d74eb4a5e647b2b42fb2584042f54",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs.meta",
+      "sha256": "bc95f42f0abdc0361a0c26f96038b12dd0962b0cd7226760e885fae02c7bf642",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterFactAccessV1.cs.meta",
+      "sha256": "913005129755a30f4510e99920a44b8a4352d46d45aacee01c324eb3960bc0a7",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCharterFactCases.cs.meta",
+      "sha256": "9dd86e080b0ef729a3e1b486a4aaf634a80f189cffbc1e3a5babef78ec8fb582",
+      "bytes": 62
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39",
+      "bytes": 16268
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+      "sha256": "aa98999fbf42bc56b0673f31bc422ff480911c2cc0769dc22d5768a8d58e0f4d",
+      "bytes": 13296
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",
+      "sha256": "aade834a488032d4d88aec4d460ba98b21206b2ad0054eb1a1bb0b53c505ceba",
+      "bytes": 30631
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",
+      "sha256": "111403686d479e4911ec729f08f4e5065313f762a9b2e4cea25e949695a3e7ef",
+      "bytes": 17924
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sha256": "b2058563fd089b95281732a38736c542ad566029737eab09c817624982039de2",
+      "bytes": 33235
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs",
+      "sha256": "447e59130260f2b224b8db02290266315df39540ea9f84a1c6717b4ccee7da57",
+      "bytes": 21112
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs",
+      "sha256": "74d5e27dad0cf42e6a7e41a9bd68e2b006849c90663abe80830531c3268da817",
+      "bytes": 13973
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CharterAttemptRecords.cs",
+      "sha256": "7c30560577106b3e20fbb5f9c2a177e4c4b9ff9717bd2e8a86afeb22bb782f34",
+      "bytes": 18396
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeReadInspectionV1.cs",
+      "sha256": "6b7893ea7035497bb980c730ca237a6c61362946971e960b0e426096db812058",
+      "bytes": 1717
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "sha256": "afd79597401c6cf5f9ce64fc2a66815b40a8a3efc0bf23a7d4b30b7fb1442baa",
+      "bytes": 66028
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5",
+      "bytes": 487793
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_VALUE_NORMALIZATION.json",
+      "sha256": "71a96ae33f051d454ea991065dc981eb49273766252caa4539631540c1bdcf58",
+      "bytes": 271740
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81",
+      "bytes": 10288
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_DISCLOSURE_PROPOSAL.json",
+      "sha256": "4d568fa598c00fadb7b9791b20f3a2a62002003af7e03d41f294b133d8205711",
+      "bytes": 13167
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557",
+      "bytes": 9800
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f",
+      "bytes": 41454
+    }
+  ],
+  "byteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "unchangedLineEndingsPreserved": true,
+      "strictByteInsertionOnly": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "unchangedLineEndingsPreserved": true,
+      "strictByteInsertionOnly": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "unchangedLineEndingsPreserved": true,
+      "strictByteInsertionOnly": true
+    }
+  ],
+  "nativeFilesByteIdenticalToBaseline": [
+    "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+    "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/NextCharterAgreementRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/CharterAttemptRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+    "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+  ],
+  "sourceBoundary": "All new runtime remains existing TEST_ONLY guarded LabModel partials. Native handlers/records/Core unchanged; no persistence/schema edits. Existing instance enum members preserved and PlanSupply/CharterEvent appended. Existing test registration raw-byte insertion-only.",
+  "supersededEvidence": {
+    "archive": {
+      "path": "engine/artifacts/admitted-command-surface/charter-facts/candidate01-sources.zip",
+      "sha256": "8882412f02440bfc891a990b2cd10c9402677b485520c4491101e8b9db71b469",
+      "bytes": 2383514
+    },
+    "sourcePins": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+        "sha256": "fa478a836242fb7e33a13013432acde9d5373e8eab1ef382f9a3a20198a2363c",
+        "sameAsFinal": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+        "sha256": "c06a727739e58786d1630bf330bd13110bdf19e50a3c43ba296194dcfef70e09",
+        "sameAsFinal": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterFactAccessV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/SharedCharterFactAccessV1.cs",
+        "sha256": "5fa0b948cf94dd847dd3c6c9110e676cbf75d0fc0682c385491825514a9a2512",
+        "sameAsFinal": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "sha256": "06cab41507bac5f7287b1faae269260d86eec834397c336b9f85dd1da62257e9",
+        "sameAsFinal": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "archiveEntry": "com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "sha256": "3dfda4ba37e780faa1da4c6cec25bd4001e08daec9785726813a5f15996eba5c",
+        "sameAsFinal": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCharterFactCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/AdmittedCharterFactCases.cs",
+        "sha256": "93aab095372ba0f7c846cfaf98ce5a6b4e3ee5ae3be658044cfeb0f29f9b2b87",
+        "sameAsFinal": false
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "archiveEntry": "com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "sha256": "17ffa58101756b9f6bff7ff3132e72016227e961fe44eb872ccc86bac6d265d2",
+        "sameAsFinal": true
+      }
+    ],
+    "exitRecord": {
+      "path": "engine/artifacts/admitted-command-surface/charter-facts/candidate01-exits.json",
+      "sha256": "24232d3089159dfb6d7b70b587ee12c7e8c4c94d38c28c13d15a4cd4ec811610",
+      "bytes": 232
+    },
+    "outcome": "Parent actual compiler/test-assembly failure exit1, zero tests, no normal sourceHashes output. Source ZIP independently retained before test-only correction.",
+    "onlyByteCorrectionProven": ".Instance.Ordinal -> .Instance.PublicOrdinal in new test; other C# exact same."
+  },
+  "executionEvidence": {
+    "reviewerExecutedNone": true,
+    "owner": "parent /root",
+    "candidate": "candidate02",
+    "build": {
+      "session": 20539,
+      "chunk": "635448",
+      "parentReported": "PASS1 actualexit0"
+    },
+    "focused": {
+      "session": 98889,
+      "chunk": "6086c7",
+      "parentReported": "PASS4 actualexit0"
+    },
+    "package": {
+      "chunk": "57771c",
+      "parentReported": "PASS actualexit0"
+    },
+    "distinctCurrentBuildCases": 5,
+    "namedCases": {
+      "path": "engine/artifacts/admitted-command-surface/charter-facts/named-cases.json",
+      "sha256": "ee82da7d6c298b57ad61006f5bb2457bb9a98460da1a7f6baf0caf9ff2714caa",
+      "bytes": 268
+    }
+  },
+  "limits": [
+    "59 scoped definition IDs preserve55 keys; no global key-only temporal collapse.",
+    "90-command paired replay and seven restore points are bounded evidence, not full five-path/module qualification.",
+    "Detached policy/grant/corrupt-copy controls are not executable gameplay/save producers.",
+    "Actual detailed submission/attempt-context results and conditional future descriptors remain INT-05 backlog; empty descriptor arrays do not waive them.",
+    "Reviewer performed static source/hash reconciliation only, no tests/builds/gameplay. No rule/source promotion, save migration, successor, Unity integration or final acceptance."
+  ]
+}

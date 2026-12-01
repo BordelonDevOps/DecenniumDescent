@@ -1,0 +1,13 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedCharterFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedCharterFactCases.cs
+@@ -70,2 +70,2 @@
+-                        &&roots[i].Instance.Kind==ExpeditionFactInstanceKindV1.PlanSupply&&roots[i].Instance.PublicOrdinal==i
+-                        &&amounts[i].Instance.PublicOrdinal==i&&amounts[i].Value.Quantity==report.Supplies[i].ReadyAvailable
++                        &&roots[i].Instance.Kind==ExpeditionFactInstanceKindV1.PlanSupply&&roots[i].Instance.Ordinal==i
++                        &&amounts[i].Instance.Ordinal==i&&amounts[i].Value.Quantity==report.Supplies[i].ReadyAvailable
+@@ -89 +89 @@
+-                    for(int i=0;i<fields.Length;i++)Require(fields[i].Instance.Kind==ExpeditionFactInstanceKindV1.CharterEvent&&fields[i].Instance.PublicOrdinal==i
++                    for(int i=0;i<fields.Length;i++)Require(fields[i].Instance.Kind==ExpeditionFactInstanceKindV1.CharterEvent&&fields[i].Instance.Ordinal==i
+@@ -177 +177 @@
+-                    &&filtered[0].Instance.PublicOrdinal==0&&filtered[1].Instance.PublicOrdinal==1&&filtered.All(x=>x.Value.Identity!=hiddenRoot),"One denied supply erased other roots, leaked a placeholder or exported native ordinal gaps.");
++                    &&filtered[0].Instance.Ordinal==0&&filtered[1].Instance.Ordinal==1&&filtered.All(x=>x.Value.Identity!=hiddenRoot),"One denied supply erased other roots, leaked a placeholder or exported native ordinal gaps.");

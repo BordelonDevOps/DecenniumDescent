@@ -57,6 +57,35 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static ExpeditionValueV1 OfUnrepresentedProfitV1()
             =>new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"RepresentationKnowledge",code:"Unrepresented");
+        internal static ExpeditionValueV1 OfNextCharterPlanStatus(NextCharterPlanStatus value)
+        {
+            if(!Enum.IsDefined(typeof(NextCharterPlanStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(NextCharterPlanStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfNextCharterAgreementStatus(NextCharterAgreementStatus value)
+        {
+            if(!Enum.IsDefined(typeof(NextCharterAgreementStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(NextCharterAgreementStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfCharterAttemptOutcome(CharterAttemptOutcome value)
+        {
+            if(!Enum.IsDefined(typeof(CharterAttemptOutcome),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(CharterAttemptOutcome),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfCharterAttemptEventKind(CharterAttemptEventKind value)
+        {
+            if(!Enum.IsDefined(typeof(CharterAttemptEventKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(CharterAttemptEventKind),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfRepresentationKnowledgeV1(bool represented)
+            =>new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"RepresentationKnowledge",code:represented?"Known":"Unrepresented");
+        internal static ExpeditionValueV1 OfNullableBooleanStateV1(bool? value)
+            =>new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"NullableBooleanState",code:!value.HasValue?"Unrepresented":value.Value?"True":"False");
+        internal static ExpeditionValueV1 OfCharterApproachMethodV1(string value)
+        {
+            if(value!=CharterApproachObservation.DirectVisibleSurface)throw new ArgumentException("Unregistered charter observation method.");
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:"CharterApproachMethod",code:value);
+        }
         internal static ExpeditionValueV1 OfBoolean(bool value) => new ExpeditionValueV1(ExpeditionValueKindV1.Boolean,boolean:value);
         internal static ExpeditionValueV1 OfInteger(int value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int32);
         internal static ExpeditionValueV1 OfInteger(long value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int64);
@@ -355,7 +384,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1

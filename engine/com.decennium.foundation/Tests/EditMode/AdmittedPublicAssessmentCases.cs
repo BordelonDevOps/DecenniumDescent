@@ -70,6 +70,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedObservationFactCases(cases,directory);
             AddAdmittedPresenceFactCases(cases,directory);
             AddAdmittedContainerFactCases(cases,directory);
+            AddAdmittedCharterFactCases(cases,directory);
             AddAdmittedEconomyFactCases(cases,directory);
             AddAdmittedInteractionFactCases(cases,directory);
             AddAdmittedDosePreservationFactCases(cases,directory);

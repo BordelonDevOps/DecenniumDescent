@@ -1576,9 +1576,10 @@ namespace Decennium.Foundation.Laboratory
         };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind)||CareFactsKindV1(kind)||PhysicalFactsKindV1(kind)||EconomyFactsKindV1(kind);
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind)||CareFactsKindV1(kind)||PhysicalFactsKindV1(kind)||EconomyFactsKindV1(kind)||CharterFactsKindV1(kind);
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>EconomyFactsKindV1(kind)?EconomyFactKeysV1(kind)
+            =>CharterFactsKindV1(kind)?CharterFactKeysV1(kind)
+                :EconomyFactsKindV1(kind)?EconomyFactKeysV1(kind)
                 :PhysicalFactsKindV1(kind)?PhysicalFactKeysV1(kind)
                 :CareFactsKindV1(kind)?CareFactKeysV1(kind)
                 :RestFactsKindV1(kind)?RestFactKeysV1(kind)
@@ -1619,7 +1620,7 @@ namespace Decennium.Foundation.Laboratory
                     hasObservationGrant?availability:ExpeditionFactAvailabilityV1.Withheld)).ToArray())
                 :UnavailableTacticalFactsV1(command.Kind,availability,hasObservationGrant,hasTargetLifeGrant);
         private static IReadOnlyList<ExpeditionFactV1> UnavailableTacticalFactsV1(CommandKind kind,ExpeditionFactAvailabilityV1 availability,bool hasObservationGrant=true,bool hasTargetLifeGrant=true)
-            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(AssessmentFactDefinitionV1(key),
+            =>Array.AsReadOnly(TacticalFactKeysV1(kind).Select(key=>new ExpeditionFactV1(AssessmentKindFactDefinitionV1(kind,key),
                 (kind==CommandKind.UseIntimidatingPresence&&key.StartsWith("presence.target.save.",StringComparison.Ordinal)
                     ||kind==CommandKind.Hide&&key=="guidance.consumed.actual"
                     ||!hasObservationGrant&&!key.StartsWith("clock.",StringComparison.Ordinal)&&key!="turn.ended_id"
@@ -1666,7 +1667,7 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(EconomyFactsKindV1(command.Kind))obligations=Array.Empty<ExpeditionConditionalObligationV1>();
+                    if(EconomyFactsKindV1(command.Kind)||CharterFactsKindV1(command.Kind))obligations=Array.Empty<ExpeditionConditionalObligationV1>();
                     else if(PhysicalFactsKindV1(command.Kind))obligations=PhysicalObligationsV1(current,command,observationGrant,receipt);
                     else if(CareFactsKindV1(command.Kind))obligations=CareObligationsV1(current,command,observationGrant,receipt);
                     else if(RestFactsKindV1(command.Kind))obligations=RestObligationsV1(current,command,observationGrant,result.Admissible);
@@ -1680,6 +1681,7 @@ namespace Decennium.Foundation.Laboratory
                     else if(command.Kind==CommandKind.TearExposedSeal) {
                         if(ownsActor&&TestOnlySharedWorldPolicy.CanSeeFerrySeal(current,command.Actor))obligations=SealObligationsV1;
                     } else if(ledgerAllowed)obligations=command.Kind==CommandKind.SelectCombatStance?StanceObligationsV1:DashObligationsV1;
+                    if(CharterFactsKindV1(command.Kind))return ProjectCharterAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
                     if(EconomyFactsKindV1(command.Kind))return ProjectEconomyAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict);
                     return ProjectTacticalAssessmentFactsV1(current,command,observationGrant,commandGrant,receipt,conflict,
                         ledgerAllowed,acting,decision,decisionId);
