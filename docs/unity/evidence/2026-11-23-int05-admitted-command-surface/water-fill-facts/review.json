@@ -1,0 +1,688 @@
+{
+  "schemaVersion": 1,
+  "review": "INT-05 water-fill assessment facts",
+  "reviewer": "independent agent /root/audit_management",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewedAtUtc": "2026-12-01T02:58:36.423198+00:00",
+  "baseline": "9db02a8f6f910bf0616c9ea9e5e51e628b2fb459",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "operationKinds": [
+      "StartWaterFill",
+      "PauseWaterFill",
+      "ResumeWaterFill",
+      "CancelWaterFill"
+    ],
+    "definitionIds": 32,
+    "orderedReferences": 128,
+    "staticOnly": true,
+    "runtimeOrTestEdits": false,
+    "reviewerExecutedTests": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [
+    {
+      "id": "FILL-OUTPUT-CONTRACT-01",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "issue": "Registry pre-completion zero contradicted effective normalization; proposed source/destination output substitution had no accepted authority.",
+      "resolution": "Actual GPT inspected precedence: both output fields Withheld until actual authorized output exists; completed output current rights independent of source/destination owner rights.",
+      "source": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactsV1.cs:61",
+      "decision": "engine/artifacts/admitted-command-surface/water-fill-facts/GPT_OUTPUT_REVIEW.txt:15"
+    },
+    {
+      "id": "FILL-OUTPUT-PERMISSION-02",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "issue": "Fresh no-job applicability and missing-output fault preceded I_VIEW.",
+      "resolution": "Actual output I_VIEW now precedes absence and canonical lineage fault. Absent/hidden child remains Withheld.",
+      "source": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactsV1.cs:64"
+    },
+    {
+      "id": "FILL-CLAIM-LIST-03",
+      "status": "RESOLVED_BEFORE_FIRST_BUILD",
+      "issue": "Missing hidden claim could reveal integrity via ID-list availability.",
+      "resolution": "Owner-denied source produces empty authorized List before required-claim validation; authorized missing claim remains ProjectionUnavailable.",
+      "source": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactsV1.cs:78"
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "MW-F131",
+      "key": "work.id",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Identity",
+      "metadataLine": 12,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F132",
+      "key": "work.started_at",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "typeRef": "TimeInstant",
+      "metadataLine": 13,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F133",
+      "key": "work.status.current",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Code.WaterFillStatus",
+      "metadataLine": 14,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F134",
+      "key": "work.status.before_attempt",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "Code.WaterFillStatus",
+      "metadataLine": 15,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F135",
+      "key": "work.status.after_attempt",
+      "kind": "Code",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "Code.WaterFillStatus",
+      "metadataLine": 16,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F136",
+      "key": "work.labor.current",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 17,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F137",
+      "key": "work.labor.before_attempt",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 18,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F138",
+      "key": "work.labor.after_attempt",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 19,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F139",
+      "key": "work.retained.current",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 20,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F140",
+      "key": "work.retained.before_attempt",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 21,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F141",
+      "key": "work.retained.after_attempt",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 22,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F142",
+      "key": "work.remaining.current",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 23,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F143",
+      "key": "work.remaining.before_attempt",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 24,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F144",
+      "key": "work.remaining.after_attempt",
+      "kind": "Time",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "TimeDuration",
+      "metadataLine": 25,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F145",
+      "key": "work.claim.ids",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "typeRef": "IdentityList",
+      "metadataLine": 26,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F146",
+      "key": "work.claim.amount",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Q.NativeLot",
+      "metadataLine": 27,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F147",
+      "key": "work.claim.consumed",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Q.NativeLot",
+      "metadataLine": 28,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F148",
+      "key": "work.claim.released",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Q.NativeLot",
+      "metadataLine": 29,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F149",
+      "key": "work.claim.remaining",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Q.NativeLot",
+      "metadataLine": 30,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F150",
+      "key": "work.claim.status",
+      "kind": "Code",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Code.ReservationStatus",
+      "metadataLine": 31,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F151",
+      "key": "work.booking.ids",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "List",
+      "typeRef": "IdentityList",
+      "metadataLine": 32,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F152",
+      "key": "work.booking.start",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "TimeInstant",
+      "metadataLine": 33,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F153",
+      "key": "work.booking.end",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "TimeInstant",
+      "metadataLine": 34,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F154",
+      "key": "work.booking.includes_future",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Boolean",
+      "metadataLine": 35,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F155",
+      "key": "fill.destination_id.current",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Identity",
+      "metadataLine": 36,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F156",
+      "key": "fill.reserved_capacity.current",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Q.Water",
+      "metadataLine": 37,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F157",
+      "key": "fill.opening_in_use.current",
+      "kind": "Boolean",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Boolean",
+      "metadataLine": 38,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F158",
+      "key": "fill.ended_at.current",
+      "kind": "Time",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "TimeInstant",
+      "metadataLine": 39,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F159",
+      "key": "fill.output_lot.current",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Identity",
+      "metadataLine": 40,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F160",
+      "key": "fill.transferred.pints.current",
+      "kind": "Quantity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Q.Water",
+      "metadataLine": 41,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F161",
+      "key": "fill.resolution.cause_id",
+      "kind": "Identity",
+      "temporal": "AttemptInterval",
+      "cardinality": "Scalar",
+      "typeRef": "Identity",
+      "metadataLine": 42,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F162",
+      "key": "fill.source_id.current",
+      "kind": "Identity",
+      "temporal": "CurrentObservation",
+      "cardinality": "Scalar",
+      "typeRef": "Identity",
+      "metadataLine": 43,
+      "result": "MATCH"
+    }
+  ],
+  "crossCuttingChecks": [
+    {
+      "topic": "Original receipt",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedWaterFillFactsV1.cs:11-25",
+        "WaterFilling.cs:83-89"
+      ],
+      "detail": "Canonical revision ID; exact own kind/worker/source/destination/amount/reservation. Queried control references same job. No timestamp/latest-job substitution."
+    },
+    {
+      "topic": "Permission ordering",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedWaterFillFactsV1.cs:48-76",
+        "ConnectedWorkControlHost.cs:121-153"
+      ],
+      "detail": "Selected profile and actual Player actor rights before applicability. Claims owner-only, destination owner-only, output actual I_VIEW. Current command/control grants do not manufacture foreign origin access."
+    },
+    {
+      "topic": "Claim and booking cardinality",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedWaterFillFactsV1.cs:77-110",
+        "ConnectedWorkControlViews.cs:75-76"
+      ],
+      "detail": "Claim ID and booking ID Lists preserve authorized native order; repeated scalars use post-filter typed instances. Empty projection does not reveal underlying hidden counts. Exact claim ResourceLot.UnitId, no physical-unit table/custody restriction."
+    },
+    {
+      "topic": "Native actual values",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedWaterFillFactsV1.cs:112-132",
+        "WaterFilling.cs:117-121",
+        "WaterFilling.cs:141-150"
+      ],
+      "detail": "Progress/remaining use native exact time. Pause retains capacity. Completed transfer uses output CreatedAmount/parent/time/unit; claim is released, consumed zero. Current consumed stock does not replace created transfer."
+    },
+    {
+      "topic": "Temporal and cause",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedWaterFillFactsV1.cs:39-46",
+        "ConnectedWaterFillFactsV1.cs:76",
+        "ConnectedWaterFillFactsV1.cs:125"
+      ],
+      "detail": "Current facts carry no causes; started_at has original Start cause. Bound assessment attempt fields NotRetained; no inferred terminal receipt. Four empty obligation definitions preserved."
+    },
+    {
+      "topic": "Pure read and compatibility",
+      "result": "MATCH",
+      "detail": "Existing owning read scope; pure selectors and canonical CommandHistory only. No native resolver/query graph/replay/Reserve/AdvanceTo/validation/RNG/lifecycle invocation. Ten native files byte-identical to baseline; new code remains TEST_ONLY."
+    },
+    {
+      "topic": "Test source inspection",
+      "result": "MATCH",
+      "detail": "Genuine existing work-control factory, paired command replay, fractional work/control/completion/cancel/consumption/range loss, five restore checkpoints and duplicate checks. New permission/missing-origin/claim controls are isolated clones, not claimed reachable gameplay."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactMetadataV1.cs",
+      "sha256": "16af90a7f19728696113e6a8e7dddbf7fa57ffba3d892315be6e59e624b5f2a0",
+      "bytes": 6990
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactMetadataV1.cs.meta",
+      "sha256": "9fad89c7ed81566f4cf6526b97518e6381252fa97361accad13bc32160a8ce99",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactsV1.cs",
+      "sha256": "9060673ac2358892c16e507742087241d56b1ebf0d7bc7f298b851c51e4dce15",
+      "bytes": 12118
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWaterFillFactsV1.cs.meta",
+      "sha256": "a812b4d7c2b3e23e70f420cf9fe4588e20ee95da6f9c557d54c4b4f5f30718a8",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "bf3af7cdb136f7eceee1247513d746904b4fc60d17f7b554d68eb657bdcc2ec5",
+      "bytes": 13190
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "ffd55119f6623b9aa393fcbebfce22b31547a8ff6aeca872ebca4e608e30e387",
+      "bytes": 127211
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "c4cf6ae36ff7923b5e14e69baf423f3bef5dcb9081b730d1b4fbfde528c2dfe0",
+      "bytes": 35673
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWaterFillFactCases.cs",
+      "sha256": "8bef920e42d17204cf8c91777a10aaecf36bb1ca98005cdfe83b1a8d70e1352c",
+      "bytes": 15469
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedWaterFillFactCases.cs.meta",
+      "sha256": "eebefea725cb3332540646d7237fbd450328d8a55372950563f192e2af2943e3",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "6278ac79db7d8f8c986cbc279198d25211dd050ec204466e77fc9112720591de",
+      "bytes": 131159
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+      "sha256": "ad12a333d1a36d4ffbab8ab054edde1342fd5cef20151f0b853410f40df40f21",
+      "bytes": 14754
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlViews.cs",
+      "sha256": "dc8c2a8927898ccecca6e1ccdef7ddf1bd24c0acea7a1941d348ff1405cade57",
+      "bytes": 7919
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39",
+      "bytes": 16268
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/WaterFilling.cs",
+      "sha256": "68a88126835452361f5873ceda84b6a5dd6ce389599091e302d90abb65c2b255",
+      "bytes": 14641
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "dd35fe3f4909e5ea4040961a20a12fcc1c289a53aa72075358aa4b9a91fd4043",
+      "bytes": 17036
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "0732327dec5f944bea6741375cde0ac351ba59b8c56578c46b59127e271a55ac",
+      "bytes": 15453
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs",
+      "sha256": "90a19da17c91c9d94dc760a9e48637e71c9217753156187443275f7053cb2637",
+      "bytes": 14062
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WaterVesselRecords.cs",
+      "sha256": "53ccad179ac816bbd019ef516c0a47c91fe269972e5914d06f5918d85de490d1",
+      "bytes": 6726
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedWorkControlCases.cs",
+      "sha256": "99554780082f148d578743770cf87999f458ded5231757d0d88bc07d45de9203",
+      "bytes": 33145
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5",
+      "bytes": 487793
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_VALUE_NORMALIZATION.json",
+      "sha256": "71a96ae33f051d454ea991065dc981eb49273766252caa4539631540c1bdcf58",
+      "bytes": 271740
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/water-fill-facts/GPT_OUTPUT_REVIEW.txt",
+      "sha256": "397fe75ebee27fe2cf9a1d397e111077bbf6f3597958300aedf2f7c7c4e1ba09",
+      "bytes": 4948
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557",
+      "bytes": 9800
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f",
+      "bytes": 41454
+    }
+  ],
+  "byteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "strictByteInsertionOnly": false,
+      "unchangedTextEndingDifferences": []
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "strictByteInsertionOnly": false,
+      "unchangedTextEndingDifferences": []
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "exactInsertionReversalEqualsBaseline": true,
+      "comparisonMethod": "Remove exact new factory method block; reverse appended WorkClaim/WorkBooking enum members. Result equals baseline bytes. Repeated-brace SequenceMatcher alignment difference was not an edit."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "strictByteInsertionOnly": true,
+      "unchangedTextEndingDifferences": []
+    }
+  ],
+  "nativeFilesByteIdenticalToBaseline": [
+    "engine/com.decennium.foundation/Laboratory/Model/WaterFilling.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/VesselHandling.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlViews.cs",
+    "engine/com.decennium.foundation/Runtime/Core/WaterVesselRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+    "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+    "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+  ],
+  "executionEvidence": {
+    "owner": "parent /root",
+    "reviewerExecutedNone": true,
+    "candidate": "candidate01",
+    "parentReported": {
+      "build": "PASS1 actual exit0; session86797/chunk528299",
+      "focused": "PASS4 actual exit0; chunk9b88c5",
+      "package": "PASS actual exit0; chunka53cbc"
+    },
+    "distinctCurrentBuildCases": 5,
+    "reportPins": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/water-fill-facts/candidate01/run-20261201T025354990Z-83b64b0d/results.json",
+        "sha256": "e8fc11cafca3285325863bf2a1a0e95315d36145d17af8d31c96cae5a2716bbb",
+        "bytes": 103009
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/water-fill-facts/candidate01/focused/results.json",
+        "sha256": "c3c9928214ff4060e14652a231a1d7a1c102c0a12ca06cc61849247026d67e43",
+        "bytes": 104537
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/water-fill-facts/candidate01/static-20261201T025420096Z-72d2ce28/results.json",
+        "sha256": "a5543c58c03a05e33c94ef8523b9f37ed1f62b60a945121c3078aacc619aeed9",
+        "bytes": 217389
+      }
+    ],
+    "candidateFailureReported": false
+  },
+  "limits": [
+    "Static review only; reviewer ran no compiler/tests/gameplay.",
+    "Authorized malformed completed-output lineage branch reviewed statically but not directly executed by new tests.",
+    "Five cases/restore checkpoints do not establish full module five-path qualification, detailed immediate result capture, INT-05 acceptance or Unity readiness."
+  ]
+}

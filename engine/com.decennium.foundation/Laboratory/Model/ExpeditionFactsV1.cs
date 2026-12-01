@@ -40,6 +40,16 @@ namespace Decennium.Foundation.Laboratory
             Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
             Time=time; Identity=identity; CodeFamily=family; Code=code; GridCell=cell;
         }
+        internal static ExpeditionValueV1 OfWaterFillStatus(WaterFillStatus value)
+        {
+            if(!Enum.IsDefined(typeof(WaterFillStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(WaterFillStatus),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfReservationStatus(ReservationStatus value)
+        {
+            if(!Enum.IsDefined(typeof(ReservationStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ReservationStatus),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfHavenAppraisalStatus(HavenAppraisalStatus value)
         {
             if(!Enum.IsDefined(typeof(HavenAppraisalStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -384,7 +394,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1

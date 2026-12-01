@@ -1,0 +1,59 @@
+Continuing INT-05 in this same Part 3 window. One concrete accepted-artifact contradiction arose during water-fill facts MW-F131..162; please inspect and resolve only this bounded interpretation. Current published baseline 9db02a8f6f910bf0616c9ea9e5e51e628b2fb459; implementation draft is local/unqualified, no new build claim.
+
+MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json F159 says output_lot.current applies when Complete and actual output item is authorized (I_VIEW). F160 transferred.pints.current says “Complete; before completion/cancellation actual transferred amount is0 only if actual job is authorized”, under P_WORK_HISTORY + I_VIEW. But MANAGEMENT_VALUE_NORMALIZATION.json quantityBindings/MW-F160 says “Only actual completed transfer; no transferred amount on cancellation/paused pending work.” This conflicts on available zero versus absence before completion.
+
+There is also no existing output item on a pending/cancelled job for literal I_VIEW. Native OrdinaryInventory.Descendant35–44 inherits source InventoryLot.OwnerId and uses actual destination.CustodianId; destination.OwnerId/source current custodian are different rights. Requiring source I_VIEW plus destination owner rights would add restrictions not equivalent to output I_VIEW. Completed output must use its actual ProjectItems membership, owner and custodian, independently of current source permissions.
+
+Please specify the source-bound pending/cancelled F159/F160 availability and exact permission-before-applicability gate: authorized zero or NotApplicable, and which actual existing subject supplies permission when no child exists. Preserve fixed Withheld before protected existence, actual completed CreatedAmount/lineage, current output visibility, and no invented terminal cause or execution. This is a real contradiction/missing disclosure binding, not another planning gate.
+
+Sources under https://github.com/BordelonDevOps/DecenniumDescent/tree/9db02a8f6f910bf0616c9ea9e5e51e628b2fb459 : docs/unity/evidence/2026-11-23-int05-admitted-command-surface/{MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json,MANAGEMENT_VALUE_NORMALIZATION.json,FIELD_POLICY_DECISIONS_05.md,HC_ACCEPTANCE.md}; engine/com.decennium.foundation/Laboratory/Model/{OrdinaryInventory.cs,WaterFilling.cs,ConnectedWorkControlHost.cs,ConnectedExpeditionView.cs}. Claim owner-only/unit and destination owner-only predicates are already clear and will be preserved.
+…
+Show more
+Worked for 1m 10s
+ChatGPT said:
+
+No available zero. Under the existing bindings, pending/cancelled F159 and F160 remain Withheld: no actual output item exists to satisfy I_VIEW. NotApplicable describes the absent-output branch only after disclosure authorization; the accepted packet supplies no substitute permission subject for that branch.
+
+I inspected the artifacts and native source at 9db02a8f.
+
+The 
+normalization’s completed-transfer restriction supersedes F160’s earlier available-zero wording through its explicit 
+definition-inheritance rule. But it does not replace I_VIEW or authorize absence disclosure. The optional-identity rule likewise requires the current field predicate before interpreting an empty sentinel.
+
+Native situation	F159 / F160 public treatment
+Working, paused or cancelled; no child	Withheld, without value or protected cause
+Complete; actual output fails current I_VIEW	Withheld
+Complete; exact output and all field-specific predicates pass	ObservedCurrent: actual output ID / verified completed transfer quantity
+
+No existing subject supplies the missing absent-child permission. Specifically:
+
+P_WORK_HISTORY authorizes the job, not its inventory output.
+Source I_VIEW is not output I_VIEW.
+Destination-owner permission governs the separately registered vessel fields.
+Source owner plus destination custodian are native creation inputs, not an existing absent-output disclosure predicate.
+
+For completion, use the actual child’s current ProjectItems membership, ownership and custody, preserving that view’s exclusions. Verify the canonical output/parent linkage and CreatedAmount == job.Amount; F160 additionally retains P_WORK_HISTORY and its exact water-unit binding. Do not add current source visibility or destination ownership as output requirements, and do not substitute the child’s remaining stock for its created amount.
+
+A missing or inconsistent required completed-output record remains an integrity fault on the authorized projection path, distinct from legitimate noncompletion.
+
+Thus the packet contains a real missing authorization for an observable NotApplicable branch. I cannot identify that authorization as already settled or silently manufacture it. The treatment above preserves the existing predicates without expanding permission.
+
+This was contract/source inspection only; no draft inspection, build or test execution.
+
+Latest response
+
+
+
+
+GPT-6 Astra
+High
+None
+Minimal
+Light
+Medium
+High
+Extra High
+Max
+Ultra
+Persistent
+Response complete
