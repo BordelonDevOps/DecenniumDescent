@@ -40,6 +40,27 @@ namespace Decennium.Foundation.Laboratory
             Kind=kind; Boolean=boolean; Integer=integer; IntegerWidth=integerWidth; Quantity=quantity; UnitId=unit; Dimension=dimension;
             Time=time; Identity=identity; CodeFamily=family; Code=code; GridCell=cell;
         }
+        internal static ExpeditionValueV1 OfExpeditionCloseMetric(ExpeditionCloseMetric value)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionCloseMetric),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ExpeditionCloseMetric),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfExpeditionCloseField(ExpeditionCloseField value)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionCloseField),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ExpeditionCloseField),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfExpeditionCloseKnowledge(ExpeditionCloseKnowledge value)
+        {
+            if(!Enum.IsDefined(typeof(ExpeditionCloseKnowledge),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ExpeditionCloseKnowledge),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfCapturedConditionKindV1(string value)
+        {
+            if(!Enum.TryParse(value,out ConditionKind kind)||!Enum.IsDefined(typeof(ConditionKind),kind)||kind.ToString()!=value)
+                throw new ArgumentException("Captured condition has no registered V1 code.",nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(ConditionKind),code:value);
+        }
         internal static ExpeditionValueV1 OfFormulaWorkStatus(FormulaWorkStatus value)
         {
             if(!Enum.IsDefined(typeof(FormulaWorkStatus),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -439,7 +460,7 @@ namespace Decennium.Foundation.Laboratory
         }
     }
 
-    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking, MiningUnit, ManufacturingOutput }
+    public enum ExpeditionFactInstanceKindV1 { LifeEvent, TurnBoundary, AffectedTarget, PressOffer, ReinforcementEvent, KnownLocation, PlanSupply, CharterEvent, WorkClaim, WorkBooking, MiningUnit, ManufacturingOutput, CloseMember, CloseCondition, CloseStock, CloseCoverage }
     /// <summary>Authorized instance context; ordinal is assigned after filtering.
     /// No native array index, hidden count or protected subject is exported.</summary>
     public sealed class ExpeditionFactInstanceV1

@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "review": "INT-05 CloseExpeditionEpisode assessment facts",
+  "reviewer": "/root/audit_management",
+  "status": "STATIC_REVIEW_COMPLETE_NO_UNRESOLVED_FINDINGS",
+  "reviewedAtUtc": "2026-12-01T04:00:28.873950+00:00",
+  "baseline": "190a7912ddbf173f6b65a62094abe9f4f38607de",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "operations": [
+      "CloseExpeditionEpisode"
+    ],
+    "definitionCount": 23,
+    "orderedReferenceCount": 23,
+    "definitionRange": "MW-F049..MW-F071",
+    "staticOnly": true,
+    "runtimeEditsByReviewer": false,
+    "testsBuildsGameplayByReviewer": false
+  },
+  "findings": [
+    {
+      "id": "CLOSE-01",
+      "status": "RESOLVED_BEFORE_CANDIDATE01_BUILD",
+      "issue": "Any unrelated current visible item authorized fresh or missing-report stock applicability/integrity disclosure.",
+      "resolution": "Require actual captured report and exact captured lot/current ProjectItems intersection before applicability or integrity; otherwise fixed Withheld.",
+      "anchors": [
+        "ConnectedCloseFactsV1.cs:47-55,88-94"
+      ]
+    },
+    {
+      "id": "CLOSE-T01",
+      "status": "RESOLVED_TEST_ONLY_CANDIDATE02",
+      "issue": "SourceRevision-1 caused the test record constructor to reject billReportRevision52 above sourceRevision51 before projection.",
+      "resolution": "Representable isolated later boundary +1 reaches exact receipt mismatch, preserving ProjectionUnavailable expectation.",
+      "anchors": [
+        "AdmittedCloseFactCases.cs:112-114",
+        "ExpeditionEpisodeCloseRecords.cs:175-179"
+      ]
+    },
+    {
+      "id": "CLOSE-T02",
+      "status": "RESOLVED_TEST_ONLY_CANDIDATE02",
+      "issue": "All-members HP26 assertion borrowed the native CloseReady fixture expectation; genuine NewWorkControlExpedition has Hero26 and Companion8.",
+      "resolution": "Assert each actual public-route subject expected HP and native Int64. Parent independently decoded genuine saved state; reviewer inspected test correction. Earlier reviewer HP26 confirmation applied to the wrong fixture and is superseded.",
+      "anchors": [
+        "AdmittedCloseFactCases.cs:77-78"
+      ]
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "MW-F049",
+      "key": "close.episode_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 11,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F050",
+      "key": "close.at",
+      "typeRef": "TimeInstant",
+      "kind": "Time",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 12,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F051",
+      "key": "close.bill_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 13,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F052",
+      "key": "close.bill_report_revision",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 14,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F053",
+      "key": "close.outcome.metric",
+      "typeRef": "Code.ExpeditionCloseMetric",
+      "kind": "Code",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 15,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F054",
+      "key": "close.outcome.net.copper",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 16,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F055",
+      "key": "close.outcome.net.met",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 17,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F056",
+      "key": "close.outcome.gross.copper",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 18,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F057",
+      "key": "close.outcome.gross.met",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 19,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F058",
+      "key": "close.profit.knowledge",
+      "typeRef": "Code.RepresentationKnowledge",
+      "kind": "Code",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 20,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F059",
+      "key": "close.coverage.fields",
+      "typeRef": "CodeList.ExpeditionCloseField",
+      "kind": "Code",
+      "temporal": "OriginalCommit",
+      "cardinality": "List",
+      "metadataLine": 21,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F060",
+      "key": "close.coverage.knowledge",
+      "typeRef": "Code.ExpeditionCloseKnowledge",
+      "kind": "Code",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 22,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F061",
+      "key": "close.member.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 23,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F062",
+      "key": "close.member.hp",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 24,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F063",
+      "key": "close.member.maximum_hp",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 25,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F064",
+      "key": "close.member.temporary_hp",
+      "typeRef": "Int64",
+      "kind": "Integer",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 26,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F065",
+      "key": "close.member.dead",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 27,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F066",
+      "key": "close.member.condition.kind",
+      "typeRef": "Code.ConditionKind",
+      "kind": "Code",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 28,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F067",
+      "key": "close.member.condition.effective",
+      "typeRef": "Boolean",
+      "kind": "Boolean",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 29,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F068",
+      "key": "close.stock.id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 30,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F069",
+      "key": "close.stock.amount",
+      "typeRef": "Q.NativeLot",
+      "kind": "Quantity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 31,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F070",
+      "key": "close.mining.unit_id",
+      "typeRef": "Identity",
+      "kind": "Identity",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 32,
+      "result": "MATCH"
+    },
+    {
+      "id": "MW-F071",
+      "key": "close.mining.status",
+      "typeRef": "Code.MiningUnitStatus",
+      "kind": "Code",
+      "temporal": "OriginalCommit",
+      "cardinality": "Scalar",
+      "metadataLine": 33,
+      "result": "MATCH"
+    }
+  ],
+  "crossCuttingChecks": [
+    {
+      "check": "Independent close/report authority",
+      "result": "MATCH",
+      "anchors": [
+        "SharedCloseFactAccessV1.cs:6-14",
+        "ConnectedCloseFactsV1.cs:38-45"
+      ],
+      "detail": "Current selected mandate/evidence/charter permission independent of already-closed/current readiness. No native Assess/Capture call."
+    },
+    {
+      "check": "Exact original cause and financial source",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedCloseFactsV1.cs:11-24,53-68"
+      ],
+      "detail": "Own close receipt binds CommandId and CloseRevision; SourceRevision stays prior boundary. Financial details separately require current bill-worker/report permission, own canonical bill-start receipt and exact reconciled BillId/report revision. Bill-detail revocation does not hide P_CLOSE-only bill ID."
+    },
+    {
+      "check": "Captured values and authorized instances",
+      "result": "MATCH",
+      "anchors": [
+        "ConnectedCloseFactsV1.cs:70-103",
+        "ExpeditionEpisodeCloseRecords.cs:75-76,200-210"
+      ],
+      "detail": "Historical life/condition/stock retained; current OWN_LIFE/I_VIEW/M_LOCAL only permission. Native sorted order filtered before public ordinals. No hidden-member placeholders, private condition application IDs or source/expiry fields."
+    },
+    {
+      "check": "Representation",
+      "result": "MATCH",
+      "detail": "All23 OriginalCommit; Int64 life/financial values; captured stock UnitId; fixed Unrepresented profit; enum-ordered coverage separate from protected details. Unknown native condition text becomes technical projection limitation."
+    },
+    {
+      "check": "Purity and compatibility",
+      "result": "MATCH",
+      "detail": "Existing owning read and ConditionResolutionScope reused. Immutable selectors/getters only; no execution/query/validation/replay/repair, clock or RNG. Native execution and persistence records unchanged."
+    },
+    {
+      "check": "Tests inspected",
+      "result": "INSPECTED_NOT_EXECUTED",
+      "detail": "84-command genuine paired route/four restore checkpoints/close continuation and Duplicate retry; independent permissions/integrity; explicitly detached captured-condition/fractional-stock controls. Two test expectation defects retained and corrected."
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCloseFactMetadataV1.cs",
+      "sha256": "7c2ab67c72b97306fe6ea3b00175c377ed47aa7a57a0180b6662b184db417427",
+      "bytes": 5808
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCloseFactMetadataV1.cs.meta",
+      "sha256": "aa8b480563b4db5747cd984ebcb2309b2704a362ad1f6cc6e3f08859a3f70475",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCloseFactsV1.cs",
+      "sha256": "e7307cc90412328241b860c5f2c87dace5a33aecb15b59ffd542949e6f51c602",
+      "bytes": 11223
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCloseFactsV1.cs.meta",
+      "sha256": "39c5e773f6ca08fa23db71e830bb58ba599272a6054d1d4622208cdb57d64ca2",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCloseFactAccessV1.cs",
+      "sha256": "207d2c20d60c6a01da5a4205c2118f91470d02a6892c4face200913ae343f4da",
+      "bytes": 1116
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCloseFactAccessV1.cs.meta",
+      "sha256": "c725c5aeb4853f0068337c423563925667bb639915a8c6908c1d2c78b980b818",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "4d350cb964bbef0fb740061c601bd4a61b238d3e41557789d321ff5724c2cc27",
+      "bytes": 13387
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "646d99f0dc343f550ad70622b74d2eabe802eaf1c7f56465d4193c41ef5f9ca8",
+      "bytes": 128105
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "f6871eacb94da375eaaef226bc05c95ab55e311d9021934caa70c4dca3b010dc",
+      "bytes": 40566
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCloseFactCases.cs",
+      "sha256": "d2b2f0dca41da1ebee4387e375fadb42cbef63cd0d146b4d095fef3cfeb4e095",
+      "bytes": 15905
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCloseFactCases.cs.meta",
+      "sha256": "8daa27f5d7ace2110dc5ce942c410af46273c7abe018983e4946b1da75b4e150",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "3a01d1128b4dbb09034d49918a1c6b39340dff4dc2d6dc1c34b097e7d93ae010",
+      "bytes": 131339
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionEpisodeClose.cs",
+      "sha256": "942492a545373055380fcfc222c866c9a77f205ccff680704c09d4ad16bc4b43",
+      "bytes": 19582
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sha256": "566d48c8d3892dcbbd387b43d4426033a05e5bace9bf3adc257b1e5b400ee711",
+      "bytes": 25432
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedEconomyFactAccessV1.cs",
+      "sha256": "ba36204437dcfdf23b5963faeb54790527d2ccca59946d8104f853a835837761",
+      "bytes": 4740
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMovementFactsV1.cs",
+      "sha256": "e7c6cf8e321050b5b2f26d47dd1db0d6e85718df13be3f2eb7df4657f69cd3f5",
+      "bytes": 11602
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedEconomyFactsV1.cs",
+      "sha256": "aa98999fbf42bc56b0673f31bc422ff480911c2cc0769dc22d5768a8d58e0f4d",
+      "bytes": 13296
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionApplications.cs",
+      "sha256": "08cdddc01e321b3d0592d42870cd33d1c536ad2eabb2a9f8c7afa24a7e4a34c5",
+      "bytes": 8775
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c",
+      "bytes": 26051
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExpeditionEpisodeCloseRecords.cs",
+      "sha256": "8747bdd9d35eba241f3c28163b540f1f0c70a399663495aeb5f135fee88ef17f",
+      "bytes": 16250
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs",
+      "sha256": "aae75d577e78ba76c16ad348bff87337f02d34e2e5d9009f61b48bceb636fd49",
+      "bytes": 19032
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ActorLifeRecords.cs",
+      "sha256": "de82d3fbc64d985c1128f6360c0bf45bcec9da4fec2396009f72032e398499d1",
+      "bytes": 7232
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ExpeditionEpisodeCloseCases.cs",
+      "sha256": "6035881fc67a1b9f8374b305eb0eeaca763ff4a10867271aac141e792e5ce82e",
+      "bytes": 35346
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57",
+      "bytes": 32328
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5",
+      "bytes": 487793
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_VALUE_NORMALIZATION.json",
+      "sha256": "71a96ae33f051d454ea991065dc981eb49273766252caa4539631540c1bdcf58",
+      "bytes": 271740
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    }
+  ],
+  "byteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "result": "EXACT_INSERTION_ONLY",
+      "detail": "One registration line; all prior bytes/endings preserved."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "result": "EXACT_DECLARED_INSERTIONS_ONLY",
+      "detail": "Four closed value factories and appended instance enums; original mixed endings preserved."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "result": "EXACT_DECLARED_PREFIX_INSERTION_ONLY"
+    },
+    {
+      "scope": "candidate01 archive versus candidate02 current sources",
+      "result": "ONLY_DECLARED_TEST_CORRECTIONS",
+      "archiveEntries": 565,
+      "changed": [
+        "com.decennium.foundation/Tests/EditMode/AdmittedCloseFactCases.cs"
+      ],
+      "detail": "Three inspected replacements: correct actual public-route HP expectation; representable +1 boundary probe; exact Duplicate response assertion. Runtime byte-identical."
+    }
+  ],
+  "nativeFilesByteIdenticalToBaseline": [
+    "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionEpisodeClose.cs",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+    "engine/com.decennium.foundation/Runtime/Core/ExpeditionEpisodeCloseRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/ExpeditionBillRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/ActorLifeRecords.cs",
+    "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+    "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+  ],
+  "executionEvidence": {
+    "owner": "parent /root",
+    "reviewerExecutedNone": true,
+    "candidate": "candidate02",
+    "parentReported": "Compilation/main running at review retention; no current gameplay pass claimed.",
+    "reportPins": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/close-facts/candidate02/static-20261201T035904382Z-f3740da4/results.json",
+        "sha256": "15d168e3cc6b1e9b5d07f40b59b2b15d6a7f8152bdd18e1422b3e0931d7e576b",
+        "bytes": 221672
+      }
+    ]
+  },
+  "supersededEvidence": {
+    "candidate": "candidate01",
+    "reportObserved": "Main FAIL0/1 (incorrect member HP expectation); focused PASS4/FAIL1 (constructor chronology probe); package PASS. No passes transferred to candidate02.",
+    "pins": [
+      {
+        "path": "engine/artifacts/admitted-command-surface/close-facts/candidate01-sources.zip",
+        "sha256": "fd36d9085728f8410bdc8d46a69cf5a2eb656a1e00038e8f38b4cd40c341ca90",
+        "bytes": 2425186
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/close-facts/candidate01/focused/results.json",
+        "sha256": "af786e357183d8cf6117240169d53d057cdc8095e5f653aa9aa93d7bba16f2d3",
+        "bytes": 108093
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/close-facts/candidate01/run-20261201T035631255Z-076d1380/results.json",
+        "sha256": "037ab5475cfcd35316783a941cf0f5ffd3b27f8c6b98eda95ad363392310fe35",
+        "bytes": 105537
+      },
+      {
+        "path": "engine/artifacts/admitted-command-surface/close-facts/candidate01/static-20261201T035642039Z-775b7af9/results.json",
+        "sha256": "06b3dad57dde63ba2349eb660db309d3c03e801d9604038ce0821fcdd19be137",
+        "bytes": 221672
+      }
+    ]
+  },
+  "limits": [
+    "Bounded static review only; no reviewer execution, full HC or module acceptance.",
+    "Two recorded close target descriptors remain unimplemented and are not actual facts.",
+    "Four restore checkpoints are not five complete execution paths.",
+    "Captured condition/amount modifications are detached controls, not genuine saved host-produced histories.",
+    "Positive local mining-history disclosure and every per-member condition shape are not qualified by the new route alone.",
+    "Candidate02 gameplay results remained pending at static review retention."
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedCloseFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedCloseFactCases.cs
+@@ -78 +78 @@
+-                            Require(f.Value.Integer==(f.Instance.SubjectId==ConnectedExpeditionSession.Hero?26:8)&&f.Value.IntegerWidth==ExpeditionIntegerWidthV1.Int64,"Captured member life changed or narrowed.");
++                            Require(f.Value.Integer==26&&f.Value.IntegerWidth==ExpeditionIntegerWidthV1.Int64,"Captured member life changed or narrowed.");
+@@ -84 +84 @@
+-                var beforeRetry=Bytes(CastingSimulation(session));Require(session.Submit(ExpeditionSeat.Player,close).Response==ExpeditionResponse.Duplicate,"Exact close retry lost its receipt.");
++                var beforeRetry=Bytes(CastingSimulation(session));session.Submit(ExpeditionSeat.Player,close);
+@@ -112 +112 @@
+-                var mismatch=state.Copy();mismatch.ExpeditionEpisodeClose=AlterClose(state.ExpeditionEpisodeClose,sourceRevision:state.ExpeditionEpisodeClose.SourceRevision+1);
++                var mismatch=state.Copy();mismatch.ExpeditionEpisodeClose=AlterClose(state.ExpeditionEpisodeClose,sourceRevision:state.ExpeditionEpisodeClose.SourceRevision-1);
