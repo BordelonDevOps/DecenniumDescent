@@ -232,6 +232,16 @@ namespace Decennium.Foundation.Laboratory
         internal static ExpeditionValueV1 OfInteger(int value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int32);
         internal static ExpeditionValueV1 OfInteger(long value) => new ExpeditionValueV1(ExpeditionValueKindV1.Integer,integer:value,integerWidth:ExpeditionIntegerWidthV1.Int64);
         internal static ExpeditionValueV1 OfTime(RuleTime value) => new ExpeditionValueV1(ExpeditionValueKindV1.Time,time:value);
+        internal static ExpeditionValueV1 OfCommandKindV1(CommandKind value)
+        {
+            if(!Enum.IsDefined(typeof(CommandKind),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(CommandKind),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfParameterIdentityV1(string value)
+        {
+            if(value==null)throw new ArgumentNullException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Identity,identity:value);
+        }
         internal static ExpeditionValueV1 OfIdentity(string value)
         {
             if(string.IsNullOrEmpty(value))throw new ArgumentException("A projected identity cannot be empty.");
@@ -582,6 +592,7 @@ namespace Decennium.Foundation.Laboratory
                     ?value==null||list!=null:value!=null||list==null))throw new ArgumentException("Invalid fact cardinality or unavailable payload.");
             foreach(var scalar in list??(value==null?Array.Empty<ExpeditionValueV1>():new[]{value}))
                 if(scalar==null||scalar.Kind!=definition.Kind
+                    ||scalar.Kind==ExpeditionValueKindV1.Identity&&string.IsNullOrEmpty(scalar.Identity)
                     ||definition.IdentityRole.HasValue&&!ExpeditionValueV1.ValidPublicSourceIdentityV1(scalar.Identity,definition.IdentityRole.Value)
                     ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily
                     ||scalar.Kind==ExpeditionValueKindV1.Quantity

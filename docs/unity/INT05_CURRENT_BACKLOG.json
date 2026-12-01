@@ -1,7 +1,7 @@
 {
   "module": "INT-05-ADMITTED-COMMAND-AND-CHOICE-SURFACE",
   "status": "IMPLEMENTATION_IN_PROGRESS",
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "ownerAcceptedIncrement": "9f09861bbe3fc82a59e72c711c8d9d0859d01139",
   "contract": "evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
   "decisionPrecedence": "evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
@@ -38,13 +38,13 @@
     {
       "id": "descriptions-discovery-choices",
       "category": "missing_implementation",
-      "api": "DescribeCommandsV1 / DiscoverCommandsV1 / DescribeChoicesV1",
+      "api": "DescribeCommandsV1 / DescribeSessionCommandsV1 / DescribeDefenderCommandsV1 / DiscoverCommandsV1 / DescribeChoicesV1",
       "dependencies": [
         "assessment",
         "facts"
       ],
       "criteria": "All24 factories expose complete supported descriptions and authorized parameter domains for204 axes/145 variants. Deterministic non-reserving examples use approved fingerprint ordering/coalescing and rational constraints. Actual pending identities/native priorities stay distinct from embedded elections.",
-      "current": "Not implemented; reuse existing native handlers and profiles without speculative resolver calls."
+      "current": "Two operator variants now implemented through DescribeSessionCommandsV1 with immutable typed domain/catalog/example DTOs, exact positive Int32 clock bounds, native empty target sentinel, five explicit absent-payload constraints, authorized current close token, source-bound duration semantics and existing conditional obligations. Both descriptions remain even with no current close target. Core canonical comparison and principal-isolated base36 hc1 IDs supply exact pure-assessed examples; fractional execute/restore/continue and real encounter closure pass. This is2 of145 description variants, not whole catalog completion. Remaining143 variants, player/defender catalogs, current authorized domains, actual choices and discovery remain missing implementation; all24-factory/branch qualification remains missing evidence. Do not use legacy speculative resolver queries."
     },
     {
       "id": "results-console",
@@ -459,6 +459,12 @@
       "package": "PASS",
       "fullFinalQualification": "NOT_RUN",
       "retainedFailure": "Candidate01 compilation failed before tests; focused shell-preparation and incomplete-DLL launch failures also retained; final candidate02 separate."
+    },
+    {
+      "manifest": "evidence/2026-11-23-int05-admitted-command-surface/operator-catalog/MANIFEST.json",
+      "currentBuildCasesPassed": 4,
+      "package": "PASS",
+      "fullFinalQualification": "NOT_RUN"
     }
   ],
   "latestOwnerAcceptance": {

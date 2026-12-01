@@ -1,0 +1,79 @@
+--- final/engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorCatalogV1.cs
++++ candidate01/engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorCatalogV1.cs
+@@ -72,8 +72,7 @@
+                             :new[]{new ExpeditionCostDescriptionV1("exit.outgoing-turn-boundary",ExpeditionCostKindV1.OutgoingTurnBoundary)},
+                         clock?ClockObligationsV1:CloseObligationsV1,
+                         new[]{new ExpeditionPublicSourceV1(profile,ExpeditionSourceStatusV1.ExplicitFixture)},
+-                        clock?ExpeditionDomainKindV1.IllustrativeOnly:ExpeditionDomainKindV1.FiniteComplete,examples,
+-                        new[]{"Command.Combat","Command.Inventory","Command.IntimidatingPresence","Command.Guidance","Command.SanctuaryResponse"}));
++                        clock?ExpeditionDomainKindV1.IllustrativeOnly:ExpeditionDomainKindV1.FiniteComplete,examples));
+                 }
+                 return new ExpeditionCommandCatalogV1(state.Revision,profile,Hero,ExpeditionCatalogDispositionV1.Available,operations);
+             }
+--- final/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
++++ candidate01/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
+@@ -111,7 +111,6 @@
+         public ExpeditionDispatchRouteV1 DispatchRoute { get; }
+         public ExpeditionOperationSupportV1 Support { get; }
+         public IReadOnlyList<ExpeditionParameterDomainV1> Parameters { get; }
+-        public IReadOnlyList<string> RequiredAbsentPayloads { get; }
+         public IReadOnlyList<ExpeditionCostDescriptionV1> KnownCosts { get; }
+         public IReadOnlyList<ExpeditionConditionalObligationV1> ConditionalObligations { get; }
+         public IReadOnlyList<ExpeditionPublicSourceV1> Sources { get; }
+@@ -121,10 +120,9 @@
+             ExpeditionOperationSupportV1 support,IEnumerable<ExpeditionParameterDomainV1> parameters,
+             IEnumerable<ExpeditionCostDescriptionV1> costs,IEnumerable<ExpeditionConditionalObligationV1> obligations,
+             IEnumerable<ExpeditionPublicSourceV1> sources,ExpeditionDomainKindV1 exampleCoverage,
+-            IEnumerable<ExpeditionCommandExampleV1> examples,IEnumerable<string> requiredAbsentPayloads=null)
++            IEnumerable<ExpeditionCommandExampleV1> examples)
+         {
+             Kind=kind;VariantKey=variant;VariantOrdinal=ordinal;DispatchRoute=route;Support=support;
+-            RequiredAbsentPayloads=ExpeditionCatalogCollectionsV1.Copy(requiredAbsentPayloads);
+             Parameters=ExpeditionCatalogCollectionsV1.Copy(parameters);KnownCosts=ExpeditionCatalogCollectionsV1.Copy(costs);
+             ConditionalObligations=ExpeditionCatalogCollectionsV1.Copy(obligations);Sources=ExpeditionCatalogCollectionsV1.Copy(sources);
+             ExampleCoverage=exampleCoverage;Examples=ExpeditionCatalogCollectionsV1.Copy(examples);
+--- final/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
++++ candidate01/engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs
+@@ -592,7 +592,6 @@
+                     ?value==null||list!=null:value!=null||list==null))throw new ArgumentException("Invalid fact cardinality or unavailable payload.");
+             foreach(var scalar in list??(value==null?Array.Empty<ExpeditionValueV1>():new[]{value}))
+                 if(scalar==null||scalar.Kind!=definition.Kind
+-                    ||scalar.Kind==ExpeditionValueKindV1.Identity&&string.IsNullOrEmpty(scalar.Identity)
+                     ||definition.IdentityRole.HasValue&&!ExpeditionValueV1.ValidPublicSourceIdentityV1(scalar.Identity,definition.IdentityRole.Value)
+                     ||scalar.Kind==ExpeditionValueKindV1.Code&&scalar.CodeFamily!=definition.CodeFamily
+                     ||scalar.Kind==ExpeditionValueKindV1.Quantity
+--- final/engine/com.decennium.foundation/Tests/EditMode/AdmittedOperatorCatalogCases.cs
++++ candidate01/engine/com.decennium.foundation/Tests/EditMode/AdmittedOperatorCatalogCases.cs
+@@ -20,9 +20,6 @@
+                 &&catalog.Operations.Select(x=>x.Kind).SequenceEqual(new[]{CommandKind.AdvanceClock,CommandKind.EndFixedEncounter}),
+                 "Operator catalog lost its envelope, native kind order or supported empty description.");
+             var clock=catalog.Operations[0];var close=catalog.Operations[1];
+-            Require(catalog.Operations.All(x=>x.RequiredAbsentPayloads.SequenceEqual(new[]{"Command.Combat","Command.Inventory",
+-                "Command.IntimidatingPresence","Command.Guidance","Command.SanctuaryResponse"})),
+-                "Catalog lost exact EMPTY/CLOCK_RATIO payload bindings or imposed a blanket null rule.");
+             Require(clock.Examples.Count==3&&clock.ExampleCoverage==ExpeditionDomainKindV1.IllustrativeOnly
+                 &&clock.Examples.Select(x=>x.Command.X+"/"+x.Command.Y).SequenceEqual(new[]{"1/1","1/2","6/1"}),
+                 "Clock recipes differ from accepted finite examples or claim exhaustive rational coverage.");
+@@ -116,22 +113,6 @@
+                 AssertOperatorCatalog(live);
+             });
+             cases.Add("int05_example_ids_principal_isolation_and_core_order",()=> {
+-                // Detached DTO invariant: request empty sentinels never become available facts.
+-                var valueType=typeof(ExpeditionValueV1);
+-                var empty=(ExpeditionValueV1)valueType.GetMethod("OfParameterIdentityV1",BindingFlags.Static|BindingFlags.NonPublic)
+-                    .Invoke(null,new object[]{""});
+-                var definitionType=valueType.Assembly.GetType("Decennium.Foundation.Laboratory.ExpeditionFactDefinitionV1",true);
+-                foreach(var cardinality in new[]{ExpeditionCardinalityV1.Scalar,ExpeditionCardinalityV1.List}) {
+-                    var definition=definitionType.GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single().Invoke(new object[]{
+-                        "test.parameter-only-sentinel",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.CurrentObservation,
+-                        cardinality,null,null,null,false,true,false,false,null});
+-                    bool rejected=false;
+-                    try { typeof(ExpeditionFactV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single().Invoke(new object[]{
+-                        definition,ExpeditionFactAvailabilityV1.ObservedCurrent,cardinality==ExpeditionCardinalityV1.Scalar?empty:null,
+-                        cardinality==ExpeditionCardinalityV1.List?new[]{empty}:null,null,null}); }
+-                    catch(TargetInvocationException e) when(e.InnerException is ArgumentException){rejected=true;}
+-                    Require(rejected,"Parameter empty sentinel escaped into an available identity fact.");
+-                }
+                 var type=typeof(ConnectedExpeditionSession).Assembly.GetType("Decennium.Foundation.Laboratory.ConnectedCommandExampleIdsV1",true);
+                 var allocate=type.GetMethod("Allocate",BindingFlags.Instance|BindingFlags.NonPublic);
+                 object Create(CommandReceipt[] receipts)=>Activator.CreateInstance(type,BindingFlags.Instance|BindingFlags.NonPublic,null,

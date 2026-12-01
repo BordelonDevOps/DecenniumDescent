@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-operator-catalog-review-01",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "a6c7e2bcfefa058a9bfa9099bb24345d76dd2f98",
+    "contractBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c interpreted through HC_ACCEPTANCE and CONTRACT_DECISION_ORDER",
+    "operations": [
+      "AdvanceClock",
+      "EndFixedEncounter"
+    ],
+    "variantKeys": [
+      "operator.clock",
+      "operator.end-fixed"
+    ],
+    "publicEndpoint": "DescribeSessionCommandsV1(long expectedObservationRevision)",
+    "sourceFileCount": 12,
+    "method": "Bounded independent static source, test-source and fixed-contract review. Two concrete findings were corrected by parent and re-read before these final byte hashes. Current pins include candidate02 corrections.",
+    "notPerformed": [
+      "No compilation, test execution or gameplay by reviewer.",
+      "No runtime/test/source edits; only this requested ignored review artifact was written.",
+      "No full INT-05 qualification, final module acceptance, whole-engine completion, Unity readiness or production authority claim."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "OPCAT-F01",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Parameter-only empty identity could enter available facts",
+      "problem": "The added parameter factory permits the native empty Target sentinel. Before correction, ExpeditionFactV1 checked scalar kind/metadata but did not reject empty Identity, allowing this factory value to bypass the ordinary OfIdentity invariant.",
+      "resolution": "ExpeditionFactsV1.cs:593-604 now rejects null/empty Identity inside the shared scalar loop covering both Scalar and List cardinalities. OfParameterIdentityV1 still permits the legal empty request sentinel.",
+      "regressionSource": "AdmittedOperatorCatalogCases.cs:119-136 explicitly builds detached Scalar and List definitions and requires ArgumentException for an available empty Identity."
+    },
+    {
+      "id": "OPCAT-F02",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P2",
+      "title": "Descriptions omitted required null-payload bindings",
+      "problem": "The initial description exposed seven common scalar paths but omitted the five required absent payloads from accepted EMPTY/CLOCK_RATIO shapes.",
+      "resolution": "ExpeditionCommandDescriptionV1.RequiredAbsentPayloads is an immutable copied collection; ConnectedOperatorCatalogV1 supplies exactly Command.Combat, Command.Inventory, Command.IntimidatingPresence, Command.Guidance and Command.SanctuaryResponse. No blanket rejection of other legacy unused payloads is added. X/Y remain explicit scalar domains.",
+      "regressionSource": "AdmittedOperatorCatalogCases.cs:23-25 binds both descriptions to the exact ordered set."
+    }
+  ],
+  "sourceFindings": [
+    {
+      "topic": "Coherent owning read and native assessment reuse",
+      "locations": [
+        "ConnectedOperatorCatalogV1.cs:20-80",
+        "HostReadAccessV1.cs:28-52",
+        "ConnectedAssessmentV1.cs:58-112"
+      ],
+      "finding": "The outer session gate spans capture, current domain construction and each native pure assessment. Candidate construction uses TryReadCurrentV1 and its exact current state; assessment occurs after that owning callback ends, avoiding callback reentry. Stale observation returns empty operations before domain/example/receipt enumeration. Owning projection failure returns an empty ProjectionUnavailable catalog. No legacy QueryCommand, resolver, RNG, clock advance, receipt insertion or read-time condition fold is invoked by the new catalog."
+    },
+    {
+      "topic": "Trusted operator scope and actual close target",
+      "locations": [
+        "ConnectedOperatorCatalogV1.cs:33-41,59-66",
+        "ConnectedExpeditionSession.cs:282-299",
+        "TACTICAL_OPERATOR_EXAMPLE_RECIPES.json:CURRENT_TURN and OPERATOR_ONLY"
+      ],
+      "finding": "Only the two existing trusted session operator routes are described; Hero spelling adds no player, defender or inventory permission. Close candidates contain the actual currently disclosed Encounter.CurrentTurnId whenever InventoryCombat and that token exist, irrespective of private opponent/closure eligibility. Native pure assessment handles denied close requests. With no actual turn, the selected description remains but target alternatives and examples are empty. Player seat revocation does not disable the distinct operator endpoint."
+    },
+    {
+      "topic": "Native domains and cost semantics",
+      "locations": [
+        "ConnectedOperatorCatalogV1.cs:9-15,51-77",
+        "ExpeditionCommandCatalogV1.cs:24-75",
+        "ConnectedOperatorFactsV1.cs:90-100"
+      ],
+      "finding": "Command.ExpectedRevision is native Int64; X/Y are native Int32. Clock X/Y have complete constrained positive Int32 bounds with no invented rational quantum; the finite examples are explicitly illustrative. End-fixed X/Y are exactly zero. Clock Target is the actual empty Identity request sentinel, not absence. Exact null-payload bindings are separately explicit. RequestedElapsedTime references X/Y without claiming a paid action or elapsed result; close declares outgoing-turn-boundary semantics without inventing fixed duration. Existing typed continuation obligations remain separate from observed facts."
+    },
+    {
+      "topic": "Core-owned canonical comparison and finite example allocation",
+      "locations": [
+        "CommandCanonicalOrderV1.cs:5-13",
+        "ConnectedCommandExampleIdsV1.cs:7-31",
+        "ConnectedOperatorCatalogV1.cs:33-41",
+        "REPRESENTATION_DECISIONS_06.md:23-31",
+        "DISCOVERY_EXAMPLE_ID_CONTRACT.md:8-19"
+      ],
+      "finding": "The comparison reads only existing internal Command.Fingerprint using StringComparer.Ordinal and returns ordering, with no fingerprint export, new friend or authority. Fixed clock payloads are distinct and sort 1/1, 1/2, 6/1; there are no equal-payload recipe associations to coalesce in this slice. Ordinals and IDs are assigned only after that order. ID allocation reads only this operator principal receipts and a local emitted-ID set, takes the first unused nonce, uses exact lowercase integer base36 and checked bounds, and reserves nothing. The <=57 ASCII envelope is within native96; it is not asserted as proof for future families. These two operators have no caller-command-ID-appended magic suffix obligation; native nested/rest clock event constructors remain authoritative and examples undergo native V1 preflight."
+    },
+    {
+      "topic": "Immutable public representation and source status",
+      "locations": [
+        "ExpeditionCommandCatalogV1.cs:14-20,78-152",
+        "ExpeditionFactsV1.cs:235-246,593-604"
+      ],
+      "finding": "Collections copy enumerable input and expose read-only wrappers, with immutable scalar DTO values and current basic operator Command payloads. Empty parameter identities are confined by fact validation. CommandKind uses its closed native enum Code family. The described source reference is the existing selected TEST_ONLY profile tagged ExplicitFixture; it does not claim OriginalRule or production authority. Reusable DTO enum/type availability does not imply that unimplemented player or defender descriptions are complete."
+    },
+    {
+      "topic": "Genuine route versus detached technical controls",
+      "locations": [
+        "AdmittedOperatorCatalogCases.cs:14-159",
+        "AdmittedPublicAssessmentCases.cs:64",
+        "ConnectedExpeditionQualityCases.cs:QualityWalkthrough"
+      ],
+      "finding": "Test source allocates a genuine session fractional clock commit, exact duplicate retry, strict restore and continued generated command; a separate existing QualityWalkthrough prefix reaches real denied and admissible close requests and repeats generated closure after restore. Detached reflection controls cover empty-fact rejection, same-principal nonce collisions, foreign-principal independence, maximum base36 values and lexical Core comparison. These detached controls are not gameplay or save producers."
+    }
+  ],
+  "executionEvidenceBoundary": {
+    "reviewerExecution": "NOT_RUN",
+    "parentReportedEarlierCandidate": "Candidate01 compilation, main connected catalog case PASS1, three focused cases PASS3 and package PASS were reported before the two review corrections. These do not qualify the final pins.",
+    "parentReportedCurrentCandidate": "Parent reported candidate02 source frozen and build/test underway when final static review began. No final candidate02 execution result is asserted by this artifact.",
+    "testCasesInspected": [
+      "int05_operator_catalog_fractional_restore_and_connected_closure",
+      "int05_example_ids_principal_isolation_and_core_order"
+    ]
+  },
+  "limits": [
+    "Only the two operator variants and shared types needed by them are implemented/reviewed here; remaining player/defender descriptions, discovery, pending-choice descriptors and detailed result/console work are not completed by this review.",
+    "The new test source covers one selected genuine connected factory route; all24-profile and five-complete-path INT-05 qualification remain separate required evidence.",
+    "Canonical tie handling for future multi-recipe families and their exact derived payload/identity bounds must be implemented with those families; the fixed three distinct clock payloads require no tie branch.",
+    "Source/API acceptance is fixed; this incremental review neither creates a new approval gate nor substitutes for final actual GPT/module acceptance."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs.meta",
+      "sha256": "22ae69546a0a6a10160af0e62503da641cec830457be81048e71e8fac3604315"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "2a32aa8dae458e001eeddce3913767e3cd6cdf777c0a51c589233eefe71bdc35"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs.meta",
+      "sha256": "1f83fa612e92c447974ff09271f7b6348bef48bd0aedc7abc85f4dab00a50b5f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs.meta",
+      "sha256": "da460bd44936127cfb0fdf6025f4e542e3d2b65b0b1f27dbd1fdd97734075528"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorCatalogV1.cs",
+      "sha256": "a28e7d8f3c07647d902b1a52a29a5d9f5d1fd4b9c90797a7d15919ff441204ed"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorCatalogV1.cs.meta",
+      "sha256": "031dbb5913d2c9c6c0b473dac9f3b9e8fb936a12ee4b7d523f4fd632c3ff69fa"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedOperatorCatalogCases.cs",
+      "sha256": "f8598bf487c484d343044137d08e297d0cd238cb64990c80e24a8d2c7230cf38"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedOperatorCatalogCases.cs.meta",
+      "sha256": "dda13d515a1edf4ce97b393f34562d5c5aa7c88c94a09c343d6fc77c46d7b26f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "9a7fd79924d82d0e2f960c77dc118ce98092db2a4a650e2ad16a5d9722be6876"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "1fde9ae9db0230388f9c73d61dbdbeb0836ff0ff5d0defac77a03b6439c6777a"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedOperatorFactsV1.cs",
+      "sha256": "baf8885732ac98c7142a63bdc5bd6967070d1582ea084abb54b652b305d49706"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "56192ec66f2f5daf5ac6412d8e4e92bcecb700f83af2691a70fcd434930f9783"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SOURCE_API_CONTRACT.md",
+      "sha256": "1e11572d1c751588a234fe140e46e463ba5fd5e812b02be131ddaf706837a0ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/COMMON_PARAMETER_CONTRACT_PROPOSAL.md",
+      "sha256": "705a51ae8bbbbed78bb2b5691d890ef2ecd2768bc0575c93e5a02a1cccbd5873"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "49173f195641d98b7393d5fa095ae906aa375833295b1433075c6b376aff8258"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_EXAMPLE_RECIPES.json",
+      "sha256": "8a14cf93987c69f7fa0f0aa65035f48c8e25e124944e2c6d87abefbdb589a157"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PARAMETER_CONTRACT_INDEX.json",
+      "sha256": "a2e589b840dd80051385dfc2cefb04e0bb1b96a42fa0a46777f9243c849cb8b7"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Operator command descriptions
+
+DescribeSessionCommandsV1 supplies the two existing operator variants through immutable typed parameter domains, explicit native null-payload constraints, source/duration semantics, separate conditional obligations and finite exact examples. Both descriptions remain present without a close target. Clock X/Y are constrained positive Int32 values, not an exhaustive rational enumeration or minimum quantum. Current close targets are actual operator-permitted turn tokens; hidden closure eligibility does not filter examples.
+
+Core compares existing canonical payloads without exporting fingerprint text. Local hc1 allocation uses exact base36 and only the bound principal's receipts plus emitted IDs. Pure assessment follows construction under the same session gate. No example reserves an ID, advances time or grants authority. Empty request sentinels cannot escape into available identity facts.
+
+Final candidate02 compiled and passed four selected cases plus package validation: actual fractional execution/retry/strict restore/continued replay, genuine connected combat and generated closure, principal-isolated ID collisions and lexical ordering, scalar/list sentinel regressions, existing operator facts, and the owning-read guard. Three saves are retained. Candidate01 also passed four cases but preceded two independent review fixes; its reports/source inventory and reverse patch remain separate. Collector preparation failed once before collection; actual exit is retained.
+
+This implements two of145 registered description variants. Player/defender catalogs, remaining domains, actual choices, discovery, execution results/console, feasibility, all-profile/branch coverage and final frozen qualification/acceptance remain open. No native gameplay, save format, source authority, successor or Unity change.
