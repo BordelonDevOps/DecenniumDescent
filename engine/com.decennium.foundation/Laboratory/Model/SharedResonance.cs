@@ -106,7 +106,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessHealingRite(Snapshot state, Command command)
-            => HealingRiteConstraintV1(state, command)?.NativeCode;
+            => AssessHealingRiteFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 AssessHealingRiteFailureV1(Snapshot state, Command command)
+            => HealingRiteConstraintV1(state, command);
 
         private NativeCommandConstraintV1 HealingRiteConstraintV1(Snapshot state, Command command)
         {
@@ -156,8 +159,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveHealingRite(Snapshot state, Command command)
+        => ResolveHealingRiteFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHealingRiteFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessHealingRite(state, command);
+            NativeResolutionFailureV1 failure = AssessHealingRiteFailureV1(state, command);
             if (failure != null) return failure;
             var pool = state.ResonancePools.Single(x => x.ActorId == command.Actor);
             var before = state.Lives.Single(x => x.ActorId == command.Target);

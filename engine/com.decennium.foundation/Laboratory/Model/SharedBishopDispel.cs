@@ -7,7 +7,10 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private static string BishopDispelFailure(Snapshot s,Command c,out SpellEffectRecord effect)
-            => BishopDispelConstraintV1(s,c,out effect)?.NativeCode;
+            => BishopDispelFailureFailureV1(s,c,out effect)?.Code;
+
+        private static NativeResolutionFailureV1 BishopDispelFailureFailureV1(Snapshot s,Command c,out SpellEffectRecord effect)
+            => BishopDispelConstraintV1(s,c,out effect);
 
         private static NativeCommandConstraintV1 BishopDispelConstraintV1(Snapshot s,Command c,out SpellEffectRecord effect)
         {

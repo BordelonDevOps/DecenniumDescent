@@ -339,23 +339,27 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessRouteTravelCommand(Snapshot s, Command c, out TestOnlyExpeditionRoute route,
             out ExpeditionRouteTravelRecord current, out RuleQuantity startingProgress, out RuleQuantity segmentAward)
+        => AssessRouteTravelCommandFailureV1(s,c,out route,out current,out startingProgress,out segmentAward)?.Code;
+
+        private NativeResolutionFailureV1 AssessRouteTravelCommandFailureV1(Snapshot s, Command c, out TestOnlyExpeditionRoute route,
+            out ExpeditionRouteTravelRecord current, out RuleQuantity startingProgress, out RuleQuantity segmentAward)
         {
             route = null; current = null; startingProgress = default; segmentAward = default;
-            if (routeTravelFixture == null) return "RouteTravelNotEnabled";
+            if (routeTravelFixture == null) return NativeResolutionFailureV1.AtOrigin("RouteTravelNotEnabled","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",344);
             if (c.Inventory != null || c.Combat != null || c.Advancement != null || c.Ranged != null
-                || c.Target == "" || c.X != 0 || c.Y != 0 || !Validation.ValidId(c.Target)) return "InvalidRouteTravelRequest";
+                || c.Target == "" || c.X != 0 || c.Y != 0 || !Validation.ValidId(c.Target)) return NativeResolutionFailureV1.AtOrigin("InvalidRouteTravelRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",346);
             route = routeTravelFixture.Find(c.Target);
-            if (route == null) return "UnknownRoute";
+            if (route == null) return NativeResolutionFailureV1.AtOrigin("UnknownRoute","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",348);
             if (expeditionPressureProfile != null)
             {
-                if (c.Actor != expeditionPressureProfile.MemberId) return "PressureCohortTravelActorRequired";
+                if (c.Actor != expeditionPressureProfile.MemberId) return NativeResolutionFailureV1.AtOrigin("PressureCohortTravelActorRequired","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",351);
                 if (route.Quality == ExpeditionRouteQuality.Collapsed || route.Risk > 6)
-                    return "PressureRouteProfileUnsupported";
-                string pressureAccessFailure = PressureRouteAccessFailure(s, route);
+                    return NativeResolutionFailureV1.AtOrigin("PressureRouteProfileUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",353);
+                NativeResolutionFailureV1 pressureAccessFailure = PressureRouteAccessFailureFailureV1(s, route);
                 if (pressureAccessFailure != null) return pressureAccessFailure;
                 if (c.Kind == CommandKind.StartRouteTravel)
                 {
-                    string reentryFailure = PressureRouteStartFailure(s, route);
+                    NativeResolutionFailureV1 reentryFailure = PressureRouteStartFailureFailureV1(s, route);
                     if (reentryFailure != null) return reentryFailure;
                 }
             }
@@ -365,149 +369,155 @@ namespace Decennium.Foundation.Laboratory
             // its historical behavioral envelope.
             if (routeMotionFixture != null)
             {
-                if (PendingCalendarChoice(s)) return "TacticalChoicePending";
+                if (PendingCalendarChoice(s)) return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",368);
                 if (ManufacturingChoicePending(s) || s.ManufacturingAdvance != null)
-                    return "ManufacturingChoicePending";
+                    return NativeResolutionFailureV1.AtOrigin("ManufacturingChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",370);
             }
             current = OpenRouteTravel(s, c.Actor);
             if (c.Kind == CommandKind.StartRouteTravel)
             {
-                if (current != null) return "RouteTravelAlreadyOpen";
-                if(HuntingTrapValidation.HasActiveTether(s,c.Actor))return "HuntingTrapTetherPreventsRouteTravel";
-                string controlFailure = RouteTravelControlFailure(s);
+                if (current != null) return NativeResolutionFailureV1.AtOrigin("RouteTravelAlreadyOpen","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",375);
+                if(HuntingTrapValidation.HasActiveTether(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("HuntingTrapTetherPreventsRouteTravel","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",376);
+                NativeResolutionFailureV1 controlFailure = RouteTravelControlFailureFailureV1(s);
                 if (controlFailure != null) return controlFailure;
-                if (s.WorldTraversals.Length != 0) return "RouteTravelConflictsWithGridTraversal";
+                if (s.WorldTraversals.Length != 0) return NativeResolutionFailureV1.AtOrigin("RouteTravelConflictsWithGridTraversal","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",379);
                 if (s.RouteTravels.Length >= ExpeditionRouteTravelValidation.MaxRecords)
-                    return "RouteTravelHistoryCapacityReached";
-                if (s.RouteTravels.Any(x => x.Status == ExpeditionRouteTravelStatus.Moving)) return "ConcurrentRouteTravelUnsupported";
+                    return NativeResolutionFailureV1.AtOrigin("RouteTravelHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",381);
+                if (s.RouteTravels.Any(x => x.Status == ExpeditionRouteTravelStatus.Moving)) return NativeResolutionFailureV1.AtOrigin("ConcurrentRouteTravelUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",382);
                 if (expeditionPressureProfile == null)
                 {
-                    if (route.Risk != 0) return "RouteRiskResolutionUnsupported";
-                    if (route.Quality != ExpeditionRouteQuality.Secured) return "RouteQualityConsequenceUnsupported";
+                    if (route.Risk != 0) return NativeResolutionFailureV1.AtOrigin("RouteRiskResolutionUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",385);
+                    if (route.Quality != ExpeditionRouteQuality.Secured) return NativeResolutionFailureV1.AtOrigin("RouteQualityConsequenceUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",386);
                 }
                 if (OrdinaryInventory.Busy(s, c.Actor) || WorldActivityValidation.HasActiveLabor(s, c.Actor, s.RuleClock, s.RuleClock.AddSeconds(1)))
-                    return "RouteTravelerBusy";
-                if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) <= 0) return "ConditionPreventsRouteTravel";
+                    return NativeResolutionFailureV1.AtOrigin("RouteTravelerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",389);
+                if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) <= 0) return NativeResolutionFailureV1.AtOrigin("ConditionPreventsRouteTravel","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",390);
                 var burden = PortableEquipmentRules.CarriedBurden(s, c.Actor);
-                if (!burden.Load.HasValue) return "RouteLoadEvidenceIncomplete";
-                if (burden.Load.Value > route.CapacityLoad) return "RouteCapacitySettlementUnsupported";
+                if (!burden.Load.HasValue) return NativeResolutionFailureV1.AtOrigin("RouteLoadEvidenceIncomplete","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",392);
+                if (burden.Load.Value > route.CapacityLoad) return NativeResolutionFailureV1.AtOrigin("RouteCapacitySettlementUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",393);
                 var last = LatestRouteTravel(s, route.Id, c.Actor);
                 if (last != null)
                 {
-                    if (last.Status != ExpeditionRouteTravelStatus.SegmentComplete) return "RouteTravelAlreadyOpen";
+                    if (last.Status != ExpeditionRouteTravelStatus.SegmentComplete) return NativeResolutionFailureV1.AtOrigin("RouteTravelAlreadyOpen","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",397);
                     startingProgress = last.Progress;
                 }
-                if (startingProgress >= route.LengthProgress) return "RouteAlreadyComplete";
+                if (startingProgress >= route.LengthProgress) return NativeResolutionFailureV1.AtOrigin("RouteAlreadyComplete","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",400);
                 var position = route.PositionAt(startingProgress);
                 var actor = s.Actors.Single(x => x.Id == c.Actor);
-                if (position == null || actor.X != position.X || actor.Y != position.Y) return "TravelerNotAtBoundRoutePosition";
+                if (position == null || actor.X != position.X || actor.Y != position.Y) return NativeResolutionFailureV1.AtOrigin("TravelerNotAtBoundRoutePosition","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",403);
                 foreach (var binding in route.Positions)
                 {
-                    if (!WorldWalkable(s, binding.X, binding.Y)) return "RouteGeometryBlocked";
-                    if (WorldSpatialQueries.Occupied(s, c.Actor, binding.X, binding.Y)) return "RouteGeometryOccupied";
+                    if (!WorldWalkable(s, binding.X, binding.Y)) return NativeResolutionFailureV1.AtOrigin("RouteGeometryBlocked","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",406);
+                    if (WorldSpatialQueries.Occupied(s, c.Actor, binding.X, binding.Y)) return NativeResolutionFailureV1.AtOrigin("RouteGeometryOccupied","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",407);
                     bool hostileNear = s.WorldSchedule.Order.Where(id => id != c.Actor && !SoldierTacticalFeatures.IsAlly(s, c.Actor, id)
                         && s.Lives.Any(l => l.ActorId == id && !l.Dead)).Any(id => {
                             var other = s.Actors.Single(x => x.Id == id);
                             return WorldSpatialQueries.WithinRange(binding.X, binding.Y, other.X, other.Y, 1);
                         });
-                    if (hostileNear) return "RoutePassesTacticalThreatBoundary";
+                    if (hostileNear) return NativeResolutionFailureV1.AtOrigin("RoutePassesTacticalThreatBoundary","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",413);
                 }
                 if (route.Mapping == ExpeditionRouteMapping.Unknown)
                 {
                     var segment = RouteSegment(s, route.Id, c.Actor, startingProgress);
                     if (!RouteReconnaissanceSelected(s) || segment == null
                         || segment.Status != ExpeditionRouteSegmentStatus.Feasible)
-                        return "RouteRequiresReconnaissance";
+                        return NativeResolutionFailureV1.AtOrigin("RouteRequiresReconnaissance","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",420);
                     segmentAward = segment.ProgressAward;
                 }
                 else segmentAward = ExpeditionRouteTravelRules.BaseProgress(route.Mapping);
                 RuleQuantity remaining = route.LengthProgress - startingProgress;
-                if (segmentAward == default || remaining < segmentAward) return "RouteTerminalProgressUnsupported";
+                if (segmentAward == default || remaining < segmentAward) return NativeResolutionFailureV1.AtOrigin("RouteTerminalProgressUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",425);
                 RuleQuantity segmentEndProgress = startingProgress + segmentAward;
                 if (route.PositionAt(segmentEndProgress) == null
                     || route.NextPositionAfter(startingProgress) == null
-                    || route.Positions.All(x => x.Progress != segmentEndProgress)) return "RouteSegmentEndpointUnbound";
+                    || route.Positions.All(x => x.Progress != segmentEndProgress)) return NativeResolutionFailureV1.AtOrigin("RouteSegmentEndpointUnbound","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",429);
                 return null;
             }
 
-            if (c.Kind != CommandKind.PauseRouteTravel && c.Kind != CommandKind.ResumeRouteTravel) return "InvalidRouteTravelRequest";
-            if (current == null || current.RouteId != route.Id) return "NoMatchingRouteTravel";
+            if (c.Kind != CommandKind.PauseRouteTravel && c.Kind != CommandKind.ResumeRouteTravel) return NativeResolutionFailureV1.AtOrigin("InvalidRouteTravelRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",433);
+            if (current == null || current.RouteId != route.Id) return NativeResolutionFailureV1.AtOrigin("NoMatchingRouteTravel","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",434);
             if (c.Kind == CommandKind.PauseRouteTravel)
-                return current.Status == ExpeditionRouteTravelStatus.Moving ? null : "RouteTravelNotMoving";
-            if (current.Status != ExpeditionRouteTravelStatus.Paused) return "RouteTravelNotPaused";
-            if(HuntingTrapValidation.HasActiveTether(s,c.Actor))return "HuntingTrapTetherPreventsRouteTravel";
-            string resumeControlFailure = RouteTravelControlFailure(s);
+                return current.Status == ExpeditionRouteTravelStatus.Moving ? null : NativeResolutionFailureV1.AtOrigin("RouteTravelNotMoving","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",436);
+            if (current.Status != ExpeditionRouteTravelStatus.Paused) return NativeResolutionFailureV1.AtOrigin("RouteTravelNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",437);
+            if(HuntingTrapValidation.HasActiveTether(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("HuntingTrapTetherPreventsRouteTravel","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",438);
+            NativeResolutionFailureV1 resumeControlFailure = RouteTravelControlFailureFailureV1(s);
             if (resumeControlFailure != null) return resumeControlFailure;
-            if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) <= 0) return "ConditionPreventsRouteTravel";
+            if (!Permissions(s, c.Actor).VoluntarySpeed || Speed(s, c.Actor) <= 0) return NativeResolutionFailureV1.AtOrigin("ConditionPreventsRouteTravel","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",441);
             bool detachedRejoin = routeMotionFixture != null && RouteSpatial(s, c.Actor)?.Detached == true;
             if (s.WorldTraversals.Any(x => x.ActorId != c.Actor)
                 || s.WorldTraversals.Any(x => x.ActorId == c.Actor) && !detachedRejoin
                 || OrdinaryInventory.Busy(s, c.Actor)
-                || WorldActivityValidation.HasActiveLabor(s, c.Actor, s.RuleClock, s.RuleClock.AddSeconds(1))) return "RouteTravelerBusy";
+                || WorldActivityValidation.HasActiveLabor(s, c.Actor, s.RuleClock, s.RuleClock.AddSeconds(1))) return NativeResolutionFailureV1.AtOrigin("RouteTravelerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",446);
             var currentPosition = route.PositionAt(current.Progress); var currentActor = s.Actors.Single(x => x.Id == c.Actor);
             var routeSpatial = RouteSpatial(s, c.Actor);
             if (routeMotionFixture != null)
             {
                 if (routeSpatial == null || routeSpatial.RouteId != route.Id || routeSpatial.TravelStartedRevision != current.StartedRevision)
-                    return "RoutePositionAuthorityMismatch";
+                    return NativeResolutionFailureV1.AtOrigin("RoutePositionAuthorityMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",452);
                 var expectedPose = routeMotionFixture.PositionAt(route.Id, current.Progress);
                 if (routeSpatial.X != expectedPose.X || routeSpatial.Y != expectedPose.Y)
-                    return "RoutePositionAuthorityMismatch";
+                    return NativeResolutionFailureV1.AtOrigin("RoutePositionAuthorityMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",455);
                 if (routeSpatial.Detached)
                 {
                     var edge = s.WorldTraversals.SingleOrDefault(x => x.ActorId == c.Actor);
                     if (edge != null && edge.Status != WorldTraversalStatus.Suspended)
-                        return "RouteRejoinRequiresSuspendedTraversal";
+                        return NativeResolutionFailureV1.AtOrigin("RouteRejoinRequiresSuspendedTraversal","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",460);
                     var actualPose = ObservationGeometry.Position(s, c.Actor);
                     if (actualPose.X != routeSpatial.X || actualPose.Y != routeSpatial.Y)
-                        return "TravelerNotAtBoundRoutePosition";
+                        return NativeResolutionFailureV1.AtOrigin("TravelerNotAtBoundRoutePosition","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",463);
                     if (edge == null && (routeSpatial.X.Denominator != 1 || routeSpatial.Y.Denominator != 1))
-                        return "RouteRejoinTraversalRequired";
+                        return NativeResolutionFailureV1.AtOrigin("RouteRejoinTraversalRequired","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",465);
                 }
                 else if (currentActor.X != currentPosition.X || currentActor.Y != currentPosition.Y
                     || ObservationGeometry.Position(s, c.Actor).X != expectedPose.X
                     || ObservationGeometry.Position(s, c.Actor).Y != expectedPose.Y)
-                    return "TravelerNotAtBoundRoutePosition";
+                    return NativeResolutionFailureV1.AtOrigin("TravelerNotAtBoundRoutePosition","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",470);
             }
             else if (currentPosition == null || currentActor.X != currentPosition.X || currentActor.Y != currentPosition.Y)
-                return "TravelerNotAtBoundRoutePosition";
+                return NativeResolutionFailureV1.AtOrigin("TravelerNotAtBoundRoutePosition","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",473);
             var resumeBurden = PortableEquipmentRules.CarriedBurden(s, c.Actor);
-            if (!resumeBurden.Load.HasValue) return "RouteLoadEvidenceIncomplete";
-            if (resumeBurden.Load.Value > route.CapacityLoad) return "RouteCapacitySettlementUnsupported";
+            if (!resumeBurden.Load.HasValue) return NativeResolutionFailureV1.AtOrigin("RouteLoadEvidenceIncomplete","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",475);
+            if (resumeBurden.Load.Value > route.CapacityLoad) return NativeResolutionFailureV1.AtOrigin("RouteCapacitySettlementUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",476);
             RuleQuantity segmentEnd = current.SegmentStartProgress + current.SegmentProgressAward;
             RuleQuantity resumeProgress = current.Progress;
             foreach (var binding in route.Positions.Where(x => x.Progress > resumeProgress && x.Progress <= segmentEnd))
             {
-                if (!WorldWalkable(s, binding.X, binding.Y)) return "RouteGeometryBlocked";
-                if (WorldSpatialQueries.Occupied(s, c.Actor, binding.X, binding.Y)) return "RouteGeometryOccupied";
+                if (!WorldWalkable(s, binding.X, binding.Y)) return NativeResolutionFailureV1.AtOrigin("RouteGeometryBlocked","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",481);
+                if (WorldSpatialQueries.Occupied(s, c.Actor, binding.X, binding.Y)) return NativeResolutionFailureV1.AtOrigin("RouteGeometryOccupied","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",482);
                 bool hostileNear = s.WorldSchedule.Order.Where(id => id != c.Actor && !SoldierTacticalFeatures.IsAlly(s, c.Actor, id)
                     && s.Lives.Any(l => l.ActorId == id && !l.Dead)).Any(id => {
                         var other = s.Actors.Single(x => x.Id == id);
                         return WorldSpatialQueries.WithinRange(binding.X, binding.Y, other.X, other.Y, 1);
                     });
-                if (hostileNear) return "RoutePassesTacticalThreatBoundary";
+                if (hostileNear) return NativeResolutionFailureV1.AtOrigin("RoutePassesTacticalThreatBoundary","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",488);
             }
             return null;
         }
 
         private string RouteTravelControlFailure(Snapshot s)
+        => RouteTravelControlFailureFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 RouteTravelControlFailureFailureV1(Snapshot s)
         {
             // Preserve the original base-route rule for historical profiles. Schema 67's
             // pressure path may resume after a resolved encounter because combat pauses the
             // same route and the encounter record remains as canonical history.
             if (routeMotionFixture == null && s.SchemaVersion < Snapshot.ExpeditionPressureSchema)
-                return s.InventoryCombat || s.Encounter != null ? "RouteTravelDuringTacticalControl" : null;
+                return s.InventoryCombat || s.Encounter != null ? NativeResolutionFailureV1.AtOrigin("RouteTravelDuringTacticalControl","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",499) : null;
             // A completed conflict stays in the snapshot as history. Tactical control ends
             // only after the existing exit command has committed and the canonical conflict
             // record is resolved; retaining that record must not strand an admitted route.
             if (s.InventoryCombat || (s.Encounter != null && !ResolvedConflict(s)))
-                return "RouteTravelDuringTacticalControl";
+                return NativeResolutionFailureV1.AtOrigin("RouteTravelDuringTacticalControl","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteTravel.cs",504);
             return null;
         }
 
         private string ResolveRouteTravelCommand(Snapshot s, Command c)
+        => ResolveRouteTravelCommandFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRouteTravelCommandFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessRouteTravelCommand(s, c, out var route, out var current, out var start, out var award);
+            NativeResolutionFailureV1 failure = AssessRouteTravelCommandFailureV1(s, c, out var route, out var current, out var start, out var award);
             if (failure != null) return failure;
             if (c.Kind == CommandKind.StartRouteTravel)
             {
@@ -602,6 +612,9 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AdvanceRouteTravel(Snapshot s, RuleTime elapsed, RuleTime occurredAt)
+        => AdvanceRouteTravelFailureV1(s,elapsed,occurredAt)?.Code;
+
+        private NativeResolutionFailureV1 AdvanceRouteTravelFailureV1(Snapshot s, RuleTime elapsed, RuleTime occurredAt)
         {
             foreach (var travel in s.RouteTravels.Where(x => x.Status == ExpeditionRouteTravelStatus.Moving).ToArray())
             {
@@ -633,7 +646,7 @@ namespace Decennium.Foundation.Laboratory
                 if(position!=null&&priorPosition!=null&&position.Progress==updated.Progress&&updated.Progress>travel.Progress
                     &&(priorPosition.X!=position.X||priorPosition.Y!=position.Y)) {
                     string entryId=HuntingTrapIdentity("route-entry|"+route.Id+"|"+updated.StartedRevision+"|"+position.Progress);
-                    string trapError=QueueHuntingTrapEntry(s,updated.TravelerId,entryId,HuntingTrapEntryKind.RouteTravelCheckpoint,
+                    NativeResolutionFailureV1 trapError=QueueHuntingTrapEntryFailureV1(s,updated.TravelerId,entryId,HuntingTrapEntryKind.RouteTravelCheckpoint,
                         position.X,position.Y,s.Revision+1,occurredAt,route.Id,updated.StartedRevision,position.Progress);
                     if(trapError!=null)return trapError;
                 }

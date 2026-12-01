@@ -100,7 +100,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string NextCharterAgreementAuthorityFailure()
-            => NextCharterAgreementAuthorityFailureConstraintV1()?.NativeCode;
+            => NextCharterAgreementAuthorityFailureFailureV1()?.Code;
+
+        private NativeResolutionFailureV1 NextCharterAgreementAuthorityFailureFailureV1()
+            => NextCharterAgreementAuthorityFailureConstraintV1();
 
         private NativeCommandConstraintV1 NextCharterAgreementAuthorityFailureConstraintV1()
         {
@@ -130,7 +133,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string NextCharterAgreementPhysicalFailure(Snapshot state, NextCharterPlanObservation current)
-            => NextCharterAgreementPhysicalFailureConstraintV1(state, current)?.NativeCode;
+            => NextCharterAgreementPhysicalFailureFailureV1(state,current)?.Code;
+
+        private NativeResolutionFailureV1 NextCharterAgreementPhysicalFailureFailureV1(Snapshot state, NextCharterPlanObservation current)
+            => NextCharterAgreementPhysicalFailureConstraintV1(state, current);
 
         private NativeCommandConstraintV1 NextCharterAgreementPhysicalFailureConstraintV1(Snapshot state, NextCharterPlanObservation current)
         {
@@ -150,7 +156,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessNextCharterAgreementCommand(Snapshot state, Command command, out NextCharterPlanRecord plan,
             out NextCharterAgreementAssessment assessment)
-            => AssessNextCharterAgreementCommandConstraintV1(state, command, out plan, out assessment)?.NativeCode;
+            => AssessNextCharterAgreementCommandFailureV1(state,command,out plan,out assessment)?.Code;
+
+        private NativeResolutionFailureV1 AssessNextCharterAgreementCommandFailureV1(Snapshot state, Command command, out NextCharterPlanRecord plan,
+            out NextCharterAgreementAssessment assessment)
+            => AssessNextCharterAgreementCommandConstraintV1(state, command, out plan, out assessment);
 
         private NativeCommandConstraintV1 AssessNextCharterAgreementCommandConstraintV1(Snapshot state, Command command, out NextCharterPlanRecord plan,
             out NextCharterAgreementAssessment assessment)
@@ -197,10 +207,13 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveNextCharterAgreement(Snapshot state, Command command)
+        => ResolveNextCharterAgreementFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveNextCharterAgreementFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessNextCharterAgreementCommand(state, command, out var plan, out var assessment);
+            NativeResolutionFailureV1 failure = AssessNextCharterAgreementCommandFailureV1(state, command, out var plan, out var assessment);
             if (failure != null) return failure;
-            if (command.Kind == CommandKind.InspectNextCharterAgreement) return "NextCharterAgreementReadOnly";
+            if (command.Kind == CommandKind.InspectNextCharterAgreement) return NativeResolutionFailureV1.AtOrigin("NextCharterAgreementReadOnly","engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",193);
             if (command.Kind == CommandKind.WithdrawNextCharter) {
                 state.NextCharterAgreement = state.NextCharterAgreement.WithWithdrawal(
                     new NextCharterWithdrawal(command.Id, state.Revision + 1, state.RuleClock));

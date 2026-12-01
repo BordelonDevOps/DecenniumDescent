@@ -104,7 +104,10 @@ namespace Decennium.Foundation.Laboratory
             return this;
         }
         private string AssessConsecrate(Snapshot s, Command c)
-            => ConsecrateConstraintV1(s,c)?.NativeCode;
+            => AssessConsecrateFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessConsecrateFailureV1(Snapshot s, Command c)
+            => ConsecrateConstraintV1(s,c);
 
         private NativeCommandConstraintV1 ConsecrateConstraintV1(Snapshot s, Command c)
         {
@@ -150,8 +153,11 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private string ResolveConsecrate(Snapshot s, Command c)
+        => ResolveConsecrateFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveConsecrateFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessConsecrate(s,c); if (failure != null) return failure;
+            NativeResolutionFailureV1 failure = AssessConsecrateFailureV1(s,c); if (failure != null) return failure;
             var origin=CurrentMagicalActionOrigin(s,c.Actor);
             var epoch = s.OrdinaryMagic==null ? WorldTiming.ForActor(s,c.Actor) : WorldTiming.FindEpoch(s,origin.EpochId);
             var pool = s.ResonancePools.Single(x => x.ActorId == c.Actor);

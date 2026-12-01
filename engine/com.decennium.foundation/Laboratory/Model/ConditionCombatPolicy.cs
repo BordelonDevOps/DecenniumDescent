@@ -129,26 +129,32 @@ namespace Decennium.Foundation.Laboratory
                         && x.Grant.Expires.Value.Time <= s.RuleClock);
             });
         private string DispatchCondition(Snapshot s, Command c)
+        => DispatchConditionFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 DispatchConditionFailureV1(Snapshot s, Command c)
         {
-            if (c.X != 0 || c.Y != 0 || c.Inventory != null || c.Combat != null) return "InvalidConditionEvent";
+            if (c.X != 0 || c.Y != 0 || c.Inventory != null || c.Combat != null) return NativeResolutionFailureV1.AtOrigin("InvalidConditionEvent","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",132);
             int actors = s.Actors.Length;
             if ((PendingMove(s) != null || CurrentPressOffer(s) != null)
                 && s.Receipts.Length + 1 + 3 * (actors + 1) * (actors - 1) > 512)
-                return "ContinuationCapacityReached";
+                return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",136);
             var fact = conditions.Events.SingleOrDefault(x => x.Operation.Id == c.Target && x.Target == c.Actor);
-            if (fact == null) return "UnknownConditionEvent";
-            if (!fact.Operation.At.Equals(new ConditionStamp(s.RuleClock))) return "WrongConditionEventTime";
+            if (fact == null) return NativeResolutionFailureV1.AtOrigin("UnknownConditionEvent","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",138);
+            if (!fact.Operation.At.Equals(new ConditionStamp(s.RuleClock))) return NativeResolutionFailureV1.AtOrigin("WrongConditionEventTime","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",139);
             SynchronizeConditionJournal(s, fact.Target, fact.Operation.At);
             var journal = s.Conditions.Single(x => x.Target == fact.Target);
-            if (journal.Operations.Any(x => x.Id == fact.Operation.Id)) return "ConditionEventAlreadyResolved";
-            if (!journal.Now.Equals(fact.Operation.At)) return "WrongConditionEventTime";
+            if (journal.Operations.Any(x => x.Id == fact.Operation.Id)) return NativeResolutionFailureV1.AtOrigin("ConditionEventAlreadyResolved","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",142);
+            if (!journal.Now.Equals(fact.Operation.At)) return NativeResolutionFailureV1.AtOrigin("WrongConditionEventTime","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",143);
             AppendCondition(s, fact.Target, fact.Operation);
             if ((PendingMove(s) != null || CurrentPressOffer(s) != null) && s.Actors.Any(x => !DamageConditionCapacity(s, x.Id)))
-                return "ConditionContinuationCapacityReached";
+                return NativeResolutionFailureV1.AtOrigin("ConditionContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",146);
             AdvanceTacticalFlow(s); return null;
         }
         private static string ConditionActionFailure(Snapshot s, CommandKind kind, string actor)
-            =>ConditionActionConstraintV1(s,kind,actor)?.NativeCode;
+            => ConditionActionFailureFailureV1(s,kind,actor)?.Code;
+
+        private static NativeResolutionFailureV1 ConditionActionFailureFailureV1(Snapshot s, CommandKind kind, string actor)
+            =>ConditionActionConstraintV1(s,kind,actor);
         private static NativeCommandConstraintV1 ConditionActionConstraintV1(Snapshot s, CommandKind kind, string actor)
         {
             if (!WithConditions(s)) return null;
@@ -166,7 +172,10 @@ namespace Decennium.Foundation.Laboratory
             return permissions.Action ? null : new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs", 163);
         }
         internal static string PhysicalAttackFailure(Snapshot s, string actor)
-            =>PhysicalAttackConstraintV1(s,actor)?.NativeCode;
+            => PhysicalAttackFailureFailureV1(s,actor)?.Code;
+
+        internal static NativeResolutionFailureV1 PhysicalAttackFailureFailureV1(Snapshot s, string actor)
+            =>PhysicalAttackConstraintV1(s,actor);
         internal static NativeCommandConstraintV1 PhysicalAttackConstraintV1(Snapshot s,string actor)
         {
             if (!WithConditions(s)) return null;

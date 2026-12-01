@@ -42,29 +42,33 @@ namespace Decennium.Foundation.Laboratory
 
         private string CacheExcavationAccess(Snapshot s, ExpeditionWorkAssignmentRecord assignment,
             CacheExcavationRecord current = null)
+        => CacheExcavationAccessFailureV1(s,assignment,current)?.Code;
+
+        private NativeResolutionFailureV1 CacheExcavationAccessFailureV1(Snapshot s, ExpeditionWorkAssignmentRecord assignment,
+            CacheExcavationRecord current = null)
         {
-            if (!CacheExcavationSelected(s)) return "CacheExcavationNotSelected";
-            if (s.InventoryCombat) return "CacheExcavationRequiresExploration";
+            if (!CacheExcavationSelected(s)) return NativeResolutionFailureV1.AtOrigin("CacheExcavationNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",46);
+            if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("CacheExcavationRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",47);
             if (assignment == null || assignment.Procedure != ExpeditionWorkProcedure.CacheExcavation)
-                return "UnknownCacheExcavationAssignment";
+                return NativeResolutionFailureV1.AtOrigin("UnknownCacheExcavationAssignment","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",49);
             var site = BuriedCacheSite(s, assignment.TargetId);
-            if (site == null) return "UnknownBuriedCacheSite";
-            if (!site.Buried) return "CacheAlreadyExposed";
-            if (assignment.SiteX != site.X || assignment.SiteY != site.Y) return "CacheExcavationSiteChanged";
+            if (site == null) return NativeResolutionFailureV1.AtOrigin("UnknownBuriedCacheSite","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",51);
+            if (!site.Buried) return NativeResolutionFailureV1.AtOrigin("CacheAlreadyExposed","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",52);
+            if (assignment.SiteX != site.X || assignment.SiteY != site.Y) return NativeResolutionFailureV1.AtOrigin("CacheExcavationSiteChanged","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",53);
             var worker = s.Actors.SingleOrDefault(x => x.Id == assignment.WorkerId);
             if (worker == null || worker.X != site.X || worker.Y != site.Y || s.WorldTraversals.Any(x => x.ActorId == assignment.WorkerId))
-                return "CacheExcavationWorkerNotAtSite";
-            if (!CapableWorker(s, assignment.WorkerId)) return "CacheExcavationWorkerIncapable";
-            if (AvailableHands(s, assignment.WorkerId) < 2) return "TwoHandsRequired";
+                return NativeResolutionFailureV1.AtOrigin("CacheExcavationWorkerNotAtSite","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",56);
+            if (!CapableWorker(s, assignment.WorkerId)) return NativeResolutionFailureV1.AtOrigin("CacheExcavationWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",57);
+            if (AvailableHands(s, assignment.WorkerId) < 2) return NativeResolutionFailureV1.AtOrigin("TwoHandsRequired","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",58);
             if (s.Work.WorkerIntervals.Any(x => x.WorkerId == assignment.WorkerId && x.JobId != current?.Id
                 && x.Start <= s.RuleClock && x.End > s.RuleClock)
                 || WorldActivityProjection.CurrentWork(s).Any(x => x.ActorId == assignment.WorkerId && x.Id != current?.Id))
-                return "WorkerBusy";
+                return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",62);
             var shovel = s.PortableEquipment.SingleOrDefault(x => x.Id == site.ShovelId
                 && x.ProfileId == "adventuring-gear.shovel" && x.Placement == PortablePlacement.Ground
                 && x.GroundX == site.X && x.GroundY == site.Y);
             if (shovel == null || !PortableEquipmentRules.Accessible(s, assignment.WorkerId, shovel))
-                return "ActualShovelUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("ActualShovelUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",67);
             return null;
         }
 
@@ -149,27 +153,33 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCacheExcavationControl(Snapshot s, Command c, out CacheExcavationRecord work)
+        => AssessCacheExcavationControlFailureV1(s,c,out work)?.Code;
+
+        private NativeResolutionFailureV1 AssessCacheExcavationControlFailureV1(Snapshot s, Command c, out CacheExcavationRecord work)
         {
             work = null;
-            if (!CacheExcavationSelected(s)) return "CacheExcavationNotSelected";
+            if (!CacheExcavationSelected(s)) return NativeResolutionFailureV1.AtOrigin("CacheExcavationNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",154);
             if (c.Inventory != null || c.Combat != null || c.Target == "" || c.X != 0 || c.Y != 0)
-                return "InvalidCacheExcavationCommand";
-            if (s.InventoryCombat) return "CacheExcavationRequiresExploration";
+                return NativeResolutionFailureV1.AtOrigin("InvalidCacheExcavationCommand","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",156);
+            if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("CacheExcavationRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",157);
             var current = s.CacheExcavations.SingleOrDefault(x => x.Id == c.Target && x.WorkerId == c.Actor);
             work = current;
-            if (current == null) return "UnknownCacheExcavation";
+            if (current == null) return NativeResolutionFailureV1.AtOrigin("UnknownCacheExcavation","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",160);
             if (c.Kind == CommandKind.PauseCacheExcavation)
-                return current.Status == CacheExcavationStatus.Working ? null : "CacheExcavationNotWorking";
-            if (c.Kind != CommandKind.ResumeCacheExcavation) return "InvalidCacheExcavationCommand";
-            if (current.Status == CacheExcavationStatus.Working) return "CacheExcavationAlreadyWorking";
-            if (current.Status == CacheExcavationStatus.Completed) return "CacheExcavationComplete";
+                return current.Status == CacheExcavationStatus.Working ? null : NativeResolutionFailureV1.AtOrigin("CacheExcavationNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",162);
+            if (c.Kind != CommandKind.ResumeCacheExcavation) return NativeResolutionFailureV1.AtOrigin("InvalidCacheExcavationCommand","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",163);
+            if (current.Status == CacheExcavationStatus.Working) return NativeResolutionFailureV1.AtOrigin("CacheExcavationAlreadyWorking","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",164);
+            if (current.Status == CacheExcavationStatus.Completed) return NativeResolutionFailureV1.AtOrigin("CacheExcavationComplete","engine/com.decennium.foundation/Laboratory/Model/SharedCacheExcavation.cs",165);
             var assignment = s.ExpeditionAssignments.SingleOrDefault(x => x.Id == current.AssignmentId && x.WorkerId == c.Actor);
-            return CacheExcavationAccess(s, assignment, current);
+            return CacheExcavationAccessFailureV1(s, assignment, current);
         }
 
         private string ResolveCacheExcavationControl(Snapshot s, Command c)
+        => ResolveCacheExcavationControlFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCacheExcavationControlFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessCacheExcavationControl(s, c, out var work);
+            NativeResolutionFailureV1 failure = AssessCacheExcavationControlFailureV1(s, c, out var work);
             if (failure != null) return failure;
             if (c.Kind == CommandKind.PauseCacheExcavation) PauseCacheExcavation(s, work);
             else

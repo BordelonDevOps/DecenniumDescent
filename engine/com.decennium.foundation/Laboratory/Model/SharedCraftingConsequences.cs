@@ -237,24 +237,30 @@ namespace Decennium.Foundation.Laboratory
         }
         private static bool CraftingCommand(CommandKind kind) => kind == CommandKind.DispatchCraftingMishap || kind == CommandKind.StartCraftRemedy || kind == CommandKind.PauseCraftRemedy;
         private string ResolveCraftingConsequence(Snapshot s, Command c)
+        => ResolveCraftingConsequenceFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCraftingConsequenceFailureV1(Snapshot s, Command c)
         {
-            if (crafting == null) return "CraftingConsequencesNotSelected";
-            if (c.Inventory != null || c.Combat != null || c.X != 0 || c.Y != 0) return "InvalidCraftingConsequenceRequest";
-            if (PendingCalendarChoice(s)) return "TacticalChoicePending";
-            if (c.Kind != CommandKind.DispatchCraftingMishap) return ResolveRemedy(s, c);
+            if (crafting == null) return NativeResolutionFailureV1.AtOrigin("CraftingConsequencesNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",241);
+            if (c.Inventory != null || c.Combat != null || c.X != 0 || c.Y != 0) return NativeResolutionFailureV1.AtOrigin("InvalidCraftingConsequenceRequest","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",242);
+            if (PendingCalendarChoice(s)) return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",243);
+            if (c.Kind != CommandKind.DispatchCraftingMishap) return ResolveRemedyFailureV1(s, c);
             var fact = crafting.Events.SingleOrDefault(x => x.Id == c.Target && x.LeadId == c.Actor);
-            if (fact == null) return "UnknownCraftingMishap";
-            if (s.CraftingIncidents.Any(x => x.Id == fact.Id)) return "CraftingMishapAlreadyResolved";
-            if (s.RuleClock != fact.At) return "WrongCraftingMishapTime";
-            return ApplyCraftingMishap(s,fact,c);
+            if (fact == null) return NativeResolutionFailureV1.AtOrigin("UnknownCraftingMishap","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",246);
+            if (s.CraftingIncidents.Any(x => x.Id == fact.Id)) return NativeResolutionFailureV1.AtOrigin("CraftingMishapAlreadyResolved","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",247);
+            if (s.RuleClock != fact.At) return NativeResolutionFailureV1.AtOrigin("WrongCraftingMishapTime","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",248);
+            return ApplyCraftingMishapFailureV1(s,fact,c);
         }
         private string ApplyCraftingMishap(Snapshot s,CraftingMishapFact fact,Command cause)
+        => ApplyCraftingMishapFailureV1(s,fact,cause)?.Code;
+
+        private NativeResolutionFailureV1 ApplyCraftingMishapFailureV1(Snapshot s,CraftingMishapFact fact,Command cause)
         {
-            if (s.CraftingIncidents.Length == CraftingConsequenceValidation.MaxIncidents) return "CraftingIncidentCapacityReached";
-            if (s.WorldTraversals.Any(x => x.ActorId == fact.LeadId && x.DistanceFeet != default)) return "OffGridPhysicalConsequenceUnsupported";
+            if (s.CraftingIncidents.Length == CraftingConsequenceValidation.MaxIncidents) return NativeResolutionFailureV1.AtOrigin("CraftingIncidentCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",253);
+            if (s.WorldTraversals.Any(x => x.ActorId == fact.LeadId && x.DistanceFeet != default)) return NativeResolutionFailureV1.AtOrigin("OffGridPhysicalConsequenceUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",254);
             var before = s.Lives.Single(x => x.ActorId == fact.LeadId);
-            if (before.Dead) return "CraftingLeadDead";
-            if (fact.Result == 4 && !TestOnlyClubAttackPolicy.DamageConditionCapacity(s, fact.LeadId)) return "ConditionHistoryCapacityReached";
+            if (before.Dead) return NativeResolutionFailureV1.AtOrigin("CraftingLeadDead","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",256);
+            if (fact.Result == 4 && !TestOnlyClubAttackPolicy.DamageConditionCapacity(s, fact.LeadId)) return NativeResolutionFailureV1.AtOrigin("ConditionHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",257);
             uint initial = s.RandomState; int d4 = 0, wound = 0, injury = 0; long damage = 0, words = 0;
             if (fact.Result == 3) {
                 var kit = s.Structures.Single(x => x.Id == fact.ToolId);
@@ -333,20 +339,23 @@ namespace Decennium.Foundation.Laboratory
             }
         }
         private string ResolveRemedy(Snapshot s, Command c)
+        => ResolveRemedyFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRemedyFailureV1(Snapshot s, Command c)
         {
             var incident = s.CraftingIncidents.SingleOrDefault(x => x.Id == c.Target);
-            if (incident == null) return "UnknownCraftingIncident";
-            if (incident.Remedied) return "CraftingRemedyComplete";
+            if (incident == null) return NativeResolutionFailureV1.AtOrigin("UnknownCraftingIncident","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",338);
+            if (incident.Remedied) return NativeResolutionFailureV1.AtOrigin("CraftingRemedyComplete","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",339);
             var workers = incident.Workers.ToList();
             if (c.Kind == CommandKind.PauseCraftRemedy) {
-                if (!workers.Remove(c.Actor)) return "CraftRemedyNotWorking";
+                if (!workers.Remove(c.Actor)) return NativeResolutionFailureV1.AtOrigin("CraftRemedyNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",342);
             } else {
-                if (workers.Contains(c.Actor)) return "CraftRemedyAlreadyWorking";
-                if (!RemedyCapable(s, incident, c.Actor)) return "CraftRemedyWorkerIneligible";
+                if (workers.Contains(c.Actor)) return NativeResolutionFailureV1.AtOrigin("CraftRemedyAlreadyWorking","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",344);
+                if (!RemedyCapable(s, incident, c.Actor)) return NativeResolutionFailureV1.AtOrigin("CraftRemedyWorkerIneligible","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",345);
                 if(!(incident.TradeId=="Mining"&&recipe347Fixture!=null)
-                    &&!ResearchWindowEnd(s.RuleClock).HasValue)return "CraftWorkWindowClosed";
-                if (OrdinaryInventory.Busy(s, c.Actor)) return "WorkerBusy";
-                if (incident.Result != 5 && workers.Count != 0) return "CraftRemedySingleWorker";
+                    &&!ResearchWindowEnd(s.RuleClock).HasValue)return NativeResolutionFailureV1.AtOrigin("CraftWorkWindowClosed","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",347);
+                if (OrdinaryInventory.Busy(s, c.Actor)) return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",348);
+                if (incident.Result != 5 && workers.Count != 0) return NativeResolutionFailureV1.AtOrigin("CraftRemedySingleWorker","engine/com.decennium.foundation/Laboratory/Model/SharedCraftingConsequences.cs",349);
                 workers.Add(c.Actor);
             }
             var changed = incident.WithWork(s.RuleClock, incident.Labor, workers); PutIncident(s, changed); BookRemedy(s, changed); return null;

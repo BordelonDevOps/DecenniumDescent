@@ -19,10 +19,16 @@ namespace Decennium.Foundation.Laboratory
         private bool TryProjectResultConstraintV1(Snapshot current,SubmissionAttemptV1 attempt,Authority observation,
             bool restrictedDefender,out ExpeditionConstraintCodeV1 code)
         {
-            var origin=attempt.NativeResult.FailureConstraint;
+            return TryProjectExecutionConstraintV1(current,attempt.Grant,observation,
+                attempt.NativeResult.FailureCommandV1??attempt.Command,attempt.NativeResult.FailureConstraint,restrictedDefender,out code);
+        }
+
+        private bool TryProjectExecutionConstraintV1(Snapshot current,Authority grant,Authority observation,Command command,
+            NativeCommandConstraintV1 origin,bool restrictedDefender,out ExpeditionConstraintCodeV1 code)
+        {
             code=ExpeditionConstraintCodeV1.RequestUnavailable;
             if(origin==null)return false;
-            if(!restrictedDefender)return TryProjectAssessmentConstraintV1(current,attempt.Grant,observation,attempt.Command,origin,out code);
+            if(!restrictedDefender)return TryProjectAssessmentConstraintV1(current,grant,observation,command,origin,out code);
             // Trusted control alone grants no ordinary actor, inventory or target view.
             if(!AssessmentDiagnosticBindingsV1.TryGet(origin,out code))return false;
             if(origin.SourcePath!="engine/com.decennium.foundation/Runtime/Core/Simulation.cs"||!OperatorConstraintDisclosureV1(origin))
@@ -91,7 +97,33 @@ namespace Decennium.Foundation.Laboratory
         {
             var observation=attempt.Route==SubmissionRouteV1.FerryAutomatic?SeatGrant(ExpeditionSeat.FerryOpponent):null;
             var submission=attempt.NativeResult==null?null:ProjectCommandSubmissionV1(attempt,observation,attempt.Route==SubmissionRouteV1.LaterAutomatic);
-            return new ExpeditionAutomaticSubmissionV1(attempt,ResultProfileV1(attempt.After),submission,SubmissionHostDiagnosticV1(attempt.HostFailure));
+            var admissions=(attempt.Automatic?.Admissions??Array.Empty<DefenderAdmissionAttemptV1>())
+                .Select((item,ordinal)=>ProjectAutomaticAdmissionV1(attempt,item,ordinal,observation)).ToArray();
+            return new ExpeditionAutomaticSubmissionV1(attempt,ResultProfileV1(attempt.After),submission,
+                SubmissionHostDiagnosticV1(attempt.HostFailure),admissions);
+        }
+
+        private ExpeditionAutomaticAdmissionV1 ProjectAutomaticAdmissionV1(SubmissionAttemptV1 attempt,
+            DefenderAdmissionAttemptV1 item,int ordinal,Authority observation)
+        {
+            if(item.Admission.Status==CommandAdmissionStatus.Admitted||item.Admission.Status==CommandAdmissionStatus.AlreadyCommitted)
+                return new ExpeditionAutomaticAdmissionV1(ordinal,item);
+            ExpeditionDiagnosticV1 diagnostic=null;
+            var detail=ExpeditionResultDetailAvailabilityV1.ProjectionUnavailable;
+            bool projected=simulation.TryReadCurrentV1((Snapshot current,NativeReadContextV1 context,
+                Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
+                using var conditions=ConditionResolutionScope.EnterRead(context,current);
+                if(current.Revision!=attempt.After.Revision)return false;
+                if(!TryProjectExecutionConstraintV1(current,attempt.Grant,observation,
+                    item.Admission.FailureCommandV1??item.Command,item.Admission.FailureConstraint,
+                    attempt.Route==SubmissionRouteV1.LaterAutomatic,out var code))return false;
+                diagnostic=new ExpeditionDiagnosticV1(code,PublicAssessmentStageV1(item.Admission.FailureStage),ExpeditionFactAvailabilityV1.Immediate);
+                detail=code==ExpeditionConstraintCodeV1.RequestUnavailable?ExpeditionResultDetailAvailabilityV1.Withheld
+                    :ExpeditionResultDetailAvailabilityV1.Available;
+                return true;
+            },out bool success);
+            return projected&&success?new ExpeditionAutomaticAdmissionV1(ordinal,item,diagnostic,detail)
+                :new ExpeditionAutomaticAdmissionV1(ordinal,item);
         }
     }
 }

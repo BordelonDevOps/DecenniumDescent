@@ -31,14 +31,16 @@ namespace Decennium.Foundation.Laboratory
         // The probe follows the existing source's pure attack preflight. It never resolves
         // a future WIS save to decide whether an attack request can be submitted.
         private string AssessSanctuaryGate(Snapshot s,Command c,out SpellEffectRecord ward,out SpellTurnIdentity turn)
+        => AssessSanctuaryGateFailureV1(s,c,out ward,out turn)?.Code;
+
+        private NativeResolutionFailureV1 AssessSanctuaryGateFailureV1(Snapshot s,Command c,out SpellEffectRecord ward,out SpellTurnIdentity turn)
         {
             ward=SanctuaryOn(s,SanctuaryAttackTarget(s,c));turn=null;
             if(ward==null)return null;
-            string failure=IsRegularMeleeKindV1(c.Kind)
-                ?MeleeSanctuaryPreflightConstraintV1(s,c)?.NativeCode
-                :OpportunitySanctuaryPreflightConstraintV1(s,c)?.NativeCode;
+            NativeResolutionFailureV1 failure=IsRegularMeleeKindV1(c.Kind)
+                ?MeleeSanctuaryPreflightConstraintV1(s,c)                :OpportunitySanctuaryPreflightConstraintV1(s,c);
             if(failure!=null)return failure;
-            return SanctuaryAdmissionConstraintV1(s,c,ward,out turn)?.NativeCode;
+            return SanctuaryAdmissionConstraintV1(s,c,ward,out turn);
         }
 
         private static NativeCommandConstraintV1 SanctuaryAdmissionConstraintV1(Snapshot s,Command c,SpellEffectRecord ward,out SpellTurnIdentity turn)
@@ -55,9 +57,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string BeginSanctuaryGate(Snapshot s,Command c,out bool suspended,bool assessOnly)
+        => BeginSanctuaryGateFailureV1(s,c,out suspended,assessOnly,out _)?.Code;
+
+        private NativeResolutionFailureV1 BeginSanctuaryGateFailureV1(Snapshot s,Command c,out bool suspended,bool assessOnly,out bool resolvedSave)
         {
-            suspended=false;
-            string failure=AssessSanctuaryGate(s,c,out var ward,out var turn);
+            suspended=false;resolvedSave=false;
+            NativeResolutionFailureV1 failure=AssessSanctuaryGateFailureV1(s,c,out var ward,out var turn);
             if(failure!=null || ward==null || assessOnly)return failure;
             if(s.SpellSaves.Any(x=>x.Kind==SpellSaveKind.SanctuaryWisdom&&x.EffectId==ward.Id
                 &&x.SubjectId==c.Actor&&x.AttackerTurn.SameAs(turn)))return null;
@@ -71,7 +76,7 @@ namespace Decennium.Foundation.Laboratory
                 cast.SpellDc,modifier,roll.First,roll.Second??0,roll.Natural,(long)roll.Natural+modifier>=cast.SpellDc,
                 before,roll.NextRandomState,roll.WordsConsumed);
             AuraOfFaithRules.RecordSave(s,aura,AuraSaveConsumer.Sanctuary,saveId,basis,cast.SpellDc,roll.Natural,false,save.Success,before,roll.NextRandomState,roll.WordsConsumed);
-            s.SpellSaves=s.SpellSaves.Append(save).ToArray();s.RandomState=roll.NextRandomState;
+            s.SpellSaves=s.SpellSaves.Append(save).ToArray();s.RandomState=roll.NextRandomState;resolvedSave=true;
             if(save.Success)return null;
             bool reaction=c.Kind==CommandKind.RespondOpportunityAttack;
             var source=reaction?SanctuaryAttackSource.Opportunity:c.Kind==CommandKind.AttackUnarmed
@@ -92,7 +97,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessSanctuaryResponse(Snapshot s,Command c,out Command continuation)
-            =>AssessSanctuaryResponseConstraintV1(s,c,out continuation)?.NativeCode;
+            => AssessSanctuaryResponseFailureV1(s,c,out continuation)?.Code;
+
+        private NativeResolutionFailureV1 AssessSanctuaryResponseFailureV1(Snapshot s,Command c,out Command continuation)
+            =>AssessSanctuaryResponseConstraintV1(s,c,out continuation);
 
         private NativeCommandConstraintV1 AssessSanctuaryResponseConstraintV1(Snapshot s,Command c,out Command continuation)
         {
@@ -134,11 +142,14 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveSanctuaryResponse(Snapshot s,Command c,bool assessOnly)
+        => ResolveSanctuaryResponseFailureV1(s,c,assessOnly)?.Code;
+
+        private NativeResolutionFailureV1 ResolveSanctuaryResponseFailureV1(Snapshot s,Command c,bool assessOnly)
         {
-            string failure=AssessSanctuaryResponse(s,c,out var continuation);
+            NativeResolutionFailureV1 failure=AssessSanctuaryResponseFailureV1(s,c,out var continuation);
             if(failure!=null || assessOnly)return failure;
             var pending=PendingSanctuary(s);FinishSanctuary(s,pending,c);
-            return continuation==null?null:ResolveCore(s,continuation,sanctuaryChecked:true);
+            return continuation==null?null:ResolveCoreFailureV1(s,continuation,sanctuaryChecked:true)?.ForCommand(continuation).AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
         }
 
         private CommandQueryResult QuerySanctuaryCommand(Snapshot s,Command c)

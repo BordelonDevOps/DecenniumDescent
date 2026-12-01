@@ -134,7 +134,10 @@ namespace Decennium.Foundation.Laboratory
             => moraleRestProfile != null && s.ExpeditionMoraleRestIntervals.Any(x => x.Status == MoraleRestIntervalStatus.Active);
 
         private string MoraleRestingActorCommandFailure(Snapshot s, Command c)
-            => MoraleRestingActorConstraintV1(s, c)?.NativeCode;
+            => MoraleRestingActorCommandFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 MoraleRestingActorCommandFailureFailureV1(Snapshot s, Command c)
+            => MoraleRestingActorConstraintV1(s, c);
 
         private NativeCommandConstraintV1 MoraleRestingActorConstraintV1(Snapshot s, Command c)
             => ActiveMoraleRest(s, c.Actor) != null && c.Kind != CommandKind.AdvanceClock
@@ -142,60 +145,67 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessMoraleRestCommand(Snapshot s, Command c, out TestOnlyMoraleRestSiteFact site,
             out ExpeditionMoraleRestIntervalRecord active)
+        => AssessMoraleRestCommandFailureV1(s,c,out site,out active)?.Code;
+
+        private NativeResolutionFailureV1 AssessMoraleRestCommandFailureV1(Snapshot s, Command c, out TestOnlyMoraleRestSiteFact site,
+            out ExpeditionMoraleRestIntervalRecord active)
         {
             site = null; active = null;
             if (moraleRestProfile == null || s.SchemaVersion < Snapshot.MoraleRestSchema)
-                return "MoraleRestNotSelected";
-            if (!moraleRestProfile.IncludesActor(c.Actor)) return "MoraleRestActorNotRegistered";
+                return NativeResolutionFailureV1.AtOrigin("MoraleRestNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",145);
+            if (!moraleRestProfile.IncludesActor(c.Actor)) return NativeResolutionFailureV1.AtOrigin("MoraleRestActorNotRegistered","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",146);
             if (c.X != 0 || c.Y != 0 || c.Inventory != null || c.Combat != null || c.Advancement != null
                 || c.Ranged != null || c.OverwatchRider != OverwatchRider.None || c.SuppressionFire != null
                 || c.DefensiveFormation != null || c.ExpeditionAssignment != null || c.HarvestSelection != null
                 || c.MiningSelection != null || c.ProspectingExposure != null || c.RouteMappingWork != null)
-                return "InvalidMoraleRestCommandPayload";
+                return NativeResolutionFailureV1.AtOrigin("InvalidMoraleRestCommandPayload","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",151);
             // Keep active tactical control blocked while allowing a physically reached recreation
             // site after a resolved encounter. Encounter remains append-only history.
             if (s.InventoryCombat || s.Encounter != null && !ResolvedConflict(s))
-                return "MoraleRestUnavailableDuringCombat";
+                return NativeResolutionFailureV1.AtOrigin("MoraleRestUnavailableDuringCombat","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",155);
             if (c.Kind == CommandKind.BeginMoraleRest)
             {
-                if (!CanVoluntarilyRecreate(s, c.Actor)) return "MoraleRestParticipantCannotChoose";
-                if (!Validation.ValidId(c.Target)) return "InvalidMoraleRestSite";
+                if (!CanVoluntarilyRecreate(s, c.Actor)) return NativeResolutionFailureV1.AtOrigin("MoraleRestParticipantCannotChoose","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",158);
+                if (!Validation.ValidId(c.Target)) return NativeResolutionFailureV1.AtOrigin("InvalidMoraleRestSite","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",159);
                 site = moraleRestProfile.Site(c.Target);
                 if (site == null || !site.SafeRecreation || !site.MoraleRestEligible)
-                    return "MoraleRestSiteNotQualified";
+                    return NativeResolutionFailureV1.AtOrigin("MoraleRestSiteNotQualified","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",162);
                 var body = WorldPositionResolver.Position(s, c.Actor);
                 if (body.X != new RuleQuantity(site.X) || body.Y != new RuleQuantity(site.Y))
-                    return "ActorNotAtMoraleRestSite";
-                if (ActiveMoraleRest(s, c.Actor) != null) return "ActorAlreadyInMoraleRest";
+                    return NativeResolutionFailureV1.AtOrigin("ActorNotAtMoraleRestSite","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",165);
+                if (ActiveMoraleRest(s, c.Actor) != null) return NativeResolutionFailureV1.AtOrigin("ActorAlreadyInMoraleRest","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",166);
                 RuleTime end = s.RuleClock.AddSeconds(MoraleRestSeconds);
                 if (s.RestIntervals.Any(x => x.ActorId == c.Actor && x.Status == RestIntervalStatus.Active
                         && x.StartedAt < end && s.RuleClock < x.ScheduledEnd))
-                    return "MoraleRestConflictsWithLongRest";
+                    return NativeResolutionFailureV1.AtOrigin("MoraleRestConflictsWithLongRest","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",170);
                 if (s.ExpeditionMoraleRestIntervals.Any(x => x.ActorId == c.Actor
                         && x.Status == MoraleRestIntervalStatus.Active && x.StartedAt < end && s.RuleClock < x.ScheduledEnd))
-                    return "MoraleRestConflictsWithActiveRecreation";
+                    return NativeResolutionFailureV1.AtOrigin("MoraleRestConflictsWithActiveRecreation","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",173);
                 if (WorldActivityValidation.HasActiveLabor(s, c.Actor, s.RuleClock, end)
                     || s.WorldTraversals.Any(x => x.ActorId == c.Actor)
                     || s.RouteTravels.Any(x => x.TravelerId == c.Actor && x.Status == ExpeditionRouteTravelStatus.Moving)
                     || s.ExpeditionAssignments.Any(x => x.WorkerId == c.Actor && x.Open)
                     || OrdinaryInventory.Busy(s, c.Actor))
-                    return "MoraleRestConflictsWithAssignedActivity";
+                    return NativeResolutionFailureV1.AtOrigin("MoraleRestConflictsWithAssignedActivity","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",179);
                 if (s.ExpeditionMoraleRestIntervals.Length >= ExpeditionProvisioningValidation.MaxMoraleRestIntervals)
-                    return "MoraleRestIntervalHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("MoraleRestIntervalHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",181);
                 return null;
             }
             if (c.Kind == CommandKind.InterruptMoraleRest)
             {
-                if (!Validation.ValidId(c.Target)) return "InvalidMoraleRestInterval";
+                if (!Validation.ValidId(c.Target)) return NativeResolutionFailureV1.AtOrigin("InvalidMoraleRestInterval","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",186);
                 active = ActiveMoraleRest(s, c.Actor);
-                return active != null && active.Id == c.Target ? null : "NoActiveMoraleRest";
+                return active != null && active.Id == c.Target ? null : NativeResolutionFailureV1.AtOrigin("NoActiveMoraleRest","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",188);
             }
-            return "InvalidMoraleRestCommand";
+            return NativeResolutionFailureV1.AtOrigin("InvalidMoraleRestCommand","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",190);
         }
 
         private string ResolveMoraleRestCommand(Snapshot s, Command c)
+        => ResolveMoraleRestCommandFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveMoraleRestCommandFailureV1(Snapshot s, Command c)
         {
-            string error = AssessMoraleRestCommand(s, c, out var site, out var active);
+            NativeResolutionFailureV1 error = AssessMoraleRestCommandFailureV1(s, c, out var site, out var active);
             if (error != null) return error;
             long revision = s.Revision + 1;
             if (c.Kind == CommandKind.BeginMoraleRest)
@@ -254,6 +264,10 @@ namespace Decennium.Foundation.Laboratory
 
         private string InterruptMoraleRestOnIncapacity(Snapshot s, Command initiating,
             ManufacturingAdvanceRecord continuation = null)
+        => InterruptMoraleRestOnIncapacityFailureV1(s,initiating,continuation)?.Code;
+
+        private NativeResolutionFailureV1 InterruptMoraleRestOnIncapacityFailureV1(Snapshot s, Command initiating,
+            ManufacturingAdvanceRecord continuation = null)
         {
             if (moraleRestProfile == null) return null;
             var incapable = s.ExpeditionMoraleRestIntervals.Where(x => x.Status == MoraleRestIntervalStatus.Active
@@ -261,7 +275,7 @@ namespace Decennium.Foundation.Laboratory
                 .OrderBy(x => x.ActorId, StringComparer.Ordinal).ThenBy(x => x.Id, StringComparer.Ordinal).ToArray();
             foreach (var interval in incapable)
             {
-                if (initiating == null) return "MoraleRestInterruptionCommandMissing";
+                if (initiating == null) return NativeResolutionFailureV1.AtOrigin("MoraleRestInterruptionCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",261);
                 string commandId = continuation?.CommandId ?? initiating.Id;
                 long commandRevision = continuation?.CommandRevision ?? s.Revision + 1;
                 s.ExpeditionMoraleRestIntervals = s.ExpeditionMoraleRestIntervals.Select(x => x.Id == interval.Id
@@ -273,6 +287,11 @@ namespace Decennium.Foundation.Laboratory
         private string ProcessMoraleRestBoundary(Snapshot s, Command initiating,
             ManufacturingAdvanceRecord continuation = null,
             System.Collections.Generic.ICollection<string> deferredHavenCareOfferIntervals = null)
+        => ProcessMoraleRestBoundaryFailureV1(s,initiating,continuation,deferredHavenCareOfferIntervals)?.Code;
+
+        private NativeResolutionFailureV1 ProcessMoraleRestBoundaryFailureV1(Snapshot s, Command initiating,
+            ManufacturingAdvanceRecord continuation = null,
+            System.Collections.Generic.ICollection<string> deferredHavenCareOfferIntervals = null)
         {
             if (moraleRestProfile == null) return null;
             var due = s.ExpeditionMoraleRestIntervals.Where(x => x.Status == MoraleRestIntervalStatus.Active
@@ -280,7 +299,7 @@ namespace Decennium.Foundation.Laboratory
                 .OrderBy(x => x.ActorId, StringComparer.Ordinal).ThenBy(x => x.Id, StringComparer.Ordinal).ToArray();
             foreach (var interval in due)
             {
-                if (initiating == null) return "MoraleRestCompletionCommandMissing";
+                if (initiating == null) return NativeResolutionFailureV1.AtOrigin("MoraleRestCompletionCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",280);
                 if (!CanVoluntarilyRecreate(s, interval.ActorId))
                 {
                     string commandId = continuation?.CommandId ?? initiating.Id;
@@ -301,7 +320,7 @@ namespace Decennium.Foundation.Laboratory
                 if (lastBenefit != null && interval.ScheduledEnd < lastBenefit.CompletedAt.AddSeconds(24 * 60 * 60))
                     continue;
                 if (s.ExpeditionMoraleRestBenefits.Length >= ExpeditionProvisioningValidation.MaxMoraleRestBenefits)
-                    return "MoraleRestBenefitHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("MoraleRestBenefitHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",301);
 
                 string[] points = EligibleRecoveryPointsWithoutDebt(s, interval.ActorId, interval.ScheduledEnd, revision);
                 bool deferOfferUntilAfterHavenCare = s.SchemaVersion >= Snapshot.HavenCareSchema;
@@ -309,7 +328,7 @@ namespace Decennium.Foundation.Laboratory
                 if (points.Length != 0 && !deferOfferUntilAfterHavenCare)
                 {
                     if (s.ExpeditionStrainRecoveryOffers.Length >= ExpeditionProvisioningValidation.MaxStrainRecoveryOffers)
-                        return "ExpeditionStrainRecoveryOfferHistoryCapacityReached";
+                        return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainRecoveryOfferHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",309);
                     offerId = "strain.recovery.offer.r" + revision.ToString(CultureInfo.InvariantCulture)
                         + ".n" + s.ExpeditionStrainRecoveryOffers.Length.ToString(CultureInfo.InvariantCulture);
                 }
@@ -321,7 +340,7 @@ namespace Decennium.Foundation.Laboratory
                 if (deferOfferUntilAfterHavenCare)
                 {
                     if (deferredHavenCareOfferIntervals == null)
-                        return "MoraleRestHavenCareBoundaryOrderUnavailable";
+                        return NativeResolutionFailureV1.AtOrigin("MoraleRestHavenCareBoundaryOrderUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",321);
                     deferredHavenCareOfferIntervals.Add(interval.Id);
                 }
                 else if (offerId != "")
@@ -337,6 +356,10 @@ namespace Decennium.Foundation.Laboratory
 
         private string OpenMoraleRestRecoveryOffers(Snapshot s, Command initiating,
             System.Collections.Generic.IEnumerable<string> completedIntervalIds)
+        => OpenMoraleRestRecoveryOffersFailureV1(s,initiating,completedIntervalIds)?.Code;
+
+        private NativeResolutionFailureV1 OpenMoraleRestRecoveryOffersFailureV1(Snapshot s, Command initiating,
+            System.Collections.Generic.IEnumerable<string> completedIntervalIds)
         {
             if (s.SchemaVersion < Snapshot.HavenCareSchema || moraleRestProfile == null) return null;
             foreach (string intervalId in completedIntervalIds ?? Array.Empty<string>())
@@ -345,13 +368,13 @@ namespace Decennium.Foundation.Laboratory
                     && x.Status == MoraleRestIntervalStatus.Completed && x.EndedAt == s.RuleClock);
                 var benefit = s.ExpeditionMoraleRestBenefits.SingleOrDefault(x => x.IntervalId == intervalId);
                 if (interval == null || benefit == null || benefit.RecoveryOfferId != "")
-                    return "MoraleRestDeferredBenefitMismatch";
+                    return NativeResolutionFailureV1.AtOrigin("MoraleRestDeferredBenefitMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",345);
                 string[] points = EligibleRecoveryPointsWithoutDebt(s, interval.ActorId,
                     interval.ScheduledEnd, s.Revision + 1);
                 if (points.Length == 0) continue;
-                if (initiating == null) return "StrainRecoveryInitiatingCommandMissing";
+                if (initiating == null) return NativeResolutionFailureV1.AtOrigin("StrainRecoveryInitiatingCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",349);
                 if (s.ExpeditionStrainRecoveryOffers.Length >= ExpeditionProvisioningValidation.MaxStrainRecoveryOffers)
-                    return "ExpeditionStrainRecoveryOfferHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainRecoveryOfferHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",351);
                 long revision = s.Revision + 1;
                 string offerId = "strain.recovery.offer.r" + revision.ToString(CultureInfo.InvariantCulture)
                     + ".n" + s.ExpeditionStrainRecoveryOffers.Length.ToString(CultureInfo.InvariantCulture);
@@ -463,6 +486,9 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string OpenSchema65SecureRestOffers(Snapshot s, Command initiating)
+        => OpenSchema65SecureRestOffersFailureV1(s,initiating)?.Code;
+
+        private NativeResolutionFailureV1 OpenSchema65SecureRestOffersFailureV1(Snapshot s, Command initiating)
         {
             var completed = s.RestIntervals.Where(x => x.Status == RestIntervalStatus.Completed
                     && x.EndedAt == s.RuleClock && strainRecoveryProfile.IsSecure(x.SiteId))
@@ -476,14 +502,14 @@ namespace Decennium.Foundation.Laboratory
                 if (last.HasValue && interval.EndedAt.Value < last.Value.AddSeconds(24 * 60 * 60)) continue;
                 if (RestDebtOwedAt(s, interval.ActorId, interval.EndedAt.Value, s.Revision + 1)) continue;
                 if (s.ExpeditionBeneficialRests.Length >= ExpeditionProvisioningValidation.MaxBeneficialRests)
-                    return "ExpeditionBeneficialRestHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("ExpeditionBeneficialRestHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",476);
                 string[] points = EligibleRecoveryPoints(s, interval.ActorId, interval.EndedAt.Value, s.Revision + 1);
                 string offerId = "";
                 if (points.Length != 0)
                 {
-                    if (initiating == null) return "StrainRecoveryInitiatingCommandMissing";
+                    if (initiating == null) return NativeResolutionFailureV1.AtOrigin("StrainRecoveryInitiatingCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",481);
                     if (s.ExpeditionStrainRecoveryOffers.Length >= ExpeditionProvisioningValidation.MaxStrainRecoveryOffers)
-                        return "ExpeditionStrainRecoveryOfferHistoryCapacityReached";
+                        return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainRecoveryOfferHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",483);
                     offerId = "strain.recovery.offer.r" + (s.Revision + 1).ToString(CultureInfo.InvariantCulture)
                         + ".n" + s.ExpeditionStrainRecoveryOffers.Length.ToString(CultureInfo.InvariantCulture);
                 }
@@ -505,7 +531,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessSchema65RecoveryChoice(Snapshot s, Command c,
             out ExpeditionStrainRecoveryOfferRecord offer, out ExpeditionStrainGainRecord gain)
-            => Schema65RecoveryChoiceConstraintV1(s,c,out offer,out gain)?.NativeCode;
+            => AssessSchema65RecoveryChoiceFailureV1(s,c,out offer,out gain)?.Code;
+
+        private NativeResolutionFailureV1 AssessSchema65RecoveryChoiceFailureV1(Snapshot s, Command c,
+            out ExpeditionStrainRecoveryOfferRecord offer, out ExpeditionStrainGainRecord gain)
+            => Schema65RecoveryChoiceConstraintV1(s,c,out offer,out gain);
 
         private NativeCommandConstraintV1 Schema65RecoveryChoiceConstraintV1(Snapshot s, Command c,
             out ExpeditionStrainRecoveryOfferRecord offer, out ExpeditionStrainGainRecord gain)
@@ -590,11 +620,14 @@ namespace Decennium.Foundation.Laboratory
                     "engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs", 585) : null;
 
         private string ResolveSchema65RecoveryChoice(Snapshot s, Command c)
+        => ResolveSchema65RecoveryChoiceFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveSchema65RecoveryChoiceFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessSchema65RecoveryChoice(s, c, out var offer, out var gain);
+            NativeResolutionFailureV1 failure = AssessSchema65RecoveryChoiceFailureV1(s, c, out var offer, out var gain);
             if (failure != null) return failure;
             var capacityFailure=Schema65StrainRemovalCapacityV1(s);
-            if(capacityFailure!=null)return capacityFailure.NativeCode;
+            if(capacityFailure!=null)return capacityFailure;
             long revision = s.Revision + 1;
             int sequence = ExpeditionStrainRules.NextGainSequence(s, c.Actor, revision);
             string removalId = "strain.removal.r" + revision.ToString(CultureInfo.InvariantCulture)
@@ -608,10 +641,10 @@ namespace Decennium.Foundation.Laboratory
                     x.ActivityIntervalId, x.InitiatingCommandId, x.CompletedAt, x.Revision, x.PointIds,
                     c.Target, revision) : x).ToArray();
             var current = ExpeditionStrainRules.Project(s, c.Actor, s.RuleClock, revision);
-            if (current.Level != previous.Level - 1) return "StrainRecoveryProjectionMismatch";
+            if (current.Level != previous.Level - 1) return NativeResolutionFailureV1.AtOrigin("StrainRecoveryProjectionMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",599);
             if (previous.Level >= 3 && current.Level < 3)
                 s.ExpeditionDashLocks = s.ExpeditionDashLocks.Where(x => x.ActorId != c.Actor).ToArray();
-            return HasPendingRecoveryOffer(s) || ManufacturingChoicePending(s) ? null : ResumeManufacturingAdvance(s, c);
+            return HasPendingRecoveryOffer(s) || ManufacturingChoicePending(s) ? null : ResumeManufacturingAdvanceFailureV1(s, c);
         }
 
         private string ValidateSchema65StrainRecoveryState(Snapshot s)

@@ -29,7 +29,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReadyDeclaration(Snapshot s,Command c)
-            =>AssessReadyDeclarationConstraintV1(s,c)?.NativeCode;
+            => AssessReadyDeclarationFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessReadyDeclarationFailureV1(Snapshot s,Command c)
+            =>AssessReadyDeclarationConstraintV1(s,c);
 
         private NativeCommandConstraintV1 AssessReadyDeclarationConstraintV1(Snapshot s,Command c)
         {
@@ -80,8 +83,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveReadyDeclaration(Snapshot s,Command c)
+        => ResolveReadyDeclarationFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveReadyDeclarationFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessReadyDeclaration(s,c);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessReadyDeclarationFailureV1(s,c);if(failure!=null)return failure;
             string actionId=ReadyIdentity("action|"+c.Id);
             var current= s.ReadyActions.SingleOrDefault(x=>x.ActorId==c.Actor&&x.Armed);
             if(current!=null)s.ReadyActions=s.ReadyActions.Select(x=>x.Id==current.Id
@@ -94,6 +100,9 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string QueueCompletedReadyOccurrences(Snapshot s)
+        => QueueCompletedReadyOccurrencesFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 QueueCompletedReadyOccurrencesFailureV1(Snapshot s)
         {
             if(!readyActionEnabled||s.SchemaVersion<Snapshot.ReadyActionSchema)return null;
             var completed=s.TacticalMoves.Where(x=>x.Status==TacticalMoveStatus.Completed&&x.ResolvedRevision==s.Revision+1)
@@ -106,7 +115,7 @@ namespace Decennium.Foundation.Laboratory
                     long after=PlanarCombatGeometry.DistanceFeet(new CombatCell(move.ToX,move.ToY),new CombatCell(owner.X,owner.Y));
                     if(before<=action.TriggerDistanceFeet||after>action.TriggerDistanceFeet
                         ||!TestOnlyClubAttackPolicy.CanSee(s,action.ActorId,action.TargetId))continue;
-                    if(s.ReadyOccurrences.Length>=ReadyActionValidation.MaxOccurrences)return "ReadyActionHistoryCapacityReached";
+                    if(s.ReadyOccurrences.Length>=ReadyActionValidation.MaxOccurrences)return NativeResolutionFailureV1.AtOrigin("ReadyActionHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",106);
                     string id=ReadyIdentity("occurrence|"+action.Id+"|"+move.Id);
                     if(s.ReadyOccurrences.Any(x=>x.Id==id))continue;
                     s.ReadyOccurrences=s.ReadyOccurrences.Concat(new[]{new ReadyOccurrenceRecord(id,action.Id,move.Id,
@@ -127,28 +136,34 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReadyResponse(Snapshot s,Command c,out ReadyOccurrenceRecord occurrence,out ReadyActionRecord action)
+        => AssessReadyResponseFailureV1(s,c,out occurrence,out action)?.Code;
+
+        private NativeResolutionFailureV1 AssessReadyResponseFailureV1(Snapshot s,Command c,out ReadyOccurrenceRecord occurrence,out ReadyActionRecord action)
         {
             occurrence=null;action=null;
-            if(!readyActionEnabled||s.SchemaVersion!=Snapshot.ReadyActionSchema)return "ReadyActionNotEnabled";
+            if(!readyActionEnabled||s.SchemaVersion!=Snapshot.ReadyActionSchema)return NativeResolutionFailureV1.AtOrigin("ReadyActionNotEnabled","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",129);
             if(c.Inventory!=null||c.Combat==null||c.Advancement!=null||c.Ranged!=null||c.OverwatchRider!=OverwatchRider.None
                 ||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null||c.HarvestSelection!=null
                 ||c.MiningSelection!=null||c.ProspectingExposure!=null||c.X!=0||c.Y!=0||c.Combat.Stance!=0
                 ||c.Combat.WeaponId!=""||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome
-                ||c.Combat.PressInstruction!=PressHitInstruction.KeepExisting)return "InvalidReadyResponse";
-            if(!s.InventoryCombat||s.Encounter==null)return "ReadyActionRequiresTacticalCombat";
+                ||c.Combat.PressInstruction!=PressHitInstruction.KeepExisting)return NativeResolutionFailureV1.AtOrigin("InvalidReadyResponse","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",134);
+            if(!s.InventoryCombat||s.Encounter==null)return NativeResolutionFailureV1.AtOrigin("ReadyActionRequiresTacticalCombat","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",135);
             occurrence=s.ReadyOccurrences.SingleOrDefault(x=>x.Id==c.Target&&x.Pending);
             string readyActionId=occurrence?.ReadyActionId;
             action=readyActionId==null?null:s.ReadyActions.SingleOrDefault(x=>x.Id==readyActionId&&x.Armed);
-            if(occurrence==null||action==null)return "NoPendingReadyChoice";
-            if(NextPostStepChoice(s)!=PostStepChoiceKind.Ready)return "EarlierPostStepChoicePending";
-            if(c.Actor!=action.ActorId||c.Combat.TurnId!=s.Encounter.CurrentTurnId)return "WrongReactionController";
-            if(c.Combat.Choice&&!TryReadyAttack(s,occurrence,out _))return "ReadyResponseNoLongerLegal";
+            if(occurrence==null||action==null)return NativeResolutionFailureV1.AtOrigin("NoPendingReadyChoice","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",139);
+            if(NextPostStepChoice(s)!=PostStepChoiceKind.Ready)return NativeResolutionFailureV1.AtOrigin("EarlierPostStepChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",140);
+            if(c.Actor!=action.ActorId||c.Combat.TurnId!=s.Encounter.CurrentTurnId)return NativeResolutionFailureV1.AtOrigin("WrongReactionController","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",141);
+            if(c.Combat.Choice&&!TryReadyAttack(s,occurrence,out _))return NativeResolutionFailureV1.AtOrigin("ReadyResponseNoLongerLegal","engine/com.decennium.foundation/Laboratory/Model/SharedReadyAction.cs",142);
             return null;
         }
 
         private string ResolveReadyResponse(Snapshot s,Command c)
+        => ResolveReadyResponseFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveReadyResponseFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessReadyResponse(s,c,out var occurrence,out var action);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessReadyResponseFailureV1(s,c,out var occurrence,out var action);if(failure!=null)return failure;
             if(!TryReadyAttack(s,occurrence,out _)) {
                 s.ReadyOccurrences=s.ReadyOccurrences.Select(x=>x.Id==occurrence.Id
                     ?x.Resolve(ReadyOccurrenceStatus.Invalidated,s.Revision+1):x).ToArray();return null;
@@ -167,8 +182,8 @@ namespace Decennium.Foundation.Laboratory
                 ?x.Resolve(ReadyOccurrenceStatus.Accepted,s.Revision+1,c.Id,attackId):x).ToArray();
             s.ReadyActions=s.ReadyActions.Select(x=>x.Id==action.Id
                 ?x.Resolve(ReadyActionStatus.Released,s.Revision+1,occurrence.Id):x).ToArray();
-            string attackFailure=TestOnlyClubAttackPolicy.ResolveReadyAttack(s,c.Id,action.ActorId,action.TargetId,action.WeaponId,action.Knockout);
-            return attackFailure;
+            NativeResolutionFailureV1 attackFailure=TestOnlyClubAttackPolicy.ResolveReadyAttackFailureV1(s,c.Id,action.ActorId,action.TargetId,action.WeaponId,action.Knockout);
+            return attackFailure?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
         }
 
         private void ExpireReadyActionsAtStart(Snapshot s,Command initiating)

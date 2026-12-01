@@ -47,7 +47,10 @@ namespace Decennium.Foundation.Laboratory
             s.BishopEntry=s.BishopEntry.WithDeparture(proof.Finish(initiating.Id,s.Revision+1,s.RuleClock));
         }
         private string AssessBishopAdvancement(Snapshot s,Command c)
-            => BishopAdvancementConstraintV1(s,c)?.NativeCode;
+            => AssessBishopAdvancementFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessBishopAdvancementFailureV1(Snapshot s,Command c)
+            => BishopAdvancementConstraintV1(s,c);
 
         private NativeCommandConstraintV1 BishopAdvancementConstraintV1(Snapshot s,Command c)
         {

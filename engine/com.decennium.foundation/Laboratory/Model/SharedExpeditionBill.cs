@@ -99,7 +99,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ExpeditionBillAuthorityFailure(Snapshot state)
-            => ExpeditionBillAuthorityFailureConstraintV1(state)?.NativeCode;
+            => ExpeditionBillAuthorityFailureFailureV1(state)?.Code;
+
+        private NativeResolutionFailureV1 ExpeditionBillAuthorityFailureFailureV1(Snapshot state)
+            => ExpeditionBillAuthorityFailureConstraintV1(state);
 
         private NativeCommandConstraintV1 ExpeditionBillAuthorityFailureConstraintV1(Snapshot state)
         {
@@ -147,7 +150,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ExpeditionBillWorkerFailure(Snapshot state, string worker)
-            => ExpeditionBillWorkerFailureConstraintV1(state, worker)?.NativeCode;
+            => ExpeditionBillWorkerFailureFailureV1(state,worker)?.Code;
+
+        private NativeResolutionFailureV1 ExpeditionBillWorkerFailureFailureV1(Snapshot state, string worker)
+            => ExpeditionBillWorkerFailureConstraintV1(state, worker);
 
         private NativeCommandConstraintV1 ExpeditionBillWorkerFailureConstraintV1(Snapshot state, string worker)
         {
@@ -165,7 +171,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessExpeditionBill(Snapshot state, Command command, out ExpeditionBillRecord job, out ExpeditionBillBasis basis)
-            => AssessExpeditionBillConstraintV1(state, command, out job, out basis)?.NativeCode;
+            => AssessExpeditionBillFailureV1(state,command,out job,out basis)?.Code;
+
+        private NativeResolutionFailureV1 AssessExpeditionBillFailureV1(Snapshot state, Command command, out ExpeditionBillRecord job, out ExpeditionBillBasis basis)
+            => AssessExpeditionBillConstraintV1(state, command, out job, out basis);
 
         private NativeCommandConstraintV1 AssessExpeditionBillConstraintV1(Snapshot state, Command command, out ExpeditionBillRecord job, out ExpeditionBillBasis basis)
         {
@@ -243,8 +252,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveExpeditionBill(Snapshot state, Command command)
+        => ResolveExpeditionBillFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveExpeditionBillFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessExpeditionBill(state, command, out var job, out var basis);
+            NativeResolutionFailureV1 failure = AssessExpeditionBillFailureV1(state, command, out var job, out var basis);
             if (failure != null) return failure;
             switch (command.Kind) {
                 case CommandKind.StartExpeditionBill:

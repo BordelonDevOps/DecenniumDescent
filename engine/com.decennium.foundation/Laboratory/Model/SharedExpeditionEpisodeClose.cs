@@ -58,7 +58,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessExpeditionClose(Snapshot state, Command command, out ExpeditionEpisodeCloseRecord close)
-            => ExpeditionCloseConstraintV1(state, command, out close, true)?.NativeCode;
+            => AssessExpeditionCloseFailureV1(state,command,out close)?.Code;
+
+        private NativeResolutionFailureV1 AssessExpeditionCloseFailureV1(Snapshot state, Command command, out ExpeditionEpisodeCloseRecord close)
+            => ExpeditionCloseConstraintV1(state, command, out close, true);
 
         private NativeCommandConstraintV1 ExpeditionCloseConstraintV1(Snapshot state, Command command, out ExpeditionEpisodeCloseRecord close, bool capture)
         {
@@ -135,8 +138,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveExpeditionClose(Snapshot state, Command command)
+        => ResolveExpeditionCloseFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveExpeditionCloseFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessExpeditionClose(state, command, out var close);
+            NativeResolutionFailureV1 failure = AssessExpeditionCloseFailureV1(state, command, out var close);
             if (failure == null) state.ExpeditionEpisodeClose = close;
             return failure;
         }

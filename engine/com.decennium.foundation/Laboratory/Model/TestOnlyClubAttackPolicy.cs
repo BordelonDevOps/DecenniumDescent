@@ -85,7 +85,9 @@ namespace Decennium.Foundation.Laboratory
         public static bool ActionSpent(Snapshot s)=>s.WorldSchedule!=null&&s.Encounter!=null?s.WorldIntervals.Single(x=>x.ActorId==s.Encounter.CurrentActor).ActionSpent:FixedEncounterRules.ActionSpent(s)||s.Encounter!=null&&s.MeleeAttacks.Any(a=>a.TurnOrdinal==s.Encounter.TurnOrdinal&&!a.Opportunity&&EncounterHistory.InCurrent(s,a.Revision))
             ||s.Encounter!=null&&s.TacticalActors.Any(a=>a.ActorId==s.Encounter.CurrentActor&&a.DisengageTurn==s.Encounter.TurnOrdinal)
             ||s.Encounter!=null&&s.Dodges.Any(d=>d.ActorId==s.Encounter.CurrentActor&&d.TurnOrdinal==s.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(s,d.Revision));
-        internal string AssessDodgeAction(Snapshot s,Command c)=>AssessDodgeConstraintV1(s,c)?.NativeCode;
+        internal string AssessDodgeAction(Snapshot s,Command c)=> AssessDodgeActionFailureV1(s,c)?.Code;
+
+        internal NativeResolutionFailureV1 AssessDodgeActionFailureV1(Snapshot s,Command c)=>AssessDodgeConstraintV1(s,c);
         private NativeCommandConstraintV1 AssessDodgeConstraintV1(Snapshot s,Command c)
         {
             if(s.SchemaVersion<Snapshot.DodgeSchema)return new NativeCommandConstraintV1("DodgeRequiresSchema56", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 90);
@@ -154,35 +156,40 @@ namespace Decennium.Foundation.Laboratory
             s.ActorMovement=s.ActorMovement.Select(m=>m.ActorId==s.Encounter.CurrentActor?new ActorMovementRecord(m.ActorId,m.BaseWalkingSpeed,s.Encounter.TurnOrdinal):m).ToArray();
         }
         internal static bool HasStance(Snapshot s)=>s.Stances.Any(t=>t.TurnOrdinal==s.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(s,t.Revision));
-        public string Resolve(Snapshot s, Command c) => Resolve(s, c, assessTactical: false);
+        public string Resolve(Snapshot s, Command c) => ResolveFailureV1(s,c)?.Code;
+
+        internal NativeResolutionFailureV1 ResolveFailureV1(Snapshot s, Command c) => ResolveFailureV1(s, c, assessTactical: false);
 
         internal string Resolve(Snapshot s, Command c, bool assessTactical)
+        => ResolveFailureV1(s,c,assessTactical)?.Code;
+
+        internal NativeResolutionFailureV1 ResolveFailureV1(Snapshot s, Command c, bool assessTactical)
         {
-            var opening=BodyOpeningConstraintV1(s,c,out bool combat);if(opening!=null)return opening.NativeCode;
+            var opening=BodyOpeningConstraintV1(s,c,out bool combat);if(opening!=null)return opening;
             var pending=s.MeleeAttacks.SingleOrDefault(a=>a.Pending);
             if(pending!=null) {
-                var knockoutKindFailure=BodyKnockoutKindConstraintV1(c);if(knockoutKindFailure!=null)return knockoutKindFailure.NativeCode;
-                string choiceError=Complete(s,c,pending);if(choiceError==null&&tactical!=null)AdvanceTacticalFlow(s);return choiceError;
+                var knockoutKindFailure=BodyKnockoutKindConstraintV1(c);if(knockoutKindFailure!=null)return knockoutKindFailure;
+                NativeResolutionFailureV1 choiceError=CompleteFailureV1(s,c,pending);if(choiceError==null&&tactical!=null)AdvanceTacticalFlow(s);return choiceError;
             }
-            if(c.Kind==CommandKind.DispatchConditionEvent)return DispatchCondition(s,c);
-            if(tactical!=null&&(PendingMove(s)!=null||CurrentPressOffer(s)!=null))return ResolveTacticalChoice(s, c, assessTactical);
-            var noMovementChoice=BodyNoMovementChoiceConstraintV1(c);if(noMovementChoice!=null)return noMovementChoice.NativeCode;
-            var noKnockout=BodyNoKnockoutConstraintV1(c);if(noKnockout!=null)return noKnockout.NativeCode;
+            if(c.Kind==CommandKind.DispatchConditionEvent)return DispatchConditionFailureV1(s,c);
+            if(tactical!=null&&(PendingMove(s)!=null||CurrentPressOffer(s)!=null))return ResolveTacticalChoiceFailureV1(s, c, assessTactical);
+            var noMovementChoice=BodyNoMovementChoiceConstraintV1(c);if(noMovementChoice!=null)return noMovementChoice;
+            var noKnockout=BodyNoKnockoutConstraintV1(c);if(noKnockout!=null)return noKnockout;
             if(c.Kind==CommandKind.BeginFixedEncounter||c.Kind==CommandKind.AdvanceClock) {
-                string error=encounter.Resolve(s,c);if(error!=null)return error;
+                NativeResolutionFailureV1 error=encounter.ResolveFailureV1(s,c);if(error!=null)return error;
                 AdvanceConditions(s);
                 if(c.Kind==CommandKind.BeginFixedEncounter){StartMovement(s);ActorLifeRules.RegularStart(s,0);}return null;
             }
             var e=s.Encounter;
-            var regularTurnFailure=BodyRegularTurnConstraintV1(s,c,combat);if(regularTurnFailure!=null)return regularTurnFailure.NativeCode;
+            var regularTurnFailure=BodyRegularTurnConstraintV1(s,c,combat);if(regularTurnFailure!=null)return regularTurnFailure;
             if(c.Kind==CommandKind.EndRegularTurn) {
                 if(Aware(s,c.Actor)&&!HasStance(s))return "StanceRequired";
-                string error=encounter.Resolve(s,c);if(error!=null)return error;
+                NativeResolutionFailureV1 error=encounter.ResolveFailureV1(s,c);if(error!=null)return error;
                 AdvanceConditions(s);StartMovement(s);ActorLifeRules.RegularStart(s,s.Encounter.TurnOrdinal);return null;
             }
-            var ability=BodyAbilityConstraintV1(s,c);if(ability!=null)return ability.NativeCode;
+            var ability=BodyAbilityConstraintV1(s,c);if(ability!=null)return ability;
             if(c.Kind==CommandKind.StandFromProne||c.Kind==CommandKind.DropProne) {
-                var posture=BodyPostureConstraintV1(s,c);if(posture!=null)return posture.NativeCode;
+                var posture=BodyPostureConstraintV1(s,c);if(posture!=null)return posture;
                 var before=s.Lives.Single(l=>l.ActorId==c.Actor);bool standing=c.Kind==CommandKind.StandFromProne;
                 if(standing) {
                     long speed=WalkingSpeed(s,c.Actor);
@@ -196,31 +203,31 @@ namespace Decennium.Foundation.Laboratory
                 } else s.Lives=s.Lives.Select(l=>l.ActorId==c.Actor?ActorLifeRules.Record(l.ActorId,ActorLifeRules.Read(l),!standing,l.HeldItems):l).ToArray();return null;
             }
             if(c.Kind==CommandKind.SelectCombatStance) {
-                var stanceFailure=BodyStanceConstraintV1(s,c);if(stanceFailure!=null)return stanceFailure.NativeCode;
+                var stanceFailure=BodyStanceConstraintV1(s,c);if(stanceFailure!=null)return stanceFailure;
                 if (assessTactical) return null;
                 s.Stances=s.Stances.Concat(new[]{new StanceSelectionRecord(c.Actor,s.Revision+1,e.TurnOrdinal,(CombatStance)c.Combat.Stance,e.NextOwnStart(e.TurnOrdinal))}).ToArray();return null;
             }
             if(c.Kind==CommandKind.Dodge) {
-                string failure=AssessDodgeAction(s,c);if(failure!=null)return failure;
+                NativeResolutionFailureV1 failure=AssessDodgeActionFailureV1(s,c);if(failure!=null)return failure;
                 s.Dodges=s.Dodges.Concat(new[]{new DodgeRecord(c.Actor,s.Revision+1,e.TurnOrdinal,
                     e.NextOwnStart(e.TurnOrdinal))}).ToArray();return null;
             }
             if(c.Kind==CommandKind.TacticalStep) {
-                var stepFailure=BodyOrdinaryStepConstraintV1(s,c);if(stepFailure!=null)return stepFailure.NativeCode;
-                return BeginOrdinaryStep(s, c, assessTactical);
+                var stepFailure=BodyOrdinaryStepConstraintV1(s,c);if(stepFailure!=null)return stepFailure;
+                return BeginOrdinaryStepFailureV1(s, c, assessTactical);
             }
             if(c.Kind==CommandKind.TacticalRepositionStep) {
-                var stepFailure=BodyRepositionStepConstraintV1(s,c);if(stepFailure!=null)return stepFailure.NativeCode;
-                return BeginTacticalRepositionStep(s,c);
+                var stepFailure=BodyRepositionStepConstraintV1(s,c);if(stepFailure!=null)return stepFailure;
+                return BeginTacticalRepositionStepFailureV1(s,c);
             }
-            var spent=BodyActionSpentConstraintV1(s);if(spent!=null)return spent.NativeCode;
+            var spent=BodyActionSpentConstraintV1(s);if(spent!=null)return spent;
             if(c.Kind==CommandKind.Disengage) {
-                var disengage=BodyDisengageConstraintV1(s,c);if(disengage!=null)return disengage.NativeCode;
+                var disengage=BodyDisengageConstraintV1(s,c);if(disengage!=null)return disengage;
                 var actor=TacticalActor(s,c.Actor);SetTactical(s,new ActorTacticalRecord(actor.ActorId,actor.LastRegularStart,actor.ReactionAvailable,actor.MobileFeet,actor.PressConsumed,e.TurnOrdinal));return null;
             }
-            if(c.Kind==CommandKind.EncounterDash)return encounter.Resolve(s,c);
-            var stance=AttackStanceConstraintV1(s);if(stance!=null)return stance.NativeCode;
-            return Attack(s, c, assessTactical: assessTactical);
+            if(c.Kind==CommandKind.EncounterDash)return encounter.ResolveFailureV1(s,c);
+            var stance=AttackStanceConstraintV1(s);if(stance!=null)return stance;
+            return AttackFailureV1(s, c, assessTactical: assessTactical);
         }
         private NativeCommandConstraintV1 BodyOrdinaryStepConstraintV1(Snapshot s,Command c)
         {
@@ -367,11 +374,14 @@ namespace Decennium.Foundation.Laboratory
         private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result)
             =>new CombatDamageRoll(dice,total,diceWords,seed,result.NextRandomState,result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0);
         private static string Attack(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
+        => AttackFailureV1(s,c,opportunity,assessTactical)?.Code;
+
+        private static NativeResolutionFailureV1 AttackFailureV1(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
         {
-            var failure=AssessMeleeAttackConstraintV1(s,c,out var facts);if(failure!=null)return failure.NativeCode;
+            var failure=AssessMeleeAttackConstraintV1(s,c,out var facts);if(failure!=null)return failure;
             var request=facts.Request;bool unarmed=facts.Unarmed,creatureAttack=facts.CreatureAttack;
             var weapon=facts.Weapon;var attacker=facts.Attacker;var target=facts.Target;
-            if (assessTactical) return SoldierTacticalFeatures.AttackAuditCapacityFailure(s);
+            if (assessTactical) return SoldierTacticalFeatures.AttackAuditCapacityFailureFailureV1(s);
             bool attackerInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Target,c.Actor);
             bool targetInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Actor,c.Target);
             var modifiers=PlaytestConditions.Attack(CombatConditions(s,c.Actor),CombatConditions(s,c.Target),
@@ -388,7 +398,7 @@ namespace Decennium.Foundation.Laboratory
             int dexterity=ActorNumericFacts.ForActor(s,c.Target).AbilityScore(CharacterAbility.Dexterity);
             int ac=TestOnlySharedWorldPolicy.EffectiveArmorClass(s,c.Target,dexterity);
             string attackId="attack."+N(s.Revision+1);
-            string captureFailure=SoldierTacticalFeatures.CaptureAndConsume(s,attackId,c.Actor,c.Target,"",out _);if(captureFailure!=null)return captureFailure;
+            NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,c.Actor,c.Target,"",out _);if(captureFailure!=null)return captureFailure;
             uint before=s.RandomState;var roll=PlaytestDice.RollD20(before,advantage?1:0,disadvantage?1:0);
             var hit=PlaytestRolls.AttackRoll(roll.Natural,modifier,ac);bool critical=hit.Hit&&(hit.Critical||modifiers.CriticalIfHit);
             var attack=new CombatAttackRoll(roll.First,roll.Second??0,roll.Natural,modifier,ac,hit.Hit,critical,before,roll.NextRandomState,roll.WordsConsumed);
@@ -407,7 +417,7 @@ namespace Decennium.Foundation.Laboratory
                 var result=AuraOfFaithRules.Damage(s,target,attackId,total,s.RuleClock,next,constitutionSaveModifier:constitutionSave,
                     critical:critical,melee:true,knockout:(KnockoutInstruction)request.Knockout);
                 damage=DamageRecord(dice,total,words,next,result);next=result.NextRandomState;pending=result.Pending!=null;
-                if(pending&&s.Receipts.Length>=511)return "ContinuationCapacityReached";
+                if(pending&&s.Receipts.Length>=511)return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",299,NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(!pending)ApplyLife(s,target,result.Outcome.State);
                 if(request.PressInstruction==PressHitInstruction.ArmOrReplace&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||s.Encounter.CurrentActor==c.Actor&&!TacticalActor(s,c.Actor).PressConsumed)) {
                     var press=new PressRecord(c.Actor,c.Target,s.Revision+1,s.Encounter.NextOwnStart(s.Encounter.TurnOrdinal));
@@ -422,13 +432,17 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static string ResolveReadyAttack(Snapshot s,string commandId,string actorId,string targetId,string weaponId,
             AttackKnockoutMode knockout)
+        => ResolveReadyAttackFailureV1(s,commandId,actorId,targetId,weaponId,knockout)?.Code;
+
+        internal static NativeResolutionFailureV1 ResolveReadyAttackFailureV1(Snapshot s,string commandId,string actorId,string targetId,string weaponId,
+            AttackKnockoutMode knockout)
         {
             if(s==null||s.Encounter==null||!Validation.ValidId(commandId)||!Validation.ValidId(actorId)||!Validation.ValidId(targetId)
-                ||weaponId==null||weaponId!=""&&!Validation.ValidId(weaponId))return "InvalidReadyAttack";
+                ||weaponId==null||weaponId!=""&&!Validation.ValidId(weaponId))return NativeResolutionFailureV1.AtOrigin("InvalidReadyAttack","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",316);
             bool unarmed=weaponId=="";
             var command=new Command(commandId,actorId,s.Revision,unarmed?CommandKind.AttackUnarmed:CommandKind.AttackClub,targetId,
                 combat:new CombatRequest(s.Encounter.CurrentTurnId,weaponId,knockout:knockout,pressInstruction:PressHitInstruction.KeepExisting));
-            return Attack(s,command,opportunity:false);
+            return AttackFailureV1(s,command,opportunity:false)?.ForCommand(command);
         }
         private static NativeCommandConstraintV1 BodyKnockoutKindConstraintV1(Command c)
         {
@@ -467,8 +481,11 @@ namespace Decennium.Foundation.Laboratory
             return BodyNoMovementChoiceConstraintV1(c)??BodyNoKnockoutConstraintV1(c);
         }
         private static string Complete(Snapshot s,Command c,MeleeAttackRecord pending)
+        => CompleteFailureV1(s,c,pending)?.Code;
+
+        private static NativeResolutionFailureV1 CompleteFailureV1(Snapshot s,Command c,MeleeAttackRecord pending)
         {
-            var failure=KnockoutInitialConstraintV1(s,c,pending,out var before,out var d);if(failure!=null)return failure.NativeCode;
+            var failure=KnockoutInitialConstraintV1(s,c,pending,out var before,out var d);if(failure!=null)return failure;
             var r=c.Combat;
             // Reconstruct the immutable continuation from its retained seed and unchanged target facts.
             // The prior rolls are verified, never applied to the world random stream a second time.
@@ -477,7 +494,7 @@ namespace Decennium.Foundation.Laboratory
                 +ExpeditionStrainRules.Current(s,pending.TargetId).SavingThrowModifier);
             var prior=AuraOfFaithRules.Damage(s,before,pending.Id,d.Total,pending.At,d.EffectsSeed,constitutionSaveModifier:constitutionSave,
                 critical:pending.Attack.Critical,melee:true,knockout:KnockoutInstruction.AskIfEligible,reconstructPending:true);
-            if(prior.Pending==null||!d.SameAs(DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,prior))||s.RandomState!=prior.NextRandomState)return "InvalidPendingKnockout";
+            if(prior.Pending==null||!d.SameAs(DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,prior))||s.RandomState!=prior.NextRandomState)return NativeResolutionFailureV1.AtOrigin("InvalidPendingKnockout","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",337);
             var result=prior.Pending.Complete(r.Choice);s.RandomState=result.NextRandomState;ApplyLife(s,before,result.Outcome.State);
             var resolved=new MeleeAttackRecord(pending.Id,pending.Revision,s.Revision+1,pending.TurnOrdinal,pending.AttackerId,pending.TargetId,pending.WeaponId,pending.At,
                 pending.Instruction,pending.Attack,DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,result),pending.Opportunity,pending.PressInstruction);

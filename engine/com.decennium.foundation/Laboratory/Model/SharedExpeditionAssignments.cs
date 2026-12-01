@@ -185,22 +185,25 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveExpeditionAssignment(Snapshot s, Command c)
+        => ResolveExpeditionAssignmentFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveExpeditionAssignmentFailureV1(Snapshot s, Command c)
         {
             if (!expeditionAssignmentsEnabled || s.SchemaVersion < Snapshot.ExpeditionAssignmentSchema)
-                return "ExpeditionAssignmentsNotSelected";
-            if (s.InventoryCombat) return "WorkAssignmentRequiresExploration";
+                return NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentsNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",190);
+            if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("WorkAssignmentRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",191);
             if (c.Kind == CommandKind.AssignExpeditionWork)
             {
                 var request = c.ExpeditionAssignment;
-                if (request == null) return "InvalidExpeditionAssignmentRequest";
+                if (request == null) return NativeResolutionFailureV1.AtOrigin("InvalidExpeditionAssignmentRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",195);
                 if (!ExpeditionAssignmentValidation.HasCapacity(s))
-                    return "ExpeditionAssignmentCapacityReached";
-                if (s.ExpeditionAssignments.Any(x => x.Open && x.WorkerId == c.Actor)) return "WorkerAlreadyAssigned";
+                    return NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",197);
+                if (s.ExpeditionAssignments.Any(x => x.Open && x.WorkerId == c.Actor)) return NativeResolutionFailureV1.AtOrigin("WorkerAlreadyAssigned","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",198);
                 if (!AssignmentSite(s, request.Procedure, request.TargetId, request.DestinationId,request.MiningSelection,"",
                     out string siteId, out int siteX, out int siteY, out string siteError)) return siteError;
                 if (assignmentBindingProfile != null && !assignmentBindingProfile.Allows(c.Actor, request.Procedure, siteId, siteX, siteY))
                     return assignmentBindingProfile.WorkerIds.Contains(c.Actor, StringComparer.Ordinal)
-                        ? "ExpeditionAssignmentSiteNotRegistered" : "ExpeditionAssignmentWorkerNotRegistered";
+                        ? NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentSiteNotRegistered","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",203) : NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentWorkerNotRegistered","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",203);
                 string id = "expedition.assignment." + (s.Revision + 1).ToString(CultureInfo.InvariantCulture);
                 var actor = s.Actors.Single(x => x.Id == c.Actor);
                 var status = actor.X == siteX && actor.Y == siteY && !s.WorldTraversals.Any(x => x.ActorId == c.Actor)
@@ -212,33 +215,33 @@ namespace Decennium.Foundation.Laboratory
             }
 
             var current = s.ExpeditionAssignments.SingleOrDefault(x => x.Id == c.Target && x.WorkerId == c.Actor);
-            if (current == null) return "UnknownExpeditionAssignment";
+            if (current == null) return NativeResolutionFailureV1.AtOrigin("UnknownExpeditionAssignment","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",215);
             if (c.Kind == CommandKind.CancelExpeditionWork)
             {
-                if (!current.Open) return "ExpeditionAssignmentClosed";
+                if (!current.Open) return NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentClosed","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",218);
                 PutExpeditionAssignment(s, current.With(ExpeditionAssignmentStatus.Cancelled, s.RuleClock));
                 return null;
             }
-            if (c.Kind != CommandKind.StartExpeditionWork) return "InvalidExpeditionAssignmentCommand";
-            if (current.Status != ExpeditionAssignmentStatus.Ready) return "ExpeditionAssignmentNotReady";
+            if (c.Kind != CommandKind.StartExpeditionWork) return NativeResolutionFailureV1.AtOrigin("InvalidExpeditionAssignmentCommand","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",222);
+            if (current.Status != ExpeditionAssignmentStatus.Ready) return NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentNotReady","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",223);
             var worker = s.Actors.Single(x => x.Id == c.Actor);
             if (worker.X != current.SiteX || worker.Y != current.SiteY || s.WorldTraversals.Any(x => x.ActorId == c.Actor))
-                return "ExpeditionAssignmentNotAtSite";
+                return NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentNotAtSite","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",226);
             if (!AssignmentSite(s, current.Procedure, current.TargetId, current.DestinationId,current.MiningSelection,current.Id,
                 out string siteIdNow, out int siteXNow, out int siteYNow, out string currentSiteError)) return currentSiteError;
-            if (siteXNow != current.SiteX || siteYNow != current.SiteY) return "ExpeditionAssignmentSiteChanged";
+            if (siteXNow != current.SiteX || siteYNow != current.SiteY) return NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentSiteChanged","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",229);
             if (assignmentBindingProfile != null && !assignmentBindingProfile.Allows(c.Actor, current.Procedure, siteIdNow, siteXNow, siteYNow))
-                return "ExpeditionAssignmentSiteNotRegistered";
+                return NativeResolutionFailureV1.AtOrigin("ExpeditionAssignmentSiteNotRegistered","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",231);
 
-            string error;
+            NativeResolutionFailureV1 error;
             string workId;
             if (current.Procedure == ExpeditionWorkProcedure.ToolRepair)
             {
                 int priorCount = s.RepairWork.Length;
-                error = ResolveRepair(s, new Command(c.Id, c.Actor, c.ExpectedRevision, CommandKind.StartToolRepair, current.TargetId));
+                error = ResolveRepairFailureV1(s, new Command(c.Id, c.Actor, c.ExpectedRevision, CommandKind.StartToolRepair, current.TargetId));
                 if (error != null) return error;
                 var job = s.RepairWork.Skip(priorCount).SingleOrDefault();
-                if (job == null) return "AssignmentProcedureDidNotCreateRepair";
+                if (job == null) return NativeResolutionFailureV1.AtOrigin("AssignmentProcedureDidNotCreateRepair","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",241);
                 workId = job.Id;
             }
             else if(current.Procedure==ExpeditionWorkProcedure.FishingTrapRetrieval)
@@ -246,10 +249,10 @@ namespace Decennium.Foundation.Laboratory
                 int priorCount = s.FishingTrapRetrievals.Length;
                 var delegated = new Command(c.Id, c.Actor, c.ExpectedRevision, CommandKind.Interact, current.TargetId,
                     (int)FishingTrapInteraction.Retrieve, inventory: new InventoryRequest(default, current.DestinationId, HandlingKind.Retrieve));
-                error = ResolveFishingTrap(s, delegated);
+                error = ResolveFishingTrapFailureV1(s, delegated);
                 if (error != null) return error;
                 var job = s.FishingTrapRetrievals.Skip(priorCount).SingleOrDefault();
-                if (job == null) return "AssignmentProcedureDidNotCreateTrapRetrieval";
+                if (job == null) return NativeResolutionFailureV1.AtOrigin("AssignmentProcedureDidNotCreateTrapRetrieval","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",252);
                 workId = job.Id;
             }
             else if (current.Procedure == ExpeditionWorkProcedure.CacheExcavation)
@@ -261,21 +264,21 @@ namespace Decennium.Foundation.Laboratory
             {
                 CommandKind kind = cropKind == CropWorkKind.Plant ? CommandKind.PlantCrop
                     : cropKind == CropWorkKind.Tend ? CommandKind.TendCrop : CommandKind.HarvestCrop;
-                error = Resolve(s, new Command(c.Id, c.Actor, c.ExpectedRevision, kind, current.TargetId));
+                error = ResolveFailureV1(s, new Command(c.Id, c.Actor, c.ExpectedRevision, kind, current.TargetId));
                 if (error != null) return error;
                 var task = s.Crops.Single(x => x.Id == current.TargetId).Tasks.SingleOrDefault(x =>
                     x.WorkerId == current.WorkerId && x.Kind == cropKind && x.Status == CropWorkStatus.Working);
-                if (task == null) return "AssignmentProcedureDidNotCreateCropWork";
+                if (task == null) return NativeResolutionFailureV1.AtOrigin("AssignmentProcedureDidNotCreateCropWork","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",268);
                 workId = task.Id;
             }
             else
             {
                 int priorCount=s.MiningAttempts.Length;
-                error=ResolveMining(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.StartMining,current.TargetId,
+                error=ResolveMiningFailureV1(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.StartMining,current.TargetId,
                     miningSelection:current.MiningSelection));
                 if(error!=null)return error;
                 var job=s.MiningAttempts.Skip(priorCount).SingleOrDefault();
-                if(job==null)return "AssignmentProcedureDidNotCreateMiningAttempt";
+                if(job==null)return NativeResolutionFailureV1.AtOrigin("AssignmentProcedureDidNotCreateMiningAttempt","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionAssignments.cs",278);
                 workId=job.Id;
             }
             PutExpeditionAssignment(s, current.With(ExpeditionAssignmentStatus.Started, s.RuleClock, workId));

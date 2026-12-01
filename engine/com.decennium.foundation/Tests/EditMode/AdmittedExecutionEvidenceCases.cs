@@ -13,6 +13,24 @@ namespace Decennium.Foundation.Tests
         private static T ExecutionValueV1<T>(object value,string name)
             =>(T)value.GetType().GetProperty(name,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).GetValue(value);
         private static object ExecutionEvidenceV1(CommandResult result)=>ExecutionValueV1<object>(result,"ExecutionEvidenceV1");
+        private static void AssertResponseContinuationCapacityV1(TestOnlySharedWorldPolicy policy,Snapshot actual,
+            Command response,TacticalMoveRecord exemplar,int sourceLine)
+        {
+            // Detached boundary control, not a lawful session/save or a capacity producer.
+            // Repeat an actual completed record solely to reach the existing length guard.
+            var boundary=actual.Copy();boundary.TacticalMoves=Enumerable.Repeat(exemplar,64).ToArray();
+            var failure=CapturedCallV1(policy,"ResolveCoreFailureV1",boundary,response,false,false,null,false,false);
+            var constraint=ExecutionValueV1<NativeCommandConstraintV1>(failure,"Constraint");
+            Require(constraint?.NativeCode=="ContinuationCapacityReached"
+                &&constraint.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs"
+                &&constraint.SourceLine==sourceLine
+                &&ExecutionValueV1<NativeAssessmentEnforcementStageV1?>(failure,"Stage")==NativeAssessmentEnforcementStageV1.NativeContinuation,
+                "Post-response capacity rejection was mislabeled as initial eligibility.");
+            Require(response.Kind==CommandKind.RespondCommandStep
+                ?boundary.CommandStepOffers.Single(x=>x.Id==response.Target).Status==CommandStepOfferStatus.Accepted
+                :boundary.DefensiveFormations.Single(x=>x.Id==response.Target).Shifts.Any(x=>x.RecipientActorId==response.Actor
+                    &&x.Status==DefensiveFormationShiftStatus.Moving),"The capacity control did not cross the actual accepted-response boundary.");
+        }
         private static object[] ExecutionEventsV1(object evidence)=>((IEnumerable)ExecutionValueV1<object>(evidence,"Events")).Cast<object>().ToArray();
         private static RuleQuantity ExecutionTotalV1(object evidence,string actor,string kind)
         {
@@ -49,6 +67,60 @@ namespace Decennium.Foundation.Tests
 
         private static void AddAdmittedExecutionEvidenceCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_receipt_commit_feasibility_research_payload_restore_and_priority",()=> {
+                var live=NewWorkControlExpedition();Command research=null;
+                foreach(var command in QualityWalkthrough()) {
+                    if(command.Kind==CommandKind.StartFormulaResearch) {research=command;break;}
+                    CommitVialRoute(live,command);
+                }
+                Require(research!=null&&CastingSimulation(live).Capture().Consecration!=null,"Existing route lacks selected receipt-validation envelope.");
+                string path=Path.Combine(directory,"receipt-feasibility-before-research.ddsave");live.Save(path);
+                var restored=NewWorkControlExpedition();restored.Restore(path);
+                var selection=new MiningSelectionRequest(SharedMiningFixture.DepositVersionId,new[]{SharedMiningFixture.CategoryA});
+                var bad=new Command("feasibility.research.mining",research.Actor,research.ExpectedRevision,research.Kind,research.Target,
+                    research.X,research.Y,miningSelection:selection);
+                // Independent grammar witness; this is not assessment or a candidate run.
+                bool grammarRejected=false;
+                try {CommandHistory.Read(new CommandReceipt {Principal="TEST_ONLY.host",Id=bad.Id,Revision=bad.ExpectedRevision+1,Fingerprint=ExecutionValueV1<string>(bad,"Fingerprint")});}
+                catch(ArgumentException) {grammarRejected=true;}
+                Require(grammarRejected,"Malformed request does not exercise the receipt grammar.");
+                foreach(var session in new[]{live,restored}) {
+                    var sim=CastingSimulation(session);var before=Bytes(sim);long revision=sim.Capture().Revision;
+                    for(int repeat=0;repeat<3;repeat++) {
+                        var native=sim.AssessCommandFactsV1(CastingAuthority(),bad,revision);
+                        Require(native.InitialEligibility==true&&native.CommitFeasibility==false&&!native.Admissible
+                            &&native.NativeEnforcementStage==NativeAssessmentEnforcementStageV1.CommitValidation
+                            &&native.Constraint==null&&ExecutionValueV1<object>(native,"CommitImpossibilityV1")?.ToString()=="SelectedReceiptGrammar"
+                            &&native.ProhibitedCallAttempts.All(x=>x==0),
+                            "Receipt feasibility lost its proven rejection/stage or invoked prohibited execution.");
+                        var read=session.AssessCommandV1(ExpeditionSeat.Player,bad,revision);
+                        Require(!read.Admissible&&read.InitialEligibility==true&&read.CommitFeasibility==false
+                            &&read.Diagnostic.Code==ExpeditionConstraintCodeV1.InvalidRequest
+                            &&read.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.ObservedCurrent
+                            &&read.Diagnostic.Stage==ExpeditionDiagnosticStageV1.CommitValidation&&before.SequenceEqual(Bytes(sim)),
+                            "Public receipt feasibility lost disclosure or changed authoritative state.");
+                    }
+                    var denied=session.SubmitCommandV1(ExpeditionSeat.Player,bad);
+                    Require(denied.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&denied.CoreExecutionReached
+                        &&denied.Diagnostic.Code==ExpeditionConstraintCodeV1.ExecutionUnavailable
+                        &&denied.Diagnostic.Stage==ExpeditionDiagnosticStageV1.CommitValidation&&before.SequenceEqual(Bytes(sim)),
+                        "Actual rejection disagreed with receipt feasibility or failed rollback.");
+                    var earlier=new Command("feasibility.research.earlier",research.Actor,revision,research.Kind,"unknown-research-bench",
+                        research.X,research.Y,miningSelection:selection);
+                    var priority=sim.AssessCommandFactsV1(CastingAuthority(),earlier,revision);
+                    Require(priority.InitialEligibility==false&&priority.CommitFeasibility==null
+                        &&priority.NativeEnforcementStage==NativeAssessmentEnforcementStageV1.NativeEligibility,
+                        "Receipt feasibility overrode earlier native eligibility.");
+                    var good=session.AssessCommandV1(ExpeditionSeat.Player,research,revision);
+                    Require(good.Admissible&&good.InitialEligibility==true&&good.CommitFeasibility==null,"Valid grammar promised successful commit.");
+                    Require(session.SubmitCommandV1(ExpeditionSeat.Player,research).Disposition==ExpeditionSubmissionDispositionV1.Committed,
+                        "Valid research no longer commits.");
+                    var committed=Bytes(sim);var retry=session.AssessCommandV1(ExpeditionSeat.Player,research,sim.Capture().Revision);
+                    Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted&&retry.InitialEligibility==null
+                        &&retry.CommitFeasibility==null&&committed.SequenceEqual(Bytes(sim)),"Exact retry ran fresh feasibility.");
+                }
+                Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(restored))),"Restored feasibility route diverged.");
+            });
             cases.Add("int05_work_execution_fill_cancel_complete_restore",()=> {
                 var live=NewWorkControlExpedition();const string actor=ConnectedExpeditionSession.Companion;
                 var start=new Command("work-event.fill",actor,0,CommandKind.StartWaterFill,TestOnlyFillingPolicy.SupplyId,
@@ -153,7 +225,14 @@ namespace Decennium.Foundation.Tests
                     Require(policy.Resolutions==1,"Actual execution was skipped/repeated.");
                     if(mode.EndsWith("reject",StringComparison.Ordinal)) {
                         Require(result.Outcome==Outcome.Rejected&&evidence==null&&before.SequenceEqual(Bytes(sim)),
-                            "Rolled-back candidate events escaped or native rejection changed.");continue;
+                            "Rolled-back candidate events escaped or native rejection changed.");
+                        var origin=ExecutionValueV1<NativeCommandConstraintV1>(result,"FailureConstraint");
+                        if(mode=="validation-reject")Require(origin?.SourcePath=="engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+                            &&origin.SourceLine==1619&&origin.NativeCode=="InvalidResult"
+                            &&ExecutionValueV1<NativeAssessmentEnforcementStageV1?>(result,"FailureStage")==NativeAssessmentEnforcementStageV1.CommitValidation,
+                            "Actual commit validation rejection lost its exact enforcement origin.");
+                        else Require(origin==null,"Legacy string-only rejection invented an exact failure origin.");
+                        continue;
                     }
                     Require(result.Outcome==Outcome.Committed&&evidence!=null,"Collector changed committed outcome.");
                     if(mode=="overflow")Require(!ExecutionValueV1<bool>(evidence,"Complete"),"Truncated evidence claimed a complete zero/count.");

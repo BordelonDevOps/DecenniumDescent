@@ -46,7 +46,10 @@ namespace Decennium.Foundation.Laboratory
             => s.ConnectedClericSettlement && c.Actor == ClericRpProfile.Actor;
 
         private string AssessClericAdvancement(Snapshot s, Command c)
-            => ClericAdvancementConstraintV1(s,c)?.NativeCode;
+            => AssessClericAdvancementFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessClericAdvancementFailureV1(Snapshot s, Command c)
+            => ClericAdvancementConstraintV1(s,c);
 
         private NativeCommandConstraintV1 ClericAdvancementConstraintV1(Snapshot s, Command c)
         {
@@ -110,8 +113,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveClericAdvancement(Snapshot s, Command c)
+        => ResolveClericAdvancementFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveClericAdvancementFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessClericAdvancement(s,c); if (failure != null) return failure;
+            NativeResolutionFailureV1 failure = AssessClericAdvancementFailureV1(s,c); if (failure != null) return failure;
             if(c.Target==BishopProfile.Milestone){SettleBishopAdvancement(s,c);return null;}
             long revision = checked(s.Revision + 1);
             if (c.Kind == CommandKind.AwardCharacterMilestone) {

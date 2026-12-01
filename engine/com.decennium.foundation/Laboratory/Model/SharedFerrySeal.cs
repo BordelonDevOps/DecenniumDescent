@@ -27,7 +27,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessFerrySeal(Snapshot s,Command c)
-            =>AssessFerrySealConstraintV1(s,c)?.NativeCode;
+            => AssessFerrySealFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessFerrySealFailureV1(Snapshot s,Command c)
+            =>AssessFerrySealConstraintV1(s,c);
 
         private NativeCommandConstraintV1 AssessFerrySealConstraintV1(Snapshot s,Command c)
         {
@@ -58,8 +61,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveFerrySeal(Snapshot s,Command c,bool assess)
+        => ResolveFerrySealFailureV1(s,c,assess)?.Code;
+
+        private NativeResolutionFailureV1 ResolveFerrySealFailureV1(Snapshot s,Command c,bool assess)
         {
-            string failure=AssessFerrySeal(s,c);if(failure!=null||assess)return failure;
+            NativeResolutionFailureV1 failure=AssessFerrySealFailureV1(s,c);if(failure!=null||assess)return failure;
             var body=s.Actors.Single(x=>x.Id==c.Actor);var epoch=WorldTiming.ForActor(s,c.Actor);
             bool scheduled=epoch!=null;
             string calendar=scheduled?epoch.Id:ActivityInterval(s,c.Actor).CalendarId;

@@ -269,8 +269,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string EnterCalendarCombat(Snapshot s,Command c)
+        => EnterCalendarCombatFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 EnterCalendarCombatFailureV1(Snapshot s,Command c)
         {
-            var entryFailure=CalendarEntryConstraintV1(s,c);if(entryFailure!=null)return entryFailure.NativeCode;
+            var entryFailure=CalendarEntryConstraintV1(s,c);if(entryFailure!=null)return entryFailure;
             if(routeTravelFixture!=null)
                 foreach(var travel in s.RouteTravels.Where(x=>x.Status==ExpeditionRouteTravelStatus.Moving).ToArray())
                     SetRouteTravel(s,travel.With(travel.NominalEffort,ExpeditionRouteTravelStatus.Paused));
@@ -355,10 +358,13 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private string ResolveCalendarInventory(Snapshot s,Command c)
+        => ResolveCalendarInventoryFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCalendarInventoryFailureV1(Snapshot s,Command c)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
-            var failure=CalendarInventoryConstraintV1(s,c);if(failure!=null)return failure.NativeCode;
-                string handling=inventory.Resolve(s,c);if(handling!=null)return handling;
+            var failure=CalendarInventoryConstraintV1(s,c);if(failure!=null)return failure;
+                NativeResolutionFailureV1 handling=inventory.ResolveFailureV1(s,c);if(handling!=null)return handling;
                 var spent=Interval(s,c.Actor).SpendInteraction();SetInterval(s,spent);s.InventoryInteractions=spent.Interactions;
                 PauseIncompatibleWork(s);return null;
         }
@@ -509,36 +515,39 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private string ResolveCalendarCombat(Snapshot s, Command c, bool assessTactical = false)
+        => ResolveCalendarCombatFailureV1(s,c,assessTactical)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCalendarCombatFailureV1(Snapshot s, Command c, bool assessTactical = false)
         {
-            if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventory(s,c);
-            if(UsesUnimplementedCalendarRouteV1(c.Kind))return UnimplementedCalendarConstraintV1(s,c).NativeCode;
-            var clockFailure=CalendarClockConstraintV1(c);if(clockFailure!=null)return clockFailure.NativeCode;
+            if(IsPhysicalInventoryKindV1(c.Kind))return ResolveCalendarInventoryFailureV1(s,c);
+            if(UsesUnimplementedCalendarRouteV1(c.Kind))return UnimplementedCalendarConstraintV1(s,c);
+            var clockFailure=CalendarClockConstraintV1(c);if(clockFailure!=null)return clockFailure;
             var formationResponse=PendingDefensiveFormationShift(s);
             if(formationResponse!=null) {
-                var failureFormationPendingKind=CalendarFormationPendingKindConstraintV1(c);if(failureFormationPendingKind!=null)return failureFormationPendingKind.NativeCode;
-                string formationError=ResolveDefensiveFormationResponse(s,c);
+                var failureFormationPendingKind=CalendarFormationPendingKindConstraintV1(c);if(failureFormationPendingKind!=null)return failureFormationPendingKind;
+                NativeResolutionFailureV1 formationError=ResolveDefensiveFormationResponseFailureV1(s,c);
                 if(formationError==null) {
-                    string formationTriggerError=QueueCompletedMovementOverwatch(s);if(formationTriggerError!=null)return formationTriggerError;
+                    NativeResolutionFailureV1 formationTriggerError=QueueCompletedMovementOverwatchFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(formationTriggerError!=null)return formationTriggerError;
                     NormalizePendingOverwatchOffers(s);NormalizePendingReadyOccurrences(s);FinishDefensiveFormationContinuation(s,c.Id);
                 }
                 return formationError;
             }
-            var failureNoFormationResponse=CalendarNoFormationResponseConstraintV1(c);if(failureNoFormationResponse!=null)return failureNoFormationResponse.NativeCode;
+            var failureNoFormationResponse=CalendarNoFormationResponseConstraintV1(c);if(failureNoFormationResponse!=null)return failureNoFormationResponse;
             var commandStep=PendingCommandStepOffer(s);
             if(commandStep!=null) {
-                var failureCommandStepPendingKind=CalendarCommandStepPendingKindConstraintV1(c);if(failureCommandStepPendingKind!=null)return failureCommandStepPendingKind.NativeCode;
-                string stepError=ResolveCommandStepResponse(s,c);
-                if(stepError==null){string queued=QueueCompletedMovementOverwatch(s);if(queued!=null)return queued;NormalizePendingOverwatchOffers(s);NormalizePendingReadyOccurrences(s);}
+                var failureCommandStepPendingKind=CalendarCommandStepPendingKindConstraintV1(c);if(failureCommandStepPendingKind!=null)return failureCommandStepPendingKind;
+                NativeResolutionFailureV1 stepError=ResolveCommandStepResponseFailureV1(s,c);
+                if(stepError==null){NativeResolutionFailureV1 queued=QueueCompletedMovementOverwatchFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(queued!=null)return queued;NormalizePendingOverwatchOffers(s);NormalizePendingReadyOccurrences(s);}
                 return stepError;
             }
-            var failureNoCommandStepResponse=CalendarNoCommandStepResponseConstraintV1(c);if(failureNoCommandStepResponse!=null)return failureNoCommandStepResponse.NativeCode;
-            if(c.Kind==CommandKind.OfferCommandStep)return ResolveCommandStepOffer(s,c);
+            var failureNoCommandStepResponse=CalendarNoCommandStepResponseConstraintV1(c);if(failureNoCommandStepResponse!=null)return failureNoCommandStepResponse;
+            if(c.Kind==CommandKind.OfferCommandStep)return ResolveCommandStepOfferFailureV1(s,c);
             var riderChoice=s.OverwatchRiderChoices.SingleOrDefault(x=>x.Status==OverwatchRiderChoiceStatus.Pending);
             if(riderChoice!=null) {
-                var riderKindFailure=CalendarRiderPendingKindConstraintV1(c);if(riderKindFailure!=null)return riderKindFailure.NativeCode;
-                string riderError=ResolveOverwatchRiderChoice(s,c);if(riderError!=null)return riderError;
+                var riderKindFailure=CalendarRiderPendingKindConstraintV1(c);if(riderKindFailure!=null)return riderKindFailure;
+                NativeResolutionFailureV1 riderError=ResolveOverwatchRiderChoiceFailureV1(s,c);if(riderError!=null)return riderError;
                 NormalizePendingReadyOccurrences(s);ResolveOrderedHuntingTrapTrigger(s,c);
-                bodies.ContinueTacticalFlow(s);string queueError=QueueCompletedMovementOverwatch(s);if(queueError!=null)return queueError;
+                bodies.ContinueTacticalFlow(s);NativeResolutionFailureV1 queueError=QueueCompletedMovementOverwatchFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(queueError!=null)return queueError;
                 NormalizePendingOverwatchOffers(s);NormalizePendingReadyOccurrences(s);
                 FinishDefensiveFormationContinuation(s,c.Id);
                 return null;
@@ -547,43 +556,43 @@ namespace Decennium.Foundation.Laboratory
             if(pendingMove==null) {
                 var postStep=NextPostStepChoice(s);
                 if(postStep==PostStepChoiceKind.Ready) {
-                    var readyKindFailure=CalendarReadyPendingKindConstraintV1(c);if(readyKindFailure!=null)return readyKindFailure.NativeCode;
-                    string readyError=ResolveReadyResponse(s,c);if(readyError!=null)return readyError;
+                    var readyKindFailure=CalendarReadyPendingKindConstraintV1(c);if(readyKindFailure!=null)return readyKindFailure;
+                    NativeResolutionFailureV1 readyError=ResolveReadyResponseFailureV1(s,c);if(readyError!=null)return readyError;
                     NormalizePendingReadyOccurrences(s);ResolveOrderedHuntingTrapTrigger(s,c);
                     if(!s.MeleeAttacks.Any(x=>x.Pending)) {
-                        bodies.ContinueTacticalFlow(s);string queueError=QueueCompletedMovementOverwatch(s);if(queueError!=null)return queueError;
+                        bodies.ContinueTacticalFlow(s);NativeResolutionFailureV1 queueError=QueueCompletedMovementOverwatchFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(queueError!=null)return queueError;
                         NormalizePendingOverwatchOffers(s);NormalizePendingReadyOccurrences(s);
                         ResolveOrderedHuntingTrapTrigger(s,c);FinishDefensiveFormationContinuation(s,c.Id);
                     }
                     return null;
                 }
                 if(postStep==PostStepChoiceKind.Overwatch) {
-                    var overwatchKindFailure=CalendarOverwatchPendingKindConstraintV1(c);if(overwatchKindFailure!=null)return overwatchKindFailure.NativeCode;
-                    string responseError=ResolveOverwatchResponse(s,c);if(responseError!=null)return responseError;
+                    var overwatchKindFailure=CalendarOverwatchPendingKindConstraintV1(c);if(overwatchKindFailure!=null)return overwatchKindFailure;
+                    NativeResolutionFailureV1 responseError=ResolveOverwatchResponseFailureV1(s,c);if(responseError!=null)return responseError;
                     NormalizePendingReadyOccurrences(s);ResolveOrderedHuntingTrapTrigger(s,c);
                     if(!s.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending)) {
-                        bodies.ContinueTacticalFlow(s);string queueError=QueueCompletedMovementOverwatch(s);if(queueError!=null)return queueError;
+                        bodies.ContinueTacticalFlow(s);NativeResolutionFailureV1 queueError=QueueCompletedMovementOverwatchFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(queueError!=null)return queueError;
                         NormalizePendingOverwatchOffers(s);NormalizePendingReadyOccurrences(s);
                         ResolveOrderedHuntingTrapTrigger(s,c);
                         FinishDefensiveFormationContinuation(s,c.Id);
                     }
                     return null;
                 }
-                if(postStep==PostStepChoiceKind.Press&&c.Kind==CommandKind.RespondOverwatch)return "EarlierPostStepChoicePending";
-            } else if(c.Kind==CommandKind.RespondOverwatch)return "OpportunityChoicePending";
-            if(c.Kind==CommandKind.RespondReady)return "NoPendingReadyChoice";
-            if(c.Kind==CommandKind.RespondOverwatch)return "NoPendingOverwatchChoice";
-            if(c.Kind==CommandKind.ResolveOverwatchRider)return "NoPendingOverwatchRiderChoice";
+                if(postStep==PostStepChoiceKind.Press&&c.Kind==CommandKind.RespondOverwatch)return NativeResolutionFailureV1.AtOrigin("EarlierPostStepChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",357);
+            } else if(c.Kind==CommandKind.RespondOverwatch)return NativeResolutionFailureV1.AtOrigin("OpportunityChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",358);
+            if(c.Kind==CommandKind.RespondReady)return NativeResolutionFailureV1.AtOrigin("NoPendingReadyChoice","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",359);
+            if(c.Kind==CommandKind.RespondOverwatch)return NativeResolutionFailureV1.AtOrigin("NoPendingOverwatchChoice","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",360);
+            if(c.Kind==CommandKind.ResolveOverwatchRider)return NativeResolutionFailureV1.AtOrigin("NoPendingOverwatchRiderChoice","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",361);
             if(HasMovingDefensiveFormation(s)&&c.Kind!=CommandKind.RespondOpportunityAttack&&c.Kind!=CommandKind.RespondPress
-                &&c.Kind!=CommandKind.ResolveKnockout)return "DefensiveFormationContinuationPending";
-            if(c.Kind==CommandKind.TacticalAssessment)return ResolveTacticalAssessment(s,c);
-            if(c.Kind==CommandKind.ActivateDefensiveFormation)return ResolveDefensiveFormation(s,c);
+                &&c.Kind!=CommandKind.ResolveKnockout)return NativeResolutionFailureV1.AtOrigin("DefensiveFormationContinuationPending","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",363);
+            if(c.Kind==CommandKind.TacticalAssessment)return ResolveTacticalAssessmentFailureV1(s,c);
+            if(c.Kind==CommandKind.ActivateDefensiveFormation)return ResolveDefensiveFormationFailureV1(s,c);
             if(c.Kind==CommandKind.SuppressionFire) {
-                string error=ResolveSuppressionFire(s,c);if(error==null)NormalizePendingOverwatchOffers(s);return error;
+                NativeResolutionFailureV1 error=ResolveSuppressionFireFailureV1(s,c);if(error==null)NormalizePendingOverwatchOffers(s);return error;
             }
             if(c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
                 ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire) {
-                string error=ResolveRepeatingCrossbow(s,c);if(error==null)NormalizePendingOverwatchOffers(s);return error;
+                NativeResolutionFailureV1 error=ResolveRepeatingCrossbowFailureV1(s,c);if(error==null)NormalizePendingOverwatchOffers(s);return error;
             }
             if(c.Kind==CommandKind.DispatchConditionEvent) {
                 if(PendingCalendarChoice(s))return "TacticalChoicePending";
@@ -592,20 +601,20 @@ namespace Decennium.Foundation.Laboratory
                     var application = conditions?.Events.SingleOrDefault(x => x.Operation.Id == c.Target
                         && x.Target == c.Actor)?.Operation.Application;
                     if (application?.Kind == "Unconscious" || application?.Kind == "Prone")
-                        return "OffGridPhysicalConsequenceUnsupported";
+                        return NativeResolutionFailureV1.AtOrigin("OffGridPhysicalConsequenceUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",380);
                 }
-                string error=bodies.Resolve(s,c);if(error==null){PauseIncompatibleWork(s);NormalizePendingOverwatchOffers(s);}return error;
+                NativeResolutionFailureV1 error=bodies.ResolveFailureV1(s,c);if(error==null){PauseIncompatibleWork(s);NormalizePendingOverwatchOffers(s);}return error;
             }
             if(c.Kind==CommandKind.EndRegularTurn||c.Kind==CommandKind.EndFixedEncounter) {
-                var endFailure=CalendarEndConstraintV1(s,c);if(endFailure!=null)return endFailure.NativeCode;
+                var endFailure=CalendarEndConstraintV1(s,c);if(endFailure!=null)return endFailure;
                 bool exit=c.Kind==CommandKind.EndFixedEncounter;
                 var schedule=WorldTiming.ForEncounter(s);
                 if (assessTactical) return null;
                 var outgoing = s.Encounter;
                 ExpireOverwatchSnares(s,c.Actor,outgoing.TurnOrdinal,s.Revision+1);
                 CharacterAdvancementRules.EndRegularTurn(s,c.Actor,outgoing.TurnOrdinal);
-                string timeFailure=AdvanceTo(s,schedule.Start(schedule.ProcessedSlot+1),exit,c);
-                if(timeFailure!=null)return timeFailure;
+                NativeResolutionFailureV1 timeFailure=AdvanceToFailureV1(s,schedule.Start(schedule.ProcessedSlot+1),exit,c);
+                if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(s.ManufacturingAdvance!=null || s.Encounter==null)return null;
                 s.InventoryInteractions=Interval(s,s.Encounter.CurrentActor).Interactions;
                 // Time and consequences are committed even if the exit predicate no longer holds.
@@ -615,29 +624,29 @@ namespace Decennium.Foundation.Laboratory
                 }
                 return null;
             }
-            var actorFailure=CalendarActorConstraintV1(s,c);if(actorFailure!=null)return actorFailure.NativeCode;
-            var mobileFailure=CalendarMobileConstraintV1(c);if(mobileFailure!=null)return mobileFailure.NativeCode;
-            var targetFailure=CalendarMeleeTargetConstraintV1(s,c);if(targetFailure!=null)return targetFailure.NativeCode;
+            var actorFailure=CalendarActorConstraintV1(s,c);if(actorFailure!=null)return actorFailure;
+            var mobileFailure=CalendarMobileConstraintV1(c);if(mobileFailure!=null)return mobileFailure;
+            var targetFailure=CalendarMeleeTargetConstraintV1(s,c);if(targetFailure!=null)return targetFailure;
             if(c.Kind==CommandKind.EncounterDash) {
-                var dashFailure=CalendarDashConstraintV1(s,c);if(dashFailure!=null)return dashFailure.NativeCode;
-                return assessTactical?AssessDashPayment(s,c.Actor,false):PayRun(s,c.Actor);
+                var dashFailure=CalendarDashConstraintV1(s,c);if(dashFailure!=null)return dashFailure;
+                return assessTactical?AssessDashPaymentFailureV1(s,c.Actor,false):PayRunFailureV1(s,c.Actor);
             }
             if(c.Kind==CommandKind.ActivateTacticalReposition) {
-                var pendingChoice=CalendarRepositionChoiceConstraintV1(s);if(pendingChoice!=null)return pendingChoice.NativeCode;
-                return CharacterAdvancementRules.ActivateTacticalReposition(s,c);
+                var pendingChoice=CalendarRepositionChoiceConstraintV1(s);if(pendingChoice!=null)return pendingChoice;
+                return CharacterAdvancementRules.ActivateTacticalRepositionFailureV1(s,c);
             }
-            var triggerFailure=CalendarReinforcementTriggerConstraintV1(s,c);if(triggerFailure!=null)return triggerFailure.NativeCode;
+            var triggerFailure=CalendarReinforcementTriggerConstraintV1(s,c);if(triggerFailure!=null)return triggerFailure;
             if(c.Kind==CommandKind.DesignateOverwatch) {
-                var pendingChoice=CalendarDesignationChoiceConstraintV1(s);if(pendingChoice!=null)return pendingChoice.NativeCode;
-                return ResolveOverwatchDesignation(s,c);
+                var pendingChoice=CalendarDesignationChoiceConstraintV1(s);if(pendingChoice!=null)return pendingChoice;
+                return ResolveOverwatchDesignationFailureV1(s,c);
             }
-            if(c.Kind==CommandKind.Ready)return ResolveReadyDeclaration(s,c);
-            if(c.Kind==CommandKind.CurePeriodicRider)return ResolvePeriodicMedicine(s,c);
-            var zoneFailure=CalendarMeleeZoneConstraintV1(s,c);if(zoneFailure!=null)return zoneFailure.NativeCode;
+            if(c.Kind==CommandKind.Ready)return ResolveReadyDeclarationFailureV1(s,c);
+            if(c.Kind==CommandKind.CurePeriodicRider)return ResolvePeriodicMedicineFailureV1(s,c);
+            var zoneFailure=CalendarMeleeZoneConstraintV1(s,c);if(zoneFailure!=null)return zoneFailure;
             bool action=c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature||c.Kind==CommandKind.Disengage||c.Kind==CommandKind.Dodge;
-            string failure = bodies.Resolve(s, c, assessTactical);
+            NativeResolutionFailureV1 failure = bodies.ResolveFailureV1(s, c, assessTactical);
             if (failure != null || assessTactical) return failure;
-            string triggerError=QueueCompletedMovementOverwatch(s);if(triggerError!=null)return triggerError;
+            NativeResolutionFailureV1 triggerError=QueueCompletedMovementOverwatchFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(triggerError!=null)return triggerError.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             NormalizePendingOverwatchOffers(s);
             FinishDefensiveFormationContinuation(s,c.Id);
             if(action)SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));

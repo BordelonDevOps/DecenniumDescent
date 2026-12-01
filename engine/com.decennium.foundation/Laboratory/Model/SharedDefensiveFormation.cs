@@ -23,7 +23,10 @@ namespace Decennium.Foundation.Laboratory
             =>source==target||s.TacticalAllies.Any(x=>x.Includes(source)&&x.Other(source)==target);
 
         private string AssessDefensiveFormation(Snapshot s,Command c,out DefensiveFormationAssessment facts)
-            =>AssessDefensiveFormationConstraintV1(s,c,out facts)?.NativeCode;
+            => AssessDefensiveFormationFailureV1(s,c,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessDefensiveFormationFailureV1(Snapshot s,Command c,out DefensiveFormationAssessment facts)
+            =>AssessDefensiveFormationConstraintV1(s,c,out facts);
 
         private NativeCommandConstraintV1 AssessDefensiveFormationConstraintV1(Snapshot s,Command c,out DefensiveFormationAssessment facts)
         {
@@ -57,7 +60,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessDefensiveFormationResponse(Snapshot s,Command c,out DefensiveFormationActivationRecord activation,
             out DefensiveFormationShiftRecord shift)
-            =>AssessDefensiveFormationResponseConstraintV1(s,c,out activation,out shift)?.NativeCode;
+            => AssessDefensiveFormationResponseFailureV1(s,c,out activation,out shift)?.Code;
+
+        private NativeResolutionFailureV1 AssessDefensiveFormationResponseFailureV1(Snapshot s,Command c,out DefensiveFormationActivationRecord activation,
+            out DefensiveFormationShiftRecord shift)
+            =>AssessDefensiveFormationResponseConstraintV1(s,c,out activation,out shift);
 
         private NativeCommandConstraintV1 AssessDefensiveFormationResponseConstraintV1(Snapshot s,Command c,out DefensiveFormationActivationRecord activation,
             out DefensiveFormationShiftRecord shift)
@@ -96,9 +103,12 @@ namespace Decennium.Foundation.Laboratory
             =>s.DefensiveFormations=s.DefensiveFormations.Select(x=>x.Id==value.Id?value:x).ToArray();
 
         private string ResolveDefensiveFormation(Snapshot s,Command c)
+        => ResolveDefensiveFormationFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveDefensiveFormationFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessDefensiveFormation(s,c,out var facts);if(failure!=null)return failure;
-            if(!CharacterAdvancementRules.SpendBonusAction(s,c.Actor))return "BonusActionUnavailable";
+            NativeResolutionFailureV1 failure=AssessDefensiveFormationFailureV1(s,c,out var facts);if(failure!=null)return failure;
+            if(!CharacterAdvancementRules.SpendBonusAction(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("BonusActionUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedDefensiveFormation.cs",94);
             long revision=s.Revision+1,expiry=FormationExpirySlot(s,c.Actor);
             var shifts=facts.Recipients.Select((id,index)=>new DefensiveFormationShiftRecord(
                 c.Id+".shift."+index.ToString(CultureInfo.InvariantCulture),index,id,DefensiveFormationShiftStatus.Queued,revision)).ToArray();
@@ -124,8 +134,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveDefensiveFormationResponse(Snapshot s,Command c)
+        => ResolveDefensiveFormationResponseFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveDefensiveFormationResponseFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessDefensiveFormationResponse(s,c,out var activation,out var shift);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessDefensiveFormationResponseFailureV1(s,c,out var activation,out var shift);if(failure!=null)return failure;
             if(!c.Combat.Choice) {
                 UpdateFormation(s,activation.UpdateShift(shift.Decline(s.Revision+1,c.Id),s.Revision+1));
                 AdvanceFormationSequence(s,activation.Id,c.Id);return null;
@@ -133,8 +146,8 @@ namespace Decennium.Foundation.Laboratory
             string moveId="move."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
             var moving=shift.BeginMove(s.Revision+1,c.Id,moveId);
             UpdateFormation(s,activation.UpdateShift(moving,s.Revision+1));
-            failure=bodies.BeginDefensiveFormationShift(s,activation.Id,c.Actor,c.X,c.Y);
-            if(failure!=null)return failure;
+            failure=bodies.BeginDefensiveFormationShiftFailureV1(s,activation.Id,c.Actor,c.X,c.Y);
+            if(failure!=null)return failure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             return null;
         }
 

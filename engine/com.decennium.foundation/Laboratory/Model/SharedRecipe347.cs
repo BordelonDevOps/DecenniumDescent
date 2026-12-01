@@ -270,6 +270,9 @@ namespace Decennium.Foundation.Laboratory
             =>Enumerable.Range(0,3).Count(w=>(int)Recipe347Watch(s,actor,day)!=w
                 &&Recipe347SourceQualifiedWorkInWatch(s,actor,day,w));
         private string Recipe347ProjectedWorkWatchFailure(Snapshot before,Snapshot after,Command command)
+        => Recipe347ProjectedWorkWatchFailureFailureV1(before,after,command)?.Code;
+
+        private NativeResolutionFailureV1 Recipe347ProjectedWorkWatchFailureFailureV1(Snapshot before,Snapshot after,Command command)
         {
             if(recipe347Fixture==null||!Recipe347WorkStartCommand(command))return null;
             var priorIds=new HashSet<string>(before.Work.WorkerIntervals.Select(x=>x.Id),StringComparer.Ordinal);
@@ -282,17 +285,20 @@ namespace Decennium.Foundation.Laboratory
                         &&interval.End>Recipe347WatchStart(day,w));
                     int restWatch=(int)Recipe347Watch(after,interval.WorkerId,day);
                     if(restWatch>=0&&restWatch<3&&interval.Start<Recipe347WatchStart(day,restWatch+1)
-                        &&interval.End>Recipe347WatchStart(day,restWatch))return "Recipe347ScheduledRestWatch";
+                        &&interval.End>Recipe347WatchStart(day,restWatch))return NativeResolutionFailureV1.AtOrigin("Recipe347ScheduledRestWatch","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",285);
                     if(overlaps&&Recipe347UsedWatches(before,interval.WorkerId,day)<=2
                         &&Recipe347UsedWatches(after,interval.WorkerId,day)>2)
-                        return "Recipe347TwoWorkWatchesExceeded";
+                        return NativeResolutionFailureV1.AtOrigin("Recipe347TwoWorkWatchesExceeded","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",288);
                     if(day==long.MaxValue)break;
                 }
             }
             return null;
         }
         private string Recipe347WatchAdmission(Snapshot s,string actor)
-            => Recipe347WatchConstraintV1(s,actor)?.NativeCode;
+            => Recipe347WatchAdmissionFailureV1(s,actor)?.Code;
+
+        private NativeResolutionFailureV1 Recipe347WatchAdmissionFailureV1(Snapshot s,string actor)
+            => Recipe347WatchConstraintV1(s,actor);
 
         private NativeCommandConstraintV1 Recipe347WatchConstraintV1(Snapshot s,string actor)
         {
@@ -317,7 +323,10 @@ namespace Decennium.Foundation.Laboratory
             }
         }
         private string Recipe347WorkWatchCommandFailure(Snapshot s,Command c)
-            => Recipe347WorkWatchConstraintV1(s,c)?.NativeCode;
+            => Recipe347WorkWatchCommandFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 Recipe347WorkWatchCommandFailureFailureV1(Snapshot s,Command c)
+            => Recipe347WorkWatchConstraintV1(s,c);
 
         private NativeCommandConstraintV1 Recipe347WorkWatchConstraintV1(Snapshot s,Command c)
         {
@@ -346,43 +355,46 @@ namespace Decennium.Foundation.Laboratory
                 :recipe347Fixture.ValidateSnapshot(s);
 
         private string Recipe347Access(Snapshot s,string actor,CharacterAbility ability,string exceptJob="")
+        => Recipe347AccessFailureV1(s,actor,ability,exceptJob)?.Code;
+
+        private NativeResolutionFailureV1 Recipe347AccessFailureV1(Snapshot s,string actor,CharacterAbility ability,string exceptJob="")
         {
-            if(recipe347Fixture==null)return "Recipe347NotSelected";
-            if(actor!=TestOnlyPolicy.CompanionId)return "Recipe347WorkerUnsupported";
-            if(ability!=CharacterAbility.Strength&&ability!=CharacterAbility.Wisdom)return "InvalidRecipe347Ability";
-            if(s.InventoryCombat&&s.WorldSchedule.Order.Contains(actor))return "Recipe347RequiresExploration";
-            if(!CapableWorker(s,actor)||View(s,actor).BlocksSight||AvailableHands(s,actor)<2)return "Recipe347WorkerIncapable";
-            if(s.WorldTraversals.Any(x=>x.ActorId==actor))return "Recipe347WorkerMoving";
+            if(recipe347Fixture==null)return NativeResolutionFailureV1.AtOrigin("Recipe347NotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",344);
+            if(actor!=TestOnlyPolicy.CompanionId)return NativeResolutionFailureV1.AtOrigin("Recipe347WorkerUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",345);
+            if(ability!=CharacterAbility.Strength&&ability!=CharacterAbility.Wisdom)return NativeResolutionFailureV1.AtOrigin("InvalidRecipe347Ability","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",346);
+            if(s.InventoryCombat&&s.WorldSchedule.Order.Contains(actor))return NativeResolutionFailureV1.AtOrigin("Recipe347RequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",347);
+            if(!CapableWorker(s,actor)||View(s,actor).BlocksSight||AvailableHands(s,actor)<2)return NativeResolutionFailureV1.AtOrigin("Recipe347WorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",348);
+            if(s.WorldTraversals.Any(x=>x.ActorId==actor))return NativeResolutionFailureV1.AtOrigin("Recipe347WorkerMoving","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",349);
             var workshop=s.Recipe347Workshops.SingleOrDefault(x=>x.Id==TestOnlyRecipe347Fixture.WorkshopId);
-            if(workshop==null)return "Recipe347WorkshopUnavailable";
+            if(workshop==null)return NativeResolutionFailureV1.AtOrigin("Recipe347WorkshopUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",351);
             var worker=s.Actors.Single(x=>x.Id==actor);
-            if(!WorldSpatialQueries.WithinCardinalRange(worker.X,worker.Y,workshop.SiteX,workshop.SiteY,1))return "Recipe347WorkshopOutOfReach";
+            if(!WorldSpatialQueries.WithinCardinalRange(worker.X,worker.Y,workshop.SiteX,workshop.SiteY,1))return NativeResolutionFailureV1.AtOrigin("Recipe347WorkshopOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",353);
             var station=s.Structures.SingleOrDefault(x=>x.Id==workshop.StationStructureId&&x.LocationId==workshop.SiteId&&!x.Broken);
             if(station==null||!workshop.ProperWorkshop||CraftingRestrictions.NewOrderBlocked(s,actor,workshop.StationId,"Mining")
                 ||CraftingRestrictions.CraftingCheckBlocked(s,TestOnlyRecipe347Fixture.MiningToolsStructureId))
-                return "Recipe347WorkshopUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("Recipe347WorkshopUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",357);
             var access=s.Recipe347FormulaAccess.SingleOrDefault(x=>x.ActorId==actor&&x.RecipeId==TestOnlyRecipe347Fixture.RecipeId);
-            if(access==null)return "Recipe347FormulaUnavailable";
+            if(access==null)return NativeResolutionFailureV1.AtOrigin("Recipe347FormulaUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",359);
             var trade=s.Trades.SingleOrDefault(x=>x.WorkerId==actor&&x.TradeId=="Mining");
             var specialty=s.Recipe347TradeSpecialties.SingleOrDefault(x=>x.ActorId==actor&&x.TradeId=="Mining"
                 &&x.ScopeId==TestOnlyRecipe347Fixture.RecipeId);
-            if(trade==null||trade.Level<10||specialty==null)return "Recipe347MiningSpecialtyRequired";
-            if(!s.SkillTraining.Any(x=>x.ActorId==actor&&x.SkillId=="mining-tools"&&x.ProficiencyRank>0))return "Recipe347MiningToolsTrainingRequired";
+            if(trade==null||trade.Level<10||specialty==null)return NativeResolutionFailureV1.AtOrigin("Recipe347MiningSpecialtyRequired","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",363);
+            if(!s.SkillTraining.Any(x=>x.ActorId==actor&&x.SkillId=="mining-tools"&&x.ProficiencyRank>0))return NativeResolutionFailureV1.AtOrigin("Recipe347MiningToolsTrainingRequired","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",364);
             for(int i=0;i<TestOnlyRecipe347Fixture.ComponentLotIds.Length;i++) {
                 string lotId=TestOnlyRecipe347Fixture.ComponentLotIds[i];
                 var lot=s.Work.Lots.SingleOrDefault(x=>x.Id==lotId);
                 var physical=s.PortableEquipment.SingleOrDefault(x=>x.LinkKind==PortableLinkKind.InventoryLot&&x.LinkedId==lotId);
                 if(lot==null||lot.UnitId!=TestOnlyRecipe347Fixture.ComponentUnitIds[i]||physical==null
-                    ||!PortableEquipmentRules.Accessible(s,actor,physical))return "Recipe347ComponentsUnavailable";
+                    ||!PortableEquipmentRules.Accessible(s,actor,physical))return NativeResolutionFailureV1.AtOrigin("Recipe347ComponentsUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",370);
             }
             var implements=workshop.ImplementIds.Select(id=>s.PortableEquipment.SingleOrDefault(x=>x.Id==id)).ToArray();
             if(implements.Length!=3||implements.Any(x=>x==null||x.CustodianId!=actor||x.Placement!=PortablePlacement.Ground
                 ||x.GroundX!=workshop.SiteX||x.GroundY!=workshop.SiteY||!PortableEquipmentRules.Accessible(s,actor,x)))
-                return "Recipe347RequiredImplementsUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("Recipe347RequiredImplementsUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",375);
             if(s.PortableEquipment.SingleOrDefault(x=>x.Id==TestOnlyRecipe347Fixture.BodyItemId) is PortableEquipmentRecord body
                 &&(body.Placement!=PortablePlacement.Ground||body.GroundX!=workshop.SiteX||body.GroundY!=workshop.SiteY))
-                return "Recipe347MundaneBodyUnavailable";
-            if(s.Work.WorkerIntervals.Any(x=>x.WorkerId==actor&&x.JobId!=exceptJob&&x.Start<=s.RuleClock&&x.End>s.RuleClock))return "WorkerBusy";
+                return NativeResolutionFailureV1.AtOrigin("Recipe347MundaneBodyUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",378);
+            if(s.Work.WorkerIntervals.Any(x=>x.WorkerId==actor&&x.JobId!=exceptJob&&x.Start<=s.RuleClock&&x.End>s.RuleClock))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",379);
             return null;
         }
         private void PauseIncompatibleRecipe347(Snapshot s)
@@ -450,20 +462,23 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessRecipe347(Snapshot s,Command c,out Recipe347WorkOrderRecord order)
+        => AssessRecipe347FailureV1(s,c,out order)?.Code;
+
+        private NativeResolutionFailureV1 AssessRecipe347FailureV1(Snapshot s,Command c,out Recipe347WorkOrderRecord order)
         {
             order=null;
-            if(recipe347Fixture==null)return "Recipe347NotSelected";
-            if(c.Inventory!=null||c.Combat!=null||c.MiningSelection!=null||c.Advancement!=null||c.X<0||c.Y<0)return "InvalidRecipe347Command";
-            if(PendingCalendarChoice(s))return "TacticalChoicePending";
+            if(recipe347Fixture==null)return NativeResolutionFailureV1.AtOrigin("Recipe347NotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",449);
+            if(c.Inventory!=null||c.Combat!=null||c.MiningSelection!=null||c.Advancement!=null||c.X<0||c.Y<0)return NativeResolutionFailureV1.AtOrigin("InvalidRecipe347Command","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",450);
+            if(PendingCalendarChoice(s))return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",451);
             if(c.Kind==CommandKind.StartRecipe347) {
                 if(c.Target!=TestOnlyRecipe347Fixture.WorkshopId||c.Y!=0
-                    ||c.X!=(int)CharacterAbility.Strength&&c.X!=(int)CharacterAbility.Wisdom)return "InvalidRecipe347Command";
-                string failure=Recipe347Access(s,c.Actor,(CharacterAbility)c.X);if(failure!=null)return failure;
-                failure=Recipe347WatchAdmission(s,c.Actor);if(failure!=null)return failure;
-                if(s.Recipe347WorkOrders.Any(x=>x.Open))return "Recipe347WorkshopClaimed";
+                    ||c.X!=(int)CharacterAbility.Strength&&c.X!=(int)CharacterAbility.Wisdom)return NativeResolutionFailureV1.AtOrigin("InvalidRecipe347Command","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",454);
+                NativeResolutionFailureV1 failure=Recipe347AccessFailureV1(s,c.Actor,(CharacterAbility)c.X);if(failure!=null)return failure;
+                failure=Recipe347WatchAdmissionFailureV1(s,c.Actor);if(failure!=null)return failure;
+                if(s.Recipe347WorkOrders.Any(x=>x.Open))return NativeResolutionFailureV1.AtOrigin("Recipe347WorkshopClaimed","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",457);
                 for(int i=0;i<5;i++)if(s.Work.AvailableAmount(TestOnlyRecipe347Fixture.ComponentLotIds[i])
-                    <new RuleQuantity(TestOnlyRecipe347Fixture.ComponentAmounts[i]))return "Recipe347ComponentsUnavailable";
-                if(s.Work.AvailableAmount(TestOnlyRecipe347Fixture.BodyLotId)<new RuleQuantity(3))return "Recipe347MundaneBodyUnavailable";
+                    <new RuleQuantity(TestOnlyRecipe347Fixture.ComponentAmounts[i]))return NativeResolutionFailureV1.AtOrigin("Recipe347ComponentsUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",459);
+                if(s.Work.AvailableAmount(TestOnlyRecipe347Fixture.BodyLotId)<new RuleQuantity(3))return NativeResolutionFailureV1.AtOrigin("Recipe347MundaneBodyUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",460);
                 order=new Recipe347WorkOrderRecord("recipe347.order."+(s.Revision+1).ToString(CultureInfo.InvariantCulture),c.Actor,
                     TestOnlyRecipe347Fixture.RecipeId,(CharacterAbility)c.X,TestOnlyRecipe347Fixture.FormulaAccessId,
                     TestOnlyRecipe347Fixture.SpecialtyId,TestOnlyRecipe347Fixture.WorkshopId,TestOnlyRecipe347Fixture.BodyItemId,
@@ -475,21 +490,21 @@ namespace Decennium.Foundation.Laboratory
                 return null;
             }
             order=s.Recipe347WorkOrders.SingleOrDefault(x=>x.Id==c.Target&&x.WorkerId==c.Actor);
-            if(order==null)return "UnknownRecipe347Order";
-            if(!order.Open)return "Recipe347OrderClosed";
+            if(order==null)return NativeResolutionFailureV1.AtOrigin("UnknownRecipe347Order","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",472);
+            if(!order.Open)return NativeResolutionFailureV1.AtOrigin("Recipe347OrderClosed","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",473);
             if(c.Kind==CommandKind.ResolveRecipe347Quality) {
                 if(order.Status!=Recipe347OrderStatus.AwaitingChoice||c.Y!=0
-                    ||c.X!=(int)CraftQualityChoice.Durability&&c.X!=(int)CraftQualityChoice.FullYield)return "Recipe347QualityChoiceUnavailable";
+                    ||c.X!=(int)CraftQualityChoice.Durability&&c.X!=(int)CraftQualityChoice.FullYield)return NativeResolutionFailureV1.AtOrigin("Recipe347QualityChoiceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",476);
                 return null;
             }
-            if(c.X!=0||c.Y!=0)return "InvalidRecipe347Command";
-            if(c.Kind==CommandKind.PauseRecipe347)return order.Status==Recipe347OrderStatus.Working?null:"Recipe347NotWorking";
-            if(c.Kind==CommandKind.CancelRecipe347)return order.Status==Recipe347OrderStatus.AwaitingChoice?"Recipe347ChoicePending":null;
-            if(c.Kind!=CommandKind.ResumeRecipe347)return "InvalidRecipe347Command";
-            if(order.Status==Recipe347OrderStatus.AwaitingCheck)return Recipe347Access(s,c.Actor,order.Ability);
-            if(order.Status!=Recipe347OrderStatus.Paused)return "Recipe347NotPaused";
-            string resume=Recipe347Access(s,c.Actor,order.Ability);if(resume!=null)return resume;
-            return Recipe347WatchAdmission(s,c.Actor);
+            if(c.X!=0||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidRecipe347Command","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",479);
+            if(c.Kind==CommandKind.PauseRecipe347)return order.Status==Recipe347OrderStatus.Working?null:NativeResolutionFailureV1.AtOrigin("Recipe347NotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",480);
+            if(c.Kind==CommandKind.CancelRecipe347)return order.Status==Recipe347OrderStatus.AwaitingChoice?NativeResolutionFailureV1.AtOrigin("Recipe347ChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",481):null;
+            if(c.Kind!=CommandKind.ResumeRecipe347)return NativeResolutionFailureV1.AtOrigin("InvalidRecipe347Command","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",482);
+            if(order.Status==Recipe347OrderStatus.AwaitingCheck)return Recipe347AccessFailureV1(s,c.Actor,order.Ability);
+            if(order.Status!=Recipe347OrderStatus.Paused)return NativeResolutionFailureV1.AtOrigin("Recipe347NotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",484);
+            NativeResolutionFailureV1 resume=Recipe347AccessFailureV1(s,c.Actor,order.Ability);if(resume!=null)return resume;
+            return Recipe347WatchAdmissionFailureV1(s,c.Actor);
         }
         private static void SettleRecipe347Claim(Snapshot s,string job,string id,RuleQuantity consumed)
         {
@@ -541,8 +556,11 @@ namespace Decennium.Foundation.Laboratory
             PutRecipe347Order(s,order.WithSettlement(s.RuleClock,status,choice,mishap,xp,incidentId,outputId));
         }
         private string FinishRecipe347Check(Snapshot s,Recipe347WorkOrderRecord order,Command cause)
+        => FinishRecipe347CheckFailureV1(s,order,cause)?.Code;
+
+        private NativeResolutionFailureV1 FinishRecipe347CheckFailureV1(Snapshot s,Recipe347WorkOrderRecord order,Command cause)
         {
-            if(s.Receipts.Length>=511||s.Revision>=long.MaxValue-1)return "Recipe347SettlementReceiptCapacityReached";
+            if(s.Receipts.Length>=511||s.Revision>=long.MaxValue-1)return NativeResolutionFailureV1.AtOrigin("Recipe347SettlementReceiptCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",539);
             var facts=CharacterStateFacts.ForActor(s,order.WorkerId,"mining-tools");
             var ability=AbilityCheckRules.Derive(s,order.WorkerId,"mining-tools",order.Ability);
             int modifier=checked(ability.Total+facts.InjuryPenalty(order.Ability,toolCheck:true)+1);
@@ -559,13 +577,16 @@ namespace Decennium.Foundation.Laboratory
                 incident=order.Id+".mishap";
                 var fact=new CraftingMishapFact(incident,mishap,order.WorkerId,s.RuleClock,new[]{order.WorkerId},
                     TestOnlyRecipe347Fixture.MiningToolsStructureId,TestOnlyRecipe347Fixture.StationId,"Mining");
-                string consequence=ApplyCraftingMishap(s,fact,cause);if(consequence!=null)return consequence;
+                NativeResolutionFailureV1 consequence=ApplyCraftingMishapFailureV1(s,fact,cause);if(consequence!=null)return consequence;
             }
             SettleRecipe347(s,order,CraftQualityChoice.StandardQuantity,mishap,incident);return null;
         }
         private string ResolveRecipe347(Snapshot s,Command c)
+        => ResolveRecipe347FailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRecipe347FailureV1(Snapshot s,Command c)
         {
-            string failure=AssessRecipe347(s,c,out var order);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessRecipe347FailureV1(s,c,out var order);if(failure!=null)return failure;
             if(c.Kind==CommandKind.StartRecipe347) {
                 BookRecipe347(s,order,true);s.Recipe347WorkOrders=s.Recipe347WorkOrders.Concat(new[]{order}).ToArray();return null;
             }
@@ -582,14 +603,14 @@ namespace Decennium.Foundation.Laboratory
                 PutRecipe347Order(s,order.WithWork(s.RuleClock,order.Work.Interrupt(true),Recipe347OrderStatus.Cancelled));return null;
             }
             if(c.Kind==CommandKind.ResumeRecipe347) {
-                if(order.Status==Recipe347OrderStatus.AwaitingCheck)return FinishRecipe347Check(s,order,c);
+                if(order.Status==Recipe347OrderStatus.AwaitingCheck)return FinishRecipe347CheckFailureV1(s,order,c);
                 BookRecipe347(s,order,false);PutRecipe347Order(s,order.WithWork(s.RuleClock,order.Work,Recipe347OrderStatus.Working));return null;
             }
             if(c.Kind==CommandKind.ResolveRecipe347Quality) {
                 var choice=(CraftQualityChoice)c.X;SettleRecipe347(s,order,choice);
-                return ResumeManufacturingAdvance(s,c);
+                return ResumeManufacturingAdvanceFailureV1(s,c);
             }
-            return "InvalidRecipe347Command";
+            return NativeResolutionFailureV1.AtOrigin("InvalidRecipe347Command","engine/com.decennium.foundation/Laboratory/Model/SharedRecipe347.cs",586);
         }
     }
 }

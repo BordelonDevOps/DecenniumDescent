@@ -96,7 +96,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string BloodTreatmentAccess(Snapshot s, string actor)
-        { return BloodTreatmentAccessConstraintV1(s, actor)?.NativeCode; }
+        => BloodTreatmentAccessFailureV1(s,actor)?.Code;
+
+        private NativeResolutionFailureV1 BloodTreatmentAccessFailureV1(Snapshot s, string actor)
+        { return BloodTreatmentAccessConstraintV1(s, actor); }
 
         private NativeCommandConstraintV1 BloodTreatmentAccessConstraintV1(Snapshot s, string actor)
         {
@@ -122,7 +125,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessBloodTreatment(Snapshot s, Command c)
-        { return AssessBloodTreatmentConstraintV1(s, c)?.NativeCode; }
+        => AssessBloodTreatmentFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessBloodTreatmentFailureV1(Snapshot s, Command c)
+        { return AssessBloodTreatmentConstraintV1(s, c); }
 
         private NativeCommandConstraintV1 AssessBloodTreatmentConstraintV1(Snapshot s, Command c)
         {
@@ -162,7 +168,10 @@ namespace Decennium.Foundation.Laboratory
             => vessel.Placement == PortablePlacement.Ground && vessel.GroundX == 3 && vessel.GroundY == 3;
 
         private static string BloodTacticalTransitionFailure(Snapshot s)
-            => BloodTacticalTransitionFailureConstraintV1(s)?.NativeCode;
+            => BloodTacticalTransitionFailureFailureV1(s)?.Code;
+
+        private static NativeResolutionFailureV1 BloodTacticalTransitionFailureFailureV1(Snapshot s)
+            => BloodTacticalTransitionFailureConstraintV1(s);
 
         private static NativeCommandConstraintV1 BloodTacticalTransitionFailureConstraintV1(Snapshot s)
         {
@@ -173,7 +182,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string BloodSpecimenHandlingFailure(Snapshot s, Command c)
-            => BloodSpecimenHandlingFailureConstraintV1(s,c)?.NativeCode;
+            => BloodSpecimenHandlingFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 BloodSpecimenHandlingFailureFailureV1(Snapshot s, Command c)
+            => BloodSpecimenHandlingFailureConstraintV1(s,c);
 
         private NativeCommandConstraintV1 BloodSpecimenHandlingFailureConstraintV1(Snapshot s, Command c)
         {
@@ -226,7 +238,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string AssessBloodIngredient(Snapshot s, string actor, string lotId, ManufacturingRecipeDefinition recipe)
-            => AssessBloodIngredientConstraintV1(s,actor,lotId,recipe)?.NativeCode;
+            => AssessBloodIngredientFailureV1(s,actor,lotId,recipe)?.Code;
+
+        private static NativeResolutionFailureV1 AssessBloodIngredientFailureV1(Snapshot s, string actor, string lotId, ManufacturingRecipeDefinition recipe)
+            => AssessBloodIngredientConstraintV1(s,actor,lotId,recipe);
 
         private static NativeCommandConstraintV1 AssessBloodIngredientConstraintV1(Snapshot s, string actor, string lotId, ManufacturingRecipeDefinition recipe)
         {

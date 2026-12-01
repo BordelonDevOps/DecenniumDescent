@@ -87,20 +87,26 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private static string CheckPortableProjectedState(Snapshot projected)
+        => CheckPortableProjectedStateFailureV1(projected)?.Code;
+
+        private static NativeResolutionFailureV1 CheckPortableProjectedStateFailureV1(Snapshot projected)
         {
             try {
                 PortableEquipmentValidation.Validate(projected);
                 PortableEquipmentRules.ValidateFixture(projected);
-                if(projected.Actors.Any(a=>!PortableEquipmentRules.FitsCarrier(projected,a.Id)))return "CarryingCapacityExceeded";
+                if(projected.Actors.Any(a=>!PortableEquipmentRules.FitsCarrier(projected,a.Id)))return NativeResolutionFailureV1.AtOrigin("CarryingCapacityExceeded","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",94);
                 return null;
             } catch(ArgumentException ex) {
-                if(ex.Message.Contains("fit",StringComparison.OrdinalIgnoreCase))return "ContainerFitNotEstablished";
-                if(ex.Message.Contains("capacity",StringComparison.OrdinalIgnoreCase))return "ContainerCapacityExceeded";
-                return "InvalidPortableTransition";
+                if(ex.Message.Contains("fit",StringComparison.OrdinalIgnoreCase))return NativeResolutionFailureV1.AtOrigin("ContainerFitNotEstablished","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",97);
+                if(ex.Message.Contains("capacity",StringComparison.OrdinalIgnoreCase))return NativeResolutionFailureV1.AtOrigin("ContainerCapacityExceeded","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",98);
+                return NativeResolutionFailureV1.AtOrigin("InvalidPortableTransition","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",99);
             }
         }
         private string AssessPortableShieldDoff(Snapshot s,Command c,out PortableEquipmentRecord shield,out RepeatingCrossbowRecord crossbow)
-            => AssessPortableShieldDoffConstraintV1(s,c,out shield,out crossbow)?.NativeCode;
+            => AssessPortableShieldDoffFailureV1(s,c,out shield,out crossbow)?.Code;
+
+        private NativeResolutionFailureV1 AssessPortableShieldDoffFailureV1(Snapshot s,Command c,out PortableEquipmentRecord shield,out RepeatingCrossbowRecord crossbow)
+            => AssessPortableShieldDoffConstraintV1(s,c,out shield,out crossbow);
 
         private NativeCommandConstraintV1 AssessPortableShieldDoffConstraintV1(Snapshot s,Command c,out PortableEquipmentRecord shield,out RepeatingCrossbowRecord crossbow)
         {
@@ -131,19 +137,22 @@ namespace Decennium.Foundation.Laboratory
         // same reservations, boundary denials and shared-time advancement as portable items.
         internal bool PortableDescriptionSelectedV1=>portableKit!=null||soldierCharacterBuild!=null||harvestFixture!=null||ordinaryReceptacles!=null||huntingTrapFixture!=null;
         private string PayOrdinaryPortableHandling(Snapshot s,Command c)
+        => PayOrdinaryPortableHandlingFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 PayOrdinaryPortableHandlingFailureV1(Snapshot s,Command c)
         {
             RuleTime start=s.RuleClock,end=start.AddSeconds(1);
-            var condition=NextConditionDeadline(s);if(condition.HasValue&&condition.Value<=end)return "TimedHandlingBoundaryUnsupported";
-            var formula=NextFormulaBoundary(s);if(formula.HasValue&&formula.Value<=end)return "TimedHandlingBoundaryUnsupported";
-            var dying=NextDyingMarker(s);if(dying.HasValue&&dying.Value<=end)return "TimedHandlingBoundaryUnsupported";
-            var remedy=NextRemedyBoundary(s);if(remedy.HasValue&&remedy.Value<=end)return "TimedHandlingBoundaryUnsupported";
-            var repairBoundary=NextRepairBoundary(s);if(repairBoundary.HasValue&&repairBoundary.Value<=end)return "TimedHandlingBoundaryUnsupported";
-            var manufacturingBoundary=NextManufacturingBoundary(s);if(manufacturingBoundary.HasValue&&manufacturingBoundary.Value<=end)return "TimedHandlingBoundaryUnsupported";
-            var recipe347Boundary=NextRecipe347Boundary(s);if(recipe347Boundary.HasValue&&recipe347Boundary.Value<=end)return "TimedHandlingBoundaryUnsupported";
-            var pressureBoundary=NextExpeditionPressureBoundary(s);if(pressureBoundary.HasValue&&pressureBoundary.Value<=end)return "TimedHandlingBoundaryUnsupported";
+            var condition=NextConditionDeadline(s);if(condition.HasValue&&condition.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",132);
+            var formula=NextFormulaBoundary(s);if(formula.HasValue&&formula.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",133);
+            var dying=NextDyingMarker(s);if(dying.HasValue&&dying.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",134);
+            var remedy=NextRemedyBoundary(s);if(remedy.HasValue&&remedy.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",135);
+            var repairBoundary=NextRepairBoundary(s);if(repairBoundary.HasValue&&repairBoundary.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",136);
+            var manufacturingBoundary=NextManufacturingBoundary(s);if(manufacturingBoundary.HasValue&&manufacturingBoundary.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",137);
+            var recipe347Boundary=NextRecipe347Boundary(s);if(recipe347Boundary.HasValue&&recipe347Boundary.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",138);
+            var pressureBoundary=NextExpeditionPressureBoundary(s);if(pressureBoundary.HasValue&&pressureBoundary.Value<=end)return NativeResolutionFailureV1.AtOrigin("TimedHandlingBoundaryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",139);
             string id=OrdinaryInventory.Identity(s,"portable");
             s.Work=s.Work.Reserve(id,new[]{new WorkerInterval(id+".labor",id,c.Actor,start,end)},Array.Empty<ResourceReservation>());
-            string timeFailure=AdvanceTo(s,end,initiating:c);if(timeFailure!=null)return timeFailure;
+            NativeResolutionFailureV1 timeFailure=AdvanceToFailureV1(s,end,initiating:c);if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             return null;
         }
         private static void HoldCastingClub(Snapshot s,string actor)
@@ -175,21 +184,24 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CompleteCastingClubPickup(Snapshot s,Command c,ClubInstance club)
+        => CompleteCastingClubPickupFailureV1(s,c,club)?.Code;
+
+        private NativeResolutionFailureV1 CompleteCastingClubPickupFailureV1(Snapshot s,Command c,ClubInstance club)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
             var projected=s.Copy();HoldCastingClub(projected,c.Actor);
-            string failure=CheckPortableProjectedState(projected);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=CheckPortableProjectedStateFailureV1(projected);if(failure!=null)return failure;
             RuleTime start=s.RuleClock;
-            failure=PayOrdinaryPortableHandling(s,c);if(failure!=null)return failure;
+            failure=PayOrdinaryPortableHandlingFailureV1(s,c);if(failure!=null)return failure;
             // Recheck the completed shared-time state before changing physical possession.
-            if(!CapableWorker(s,c.Actor)||AvailableHands(s,c.Actor)<1)return "WorkerCannotPerformTask";
+            if(!CapableWorker(s,c.Actor)||AvailableHands(s,c.Actor)<1)return NativeResolutionFailureV1.AtOrigin("WorkerCannotPerformTask","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",174,NativeAssessmentEnforcementStageV1.NativeContinuation);
             HoldCastingClub(s,c.Actor);
             string id=OrdinaryInventory.Identity(s,"portable");
             s.PortableHandling=s.PortableHandling.Append(new PortableHandlingRecord(id,s.Revision+1,c.Actor,club.Id,"","","",
                 PortableOperation.Pickup,PortablePlacement.Ground,PortablePlacement.Carried,start,s.RuleClock,false)).ToArray();
             // The transaction adds its receipt/revision before full structural validation.
             // Recheck only carrying here; the just-completed handling row is revision+1.
-            return s.Actors.Any(x=>!PortableEquipmentRules.FitsCarrier(s,x.Id))?"CarryingCapacityExceeded":null;
+            return s.Actors.Any(x=>!PortableEquipmentRules.FitsCarrier(s,x.Id))?NativeResolutionFailureV1.AtOrigin("CarryingCapacityExceeded","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",181,NativeAssessmentEnforcementStageV1.NativeContinuation):null;
         }
         private sealed class PortableHandlingFactsV1
         {
@@ -343,10 +355,13 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolvePortableEquipment(Snapshot s,Command c)
+        => ResolvePortableEquipmentFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolvePortableEquipmentFailureV1(Snapshot s,Command c)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
-            var initial=AssessPortableEquipmentConstraintV1(s,c,out var facts);if(initial!=null)return initial.NativeCode;
-            if(facts.Club!=null)return CompleteCastingClubPickup(s,c,facts.Club);
+            var initial=AssessPortableEquipmentConstraintV1(s,c,out var facts);if(initial!=null)return initial;
+            if(facts.Club!=null)return CompleteCastingClubPickupFailureV1(s,c,facts.Club);
             var item=facts.Item;bool focus=facts.Focus,vial=facts.Vial;
             var before=facts.Before;var after=facts.After;var operation=facts.Operation;
             string from=facts.From,to=facts.To,recipient=facts.Recipient;
@@ -372,7 +387,7 @@ namespace Decennium.Foundation.Laboratory
             if(newCustodian!=item.CustodianId)foreach(var child in PortableEquipmentRules.Descendants(projected,item.Id))SetPortable(projected,child.With(custodianId:newCustodian));
             SynchronizeMiningToolStructureLocation(projected,projected.PortableEquipment.Single(x=>x.Id==item.Id));
             PortableEquipmentRules.SynchronizeLinks(projected);
-            string projectionError=CheckPortableProjectedState(projected);if(projectionError!=null)return projectionError;
+            NativeResolutionFailureV1 projectionError=CheckPortableProjectedStateFailureV1(projected);if(projectionError!=null)return projectionError;
             bool tactical=s.InventoryCombat;
             RuleTime operationStart=s.RuleClock;
             if(tactical) {
@@ -382,13 +397,13 @@ namespace Decennium.Foundation.Laboratory
                 } else {
                 if(connectedCombat==null||s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s))return "TacticalChoicePending";
                 var interval=Interval(s,c.Actor);
-                if(interval.Interactions!=s.InventoryInteractions||interval.Interactions>=2)return "InteractionBudgetUnavailable";
-                if(interval.Interactions==1&&interval.ActionSpent)return "ActionAlreadySpent";
-                if(interval.Interactions==1&&!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
+                if(interval.Interactions!=s.InventoryInteractions||interval.Interactions>=2)return NativeResolutionFailureV1.AtOrigin("InteractionBudgetUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",346);
+                if(interval.Interactions==1&&interval.ActionSpent)return NativeResolutionFailureV1.AtOrigin("ActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",347);
+                if(interval.Interactions==1&&!Permissions(s,c.Actor).Action)return NativeResolutionFailureV1.AtOrigin("ConditionPreventsAction","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",348);
                 var spent=interval.SpendInteraction();SetInterval(s,spent);s.InventoryInteractions=spent.Interactions;
                 }
             } else {
-                string timeFailure=PayOrdinaryPortableHandling(s,c);if(timeFailure!=null)return timeFailure;
+                NativeResolutionFailureV1 timeFailure=PayOrdinaryPortableHandlingFailureV1(s,c);if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             }
             // The action and any shared-time work finish before physical custody changes.
             item=s.PortableEquipment.Single(x=>x.Id==c.Target);

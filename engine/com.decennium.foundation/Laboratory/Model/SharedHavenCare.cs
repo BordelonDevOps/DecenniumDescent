@@ -146,7 +146,10 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.ClosePortableContainer;
 
         private string HavenCareActorCommandFailure(Snapshot s, Command c)
-            => HavenCareActorConstraintV1(s, c)?.NativeCode;
+            => HavenCareActorCommandFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 HavenCareActorCommandFailureFailureV1(Snapshot s, Command c)
+            => HavenCareActorConstraintV1(s, c);
 
         private NativeCommandConstraintV1 HavenCareActorConstraintV1(Snapshot s, Command c)
         {
@@ -173,53 +176,60 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessHavenCareCommand(Snapshot s, Command c,
             out ExpeditionHavenCareIntervalRecord active)
+        => AssessHavenCareCommandFailureV1(s,c,out active)?.Code;
+
+        private NativeResolutionFailureV1 AssessHavenCareCommandFailureV1(Snapshot s, Command c,
+            out ExpeditionHavenCareIntervalRecord active)
         {
             active = null;
             if (havenCareProfile == null || s.SchemaVersion != Snapshot.HavenCareSchema)
-                return "HavenCareNotSelected";
-            if (!havenCareProfile.IncludesPatient(c.Actor)) return "HavenCarePatientNotAdmitted";
+                return NativeResolutionFailureV1.AtOrigin("HavenCareNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",176);
+            if (!havenCareProfile.IncludesPatient(c.Actor)) return NativeResolutionFailureV1.AtOrigin("HavenCarePatientNotAdmitted","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",177);
             if (c.X != 0 || c.Y != 0 || c.Inventory != null || c.Combat != null || c.Advancement != null
                 || c.Ranged != null || c.OverwatchRider != OverwatchRider.None || c.SuppressionFire != null
                 || c.DefensiveFormation != null || c.ExpeditionAssignment != null || c.HarvestSelection != null
                 || c.MiningSelection != null || c.ProspectingExposure != null || c.RouteMappingWork != null)
-                return "InvalidHavenCareCommandPayload";
+                return NativeResolutionFailureV1.AtOrigin("InvalidHavenCareCommandPayload","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",182);
             if (s.InventoryCombat || s.Encounter != null && !ResolvedConflict(s))
-                return "HavenCareUnavailableDuringCombat";
+                return NativeResolutionFailureV1.AtOrigin("HavenCareUnavailableDuringCombat","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",184);
             if (c.Kind == CommandKind.BeginHavenCare)
             {
-                if (c.Target != havenCareProfile.ServiceId) return "HavenCareServiceNotRegistered";
-                if (!havenCareProfile.CanDeliverReviewedCare) return "HavenCareServiceNotQualified";
-                if (s.Lives.Single(x => x.ActorId == c.Actor).Dead) return "HavenCarePatientIsDead";
-                if (s.RuleClock < havenCareProfile.AvailableFrom) return "HavenCareServiceUnavailable";
+                if (c.Target != havenCareProfile.ServiceId) return NativeResolutionFailureV1.AtOrigin("HavenCareServiceNotRegistered","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",187);
+                if (!havenCareProfile.CanDeliverReviewedCare) return NativeResolutionFailureV1.AtOrigin("HavenCareServiceNotQualified","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",188);
+                if (s.Lives.Single(x => x.ActorId == c.Actor).Dead) return NativeResolutionFailureV1.AtOrigin("HavenCarePatientIsDead","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",189);
+                if (s.RuleClock < havenCareProfile.AvailableFrom) return NativeResolutionFailureV1.AtOrigin("HavenCareServiceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",190);
                 RuleTime scheduledEnd = s.RuleClock.AddSeconds(TestOnlyHavenCareProfile.CareSeconds);
-                if (scheduledEnd > havenCareProfile.AvailableUntil) return "HavenCareServiceUnavailable";
-                if (HasActiveHavenCare(s)) return "HavenCareServiceSlotOccupied";
+                if (scheduledEnd > havenCareProfile.AvailableUntil) return NativeResolutionFailureV1.AtOrigin("HavenCareServiceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",192);
+                if (HasActiveHavenCare(s)) return NativeResolutionFailureV1.AtOrigin("HavenCareServiceSlotOccupied","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",193);
                 var position = WorldPositionResolver.Position(s, c.Actor);
                 if (position.X != new RuleQuantity(havenCareProfile.SiteX)
                     || position.Y != new RuleQuantity(havenCareProfile.SiteY)
                     || s.WorldTraversals.Any(x => x.ActorId == c.Actor)
                     || s.RouteTravels.Any(x => x.TravelerId == c.Actor && x.Status == ExpeditionRouteTravelStatus.Moving))
-                    return "HavenCarePatientNotAtServiceSite";
+                    return NativeResolutionFailureV1.AtOrigin("HavenCarePatientNotAtServiceSite","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",199);
                 if (WorldActivityValidation.HasActiveLabor(s, c.Actor, s.RuleClock, scheduledEnd)
                     || s.ExpeditionAssignments.Any(x => x.WorkerId == c.Actor && x.Open)
                     || OrdinaryInventory.Busy(s, c.Actor))
-                    return "HavenCarePatientHasIncompatibleActivity";
+                    return NativeResolutionFailureV1.AtOrigin("HavenCarePatientHasIncompatibleActivity","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",203);
                 if (s.ExpeditionHavenCareIntervals.Length >= ExpeditionProvisioningValidation.MaxHavenCareIntervals)
-                    return "HavenCareIntervalHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("HavenCareIntervalHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",205);
                 return null;
             }
             if (c.Kind == CommandKind.InterruptHavenCare)
             {
-                if (!Validation.ValidId(c.Target)) return "InvalidHavenCareInterval";
+                if (!Validation.ValidId(c.Target)) return NativeResolutionFailureV1.AtOrigin("InvalidHavenCareInterval","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",210);
                 active = ActiveHavenCare(s, c.Actor);
-                return active != null && active.Id == c.Target ? null : "NoActiveHavenCare";
+                return active != null && active.Id == c.Target ? null : NativeResolutionFailureV1.AtOrigin("NoActiveHavenCare","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",212);
             }
-            return "InvalidHavenCareCommand";
+            return NativeResolutionFailureV1.AtOrigin("InvalidHavenCareCommand","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",214);
         }
 
         private string ResolveHavenCareCommand(Snapshot s, Command c)
+        => ResolveHavenCareCommandFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHavenCareCommandFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessHavenCareCommand(s, c, out var active);
+            NativeResolutionFailureV1 failure = AssessHavenCareCommandFailureV1(s, c, out var active);
             if (failure != null) return failure;
             long revision = s.Revision + 1;
             if (c.Kind == CommandKind.BeginHavenCare)
@@ -273,13 +283,17 @@ namespace Decennium.Foundation.Laboratory
 
         private string ProcessHavenCareBoundary(Snapshot s, Command initiating,
             ManufacturingAdvanceRecord continuation = null)
+        => ProcessHavenCareBoundaryFailureV1(s,initiating,continuation)?.Code;
+
+        private NativeResolutionFailureV1 ProcessHavenCareBoundaryFailureV1(Snapshot s, Command initiating,
+            ManufacturingAdvanceRecord continuation = null)
         {
             if (havenCareProfile == null) return null;
             var active = s.ExpeditionHavenCareIntervals.Where(x => x.Status == HavenCareIntervalStatus.Active)
                 .OrderBy(x => x.ActorId, StringComparer.Ordinal).ThenBy(x => x.Id, StringComparer.Ordinal).ToArray();
             if (s.InventoryCombat || s.Encounter != null && !ResolvedConflict(s))
             {
-                if (active.Length != 0 && initiating == null) return "HavenCareBoundaryCommandMissing";
+                if (active.Length != 0 && initiating == null) return NativeResolutionFailureV1.AtOrigin("HavenCareBoundaryCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",279);
                 if (active.Length != 0) InterruptActiveHavenCare(s,
                     continuation?.CommandId ?? initiating.Id,
                     continuation?.CommandRevision ?? s.Revision + 1, s.Revision + 1);
@@ -287,7 +301,7 @@ namespace Decennium.Foundation.Laboratory
             }
             foreach (var interval in active)
             {
-                if (initiating == null) return "HavenCareBoundaryCommandMissing";
+                if (initiating == null) return NativeResolutionFailureV1.AtOrigin("HavenCareBoundaryCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",287);
                 var position = WorldPositionResolver.Position(s, interval.ActorId);
                 bool dead = s.Lives.Single(x => x.ActorId == interval.ActorId).Dead;
                 bool siteStillQualified = interval.ProviderId == havenCareProfile.ProviderId
@@ -304,7 +318,7 @@ namespace Decennium.Foundation.Laboratory
                             commandRevision, s.Revision + 1) : x).ToArray();
                     continue;
                 }
-                if (interval.ScheduledEnd < s.RuleClock) return "HavenCareCompletionBoundaryMissed";
+                if (interval.ScheduledEnd < s.RuleClock) return NativeResolutionFailureV1.AtOrigin("HavenCareCompletionBoundaryMissed","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",304);
                 if (interval.ScheduledEnd != s.RuleClock) continue;
 
                 long revision = s.Revision + 1;
@@ -331,7 +345,7 @@ namespace Decennium.Foundation.Laboratory
                 s.ExpeditionHavenCareAssessments = s.ExpeditionHavenCareAssessments.Concat(new[] { assessment }).ToArray();
                 if (points.Length == 0) continue;
                 if (s.ExpeditionStrainRemovals.Length + points.Length > ExpeditionProvisioningValidation.MaxStrainRemovals)
-                    return "ExpeditionStrainRecoveryHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainRecoveryHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",331);
 
                 int sequence = ExpeditionStrainRules.NextGainSequence(s, interval.ActorId, revision);
                 string[] ids = points.Select((pointId, i) => "strain.removal.r"
@@ -346,7 +360,7 @@ namespace Decennium.Foundation.Laboratory
                 var before = ExpeditionStrainRules.Current(s, interval.ActorId);
                 s.ExpeditionStrainRemovals = s.ExpeditionStrainRemovals.Concat(removals).ToArray();
                 var after = ExpeditionStrainRules.Project(s, interval.ActorId, interval.ScheduledEnd, revision);
-                if (after.Level != before.Level - points.Length) return "HavenCareStrainProjectionMismatch";
+                if (after.Level != before.Level - points.Length) return NativeResolutionFailureV1.AtOrigin("HavenCareStrainProjectionMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedHavenCare.cs",346);
                 if (before.Level >= 3 && after.Level < 3)
                     s.ExpeditionDashLocks = s.ExpeditionDashLocks.Where(x => x.ActorId != interval.ActorId).ToArray();
             }

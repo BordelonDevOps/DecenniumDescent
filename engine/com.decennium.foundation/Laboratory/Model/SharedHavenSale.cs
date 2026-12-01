@@ -169,7 +169,10 @@ namespace Decennium.Foundation.Laboratory
             => havenSaleProfile.ValidFrom <= time && time < havenSaleProfile.ExpiresAt;
 
         private string SaleTermsFailure()
-        { return SaleTermsFailureConstraintV1()?.NativeCode; }
+        => SaleTermsFailureFailureV1()?.Code;
+
+        private NativeResolutionFailureV1 SaleTermsFailureFailureV1()
+        { return SaleTermsFailureConstraintV1(); }
 
         private NativeCommandConstraintV1 SaleTermsFailureConstraintV1()
         {
@@ -229,7 +232,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string SaleCounterFailure(Snapshot s)
-        { return SaleCounterFailureConstraintV1(s)?.NativeCode; }
+        => SaleCounterFailureFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 SaleCounterFailureFailureV1(Snapshot s)
+        { return SaleCounterFailureConstraintV1(s); }
 
         private NativeCommandConstraintV1 SaleCounterFailureConstraintV1(Snapshot s)
         {
@@ -252,13 +258,16 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string PrepareSaleDelivery(Snapshot s, out Snapshot delivery)
+        => PrepareSaleDeliveryFailureV1(s,out delivery)?.Code;
+
+        private static NativeResolutionFailureV1 PrepareSaleDeliveryFailureV1(Snapshot s, out Snapshot delivery)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
             delivery = s.Copy();
             TransferWholePortableLotTitle(delivery, SharedMiningFixture.UnitA, TestOnlyHavenSaleProfile.BuyerId);
             TransferWholePortableLotTitle(delivery, TestOnlyHavenSaleProfile.TenderLotId, TestOnlyHavenSaleProfile.SellerId);
             PortableEquipmentRules.SynchronizeLinks(delivery);
-            return CheckPortableProjectedState(delivery);
+            return CheckPortableProjectedStateFailureV1(delivery);
         }
 
         private static void TransferWholePortableLotTitle(Snapshot s, string lotId, string recipient)
@@ -279,7 +288,10 @@ namespace Decennium.Foundation.Laboratory
             TestOnlyHavenSaleProfile.PaymentCopper, TestOnlyHavenSaleProfile.QuoteCopper, havenSaleProfile.ValidFrom, havenSaleProfile.ExpiresAt);
 
         private static string SaleLaborFailure(Snapshot s, RuleTime end, bool finalizing)
-        { return SaleLaborFailureConstraintV1(s, end, finalizing)?.NativeCode; }
+        => SaleLaborFailureFailureV1(s,end,finalizing)?.Code;
+
+        private static NativeResolutionFailureV1 SaleLaborFailureFailureV1(Snapshot s, RuleTime end, bool finalizing)
+        { return SaleLaborFailureConstraintV1(s, end, finalizing); }
 
         private static NativeCommandConstraintV1 SaleLaborFailureConstraintV1(Snapshot s, RuleTime end, bool finalizing)
         {
@@ -299,12 +311,16 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessHavenSale(Snapshot s, Command command, out HavenSaleRecord sale, out HavenSaleBasis basis,
             out Snapshot delivery)
+        => AssessHavenSaleFailureV1(s,command,out sale,out basis,out delivery)?.Code;
+
+        private NativeResolutionFailureV1 AssessHavenSaleFailureV1(Snapshot s, Command command, out HavenSaleRecord sale, out HavenSaleBasis basis,
+            out Snapshot delivery)
         {
             delivery = null;
             var failure = AssessHavenSaleConstraintV1(s, command, out sale, out basis);
-            if (failure != null) return failure.NativeCode;
+            if (failure != null) return failure;
             if (command.Kind == CommandKind.CancelHavenSale || command.Kind == CommandKind.PauseHavenSale) return null;
-            return PrepareSaleDelivery(s, out delivery);
+            return PrepareSaleDeliveryFailureV1(s, out delivery);
         }
 
         private NativeCommandConstraintV1 AssessHavenSaleConstraintV1(Snapshot s, Command command, out HavenSaleRecord sale, out HavenSaleBasis basis)
@@ -394,8 +410,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveHavenSale(Snapshot s, Command command)
+        => ResolveHavenSaleFailureV1(s,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHavenSaleFailureV1(Snapshot s, Command command)
         {
-            string failure = AssessHavenSale(s, command, out var sale, out var basis, out var delivery);
+            NativeResolutionFailureV1 failure = AssessHavenSaleFailureV1(s, command, out var sale, out var basis, out var delivery);
             if (failure != null) return failure;
             switch (command.Kind) {
                 case CommandKind.StartHavenSale:

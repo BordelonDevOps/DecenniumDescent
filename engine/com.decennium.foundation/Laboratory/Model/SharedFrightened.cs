@@ -36,7 +36,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessIntimidatingPresence(Snapshot state, Command command)
-            => IntimidatingPresenceConstraintV1(state, command)?.NativeCode;
+            => AssessIntimidatingPresenceFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 AssessIntimidatingPresenceFailureV1(Snapshot state, Command command)
+            => IntimidatingPresenceConstraintV1(state, command);
 
         private NativeCommandConstraintV1 IntimidatingPresenceConstraintV1(Snapshot state, Command command)
         {
@@ -88,8 +91,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveIntimidatingPresence(Snapshot state, Command command)
+        => ResolveIntimidatingPresenceFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveIntimidatingPresenceFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessIntimidatingPresence(state, command);
+            NativeResolutionFailureV1 failure = AssessIntimidatingPresenceFailureV1(state, command);
             if (failure != null) return failure;
             var facts = CharacterRuleFacts.ForActor(state, command.Actor);
             var choice = state.WarriorAbilityChoices.Single(x => x.ActorId == command.Actor);

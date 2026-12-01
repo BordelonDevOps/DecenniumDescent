@@ -157,8 +157,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveOverwatchDesignation(Snapshot s,Command c)
+        => ResolveOverwatchDesignationFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveOverwatchDesignationFailureV1(Snapshot s,Command c)
         {
-            var failure=AssessOverwatchDesignationConstraintV1(s,c,out var interval);if(failure!=null)return failure.NativeCode;
+            var failure=AssessOverwatchDesignationConstraintV1(s,c,out var interval);if(failure!=null)return failure;
             // All source, resource and fixture checks precede spending. A second zone replaces
             // the first while the interval-owned shot status remains untouched.
             if(!CharacterAdvancementRules.SpendBonusAction(s,c.Actor))return "BonusActionUnavailable";

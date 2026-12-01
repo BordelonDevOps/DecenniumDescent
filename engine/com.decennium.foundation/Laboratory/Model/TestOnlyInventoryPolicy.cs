@@ -210,35 +210,38 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public string Resolve(Snapshot s,Command c)
+        => ResolveFailureV1(s,c)?.Code;
+
+        internal NativeResolutionFailureV1 ResolveFailureV1(Snapshot s,Command c)
         {
             if(c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.InterruptIntake) {
                 var failure=AssessIntakeConstraintV1(s,c,out var intake);
-                if(failure!=null)return failure.NativeCode;
+                if(failure!=null)return failure;
                 if(c.Kind==CommandKind.InterruptIntake)OrdinaryInventory.Interrupt(s,intake,IntakeStatus.Interrupted);
                 else OrdinaryInventory.StartIntake(s,c.Actor,c.Target,c.Inventory.Amount);
                 return null;
             }
             bool request=c.Kind==CommandKind.PortionInventory||c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.StartIntake;
-            if(request!=(c.Inventory!=null))return "UnexpectedInventoryPayload";
+            if(request!=(c.Inventory!=null))return NativeResolutionFailureV1.AtOrigin("UnexpectedInventoryPayload","engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",90);
             if(c.Kind==CommandKind.AdvanceClock) {
-                if(s.InventoryCombat)return "EncounterClockNotImplemented";
-                if(c.Target!=""||c.X<1||c.Y<1)return "InvalidInventoryAdvance";
+                if(s.InventoryCombat)return NativeResolutionFailureV1.AtOrigin("EncounterClockNotImplemented","engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",92);
+                if(c.Target!=""||c.X<1||c.Y<1)return NativeResolutionFailureV1.AtOrigin("InvalidInventoryAdvance","engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",93);
                 OrdinaryInventory.AdvanceTo(s,CampGreens.Add(s.RuleClock,new RuleTime(c.X,c.Y)));return null;
             }
             if(c.Kind==CommandKind.EnterInventoryCombat) {
-                if(s.InventoryCombat||c.Target!=""||c.X!=0||c.Y!=0)return "InvalidCombatEntry";
+                if(s.InventoryCombat||c.Target!=""||c.X!=0||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidCombatEntry","engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",97);
                 foreach(var job in s.Intakes.Where(x=>x.Status==IntakeStatus.Working).ToArray())OrdinaryInventory.Interrupt(s,job,IntakeStatus.CombatInterrupted);
                 if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
                 s.InventoryCombat=true;s.InventoryTurnActor=c.Actor;s.InventoryInteractions=0;return null;
             }
             if(!request) {
-                if(s.InventoryCombat)return "EncounterCommandNotImplemented";
+                if(s.InventoryCombat)return NativeResolutionFailureV1.AtOrigin("EncounterCommandNotImplemented","engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",109);
                 if((c.Kind==CommandKind.Move||c.Kind==CommandKind.Interact)&&OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
                 // Synthetic token chest is not a physical inventory closure or a free ready-storage operation.
                 return crops.Resolve(s,c);
             }
             var physicalFailure=AssessPhysicalInventoryConstraintV1(s,c,out var physicalFacts);
-            if(physicalFailure!=null)return physicalFailure.NativeCode;
+            if(physicalFailure!=null)return physicalFailure;
             CompletePhysicalInventory(s,c,physicalFacts);return null;
         }
 

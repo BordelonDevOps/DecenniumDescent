@@ -45,7 +45,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCommandStepOffer(Snapshot s,Command c,out string actionId)
-            =>AssessCommandStepOfferConstraintV1(s,c,out actionId)?.NativeCode;
+            => AssessCommandStepOfferFailureV1(s,c,out actionId)?.Code;
+
+        private NativeResolutionFailureV1 AssessCommandStepOfferFailureV1(Snapshot s,Command c,out string actionId)
+            =>AssessCommandStepOfferConstraintV1(s,c,out actionId);
 
         private NativeCommandConstraintV1 AssessCommandStepOfferConstraintV1(Snapshot s,Command c,out string actionId)
         {
@@ -76,7 +79,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCommandStepResponse(Snapshot s,Command c,out CommandStepOfferRecord offer)
-            =>AssessCommandStepResponseConstraintV1(s,c,out offer)?.NativeCode;
+            => AssessCommandStepResponseFailureV1(s,c,out offer)?.Code;
+
+        private NativeResolutionFailureV1 AssessCommandStepResponseFailureV1(Snapshot s,Command c,out CommandStepOfferRecord offer)
+            =>AssessCommandStepResponseConstraintV1(s,c,out offer);
 
         private NativeCommandConstraintV1 AssessCommandStepResponseConstraintV1(Snapshot s,Command c,out CommandStepOfferRecord offer)
         {
@@ -103,16 +109,22 @@ namespace Decennium.Foundation.Laboratory
         }
 
         internal string ResolveCommandStepOffer(Snapshot s,Command c)
+        => ResolveCommandStepOfferFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCommandStepOfferFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessCommandStepOffer(s,c,out string actionId);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessCommandStepOfferFailureV1(s,c,out string actionId);if(failure!=null)return failure;
             int ordinal=s.Encounter.TurnOrdinal,round=ordinal/s.Encounter.Order.Count;
             var offer=new CommandStepOfferRecord(c.Id,actionId,s.Encounter.CurrentTurnId,c.Actor,c.Target,ordinal,round,s.Revision+1);
             s.CommandStepOffers=s.CommandStepOffers.Concat(new[]{offer}).ToArray();return null;
         }
 
         internal string ResolveCommandStepResponse(Snapshot s,Command c)
+        => ResolveCommandStepResponseFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCommandStepResponseFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessCommandStepResponse(s,c,out var offer);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessCommandStepResponseFailureV1(s,c,out var offer);if(failure!=null)return failure;
             if(!c.Combat.Choice) {
                 s.CommandStepOffers=s.CommandStepOffers.Select(x=>x.Id==offer.Id
                     ?x.Resolve(CommandStepOfferStatus.Declined,s.Revision+1,c.Id):x).ToArray();return null;
@@ -120,8 +132,8 @@ namespace Decennium.Foundation.Laboratory
             string moveId="move."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
             var accepted=offer.Resolve(CommandStepOfferStatus.Accepted,s.Revision+1,c.Id,moveId);
             s.CommandStepOffers=s.CommandStepOffers.Select(x=>x.Id==offer.Id?accepted:x).ToArray();
-            string movement=bodies.BeginCommandStep(s,accepted,c.X,c.Y);if(movement!=null)return movement;
-            string overwatch=QueueCompletedMovementOverwatch(s);if(overwatch!=null)return overwatch;
+            NativeResolutionFailureV1 movement=bodies.BeginCommandStepFailureV1(s,accepted,c.X,c.Y);if(movement!=null)return movement.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
+            NativeResolutionFailureV1 overwatch=QueueCompletedMovementOverwatchFailureV1(s);if(overwatch!=null)return overwatch.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             NormalizePendingOverwatchOffers(s);return null;
         }
     }

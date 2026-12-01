@@ -147,19 +147,22 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveExpeditionCampUse(Snapshot s, Command c)
+        => ResolveExpeditionCampUseFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveExpeditionCampUseFailureV1(Snapshot s, Command c)
         {
             if (expeditionCampSiteProfile == null || s.SchemaVersion < Snapshot.ExpeditionCampUseSchema)
-                return "CampUseNotSelected";
+                return NativeResolutionFailureV1.AtOrigin("CampUseNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",152);
             if (c.Inventory != null || c.Combat != null || c.Advancement != null || c.Ranged != null
                 || c.SuppressionFire != null || c.DefensiveFormation != null || c.ExpeditionAssignment != null
                 || c.HarvestSelection != null || c.MiningSelection != null || c.ProspectingExposure != null
                 || c.RouteMappingWork != null || c.OverwatchRider != OverwatchRider.None
                 || c.Target != expeditionCampSiteProfile.Id || c.X != 0 || c.Y != 0)
-                return "InvalidCampUseCommand";
-            if (c.Actor != expeditionPressureProfile.MemberId) return "CampUseCohortMemberRequired";
+                return NativeResolutionFailureV1.AtOrigin("InvalidCampUseCommand","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",158);
+            if (c.Actor != expeditionPressureProfile.MemberId) return NativeResolutionFailureV1.AtOrigin("CampUseCohortMemberRequired","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",159);
             var site = s.ExpeditionCampSites.SingleOrDefault(x => x.Id == expeditionCampSiteProfile.Id
                 && x.CohortId == expeditionPressureProfile.CohortId);
-            if (site == null) return "CampSiteProfileMismatch";
+            if (site == null) return NativeResolutionFailureV1.AtOrigin("CampSiteProfileMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",162);
             var activities = s.ExpeditionCampActivities;
             var activeUse = activities.SingleOrDefault(x => x.Kind == ExpeditionCampActivityKind.Use
                 && x.CohortId == site.CohortId && x.Active);
@@ -168,16 +171,16 @@ namespace Decennium.Foundation.Laboratory
 
             if (c.Kind == CommandKind.BeginCampUse)
             {
-                if (!site.SupportsUse) return "CampSiteAccessBlockedOrUnsuitable";
-                string locationError = CampCheckpointFailure(s, site);
+                if (!site.SupportsUse) return NativeResolutionFailureV1.AtOrigin("CampSiteAccessBlockedOrUnsuitable","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",171);
+                NativeResolutionFailureV1 locationError = CampCheckpointFailureFailureV1(s, site);
                 if (locationError != null) return locationError;
-                if (s.InventoryCombat) return "CampUseRequiresExploration";
-                if (activeUse != null) return "CampUseAlreadyActive";
+                if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("CampUseRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",174);
+                if (activeUse != null) return NativeResolutionFailureV1.AtOrigin("CampUseAlreadyActive","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",175);
                 if (s.ExpeditionCampActivities.Length >= ExpeditionCampValidation.MaxActivities)
-                    return "CampActivityHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("CampActivityHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",177);
                 var exposure = s.ExpeditionPressureExposures.SingleOrDefault(x => x.CohortId == site.CohortId
                     && x.RouteId == site.RouteId && !x.EndedAt.HasValue);
-                if (exposure == null || exposure.StartedAt > s.RuleClock) return "CampUseRequiresActiveRouteExposure";
+                if (exposure == null || exposure.StartedAt > s.RuleClock) return NativeResolutionFailureV1.AtOrigin("CampUseRequiresActiveRouteExposure","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",180);
                 string id = CampActivityId(ExpeditionCampActivityKind.Use, site.Id, s.Revision + 1);
                 s.ExpeditionCampActivities = activities.Concat(new[] { new ExpeditionCampActivityRecord(id,
                     site.CohortId, exposure.Id, site.Id, ExpeditionCampActivityKind.Use, "", s.RuleClock,
@@ -187,7 +190,7 @@ namespace Decennium.Foundation.Laboratory
 
             if (c.Kind == CommandKind.EndCampUse)
             {
-                if (activeUse == null) return "CampUseNotActive";
+                if (activeUse == null) return NativeResolutionFailureV1.AtOrigin("CampUseNotActive","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",190);
                 s.ExpeditionCampActivities = activities.Select(x => x.Id == activeUse.Id || activeLow != null && x.Id == activeLow.Id
                     ? x.End(s.RuleClock, s.Revision + 1, c.Id, ExpeditionCampActivityEndReason.Command) : x).ToArray();
                 return null;
@@ -195,16 +198,16 @@ namespace Decennium.Foundation.Laboratory
 
             if (c.Kind == CommandKind.BeginLyingLow)
             {
-                if (s.InventoryCombat) return "LyingLowUnavailableDuringCombat";
-                if (activeUse == null) return "LyingLowRequiresActiveCampUse";
-                if (!site.Concealed) return "LyingLowRequiresConcealedSite";
-                if (activeLow != null) return "LyingLowAlreadyActive";
+                if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("LyingLowUnavailableDuringCombat","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",198);
+                if (activeUse == null) return NativeResolutionFailureV1.AtOrigin("LyingLowRequiresActiveCampUse","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",199);
+                if (!site.Concealed) return NativeResolutionFailureV1.AtOrigin("LyingLowRequiresConcealedSite","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",200);
+                if (activeLow != null) return NativeResolutionFailureV1.AtOrigin("LyingLowAlreadyActive","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",201);
                 if (s.Work.WorkerIntervals.Any(x => x.WorkerId == c.Actor && x.Start <= s.RuleClock && x.End > s.RuleClock))
-                    return "LyingLowConflictsWithActiveWork";
+                    return NativeResolutionFailureV1.AtOrigin("LyingLowConflictsWithActiveWork","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",203);
                 if (s.RestIntervals.Any(x => x.ActorId == c.Actor && x.StartedAt <= s.RuleClock
-                    && x.ScheduledEnd > s.RuleClock)) return "LyingLowConflictsWithRest";
+                    && x.ScheduledEnd > s.RuleClock)) return NativeResolutionFailureV1.AtOrigin("LyingLowConflictsWithRest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",205);
                 if (s.ExpeditionCampActivities.Length >= ExpeditionCampValidation.MaxActivities)
-                    return "CampActivityHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("CampActivityHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",207);
                 string id = CampActivityId(ExpeditionCampActivityKind.LyingLow, site.Id, s.Revision + 1);
                 s.ExpeditionCampActivities = activities.Concat(new[] { new ExpeditionCampActivityRecord(id,
                     site.CohortId, activeUse.ExposureId, site.Id, ExpeditionCampActivityKind.LyingLow,
@@ -214,22 +217,25 @@ namespace Decennium.Foundation.Laboratory
 
             if (c.Kind == CommandKind.EndLyingLow)
             {
-                if (activeLow == null) return "LyingLowNotActive";
+                if (activeLow == null) return NativeResolutionFailureV1.AtOrigin("LyingLowNotActive","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",217);
                 s.ExpeditionCampActivities = activities.Select(x => x.Id == activeLow.Id
                     ? x.End(s.RuleClock, s.Revision + 1, c.Id, ExpeditionCampActivityEndReason.Command) : x).ToArray();
                 return null;
             }
-            return "InvalidCampUseCommand";
+            return NativeResolutionFailureV1.AtOrigin("InvalidCampUseCommand","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",222);
         }
 
         private string CampCheckpointFailure(Snapshot s, ExpeditionCampSiteRecord site)
+        => CampCheckpointFailureFailureV1(s,site)?.Code;
+
+        private NativeResolutionFailureV1 CampCheckpointFailureFailureV1(Snapshot s, ExpeditionCampSiteRecord site)
         {
             string member = expeditionPressureProfile.MemberId;
-            if (s.WorldTraversals.Any(x => x.ActorId == member)) return "CampUseBlockedByPendingTraversal";
+            if (s.WorldTraversals.Any(x => x.ActorId == member)) return NativeResolutionFailureV1.AtOrigin("CampUseBlockedByPendingTraversal","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",228);
             var travel = s.RouteTravels.SingleOrDefault(x => x.RouteId == site.RouteId && x.TravelerId == member
                 && (x.Status == ExpeditionRouteTravelStatus.Moving || x.Status == ExpeditionRouteTravelStatus.Paused));
             if (travel == null || travel.Status != ExpeditionRouteTravelStatus.Paused
-                || travel.Progress != site.RouteProgress) return "CampUseRequiresPausedAuthoredCheckpoint";
+                || travel.Progress != site.RouteProgress) return NativeResolutionFailureV1.AtOrigin("CampUseRequiresPausedAuthoredCheckpoint","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",232);
             var spatial = s.RouteTravelSpatial.SingleOrDefault(x => x.RouteId == site.RouteId
                 && x.TravelerId == member);
             bool detached = s.RouteTravelSpatial.Any(x => x.RouteId == site.RouteId
@@ -240,10 +246,10 @@ namespace Decennium.Foundation.Laboratory
                     || spatial.Y != new RuleQuantity(site.RouteY))
                 || physical.X != new RuleQuantity(site.RouteX) || physical.Y != new RuleQuantity(site.RouteY)
                 || actor.X != site.RouteX || actor.Y != site.RouteY)
-                return "CampUseRequiresPhysicalCheckpointPresence";
+                return NativeResolutionFailureV1.AtOrigin("CampUseRequiresPhysicalCheckpointPresence","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",243);
             if (!SharedDeclaredGeometry.SupportsAnchorAt(s, site.RouteX, site.RouteY)
                 || WorldSpatialQueries.Occupied(s, member, site.RouteX, site.RouteY))
-                return "CampSiteAccessBlockedOrOccupied";
+                return NativeResolutionFailureV1.AtOrigin("CampSiteAccessBlockedOrOccupied","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",246);
             return null;
         }
 
@@ -298,6 +304,10 @@ namespace Decennium.Foundation.Laboratory
 
         private string RecordCampPressureEvidence(Snapshot s, ExpeditionPressureExposureRecord exposure,
             long watch, RuleTime at)
+        => RecordCampPressureEvidenceFailureV1(s,exposure,watch,at)?.Code;
+
+        private NativeResolutionFailureV1 RecordCampPressureEvidenceFailureV1(Snapshot s, ExpeditionPressureExposureRecord exposure,
+            long watch, RuleTime at)
         {
             if (expeditionCampSiteProfile == null) return null;
             var site = s.ExpeditionCampSites.Single(x => x.Id == expeditionCampSiteProfile.Id);
@@ -314,7 +324,7 @@ namespace Decennium.Foundation.Laboratory
                 if (use.EndedAt.HasValue && use.EndedAt.Value < end) end = use.EndedAt.Value;
                 if (exposure.EndedAt.HasValue && exposure.EndedAt.Value < end) end = exposure.EndedAt.Value;
                 if (end <= start) continue;
-                string error = AddCampPressureEvidence(s, exposure, ExpeditionPressureChangeKind.ExposedCampUse,
+                NativeResolutionFailureV1 error = AddCampPressureEvidenceFailureV1(s, exposure, ExpeditionPressureChangeKind.ExposedCampUse,
                     use, watch, start);
                 if (error != null) return error;
             }
@@ -330,7 +340,7 @@ namespace Decennium.Foundation.Laboratory
                     && x.Kind == ExpeditionCampActivityKind.Use && x.CohortId == low.CohortId
                     && x.CampId == low.CampId && x.ExposureId == low.ExposureId);
                 if (parent == null || !ExpeditionCampValidation.CoversWatch(parent, watch)) continue;
-                string error = AddCampPressureEvidence(s, exposure, ExpeditionPressureChangeKind.FullWatchLyingLow,
+                NativeResolutionFailureV1 error = AddCampPressureEvidenceFailureV1(s, exposure, ExpeditionPressureChangeKind.FullWatchLyingLow,
                     low, watch, watchEnd);
                 if (error != null) return error;
             }
@@ -339,11 +349,15 @@ namespace Decennium.Foundation.Laboratory
 
         private static string AddCampPressureEvidence(Snapshot s, ExpeditionPressureExposureRecord exposure,
             ExpeditionPressureChangeKind kind, ExpeditionCampActivityRecord activity, long watch, RuleTime at)
+        => AddCampPressureEvidenceFailureV1(s,exposure,kind,activity,watch,at)?.Code;
+
+        private static NativeResolutionFailureV1 AddCampPressureEvidenceFailureV1(Snapshot s, ExpeditionPressureExposureRecord exposure,
+            ExpeditionPressureChangeKind kind, ExpeditionCampActivityRecord activity, long watch, RuleTime at)
         {
             string id = CampPressureEvidenceId(kind, activity.Id, watch);
             if (s.ExpeditionPressureChanges.Any(x => x.Id == id)) return null;
             if (s.ExpeditionPressureChanges.Length >= ExpeditionPressureValidation.MaxChanges)
-                return "ExpeditionPressureChangeCapacityReached";
+                return NativeResolutionFailureV1.AtOrigin("ExpeditionPressureChangeCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionCampUse.cs",346);
             var change = new ExpeditionPressureChangeRecord(id, exposure.CohortId, exposure.Id,
                 exposure.RouteId, watch, kind, activity.Id, activity.StartedRevision, at);
             s.ExpeditionPressureChanges = s.ExpeditionPressureChanges.Concat(new[] { change }).ToArray();

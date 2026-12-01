@@ -42,7 +42,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessExplorationHide(Snapshot state, Command command, out WorldIntervalRecord interval,
             out ExplorationSearchCell anchor, out RuleTime due)
-            => ExplorationHideConstraintV1(state, command, out interval, out anchor, out due)?.NativeCode;
+            => AssessExplorationHideFailureV1(state,command,out interval,out anchor,out due)?.Code;
+
+        private NativeResolutionFailureV1 AssessExplorationHideFailureV1(Snapshot state, Command command, out WorldIntervalRecord interval,
+            out ExplorationSearchCell anchor, out RuleTime due)
+            => ExplorationHideConstraintV1(state, command, out interval, out anchor, out due);
 
         private NativeCommandConstraintV1 ExplorationHideConstraintV1(Snapshot state, Command command, out WorldIntervalRecord interval,
             out ExplorationSearchCell anchor, out RuleTime due)
@@ -85,8 +89,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string BeginExplorationHide(Snapshot state, Command command)
+        => BeginExplorationHideFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 BeginExplorationHideFailureV1(Snapshot state, Command command)
         {
-            var error = AssessExplorationHide(state, command, out var interval, out var anchor, out var due);
+            var error = AssessExplorationHideFailureV1(state, command, out var interval, out var anchor, out var due);
             if (error != null) return error;
             var hide = state.ExplorationHide;
             var relocation = hide.LatestRelocation;
@@ -98,7 +105,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCancelExplorationHide(Snapshot state, Command command)
-            => CancelExplorationHideConstraintV1(state, command)?.NativeCode;
+            => AssessCancelExplorationHideFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 AssessCancelExplorationHideFailureV1(Snapshot state, Command command)
+            => CancelExplorationHideConstraintV1(state, command);
 
         private NativeCommandConstraintV1 CancelExplorationHideConstraintV1(Snapshot state, Command command)
         {
@@ -110,8 +120,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CancelExplorationHide(Snapshot state, Command command)
+        => CancelExplorationHideFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 CancelExplorationHideFailureV1(Snapshot state, Command command)
         {
-            var failure = AssessCancelExplorationHide(state, command);
+            var failure = AssessCancelExplorationHideFailureV1(state, command);
             if (failure != null) return failure;
             FinishExplorationHide(state, command, ExplorationHideStatus.Cancelled);
             return null;

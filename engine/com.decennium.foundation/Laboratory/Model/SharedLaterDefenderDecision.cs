@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Decennium.Foundation.Laboratory
 {
-    public sealed partial class TestOnlySharedWorldPolicy : ICommandAdmissionPolicy
+    public sealed partial class TestOnlySharedWorldPolicy : ICommandAdmissionPolicy, ICommandAdmissionFactsPolicyV1
     {
         bool ICommandAdmissionPolicy.SupportsAdmission(CommandKind kind)
             => connectedRecipe4Batch && IsDefenderAdmissionCommand(kind);
@@ -17,12 +17,18 @@ namespace Decennium.Foundation.Laboratory
                 || kind==CommandKind.AttackCreatureFeature || kind==CommandKind.RespondPress;
 
         string ICommandAdmissionPolicy.AssessAdmission(Snapshot snapshot, Command command)
+        => AssessAdmissionFailureV1(snapshot,command)?.Code;
+
+        NativeResolutionFailureV1 ICommandAdmissionFactsPolicyV1.AssessAdmissionFailureV1(Snapshot snapshot,Command command)
+            =>AssessAdmissionFailureV1(snapshot,command)?.ForCommand(command);
+
+        private NativeResolutionFailureV1 AssessAdmissionFailureV1(Snapshot snapshot, Command command)
         {
             // ResolveCore shares the outer admission gates. These five commands stop before the
             // first tactical write, payment, clock advance or draw in their existing resolver.
             var failure = DefenderAdmissionContextConstraintV1(snapshot, command);
-            if (failure != null) return failure.NativeCode;
-            return ResolveCore(snapshot, command, assessTactical: true);
+            if (failure != null) return failure;
+            return ResolveCoreFailureV1(snapshot, command, assessTactical: true);
         }
 
         internal NativeCommandConstraintV1 DefenderAdmissionContextConstraintV1(Snapshot snapshot, Command command)

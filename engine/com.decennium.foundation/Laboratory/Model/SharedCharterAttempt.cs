@@ -93,7 +93,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CharterLocalScopeFailure(Snapshot state)
-            => CharterLocalScopeFailureConstraintV1(state)?.NativeCode;
+            => CharterLocalScopeFailureFailureV1(state)?.Code;
+
+        private NativeResolutionFailureV1 CharterLocalScopeFailureFailureV1(Snapshot state)
+            => CharterLocalScopeFailureConstraintV1(state);
 
         private NativeCommandConstraintV1 CharterLocalScopeFailureConstraintV1(Snapshot state)
         {
@@ -111,7 +114,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CharterFatigueFailure(Snapshot state, out int strain, out bool debt)
-            => CharterFatigueFailureConstraintV1(state, out strain, out debt)?.NativeCode;
+            => CharterFatigueFailureFailureV1(state,out strain,out debt)?.Code;
+
+        private NativeResolutionFailureV1 CharterFatigueFailureFailureV1(Snapshot state, out int strain, out bool debt)
+            => CharterFatigueFailureConstraintV1(state, out strain, out debt);
 
         private NativeCommandConstraintV1 CharterFatigueFailureConstraintV1(Snapshot state, out int strain, out bool debt)
         {
@@ -135,7 +141,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CharterObjectiveAuthorityFailure(Snapshot state)
-            => CharterObjectiveAuthorityFailureConstraintV1(state)?.NativeCode;
+            => CharterObjectiveAuthorityFailureFailureV1(state)?.Code;
+
+        private NativeResolutionFailureV1 CharterObjectiveAuthorityFailureFailureV1(Snapshot state)
+            => CharterObjectiveAuthorityFailureConstraintV1(state);
 
         private NativeCommandConstraintV1 CharterObjectiveAuthorityFailureConstraintV1(Snapshot state)
         {
@@ -177,7 +186,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CharterEgressFailure(Snapshot state, int fromX, int fromY, int toX, int toY)
-            => CharterEgressFailureConstraintV1(state, fromX, fromY, toX, toY)?.NativeCode;
+            => CharterEgressFailureFailureV1(state,fromX,fromY,toX,toY)?.Code;
+
+        private NativeResolutionFailureV1 CharterEgressFailureFailureV1(Snapshot state, int fromX, int fromY, int toX, int toY)
+            => CharterEgressFailureConstraintV1(state, fromX, fromY, toX, toY);
 
         private NativeCommandConstraintV1 CharterEgressFailureConstraintV1(Snapshot state, int fromX, int fromY, int toX, int toY)
         {
@@ -202,7 +214,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessCharterAttempt(Snapshot state, Command command, out CharterAttemptReadiness readiness,
             out CharterAttemptAssessment assessment)
-            => AssessCharterAttemptConstraintV1(state, command, out readiness, out assessment)?.NativeCode;
+            => AssessCharterAttemptFailureV1(state,command,out readiness,out assessment)?.Code;
+
+        private NativeResolutionFailureV1 AssessCharterAttemptFailureV1(Snapshot state, Command command, out CharterAttemptReadiness readiness,
+            out CharterAttemptAssessment assessment)
+            => AssessCharterAttemptConstraintV1(state, command, out readiness, out assessment);
 
         private NativeCommandConstraintV1 AssessCharterAttemptConstraintV1(Snapshot state, Command command, out CharterAttemptReadiness readiness,
             out CharterAttemptAssessment assessment)
@@ -278,8 +294,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveCharterAttempt(Snapshot state, Command command)
+        => ResolveCharterAttemptFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCharterAttemptFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessCharterAttempt(state, command, out var readiness, out _);
+            NativeResolutionFailureV1 failure = AssessCharterAttemptFailureV1(state, command, out var readiness, out _);
             if (failure != null) return failure;
             var attempt = state.CharterAttempt;
             switch (command.Kind) {
@@ -302,7 +321,7 @@ namespace Decennium.Foundation.Laboratory
                     state.CharterAttempt = state.CharterAttempt.Append(
                         AttemptEvent(state, command, CharterAttemptEventKind.Observed, "CharterDirectSurfaceObserved"), observation: observation);
                     return null;
-                default: return "CharterAttemptReadOnly";
+                default: return NativeResolutionFailureV1.AtOrigin("CharterAttemptReadOnly","engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",286);
             }
         }
 
@@ -321,7 +340,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCharterWorldStep(Snapshot state, Command command, WorldStepFacts facts)
-            => AssessCharterWorldStepConstraintV1(state, command, facts)?.NativeCode;
+            => AssessCharterWorldStepFailureV1(state,command,facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessCharterWorldStepFailureV1(Snapshot state, Command command, WorldStepFacts facts)
+            => AssessCharterWorldStepConstraintV1(state, command, facts);
 
         private NativeCommandConstraintV1 AssessCharterWorldStepConstraintV1(Snapshot state, Command command, WorldStepFacts facts)
         {
@@ -364,7 +386,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessCharterTraversalResume(Snapshot state, WorldTraversalRecord edge)
-            => AssessCharterTraversalResumeConstraintV1(state, edge)?.NativeCode;
+            => AssessCharterTraversalResumeFailureV1(state,edge)?.Code;
+
+        private NativeResolutionFailureV1 AssessCharterTraversalResumeFailureV1(Snapshot state, WorldTraversalRecord edge)
+            => AssessCharterTraversalResumeConstraintV1(state, edge);
 
         private NativeCommandConstraintV1 AssessCharterTraversalResumeConstraintV1(Snapshot state, WorldTraversalRecord edge)
         {

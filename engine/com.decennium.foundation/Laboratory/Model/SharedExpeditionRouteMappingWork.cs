@@ -172,80 +172,88 @@ namespace Decennium.Foundation.Laboratory
 
         private string RouteMappingWorkerFailure(Snapshot s, string actorId, TestOnlyExpeditionRoute route,
             ExpeditionRouteMappingWorkAttemptRecord current)
+        => RouteMappingWorkerFailureFailureV1(s,actorId,route,current)?.Code;
+
+        private NativeResolutionFailureV1 RouteMappingWorkerFailureFailureV1(Snapshot s, string actorId, TestOnlyExpeditionRoute route,
+            ExpeditionRouteMappingWorkAttemptRecord current)
         {
-            if (s.InventoryCombat) return "RouteMappingWorkDuringTacticalControl";
+            if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkDuringTacticalControl","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",176);
             var actor = s.Actors.SingleOrDefault(x => x.Id == actorId);
             long distance = actor == null ? long.MaxValue : WorldSpatialQueries.CardinalDistance(actor.X, actor.Y, route.FromX, route.FromY);
             if (actor == null || distance > 1 || s.WorldTraversals.Any(x => x.ActorId == actorId)
                 || s.RouteTravels.Any(x => x.TravelerId == actorId && x.Status != ExpeditionRouteTravelStatus.SegmentComplete))
-                return "RouteMappingWorkerNotAtSite";
-            if (!CapableWorker(s, actorId)) return "RouteMappingWorkerIncapable";
+                return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkerNotAtSite","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",181);
+            if (!CapableWorker(s, actorId)) return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",182);
             RuleTime horizon = CampGreens.Add(s.RuleClock, new RuleTime(1));
             if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actorId && x.JobId != current?.Id
                     && x.Start < horizon && x.End > s.RuleClock)
                 || WorldActivityProjection.CurrentWork(s).Any(x => x.ActorId == actorId && x.Id != current?.Id))
-                return "RouteMappingWorkerBusy";
+                return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",187);
             return null;
         }
 
         private string AssessRouteMappingWork(Snapshot s, Command c, out TestOnlyExpeditionRoute route,
             out ExpeditionRouteMappingWorkAttemptRecord current, out TestOnlyRouteMappingTaskProfile task)
+        => AssessRouteMappingWorkFailureV1(s,c,out route,out current,out task)?.Code;
+
+        private NativeResolutionFailureV1 AssessRouteMappingWorkFailureV1(Snapshot s, Command c, out TestOnlyExpeditionRoute route,
+            out ExpeditionRouteMappingWorkAttemptRecord current, out TestOnlyRouteMappingTaskProfile task)
         {
             route = null; current = null; task = null;
-            if (!RouteMappingWorkSelected(s) || routeTravelFixture == null) return "RouteMappingWorkNotSelected";
-            if (s.InventoryCombat) return "RouteMappingWorkDuringTacticalControl";
-            if (s.RouteMappingResults.Length != 0) return "SyntheticRouteMappingResultsNotAllowed";
+            if (!RouteMappingWorkSelected(s) || routeTravelFixture == null) return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",195);
+            if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkDuringTacticalControl","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",196);
+            if (s.RouteMappingResults.Length != 0) return NativeResolutionFailureV1.AtOrigin("SyntheticRouteMappingResultsNotAllowed","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",197);
             if (c.Inventory != null || c.Combat != null || c.Advancement != null || c.Ranged != null
                 || c.OverwatchRider != OverwatchRider.None || c.SuppressionFire != null || c.DefensiveFormation != null
                 || c.ExpeditionAssignment != null || c.HarvestSelection != null || c.MiningSelection != null
-                || c.ProspectingExposure != null || c.X != 0 || c.Y != 0) return "InvalidRouteMappingWorkRequest";
+                || c.ProspectingExposure != null || c.X != 0 || c.Y != 0) return NativeResolutionFailureV1.AtOrigin("InvalidRouteMappingWorkRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",201);
             if (c.Kind == CommandKind.StartRouteMappingWork)
             {
-                if (c.Target == "" || c.RouteMappingWork == null) return "InvalidRouteMappingWorkRequest";
+                if (c.Target == "" || c.RouteMappingWork == null) return NativeResolutionFailureV1.AtOrigin("InvalidRouteMappingWorkRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",204);
                 route = routeTravelFixture.Find(c.Target);
-                if (route == null) return "UnknownRoute";
+                if (route == null) return NativeResolutionFailureV1.AtOrigin("UnknownRoute","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",206);
                 string requestedRouteId = route.Id;
                 task = routeMappingWorkFixture.Find(route.Id);
-                if (task == null) return "RouteMappingTaskUnavailable";
+                if (task == null) return NativeResolutionFailureV1.AtOrigin("RouteMappingTaskUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",209);
                 if (s.RouteMappingWorkAttempts.Length >= ExpeditionRouteMappingWorkValidation.MaxAttempts)
-                    return "RouteMappingWorkHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",211);
                 if (s.RouteMappingWorkAttempts.Any(x => x.RouteId == requestedRouteId
                     && x.Status != ExpeditionRouteMappingWorkStatus.Resolved))
-                    return "RouteMappingTaskAlreadyOpen";
+                    return NativeResolutionFailureV1.AtOrigin("RouteMappingTaskAlreadyOpen","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",214);
                 if (c.RouteMappingWork.AssistantIds.Contains(c.Actor, StringComparer.Ordinal))
-                    return "RouteMappingLeadCannotAssist";
+                    return NativeResolutionFailureV1.AtOrigin("RouteMappingLeadCannotAssist","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",216);
                 var team = new[] { c.Actor }.Concat(c.RouteMappingWork.AssistantIds).ToArray();
                 foreach (string actorId in team)
                 {
-                    string failure = RouteMappingWorkerFailure(s, actorId, route, null);
+                    NativeResolutionFailureV1 failure = RouteMappingWorkerFailureFailureV1(s, actorId, route, null);
                     if (failure != null) return failure;
                 }
                 foreach (string assistantId in c.RouteMappingWork.AssistantIds)
                 {
                     if (!CharacterSkillTrainingFacts.IsTrained(s, assistantId,
-                        TestOnlyExpeditionRouteMappingWorkFixture.SkillId)) return "RouteMappingAssistantNotTrained";
+                        TestOnlyExpeditionRouteMappingWorkFixture.SkillId)) return NativeResolutionFailureV1.AtOrigin("RouteMappingAssistantNotTrained","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",226);
                 }
                 RuleTime end = CampGreens.Add(s.RuleClock, new RuleTime(TestOnlyExpeditionRouteMappingWorkFixture.RequiredWorkSeconds));
                 foreach (string actorId in team)
                     if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actorId && x.Start < end && x.End > s.RuleClock))
-                        return "RouteMappingWorkerBusy";
+                        return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",231);
                 return null;
             }
-            if (c.Target == "" || c.RouteMappingWork != null) return "InvalidRouteMappingWorkRequest";
+            if (c.Target == "" || c.RouteMappingWork != null) return NativeResolutionFailureV1.AtOrigin("InvalidRouteMappingWorkRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",234);
             current = s.RouteMappingWorkAttempts.SingleOrDefault(x => x.Id == c.Target && x.LeadId == c.Actor);
-            if (current == null) return "UnknownRouteMappingWork";
+            if (current == null) return NativeResolutionFailureV1.AtOrigin("UnknownRouteMappingWork","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",236);
             route = routeTravelFixture.Find(current.RouteId);
             task = route == null ? null : routeMappingWorkFixture.Find(route.Id);
-            if (route == null || task == null) return "RouteMappingDefinitionMissing";
+            if (route == null || task == null) return NativeResolutionFailureV1.AtOrigin("RouteMappingDefinitionMissing","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",239);
             if (c.Kind == CommandKind.PauseRouteMappingWork)
-                return current.Status == ExpeditionRouteMappingWorkStatus.Working ? null : "RouteMappingWorkNotWorking";
-            if (c.Kind != CommandKind.ResumeRouteMappingWork) return "InvalidRouteMappingWorkRequest";
+                return current.Status == ExpeditionRouteMappingWorkStatus.Working ? null : NativeResolutionFailureV1.AtOrigin("RouteMappingWorkNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",241);
+            if (c.Kind != CommandKind.ResumeRouteMappingWork) return NativeResolutionFailureV1.AtOrigin("InvalidRouteMappingWorkRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",242);
             if (current.Status == ExpeditionRouteMappingWorkStatus.AwaitingCheck)
-                return RouteMappingWorkerFailure(s, current.LeadId, route, current);
-            if (current.Status != ExpeditionRouteMappingWorkStatus.Paused) return "RouteMappingWorkNotPaused";
+                return RouteMappingWorkerFailureFailureV1(s, current.LeadId, route, current);
+            if (current.Status != ExpeditionRouteMappingWorkStatus.Paused) return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",245);
             foreach (string actorId in new[] { current.LeadId }.Concat(current.AssistantIds))
             {
-                string failure = RouteMappingWorkerFailure(s, actorId, route, current);
+                NativeResolutionFailureV1 failure = RouteMappingWorkerFailureFailureV1(s, actorId, route, current);
                 if (failure != null) return failure;
             }
             RuleTime remaining = CampGreens.Subtract(current.WorkRequired, current.WorkDone);
@@ -253,13 +261,16 @@ namespace Decennium.Foundation.Laboratory
             string currentId = current.Id;
             foreach (string actorId in new[] { current.LeadId }.Concat(current.AssistantIds))
                 if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actorId && x.JobId != currentId
-                    && x.Start < endAt && x.End > s.RuleClock)) return "RouteMappingWorkerBusy";
+                    && x.Start < endAt && x.End > s.RuleClock)) return NativeResolutionFailureV1.AtOrigin("RouteMappingWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMappingWork.cs",256);
             return null;
         }
 
         private string ResolveRouteMappingWork(Snapshot s, Command c)
+        => ResolveRouteMappingWorkFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRouteMappingWorkFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessRouteMappingWork(s, c, out var route, out var current, out var task);
+            NativeResolutionFailureV1 failure = AssessRouteMappingWorkFailureV1(s, c, out var route, out var current, out var task);
             if (failure != null) return failure;
             if (c.Kind == CommandKind.StartRouteMappingWork)
             {

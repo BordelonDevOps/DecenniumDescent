@@ -413,7 +413,10 @@ namespace Decennium.Foundation.Laboratory
             if(s.SchemaVersion>=Snapshot.CalendarCombatSchema)SyncCalendarBodies(s);
         }
         private static string AssessDashPayment(Snapshot s, string actor, bool activity)
-            => AssessDashPaymentConstraintV1(s, actor, activity)?.NativeCode;
+            => AssessDashPaymentFailureV1(s,actor,activity)?.Code;
+
+        private static NativeResolutionFailureV1 AssessDashPaymentFailureV1(Snapshot s, string actor, bool activity)
+            => AssessDashPaymentConstraintV1(s, actor, activity);
 
         private static NativeCommandConstraintV1 AssessDashPaymentConstraintV1(Snapshot s, string actor, bool activity)
         {
@@ -429,8 +432,11 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private static string PayRun(Snapshot s, string actor)
+        => PayRunFailureV1(s,actor)?.Code;
+
+        private static NativeResolutionFailureV1 PayRunFailureV1(Snapshot s, string actor)
         {
-            string failure = AssessDashPayment(s, actor, false);
+            NativeResolutionFailureV1 failure = AssessDashPaymentFailureV1(s, actor, false);
             if (failure != null || Interval(s, actor).DashPaid) return failure;
             SetInterval(s, Interval(s, actor).PayDash());
             NativeExecutionCaptureV1.Record(s,actor,NativeExecutionEventKindV1.Action,new RuleQuantity(1));
@@ -439,8 +445,11 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private static string PayActivityDash(Snapshot s, string actor, string commandId, long commandRevision)
+        => PayActivityDashFailureV1(s,actor,commandId,commandRevision)?.Code;
+
+        private static NativeResolutionFailureV1 PayActivityDashFailureV1(Snapshot s, string actor, string commandId, long commandRevision)
         {
-            string failure = AssessDashPayment(s, actor, true);
+            NativeResolutionFailureV1 failure = AssessDashPaymentFailureV1(s, actor, true);
             var activity = ActivityInterval(s, actor);
             if (failure != null || activity.DashPaid) return failure;
             SetActivityInterval(s, activity.PayDash(commandId, commandRevision));
@@ -501,12 +510,15 @@ namespace Decennium.Foundation.Laboratory
             return values.Length == 0 ? (RuleTime?)null : values.Min();
         }
         private string AdvanceTo(Snapshot s, RuleTime target, bool exitAfterSlot=false, Command initiating=null, ManufacturingAdvanceRecord continuation=null)
+        => AdvanceToFailureV1(s,target,exitAfterSlot,initiating,continuation)?.Code;
+
+        private NativeResolutionFailureV1 AdvanceToFailureV1(Snapshot s, RuleTime target, bool exitAfterSlot=false, Command initiating=null, ManufacturingAdvanceRecord continuation=null)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.DeadlineAdvancement);
             if (target <= s.RuleClock) throw new ArgumentException("Positive shared advance required.");
             if (s.InventoryCombat && s.Reinforcement?.Pending == true && ReinforcementEdge(s) != null
                 && initiating?.Kind != CommandKind.EndRegularTurn && initiating?.Kind != CommandKind.EndFixedEncounter)
-                return "ReinforcementApproachRequiresTacticalEnd";
+                return NativeResolutionFailureV1.AtOrigin("ReinforcementApproachRequiresTacticalEnd","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",499);
             int subevent = 0;
             while (s.RuleClock < target) {
                 ReconcileRouteTravel(s); ReconcileTraversal(s); ReconcileReinforcement(s, initiating);
@@ -666,9 +678,9 @@ namespace Decennium.Foundation.Laboratory
                             completedPressureRetreat |= IsPressureRetreatDeparture(s, edge.ActorId,
                                 edge.FromX, edge.FromY, edge.ToX, edge.ToY);
                         }
-                        string trapError=QueueHuntingTrapEntry(s,edge.ActorId,"world."+Number(edge.StartedRevision),HuntingTrapEntryKind.ExplorationStep,
+                        NativeResolutionFailureV1 trapError=QueueHuntingTrapEntryFailureV1(s,edge.ActorId,"world."+Number(edge.StartedRevision),HuntingTrapEntryKind.ExplorationStep,
                             edge.ToX,edge.ToY,s.Revision+1,next);
-                        if(trapError!=null)return trapError;
+                        if(trapError!=null)return (trapError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                         s.WorldTraversals = s.WorldTraversals.Where(x => x.ActorId != edge.ActorId).ToArray();
                         NativeExecutionCaptureV1.Record(s,edge.ActorId,NativeExecutionEventKindV1.WorldEdgeCompleted,new RuleQuantity(1));
                     } else SetEdge(s, edge.With(progress, fearSuspensions.Contains(edge.ActorId)
@@ -676,17 +688,17 @@ namespace Decennium.Foundation.Laboratory
                 }
                 var carriedLater = laterArrival == null ? null : Interval(s, laterArrival.ActorId);
                 if (laterArrival != null && initiating?.Kind != CommandKind.AdvanceClock)
-                    return "LaterEncounterRequiresExplicitClockAdvance";
+                    return (NativeResolutionFailureV1.AtOrigin("LaterEncounterRequiresExplicitClockAdvance","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",666))?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if (reengagementArrival != null && initiating?.Kind != CommandKind.AdvanceClock)
-                    return "ReengagementRequiresExplicitClockAdvance";
+                    return (NativeResolutionFailureV1.AtOrigin("ReengagementRequiresExplicitClockAdvance","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",668))?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if (postRecoveryArrival != null && initiating?.Kind != CommandKind.AdvanceClock)
-                    return "PostRecoveryRequiresExplicitClockAdvance";
+                    return (NativeResolutionFailureV1.AtOrigin("PostRecoveryRequiresExplicitClockAdvance","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",670))?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if (ferryArrival != null && initiating?.Kind != CommandKind.AdvanceClock)
-                    return "FerryRequiresExplicitClockAdvance";
+                    return (NativeResolutionFailureV1.AtOrigin("FerryRequiresExplicitClockAdvance","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",672))?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 int reengagementMarker = reengagementArrival == null ? -1 : ReengagementHeroMarker(s, next);
                 var routeProgressBefore = s.RouteTravels.Where(x => x.Status == ExpeditionRouteTravelStatus.Moving)
                     .ToDictionary(x => x.StartedRevision, x => x.Progress);
-                string routeTrapError=AdvanceRouteTravel(s,elapsed,next);if(routeTrapError!=null)return routeTrapError;
+                NativeResolutionFailureV1 routeTrapError=AdvanceRouteTravelFailureV1(s,elapsed,next);if(routeTrapError!=null)return (routeTrapError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 observationSegments.AddRange(RouteObservationSegments(s, routeProgressBefore));
                 ObservationRules.ProcessWorldTraversalSegments(s, observationSegments, segmentStart, next, s.Revision + 1,
                     observationAlgorithmVersion);
@@ -759,16 +771,16 @@ namespace Decennium.Foundation.Laboratory
                 ResolveReadyProspecting(s);
                 ResolveReadyMiningAssays(s);
                 ResolveReadyMineralPreparations(s);
-                string provisioningError=SettleDueProvisioning(s);if(provisioningError!=null)return provisioningError;
-                string restDebtError=s.ConnectedClericLongRest?null:ProcessRestDebtBoundary(s);if(restDebtError!=null)return restDebtError;
+                NativeResolutionFailureV1 provisioningError=SettleDueProvisioningFailureV1(s);if(provisioningError!=null)return (provisioningError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
+                NativeResolutionFailureV1 restDebtError=s.ConnectedClericLongRest?null:ProcessRestDebtBoundaryFailureV1(s);if(restDebtError!=null)return (restDebtError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 ClampExpeditionStrainLife(s);
                 FinalizeDueAppraisal(s);
                 SettleDueHavenSale(s);
                 FinishDueExpeditionBill(s);
                 var bloodTreatment = ActiveBloodTreatment(s);
                 if (bloodTreatment != null) {
-                    string bloodFailure = BloodTreatmentAccess(s, bloodTreatment.WorkerId);
-                    if (bloodFailure != null) return bloodFailure;
+                    NativeResolutionFailureV1 bloodFailure = BloodTreatmentAccessFailureV1(s, bloodTreatment.WorkerId);
+                    if (bloodFailure != null) return (bloodFailure)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                     CreditHarvestPreservationTreatment(s, elapsed, afterDueEvents: true);
                 }
                 foreach(string id in ready) {
@@ -777,7 +789,7 @@ namespace Decennium.Foundation.Laboratory
                 }
                 foreach(string id in repairsReady) {
                     var job=s.RepairWork.Single(x=>x.Id==id);
-                    if(RepairAccess(s,job.WorkerId,job.TargetId,false)==null)FinishRepair(s,job);
+                    if(RepairAccessFailureV1(s,job.WorkerId,job.TargetId,false)==null)FinishRepair(s,job);
                 }
                 foreach(string id in manufacturingReady){
                     var job=s.ManufacturingOrders.Single(x=>x.Id==id);
@@ -785,7 +797,7 @@ namespace Decennium.Foundation.Laboratory
                 }
                 foreach(string id in recipe347Ready){
                     var job=s.Recipe347WorkOrders.Single(x=>x.Id==id);
-                    if(Recipe347Access(s,job.WorkerId,job.Ability)==null){string checkError=FinishRecipe347Check(s,job,initiating);if(checkError!=null)return checkError;}
+                    if(Recipe347AccessFailureV1(s,job.WorkerId,job.Ability)==null){NativeResolutionFailureV1 checkError=FinishRecipe347CheckFailureV1(s,job,initiating);if(checkError!=null)return (checkError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);}
                 }
                 PauseIncompatibleWork(s); CompleteSupplyCacheAttempts(s); CompleteOrdinaryReceptacleAttempts(s);
                 ResolveReadyTemporaryCampChecks(s,campConstructionReady,initiating);
@@ -794,22 +806,22 @@ namespace Decennium.Foundation.Laboratory
                 ResolveReadyRouteReconnaissanceChecks(s, routeReconnaissanceReady, initiating);
                 ObservationRules.Refresh(s, s.RuleClock, s.Revision + 1);
                 ExpireReadyActionsAtStart(s,initiating);
-                string moraleInterruptionError=InterruptMoraleRestOnIncapacity(s,initiating,continuation);
-                if(moraleInterruptionError!=null)return moraleInterruptionError;
+                NativeResolutionFailureV1 moraleInterruptionError=InterruptMoraleRestOnIncapacityFailureV1(s,initiating,continuation);
+                if(moraleInterruptionError!=null)return (moraleInterruptionError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 var deferredMoraleRestOfferIntervals = new System.Collections.Generic.List<string>();
-                string moraleRestError=ProcessMoraleRestBoundary(s,initiating,continuation,
-                    deferredMoraleRestOfferIntervals);if(moraleRestError!=null)return moraleRestError;
-                string havenCareError=ProcessHavenCareBoundary(s,initiating,continuation);if(havenCareError!=null)return havenCareError;
-                string pressureCheckpointError=ProcessExpeditionPressureBoundary(s,s.RuleClock,initiating,
-                    stagedPressureArrival,completedPressureRetreat);if(pressureCheckpointError!=null)return pressureCheckpointError;
-                string retreatPressureError = ProcessLocalRetreatPressureBoundary(s, initiating);
-                if (retreatPressureError != null) return retreatPressureError;
+                NativeResolutionFailureV1 moraleRestError=ProcessMoraleRestBoundaryFailureV1(s,initiating,continuation,
+                    deferredMoraleRestOfferIntervals);if(moraleRestError!=null)return (moraleRestError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
+                NativeResolutionFailureV1 havenCareError=ProcessHavenCareBoundaryFailureV1(s,initiating,continuation);if(havenCareError!=null)return (havenCareError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
+                NativeResolutionFailureV1 pressureCheckpointError=ProcessExpeditionPressureBoundaryFailureV1(s,s.RuleClock,initiating,
+                    stagedPressureArrival,completedPressureRetreat);if(pressureCheckpointError!=null)return (pressureCheckpointError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
+                NativeResolutionFailureV1 retreatPressureError = ProcessLocalRetreatPressureBoundaryFailureV1(s, initiating);
+                if (retreatPressureError != null) return (retreatPressureError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 SuspendObstructedReengagementApproach(s);
                 ProcessCampUseBoundary(s,initiating);
-                string moraleOfferError=OpenMoraleRestRecoveryOffers(s,initiating,
-                    deferredMoraleRestOfferIntervals);if(moraleOfferError!=null)return moraleOfferError;
-                string recoveryOfferError=s.ConnectedClericLongRest?null:OpenStrainRecoveryOffers(s,initiating);
-                if(recoveryOfferError!=null)return recoveryOfferError;
+                NativeResolutionFailureV1 moraleOfferError=OpenMoraleRestRecoveryOffersFailureV1(s,initiating,
+                    deferredMoraleRestOfferIntervals);if(moraleOfferError!=null)return (moraleOfferError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
+                NativeResolutionFailureV1 recoveryOfferError=s.ConnectedClericLongRest?null:OpenStrainRecoveryOffersFailureV1(s,initiating);
+                if(recoveryOfferError!=null)return (recoveryOfferError)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 FinishDueNextCharterPlan(s);
                 ReconcileCharterAttempt(s,initiating,charterArrival);
                 if (reinforcementArrival != null) RecordReinforcementArrival(s, initiating, reinforcementArrival);
@@ -821,29 +833,29 @@ namespace Decennium.Foundation.Laboratory
                     TestOnlyClubAttackPolicy.AdvanceConditions(s, ".clock-final", onlyAtExpiry: true);
                     if (reengagementMarker >= 0) RefreshReinforcementEpoch(s, initiating);
                     ResolveReengagementArrival(s, reengagementArrival, initiating, reengagementMarker, reengagementDistance);
-                    return ProcessClericLongRestBoundary(s,initiating);
+                    return (ProcessClericLongRestBoundaryFailureV1(s,initiating))?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 }
                 if (ferryArrival != null) {
                     TestOnlyClubAttackPolicy.AdvanceConditions(s,".clock-final",onlyAtExpiry:true);
-                    string contactRestFailure=ProcessClericLongRestBoundary(s,initiating);
-                    if(contactRestFailure!=null)return contactRestFailure;
+                    NativeResolutionFailureV1 contactRestFailure=ProcessClericLongRestBoundaryFailureV1(s,initiating);
+                    if(contactRestFailure!=null)return (contactRestFailure)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                     ResolveFerryArrival(s,ferryArrival,initiating,target);
                     return null;
                 }
                 if (postRecoveryArrival != null) {
                     TestOnlyClubAttackPolicy.AdvanceConditions(s, ".clock-final", onlyAtExpiry: true);
-                    string contactRestFailure=ProcessClericLongRestBoundary(s,initiating);
-                    if(contactRestFailure!=null)return contactRestFailure;
+                    NativeResolutionFailureV1 contactRestFailure=ProcessClericLongRestBoundaryFailureV1(s,initiating);
+                    if(contactRestFailure!=null)return (contactRestFailure)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                     ResolvePostRecoveryArrival(s,postRecoveryArrival,initiating,target);
                     return null;
                 }
                 if (laterArrival != null) {
                     ResolveLaterApproachArrival(s, laterArrival, initiating, target, carriedLater, previousSlot);
-                    return ProcessClericLongRestBoundary(s,initiating);
+                    return (ProcessClericLongRestBoundaryFailureV1(s,initiating))?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 }
                 if (FinishOrdinaryObservationAtAdvanceBoundary(s, initiating)) {
-                    string restObservationFailure=ProcessClericLongRestBoundary(s,initiating);
-                    if(restObservationFailure!=null)return restObservationFailure;
+                    NativeResolutionFailureV1 restObservationFailure=ProcessClericLongRestBoundaryFailureV1(s,initiating);
+                    if(restObservationFailure!=null)return (restObservationFailure)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                     CompleteBishopDeparture(s,initiating,bishopDeparture);
                     if (connectedCombat != null) {
                         ObserveCalendar(s);
@@ -852,8 +864,8 @@ namespace Decennium.Foundation.Laboratory
                     return null;
                 }
                 ReconcileShortRest(s, initiating);
-                string longRestFailure=ProcessClericLongRestBoundary(s,initiating);
-                if(longRestFailure!=null)return longRestFailure;
+                NativeResolutionFailureV1 longRestFailure=ProcessClericLongRestBoundaryFailureV1(s,initiating);
+                if(longRestFailure!=null)return (longRestFailure)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 CompleteBishopDeparture(s,initiating,bishopDeparture);
                 if(ManufacturingChoicePending(s)||!legacyStrainRecoverySemantics&&HasPendingRecoveryOffer(s)){
                     TestOnlyClubAttackPolicy.AdvanceConditions(s,".clock-final",s.SchemaVersion<Snapshot.ExpeditionRouteSchema,
@@ -875,202 +887,214 @@ namespace Decennium.Foundation.Laboratory
         }
         private string ResolveCore(Snapshot s, Command c, bool assessFormula = false, bool assessTactical = false,
             PlanningPassage? passage = null, bool sanctuaryChecked=false, bool assessFilling=false)
+        => ResolveCoreFailureV1(s,c,assessFormula,assessTactical,passage,sanctuaryChecked,assessFilling)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCoreFailureV1(Snapshot s, Command c, bool assessFormula = false, bool assessTactical = false,
+            PlanningPassage? passage = null, bool sanctuaryChecked=false, bool assessFilling=false)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
             var openingFailure = WorldOpeningConstraintV1(s, c);
-            if (openingFailure != null) return openingFailure.NativeCode;
-            if (ClericLongRestProfile.IsCommand(c.Kind)) return assessTactical ? AssessClericLongRest(s,c) : ResolveClericLongRest(s,c);
+            if (openingFailure != null) return openingFailure;
+            if (ClericLongRestProfile.IsCommand(c.Kind)) return assessTactical ? AssessClericLongRestFailureV1(s,c) : ResolveClericLongRestFailureV1(s,c);
             var longRestInterruption = ActiveLongRestInterruptionV1(s, c);
-            if (longRestInterruption != null) return longRestInterruption.NativeCode;
+            if (longRestInterruption != null) return longRestInterruption;
+            bool resolvedSanctuarySave=false;
             if(s.ConnectedClericCasting&&!sanctuaryChecked) {
                 if(PendingSanctuary(s)!=null || c.Kind==CommandKind.RespondSanctuary)
-                    return ResolveSanctuaryResponse(s,c,assessTactical);
+                    return ResolveSanctuaryResponseFailureV1(s,c,assessTactical);
                 if(SanctuaryAttackCommand(c)) {
-                    string gate=BeginSanctuaryGate(s,c,out bool suspended,assessTactical);
+                    NativeResolutionFailureV1 gate=BeginSanctuaryGateFailureV1(s,c,out bool suspended,assessTactical,out resolvedSanctuarySave);
                     if(gate!=null || suspended)return gate;
                 }
             }
-            string guidanceFailure=GuidanceChoiceFailure(s,c);if(guidanceFailure!=null)return guidanceFailure;
-            string contaminationFailure=SpellCastingProfile.PhysicalFailure(s,c);
+            var tail=ResolveAfterSanctuaryFailureV1(s,c,assessFormula,assessTactical,passage,assessFilling);
+            return resolvedSanctuarySave?tail?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):tail;
+        }
+
+        private NativeResolutionFailureV1 ResolveAfterSanctuaryFailureV1(Snapshot s,Command c,bool assessFormula,
+            bool assessTactical,PlanningPassage? passage,bool assessFilling)
+        {
+            NativeResolutionFailureV1 guidanceFailure=GuidanceChoiceFailureFailureV1(s,c);if(guidanceFailure!=null)return guidanceFailure;
+            NativeResolutionFailureV1 contaminationFailure=SpellCastingProfile.PhysicalConstraintV1(s,c);
             if(contaminationFailure!=null)return contaminationFailure;
             if (s.ConnectedClericCasting && c.Kind==CommandKind.CastKnownSpell)
-                return assessTactical?AssessSpellCast(s,c):ResolveSpellCast(s,c);
+                return assessTactical?AssessSpellCastFailureV1(s,c):ResolveSpellCastFailureV1(s,c);
             if (s.ConnectedClericCasting && SpellCastingProfile.IsUtilityCommand(c.Kind))
-                return assessTactical?AssessCastingUtility(s,c):ResolveCastingUtility(s,c);
-            if (ClericRepertoireProfile.IsCommand(c.Kind)) return ClericRepertoireProfile.CommandFailure(s, c);
+                return assessTactical?AssessCastingUtilityFailureV1(s,c):ResolveCastingUtilityFailureV1(s,c);
+            if (ClericRepertoireProfile.IsCommand(c.Kind)) return ClericRepertoireProfile.CommandConstraintV1(s, c);
             var classRecoveryFailure = ClassRecoveryConstraintV1(s, c);
-            if (classRecoveryFailure != null) return classRecoveryFailure.NativeCode;
-            if (c.Kind == CommandKind.UseConsecrate) return ResolveConsecrate(s,c);
-            if (c.Kind == CommandKind.UseDivineInvocation) return ResolveDivineInvocation(s,c);
-            if (c.Kind == CommandKind.UseHealingRite) return ResolveHealingRite(s, c);
+            if (classRecoveryFailure != null) return classRecoveryFailure;
+            if (c.Kind == CommandKind.UseConsecrate) return ResolveConsecrateFailureV1(s,c);
+            if (c.Kind == CommandKind.UseDivineInvocation) return ResolveDivineInvocationFailureV1(s,c);
+            if (c.Kind == CommandKind.UseHealingRite) return ResolveHealingRiteFailureV1(s, c);
             if (c.Kind == CommandKind.UseIntimidatingPresence) return assessTactical
-                ? AssessIntimidatingPresence(s, c) : ResolveIntimidatingPresence(s, c);
-            if (ShortRestBerth.IsCommand(c.Kind)) return ResolveShortRest(s, c);
+                ? AssessIntimidatingPresenceFailureV1(s, c) : ResolveIntimidatingPresenceFailureV1(s, c);
+            if (ShortRestBerth.IsCommand(c.Kind)) return ResolveShortRestFailureV1(s, c);
             var shortRestInterruption = ActiveShortRestInterruptionV1(s, c);
-            if (shortRestInterruption != null) return shortRestInterruption.NativeCode;
-            if (c.Kind == CommandKind.ConsumeDecay) return ResolveConsumeDecay(s, c);
-            if (WoundTreatmentStation.IsCommand(c.Kind)) return ResolveWoundTreatment(s, c);
+            if (shortRestInterruption != null) return shortRestInterruption;
+            if (c.Kind == CommandKind.ConsumeDecay) return ResolveConsumeDecayFailureV1(s, c);
+            if (WoundTreatmentStation.IsCommand(c.Kind)) return ResolveWoundTreatmentFailureV1(s, c);
             var woundOuter = WoundTreatmentOuterConstraintV1(s, c);
-            if (woundOuter != null) return woundOuter.NativeCode;
+            if (woundOuter != null) return woundOuter;
             var searchActivityConflict = SearchActivityConflict(s, c);
             if (searchActivityConflict != null) return searchActivityConflict;
             var hideActivityConflict = HideActivityConflict(s, c);
             if (hideActivityConflict != null) return hideActivityConflict;
             if (c.Kind == CommandKind.CancelExplorationHide)
-                return s.ExplorationHide == null ? "OrdinaryHideUnavailable" : CancelExplorationHide(s, c);
-            if (s.ExplorationHide != null && !s.InventoryCombat && c.Kind == CommandKind.Hide) return BeginExplorationHide(s, c);
-            if (s.ExplorationSearch != null && c.Kind == CommandKind.CancelExplorationSearch) return CancelExplorationSearch(s, c);
-            if (s.ExplorationSearch != null && !s.InventoryCombat && c.Kind == CommandKind.Search) return BeginExplorationSearch(s, c);
-            if (retreatDefinition != null && RetreatValidation.IsCommand(c.Kind)) return ResolveRetreatInstruction(s, c);
-            string hostileRetreatAttack = RetreatHostileAttackFailure(s, c);
+                return s.ExplorationHide == null ? NativeResolutionFailureV1.AtOrigin("OrdinaryHideUnavailable","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",918) : CancelExplorationHideFailureV1(s, c);
+            if (s.ExplorationHide != null && !s.InventoryCombat && c.Kind == CommandKind.Hide) return BeginExplorationHideFailureV1(s, c);
+            if (s.ExplorationSearch != null && c.Kind == CommandKind.CancelExplorationSearch) return CancelExplorationSearchFailureV1(s, c);
+            if (s.ExplorationSearch != null && !s.InventoryCombat && c.Kind == CommandKind.Search) return BeginExplorationSearchFailureV1(s, c);
+            if (retreatDefinition != null && RetreatValidation.IsCommand(c.Kind)) return ResolveRetreatInstructionFailureV1(s, c);
+            NativeResolutionFailureV1 hostileRetreatAttack = RetreatHostileAttackFailureFailureV1(s, c);
             if (hostileRetreatAttack != null) return hostileRetreatAttack;
-            if(c.Kind==CommandKind.RecordHarvestPreservationExposure)return ResolveHarvestPreservationExposure(s,c);
+            if(c.Kind==CommandKind.RecordHarvestPreservationExposure)return ResolveHarvestPreservationExposureFailureV1(s,c);
             if(c.Kind==CommandKind.EnterInventoryCombat||c.Kind==CommandKind.BeginFixedEncounter) {
-                string harvestTransitionFailure=HarvestPreservationTacticalTransitionFailure(s);
+                NativeResolutionFailureV1 harvestTransitionFailure=HarvestPreservationTacticalTransitionFailureFailureV1(s);
                 if(harvestTransitionFailure!=null)return harvestTransitionFailure;
             }
-            if (IsExpeditionCampUseCommand(c.Kind)) return ResolveExpeditionCampUse(s, c);
-            string pendingRecoveryFailure = PendingRecoveryChoiceFailure(s, c);
+            if (IsExpeditionCampUseCommand(c.Kind)) return ResolveExpeditionCampUseFailureV1(s, c);
+            NativeResolutionFailureV1 pendingRecoveryFailure = PendingRecoveryChoiceFailureFailureV1(s, c);
             if (pendingRecoveryFailure != null) return pendingRecoveryFailure;
-            if (IsStrainRecoveryCommand(c.Kind)) return ResolveStrainRecoveryChoice(s, c);
-            if (IsRestDebtCommand(c.Kind)) return ResolveRestDebtCommand(s, c);
-            if (IsMoraleRestCommand(c.Kind)) return ResolveMoraleRestCommand(s, c);
-            if (IsHavenCareCommand(c.Kind)) return ResolveHavenCareCommand(s, c);
+            if (IsStrainRecoveryCommand(c.Kind)) return ResolveStrainRecoveryChoiceFailureV1(s, c);
+            if (IsRestDebtCommand(c.Kind)) return ResolveRestDebtCommandFailureV1(s, c);
+            if (IsMoraleRestCommand(c.Kind)) return ResolveMoraleRestCommandFailureV1(s, c);
+            if (IsHavenCareCommand(c.Kind)) return ResolveHavenCareCommandFailureV1(s, c);
             if (HasActiveHavenCare(s) && (c.Kind == CommandKind.EnterInventoryCombat
                 || c.Kind == CommandKind.BeginFixedEncounter))
                 return "HavenCareCombatTransitionUnsupported";
-            string havenCareActorFailure=HavenCareActorCommandFailure(s,c);
+            NativeResolutionFailureV1 havenCareActorFailure=HavenCareActorCommandFailureFailureV1(s,c);
             if(havenCareActorFailure!=null)return havenCareActorFailure;
-            string moraleRestingActorFailure = MoraleRestingActorCommandFailure(s, c);
+            NativeResolutionFailureV1 moraleRestingActorFailure = MoraleRestingActorCommandFailureFailureV1(s, c);
             if (moraleRestingActorFailure != null) return moraleRestingActorFailure;
-            string restingActorFailure = RestingActorCommandFailure(s, c);
+            NativeResolutionFailureV1 restingActorFailure = RestingActorCommandFailureFailureV1(s, c);
             if (restingActorFailure != null) return restingActorFailure;
-            if(IsHavenAppraisalCommand(c.Kind))return ResolveHavenAppraisal(s,c);
-            if(c.Kind==CommandKind.CloseExpeditionEpisode)return ResolveExpeditionClose(s,c);
-            if (ReinforcementValidation.IsInstruction(c.Kind)) return ResolveReinforcementInstruction(s, c);
-            if (c.Kind == CommandKind.StabilizeCompanion) return ResolveCompanionStabilization(s, c);
-            if (IsReinforcementControl(s, c)) return ResolveReinforcementControl(s, c);
-            if(IsCharterAttemptCommand(c.Kind))return ResolveCharterAttempt(s,c);
-            if(IsNextCharterAgreementCommand(c.Kind))return ResolveNextCharterAgreement(s,c);
-            if(IsNextCharterPlanCommand(c.Kind))return ResolveNextCharterPlan(s,c,passage);
-            if(IsExpeditionBillCommand(c.Kind))return ResolveExpeditionBill(s,c);
-            if(IsHavenSaleCommand(c.Kind))return ResolveHavenSale(s,c);
-            if(c.Kind==CommandKind.PurchaseHavenMeal)return ResolveHavenMealPurchase(s,c,out _);
-            string mealServingFailure=HavenMealServingCommandFailure(s,c);
+            if(IsHavenAppraisalCommand(c.Kind))return ResolveHavenAppraisalFailureV1(s,c);
+            if(c.Kind==CommandKind.CloseExpeditionEpisode)return ResolveExpeditionCloseFailureV1(s,c);
+            if (ReinforcementValidation.IsInstruction(c.Kind)) return ResolveReinforcementInstructionFailureV1(s, c);
+            if (c.Kind == CommandKind.StabilizeCompanion) return ResolveCompanionStabilizationFailureV1(s, c);
+            if (IsReinforcementControl(s, c)) return ResolveReinforcementControlFailureV1(s, c);
+            if(IsCharterAttemptCommand(c.Kind))return ResolveCharterAttemptFailureV1(s,c);
+            if(IsNextCharterAgreementCommand(c.Kind))return ResolveNextCharterAgreementFailureV1(s,c);
+            if(IsNextCharterPlanCommand(c.Kind))return ResolveNextCharterPlanFailureV1(s,c,passage);
+            if(IsExpeditionBillCommand(c.Kind))return ResolveExpeditionBillFailureV1(s,c);
+            if(IsHavenSaleCommand(c.Kind))return ResolveHavenSaleFailureV1(s,c);
+            if(c.Kind==CommandKind.PurchaseHavenMeal)return ResolveHavenMealPurchaseFailureV1(s,c,out _);
+            NativeResolutionFailureV1 mealServingFailure=HavenMealServingCommandFailureFailureV1(s,c);
             if(mealServingFailure!=null)return mealServingFailure;
             var tenderFailure=WholeTenderPortionConstraintV1(s,c);
-            if(tenderFailure!=null)return tenderFailure.NativeCode;
-            if (IsTemporaryCampConstructionCommand(c.Kind)) return ResolveTemporaryCampConstruction(s,c);
+            if(tenderFailure!=null)return tenderFailure;
+            if (IsTemporaryCampConstructionCommand(c.Kind)) return ResolveTemporaryCampConstructionFailureV1(s,c);
             if(c.Kind==CommandKind.EnterInventoryCombat&&HasActiveMoraleRest(s))
                 return "MoraleRestInterruptionAuthorityUnsupported";
-            if (RouteMappingResultCommand(c.Kind)) return ResolveRouteMappingResultCommand(s, c);
-            if (RouteMappingWorkCommand(c.Kind)) return ResolveRouteMappingWork(s, c);
-            if (RouteReconnaissanceCommand(c.Kind)) return ResolveRouteReconnaissance(s, c);
-            if (RouteTravelCommand(c.Kind)) return ResolveRouteTravelCommand(s, c);
+            if (RouteMappingResultCommand(c.Kind)) return ResolveRouteMappingResultCommandFailureV1(s, c);
+            if (RouteMappingWorkCommand(c.Kind)) return ResolveRouteMappingWorkFailureV1(s, c);
+            if (RouteReconnaissanceCommand(c.Kind)) return ResolveRouteReconnaissanceFailureV1(s, c);
+            if (RouteTravelCommand(c.Kind)) return ResolveRouteTravelCommandFailureV1(s, c);
             var routeTravelOuter = RouteTravelOuterConstraintV1(s, c);
-            if (routeTravelOuter != null) return routeTravelOuter.NativeCode;
-            if (c.Kind == CommandKind.Hide || c.Kind == CommandKind.Search) return ResolveObservationAction(s, c);
+            if (routeTravelOuter != null) return routeTravelOuter;
+            if (c.Kind == CommandKind.Hide || c.Kind == CommandKind.Search) return ResolveObservationActionFailureV1(s, c);
             if(c.Kind==CommandKind.HandoverFishingTrapResponsibility)
-                return ResolveFishingTrapResponsibilityHandover(s,c);
+                return ResolveFishingTrapResponsibilityHandoverFailureV1(s,c);
             if (s.BloodSpecimen != null && (c.Kind == CommandKind.HandleInventory || c.Kind == CommandKind.PortionInventory)) {
-                string bloodHandling = BloodSpecimenHandlingFailure(s,c);
+                NativeResolutionFailureV1 bloodHandling = BloodSpecimenHandlingFailureFailureV1(s,c);
                 if (bloodHandling != null) return bloodHandling;
             }
             var activityWorkFailure = OffCalendarWorkConstraintV1(s,c);
-            if(activityWorkFailure!=null)return activityWorkFailure.NativeCode;
+            if(activityWorkFailure!=null)return activityWorkFailure;
             if((c.Kind==CommandKind.RespondOverwatch||c.Kind==CommandKind.ResolveOverwatchRider)&&(connectedCombat==null||!s.InventoryCombat))
-                return "OverwatchRequiresTacticalCombat";
-            if(c.Kind==CommandKind.AwardCharacterMilestone||c.Kind==CommandKind.AdvanceCharacterLevel)return ResolveCharacterAdvancement(s,c);
-            if(PeriodicEventCommand(c.Kind))return ResolvePeriodicEvent(s,c);
-            var medicineOuter=PeriodicMedicineOuterConstraintV1(s,c);if(medicineOuter!=null)return medicineOuter.NativeCode;
+                return NativeResolutionFailureV1.AtOrigin("OverwatchRequiresTacticalCombat","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",993);
+            if(c.Kind==CommandKind.AwardCharacterMilestone||c.Kind==CommandKind.AdvanceCharacterLevel)return ResolveCharacterAdvancementFailureV1(s,c);
+            if(PeriodicEventCommand(c.Kind))return ResolvePeriodicEventFailureV1(s,c);
+            var medicineOuter=PeriodicMedicineOuterConstraintV1(s,c);if(medicineOuter!=null)return medicineOuter;
             if(contentManifest!=null) {
-                string contentError=contentManifest.ValidateCommand(s,c);
+                NativeResolutionFailureV1 contentError=contentManifest.CommandConstraintV1(s,c);
                 if(contentError!=null)return contentError;
             }
-            string recipeWatchFailure=Recipe347WorkWatchCommandFailure(s,c);if(recipeWatchFailure!=null)return recipeWatchFailure;
+            NativeResolutionFailureV1 recipeWatchFailure=Recipe347WorkWatchCommandFailureFailureV1(s,c);if(recipeWatchFailure!=null)return recipeWatchFailure;
             if(ManufacturingChoicePending(s)&&c.Kind!=CommandKind.ResolveManufacturingQuality
-                &&c.Kind!=CommandKind.ResolveRecipe347Quality)return "ManufacturingChoicePending";
+                &&c.Kind!=CommandKind.ResolveRecipe347Quality)return NativeResolutionFailureV1.AtOrigin("ManufacturingChoicePending","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",1003);
             if(c.Kind==CommandKind.AssignExpeditionWork||c.Kind==CommandKind.CancelExpeditionWork||c.Kind==CommandKind.StartExpeditionWork)
-                return ResolveExpeditionAssignment(s,c);
-            if(c.Kind==CommandKind.TearExposedSeal)return ResolveFerrySeal(s,c,assessTactical);
-            if(CacheExcavationCommand(c))return ResolveCacheExcavationControl(s,c);
+                return ResolveExpeditionAssignmentFailureV1(s,c);
+            if(c.Kind==CommandKind.TearExposedSeal)return ResolveFerrySealFailureV1(s,c,assessTactical);
+            if(CacheExcavationCommand(c))return ResolveCacheExcavationControlFailureV1(s,c);
             if(PortableCommand(c.Kind)) {
-                string preservationHandlingError=HarvestPreservationTreatmentPortableHandlingFailure(s,c);
+                NativeResolutionFailureV1 preservationHandlingError=HarvestPreservationTreatmentPortableHandlingFailureFailureV1(s,c);
                 if(preservationHandlingError!=null)return preservationHandlingError;
                 var protectedOpening=(harvestPreservationExposureEnabled||connectedBloodSpecimen)&&c.Kind==CommandKind.OpenPortableContainer
                     ?HarvestPreservationExposureFixture.ActiveTreatment(s,c.Target):null;
-                string portableError=ResolvePortableEquipment(s,c);
+                NativeResolutionFailureV1 portableError=ResolvePortableEquipmentFailureV1(s,c);
                 if(portableError!=null)return portableError;
                 if(protectedOpening!=null)AppendControlledHarvestOpening(s,c,protectedOpening);
                 return null;
             }
-            if(IsHuntingTrapCommand(s,c))return ResolveHuntingTrapCommand(s,c);
-            if(IsOrdinaryReceptacleCommand(s,c))return ResolveOrdinaryReceptacle(s,c);
-            if(IsProspectingCommand(c))return ResolveProspecting(s,c);
-            if(IsMiningAssayCommand(c))return ResolveMiningAssay(s,c);
-            if(IsMineralPreparationCommand(c))return ResolveMineralPreparation(s,c);
-            if(IsMiningCommand(c))return ResolveMining(s,c);
-            if(Recipe347Command(c.Kind))return ResolveRecipe347(s,c);
+            if(IsHuntingTrapCommand(s,c))return ResolveHuntingTrapCommandFailureV1(s,c);
+            if(IsOrdinaryReceptacleCommand(s,c))return ResolveOrdinaryReceptacleFailureV1(s,c);
+            if(IsProspectingCommand(c))return ResolveProspectingFailureV1(s,c);
+            if(IsMiningAssayCommand(c))return ResolveMiningAssayFailureV1(s,c);
+            if(IsMineralPreparationCommand(c))return ResolveMineralPreparationFailureV1(s,c);
+            if(IsMiningCommand(c))return ResolveMiningFailureV1(s,c);
+            if(Recipe347Command(c.Kind))return ResolveRecipe347FailureV1(s,c);
             if(HarvestPreservationTreatmentCommand(c.Kind))
-                return s.BloodSpecimen!=null&&assessFormula?AssessHarvestPreservationTreatment(s,c,out _,out _):ResolveHarvestPreservationTreatment(s,c);
-            if(HarvestRequirementWorkCommand(c.Kind))return ResolveHarvestRequirementWork(s,c);
-            if(IsHarvestCommand(c))return ResolveHarvest(s,c);
-            if(ManufacturingCommand(c.Kind))return connectedRecipe4Batch ? ResolveManufacturing(s,c,assessFormula)
-                : connectedFormulaResearch ? AssessConnectedManufacturing(s,c) : ResolveManufacturing(s,c);
-            if(IsFishingTrapCommand(c))return ResolveFishingTrap(s,c);
-            if(IsSupplyCacheCommand(c))return ResolveSupplyCache(s,c);
-            if(RepairCommand(c.Kind))return ResolveRepair(s,c);
+                return s.BloodSpecimen!=null&&assessFormula?AssessHarvestPreservationTreatmentFailureV1(s,c,out _,out _):ResolveHarvestPreservationTreatmentFailureV1(s,c);
+            if(HarvestRequirementWorkCommand(c.Kind))return ResolveHarvestRequirementWorkFailureV1(s,c);
+            if(IsHarvestCommand(c))return ResolveHarvestFailureV1(s,c);
+            if(ManufacturingCommand(c.Kind))return connectedRecipe4Batch ? ResolveManufacturingFailureV1(s,c,assessFormula)
+                : connectedFormulaResearch ? AssessConnectedManufacturingFailureV1(s,c) : ResolveManufacturingFailureV1(s,c);
+            if(IsFishingTrapCommand(c))return ResolveFishingTrapFailureV1(s,c);
+            if(IsSupplyCacheCommand(c))return ResolveSupplyCacheFailureV1(s,c);
+            if(RepairCommand(c.Kind))return ResolveRepairFailureV1(s,c);
             if(CraftingCommand(c.Kind))return connectedFormulaResearch && !IsConnectedRecipe4InjuryDispatch(s,c)
-                ? "ConnectedCraftingNotSelected" : ResolveCraftingConsequence(s,c);
-            if(FormulaCommand(c.Kind))return connectedCombat!=null&&PendingCalendarChoice(s)?"TacticalChoicePending":ResolveFormulaWork(s,c,assessFormula);
+                ? NativeResolutionFailureV1.AtOrigin("ConnectedCraftingNotSelected","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",1035) : ResolveCraftingConsequenceFailureV1(s,c);
+            if(FormulaCommand(c.Kind))return connectedCombat!=null&&PendingCalendarChoice(s)?NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",1036):ResolveFormulaWorkFailureV1(s,c,assessFormula);
             if(connectedCombat!=null) {
                 if(c.Kind==CommandKind.BeginFixedEncounter) {
                     if(HasActiveMoraleRest(s))return "MoraleRestInterruptionAuthorityUnsupported";
                     if(HasActiveHavenCare(s))InterruptActiveHavenCare(s,c.Id,s.Revision+1,s.Revision+1);
-                    return EnterCalendarCombat(s,c);
+                    return EnterCalendarCombatFailureV1(s,c);
                 }
                 if(s.InventoryCombat) {
-                    if (assessTactical) return ResolveCalendarCombat(s, c, assessTactical: true);
+                    if (assessTactical) return ResolveCalendarCombatFailureV1(s, c, assessTactical: true);
                     string[] meleeBefore=s.MeleeAttacks.Select(x=>x.Id).ToArray();
                     string[] rangedBefore=s.RangedAttacks.Select(x=>x.Id).ToArray();
-                    string combatError=ResolveCalendarCombat(s,c);
+                    NativeResolutionFailureV1 combatError=ResolveCalendarCombatFailureV1(s,c);
                     if(combatError==null)RecordPressureCombatSources(s,meleeBefore,rangedBefore);
                     return combatError;
                 }
             }
-            if(c.Kind==CommandKind.TacticalAssessment)return RangedOutsideEncounterConstraintV1(c).NativeCode;
+            if(c.Kind==CommandKind.TacticalAssessment)return RangedOutsideEncounterConstraintV1(c);
             if(c.Kind==CommandKind.OfferCommandStep||c.Kind==CommandKind.RespondCommandStep
                 ||c.Kind==CommandKind.ActivateDefensiveFormation||c.Kind==CommandKind.RespondDefensiveFormation)
-                return FormationOutsideEncounterConstraintV1(c).NativeCode;
-            if(c.Kind==CommandKind.SuppressionFire)return RangedOutsideEncounterConstraintV1(c).NativeCode;
+                return FormationOutsideEncounterConstraintV1(c);
+            if(c.Kind==CommandKind.SuppressionFire)return RangedOutsideEncounterConstraintV1(c);
             if(c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
                 ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)
-                return RangedOutsideEncounterConstraintV1(c).NativeCode;
-            if (c.Combat != null) return SharedUnimplementedConstraintV1(c).NativeCode;
+                return RangedOutsideEncounterConstraintV1(c);
+            if (c.Combat != null) return SharedUnimplementedConstraintV1(c);
             if (c.Kind == CommandKind.AdvanceClock) {
-                string clockPayloadFailure = WorldAdvancePayloadFailure(c); if (clockPayloadFailure != null) return clockPayloadFailure;
-                return AdvanceTo(s, CampGreens.Add(s.RuleClock, new RuleTime(c.X, c.Y)),initiating:c);
+                NativeResolutionFailureV1 clockPayloadFailure = WorldAdvancePayloadFailureFailureV1(c); if (clockPayloadFailure != null) return clockPayloadFailure;
+                return AdvanceToFailureV1(s, CampGreens.Add(s.RuleClock, new RuleTime(c.X, c.Y)),initiating:c);
             }
             if (c.Kind == CommandKind.BeginWorldStep) {
-                string assessment = AssessWorldStep(s, c, out var facts); if (assessment != null) return assessment;
+                NativeResolutionFailureV1 assessment = AssessWorldStepFailureV1(s, c, out var facts); if (assessment != null) return assessment;
                 bool scheduled=facts.Scheduled;
                 bool offCalendarActivity=facts.OffCalendar&&IsOffCalendarActivity(s,c.Actor);
                 // No implicit combat is fabricated. Entering/leaving a hostile engagement requires
                 // the upcoming tactical continuation host before the departure can be admitted.
                 if (facts.StartsEncounter) {
                     var transitionFailure=WorldStepEncounterConstraintV1(s);
-                    if(transitionFailure!=null)return transitionFailure.NativeCode;
-                    return EnterCalendarCombat(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.BeginFixedEncounter));
+                    if(transitionFailure!=null)return transitionFailure;
+                    return EnterCalendarCombatFailureV1(s,new Command(c.Id,c.Actor,c.ExpectedRevision,CommandKind.BeginFixedEncounter));
                 }
                 if (c.Target == "run") {
-                    if(scheduled) { string error = PayRun(s, c.Actor); if (error != null) return error; }
-                    else { string error=PayActivityDash(s,c.Actor,c.Id,s.Revision+1);if(error!=null)return error; }
+                    if(scheduled) { NativeResolutionFailureV1 error = PayRunFailureV1(s, c.Actor); if (error != null) return error; }
+                    else { NativeResolutionFailureV1 error=PayActivityDashFailureV1(s,c.Actor,c.Id,s.Revision+1);if(error!=null)return error; }
                 }
                 var actor = s.Actors.Single(x => x.Id == c.Actor);
                 if (facts.DetachesRoute)
                 {
                     var routeSpatial = s.RouteTravelSpatial.SingleOrDefault(x => x.TravelerId == c.Actor);
-                    if (routeSpatial == null || routeSpatial.Detached) return "RoutePositionAuthorityMismatch";
+                    if (routeSpatial == null || routeSpatial.Detached) return NativeResolutionFailureV1.AtOrigin("RoutePositionAuthorityMismatch","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",1086);
                     SetRouteSpatial(s, routeSpatial.With(routeSpatial.X, routeSpatial.Y, true));
                 }
                 var edge = AddOrdinaryWorldTraversal(s, c, facts, c.Target == "run");
@@ -1079,15 +1103,15 @@ namespace Decennium.Foundation.Laboratory
                 SyncExpeditionAssignments(s,c.Actor); return null;
             }
             if (c.Kind == CommandKind.SuspendWorldStep || c.Kind == CommandKind.ResumeWorldStep) {
-                string assessment=AssessTraversalControl(s,c,out var edge);if(assessment!=null)return assessment;
+                NativeResolutionFailureV1 assessment=AssessTraversalControlFailureV1(s,c,out var edge);if(assessment!=null)return assessment;
                 if (c.Kind == CommandKind.SuspendWorldStep) {
                     SetEdge(s, edge.With(edge.DistanceFeet, WorldTraversalStatus.Suspended)); return null;
                 }
                 bool offCalendarActivity=IsOffCalendarActivity(s,c.Actor);
                 bool waitingForFreshActivityDash=offCalendarActivity&&edge.Running&&edge.Status==WorldTraversalStatus.WaitingForRefresh;
                 if(edge.Running) {
-                    if(WorldTiming.ForActor(s,c.Actor)!=null) { string error = PayRun(s, c.Actor); if (error != null) return error; }
-                    else { string error=PayActivityDash(s,c.Actor,c.Id,s.Revision+1);if(error!=null)return error; }
+                    if(WorldTiming.ForActor(s,c.Actor)!=null) { NativeResolutionFailureV1 error = PayRunFailureV1(s, c.Actor); if (error != null) return error; }
+                    else { NativeResolutionFailureV1 error=PayActivityDashFailureV1(s,c.Actor,c.Id,s.Revision+1);if(error!=null)return error; }
                 }
                 SetEdge(s, edge.With(edge.DistanceFeet, WorldTraversalStatus.Moving));
                 ResumeCharterTraversal(s,c,edge); ReconcileTraversal(s); return null;
@@ -1095,35 +1119,35 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.DispatchConditionEvent) {
                 if(harvestPreservationTreatmentEnabled&&s.HarvestPreservationTreatmentAttempts.Any(x=>
                     x.Status==HarvestPreservationTreatmentStatus.Working&&x.WorkerId==c.Actor))
-                    return "HarvestTreatmentInterruptionUnsupported";
+                    return NativeResolutionFailureV1.AtOrigin("HarvestTreatmentInterruptionUnsupported","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",1111);
                 var fact = conditions.Events.SingleOrDefault(x => x.Operation.Id == c.Target && x.Target == c.Actor);
                 if (s.WorldTraversals.Any(x => x.ActorId == c.Actor && x.DistanceFeet != default)
-                    && (fact?.Operation.Application?.Kind == "Unconscious" || fact?.Operation.Application?.Kind == "Prone")) return "OffGridPhysicalConsequenceUnsupported";
-                string error = bodies.Resolve(s, c); if (error != null) return error;
+                    && (fact?.Operation.Application?.Kind == "Unconscious" || fact?.Operation.Application?.Kind == "Prone")) return NativeResolutionFailureV1.AtOrigin("OffGridPhysicalConsequenceUnsupported","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",1114);
+                NativeResolutionFailureV1 error = bodies.ResolveFailureV1(s, c); if (error != null) return error;
                 PauseIncompatibleWork(s); ReconcileRouteTravel(s); ReconcileTraversal(s); return null;
             }
-            if (c.Kind == CommandKind.Move || c.Kind == CommandKind.Interact) return "UseWorldTraversal";
+            if (c.Kind == CommandKind.Move || c.Kind == CommandKind.Interact) return NativeResolutionFailureV1.AtOrigin("UseWorldTraversal","engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",1118);
             bool management = c.Kind == CommandKind.PlantCrop || c.Kind == CommandKind.TendCrop || c.Kind == CommandKind.HarvestCrop || c.Kind == CommandKind.PauseCrop || c.Kind == CommandKind.SetCropConditions
                 || c.Kind == CommandKind.PortionInventory || c.Kind == CommandKind.HandleInventory || c.Kind == CommandKind.StartIntake || c.Kind == CommandKind.InterruptIntake
                 || c.Kind == CommandKind.StartWaterFill || c.Kind == CommandKind.PauseWaterFill || c.Kind == CommandKind.ResumeWaterFill || c.Kind == CommandKind.CancelWaterFill || c.Kind == CommandKind.HandleVessel;
-            if (!management) return SharedUnimplementedConstraintV1(c).NativeCode;
+            if (!management) return SharedUnimplementedConstraintV1(c);
             var managementFailure=OrdinaryManagementConstraintV1(s,c);
-            if(managementFailure!=null)return managementFailure.NativeCode;
+            if(managementFailure!=null)return managementFailure;
             // Handling has its own one-second synchronous cost. Its existing stationary procedure
             // cannot observe an intervening capability change or another body's exact partial
             // position. Keep those combinations explicitly gated until that procedure is resumable.
             var timingFailure=SynchronousHandlingConstraintV1(s,c);
-            if(timingFailure!=null)return timingFailure.NativeCode;
-            if (assessFilling) return inventory.AssessWaterFill(s, c, out _);
+            if(timingFailure!=null)return timingFailure;
+            if (assessFilling) return inventory.AssessWaterFillFailureV1(s, c, out _);
             var openingForPortion=c.Kind==CommandKind.PortionInventory
                 ?HarvestPreservationExposureFixture.ActiveOpeningForPortion(s,c.Actor,c.Target):null;
             var existingLotIds=openingForPortion==null?null:new System.Collections.Generic.HashSet<string>(
                 s.InventoryLots.Select(x=>x.LotId),StringComparer.Ordinal);
             var before = s.RuleClock;
-            string failure = c.Kind==CommandKind.HandleVessel&&(strainRecoveryProfile!=null||s.ConnectedClericCasting)
-                ?VesselHandling.Resolve(s,c,actor=>AvailableHands(s,actor),id=>s.PortableEquipment.Length==0
+            NativeResolutionFailureV1 failure = c.Kind==CommandKind.HandleVessel&&(strainRecoveryProfile!=null||s.ConnectedClericCasting)
+                ?VesselHandling.ResolveFailureV1(s,c,actor=>AvailableHands(s,actor),id=>s.PortableEquipment.Length==0
                     &&TestOnlyFillingPolicy.IsBaseFixtureVessel(id)||s.ConnectedClericCasting&&id==TestOnlyFillingPolicy.FlaskId)
-                :inventory.Resolve(s, c);
+                :inventory.ResolveFailureV1(s, c);
             if (failure != null) return failure;
             if(openingForPortion!=null) {
                 var child=s.InventoryLots.Single(x=>!existingLotIds.Contains(x.LotId));
@@ -1158,10 +1182,10 @@ namespace Decennium.Foundation.Laboratory
                 CommitActivityLabor(s, c.Actor, WorldActivityValidation.ActiveLaborReference(s, c.Actor, before, s.RuleClock));
                 RefreshIntervals(s); RefreshLaterEpoch(s, c); RefreshReinforcementEpoch(s, c); RefreshPostRecoveryEpoch(s, c); RefreshFerryEpoch(s, c); PauseIncompatibleWork(s);
                 if(connectedCombat!=null)ObserveCalendar(s);
-                string provisioningError=SettleDueProvisioning(s);if(provisioningError!=null)return provisioningError;
-                string restDebtError=s.ConnectedClericLongRest?null:ProcessRestDebtBoundary(s);if(restDebtError!=null)return restDebtError;
+                NativeResolutionFailureV1 provisioningError=SettleDueProvisioningFailureV1(s);if(provisioningError!=null)return provisioningError.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
+                NativeResolutionFailureV1 restDebtError=s.ConnectedClericLongRest?null:ProcessRestDebtBoundaryFailureV1(s);if(restDebtError!=null)return restDebtError.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 ClampExpeditionStrainLife(s);
-                string recoveryOfferError=s.ConnectedClericLongRest?ProcessClericLongRestBoundary(s,c):OpenStrainRecoveryOffers(s,c);if(recoveryOfferError!=null)return recoveryOfferError;
+                NativeResolutionFailureV1 recoveryOfferError=s.ConnectedClericLongRest?ProcessClericLongRestBoundaryFailureV1(s,c):OpenStrainRecoveryOffersFailureV1(s,c);if(recoveryOfferError!=null)return recoveryOfferError.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             }
             return null;
         }

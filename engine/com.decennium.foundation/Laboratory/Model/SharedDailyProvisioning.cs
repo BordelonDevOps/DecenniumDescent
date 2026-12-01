@@ -444,21 +444,24 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string SettleDueProvisioning(Snapshot s)
+        => SettleDueProvisioningFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 SettleDueProvisioningFailureV1(Snapshot s)
         {
             if (dailyProvisioning == null) return null;
             if (s.DailyProvisioningSettlements.Length % dailyProvisioning.Roster.Count != 0)
-                return "PartialDailyProvisioningDay";
+                return NativeResolutionFailureV1.AtOrigin("PartialDailyProvisioningDay","engine/com.decennium.foundation/Laboratory/Model/SharedDailyProvisioning.cs",450);
             long day = s.DailyProvisioningSettlements.Length / dailyProvisioning.Roster.Count;
             RuleTime end = ProvisioningBoundary(checked(day + 1));
             while (end <= s.RuleClock)
             {
                 if (s.DailyProvisioningSettlements.Length + dailyProvisioning.Roster.Count > ExpeditionProvisioningValidation.MaxSettlements)
-                    return "DailyProvisioningHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("DailyProvisioningHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedDailyProvisioning.cs",456);
                 RuleTime start = ProvisioningBoundary(day);
                 foreach (string actor in dailyProvisioning.Roster)
                 {
                     string id = ProvisioningSettlementId(day, actor);
-                    if (s.DailyProvisioningSettlements.Any(x => x.Id == id)) return "DailyProvisioningSettlementAlreadyExists";
+                    if (s.DailyProvisioningSettlements.Any(x => x.Id == id)) return NativeResolutionFailureV1.AtOrigin("DailyProvisioningSettlementAlreadyExists","engine/com.decennium.foundation/Laboratory/Model/SharedDailyProvisioning.cs",461);
                     var contributions = DailyConsumption(s, id, actor, start, end, s.DailyProvisioningConsumption).ToArray();
                     RuleQuantity food = RuleQuantity.Sum(contributions.Where(x => x.Nutrition == NutritionKind.FoodPounds).Select(x => x.Amount));
                     RuleQuantity water = RuleQuantity.Sum(contributions.Where(x => x.Nutrition == NutritionKind.WaterPints).Select(x => x.Amount));
@@ -467,7 +470,7 @@ namespace Decennium.Foundation.Laboratory
                     if (food < dailyProvisioning.FoodRequired || water < dailyProvisioning.WaterRequired)
                     {
                         if (s.ExpeditionStrainGains.Length >= ExpeditionProvisioningValidation.MaxStrainGains)
-                            return "ExpeditionStrainHistoryCapacityReached";
+                            return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedDailyProvisioning.cs",470);
                         gainId = id + ".gain";
                         int level = ExpeditionStrainRules.Project(s, actor, end, s.Revision + 1).Level;
                         int added = Math.Min(1, 6 - level);
@@ -494,7 +497,7 @@ namespace Decennium.Foundation.Laboratory
                         living, gainId, s.Revision + 1);
                     s.DailyProvisioningSettlements = s.DailyProvisioningSettlements.Concat(new[] { settlement }).ToArray();
                     s.DailyProvisioningConsumption = s.DailyProvisioningConsumption.Concat(contributions).ToArray();
-                    string gateError = RecordProvisioningGateUpdates(s, settlement);
+                    NativeResolutionFailureV1 gateError = RecordProvisioningGateUpdatesFailureV1(s, settlement);
                     if (gateError != null) return gateError;
                     ExpeditionStrainRules.ClampLife(s, actor, end, s.Revision + 1);
                 }

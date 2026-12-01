@@ -279,43 +279,46 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessProspectingCommand(Snapshot s, Command c, out ProspectingAssessment facts)
+        => AssessProspectingCommandFailureV1(s,c,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessProspectingCommandFailureV1(Snapshot s, Command c, out ProspectingAssessment facts)
         {
             facts = null;
-            if (prospectingFixture == null || s.SchemaVersion < Snapshot.ProspectingSchema) return "ProspectingNotSelected";
+            if (prospectingFixture == null || s.SchemaVersion < Snapshot.ProspectingSchema) return NativeResolutionFailureV1.AtOrigin("ProspectingNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",284);
             if (c.Inventory != null || c.Combat != null || c.Advancement != null || c.Ranged != null || c.HarvestSelection != null
                 || c.MiningSelection != null || c.OverwatchRider != OverwatchRider.None || c.SuppressionFire != null
                 || c.DefensiveFormation != null || c.ExpeditionAssignment != null || c.X != 0 || c.Y != 0)
-                return "InvalidProspectingCommand";
-            if (PendingCalendarChoice(s)) return "TacticalChoicePending";
+                return NativeResolutionFailureV1.AtOrigin("InvalidProspectingCommand","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",288);
+            if (PendingCalendarChoice(s)) return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",289);
             if (c.Kind == CommandKind.RecordProspectingExposure) {
                 var patch = s.ProspectingPatches.SingleOrDefault(x => x.Id == c.Target);
                 var profile = c.ProspectingExposure == null ? null : ProspectingProfile(c.ProspectingExposure.ExposureId);
-                if (patch == null) return "UnknownProspectingPatch";
-                if (profile == null || profile.PatchId != patch.Id) return "UnknownProspectingExposure";
+                if (patch == null) return NativeResolutionFailureV1.AtOrigin("UnknownProspectingPatch","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",293);
+                if (profile == null || profile.PatchId != patch.Id) return NativeResolutionFailureV1.AtOrigin("UnknownProspectingExposure","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",294);
                 var prior = s.ProspectingExposures.Single(x => x.Id == patch.CurrentExposureId);
-                if (s.ProspectingExposures.Any(x => x.Id == profile.Id)) return "ProspectingExposureAlreadyRecorded";
-                if (profile.HazardDeclarationId != "TEST_ONLY.prospecting.hazard.none") return "ProspectingHazardProfileUnsupported";
-                if (!ProspectingExposureDiffers(prior, profile)) return "ProspectingEvidenceUnchanged";
+                if (s.ProspectingExposures.Any(x => x.Id == profile.Id)) return NativeResolutionFailureV1.AtOrigin("ProspectingExposureAlreadyRecorded","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",296);
+                if (profile.HazardDeclarationId != "TEST_ONLY.prospecting.hazard.none") return NativeResolutionFailureV1.AtOrigin("ProspectingHazardProfileUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",297);
+                if (!ProspectingExposureDiffers(prior, profile)) return NativeResolutionFailureV1.AtOrigin("ProspectingEvidenceUnchanged","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",298);
                 facts = new ProspectingAssessment { Patch = patch, Exposure = prior, NextExposure = profile };
                 return null;
             }
-            if (c.ProspectingExposure != null) return "InvalidProspectingCommand";
+            if (c.ProspectingExposure != null) return NativeResolutionFailureV1.AtOrigin("InvalidProspectingCommand","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",302);
             if (c.Kind == CommandKind.StartProspecting) {
                 var patch = s.ProspectingPatches.SingleOrDefault(x => x.Id == c.Target);
-                if (patch == null) return "UnknownProspectingPatch";
+                if (patch == null) return NativeResolutionFailureV1.AtOrigin("UnknownProspectingPatch","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",305);
                 var exposure = s.ProspectingExposures.Single(x => x.Id == patch.CurrentExposureId);
-                if (!exposure.Exposed || !exposure.Accessible) return "ProspectingEvidenceUnavailable";
-                if (exposure.HazardDeclarationId != "TEST_ONLY.prospecting.hazard.none") return "ProspectingHazardProfileUnsupported";
-                if (s.ProspectingAttempts.Any(x => x.ExposureId == exposure.Id)) return "ProspectingOpportunityAlreadyAttempted";
+                if (!exposure.Exposed || !exposure.Accessible) return NativeResolutionFailureV1.AtOrigin("ProspectingEvidenceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",307);
+                if (exposure.HazardDeclarationId != "TEST_ONLY.prospecting.hazard.none") return NativeResolutionFailureV1.AtOrigin("ProspectingHazardProfileUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",308);
+                if (s.ProspectingAttempts.Any(x => x.ExposureId == exposure.Id)) return NativeResolutionFailureV1.AtOrigin("ProspectingOpportunityAlreadyAttempted","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",309);
                 if (s.ProspectingAttempts.Any(x => x.PatchId == patch.Id && (x.Status == ProspectingAttemptStatus.Working
                     || x.Status == ProspectingAttemptStatus.Paused || x.Status == ProspectingAttemptStatus.AwaitingCheck)))
-                    return "ProspectingPatchBusy";
+                    return NativeResolutionFailureV1.AtOrigin("ProspectingPatchBusy","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",312);
                 if (IsOffCalendarActivity(s, c.Actor) && StartsOrResumesActivityWork(c)) {
                     var activity = ActivityInterval(s, c.Actor);
                     if (activity.Action == WorldActionCommitment.Dash || activity.Action == WorldActionCommitment.ActiveLabor
-                        && !CanContinueActivityLabor(s, c.Actor)) return "OffCalendarActionAlreadySpent";
+                        && !CanContinueActivityLabor(s, c.Actor)) return NativeResolutionFailureV1.AtOrigin("OffCalendarActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",316);
                 }
-                if (!ProspectingAccess(s, c.Actor, patch, exposure)) return "ProspectingAccessUnavailable";
+                if (!ProspectingAccess(s, c.Actor, patch, exposure)) return NativeResolutionFailureV1.AtOrigin("ProspectingAccessUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",318);
                 var check = AbilityCheckRules.Derive(s, c.Actor, "mining-tools", CharacterAbility.Wisdom);
                 facts = new ProspectingAssessment { Patch = patch, Exposure = exposure,
                     WisdomModifier = check.AbilityModifier, ProficiencyRank = check.ProficiencyRank,
@@ -323,18 +326,18 @@ namespace Decennium.Foundation.Laboratory
                 return null;
             }
             var current = s.ProspectingAttempts.SingleOrDefault(x => x.Id == c.Target && x.ActorId == c.Actor);
-            if (current == null) return "UnknownProspectingAttempt";
+            if (current == null) return NativeResolutionFailureV1.AtOrigin("UnknownProspectingAttempt","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",326);
             var currentPatch = s.ProspectingPatches.Single(x => x.Id == current.PatchId);
             var currentExposure = s.ProspectingExposures.Single(x => x.Id == current.ExposureId);
             if (c.Kind == CommandKind.PauseProspecting) {
-                if (current.Status != ProspectingAttemptStatus.Working) return "ProspectingNotWorking";
+                if (current.Status != ProspectingAttemptStatus.Working) return NativeResolutionFailureV1.AtOrigin("ProspectingNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",330);
                 facts = new ProspectingAssessment { Current = current, Patch = currentPatch, Exposure = currentExposure };
                 return null;
             }
-            if (c.Kind != CommandKind.ResumeProspecting) return "InvalidProspectingCommand";
+            if (c.Kind != CommandKind.ResumeProspecting) return NativeResolutionFailureV1.AtOrigin("InvalidProspectingCommand","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",334);
             if (current.Status != ProspectingAttemptStatus.Paused && current.Status != ProspectingAttemptStatus.AwaitingCheck)
-                return "ProspectingNotPaused";
-            if (!ProspectingAccess(s, c.Actor, currentPatch, currentExposure, current.Id)) return "ProspectingAccessUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("ProspectingNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",336);
+            if (!ProspectingAccess(s, c.Actor, currentPatch, currentExposure, current.Id)) return NativeResolutionFailureV1.AtOrigin("ProspectingAccessUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedProspecting.cs",337);
             facts = new ProspectingAssessment { Current = current, Patch = currentPatch, Exposure = currentExposure };
             return null;
         }
@@ -415,8 +418,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveProspecting(Snapshot s, Command c)
+        => ResolveProspectingFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveProspectingFailureV1(Snapshot s, Command c)
         {
-            string error = AssessProspectingCommand(s, c, out var facts);
+            NativeResolutionFailureV1 error = AssessProspectingCommandFailureV1(s, c, out var facts);
             if (error != null) return error;
             if (c.Kind == CommandKind.RecordProspectingExposure) {
                 var prior = facts.Exposure;

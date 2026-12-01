@@ -215,6 +215,9 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string PressureRouteStartFailure(Snapshot s, TestOnlyExpeditionRoute route)
+        => PressureRouteStartFailureFailureV1(s,route)?.Code;
+
+        private NativeResolutionFailureV1 PressureRouteStartFailureFailureV1(Snapshot s, TestOnlyExpeditionRoute route)
         {
             if (expeditionPressureProfile == null) return null;
             var active = s.ExpeditionPressureExposures.SingleOrDefault(x => x.CohortId == expeditionPressureProfile.CohortId
@@ -222,19 +225,22 @@ namespace Decennium.Foundation.Laboratory
             if (active != null && active.RouteId == route.Id) return null;
             long watch = EventWatchIndex(s.RuleClock);
             if (s.ExpeditionPressureCheckpoints.Any(x => x.CohortId == expeditionPressureProfile.CohortId
-                && x.WatchIndex == watch)) return "ExpeditionPressureSameWatchRouteReentryUnsupported";
+                && x.WatchIndex == watch)) return NativeResolutionFailureV1.AtOrigin("ExpeditionPressureSameWatchRouteReentryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",225);
             return s.ExpeditionPressureExposures.Any(x => x.RouteId == route.Id
                 && x.CohortId == expeditionPressureProfile.CohortId && EventWatchIndex(x.StartedAt) == watch)
-                ? "ExpeditionPressureSameWatchRouteReentryUnsupported" : null;
+                ? NativeResolutionFailureV1.AtOrigin("ExpeditionPressureSameWatchRouteReentryUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",228) : null;
         }
 
         private static string PressureRouteAccessFailure(Snapshot s, TestOnlyExpeditionRoute route)
+        => PressureRouteAccessFailureFailureV1(s,route)?.Code;
+
+        private static NativeResolutionFailureV1 PressureRouteAccessFailureFailureV1(Snapshot s, TestOnlyExpeditionRoute route)
         {
             var latest = s.ExpeditionPressureCheckpoints.Where(x => x.AffectedRouteId == route.Id)
                 .OrderByDescending(x => x.AppliedRevision).FirstOrDefault();
-            if (latest?.Consequence == ExpeditionPressureConsequenceKind.RouteClosure) return "RouteClosedByPressure";
+            if (latest?.Consequence == ExpeditionPressureConsequenceKind.RouteClosure) return NativeResolutionFailureV1.AtOrigin("RouteClosedByPressure","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",235);
             if (latest?.Consequence == ExpeditionPressureConsequenceKind.TimedRouteObstruction
-                && latest.ConsequenceEndsAt > s.RuleClock) return "RouteObstructedByPressure";
+                && latest.ConsequenceEndsAt > s.RuleClock) return NativeResolutionFailureV1.AtOrigin("RouteObstructedByPressure","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",237);
             return null;
         }
 
@@ -383,6 +389,10 @@ namespace Decennium.Foundation.Laboratory
 
         private string ProcessExpeditionPressureBoundary(Snapshot s, RuleTime at, Command initiating,
             WorldTraversalRecord stagedArrival = null, bool completedRetreat = false)
+        => ProcessExpeditionPressureBoundaryFailureV1(s,at,initiating,stagedArrival,completedRetreat)?.Code;
+
+        private NativeResolutionFailureV1 ProcessExpeditionPressureBoundaryFailureV1(Snapshot s, RuleTime at, Command initiating,
+            WorldTraversalRecord stagedArrival = null, bool completedRetreat = false)
         {
             if (expeditionPressureProfile == null) return null;
             if (s.RuleClock != at) throw new InvalidOperationException("PressureBoundaryMustUseSharedClock.");
@@ -412,7 +422,7 @@ namespace Decennium.Foundation.Laboratory
                             : ExpeditionPressureSettlementReason.HavenArrival
                         : watchEnd ? ExpeditionPressureSettlementReason.WatchEnd
                             : ExpeditionPressureSettlementReason.HavenArrival;
-                    string error = ResolveExpeditionPressureCheckpoint(s, exposure, route, watch, at, reason, initiating);
+                    NativeResolutionFailureV1 error = ResolveExpeditionPressureCheckpointFailureV1(s, exposure, route, watch, at, reason, initiating);
                     if (error != null) return error;
                 }
                 if (s.SchemaVersion < Snapshot.ExpeditionPressureLifecycleSchema && safeArrival)
@@ -448,11 +458,15 @@ namespace Decennium.Foundation.Laboratory
 
         private string ResolveExpeditionPressureCheckpoint(Snapshot s, ExpeditionPressureExposureRecord exposure,
             TestOnlyExpeditionRoute route, long watch, RuleTime at, ExpeditionPressureSettlementReason reason, Command initiating)
+        => ResolveExpeditionPressureCheckpointFailureV1(s,exposure,route,watch,at,reason,initiating)?.Code;
+
+        private NativeResolutionFailureV1 ResolveExpeditionPressureCheckpointFailureV1(Snapshot s, ExpeditionPressureExposureRecord exposure,
+            TestOnlyExpeditionRoute route, long watch, RuleTime at, ExpeditionPressureSettlementReason reason, Command initiating)
         {
-            if (initiating == null || route == null) return "PressureCheckpointContextUnsupported";
+            if (initiating == null || route == null) return NativeResolutionFailureV1.AtOrigin("PressureCheckpointContextUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",452);
             var travel = LatestRouteTravel(s, route.Id, expeditionPressureProfile.MemberId);
-            if (travel == null) return "PressureRouteProgressMissing";
-            string campEvidenceError = RecordCampPressureEvidence(s, exposure, watch, at);
+            if (travel == null) return NativeResolutionFailureV1.AtOrigin("PressureRouteProgressMissing","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionPressure.cs",454);
+            NativeResolutionFailureV1 campEvidenceError = RecordCampPressureEvidenceFailureV1(s, exposure, watch, at);
             if (campEvidenceError != null) return campEvidenceError;
             int before = ExpeditionPressureRules.CurrentAt(s, exposure.CohortId, s.Revision + 1, at);
             var causes = s.ExpeditionPressureChanges.Where(x => x.CohortId == exposure.CohortId
@@ -529,7 +543,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessLegacyExpeditionPressureWorldStep(Snapshot s, string actorId, int toX, int toY)
-            => AssessLegacyExpeditionPressureWorldStepConstraintV1(s, actorId, toX, toY)?.NativeCode;
+            => AssessLegacyExpeditionPressureWorldStepFailureV1(s,actorId,toX,toY)?.Code;
+
+        private NativeResolutionFailureV1 AssessLegacyExpeditionPressureWorldStepFailureV1(Snapshot s, string actorId, int toX, int toY)
+            => AssessLegacyExpeditionPressureWorldStepConstraintV1(s, actorId, toX, toY);
 
         private NativeCommandConstraintV1 AssessLegacyExpeditionPressureWorldStepConstraintV1(Snapshot s, string actorId, int toX, int toY)
         {
@@ -563,7 +580,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessExpeditionPressureMovement(Snapshot s, string actorId, int fromX, int fromY,
             int toX, int toY, bool tactical)
-            => AssessExpeditionPressureMovementConstraintV1(s, actorId, fromX, fromY, toX, toY, tactical)?.NativeCode;
+            => AssessExpeditionPressureMovementFailureV1(s,actorId,fromX,fromY,toX,toY,tactical)?.Code;
+
+        private NativeResolutionFailureV1 AssessExpeditionPressureMovementFailureV1(Snapshot s, string actorId, int fromX, int fromY,
+            int toX, int toY, bool tactical)
+            => AssessExpeditionPressureMovementConstraintV1(s, actorId, fromX, fromY, toX, toY, tactical);
 
         private NativeCommandConstraintV1 AssessExpeditionPressureMovementConstraintV1(Snapshot s, string actorId, int fromX, int fromY,
             int toX, int toY, bool tactical)

@@ -33,19 +33,22 @@ namespace Decennium.Foundation.Laboratory
             return checked(first+offset);
         }
         private string ResolvePeriodicEvent(Snapshot s,Command c)
+        => ResolvePeriodicEventFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolvePeriodicEventFailureV1(Snapshot s,Command c)
         {
-            if(periodicRider==null||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return "PeriodicRiderNotImplemented";
-            if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null)return "InvalidPeriodicRiderPayload";
-            if(PendingCalendarChoice(s))return "TacticalChoicePending";
+            if(periodicRider==null||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return NativeResolutionFailureV1.AtOrigin("PeriodicRiderNotImplemented","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",37);
+            if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null)return NativeResolutionFailureV1.AtOrigin("InvalidPeriodicRiderPayload","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",38);
+            if(PendingCalendarChoice(s))return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",39);
             if(c.Kind==CommandKind.DispatchFixturePeriodicRider) {
-                if(c.X!=0||c.Y!=0)return "InvalidPeriodicRiderEvent";
+                if(c.X!=0||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidPeriodicRiderEvent","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",41);
                 var fact=periodicRider.Applications.SingleOrDefault(x=>x.EventId==c.Target&&x.OwnerId==c.Actor);
-                if(fact==null)return "UnknownPeriodicRiderEvent";
-                if(!s.InventoryCombat||s.Encounter==null)return "PeriodicRiderRequiresTacticalEvent";
-                if(fact.At!=s.RuleClock)return "WrongPeriodicRiderEventTime";
-                if(s.PeriodicRiderEvents.Any(x=>x.EventId==fact.EventId))return "PeriodicRiderEventAlreadyResolved";
-                if(s.Lives.Single(x=>x.ActorId==fact.OwnerId).Dead||s.Lives.Single(x=>x.ActorId==fact.OwnerId).Hp==0)return "PeriodicSourceCannotAct";
-                if(s.Lives.Single(x=>x.ActorId==fact.TargetId).Dead)return "PeriodicTargetNotLiving";
+                if(fact==null)return NativeResolutionFailureV1.AtOrigin("UnknownPeriodicRiderEvent","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",43);
+                if(!s.InventoryCombat||s.Encounter==null)return NativeResolutionFailureV1.AtOrigin("PeriodicRiderRequiresTacticalEvent","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",44);
+                if(fact.At!=s.RuleClock)return NativeResolutionFailureV1.AtOrigin("WrongPeriodicRiderEventTime","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",45);
+                if(s.PeriodicRiderEvents.Any(x=>x.EventId==fact.EventId))return NativeResolutionFailureV1.AtOrigin("PeriodicRiderEventAlreadyResolved","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",46);
+                if(s.Lives.Single(x=>x.ActorId==fact.OwnerId).Dead||s.Lives.Single(x=>x.ActorId==fact.OwnerId).Hp==0)return NativeResolutionFailureV1.AtOrigin("PeriodicSourceCannotAct","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",47);
+                if(s.Lives.Single(x=>x.ActorId==fact.TargetId).Dead)return NativeResolutionFailureV1.AtOrigin("PeriodicTargetNotLiving","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",48);
                 uint random=s.RandomState;var immune=ImmuneToPeriodicFamily(s,fact.TargetId,PeriodicRiderFixture.FamilyId);
                 if(immune) {
                     AppendPeriodicEvent(s,new PeriodicRiderEventRecord(fact.EventId,PeriodicRiderEventKind.Prevented,PeriodicRiderOutcome.Immune,
@@ -61,7 +64,7 @@ namespace Decennium.Foundation.Laboratory
                     AppendPeriodicEvent(s,new PeriodicRiderEventRecord(fact.EventId,PeriodicRiderEventKind.Refreshed,PeriodicRiderOutcome.None,
                         s.Revision+1,s.RuleClock,-1,c.Actor,fact.TargetId,prior.Id,PeriodicRiderFixture.SourceId,false,0,0,fact.ApplyingDc,0,0,0,random,random,0));
                 } else {
-                    if(s.PeriodicRiders.Length==PeriodicRiderValidation.MaxRiders)return "PeriodicRiderCapacityReached";
+                    if(s.PeriodicRiders.Length==PeriodicRiderValidation.MaxRiders)return NativeResolutionFailureV1.AtOrigin("PeriodicRiderCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",64);
                     var rider=new PeriodicRiderRecord(fact.RiderId,PeriodicRiderFixture.ProfileId,PeriodicRiderFixture.FamilyId,fact.OwnerId,
                         PeriodicRiderFixture.SourceId,fact.TargetId,fact.EventId,"piercing",fact.ApplyingDc,s.Revision+1,s.RuleClock,marker,1);
                     s.PeriodicRiders=s.PeriodicRiders.Concat(new[]{rider}).ToArray();
@@ -71,25 +74,25 @@ namespace Decennium.Foundation.Laboratory
                 return null;
             }
             if(c.Kind==CommandKind.SetPeriodicRiderSuppression) {
-                if((c.X!=0&&c.X!=1)||c.Y!=0)return "InvalidPeriodicSuppression";
+                if((c.X!=0&&c.X!=1)||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidPeriodicSuppression","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",74);
                 var rider=s.PeriodicRiders.SingleOrDefault(x=>x.Id==c.Target&&x.Present);
-                if(rider==null||rider.OwnerId!=c.Actor||rider.ProfileId!=PeriodicRiderFixture.ProfileId)return "PeriodicRiderUnavailable";
-                bool value=c.X==1;if(rider.Suppressed==value)return "PeriodicSuppressionUnchanged";
+                if(rider==null||rider.OwnerId!=c.Actor||rider.ProfileId!=PeriodicRiderFixture.ProfileId)return NativeResolutionFailureV1.AtOrigin("PeriodicRiderUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",76);
+                bool value=c.X==1;if(rider.Suppressed==value)return NativeResolutionFailureV1.AtOrigin("PeriodicSuppressionUnchanged","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",77);
                 s.PeriodicRiders=s.PeriodicRiders.Select(x=>x.Id==rider.Id?x.WithSuppressed(value):x).ToArray();
                 AppendPeriodicEvent(s,new PeriodicRiderEventRecord(EventIdentity("suppression",N(s.Revision+1)),PeriodicRiderEventKind.Suppression,
                     PeriodicRiderOutcome.None,s.Revision+1,s.RuleClock,-1,c.Actor,rider.TargetId,rider.Id,rider.SourceId,value,0,0,0,0,0,0,s.RandomState,s.RandomState,0));
                 return null;
             }
             if(c.Kind==CommandKind.SetPeriodicFamilyImmunity) {
-                if(c.Target!=c.Actor||(c.X!=0&&c.X!=1)||c.Y!=0)return "InvalidPeriodicImmunity";
+                if(c.Target!=c.Actor||(c.X!=0&&c.X!=1)||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidPeriodicImmunity","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",84);
                 var active=s.PeriodicImmunities.SingleOrDefault(x=>x.TargetId==c.Actor&&x.FamilyId==PeriodicRiderFixture.FamilyId&&x.Present);
                 if(c.X==1) {
-                    if(active!=null)return "PeriodicImmunityAlreadyPresent";
-                    if(s.PeriodicImmunities.Length==PeriodicRiderValidation.MaxImmunities)return "PeriodicImmunityCapacityReached";
+                    if(active!=null)return NativeResolutionFailureV1.AtOrigin("PeriodicImmunityAlreadyPresent","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",87);
+                    if(s.PeriodicImmunities.Length==PeriodicRiderValidation.MaxImmunities)return NativeResolutionFailureV1.AtOrigin("PeriodicImmunityCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",88);
                     var grant=new PeriodicFamilyImmunityRecord("periodic.immunity."+N(s.Revision+1),c.Actor,PeriodicRiderFixture.FamilyId,PeriodicImmunitySource,s.RuleClock);
                     s.PeriodicImmunities=s.PeriodicImmunities.Concat(new[]{grant}).ToArray();
                 } else {
-                    if(active==null)return "PeriodicImmunityUnavailable";
+                    if(active==null)return NativeResolutionFailureV1.AtOrigin("PeriodicImmunityUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",92);
                     s.PeriodicImmunities=s.PeriodicImmunities.Select(x=>x.Id==active.Id?x.End(s.RuleClock):x).ToArray();
                 }
                 AppendPeriodicEvent(s,new PeriodicRiderEventRecord(EventIdentity("immunity",N(s.Revision+1)),PeriodicRiderEventKind.FamilyImmunity,
@@ -98,8 +101,8 @@ namespace Decennium.Foundation.Laboratory
             }
             if(c.Kind==CommandKind.ApplyFixtureMagicalHealing) {
                 var fact=periodicRider.Healing;
-                if(fact==null||fact.CasterId!=c.Actor||fact.TargetId!=c.Target||c.X!=0||c.Y!=0)return "UnknownFixtureHealingEvent";
-                if(s.PeriodicRiderEvents.Any(x=>x.EventId==fact.EventId))return "FixtureHealingAlreadyApplied";
+                if(fact==null||fact.CasterId!=c.Actor||fact.TargetId!=c.Target||c.X!=0||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("UnknownFixtureHealingEvent","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",101);
+                if(s.PeriodicRiderEvents.Any(x=>x.EventId==fact.EventId))return NativeResolutionFailureV1.AtOrigin("FixtureHealingAlreadyApplied","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",102);
                 var before=s.Lives.Single(x=>x.ActorId==fact.TargetId);var view=View(s,fact.TargetId);
                 long potential=view.HealingPotential(fact.Potential),gain=0;bool healingOccurred=potential>0&&!before.Dead;
                 if(healingOccurred) {
@@ -115,7 +118,7 @@ namespace Decennium.Foundation.Laboratory
                     "TEST_ONLY.fixture-positive-potential-healing",healingOccurred,0,0,0,0,potential,gain,s.RandomState,s.RandomState,0));
                 return null;
             }
-            return "PeriodicRiderCommandNotImplemented";
+            return NativeResolutionFailureV1.AtOrigin("PeriodicRiderCommandNotImplemented","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",118);
         }
         private static RuleTime? NextPeriodicMarker(Snapshot s)
         {
@@ -194,8 +197,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolvePeriodicMedicine(Snapshot s,Command c)
+        => ResolvePeriodicMedicineFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolvePeriodicMedicineFailureV1(Snapshot s,Command c)
         {
-            var failure=AssessPeriodicMedicineConstraintV1(s,c,out var rider,out var interval,out int modifier,out bool disadvantage);if(failure!=null)return failure.NativeCode;
+            var failure=AssessPeriodicMedicineConstraintV1(s,c,out var rider,out var interval,out int modifier,out bool disadvantage);if(failure!=null)return failure;
             uint before=s.RandomState;var roll=PlaytestDice.RollD20(before,disadvantage?0:0,disadvantage?1:0);
             var check=PlaytestRolls.TaskCheck(roll.Natural,modifier,rider.ApplyingDc);bool success=check.Success;
             var degree=check.Degree==TaskDegree.CriticalFailure?PeriodicRiderCheckDegree.CriticalFailure

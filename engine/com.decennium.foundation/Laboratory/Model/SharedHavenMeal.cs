@@ -117,7 +117,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string MealTermsFailure()
-        { return MealTermsFailureConstraintV1()?.NativeCode; }
+        => MealTermsFailureFailureV1()?.Code;
+
+        private NativeResolutionFailureV1 MealTermsFailureFailureV1()
+        { return MealTermsFailureConstraintV1(); }
 
         private NativeCommandConstraintV1 MealTermsFailureConstraintV1()
         {
@@ -136,7 +139,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string MealAssetsFailure(Snapshot s, HavenMealOffer offer, out HavenSaleRecord prior)
-        { return MealAssetsFailureConstraintV1(s, offer, out prior)?.NativeCode; }
+        => MealAssetsFailureFailureV1(s,offer,out prior)?.Code;
+
+        private NativeResolutionFailureV1 MealAssetsFailureFailureV1(Snapshot s, HavenMealOffer offer, out HavenSaleRecord prior)
+        { return MealAssetsFailureConstraintV1(s, offer, out prior); }
 
         private NativeCommandConstraintV1 MealAssetsFailureConstraintV1(Snapshot s, HavenMealOffer offer, out HavenSaleRecord prior)
         {
@@ -157,6 +163,10 @@ namespace Decennium.Foundation.Laboratory
 
         private static string ProjectMealDelivery(Snapshot s, HavenMealOffer offer, out Snapshot delivery,
             HavenMealPurchaseRecord purchase = null)
+        => ProjectMealDeliveryFailureV1(s,offer,out delivery,purchase)?.Code;
+
+        private static NativeResolutionFailureV1 ProjectMealDeliveryFailureV1(Snapshot s, HavenMealOffer offer, out Snapshot delivery,
+            HavenMealPurchaseRecord purchase = null)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
             delivery = s.Copy();
@@ -164,11 +174,14 @@ namespace Decennium.Foundation.Laboratory
             TransferWholePortableLotTitle(delivery, offer.MealLotId, offer.CustomerId);
             PortableEquipmentRules.SynchronizeLinks(delivery);
             if (purchase != null) delivery.HavenMealPurchases = new[] { purchase };
-            return CheckPortableProjectedState(delivery);
+            return CheckPortableProjectedStateFailureV1(delivery);
         }
 
         private string MealClockFailure(Snapshot s, RuleTime end)
-        { return MealClockFailureConstraintV1(s, end)?.NativeCode; }
+        => MealClockFailureFailureV1(s,end)?.Code;
+
+        private NativeResolutionFailureV1 MealClockFailureFailureV1(Snapshot s, RuleTime end)
+        { return MealClockFailureConstraintV1(s, end); }
 
         private NativeCommandConstraintV1 MealClockFailureConstraintV1(Snapshot s, RuleTime end)
         {
@@ -204,13 +217,16 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveHavenMealPurchase(Snapshot s, Command command, out HavenMealOffer offer)
+        => ResolveHavenMealPurchaseFailureV1(s,command,out offer)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHavenMealPurchaseFailureV1(Snapshot s, Command command, out HavenMealOffer offer)
         {
             offer = null;
             var initial = HavenMealPurchaseConstraintV1(s, command, out var terms);
-            if (initial != null) return initial.NativeCode;
+            if (initial != null) return initial;
             var start = s.RuleClock;
             var end = start.AddSeconds(1);
-            string failure = ProjectMealDelivery(s, terms, out _);
+            NativeResolutionFailureV1 failure = ProjectMealDeliveryFailureV1(s, terms, out _);
             if (failure != null) return failure;
 
             long revision = s.Revision + 1;
@@ -220,16 +236,16 @@ namespace Decennium.Foundation.Laboratory
             var claims = new[] { new ResourceReservation(id + ".food", id, terms.MealLotId, terms.ServingPounds),
                 new ResourceReservation(id + ".tender", id, terms.TenderLotId, new RuleQuantity(terms.PaymentCopper)) };
             s.Work = s.Work.Reserve(id, intervals, claims);
-            failure = AdvanceTo(s, end, initiating: command);
+            failure = AdvanceToFailureV1(s, end, initiating: command);
             if (failure != null) return failure;
-            if (s.RuleClock != end || end >= terms.ExpiresAt || end >= terms.FreshUntil) return "HavenMealDeliveryBoundaryInvalid";
-            failure = MealTermsFailure() ?? SaleCounterFailure(s) ?? SaleLaborFailure(s, end, true);
+            if (s.RuleClock != end || end >= terms.ExpiresAt || end >= terms.FreshUntil) return NativeResolutionFailureV1.AtOrigin("HavenMealDeliveryBoundaryInvalid","engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",206);
+            failure = MealTermsFailureFailureV1() ?? SaleCounterFailureFailureV1(s) ?? SaleLaborFailureFailureV1(s, end, true);
             if (failure != null) return failure;
             if (!UsableMealSurface(s)) return "HavenMealServingSurfaceUnavailable";
-            failure = MealAssetsFailure(s, terms, out var prior);
+            failure = MealAssetsFailureFailureV1(s, terms, out var prior);
             if (failure != null) return failure;
             var purchase = new HavenMealPurchaseRecord(id, terms, prior.Id, prior.UpdatedRevision, revision, start, end, terms.PaymentCopper);
-            failure = ProjectMealDelivery(s, terms, out var delivery, purchase);
+            failure = ProjectMealDeliveryFailureV1(s, terms, out var delivery, purchase);
             if (failure != null) return failure;
             s.Work = delivery.Work.Release(id, purchase.FoodClaimId).Release(id, purchase.TenderClaimId);
             s.InventoryLots = delivery.InventoryLots;
@@ -251,7 +267,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string HavenMealServingCommandFailure(Snapshot s, Command command)
-            => HavenMealServingConstraintV1(s, command)?.NativeCode;
+            => HavenMealServingCommandFailureFailureV1(s,command)?.Code;
+
+        private NativeResolutionFailureV1 HavenMealServingCommandFailureFailureV1(Snapshot s, Command command)
+            => HavenMealServingConstraintV1(s, command);
 
         private NativeCommandConstraintV1 HavenMealServingConstraintV1(Snapshot s, Command command)
         {

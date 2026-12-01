@@ -70,6 +70,9 @@ namespace Decennium.Foundation.Laboratory
                 &&z.Contains(s.Actors.Single(a=>a.Id==actor).X,s.Actors.Single(a=>a.Id==actor).Y));
 
         private string QueueCompletedMovementOverwatch(Snapshot s)
+        => QueueCompletedMovementOverwatchFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 QueueCompletedMovementOverwatchFailureV1(Snapshot s)
         {
             if(!readyActionEnabled&&(s.SchemaVersion<Snapshot.OverwatchExecutionSchema||overwatchExecution==null))return null;
             var completed=s.TacticalMoves.Where(x=>x.Status==TacticalMoveStatus.Completed&&x.ResolvedRevision==s.Revision+1)
@@ -84,13 +87,13 @@ namespace Decennium.Foundation.Laboratory
                     if(move.ActorId!=rangedCombat?.TargetId||!zone.Contains(move.ToX,move.ToY)||!horizontal&&!vertical)continue;
                     if(!overwatchExecution.TargetVisible||!TestOnlyClubAttackPolicy.CanSee(s,zone.OwnerId,move.ActorId))continue;
                     if(s.OverwatchOffers.Any(x=>x.DesignationId==zone.Id))continue; // one occurrence per zone and interval
-                    if(s.OverwatchOffers.Length>=OverwatchExecutionValidation.MaxOffers)return "OverwatchHistoryCapacityReached";
+                    if(s.OverwatchOffers.Length>=OverwatchExecutionValidation.MaxOffers)return NativeResolutionFailureV1.AtOrigin("OverwatchHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",87);
                     string id=OverwatchIdentity("offer|"+move.Id+"|"+zone.Id);
                     s.OverwatchOffers=s.OverwatchOffers.Concat(new[]{new OverwatchOfferRecord(id,move.Id,zone.OwnerId,move.ActorId,
                         zone.Id,s.Revision+1,zone.CreatedRevision)}).ToArray();
                 }
             }
-            string readyError=QueueCompletedReadyOccurrences(s);if(readyError!=null)return readyError;
+            NativeResolutionFailureV1 readyError=QueueCompletedReadyOccurrencesFailureV1(s);if(readyError!=null)return readyError;
             NormalizePendingOverwatchOffers(s);
             NormalizePendingReadyOccurrences(s);
             return null;
@@ -174,13 +177,16 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveOverwatchResponse(Snapshot s,Command c)
+        => ResolveOverwatchResponseFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveOverwatchResponseFailureV1(Snapshot s,Command c)
         {
             var offer=PendingOverwatchOffer(s);var request=c.Combat;
-            if(offer==null)return "NoPendingOverwatchChoice";
-            if(NextPostStepChoice(s)!=PostStepChoiceKind.Overwatch)return "EarlierPostStepChoicePending";
+            if(offer==null)return NativeResolutionFailureV1.AtOrigin("NoPendingOverwatchChoice","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",179);
+            if(NextPostStepChoice(s)!=PostStepChoiceKind.Overwatch)return NativeResolutionFailureV1.AtOrigin("EarlierPostStepChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",180);
             if(request==null||c.Actor!=offer.OwnerId||c.Target!=offer.Id||request.TurnId!=s.Encounter.CurrentTurnId
                 ||request.WeaponId!=""||request.Stance!=0||request.Knockout!=AttackKnockoutMode.OrdinaryOutcome
-                ||request.PressInstruction!=PressHitInstruction.ArmOrReplace||c.X!=0||c.Y!=0)return "InvalidOverwatchResponse";
+                ||request.PressInstruction!=PressHitInstruction.ArmOrReplace||c.X!=0||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidOverwatchResponse","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",183);
             if(!TryBuildOverwatchShot(s,offer,out var facts)) {
                 s.OverwatchOffers=s.OverwatchOffers.Select(x=>x.Id==offer.Id?x.Resolve(OverwatchOfferStatus.Invalidated,s.Revision+1):x).ToArray();
                 return null;
@@ -191,9 +197,9 @@ namespace Decennium.Foundation.Laboratory
                 s.OverwatchOffers=s.OverwatchOffers.Select(x=>x.Id==offer.Id?x.Resolve(OverwatchOfferStatus.Declined,s.Revision+1):x).ToArray();
                 return null;
             }
-            if(s.RangedAttacks.Length>=128||s.OverwatchRiderChoices.Length>=OverwatchExecutionValidation.MaxRiderChoices)return "OverwatchHistoryCapacityReached";
+            if(s.RangedAttacks.Length>=128||s.OverwatchRiderChoices.Length>=OverwatchExecutionValidation.MaxRiderChoices)return NativeResolutionFailureV1.AtOrigin("OverwatchHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",194);
             if(s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits)
-                return "TacticalAttackAuditCapacityReached";
+                return NativeResolutionFailureV1.AtOrigin("TacticalAttackAuditCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",196);
             string attackId="ranged.ow."+N(s.Revision+1);
             s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==offer.OwnerId
                 ?new ActorTacticalRecord(x.ActorId,x.LastRegularStart,false,x.MobileFeet,x.PressConsumed,x.DisengageTurn):x).ToArray();
@@ -204,8 +210,8 @@ namespace Decennium.Foundation.Laboratory
             if(facts.Weapon.GripHands<2)s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==facts.Weapon.Id?x.WithGrip(2):x).ToArray();
             var magazine=facts.Weapon.LoadedBoltLots.ToArray();string ammunitionId=magazine[0];
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==facts.Weapon.Id?x.WithMagazine(magazine.Skip(1).ToArray()):x).ToArray();
-            string captureFailure=SoldierTacticalFeatures.CaptureAndConsume(s,attackId,offer.OwnerId,offer.TargetId,"",out _);
-            if(captureFailure!=null)return captureFailure;
+            NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,offer.OwnerId,offer.TargetId,"",out _);
+            if(captureFailure!=null)return captureFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             uint before=s.RandomState;var shot=facts.Attack;uint next=shot.RandomStateAfter;int[] dice=Array.Empty<int>();long diceWords=0,total=0,afterDefense=0;RolledDamage rolled=null;
             int flatDamage=checked(facts.Attacker.AbilityModifier(CharacterAbility.Dexterity)
                 +(TestOnlyClubAttackPolicy.ActiveStance(s,offer.OwnerId)?.Kind==CombatStance.Aggressive?2:0));
@@ -243,35 +249,38 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveOverwatchRiderChoice(Snapshot s,Command c)
+        => ResolveOverwatchRiderChoiceFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveOverwatchRiderChoiceFailureV1(Snapshot s,Command c)
         {
             var pending=s.OverwatchRiderChoices.SingleOrDefault(x=>x.Status==OverwatchRiderChoiceStatus.Pending);
-            if(pending==null)return "NoPendingOverwatchRiderChoice";
+            if(pending==null)return NativeResolutionFailureV1.AtOrigin("NoPendingOverwatchRiderChoice","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",247);
             if(c.Kind!=CommandKind.ResolveOverwatchRider||c.Actor!=pending.OwnerId||c.Target!=pending.Id||c.X!=0||c.Y!=0
-                ||c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null)return "InvalidOverwatchRiderChoice";
+                ||c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null)return NativeResolutionFailureV1.AtOrigin("InvalidOverwatchRiderChoice","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",249);
             var target=s.Actors.Single(x=>x.Id==pending.TargetId);var owner=s.Actors.Single(x=>x.Id==pending.OwnerId);
             int expires=-1,natural=0,modifier=0,dc=0;long total=0,words=0;bool success=false;uint randomBefore=s.RandomState,randomAfter=s.RandomState;
             int fromX=target.X,fromY=target.Y,toX=fromX,toY=fromY,moved=0;
             switch(c.OverwatchRider) {
                 case OverwatchRider.Snare:
                     expires=checked((int)NextStartSlot(s,pending.TargetId));
-                    if(expires<=s.Encounter.TurnOrdinal)return "OverwatchSnareExpiryUnavailable";
+                    if(expires<=s.Encounter.TurnOrdinal)return NativeResolutionFailureV1.AtOrigin("OverwatchSnareExpiryUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",256);
                     break;
                 case OverwatchRider.Bleed:
                     if(periodicRider==null||s.PeriodicRiders.Length>=PeriodicRiderValidation.MaxRiders
-                        ||s.PeriodicRiderEvents.Length>=PeriodicRiderValidation.MaxEvents)return "PeriodicRiderCapacityReached";
+                        ||s.PeriodicRiderEvents.Length>=PeriodicRiderValidation.MaxEvents)return NativeResolutionFailureV1.AtOrigin("PeriodicRiderCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",260);
                     ApplyOverwatchBleed(s,pending);
                     break;
                 case OverwatchRider.Push:
                     BreakSanctuaryForHostileSave(s,pending.OwnerId,c.Id);
-                    if(TestOnlyClubAttackPolicy.ConditionsFor(s,pending.TargetId).View().Clauses.Has(ConditionClause.Staggered))return "UnsupportedStaggeredPush";
-                    if(owner.X!=target.X&&owner.Y!=target.Y)return "UnsupportedOverwatchPushGeometry";
+                    if(TestOnlyClubAttackPolicy.ConditionsFor(s,pending.TargetId).View().Clauses.Has(ConditionClause.Staggered))return NativeResolutionFailureV1.AtOrigin("UnsupportedStaggeredPush","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",265);
+                    if(owner.X!=target.X&&owner.Y!=target.Y)return NativeResolutionFailureV1.AtOrigin("UnsupportedOverwatchPushGeometry","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",266);
                     int directionX=Math.Sign(target.X-owner.X),directionY=Math.Sign(target.Y-owner.Y);
                     if((directionX!=0||directionY!=0)
                         &&PendingHuntingTrapEntryBlocksMove(s,pending.TargetId,target.X+directionX,target.Y+directionY))
-                        return "UnsupportedPendingTrapDisplacement";
+                        return NativeResolutionFailureV1.AtOrigin("UnsupportedPendingTrapDisplacement","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",270);
                     if((directionX!=0||directionY!=0)
                         &&HuntingTrapValidation.BlocksGridMove(s,pending.TargetId,target.X+directionX,target.Y+directionY))
-                        return "HuntingTrapTetherPreventsPush";
+                        return NativeResolutionFailureV1.AtOrigin("HuntingTrapTetherPreventsPush","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",273);
                     var targetFacts=ActorNumericFacts.ForActor(s,pending.TargetId);
                     var ownerFacts=CharacterRuleFacts.ForActor(s,pending.OwnerId);
                     dc=checked(8+ownerFacts.ProficiencyBonus+ownerFacts.AbilityModifier(CharacterAbility.Constitution));
@@ -300,7 +309,7 @@ namespace Decennium.Foundation.Laboratory
                         } else {toX=fromX;toY=fromY;}
                     }
                     break;
-                default:return "InvalidOverwatchRiderChoice";
+                default:return NativeResolutionFailureV1.AtOrigin("InvalidOverwatchRiderChoice","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",302);
             }
             var resolved=pending.Resolve(c.OverwatchRider,s.Revision+1,expires,natural,modifier,dc,total,success,randomBefore,randomAfter,words,
                 c.OverwatchRider==OverwatchRider.Push?fromX:0,c.OverwatchRider==OverwatchRider.Push?fromY:0,

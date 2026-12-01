@@ -89,37 +89,40 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessRetreatInstruction(Snapshot s, Command c)
+        => AssessRetreatInstructionFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessRetreatInstructionFailureV1(Snapshot s, Command c)
         {
             var retreat = s.Retreat;
-            if (retreat == null || retreatDefinition == null) return "RetreatNotSelected";
+            if (retreat == null || retreatDefinition == null) return NativeResolutionFailureV1.AtOrigin("RetreatNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",94);
             var d = retreat.Definition;
-            if (c.Actor != d.LeadId) return "RetreatLeadUnauthorized";
-            if (c.Target != d.Id) return "UnknownRetreatDefinition";
+            if (c.Actor != d.LeadId) return NativeResolutionFailureV1.AtOrigin("RetreatLeadUnauthorized","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",96);
+            if (c.Target != d.Id) return NativeResolutionFailureV1.AtOrigin("UnknownRetreatDefinition","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",97);
             if (c.X != 0 || c.Y != 0 || c.Inventory != null || c.Combat != null || c.Ranged != null || c.Advancement != null)
-                return "InvalidRetreatPayload";
+                return NativeResolutionFailureV1.AtOrigin("InvalidRetreatPayload","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",99);
             if (PendingCalendarChoice(s) || ManufacturingChoicePending(s) || HasPendingRecoveryOffer(s))
-                return "TacticalChoicePending";
-            if (d.LeadMandateId == "") return "RetreatLeadMandateMissing";
-            if (d.CompanionConsentId == "") return "RetreatCompanionConsentMissing";
-            if (d.RouteAccessId == "") return "RetreatRouteAuthorityMissing";
+                return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",101);
+            if (d.LeadMandateId == "") return NativeResolutionFailureV1.AtOrigin("RetreatLeadMandateMissing","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",102);
+            if (d.CompanionConsentId == "") return NativeResolutionFailureV1.AtOrigin("RetreatCompanionConsentMissing","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",103);
+            if (d.RouteAccessId == "") return NativeResolutionFailureV1.AtOrigin("RetreatRouteAuthorityMissing","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",104);
             if (s.Encounter?.Id != d.EncounterId || !s.InventoryCombat || s.Encounter.RosterPhase == null || ResolvedConflict(s))
-                return "RetreatEncounterUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("RetreatEncounterUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",106);
             if (c.Kind == CommandKind.DeclareRetreat) {
-                if (retreat.Round != null) return "RetreatAlreadyAttempted";
+                if (retreat.Round != null) return NativeResolutionFailureV1.AtOrigin("RetreatAlreadyAttempted","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",108);
                 if (!AtRetreatRoundStart(s.Encounter) || s.Encounter.StartRevisions.Last() != s.Revision
-                    || s.Encounter.StartAt(s.Encounter.TurnOrdinal) != s.RuleClock) return "RetreatRequiresUnconsumedRoundStart";
-                if (LocalRetreatExposure(s) == null) return "RetreatPressureAuthorityMissing";
+                    || s.Encounter.StartAt(s.Encounter.TurnOrdinal) != s.RuleClock) return NativeResolutionFailureV1.AtOrigin("RetreatRequiresUnconsumedRoundStart","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",110);
+                if (LocalRetreatExposure(s) == null) return NativeResolutionFailureV1.AtOrigin("RetreatPressureAuthorityMissing","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",111);
                 return RetreatLaneAvailable(s, d, d.LeadId) && RetreatLaneAvailable(s, d, d.CompanionId)
-                    ? null : "RetreatOpeningUnavailable";
+                    ? null : NativeResolutionFailureV1.AtOrigin("RetreatOpeningUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",113);
             }
-            if (!retreat.Active) return "RetreatNotActive";
+            if (!retreat.Active) return NativeResolutionFailureV1.AtOrigin("RetreatNotActive","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",115);
             if (c.Kind == CommandKind.AbandonRetreat) return null;
             if (s.Encounter.CurrentActor != d.LeadId || retreat.Round.Number != s.Encounter.Round)
-                return "RetreatRequiresLeadTurn";
-            if (retreat.Round.Task != null) return "RetreatTaskAlreadyPaid";
-            if (Interval(s, d.LeadId).ActionSpent) return "ActionAlreadySpent";
-            if (!Permissions(s, d.LeadId).Action || !CapableWorker(s, d.LeadId)) return "RetreatLeadIncapable";
-            return RetreatLaneAvailable(s, d, d.LeadId) ? null : "RetreatOpeningUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("RetreatRequiresLeadTurn","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",118);
+            if (retreat.Round.Task != null) return NativeResolutionFailureV1.AtOrigin("RetreatTaskAlreadyPaid","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",119);
+            if (Interval(s, d.LeadId).ActionSpent) return NativeResolutionFailureV1.AtOrigin("ActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",120);
+            if (!Permissions(s, d.LeadId).Action || !CapableWorker(s, d.LeadId)) return NativeResolutionFailureV1.AtOrigin("RetreatLeadIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",121);
+            return RetreatLaneAvailable(s, d, d.LeadId) ? null : NativeResolutionFailureV1.AtOrigin("RetreatOpeningUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs",122);
         }
 
         private IEnumerable<Command> DiscoverRetreatCommands(Snapshot s, Authority authority, string actor)
@@ -133,8 +136,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveRetreatInstruction(Snapshot s, Command c)
+        => ResolveRetreatInstructionFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRetreatInstructionFailureV1(Snapshot s, Command c)
         {
-            string error = AssessRetreatInstruction(s, c);
+            NativeResolutionFailureV1 error = AssessRetreatInstructionFailureV1(s, c);
             if (error != null) return error;
             var retreat = s.Retreat;
             var d = retreat.Definition;
@@ -164,7 +170,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string RetreatHostileAttackFailure(Snapshot s, Command c)
-            => RetreatHostileAttackConstraintV1(s, c)?.NativeCode;
+            => RetreatHostileAttackFailureFailureV1(s,c)?.Code;
+
+        private static NativeResolutionFailureV1 RetreatHostileAttackFailureFailureV1(Snapshot s, Command c)
+            => RetreatHostileAttackConstraintV1(s, c);
 
         private static NativeCommandConstraintV1 RetreatHostileAttackConstraintV1(Snapshot s, Command c, SanctuaryAdmissionRecord completingSanctuary = null)
         {

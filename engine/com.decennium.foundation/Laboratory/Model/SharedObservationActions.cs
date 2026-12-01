@@ -6,25 +6,33 @@ using System.Numerics;
 
 namespace Decennium.Foundation.Laboratory
 {
-    public sealed partial class TestOnlySharedWorldPolicy
+    public sealed partial class TestOnlySharedWorldPolicy : ICommandResolutionFactsPolicyV1
     {
-        public string Resolve(Snapshot s, Command c) => Resolve(s, c, null);
+        NativeResolutionFailureV1 ICommandResolutionFactsPolicyV1.ResolveFailureV1(Snapshot candidate,Command command)
+            =>ResolveFailureV1(candidate,command)?.ForCommand(command);
+
+        public string Resolve(Snapshot s, Command c) => ResolveFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveFailureV1(Snapshot s, Command c) => ResolveFailureV1(s, c, null);
 
         private string Resolve(Snapshot s, Command c, PlanningPassage? passage, bool verifiedExecution = false)
+        => ResolveFailureV1(s,c,passage,verifiedExecution)?.Code;
+
+        private NativeResolutionFailureV1 ResolveFailureV1(Snapshot s, Command c, PlanningPassage? passage, bool verifiedExecution = false)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
             NativeExecutionCaptureV1.Support(s);
             using var conditions = ConditionResolutionScope.Enter(verifiedExecution && ReuseAdvanceConditions(s, c));
             Snapshot workWatchBefore=recipe347Fixture!=null&&Recipe347WorkStartCommand(c)?s.Copy():null;
             var pendingAdvance = s.ManufacturingAdvance;
-            string error = ResolveCore(s, c, passage: passage);
+            NativeResolutionFailureV1 error = ResolveCoreFailureV1(s, c, passage: passage);
             if (error == null) ReconcileClericLongRestAccess(s,c);
             if(error==null&&PendingSanctuary(s)!=null)return null;
             if (error == null) ReconcileShortRest(s, c);
             if (error == null && ActiveBloodTreatment(s) is HarvestPreservationTreatmentAttemptRecord treatment) {
-                if (treatment.UpdatedAt < s.RuleClock) return "BloodTreatmentRequiresSharedAdvance";
-                string access = BloodTreatmentAccess(s, treatment.WorkerId);
-                if (access != null) return access;
+                if (treatment.UpdatedAt < s.RuleClock) return NativeResolutionFailureV1.AtOrigin("BloodTreatmentRequiresSharedAdvance","engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs",23,NativeAssessmentEnforcementStageV1.NativeContinuation);
+                NativeResolutionFailureV1 access = BloodTreatmentAccessFailureV1(s, treatment.WorkerId);
+                if (access != null) return access.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             }
             if (IsCharterAttemptCommand(c.Kind)) return error;
             if (IsNextCharterAgreementCommand(c.Kind)) {
@@ -32,7 +40,7 @@ namespace Decennium.Foundation.Laboratory
                 return error;
             }
             if(error==null&&workWatchBefore!=null)
-                error=Recipe347ProjectedWorkWatchFailure(workWatchBefore,s,c);
+                error=Recipe347ProjectedWorkWatchFailureFailureV1(workWatchBefore,s,c)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
             if(error==null)ApplyExpeditionCampTransitions(s,c);
             if(error==null)ReconcileHavenAppraisal(s);
             if(error==null)ReconcileHavenSale(s);
@@ -40,7 +48,7 @@ namespace Decennium.Foundation.Laboratory
             if(error==null)ReconcileNextCharterPlan(s);
             if(error==null)ExpireReadyActionsAtStart(s,c);
             if(error==null&&s.InventoryCombat) {
-                error=QueueCompletedTacticalHuntingTrapEntries(s);
+                error=QueueCompletedTacticalHuntingTrapEntriesFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(error==null)ResolveOrderedHuntingTrapTrigger(s,c);
             }
             if (error == null && ObservationRules.Enabled(s))
@@ -62,16 +70,19 @@ namespace Decennium.Foundation.Laboratory
                 && state.FormulaWork.Any(job => job.Kind == FormulaWorkKind.Research && job.Status == FormulaWorkStatus.Working);
 
         private string ResolveObservationAction(Snapshot s, Command c)
+        => ResolveObservationActionFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveObservationActionFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessObservationAction(s, c, out var interval);
+            NativeResolutionFailureV1 failure = AssessObservationActionFailureV1(s, c, out var interval);
             if (failure != null) return failure;
             ObservationPoint candidateCell = default;
             if (c.Kind == CommandKind.Search)
             {
-                failure = AssessSearchRequest(s, c, out candidateCell);
+                failure = AssessSearchRequestFailureV1(s, c, out candidateCell);
                 if (failure != null) return failure;
             }
-            failure = c.Kind == CommandKind.Hide ? ResolveHide(s, c) : ResolveSearch(s, c, candidateCell);
+            failure = c.Kind == CommandKind.Hide ? ResolveHideFailureV1(s, c) : ResolveSearchFailureV1(s, c, candidateCell);
             if (failure != null) return failure;
             SetInterval(s,PayActionWithEvidenceV1(s,interval));
             PauseIncompatibleWork(s);
@@ -79,7 +90,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessObservationAction(Snapshot s, Command c, out WorldIntervalRecord interval)
-            => ObservationActionConstraintV1(s, c, out interval)?.NativeCode;
+            => AssessObservationActionFailureV1(s,c,out interval)?.Code;
+
+        private NativeResolutionFailureV1 AssessObservationActionFailureV1(Snapshot s, Command c, out WorldIntervalRecord interval)
+            => ObservationActionConstraintV1(s, c, out interval);
 
         private NativeCommandConstraintV1 ObservationActionConstraintV1(Snapshot s, Command c, out WorldIntervalRecord interval)
         {
@@ -106,7 +120,10 @@ namespace Decennium.Foundation.Laboratory
         /// <summary>Pure public Search-request validation. Deliberately does not inspect Hidden
         /// targets, observer knowledge or a target's recorded Stealth result.</summary>
         private string AssessSearchRequest(Snapshot s, Command c, out ObservationPoint candidateCell)
-            => SearchRequestConstraintV1(s, c, out candidateCell)?.NativeCode;
+            => AssessSearchRequestFailureV1(s,c,out candidateCell)?.Code;
+
+        private NativeResolutionFailureV1 AssessSearchRequestFailureV1(Snapshot s, Command c, out ObservationPoint candidateCell)
+            => SearchRequestConstraintV1(s, c, out candidateCell);
 
         private NativeCommandConstraintV1 SearchRequestConstraintV1(Snapshot s, Command c, out ObservationPoint candidateCell)
         {
@@ -226,10 +243,13 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveHide(Snapshot s, Command c, bool assessOnly=false)
+        => ResolveHideFailureV1(s,c,assessOnly)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHideFailureV1(Snapshot s, Command c, bool assessOnly=false)
         {
             var failure=HideConstraintV1(s,c,out var actor,out var position,out var observers,
                 out var modifier,out var disadvantage,out var observerFacts);
-            if(failure!=null)return failure.NativeCode;
+            if(failure!=null)return failure;
             if(assessOnly)return null;
             long revision = s.Revision + 1;
             string attemptId = "observation." + revision.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".hide";
@@ -299,9 +319,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveSearch(Snapshot s, Command c, ObservationPoint candidateCell)
+        => ResolveSearchFailureV1(s,c,candidateCell)?.Code;
+
+        private NativeResolutionFailureV1 ResolveSearchFailureV1(Snapshot s, Command c, ObservationPoint candidateCell)
         {
             var failure=SearchCandidateConstraintV1(s,c,candidateCell,out var targets);
-            if(failure!=null)return failure.NativeCode;
+            if(failure!=null)return failure;
             var hide = targets.Length == 0 ? null : ActiveSearchHide(s, c.Actor, targets[0].Id);
             RecordSearchResult(s, c.Actor, candidateCell, hide,c);
             return null;

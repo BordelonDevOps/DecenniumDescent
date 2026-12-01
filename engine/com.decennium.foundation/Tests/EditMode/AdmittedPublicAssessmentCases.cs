@@ -410,6 +410,27 @@ namespace Decennium.Foundation.Tests
                             "OA prefix read lost its guard origin/stage or invoked execution.");
                         Require(before.SequenceEqual(Bytes(sim)),"OA read spent Reaction, advanced response, rolled or changed state.");
                     }
+                    // Exercise the existing admission branch on this genuine pending
+                    // state. This does not claim that the defender controller controls hero.
+                    var policy=typeof(Simulation).GetField("policy",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(sim);
+                    var admissionFailure=CapturedCallV1(policy,"ResolveCoreFailureV1",sim.Capture(),bad,false,true,null,false,false);
+                    var admissionAttack=ExecutionValueV1<Command>(admissionFailure,"EffectiveCommand");
+                    Require(admissionAttack?.Kind==CommandKind.AttackClub&&admissionAttack.Target==pending.ActorId
+                        &&ExecutionValueV1<NativeAssessmentEnforcementStageV1?>(admissionFailure,"Stage")==NativeAssessmentEnforcementStageV1.NativeEligibility,
+                        "Admission lost its actual attack subject or invented a continuation stage.");
+                    var rejected=current.SubmitCommandV1(ExpeditionSeat.Player,bad);
+                    Require(rejected.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&rejected.CoreExecutionReached
+                        &&rejected.DetailAvailability==ExpeditionResultDetailAvailabilityV1.Available
+                        &&rejected.Diagnostic.Code==ExpeditionConstraintCodeV1.EquipmentRequired
+                        &&rejected.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeContinuation
+                        &&before.SequenceEqual(Bytes(sim)),"Actual OA continuation lost its exact origin, effective attack subject, or rollback.");
+                    var nativeRejected=sim.Execute(CastingAuthority(),bad);
+                    var exactOrigin=ExecutionValueV1<NativeCommandConstraintV1>(nativeRejected,"FailureConstraint");
+                    var effective=ExecutionValueV1<Command>(nativeRejected,"FailureCommandV1");
+                    Require(exactOrigin?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+                        &&exactOrigin.SourceLine==253&&exactOrigin.NativeCode=="ClubNotHeld"
+                        &&effective.Kind==CommandKind.AttackClub&&effective.Target==pending.ActorId
+                        &&before.SequenceEqual(Bytes(sim)),"Actual OA failure substituted the response for the executed attack or guessed its origin.");
                     RejectUnchanged(sim,CastingAuthority(),bad,"ClubNotHeld");
                     var goodRead=current.AssessCommandV1(ExpeditionSeat.Player,good,state.Revision);
                     Require(goodRead.Admissible&&goodRead.InitialEligibility==true&&goodRead.CommitFeasibility==null,

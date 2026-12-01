@@ -215,20 +215,23 @@ namespace Decennium.Foundation.Laboratory
         private static RepairWorkRecord ChangeRepair(Snapshot s, RepairWorkRecord job, RepairWorkStatus status, ActiveWorkProgress work = null, int first = 0, int second = 0, int natural = 0)
             => new RepairWorkRecord(job.Id, job.WorkerId, job.TargetId, job.ToolkitId, job.MaterialsId, status, job.StartedAt, s.RuleClock, work ?? job.Work, first, second, natural);
         private string RepairAccess(Snapshot s, string actor, string targetId, bool requireWindow = true)
+        => RepairAccessFailureV1(s,actor,targetId,requireWindow)?.Code;
+
+        private NativeResolutionFailureV1 RepairAccessFailureV1(Snapshot s, string actor, string targetId, bool requireWindow = true)
         {
-            if (!IsRepairWorker(actor) || !repair.Trained) return "RepairTrainingMissing";
+            if (!IsRepairWorker(actor) || !repair.Trained) return NativeResolutionFailureV1.AtOrigin("RepairTrainingMissing","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",219);
             var target = s.Structures.SingleOrDefault(x => x.Id == targetId); var kit = s.Structures.SingleOrDefault(x => x.Id == SharedRepairFixture.Toolkit);
-            if (target == null || target.Id != SharedCraftingFixture.ToolId || !repair.RecoverableBody || !repair.IntactImplements) return "RepairTargetUnsupported";
-            if (kit == null || kit.Broken) return "RepairToolkitUnavailable";
+            if (target == null || target.Id != SharedCraftingFixture.ToolId || !repair.RecoverableBody || !repair.IntactImplements) return NativeResolutionFailureV1.AtOrigin("RepairTargetUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",221);
+            if (kit == null || kit.Broken) return NativeResolutionFailureV1.AtOrigin("RepairToolkitUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",222);
             if (!repair.Accessible || target.LocationId != RepairSiteLocationId || kit.LocationId != RepairSiteLocationId
-                || s.Work.Lots.Single(x => x.Id == RepairMaterialsLotId).LocationId != RepairSiteLocationId) return "RepairAccessUnavailable";
-            if (CraftingRestrictions.StationUseBlocked(s, RepairSiteLocationId)) return "RepairStationUnavailable";
-            if (!CapableWorker(s, actor) || View(s, actor).BlocksSight || AvailableHands(s, actor) < 1) return "RepairWorkerIncapable";
+                || s.Work.Lots.Single(x => x.Id == RepairMaterialsLotId).LocationId != RepairSiteLocationId) return NativeResolutionFailureV1.AtOrigin("RepairAccessUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",224);
+            if (CraftingRestrictions.StationUseBlocked(s, RepairSiteLocationId)) return NativeResolutionFailureV1.AtOrigin("RepairStationUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",225);
+            if (!CapableWorker(s, actor) || View(s, actor).BlocksSight || AvailableHands(s, actor) < 1) return NativeResolutionFailureV1.AtOrigin("RepairWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",226);
             var body = s.Actors.Single(x => x.Id == actor);
             if (s.WorldTraversals.Any(x => x.ActorId == actor)
-                || !WorldSpatialQueries.WithinRange(body.X, body.Y, RepairSiteX, RepairSiteY, 1)) return "RepairStationOutOfReach";
-            if (s.InventoryCombat && s.WorldSchedule.Order.Contains(actor)) return "RepairParticipantInCombat";
-            if (requireWindow && !ResearchWindowEnd(s.RuleClock).HasValue) return "RepairWorkWindowClosed";
+                || !WorldSpatialQueries.WithinRange(body.X, body.Y, RepairSiteX, RepairSiteY, 1)) return NativeResolutionFailureV1.AtOrigin("RepairStationOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",229);
+            if (s.InventoryCombat && s.WorldSchedule.Order.Contains(actor)) return NativeResolutionFailureV1.AtOrigin("RepairParticipantInCombat","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",230);
+            if (requireWindow && !ResearchWindowEnd(s.RuleClock).HasValue) return NativeResolutionFailureV1.AtOrigin("RepairWorkWindowClosed","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",231);
             return null;
         }
         private static void BookRepair(Snapshot s, RepairWorkRecord job)
@@ -275,8 +278,11 @@ namespace Decennium.Foundation.Laboratory
             PutRepair(s, ChangeRepair(s, job, success ? RepairWorkStatus.Success : RepairWorkStatus.Failure, first: roll.First, second: roll.Second ?? 0, natural: roll.Natural));
         }
         private string ResolveRepair(Snapshot s, Command c)
+        => ResolveRepairFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRepairFailureV1(Snapshot s, Command c)
         {
-            string assessment = AssessRepairCommand(s, c, out var current); if (assessment != null) return assessment;
+            NativeResolutionFailureV1 assessment = AssessRepairCommandFailureV1(s, c, out var current); if (assessment != null) return assessment;
             if (c.Kind == CommandKind.StartToolRepair) {
                 var target = s.Structures.Single(x => x.Id == c.Target);
                 string id = "repair.work." + (s.Revision + 1).ToString(CultureInfo.InvariantCulture);
@@ -298,7 +304,7 @@ namespace Decennium.Foundation.Laboratory
                 if (current.Status == RepairWorkStatus.AwaitingCheck) { FinishRepair(s, current); return null; }
                 BookRepair(s, current); PutRepair(s, ChangeRepair(s, current, RepairWorkStatus.Working)); return null;
             }
-            return "InvalidRepairRequest";
+            return NativeResolutionFailureV1.AtOrigin("InvalidRepairRequest","engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",301);
         }
     }
 }

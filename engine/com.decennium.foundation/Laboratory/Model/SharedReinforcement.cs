@@ -94,7 +94,10 @@ namespace Decennium.Foundation.Laboratory
             => state.InventoryCombat && state.Encounter?.Id == definition.EncounterId && state.Encounter.RosterPhase == null;
 
         private static string ReinforcementMandateFailure(Snapshot state, ReinforcementDefinition definition)
-            => ReinforcementMandateFailureConstraintV1(state, definition)?.NativeCode;
+            => ReinforcementMandateFailureFailureV1(state,definition)?.Code;
+
+        private static NativeResolutionFailureV1 ReinforcementMandateFailureFailureV1(Snapshot state, ReinforcementDefinition definition)
+            => ReinforcementMandateFailureConstraintV1(state, definition);
 
         private static NativeCommandConstraintV1 ReinforcementMandateFailureConstraintV1(Snapshot state, ReinforcementDefinition definition)
         {
@@ -106,7 +109,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string ReinforcementAwarenessFailure(Snapshot state, ReinforcementDefinition definition)
-            => ReinforcementAwarenessFailureConstraintV1(state, definition)?.NativeCode;
+            => ReinforcementAwarenessFailureFailureV1(state,definition)?.Code;
+
+        private static NativeResolutionFailureV1 ReinforcementAwarenessFailureFailureV1(Snapshot state, ReinforcementDefinition definition)
+            => ReinforcementAwarenessFailureConstraintV1(state, definition);
 
         private static NativeCommandConstraintV1 ReinforcementAwarenessFailureConstraintV1(Snapshot state, ReinforcementDefinition definition)
             => !TestOnlyClubAttackPolicy.CanSee(state, definition.CompanionId, definition.AllyId)
@@ -115,7 +121,10 @@ namespace Decennium.Foundation.Laboratory
                     ? new NativeCommandConstraintV1("ReinforcementAwarenessUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs", 109) : null;
 
         private string AssessReinforcementInstruction(Snapshot state, Command command, out WorldStepFacts facts)
-            => AssessReinforcementInstructionConstraintV1(state, command, out facts)?.NativeCode;
+            => AssessReinforcementInstructionFailureV1(state,command,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessReinforcementInstructionFailureV1(Snapshot state, Command command, out WorldStepFacts facts)
+            => AssessReinforcementInstructionConstraintV1(state, command, out facts);
 
         private NativeCommandConstraintV1 AssessReinforcementInstructionConstraintV1(Snapshot state, Command command, out WorldStepFacts facts)
         {
@@ -170,8 +179,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveReinforcementInstruction(Snapshot state, Command command)
+        => ResolveReinforcementInstructionFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveReinforcementInstructionFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessReinforcementInstruction(state, command, out var facts);
+            NativeResolutionFailureV1 failure = AssessReinforcementInstructionFailureV1(state, command, out var facts);
             if (failure != null) return failure;
             if (command.Kind == CommandKind.CancelReinforcementApproach) {
                 var pending = ReinforcementEdge(state);
@@ -187,7 +199,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReinforcementControl(Snapshot state, Command command, out WorldTraversalRecord edge)
-            => AssessReinforcementControlConstraintV1(state, command, out edge)?.NativeCode;
+            => AssessReinforcementControlFailureV1(state,command,out edge)?.Code;
+
+        private NativeResolutionFailureV1 AssessReinforcementControlFailureV1(Snapshot state, Command command, out WorldTraversalRecord edge)
+            => AssessReinforcementControlConstraintV1(state, command, out edge);
 
         private NativeCommandConstraintV1 AssessReinforcementControlConstraintV1(Snapshot state, Command command, out WorldTraversalRecord edge)
         {
@@ -200,8 +215,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveReinforcementControl(Snapshot state, Command command)
+        => ResolveReinforcementControlFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveReinforcementControlFailureV1(Snapshot state, Command command)
         {
-            string failure = AssessReinforcementControl(state, command, out var edge);
+            NativeResolutionFailureV1 failure = AssessReinforcementControlFailureV1(state, command, out var edge);
             if (failure != null) return failure;
             bool suspend = command.Kind == CommandKind.SuspendWorldStep;
             SetEdge(state, edge.With(edge.DistanceFeet, suspend ? WorldTraversalStatus.Suspended : WorldTraversalStatus.Moving));
@@ -212,7 +230,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ReinforcementPassageFailure(Snapshot state, WorldTraversalRecord edge)
-            => ReinforcementPassageFailureConstraintV1(state, edge)?.NativeCode;
+            => ReinforcementPassageFailureFailureV1(state,edge)?.Code;
+
+        private NativeResolutionFailureV1 ReinforcementPassageFailureFailureV1(Snapshot state, WorldTraversalRecord edge)
+            => ReinforcementPassageFailureConstraintV1(state, edge);
 
         private NativeCommandConstraintV1 ReinforcementPassageFailureConstraintV1(Snapshot state, WorldTraversalRecord edge)
         {
@@ -266,20 +287,23 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ReinforcementAdmissionFailure(Snapshot state, ReinforcementDefinition definition)
+        => ReinforcementAdmissionFailureFailureV1(state,definition)?.Code;
+
+        private NativeResolutionFailureV1 ReinforcementAdmissionFailureFailureV1(Snapshot state, ReinforcementDefinition definition)
         {
             if (PendingCalendarChoice(state) || ManufacturingChoicePending(state) || HasPendingRecoveryOffer(state))
-                return "ReinforcementTacticalChoicePending";
+                return NativeResolutionFailureV1.AtOrigin("ReinforcementTacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",256);
             var actor = state.Actors.Single(x => x.Id == definition.CompanionId);
             if (actor.X != definition.EntryX || actor.Y != definition.EntryY || ReinforcementEdge(state) != null)
-                return "ReinforcementEntryPositionUnavailable";
-            if (!CapableWorker(state, actor.Id)) return "ReinforcementActorIncapable";
-            if (OrdinaryInventory.Busy(state, actor.Id)) return "ReinforcementWorkerBusy";
+                return NativeResolutionFailureV1.AtOrigin("ReinforcementEntryPositionUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",259);
+            if (!CapableWorker(state, actor.Id)) return NativeResolutionFailureV1.AtOrigin("ReinforcementActorIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",260);
+            if (OrdinaryInventory.Busy(state, actor.Id)) return NativeResolutionFailureV1.AtOrigin("ReinforcementWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",261);
             if (WorldSpatialQueries.Occupied(state, actor.Id, actor.X, actor.Y) || !WorldWalkable(state, actor.X, actor.Y))
-                return "ReinforcementPassageObstructed";
+                return NativeResolutionFailureV1.AtOrigin("ReinforcementPassageObstructed","engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",263);
             var burden = PortableEquipmentRules.CarriedBurden(state, actor.Id);
             if (PlaytestCarrying.CanCarry(PlaytestCarrying.Limits(CarrierSize.Medium, 10), burden) != true)
-                return "ReinforcementHardCarryingLimit";
-            return ReinforcementMandateFailure(state, definition) ?? ReinforcementAwarenessFailure(state, definition);
+                return NativeResolutionFailureV1.AtOrigin("ReinforcementHardCarryingLimit","engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",266);
+            return ReinforcementMandateFailureFailureV1(state, definition) ?? ReinforcementAwarenessFailureFailureV1(state, definition);
         }
 
         private void ResolveReinforcementEndRound(Snapshot state, Command cause)

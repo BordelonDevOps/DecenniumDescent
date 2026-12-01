@@ -26,7 +26,10 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private string AssessDivineInvocation(Snapshot s,Command c)
-            => DivineInvocationConstraintV1(s,c)?.NativeCode;
+            => AssessDivineInvocationFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessDivineInvocationFailureV1(Snapshot s,Command c)
+            => DivineInvocationConstraintV1(s,c);
 
         private NativeCommandConstraintV1 DivineInvocationConstraintV1(Snapshot s,Command c)
         {
@@ -72,8 +75,11 @@ namespace Decennium.Foundation.Laboratory
                 new[]{new CommandCost("action","",1),new CommandCost("rp",c.Actor,3),new CommandCost("conviction",c.Actor,2)}:null);
         }
         private string ResolveDivineInvocation(Snapshot s,Command c)
+        => ResolveDivineInvocationFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveDivineInvocationFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessDivineInvocation(s,c);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessDivineInvocationFailureV1(s,c);if(failure!=null)return failure;
             var pool=s.ResonancePools.Single(x=>x.ActorId==c.Actor);var conviction=s.ConvictionBalance;
             var strain=s.CastingStrain.Single(x=>x.ActorId==c.Actor);var turn=CurrentMagicalActionOrigin(s,c.Actor);
             var draw=DiceStream.Draw(s.RandomState,8);var rows=new List<InvocationHealingRecord>();

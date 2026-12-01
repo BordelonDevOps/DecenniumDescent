@@ -21,6 +21,10 @@ namespace Decennium.Foundation
     public enum NativeAssessmentEnforcementStageV1
     { CorePreflight, NativeEligibility, NativeContinuation, CommitValidation }
 
+    // A proved necessary condition for commitment, not a captured native rejection.
+    // This marker contains no payload, exception text, or invented native guard identity.
+    internal enum NativeCommitImpossibilityV1 { SelectedReceiptGrammar }
+
     public enum NativeAssessmentStatusV1
     {
         Available, Unavailable, AlreadyCommitted, Rejected, Unsupported,
@@ -40,10 +44,16 @@ namespace Decennium.Foundation
         public bool? CommitFeasibility { get; }
         public NativeCommandConstraintV1 Constraint { get; }
         public NativeAssessmentEnforcementStageV1? NativeEnforcementStage { get; }
+        internal NativeCommitImpossibilityV1? CommitImpossibilityV1 { get; }
         public IReadOnlyList<int> ProhibitedCallAttempts { get; }
 
         public static NativeCommandAssessmentV1 VerificationUnavailableAt(long revision)
             => new NativeCommandAssessmentV1(NativeAssessmentStatusV1.VerificationUnavailable, revision);
+
+        internal static NativeCommandAssessmentV1 ReceiptGrammarImpossibleAtV1(long revision)
+            =>new NativeCommandAssessmentV1(NativeAssessmentStatusV1.Unavailable,revision,
+                initialEligibility:true,commitFeasibility:false,
+                commitImpossibility:NativeCommitImpossibilityV1.SelectedReceiptGrammar);
 
         public NativeCommandAssessmentV1(long revision, bool initialEligibility, bool? commitFeasibility,
             NativeCommandConstraintV1 constraint = null,
@@ -59,13 +69,19 @@ namespace Decennium.Foundation
         internal NativeCommandAssessmentV1(NativeAssessmentStatusV1 status, long revision,
             NativeCommandConstraintV1 constraint = null, long? matchingReceiptRevision = null,
             bool? initialEligibility = null, bool? commitFeasibility = null, int[] attempts = null,
-            NativeAssessmentEnforcementStageV1? enforcementStage = null)
+            NativeAssessmentEnforcementStageV1? enforcementStage = null,
+            NativeCommitImpossibilityV1? commitImpossibility = null)
         {
             if (revision < 0) throw new ArgumentOutOfRangeException(nameof(revision));
+            if(commitImpossibility.HasValue&&(status!=NativeAssessmentStatusV1.Unavailable||constraint!=null
+                ||initialEligibility!=true||commitFeasibility!=false||matchingReceiptRevision.HasValue))
+                throw new ArgumentException("An assessed impossibility cannot represent a captured native rejection or receipt.");
             Status = status; ObservedRevision = revision; Constraint = constraint;
             MatchingReceiptRevision = matchingReceiptRevision; InitialEligibility = initialEligibility;
             CommitFeasibility = commitFeasibility;
-            NativeEnforcementStage = constraint == null ? null : enforcementStage
+            CommitImpossibilityV1=commitImpossibility;
+            NativeEnforcementStage = commitImpossibility.HasValue ? NativeAssessmentEnforcementStageV1.CommitValidation
+                : constraint == null ? null : enforcementStage
                 ?? (status == NativeAssessmentStatusV1.Rejected ? NativeAssessmentEnforcementStageV1.CorePreflight
                     : NativeAssessmentEnforcementStageV1.NativeEligibility);
             ProhibitedCallAttempts = Array.AsReadOnly((int[])(attempts ?? new int[NativeReadInspectionV1.OperationCount]).Clone());
@@ -73,7 +89,7 @@ namespace Decennium.Foundation
 
         internal NativeCommandAssessmentV1 WithAudit(int[] attempts)
             => new NativeCommandAssessmentV1(Status, ObservedRevision, Constraint, MatchingReceiptRevision,
-                InitialEligibility, CommitFeasibility, attempts, NativeEnforcementStage);
+                InitialEligibility, CommitFeasibility, attempts, NativeEnforcementStage,CommitImpossibilityV1);
     }
 
     public interface ICommandAssessmentFactsPolicyV1

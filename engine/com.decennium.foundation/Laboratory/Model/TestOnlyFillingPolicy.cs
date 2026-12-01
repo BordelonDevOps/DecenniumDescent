@@ -62,7 +62,10 @@ namespace Decennium.Foundation.Laboratory
         // The same pure family assessment serves execution and connected host queries.
         // Outer authority, world context and dynamic hand checks remain at their existing boundaries.
         internal string AssessWaterFill(Snapshot s, Command c, out WaterFillRecord job)
-            => AssessWaterFillConstraintV1(s,c,out job)?.NativeCode;
+            => AssessWaterFillFailureV1(s,c,out job)?.Code;
+
+        internal NativeResolutionFailureV1 AssessWaterFillFailureV1(Snapshot s, Command c, out WaterFillRecord job)
+            => AssessWaterFillConstraintV1(s,c,out job);
 
         internal NativeCommandConstraintV1 AssessWaterFillConstraintV1(Snapshot s, Command c, out WaterFillRecord job)
         {
@@ -97,7 +100,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string FillRecordCapacity(Snapshot s, bool starting)
-            => FillRecordCapacityConstraintV1(s,starting)?.NativeCode;
+            => FillRecordCapacityFailureV1(s,starting)?.Code;
+
+        private static NativeResolutionFailureV1 FillRecordCapacityFailureV1(Snapshot s, bool starting)
+            => FillRecordCapacityConstraintV1(s,starting);
 
         private static NativeCommandConstraintV1 FillRecordCapacityConstraintV1(Snapshot s, bool starting)
         {
@@ -144,18 +150,21 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public string Resolve(Snapshot s,Command c)
+        => ResolveFailureV1(s,c)?.Code;
+
+        internal NativeResolutionFailureV1 ResolveFailureV1(Snapshot s,Command c)
         {
             if(c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.InterruptIntake) {
                 var failure=AssessIntakeConstraintV1(s,c,out var intake);
-                if(failure!=null)return failure.NativeCode;
+                if(failure!=null)return failure;
                 if(c.Kind==CommandKind.InterruptIntake)OrdinaryInventory.Interrupt(s,intake,IntakeStatus.Interrupted);
                 else OrdinaryInventory.StartIntake(s,c.Actor,c.Target,c.Inventory.Amount);
                 return null;
             }
-            if(c.Kind==CommandKind.HandleVessel)return movable?VesselHandling.Resolve(s,c,Hands):"VesselMovementNotSupported";
-            if(c.Kind==CommandKind.EnterInventoryCombat&&s.WaterFills.Any(j=>j.Pending))return "PendingFillEncounterTransitionUnsupported";
+            if(c.Kind==CommandKind.HandleVessel)return movable?VesselHandling.ResolveFailureV1(s,c,Hands):NativeResolutionFailureV1.AtOrigin("VesselMovementNotSupported","engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",109);
+            if(c.Kind==CommandKind.EnterInventoryCombat&&s.WaterFills.Any(j=>j.Pending))return NativeResolutionFailureV1.AtOrigin("PendingFillEncounterTransitionUnsupported","engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",110);
             if(IsWaterFillCommand(c.Kind)) {
-                string failure=AssessWaterFill(s,c,out var job);if(failure!=null)return failure;
+                NativeResolutionFailureV1 failure=AssessWaterFillFailureV1(s,c,out var job);if(failure!=null)return failure;
                 if(c.Kind==CommandKind.StartWaterFill)WaterFilling.Start(s,c.Actor,c.Target,c.Inventory.Destination,c.Inventory.Amount);
                 else if(c.Kind==CommandKind.PauseWaterFill)WaterFilling.Pause(s,job);
                 else if(c.Kind==CommandKind.CancelWaterFill)WaterFilling.Cancel(s,job);
@@ -164,10 +173,10 @@ namespace Decennium.Foundation.Laboratory
             }
             if(c.Kind==CommandKind.PortionInventory||c.Kind==CommandKind.HandleInventory) {
                 var failure=AssessPhysicalInventoryConstraintV1(s,c,out var facts);
-                if(failure!=null)return failure.NativeCode;
+                if(failure!=null)return failure;
                 TestOnlyInventoryPolicy.CompletePhysicalInventory(s,c,facts);return null;
             }
-            return inventory.Resolve(s,c);
+            return inventory.ResolveFailureV1(s,c);
         }
         public string ValidateState(Snapshot s)=>ValidateFillingState(s,false);
         internal string ValidateFillingState(Snapshot s,bool encounter,bool actorLife=false,bool ordinaryAttack=false,bool posture=false,bool tactical=false,bool conditions=false)

@@ -60,7 +60,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessConnectedRecipe4Start(Snapshot s, Command c, out ManufacturingRecipeDefinition recipe)
-            => AssessConnectedRecipe4StartConstraintV1(s,c,out recipe)?.NativeCode;
+            => AssessConnectedRecipe4StartFailureV1(s,c,out recipe)?.Code;
+
+        private NativeResolutionFailureV1 AssessConnectedRecipe4StartFailureV1(Snapshot s, Command c, out ManufacturingRecipeDefinition recipe)
+            => AssessConnectedRecipe4StartConstraintV1(s,c,out recipe);
 
         private NativeCommandConstraintV1 AssessConnectedRecipe4StartConstraintV1(Snapshot s, Command c, out ManufacturingRecipeDefinition recipe)
         {
@@ -122,7 +125,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string ConnectedRecipe4HandlingFailure(Snapshot s, Command c)
-            => ConnectedRecipe4HandlingFailureConstraintV1(s,c)?.NativeCode;
+            => ConnectedRecipe4HandlingFailureFailureV1(s,c)?.Code;
+
+        private static NativeResolutionFailureV1 ConnectedRecipe4HandlingFailureFailureV1(Snapshot s, Command c)
+            => ConnectedRecipe4HandlingFailureConstraintV1(s,c);
 
         private static NativeCommandConstraintV1 ConnectedRecipe4HandlingFailureConstraintV1(Snapshot s, Command c)
         {

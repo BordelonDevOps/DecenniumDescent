@@ -56,7 +56,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReengagementDeparture(Snapshot s, Command command)
-            => AssessReengagementDepartureConstraintV1(s, command)?.NativeCode;
+            => AssessReengagementDepartureFailureV1(s,command)?.Code;
+
+        private NativeResolutionFailureV1 AssessReengagementDepartureFailureV1(Snapshot s, Command command)
+            => AssessReengagementDepartureConstraintV1(s, command);
 
         private NativeCommandConstraintV1 AssessReengagementDepartureConstraintV1(Snapshot s, Command command)
         {
@@ -69,7 +72,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessReengagement(Snapshot s, bool atContact)
-            => AssessReengagementConstraintV1(s, atContact)?.NativeCode;
+            => AssessReengagementFailureV1(s,atContact)?.Code;
+
+        private NativeResolutionFailureV1 AssessReengagementFailureV1(Snapshot s, bool atContact)
+            => AssessReengagementConstraintV1(s, atContact);
 
         private NativeCommandConstraintV1 AssessReengagementConstraintV1(Snapshot s, bool atContact)
         {

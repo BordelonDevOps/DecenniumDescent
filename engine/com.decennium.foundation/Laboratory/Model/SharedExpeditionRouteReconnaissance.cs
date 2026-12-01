@@ -240,107 +240,120 @@ namespace Decennium.Foundation.Laboratory
         private string RouteReconnaissanceWorkerFailure(Snapshot s, string actorId,
             TestOnlyExpeditionRoute route, TestOnlyRouteReconnaissanceTaskProfile task,
             ExpeditionRouteReconnaissanceAttemptRecord current)
+        => RouteReconnaissanceWorkerFailureFailureV1(s,actorId,route,task,current)?.Code;
+
+        private NativeResolutionFailureV1 RouteReconnaissanceWorkerFailureFailureV1(Snapshot s, string actorId,
+            TestOnlyExpeditionRoute route, TestOnlyRouteReconnaissanceTaskProfile task,
+            ExpeditionRouteReconnaissanceAttemptRecord current)
         {
-            if (s.InventoryCombat || s.Encounter != null && !ResolvedConflict(s)) return "RouteReconnaissanceDuringTacticalControl";
+            if (s.InventoryCombat || s.Encounter != null && !ResolvedConflict(s)) return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceDuringTacticalControl","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",244);
             var actor = s.Actors.SingleOrDefault(x => x.Id == actorId);
             if (actor == null || actor.X != route.FromX || actor.Y != route.FromY
                 || s.WorldTraversals.Any(x => x.ActorId == actorId)
                 || s.RouteTravels.Any(x => x.TravelerId == actorId && x.Status != ExpeditionRouteTravelStatus.SegmentComplete))
-                return "RouteReconnaissanceWorkerNotAtMouth";
-            if (!CapableWorker(s, actorId)) return "RouteReconnaissanceWorkerIncapable";
+                return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceWorkerNotAtMouth","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",249);
+            if (!CapableWorker(s, actorId)) return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",250);
             if (task == null || task.Inspection == null || !task.Inspection.Matches(route))
-                return "RouteReconnaissanceInspectionProfileMissing";
+                return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceInspectionProfileMissing","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",252);
             var view = View(s, actorId);
-            if (route.Positions.Any(x => !WorldWalkable(s, x.X, x.Y))) return "RouteGeometryBlocked";
+            if (route.Positions.Any(x => !WorldWalkable(s, x.X, x.Y))) return NativeResolutionFailureV1.AtOrigin("RouteGeometryBlocked","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",254);
             if (view.BlocksSight || view.Unaware)
-                return "RouteReconnaissanceInspectionAccessUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceInspectionAccessUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",256);
             var target = new ObservationPoint(new RuleQuantity(task.Inspection.TargetX),
                 new RuleQuantity(task.Inspection.TargetY));
             if (observationFixture == null || routeMotionFixture == null
                 || !ObservationGeometry.GeometricSight(s, actorId, ObservationGeometry.Position(s, actorId), target))
-                return "RouteReconnaissanceInspectionAccessUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceInspectionAccessUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",261);
             RuleTime horizon = CampGreens.Add(s.RuleClock, new RuleTime(1));
             if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actorId && x.JobId != current?.Id
                     && x.Start < horizon && x.End > s.RuleClock)
                 || WorldActivityProjection.CurrentWork(s).Any(x => x.ActorId == actorId && x.Id != current?.Id))
-                return "RouteReconnaissanceWorkerBusy";
+                return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",266);
             return null;
         }
 
         private string AssessRouteReconnaissance(Snapshot s, Command c, out TestOnlyExpeditionRoute route,
             out TestOnlyRouteReconnaissanceTaskProfile task, out ExpeditionRouteSegmentRecord segment,
             out ExpeditionRouteReconnaissanceAttemptRecord current)
+        => AssessRouteReconnaissanceFailureV1(s,c,out route,out task,out segment,out current)?.Code;
+
+        private NativeResolutionFailureV1 AssessRouteReconnaissanceFailureV1(Snapshot s, Command c, out TestOnlyExpeditionRoute route,
+            out TestOnlyRouteReconnaissanceTaskProfile task, out ExpeditionRouteSegmentRecord segment,
+            out ExpeditionRouteReconnaissanceAttemptRecord current)
         {
             route = null; task = null; segment = null; current = null;
-            if (!RouteReconnaissanceSelected(s) || routeTravelFixture == null) return "RouteReconnaissanceNotSelected";
+            if (!RouteReconnaissanceSelected(s) || routeTravelFixture == null) return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",275);
             if (c.Target == "" || !Validation.ValidId(c.Target) || c.X != 0 || c.Y != 0
                 || c.Inventory != null || c.Combat != null || c.Advancement != null || c.Ranged != null
                 || c.OverwatchRider != OverwatchRider.None || c.SuppressionFire != null || c.DefensiveFormation != null
                 || c.ExpeditionAssignment != null || c.HarvestSelection != null || c.MiningSelection != null
                 || c.ProspectingExposure != null || c.RouteMappingWork != null)
-                return "InvalidRouteReconnaissanceRequest";
-            if (s.RouteMappingResults.Length != 0) return "SyntheticRouteMappingResultsNotAllowed";
+                return NativeResolutionFailureV1.AtOrigin("InvalidRouteReconnaissanceRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",281);
+            if (s.RouteMappingResults.Length != 0) return NativeResolutionFailureV1.AtOrigin("SyntheticRouteMappingResultsNotAllowed","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",282);
             if (c.Kind == CommandKind.StartRouteReconnaissance)
             {
                 if (s.RouteReconnaissanceAttempts.Length >= ExpeditionRouteReconnaissanceValidation.MaxAttempts)
-                    return "RouteReconnaissanceHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",286);
                 route = routeTravelFixture.Find(c.Target);
-                if (route == null) return "UnknownRoute";
+                if (route == null) return NativeResolutionFailureV1.AtOrigin("UnknownRoute","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",288);
                 string requestedRouteId = route.Id;
                 task = routeReconnaissanceFixture.Find(requestedRouteId);
-                if (task == null) return "RouteReconnaissanceUnavailable";
+                if (task == null) return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",291);
                 var last = LatestRouteTravel(s, route.Id, c.Actor);
                 RuleQuantity startingProgress = last == null ? default : last.Progress;
                 if (startingProgress != default || route.Mapping != ExpeditionRouteMapping.Unknown
                     || route.Risk != 0 || route.Quality != ExpeditionRouteQuality.Secured
-                    || route.LengthProgress != new RuleQuantity(2)) return "UnsupportedRouteReconnaissanceProfile";
+                    || route.LengthProgress != new RuleQuantity(2)) return NativeResolutionFailureV1.AtOrigin("UnsupportedRouteReconnaissanceProfile","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",296);
                 if (s.RouteTravels.Any(x => x.Status != ExpeditionRouteTravelStatus.SegmentComplete))
-                    return "RouteReconnaissanceConflictsWithRouteTravel";
+                    return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceConflictsWithRouteTravel","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",298);
                 if (s.RouteReconnaissanceAttempts.Any(x => x.RouteId == requestedRouteId
                     && x.Status != ExpeditionRouteReconnaissanceStatus.Resolved))
-                    return "RouteReconnaissanceAlreadyOpen";
+                    return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceAlreadyOpen","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",301);
                 segment = RouteSegment(s, requestedRouteId, c.Actor, startingProgress);
                 var sameRouteSegment = s.RouteSegments.SingleOrDefault(x => x.RouteId == requestedRouteId
                     && x.StartingProgress == startingProgress);
                 if (sameRouteSegment != null && sameRouteSegment.TravelerId != c.Actor)
-                    return "RouteSegmentBoundToDifferentCohort";
+                    return NativeResolutionFailureV1.AtOrigin("RouteSegmentBoundToDifferentCohort","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",306);
                 string latestAttemptId = segment?.LatestAttemptId;
                 if (segment != null && (segment.Status != ExpeditionRouteSegmentStatus.ReconnaissanceRequired
                     || latestAttemptId != "" && s.RouteReconnaissanceAttempts.Single(x => x.Id == latestAttemptId)
                         .Status != ExpeditionRouteReconnaissanceStatus.Resolved))
-                    return "RouteSegmentNotAvailableForReconnaissance";
-                string workerFailure = RouteReconnaissanceWorkerFailure(s, c.Actor, route, task, null);
+                    return NativeResolutionFailureV1.AtOrigin("RouteSegmentNotAvailableForReconnaissance","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",311);
+                NativeResolutionFailureV1 workerFailure = RouteReconnaissanceWorkerFailureFailureV1(s, c.Actor, route, task, null);
                 if (workerFailure != null) return workerFailure;
-                if (route.Positions.Any(x => !WorldWalkable(s, x.X, x.Y))) return "RouteGeometryBlocked";
+                if (route.Positions.Any(x => !WorldWalkable(s, x.X, x.Y))) return NativeResolutionFailureV1.AtOrigin("RouteGeometryBlocked","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",314);
                 RuleTime end = CampGreens.Add(s.RuleClock, new RuleTime(TestOnlyExpeditionRouteReconnaissanceFixture.RequiredWorkSeconds));
                 if (s.Work.WorkerIntervals.Any(x => x.WorkerId == c.Actor && x.Start < end && x.End > s.RuleClock))
-                    return "RouteReconnaissanceWorkerBusy";
+                    return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",317);
                 return null;
             }
             current = s.RouteReconnaissanceAttempts.SingleOrDefault(x => x.Id == c.Target && x.LeadId == c.Actor);
-            if (current == null) return "UnknownRouteReconnaissance";
+            if (current == null) return NativeResolutionFailureV1.AtOrigin("UnknownRouteReconnaissance","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",321);
             route = routeTravelFixture.Find(current.RouteId);
             task = route == null ? null : routeReconnaissanceFixture.Find(route.Id);
             segment = RouteSegment(s, current.RouteId, c.Actor, default);
-            if (route == null || task == null || segment == null) return "RouteReconnaissanceDefinitionMissing";
+            if (route == null || task == null || segment == null) return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceDefinitionMissing","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",325);
             if (c.Kind == CommandKind.PauseRouteReconnaissance)
-                return current.Status == ExpeditionRouteReconnaissanceStatus.Working ? null : "RouteReconnaissanceNotWorking";
-            if (c.Kind != CommandKind.ResumeRouteReconnaissance) return "InvalidRouteReconnaissanceRequest";
-            string resumeFailure = RouteReconnaissanceWorkerFailure(s, current.LeadId, route, task, current);
+                return current.Status == ExpeditionRouteReconnaissanceStatus.Working ? null : NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",327);
+            if (c.Kind != CommandKind.ResumeRouteReconnaissance) return NativeResolutionFailureV1.AtOrigin("InvalidRouteReconnaissanceRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",328);
+            NativeResolutionFailureV1 resumeFailure = RouteReconnaissanceWorkerFailureFailureV1(s, current.LeadId, route, task, current);
             if (resumeFailure != null) return resumeFailure;
             if (current.Status == ExpeditionRouteReconnaissanceStatus.AwaitingCheck) return null;
-            if (current.Status != ExpeditionRouteReconnaissanceStatus.Paused) return "RouteReconnaissanceNotPaused";
+            if (current.Status != ExpeditionRouteReconnaissanceStatus.Paused) return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",332);
             RuleTime remaining = CampGreens.Subtract(current.WorkRequired, current.WorkDone);
             RuleTime endAt = CampGreens.Add(s.RuleClock, remaining);
             string currentLeadId = current.LeadId, currentId = current.Id;
             if (s.Work.WorkerIntervals.Any(x => x.WorkerId == currentLeadId && x.JobId != currentId
-                && x.Start < endAt && x.End > s.RuleClock)) return "RouteReconnaissanceWorkerBusy";
+                && x.Start < endAt && x.End > s.RuleClock)) return NativeResolutionFailureV1.AtOrigin("RouteReconnaissanceWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteReconnaissance.cs",337);
             return null;
         }
 
         private string ResolveRouteReconnaissance(Snapshot s, Command c)
+        => ResolveRouteReconnaissanceFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRouteReconnaissanceFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessRouteReconnaissance(s, c, out var route, out var task, out var segment, out var current);
+            NativeResolutionFailureV1 failure = AssessRouteReconnaissanceFailureV1(s, c, out var route, out var task, out var segment, out var current);
             if (failure != null) return failure;
             if (c.Kind == CommandKind.StartRouteReconnaissance)
             {

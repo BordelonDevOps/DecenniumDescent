@@ -78,6 +78,24 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandAssessmentV1 AssessInitialFactsV1(NativeReadContextV1 context,
             Snapshot current, Command command, PlanningPassage? passage = null)
         {
+            var initial=AssessEligibilityFactsV1(context,current,command,passage);
+            if(!initial.Admissible||initial.InitialEligibility!=true||current.Consecration==null)return initial;
+            // Consecration validation unconditionally decodes every committed receipt.
+            // A successful candidate cannot remove its selected envelope. Check only
+            // immutable grammar, never a candidate, resolver, RNG or historical replay.
+            try {
+                CommandHistory.Read(new CommandReceipt {Principal="TEST_ONLY.receipt-feasibility",Id=command.Id,
+                    Revision=checked(current.Revision+1),Fingerprint=command.Fingerprint});
+            }
+            catch(ArgumentException) {
+                return NativeCommandAssessmentV1.ReceiptGrammarImpossibleAtV1(current.Revision);
+            }
+            return initial;
+        }
+
+        private NativeCommandAssessmentV1 AssessEligibilityFactsV1(NativeReadContextV1 context,
+            Snapshot current, Command command, PlanningPassage? passage = null)
+        {
             using var conditions = ConditionResolutionScope.EnterRead(context, current);
             if(command.Kind==CommandKind.StartNextCharterPlan && nextCharterPlanProfile!=null
                 && (!passage.HasValue || !passage.Value.Covers(current,nextCharterPlanProfile.Terms,current.Revision)))

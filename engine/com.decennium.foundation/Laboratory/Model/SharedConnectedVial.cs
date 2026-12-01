@@ -61,7 +61,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string CompanionDoseDeliveryFailure(Snapshot state, ActorState user, ActorState recipient)
-            => CompanionDoseDeliveryFailureConstraintV1(state,user,recipient)?.NativeCode;
+            => CompanionDoseDeliveryFailureFailureV1(state,user,recipient)?.Code;
+
+        private static NativeResolutionFailureV1 CompanionDoseDeliveryFailureFailureV1(Snapshot state, ActorState user, ActorState recipient)
+            => CompanionDoseDeliveryFailureConstraintV1(state,user,recipient);
 
         private static NativeCommandConstraintV1 CompanionDoseDeliveryFailureConstraintV1(Snapshot state, ActorState user, ActorState recipient)
         {

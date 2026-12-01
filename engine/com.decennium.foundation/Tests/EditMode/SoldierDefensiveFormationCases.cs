@@ -85,6 +85,9 @@ namespace Decennium.Foundation.Tests
                     "The independent shift regression did not start with ordinary movement fully spent.");
                 int attacksBefore=movementBefore.MeleeAttacks.Length;
                 int shiftX=responseBody.X-1,shiftY=responseBody.Y==0?0:responseBody.Y+1;
+                AssertResponseContinuationCapacityV1(p,movementBefore,
+                    Tac(s,CommandKind.RespondDefensiveFormation,activation.Id,TestOnlyPolicy.ActorId,x:shiftX,y:shiftY,choice:true),
+                    movementBefore.TacticalMoves.Last(),190);
                 WorldCommit(s,Tac(s,CommandKind.RespondDefensiveFormation,activation.Id,TestOnlyPolicy.ActorId,x:shiftX,y:shiftY,choice:true));
                 var moved=s.Capture();var completed=moved.DefensiveFormations.Single();var shift=completed.Shifts[0];
                 var move=moved.TacticalMoves.Single(x=>x.Id==shift.MoveId);

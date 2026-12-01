@@ -24,6 +24,9 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionDiagnosticV1 Diagnostic { get; }
         public ExpeditionResultDetailAvailabilityV1 DetailAvailability { get; }
         internal ExpeditionAutomaticAdmissionV1(int ordinal,DefenderAdmissionAttemptV1 attempt)
+            :this(ordinal,attempt,null,ExpeditionResultDetailAvailabilityV1.ProjectionUnavailable) { }
+        internal ExpeditionAutomaticAdmissionV1(int ordinal,DefenderAdmissionAttemptV1 attempt,
+            ExpeditionDiagnosticV1 diagnostic,ExpeditionResultDetailAvailabilityV1 detail)
         {
             Candidate=new ExpeditionAutomaticCandidateV1(ordinal,attempt.Command);
             Disposition=attempt.Admission.Status==CommandAdmissionStatus.Admitted?ExpeditionAutomaticAdmissionDispositionV1.Admitted
@@ -32,8 +35,8 @@ namespace Decennium.Foundation.Laboratory
             // The carrier retains the actual native status internally. Its bare code does
             // not authorize revealing RuleDenied versus a protected preflight origin.
             bool denied=Disposition==ExpeditionAutomaticAdmissionDispositionV1.Unavailable;
-            Diagnostic=denied?new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.RequestUnavailable,null):null;
-            DetailAvailability=denied?ExpeditionResultDetailAvailabilityV1.ProjectionUnavailable:ExpeditionResultDetailAvailabilityV1.Available;
+            Diagnostic=denied?diagnostic??new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.RequestUnavailable,null):null;
+            DetailAvailability=denied?detail:ExpeditionResultDetailAvailabilityV1.Available;
         }
     }
 
@@ -58,6 +61,9 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionResultDetailAvailabilityV1 DetailAvailability { get; }
         public ExpeditionContinuationV1 CurrentContinuation { get; }
         internal ExpeditionAutomaticSubmissionV1(SubmissionAttemptV1 attempt,string profile,ExpeditionSubmissionV1 submission,ExpeditionDiagnosticV1 diagnostic)
+            :this(attempt,profile,submission,diagnostic,null) { }
+        internal ExpeditionAutomaticSubmissionV1(SubmissionAttemptV1 attempt,string profile,ExpeditionSubmissionV1 submission,
+            ExpeditionDiagnosticV1 diagnostic,IEnumerable<ExpeditionAutomaticAdmissionV1> admissions)
         {
             Profile=profile;Legacy=attempt.Legacy;BeforeObservationRevision=attempt.Before.Revision;AfterObservationRevision=attempt.After.Revision;
             DispatchStatus=attempt.Automatic?.Status;Submission=submission;Diagnostic=diagnostic;
@@ -65,8 +71,8 @@ namespace Decennium.Foundation.Laboratory
                 :Legacy.Response==ExpeditionResponse.Duplicate?ExpeditionAutomaticDispositionV1.Duplicate
                 :Legacy.Response==ExpeditionResponse.Waiting?ExpeditionAutomaticDispositionV1.Waiting:ExpeditionAutomaticDispositionV1.Rejected;
             var actual=attempt.Automatic;
-            Admissions=Array.AsReadOnly((actual?.Admissions??Array.Empty<DefenderAdmissionAttemptV1>())
-                .Select((x,i)=>new ExpeditionAutomaticAdmissionV1(i,x)).ToArray());
+            Admissions=Array.AsReadOnly((admissions??(actual?.Admissions??Array.Empty<DefenderAdmissionAttemptV1>())
+                .Select((x,i)=>new ExpeditionAutomaticAdmissionV1(i,x))).ToArray());
             bool identityUnavailable=false;
             ExpeditionAutomaticCandidateV1 Identity(Command command) {
                 if(command==null)return null;
@@ -77,7 +83,8 @@ namespace Decennium.Foundation.Laboratory
             ExecutedOperationId=submission?.MatchingReceiptRevision.HasValue==true?actual?.ExecutedCommand?.Id:null;
             DetailAvailability=identityUnavailable||Admissions.Any(x=>x.DetailAvailability==ExpeditionResultDetailAvailabilityV1.ProjectionUnavailable)
                 ||submission?.DetailAvailability==ExpeditionResultDetailAvailabilityV1.ProjectionUnavailable?ExpeditionResultDetailAvailabilityV1.ProjectionUnavailable
-                :attempt.HostFailure==HostSubmissionFailureV1.Authority?ExpeditionResultDetailAvailabilityV1.Withheld
+                :attempt.HostFailure==HostSubmissionFailureV1.Authority||Admissions.Any(x=>x.DetailAvailability==ExpeditionResultDetailAvailabilityV1.Withheld)
+                    ?ExpeditionResultDetailAvailabilityV1.Withheld
                 :submission?.DetailAvailability??ExpeditionResultDetailAvailabilityV1.Available;
             CurrentContinuation=submission?.CurrentContinuation??new ExpeditionContinuationV1(ObservedRevision,Array.Empty<ExpeditionFactV1>());
         }

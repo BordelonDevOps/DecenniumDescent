@@ -130,24 +130,27 @@ namespace Decennium.Foundation.Laboratory
         public string ContentFingerprint=>"TEST_ONLY.encounter-v1-"+string.Join("-",order.Select(x=>x==TestOnlyPolicy.ActorId?"a":x==TestOnlyPolicy.CompanionId?"c":"t"));
         public Snapshot Initial(){var s=inventory.Initial();s.SchemaVersion=Snapshot.EncounterSchema;s.ContentFingerprint=ContentFingerprint;return s;}
         public string Resolve(Snapshot s,Command c)
+        => ResolveFailureV1(s,c)?.Code;
+
+        internal NativeResolutionFailureV1 ResolveFailureV1(Snapshot s,Command c)
         {
-            if(c.Kind==CommandKind.EnterInventoryCombat)return "UseFixedEncounterEntry";
+            if(c.Kind==CommandKind.EnterInventoryCombat)return NativeResolutionFailureV1.AtOrigin("UseFixedEncounterEntry","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",134);
             if(c.Kind==CommandKind.BeginFixedEncounter) {
-                if(s.Encounter!=null||s.InventoryCombat||c.Inventory!=null||c.Target!=""||c.X!=0||c.Y!=0||c.Actor!=order[0])return "InvalidFixedEncounterEntry";
-                if(s.WaterFills.Any(j=>j.Pending))return "PendingFillEncounterTransitionUnsupported";
+                if(s.Encounter!=null||s.InventoryCombat||c.Inventory!=null||c.Target!=""||c.X!=0||c.Y!=0||c.Actor!=order[0])return NativeResolutionFailureV1.AtOrigin("InvalidFixedEncounterEntry","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",136);
+                if(s.WaterFills.Any(j=>j.Pending))return NativeResolutionFailureV1.AtOrigin("PendingFillEncounterTransitionUnsupported","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",137);
                 foreach(var intake in s.Intakes.Where(j=>j.Status==IntakeStatus.Working).ToArray())OrdinaryInventory.Interrupt(s,intake,IntakeStatus.CombatInterrupted);
-                if(order.Any(actor=>OrdinaryInventory.Busy(s,actor)))return "EncounterWorkerBusy";
+                if(order.Any(actor=>OrdinaryInventory.Busy(s,actor)))return NativeResolutionFailureV1.AtOrigin("EncounterWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",139);
                 s.Encounter=new FixedEncounterRecord("encounter."+(s.Revision+1).ToString(System.Globalization.CultureInfo.InvariantCulture),s.RuleClock,order,new[]{s.Revision+1});
                 s.InventoryCombat=true;s.InventoryTurnActor=order[0];s.InventoryInteractions=0;return null;
             }
             if(c.Kind==CommandKind.EndRegularTurn||c.Kind==CommandKind.EncounterDash) {
                 var e=s.Encounter;
-                if(e==null||c.Inventory!=null||c.Actor!=e.CurrentActor||c.Target!=e.CurrentTurnId||c.X!=0||c.Y!=0)return "WrongRegularTurn";
+                if(e==null||c.Inventory!=null||c.Actor!=e.CurrentActor||c.Target!=e.CurrentTurnId||c.X!=0||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("WrongRegularTurn","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",145);
                 if(c.Kind==CommandKind.EncounterDash) {
-                    if(FixedEncounterRules.ActionSpent(s))return "ActionAlreadySpent";
+                    if(FixedEncounterRules.ActionSpent(s))return NativeResolutionFailureV1.AtOrigin("ActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",147);
                     s.EncounterDashes=s.EncounterDashes.Concat(new[]{new EncounterDashRecord(s.Revision+1,e.TurnOrdinal,c.Actor)}).ToArray();return null;
                 }
-                if(e.StartRevisions.Count==128)return "EncounterHistoryCapacityReached";
+                if(e.StartRevisions.Count==128)return NativeResolutionFailureV1.AtOrigin("EncounterHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",150);
                 // No admitted actor End/Start effects or end-round events. Complete the outgoing slot,
                 // including real background milestones, before recording the next regular Start.
                 OrdinaryInventory.AdvanceTo(s,FixedEncounterRules.Start(e,e.TurnOrdinal+1));
@@ -155,11 +158,11 @@ namespace Decennium.Foundation.Laboratory
                 s.InventoryTurnActor=s.Encounter.CurrentActor;s.InventoryInteractions=0;return null;
             }
             if(s.Encounter!=null) {
-                if(c.Kind!=CommandKind.HandleInventory&&c.Kind!=CommandKind.HandleVessel)return "EncounterCommandNotImplemented";
-                if(c.Actor!=s.Encounter.CurrentActor)return "WrongRegularTurn";
-                if(s.InventoryInteractions>0&&FixedEncounterRules.ActionSpent(s))return "ActionAlreadySpent";
+                if(c.Kind!=CommandKind.HandleInventory&&c.Kind!=CommandKind.HandleVessel)return NativeResolutionFailureV1.AtOrigin("EncounterCommandNotImplemented","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",158);
+                if(c.Actor!=s.Encounter.CurrentActor)return NativeResolutionFailureV1.AtOrigin("WrongRegularTurn","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",159);
+                if(s.InventoryInteractions>0&&FixedEncounterRules.ActionSpent(s))return NativeResolutionFailureV1.AtOrigin("ActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/FixedEncounterRules.cs",160);
             }
-            return inventory.Resolve(s,c);
+            return inventory.ResolveFailureV1(s,c);
         }
         public string ValidateState(Snapshot s)=>ValidateEncounterState(s);
         internal string ValidateEncounterState(Snapshot s,bool actorLife=false)

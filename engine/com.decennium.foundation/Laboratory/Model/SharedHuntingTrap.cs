@@ -160,80 +160,84 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessHuntingTrapCommand(Snapshot s,Command c,out HuntingTrapActionKind kind,out HuntingTrapActionRecord working,
             out HuntingTrapDefinition definition,out HuntingTrapDeploymentRecord deployment,out HuntingTrapTetherRecord tether)
+        => AssessHuntingTrapCommandFailureV1(s,c,out kind,out working,out definition,out deployment,out tether)?.Code;
+
+        private NativeResolutionFailureV1 AssessHuntingTrapCommandFailureV1(Snapshot s,Command c,out HuntingTrapActionKind kind,out HuntingTrapActionRecord working,
+            out HuntingTrapDefinition definition,out HuntingTrapDeploymentRecord deployment,out HuntingTrapTetherRecord tether)
         {
             kind=default(HuntingTrapActionKind);working=null;definition=null;deployment=null;tether=null;
-            if(huntingTrapFixture==null||s.SchemaVersion<Snapshot.HuntingTrapSchema)return "HuntingTrapNotSelected";
+            if(huntingTrapFixture==null||s.SchemaVersion<Snapshot.HuntingTrapSchema)return NativeResolutionFailureV1.AtOrigin("HuntingTrapNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",165);
             if(c.Kind!=CommandKind.Interact||c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null
                 ||c.OverwatchRider!=OverwatchRider.None||c.SuppressionFire!=null||c.DefensiveFormation!=null
                 ||c.ExpeditionAssignment!=null||c.HarvestSelection!=null||c.MiningSelection!=null||c.ProspectingExposure!=null||c.Y!=0)
-                return "InvalidHuntingTrapRequest";
-            if(!s.Actors.Any(x=>x.Id==c.Actor))return "UnknownWorldActor";
-            if(!s.WorldSchedule.Order.Contains(c.Actor))return "ActorOutsideActionSchedule";
-            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return "TraversalRequiresStationaryInteraction";
+                return NativeResolutionFailureV1.AtOrigin("InvalidHuntingTrapRequest","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",169);
+            if(!s.Actors.Any(x=>x.Id==c.Actor))return NativeResolutionFailureV1.AtOrigin("UnknownWorldActor","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",170);
+            if(!s.WorldSchedule.Order.Contains(c.Actor))return NativeResolutionFailureV1.AtOrigin("ActorOutsideActionSchedule","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",171);
+            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return NativeResolutionFailureV1.AtOrigin("TraversalRequiresStationaryInteraction","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",172);
             if(PendingCalendarChoice(s)||s.InventoryCombat&&s.HuntingTrapTriggers.Any(x=>x.Status==HuntingTrapTriggerStatus.Pending))
-                return "TacticalChoicePending";
+                return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",174);
             if(c.X==(int)HuntingTrapInteraction.Interrupt) {
                 working=WorkingHuntingTrapAction(s,c.Actor,c.Target);
-                if(working==null)return "NoActiveHuntingTrapAction";
+                if(working==null)return NativeResolutionFailureV1.AtOrigin("NoActiveHuntingTrapAction","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",177);
                 kind=working.Kind;return null;
             }
-            if(!Enum.IsDefined(typeof(HuntingTrapInteraction),c.X))return "InvalidHuntingTrapRequest";
+            if(!Enum.IsDefined(typeof(HuntingTrapInteraction),c.X))return NativeResolutionFailureV1.AtOrigin("InvalidHuntingTrapRequest","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",180);
             switch((HuntingTrapInteraction)c.X) {
                 case HuntingTrapInteraction.Set:kind=HuntingTrapActionKind.Set;break;
                 case HuntingTrapInteraction.Reset:kind=HuntingTrapActionKind.Reset;break;
                 case HuntingTrapInteraction.Free:kind=HuntingTrapActionKind.Free;break;
-                default:return "InvalidHuntingTrapRequest";
+                default:return NativeResolutionFailureV1.AtOrigin("InvalidHuntingTrapRequest","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",185);
             }
-            if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
-            if(!CapableWorker(s,c.Actor))return "WorkerCannotPerformTask";
-            if(AvailableHands(s,c.Actor)<1)return "HandlingHandRequired";
+            if(OrdinaryInventory.Busy(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",187);
+            if(!CapableWorker(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerCannotPerformTask","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",188);
+            if(AvailableHands(s,c.Actor)<1)return NativeResolutionFailureV1.AtOrigin("HandlingHandRequired","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",189);
             if(s.HuntingTrapActions.Length>=HuntingTrapValidation.MaxActions||s.Work.WorkerIntervals.Count>=Snapshot.MaxWorkRecords
                 ||kind!=HuntingTrapActionKind.Free&&s.HuntingTrapDeployments.Length>=HuntingTrapValidation.MaxDeployments
                 ||kind!=HuntingTrapActionKind.Free&&!HuntingTrapValidation.CanReserveEntries(s))
-                return "HuntingTrapHistoryCapacityReached";
+                return NativeResolutionFailureV1.AtOrigin("HuntingTrapHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",193);
             var interval=Interval(s,c.Actor);
-            if(interval.ActionSpent)return "ActionAlreadySpent";
-            if(!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
-            if(s.InventoryCombat&&(connectedCombat==null||s.Encounter==null||s.Encounter.CurrentActor!=c.Actor))return "WrongRegularTurn";
+            if(interval.ActionSpent)return NativeResolutionFailureV1.AtOrigin("ActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",195);
+            if(!Permissions(s,c.Actor).Action)return NativeResolutionFailureV1.AtOrigin("ConditionPreventsAction","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",196);
+            if(s.InventoryCombat&&(connectedCombat==null||s.Encounter==null||s.Encounter.CurrentActor!=c.Actor))return NativeResolutionFailureV1.AtOrigin("WrongRegularTurn","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",197);
             if(kind==HuntingTrapActionKind.Free) {
                 tether=ActiveHuntingTrapTether(s,c.Target);
-                if(tether==null)return "TargetNotTethered";
+                if(tether==null)return NativeResolutionFailureV1.AtOrigin("TargetNotTethered","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",200);
                 var helper=s.Actors.Single(x=>x.Id==c.Actor);var target=s.Actors.Single(x=>x.Id==c.Target);
-                if(!WorldAdjacent(helper,target.X,target.Y))return "TrappedCreatureOutOfReach";
-                if(!WorldAdjacent(helper,tether.AnchorX,tether.AnchorY))return "HuntingTrapOutOfReach";
-                if(WorkingHuntingTrapAction(s,c.Actor,c.Target)!=null)return "HuntingTrapTargetBusy";
+                if(!WorldAdjacent(helper,target.X,target.Y))return NativeResolutionFailureV1.AtOrigin("TrappedCreatureOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",202);
+                if(!WorldAdjacent(helper,tether.AnchorX,tether.AnchorY))return NativeResolutionFailureV1.AtOrigin("HuntingTrapOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",203);
+                if(WorkingHuntingTrapAction(s,c.Actor,c.Target)!=null)return NativeResolutionFailureV1.AtOrigin("HuntingTrapTargetBusy","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",204);
                 var selectedTether=tether;
                 definition=huntingTrapFixture.Find(selectedTether.TrapItemId);
                 deployment=s.HuntingTrapDeployments.Single(x=>x.Id==selectedTether.DeploymentId);
             } else {
                 definition=huntingTrapFixture.Find(c.Target);
-                if(definition==null)return "UnknownHuntingTrap";
-                if(c.Actor!=definition.OwnerId)return "NoHuntingTrapPermission";
+                if(definition==null)return NativeResolutionFailureV1.AtOrigin("UnknownHuntingTrap","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",210);
+                if(c.Actor!=definition.OwnerId)return NativeResolutionFailureV1.AtOrigin("NoHuntingTrapPermission","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",211);
                 var selectedDefinition=definition;
                 var item=s.PortableEquipment.SingleOrDefault(x=>x.Id==selectedDefinition.ItemId);
                 if(item==null||item.ProfileId!="adventuring-gear.hunting-trap"||item.OwnerId!=c.Actor||item.CustodianId!=c.Actor)
-                    return "HuntingTrapItemUnavailable";
-                if(!PortableEquipmentRules.Accessible(s,c.Actor,item))return "HuntingTrapOutOfReach";
-                if(WorkingHuntingTrapAction(s,c.Actor,item.Id)!=null)return "HuntingTrapBusy";
+                    return NativeResolutionFailureV1.AtOrigin("HuntingTrapItemUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",215);
+                if(!PortableEquipmentRules.Accessible(s,c.Actor,item))return NativeResolutionFailureV1.AtOrigin("HuntingTrapOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",216);
+                if(WorkingHuntingTrapAction(s,c.Actor,item.Id)!=null)return NativeResolutionFailureV1.AtOrigin("HuntingTrapBusy","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",217);
                 deployment=LatestHuntingTrapDeployment(s,item.Id);
                 var selectedDeployment=deployment;
                 var actor=s.Actors.Single(x=>x.Id==c.Actor);
                 if(kind==HuntingTrapActionKind.Set) {
-                    if(item.Placement!=PortablePlacement.Carried||item.ParentId!="")return "HuntingTrapMustBeCarried";
-                    if(selectedDeployment!=null&&selectedDeployment.Status==HuntingTrapDeploymentStatus.Armed)return "HuntingTrapAlreadySet";
-                    if(!WorldAdjacent(actor,definition.AnchorX,definition.AnchorY))return "NoSuitableHuntingTrapAnchor";
-                    if(s.Actors.Any(x=>x.Id!=actor.Id&&x.X==selectedDefinition.AnchorX&&x.Y==selectedDefinition.AnchorY))return "HuntingTrapAnchorOccupied";
-                    if(ActiveHuntingTrapTether(s,c.Actor)!=null)return "ActorTethered";
+                    if(item.Placement!=PortablePlacement.Carried||item.ParentId!="")return NativeResolutionFailureV1.AtOrigin("HuntingTrapMustBeCarried","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",222);
+                    if(selectedDeployment!=null&&selectedDeployment.Status==HuntingTrapDeploymentStatus.Armed)return NativeResolutionFailureV1.AtOrigin("HuntingTrapAlreadySet","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",223);
+                    if(!WorldAdjacent(actor,definition.AnchorX,definition.AnchorY))return NativeResolutionFailureV1.AtOrigin("NoSuitableHuntingTrapAnchor","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",224);
+                    if(s.Actors.Any(x=>x.Id!=actor.Id&&x.X==selectedDefinition.AnchorX&&x.Y==selectedDefinition.AnchorY))return NativeResolutionFailureV1.AtOrigin("HuntingTrapAnchorOccupied","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",225);
+                    if(ActiveHuntingTrapTether(s,c.Actor)!=null)return NativeResolutionFailureV1.AtOrigin("ActorTethered","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",226);
                 } else {
-                    if(selectedDeployment==null||selectedDeployment.Status!=HuntingTrapDeploymentStatus.Sprung)return "HuntingTrapMustBeSprung";
+                    if(selectedDeployment==null||selectedDeployment.Status!=HuntingTrapDeploymentStatus.Sprung)return NativeResolutionFailureV1.AtOrigin("HuntingTrapMustBeSprung","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",228);
                     if(s.HuntingTrapTethers.Any(x=>x.DeploymentId==selectedDeployment.Id&&x.Status==HuntingTrapTetherStatus.Active))
-                        return "HuntingTrapCreatureStillTethered";
+                        return NativeResolutionFailureV1.AtOrigin("HuntingTrapCreatureStillTethered","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",230);
                     if(item.Placement!=PortablePlacement.Ground||item.GroundX!=selectedDeployment.AnchorX||item.GroundY!=selectedDeployment.AnchorY)
-                        return "HuntingTrapNotAtAnchor";
-                    if(!WorldAdjacent(actor,selectedDeployment.AnchorX,selectedDeployment.AnchorY))return "HuntingTrapOutOfReach";
+                        return NativeResolutionFailureV1.AtOrigin("HuntingTrapNotAtAnchor","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",232);
+                    if(!WorldAdjacent(actor,selectedDeployment.AnchorX,selectedDeployment.AnchorY))return NativeResolutionFailureV1.AtOrigin("HuntingTrapOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",233);
                 }
             }
-            if(s.HuntingTrapActions.Any(x=>x.Status==HuntingTrapActionStatus.Working&&x.ActorId==c.Actor))return "WorkerBusy";
+            if(s.HuntingTrapActions.Any(x=>x.Status==HuntingTrapActionStatus.Working&&x.ActorId==c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",236);
             return null;
         }
 
@@ -286,8 +290,11 @@ namespace Decennium.Foundation.Laboratory
                 CommandKind.Interact,target,(int)action);
 
         private string ResolveHuntingTrapCommand(Snapshot s,Command c)
+        => ResolveHuntingTrapCommandFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHuntingTrapCommandFailureV1(Snapshot s,Command c)
         {
-            string error=AssessHuntingTrapCommand(s,c,out var kind,out var working,out var definition,out var deployment,out var tether);
+            NativeResolutionFailureV1 error=AssessHuntingTrapCommandFailureV1(s,c,out var kind,out var working,out var definition,out var deployment,out var tether);
             if(error!=null)return error;
             if(c.X==(int)HuntingTrapInteraction.Interrupt) {InterruptHuntingTrapAction(s,working);return null;}
             bool tactical=s.InventoryCombat;RuleTime start=s.RuleClock;string actionId=HuntingTrapIdentity("action|"+Number(s.Revision+1)+"|"+c.Actor+"|"+c.Target+"|"+Number(c.X));
@@ -299,7 +306,7 @@ namespace Decennium.Foundation.Laboratory
                 var resolved=ResolveHuntingTrapAction(s,action,definition,deployment,tether,c);
                 s.HuntingTrapActions=s.HuntingTrapActions.Concat(new[]{resolved}).ToArray();return null;
             }
-            if(s.Work.WorkerIntervals.Count>=Snapshot.MaxWorkRecords)return "WorkHistoryCapacityReached";
+            if(s.Work.WorkerIntervals.Count>=Snapshot.MaxWorkRecords)return NativeResolutionFailureV1.AtOrigin("WorkHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",302);
             s.Work=s.Work.Reserve(action.Id,new[]{new WorkerInterval(action.Id+".labor",action.Id,c.Actor,start,start.AddSeconds(6))},
                 Array.Empty<ResourceReservation>());
             s.HuntingTrapActions=s.HuntingTrapActions.Concat(new[]{action}).ToArray();return null;
@@ -404,13 +411,17 @@ namespace Decennium.Foundation.Laboratory
                 .ThenBy(x=>x.SourceAppliedRevision).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault();
         private string QueueHuntingTrapEntry(Snapshot s,string actor,string entryId,HuntingTrapEntryKind entryKind,int x,int y,long createdRevision,
             RuleTime? occurredAt=null,string routeId="",long routeStartedRevision=0,RuleQuantity routeProgress=default(RuleQuantity))
+        => QueueHuntingTrapEntryFailureV1(s,actor,entryId,entryKind,x,y,createdRevision,occurredAt,routeId,routeStartedRevision,routeProgress)?.Code;
+
+        private NativeResolutionFailureV1 QueueHuntingTrapEntryFailureV1(Snapshot s,string actor,string entryId,HuntingTrapEntryKind entryKind,int x,int y,long createdRevision,
+            RuleTime? occurredAt=null,string routeId="",long routeStartedRevision=0,RuleQuantity routeProgress=default(RuleQuantity))
         {
             if(huntingTrapFixture==null)return null;
             foreach(var deployment in s.HuntingTrapDeployments.Where(d=>d.Status==HuntingTrapDeploymentStatus.Armed
                 &&d.AnchorX==x&&d.AnchorY==y).OrderBy(d=>d.ArmedRevision).ThenBy(d=>d.Id,StringComparer.Ordinal).ToArray()) {
                 var definition=huntingTrapFixture.Find(deployment.TrapItemId);
                 if(definition==null||!definition.CanTrigger(actor))continue;
-                if(!HuntingTrapValidation.CanReserveEntries(s))return "HuntingTrapHistoryCapacityReached";
+                if(!HuntingTrapValidation.CanReserveEntries(s))return NativeResolutionFailureV1.AtOrigin("HuntingTrapHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedHuntingTrap.cs",413);
                 string id=HuntingTrapIdentity("entry|"+deployment.Id+"|"+entryId);
                 var trigger=new HuntingTrapTriggerRecord(id,deployment.Id,entryId,entryKind,actor,createdRevision,0,
                     deployment.ArmedRevision,occurredAt??s.RuleClock,HuntingTrapTriggerStatus.Pending,
@@ -483,17 +494,20 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string QueueCompletedTacticalHuntingTrapEntries(Snapshot s)
+        => QueueCompletedTacticalHuntingTrapEntriesFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 QueueCompletedTacticalHuntingTrapEntriesFailureV1(Snapshot s)
         {
             if(huntingTrapFixture==null||!s.InventoryCombat)return null;
             foreach(var move in s.TacticalMoves.Where(x=>x.Status==TacticalMoveStatus.Completed&&x.ResolvedRevision==s.Revision+1)
                 .OrderBy(x=>x.ResolvedRevision).ThenBy(x=>x.Id,StringComparer.Ordinal)) {
-                string error=QueueHuntingTrapEntry(s,move.ActorId,move.Id,HuntingTrapEntryKind.TacticalStep,move.ToX,move.ToY,move.ResolvedRevision);
+                NativeResolutionFailureV1 error=QueueHuntingTrapEntryFailureV1(s,move.ActorId,move.Id,HuntingTrapEntryKind.TacticalStep,move.ToX,move.ToY,move.ResolvedRevision);
                 if(error!=null)return error;
             }
             foreach(var push in s.OverwatchRiderChoices.Where(x=>x.Status==OverwatchRiderChoiceStatus.Resolved
                 &&x.Choice==OverwatchRider.Push&&x.MovedFeet>0&&x.ResolvedRevision==s.Revision+1)
                 .OrderBy(x=>x.ResolvedRevision).ThenBy(x=>x.Id,StringComparer.Ordinal)) {
-                string error=QueueHuntingTrapEntry(s,push.TargetId,push.Id,HuntingTrapEntryKind.ForcedTacticalStep,push.ToX,push.ToY,push.ResolvedRevision);
+                NativeResolutionFailureV1 error=QueueHuntingTrapEntryFailureV1(s,push.TargetId,push.Id,HuntingTrapEntryKind.ForcedTacticalStep,push.ToX,push.ToY,push.ResolvedRevision);
                 if(error!=null)return error;
             }
             return null;

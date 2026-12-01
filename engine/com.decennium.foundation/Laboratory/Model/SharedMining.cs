@@ -1088,7 +1088,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessMiningCommand(Snapshot s,Command c,out MiningAssessment facts)
-            => AssessMiningCommandConstraintV1(s,c,out facts)?.NativeCode;
+            => AssessMiningCommandFailureV1(s,c,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessMiningCommandFailureV1(Snapshot s,Command c,out MiningAssessment facts)
+            => AssessMiningCommandConstraintV1(s,c,out facts);
 
         private NativeCommandConstraintV1 AssessMiningCommandConstraintV1(Snapshot s,Command c,out MiningAssessment facts)
         {
@@ -1213,8 +1216,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveMining(Snapshot s,Command c)
+        => ResolveMiningFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveMiningFailureV1(Snapshot s,Command c)
         {
-            string error=AssessMiningCommand(s,c,out var facts);if(error!=null)return error;
+            NativeResolutionFailureV1 error=AssessMiningCommandFailureV1(s,c,out var facts);if(error!=null)return error;
             if(c.Kind==CommandKind.StartMining) {
                 MiningExtractionRules.StagePlan(facts.Duration,out int setup,out int removal,out int sorting);
                 string id=MiningWorkId(s.Revision+1);
@@ -1248,38 +1254,42 @@ namespace Decennium.Foundation.Laboratory
 
         private string MineralPreparationAccess(Snapshot s,string actor,MineralPreparationProfileRecord profile,
             MiningMaterialUnitRecord unit,string exceptJob="")
+        => MineralPreparationAccessFailureV1(s,actor,profile,unit,exceptJob)?.Code;
+
+        private NativeResolutionFailureV1 MineralPreparationAccessFailureV1(Snapshot s,string actor,MineralPreparationProfileRecord profile,
+            MiningMaterialUnitRecord unit,string exceptJob="")
         {
-            if(miningFixture==null||s.SchemaVersion<Snapshot.MineralPreparationSchema||profile==null||unit==null)return "MineralPreparationNotSelected";
-            if(s.InventoryCombat&&s.WorldSchedule.Order.Contains(actor))return "MineralPreparationRequiresExploration";
-            if(!IsMiningWorker(actor))return "MineralPreparationWorkerUnsupported";
-            if(!CapableWorker(s,actor)||s.WorldTraversals.Any(x=>x.ActorId==actor))return "MineralPreparationWorkerUnavailable";
-            if(MiningWorkerBusy(s,actor,exceptJob))return "WorkerBusy";
-            if(AvailableHands(s,actor)<2)return "TwoHandsRequired";
+            if(miningFixture==null||s.SchemaVersion<Snapshot.MineralPreparationSchema||profile==null||unit==null)return NativeResolutionFailureV1.AtOrigin("MineralPreparationNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1242);
+            if(s.InventoryCombat&&s.WorldSchedule.Order.Contains(actor))return NativeResolutionFailureV1.AtOrigin("MineralPreparationRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1243);
+            if(!IsMiningWorker(actor))return NativeResolutionFailureV1.AtOrigin("MineralPreparationWorkerUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1244);
+            if(!CapableWorker(s,actor)||s.WorldTraversals.Any(x=>x.ActorId==actor))return NativeResolutionFailureV1.AtOrigin("MineralPreparationWorkerUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1245);
+            if(MiningWorkerBusy(s,actor,exceptJob))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1246);
+            if(AvailableHands(s,actor)<2)return NativeResolutionFailureV1.AtOrigin("TwoHandsRequired","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1247);
             var deposit=s.MiningDeposits.SingleOrDefault(x=>x.Id==unit.DepositId);
             if(deposit==null||profile.UnitId!=unit.Id||unit.Condition!=MiningUnitCondition.Intact||unit.MassPounds>new RuleQuantity(1))
-                return "MineralPreparationUnitIneligible";
-            if(unit.Status!=MiningUnitStatus.Extracted||unit.ReceivedContainerId!=deposit.ReceiverId)return "MineralPreparationRequiresExtractedUnit";
+                return NativeResolutionFailureV1.AtOrigin("MineralPreparationUnitIneligible","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1250);
+            if(unit.Status!=MiningUnitStatus.Extracted||unit.ReceivedContainerId!=deposit.ReceiverId)return NativeResolutionFailureV1.AtOrigin("MineralPreparationRequiresExtractedUnit","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1251);
             var worker=s.Actors.Single(x=>x.Id==actor);
-            if(!WorldSpatialQueries.WithinCardinalRange(worker.X,worker.Y,deposit.SiteX,deposit.SiteY,1))return "MineralPreparationWorksiteOutOfReach";
+            if(!WorldSpatialQueries.WithinCardinalRange(worker.X,worker.Y,deposit.SiteX,deposit.SiteY,1))return NativeResolutionFailureV1.AtOrigin("MineralPreparationWorksiteOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1253);
             var surface=s.Structures.SingleOrDefault(x=>x.Id==deposit.WorkSurfaceId&&x.LocationId==deposit.SiteId&&!x.Broken);
-            if(surface==null)return "MineralPreparationStableSurfaceUnavailable";
+            if(surface==null)return NativeResolutionFailureV1.AtOrigin("MineralPreparationStableSurfaceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1255);
             var tools=s.PortableEquipment.SingleOrDefault(x=>x.Id==deposit.MiningToolsId&&x.OwnerId==deposit.OwnerId
                 &&x.CustodianId==deposit.OwnerId&&x.Placement==PortablePlacement.Ground&&x.GroundX==deposit.SiteX&&x.GroundY==deposit.SiteY);
-            if(tools==null||!PortableEquipmentRules.Accessible(s,actor,tools))return "MineralPreparationToolsUnavailable";
+            if(tools==null||!PortableEquipmentRules.Accessible(s,actor,tools))return NativeResolutionFailureV1.AtOrigin("MineralPreparationToolsUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1258);
             var receiver=s.PortableEquipment.SingleOrDefault(x=>x.Id==deposit.ReceiverId&&x.OwnerId==deposit.OwnerId
                 &&x.CustodianId==deposit.OwnerId&&x.Placement==PortablePlacement.Ground&&x.GroundX==deposit.SiteX&&x.GroundY==deposit.SiteY
                 &&x.Open&&x.CapacityPounds.HasValue&&x.CapacityCubicFeet.HasValue&&x.FitRuleId!="");
-            if(receiver==null||!PortableEquipmentRules.Accessible(s,actor,receiver))return "MineralPreparationReceiverUnavailable";
+            if(receiver==null||!PortableEquipmentRules.Accessible(s,actor,receiver))return NativeResolutionFailureV1.AtOrigin("MineralPreparationReceiverUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1262);
             var body=s.PortableEquipment.SingleOrDefault(x=>x.Id==unit.Id&&x.LinkKind==PortableLinkKind.InventoryLot
                 &&x.LinkedId==unit.ReceivedLotId&&x.ParentId==receiver.Id&&x.Placement==PortablePlacement.Contained
                 &&x.CustodianId==deposit.OwnerId&&x.OwnerId==deposit.OwnerId);
-            if(body==null||!PortableEquipmentRules.Accessible(s,actor,body))return "MineralPreparationUnitUnavailable";
+            if(body==null||!PortableEquipmentRules.Accessible(s,actor,body))return NativeResolutionFailureV1.AtOrigin("MineralPreparationUnitUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1266);
             var ownClaim=s.Work.Reservations.SingleOrDefault(x=>x.JobId==exceptJob&&x.LotId==unit.Id&&x.RemainingAmount>default(RuleQuantity));
             if(!s.Work.Lots.Any(x=>x.Id==unit.Id&&x.Amount==unit.MassPounds)
                 ||s.Work.AvailableAmount(unit.Id)+(ownClaim?.RemainingAmount??default(RuleQuantity))!=unit.MassPounds)
-                return "MineralPreparationUnitReserved";
+                return NativeResolutionFailureV1.AtOrigin("MineralPreparationUnitReserved","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1270);
             var structure=s.Structures.SingleOrDefault(x=>x.Id==deposit.WorkSurfaceId);
-            if(structure==null||structure.Broken)return "MineralPreparationStableSurfaceUnavailable";
+            if(structure==null||structure.Broken)return NativeResolutionFailureV1.AtOrigin("MineralPreparationStableSurfaceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1272);
             return null;
         }
 
@@ -1358,40 +1368,46 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessMineralPreparationCommand(Snapshot s,Command c,out MineralPreparationAssessment facts)
+        => AssessMineralPreparationCommandFailureV1(s,c,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessMineralPreparationCommandFailureV1(Snapshot s,Command c,out MineralPreparationAssessment facts)
         {
             facts=null;
             if(miningFixture==null||miningFixture.MineralPreparationProfiles.Length==0||s.SchemaVersion<Snapshot.MineralPreparationSchema)
-                return "MineralPreparationNotSelected";
+                return NativeResolutionFailureV1.AtOrigin("MineralPreparationNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1354);
             if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.OverwatchRider!=OverwatchRider.None
                 ||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null||c.MiningSelection!=null
-                ||c.HarvestSelection!=null||c.ProspectingExposure!=null||c.X!=0||c.Y!=0)return "InvalidMineralPreparationCommand";
-            if(PendingCalendarChoice(s))return "TacticalChoicePending";
+                ||c.HarvestSelection!=null||c.ProspectingExposure!=null||c.X!=0||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidMineralPreparationCommand","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1357);
+            if(PendingCalendarChoice(s))return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1358);
             if(c.Kind==CommandKind.StartMineralPreparation) {
                 var profile=s.MineralPreparationProfiles.SingleOrDefault(x=>x.UnitId==c.Target);
-                if(profile==null)return "MineralPreparationProfileUnavailable";
-                if(s.MineralPreparationAttempts.Any(x=>x.UnitId==profile.UnitId))return "MineralPreparationAlreadyAttempted";
+                if(profile==null)return NativeResolutionFailureV1.AtOrigin("MineralPreparationProfileUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1361);
+                if(s.MineralPreparationAttempts.Any(x=>x.UnitId==profile.UnitId))return NativeResolutionFailureV1.AtOrigin("MineralPreparationAlreadyAttempted","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1362);
                 var unit=s.MiningUnits.SingleOrDefault(x=>x.Id==profile.UnitId);
-                if(unit==null)return "MineralPreparationUnitIneligible";
-                string access=MineralPreparationAccess(s,c.Actor,profile,unit);if(access!=null)return access;
+                if(unit==null)return NativeResolutionFailureV1.AtOrigin("MineralPreparationUnitIneligible","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1364);
+                NativeResolutionFailureV1 access=MineralPreparationAccessFailureV1(s,c.Actor,profile,unit);if(access!=null)return access;
                 facts=new MineralPreparationAssessment{Profile=profile,Unit=unit};return null;
             }
             var current=s.MineralPreparationAttempts.SingleOrDefault(x=>x.Id==c.Target&&x.WorkerId==c.Actor);
-            if(current==null)return "UnknownMineralPreparationAttempt";
+            if(current==null)return NativeResolutionFailureV1.AtOrigin("UnknownMineralPreparationAttempt","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1369);
             var currentProfile=s.MineralPreparationProfiles.Single(x=>x.Id==current.ProfileId);
             var currentUnit=s.MiningUnits.Single(x=>x.Id==current.UnitId);
             if(c.Kind==CommandKind.PauseMineralPreparation) {
-                if(current.Status!=MineralPreparationStatus.Working)return "MineralPreparationNotWorking";
+                if(current.Status!=MineralPreparationStatus.Working)return NativeResolutionFailureV1.AtOrigin("MineralPreparationNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1373);
             } else if(c.Kind==CommandKind.ResumeMineralPreparation) {
                 if(current.Status!=MineralPreparationStatus.Paused&&current.Status!=MineralPreparationStatus.AwaitingCompletion)
-                    return "MineralPreparationNotPaused";
-                string access=MineralPreparationAccess(s,c.Actor,currentProfile,currentUnit,current.Id);if(access!=null)return access;
-            } else return "InvalidMineralPreparationCommand";
+                    return NativeResolutionFailureV1.AtOrigin("MineralPreparationNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1376);
+                NativeResolutionFailureV1 access=MineralPreparationAccessFailureV1(s,c.Actor,currentProfile,currentUnit,current.Id);if(access!=null)return access;
+            } else return NativeResolutionFailureV1.AtOrigin("InvalidMineralPreparationCommand","engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs",1378);
             facts=new MineralPreparationAssessment{Profile=currentProfile,Unit=currentUnit,Current=current};return null;
         }
 
         private string ResolveMineralPreparation(Snapshot s,Command c)
+        => ResolveMineralPreparationFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveMineralPreparationFailureV1(Snapshot s,Command c)
         {
-            string error=AssessMineralPreparationCommand(s,c,out var facts);if(error!=null)return error;
+            NativeResolutionFailureV1 error=AssessMineralPreparationCommandFailureV1(s,c,out var facts);if(error!=null)return error;
             if(c.Kind==CommandKind.StartMineralPreparation) {
                 string id="mineral.preparation."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
                 string reservation=MineralPreparationIds.Reservation(id);

@@ -155,50 +155,54 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessHarvestRequirementWork(Snapshot s,Command c,out HarvestRequirementWorkRecord current,
             out HarvestPreservationView preservation)
+        => AssessHarvestRequirementWorkFailureV1(s,c,out current,out preservation)?.Code;
+
+        private NativeResolutionFailureV1 AssessHarvestRequirementWorkFailureV1(Snapshot s,Command c,out HarvestRequirementWorkRecord current,
+            out HarvestPreservationView preservation)
         {
             current=null;preservation=null;
-            if(!harvestPreservationEnabled||s.SchemaVersion!=Snapshot.HarvestPreservationSchema)return "HarvestRequirementWorkNotSelected";
+            if(!harvestPreservationEnabled||s.SchemaVersion!=Snapshot.HarvestPreservationSchema)return NativeResolutionFailureV1.AtOrigin("HarvestRequirementWorkNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",160);
             bool start=c.Kind==CommandKind.StartHarvestRequirementWork;
             if((start?c.Inventory==null:c.Inventory!=null)||c.Target==""||c.X!=0||c.Y!=0
                 ||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.OverwatchRider!=OverwatchRider.None
                 ||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null
                 ||c.HarvestSelection!=null||c.MiningSelection!=null||c.ProspectingExposure!=null||c.RouteMappingWork!=null)
-                return "InvalidHarvestRequirementWorkCommand";
-            if(s.InventoryCombat)return "HarvestRequirementWorkDuringCombatUnsupported";
+                return NativeResolutionFailureV1.AtOrigin("InvalidHarvestRequirementWorkCommand","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",166);
+            if(s.InventoryCombat)return NativeResolutionFailureV1.AtOrigin("HarvestRequirementWorkDuringCombatUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",167);
             if(start) {
                 if(c.Inventory.Amount==default||c.Inventory.Destination!=""||c.Inventory.Handling!=HandlingKind.Pickup)
-                    return "InvalidHarvestRequirementInput";
+                    return NativeResolutionFailureV1.AtOrigin("InvalidHarvestRequirementInput","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",170);
                 if(s.HarvestRequirementWorks.Any(x=>x.Status==HarvestRequirementWorkStatus.Working
-                    ||x.Status==HarvestRequirementWorkStatus.Paused))return "HarvestRequirementWorkAlreadyOpen";
-                if(!HarvestPreservationRules.TryProject(s,c.Target,out preservation))return "HarvestRequirementNeedsHarvestedMass";
-                if(preservation.State!=HarvestPreservationState.Fresh)return "FreshIngredientRequired";
+                    ||x.Status==HarvestRequirementWorkStatus.Paused))return NativeResolutionFailureV1.AtOrigin("HarvestRequirementWorkAlreadyOpen","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",172);
+                if(!HarvestPreservationRules.TryProject(s,c.Target,out preservation))return NativeResolutionFailureV1.AtOrigin("HarvestRequirementNeedsHarvestedMass","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",173);
+                if(preservation.State!=HarvestPreservationState.Fresh)return NativeResolutionFailureV1.AtOrigin("FreshIngredientRequired","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",174);
                 var item=s.InventoryLots.Single(x=>x.LotId==c.Target);
                 var physical=s.PortableEquipment.Single(x=>x.Id==item.LotId&&x.LinkKind==PortableLinkKind.InventoryLot
                     &&x.LinkedId==item.LotId&&x.MassBasis==PortableMassBasis.GenericPounds);
-                if(!PortableEquipmentRules.Accessible(s,c.Actor,physical))return "InventoryOutOfReach";
-                if(!CapableWorker(s,c.Actor))return "HarvestRequirementWorkerIncapable";
-                if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
-                if(c.Inventory.Amount>s.Work.AvailableAmount(c.Target))return "InventoryQuantityUnavailable";
+                if(!PortableEquipmentRules.Accessible(s,c.Actor,physical))return NativeResolutionFailureV1.AtOrigin("InventoryOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",178);
+                if(!CapableWorker(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("HarvestRequirementWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",179);
+                if(OrdinaryInventory.Busy(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",180);
+                if(c.Inventory.Amount>s.Work.AvailableAmount(c.Target))return NativeResolutionFailureV1.AtOrigin("InventoryQuantityUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",181);
                 return null;
             }
             current=s.HarvestRequirementWorks.SingleOrDefault(x=>x.Id==c.Target&&x.WorkerId==c.Actor);
-            if(current==null)return "UnknownHarvestRequirementWork";
+            if(current==null)return NativeResolutionFailureV1.AtOrigin("UnknownHarvestRequirementWork","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",185);
             if(c.Kind==CommandKind.PauseHarvestRequirementWork) {
-                if(current.Status!=HarvestRequirementWorkStatus.Working)return "HarvestRequirementWorkNotWorking";
+                if(current.Status!=HarvestRequirementWorkStatus.Working)return NativeResolutionFailureV1.AtOrigin("HarvestRequirementWorkNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",187);
                 return null;
             }
-            if(current.Status!=HarvestRequirementWorkStatus.Paused)return "HarvestRequirementWorkNotPaused";
-            if(!HarvestPreservationRules.TryProject(s,current.InventoryLotId,out preservation))return "HarvestRequirementNeedsHarvestedMass";
-            if(preservation.State!=HarvestPreservationState.Fresh)return "FreshIngredientRequired";
+            if(current.Status!=HarvestRequirementWorkStatus.Paused)return NativeResolutionFailureV1.AtOrigin("HarvestRequirementWorkNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",190);
+            if(!HarvestPreservationRules.TryProject(s,current.InventoryLotId,out preservation))return NativeResolutionFailureV1.AtOrigin("HarvestRequirementNeedsHarvestedMass","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",191);
+            if(preservation.State!=HarvestPreservationState.Fresh)return NativeResolutionFailureV1.AtOrigin("FreshIngredientRequired","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",192);
             string currentLotId=current.InventoryLotId;
             var bound=s.PortableEquipment.Single(x=>x.Id==currentLotId&&x.LinkKind==PortableLinkKind.InventoryLot
                 &&x.LinkedId==currentLotId&&x.MassBasis==PortableMassBasis.GenericPounds);
-            if(!PortableEquipmentRules.Accessible(s,c.Actor,bound))return "InventoryOutOfReach";
-            if(!CapableWorker(s,c.Actor))return "HarvestRequirementWorkerIncapable";
-            if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
+            if(!PortableEquipmentRules.Accessible(s,c.Actor,bound))return NativeResolutionFailureV1.AtOrigin("InventoryOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",196);
+            if(!CapableWorker(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("HarvestRequirementWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",197);
+            if(OrdinaryInventory.Busy(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",198);
             string reservationId=current.ReservationId;
             var claim=s.Work.Reservations.Single(x=>x.Id==reservationId);
-            if(claim.RemainingAmount!=current.RequiredAmount)return "HarvestRequirementReservationUnavailable";
+            if(claim.RemainingAmount!=current.RequiredAmount)return NativeResolutionFailureV1.AtOrigin("HarvestRequirementReservationUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservation.cs",201);
             return null;
         }
 
@@ -247,8 +251,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveHarvestRequirementWork(Snapshot s,Command c)
+        => ResolveHarvestRequirementWorkFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHarvestRequirementWorkFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessHarvestRequirementWork(s,c,out var current,out var preservation);
+            NativeResolutionFailureV1 failure=AssessHarvestRequirementWorkFailureV1(s,c,out var current,out var preservation);
             if(failure!=null)return failure;
             if(c.Kind==CommandKind.StartHarvestRequirementWork) {
                 string id="harvest.requirement."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);

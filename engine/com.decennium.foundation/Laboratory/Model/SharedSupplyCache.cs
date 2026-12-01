@@ -112,7 +112,11 @@ namespace Decennium.Foundation.Laboratory
         }
         private string AssessSupplyCacheCommand(Snapshot s,Command c,out SupplyCacheRecord cache,
             out SupplyCacheUnlockMethod method,out SupplyCacheEquipmentRecord equipment)
-            =>AssessSupplyCacheConstraintV1(s,c,out cache,out method,out equipment)?.NativeCode;
+            => AssessSupplyCacheCommandFailureV1(s,c,out cache,out method,out equipment)?.Code;
+
+        private NativeResolutionFailureV1 AssessSupplyCacheCommandFailureV1(Snapshot s,Command c,out SupplyCacheRecord cache,
+            out SupplyCacheUnlockMethod method,out SupplyCacheEquipmentRecord equipment)
+            =>AssessSupplyCacheConstraintV1(s,c,out cache,out method,out equipment);
 
         private NativeCommandConstraintV1 AssessSupplyCacheConstraintV1(Snapshot s,Command c,out SupplyCacheRecord cache,
             out SupplyCacheUnlockMethod method,out SupplyCacheEquipmentRecord equipment)
@@ -214,8 +218,11 @@ namespace Decennium.Foundation.Laboratory
             =>new Command("option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".supply-cache."+index.ToString(CultureInfo.InvariantCulture),
                 actor,s.Revision,CommandKind.Interact,cacheId,(int)operation);
         private string ResolveSupplyCache(Snapshot s,Command c)
+        => ResolveSupplyCacheFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveSupplyCacheFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessSupplyCacheCommand(s,c,out var cache,out var method,out var equipment);
+            NativeResolutionFailureV1 failure=AssessSupplyCacheCommandFailureV1(s,c,out var cache,out var method,out var equipment);
             if(failure!=null)return failure;
             var operation=(SupplyCacheInteraction)c.X;
             if(operation==SupplyCacheInteraction.Interrupt) {
@@ -227,7 +234,7 @@ namespace Decennium.Foundation.Laboratory
                     var interval=Interval(s,c.Actor);var spent=interval.SpendInteraction();SetInterval(s,spent);s.InventoryInteractions=spent.Interactions;
                     SetCache(s,cache.With(open:true));return null;
                 }
-                string timeFailure=AdvanceTo(s,s.RuleClock.AddSeconds(1),initiating:c);if(timeFailure!=null)return timeFailure;
+                NativeResolutionFailureV1 timeFailure=AdvanceToFailureV1(s,s.RuleClock.AddSeconds(1),initiating:c);if(timeFailure!=null)return timeFailure;
                 SetCache(s,cache.With(open:true));return null;
             }
             var actionInterval=Interval(s,c.Actor);

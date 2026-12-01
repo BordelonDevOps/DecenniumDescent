@@ -303,6 +303,7 @@ namespace Decennium.Foundation.Tests
                 WorldCommit(s,response.Command);
                 var after=s.Capture();var accepted=after.CommandStepOffers.Single(x=>x.Id==secondOffer.Command.Id);
                 var move=after.TacticalMoves.Single(x=>x.Id==accepted.MoveId);
+                AssertResponseContinuationCapacityV1(policy,new SnapshotCodec().Decode(pendingBytes),response.Command,move,170);
                 var allyIntervalAfter=after.WorldIntervals.Single(x=>x.ActorId==TestOnlyPolicy.CompanionId);
                 var soldierInterval=after.WorldIntervals.Single(x=>x.ActorId==TestOnlyPolicy.ActorId);
                 Require(accepted.Status==CommandStepOfferStatus.Accepted&&move.Kind==TacticalMoveKind.CommandStep&&move.Status==TacticalMoveStatus.Completed

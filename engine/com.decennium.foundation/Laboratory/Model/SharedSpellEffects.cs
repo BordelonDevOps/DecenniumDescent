@@ -8,7 +8,10 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         internal static string SpellDamageCapacityFailure(Snapshot s,string target,int otherPossibleSaves=0)
-            =>SpellDamageCapacityConstraintV1(s,target,otherPossibleSaves)?.NativeCode;
+            => SpellDamageCapacityFailureFailureV1(s,target,otherPossibleSaves)?.Code;
+
+        private static NativeResolutionFailureV1 SpellDamageCapacityFailureFailureV1(Snapshot s,string target,int otherPossibleSaves=0)
+            =>SpellDamageCapacityConstraintV1(s,target,otherPossibleSaves);
         internal static NativeCommandConstraintV1 SpellDamageCapacityConstraintV1(Snapshot s,string target,int otherPossibleSaves=0)
         {
             if(!s.ConnectedClericCasting)return null;

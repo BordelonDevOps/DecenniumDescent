@@ -169,7 +169,11 @@ namespace Decennium.Foundation.Laboratory
         }
         private string AssessManufacturingQualityChoice(Snapshot s,Command c,out ManufacturingOrderRecord current,
             out CraftQualityChoice choice,out int catalyst)
-            => AssessManufacturingQualityChoiceConstraintV1(s,c,out current,out choice,out catalyst)?.NativeCode;
+            => AssessManufacturingQualityChoiceFailureV1(s,c,out current,out choice,out catalyst)?.Code;
+
+        private NativeResolutionFailureV1 AssessManufacturingQualityChoiceFailureV1(Snapshot s,Command c,out ManufacturingOrderRecord current,
+            out CraftQualityChoice choice,out int catalyst)
+            => AssessManufacturingQualityChoiceConstraintV1(s,c,out current,out choice,out catalyst);
 
         private NativeCommandConstraintV1 AssessManufacturingQualityChoiceConstraintV1(Snapshot s,Command c,out ManufacturingOrderRecord current,
             out CraftQualityChoice choice,out int catalyst)
@@ -196,7 +200,10 @@ namespace Decennium.Foundation.Laboratory
             return new CommandQueryResult(true,failure==null,failure??"Available",s.Revision,Array.Empty<CommandCost>());
         }
         private string AssessManufacturingControl(Snapshot s,Command c,out ManufacturingOrderRecord current)
-            => AssessManufacturingControlConstraintV1(s,c,out current)?.NativeCode;
+            => AssessManufacturingControlFailureV1(s,c,out current)?.Code;
+
+        private NativeResolutionFailureV1 AssessManufacturingControlFailureV1(Snapshot s,Command c,out ManufacturingOrderRecord current)
+            => AssessManufacturingControlConstraintV1(s,c,out current);
 
         private NativeCommandConstraintV1 AssessManufacturingControlConstraintV1(Snapshot s,Command c,out ManufacturingOrderRecord current)
         {
@@ -426,7 +433,10 @@ namespace Decennium.Foundation.Laboratory
             }else SettleManufacturing(s,j,CraftQualityChoice.StandardQuantity,-1);
         }
         private string AssessManufacturingStart(Snapshot s, Command c, out ManufacturingRecipeDefinition recipe, string specimenLotId = null)
-            => AssessManufacturingStartConstraintV1(s,c,out recipe,specimenLotId)?.NativeCode;
+            => AssessManufacturingStartFailureV1(s,c,out recipe,specimenLotId)?.Code;
+
+        private NativeResolutionFailureV1 AssessManufacturingStartFailureV1(Snapshot s, Command c, out ManufacturingRecipeDefinition recipe, string specimenLotId = null)
+            => AssessManufacturingStartConstraintV1(s,c,out recipe,specimenLotId);
 
         private NativeCommandConstraintV1 AssessManufacturingStartConstraintV1(Snapshot s, Command c, out ManufacturingRecipeDefinition recipe, string specimenLotId = null)
         {
@@ -489,13 +499,16 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveManufacturing(Snapshot s,Command c,bool assessOnly=false)
+        => ResolveManufacturingFailureV1(s,c,assessOnly)?.Code;
+
+        private NativeResolutionFailureV1 ResolveManufacturingFailureV1(Snapshot s,Command c,bool assessOnly=false)
         {
             var initial=ManufacturingPrefixConstraintV1(s,c);
-            if(initial!=null)return initial.NativeCode;
-            if(c.Kind==CommandKind.UseAlchemyDose)return UseAlchemy(s,c,assessOnly);
+            if(initial!=null)return initial;
+            if(c.Kind==CommandKind.UseAlchemyDose)return UseAlchemyFailureV1(s,c,assessOnly);
             if(c.Kind==CommandKind.StartManufacturing){
-                string failure = s.ConnectedBatch == null ? AssessManufacturingStart(s, c, out var recipe)
-                    : AssessConnectedRecipe4Start(s, c, out recipe);
+                NativeResolutionFailureV1 failure = s.ConnectedBatch == null ? AssessManufacturingStartFailureV1(s, c, out var recipe)
+                    : AssessConnectedRecipe4StartFailureV1(s, c, out recipe);
                 if (failure != null || assessOnly) return failure;
                 string packaging=SharedManufacturingFixture.PackagingFor(recipe.Id);
                 string id="manufacture.order."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
@@ -506,15 +519,15 @@ namespace Decennium.Foundation.Laboratory
                 ChargeConnectedRecipe4(s,j);return null;
             }
             if(c.Kind==CommandKind.ResolveManufacturingQuality){
-                string choiceFailure=ManufacturingQualityRouteConstraintV1(s,c,out var current,out var choice,out int catalyst)?.NativeCode;
+                NativeResolutionFailureV1 choiceFailure=ManufacturingQualityRouteConstraintV1(s,c,out var current,out var choice,out int catalyst);
                 if(choiceFailure!=null||assessOnly)return choiceFailure;
-                SettleManufacturing(s,current,choice,catalyst);return ResumeManufacturingAdvance(s,c);
+                SettleManufacturing(s,current,choice,catalyst);return ResumeManufacturingAdvanceFailureV1(s,c);
             }
-            string controlFailure=AssessManufacturingControl(s,c,out var controlled);
+            NativeResolutionFailureV1 controlFailure=AssessManufacturingControlFailureV1(s,c,out var controlled);
             if(controlFailure!=null||assessOnly)return controlFailure;
             if(c.Kind==CommandKind.PauseManufacturing){PauseManufacturing(s,controlled);return null;}
             if(c.Kind==CommandKind.CancelManufacturing){
-                var recipe=ManufacturingRules.Recipe(controlled.RecipeId);if(recipe==null)return "ManufacturingRecipeUnavailable";
+                var recipe=ManufacturingRules.Recipe(controlled.RecipeId);if(recipe==null)return NativeResolutionFailureV1.AtOrigin("ManufacturingRecipeUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",474);
                 s.Work=s.Work.CancelFutureWork(controlled.Id,s.RuleClock);
                 for(int i=0;i<recipe.Components.Count;i++)SettleClaim(s,controlled.Id,ComponentClaim(controlled,i),controlled.Work.Labor==default?default:new RuleQuantity(recipe.Components[i].Quantity));
                 if(controlled.ExtraVials>0)SettleClaim(s,controlled.Id,controlled.Id+".packaging",default);
@@ -528,9 +541,12 @@ namespace Decennium.Foundation.Laboratory
             return "InvalidManufacturingRequest";
         }
         private string ResumeManufacturingAdvance(Snapshot s,Command initiating)
+        => ResumeManufacturingAdvanceFailureV1(s,initiating)?.Code;
+
+        private NativeResolutionFailureV1 ResumeManufacturingAdvanceFailureV1(Snapshot s,Command initiating)
         {
             var pending=s.ManufacturingAdvance;if(pending==null)return null;s.ManufacturingAdvance=null;
-            if(pending.Target>s.RuleClock){string failure=AdvanceTo(s,pending.Target,pending.ExitAfterSlot,initiating:initiating,continuation:pending);if(failure!=null)return failure;}
+            if(pending.Target>s.RuleClock){NativeResolutionFailureV1 failure=AdvanceToFailureV1(s,pending.Target,pending.ExitAfterSlot,initiating:initiating,continuation:pending)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(failure!=null)return failure;}
             if(s.ManufacturingAdvance==null&&pending.ExitAfterSlot&&ResolvedConflict(s)&&!PendingCalendarChoice(s)){
                 s.InventoryCombat=false;s.InventoryTurnActor="";s.InventoryInteractions=0;
             }
@@ -567,9 +583,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string UseAlchemy(Snapshot s,Command c,bool assessOnly=false)
+        => UseAlchemyFailureV1(s,c,assessOnly)?.Code;
+
+        private NativeResolutionFailureV1 UseAlchemyFailureV1(Snapshot s,Command c,bool assessOnly=false)
         {
             var failure=AlchemyUseConstraintV1(s,c,out var dose,out var recipient,out var before);
-            if(failure!=null||assessOnly)return failure?.NativeCode;
+            if(failure!=null||assessOnly)return failure;
             SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             var first=DiceStream.Draw(s.RandomState,4);var second=DiceStream.Draw(first.NextState,4);s.RandomState=second.NextState;
             long potential=View(s,recipient.Id).HealingPotential(first.Value+second.Value+4);

@@ -96,30 +96,37 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessRouteMappingResultCommand(Snapshot s, Command c,
             out TestOnlyExpeditionRouteMappingResult result, out TestOnlyExpeditionRoute route)
+        => AssessRouteMappingResultCommandFailureV1(s,c,out result,out route)?.Code;
+
+        private NativeResolutionFailureV1 AssessRouteMappingResultCommandFailureV1(Snapshot s, Command c,
+            out TestOnlyExpeditionRouteMappingResult result, out TestOnlyExpeditionRoute route)
         {
             result = null; route = null;
-            if (routeMappingFixture == null || routeTravelFixture == null) return "RouteMappingResultsNotEnabled";
+            if (routeMappingFixture == null || routeTravelFixture == null) return NativeResolutionFailureV1.AtOrigin("RouteMappingResultsNotEnabled","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",101);
             if (!RouteMappingSchemaActive(s) || c.Target == "" || !Validation.ValidId(c.Target)
                 || c.X != 0 || c.Y != 0 || c.Inventory != null || c.Combat != null || c.Advancement != null
                 || c.Ranged != null || c.OverwatchRider != OverwatchRider.None || c.SuppressionFire != null
                 || c.DefensiveFormation != null || c.ExpeditionAssignment != null || c.HarvestSelection != null
                 || c.MiningSelection != null || c.ProspectingExposure != null)
-                return "InvalidRouteMappingResultRequest";
+                return NativeResolutionFailureV1.AtOrigin("InvalidRouteMappingResultRequest","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",107);
             result = routeMappingFixture.Find(c.Target);
-            if (result == null) return "UnknownTestOnlyRouteMappingResult";
-            if (result.ActorId != c.Actor) return "RouteMappingResultActorMismatch";
+            if (result == null) return NativeResolutionFailureV1.AtOrigin("UnknownTestOnlyRouteMappingResult","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",109);
+            if (result.ActorId != c.Actor) return NativeResolutionFailureV1.AtOrigin("RouteMappingResultActorMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",110);
             route = routeTravelFixture.Find(result.RouteId);
-            if (route == null) return "RouteMappingDefinitionMissing";
-            if (result.CompletedAt > s.RuleClock) return "RouteMappingResultNotComplete";
+            if (route == null) return NativeResolutionFailureV1.AtOrigin("RouteMappingDefinitionMissing","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",112);
+            if (result.CompletedAt > s.RuleClock) return NativeResolutionFailureV1.AtOrigin("RouteMappingResultNotComplete","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",113);
             string resultId = result.ResultId;
-            if (s.RouteMappingResults.Any(x => x.ResultId == resultId)) return "RouteMappingResultAlreadyConsumed";
-            if (s.RouteMappingResults.Length >= ExpeditionRouteMappingRules.MaxResults) return "RouteMappingHistoryCapacityReached";
+            if (s.RouteMappingResults.Any(x => x.ResultId == resultId)) return NativeResolutionFailureV1.AtOrigin("RouteMappingResultAlreadyConsumed","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",115);
+            if (s.RouteMappingResults.Length >= ExpeditionRouteMappingRules.MaxResults) return NativeResolutionFailureV1.AtOrigin("RouteMappingHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionRouteMapping.cs",116);
             return null;
         }
 
         private string ResolveRouteMappingResultCommand(Snapshot s, Command c)
+        => ResolveRouteMappingResultCommandFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRouteMappingResultCommandFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessRouteMappingResultCommand(s, c, out var result, out var route);
+            NativeResolutionFailureV1 failure = AssessRouteMappingResultCommandFailureV1(s, c, out var result, out var route);
             if (failure != null) return failure;
             var before = ExpeditionRouteMappingRules.Current(s, route.Id, route.Mapping);
             var after = ExpeditionRouteMappingRules.Apply(before, route.Risk, result.Degree, out int marksGranted);

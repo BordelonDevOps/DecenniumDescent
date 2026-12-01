@@ -74,7 +74,10 @@ namespace Decennium.Foundation.Laboratory
             ||kind==CommandKind.PauseHavenAppraisal||kind==CommandKind.ResumeHavenAppraisal||kind==CommandKind.CancelHavenAppraisal;
 
         private string AppraisalTermsFailure()
-            => AppraisalTermsFailureConstraintV1()?.NativeCode;
+            => AppraisalTermsFailureFailureV1()?.Code;
+
+        private NativeResolutionFailureV1 AppraisalTermsFailureFailureV1()
+            => AppraisalTermsFailureConstraintV1();
 
         private NativeCommandConstraintV1 AppraisalTermsFailureConstraintV1()
         {
@@ -123,7 +126,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AppraisalWorkerFailure(Snapshot s,string worker,bool finishing)
-            => AppraisalWorkerFailureConstraintV1(s, worker, finishing)?.NativeCode;
+            => AppraisalWorkerFailureFailureV1(s,worker,finishing)?.Code;
+
+        private NativeResolutionFailureV1 AppraisalWorkerFailureFailureV1(Snapshot s,string worker,bool finishing)
+            => AppraisalWorkerFailureConstraintV1(s, worker, finishing);
 
         private NativeCommandConstraintV1 AppraisalWorkerFailureConstraintV1(Snapshot s,string worker,bool finishing)
         {
@@ -152,7 +158,10 @@ namespace Decennium.Foundation.Laboratory
                 &&first.Demand==second.Demand&&first.Condition==second.Condition&&first.Urgency==second.Urgency;
 
         private string AppraisalBasisFailure(Snapshot s,HavenAppraisalRecord job)
-            => AppraisalBasisFailureConstraintV1(s, job)?.NativeCode;
+            => AppraisalBasisFailureFailureV1(s,job)?.Code;
+
+        private NativeResolutionFailureV1 AppraisalBasisFailureFailureV1(Snapshot s,HavenAppraisalRecord job)
+            => AppraisalBasisFailureConstraintV1(s, job);
 
         private NativeCommandConstraintV1 AppraisalBasisFailureConstraintV1(Snapshot s,HavenAppraisalRecord job)
         {
@@ -163,7 +172,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessHavenAppraisal(Snapshot s,Command c,out HavenAppraisalRecord current,out HavenAppraisalBasis basis)
-            => AssessHavenAppraisalConstraintV1(s, c, out current, out basis)?.NativeCode;
+            => AssessHavenAppraisalFailureV1(s,c,out current,out basis)?.Code;
+
+        private NativeResolutionFailureV1 AssessHavenAppraisalFailureV1(Snapshot s,Command c,out HavenAppraisalRecord current,out HavenAppraisalBasis basis)
+            => AssessHavenAppraisalConstraintV1(s, c, out current, out basis);
 
         private NativeCommandConstraintV1 AssessHavenAppraisalConstraintV1(Snapshot s,Command c,out HavenAppraisalRecord current,out HavenAppraisalBasis basis)
         {
@@ -238,8 +250,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveHavenAppraisal(Snapshot s,Command c)
+        => ResolveHavenAppraisalFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHavenAppraisalFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessHavenAppraisal(s,c,out var current,out var basis);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessHavenAppraisalFailureV1(s,c,out var current,out var basis);if(failure!=null)return failure;
             if(c.Kind==CommandKind.StartHavenAppraisal) {
                 long revision=s.Revision+1;
                 var job=new HavenAppraisalRecord("haven.appraisal."+revision.ToString(CultureInfo.InvariantCulture),c.Actor,basis,

@@ -73,7 +73,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string CastingActionFailure(Snapshot s,Command c)
-            => CastingActionConstraintV1(s,c)?.NativeCode;
+            => CastingActionFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 CastingActionFailureFailureV1(Snapshot s,Command c)
+            => CastingActionConstraintV1(s,c);
 
         private NativeCommandConstraintV1 CastingActionConstraintV1(Snapshot s,Command c)
         {
@@ -111,7 +114,10 @@ namespace Decennium.Foundation.Laboratory
         private static bool PersistentSpell(string spell)=>spell=="arcane-ward" || spell=="guidance" || ConcentratingSpell(spell);
 
         private string AssessSpellCast(Snapshot s,Command c)
-            => SpellCastConstraintV1(s,c)?.NativeCode;
+            => AssessSpellCastFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessSpellCastFailureV1(Snapshot s,Command c)
+            => SpellCastConstraintV1(s,c);
 
         private NativeCommandConstraintV1 SpellCastConstraintV1(Snapshot s,Command c)
         {
@@ -169,7 +175,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string PurifyBatchFailure(Snapshot s,Command c)
-            => PurifyBatchConstraintV1(s,c)?.NativeCode;
+            => PurifyBatchFailureFailureV1(s,c)?.Code;
+
+        private static NativeResolutionFailureV1 PurifyBatchFailureFailureV1(Snapshot s,Command c)
+            => PurifyBatchConstraintV1(s,c);
 
         private static NativeCommandConstraintV1 PurifyBatchConstraintV1(Snapshot s,Command c)
         {
@@ -222,8 +231,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveSpellCast(Snapshot s,Command c)
+        => ResolveSpellCastFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveSpellCastFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessSpellCast(s,c); if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessSpellCastFailureV1(s,c); if(failure!=null)return failure;
             string spell=c.SpellCast.SpellId; long revision=s.Revision+1; var turn=CurrentMagicalActionOrigin(s,c.Actor);
             var source=SpellSourceCatalog.Get(spell).AccessFor("Cleric"); var facts=CharacterRuleFacts.ForActor(s,c.Actor);
             var prior=s.CastingStrain.Single(x=>x.ActorId==c.Actor); var next=prior.BeginAdmittedCast(spell,source.Rank,revision,s.BishopEntry!=null);
@@ -376,7 +388,10 @@ namespace Decennium.Foundation.Laboratory
             return SpellCastingProfile.AuraOutlinePermitted(true,source.Id==actor || ObservationRules.CanSee(s,actor,source.Id),true,true,false);
         }
         private string AssessCastingUtility(Snapshot s,Command c)
-            => CastingUtilityConstraintV1(s,c)?.NativeCode;
+            => AssessCastingUtilityFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessCastingUtilityFailureV1(Snapshot s,Command c)
+            => CastingUtilityConstraintV1(s,c);
         private NativeCommandConstraintV1 CastingUtilityConstraintV1(Snapshot s,Command c)
         {
             const string source = "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs";
@@ -397,8 +412,11 @@ namespace Decennium.Foundation.Laboratory
             return s.DetectMagicFocuses.Length>=SpellCastingProfile.MaxFocuses?new NativeCommandConstraintV1("CastingHistoryFull",source,377):null;
         }
         private string ResolveCastingUtility(Snapshot s,Command c,bool schoolWithheldForDetachedControl=false)
+        => ResolveCastingUtilityFailureV1(s,c,schoolWithheldForDetachedControl)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCastingUtilityFailureV1(Snapshot s,Command c,bool schoolWithheldForDetachedControl=false)
         {
-            string failure=AssessCastingUtility(s,c);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessCastingUtilityFailureV1(s,c);if(failure!=null)return failure;
             if(c.Kind==CommandKind.EndSpellConcentration) {
                 EndSpellEffect(s,s.SpellEffects.Single(x=>x.Id==c.Target),c.Id,s.Revision+1,s.RuleClock,SpellEffectEndReason.Voluntary);
                 return null;

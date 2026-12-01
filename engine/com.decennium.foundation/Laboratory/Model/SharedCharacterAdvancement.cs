@@ -369,13 +369,16 @@ namespace Decennium.Foundation.Laboratory
         }
 
         internal static string ActivateTacticalReposition(Snapshot s,Command c)
+        => ActivateTacticalRepositionFailureV1(s,c)?.Code;
+
+        internal static NativeResolutionFailureV1 ActivateTacticalRepositionFailureV1(Snapshot s,Command c)
         {
-            var failure=AssessTacticalRepositionConstraintV1(s,c,out var runtime,out long speed);if(failure!=null)return failure.NativeCode;
+            var failure=AssessTacticalRepositionConstraintV1(s,c,out var runtime,out long speed);if(failure!=null)return failure;
             try {
                 if(s.SchemaVersion>=Snapshot.SharedBonusActionSchema&&!SpendBonusAction(s,c.Actor))return "BonusActionUnavailable";
                 SetRuntime(s,runtime.Activate(s.Encounter.TurnOrdinal,speed/2));return null;
             }
-            catch(ArgumentException){return "TacticalRepositionUnavailable";}
+            catch(ArgumentException){return NativeResolutionFailureV1.AtOrigin("TacticalRepositionUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",371);}
         }
         internal static long RepositionBudget(Snapshot s,string actor,int turnOrdinal)
         {
@@ -529,11 +532,14 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string Assess(Snapshot s,Command c,out AdvancementAssessment assessment)
+        => AssessFailureV1(s,c,out assessment)?.Code;
+
+        private static NativeResolutionFailureV1 AssessFailureV1(Snapshot s,Command c,out AdvancementAssessment assessment)
         {
             assessment=null;
             var failure=AdvancementOpeningConstraintV1(s,c,out var character,out int nextClassLevel,out var features,
                 out var abilitiesBefore,out var abilitiesAfter);
-            if(failure!=null)return failure.NativeCode;
+            if(failure!=null)return failure;
             if(c.Kind==CommandKind.AwardCharacterMilestone) {
                 assessment=new AdvancementAssessment{AwardMilestone=true,Character=character,MilestoneId=c.Target};
                 return null;
@@ -543,20 +549,22 @@ namespace Decennium.Foundation.Laboratory
             var previousLevels=character.Levels.Select(x=>new CharacterLevelRecord(x.ClassName,x.BaseHp)).ToArray();
             var levels=character.Levels.Concat(new[]{new CharacterLevelFact("Soldier",6)}).ToArray();
             long maximumBefore=PlaytestCharacters.BaseMaximumHp(previousLevels,abilitiesBefore[(int)CharacterAbility.Constitution]).BaseMaximum;
-            var health=AdvancementHealthBasisConstraintV1(life,maximumBefore);if(health!=null)return health.NativeCode;
+            var health=AdvancementHealthBasisConstraintV1(life,maximumBefore);if(health!=null)return health;
             long maximumAfter=PlaytestCharacters.BaseMaximumHp(levels.Select(x=>new CharacterLevelRecord(x.ClassName,x.BaseHp)).ToArray(),
                 abilitiesAfter[(int)CharacterAbility.Constitution]).BaseMaximum;
             long currentAfter=PlaytestCharacters.ClampAfterCapacityChange(life.Hp,maximumAfter);
             var priorRuntime=Runtime(s,c.Actor);
             int lastStart=checked((int)s.WorldIntervals.Single(x=>x.ActorId==c.Actor).LastStart);
-            var runtime=AdvancementRuntimeStartConstraintV1(priorRuntime,lastStart);if(runtime!=null)return runtime.NativeCode;
+            var runtime=AdvancementRuntimeStartConstraintV1(priorRuntime,lastStart);if(runtime!=null)return runtime;
             assessment=new AdvancementAssessment{Character=character,MilestoneId=c.Target,NewClassLevel=nextClassLevel,Features=features,
                 AbilityIncreases=request.AsiAbilityIncreases.ToArray(),AbilitiesBefore=abilitiesBefore,AbilitiesAfter=abilitiesAfter,Life=life,
                 MaximumHpBefore=maximumBefore,MaximumHpAfter=maximumAfter,CurrentHpAfter=currentAfter,LastRegularStart=lastStart,PriorRuntime=priorRuntime};
             return null;
         }
 
-        internal static string Assess(Snapshot s,Command c)=>Assess(s,c,out _);
+        internal static string Assess(Snapshot s,Command c)=> AssessFailureV1(s,c)?.Code;
+
+        internal static NativeResolutionFailureV1 AssessFailureV1(Snapshot s,Command c)=>AssessFailureV1(s,c,out _);
 
         internal static ActorCharacterRecord AtRevision(Snapshot s,string actorId,long revision)
         {
@@ -680,8 +688,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public static string Resolve(Snapshot s,Command c)
+        => ResolveFailureV1(s,c)?.Code;
+
+        internal static NativeResolutionFailureV1 ResolveFailureV1(Snapshot s,Command c)
         {
-            string failure=Assess(s,c,out var assessment);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessFailureV1(s,c,out var assessment);if(failure!=null)return failure;
             if(assessment.AwardMilestone) {
                 s.CharacterMilestones=s.CharacterMilestones.Concat(new[]{new CharacterMilestoneRecord(assessment.MilestoneId,c.Actor,s.Revision+1)}).ToArray();
                 return null;
@@ -852,8 +863,10 @@ namespace Decennium.Foundation.Laboratory
             overwatchFoundation=overwatch??throw new ArgumentNullException(nameof(overwatch));
             ContentFingerprint=overwatchFoundation.BindFingerprint(ContentFingerprint);
         }
-        private string ResolveCharacterAdvancement(Snapshot s,Command c)=>IsClericAdvancement(s,c)
-            ? ResolveClericAdvancement(s,c) : CharacterAdvancementRules.Resolve(s,c);
+        private string ResolveCharacterAdvancement(Snapshot s,Command c)=> ResolveCharacterAdvancementFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCharacterAdvancementFailureV1(Snapshot s,Command c)=>IsClericAdvancement(s,c)
+            ? ResolveClericAdvancementFailureV1(s,c) : CharacterAdvancementRules.ResolveFailureV1(s,c);
     }
 }
 #endif

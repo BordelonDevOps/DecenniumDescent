@@ -94,7 +94,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string NextCharterPlanBasisFailure(Snapshot state, NextCharterPlanRecord previous, out long passageRevision,
             PlanningPassage? verified = null)
-            => NextCharterPlanBasisFailureConstraintV1(state, previous, out passageRevision, verified)?.NativeCode;
+            => NextCharterPlanBasisFailureFailureV1(state,previous,out passageRevision,verified)?.Code;
+
+        private NativeResolutionFailureV1 NextCharterPlanBasisFailureFailureV1(Snapshot state, NextCharterPlanRecord previous, out long passageRevision,
+            PlanningPassage? verified = null)
+            => NextCharterPlanBasisFailureConstraintV1(state, previous, out passageRevision, verified);
 
         private NativeCommandConstraintV1 NextCharterPlanBasisFailureConstraintV1(Snapshot state, NextCharterPlanRecord previous, out long passageRevision,
             PlanningPassage? verified = null)
@@ -145,7 +149,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string NextCharterPlannerFailure(Snapshot state)
-            => NextCharterPlannerFailureConstraintV1(state)?.NativeCode;
+            => NextCharterPlannerFailureFailureV1(state)?.Code;
+
+        private NativeResolutionFailureV1 NextCharterPlannerFailureFailureV1(Snapshot state)
+            => NextCharterPlannerFailureConstraintV1(state);
 
         private NativeCommandConstraintV1 NextCharterPlannerFailureConstraintV1(Snapshot state)
         {
@@ -170,7 +177,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessNextCharterPlanCommand(Snapshot state, Command command, out NextCharterPlanRecord job, out long passageRevision,
             out NextCharterPlanObservation observation, PlanningPassage? verified = null)
-            => AssessNextCharterPlanCommandConstraintV1(state, command, out job, out passageRevision, out observation, verified)?.NativeCode;
+            => AssessNextCharterPlanCommandFailureV1(state,command,out job,out passageRevision,out observation,verified)?.Code;
+
+        private NativeResolutionFailureV1 AssessNextCharterPlanCommandFailureV1(Snapshot state, Command command, out NextCharterPlanRecord job, out long passageRevision,
+            out NextCharterPlanObservation observation, PlanningPassage? verified = null)
+            => AssessNextCharterPlanCommandConstraintV1(state, command, out job, out passageRevision, out observation, verified);
 
         private NativeCommandConstraintV1 AssessNextCharterPlanCommandConstraintV1(Snapshot state, Command command, out NextCharterPlanRecord job, out long passageRevision,
             out NextCharterPlanObservation observation, PlanningPassage? verified = null)
@@ -246,8 +257,11 @@ namespace Decennium.Foundation.Laboratory
                 "NextCharterPlanningCompletedConditional", ObserveNextCharterPlan(state, state.Revision + 1)));
 
         private string ResolveNextCharterPlan(Snapshot state, Command command, PlanningPassage? passage)
+        => ResolveNextCharterPlanFailureV1(state,command,passage)?.Code;
+
+        private NativeResolutionFailureV1 ResolveNextCharterPlanFailureV1(Snapshot state, Command command, PlanningPassage? passage)
         {
-            string failure = AssessNextCharterPlanCommand(state, command, out var job, out long passageRevision, out _, passage);
+            NativeResolutionFailureV1 failure = AssessNextCharterPlanCommandFailureV1(state, command, out var job, out long passageRevision, out _, passage);
             if (failure != null) return failure;
             switch (command.Kind) {
                 case CommandKind.StartNextCharterPlan:
@@ -272,7 +286,7 @@ namespace Decennium.Foundation.Laboratory
                     StopNextCharterPlan(state, job, NextCharterPlanStatus.Cancelled, "NextCharterPlanningCancelled");
                     break;
                 case CommandKind.InspectNextCharterPlan:
-                    return "NextCharterPlanningReadOnly";
+                    return NativeResolutionFailureV1.AtOrigin("NextCharterPlanningReadOnly","engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",263);
             }
             return null;
         }

@@ -85,9 +85,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveShortRest(Snapshot state, Command command)
+        => ResolveShortRestFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveShortRestFailureV1(Snapshot state, Command command)
         {
             var failure = ShortRestOpeningConstraintV1(state, command);
-            if (failure != null) return failure.NativeCode;
+            if (failure != null) return failure;
             if (command.Kind == CommandKind.InterruptShortRest) {
                 EndShortRest(state, ShortRestBerth.Active(state), command, ShortRestInterruption.Explicit);
                 return null;
@@ -95,7 +98,7 @@ namespace Decennium.Foundation.Laboratory
             bool mutation = command.Kind == CommandKind.BeginMutationShortRest;
             var rest = new ShortRestRecord(state.ShortRests.Length, command.Id, state.Revision + 1, state.RuleClock);
             var window = ShortRestWindowConstraintV1(state, command.Actor, rest.StartedAt);
-            if (window != null) return window.NativeCode;
+            if (window != null) return window;
             state.Work = state.Work.Reserve(rest.Id, new[] {
                 new WorkerInterval(ShortRestBerth.OccupancyId(rest.Id), rest.Id, command.Actor, rest.StartedAt, rest.DueAt)
             }, Array.Empty<ResourceReservation>());

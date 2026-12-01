@@ -21,7 +21,10 @@ namespace Decennium.Foundation.Laboratory
                 : actor == ClericRpProfile.Actor ? s.OrdinaryMagic.Current?.Origin : null;
 
         private static string AssessMagicalActivityContext(Snapshot s, string actor)
-            => MagicalActivityContextConstraintV1(s, actor)?.NativeCode;
+            => AssessMagicalActivityContextFailureV1(s,actor)?.Code;
+
+        private static NativeResolutionFailureV1 AssessMagicalActivityContextFailureV1(Snapshot s, string actor)
+            => MagicalActivityContextConstraintV1(s, actor);
 
         private static NativeCommandConstraintV1 MagicalActivityContextConstraintV1(Snapshot s, string actor)
         {

@@ -280,25 +280,28 @@ namespace Decennium.Foundation.Laboratory
             return new CommandQueryResult(true,failure==null,failure??"Available",s.Revision);
         }
         private string AssessFishingTrapResponsibilityHandover(Snapshot s,Command c)
+        => AssessFishingTrapResponsibilityHandoverFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessFishingTrapResponsibilityHandoverFailureV1(Snapshot s,Command c)
         {
             if(!fishingTrapResponsibilityHandoverEnabled||!PhysicalFishingEnabled)
-                return "FishingTrapResponsibilityHandoverUnsupported";
+                return NativeResolutionFailureV1.AtOrigin("FishingTrapResponsibilityHandoverUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",285);
             if(c.X!=0||c.Y!=0||c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null
                 ||c.OverwatchRider!=OverwatchRider.None||c.SuppressionFire!=null||c.DefensiveFormation!=null
                 ||c.ExpeditionAssignment!=null||c.HarvestSelection!=null||c.MiningSelection!=null
                 ||c.ProspectingExposure!=null||c.RouteMappingWork!=null)
-                return "InvalidFishingTrapResponsibilityHandover";
-            if(s.InventoryCombat)return "FishingRequiresExploration";
-            if(c.Target==c.Actor||!s.Actors.Any(x=>x.Id==c.Target))return "InvalidFishingTrapRecipient";
+                return NativeResolutionFailureV1.AtOrigin("InvalidFishingTrapResponsibilityHandover","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",290);
+            if(s.InventoryCombat)return NativeResolutionFailureV1.AtOrigin("FishingRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",291);
+            if(c.Target==c.Actor||!s.Actors.Any(x=>x.Id==c.Target))return NativeResolutionFailureV1.AtOrigin("InvalidFishingTrapRecipient","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",292);
             var held=FishingTrapObligations(s,c.Actor);
-            if(held.Length==0)return "FishingTrapDeploymentUnavailable";
-            if(held.Length!=1)return "FishingTrapResponsibilityAmbiguous";
+            if(held.Length==0)return NativeResolutionFailureV1.AtOrigin("FishingTrapDeploymentUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",294);
+            if(held.Length!=1)return NativeResolutionFailureV1.AtOrigin("FishingTrapResponsibilityAmbiguous","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",295);
             var attempt=held[0];
-            if(!attempt.OpportunityCommitted)return "FishingTrapNotCommitted";
+            if(!attempt.OpportunityCommitted)return NativeResolutionFailureV1.AtOrigin("FishingTrapNotCommitted","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",297);
             var physical=s.FishingTraps.SingleOrDefault(x=>x.TrapId==attempt.TrapId);
             if(physical==null||physical.AttemptId!=attempt.Id||physical.Status!=FishingTrapPhysicalStatus.Deployed)
-                return "FishingTrapDeploymentUnavailable";
-            if(FishingTrapObligations(s,c.Target).Length!=0)return "FishingTrapDeploymentOccupied";
+                return NativeResolutionFailureV1.AtOrigin("FishingTrapDeploymentUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",300);
+            if(FishingTrapObligations(s,c.Target).Length!=0)return NativeResolutionFailureV1.AtOrigin("FishingTrapDeploymentOccupied","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",301);
             return null;
         }
         private CommandQueryResult QueryFishingTrapControl(Snapshot s,Command c)
@@ -314,56 +317,59 @@ namespace Decennium.Foundation.Laboratory
             return new CommandQueryResult(true,failure==null,failure??"Available",s.Revision);
         }
         private string AssessFishingTrapControl(Snapshot s,Command c,FishingTrapInteraction operation)
+        => AssessFishingTrapControlFailureV1(s,c,operation)?.Code;
+
+        private NativeResolutionFailureV1 AssessFishingTrapControlFailureV1(Snapshot s,Command c,FishingTrapInteraction operation)
         {
             if((operation==FishingTrapInteraction.Resume||operation==FishingTrapInteraction.ResumeRetrieval)
                 &&IsOffCalendarActivity(s,c.Actor)) {
                 var activity=ActivityInterval(s,c.Actor);
                 if(activity.Action==WorldActionCommitment.Dash
                     ||activity.Action==WorldActionCommitment.ActiveLabor&&!CanContinueActivityLabor(s,c.Actor))
-                    return "OffCalendarActionAlreadySpent";
+                    return NativeResolutionFailureV1.AtOrigin("OffCalendarActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",323);
             }
-            if(s.InventoryCombat)return "FishingRequiresExploration";
+            if(s.InventoryCombat)return NativeResolutionFailureV1.AtOrigin("FishingRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",325);
             var profile=FishingTrapProfile(c.Target);
             if(operation==FishingTrapInteraction.PauseRetrieval||operation==FishingTrapInteraction.ResumeRetrieval) {
-                if(!PhysicalFishingEnabled||c.Inventory!=null)return "InvalidFishingTrapRetrieval";
+                if(!PhysicalFishingEnabled||c.Inventory!=null)return NativeResolutionFailureV1.AtOrigin("InvalidFishingTrapRetrieval","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",328);
                 var job=operation==FishingTrapInteraction.PauseRetrieval
                     ?s.FishingTrapRetrievals.SingleOrDefault(x=>x.TrapId==profile.TrapIdentity&&x.WorkerId==c.Actor&&x.Status==FishingTrapRetrievalStatus.Working)
                     :s.FishingTrapRetrievals.SingleOrDefault(x=>x.TrapId==profile.TrapIdentity&&x.Status==FishingTrapRetrievalStatus.Paused);
-                if(job==null)return operation==FishingTrapInteraction.PauseRetrieval?"FishingTrapRetrievalNotWorking":"FishingTrapRetrievalNotPaused";
+                if(job==null)return operation==FishingTrapInteraction.PauseRetrieval?NativeResolutionFailureV1.AtOrigin("FishingTrapRetrievalNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",332):NativeResolutionFailureV1.AtOrigin("FishingTrapRetrievalNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",332);
                 if(operation==FishingTrapInteraction.PauseRetrieval)return null;
-                if(!FishingTrapWorkerCanContinue(s,c.Actor))return "FishingTrapWorkerUnavailable";
-                if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
+                if(!FishingTrapWorkerCanContinue(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("FishingTrapWorkerUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",334);
+                if(OrdinaryInventory.Busy(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",335);
                 var trap=s.FishingTraps.SingleOrDefault(x=>x.TrapId==job.TrapId);
                 var receiver=s.FishingReceiveLocations.SingleOrDefault(x=>x.Id==job.DestinationId);
                 var attempt=s.FishingTrapAttempts.SingleOrDefault(x=>x.Id==job.AttemptId);
                 var creature=attempt==null?null:s.FishingCreatures.SingleOrDefault(x=>x.Id==attempt.CreatureId);
-                if(trap==null||receiver==null||attempt==null||creature==null)return "FishingTrapDeploymentUnavailable";
-                if(!FishingAccessFrom(s,c.Actor,trap.X,trap.Y))return "FishingTrapOutOfReach";
-                if(!CanReceiveFishingTrap(s,trap,creature,receiver))return "FishingReceiveCapacityOrPathUnavailable";
+                if(trap==null||receiver==null||attempt==null||creature==null)return NativeResolutionFailureV1.AtOrigin("FishingTrapDeploymentUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",340);
+                if(!FishingAccessFrom(s,c.Actor,trap.X,trap.Y))return NativeResolutionFailureV1.AtOrigin("FishingTrapOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",341);
+                if(!CanReceiveFishingTrap(s,trap,creature,receiver))return NativeResolutionFailureV1.AtOrigin("FishingReceiveCapacityOrPathUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",342);
                 return null;
             }
-            if(c.Inventory!=null)return "InvalidFishingTrapInteraction";
+            if(c.Inventory!=null)return NativeResolutionFailureV1.AtOrigin("InvalidFishingTrapInteraction","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",345);
             if(operation==FishingTrapInteraction.Abandon&&fishingTrapResponsibilityHandoverEnabled) {
                 var responsible=CurrentFishingTrap(s,c.Actor);
-                if(responsible==null||responsible.TrapId!=profile.TrapIdentity)return "FishingTrapResponsibleHolderRequired";
-            } else if(c.Actor!=profile.SetterId)return "FishingTrapSetterRequired";
+                if(responsible==null||responsible.TrapId!=profile.TrapIdentity)return NativeResolutionFailureV1.AtOrigin("FishingTrapResponsibleHolderRequired","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",348);
+            } else if(c.Actor!=profile.SetterId)return NativeResolutionFailureV1.AtOrigin("FishingTrapSetterRequired","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",349);
             var current=CurrentFishingTrap(s,c.Actor);
-            if(current==null||current.TrapId!=profile.TrapIdentity)return "FishingTrapDeploymentUnavailable";
+            if(current==null||current.TrapId!=profile.TrapIdentity)return NativeResolutionFailureV1.AtOrigin("FishingTrapDeploymentUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",351);
             if(operation==FishingTrapInteraction.Pause)
-                return current.Status==FishingTrapAttemptStatus.SettingUp?null:"FishingTrapNotSettingUp";
+                return current.Status==FishingTrapAttemptStatus.SettingUp?null:NativeResolutionFailureV1.AtOrigin("FishingTrapNotSettingUp","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",353);
             if(operation==FishingTrapInteraction.Resume) {
-                if(current.Status!=FishingTrapAttemptStatus.Paused)return "FishingTrapNotPaused";
-                if(!FishingTrapWorkerCanContinue(s,c.Actor))return "FishingTrapSetterUnavailable";
-                if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
-                if(!FishingSetupResumeInReach(s,c,profile))return "FishingTrapOutOfReach";
+                if(current.Status!=FishingTrapAttemptStatus.Paused)return NativeResolutionFailureV1.AtOrigin("FishingTrapNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",355);
+                if(!FishingTrapWorkerCanContinue(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("FishingTrapSetterUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",356);
+                if(OrdinaryInventory.Busy(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",357);
+                if(!FishingSetupResumeInReach(s,c,profile))return NativeResolutionFailureV1.AtOrigin("FishingTrapOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",358);
                 return null;
             }
             if(operation==FishingTrapInteraction.Abandon) {
-                if(PhysicalFishingEnabled&&!current.OpportunityCommitted)return "FishingTrapNotCommitted";
+                if(PhysicalFishingEnabled&&!current.OpportunityCommitted)return NativeResolutionFailureV1.AtOrigin("FishingTrapNotCommitted","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",362);
                 return null;
             }
             return current.Status==FishingTrapAttemptStatus.SettingUp||current.Status==FishingTrapAttemptStatus.Paused
-                ?null:"FishingTrapAlreadyCommitted";
+                ?null:NativeResolutionFailureV1.AtOrigin("FishingTrapAlreadyCommitted","engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs",366);
         }
         private bool PhysicalFishingEnabled=>fishingTrapProfiles.Length!=0&&!fishingTrapLegacy&&!fishingTrapBaitOnly;
         private static FishingTrapAttemptRecord[] FishingTrapObligations(Snapshot s,string actor)
@@ -605,8 +611,11 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private string StartFishingTrapRetrieval(Snapshot s,Command c,FishingTrapAttemptRecord attempt)
+        => StartFishingTrapRetrievalFailureV1(s,c,attempt)?.Code;
+
+        private NativeResolutionFailureV1 StartFishingTrapRetrievalFailureV1(Snapshot s,Command c,FishingTrapAttemptRecord attempt)
         {
-            var failure=AssessFishingRetrievalStartConstraintV1(s,c,attempt);if(failure!=null)return failure.NativeCode;
+            var failure=AssessFishingRetrievalStartConstraintV1(s,c,attempt);if(failure!=null)return failure;
             var trap=s.FishingTraps.Single(x=>x.TrapId==attempt.TrapId);
             var receiver=s.FishingReceiveLocations.Single(x=>x.Id==c.Inventory.Destination);
             string id="fishing.trap.retrieval."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
@@ -632,8 +641,11 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private string ResumeFishingTrapRetrieval(Snapshot s,Command c,FishingTrapRetrievalRecord job)
+        => ResumeFishingTrapRetrievalFailureV1(s,c,job)?.Code;
+
+        private NativeResolutionFailureV1 ResumeFishingTrapRetrievalFailureV1(Snapshot s,Command c,FishingTrapRetrievalRecord job)
         {
-            var failure=AssessFishingRetrievalResumeConstraintV1(s,c,job);if(failure!=null)return failure.NativeCode;
+            var failure=AssessFishingRetrievalResumeConstraintV1(s,c,job);if(failure!=null)return failure;
             RuleTime remaining=RuleTime.FromFraction((System.Numerics.BigInteger)300*job.WorkDone.Denominator-job.WorkDone.Numerator,job.WorkDone.Denominator);
             string intervalId=job.Id+".work."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
             var interval=new WorkerInterval(intervalId,job.Id,c.Actor,s.RuleClock,AddTime(s.RuleClock,remaining));
@@ -762,13 +774,16 @@ namespace Decennium.Foundation.Laboratory
             return new NativeCommandConstraintV1("InvalidFishingTrapInteraction", "engine/com.decennium.foundation/Laboratory/Model/SharedFishingTrap.cs", 796);
         }
         private string ResolveFishingTrap(Snapshot s,Command c)
+        => ResolveFishingTrapFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveFishingTrapFailureV1(Snapshot s,Command c)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
-            var failure=AssessFishingTrapInteractionConstraintV1(s,c,out var facts);if(failure!=null)return failure.NativeCode;
+            var failure=AssessFishingTrapInteractionConstraintV1(s,c,out var facts);if(failure!=null)return failure;
             var profile=facts.Profile;var operation=facts.Operation;var current=facts.Current;
-            if(operation==FishingTrapInteraction.Retrieve)return StartFishingTrapRetrieval(s,c,facts.RetrievalAttempt);
+            if(operation==FishingTrapInteraction.Retrieve)return StartFishingTrapRetrievalFailureV1(s,c,facts.RetrievalAttempt);
             if(operation==FishingTrapInteraction.PauseRetrieval){PauseFishingTrapRetrieval(s,facts.RetrievalJob);return null;}
-            if(operation==FishingTrapInteraction.ResumeRetrieval)return ResumeFishingTrapRetrieval(s,c,facts.RetrievalJob);
+            if(operation==FishingTrapInteraction.ResumeRetrieval)return ResumeFishingTrapRetrievalFailureV1(s,c,facts.RetrievalJob);
             if(operation==FishingTrapInteraction.Set) {
                 string id="fishing.trap."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
                 var interval=new WorkerInterval(id+".setup."+(s.Revision+1).ToString(CultureInfo.InvariantCulture),id,c.Actor,s.RuleClock,s.RuleClock.AddSeconds(300));
@@ -844,8 +859,11 @@ namespace Decennium.Foundation.Laboratory
             return "InvalidFishingTrapInteraction";
         }
         private string ResolveFishingTrapResponsibilityHandover(Snapshot s,Command c)
+        => ResolveFishingTrapResponsibilityHandoverFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveFishingTrapResponsibilityHandoverFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessFishingTrapResponsibilityHandover(s,c);
+            NativeResolutionFailureV1 failure=AssessFishingTrapResponsibilityHandoverFailureV1(s,c);
             if(failure!=null)return failure;
             var attempt=FishingTrapObligations(s,c.Actor).Single();
             PutFishingTrap(s,attempt.WithResponsibleHolder(c.Target));

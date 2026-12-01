@@ -78,9 +78,12 @@ namespace Decennium.Foundation.Laboratory
             facts=new VesselHandlingFactsV1 {Vessel=vessel,Location=location,Custodian=custodian};return null;
         }
         internal static string Resolve(Snapshot s,Command c,Func<string,int> hands,Func<string,bool> allowUnlinkedPortableVessel=null)
+        => ResolveFailureV1(s,c,hands,allowUnlinkedPortableVessel)?.Code;
+
+        internal static NativeResolutionFailureV1 ResolveFailureV1(Snapshot s,Command c,Func<string,int> hands,Func<string,bool> allowUnlinkedPortableVessel=null)
         {
             var failure=AssessConstraintV1(s,c,hands,allowUnlinkedPortableVessel,out var facts);
-            if(failure!=null)return failure.NativeCode;
+            if(failure!=null)return failure;
             var vessel=facts.Vessel;string location=facts.Location,custodian=facts.Custodian;
             string id=OrdinaryInventory.Identity(s,"vessel-move");RuleTime start=s.RuleClock;
             if(s.InventoryCombat)s.InventoryInteractions++;

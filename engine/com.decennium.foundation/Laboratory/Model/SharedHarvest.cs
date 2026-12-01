@@ -167,41 +167,44 @@ namespace Decennium.Foundation.Laboratory
             =>s.Work.WorkerIntervals.Any(x=>x.WorkerId==actor&&x.JobId!=exceptJob&&x.Start<=s.RuleClock&&x.End>s.RuleClock);
 
         private string HarvestAccess(Snapshot s,string actor,HarvestManifestRecord manifest,string exceptJob="",string[] selectedUnitIds=null)
+        => HarvestAccessFailureV1(s,actor,manifest,exceptJob,selectedUnitIds)?.Code;
+
+        private NativeResolutionFailureV1 HarvestAccessFailureV1(Snapshot s,string actor,HarvestManifestRecord manifest,string exceptJob="",string[] selectedUnitIds=null)
         {
-            if(harvestFixture==null)return "HarvestingNotSelected";
-            if(s.InventoryCombat)return "HarvestingRequiresExploration";
+            if(harvestFixture==null)return NativeResolutionFailureV1.AtOrigin("HarvestingNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",171);
+            if(s.InventoryCombat)return NativeResolutionFailureV1.AtOrigin("HarvestingRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",172);
             var donor=s.HarvestDonors.SingleOrDefault(x=>x.CreatureId==manifest.CreatureId);
             var body=s.FishingCreatures.SingleOrDefault(x=>x.Id==manifest.CreatureId);
             if(donor==null||body==null||body.LifeState!=FishingCreatureLifeState.Dead||body.LocationId!=manifest.SiteId
-                ||donor.OwnerId!=body.CustodianId)return "HarvestRemainsUnavailable";
-            if(donor.OriginRestriction==HarvestOriginRestriction.Prohibited)return "HarvestOriginProhibited";
-            if(donor.OriginRestriction==HarvestOriginRestriction.ConsentRequired)return "HarvestConsentNotRecorded";
-            if(donor.OriginRestriction==HarvestOriginRestriction.AuthorityRequired)return "HarvestAuthorityNotRecorded";
-            if(!IsHarvestWorker(actor))return "HarvestWorkerUnsupported";
+                ||donor.OwnerId!=body.CustodianId)return NativeResolutionFailureV1.AtOrigin("HarvestRemainsUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",176);
+            if(donor.OriginRestriction==HarvestOriginRestriction.Prohibited)return NativeResolutionFailureV1.AtOrigin("HarvestOriginProhibited","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",177);
+            if(donor.OriginRestriction==HarvestOriginRestriction.ConsentRequired)return NativeResolutionFailureV1.AtOrigin("HarvestConsentNotRecorded","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",178);
+            if(donor.OriginRestriction==HarvestOriginRestriction.AuthorityRequired)return NativeResolutionFailureV1.AtOrigin("HarvestAuthorityNotRecorded","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",179);
+            if(!IsHarvestWorker(actor))return NativeResolutionFailureV1.AtOrigin("HarvestWorkerUnsupported","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",180);
             // Generic harvesting is open to an untrained worker. The actual tool/site gates
             // below still apply; training contributes proficiency and removes the untrained
             // disadvantage at resolution.
-            if(!CapableWorker(s,actor))return "HarvestWorkerIncapable";
-            if(s.WorldTraversals.Any(x=>x.ActorId==actor))return "HarvestWorkerMoving";
-            if(HarvestWorkerBusy(s,actor,exceptJob))return "WorkerBusy";
+            if(!CapableWorker(s,actor))return NativeResolutionFailureV1.AtOrigin("HarvestWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",184);
+            if(s.WorldTraversals.Any(x=>x.ActorId==actor))return NativeResolutionFailureV1.AtOrigin("HarvestWorkerMoving","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",185);
+            if(HarvestWorkerBusy(s,actor,exceptJob))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",186);
             var worker=s.Actors.Single(x=>x.Id==actor);
             if(!WorldSpatialQueries.WithinCardinalRange(worker.X,worker.Y,HarvestSiteX,HarvestSiteY,1))
-                return "HarvestWorksiteOutOfReach";
+                return NativeResolutionFailureV1.AtOrigin("HarvestWorksiteOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",189);
             PortableEquipmentRecord tool(string id)=>s.PortableEquipment.SingleOrDefault(x=>x.Id==id&&x.CustodianId==donor.OwnerId
                 &&x.Placement==PortablePlacement.Ground&&PortableEquipmentRules.Accessible(s,actor,x));
-            if(!harvestFixture.HasToolkit||tool(manifest.ToolkitId)==null)return "FishingToolkitUnavailable";
-            if(!harvestFixture.HasKnife||tool(manifest.KnifeId)==null)return "HarvestKnifeUnavailable";
+            if(!harvestFixture.HasToolkit||tool(manifest.ToolkitId)==null)return NativeResolutionFailureV1.AtOrigin("FishingToolkitUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",192);
+            if(!harvestFixture.HasKnife||tool(manifest.KnifeId)==null)return NativeResolutionFailureV1.AtOrigin("HarvestKnifeUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",193);
             if(!harvestFixture.HasWorkSurface||s.Structures.SingleOrDefault(x=>x.Id==manifest.WorkSurfaceId&&x.LocationId==manifest.SiteId&& !x.Broken)==null)
-                return "HarvestWorkSurfaceUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("HarvestWorkSurfaceUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",195);
             var receiver=tool(manifest.ContainerId);
             string[] selected=selectedUnitIds??new[]{HarvestFiniteLotId};
             if(!harvestFixture.HasContainer||receiver==null||!receiver.Open||!receiver.CapacityPounds.HasValue
                 ||!receiver.CapacityCubicFeet.HasValue||receiver.FitRuleId!=SharedHarvestFixture.ContainerFitRule
-                ||selected.Any(id=>!receiver.FitMemberIds.Contains(id,StringComparer.Ordinal)))return "HarvestContainerUnavailable";
+                ||selected.Any(id=>!receiver.FitMemberIds.Contains(id,StringComparer.Ordinal)))return NativeResolutionFailureV1.AtOrigin("HarvestContainerUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",200);
             var units=s.HarvestUnits.Where(x=>selected.Contains(x.Id,StringComparer.Ordinal)&&x.ManifestId==manifest.Id).ToArray();
-            if(units.Length!=selected.Distinct(StringComparer.Ordinal).Count())return "HarvestSelectionInvalid";
-            if(RuleQuantity.Sum(units.Select(x=>x.MassPounds))>receiver.CapacityPounds.Value)return "HarvestContainerCapacityInsufficient";
-            if(TestOnlyClubAttackPolicy.DamageConditionCapacity(s,actor)==false)return "HarvestConsequenceCapacityReached";
+            if(units.Length!=selected.Distinct(StringComparer.Ordinal).Count())return NativeResolutionFailureV1.AtOrigin("HarvestSelectionInvalid","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",202);
+            if(RuleQuantity.Sum(units.Select(x=>x.MassPounds))>receiver.CapacityPounds.Value)return NativeResolutionFailureV1.AtOrigin("HarvestContainerCapacityInsufficient","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",203);
+            if(TestOnlyClubAttackPolicy.DamageConditionCapacity(s,actor)==false)return NativeResolutionFailureV1.AtOrigin("HarvestConsequenceCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",204);
             return null;
         }
 
@@ -352,56 +355,59 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessHarvestCommand(Snapshot s,Command c,out HarvestAssessment facts)
+        => AssessHarvestCommandFailureV1(s,c,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessHarvestCommandFailureV1(Snapshot s,Command c,out HarvestAssessment facts)
         {
             facts=null;
             int harvestSchema=harvestPreservationExposureEnabled?Snapshot.HarvestPreservationExposureSchema
                 :harvestPreservationTreatmentEnabled?Snapshot.HarvestPreservationTreatmentSchema
                 :harvestPreservationEnabled?Snapshot.HarvestPreservationSchema:harvestFixture?.SchemaVersion??0;
-            if(harvestFixture==null||s.SchemaVersion!=harvestSchema)return "HarvestingNotSelected";
+            if(harvestFixture==null||s.SchemaVersion!=harvestSchema)return NativeResolutionFailureV1.AtOrigin("HarvestingNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",360);
             if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.OverwatchRider!=OverwatchRider.None
                 ||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null||c.X!=0||c.Y!=0)
-                return "InvalidHarvestCommand";
-            if(PendingCalendarChoice(s))return "TacticalChoicePending";
+                return NativeResolutionFailureV1.AtOrigin("InvalidHarvestCommand","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",363);
+            if(PendingCalendarChoice(s))return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",364);
             if(c.Kind==CommandKind.StartHarvest) {
                 HarvestManifestRecord manifest;
                 HarvestCategoryRecord[] categories;
                 string failurePreference="",criticalPreference="";
                 if(s.SchemaVersion>=Snapshot.HarvestManifestSchema) {
-                    if(c.HarvestSelection==null)return "HarvestSelectionRequired";
+                    if(c.HarvestSelection==null)return NativeResolutionFailureV1.AtOrigin("HarvestSelectionRequired","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",370);
                     manifest=s.HarvestManifests.SingleOrDefault(x=>x.Id==c.Target);
-                    if(manifest==null)return "UnknownHarvestManifest";
-                    if(c.HarvestSelection.ManifestVersionId!=manifest.AnatomyVersionId)return "HarvestManifestVersionMismatch";
+                    if(manifest==null)return NativeResolutionFailureV1.AtOrigin("UnknownHarvestManifest","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",372);
+                    if(c.HarvestSelection.ManifestVersionId!=manifest.AnatomyVersionId)return NativeResolutionFailureV1.AtOrigin("HarvestManifestVersionMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",373);
                     string[] requested=c.HarvestSelection.CategoryIds;
                     categories=s.HarvestCategories.Where(x=>x.ManifestId==manifest.Id&&requested.Contains(x.Id,StringComparer.Ordinal)).ToArray();
-                    if(categories.Length!=requested.Length)return "UnknownHarvestCategory";
+                    if(categories.Length!=requested.Length)return NativeResolutionFailureV1.AtOrigin("UnknownHarvestCategory","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",376);
                     failurePreference=c.HarvestSelection.FailureVictimPreference;
                     criticalPreference=c.HarvestSelection.CriticalRecoveryPreference;
                 } else {
-                    if(c.HarvestSelection!=null)return "InvalidHarvestCommand";
+                    if(c.HarvestSelection!=null)return NativeResolutionFailureV1.AtOrigin("InvalidHarvestCommand","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",380);
                     var category=s.HarvestCategories.SingleOrDefault(x=>x.Id==c.Target);
-                    if(category==null)return "UnknownHarvestCategory";
+                    if(category==null)return NativeResolutionFailureV1.AtOrigin("UnknownHarvestCategory","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",382);
                     manifest=s.HarvestManifests.Single(x=>x.Id==category.ManifestId);
                     categories=new[]{category};
                 }
                 var selected=s.HarvestUnits.Where(x=>categories.Any(ca=>ca.UnitIds.Contains(x.Id,StringComparer.Ordinal))).ToArray();
-                if(categories.Any(x=>x.AllocationUnits<1)||selected.Length==0)return "HarvestSelectionInvalid";
-                if(s.HarvestAttempts.Any(x=>x.ManifestId==manifest.Id))return "HarvestSelectionExhausted";
+                if(categories.Any(x=>x.AllocationUnits<1)||selected.Length==0)return NativeResolutionFailureV1.AtOrigin("HarvestSelectionInvalid","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",387);
+                if(s.HarvestAttempts.Any(x=>x.ManifestId==manifest.Id))return NativeResolutionFailureV1.AtOrigin("HarvestSelectionExhausted","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",388);
                 var intact=selected.Where(x=>x.Condition==HarvestUnitCondition.Intact).ToArray();
                 var damaged=selected.Where(x=>x.Condition==HarvestUnitCondition.DamagedPotentiallyRecoverable).ToArray();
                 if(intact.Length==0||selected.Any(x=>x.Status!=HarvestUnitStatus.Available
-                    &&(x.Condition==HarvestUnitCondition.Intact||x.Condition==HarvestUnitCondition.DamagedPotentiallyRecoverable)))return "HarvestUnitUnavailable";
+                    &&(x.Condition==HarvestUnitCondition.Intact||x.Condition==HarvestUnitCondition.DamagedPotentiallyRecoverable)))return NativeResolutionFailureV1.AtOrigin("HarvestUnitUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",392);
                 string[] categoryIds=categories.Select(x=>x.Id).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
                 string[] unitIds=selected.Select(x=>x.Id).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
                 if(s.SchemaVersion>=Snapshot.HarvestManifestSchema) {
-                    if(intact.Length>1&&intact.Any(x=>!x.ValueCopper.HasValue))return "HarvestFailureValueUnranked";
+                    if(intact.Length>1&&intact.Any(x=>!x.ValueCopper.HasValue))return NativeResolutionFailureV1.AtOrigin("HarvestFailureValueUnranked","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",396);
                     long highest=intact.Where(x=>x.ValueCopper.HasValue).Select(x=>x.ValueCopper.Value).DefaultIfEmpty(long.MinValue).Max();
                     var highestUnits=intact.Where(x=>x.ValueCopper==highest).ToArray();
-                    if(highestUnits.Length>1&&(failurePreference==""||!highestUnits.Any(x=>x.Id==failurePreference)))return "HarvestFailureTieChoiceRequired";
-                    if(failurePreference!=""&&!highestUnits.Any(x=>x.Id==failurePreference))return "InvalidHarvestFailurePreference";
-                    if(damaged.Length>1&&(criticalPreference==""||!damaged.Any(x=>x.Id==criticalPreference)))return "HarvestCriticalRecoveryChoiceRequired";
-                    if(criticalPreference!=""&&!damaged.Any(x=>x.Id==criticalPreference))return "InvalidHarvestCriticalRecoveryPreference";
+                    if(highestUnits.Length>1&&(failurePreference==""||!highestUnits.Any(x=>x.Id==failurePreference)))return NativeResolutionFailureV1.AtOrigin("HarvestFailureTieChoiceRequired","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",399);
+                    if(failurePreference!=""&&!highestUnits.Any(x=>x.Id==failurePreference))return NativeResolutionFailureV1.AtOrigin("InvalidHarvestFailurePreference","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",400);
+                    if(damaged.Length>1&&(criticalPreference==""||!damaged.Any(x=>x.Id==criticalPreference)))return NativeResolutionFailureV1.AtOrigin("HarvestCriticalRecoveryChoiceRequired","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",401);
+                    if(criticalPreference!=""&&!damaged.Any(x=>x.Id==criticalPreference))return NativeResolutionFailureV1.AtOrigin("InvalidHarvestCriticalRecoveryPreference","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",402);
                 }
-                string access=HarvestAccess(s,c.Actor,manifest,selectedUnitIds:unitIds);if(access!=null)return access;
+                NativeResolutionFailureV1 access=HarvestAccessFailureV1(s,c.Actor,manifest,selectedUnitIds:unitIds);if(access!=null)return access;
                 var check=AbilityCheckRules.Derive(s,c.Actor,"fishing-tackle",CharacterAbility.Intelligence);
                 facts=new HarvestAssessment { Manifest=manifest,Categories=categories,Selected=selected,CategoryIds=categoryIds,UnitIds=unitIds,
                     FailurePreference=failurePreference,CriticalPreference=criticalPreference,
@@ -410,23 +416,26 @@ namespace Decennium.Foundation.Laboratory
                 return null;
             }
             var current=s.HarvestAttempts.SingleOrDefault(x=>x.Id==c.Target&&x.WorkerId==c.Actor);
-            if(current==null)return "UnknownHarvestAttempt";
-            if(c.HarvestSelection!=null)return "InvalidHarvestCommand";
+            if(current==null)return NativeResolutionFailureV1.AtOrigin("UnknownHarvestAttempt","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",413);
+            if(c.HarvestSelection!=null)return NativeResolutionFailureV1.AtOrigin("InvalidHarvestCommand","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",414);
             if(c.Kind==CommandKind.PauseHarvest) {
-                if(current.Status!=HarvestAttemptStatus.Working)return "HarvestNotWorking";
+                if(current.Status!=HarvestAttemptStatus.Working)return NativeResolutionFailureV1.AtOrigin("HarvestNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",416);
                 facts=new HarvestAssessment { Current=current };return null;
             }
-            if(c.Kind!=CommandKind.ResumeHarvest)return "InvalidHarvestCommand";
-            if(current.Status!=HarvestAttemptStatus.Paused)return "HarvestNotPaused";
+            if(c.Kind!=CommandKind.ResumeHarvest)return NativeResolutionFailureV1.AtOrigin("InvalidHarvestCommand","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",419);
+            if(current.Status!=HarvestAttemptStatus.Paused)return NativeResolutionFailureV1.AtOrigin("HarvestNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedHarvest.cs",420);
             var manifestToResume=s.HarvestManifests.Single(x=>x.Id==current.ManifestId);
-            string resumeAccess=HarvestAccess(s,c.Actor,manifestToResume,current.Id,current.SelectedUnitIds);if(resumeAccess!=null)return resumeAccess;
+            NativeResolutionFailureV1 resumeAccess=HarvestAccessFailureV1(s,c.Actor,manifestToResume,current.Id,current.SelectedUnitIds);if(resumeAccess!=null)return resumeAccess;
             facts=new HarvestAssessment { Current=current,Manifest=manifestToResume };
             return null;
         }
 
         private string ResolveHarvest(Snapshot s,Command c)
+        => ResolveHarvestFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHarvestFailureV1(Snapshot s,Command c)
         {
-            string error=AssessHarvestCommand(s,c,out var facts);if(error!=null)return error;
+            NativeResolutionFailureV1 error=AssessHarvestCommandFailureV1(s,c,out var facts);if(error!=null)return error;
             if(c.Kind==CommandKind.StartHarvest) {
                 var manifest=facts.Manifest;
                 var primary=facts.Selected.Where(x=>x.Condition==HarvestUnitCondition.Intact).OrderBy(x=>x.Id,StringComparer.Ordinal).First();

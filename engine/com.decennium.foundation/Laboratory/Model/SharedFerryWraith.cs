@@ -8,7 +8,10 @@ namespace Decennium.Foundation.Laboratory
     {
         private FerryWraithRecord ferryDeclaration;
         internal static string CreatureAttackFailure(Snapshot s,string actor,string feature)
-            =>CreatureAttackConstraintV1(s,actor,feature)?.NativeCode;
+            => CreatureAttackFailureFailureV1(s,actor,feature)?.Code;
+
+        private static NativeResolutionFailureV1 CreatureAttackFailureFailureV1(Snapshot s,string actor,string feature)
+            =>CreatureAttackConstraintV1(s,actor,feature);
         internal static NativeCommandConstraintV1 CreatureAttackConstraintV1(Snapshot s,string actor,string feature)
         {
             if(s.FerryWraith==null||actor!=FerryWraithProfile.Actor||feature!=FerryWraithProfile.Feature
@@ -77,7 +80,10 @@ namespace Decennium.Foundation.Laboratory
             return true;
         }
         private string AssessFerryContact(Snapshot s,bool arrival)
-            => AssessFerryContactConstraintV1(s, arrival)?.NativeCode;
+            => AssessFerryContactFailureV1(s,arrival)?.Code;
+
+        private NativeResolutionFailureV1 AssessFerryContactFailureV1(Snapshot s,bool arrival)
+            => AssessFerryContactConstraintV1(s, arrival);
 
         private NativeCommandConstraintV1 AssessFerryContactConstraintV1(Snapshot s,bool arrival)
         {
@@ -112,7 +118,10 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         private string AssessFerryWorldStep(Snapshot s,WorldTraversalRecord edge)
-            => AssessFerryWorldStepConstraintV1(s, edge)?.NativeCode;
+            => AssessFerryWorldStepFailureV1(s,edge)?.Code;
+
+        private NativeResolutionFailureV1 AssessFerryWorldStepFailureV1(Snapshot s,WorldTraversalRecord edge)
+            => AssessFerryWorldStepConstraintV1(s, edge);
 
         private NativeCommandConstraintV1 AssessFerryWorldStepConstraintV1(Snapshot s,WorldTraversalRecord edge)
         {

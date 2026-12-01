@@ -26,7 +26,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessWorldStep(Snapshot s, Command c, out WorldStepFacts facts, bool reinforcementApproach = false)
-            => AssessWorldStepConstraintV1(s, c, out facts, reinforcementApproach)?.NativeCode;
+            => AssessWorldStepFailureV1(s,c,out facts,reinforcementApproach)?.Code;
+
+        private NativeResolutionFailureV1 AssessWorldStepFailureV1(Snapshot s, Command c, out WorldStepFacts facts, bool reinforcementApproach = false)
+            => AssessWorldStepConstraintV1(s, c, out facts, reinforcementApproach);
 
         private NativeCommandConstraintV1 AssessWorldStepConstraintV1(Snapshot s, Command c, out WorldStepFacts facts, bool reinforcementApproach = false)
         {
@@ -174,7 +177,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessTraversalControl(Snapshot s, Command c, out WorldTraversalRecord edge)
-            => AssessTraversalControlConstraintV1(s, c, out edge)?.NativeCode;
+            => AssessTraversalControlFailureV1(s,c,out edge)?.Code;
+
+        private NativeResolutionFailureV1 AssessTraversalControlFailureV1(Snapshot s, Command c, out WorldTraversalRecord edge)
+            => AssessTraversalControlConstraintV1(s, c, out edge);
 
         private NativeCommandConstraintV1 AssessTraversalControlConstraintV1(Snapshot s, Command c, out WorldTraversalRecord edge)
         {
@@ -203,39 +209,45 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessRepairStart(Snapshot s, Command c)
+        => AssessRepairStartFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessRepairStartFailureV1(Snapshot s, Command c)
         {
-            if (repair == null) return "ToolRepairNotSelected";
-            if (c.Inventory != null || c.Combat != null || c.X != 0 || c.Y != 0) return "InvalidRepairRequest";
-            if (PendingCalendarChoice(s)) return "TacticalChoicePending";
-            string access = RepairAccess(s, c.Actor, c.Target);
+            if (repair == null) return NativeResolutionFailureV1.AtOrigin("ToolRepairNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",194);
+            if (c.Inventory != null || c.Combat != null || c.X != 0 || c.Y != 0) return NativeResolutionFailureV1.AtOrigin("InvalidRepairRequest","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",195);
+            if (PendingCalendarChoice(s)) return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",196);
+            NativeResolutionFailureV1 access = RepairAccessFailureV1(s, c.Actor, c.Target);
             if (access != null) return access;
-            if (s.RepairWork.Any(x => x.TargetId == c.Target && x.Open)) return "RepairTargetClaimed";
+            if (s.RepairWork.Any(x => x.TargetId == c.Target && x.Open)) return NativeResolutionFailureV1.AtOrigin("RepairTargetClaimed","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",199);
             var target = s.Structures.Single(x => x.Id == c.Target);
-            if (target.Hp == target.MaximumHp) return "TargetDoesNotNeedRepair";
-            if (RepairWorkerBusy(s, c.Actor, c.Target)) return "WorkerBusy";
-            if (s.Work.AvailableAmount(RepairMaterialsLotId) < new RuleQuantity(1)) return "RepairMaterialsUnavailable";
-            if (s.RepairWork.Length == RepairWorkValidation.MaxRecords) return "RepairHistoryCapacityReached";
+            if (target.Hp == target.MaximumHp) return NativeResolutionFailureV1.AtOrigin("TargetDoesNotNeedRepair","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",201);
+            if (RepairWorkerBusy(s, c.Actor, c.Target)) return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",202);
+            if (s.Work.AvailableAmount(RepairMaterialsLotId) < new RuleQuantity(1)) return NativeResolutionFailureV1.AtOrigin("RepairMaterialsUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",203);
+            if (s.RepairWork.Length == RepairWorkValidation.MaxRecords) return NativeResolutionFailureV1.AtOrigin("RepairHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",204);
             return null;
         }
 
         private string AssessRepairCommand(Snapshot s, Command c, out RepairWorkRecord current)
+        => AssessRepairCommandFailureV1(s,c,out current)?.Code;
+
+        private NativeResolutionFailureV1 AssessRepairCommandFailureV1(Snapshot s, Command c, out RepairWorkRecord current)
         {
             current = null;
-            if (repair == null) return "ToolRepairNotSelected";
-            if (c.Inventory != null || c.Combat != null || c.X != 0 || c.Y != 0) return "InvalidRepairRequest";
-            if (PendingCalendarChoice(s)) return "TacticalChoicePending";
-            if (c.Kind == CommandKind.StartToolRepair) return AssessRepairStart(s, c);
+            if (repair == null) return NativeResolutionFailureV1.AtOrigin("ToolRepairNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",211);
+            if (c.Inventory != null || c.Combat != null || c.X != 0 || c.Y != 0) return NativeResolutionFailureV1.AtOrigin("InvalidRepairRequest","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",212);
+            if (PendingCalendarChoice(s)) return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",213);
+            if (c.Kind == CommandKind.StartToolRepair) return AssessRepairStartFailureV1(s, c);
             current = s.RepairWork.SingleOrDefault(x => x.Id == c.Target && x.WorkerId == c.Actor);
-            if (current == null) return "UnknownRepairWork";
-            if (!current.Open) return "RepairWorkClosed";
+            if (current == null) return NativeResolutionFailureV1.AtOrigin("UnknownRepairWork","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",216);
+            if (!current.Open) return NativeResolutionFailureV1.AtOrigin("RepairWorkClosed","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",217);
             if (c.Kind == CommandKind.PauseToolRepair)
-                return current.Status == RepairWorkStatus.Working ? null : "RepairNotWorking";
+                return current.Status == RepairWorkStatus.Working ? null : NativeResolutionFailureV1.AtOrigin("RepairNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",219);
             if (c.Kind == CommandKind.CancelToolRepair) return null;
-            if (c.Kind != CommandKind.ResumeToolRepair) return "InvalidRepairRequest";
-            if (current.Status == RepairWorkStatus.Working) return "RepairAlreadyWorking";
-            string access = RepairAccess(s, c.Actor, current.TargetId, current.Status != RepairWorkStatus.AwaitingCheck);
+            if (c.Kind != CommandKind.ResumeToolRepair) return NativeResolutionFailureV1.AtOrigin("InvalidRepairRequest","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",221);
+            if (current.Status == RepairWorkStatus.Working) return NativeResolutionFailureV1.AtOrigin("RepairAlreadyWorking","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",222);
+            NativeResolutionFailureV1 access = RepairAccessFailureV1(s, c.Actor, current.TargetId, current.Status != RepairWorkStatus.AwaitingCheck);
             if (access != null) return access;
-            if (RepairWorkerBusy(s, c.Actor, current.TargetId)) return "WorkerBusy";
+            if (RepairWorkerBusy(s, c.Actor, current.TargetId)) return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",225);
             return null;
         }
 

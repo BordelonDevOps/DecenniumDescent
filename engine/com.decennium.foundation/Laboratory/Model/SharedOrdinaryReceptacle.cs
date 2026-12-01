@@ -175,40 +175,44 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessOrdinaryReceptacleCommand(Snapshot s,Command c,out OrdinaryReceptacleLockRecord lockState,
             out OrdinaryReceptacleMethod method,out PortableEquipmentRecord credential)
+        => AssessOrdinaryReceptacleCommandFailureV1(s,c,out lockState,out method,out credential)?.Code;
+
+        private NativeResolutionFailureV1 AssessOrdinaryReceptacleCommandFailureV1(Snapshot s,Command c,out OrdinaryReceptacleLockRecord lockState,
+            out OrdinaryReceptacleMethod method,out PortableEquipmentRecord credential)
         {
             lockState=null;method=default(OrdinaryReceptacleMethod);credential=null;
             if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.OverwatchRider!=OverwatchRider.None
                 ||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.HarvestSelection!=null||c.MiningSelection!=null
-                ||c.ProspectingExposure!=null||c.Target==""||c.Y!=0)return "InvalidOrdinaryReceptacleInteraction";
-            lockState=OrdinaryLock(s,c.Target);if(lockState==null)return "UnknownOrdinaryReceptacleLock";
+                ||c.ProspectingExposure!=null||c.Target==""||c.Y!=0)return NativeResolutionFailureV1.AtOrigin("InvalidOrdinaryReceptacleInteraction","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",182);
+            lockState=OrdinaryLock(s,c.Target);if(lockState==null)return NativeResolutionFailureV1.AtOrigin("UnknownOrdinaryReceptacleLock","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",183);
             string lockId=lockState.Id,containerId=lockState.ContainerId;
-            if(c.Actor!=lockState.OwnerId)return "NoOrdinaryReceptaclePermission";
+            if(c.Actor!=lockState.OwnerId)return NativeResolutionFailureV1.AtOrigin("NoOrdinaryReceptaclePermission","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",185);
             var container=s.PortableEquipment.Single(x=>x.Id==containerId);
-            if(!PortableEquipmentRules.Accessible(s,c.Actor,container))return "OrdinaryReceptacleOutOfReach";
-            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return "TraversalRequiresStationaryInteraction";
+            if(!PortableEquipmentRules.Accessible(s,c.Actor,container))return NativeResolutionFailureV1.AtOrigin("OrdinaryReceptacleOutOfReach","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",187);
+            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return NativeResolutionFailureV1.AtOrigin("TraversalRequiresStationaryInteraction","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",188);
             var operation=(OrdinaryReceptacleInteraction)c.X;
-            if(!Enum.IsDefined(typeof(OrdinaryReceptacleInteraction),operation))return "InvalidOrdinaryReceptacleInteraction";
+            if(!Enum.IsDefined(typeof(OrdinaryReceptacleInteraction),operation))return NativeResolutionFailureV1.AtOrigin("InvalidOrdinaryReceptacleInteraction","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",190);
             if(operation==OrdinaryReceptacleInteraction.Interrupt) {
                 var pending=s.OrdinaryReceptacleAttempts.SingleOrDefault(x=>x.Status==OrdinaryReceptacleAttemptStatus.Working
                     &&x.LockId==lockId&&x.ActorId==c.Actor);
-                if(pending==null)return "NoActiveOrdinaryReceptacleAttempt";
+                if(pending==null)return NativeResolutionFailureV1.AtOrigin("NoActiveOrdinaryReceptacleAttempt","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",194);
                 return null;
             }
             if(s.OrdinaryReceptacleAttempts.Any(x=>x.Status==OrdinaryReceptacleAttemptStatus.Working&&x.LockId==lockId))
-                return "OrdinaryReceptacleBusy";
-            if(OrdinaryInventory.Busy(s,c.Actor))return "WorkerBusy";
-            if(!CapableWorker(s,c.Actor))return "WorkerCannotPerformTask";
-            if(AvailableHands(s,c.Actor)<1)return "HandlingHandRequired";
-            if(!lockState.Locked)return "OrdinaryReceptacleAlreadyUnlocked";
+                return NativeResolutionFailureV1.AtOrigin("OrdinaryReceptacleBusy","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",198);
+            if(OrdinaryInventory.Busy(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",199);
+            if(!CapableWorker(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("WorkerCannotPerformTask","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",200);
+            if(AvailableHands(s,c.Actor)<1)return NativeResolutionFailureV1.AtOrigin("HandlingHandRequired","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",201);
+            if(!lockState.Locked)return NativeResolutionFailureV1.AtOrigin("OrdinaryReceptacleAlreadyUnlocked","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",202);
             method=operation==OrdinaryReceptacleInteraction.UnlockWithKey?OrdinaryReceptacleMethod.Key
                 :operation==OrdinaryReceptacleInteraction.PickWithTools?OrdinaryReceptacleMethod.ThievesTools:(OrdinaryReceptacleMethod)(-1);
-            if(!Enum.IsDefined(typeof(OrdinaryReceptacleMethod),method))return "InvalidOrdinaryReceptacleInteraction";
+            if(!Enum.IsDefined(typeof(OrdinaryReceptacleMethod),method))return NativeResolutionFailureV1.AtOrigin("InvalidOrdinaryReceptacleInteraction","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",205);
             if(!OrdinaryCredentialAvailable(s,lockState,method,c.Actor,out credential))
-                return method==OrdinaryReceptacleMethod.Key?"PhysicalKeyUnavailable":"ActualThievesToolsRequired";
+                return method==OrdinaryReceptacleMethod.Key?NativeResolutionFailureV1.AtOrigin("PhysicalKeyUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",207):NativeResolutionFailureV1.AtOrigin("ActualThievesToolsRequired","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",207);
             var interval=Interval(s,c.Actor);
-            if(interval.ActionSpent)return "ActionAlreadySpent";
-            if(!Permissions(s,c.Actor).Action)return "ConditionPreventsAction";
-            if(s.InventoryCombat&&(s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s)))return "TacticalChoicePending";
+            if(interval.ActionSpent)return NativeResolutionFailureV1.AtOrigin("ActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",209);
+            if(!Permissions(s,c.Actor).Action)return NativeResolutionFailureV1.AtOrigin("ConditionPreventsAction","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",210);
+            if(s.InventoryCombat&&(s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s)))return NativeResolutionFailureV1.AtOrigin("TacticalChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryReceptacle.cs",211);
             return null;
         }
 
@@ -250,8 +254,11 @@ namespace Decennium.Foundation.Laboratory
                 actor,s.Revision,CommandKind.Interact,lockId,(int)operation);
 
         private string ResolveOrdinaryReceptacle(Snapshot s,Command c)
+        => ResolveOrdinaryReceptacleFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveOrdinaryReceptacleFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessOrdinaryReceptacleCommand(s,c,out var lockState,out var method,out var credential);
+            NativeResolutionFailureV1 failure=AssessOrdinaryReceptacleCommandFailureV1(s,c,out var lockState,out var method,out var credential);
             if(failure!=null)return failure;
             if((OrdinaryReceptacleInteraction)c.X==OrdinaryReceptacleInteraction.Interrupt) {
                 var active=s.OrdinaryReceptacleAttempts.Single(x=>x.Status==OrdinaryReceptacleAttemptStatus.Working

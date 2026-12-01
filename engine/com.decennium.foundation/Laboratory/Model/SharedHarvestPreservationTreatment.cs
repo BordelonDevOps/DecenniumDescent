@@ -200,7 +200,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string HarvestPreservationTreatmentPortableHandlingFailure(Snapshot s,Command c)
-            => HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(s,c)?.NativeCode;
+            => HarvestPreservationTreatmentPortableHandlingFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 HarvestPreservationTreatmentPortableHandlingFailureFailureV1(Snapshot s,Command c)
+            => HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(s,c);
 
         private NativeCommandConstraintV1 HarvestPreservationTreatmentPortableHandlingFailureConstraintV1(Snapshot s,Command c)
         {
@@ -244,7 +247,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessProtectedHarvestOpening(Snapshot s,Command c,
             HarvestPreservationTreatmentAttemptRecord attempt)
-            => AssessProtectedHarvestOpeningConstraintV1(s,c,attempt)?.NativeCode;
+            => AssessProtectedHarvestOpeningFailureV1(s,c,attempt)?.Code;
+
+        private NativeResolutionFailureV1 AssessProtectedHarvestOpeningFailureV1(Snapshot s,Command c,
+            HarvestPreservationTreatmentAttemptRecord attempt)
+            => AssessProtectedHarvestOpeningConstraintV1(s,c,attempt);
 
         private NativeCommandConstraintV1 AssessProtectedHarvestOpeningConstraintV1(Snapshot s,Command c,
             HarvestPreservationTreatmentAttemptRecord attempt)
@@ -278,7 +285,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string HarvestPreservationTacticalTransitionFailure(Snapshot s)
-            => HarvestPreservationTacticalTransitionFailureConstraintV1(s)?.NativeCode;
+            => HarvestPreservationTacticalTransitionFailureFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 HarvestPreservationTacticalTransitionFailureFailureV1(Snapshot s)
+            => HarvestPreservationTacticalTransitionFailureConstraintV1(s);
 
         private NativeCommandConstraintV1 HarvestPreservationTacticalTransitionFailureConstraintV1(Snapshot s)
             =>s.BloodSpecimen!=null?BloodTacticalTransitionFailureConstraintV1(s)
@@ -286,16 +296,19 @@ namespace Decennium.Foundation.Laboratory
                     &&HasUnresolvedHarvestOpening(s)?new NativeCommandConstraintV1("HarvestPreservationOpenLifecycleTacticalUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 276):null;
 
         private string ResolveHarvestPreservationExposure(Snapshot s,Command c)
+        => ResolveHarvestPreservationExposureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHarvestPreservationExposureFailureV1(Snapshot s,Command c)
         {
             if(!harvestPreservationExposureEnabled||s.SchemaVersion!=Snapshot.HarvestPreservationExposureSchema)
-                return "HarvestPreservationExposureNotSelected";
-            if(s.InventoryCombat)return "HarvestPreservationExposureRequiresExploration";
+                return NativeResolutionFailureV1.AtOrigin("HarvestPreservationExposureNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",281);
+            if(s.InventoryCombat)return NativeResolutionFailureV1.AtOrigin("HarvestPreservationExposureRequiresExploration","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",282);
             var occurrence=HarvestPreservationExposureFixture.Occurrence(c.Target);
-            if(occurrence==null)return "UnknownHarvestPreservationOccurrence";
+            if(occurrence==null)return NativeResolutionFailureV1.AtOrigin("UnknownHarvestPreservationOccurrence","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",284);
             if(s.HarvestPreservationEvidence.Any(x=>x.Kind==HarvestPreservationEvidenceKind.Exposure
-                &&x.OccurrenceId==occurrence.Id))return "HarvestPreservationOccurrenceAlreadyRecorded";
+                &&x.OccurrenceId==occurrence.Id))return NativeResolutionFailureV1.AtOrigin("HarvestPreservationOccurrenceAlreadyRecorded","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",286);
             var attempt=HarvestPreservationExposureFixture.ActiveTreatment(s,HarvestPreservationTreatmentFixture.ContainerId);
-            if(attempt==null)return "NoActiveHarvestPreservationCoverage";
+            if(attempt==null)return NativeResolutionFailureV1.AtOrigin("NoActiveHarvestPreservationCoverage","engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",288);
             s.HarvestPreservationEvidence=s.HarvestPreservationEvidence.Concat(new[]{
                 new HarvestPreservationEvidenceRecord("preservation.evidence."+(s.Revision+1).ToString(CultureInfo.InvariantCulture),
                     HarvestPreservationEvidenceKind.Exposure,attempt.Id,attempt.ContainerId,c.Id,s.Revision+1,s.RuleClock,
@@ -375,7 +388,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessHarvestPreservationTreatment(Snapshot s,Command c,
             out HarvestPreservationTreatmentAttemptRecord current,out HarvestPreservationView preservation)
-        { return AssessHarvestPreservationTreatmentConstraintV1(s,c,out current,out preservation)?.NativeCode; }
+        => AssessHarvestPreservationTreatmentFailureV1(s,c,out current,out preservation)?.Code;
+
+        private NativeResolutionFailureV1 AssessHarvestPreservationTreatmentFailureV1(Snapshot s,Command c,
+            out HarvestPreservationTreatmentAttemptRecord current,out HarvestPreservationView preservation)
+        { return AssessHarvestPreservationTreatmentConstraintV1(s,c,out current,out preservation); }
 
         private NativeCommandConstraintV1 AssessHarvestPreservationTreatmentConstraintV1(Snapshot s,Command c,
             out HarvestPreservationTreatmentAttemptRecord current,out HarvestPreservationView preservation)
@@ -442,8 +459,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveHarvestPreservationTreatment(Snapshot s,Command c)
+        => ResolveHarvestPreservationTreatmentFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveHarvestPreservationTreatmentFailureV1(Snapshot s,Command c)
         {
-            string error=AssessHarvestPreservationTreatment(s,c,out _,out _);if(error!=null)return error;
+            NativeResolutionFailureV1 error=AssessHarvestPreservationTreatmentFailureV1(s,c,out _,out _);if(error!=null)return error;
             string id="harvest.preservation."+(s.Revision+1).ToString(CultureInfo.InvariantCulture);
             string targetReservation=id+".target",supplyReservation=id+".supply";
             string supplyLot=s.BloodSpecimen?.SupplyLotId??HarvestPreservationTreatmentFixture.SupplyLotId;

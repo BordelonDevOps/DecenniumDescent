@@ -234,19 +234,22 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResearchStationIneligibility(Snapshot s,FormulaWorkRecord job)
+        => ResearchStationIneligibilityFailureV1(s,job)?.Code;
+
+        private NativeResolutionFailureV1 ResearchStationIneligibilityFailureV1(Snapshot s,FormulaWorkRecord job)
         {
             if(researchStation==null||job.Kind!=FormulaWorkKind.Research||job.RecipeId!=SharedResearchFixture.Recipe)
-                return "ResearchStationNotSelected";
-            if(!researchStation.LawfulUse||job.WorkerId!=researchStation.ResearcherId)return "ResearchStationPermissionMissing";
-            if(!researchStation.FurnishingsInstalled)return "ResearchStationFurnishingsUnavailable";
+                return NativeResolutionFailureV1.AtOrigin("ResearchStationNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",232);
+            if(!researchStation.LawfulUse||job.WorkerId!=researchStation.ResearcherId)return NativeResolutionFailureV1.AtOrigin("ResearchStationPermissionMissing","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",233);
+            if(!researchStation.FurnishingsInstalled)return NativeResolutionFailureV1.AtOrigin("ResearchStationFurnishingsUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",234);
             var station=s.Structures.SingleOrDefault(x=>x.Id==TestOnlyResearchStationProfile.InstanceId);
             if(station==null||station.ProfileId!=TestOnlyResearchStationProfile.StructureProfileId)
-                return "ResearchStationInstanceMissing";
-            if(station.LocationId!=TestOnlyCropPolicy.PlotId)return "ResearchStationOffsite";
+                return NativeResolutionFailureV1.AtOrigin("ResearchStationInstanceMissing","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",237);
+            if(station.LocationId!=TestOnlyCropPolicy.PlotId)return NativeResolutionFailureV1.AtOrigin("ResearchStationOffsite","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",238);
             if(station.OwnerId!=researchStation.InitialStructure.OwnerId||station.CustodianId!=researchStation.InitialStructure.CustodianId)
-                return "ResearchStationCustodyChanged";
-            if(station.Broken)return "ResearchStationBroken";
-            return CraftingRestrictions.StationUseBlocked(s,station.Id)?"ResearchStationUseBlocked":null;
+                return NativeResolutionFailureV1.AtOrigin("ResearchStationCustodyChanged","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",240);
+            if(station.Broken)return NativeResolutionFailureV1.AtOrigin("ResearchStationBroken","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",241);
+            return CraftingRestrictions.StationUseBlocked(s,station.Id)?NativeResolutionFailureV1.AtOrigin("ResearchStationUseBlocked","engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs",242):null;
         }
         private NativeCommandConstraintV1 FormulaWorkConstraintV1(Snapshot s, Command c, out string recipeId, out bool copy, out string method, out FormulaWorkRecord current)
         {
@@ -295,9 +298,12 @@ namespace Decennium.Foundation.Laboratory
             return new NativeCommandConstraintV1("InvalidFormulaRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedFormulaResearch.cs", 299);
         }
         private string ResolveFormulaWork(Snapshot s, Command c, bool assessOnly = false)
+        => ResolveFormulaWorkFailureV1(s,c,assessOnly)?.Code;
+
+        private NativeResolutionFailureV1 ResolveFormulaWorkFailureV1(Snapshot s, Command c, bool assessOnly = false)
         {
             var failure = FormulaWorkConstraintV1(s, c, out var recipeId, out bool copy, out var method, out var current);
-            if (failure != null || assessOnly) return failure?.NativeCode;
+            if (failure != null || assessOnly) return failure;
             if (c.Kind == CommandKind.StartFormulaResearch || c.Kind == CommandKind.StartFormulaCopy) {
                 var prior = s.FormulaWork.Where(x => x.WorkerId == c.Actor && x.RecipeId == recipeId && x.Status == FormulaWorkStatus.Failure)
                     .OrderByDescending(x=>x.UpdatedAt).ThenBy(x=>x.Id,StringComparer.Ordinal).FirstOrDefault();

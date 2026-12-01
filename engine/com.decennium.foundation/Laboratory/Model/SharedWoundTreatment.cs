@@ -107,9 +107,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveWoundTreatment(Snapshot state, Command command)
+        => ResolveWoundTreatmentFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveWoundTreatmentFailureV1(Snapshot state, Command command)
         {
             var failure = WoundTreatmentOpeningConstraintV1(state, command);
-            if (failure != null) return failure.NativeCode;
+            if (failure != null) return failure;
             if (command.Kind == CommandKind.InterruptWoundTreatment) {
                 EndWoundTreatment(state, WoundTreatmentStation.Active(state), command, WoundTreatmentOutcome.Interrupted);
                 return null;
@@ -118,9 +121,9 @@ namespace Decennium.Foundation.Laboratory
             var job = new WoundTreatmentRecord(state.WoundTreatments.Length, command.Id, state.Revision + 1,
                 state.RuleClock, patient.LinkedInjuries[0]);
             var supply = WoundTreatmentSupplyConstraintV1(state, job.Basket, out var inputs);
-            if (supply != null) return supply.NativeCode;
+            if (supply != null) return supply;
             var window = WoundTreatmentWindowConstraintV1(state, command, job.StartedAt);
-            if (window != null) return window.NativeCode;
+            if (window != null) return window;
             var intervals = new[] { command.Actor, command.Target }.Select(actor => new WorkerInterval(
                 WoundTreatmentStation.IntervalId(job.Id, actor), job.Id, actor, job.StartedAt, job.DueAt));
             var claims = inputs.Select((lot, index) => new ResourceReservation(

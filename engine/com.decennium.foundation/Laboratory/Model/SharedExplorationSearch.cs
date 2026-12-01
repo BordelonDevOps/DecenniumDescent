@@ -57,7 +57,10 @@ namespace Decennium.Foundation.Laboratory
                 || command.RouteMappingWork != null || command.OverwatchRider != OverwatchRider.None;
 
         private string AssessExplorationSearch(Snapshot state, Command command, out WorldActivityIntervalRecord activity)
-            => ExplorationSearchConstraintV1(state, command, out activity)?.NativeCode;
+            => AssessExplorationSearchFailureV1(state,command,out activity)?.Code;
+
+        private NativeResolutionFailureV1 AssessExplorationSearchFailureV1(Snapshot state, Command command, out WorldActivityIntervalRecord activity)
+            => ExplorationSearchConstraintV1(state, command, out activity);
 
         private NativeCommandConstraintV1 ExplorationSearchConstraintV1(Snapshot state, Command command, out WorldActivityIntervalRecord activity)
         {
@@ -95,8 +98,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string BeginExplorationSearch(Snapshot state, Command command)
+        => BeginExplorationSearchFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 BeginExplorationSearchFailureV1(Snapshot state, Command command)
         {
-            var failure = AssessExplorationSearch(state, command, out var activity);
+            var failure = AssessExplorationSearchFailureV1(state, command, out var activity);
             if (failure != null) return failure;
             var attempt = new ExplorationSearchAttempt(state.Revision + 1, command.Id, activity.IntervalIndex,
                 state.RuleClock, WorldActivityIntervalRecord.EndAt(state.WorldSchedule, activity.IntervalIndex),
@@ -108,7 +114,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string AssessCancelExplorationSearch(Snapshot state, Command command)
-            => CancelExplorationSearchConstraintV1(state, command)?.NativeCode;
+            => AssessCancelExplorationSearchFailureV1(state,command)?.Code;
+
+        private static NativeResolutionFailureV1 AssessCancelExplorationSearchFailureV1(Snapshot state, Command command)
+            => CancelExplorationSearchConstraintV1(state, command);
 
         private static NativeCommandConstraintV1 CancelExplorationSearchConstraintV1(Snapshot state, Command command)
         {
@@ -121,8 +130,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string CancelExplorationSearch(Snapshot state, Command command)
+        => CancelExplorationSearchFailureV1(state,command)?.Code;
+
+        private static NativeResolutionFailureV1 CancelExplorationSearchFailureV1(Snapshot state, Command command)
         {
-            var failure = AssessCancelExplorationSearch(state, command);
+            var failure = AssessCancelExplorationSearchFailureV1(state, command);
             if (failure != null) return failure;
             FinishExplorationSearch(state, command, ExplorationSearchStatus.Cancelled);
             return null;

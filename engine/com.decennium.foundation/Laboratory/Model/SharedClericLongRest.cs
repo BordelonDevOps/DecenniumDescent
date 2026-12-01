@@ -77,7 +77,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessClericLongRest(Snapshot s, Command c)
-            => ClericLongRestConstraintV1(s, c)?.NativeCode;
+            => AssessClericLongRestFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 AssessClericLongRestFailureV1(Snapshot s, Command c)
+            => ClericLongRestConstraintV1(s, c);
 
         private NativeCommandConstraintV1 ClericLongRestConstraintV1(Snapshot s, Command c)
         {
@@ -110,8 +113,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveClericLongRest(Snapshot s, Command c)
+        => ResolveClericLongRestFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveClericLongRestFailureV1(Snapshot s, Command c)
         {
-            string failure = AssessClericLongRest(s,c);
+            NativeResolutionFailureV1 failure = AssessClericLongRestFailureV1(s,c);
             if (failure != null) return failure;
             if (c.Kind == CommandKind.InterruptLongRest) {
                 InterruptClericLongRest(s,ClericLongRestProfile.Active(s),c.Id,ClericLongRestInterruption.Explicit,c.Id);
@@ -163,24 +169,30 @@ namespace Decennium.Foundation.Laboratory
         // Called only after due world events and provisioning have been applied. Invalidated
         // participants are interrupted before the shared debt processor can credit completion.
         private string ProcessClericLongRestBoundary(Snapshot s, Command command)
+        => ProcessClericLongRestBoundaryFailureV1(s,command)?.Code;
+
+        private NativeResolutionFailureV1 ProcessClericLongRestBoundaryFailureV1(Snapshot s, Command command)
         {
             if (!s.ConnectedClericLongRest) return null;
             ReconcileClericLongRestAccess(s,command);
-            string failure = ProcessRestDebtBoundary(s);
+            NativeResolutionFailureV1 failure = ProcessRestDebtBoundaryFailureV1(s);
             if (failure != null) return failure;
             ClampExpeditionStrainLife(s);
-            failure = OpenStrainRecoveryOffers(s,command);
+            failure = OpenStrainRecoveryOffersFailureV1(s,command);
             if (failure != null) return failure;
             var rest = ClericLongRestProfile.Active(s);
             if (rest == null || rest.DueAt != s.RuleClock) return null;
-            return CompleteClericLongRest(s,rest,command);
+            return CompleteClericLongRestFailureV1(s,rest,command);
         }
 
         private string CompleteClericLongRest(Snapshot s, ClericLongRestRecord rest, Command command)
+        => CompleteClericLongRestFailureV1(s,rest,command)?.Code;
+
+        private NativeResolutionFailureV1 CompleteClericLongRestFailureV1(Snapshot s, ClericLongRestRecord rest, Command command)
         {
             var shared = s.RestIntervals.Single(x => x.Id == rest.Id);
             if (shared.Status != RestIntervalStatus.Completed || shared.EndedAt != s.RuleClock)
-                return "LongRestSharedCompletionMissing";
+                return NativeResolutionFailureV1.AtOrigin("LongRestSharedCompletionMissing","engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",177);
             var benefit = s.ExpeditionBeneficialRests.SingleOrDefault(x => x.RestIntervalId == rest.Id);
             var prior = s.ClericLongRestSettlements.LastOrDefault(x => x.Benefit == ClericLongRestBenefit.Eligible);
             bool eligible = benefit != null;
@@ -189,7 +201,7 @@ namespace Decennium.Foundation.Laboratory
                     ? ClericLongRestBenefit.CadenceLimited : ClericLongRestBenefit.RestDebtOwed;
             var before = s.Lives.Single(x => x.ActorId == rest.ActorId);
             var life = ActorLifeRules.ReadForResolution(s,before);
-            if (life.Dead || life.Hp <= 0) return "LongRestTerminalEligibilityWasNotReconciled";
+            if (life.Dead || life.Hp <= 0) return NativeResolutionFailureV1.AtOrigin("LongRestTerminalEligibilityWasNotReconciled","engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",186);
             var pool = s.ResonancePools.Single(x => x.ActorId == rest.ActorId);
             var casting = s.CastingStrain.Single(x => x.ActorId == rest.ActorId);
             long requested = eligible ? ClericLongRestProfile.HealingRequest(life.Hp,life.MaximumHp) : 0;

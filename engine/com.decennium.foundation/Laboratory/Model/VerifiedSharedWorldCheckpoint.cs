@@ -128,7 +128,7 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private sealed class VerifiedSharedWorldCheckpoint : IVerifiedCommandCheckpoint, IVerifiedCommandResolution,
-            IVerifiedCommandAssessmentV1
+            IVerifiedCommandAssessmentV1, IVerifiedCommandResolutionFactsV1
         {
             private readonly TestOnlySharedWorldPolicy policy;
             private readonly VerifiedSimulationOrigin owner;
@@ -163,16 +163,22 @@ namespace Decennium.Foundation.Laboratory
             }
 
             public string ResolveNext(VerifiedSimulationOrigin origin, Snapshot predecessor, Snapshot candidate, Command command)
+                =>ResolveNextFailureV1(origin,predecessor,candidate,command)?.Code;
+
+            NativeResolutionFailureV1 IVerifiedCommandResolutionFactsV1.ResolveNextFailureV1(VerifiedSimulationOrigin origin,Snapshot predecessor,Snapshot candidate,Command command)
+                =>ResolveNextFailureV1(origin,predecessor,candidate,command)?.ForCommand(command);
+
+            private NativeResolutionFailureV1 ResolveNextFailureV1(VerifiedSimulationOrigin origin, Snapshot predecessor, Snapshot candidate, Command command)
             {
                 if (!Resolves(command))
-                    return policy.Resolve(candidate, command);
+                    return policy.ResolveFailureV1(candidate, command);
                 string failure = VerifyOwner(origin, predecessor);
                 if (failure != null) return failure;
                 var codec = new SnapshotCodec();
                 if (!codec.Encode(predecessor).SequenceEqual(canonicalPredecessor)
                     || !codec.Encode(candidate).SequenceEqual(canonicalPredecessor))
                     return "InvalidVerifiedPrefixBytes";
-                return policy.Resolve(candidate, command, passage, verifiedExecution: true);
+                return policy.ResolveFailureV1(candidate, command, passage, verifiedExecution: true);
             }
 
             private string VerifyOwner(VerifiedSimulationOrigin origin, Snapshot predecessor)

@@ -49,9 +49,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveConsumeDecay(Snapshot state, Command command)
+        => ResolveConsumeDecayFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 ResolveConsumeDecayFailureV1(Snapshot state, Command command)
         {
             var failure = ConsumeDecayConstraintV1(state, command);
-            if (failure != null) return failure.NativeCode;
+            if (failure != null) return failure;
             var interval = Interval(state, command.Actor);
             var actor = state.Actors.Single(x => x.Id == command.Actor);
             var life = state.Lives.Single(x => x.ActorId == actor.Id);

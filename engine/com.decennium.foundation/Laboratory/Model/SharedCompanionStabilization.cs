@@ -53,9 +53,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveCompanionStabilization(Snapshot state, Command command,bool assessOnly=false)
+        => ResolveCompanionStabilizationFailureV1(state,command,assessOnly)?.Code;
+
+        private NativeResolutionFailureV1 ResolveCompanionStabilizationFailureV1(Snapshot state, Command command,bool assessOnly=false)
         {
             var failure = CompanionStabilizationConstraintV1(state, command);
-            if (failure != null) return failure.NativeCode;
+            if (failure != null) return failure;
             if(assessOnly)return null;
             var interval = Interval(state, command.Actor);
             var actor = state.Actors.Single(x => x.Id == command.Actor);

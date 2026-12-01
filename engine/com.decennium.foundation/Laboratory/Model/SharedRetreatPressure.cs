@@ -39,7 +39,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string AssessLocalRetreatMovement(Snapshot s, string actor, int fromX, int fromY, int toX, int toY, bool tactical)
-            => AssessLocalRetreatMovementConstraintV1(s, actor, fromX, fromY, toX, toY, tactical)?.NativeCode;
+            => AssessLocalRetreatMovementFailureV1(s,actor,fromX,fromY,toX,toY,tactical)?.Code;
+
+        private static NativeResolutionFailureV1 AssessLocalRetreatMovementFailureV1(Snapshot s, string actor, int fromX, int fromY, int toX, int toY, bool tactical)
+            => AssessLocalRetreatMovementConstraintV1(s, actor, fromX, fromY, toX, toY, tactical);
 
         private static NativeCommandConstraintV1 AssessLocalRetreatMovementConstraintV1(Snapshot s, string actor, int fromX, int fromY, int toX, int toY, bool tactical)
         {
@@ -77,14 +80,17 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string ProcessLocalRetreatPressureBoundary(Snapshot s, Command cause)
+        => ProcessLocalRetreatPressureBoundaryFailureV1(s,cause)?.Code;
+
+        private static NativeResolutionFailureV1 ProcessLocalRetreatPressureBoundaryFailureV1(Snapshot s, Command cause)
         {
             var exposure = LocalRetreatExposure(s);
             if (exposure == null || s.RuleClock <= exposure.StartedAt || !IsPressureWatchEnd(s.RuleClock)) return null;
             long watch = EventWatchIndex(s.RuleClock) - 1;
             if (s.ExpeditionPressureCheckpoints.Any(x => x.CohortId == exposure.CohortId && x.WatchIndex == watch)) return null;
-            if (cause == null) return "RetreatPressureCheckpointRequiresCommand";
+            if (cause == null) return NativeResolutionFailureV1.AtOrigin("RetreatPressureCheckpointRequiresCommand","engine/com.decennium.foundation/Laboratory/Model/SharedRetreatPressure.cs",82);
             if (s.ExpeditionPressureCheckpoints.Length >= ExpeditionPressureValidation.MaxCheckpoints)
-                return "ExpeditionPressureCheckpointCapacityReached";
+                return NativeResolutionFailureV1.AtOrigin("ExpeditionPressureCheckpointCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRetreatPressure.cs",84);
             var d = s.Retreat.Definition;
             long revision = s.Revision + 1;
             var at = s.RuleClock;

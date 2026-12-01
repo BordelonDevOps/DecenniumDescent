@@ -993,10 +993,15 @@ namespace Decennium.Foundation
         public CommandAdmissionStatus Status { get; }
         public string Code { get; }
 
-        internal CommandAdmission(CommandAdmissionStatus status, string code)
+        internal NativeCommandConstraintV1 FailureConstraint { get; }
+        internal NativeAssessmentEnforcementStageV1? FailureStage { get; }
+        internal Command FailureCommandV1 { get; }
+        internal CommandAdmission(CommandAdmissionStatus status, string code,NativeCommandConstraintV1 failureConstraint=null,
+            NativeAssessmentEnforcementStageV1? failureStage=null,Command failureCommand=null)
         {
             Status = status;
             Code = code;
+            FailureConstraint=failureConstraint;FailureStage=failureStage;FailureCommandV1=failureCommand;
         }
     }
 
@@ -1020,9 +1025,10 @@ namespace Decennium.Foundation
         internal NativeExecutionEvidenceV1 ExecutionEvidenceV1 { get; }
         internal NativeCommandConstraintV1 FailureConstraint { get; }
         internal NativeAssessmentEnforcementStageV1? FailureStage { get; }
+        internal Command FailureCommandV1 { get; }
         internal CommandResult(Outcome outcome, string code, long revision, bool suspended = false,
             RuleTime? tacticalDecisionAt = null, RuleTime? reachedClock = null,
-            NativeCommandConstraintV1 failureConstraint = null, NativeAssessmentEnforcementStageV1? failureStage = null, NativeExecutionEvidenceV1 executionEvidence = null)
+            NativeCommandConstraintV1 failureConstraint = null, NativeAssessmentEnforcementStageV1? failureStage = null, NativeExecutionEvidenceV1 executionEvidence = null,Command failureCommand = null)
         {
             Outcome = outcome;
             Code = code;
@@ -1033,9 +1039,10 @@ namespace Decennium.Foundation
             FailureConstraint = failureConstraint;
             FailureStage = failureStage;
             ExecutionEvidenceV1 = executionEvidence;
+            FailureCommandV1 = failureCommand;
         }
         internal CommandResult WithExecutionEvidenceV1(NativeExecutionEvidenceV1 evidence)
-            =>new CommandResult(Outcome,Code,Revision,IsSuspended,TacticalDecisionAt,ReachedClock,FailureConstraint,FailureStage,evidence);
+            =>new CommandResult(Outcome,Code,Revision,IsSuspended,TacticalDecisionAt,ReachedClock,FailureConstraint,FailureStage,evidence,FailureCommandV1);
     }
 
     public static class Validation
@@ -1599,14 +1606,20 @@ namespace Decennium.Foundation
             RequireOwnerEntryV1();
             if (!(policy is ICommandAdmissionPolicy admission) || command == null || !admission.SupportsAdmission(command.Kind))
                 return new CommandAdmission(CommandAdmissionStatus.Rejected, "UnsupportedOperation");
-            string failure = PreflightCommand(authority, command, out var previous);
-            if (failure != null) return new CommandAdmission(CommandAdmissionStatus.Rejected, failure);
+            CommandReceipt previous=null;
+            var preflight=AssessCommandAndAuthorityV1(authority,command)??AssessCommandAfterAuthorityV1(authority,command,out previous);
+            if(preflight!=null)return new CommandAdmission(CommandAdmissionStatus.Rejected,preflight.NativeCode,preflight,
+                NativeAssessmentEnforcementStageV1.CorePreflight,command);
             if (previous != null) return new CommandAdmission(CommandAdmissionStatus.AlreadyCommitted, "AlreadyCommitted");
-            try { failure = admission.AssessAdmission(state.Copy(), command); }
+            NativeResolutionFailureV1 failure;
+            try { failure = admission is ICommandAdmissionFactsPolicyV1 detailed
+                ?detailed.AssessAdmissionFailureV1(state.Copy(),command):admission.AssessAdmission(state.Copy(), command); }
             catch (Exception ex) when (ex is ArgumentException || ex is OverflowException || ex is InvalidOperationException)
-            { return new CommandAdmission(CommandAdmissionStatus.Rejected, "PolicyFailure"); }
+            { return new CommandAdmission(CommandAdmissionStatus.Rejected, "PolicyFailure",
+                new NativeCommandConstraintV1("PolicyFailure","engine/com.decennium.foundation/Runtime/Core/Simulation.cs",1580),
+                NativeAssessmentEnforcementStageV1.NativeEligibility,command); }
             return failure == null ? new CommandAdmission(CommandAdmissionStatus.Admitted, "Available")
-                : new CommandAdmission(CommandAdmissionStatus.RuleDenied, failure);
+                : new CommandAdmission(CommandAdmissionStatus.RuleDenied,failure.Code,failure.Constraint,failure.Stage,failure.EffectiveCommand??command);
         }
 
         public CommandResult Execute(Authority authority, Command command)
@@ -1620,26 +1633,30 @@ namespace Decennium.Foundation
                 failureConstraint:preflightFailure,failureStage:NativeAssessmentEnforcementStageV1.CorePreflight);
             if (previous != null) return AcceptedResult(previous, Outcome.Duplicate);
             Snapshot candidate = state.Copy();
-            string failure;
+            NativeResolutionFailureV1 failure;
             NativeExecutionEvidenceV1 executionEvidence;
             try {
                 using var capture = NativeExecutionCaptureV1.Enter(candidate,command,authority.Principal);
-                failure = checkpoint is IVerifiedCommandResolution resolution && resolution.Resolves(command)
-                    ? resolution.ResolveNext(verificationOrigin, state.Copy(), candidate, command)
-                    : policy.Resolve(candidate, command);
+                if(checkpoint is IVerifiedCommandResolution resolution && resolution.Resolves(command))
+                    failure=checkpoint is IVerifiedCommandResolutionFactsV1 detailedCheckpoint
+                        ?detailedCheckpoint.ResolveNextFailureV1(verificationOrigin,state.Copy(),candidate,command)
+                        :resolution.ResolveNext(verificationOrigin,state.Copy(),candidate,command);
+                else failure=policy is ICommandResolutionFactsPolicyV1 detailed
+                    ?detailed.ResolveFailureV1(candidate,command):policy.Resolve(candidate,command);
                 executionEvidence = capture.Freeze();
             }
             catch (Exception ex) when (ex is ArgumentException || ex is OverflowException || ex is InvalidOperationException)
-            { return Reject("PolicyFailure"); }
-            if (failure != null) return Reject(failure);
-            if (candidate.SchemaVersion != state.SchemaVersion) return Reject("SchemaChangeForbidden");
+            { return RejectOriginV1("PolicyFailure",1598,null,command); }
+            if (failure != null) return new CommandResult(Outcome.Rejected,failure.Code,state.Revision,
+                failureConstraint:failure.Constraint,failureStage:failure.Stage,failureCommand:failure.EffectiveCommand??command);
+            if (candidate.SchemaVersion != state.SchemaVersion) return RejectOriginV1("SchemaChangeForbidden",1600,NativeAssessmentEnforcementStageV1.CommitValidation,command);
             // Policy cannot rewrite command history, revision, identity or content scope.
             candidate.Revision = state.Revision + 1;
             var submittedReceipt = new CommandReceipt {
                 Principal = authority.Principal, Id = command.Id, Fingerprint = command.Fingerprint, Revision = candidate.Revision
             };
             candidate.Receipts = state.Receipts.Select(r => r.Copy()).Concat(new[] { submittedReceipt }).ToArray();
-            if (candidate.Clock < state.Clock || candidate.RuleClock < state.RuleClock) return Reject("ClockReversal");
+            if (candidate.Clock < state.Clock || candidate.RuleClock < state.RuleClock) return RejectOriginV1("ClockReversal",1607,NativeAssessmentEnforcementStageV1.CommitValidation,command);
             IVerifiedCommandCheckpoint nextCheckpoint = null;
             try {
                 if (verificationOrigin == null) {
@@ -1648,10 +1665,10 @@ namespace Decennium.Foundation
                     ValidateCandidateShape(candidate);
                     if (checkpoint == null || checkpoint.VerifyNext(verificationOrigin, state.Copy(), candidate.Copy(),
                         submittedReceipt.Copy(), out nextCheckpoint) != null || nextCheckpoint == null)
-                        return Reject("InvalidResult");
+                        return RejectOriginV1("InvalidResult",1616,NativeAssessmentEnforcementStageV1.CommitValidation,command);
                 }
             }
-            catch (ArgumentException) { return Reject("InvalidResult"); }
+            catch (ArgumentException) { return RejectOriginV1("InvalidResult",1619,NativeAssessmentEnforcementStageV1.CommitValidation,command); }
             var committed = candidate.Copy();
             var acceptedReceipt = committed.Receipts.Single(r => r.Principal == authority.Principal && r.Id == command.Id);
             var nextReadState = PrepareReadStateV1(committed);
@@ -1697,6 +1714,10 @@ namespace Decennium.Foundation
             }
             return Array.AsReadOnly(options.ToArray());
         }
+        private CommandResult RejectOriginV1(string code,int baselineLine,NativeAssessmentEnforcementStageV1? stage,Command command)
+            =>new CommandResult(Outcome.Rejected,code,state.Revision,
+                failureConstraint:new NativeCommandConstraintV1(code,"engine/com.decennium.foundation/Runtime/Core/Simulation.cs",baselineLine),
+                failureStage:stage,failureCommand:command);
         private CommandResult Reject(string reason) => new CommandResult(Outcome.Rejected, reason, state.Revision);
     }
 

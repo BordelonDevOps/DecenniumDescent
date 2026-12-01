@@ -58,26 +58,35 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string WorldAdvancePayloadFailure(Command command)
-            =>WorldAdvancePayloadConstraintV1(command)?.NativeCode;
+            => WorldAdvancePayloadFailureFailureV1(command)?.Code;
+
+        private static NativeResolutionFailureV1 WorldAdvancePayloadFailureFailureV1(Command command)
+            =>WorldAdvancePayloadConstraintV1(command);
 
         private static NativeCommandConstraintV1 WorldAdvancePayloadConstraintV1(Command command)
             => command.Inventory != null || command.Target != "" || command.X < 1 || command.Y < 1
                 ? new NativeCommandConstraintV1("InvalidWorldAdvance", "engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs", 62) : null;
 
         private string AssessLaterClockQuery(Snapshot state, Command command)
+        => AssessLaterClockQueryFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 AssessLaterClockQueryFailureV1(Snapshot state, Command command)
         {
-            string choice = PendingRecoveryChoiceFailure(state, command);
+            NativeResolutionFailureV1 choice = PendingRecoveryChoiceFailureFailureV1(state, command);
             if (choice != null) return choice;
-            if (state.InventoryCombat) return "TacticalDecisionClockPaused";
-            if (command.Combat != null) return "SharedCombatHandoffNotImplemented";
-            return WorldAdvancePayloadFailure(command);
+            if (state.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("TacticalDecisionClockPaused","engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",68);
+            if (command.Combat != null) return NativeResolutionFailureV1.AtOrigin("SharedCombatHandoffNotImplemented","engine/com.decennium.foundation/Laboratory/Model/SharedLaterEncounter.cs",69);
+            return WorldAdvancePayloadFailureFailureV1(command);
         }
 
         private static bool IsLaterApproach(Snapshot state, WorldTraversalRecord edge)
             => state.LaterEncounter?.Entry == null && state.LaterEncounter?.Definition.IsApproach(edge) == true;
 
         private string AssessLaterEngagement(Snapshot state, LaterEncounterDefinition definition)
-            => AssessLaterEngagementConstraintV1(state, definition)?.NativeCode;
+            => AssessLaterEngagementFailureV1(state,definition)?.Code;
+
+        private NativeResolutionFailureV1 AssessLaterEngagementFailureV1(Snapshot state, LaterEncounterDefinition definition)
+            => AssessLaterEngagementConstraintV1(state, definition);
 
         private NativeCommandConstraintV1 AssessLaterEngagementConstraintV1(Snapshot state, LaterEncounterDefinition definition)
         {
@@ -111,7 +120,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessLaterWorldStep(Snapshot state, WorldTraversalRecord proposed)
-            => AssessLaterWorldStepConstraintV1(state, proposed)?.NativeCode;
+            => AssessLaterWorldStepFailureV1(state,proposed)?.Code;
+
+        private NativeResolutionFailureV1 AssessLaterWorldStepFailureV1(Snapshot state, WorldTraversalRecord proposed)
+            => AssessLaterWorldStepConstraintV1(state, proposed);
 
         private NativeCommandConstraintV1 AssessLaterWorldStepConstraintV1(Snapshot state, WorldTraversalRecord proposed)
         {

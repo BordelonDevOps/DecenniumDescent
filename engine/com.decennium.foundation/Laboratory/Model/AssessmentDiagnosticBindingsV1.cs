@@ -4,6 +4,13 @@ namespace Decennium.Foundation.Laboratory {
     internal static class AssessmentDiagnosticBindingsV1 {
         private static readonly Dictionary<(string,int,string),ExpeditionConstraintCodeV1> Codes =
             new Dictionary<(string,int,string),ExpeditionConstraintCodeV1> {
+                // Accepted actual technical failures: nativeMappings28-31. No exception details.
+                { ("engine/com.decennium.foundation/Runtime/Core/Simulation.cs",1580,"PolicyFailure"), ExpeditionConstraintCodeV1.ExecutionUnavailable },
+                { ("engine/com.decennium.foundation/Runtime/Core/Simulation.cs",1598,"PolicyFailure"), ExpeditionConstraintCodeV1.ExecutionUnavailable },
+                { ("engine/com.decennium.foundation/Runtime/Core/Simulation.cs",1600,"SchemaChangeForbidden"), ExpeditionConstraintCodeV1.ExecutionUnavailable },
+                { ("engine/com.decennium.foundation/Runtime/Core/Simulation.cs",1607,"ClockReversal"), ExpeditionConstraintCodeV1.ExecutionUnavailable },
+                { ("engine/com.decennium.foundation/Runtime/Core/Simulation.cs",1616,"InvalidResult"), ExpeditionConstraintCodeV1.ExecutionUnavailable },
+                { ("engine/com.decennium.foundation/Runtime/Core/Simulation.cs",1619,"InvalidResult"), ExpeditionConstraintCodeV1.ExecutionUnavailable },
                 // Exact origin accepted in PUBLIC_DENIAL_VOCABULARY_PROPOSAL EXTRA-PENDING;
                 // SessionPrincipal has no OWN_PENDING entitlement and uses protected fallback.
                 { ("engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",300,"TacticalDecisionClockPaused"), ExpeditionConstraintCodeV1.ChoicePending },

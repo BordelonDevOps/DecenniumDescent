@@ -241,6 +241,10 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessTemporaryCampConstruction(Snapshot s, Command c,
             out TemporaryCampConstructionAttemptRecord attempt)
+        => AssessTemporaryCampConstructionFailureV1(s,c,out attempt)?.Code;
+
+        private NativeResolutionFailureV1 AssessTemporaryCampConstructionFailureV1(Snapshot s, Command c,
+            out TemporaryCampConstructionAttemptRecord attempt)
         {
             attempt = null;
             if (expeditionCampConstructionProfile == null
@@ -248,41 +252,41 @@ namespace Decennium.Foundation.Laboratory
                     && !(portableStorageFixture != null && s.SchemaVersion == Snapshot.PortableStorageSchema)
                     && !(recipe347Fixture != null && s.SchemaVersion >= Snapshot.Recipe347Schema
                         && s.SchemaVersion <= Snapshot.PortableCountedLotSchema))
-                return "TemporaryCampConstructionNotSelected";
+                return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",251);
             if (c.Inventory != null || c.Combat != null || c.Advancement != null || c.Ranged != null
                 || c.SuppressionFire != null || c.DefensiveFormation != null || c.ExpeditionAssignment != null
                 || c.HarvestSelection != null || c.MiningSelection != null || c.ProspectingExposure != null
                 || c.RouteMappingWork != null || c.OverwatchRider != OverwatchRider.None || c.X != 0 || c.Y != 0
-                || c.Target == "") return "InvalidTemporaryCampConstructionCommand";
+                || c.Target == "") return NativeResolutionFailureV1.AtOrigin("InvalidTemporaryCampConstructionCommand","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",256);
             var profile = expeditionCampConstructionProfile;
-            if (c.Actor != profile.LeadId) return "TemporaryCampConstructionLeadRequired";
+            if (c.Actor != profile.LeadId) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionLeadRequired","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",258);
             if (c.Kind == CommandKind.StartTemporaryCampConstruction)
             {
                 if (c.Target != expeditionCampSiteProfile.Id || s.TemporaryCampConstructionAttempts.Length >= TemporaryCampConstructionValidation.MaxAttempts)
-                    return c.Target != expeditionCampSiteProfile.Id ? "UnknownTemporaryCampSite" : "TemporaryCampConstructionHistoryFull";
-                if (TemporaryCampConstructionValidation.HasTemporaryCamp(s, c.Target)) return "TemporaryCampAlreadyInstalled";
+                    return c.Target != expeditionCampSiteProfile.Id ? NativeResolutionFailureV1.AtOrigin("UnknownTemporaryCampSite","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",262) : NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionHistoryFull","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",262);
+                if (TemporaryCampConstructionValidation.HasTemporaryCamp(s, c.Target)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampAlreadyInstalled","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",263);
                 if (s.TemporaryCampConstructionAttempts.Any(x => x.Status != TemporaryCampConstructionStatus.Resolved))
-                    return "TemporaryCampConstructionAlreadyOpen";
+                    return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionAlreadyOpen","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",265);
                 var site = s.ExpeditionCampSites.SingleOrDefault(x => x.Id == c.Target);
                 if (site == null || !site.SupportsUse || !site.LegalAccess || !site.Stable || !site.Drainage
                     || !site.WeatherProtection || !site.InhabitantSpace || !site.GearSpace
                     || site.FootprintWidthFeet != 20 || site.FootprintHeightFeet != 20)
-                    return "TemporaryCampSiteUnsuitable";
-                string checkpoint = CampCheckpointFailure(s, site);
+                    return NativeResolutionFailureV1.AtOrigin("TemporaryCampSiteUnsuitable","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",270);
+                NativeResolutionFailureV1 checkpoint = CampCheckpointFailureFailureV1(s, site);
                 if (checkpoint != null) return checkpoint;
                 foreach (string actorId in new[] { profile.LeadId }.Concat(profile.AssistantIds))
                 {
-                    string workerFailure = TemporaryCampConstructionWorkerFailure(s, actorId, null);
+                    NativeResolutionFailureV1 workerFailure = TemporaryCampConstructionWorkerFailureFailureV1(s, actorId, null);
                     if (workerFailure != null) return workerFailure;
                     if (!CharacterSkillTrainingFacts.IsTrained(s, actorId, TestOnlyExpeditionCampConstructionFixture.SkillId))
-                        return actorId == profile.LeadId ? "TemporaryCampLeadNeedsSurvivalTraining" : "TemporaryCampAssistantNeedsSurvivalTraining";
+                        return actorId == profile.LeadId ? NativeResolutionFailureV1.AtOrigin("TemporaryCampLeadNeedsSurvivalTraining","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",278) : NativeResolutionFailureV1.AtOrigin("TemporaryCampAssistantNeedsSurvivalTraining","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",278);
                 }
                 if (s.ExpeditionCampActivities.Any(x => x.Active && x.Kind == ExpeditionCampActivityKind.LyingLow
-                    && x.CohortId == site.CohortId)) return "TemporaryCampConstructionConflictsWithLyingLow";
+                    && x.CohortId == site.CohortId)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionConflictsWithLyingLow","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",281);
                 RuleTime end = CampGreens.Add(s.RuleClock, new RuleTime(TestOnlyExpeditionCampConstructionFixture.RequiredWorkSeconds));
                 foreach (string actorId in new[] { profile.LeadId }.Concat(profile.AssistantIds))
                     if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actorId && x.Start < end && x.End > s.RuleClock))
-                        return "TemporaryCampConstructionWorkerBusy";
+                        return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",285);
                 foreach (var id in new[] { TestOnlyExpeditionCampConstructionFixture.TentLotId,
                     TestOnlyExpeditionCampConstructionFixture.PackLotId })
                 {
@@ -290,76 +294,80 @@ namespace Decennium.Foundation.Laboratory
                     if (lot == null || lot.UnitId != "mass-pound" || lot.Amount != new RuleQuantity(20)
                         || lot.LocationId != GroundSiteLocation(site.RouteX, site.RouteY)
                         || lot.CustodianId != profile.LeadId || s.Work.AvailableAmount(id) != new RuleQuantity(20))
-                        return "TemporaryCampFixtureUnavailable";
+                        return NativeResolutionFailureV1.AtOrigin("TemporaryCampFixtureUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",293);
                 }
                 return null;
             }
             attempt = s.TemporaryCampConstructionAttempts.SingleOrDefault(x => x.Id == c.Target && x.LeadId == c.Actor);
-            if (attempt == null) return "UnknownTemporaryCampConstruction";
+            if (attempt == null) return NativeResolutionFailureV1.AtOrigin("UnknownTemporaryCampConstruction","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",298);
             var currentAttempt = attempt;
             if (c.Kind == CommandKind.PauseTemporaryCampConstruction)
-                return currentAttempt.Status == TemporaryCampConstructionStatus.Working ? null : "TemporaryCampConstructionNotWorking";
+                return currentAttempt.Status == TemporaryCampConstructionStatus.Working ? null : NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionNotWorking","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",301);
             if (c.Kind == CommandKind.ResumeTemporaryCampConstruction)
             {
-                if (currentAttempt.Status != TemporaryCampConstructionStatus.Paused) return "TemporaryCampConstructionNotPaused";
+                if (currentAttempt.Status != TemporaryCampConstructionStatus.Paused) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionNotPaused","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",304);
                 var site = s.ExpeditionCampSites.Single(x => x.Id == currentAttempt.SiteId);
-                string checkpoint = CampCheckpointFailure(s, site);
+                NativeResolutionFailureV1 checkpoint = CampCheckpointFailureFailureV1(s, site);
                 if (checkpoint != null) return checkpoint;
                 foreach (string actorId in new[] { currentAttempt.LeadId }.Concat(currentAttempt.AssistantIds))
                 {
-                    string workerFailure = TemporaryCampConstructionWorkerFailure(s, actorId, currentAttempt);
+                    NativeResolutionFailureV1 workerFailure = TemporaryCampConstructionWorkerFailureFailureV1(s, actorId, currentAttempt);
                     if (workerFailure != null) return workerFailure;
-                    if (!CharacterSkillTrainingFacts.IsTrained(s, actorId, currentAttempt.SkillId)) return "TemporaryCampCrewQualificationChanged";
+                    if (!CharacterSkillTrainingFacts.IsTrained(s, actorId, currentAttempt.SkillId)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampCrewQualificationChanged","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",312);
                 }
                 if (s.ExpeditionCampActivities.Any(x => x.Active && x.Kind == ExpeditionCampActivityKind.LyingLow
-                    && x.CohortId == site.CohortId)) return "TemporaryCampConstructionConflictsWithLyingLow";
+                    && x.CohortId == site.CohortId)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionConflictsWithLyingLow","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",315);
                 RuleTime end = CampGreens.Add(s.RuleClock, CampGreens.Subtract(currentAttempt.WorkRequired, currentAttempt.WorkDone));
                 foreach (string actorId in new[] { currentAttempt.LeadId }.Concat(currentAttempt.AssistantIds))
                     if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actorId && x.JobId != currentAttempt.Id
-                        && x.Start < end && x.End > s.RuleClock)) return "TemporaryCampConstructionWorkerBusy";
+                        && x.Start < end && x.End > s.RuleClock)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",319);
                 foreach (string id in new[] { currentAttempt.TentLotId, currentAttempt.PackLotId })
-                    if (s.Work.AvailableAmount(id) != default(RuleQuantity)) return "TemporaryCampFixtureClaimMissing";
+                    if (s.Work.AvailableAmount(id) != default(RuleQuantity)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampFixtureClaimMissing","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",321);
                 return null;
             }
             if (c.Kind == CommandKind.ResolveTemporaryCampConstruction)
             {
-                if (currentAttempt.Status != TemporaryCampConstructionStatus.AwaitingCheck) return "TemporaryCampConstructionCheckNotReady";
+                if (currentAttempt.Status != TemporaryCampConstructionStatus.AwaitingCheck) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionCheckNotReady","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",326);
                 var site = s.ExpeditionCampSites.Single(x => x.Id == currentAttempt.SiteId);
-                string checkpoint = CampCheckpointFailure(s, site);
+                NativeResolutionFailureV1 checkpoint = CampCheckpointFailureFailureV1(s, site);
                 if (checkpoint != null) return checkpoint;
-                if (!CapableWorker(s, currentAttempt.LeadId)) return "TemporaryCampLeadIncapable";
+                if (!CapableWorker(s, currentAttempt.LeadId)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampLeadIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",330);
                 return CharacterSkillTrainingFacts.IsTrained(s, currentAttempt.LeadId, currentAttempt.SkillId)
-                    ? null : "TemporaryCampLeadNeedsSurvivalTraining";
+                    ? null : NativeResolutionFailureV1.AtOrigin("TemporaryCampLeadNeedsSurvivalTraining","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",332);
             }
-            return "InvalidTemporaryCampConstructionCommand";
+            return NativeResolutionFailureV1.AtOrigin("InvalidTemporaryCampConstructionCommand","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",334);
         }
 
         private string TemporaryCampConstructionWorkerFailure(Snapshot s, string actorId,
             TemporaryCampConstructionAttemptRecord current)
+        => TemporaryCampConstructionWorkerFailureFailureV1(s,actorId,current)?.Code;
+
+        private NativeResolutionFailureV1 TemporaryCampConstructionWorkerFailureFailureV1(Snapshot s, string actorId,
+            TemporaryCampConstructionAttemptRecord current)
         {
-            if (s.InventoryCombat) return "TemporaryCampConstructionDuringTacticalControl";
-            if (!CapableWorker(s, actorId)) return "TemporaryCampConstructionWorkerIncapable";
-            if (s.WorldTraversals.Any(x => x.ActorId == actorId)) return "TemporaryCampConstructionWorkerTraversing";
+            if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionDuringTacticalControl","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",340);
+            if (!CapableWorker(s, actorId)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionWorkerIncapable","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",341);
+            if (s.WorldTraversals.Any(x => x.ActorId == actorId)) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionWorkerTraversing","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",342);
             var site = s.ExpeditionCampSites.SingleOrDefault(x => x.Id == expeditionCampSiteProfile.Id);
-            if (site == null) return "TemporaryCampConstructionSiteMissing";
+            if (site == null) return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionSiteMissing","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",344);
             var actor = s.Actors.Single(x => x.Id == actorId);
             var position = WorldPositionResolver.Position(s, actorId);
             long distance = WorldSpatialQueries.CardinalDistance(actor.X, actor.Y, site.RouteX, site.RouteY);
             if (actorId == expeditionCampConstructionProfile.LeadId)
             {
-                string checkpoint = CampCheckpointFailure(s, site);
+                NativeResolutionFailureV1 checkpoint = CampCheckpointFailureFailureV1(s, site);
                 if (checkpoint != null) return checkpoint;
             }
             else if (distance > 1 || position.X != new RuleQuantity(actor.X)
                 || position.Y != new RuleQuantity(actor.Y))
-                return "TemporaryCampConstructionWorkerNotAtSite";
+                return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionWorkerNotAtSite","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",355);
             if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actorId && x.JobId != current?.Id
                 && x.Start <= s.RuleClock && x.End > s.RuleClock)
                 || WorldActivityProjection.CurrentWork(s).Any(x => x.ActorId == actorId && x.Id != current?.Id))
-                return "TemporaryCampConstructionWorkerBusy";
+                return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionWorkerBusy","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",359);
             if (s.RestIntervals.Any(x => x.ActorId == actorId && x.Status == RestIntervalStatus.Active
                 && x.StartedAt <= s.RuleClock && x.ScheduledEnd > s.RuleClock))
-                return "TemporaryCampConstructionConflictsWithRest";
+                return NativeResolutionFailureV1.AtOrigin("TemporaryCampConstructionConflictsWithRest","engine/com.decennium.foundation/Laboratory/Model/SharedTemporaryCampConstruction.cs",362);
             return null;
         }
 
@@ -503,8 +511,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveTemporaryCampConstruction(Snapshot s, Command c)
+        => ResolveTemporaryCampConstructionFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveTemporaryCampConstructionFailureV1(Snapshot s, Command c)
         {
-            string error = AssessTemporaryCampConstruction(s, c, out var attempt);
+            NativeResolutionFailureV1 error = AssessTemporaryCampConstructionFailureV1(s, c, out var attempt);
             if (error != null) return error;
             if (c.Kind == CommandKind.StartTemporaryCampConstruction)
             {

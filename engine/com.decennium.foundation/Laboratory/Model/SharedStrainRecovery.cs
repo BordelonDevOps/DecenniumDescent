@@ -125,13 +125,19 @@ namespace Decennium.Foundation.Laboratory
             => strainRecoveryProfile != null && s.ExpeditionStrainRecoveryOffers.Any(x => x.Pending);
 
         private string PendingRecoveryChoiceFailure(Snapshot s, Command c)
-            => PendingRecoveryChoiceConstraintV1(s, c)?.NativeCode;
+            => PendingRecoveryChoiceFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 PendingRecoveryChoiceFailureFailureV1(Snapshot s, Command c)
+            => PendingRecoveryChoiceConstraintV1(s, c);
 
         private NativeCommandConstraintV1 PendingRecoveryChoiceConstraintV1(Snapshot s, Command c)
             => HasPendingRecoveryOffer(s) && !IsStrainRecoveryCommand(c.Kind)
                 ? new NativeCommandConstraintV1("ExpeditionStrainRecoveryChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs", 129) : null;
 
         private string RecordProvisioningGateUpdates(Snapshot s, DailyProvisioningSettlementRecord settlement)
+        => RecordProvisioningGateUpdatesFailureV1(s,settlement)?.Code;
+
+        private NativeResolutionFailureV1 RecordProvisioningGateUpdatesFailureV1(Snapshot s, DailyProvisioningSettlementRecord settlement)
         {
             if (strainRecoveryProfile == null || settlement.HasShortfall) return null;
             var points = s.ExpeditionStrainGains.Where(g => g.ActorId == settlement.ActorId
@@ -143,7 +149,7 @@ namespace Decennium.Foundation.Laboratory
                 .OrderBy(g => g.PointId, StringComparer.Ordinal).ToArray();
             if (s.ExpeditionStrainRecoveryGateUpdates.Length + points.Length
                 > ExpeditionProvisioningValidation.MaxStrainRecoveryGateUpdates)
-                return "ExpeditionStrainRecoveryGateHistoryCapacityReached";
+                return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainRecoveryGateHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",143);
             foreach (var gain in points)
             {
                 string id = "strain.gate.r" + settlement.Revision.ToString(CultureInfo.InvariantCulture)
@@ -191,9 +197,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string OpenStrainRecoveryOffers(Snapshot s, Command initiating)
+        => OpenStrainRecoveryOffersFailureV1(s,initiating)?.Code;
+
+        private NativeResolutionFailureV1 OpenStrainRecoveryOffersFailureV1(Snapshot s, Command initiating)
         {
             if (strainRecoveryProfile == null) return null;
-            if (moraleRestProfile != null) return OpenSchema65SecureRestOffers(s, initiating);
+            if (moraleRestProfile != null) return OpenSchema65SecureRestOffersFailureV1(s, initiating);
             var completed = s.RestIntervals.Where(x => x.Status == RestIntervalStatus.Completed
                     && x.EndedAt == s.RuleClock && strainRecoveryProfile.IsSecure(x.SiteId))
                 .OrderBy(x => x.ActorId, StringComparer.Ordinal).ThenBy(x => x.Id, StringComparer.Ordinal).ToArray();
@@ -212,9 +221,9 @@ namespace Decennium.Foundation.Laboratory
                 if (legacyStrainRecoverySemantics)
                 {
                     if (points.Length == 0) continue;
-                    if (initiating == null) return "StrainRecoveryInitiatingCommandMissing";
+                    if (initiating == null) return NativeResolutionFailureV1.AtOrigin("StrainRecoveryInitiatingCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",212);
                     if (s.ExpeditionStrainRecoveryOffers.Length >= ExpeditionProvisioningValidation.MaxStrainRecoveryOffers)
-                        return "ExpeditionStrainRecoveryOfferHistoryCapacityReached";
+                        return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainRecoveryOfferHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",214);
                     string legacyOfferId = "strain.recovery.offer.r" + (s.Revision + 1).ToString(CultureInfo.InvariantCulture)
                         + ".n" + s.ExpeditionStrainRecoveryOffers.Length.ToString(CultureInfo.InvariantCulture);
                     var legacyOffer = new ExpeditionStrainRecoveryOfferRecord(legacyOfferId, interval.ActorId, interval.Id,
@@ -223,13 +232,13 @@ namespace Decennium.Foundation.Laboratory
                     continue;
                 }
                 if (s.ExpeditionBeneficialRests.Length >= ExpeditionProvisioningValidation.MaxBeneficialRests)
-                    return "ExpeditionBeneficialRestHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("ExpeditionBeneficialRestHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",223);
                 string offerId = "";
                 if (points.Length != 0)
                 {
-                    if (initiating == null) return "StrainRecoveryInitiatingCommandMissing";
+                    if (initiating == null) return NativeResolutionFailureV1.AtOrigin("StrainRecoveryInitiatingCommandMissing","engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",227);
                     if (s.ExpeditionStrainRecoveryOffers.Length >= ExpeditionProvisioningValidation.MaxStrainRecoveryOffers)
-                        return "ExpeditionStrainRecoveryOfferHistoryCapacityReached";
+                        return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainRecoveryOfferHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",229);
                     offerId = "strain.recovery.offer.r" + (s.Revision + 1).ToString(CultureInfo.InvariantCulture)
                         + ".n" + s.ExpeditionStrainRecoveryOffers.Length.ToString(CultureInfo.InvariantCulture);
                 }
@@ -255,7 +264,11 @@ namespace Decennium.Foundation.Laboratory
 
         private string AssessStrainRecoveryChoice(Snapshot s, Command c, out ExpeditionStrainRecoveryOfferRecord offer,
             out ExpeditionStrainGainRecord gain)
-            => StrainRecoveryChoiceConstraintV1(s,c,out offer,out gain)?.NativeCode;
+            => AssessStrainRecoveryChoiceFailureV1(s,c,out offer,out gain)?.Code;
+
+        private NativeResolutionFailureV1 AssessStrainRecoveryChoiceFailureV1(Snapshot s, Command c, out ExpeditionStrainRecoveryOfferRecord offer,
+            out ExpeditionStrainGainRecord gain)
+            => StrainRecoveryChoiceConstraintV1(s,c,out offer,out gain);
 
         private NativeCommandConstraintV1 StrainRecoveryChoiceConstraintV1(Snapshot s, Command c, out ExpeditionStrainRecoveryOfferRecord offer,
             out ExpeditionStrainGainRecord gain)
@@ -324,20 +337,23 @@ namespace Decennium.Foundation.Laboratory
                     "engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs", 299) : null;
 
         private string ResolveStrainRecoveryChoice(Snapshot s, Command c)
+        => ResolveStrainRecoveryChoiceFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveStrainRecoveryChoiceFailureV1(Snapshot s, Command c)
         {
             if (moraleRestProfile != null && s.SchemaVersion >= Snapshot.MoraleRestSchema)
-                return ResolveSchema65RecoveryChoice(s, c);
-            string failure = AssessStrainRecoveryChoice(s, c, out var offer, out var gain);
+                return ResolveSchema65RecoveryChoiceFailureV1(s, c);
+            NativeResolutionFailureV1 failure = AssessStrainRecoveryChoiceFailureV1(s, c, out var offer, out var gain);
             if (failure != null) return failure;
             var capacityFailure=GenericStrainRemovalCapacityV1(s);
-            if(capacityFailure!=null)return capacityFailure.NativeCode;
+            if(capacityFailure!=null)return capacityFailure;
             long revision = s.Revision + 1;
             var benefit = s.ExpeditionBeneficialRests.SingleOrDefault(x => x.RestIntervalId == offer.RestIntervalId
                 && x.ActorId == c.Actor && x.RecoveryOfferId == offer.Id);
             if (benefit == null)
             {
                 var benefitCapacity=StrainBenefitCapacityV1(s);
-                if(benefitCapacity!=null)return benefitCapacity.NativeCode;
+                if(benefitCapacity!=null)return benefitCapacity;
                 string benefitId = "strain.benefit.r" + revision.ToString(CultureInfo.InvariantCulture)
                     + ".n" + s.ExpeditionBeneficialRests.Length.ToString(CultureInfo.InvariantCulture);
                 benefit = new ExpeditionBeneficialRestRecord(benefitId, c.Actor, offer.Id,
@@ -356,12 +372,12 @@ namespace Decennium.Foundation.Laboratory
                     x.ActivityIntervalId, x.InitiatingCommandId,
                     x.CompletedAt, x.Revision, x.PointIds, c.Target, revision) : x).ToArray();
             var current = ExpeditionStrainRules.Project(s, c.Actor, s.RuleClock, revision);
-            if (current.Level != previous.Level - 1) return "StrainRecoveryProjectionMismatch";
+            if (current.Level != previous.Level - 1) return NativeResolutionFailureV1.AtOrigin("StrainRecoveryProjectionMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",324);
             if (previous.Level >= 3 && current.Level < 3)
                 s.ExpeditionDashLocks = s.ExpeditionDashLocks.Where(x => x.ActorId != c.Actor).ToArray();
             // Effective maximum HP may rise, but this recovery never heals or revives.
             return legacyStrainRecoverySemantics || HasPendingRecoveryOffer(s) || ManufacturingChoicePending(s)
-                ? null : ResumeManufacturingAdvance(s, c);
+                ? null : ResumeManufacturingAdvanceFailureV1(s, c);
         }
 
         private CommandQueryResult QueryStrainRecoveryChoice(Snapshot s, Command c)

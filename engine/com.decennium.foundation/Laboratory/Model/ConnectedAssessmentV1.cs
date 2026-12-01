@@ -191,6 +191,10 @@ namespace Decennium.Foundation.Laboratory
                 case 1439:return constraint.NativeCode=="NotAuthorized";
                 case 1563:return constraint.NativeCode=="CommandIdConflict";
                 case 1564:return constraint.NativeCode=="StaleRevision";
+                case 1580:case 1598:return constraint.NativeCode=="PolicyFailure";
+                case 1600:return constraint.NativeCode=="SchemaChangeForbidden";
+                case 1607:return constraint.NativeCode=="ClockReversal";
+                case 1616:case 1619:return constraint.NativeCode=="InvalidResult";
                 default:return false;
             }
         }
@@ -264,6 +268,9 @@ namespace Decennium.Foundation.Laboratory
                         ExpeditionConstraintCodeV1.VerificationUnavailable,ExpeditionDiagnosticStageV1.Verification);
                 if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                     ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
+                if(native.CommitImpossibilityV1==NativeCommitImpossibilityV1.SelectedReceiptGrammar)
+                    return Respond(ExpeditionAssessmentDispositionV1.Unavailable,ExpeditionConstraintCodeV1.InvalidRequest,
+                        ExpeditionDiagnosticStageV1.CommitValidation,eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
                 if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code))return ProjectionFailure();
                 // Only exact registered request/authority/identity origins below have
                 // an operator disclosure predicate independent of character observation.
@@ -324,6 +331,9 @@ namespace Decennium.Foundation.Laboratory
                             ExpeditionConstraintCodeV1.VerificationUnavailable,ExpeditionDiagnosticStageV1.Verification);
                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
+                    if(native.CommitImpossibilityV1==NativeCommitImpossibilityV1.SelectedReceiptGrammar)
+                        return Respond(ExpeditionAssessmentDispositionV1.Unavailable,ExpeditionConstraintCodeV1.InvalidRequest,
+                            ExpeditionDiagnosticStageV1.CommitValidation,eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
                     if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code)) {
                         if(!RegisteredDefenderCatalogConstraintV1(command.Kind,native.Constraint))return ProjectionFailure();
                         code=ExpeditionConstraintCodeV1.RequestUnavailable;
@@ -428,6 +438,9 @@ namespace Decennium.Foundation.Laboratory
                             eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
+                    if(native.CommitImpossibilityV1==NativeCommitImpossibilityV1.SelectedReceiptGrammar)
+                        return Respond(ExpeditionAssessmentDispositionV1.Unavailable,ExpeditionConstraintCodeV1.InvalidRequest,
+                            ExpeditionDiagnosticStageV1.CommitValidation,eligible:native.InitialEligibility,feasible:native.CommitFeasibility);
                     if(!TryProjectAssessmentConstraintV1(current,grant,observationGrant,command,native.Constraint,out var code))return ProjectionFailure();
                     var stage=code==ExpeditionConstraintCodeV1.RequestUnavailable
                         ?(ExpeditionDiagnosticStageV1?)null:PublicAssessmentStageV1(native.NativeEnforcementStage);

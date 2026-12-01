@@ -122,7 +122,10 @@ namespace Decennium.Foundation.Laboratory
             => restDebtProfile != null && s.RestIntervals.Any(x => x.ActorId == actor && x.Status == RestIntervalStatus.Active);
 
         private string RestingActorCommandFailure(Snapshot s, Command c)
-            => RestingActorConstraintV1(s, c)?.NativeCode;
+            => RestingActorCommandFailureFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 RestingActorCommandFailureFailureV1(Snapshot s, Command c)
+            => RestingActorConstraintV1(s, c);
 
         private NativeCommandConstraintV1 RestingActorConstraintV1(Snapshot s, Command c)
             => IsActorResting(s, c.Actor) && c.Kind != CommandKind.AdvanceClock && !IsRestDebtCommand(c.Kind)
@@ -181,20 +184,23 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveRestDebtCommand(Snapshot s, Command c)
+        => ResolveRestDebtCommandFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRestDebtCommandFailureV1(Snapshot s, Command c)
         {
-            if (s.ConnectedClericLongRest) return "UseSourceBoundLongRestCommand";
+            if (s.ConnectedClericLongRest) return NativeResolutionFailureV1.AtOrigin("UseSourceBoundLongRestCommand","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",182);
             int expectedSchema = connectedClericLongRest ? Snapshot.SurpriseEntrySchema
                 : recipe347Fixture != null ? Snapshot.PortableCountedLotSchema
                 : havenCareProfile != null ? Snapshot.HavenCareSchema
                 : moraleRestProfile != null ? Snapshot.MoraleRestSchema
                 : strainRecoveryProfile != null ? Snapshot.ExpeditionStrainRecoverySchema : Snapshot.RestDebtSchema;
-            if (restDebtProfile == null || s.SchemaVersion != expectedSchema) return "RestDebtNotSelected";
-            if (!restDebtProfile.IncludesActor(c.Actor)) return "RestDebtActorNotRegistered";
+            if (restDebtProfile == null || s.SchemaVersion != expectedSchema) return NativeResolutionFailureV1.AtOrigin("RestDebtNotSelected","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",188);
+            if (!restDebtProfile.IncludesActor(c.Actor)) return NativeResolutionFailureV1.AtOrigin("RestDebtActorNotRegistered","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",189);
             if (c.Inventory != null || c.Combat != null || c.Advancement != null || c.Ranged != null
                 || c.OverwatchRider != OverwatchRider.None || c.SuppressionFire != null || c.DefensiveFormation != null
                 || c.ExpeditionAssignment != null || c.HarvestSelection != null || c.MiningSelection != null
                 || c.ProspectingExposure != null || c.RouteMappingWork != null)
-                return "InvalidRestDebtCommandPayload";
+                return NativeResolutionFailureV1.AtOrigin("InvalidRestDebtCommandPayload","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",194);
             if (c.Kind == CommandKind.ScheduleRestWatch)
             {
                 const string prefix = "day.";
@@ -202,41 +208,41 @@ namespace Decennium.Foundation.Laboratory
                     || !long.TryParse(c.Target.Substring(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out long day)
                     || day < 0 || c.Y != 0 || c.X < 0 || c.X > (int)RestWatchSlot.Evening
                     || s.RestWatchSchedules.Length >= ExpeditionProvisioningValidation.MaxRestWatchSchedules)
-                    return "InvalidRestWatchSchedule";
+                    return NativeResolutionFailureV1.AtOrigin("InvalidRestWatchSchedule","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",202);
                 var slot = (RestWatchSlot)c.X;
-                if (WatchStart(day, slot) < s.RuleClock) return "RestWatchChangeNotProspective";
+                if (WatchStart(day, slot) < s.RuleClock) return NativeResolutionFailureV1.AtOrigin("RestWatchChangeNotProspective","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",204);
                 RuleTime dayStart = new RuleTime(checked(day * 86400));
                 RuleTime dayEnd = dayStart.AddSeconds(86400);
                 bool assignedEarlier = s.ExpeditionAssignments.Any(x => x.WorkerId == c.Actor
                         && x.AssignedAt >= dayStart && x.AssignedAt < dayEnd && x.AssignedAt <= s.RuleClock)
                     || s.Work.WorkerIntervals.Any(x => x.WorkerId == c.Actor && x.Start >= dayStart
                         && x.Start < dayEnd && x.Start <= s.RuleClock);
-                if (assignedEarlier) return "RestWatchChangeAfterFirstAssignment";
+                if (assignedEarlier) return NativeResolutionFailureV1.AtOrigin("RestWatchChangeAfterFirstAssignment","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",211);
                 string id = "rest.schedule." + c.Actor + ".day." + day.ToString(CultureInfo.InvariantCulture)
                     + ".r" + (s.Revision + 1).ToString(CultureInfo.InvariantCulture);
                 s.RestWatchSchedules = s.RestWatchSchedules.Concat(new[] { new RestWatchScheduleRecord(id,
                     c.Actor, day, slot, s.RuleClock, s.Revision + 1) }).ToArray();
                 return null;
             }
-            if (c.X != 0 || c.Y != 0) return "InvalidRestCommandCoordinates";
-            if (s.InventoryCombat) return "RestUnavailableDuringTacticalCombat";
+            if (c.X != 0 || c.Y != 0) return NativeResolutionFailureV1.AtOrigin("InvalidRestCommandCoordinates","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",218);
+            if (s.InventoryCombat) return NativeResolutionFailureV1.AtOrigin("RestUnavailableDuringTacticalCombat","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",219);
             if (c.Kind == CommandKind.BeginRest)
             {
-                if (ActiveMoraleRest(s, c.Actor) != null) return "MoraleRestConflictsWithLongRest";
-                if (c.Target == null) return "InvalidRestSite";
+                if (ActiveMoraleRest(s, c.Actor) != null) return NativeResolutionFailureV1.AtOrigin("MoraleRestConflictsWithLongRest","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",222);
+                if (c.Target == null) return NativeResolutionFailureV1.AtOrigin("InvalidRestSite","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",223);
                 var site = restDebtProfile.Site(c.Target);
-                if (site == null || !site.SafeBerth || !site.QualifyingRestEligible) return "RestSiteNotQualified";
+                if (site == null || !site.SafeBerth || !site.QualifyingRestEligible) return NativeResolutionFailureV1.AtOrigin("RestSiteNotQualified","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",225);
                 var position = WorldPositionResolver.Position(s, c.Actor);
                 if (position.X != new RuleQuantity(site.X) || position.Y != new RuleQuantity(site.Y))
-                    return "ActorNotAtRestSite";
-                if (IsActorResting(s, c.Actor)) return "ActorAlreadyResting";
+                    return NativeResolutionFailureV1.AtOrigin("ActorNotAtRestSite","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",228);
+                if (IsActorResting(s, c.Actor)) return NativeResolutionFailureV1.AtOrigin("ActorAlreadyResting","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",229);
                 RuleTime end = s.RuleClock.AddSeconds(RestWatchSeconds);
                 if (WorldActivityValidation.HasActiveLabor(s, c.Actor, s.RuleClock, end)
                     || s.WorldTraversals.Any(x => x.ActorId == c.Actor)
                     || s.RouteTravels.Any(x => x.TravelerId == c.Actor && x.Status == ExpeditionRouteTravelStatus.Moving)
                     || s.ExpeditionAssignments.Any(x => x.WorkerId == c.Actor && x.Open))
-                    return "RestConflictsWithAssignedActivity";
-                if (s.RestIntervals.Length >= ExpeditionProvisioningValidation.MaxRestIntervals) return "RestIntervalHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("RestConflictsWithAssignedActivity","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",235);
+                if (s.RestIntervals.Length >= ExpeditionProvisioningValidation.MaxRestIntervals) return NativeResolutionFailureV1.AtOrigin("RestIntervalHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",236);
                 string id = "rest.interval." + c.Actor + ".r" + (s.Revision + 1).ToString(CultureInfo.InvariantCulture);
                 s.RestIntervals = s.RestIntervals.Concat(new[] { new RestIntervalRecord(id, c.Actor, site.Id,
                     s.RuleClock, end, null, RestIntervalStatus.Active, s.Revision + 1) }).ToArray();
@@ -245,18 +251,21 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.InterruptRest)
             {
                 var interval = s.RestIntervals.SingleOrDefault(x => x.Id == c.Target && x.ActorId == c.Actor);
-                if (interval == null) return "UnknownRestInterval";
-                if (interval.Status != RestIntervalStatus.Active) return "RestIntervalNotActive";
-                if (s.RuleClock >= interval.ScheduledEnd) return "RestAlreadyComplete";
+                if (interval == null) return NativeResolutionFailureV1.AtOrigin("UnknownRestInterval","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",245);
+                if (interval.Status != RestIntervalStatus.Active) return NativeResolutionFailureV1.AtOrigin("RestIntervalNotActive","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",246);
+                if (s.RuleClock >= interval.ScheduledEnd) return NativeResolutionFailureV1.AtOrigin("RestAlreadyComplete","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",247);
                 s.RestIntervals = s.RestIntervals.Select(x => x.Id == interval.Id
                     ? new RestIntervalRecord(x.Id, x.ActorId, x.SiteId, x.StartedAt, x.ScheduledEnd,
                         s.RuleClock, RestIntervalStatus.Interrupted, s.Revision + 1) : x).ToArray();
                 return null;
             }
-            return "InvalidRestDebtCommand";
+            return NativeResolutionFailureV1.AtOrigin("InvalidRestDebtCommand","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",253);
         }
 
         private string ProcessRestDebtBoundary(Snapshot s)
+        => ProcessRestDebtBoundaryFailureV1(s)?.Code;
+
+        private NativeResolutionFailureV1 ProcessRestDebtBoundaryFailureV1(Snapshot s)
         {
             if (restDebtProfile == null) return null;
             long revision = s.Revision + 1;
@@ -273,7 +282,7 @@ namespace Decennium.Foundation.Laboratory
                 {
                     var debt = DebtFor(s, actor);
                     if (!debt.Owed) continue;
-                    if (s.RestDebtEvents.Length >= ExpeditionProvisioningValidation.MaxRestDebtEvents) return "RestDebtHistoryCapacityReached";
+                    if (s.RestDebtEvents.Length >= ExpeditionProvisioningValidation.MaxRestDebtEvents) return NativeResolutionFailureV1.AtOrigin("RestDebtHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",273);
                     string id = NextDebtEventId(s, actor, revision);
                     AppendDebtEvent(s, new RestDebtEventRecord(id, actor, RestDebtEventKind.Cleared,
                         s.RuleClock, revision, NextDebtEventSequence(s, actor, revision), debt.EpisodeId,
@@ -291,9 +300,9 @@ namespace Decennium.Foundation.Laboratory
                 {
                     if (ScheduledRestWatch(s, actor, day) != slot) continue;
                     if (s.RestWatchOutcomes.Any(x => x.ActorId == actor && x.DayOrdinal == day))
-                        return "RestWatchOutcomeAlreadyExists";
+                        return NativeResolutionFailureV1.AtOrigin("RestWatchOutcomeAlreadyExists","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",291);
                     if (s.RestWatchOutcomes.Length >= ExpeditionProvisioningValidation.MaxRestWatchOutcomes)
-                        return "RestWatchOutcomeHistoryCapacityReached";
+                        return NativeResolutionFailureV1.AtOrigin("RestWatchOutcomeHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",293);
                     var rest = s.RestIntervals.SingleOrDefault(x => x.ActorId == actor && x.Status == RestIntervalStatus.Completed
                         && x.StartedAt == WatchStart(day, slot) && x.ScheduledEnd == s.RuleClock
                         && IsQualifiedSite(s, x.SiteId));
@@ -314,9 +323,9 @@ namespace Decennium.Foundation.Laboratory
                 if (!debt.Owed || debt.Deadline != s.RuleClock) continue;
                 if (s.RestDebtEvents.Any(x => x.ActorId == actor && x.EpisodeId == debt.EpisodeId
                     && x.Kind == RestDebtEventKind.UnpaidDeadline && x.At == s.RuleClock)) continue;
-                if (s.RestDebtEvents.Length >= ExpeditionProvisioningValidation.MaxRestDebtEvents) return "RestDebtHistoryCapacityReached";
+                if (s.RestDebtEvents.Length >= ExpeditionProvisioningValidation.MaxRestDebtEvents) return NativeResolutionFailureV1.AtOrigin("RestDebtHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",314);
                 if (s.ExpeditionStrainGains.Length >= ExpeditionProvisioningValidation.MaxStrainGains)
-                    return "ExpeditionStrainHistoryCapacityReached";
+                    return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",316);
                 string id = NextDebtEventId(s, actor, revision);
                 var gain = CreateRestDebtGain(s, actor, ExpeditionStrainCauseKind.RestDebtDeadline, id, revision);
                 AppendDebtEvent(s, new RestDebtEventRecord(id, actor, RestDebtEventKind.UnpaidDeadline,
@@ -328,7 +337,7 @@ namespace Decennium.Foundation.Laboratory
             foreach (var outcome in missed.OrderBy(x => x.ActorId, StringComparer.Ordinal))
             {
                 var debt = DebtFor(s, outcome.ActorId);
-                if (s.RestDebtEvents.Length >= ExpeditionProvisioningValidation.MaxRestDebtEvents) return "RestDebtHistoryCapacityReached";
+                if (s.RestDebtEvents.Length >= ExpeditionProvisioningValidation.MaxRestDebtEvents) return NativeResolutionFailureV1.AtOrigin("RestDebtHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",328);
                 string id = NextDebtEventId(s, outcome.ActorId, revision);
                 if (!debt.Owed)
                 {
@@ -340,7 +349,7 @@ namespace Decennium.Foundation.Laboratory
                 else
                 {
                     if (s.ExpeditionStrainGains.Length >= ExpeditionProvisioningValidation.MaxStrainGains)
-                        return "ExpeditionStrainHistoryCapacityReached";
+                        return NativeResolutionFailureV1.AtOrigin("ExpeditionStrainHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedRestDebt.cs",340);
                     var gain = CreateRestDebtGain(s, outcome.ActorId,
                         ExpeditionStrainCauseKind.RestMissedWhileIndebted, id, revision);
                     AppendDebtEvent(s, new RestDebtEventRecord(id, outcome.ActorId, RestDebtEventKind.MissedWhileIndebted,

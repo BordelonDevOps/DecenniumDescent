@@ -7,7 +7,10 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private static string GuidanceChoiceFailure(Snapshot s,Command c)
-            => GuidanceChoiceConstraintV1(s,c)?.NativeCode;
+            => GuidanceChoiceFailureFailureV1(s,c)?.Code;
+
+        private static NativeResolutionFailureV1 GuidanceChoiceFailureFailureV1(Snapshot s,Command c)
+            => GuidanceChoiceConstraintV1(s,c);
         private static NativeCommandConstraintV1 GuidanceChoiceConstraintV1(Snapshot s,Command c)
         {
             const string source = "engine/com.decennium.foundation/Laboratory/Model/SharedGuidance.cs";

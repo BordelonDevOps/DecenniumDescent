@@ -500,7 +500,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessTacticalAssessment(Snapshot s,Command c,out TacticalAssessmentFacts facts)
-            =>AssessTacticalAssessmentConstraintV1(s,c,out facts)?.NativeCode;
+            => AssessTacticalAssessmentFailureV1(s,c,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessTacticalAssessmentFailureV1(Snapshot s,Command c,out TacticalAssessmentFacts facts)
+            =>AssessTacticalAssessmentConstraintV1(s,c,out facts);
 
         private NativeCommandConstraintV1 AssessTacticalAssessmentConstraintV1(Snapshot s,Command c,out TacticalAssessmentFacts facts)
         {
@@ -540,7 +543,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessSuppressionFire(Snapshot s,Command c,out SuppressionFireAssessment facts)
-            =>AssessSuppressionFireConstraintV1(s,c,out facts)?.NativeCode;
+            => AssessSuppressionFireFailureV1(s,c,out facts)?.Code;
+
+        private NativeResolutionFailureV1 AssessSuppressionFireFailureV1(Snapshot s,Command c,out SuppressionFireAssessment facts)
+            =>AssessSuppressionFireConstraintV1(s,c,out facts);
 
         private NativeCommandConstraintV1 AssessSuppressionFireConstraintV1(Snapshot s,Command c,out SuppressionFireAssessment facts)
         {
@@ -601,8 +607,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveSuppressionFire(Snapshot s,Command c)
+        => ResolveSuppressionFireFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveSuppressionFireFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessSuppressionFire(s,c,out var facts);if(failure!=null)return failure;
+            NativeResolutionFailureV1 failure=AssessSuppressionFireFailureV1(s,c,out var facts);if(failure!=null)return failure;
             BreakSanctuaryForHostileSave(s,c.Actor,c.Id);
             var weapon=facts.Weapon;
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id?x.WithMagazine(x.LoadedBoltLots.Skip(3).ToArray()):x).ToArray();
@@ -638,7 +647,7 @@ namespace Decennium.Foundation.Laboratory
                     saveBefore,saveAfter,saveWords,lifeBefore,rolledDamage.NextRandomState,rolledDamage.WordsConsumed));
                 SettleSpellDamage(s,targetId,c.Actor,c.Id,afterDefense);
                 if(!success) {
-                    if(s.SuppressionSlows.Length+slows.Count>=SoldierTacticalFeatureValidation.MaxSuppressionSlows)return "SuppressionSlowCapacityReached";
+                    if(s.SuppressionSlows.Length+slows.Count>=SoldierTacticalFeatureValidation.MaxSuppressionSlows)return NativeResolutionFailureV1.AtOrigin("SuppressionSlowCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",635).AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                     string slowId="suppression-slow."+N(s.Revision+1)+"."+N(slowIndex++);
                     slows.Add(new SuppressionSlowRecord(slowId,c.Id,c.Actor,targetId,s.Revision+1,expiry));
                 }
@@ -653,9 +662,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveTacticalAssessment(Snapshot s,Command c)
+        => ResolveTacticalAssessmentFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveTacticalAssessmentFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessTacticalAssessment(s,c,out var facts);if(failure!=null)return failure;
-            if(!CharacterAdvancementRules.SpendBonusAction(s,c.Actor))return "BonusActionUnavailable";
+            NativeResolutionFailureV1 failure=AssessTacticalAssessmentFailureV1(s,c,out var facts);if(failure!=null)return failure;
+            if(!CharacterAdvancementRules.SpendBonusAction(s,c.Actor))return NativeResolutionFailureV1.AtOrigin("BonusActionUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",652);
             var runtime=s.CharacterFeatureRuntime.Single(x=>x.ActorId==c.Actor).UseTacticalAssessment();
             s.CharacterFeatureRuntime=s.CharacterFeatureRuntime.Select(x=>x.ActorId==c.Actor?runtime:x).ToArray();
             long expiry=SoldierTacticalFeatures.NextFutureStartSlot(s,c.Actor);
@@ -697,7 +709,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessRepeatingCrossbow(Snapshot s,Command c,out RepeatingCrossbowAssessment assessment)
-            =>AssessRepeatingCrossbowConstraintV1(s,c,out assessment)?.NativeCode;
+            => AssessRepeatingCrossbowFailureV1(s,c,out assessment)?.Code;
+
+        private NativeResolutionFailureV1 AssessRepeatingCrossbowFailureV1(Snapshot s,Command c,out RepeatingCrossbowAssessment assessment)
+            =>AssessRepeatingCrossbowConstraintV1(s,c,out assessment);
 
         private NativeCommandConstraintV1 AssessRepeatingCrossbowConstraintV1(Snapshot s,Command c,out RepeatingCrossbowAssessment assessment)
         {
@@ -800,10 +815,13 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveRepeatingCrossbow(Snapshot s,Command c)
+        => ResolveRepeatingCrossbowFailureV1(s,c)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRepeatingCrossbowFailureV1(Snapshot s,Command c)
         {
-            string failure=AssessRepeatingCrossbow(s,c,out var assessment);
+            NativeResolutionFailureV1 failure=AssessRepeatingCrossbowFailureV1(s,c,out var assessment);
             if(failure!=null)return failure;
-            if(assessment.Attack)return ResolveRepeatingAttack(s,c,assessment);
+            if(assessment.Attack)return ResolveRepeatingAttackFailureV1(s,c,assessment);
             var lot=assessment.AmmoLot;var weapon=assessment.Weapon;var interval=assessment.Interval;
             s.AmmunitionLots=s.AmmunitionLots.Select(x=>x.Id==lot.Id?x.WithAvailable(x.AvailableQuantity-assessment.Amount):x).ToArray();
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id
@@ -812,19 +830,29 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ResolveRepeatingAttack(Snapshot s,Command c,RepeatingCrossbowAssessment assessment)
+        => ResolveRepeatingAttackFailureV1(s,c,assessment)?.Code;
+
+        private NativeResolutionFailureV1 ResolveRepeatingAttackFailureV1(Snapshot s,Command c,RepeatingCrossbowAssessment assessment)
         {
             var weapon=assessment.Weapon;var interval=assessment.Interval;
-            if(weapon.LoadedBoltLots.Count>0&&weapon.GripHands==1)
+            bool changedGrip=weapon.LoadedBoltLots.Count>0&&weapon.GripHands==1;
+            if(changedGrip)
                 s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id?x.WithGrip(2):x).ToArray();
             weapon=s.RepeatingCrossbows.Single(x=>x.Id==weapon.Id);
             var attackerFacts=CharacterRuleFacts.ForActor(s,c.Actor);
             var life=s.Lives.Single(x=>x.ActorId==c.Target);
             uint randomBefore=s.RandomState;
             string attackId="ranged."+N(s.Revision+1);string technique=SoldierTacticalFeatures.Technique(c.Kind);
-            string captureFailure=SoldierTacticalFeatures.CaptureAndConsume(s,attackId,c.Actor,c.Target,technique,out _);
-            if(captureFailure!=null)return captureFailure;
+            NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,c.Actor,c.Target,technique,out _);
+            if(captureFailure!=null)return changedGrip?captureFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):captureFailure;
             var shot=RepeatingCrossbowShotRules.Resolve(randomBefore,assessment.AttackFacts,new RepeatingFiveMagazine(weapon.LoadedBoltLots.Count),assessment.CarriedBolts);
-            if(!shot.Legal)return ShotFailureCode(shot.Failure);
+            if(!shot.Legal) {
+                var shotFailure=ShotFailureCodeFailureV1(shot.Failure);
+                // Defensive return after the same preflight legality checks. Older schemas
+                // do not append an attack audit; don't invent a completed mutation there.
+                return changedGrip||s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema
+                    ?shotFailure?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):shotFailure;
+            }
             var ammunitionLot=weapon.LoadedBoltLots[0];
             var magazine=weapon.LoadedBoltLots.Skip(1).ToArray();
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id?x.WithMagazine(magazine):x).ToArray();
@@ -859,7 +887,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string ShotFailureCode(RepeatingCrossbowShotFailure failure)
-            =>ShotFailureConstraintV1(failure).NativeCode;
+            => ShotFailureCodeFailureV1(failure)?.Code;
+
+        private static NativeResolutionFailureV1 ShotFailureCodeFailureV1(RepeatingCrossbowShotFailure failure)
+            =>ShotFailureConstraintV1(failure);
 
         private static NativeCommandConstraintV1 ShotFailureConstraintV1(RepeatingCrossbowShotFailure failure)
         {

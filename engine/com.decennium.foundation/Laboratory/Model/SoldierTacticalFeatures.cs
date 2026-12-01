@@ -43,17 +43,22 @@ namespace Decennium.Foundation.Laboratory
             return candidate;
         }
 
-        internal static string AttackAuditCapacityFailure(Snapshot s)=>AttackAuditCapacityConstraintV1(s)?.NativeCode;
+        internal static string AttackAuditCapacityFailure(Snapshot s)=> AttackAuditCapacityFailureFailureV1(s)?.Code;
+
+        internal static NativeResolutionFailureV1 AttackAuditCapacityFailureFailureV1(Snapshot s)=>AttackAuditCapacityConstraintV1(s);
         internal static NativeCommandConstraintV1 AttackAuditCapacityConstraintV1(Snapshot s)
             => s.SchemaVersion >= Snapshot.SoldierTacticalTechniquesSchema
                 && s.TacticalAttackAudits.Length >= SoldierTacticalFeatureValidation.MaxAttackAudits
                 ? new NativeCommandConstraintV1("TacticalAttackAuditCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",49) : null;
 
         public static string CaptureAndConsume(Snapshot s,string attackId,string attacker,string target,string technique,out TacticalAttackEffects effects)
+        => CaptureAndConsumeFailureV1(s,attackId,attacker,target,technique,out effects)?.Code;
+
+        internal static NativeResolutionFailureV1 CaptureAndConsumeFailureV1(Snapshot s,string attackId,string attacker,string target,string technique,out TacticalAttackEffects effects)
         {
             effects=ForAttack(s,attacker,target);
             if(s.SchemaVersion<Snapshot.SoldierTacticalTechniquesSchema)return null;
-            string failure = AttackAuditCapacityFailure(s);
+            NativeResolutionFailureV1 failure = AttackAuditCapacityFailureFailureV1(s);
             if (failure != null) return failure;
             if(effects.EffectIds.Length>0) {
                 var selected=new System.Collections.Generic.HashSet<string>(effects.EffectIds,StringComparer.Ordinal);

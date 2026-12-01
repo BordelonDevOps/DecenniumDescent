@@ -70,7 +70,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessConnectedManufacturing(Snapshot state, Command command)
-            => AssessConnectedManufacturingConstraintV1(state,command)?.NativeCode;
+            => AssessConnectedManufacturingFailureV1(state,command)?.Code;
+
+        private NativeResolutionFailureV1 AssessConnectedManufacturingFailureV1(Snapshot state, Command command)
+            => AssessConnectedManufacturingConstraintV1(state,command);
 
         private NativeCommandConstraintV1 AssessConnectedManufacturingConstraintV1(Snapshot state, Command command)
         {

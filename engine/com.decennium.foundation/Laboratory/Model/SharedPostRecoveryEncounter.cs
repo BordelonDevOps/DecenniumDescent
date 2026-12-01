@@ -77,7 +77,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessPostRecoveryContact(Snapshot s,bool arrival)
-            => AssessPostRecoveryContactConstraintV1(s, arrival)?.NativeCode;
+            => AssessPostRecoveryContactFailureV1(s,arrival)?.Code;
+
+        private NativeResolutionFailureV1 AssessPostRecoveryContactFailureV1(Snapshot s,bool arrival)
+            => AssessPostRecoveryContactConstraintV1(s, arrival);
 
         private NativeCommandConstraintV1 AssessPostRecoveryContactConstraintV1(Snapshot s,bool arrival)
         {
@@ -116,7 +119,10 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string AssessPostRecoveryWorldStep(Snapshot s,WorldTraversalRecord edge)
-            => AssessPostRecoveryWorldStepConstraintV1(s, edge)?.NativeCode;
+            => AssessPostRecoveryWorldStepFailureV1(s,edge)?.Code;
+
+        private NativeResolutionFailureV1 AssessPostRecoveryWorldStepFailureV1(Snapshot s,WorldTraversalRecord edge)
+            => AssessPostRecoveryWorldStepConstraintV1(s, edge);
 
         private NativeCommandConstraintV1 AssessPostRecoveryWorldStepConstraintV1(Snapshot s,WorldTraversalRecord edge)
         {
