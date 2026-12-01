@@ -106,25 +106,38 @@ namespace Decennium.Foundation.Laboratory
             return new FerryDecision(this,view,intent,primary,fallback);
         }
         public DefenderDispatchStatus Dispatch(Authority grant,FerryDecision decision)
+            =>DispatchCapturedV1(grant,decision).Status;
+        internal DefenderDispatchAttemptV1 DispatchCapturedV1(Authority grant,FerryDecision decision)
         {
-            if(!HasGrant(grant)||decision?.Owner!=this)return DefenderDispatchStatus.Rejected;
-            if(decision.Primary==null)return DefenderDispatchStatus.Waiting;
+            if(!HasGrant(grant)||decision?.Owner!=this)return new DefenderDispatchAttemptV1(DefenderDispatchStatus.Rejected,grant);
+            if(decision.Primary==null)return new DefenderDispatchAttemptV1(DefenderDispatchStatus.Waiting,grant);
             lock(gate) {
-                var first=simulation.AssessCommandAdmission(grant,decision.Primary);
-                if(first.Status==CommandAdmissionStatus.Admitted||first.Status==CommandAdmissionStatus.AlreadyCommitted)return Execute(grant,decision.Primary);
-                if(decision.Fallback!=null&&(first.Code=="StaleRevision"||first.Status==CommandAdmissionStatus.RuleDenied&&MayFallback(first.Code))) {
-                    var second=simulation.AssessCommandAdmission(grant,decision.Fallback);
-                    if(second.Status==CommandAdmissionStatus.AlreadyCommitted||first.Status==CommandAdmissionStatus.RuleDenied&&second.Status==CommandAdmissionStatus.Admitted)
-                        return Execute(grant,decision.Fallback);
+                var attempts=new List<DefenderAdmissionAttemptV1>(2);
+                CommandAdmission Assess(Command command) {
+                    var admission=simulation.AssessCommandAdmission(grant,command);
+                    attempts.Add(new DefenderAdmissionAttemptV1(command,admission));return admission;
                 }
-                return first.Code=="StaleRevision"?DefenderDispatchStatus.Stale:DefenderDispatchStatus.Rejected;
+                var first=Assess(decision.Primary);
+                if(first.Status==CommandAdmissionStatus.Admitted||first.Status==CommandAdmissionStatus.AlreadyCommitted)
+                    return ExecuteCapturedV1(grant,decision.Primary,attempts);
+                if(decision.Fallback!=null&&(first.Code=="StaleRevision"||first.Status==CommandAdmissionStatus.RuleDenied&&MayFallback(first.Code))) {
+                    var second=Assess(decision.Fallback);
+                    if(second.Status==CommandAdmissionStatus.AlreadyCommitted||first.Status==CommandAdmissionStatus.RuleDenied&&second.Status==CommandAdmissionStatus.Admitted)
+                        return ExecuteCapturedV1(grant,decision.Fallback,attempts);
+                }
+                // Ferry's existing terminal status belongs to the primary even when
+                // an unexecuted fallback was assessed. Do not copy Later's mapping.
+                return new DefenderDispatchAttemptV1(first.Code=="StaleRevision"?DefenderDispatchStatus.Stale:DefenderDispatchStatus.Rejected,
+                    grant,attempts,decision.Primary);
             }
         }
-        private DefenderDispatchStatus Execute(Authority grant,Command command)
+        private DefenderDispatchAttemptV1 ExecuteCapturedV1(Authority grant,Command command,
+            IEnumerable<DefenderAdmissionAttemptV1> admissions)
         {
             var result=simulation.Execute(grant,command);
-            return result.Outcome==Outcome.Committed?DefenderDispatchStatus.Committed:result.Outcome==Outcome.Duplicate
+            var status=result.Outcome==Outcome.Committed?DefenderDispatchStatus.Committed:result.Outcome==Outcome.Duplicate
                 ?DefenderDispatchStatus.Duplicate:result.Code=="StaleRevision"?DefenderDispatchStatus.Stale:DefenderDispatchStatus.Rejected;
+            return new DefenderDispatchAttemptV1(status,grant,admissions,command,command,result);
         }
         private static bool MayFallback(string code)=>code=="BlockedTacticalStep"||code=="OccupiedTacticalStep"||code=="InsufficientMovement"
             ||code=="ZeroSpeedCannotMove"||code=="MoverCannotAct"||code=="ConditionPreventsMovement"||code=="HuntingTrapTetherPreventsMovement"

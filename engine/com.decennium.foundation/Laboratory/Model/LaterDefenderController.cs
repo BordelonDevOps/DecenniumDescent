@@ -155,37 +155,50 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public DefenderDispatchStatus Dispatch(Authority grant, LaterDefenderDecision decision)
-        {
-            if (decision == null || decision.Owner != this || !HasGrant(grant)) return DefenderDispatchStatus.Rejected;
-            if (decision.Primary == null) return DefenderDispatchStatus.Waiting;
+            => DispatchCapturedV1(grant,decision).Status;
 
-            // A repeated delivery checks the same two command identities. It never creates an additional action.
+        internal DefenderDispatchAttemptV1 DispatchCapturedV1(Authority grant,LaterDefenderDecision decision)
+        {
+            if (decision == null || decision.Owner != this || !HasGrant(grant))
+                return new DefenderDispatchAttemptV1(DefenderDispatchStatus.Rejected,grant);
+            if (decision.Primary == null) return new DefenderDispatchAttemptV1(DefenderDispatchStatus.Waiting,grant);
+
+            // Keep native admission order and the canonical execution grant. No second query
+            // is used to reconstruct the primary/fallback route after dispatch.
             lock (deliveryLock) {
                 var authority = DefenderAuthority();
-                var primary = simulation.AssessCommandAdmission(authority, decision.Primary);
-                if (primary.Status == CommandAdmissionStatus.AlreadyCommitted || primary.Status == CommandAdmissionStatus.Admitted)
-                    return Execute(authority, decision.Primary);
-                if (decision.Fallback != null && primary.Code == "StaleRevision") {
-                    var previousFallback = simulation.AssessCommandAdmission(authority, decision.Fallback);
-                    if (previousFallback.Status == CommandAdmissionStatus.AlreadyCommitted)
-                        return Execute(authority, decision.Fallback);
+                var attempts = new List<DefenderAdmissionAttemptV1>(2);
+                CommandAdmission Assess(Command command) {
+                    var admission=simulation.AssessCommandAdmission(authority,command);
+                    attempts.Add(new DefenderAdmissionAttemptV1(command,admission));return admission;
                 }
-                if (primary.Status != CommandAdmissionStatus.RuleDenied) return RejectedAdmission(primary.Code);
-                if (!MayFallback(primary.Code) || decision.Fallback == null) return RuleDenial(primary.Code);
-                var fallback = simulation.AssessCommandAdmission(authority, decision.Fallback);
+                DefenderDispatchAttemptV1 Finish(DefenderDispatchStatus status,Command terminal)
+                    => new DefenderDispatchAttemptV1(status,authority,attempts,terminal);
+                var primary = Assess(decision.Primary);
+                if (primary.Status == CommandAdmissionStatus.AlreadyCommitted || primary.Status == CommandAdmissionStatus.Admitted)
+                    return ExecuteCapturedV1(authority,decision.Primary,attempts);
+                if (decision.Fallback != null && primary.Code == "StaleRevision") {
+                    var previousFallback = Assess(decision.Fallback);
+                    if (previousFallback.Status == CommandAdmissionStatus.AlreadyCommitted)
+                        return ExecuteCapturedV1(authority,decision.Fallback,attempts);
+                }
+                if (primary.Status != CommandAdmissionStatus.RuleDenied) return Finish(RejectedAdmission(primary.Code),decision.Primary);
+                if (!MayFallback(primary.Code) || decision.Fallback == null) return Finish(RuleDenial(primary.Code),decision.Primary);
+                var fallback = Assess(decision.Fallback);
                 if (fallback.Status == CommandAdmissionStatus.Admitted || fallback.Status == CommandAdmissionStatus.AlreadyCommitted)
-                    return Execute(authority, decision.Fallback);
-                return fallback.Status == CommandAdmissionStatus.RuleDenied
-                    ? RuleDenial(fallback.Code) : RejectedAdmission(fallback.Code);
+                    return ExecuteCapturedV1(authority,decision.Fallback,attempts);
+                return Finish(fallback.Status == CommandAdmissionStatus.RuleDenied
+                    ? RuleDenial(fallback.Code) : RejectedAdmission(fallback.Code),decision.Fallback);
             }
         }
 
-        private DefenderDispatchStatus Execute(Authority authority, Command command)
+        private DefenderDispatchAttemptV1 ExecuteCapturedV1(Authority authority,Command command,
+            IEnumerable<DefenderAdmissionAttemptV1> admissions)
         {
-            var result = simulation.Execute(authority, command);
-            if (result.Outcome == Outcome.Committed) return DefenderDispatchStatus.Committed;
-            if (result.Outcome == Outcome.Duplicate) return DefenderDispatchStatus.Duplicate;
-            return RejectedAdmission(result.Code);
+            var result = simulation.Execute(authority,command);
+            var status=result.Outcome==Outcome.Committed?DefenderDispatchStatus.Committed
+                :result.Outcome==Outcome.Duplicate?DefenderDispatchStatus.Duplicate:RejectedAdmission(result.Code);
+            return new DefenderDispatchAttemptV1(status,authority,admissions,command,command,result);
         }
 
         private static DefenderDispatchStatus RejectedAdmission(string code)

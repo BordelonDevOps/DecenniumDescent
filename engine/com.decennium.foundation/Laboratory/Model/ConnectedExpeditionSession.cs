@@ -230,19 +230,22 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public ExpeditionActionResult Submit(ExpeditionSeat seat, Command command)
+            => SubmitCapturedV1(seat,command).Legacy;
+
+        private SubmissionAttemptV1 SubmitCapturedV1(ExpeditionSeat seat, Command command)
         {
             lock (gate) {
                 var state = simulation.Capture();
                 var grant = SeatCommandGrant(state,seat,command);
                 if (grant == null || command == null || !grant.Controls(command.Actor))
-                    return new ExpeditionActionResult(ExpeditionResponse.NotAuthorized, state, discloseTacticalSlot: false);
+                    return HostRejectedV1(ExpeditionResponse.NotAuthorized,state,SubmissionRouteV1.Seat,grant,command,HostSubmissionFailureV1.Authority,false);
                 if (!ExposedCommand(state, seat, command.Kind))
-                    return new ExpeditionActionResult(ExpeditionResponse.Unavailable, state,
+                    return HostRejectedV1(ExpeditionResponse.Unavailable,state,SubmissionRouteV1.Seat,grant,command,HostSubmissionFailureV1.Operation,
                         seat == ExpeditionSeat.Player || seat == ExpeditionSeat.FirstOpponent && FirstEncounterActive(state)
                         || seat == ExpeditionSeat.RecoveryOpponent && PostRecoveryProfile.Active(state)
                         || seat == ExpeditionSeat.FerryOpponent && FerryWraithProfile.Active(state));
                 grant = SubmissionGrantAfterHostPrefixV1(state, seat, command, grant);
-                return Execute(state, grant, command, () => KnownTarget(state, seat, command),
+                return ExecuteCapturedV1(state,grant,command,SubmissionRouteV1.Seat, () => KnownTarget(state, seat, command),
                     seat == ExpeditionSeat.Player || seat == ExpeditionSeat.FirstOpponent && FirstEncounterActive(state)
                         || seat == ExpeditionSeat.RecoveryOpponent && PostRecoveryProfile.Active(state)
                         || seat == ExpeditionSeat.FerryOpponent && FerryWraithProfile.Active(state));
@@ -289,33 +292,42 @@ namespace Decennium.Foundation.Laboratory
                     &&command.Target==state.Encounter?.CurrentTurnId;
 
         public ExpeditionActionResult SubmitSessionCommand(Command command)
+            => SubmitSessionCommandCapturedV1(command).Legacy;
+
+        private SubmissionAttemptV1 SubmitSessionCommandCapturedV1(Command command)
         {
             lock (gate) {
                 var state = simulation.Capture();
                 if (command == null || command.Actor != Hero)
-                    return new ExpeditionActionResult(ExpeditionResponse.NotAuthorized, state);
+                    return HostRejectedV1(ExpeditionResponse.NotAuthorized,state,SubmissionRouteV1.Session,null,command,HostSubmissionFailureV1.Authority);
                 var grant=SessionCommandGrantV1(command);
-                if(grant==null)return new ExpeditionActionResult(ExpeditionResponse.Unavailable,state);
-                return Execute(state,grant,command,()=>SessionTargetAllowedV1(state,command));
+                if(grant==null)return HostRejectedV1(ExpeditionResponse.Unavailable,state,SubmissionRouteV1.Session,grant,command,HostSubmissionFailureV1.Operation);
+                return ExecuteCapturedV1(state,grant,command,SubmissionRouteV1.Session,()=>SessionTargetAllowedV1(state,command));
             }
         }
 
         public ExpeditionActionResult AdvanceAutomaticDefender()
+            => AdvanceAutomaticDefenderCapturedV1().Legacy;
+
+        private SubmissionAttemptV1 AdvanceAutomaticDefenderCapturedV1()
         {
             lock (gate) {
                 var current=simulation.Capture();
                 if(FerryWraithProfile.Active(current)) {
                     var grant=SeatGrant(ExpeditionSeat.FerryOpponent);
-                    if(grant==null)return new ExpeditionActionResult(ExpeditionResponse.NotAuthorized,current,false);
-                    var planned=ferryController.Plan(grant);var dispatched=ferryController.Dispatch(grant,planned);
+                    if(grant==null)return HostRejectedV1(ExpeditionResponse.NotAuthorized,current,SubmissionRouteV1.FerryAutomatic,grant,null,HostSubmissionFailureV1.Authority,false);
+                    var planned=ferryController.Plan(grant);var captured=ferryController.DispatchCapturedV1(grant,planned);var dispatched=captured.Status;
                     var mapped=dispatched==DefenderDispatchStatus.Committed?ExpeditionResponse.Committed
                         :dispatched==DefenderDispatchStatus.Duplicate?ExpeditionResponse.Duplicate
                         :dispatched==DefenderDispatchStatus.Stale?ExpeditionResponse.StaleRevision
                         :dispatched==DefenderDispatchStatus.Waiting?ExpeditionResponse.Waiting:ExpeditionResponse.Unavailable;
-                    return new ExpeditionActionResult(mapped,simulation.Capture());
+                    var after=simulation.Capture();
+                    return new SubmissionAttemptV1(new ExpeditionActionResult(mapped,after),current,after,
+                        SubmissionRouteV1.FerryAutomatic,captured.Grant,captured.ExecutedCommand,captured.NativeResult,automatic:captured);
                 }
                 var decision = defender.Plan(DefenderGrant);
-                var result = defender.Dispatch(DefenderGrant, decision);
+                var dispatch = defender.DispatchCapturedV1(DefenderGrant,decision);
+                var result=dispatch.Status;
                 var response = result switch {
                     DefenderDispatchStatus.Committed => ExpeditionResponse.Committed,
                     DefenderDispatchStatus.Duplicate => ExpeditionResponse.Duplicate,
@@ -323,7 +335,9 @@ namespace Decennium.Foundation.Laboratory
                     DefenderDispatchStatus.Waiting => ExpeditionResponse.Waiting,
                     _ => ExpeditionResponse.Unavailable
                 };
-                return new ExpeditionActionResult(response, simulation.Capture());
+                var next=simulation.Capture();
+                return new SubmissionAttemptV1(new ExpeditionActionResult(response,next),current,next,
+                    SubmissionRouteV1.LaterAutomatic,dispatch.Grant,dispatch.ExecutedCommand,dispatch.NativeResult,automatic:dispatch);
             }
         }
 
@@ -334,26 +348,32 @@ namespace Decennium.Foundation.Laboratory
 
         /// <summary>Trusted host path for a later source reuse. Player seats do not receive this authority.</summary>
         public ExpeditionActionResult SubmitDefenderIntimidatingPresence(Authority grant, Command command)
+            => SubmitDefenderIntimidatingPresenceCapturedV1(grant,command).Legacy;
+
+        private SubmissionAttemptV1 SubmitDefenderIntimidatingPresenceCapturedV1(Authority grant, Command command)
         {
             lock (gate) {
                 var state = simulation.Capture();
                 if (!LaterDefenderController.HasGrant(grant) || command?.Actor != FrightenedProfile.Actor)
-                    return new ExpeditionActionResult(ExpeditionResponse.NotAuthorized, state, discloseTacticalSlot: false);
+                    return HostRejectedV1(ExpeditionResponse.NotAuthorized,state,SubmissionRouteV1.DefenderPresence,grant,command,HostSubmissionFailureV1.Authority,false);
                 if (!state.ConnectedFrightened || command.Kind != CommandKind.UseIntimidatingPresence)
-                    return new ExpeditionActionResult(ExpeditionResponse.Unavailable, state);
-                return Execute(state, grant, command, () => command.IntimidatingPresence != null);
+                    return HostRejectedV1(ExpeditionResponse.Unavailable,state,SubmissionRouteV1.DefenderPresence,grant,command,HostSubmissionFailureV1.Operation);
+                return ExecuteCapturedV1(state,grant,command,SubmissionRouteV1.DefenderPresence, () => command.IntimidatingPresence != null);
             }
         }
 
         public ExpeditionActionResult SubmitDefenderSanctuary(Authority grant,Command command)
+            => SubmitDefenderSanctuaryCapturedV1(grant,command).Legacy;
+
+        private SubmissionAttemptV1 SubmitDefenderSanctuaryCapturedV1(Authority grant,Command command)
         {
             lock(gate) {
                 var state=simulation.Capture();
                 if(!LaterDefenderController.HasGrant(grant)||command?.Actor!=TestOnlySharedWorldPolicy.LaterDefenderId)
-                    return new ExpeditionActionResult(ExpeditionResponse.NotAuthorized,state,discloseTacticalSlot:false);
+                    return HostRejectedV1(ExpeditionResponse.NotAuthorized,state,SubmissionRouteV1.DefenderSanctuary,grant,command,HostSubmissionFailureV1.Authority,false);
                 if(!state.ConnectedClericCasting||command.Kind!=CommandKind.RespondSanctuary)
-                    return new ExpeditionActionResult(ExpeditionResponse.Unavailable,state);
-                return Execute(state,grant,command,()=>TestOnlySharedWorldPolicy.PendingSanctuary(state)?.Id==command.Target);
+                    return HostRejectedV1(ExpeditionResponse.Unavailable,state,SubmissionRouteV1.DefenderSanctuary,grant,command,HostSubmissionFailureV1.Operation);
+                return ExecuteCapturedV1(state,grant,command,SubmissionRouteV1.DefenderSanctuary,()=>TestOnlySharedWorldPolicy.PendingSanctuary(state)?.Id==command.Target);
             }
         }
 
@@ -406,25 +426,33 @@ namespace Decennium.Foundation.Laboratory
             => Validation.ValidId(command.Id) && command.Target != null
                 && (command.Target == "" || Validation.ValidId(command.Target)) && ExposedPayload(state, command);
 
-        private ExpeditionActionResult Execute(Snapshot state, Authority grant, Command command, Func<bool> targetAllowed,
-            bool discloseTacticalSlot = true)
+        private static SubmissionAttemptV1 HostRejectedV1(ExpeditionResponse response,Snapshot state,
+            SubmissionRouteV1 route,Authority grant,Command command,HostSubmissionFailureV1 failure,
+            bool discloseTacticalSlot=true)
+            =>new SubmissionAttemptV1(new ExpeditionActionResult(response,state,discloseTacticalSlot),state,state,
+                route,grant,command,hostFailure:failure);
+
+        private SubmissionAttemptV1 ExecuteCapturedV1(Snapshot state,Authority grant,Command command,
+            SubmissionRouteV1 route,Func<bool> targetAllowed,bool discloseTacticalSlot=true)
         {
-            ExpeditionActionResult Respond(ExpeditionResponse response)
-                => new ExpeditionActionResult(response, state, discloseTacticalSlot);
+            SubmissionAttemptV1 Reject(ExpeditionResponse response,HostSubmissionFailureV1 failure)
+                =>HostRejectedV1(response,state,route,grant,command,failure,discloseTacticalSlot);
             if (!ValidHostPayloadV1(state, command))
-                return Respond(ExpeditionResponse.Unavailable);
+                return Reject(ExpeditionResponse.Unavailable,HostSubmissionFailureV1.Payload);
             var previous = state.Receipts.FirstOrDefault(r => r.Principal == grant.Principal && r.Id == command.Id);
             if (previous != null) {
-                if (!command.MatchesReceipt(previous)) return Respond(ExpeditionResponse.CommandIdConflict);
+                if (!command.MatchesReceipt(previous)) return Reject(ExpeditionResponse.CommandIdConflict,HostSubmissionFailureV1.ReceiptConflict);
                 // Retried receipts still pass through the engine with the current grant.
             } else {
-                if (command.ExpectedRevision != state.Revision) return Respond(ExpeditionResponse.StaleRevision);
-                if (!targetAllowed()) return Respond(ExpeditionResponse.Unavailable);
+                if (command.ExpectedRevision != state.Revision) return Reject(ExpeditionResponse.StaleRevision,HostSubmissionFailureV1.Revision);
+                if (!targetAllowed()) return Reject(ExpeditionResponse.Unavailable,HostSubmissionFailureV1.Target);
             }
-            var result = simulation.Execute(grant, command);
-            if (result.Outcome == Outcome.Committed)
-                return new ExpeditionActionResult(ExpeditionResponse.Committed, simulation.Capture(), discloseTacticalSlot);
-            return Respond(result.Outcome == Outcome.Duplicate ? ExpeditionResponse.Duplicate : ExpeditionResponse.Unavailable);
+            var result = simulation.Execute(grant,command);
+            var after=result.Outcome==Outcome.Committed?simulation.Capture():state;
+            var response=result.Outcome==Outcome.Committed?ExpeditionResponse.Committed
+                :result.Outcome==Outcome.Duplicate?ExpeditionResponse.Duplicate:ExpeditionResponse.Unavailable;
+            return new SubmissionAttemptV1(new ExpeditionActionResult(response,after,discloseTacticalSlot),state,after,
+                route,grant,command,result);
         }
 
         private static bool FirstEncounterActive(Snapshot state)

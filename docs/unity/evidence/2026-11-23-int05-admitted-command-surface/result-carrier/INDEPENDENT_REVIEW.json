@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "int05-result-carrier-candidate02-independent-static-review",
+  "reviewer": "audit_magic",
+  "reviewedAtUtc": "2026-12-01T15:05:31.461067+00:00",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "scope": {
+    "module": "INT-05",
+    "baseHead": "99236402f3a7eab3f2acef1eb0cfd58ceb68b41f",
+    "nativeBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "changedCSharpFiles": 6,
+    "changedMetaFiles": 2,
+    "work": "Independent static comparison of the new internal SubmissionAttemptV1 carriers and the three existing session/controller files against the exact committed baseline. Checks host predicate order, grants, legacy compatibility responses and snapshot choices, actual admission provenance and at-most-one execution path. Supplement includes static inspection of four new test definitions and registration; both candidate01 test defects are corrected in frozen candidate02.",
+    "excluded": "No runtime/test source edits, builds, test/gameplay execution, public rich projection or final module acceptance. Reviewer wrote only ignored independent review records. Candidate02 worker outcomes remain parent-owned and unclaimed.",
+    "candidate": "candidate02",
+    "runtimeCSharpFiles": 4,
+    "testCSharpFiles": 2
+  },
+  "findings": [],
+  "correctedFindings": [
+    {
+      "id": "CARRIER-TEST-01",
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSubmissionCarrierCases.cs:123",
+      "issue": "Sanctuary CatalogInput arguments used the destination filename as the evidence-relative path and shifted archive path/hash/name into the wrong parameters. This would fail before the intended Sanctuary submission witness.",
+      "evidence": "Static comparison to AdmittedSpecialCatalogCases.CatalogInput(directory,relative,hash,name,member). Candidate01 never executed this branch because compilation failed first.",
+      "correction": "Candidate02 passes the actual evidence-relative archive path, exact member digest, destination stem, and member in their existing signature order.",
+      "status": "SOURCE_CORRECTED_IN_CANDIDATE02_EXECUTION_PENDING"
+    },
+    {
+      "id": "CARRIER-TEST-02",
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSubmissionCarrierCases.cs:150",
+      "issue": "The separate test assembly directly called internal Lab FerryIntent/DefenderIntent constructors.",
+      "evidence": "Candidate01 retained compiler failure CS1729 for both calls; zero tests executed.",
+      "correction": "Candidate02 uses boxed default(FerryIntent)/default(DefenderIntent) for the reflected decision constructor; dispatch does not consult Intent. No friend/visibility or runtime authority change.",
+      "status": "SOURCE_CORRECTED_IN_CANDIDATE02_EXECUTION_PENDING"
+    }
+  ],
+  "reviewedConclusions": [
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs:232",
+      "finding": "Public legacy seat Submit delegates once to the private captured path and returns only Legacy. SeatCommandGrant/control, ExposedCommand, narrow SubmissionGrantAfterHostPrefixV1 and ExecuteCapturedV1 retain exact baseline order and disclosure flags. Null/unknown/revoked calls return the same legacy result before any execution."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs:294",
+      "finding": "Operator submission retains null/wrong-Hero rejection before SessionCommandGrant selection. Presence and Sanctuary paths retain their distinct HasGrant/actor/profile/kind checks and exact existing target predicates. No common reordered universal admission chain was introduced."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs:435",
+      "finding": "Shared execution preserves payload validation, own-principal ID lookup, exact receipt conflict, and fresh revision then target check only without a previous receipt. Exact retries still reach Core with current grant. Exactly the one actual Simulation.Execute result is retained; no assessment/query substitutes for it."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs:451",
+      "finding": "On commit, After and the legacy response use the existing post-execution Capture. On duplicate/rejection, After and legacy response use the original detached current snapshot exactly as before. The native result original receipt revision remains distinct from legacy current revision. Host rejection records Before/After as the same unchanged detached snapshot."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs:312",
+      "finding": "Automatic routing retains the existing Ferry Active decision, current Ferry seat revocation, one Plan, one dispatch, exact status mapping and unconditional post-dispatch Capture. Later route likewise preserves its one native Plan/Dispatch and mapping. No planned but unexecuted primary is relabelled as executed."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs:160",
+      "finding": "Decision null/owner/grant checks and no-primary Waiting precede the same delivery lock. Actual admission calls use canonical DefenderAuthority, ordered primary then applicable fallback. Stale primary only executes a previously committed fallback; rule-denied permitted fallback uses the native second admission. Terminal candidate is primary for primary-based endings and fallback for fallback-based endings."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/FerryWraithController.cs:110",
+      "finding": "Ferry retains HasGrant then decision ownership and its existing supplied validated execution grant. At most one primary/fallback execution occurs. If fallback was assessed but not executed, terminal status/candidate remain the primary as required by the original distinct algorithm."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs:195",
+      "finding": "Both controllers retain the actual native CommandResult at their single Execute call and preserve Committed/Duplicate/Stale/Rejected mappings. Admission-only and Waiting carriers have null executed command/native result, with ordered actual assessments retained where they occurred."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/SubmissionAttemptV1.cs:13",
+      "finding": "Carrier types are internal TEST_ONLY implementation evidence. Admission collections are copied into read-only arrays. Authority, raw native code and detached snapshots do not become public properties on an exported type, persistent records or save schema. Internal Snapshot references remain mutable objects; the carrier is not claimed to be a public deeply immutable DTO."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs:1601",
+      "finding": "Core execution, preflight/current-authority checks, duplicate acceptance, candidate rollback/validation and publication remain untouched. Existing exception behavior is not replaced with a broad catch or a synthetic rejected result."
+    }
+  ],
+  "limits": [
+    "No reviewer compilation or execution. Four test definitions and registration were inspected; actual candidate02 source-frozen results and observed exits are not claimed here.",
+    "This is only the shared actual-outcome carrier increment. No public SubmitCommandV1/automatic submission DTO, rich facts, detail failure isolation or result-explanation completion is claimed.",
+    "CommandResult still lacks exact native failure origin/stage. Retaining its actual instance does not justify reconstructing missing origin with a prior assessment or replay; native origin capture remains upcoming.",
+    "Future rich wrappers must preserve one outer session gate across dispatch and their bounded current projection, or otherwise bind precisely to captured observations. Private captured helpers release their lock on return; legacy wrappers currently read only the already-built Legacy value afterward.",
+    "Future projection must apply current independent observation rights per fact; the internal execution Grant and stored Snapshot are not a public disclosure grant. Rich-projection exceptions must not change a captured committed/duplicate outcome or retry execution.",
+    "Full INT-05 branch, supported-save, five-path, purity, performance and final GPT acceptance obligations remain unchanged."
+  ],
+  "comparison": {
+    "baselineCommit": "99236402f3a7eab3f2acef1eb0cfd58ceb68b41f",
+    "diffPaths": [
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/FerryWraithController.cs"
+    ],
+    "trackedDiffSha256": "db15a199ec0d2466efa8e3cbcb0d03f51ac381925a8198ee1e5a8a58a1306e5f",
+    "meaning": "Exact git diff inspected; source pins bind raw current bytes. New carrier inspected in full separately. No frozen build inventory exists in this review."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SubmissionAttemptV1.cs",
+      "sha256": "0b0eb7751a149fab00a7e603615bd404b33028987d32b29d7feed403920fb549"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SubmissionAttemptV1.cs.meta",
+      "sha256": "c6784ba43fe091ecaa56e7f5ac3c16d72f4eca06a18b3718040cad569bfee69b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "f43706bab34d241110a49d141bacdb93465e7262e78227b2f20f2184d045ae96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs",
+      "sha256": "535b38d02462d5efc586b4de56f0649ef7437fe13568ae57bb64c47910ecf118"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/FerryWraithController.cs",
+      "sha256": "9ec6447f55e7cb2e1d230ae3a6e55649485db4207721a74d44beae21d20c5b3a"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSpecialCatalogCases.cs",
+      "sha256": "2a7e253893ded0970be9cee85cfbfd4d1a31713321d6779ea122600929d79075"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "1e8c469a5299d3026b31e9309c964a0883b00e440a91bf6169a4a0eb35bdd080"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDiscoveryCases.cs",
+      "sha256": "7431ce48101d1730fc4cf7866bdd38411d78fa282f0ade04871195a12eac1094"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyPolicy.cs",
+      "sha256": "c9395f32c069f2d7298dfbe55484dcf1b61d7f5ced395c2eaaba83eeacd7707f"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557"
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SOURCE_API_CONTRACT.md",
+      "sha256": "1e11572d1c751588a234fe140e46e463ba5fd5e812b02be131ddaf706837a0ec"
+    }
+  ],
+  "baselinePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "commit": "99236402f3a7eab3f2acef1eb0cfd58ceb68b41f",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs",
+      "commit": "99236402f3a7eab3f2acef1eb0cfd58ceb68b41f",
+      "sha256": "b5d6a4f57a8d1d3b459c668486829f23c6e557a8a88051f1d37b5829c1d32d64"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/FerryWraithController.cs",
+      "commit": "99236402f3a7eab3f2acef1eb0cfd58ceb68b41f",
+      "sha256": "426d20a068718bfebec576df11386b14fd0e9d7895b6cc0868955fd00e28e927"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate01-sources.json",
+      "sha256": "32249b1f4090dab396e90f36641c0e66b1cfed90e0b3ceea6f6a2614d2b4d048"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate01-sources.zip",
+      "sha256": "b8a860c0d06b98687805e8b5364c0a2398e5d2ce62d672b2618e0cbf332f60e5"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate01-tracked.patch",
+      "sha256": "3a07f74f5c7c3a50d8e10dbce6ab270544e6f65e904456565a3fa8d3684e6f11"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate01/run-20261201T150157966Z-04bddf9b/results.json",
+      "sha256": "e8fbb8863cd636f558550d7bb3b31d1a0019f611b2578207fe7b9975d28ad26b"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate02-sources.json",
+      "sha256": "a2454ad63a351704b856d730da6f6b619170502229479721f32be5614dbaa082"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate02-sources.zip",
+      "sha256": "5758da20762f38baae85285e07e8bd05e739da614d8a82a435e24f29cf5b5e53"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate02-tracked.patch",
+      "sha256": "3a07f74f5c7c3a50d8e10dbce6ab270544e6f65e904456565a3fa8d3684e6f11"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/INDEPENDENT_REVIEW_RUNTIME_ONLY.json",
+      "sha256": "1f11bd2ba16e4fb5ef6aaf4cc6486a3eab9d260ebbead24de0c04316198bf5d0"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/INDEPENDENT_REVIEW_CANDIDATE01.json",
+      "sha256": "5081e7f5023eed063f0d4faa9b6d4bf086c371c1231ff1236c32061ede87c103"
+    }
+  ],
+  "testSourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSubmissionCarrierCases.cs",
+      "sha256": "0b131f3941e5e3893e69bc21b32fa4be1d023ef9618fc3c8884ca424ae84fb69"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSubmissionCarrierCases.cs.meta",
+      "sha256": "c04287fd7826ede7a2a68a9a183c61f8def526fd6c1d7cfd50422667da2c2c88"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "d5731e3e1de0359d633719028877ef26b811e08f76adbd623620577aba324004"
+    }
+  ],
+  "testSourceReview": {
+    "cases": [
+      {
+        "name": "int05_submission_carrier_host_prefix_native_rejection_and_receipt",
+        "classification": "Genuine connected host/native route",
+        "assertions": "Null authority, unsupported kind, malformed payload and stale host rejections; native rejection distinct from host denial; actual commits; original receipt revision1 versus current legacy revision2 on duplicate; ID conflict and seat revocation; unchanged bytes on noncommits."
+      },
+      {
+        "name": "int05_submission_carrier_connected_quality_legacy_restore_parity",
+        "classification": "Genuine existing QualityWalkthrough connected producer",
+        "assertions": "Actual carrier/legacy continuation byte equality for existing original commands; native committed clock suspension; supported restore; generated quality response; later exact old-clock duplicate without repeated settlement."
+      },
+      {
+        "name": "int05_submission_carrier_genuine_automatic_and_explicit_defender",
+        "classification": "Genuine existing casting OA producer plus hash-pinned original Sanctuary save",
+        "assertions": "Actual automatic command/native result object identity and one admission entry; current legacy wrapper and captured path parity after restore; actual explicit Sanctuary carrier/legacy parity and null-grant retry rejection."
+      },
+      {
+        "name": "int05_submission_carrier_controller_primary_fallback_provenance",
+        "classification": "Detached bounded dispatch test double; not gameplay/profile/supported-save/reachability evidence",
+        "assertions": "Policy admission calls record exact order; real Simulation calls are counted at Resolve; actual existing controller dispatch chooses primary/fallback; distinct Later Waiting/fallback terminal versus Ferry Rejected/primary terminal; fallback-only commit, receipt retry without Resolve, rejected execution without committed mutation, empty-plan Waiting and revoked-grant no-admission."
+      }
+    ],
+    "limits": [
+      "Legacy/captured parity runs the shared current implementation through its two wrappers. It is not an independent predecessor-binary regression oracle; source comparison and explicit native revision/receipt/provenance assertions provide separate evidence.",
+      "The test-double Assessed counter records policy AssessAdmission calls; stale/duplicate Core preflight may return before that callback. Admission carrier entries for those paths are checked separately, not falsely equated with policy callback counts.",
+      "Test-double initial actor substitution, null decision views, default intent structs and configurable policy failures are intentionally detached controls and cannot qualify genuine Ferry fallback gameplay.",
+      "Host refusal byte equality and null NativeResult do not alone instrument every potential hidden engine call; the reviewed direct source guards provide the accompanying no-dispatch argument.",
+      "Explicit Presence, every host Target rejection, all24 profiles, every failure branch and five complete gameplay paths are not newly exhausted by these four tests.",
+      "No candidate02 passes, public detailed failure projection, fault injection after commit or exact native failure-origin capture is claimed."
+    ]
+  },
+  "frozenSourceCheck": {
+    "candidate01Count": 614,
+    "candidate02Count": 614,
+    "currentMatchesCandidate02": true,
+    "onlyChangedSourceFromCandidate01": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSubmissionCarrierCases.cs",
+    "beforeSha256": "7ce96a11d14c97ca9ee04a7cd34d6b68f7a4b387e70ac8f147124c1903a2f317",
+    "afterSha256": "0b131f3941e5e3893e69bc21b32fa4be1d023ef9618fc3c8884ca424ae84fb69",
+    "changes": "Two semantic test fixes (CatalogInput order and inaccessible constructors) plus newline normalization in that same test file; runtime bytes unchanged."
+  },
+  "testExecutionEvidence": {
+    "reviewerExecuted": false,
+    "candidate01": {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/candidate01/run-20261201T150157966Z-04bddf9b/results.json",
+      "status": "FAIL",
+      "testsDiscovered": 0,
+      "passed": 0,
+      "failed": 0,
+      "error": "Named C# compilation failed: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\com.decennium.foundation\\Tests\\EditMode\\AdmittedSubmissionCarrierCases.cs(150,72): error CS1729: 'FerryIntent' does not contain a constructor that takes 1 arguments\r\nC:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\com.decennium.foundation\\Tests\\EditMode\\AdmittedSubmissionCarrierCases.cs(150,110): error CS1729: 'DefenderIntent' does not contain a constructor that takes 1 arguments"
+    },
+    "candidate02": "No outcomes inspected or claimed; compilation worker live at request."
+  },
+  "priorReviews": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/INDEPENDENT_REVIEW_RUNTIME_ONLY.json",
+      "sha256": "1f11bd2ba16e4fb5ef6aaf4cc6486a3eab9d260ebbead24de0c04316198bf5d0"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/INDEPENDENT_REVIEW_CANDIDATE01.json",
+      "sha256": "5081e7f5023eed063f0d4faa9b6d4bf086c371c1231ff1236c32061ede87c103"
+    }
+  ]
+}
