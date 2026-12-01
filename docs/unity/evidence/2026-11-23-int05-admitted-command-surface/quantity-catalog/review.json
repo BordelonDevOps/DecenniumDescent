@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-quantity-catalog-candidate05-static-review",
+  "reviewer": "audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "findings": [],
+  "scope": {
+    "baselineHead": "7b43ce6bcd9b2a55cfea087abb24f89044de1596",
+    "acceptedContractBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "candidate": "candidate05",
+    "operationCount": 4,
+    "variantCount": 7,
+    "variants": [
+      "cache.ration-pickup",
+      "inventory.portion-nutrition",
+      "inventory.portion-counted",
+      "inventory.portion-generic-harvest-mass",
+      "intake.food",
+      "intake.water",
+      "intake.interrupt"
+    ],
+    "mode": "Read-only source/API/test-source review. Reviewer executed no compilation, tests, gameplay, save restoration, replay, or legacy query. Only this ignored review file is written.",
+    "acceptance": "Bounded increment review only; no INT-05, all-profile, engine-completion, or Unity acceptance."
+  },
+  "resolvedFindings": [
+    {
+      "id": "QTY-01",
+      "issue": "Matching a public item string alone did not prove an InventoryLot identity.",
+      "resolution": "PublicQuantityLotsV1 now requires an actual direct lot row or verified same-string InventoryLot portable link; differing linked IDs require the exact legacy Purify route."
+    },
+    {
+      "id": "QTY-02",
+      "issue": "An independently public Purify target does not itself authorize quantity or source-unit disclosure.",
+      "resolution": "PublicQuantityAmountWitnessV1 requires the actual public quantity row or owned/custodied linked portable public row before lineage/unit/bounds/examples. Otherwise target remains and Amount is Withheld without units, bounds, values or generated amount-bearing examples."
+    },
+    {
+      "id": "QTY-03",
+      "issue": "Purify witness request previously omitted the actual selected focus.",
+      "resolution": "Witness uses SpellCastingProfile.FocusId, willing false, exact native default fields, plus ExposedCommand/ExposedPayload/KnownTarget."
+    },
+    {
+      "id": "QTY-04",
+      "issue": "Requested inventory actor was incorrectly reused as the only Purify discovery caster.",
+      "resolution": "Witness uses the same principal-controlled Companion; requested actor still independently supplies its own inventory operation and target rights. No new actor or consent grant."
+    },
+    {
+      "id": "QTY-05",
+      "issue": "Exact future duration or half-example rational can exceed native Int64 representation.",
+      "resolution": "BigInteger reduction preserves A and exact representable A/2; absent half is explicitly HalfExampleUnrepresentable. OrdinaryInventory.Duration OverflowException retains the generated request and exact target-qualified source rate rather than rounding or suppressing the candidate."
+    },
+    {
+      "id": "QTY-06",
+      "issue": "Generic mass host route was mislabeled NativeUnavailable.",
+      "resolution": "Appended HostRouteNotEstablished enum preserves prior enum values and labels only this unestablished host route. Its target/example sets remain empty; no native mass capability is denied or invented."
+    }
+  ],
+  "reviewedConclusions": [
+    {
+      "topic": "Legacy Purify Supported equivalence",
+      "detail": "SharedSpellCasting.PurifyLotTargetsV1 is the unchanged owner-plus-food/water native target enumeration used by legacy DiscoverCastingCommands. PublicPurifyLotCandidatesV1 reproduces selected casting, controlled Companion, known Purify, PendingSanctuary diversion and HasPendingRecoveryOffer diversion. SharedWorldRangedCombat.DiscoverCommands otherwise includes casting before later tactical early returns. The synthetic witness matches native FocusId/default payload and passes the existing session exposure/shape/known-target filters. Legacy SupportsCommand admits selected CastKnownSpell; QuerySharedWorldCommand routes it to QuerySpellCast, whose both outcomes are Supported=true. Reachable earlier rest/pending/context failures also retain Supported=true; Simulation query policy exceptions retain supported rejection. Thus no query, resolver, recapture, RNG or candidate mutation is needed to prove the identity-producing Supported filter on this valid selected route. Work-control and Bishop host paths retain Supported, not Admissible, filtering."
+    },
+    {
+      "topic": "Permission and quantity",
+      "detail": "OwnPhysicalActorV1 and actual Player Party control precede domains. Each source retains its own public target, amount selector, exact unit and AvailableAmount upper bound. Public quantity witness precedes lineage/unit disclosure. Source lineage uses the existing finite approved table, not nutrition or unit-name inference. Cache stock uses its distinct reachable/open/own predicate; closed stock has no target/example. No merge of maxima or unrelated units."
+    },
+    {
+      "topic": "Finite recipes and current support",
+      "detail": "Noncounted positive examples are source A and reduced representable A/2. Counted examples require actual selected counted portable profile, unit and physical dimensions, and floor(A)>0. No new quantum is invented. Commands sort/coalesce through Core canonical comparison before principal-scoped hc1 allocation. Native amount/availability and terminal capacity still control admission. Generic mass emits no positive host example."
+    },
+    {
+      "topic": "Costs and timing",
+      "detail": "Portion/intake start/interrupt describe zero immediate elapsed time. Food/water labor rates are exact 900 seconds per pound / 60 seconds per pint and target-qualified; representable example totals use native Duration. Stock reservation is parameter-referenced. Later elapsed consumption and interruption release/cancellation are conditional obligations, never current payments or provisioning credit. Cache ordinary one-second and tactical interaction/second-action descriptions preserve separate native triggers."
+    },
+    {
+      "topic": "Purity and immutability",
+      "detail": "Catalog composition remains inside the owning current read and condition scope; assessment occurs after the callback, under session gate. Added helpers perform immutable selection and exact arithmetic only. Legacy discovery now shares only its pure target selector. No added Restore, AdvanceTo, Resolve, validation, Reserve, clock advance, history fold or RNG call. DTO lists copy inputs; selector/rate values are immutable existing scalar objects. Withheld quantity rejects units/dimensions/bounds/examples. This reuses the pinned earlier helper audits rather than claiming a new entire transitive census."
+    },
+    {
+      "topic": "Exact diagnostics",
+      "detail": "Eight literal origins / fourteen operation pairs: Club158 for PortionInventory/StartIntake uses own public selected tactical context; SharedWorldCombat407 for those two additionally requires actual roster nonmembership. Inventory155 for Portion/Intake/Handle, Inventory165 for Intake, Filling124 for Portion/Intake and Filling131 for Intake retain protected RequestUnavailable because whole location/custody causes lack independent public geometry. Actual GPT supplement permits only SpellCastingProfile35/StartIntake and37/PortionInventory+HandleInventory. It excludes origin41 and StartWaterFill. Existing protected carrier withholds stage/eligibility/feasibility; no token-wide mapping or candidate filtering."
+    },
+    {
+      "topic": "Test-source coverage",
+      "detail": "Five added named cases cover current target/unit/denial/read invariance, genuine meal portion-intake-interrupt-restart, cache acquire-portion-consume, exact rational overflow, and carried-vessel water interrupt-complete. Helpers exercise strict restore pairs and retry; source conservation, time, RNG and continuation assertions are present. Pinned water input is strict-restored by test code. Existing catalog-count test and case registration include the increment. Source inspection is not an execution result."
+    }
+  ],
+  "limits": [
+    "Candidate05 compilation/execution was owned by parent and live during review. No candidate05 pass is asserted by this artifact.",
+    "Parent separately reported candidate03 main/package pass with two focused failures, then candidate04 genuine cache test pass. Those reports are context only and not re-executed or substituted for candidate05 evidence.",
+    "All selected factory/profile combinations and native branch combinations are not newly executed. Positive counted portion, tactical cache handling, full unit/identity privacy matrices and all remaining INT-05 qualification obligations remain open.",
+    "No new positive public test specifically proves every detached hidden-linked witness, same-principal Hero-through-Companion or exact-origin wrong-kind/null-grant case; these fixes are statically reviewed here.",
+    "The generic harvest-mass selected-host route remains unestablished. Existing native limits remain authoritative; empty illustrative targets do not erase the broader native capability.",
+    "Initial eligibility and prospective source costs do not guarantee terminal execution, reservation capacity, future clock representability or settlement. No commit-feasibility entitlement was added.",
+    "DescribeCommandsV1 still returns truthful ProjectionUnavailable for selected registries whose other composers remain incomplete. This increment is not final catalog/module completion."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "888dd8b7fd2ea759704be3d3676b0a78b50d037037fae880e6a8acdca0cf0a08"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "6dbae5e1308ff386126942c169d692de71a6e81c6d9ab115703ebcbf5419e396"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "9b359bce45fa40fce4a93e5f2bf0eb62619b0926af4ec9d3c0107c2dac68d0c4"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "a88f9d867f02f4aa8292fb978aecb63dbc1001197992ecea95f9ae0c9ec546b6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellCasting.cs",
+      "sha256": "e15fde2bc5c2f6d3143e2932c98a34bdfcbd63aa4e32cb7800d362f1b869ebb1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs",
+      "sha256": "8284e565e0c78a63df21260a3ffc8022b75df21d8b50c2f72c29bbefccd287d7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs.meta",
+      "sha256": "2595dae412a75aa004f26ee048a2769eab1977eec47f8ad7927b2921c185359b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "113d9046e77ed796601e97a5821e4c03dd61d23b3ec3f57f6fe9d9b099462187"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "c2472455f6af30e009a6996c416165735e079f7a931503b4466a2aaa9a3b826c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs",
+      "sha256": "680dfd4bf3674323e6cc65eb83556fcef06749314f3619d6903d6fe98a4d081c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs.meta",
+      "sha256": "0c4cfc1c59ef320f9ee27b845094b4c3644d222ca61ac29f131169e0af51b7a8"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkControlHost.cs",
+      "sha256": "ad12a333d1a36d4ffbab8ab054edde1342fd5cef20151f0b853410f40df40f21"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs",
+      "sha256": "93b981657af1b932a0f456cbffff368e3a84eb73f1312ff3d86d88b7867b8b14"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "sha256": "5a92d898f4be57da6c7bc9f7453e36f7dfbc13442cea6f50143d43fab00207cb"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "sha256": "4576b87450ff03ab8ee3b5e4677f1f73b99632eaa48d6fd03382645da4d929a7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "sha256": "47127bcd7ee41d7ce9d8ecc3d38c3efda1c704bc29e16799dacb4dab3fb4d484"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",
+      "sha256": "4c49e9ab0ac46f64376fb35b6d82064ac1d214499d82ef2450f9a51339e4bc6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "sha256": "02e09f8e09cd9c2b097670cd303011f568df258a59896c6e009431aeb37d5123"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs",
+      "sha256": "dd35fe3f4909e5ea4040961a20a12fcc1c289a53aa72075358aa4b9a91fd4043"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "0732327dec5f944bea6741375cde0ac351ba59b8c56578c46b59127e271a55ac"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/WaterFilling.cs",
+      "sha256": "68a88126835452361f5873ceda84b6a5dd6ce389599091e302d90abb65c2b255"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/RuleTime.cs",
+      "sha256": "0a78dc0dfca9412cc97af5f17709f9c9ccc4dca378c36e9644a3f6a0b66dad46"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/RuleQuantity.cs",
+      "sha256": "53638b2d6187197a5fabfb61bce9c84cff3b7882aafcd1151373aca929b80c6b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs",
+      "sha256": "b8cef6dd743524ed3c17f06c642b036452c8028497bb5752d9ae8475eb4740fc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "165003dc8417db417a7e2efaa6f37dc1331a80dcbc67ff60a38066d3df30f04d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_EXAMPLE_RECIPES.json",
+      "sha256": "a18bae883d3935194af164c6eab1e4af49b6dd5f668d4df99d4e14ecc2382020"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PARAMETER_CONTRACT_CORRECTIONS_05.md",
+      "sha256": "99cd9d044dbd6857cefb5cdb1591f9b5e432dac3844fe8e803f39c683f9c6d3e"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_BINDINGS.json",
+      "sha256": "29f3ad15fa6f5778c4d1e7444dfd248030f7079f63e095bc9621dc87621fb9ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json",
+      "sha256": "47b524c098f7ce38b25f6b8d3db0d96b84369181491cf25fdc2ff6842232400b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_CORRECTIONS.json",
+      "sha256": "e46bc67f705c3efb06fd68fd79129a706d3d2ac4d4aef99c569dc00604eedf46"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/quantity-catalog/candidate05-sources.json",
+      "sha256": "6fff7419cc37351817965f76ddf83b519e5942420cbb7f1ad4d8d75f8f617392"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/quantity-catalog/GPT_EXACT_ORIGIN_RAW.txt",
+      "sha256": "9b13319865b914dbfb35f2cc5d8dc6336c6bf622a24f0b8625d2048ec770cdf8"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/quantity-catalog/EXACT_ORIGIN_SUPPLEMENT.json",
+      "sha256": "b4c0ef733498c8507b06487b57d56de488468803327bd7b2fdb020effa1b53e8"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/physical-catalog/review.json",
+      "sha256": "d61c1bc3252502bd73a4453cd58b87d8e2a2d403d58d29f61bf2d12fdec7593c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PROCEDURE_INVENTORY_READ_AUDIT.json",
+      "sha256": "800e73b64fc60ced227e0229ebf00f709e1f13c0cb7660b0f86d04fcefa6dded"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CURRENT_FACT_HELPER_AUDIT.json",
+      "sha256": "033c0ec14e25ae4b99b7109d1b7ef4c1fe628842faacfc1e994c0d35324b2216"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/quantity-catalog/inputs/purified-water-intake-started.ddsave",
+      "sha256": "2cf5e0cb7a9e966b9e0b1dc16b6f3466b4485c8e0503b4a852519eddf86a90ec"
+    }
+  ],
+  "frozenSourceBinding": {
+    "inventory": "engine/artifacts/admitted-command-surface/quantity-catalog/candidate05-sources.json",
+    "frozenCSharpFileCount": 592,
+    "reviewedCSharpFileCount": 9,
+    "allReviewedCSharpMatchFrozenInventory": true,
+    "metaFilesPinnedSeparately": 2
+  }
+}

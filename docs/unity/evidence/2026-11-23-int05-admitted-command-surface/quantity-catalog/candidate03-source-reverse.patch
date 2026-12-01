@@ -1,0 +1,69 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs
+@@ -14,18 +14,6 @@
+             if(origin==null)return false;
+             bool portion=c.Kind==CommandKind.PortionInventory,intake=c.Kind==CommandKind.StartIntake;
+             bool Bound(int line,string token)=>origin.SourceLine==line&&origin.NativeCode==token;
+-            bool own=OwnPhysicalActorV1(s,observation,c.Actor);
+-            // Vocabulary49/455: the public selected tactical slice rejects these ordinary operations.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+-                &&Bound(158,"ClubCommandNotImplemented")&&(portion||intake)) {
+-                if(own&&s.InventoryCombat&&s.Encounter!=null)code=ExpeditionConstraintCodeV1.OperationNotSelected;
+-                return true;
+-            }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+-                &&Bound(407,"ActorOutsideEncounter")&&(portion||intake)) {
+-                if(own&&s.InventoryCombat&&s.Encounter!=null&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+-                return true;
+-            }
+             // Actual GPT exact supplement retained in quantity-catalog/GPT_EXACT_ORIGIN_RAW.txt.
+             // Three operation/origin pairs only; source41 and StartWaterFill remain excluded.
+             if(origin.SourcePath=="engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs") {
+@@ -194,7 +182,7 @@
+                     if(unique.Count==0||CommandCanonicalOrderV1.Compare(unique[unique.Count-1],c)!=0)unique.Add(c);
+                 var commands=unique.Select((c,i)=>CatalogReidentifyV1(c,ids.Allocate(s.Revision,kind,ordinal,i))).ToArray();
+                 result.Add(new CommandDescriptionDraftV1 {Kind=kind,Variant=variant,Ordinal=ordinal,
+-                    Support=supported?ExpeditionOperationSupportV1.Selected:ExpeditionOperationSupportV1.HostRouteNotEstablished,
++                    Support=supported?ExpeditionOperationSupportV1.Selected:ExpeditionOperationSupportV1.NativeUnavailable,
+                     Parameters=parameters.ToArray(),Costs=supported?costs.ToArray():Array.Empty<ExpeditionCostDescriptionV1>(),Obligations=obligations,
+                     Examples=commands,ExampleCosts=commands.Select(c=>costs.Where(x=>x.PerQuantityUnitId==null).Concat(intakeRate==0
+                         ?Array.Empty<ExpeditionCostDescriptionV1>():new[]{IntakeDuration(c,intakeRate)})
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
+@@ -8,7 +8,7 @@
+     public enum ExpeditionParameterDisclosureV1 { Described, Withheld }
+     public enum ExpeditionParameterRequirementV1 { Required, Optional, NativeConditional }
+     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
+-    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished }
++    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable }
+     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
+     public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime }
+     public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs
+@@ -41,15 +41,11 @@
+                         "Generated quantity escaped its own target domain.");
+                 }
+                 var unavailable=PhysicalDescription(session,actor,"inventory.portion-generic-harvest-mass");
+-                Require(unavailable.Support==ExpeditionOperationSupportV1.HostRouteNotEstablished&&unavailable.Examples.Count==0,
++                Require(unavailable.Support==ExpeditionOperationSupportV1.NativeUnavailable&&unavailable.Examples.Count==0,
+                     "Unestablished generic-harvest host route invented a target.");
+                 var water=PhysicalDescription(session,actor,"intake.water");
+                 Require(water.Examples.Any(e=>e.Command.Target==SpellCastingProfile.ContaminatedWaterId&&!e.Assessment.Admissible),
+                     "Unsafe/unready actual water was pruned instead of assessed.");
+-                var protectedWater=water.Examples.First(e=>e.Command.Target==SpellCastingProfile.ContaminatedWaterId).Assessment;
+-                Require(protectedWater.Diagnostic.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&protectedWater.Diagnostic.Stage==null
+-                    &&protectedWater.InitialEligibility==null&&protectedWater.CommitFeasibility==null,
+-                    "Protected contamination guard disclosed native origin/progress.");
+                 Require(before.SequenceEqual(Bytes(sim)),"Quantity descriptions or discovery mutated the source.");
+                 var stale=session.DescribeCommandsV1(ExpeditionSeat.Player,actor,state.Revision+1);
+                 var denied=session.DescribeCommandsV1(ExpeditionSeat.FirstOpponent,actor,state.Revision);
+@@ -99,7 +95,7 @@
+                     var state=sim.Capture();CommitVialRoute(session,new Command("quantity.cache."+(++number),hero,state.Revision,kind,target,x,inventory:inventory));
+                 }
+                 ClericCommit(session,hero,CommandKind.BeginWorldStep,"walk",x:1);ClericCommit(session,hero,CommandKind.AdvanceClock,x:2,y:1);
+-                ClericCommit(session,hero,CommandKind.BeginWorldStep,"walk",y:1);ClericCommit(session,hero,CommandKind.AdvanceClock,x:2,y:1);
++                ClericCommit(session,hero,CommandKind.BeginWorldStep,"walk",x:1);ClericCommit(session,hero,CommandKind.AdvanceClock,x:2,y:1);
+                 Require(PhysicalDescription(session,hero,"cache.ration-pickup").Examples.Count==0,"Closed cache disclosed its stock.");
+                 Commit(CommandKind.HandlePortableEquipment,SupplyCacheFixture.ToolsId,new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve));
+                 ClericCommit(session,hero,CommandKind.AdvanceClock,x:1,y:1);

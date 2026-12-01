@@ -15,7 +15,7 @@ namespace Decennium.Foundation.Tests
             int count=15+(seat==ExpeditionSeat.FerryOpponent&&s.FerryWraith!=null?4:0)
                 +(seat==ExpeditionSeat.RecoveryOpponent&&s.PostRecoveryEncounter!=null?1+(s.ConnectedClericCasting?3:0):0)
                 +(seat==ExpeditionSeat.Player?(s.ConnectedClericCasting?3:0)+(s.FerryWraith!=null?3:0)
-                    +19+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
+                    +26+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
             Require(read.Operations.Count==count&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==count,
                 "Combat catalog lost registered variants: "+seat+"/"+read.Disposition);
             Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable),

@@ -1,0 +1,208 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -20,7 +20,6 @@
+         private static bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
+             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
+         {
+-            if(TryProjectQuantityCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectPhysicalCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             // Accepted exact origin: PUBLIC_DENIAL_VOCABULARY_PROPOSAL /nativeMappings/234.
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs
+@@ -7,45 +7,6 @@
+ {
+     public sealed partial class ConnectedExpeditionSession
+     {
+-        private static bool TryProjectQuantityCatalogConstraintV1(Snapshot s,Authority observation,Command c,
+-            NativeCommandConstraintV1 origin,out ExpeditionConstraintCodeV1 code)
+-        {
+-            code=ExpeditionConstraintCodeV1.RequestUnavailable;
+-            if(origin==null)return false;
+-            bool portion=c.Kind==CommandKind.PortionInventory,intake=c.Kind==CommandKind.StartIntake;
+-            bool Bound(int line,string token)=>origin.SourceLine==line&&origin.NativeCode==token;
+-            bool own=OwnPhysicalActorV1(s,observation,c.Actor);
+-            // Vocabulary49/455: the public selected tactical slice rejects these ordinary operations.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+-                &&Bound(158,"ClubCommandNotImplemented")&&(portion||intake)) {
+-                if(own&&s.InventoryCombat&&s.Encounter!=null)code=ExpeditionConstraintCodeV1.OperationNotSelected;
+-                return true;
+-            }
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs"
+-                &&Bound(407,"ActorOutsideEncounter")&&(portion||intake)) {
+-                if(own&&s.InventoryCombat&&s.Encounter!=null&&!s.Encounter.Order.Contains(c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
+-                return true;
+-            }
+-            // Actual GPT exact supplement retained in quantity-catalog/GPT_EXACT_ORIGIN_RAW.txt.
+-            // Three operation/origin pairs only; source41 and StartWaterFill remain excluded.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs") {
+-                if(Bound(35,"UnsafeConsumableIntakeUnsupported")&&intake)return true;
+-                if(Bound(37,"ContaminationPropagationUnsupported")&&(portion||c.Kind==CommandKind.HandleInventory))return true;
+-            }
+-            // Existing physical origins: public item placement/access is not public
+-            // location, parent geometry or vessel custody. Keep the complete reason protected.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs") {
+-                if(Bound(155,"InventoryOutOfReach")&&(portion||intake||c.Kind==CommandKind.HandleInventory))return true;
+-                if(Bound(165,"IntakeRequiresReadyCustody")&&intake)return true;
+-            }
+-            // Vocabulary205/217, exact water wrapper origins, not all same-token guards.
+-            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyFillingPolicy.cs") {
+-                if(Bound(124,"InventoryOutOfReach")&&(portion||intake))return true;
+-                if(Bound(131,"IntakeRequiresReadyCustody")&&intake)return true;
+-            }
+-            return false;
+-        }
+-
+         private static readonly CommandKind[] QuantityCatalogKindsV1={CommandKind.HandleInventory,
+             CommandKind.PortionInventory,CommandKind.StartIntake,CommandKind.InterruptIntake};
+ 
+@@ -58,8 +19,8 @@
+                 .Select(i=>i.LotId),StringComparer.Ordinal);
+             // A different linked ID is not public merely because its enclosing item is public.
+             // Only the actual existing Purify candidate route independently discloses that ID.
+-            foreach(string id in policy.PublicPurifyLotCandidatesV1(s,grant,Companion)) {
+-                var c=new Command("hc1.temporary",Companion,s.Revision,CommandKind.CastKnownSpell,id,
++            foreach(string id in policy.PublicPurifyLotCandidatesV1(s,grant,actor)) {
++                var c=new Command("hc1.temporary",actor,s.Revision,CommandKind.CastKnownSpell,id,
+                     spellCast:new SpellCastRequest("purify-food-and-drink",SpellCastingProfile.FocusId,false));
+                 if(ExposedCommand(s,seat,c.Kind)&&ExposedPayload(s,c)&&KnownTarget(s,seat,c))visible.Add(id);
+             }
+@@ -108,18 +69,6 @@
+                     &&PortableStorageProfileValidation.Find(s,item.ProfileId) is PortableStorageProfileRecord p
+                     &&p.QuantityUnitId==lot.UnitId&&p.MassPerUnitLb.HasValue&&p.PackedVolumePerUnitCubicFeet.HasValue;
+             }
+-            ExpeditionCostDescriptionV1 IntakeDuration(Command c,long rate) {
+-                try {return new ExpeditionCostDescriptionV1("intake.future-labor",ExpeditionCostKindV1.ReservedWorkDuration,
+-                    ExpeditionCostTriggerV1.NativeIntakeReservation,ExpeditionValueV1.OfTime(OrdinaryInventory.Duration(c.Inventory.Amount,rate)));}
+-                catch(OverflowException) {
+-                    // The exact public rate survives even when the total cannot fit RuleTime.
+-                    // This promises neither eventual admission nor representable future settlement.
+-                    return new ExpeditionCostDescriptionV1("intake.future-labor",ExpeditionCostKindV1.ReservedWorkDuration,
+-                        ExpeditionCostTriggerV1.NativeIntakeReservation,ExpeditionValueV1.OfTime(new RuleTime(rate)),
+-                        s.Work.Lots.Single(l=>l.Id==c.Target).UnitId,"Command.Target",ExpeditionValueV1.OfParameterIdentityV1(c.Target),
+-                        new[]{"Command.Inventory.Amount"});
+-                }
+-            }
+             void Add(CommandKind kind,string variant,int ordinal,string[] targets,bool counted=false,
+                 long intakeRate=0,bool supported=true)
+             {
+@@ -152,8 +101,7 @@
+                             examples:amounts.Select(q=>ExpeditionValueV1.OfQuantity(q,lot.UnitId)),
+                             lower:ExpeditionValueV1.OfQuantity(default,lot.UnitId),upper:ExpeditionValueV1.OfQuantity(available,lot.UnitId),
+                             lowerInclusive:false,unit:lot.UnitId,whenParameterPath:"Command.Target",whenValue:selector,
+-                            constraints:counted?new[]{"PositiveAvailable","WholeCount"}:available!=default&&amounts.Length==1
+-                                ?new[]{"PositiveAvailable","ExactInt64Rational","HalfExampleUnrepresentable"}:new[]{"PositiveAvailable","ExactInt64Rational"}));
++                            constraints:counted?new[]{"PositiveAvailable","WholeCount"}:new[]{"PositiveAvailable","ExactInt64Rational"}));
+                         recipes.AddRange(amounts.Select(q=>Make(kind,target,q)));
+                         if(intakeRate>0)costs.Add(new ExpeditionCostDescriptionV1("intake.future-labor",ExpeditionCostKindV1.ReservedWorkDuration,
+                             ExpeditionCostTriggerV1.NativeIntakeReservation,ExpeditionValueV1.OfTime(new RuleTime(intakeRate)),lot.UnitId,
+@@ -194,10 +142,11 @@
+                     if(unique.Count==0||CommandCanonicalOrderV1.Compare(unique[unique.Count-1],c)!=0)unique.Add(c);
+                 var commands=unique.Select((c,i)=>CatalogReidentifyV1(c,ids.Allocate(s.Revision,kind,ordinal,i))).ToArray();
+                 result.Add(new CommandDescriptionDraftV1 {Kind=kind,Variant=variant,Ordinal=ordinal,
+-                    Support=supported?ExpeditionOperationSupportV1.Selected:ExpeditionOperationSupportV1.HostRouteNotEstablished,
++                    Support=supported?ExpeditionOperationSupportV1.Selected:ExpeditionOperationSupportV1.NativeUnavailable,
+                     Parameters=parameters.ToArray(),Costs=supported?costs.ToArray():Array.Empty<ExpeditionCostDescriptionV1>(),Obligations=obligations,
+                     Examples=commands,ExampleCosts=commands.Select(c=>costs.Where(x=>x.PerQuantityUnitId==null).Concat(intakeRate==0
+-                        ?Array.Empty<ExpeditionCostDescriptionV1>():new[]{IntakeDuration(c,intakeRate)})
++                        ?Array.Empty<ExpeditionCostDescriptionV1>():new[]{new ExpeditionCostDescriptionV1("intake.future-labor",ExpeditionCostKindV1.ReservedWorkDuration,
++                            ExpeditionCostTriggerV1.NativeIntakeReservation,ExpeditionValueV1.OfTime(OrdinaryInventory.Duration(c.Inventory.Amount,intakeRate)))})
+                         .ToArray()).ToArray(),
+                     Absent=FerryEmptyCatalogPayloadsV1.Where(p=>interrupt||p!="Command.Inventory").Append("Command.GetConsecrateRequest()").ToArray(),
+                     Present=interrupt?Array.Empty<string>():new[]{"Command.Inventory"}});
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
+@@ -8,7 +8,7 @@
+     public enum ExpeditionParameterDisclosureV1 { Described, Withheld }
+     public enum ExpeditionParameterRequirementV1 { Required, Optional, NativeConditional }
+     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
+-    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished }
++    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable }
+     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
+     public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime }
+     public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs
+@@ -41,15 +41,11 @@
+                         "Generated quantity escaped its own target domain.");
+                 }
+                 var unavailable=PhysicalDescription(session,actor,"inventory.portion-generic-harvest-mass");
+-                Require(unavailable.Support==ExpeditionOperationSupportV1.HostRouteNotEstablished&&unavailable.Examples.Count==0,
++                Require(unavailable.Support==ExpeditionOperationSupportV1.NativeUnavailable&&unavailable.Examples.Count==0,
+                     "Unestablished generic-harvest host route invented a target.");
+                 var water=PhysicalDescription(session,actor,"intake.water");
+                 Require(water.Examples.Any(e=>e.Command.Target==SpellCastingProfile.ContaminatedWaterId&&!e.Assessment.Admissible),
+                     "Unsafe/unready actual water was pruned instead of assessed.");
+-                var protectedWater=water.Examples.First(e=>e.Command.Target==SpellCastingProfile.ContaminatedWaterId).Assessment;
+-                Require(protectedWater.Diagnostic.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&protectedWater.Diagnostic.Stage==null
+-                    &&protectedWater.InitialEligibility==null&&protectedWater.CommitFeasibility==null,
+-                    "Protected contamination guard disclosed native origin/progress.");
+                 Require(before.SequenceEqual(Bytes(sim)),"Quantity descriptions or discovery mutated the source.");
+                 var stale=session.DescribeCommandsV1(ExpeditionSeat.Player,actor,state.Revision+1);
+                 var denied=session.DescribeCommandsV1(ExpeditionSeat.FirstOpponent,actor,state.Revision);
+@@ -92,65 +88,6 @@
+                     &&complete.Intakes.Any(x=>x.LotId==child&&x.Status==IntakeStatus.Complete),"Continued intake did not settle exact remaining food.");
+                 session.Save(Path.Combine(directory,"food-complete.ddsave"));
+             });
+-            cases.Add("int05_quantity_catalog_cache_acquire_manage_consume_restore",()=>{
+-                var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;
+-                var sim=CastingSimulation(session);int number=0;
+-                void Commit(CommandKind kind,string target="",InventoryRequest inventory=null,int x=0) {
+-                    var state=sim.Capture();CommitVialRoute(session,new Command("quantity.cache."+(++number),hero,state.Revision,kind,target,x,inventory:inventory));
+-                }
+-                ClericCommit(session,hero,CommandKind.BeginWorldStep,"walk",x:1);ClericCommit(session,hero,CommandKind.AdvanceClock,x:2,y:1);
+-                ClericCommit(session,hero,CommandKind.BeginWorldStep,"walk",y:1);ClericCommit(session,hero,CommandKind.AdvanceClock,x:2,y:1);
+-                Require(PhysicalDescription(session,hero,"cache.ration-pickup").Examples.Count==0,"Closed cache disclosed its stock.");
+-                Commit(CommandKind.HandlePortableEquipment,SupplyCacheFixture.ToolsId,new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve));
+-                ClericCommit(session,hero,CommandKind.AdvanceClock,x:1,y:1);
+-                for(int attempt=0;attempt<6&&session.View(ExpeditionSeat.Player).Cache.Locked;attempt++) {
+-                    Commit(CommandKind.Interact,SupplyCacheFixture.CacheId,x:(int)SupplyCacheInteraction.PickWithTools);
+-                    ClericCommit(session,hero,CommandKind.AdvanceClock,x:6,y:1);
+-                }
+-                Require(!session.View(ExpeditionSeat.Player).Cache.Locked,"Actual tool attempts did not unlock cache.");
+-                Commit(CommandKind.Interact,SupplyCacheFixture.CacheId,x:(int)SupplyCacheInteraction.Open);
+-                var before=sim.Capture();var pickup=PhysicalDescription(session,hero,"cache.ration-pickup").Examples.Single(e=>e.Command.Inventory.Amount==new RuleQuantity(1));
+-                string save=Path.Combine(directory,"cache-before-pickup.ddsave");session.Save(save);var restored=ConnectedExpeditionSession.Start();restored.Restore(save);
+-                ExecuteCatalogPair(session,restored,ExpeditionSeat.Player,pickup);var acquired=sim.Capture();
+-                string child=acquired.InventoryLots.Single(x=>x.ParentId==TestOnlyInventoryPolicy.FoodId).LotId;
+-                Require(acquired.RuleClock==before.RuleClock.AddSeconds(1)&&acquired.RandomState==before.RandomState
+-                    &&acquired.Work.Lots.Single(x=>x.Id==child).Amount==new RuleQuantity(1)
+-                    &&session.View(ExpeditionSeat.Player).Cache.AvailablePounds==new RuleQuantity(1),"Generated pickup lost paid time or root/child conservation.");
+-                var portion=PhysicalDescription(session,hero,"inventory.portion-nutrition").Examples.Single(e=>e.Command.Target==child&&e.Command.Inventory.Amount==new RuleQuantity(1,2));
+-                QuantityExecute(session,()=>ConnectedExpeditionSession.Start(),directory,portion);
+-                var split=sim.Capture();string serving=split.InventoryLots.Single(x=>x.ParentId==child).LotId;
+-                var intake=PhysicalDescription(session,hero,"intake.food").Examples.Single(e=>e.Command.Target==serving&&e.Command.Inventory.Amount==new RuleQuantity(1,2));
+-                QuantityExecute(session,()=>ConnectedExpeditionSession.Start(),directory,intake);
+-                ClericCommit(session,hero,CommandKind.AdvanceClock,x:450,y:1);var end=sim.Capture();
+-                Require(end.Work.Lots.Single(x=>x.Id==serving).Amount==default&&end.Work.Lots.Single(x=>x.Id==child).Amount==new RuleQuantity(1,2)
+-                    &&session.View(ExpeditionSeat.Player).Cache.AvailablePounds==new RuleQuantity(1),"Connected acquire/portion/intake did not conserve the unconsumed cache and carried stock.");
+-                session.Save(Path.Combine(directory,"cache-managed-complete.ddsave"));
+-            });
+-            cases.Add("int05_quantity_catalog_exact_rational_duration_boundary",()=>{
+-                var session=NewCastingExpedition();session.Restore(CatalogInput(directory,
+-                    "2026-11-23-int05-admitted-command-surface/quantity-catalog/inputs/purified-water-intake-started.ddsave",
+-                    "2cf5e0cb7a9e966b9e0b1dc16b6f3466b4485c8e0503b4a852519eddf86a90ec","rational-input"));
+-                const string actor=ConnectedExpeditionSession.Companion;var sim=CastingSimulation(session);
+-                var job=sim.Capture().Intakes.Single(x=>x.Status==IntakeStatus.Working);
+-                QuantityExecute(session,NewCastingExpedition,directory,PhysicalDescription(session,actor,"intake.interrupt").Examples.Single(e=>e.Command.Target==job.Id));
+-                var before=sim.Capture();var amount=new RuleQuantity(long.MaxValue-1,long.MaxValue);
+-                var portion=new Command("quantity.exact.rational",actor,before.Revision,CommandKind.PortionInventory,
+-                    SpellCastingProfile.ContaminatedWaterId,inventory:new InventoryRequest(amount));
+-                CommitVialRoute(session,portion);var split=sim.Capture();string child=split.InventoryLots.Single(x=>x.ParentId==portion.Target).LotId;
+-                var bytes=Bytes(sim);var d=PhysicalDescription(session,actor,"intake.water");
+-                var e=d.Examples.Single(x=>x.Command.Target==child&&x.Command.Inventory.Amount==amount);
+-                var duration=e.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedWorkDuration);
+-                Require(duration.PerQuantityUnitId=="prototype.potable-water.pint"&&duration.Amount.Time==new RuleTime(60)
+-                    &&duration.WhenValue.Identity==child&&duration.ParameterReferences.SequenceEqual(new[]{"Command.Inventory.Amount"}),
+-                    "Unrepresentable future duration lost its exact source rate or erased the candidate.");
+-                var domain=d.Parameters.Single(p=>p.ParameterPath=="Command.Inventory.Amount"&&p.WhenValue?.Identity==child);
+-                Require(domain.UpperBound.Quantity==amount&&bytes.SequenceEqual(Bytes(sim)),"Exact large rational amount was rounded or changed by description.");
+-                // The remaining 1/MaxValue amount has no representable half; only that illustration is omitted.
+-                var remaining=d.Parameters.Single(p=>p.ParameterPath=="Command.Inventory.Amount"&&p.WhenValue?.Identity==portion.Target);
+-                Require(remaining.UpperBound.Quantity==new RuleQuantity(1,long.MaxValue)&&remaining.Examples.Count==1
+-                    &&remaining.ConstraintCodes.Contains("HalfExampleUnrepresentable"),"Unrepresentable half was rounded or silently lost.");
+-                session.Save(Path.Combine(directory,"rational-portion.ddsave"));
+-            });
+             cases.Add("int05_quantity_catalog_carried_water_interrupt_complete_restore",()=>{
+                 var session=NewCastingExpedition();session.Restore(CatalogInput(directory,
+                     "2026-11-23-int05-admitted-command-surface/quantity-catalog/inputs/purified-water-intake-started.ddsave",

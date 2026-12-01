@@ -1,0 +1,33 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedQuantityCatalogV1.cs
+@@ -194,7 +194,7 @@
+                     if(unique.Count==0||CommandCanonicalOrderV1.Compare(unique[unique.Count-1],c)!=0)unique.Add(c);
+                 var commands=unique.Select((c,i)=>CatalogReidentifyV1(c,ids.Allocate(s.Revision,kind,ordinal,i))).ToArray();
+                 result.Add(new CommandDescriptionDraftV1 {Kind=kind,Variant=variant,Ordinal=ordinal,
+-                    Support=supported?ExpeditionOperationSupportV1.Selected:ExpeditionOperationSupportV1.HostRouteNotEstablished,
++                    Support=supported?ExpeditionOperationSupportV1.Selected:ExpeditionOperationSupportV1.NativeUnavailable,
+                     Parameters=parameters.ToArray(),Costs=supported?costs.ToArray():Array.Empty<ExpeditionCostDescriptionV1>(),Obligations=obligations,
+                     Examples=commands,ExampleCosts=commands.Select(c=>costs.Where(x=>x.PerQuantityUnitId==null).Concat(intakeRate==0
+                         ?Array.Empty<ExpeditionCostDescriptionV1>():new[]{IntakeDuration(c,intakeRate)})
+--- a/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs
+@@ -8,7 +8,7 @@
+     public enum ExpeditionParameterDisclosureV1 { Described, Withheld }
+     public enum ExpeditionParameterRequirementV1 { Required, Optional, NativeConditional }
+     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
+-    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished }
++    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable }
+     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
+     public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime }
+     public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedQuantityCatalogCases.cs
+@@ -41,7 +41,7 @@
+                         "Generated quantity escaped its own target domain.");
+                 }
+                 var unavailable=PhysicalDescription(session,actor,"inventory.portion-generic-harvest-mass");
+-                Require(unavailable.Support==ExpeditionOperationSupportV1.HostRouteNotEstablished&&unavailable.Examples.Count==0,
++                Require(unavailable.Support==ExpeditionOperationSupportV1.NativeUnavailable&&unavailable.Examples.Count==0,
+                     "Unestablished generic-harvest host route invented a target.");
+                 var water=PhysicalDescription(session,actor,"intake.water");
+                 Require(water.Examples.Any(e=>e.Command.Target==SpellCastingProfile.ContaminatedWaterId&&!e.Assessment.Admissible),

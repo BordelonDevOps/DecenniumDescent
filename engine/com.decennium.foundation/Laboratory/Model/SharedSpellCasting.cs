@@ -278,6 +278,18 @@ namespace Decennium.Foundation.Laboratory
             return new CommandQueryResult(true,true,"Available",s.Revision,costs);
         }
 
+        private static IEnumerable<string> PurifyLotTargetsV1(Snapshot s,Authority authority)
+            =>s.InventoryLots.Where(x=>authority.MayUseInventory(x.OwnerId)
+                &&(x.Nutrition==NutritionKind.WaterPints||x.Nutrition==NutritionKind.FoodPounds)).Select(x=>x.LotId);
+
+        // Exact identity-producing branch of legacy discovery, without recapture/query/resolve.
+        // Host filtering is still mandatory; supported but denied spell candidates remain public.
+        internal IEnumerable<string> PublicPurifyLotCandidatesV1(Snapshot s,Authority authority,string actor)
+            =>s.ConnectedClericCasting&&authority!=null&&authority.Controls(actor)&&actor==ClericRpProfile.Actor
+                &&PendingSanctuary(s)==null&&!HasPendingRecoveryOffer(s)
+                &&s.KnownSpells.Any(x=>x.ActorId==actor&&x.SpellId=="purify-food-and-drink")
+                ?PurifyLotTargetsV1(s,authority):Array.Empty<string>();
+
         private IEnumerable<Command> DiscoverCastingCommands(Snapshot s,Authority authority,string actor)
         {
             if(!s.ConnectedClericCasting||!authority.Controls(actor))yield break;
@@ -299,7 +311,7 @@ namespace Decennium.Foundation.Laboratory
                     string spell=known.SpellId;bool willing=spell=="arcane-ward"||spell=="guidance"||spell=="sanctuary";
                     IEnumerable<string> targets=spell==BishopProfile.Dispel?ObserveCasting(s,actor).Auras.Select(x=>x.ObservationId)
                         :spell=="detect-magic"?new[]{actor}:spell=="purify-food-and-drink"
-                        ?s.InventoryLots.Where(x=>authority.MayUseInventory(x.OwnerId)&&(x.Nutrition==NutritionKind.WaterPints||x.Nutrition==NutritionKind.FoodPounds)).Select(x=>x.LotId)
+                        ?PurifyLotTargetsV1(s,authority)
                         :s.Actors.Where(x=>(x.Id==actor||ObservationRules.CanSee(s,actor,x.Id))
                             &&(!willing||authority.Controls(x.Id)&&(x.Id==TestOnlyPolicy.ActorId||x.Id==ClericRpProfile.Actor))).Select(x=>x.Id);
                     // Snapshot encoding canonicalizes collection order. Assign option IDs from

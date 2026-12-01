@@ -5,12 +5,13 @@ using System.Linq;
 namespace Decennium.Foundation.Laboratory
 {
     public enum ExpeditionDomainKindV1 { FiniteComplete, Constrained, IllustrativeOnly }
+    public enum ExpeditionParameterDisclosureV1 { Described, Withheld }
     public enum ExpeditionParameterRequirementV1 { Required, Optional, NativeConditional }
     public enum ExpeditionDispatchRouteV1 { Player, SessionOperator, ExplicitDefender, AutomaticDefender }
-    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable }
+    public enum ExpeditionOperationSupportV1 { Selected, NotSelected, NativeUnavailable, HostRouteNotEstablished }
     public enum ExpeditionCatalogDispositionV1 { Available, NotAuthorized, StaleObservation, ProjectionUnavailable }
-    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction }
-    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment }
+    public enum ExpeditionCostKindV1 { RequestedElapsedTime, OutgoingTurnBoundary, Action, Reaction, MovementFeet, PressFollowEntitlement, PendingProcedureWait, HandlingElapsedTime, Interaction, ReservedInventory, ReservedWorkDuration, ImmediateElapsedTime }
+    public enum ExpeditionCostTriggerV1 { Request, NativeAttackExecution, NativeMovementCompletion, NativePressAcceptance, NativeActionExecution, NativeWorldEdgeProgress, NativeDashPayment, NativeProcedureDue, NativeHandlingExecution, NativeInteractionPayment, NativeSecondInteractionPayment, NativeIntakeReservation }
     public enum ExpeditionSourceStatusV1 { OriginalRule, AdoptedProvisionalDecision, ExplicitFixture }
 
     internal static class ExpeditionCatalogCollectionsV1
@@ -28,6 +29,9 @@ namespace Decennium.Foundation.Laboratory
     public sealed class ExpeditionParameterDomainV1
     {
         public string ParameterPath { get; }
+        public ExpeditionParameterDisclosureV1 Disclosure { get; }
+        public string WhenParameterPath { get; }
+        public ExpeditionValueV1 WhenValue { get; }
         public ExpeditionValueKindV1 ValueKind { get; }
         public ExpeditionCardinalityV1 Cardinality { get; }
         public ExpeditionIntegerWidthV1? IntegerWidth { get; }
@@ -49,18 +53,29 @@ namespace Decennium.Foundation.Laboratory
             ExpeditionValueV1 lower=null,ExpeditionValueV1 upper=null,bool lowerInclusive=true,bool upperInclusive=true,
             ExpeditionIntegerWidthV1? width=null,string codeFamily=null,string unit=null,
             ExpeditionQuantityDimensionV1? dimension=null,IEnumerable<string> constraints=null,
-            ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar)
+            ExpeditionCardinalityV1 cardinality=ExpeditionCardinalityV1.Scalar,
+            string whenParameterPath=null,ExpeditionValueV1 whenValue=null,
+            ExpeditionParameterDisclosureV1 disclosure=ExpeditionParameterDisclosureV1.Described)
         {
             if(string.IsNullOrEmpty(path)||!path.StartsWith("Command.",StringComparison.Ordinal))throw new ArgumentException("Native parameter path required.");
+            if((whenParameterPath==null)!=(whenValue==null)||whenParameterPath!=null
+                &&(!whenParameterPath.StartsWith("Command.",StringComparison.Ordinal)||whenParameterPath==path))
+                throw new ArgumentException("A distinct native selector and its typed value are required together.");
+            bool withheld=disclosure==ExpeditionParameterDisclosureV1.Withheld;
+            if(!Enum.IsDefined(typeof(ExpeditionParameterDisclosureV1),disclosure)
+                ||withheld&&(kind!=ExpeditionValueKindV1.Quantity||unit!=null||dimension.HasValue
+                    ||lower!=null||upper!=null||domain==ExpeditionDomainKindV1.FiniteComplete))
+                throw new ArgumentException("Withheld quantity metadata cannot disclose a unit, magnitude or exhaustive domain.");
             if(kind==ExpeditionValueKindV1.Integer&&!width.HasValue
                 ||kind!=ExpeditionValueKindV1.Integer&&width.HasValue
                 ||kind==ExpeditionValueKindV1.Code&&string.IsNullOrEmpty(codeFamily)
                 ||kind!=ExpeditionValueKindV1.Code&&codeFamily!=null
-                ||kind==ExpeditionValueKindV1.Quantity&&(string.IsNullOrEmpty(unit)==!dimension.HasValue)
+                ||kind==ExpeditionValueKindV1.Quantity&&!withheld&&(string.IsNullOrEmpty(unit)==!dimension.HasValue)
                 ||kind!=ExpeditionValueKindV1.Quantity&&(unit!=null||dimension.HasValue))
                 throw new ArgumentException("Parameter scalar metadata mismatch.");
             Alternatives=ExpeditionCatalogCollectionsV1.Copy(alternatives);
             Examples=ExpeditionCatalogCollectionsV1.Copy(examples);
+            if(withheld&&(Alternatives.Count!=0||Examples.Count!=0))throw new ArgumentException("Withheld quantity has numeric values.");
             if(domain!=ExpeditionDomainKindV1.FiniteComplete&&Alternatives.Count!=0)
                 throw new ArgumentException("Partial domains cannot claim exhaustive alternatives.");
             if((lower!=null||upper!=null)&&kind!=ExpeditionValueKindV1.Integer
@@ -70,6 +85,7 @@ namespace Decennium.Foundation.Laboratory
                 if(value.Kind!=kind||value.IntegerWidth!=width||value.CodeFamily!=codeFamily
                     ||value.UnitId!=unit||value.Dimension!=dimension)
                     throw new ArgumentException("Parameter value does not match its declared domain.");
+            Disclosure=disclosure;WhenParameterPath=whenParameterPath;WhenValue=whenValue;
             ParameterPath=path;ValueKind=kind;Cardinality=cardinality;IntegerWidth=width;CodeFamily=codeFamily;
             UnitId=unit;Dimension=dimension;Requirement=requirement;DomainKind=domain;
             LowerBound=lower;UpperBound=upper;LowerInclusive=lowerInclusive;UpperInclusive=upperInclusive;
@@ -85,6 +101,9 @@ namespace Decennium.Foundation.Laboratory
         public ExpeditionCostKindV1 Kind { get; }
         public ExpeditionValueV1 Amount { get; }
         public ExpeditionCostTriggerV1 Trigger { get; }
+        public string PerQuantityUnitId { get; }
+        public string WhenParameterPath { get; }
+        public ExpeditionValueV1 WhenValue { get; }
         public IReadOnlyList<string> ParameterReferences { get; }
         internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,
             ExpeditionValueV1 amount=null,params string[] parameters)
@@ -92,6 +111,16 @@ namespace Decennium.Foundation.Laboratory
         internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,ExpeditionCostTriggerV1 trigger,
             ExpeditionValueV1 amount=null,params string[] parameters)
         { Key=key;Kind=kind;Trigger=trigger;Amount=amount;ParameterReferences=ExpeditionCatalogCollectionsV1.Copy(parameters); }
+        // Amount is a rate per one exact source unit; references identify the requested multiplier.
+        internal ExpeditionCostDescriptionV1(string key,ExpeditionCostKindV1 kind,ExpeditionCostTriggerV1 trigger,
+            ExpeditionValueV1 amount,string perUnit,string whenPath,ExpeditionValueV1 whenValue,IEnumerable<string> parameters)
+        {
+            if(amount?.Kind!=ExpeditionValueKindV1.Time||string.IsNullOrEmpty(perUnit)
+                ||whenPath!="Command.Target"||whenValue?.Kind!=ExpeditionValueKindV1.Identity)
+                throw new ArgumentException("A source unit and public target must qualify an intake rate.");
+            Key=key;Kind=kind;Trigger=trigger;Amount=amount;PerQuantityUnitId=perUnit;
+            WhenParameterPath=whenPath;WhenValue=whenValue;ParameterReferences=ExpeditionCatalogCollectionsV1.Copy(parameters);
+        }
     }
     public sealed class ExpeditionPublicSourceV1
     {

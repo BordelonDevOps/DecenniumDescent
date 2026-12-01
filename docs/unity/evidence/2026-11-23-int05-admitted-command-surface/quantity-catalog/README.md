@@ -1,0 +1,9 @@
+# Inventory quantity and intake descriptions
+
+DescribeCommandsV1 adds seven cache pickup, portioning, food/water intake and interruption variants. Every disclosed amount is bound to its actual public target and exact approved source unit. Unapproved quantity metadata is explicitly withheld without removing an independently public target. Existing Purify discovery supplies different linked identities only through its actual controlled caster and host filters; quantity disclosure still requires its own visible item/lot witness.
+
+Cache pickup retains ordinary one-second or tactical interaction costs. Portioning and intake commands take no immediate time. Intake describes its exact future stock/labor reservation at900 seconds per pound or60 per pint; actual shared time governs consumption. Unrepresentable duration totals retain an exact rate expression; unrepresentable half examples are explicitly recorded. Interruption preserves consumed credit, releases untouched stock and cancels future work. The generic-harvest route is HostRouteNotEstablished, not a fabricated native prohibition.
+
+Five focused cases cover genuine cache acquisition through measured intake, meal portioning/partial consumption/interruption/restart, carried purified-water consumption, large rational boundaries, independently disclosed domains and protected denials. Strict restore, exact retries, stock conservation and continued play are checked. Four affected existing catalog cases share the same final DLLs. Earlier compilation/test failures retain their own source identities and reports. Actual GPT concurrence for the three exact contamination origin/operation pairs is retained verbatim; it is not module acceptance.
+
+Description implementation is62/145;83 remain. Positive counted/tactical handling and all-profile coverage remain open, together with discovery/choices/results/console and final frozen qualification. No successor module, Unity integration or production promotion.
