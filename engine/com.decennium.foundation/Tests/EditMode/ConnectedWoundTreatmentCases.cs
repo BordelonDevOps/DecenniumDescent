@@ -140,6 +140,8 @@ namespace Decennium.Foundation.Tests
                 Deny(Treatment("wound.no-active", CommandKind.InterruptWoundTreatment));
                 AssertPureUtility(session,start);CommitVialRoute(session, start);
                 var active = Save("active");
+                AssertWoundStockFacts(session,start,true);
+                Require(OperatorFact(ReadCareFacts(session,start),"care.wound.first").Availability==ExpeditionFactAvailabilityV1.NotApplicable,"Active treatment invented a die.");
                 Require(active.RuleClock == exit.RuleClock && active.RandomState == exit.RandomState
                     && Life(active).SameAs(Life(exit)) && active.WoundTreatments.Single().DueAt == new RuleTime(171273, 2)
                     && active.Work.Available(WoundTreatmentStation.KitLot) == 0, "Start must reserve and spend without advancing or rolling.");
@@ -174,6 +176,11 @@ namespace Decennium.Foundation.Tests
                 Clock("wound.complete", 21620);
                 var completed = Save("completed");
                 var check = completed.WoundTreatments.Single();
+                AssertWoundStockFacts(session,start,false);
+                var completedFacts=ReadCareFacts(session,start);
+                Require(OperatorFact(completedFacts,"care.wound.natural").Value.Integer==17
+                    &&OperatorFact(completedFacts,"care.wound.endedAt").Causes.Count==0
+                    &&OperatorFact(completedFacts,"care.wound.patientStrainAdded").Availability==ExpeditionFactAvailabilityV1.NotApplicable,"Successful wound history fabricated Strain or exposed foreign clock cause.");
                 Require(check.Outcome == WoundTreatmentOutcome.Success && check.Natural == 17 && check.Modifier == 0
                     && check.WordsConsumed == 1 && check.EndedAt == new RuleTime(171273, 2) && check.EndRevision == completed.Revision
                     && check.RandomBefore == recovered.RandomState && check.RandomAfter == completed.RandomState
@@ -196,6 +203,10 @@ namespace Decennium.Foundation.Tests
                 var interrupt = Treatment("wound.interrupt", CommandKind.InterruptWoundTreatment);
                 AssertPureUtility(session,interrupt);CommitVialRoute(session, interrupt);
                 var interrupted = Save("interrupted");
+                AssertWoundStockFacts(session,interrupt,false);
+                var interruptedFacts=ReadCareFacts(session,interrupt);
+                Require(OperatorFact(interruptedFacts,"care.wound.first").Availability==ExpeditionFactAvailabilityV1.NotApplicable
+                    &&OperatorFact(interruptedFacts,"care.wound.stock.kitReleased").Causes.Single().OperationId==interrupt.Id,"Interruption invented a check or misplaced kit release cause.");
                 Require(interrupted.WoundTreatments.Single().Outcome == WoundTreatmentOutcome.Interrupted
                     && interrupted.WoundTreatments.Single().WordsConsumed == 0 && interrupted.RandomState == recovered.RandomState
                     && Life(interrupted).SameAs(Life(recovered)) && interrupted.Work.Available(WoundTreatmentStation.KitLot) == 1
@@ -215,6 +226,11 @@ namespace Decennium.Foundation.Tests
                 Clock("wound.restart-complete", 28800);
                 var failed = Save("critical-failure");
                 var failure = failed.WoundTreatments[1];
+                AssertWoundStockFacts(session,restart,false);
+                var failureFacts=ReadCareFacts(session,restart);
+                Require(OperatorFact(failureFacts,"care.wound.natural").Value.Integer==2
+                    &&OperatorFact(failureFacts,"care.wound.patientStrainAdded").Value.Integer==1
+                    &&OperatorFact(failureFacts,"care.wound.patientStrainAdded").Causes.Count==0,"Critical wound result lost exact clinical gain or disclosed foreign ending authority.");
                 var gain = failed.ExpeditionStrainGains.Single();
                 var strain = ExpeditionStrainRules.Current(failed, patient);
                 Require(failure.Outcome == WoundTreatmentOutcome.CriticalFailure && failure.Natural == 2 && failure.WordsConsumed == 1

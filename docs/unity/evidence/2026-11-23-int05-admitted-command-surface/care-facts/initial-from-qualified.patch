@@ -1,0 +1,19 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs
+@@ -46,5 +45,0 @@
+-            // Every selected station role has the fixed Hero owner/custodian. This necessary
+-            // admission gate applies even before an owned receipt or interval can be found.
+-            if(key.StartsWith("care.wound.stock.",StringComparison.Ordinal)&&!observation.MayUseInventory(WoundTreatmentStation.Healer)) {
+-                facts.Add(Absent(ExpeditionFactAvailabilityV1.Withheld));return true;
+-            }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedCareFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedCareFactCases.cs
+@@ -70,8 +69,0 @@
+-            var fresh=new Command("care-facts.fresh-stock",c.Actor,state.Revision,CommandKind.StartWoundTreatment,c.Target);
+-            projected=(IReadOnlyList<ExpeditionFactV1>)method.Invoke(null,new object[]{state,fresh,narrow,owner,null,false,false,"",ExpeditionDecisionKind.None,""});
+-            Require(projected.Where(x=>x.Key.StartsWith("care.wound.stock.",StringComparison.Ordinal))
+-                .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Fresh stock applicability preceded inventory authorization.");
+-            var missing=state.Copy();missing.WoundTreatments=Array.Empty<WoundTreatmentRecord>();
+-            projected=(IReadOnlyList<ExpeditionFactV1>)method.Invoke(null,new object[]{missing,c,narrow,owner,receipt,false,true,"",ExpeditionDecisionKind.None,""});
+-            Require(projected.Where(x=>x.Key.StartsWith("care.wound.stock.",StringComparison.Ordinal))
+-                .All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Missing stock history exposed technical applicability before authorization.");

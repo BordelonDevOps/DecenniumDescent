@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "status": "BOUNDED_STATIC_REVIEW_CORRECTED_NO_UNRESOLVED_RUNTIME_FINDING",
+  "baseline": "50dbab36bd110faa7a5264f705c4b91093d0b563",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "module": "INT-05",
+    "routes": [
+      "StabilizeCompanion",
+      "StartWoundTreatment",
+      "InterruptWoundTreatment",
+      "ConsumeDecay"
+    ],
+    "runtimeFiles": 5,
+    "testFiles": 5,
+    "newMetaFiles": 3,
+    "reviewerTestsExecuted": false,
+    "reviewerBuildsExecuted": false,
+    "runtimeOrTestEdits": false,
+    "fullModuleAcceptance": false,
+    "method": "Independent bounded source/contract inspection and text/JSON/hash comparisons only. Native effect and assessment transaction bodies compared against current accepted predecessor."
+  },
+  "metadataReconciliation": {
+    "definitions": 37,
+    "orderedReferences": 56,
+    "routes": {
+      "StabilizeCompanion": 11,
+      "StartWoundTreatment": 19,
+      "InterruptWoundTreatment": 19,
+      "ConsumeDecay": 7
+    },
+    "mismatches": [],
+    "checked": [
+      "complete registry plus supplement order",
+      "value kinds and Scalar cardinality",
+      "temporal meaning",
+      "native Int32/Int64 width",
+      "code families",
+      "native-unit quantity representation"
+    ],
+    "enumFactories": [
+      {
+        "factory": "OfWoundTreatmentOutcome",
+        "nativeEnum": "WoundTreatmentOutcome",
+        "family": "WoundTreatmentOutcome",
+        "closedNativeEnumCheck": true
+      },
+      {
+        "factory": "OfTemporaryHpEnd",
+        "nativeEnum": "TemporaryHpEnd",
+        "family": "TemporaryHpEnd",
+        "closedNativeEnumCheck": true
+      }
+    ],
+    "nativeUnitBindings": [
+      {
+        "key": "care.wound.stock.kitReserved",
+        "unit": "medical-kit",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      },
+      {
+        "key": "care.wound.stock.rationsConsumed",
+        "unit": "dry-ration-pounds",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      },
+      {
+        "key": "care.wound.stock.waterAConsumed",
+        "unit": "clean-water-pints",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      },
+      {
+        "key": "care.wound.stock.waterBConsumed",
+        "unit": "clean-water-pints",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      },
+      {
+        "key": "care.wound.stock.lampOilConsumed",
+        "unit": "lamp-oil-pints",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      },
+      {
+        "key": "care.wound.stock.sundriesConsumed",
+        "unit": "sundries-pounds",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      },
+      {
+        "key": "care.wound.stock.kitReleased",
+        "unit": "medical-kit",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      },
+      {
+        "key": "care.wound.stock.kitReservationRemaining",
+        "unit": "medical-kit",
+        "representation": "NativeUnit",
+        "source": "Exact selected station role ResourceLot.UnitId checked against native role before OfQuantity"
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "id": "DTO compatibility except two closed enum factories and appended condition",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "cc11cd3c1e9b749f18899de9223dea60fe64803156bb0f07f793cd772e4ef8cd",
+      "candidateNormalizedSha256": "cc11cd3c1e9b749f18899de9223dea60fe64803156bb0f07f793cd772e4ef8cd"
+    },
+    {
+      "id": "Existing owning assessment and prior families unchanged except care registrations",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "cbb35bc99d49d9c8f6f35b57350c4f1bb6b355ff80112a5a10f027222bee6832",
+      "candidateNormalizedSha256": "cbb35bc99d49d9c8f6f35b57350c4f1bb6b355ff80112a5a10f027222bee6832"
+    },
+    {
+      "id": "Rest metadata unchanged except care definition lookup",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "80a03d0508ec3a89d8c001409943d2bdc32602f8fe2f778cc9b988ec6d981fee",
+      "candidateNormalizedSha256": "80a03d0508ec3a89d8c001409943d2bdc32602f8fe2f778cc9b988ec6d981fee"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "e0a5d857626699c6121fc82b7e35438c1239a1a85caad1749958f5c8d60cf909",
+      "candidateNormalizedSha256": "e0a5d857626699c6121fc82b7e35438c1239a1a85caad1749958f5c8d60cf909"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "512cb5f4d63575a257b10d9c17b07cda774d27f7d8a683519214085a03da3a2d",
+      "candidateNormalizedSha256": "512cb5f4d63575a257b10d9c17b07cda774d27f7d8a683519214085a03da3a2d"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "a83ce94c0739ea355eb7fbc55df19436f07d087aba5a9fe3a39f5215c34656b6",
+      "candidateNormalizedSha256": "a83ce94c0739ea355eb7fbc55df19436f07d087aba5a9fe3a39f5215c34656b6"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "ed15d3732ff49b7e8a045a6066129803c39f8d2ad29a6aea1ec6bf754dad48d3",
+      "candidateNormalizedSha256": "ed15d3732ff49b7e8a045a6066129803c39f8d2ad29a6aea1ec6bf754dad48d3"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "ff627f0e6fd373eb432fd1080f0303534f0952792c9690bb33cd5b417873bd31",
+      "candidateNormalizedSha256": "ff627f0e6fd373eb432fd1080f0303534f0952792c9690bb33cd5b417873bd31"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedCompanionStabilization.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "55a5c616112bbd6fb9f908066832b23cafb8e875eedb64b9e659bdca297c720c",
+      "candidateNormalizedSha256": "55a5c616112bbd6fb9f908066832b23cafb8e875eedb64b9e659bdca297c720c"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedWoundTreatment.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "86e2f56beba97bf2f4568c93673658b6464acdc72f9f03038d2eac060cf9bf97",
+      "candidateNormalizedSha256": "86e2f56beba97bf2f4568c93673658b6464acdc72f9f03038d2eac060cf9bf97"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedConsumeDecay.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "460029971c1c84bab7de9773989aeede826fe93742f641a8b9613d6cb679528b",
+      "candidateNormalizedSha256": "460029971c1c84bab7de9773989aeede826fe93742f641a8b9613d6cb679528b"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "bcbb3e1d604c208c73c0aee5b98feb6e14cfc2b8d835431b04e1036737cd830e",
+      "candidateNormalizedSha256": "bcbb3e1d604c208c73c0aee5b98feb6e14cfc2b8d835431b04e1036737cd830e"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "2c3f5aea14ee65de775ea6d74424749cd305b89ed58f360873d80a8a5e9d191d",
+      "candidateNormalizedSha256": "2c3f5aea14ee65de775ea6d74424749cd305b89ed58f360873d80a8a5e9d191d"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/CompanionStabilizationAttempt.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "a651fc382b1b2d299c4f32c8332c7af42fee9aa6184ae3e749666056c5d3ff4c",
+      "candidateNormalizedSha256": "a651fc382b1b2d299c4f32c8332c7af42fee9aa6184ae3e749666056c5d3ff4c"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "e5a0beaacf8d468614950ba5778a188eb8defa4b701f0b9942ea827801240a6a",
+      "candidateNormalizedSha256": "e5a0beaacf8d468614950ba5778a188eb8defa4b701f0b9942ea827801240a6a"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ConsumeDecayRecord.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "2215e4db883c75c3ee2bccbabd8a6a7837deb09e9a95528fe837d46dab3c7d83",
+      "candidateNormalizedSha256": "2215e4db883c75c3ee2bccbabd8a6a7837deb09e9a95528fe837d46dab3c7d83"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "50712736aecc9b337b05f7715fca50a393987bbb730e972cbe7a644a0fe9d493",
+      "candidateNormalizedSha256": "50712736aecc9b337b05f7715fca50a393987bbb730e972cbe7a644a0fe9d493"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/InventoryRecords.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "94fec02647ebb4c910cf2160aba877b21a0fe5278a064478c2eedc5d04d2ca8a",
+      "candidateNormalizedSha256": "94fec02647ebb4c910cf2160aba877b21a0fe5278a064478c2eedc5d04d2ca8a"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ExpeditionProvisioningRecords.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "09c1ff14e21b9ac60a6e50c494babce8db17ee1e744130e3f3a151d4bde78fbc",
+      "candidateNormalizedSha256": "09c1ff14e21b9ac60a6e50c494babce8db17ee1e744130e3f3a151d4bde78fbc"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/SpellCastingHistory.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "c60c1092db067abc19094e8e9143ac20a83b76d46a96d7cd1ede98129643ad50",
+      "candidateNormalizedSha256": "c60c1092db067abc19094e8e9143ac20a83b76d46a96d7cd1ede98129643ad50"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "e7b73934be4ac236b25f53a7bdadab715401e2c5f1f202c31f212d295fcb6169",
+      "candidateNormalizedSha256": "e7b73934be4ac236b25f53a7bdadab715401e2c5f1f202c31f212d295fcb6169"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "a9577abe4abce1e99d222209cadb1ab26cf6624a21d685c6261d7a412d8f066b",
+      "candidateNormalizedSha256": "a9577abe4abce1e99d222209cadb1ab26cf6624a21d685c6261d7a412d8f066b"
+    },
+    {
+      "id": "Unchanged dependency engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "6e5a07d2e88f95aba2f4482c490cdd321dca01daa9a4e154df72026c910b66e7",
+      "candidateNormalizedSha256": "6e5a07d2e88f95aba2f4482c490cdd321dca01daa9a4e154df72026c910b66e7"
+    },
+    {
+      "id": "Native effect body ResolveCompanionStabilization",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "f4a8ff5d11dd92f644f9f3a495a998eb6d8ef6c8e0072d51f8dae5af19836de1",
+      "candidateNormalizedSha256": "f4a8ff5d11dd92f644f9f3a495a998eb6d8ef6c8e0072d51f8dae5af19836de1"
+    },
+    {
+      "id": "Native effect body ResolveWoundTreatment",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "b5597e56831ac27b30533d49d7fbc5fe87a735e61f13f164132bb3a3befe9b1b",
+      "candidateNormalizedSha256": "b5597e56831ac27b30533d49d7fbc5fe87a735e61f13f164132bb3a3befe9b1b"
+    },
+    {
+      "id": "Native effect body EndWoundTreatment",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "9cbf49eeedb2a5810f3c8c6cc8e810f0a85e978bd7b505ce3f78574a321c76ef",
+      "candidateNormalizedSha256": "9cbf49eeedb2a5810f3c8c6cc8e810f0a85e978bd7b505ce3f78574a321c76ef"
+    },
+    {
+      "id": "Native effect body ResolveConsumeDecay",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "10ce0ae8232e7b24e76ddfd3032f852a0470a7fd9233deb8b1b9d51d54192af6",
+      "candidateNormalizedSha256": "10ce0ae8232e7b24e76ddfd3032f852a0470a7fd9233deb8b1b9d51d54192af6"
+    },
+    {
+      "id": "Native effect body ExpireConsumeDecay",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "f38f91c742859a38a894a744d3258135bfac74a4332f6285fd28146795f4f1f0",
+      "candidateNormalizedSha256": "f38f91c742859a38a894a744d3258135bfac74a4332f6285fd28146795f4f1f0"
+    },
+    {
+      "id": "Native effect body ReconcileTemporaryHpLoss",
+      "matched": true,
+      "comparison": "whitespace-normalized source",
+      "baselineNormalizedSha256": "2da913fd25b1c41ddd166d41d03e4c03b5efcf8d198243e13dea70dc1c00eb02",
+      "candidateNormalizedSha256": "2da913fd25b1c41ddd166d41d03e4c03b5efcf8d198243e13dea70dc1c00eb02"
+    }
+  ],
+  "existingTestContentPreservation": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "allBaselineBytesPreservedInOrder": true,
+      "changeKinds": [
+        "insert"
+      ],
+      "insertionRegions": 3,
+      "baselineSha256": "915c476284e059fb8bb2c68a3084d1d15f3393d0c4b80cab9ba0bcc29e29a21a",
+      "candidateSha256": "b761b116c428ccf7df0b4d74565a389f0d5e0691cf202cc5eec51173787ef43b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedWoundTreatmentCases.cs",
+      "allBaselineBytesPreservedInOrder": true,
+      "changeKinds": [
+        "insert"
+      ],
+      "insertionRegions": 4,
+      "baselineSha256": "88dade200a177f0c5f490a7b08632aae3de8b77bfe2e7306f7077c031f50c405",
+      "candidateSha256": "f711b39ffd5b09d47d6f61f2ec2399363af4c766c61b53f28789e5018df69190"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedConsumeDecayCases.cs",
+      "allBaselineBytesPreservedInOrder": true,
+      "changeKinds": [
+        "insert"
+      ],
+      "insertionRegions": 4,
+      "baselineSha256": "cbed80ef9d2e34d438aee0496afc0bd9880da81095eae0178505d16b154311a2",
+      "candidateSha256": "6b9511cfd7d42a01809fb76c8a047c534214f8250520ae01240eb1f46352851f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "allBaselineBytesPreservedInOrder": true,
+      "changeKinds": [
+        "insert"
+      ],
+      "insertionRegions": 2,
+      "baselineSha256": "155acb2fca7b491bd76903fe81827812ecc08fe8715a44fb1d2110a1587d9a59",
+      "candidateSha256": "f07ab12a4eb5a826f97c2c138303c2f7d48727c1a24e168664de9699eb79c4f6"
+    }
+  ],
+  "checks": [
+    {
+      "id": "medical-ownership",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:10",
+      "finding": "Selected stabilization/casting or wound profile plus current Player principal, fixed Hero healer, fixed Companion patient and control/existing actors precede history applicability. Decay uses fixed Hero/site selected profile. No trusted defender or operator observation grant is introduced."
+    },
+    {
+      "id": "medical-check",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:53",
+      "finding": "Attempt requires exact receipt ID/revision and actual fixed healer/patient. Native First/Second/Natural/Modifier/Total are retained directly; Total Int64, other check scalars Int32. Second0 and failed recovery die/time are authorized NA sentinels, not zero draws. Actual medical interpretation separately authorizes this envelope."
+    },
+    {
+      "id": "medical-guidance",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:56",
+      "finding": "Only requested Guidance benefit with exact use CommandId/revision/ActorId/CheckId/MedicineStabilization/EffectId and retained target Guidance effect yields D4. No Present requirement on spent effect; no arithmetic reconstruction, caster/source/roll-state disclosure or generic Search permission expansion."
+    },
+    {
+      "id": "wound-causality",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:83",
+      "finding": "Start selects exact start receipt; interruption selects exact end receipt and Interrupted outcome, while request Target remains fixed patient. Original and resolving causes independently filter by principal. Current Outcome is ObservedCurrent; completed check scalars are ResolvingCommit; active/interrupted checks absent."
+    },
+    {
+      "id": "stock-authorization",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:48",
+      "finding": "Corrected necessary fixed Hero inventory-owner gate now precedes receipt/job absence. After binding the job, actual lot owner AND custodian checks precede claim lookup/applicability. Selected unit/location/custodian/provenance and exact claim ID/job/lot/amount/status are verified."
+    },
+    {
+      "id": "stock-temporality",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:108",
+      "finding": "Kit reserved and five native consumed amounts remain OriginalCommit; kit release belongs to actual end; current remaining reservation is ObservedCurrent. Native source units and rationals retained; no stock difference or predicted debit inference."
+    },
+    {
+      "id": "clinical-strain",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:112",
+      "finding": "CriticalFailure requires exact native clinical gain ID/point/CauseKind/CauseId/actor/end revision/time/source and actual ending receipt. Only AddedAmount published; no arbitrary Strain total/point/gain/source history. Noncritical outcome is authorized NA; missing required gain is PU."
+    },
+    {
+      "id": "decay",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:70",
+      "finding": "Exact original grant CommandId/revision. Offer/Accepted retained; End/Active current. EndedAt is actual resolving time; foreign defender/operator receipt identity is omitted while authorized timestamp remains available. Accepted=false is not fabricated rejection."
+    },
+    {
+      "id": "conditional",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs:15",
+      "finding": "Only exact own StartWoundTreatment receipt bound to actual active selected interval produces completion descriptor. Fresh/ended requests and interrupts have empty descriptor; no future RNG/check result or time prediction."
+    },
+    {
+      "id": "purity",
+      "anchor": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs:1644",
+      "finding": "Existing session lock, owning read and published ConditionResolutionScope preserved. New graph uses bounded immutable selectors/getters, fixed station role descriptors and DTOs only. No resolver, validation/replay, Reserve, clock/RNG, lifecycle repair or historical condition reconstruction."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "CARE-STOCK-01",
+      "severity": "medium",
+      "kind": "field-disclosure-order",
+      "originalProblem": "Fresh request with both actors controlled but no inventoryOwner grant reached receipt-null NotApplicable for8 stock fields; missing required job could reach PU before inventory permission.",
+      "correction": "Necessary fixed station Hero inventory-owner gate moved before receipt/job applicability, with actual per-role owner/custodian/provenance/claim checks retained.",
+      "regression": "Explicit isolated projection controls now cover retained no-inventory, fresh null-receipt, detached missing-job no-inventory, and missing-patient authority. These are not new public grants or gameplay saves.",
+      "parentReproduction": "Initial DLL probe reproduced8 NotApplicable stock fields with actual exit0 and retained4 DLL hashes; initial medical case passed1/1 and package passed under original candidate. No original passing result is transferred to corrected source."
+    }
+  ],
+  "unresolvedFindings": [],
+  "coverageLimits": [
+    "No reviewer execution; corrected Wound compilation/gameplay was starting at retention and has no pass claim here.",
+    "Remaining broader endpoint/fallback privacy qualification and full INT-05 completion remain open; this review covers this care fact increment only.",
+    "Existing Decay equal/larger/smaller arbitration remains detached/model evidence; no genuine Accepted=false or replacement producer is asserted.",
+    "Actual medical, Guidance, wound and Decay cases are reused and extended; their current pass evidence belongs to parent-owned retained runs, separately from static inspection."
+  ],
+  "parentEvidenceAtRetention": {
+    "initial": "Parent reported compilation plus paired medical case1/1 PASS exit0, packagePASS exit0; retained initial source and probe.",
+    "corrected": "Correction frozen; Wound build starting, no corrected gameplay aggregate claimed."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs",
+      "sha256": "2649e91aea5afd3908251d43a2921c4f33bb3b2da837b833f41c3db363af58b7",
+      "bytes": 14286
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactMetadataV1.cs",
+      "sha256": "2e0888eb2ad120c9c3d4997d6944b37e98c426c9e65b9317c7a9aed180ee8b81",
+      "bytes": 11264
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "1c66546691a7d1dc9b4bb55bb0ec0071f832a0970513eb8373e140d5b61a7bac",
+      "bytes": 124839
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "sha256": "5457db1614b8040d94176239cd152753cdae646bf8683e3ec7bc38619c23abb6",
+      "bytes": 21384
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "da90ba2e13ef9e9de329c974f3014efaa47b4883e9165c395700a3ca231e55ba",
+      "bytes": 24378
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCareFactCases.cs",
+      "sha256": "c6a570db37d38f322543a97cb3e5853c927b2ae20b6972f33eebaa446b402ca6",
+      "bytes": 7989
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "sha256": "b761b116c428ccf7df0b4d74565a389f0d5e0691cf202cc5eec51173787ef43b",
+      "bytes": 65795
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedWoundTreatmentCases.cs",
+      "sha256": "f711b39ffd5b09d47d6f61f2ec2399363af4c766c61b53f28789e5018df69190",
+      "bytes": 21101
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedConsumeDecayCases.cs",
+      "sha256": "6b9511cfd7d42a01809fb76c8a047c534214f8250520ae01240eb1f46352851f",
+      "bytes": 20087
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "f07ab12a4eb5a826f97c2c138303c2f7d48727c1a24e168664de9699eb79c4f6",
+      "bytes": 153803
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs.meta",
+      "sha256": "aa6c0e8c5c8dfccca8f3a3a5f08ce841114db7cf96cb807ae9331975f7b1462d",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactMetadataV1.cs.meta",
+      "sha256": "0e4c7abdb6b0eab28fb23502f65044d9ff8fe42bf733bb0e3f63df7fba14f70f",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCareFactCases.cs.meta",
+      "sha256": "861ef5f5679446e4de007cb3781d9ad7af5b1fe9f97f5c4ceb0257b5c6816dde",
+      "bytes": 62
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518",
+      "bytes": 4456
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs",
+      "sha256": "b0b73d71b6c9c1855f38be437f1cbedd5f36ce341e043cad2da218ffe031f350",
+      "bytes": 19148
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCompanionStabilization.cs",
+      "sha256": "4e28e30d522109221b22bb3618305db207b97f53cb8151576e899be46a313e21",
+      "bytes": 7110
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWoundTreatment.cs",
+      "sha256": "2e763c65f230aff6fddd58751767fa322a18a926f777e4896f526dea71f9987f",
+      "bytes": 13607
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConsumeDecay.cs",
+      "sha256": "e0babd4e9fff5ce18298706524e36a3827946f13ab1bc46b6e9fda2641d7ecf0",
+      "bytes": 7833
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69",
+      "bytes": 42916
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "bytes": 11431
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CompanionStabilizationAttempt.cs",
+      "sha256": "4fe40edcd064e66a8492911b2d3cb604ff90cf19346a4d0a864a47dbadc74062",
+      "bytes": 5262
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+      "sha256": "155e24b10f60e98c924db7e4e43d8e3db8ca053e5f512e95c82e3345ba4b54a9",
+      "bytes": 16491
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConsumeDecayRecord.cs",
+      "sha256": "536587faee6023e0ac30469837c1ef470719fb5007a6d5c923e11442b801f396",
+      "bytes": 4982
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/InventoryRecords.cs",
+      "sha256": "f8a52e5dea4117e6e9a73cba97c80334301722de76bdd26b7b10e1a241fb0a9d",
+      "bytes": 9318
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExpeditionProvisioningRecords.cs",
+      "sha256": "4e25f212f387a3d5cfed6d30c5cefb345979667082971834403e911f48e7cd38",
+      "bytes": 76959
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SpellCastingHistory.cs",
+      "sha256": "43b6d60be147c671491760ded72a4d89f606d6a48f4331bddfb50f3b3cc0a923",
+      "bytes": 14572
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "bytes": 2653
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3",
+      "bytes": 6216
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d",
+      "bytes": 138476
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CARE_REST_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "11e98daf02080c9b50346f964a42f5c9718dc5d5ec90291e7bacbb82ebf516dd",
+      "bytes": 56371
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CARE_FACT_REGISTRY_SUPPLEMENT.json",
+      "sha256": "65a0a3efd0f7bcec8ec2b638809b37bee280bb9c4a736ef18058d336d1f019cd",
+      "bytes": 22969
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b",
+      "bytes": 634536
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_06.md",
+      "sha256": "064a4ef044e263a31f8f84d8268d58bef565674ea755a13ae3dcd4d8f267a57d",
+      "bytes": 4082
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "165003dc8417db417a7e2efaa6f37dc1331a80dcbc67ff60a38066d3df30f04d",
+      "bytes": 207666
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_VALUE_ENCODING_PROPOSAL.md",
+      "sha256": "d73751aa61dff01360a927638777273b83b5d68f7991b30f0f8c51df13b2cc9c",
+      "bytes": 4915
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81",
+      "bytes": 10288
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/independent-presence-verification/CARE_CONTRACT_INTERPRETATION.md",
+      "sha256": "b11d87f3719a73f8b846be69e6d5e71f4a33a6acc76e6711783ddb92dafb9026",
+      "bytes": 4179
+    }
+  ],
+  "evidencePins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-facts/field-bindings.json",
+      "sha256": "724e238bfcdb2b308fcdae7114f83c4525e3cd9076c098eef29eea4325e50320",
+      "bytes": 48084
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-facts/named-cases.json",
+      "sha256": "0201730d5baee24fe2e10e44a37e21fb92fe474bae552d00b22300be1d9339bc",
+      "bytes": 379
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-facts/initial-exits.json",
+      "sha256": "f156d1cfca5edf151501fffd97fc37dbe154c8fe9870d12efeaea33719497ca1",
+      "bytes": 251
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-facts/initial-source-inventory.json",
+      "sha256": "44e424a2eb461ee732aaa46244a375ef1644958820d376b371921e022fe878a3",
+      "bytes": 101292
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-facts/initial-stock-disclosure-probe.json",
+      "sha256": "bdaa3ade53c7a863265e3bfdf471919413bae963287aa0af977fb97bbe53accf",
+      "bytes": 1713
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-facts/run-20261201T000523760Z-7ecaab8f/results.json",
+      "sha256": "476fca12ef6f7bcadc7531046099d44ad4fa61e31a3943d7c65dd91e9585f807",
+      "bytes": 98988
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-facts/static-20261201T000607306Z-57c13b2e/results.json",
+      "sha256": "a4b5c01772d5806da2072120af415381bc4383af0789bd37d8d9dd0ea92f4164",
+      "bytes": 209214
+    }
+  ]
+}

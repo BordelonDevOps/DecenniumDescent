@@ -1576,9 +1576,10 @@ namespace Decennium.Foundation.Laboratory
         };
         private static bool TacticalFactsKindV1(CommandKind kind)
             =>kind==CommandKind.SelectCombatStance||kind==CommandKind.EncounterDash
-                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind);
+                ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TearExposedSeal||DirectAttackFactsKindV1(kind)||MovementFactsKindV1(kind)||kind==CommandKind.ResolveKnockout||ResponseFactsKindV1(kind)||TravelFactsKindV1(kind)||ObservationFactsKindV1(kind)||kind==CommandKind.UseIntimidatingPresence||RestFactsKindV1(kind)||CareFactsKindV1(kind);
         private static string[] TacticalFactKeysV1(CommandKind kind)
-            =>RestFactsKindV1(kind)?RestFactKeysV1(kind)
+            =>CareFactsKindV1(kind)?CareFactKeysV1(kind)
+                :RestFactsKindV1(kind)?RestFactKeysV1(kind)
                 :kind==CommandKind.UseIntimidatingPresence?UseIntimidatingPresenceFactKeysV1
                 :kind==CommandKind.Hide?HideFactKeysV1
                 :kind==CommandKind.Search?SearchFactKeysV1
@@ -1652,7 +1653,8 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(RestFactsKindV1(command.Kind))obligations=RestObligationsV1(current,command,observationGrant,result.Admissible);
+                    if(CareFactsKindV1(command.Kind))obligations=CareObligationsV1(current,command,observationGrant,receipt);
+                    else if(RestFactsKindV1(command.Kind))obligations=RestObligationsV1(current,command,observationGrant,result.Admissible);
                     else if(command.Kind==CommandKind.UseIntimidatingPresence)obligations=PresenceObligationsV1(current,command,observationGrant,receipt);
                     else if(ObservationFactsKindV1(command.Kind))obligations=ObservationObligationsV1(current,command,observationGrant,receipt);
                     else if(TravelFactsKindV1(command.Kind))obligations=TravelObligationsV1(current,command,observationGrant,commandGrant,receipt,ledgerAllowed);
@@ -1688,6 +1690,7 @@ namespace Decennium.Foundation.Laboratory
                 ExpeditionFactV1 Present(ExpeditionValueV1 value,ExpeditionFactAvailabilityV1 availability,bool causal=false)
                     =>new ExpeditionFactV1(definition,availability,value,causes:causal?new[]{new ExpeditionFactCauseV1(receipt.Id,receipt.Revision)}:null);
                 try {
+                    if(ProjectCareFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectRestFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectPresenceFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;
                     if(ProjectObservationFactV1(facts,definition,current,command,observationGrant,commandGrant,receipt,conflict))continue;

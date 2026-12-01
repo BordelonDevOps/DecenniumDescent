@@ -759,6 +759,8 @@ namespace Decennium.Foundation.Tests
                 var query=CastingSimulation(session).QueryCommand(CastingAuthority(),command);
                 Require(query.Admissible,"Real guided Medicine must be in reach with an available Action: "+query.Code);
                 CommitVialRoute(session,command);var after=ShortRestCapture(session);var use=after.GuidanceUses.Single();var check=after.CompanionStabilizations.Single();
+                AssertMedicalFacts(session,command);
+                string medicalFacts=OperatorFactSignature(ReadCareFacts(session,command));
                 Require(use.CheckKind==GuidanceCheckKind.MedicineStabilization&&use.CheckId==command.Id+".medicine"
                     &&use.RandomBefore==before.RandomState&&use.RandomAfter==check.RandomBefore
                     &&check.Modifier==CharacterStateFacts.ForActor(before,hero,"medicine").TotalWithInjury(CharacterAbility.Wisdom)+use.D4
@@ -766,6 +768,8 @@ namespace Decennium.Foundation.Tests
                     "Medicine must consume the real Guidance d4 before its d20, without replacing its existing stabilization procedure.");
                 path=Path.Combine(directory,"tac08-guidance-medicine.ddsave");session.Save(path);var bytes=codec.Encode(after);session.Restore(path);
                 Require(bytes.SequenceEqual(codec.Encode(ShortRestCapture(session))),"Guided Medicine history did not restore/replay exactly.");
+                AssertMedicalFacts(session,command);
+                Require(medicalFacts==OperatorFactSignature(ReadCareFacts(session,command)),"Guided Medicine facts changed after actual restore.");
             });
             cases.Add("tac08_genuine_earned_detect_guidance_aura_and_paid_focus", () => {
                 const string hero=ConnectedExpeditionSession.Hero,actor=ClericRpProfile.Actor;

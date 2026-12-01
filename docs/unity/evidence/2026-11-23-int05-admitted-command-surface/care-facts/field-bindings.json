@@ -1,0 +1,1147 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.at",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/0",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.actionSpent",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/1",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Boolean"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.first",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/2",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.second",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/3",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.natural",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/4",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.modifier",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/5",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.total",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/6",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int64",
+        "nativeWidth": 64,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.succeeded",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/7",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Boolean"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.recoveryDie",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/8",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.recoveryAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/stabilization/fields/9",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StabilizeCompanion",
+      "key": "care.stabilization.guidanceD4",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/guidance/fields/0",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.id",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/1",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.dueAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/2",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.linkedInjury",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/3",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.outcome",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/4",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "WoundTreatmentOutcome",
+        "codeFamily": "WoundTreatmentOutcome",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/5",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.first",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/6",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.second",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/7",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.natural",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/8",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.modifier",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/9",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.kitReserved",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/0",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "medical-kit",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 0,
+          "sourceBinding": "WoundTreatmentStation.Kit",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.rationsConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/1",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "dry-ration-pounds",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 1,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(0)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.waterAConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/2",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "clean-water-pints",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 2,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(1)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.waterBConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/3",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "clean-water-pints",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 3,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(2)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.lampOilConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/4",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "lamp-oil-pints",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 4,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(3)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.sundriesConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/5",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "sundries-pounds",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 5,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(4)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.kitReleased",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/6",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "medical-kit",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 0,
+          "sourceBinding": "WoundTreatmentStation.Kit",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.stock.kitReservationRemaining",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/7",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "medical-kit",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 0,
+          "sourceBinding": "WoundTreatmentStation.Kit",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "StartWoundTreatment",
+      "key": "care.wound.patientStrainAdded",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStrain/fields/0",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "expedition-strain-point",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.id",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/0",
+      "normalized": {
+        "kind": "Identity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.String"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/1",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.dueAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/2",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.linkedInjury",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/3",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.outcome",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/4",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "WoundTreatmentOutcome",
+        "codeFamily": "WoundTreatmentOutcome",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/5",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.first",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/6",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.second",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/7",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.natural",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/8",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.modifier",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/wound/fields/9",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.kitReserved",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/0",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "medical-kit",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 0,
+          "sourceBinding": "WoundTreatmentStation.Kit",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.rationsConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/1",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "dry-ration-pounds",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 1,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(0)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.waterAConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/2",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "clean-water-pints",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 2,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(1)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.waterBConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/3",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "clean-water-pints",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 3,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(2)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.lampOilConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/4",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "lamp-oil-pints",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 4,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(3)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.sundriesConsumed",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/5",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "sundries-pounds",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 5,
+          "sourceBinding": "WoundTreatmentStation.Stock(job.Basket).ElementAt(4)",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.kitReleased",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/6",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "medical-kit",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 0,
+          "sourceBinding": "WoundTreatmentStation.Kit",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.stock.kitReservationRemaining",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStock/fields/7",
+      "normalized": {
+        "kind": "Quantity",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleQuantity",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "quantityBinding": {
+          "representation": "NativeUnit",
+          "unit": "medical-kit",
+          "binding": "Exact ResourceReservation.LotId -> ResourceLot.Id -> UnitId; exact treatment claim index/role agrees with selected WoundTreatmentStation stock.",
+          "claimIndex": 0,
+          "sourceBinding": "WoundTreatmentStation.Kit",
+          "source": [
+            {
+              "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+              "startLine": 107,
+              "endLine": 127
+            }
+          ],
+          "status": "SOURCE_FACT"
+        }
+      },
+      "temporalMeaning": "CurrentObservation"
+    },
+    {
+      "operation": "InterruptWoundTreatment",
+      "key": "care.wound.patientStrainAdded",
+      "definition": "CARE_FACT_REGISTRY_SUPPLEMENT.json#/fieldGroups/woundStrain/fields/0",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null,
+        "semanticLabelOnly": "expedition-strain-point",
+        "labelRule": "Native integer meaning only, not Quantity unit/dimension or width conversion."
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ConsumeDecay",
+      "key": "care.decay.startedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/decay/fields/0",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ConsumeDecay",
+      "key": "care.decay.deadline",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/decay/fields/1",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ConsumeDecay",
+      "key": "care.decay.offer",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/decay/fields/2",
+      "normalized": {
+        "kind": "Integer",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Int32",
+        "nativeWidth": 32,
+        "encoding": "Invariant exact signed decimal string",
+        "numericUnit": null
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ConsumeDecay",
+      "key": "care.decay.accepted",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/decay/fields/3",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Boolean"
+      },
+      "temporalMeaning": "OriginalCommit"
+    },
+    {
+      "operation": "ConsumeDecay",
+      "key": "care.decay.end",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/decay/fields/4",
+      "normalized": {
+        "kind": "Code",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "TemporaryHpEnd",
+        "codeFamily": "TemporaryHpEnd",
+        "nativeWidth": 32,
+        "codeRule": "Exact native enum allowlist; underlying Int32 is source width, not new public numeric code."
+      },
+      "temporalMeaning": "CurrentContinuation"
+    },
+    {
+      "operation": "ConsumeDecay",
+      "key": "care.decay.endedAt",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/decay/fields/5",
+      "normalized": {
+        "kind": "Time",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "RuleTime",
+        "numeratorWidth": 64,
+        "denominatorWidth": 64,
+        "numeratorConstraint": ">=0",
+        "denominatorConstraint": ">0",
+        "normalization": "Native reduced rational; default0/1 is actual zero. No floating conversion.",
+        "unit": "second",
+        "timeMeaning": "AbsoluteRuleClockSeconds"
+      },
+      "temporalMeaning": "ResolvingCommit"
+    },
+    {
+      "operation": "ConsumeDecay",
+      "key": "care.decay.active",
+      "definition": "CARE_REST_FACT_REGISTRY_PROPOSAL.json#/fieldGroups/decay/fields/6",
+      "normalized": {
+        "kind": "Boolean",
+        "cardinality": "Scalar",
+        "valueShape": "Available: exactly Value. Unavailable: omit Value and Values, never null-as-value.",
+        "nativeType": "System.Boolean"
+      },
+      "temporalMeaning": "CurrentContinuation"
+    }
+  ]
+}

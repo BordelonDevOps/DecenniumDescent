@@ -225,7 +225,8 @@ namespace Decennium.Foundation.Laboratory
                 :kind==CommandKind.InterruptLongRest?InterruptLongRestFactKeysV1
                 :kind==CommandKind.ResolveExpeditionStrainRecovery?ResolveExpeditionStrainRecoveryFactKeysV1:Array.Empty<string>();
         private static ExpeditionFactDefinitionV1 AssessmentFactDefinitionV1(string key)
-            =>RestFactDefinitionsV1.TryGetValue(key,out var definition)?definition:TacticalFactDefinitionsV1[key];
+            =>CareFactDefinitionsV1.TryGetValue(key,out var care)?care
+                :RestFactDefinitionsV1.TryGetValue(key,out var definition)?definition:TacticalFactDefinitionsV1[key];
     }
 }
 #endif

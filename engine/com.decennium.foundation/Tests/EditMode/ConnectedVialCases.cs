@@ -187,12 +187,15 @@ namespace Decennium.Foundation.Tests
                     Require(Assess(blocked) == "StabilizationTargetOutOfReach", "Adjacent Medicine still requires clear delivery.");
 
                     var attempt = Stabilize("stable.attempt", ready.Revision);
+                    Require(ReadCareFacts(active,attempt).KnownFacts.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable),"Fresh Medicine invented retained history.");
                     AssertPureUtility(active,attempt);
                     Require(active.Submit(ExpeditionSeat.FirstOpponent, attempt).Response == ExpeditionResponse.NotAuthorized,
                         "Another seat cannot stabilize with the hero.");
                     CommitVialRoute(active, attempt);
                     var result = Save("attempt");
                     var check = result.CompanionStabilizations.Single();
+                    AssertMedicalFacts(active,attempt);
+                    string medicalSignature=OperatorFactSignature(ReadCareFacts(active,attempt));
                     var before = Patient(ready);
                     var after = Patient(result);
                     Require(result.WireSchemaVersion == 100 && result.SchemaVersion == 90 && result.RuleClock == ready.RuleClock
@@ -217,6 +220,8 @@ namespace Decennium.Foundation.Tests
                     }
                     active = ConnectedExpeditionSession.StartWithCompanionStabilization();
                     active.Restore(FileAt("attempt"));
+                    AssertMedicalFacts(active,attempt);
+                    Require(medicalSignature==OperatorFactSignature(ReadCareFacts(active,attempt)),"Medical facts changed after actual restore.");
                     Require(codec.Encode(result).SequenceEqual(codec.Encode(Capture()))
                         && active.Submit(player, attempt).Response == ExpeditionResponse.Duplicate,
                         "Actual attempts must restore and retry without any new payment.");

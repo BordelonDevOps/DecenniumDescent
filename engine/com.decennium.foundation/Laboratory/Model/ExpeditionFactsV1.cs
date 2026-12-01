@@ -130,6 +130,16 @@ namespace Decennium.Foundation.Laboratory
             if(!Enum.IsDefined(typeof(ObservationEvidenceKind),value))throw new ArgumentOutOfRangeException(nameof(value));
             return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:typeof(ObservationEvidenceKind).FullName,code:value.ToString());
         }
+        internal static ExpeditionValueV1 OfWoundTreatmentOutcome(WoundTreatmentOutcome value)
+        {
+            if(!Enum.IsDefined(typeof(WoundTreatmentOutcome),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(WoundTreatmentOutcome),code:value.ToString());
+        }
+        internal static ExpeditionValueV1 OfTemporaryHpEnd(TemporaryHpEnd value)
+        {
+            if(!Enum.IsDefined(typeof(TemporaryHpEnd),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(TemporaryHpEnd),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfShortRestOutcome(ShortRestOutcome value)
         {
             if(!Enum.IsDefined(typeof(ShortRestOutcome),value))throw new ArgumentOutOfRangeException(nameof(value));
@@ -308,7 +318,7 @@ namespace Decennium.Foundation.Laboratory
     }
 
     public enum ExpeditionObligationConditionV1
-    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse, NativeStrainRecoveryChoice }
+    { NativeClockAdvance, OutgoingTurnBoundary, PostBoundaryEncounterExitPredicate, NativeOwnStart, NativeUnpaidDash, NativeTurnEnd, NativePhysicalSealTear, NativeAttackResolution, NativePressInstruction, NativeSanctuaryGate, NativeTacticalDeparture, NativePartialTraversal, NativeReinforcementArrival, NativeOrdinaryObservationAttempt, NativePresenceUse, NativeStrainRecoveryChoice, NativeWoundTreatmentInterval }
     public enum ExpeditionObligationConsequenceV1
     { MayStopOrSuspendBeforeRequestedTarget, DueEventsAndCapacityRemainAuthoritative, ClosureRequiresPostBoundaryEligibility, StanceUsesRecordedExpiryBoundary, DashRequiresEligibleActionPayment, NativeDueEventsAndNextSlot, SealRequiresNativeActionPayment, MayRequireKnockoutChoice, MayArmOrReplacePress, MayRequireSanctuaryResponse, MayRequireReactionOrFollow, ProgressRequiresNativeClockAndAllowance, AdmissionRequiresNativeEndRoundChecks, MayReachDueCheckOrEndBeforeIt, NativeRepeatAndRechargeRequireExecution }
 

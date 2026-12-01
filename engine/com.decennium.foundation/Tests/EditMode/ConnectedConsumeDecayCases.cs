@@ -136,6 +136,10 @@ namespace Decennium.Foundation.Tests
                 Deny(early, ExpeditionResponse.NotAuthorized, ExpeditionSeat.FirstOpponent);
                 CommitVialRoute(session, early);
                 var granted = Save("early-granted");
+                var grantFacts=ReadCareFacts(session,early);
+                Require(OperatorFact(grantFacts,"care.decay.offer").Value.Integer==3
+                    &&OperatorFact(grantFacts,"care.decay.active").Availability==ExpeditionFactAvailabilityV1.ObservedCurrent
+                    &&OperatorFact(grantFacts,"care.decay.endedAt").Availability==ExpeditionFactAvailabilityV1.NotApplicable,"Decay activation fabricated endpoint or lost offer.");
                 Require(granted.ConsumeDecay.Active && granted.ConsumeDecay.Offer == 3
                     && Hero(granted).TemporaryHp == 3 && Hero(granted).Hp == Hero(entry).Hp
                     && Hero(granted).MaximumHp == Hero(entry).MaximumHp && granted.RandomState == entry.RandomState
@@ -151,6 +155,10 @@ namespace Decennium.Foundation.Tests
                 Deny(new Command(early.Id, hero, early.ExpectedRevision, early.Kind, hero), ExpeditionResponse.CommandIdConflict);
                 Step(0, 2); Defender();
                 var depleted = Save("depleted");
+                var depletedFacts=ReadCareFacts(session,early);
+                Require(OperatorFact(depletedFacts,"care.decay.end").Value.Code=="Depleted"
+                    &&OperatorFact(depletedFacts,"care.decay.endedAt").Causes.Count==0
+                    &&OperatorFact(depletedFacts,"care.decay.startedAt").Causes.Single().OperationId==early.Id,"Defender depletion erased original cause or revealed foreign resolution.");
                 Require(depleted.ConsumeDecay.End == TemporaryHpEnd.Depleted && Hero(depleted).TemporaryHp == 0
                     && Hero(depleted).Hp == 26 && depleted.MeleeAttacks.Last().Damage.Total == 3
                     && depleted.MeleeAttacks.Last().ResolvedRevision == depleted.ConsumeDecay.EndRevision,
@@ -214,6 +222,11 @@ namespace Decennium.Foundation.Tests
                 session.Restore(FileAt("before-expiry"));
                 Commit("decay.expire", hero, CommandKind.AdvanceClock, x: 1, y: 1);
                 var expired = Save("expired");
+                var lateCommand=RestCommand(session,expired.ConsumeDecay.CommandId);
+                var expiredFacts=ReadCareFacts(session,lateCommand);
+                Require(OperatorFact(expiredFacts,"care.decay.end").Value.Code=="Expired"
+                    &&OperatorFact(expiredFacts,"care.decay.endedAt").Value.Time==expired.ConsumeDecay.Deadline
+                    &&OperatorFact(expiredFacts,"care.decay.endedAt").Causes.Count==0,"Decay expiry changed actual deadline or exposed clock cause.");
                 Require(justBefore.RuleClock.AddSeconds(1) == expired.RuleClock && expired.RuleClock == lateGrant.ConsumeDecay.Deadline
                     && expired.ConsumeDecay.End == TemporaryHpEnd.Expired && expired.ConsumeDecay.EndRevision == expired.Revision
                     && expired.RandomState == justBefore.RandomState && Hero(expired).TemporaryHp == 0
@@ -222,6 +235,7 @@ namespace Decennium.Foundation.Tests
                     && expired.Conditions.Zip(justBefore.Conditions, (left, right) => left.SameAs(right)).All(x => x),
                     "Exact expiry changes only the still-active temporary HP and its terminal evidence.");
                 session.Restore(FileAt("expired"));
+                Require(OperatorFactSignature(expiredFacts)==OperatorFactSignature(ReadCareFacts(session,lateCommand)),"Decay facts changed after restore.");
                 Require(codec.Encode(expired).SequenceEqual(codec.Encode(Capture())), "Expired grant must restore canonically.");
 
                 var forged = justBefore.Copy();
