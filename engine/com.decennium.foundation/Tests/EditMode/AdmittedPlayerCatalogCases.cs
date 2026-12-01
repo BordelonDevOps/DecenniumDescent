@@ -8,6 +8,11 @@ namespace Decennium.Foundation.Tests
 {
     public static partial class FoundationCases
     {
+        // Only profiles selecting unfinished magic/advancement families remain partial.
+        // A complete selected catalog does not assert module or whole-engine completion.
+        private static ExpeditionCatalogDispositionV1 ExpectedPlayerCatalogDispositionV1(Snapshot s)
+            =>s.ConnectedClericRepertoire||s.ConnectedClericCasting||s.ConnectedClericSettlement||s.ConnectedClericRp
+                ||s.Consecration!=null||s.BishopEntry!=null?ExpeditionCatalogDispositionV1.ProjectionUnavailable:ExpeditionCatalogDispositionV1.Available;
         private static ExpeditionCommandCatalogV1 ReadCombatCatalog(ConnectedExpeditionSession session,ExpeditionSeat seat,string actor)
         {
             var sim=CastingSimulation(session);var s=sim.Capture();var before=Bytes(sim);
@@ -15,12 +20,12 @@ namespace Decennium.Foundation.Tests
             int count=15+(seat==ExpeditionSeat.FerryOpponent&&s.FerryWraith!=null?4:0)
                 +(seat==ExpeditionSeat.RecoveryOpponent&&s.PostRecoveryEncounter!=null?1+(s.ConnectedClericCasting?3:0):0)
                 +(seat==ExpeditionSeat.Player?(s.ConnectedClericCasting?3:0)+(s.FerryWraith!=null?3:0)
-                    +50+(ConnectedWorkControlProfile.SelectedFingerprint(s.ContentFingerprint)?17:0)+(s.ConnectedCompanionStabilization||s.ConnectedClericCasting?2:0)+(s.ConnectedWoundTreatment?2:0)
+                    +59+(ConnectedWorkControlProfile.SelectedFingerprint(s.ContentFingerprint)?17:0)+(s.ConnectedCompanionStabilization||s.ConnectedClericCasting?2:0)+(s.ConnectedWoundTreatment?2:0)
                     +(s.ConnectedConsumeDecay?1:0)+(s.ConnectedShortRest||s.ConnectedClericRp?2:0)+(s.ConnectedShortRest?1:0)
                     +(s.ConnectedFleshWarden?2:0)+(s.ConnectedClericLongRest?3:0)+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
             Require(read.Operations.Count==count&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==count,
                 "Combat catalog lost registered variants: "+seat+"/"+read.Disposition);
-            Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable),
+            Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpectedPlayerCatalogDispositionV1(s)),
                 "Missing selected family became unsupported or falsely complete.");
             Require(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).SequenceEqual(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).OrderBy(x=>x)),
                 "Native kind/variant order changed.");

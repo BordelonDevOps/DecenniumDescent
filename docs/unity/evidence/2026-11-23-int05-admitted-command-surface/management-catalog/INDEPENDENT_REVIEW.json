@@ -1,0 +1,722 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/audit_management",
+  "reviewType": "independent bounded static source review",
+  "baseline": "16483124d9c3df1a14150ecb5cd2c5e5f42e699c",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "operations": [
+      "StartHavenAppraisal",
+      "StartHavenSale",
+      "PurchaseHavenMeal",
+      "StartExpeditionBill",
+      "CloseExpeditionEpisode",
+      "StartNextCharterPlan",
+      "AcceptNextCharter",
+      "StartCharterAttempt",
+      "ObserveCharterApproach"
+    ],
+    "variants": 9,
+    "exactDiagnosticOrigins": 27,
+    "sourceFilesIncludingMetadata": 14,
+    "runtimeScope": "Management command descriptions, costs and conditional obligations; exact diagnostic projections only. Native execution and persistence unchanged."
+  },
+  "disposition": "No material blocker found in bounded independent static review of the frozen candidate04 source.",
+  "reviewerExecutedTests": false,
+  "reviewerModifiedRuntimeOrTests": false,
+  "comparisons": [
+    {
+      "kind": "StartHavenAppraisal",
+      "variantKey": "StartHavenAppraisal",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "StartHavenSale",
+      "variantKey": "StartHavenSale",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "PurchaseHavenMeal",
+      "variantKey": "PurchaseHavenMeal",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "variantKey": "StartExpeditionBill",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "CloseExpeditionEpisode",
+      "variantKey": "CloseExpeditionEpisode",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "StartNextCharterPlan",
+      "variantKey": "StartNextCharterPlan",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "AcceptNextCharter",
+      "variantKey": "AcceptNextCharter",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "StartCharterAttempt",
+      "variantKey": "StartCharterAttempt",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    },
+    {
+      "kind": "ObserveCharterApproach",
+      "variantKey": "ObserveCharterApproach",
+      "variantOrdinal": 0,
+      "result": "Matched fixed first-nine parameter/example contract: public service or actual own attempt target, exact actor, null payload mask including MiningSelection, zero X/Y and no rider, stable canonical generated request."
+    }
+  ],
+  "diagnosticComparisons": [
+    {
+      "kind": "StartCharterAttempt",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sourceLine": 159,
+      "nativeCode": "CharterStationaryStagingRequired",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartCharterAttempt",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sourceLine": 200,
+      "nativeCode": "CharterAcceptedAgreementRequired",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartCharterAttempt",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sourceLine": 202,
+      "nativeCode": "CharterAttemptAlreadyAdmitted",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "ObserveCharterApproach",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sourceLine": 222,
+      "nativeCode": "CharterObjectiveEnded",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "ObserveCharterApproach",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sourceLine": 225,
+      "nativeCode": "CharterApproachAlreadyObserved",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "ObserveCharterApproach",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sourceLine": 228,
+      "nativeCode": "CharterObservationRequiresStationaryArrival",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sourceLine": 120,
+      "nativeCode": "ExpeditionBillPaidRecordsMissing",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sourceLine": 154,
+      "nativeCode": "ExpeditionBillWorkerNotAtDesk",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sourceLine": 163,
+      "nativeCode": "ExpeditionEpisodeAlreadyClosed",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sourceLine": 174,
+      "nativeCode": "ExpeditionBillAlreadyReconciled",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sourceLine": 195,
+      "nativeCode": "OffCalendarActionAlreadySpent",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartExpeditionBill",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sourceLine": 197,
+      "nativeCode": "ExpeditionBillWorkerBusy",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "CloseExpeditionEpisode",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionEpisodeClose.cs",
+      "sourceLine": 76,
+      "nativeCode": "ExpeditionEpisodeAlreadyClosed",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartHavenAppraisal",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs",
+      "sourceLine": 91,
+      "nativeCode": "AppraisalSubjectUnsupported",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartHavenAppraisal",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs",
+      "sourceLine": 110,
+      "nativeCode": "AppraisalWholeSubjectNotAtDesk",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartHavenAppraisal",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs",
+      "sourceLine": 166,
+      "nativeCode": "AppraisalBasisAlreadyReported",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "PurchaseHavenMeal",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sourceLine": 141,
+      "nativeCode": "HavenMealPriorPaidTenderRequired",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "PurchaseHavenMeal",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sourceLine": 181,
+      "nativeCode": "HavenMealAlreadyPurchased",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartHavenSale",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sourceLine": 207,
+      "nativeCode": "HavenSaleAppraisedIronUnavailable",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartHavenSale",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sourceLine": 306,
+      "nativeCode": "HavenSaleAlreadyPaid",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "AcceptNextCharter",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",
+      "sourceLine": 137,
+      "nativeCode": "NextCharterAssentStationaryStagingRequired",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "AcceptNextCharter",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",
+      "sourceLine": 142,
+      "nativeCode": "NextCharterAssentReadyReservesInsufficient",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "AcceptNextCharter",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",
+      "sourceLine": 172,
+      "nativeCode": "NextCharterOfferAlreadyAccepted",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "AcceptNextCharter",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",
+      "sourceLine": 175,
+      "nativeCode": "NextCharterAssentOfferOutsideWindow",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartNextCharterPlan",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",
+      "sourceLine": 105,
+      "nativeCode": "NextCharterPlanningCloseRequired",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartNextCharterPlan",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",
+      "sourceLine": 154,
+      "nativeCode": "NextCharterPlanningWorkerNotAtDesk",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    },
+    {
+      "kind": "StartNextCharterPlan",
+      "sourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",
+      "sourceLine": 185,
+      "nativeCode": "NextCharterPlanningAlreadyCompleted",
+      "nativeOriginMatched": true,
+      "exactCurrentBindingMatched": true
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "MEAL-RESERVATIONS",
+      "finding": "Meal description omitted pre-advance tender and serving reservations.",
+      "resolution": "Exact 2 genuine-copper-piece and 2/3 TEST_ONLY.ration-pound NativeWorkReservation descriptors added separately from conditional payment/acquisition and elapsed second."
+    },
+    {
+      "id": "TEST-COMPILE",
+      "finding": "Candidate01 new tests used NativeCommandConstraintV1.Code and inaccessible CampGreens.Add.",
+      "resolution": "Uses NativeCode and public RuleTime.AddSeconds; original zero-test failure retained."
+    },
+    {
+      "id": "DIAGNOSTIC-COLLECTOR",
+      "finding": "Candidate02 raw diagnostic scan omitted SubmissionGrantAfterHostPrefixV1, misclassifying sale/meal as Core inventory denials.",
+      "resolution": "Collector now applies exact real host transaction grant; 27 corrected native origins exactly match implementation and original authority lines."
+    },
+    {
+      "id": "LEGACY-CATALOG-DISPOSITION-TEST",
+      "severity": "test-expectation",
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "line": 23,
+      "finding": "ReadCombatCatalog assumes every Player catalog is ProjectionUnavailable. Candidate03 affected suite failed only this assertion after management closes the baseline selected-family list.",
+      "requiredCorrection": "Derive expected disposition from actual selected unresolved families; preserve incomplete status for selected unsupported magic. No runtime semantic change indicated.",
+      "resolution": "Candidate04 test-only correction uses explicit selected remaining magic/advancement profile flags; reused in combat, physical and exploration helpers. Matches ConnectedExpeditionSession profile-selected command branches. Runtime implementation unchanged."
+    }
+  ],
+  "staticConclusions": [
+    "Complete-family PublicSupplies authorization precedes deficit inspection. FamilyAt includes the root; all current members require owned-item Available and admitted native-unit rights. Each actual authored requirement is 4; total available below 4 proves a deficit without evaluating private readiness causes.",
+    "Exact record/report helpers combine current source authority with own causal receipt before report/status explanation; missing selected prerequisites use narrow current source permission and protected fallback for inaccessible existing records.",
+    "Geometry and off-calendar allowance compounds remain RequestUnavailable with hidden stage and eligibility; service identity and retained booleans do not authorize site coordinates.",
+    "Appraisal unsupported subject uses accepted uniform TargetUnavailable category only; no failed private conjunct is projected.",
+    "PublicBooking worker-interval arm proves OrdinaryInventory.Busy. Its traversal arm is redundant at Bill197: earlier AtSalePosition rejects any current traversal.",
+    "Shared pure report/access helpers do not rerun native eligibility, copied resolvers, passage replay, reservation, clock or RNG operations.",
+    "Native handler bytes match baseline; enum additions append values. Costs and future obligations remain distinct from observed facts or guaranteed future results."
+  ],
+  "unresolvedFindings": [],
+  "executionEvidence": {
+    "owner": "parent /root; reviewer did not execute",
+    "candidate01": "Compilation failure, zero tests; retained.",
+    "candidate02": "Route and fourteen restore checkpoints reached; final unmapped-diagnostic assertion failed. Not a passing case.",
+    "candidate03": {
+      "main": "PASS 1; observed exit 0 recorded",
+      "focused": "PASS 1; observed exit 0 recorded",
+      "package": "PASS; observed exit 0 recorded",
+      "affected": "FAIL 5 passed / 1 failed; observed exit 1. Stale unconditional Player catalog incompleteness assertion, retained separately."
+    },
+    "candidate04": {
+      "owner": "Parent /root; reviewer read retained reports only",
+      "reports": [
+        {
+          "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/run-20261201T124538728Z-6c7de0bb/results.json",
+          "status": "PASS",
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/focused/results.json",
+          "status": "PASS",
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/affected/results.json",
+          "status": "PASS",
+          "passed": 8,
+          "failed": 0
+        },
+        {
+          "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/package/static-20261201T124749564Z-82d0e72b/results.json",
+          "status": "PASS",
+          "passed": null,
+          "failed": null
+        }
+      ],
+      "observedExits": [
+        {
+          "action": "candidate04 build and route",
+          "session": 50181,
+          "exitCode": 0,
+          "resultChunk": "b24a24",
+          "finding": "All nine generated commands and fourteen restores, public/protected boundaries and continued route passed."
+        },
+        {
+          "action": "candidate04 focused",
+          "exitCode": 0,
+          "resultChunk": "fb4bf3",
+          "finding": "Terms-permission test passed."
+        },
+        {
+          "action": "candidate04 package",
+          "exitCode": 0,
+          "resultChunk": "8eb491",
+          "finding": "Static package checks passed."
+        },
+        {
+          "action": "candidate04 affected",
+          "session": 6803,
+          "exitCode": 0,
+          "resultChunk": "5e4053",
+          "finding": "Eight affected economy/charter/close/combat/exploration/physical cases passed on frozen candidate04."
+        }
+      ],
+      "totalDistinctPassingCases": 10,
+      "qualificationScope": "Bounded management description increment, not final INT-05 qualification."
+    }
+  },
+  "limits": [
+    "Only the nine described management variants and 27 observed exact origins were reviewed; no broad native-denial completeness claim.",
+    "Fourteen save/restore checkpoints are not five complete acceptance paths.",
+    "Additional deficit/privacy permutations, foreign record chains and all candidate feasibility stages were not executed by reviewer.",
+    "Full INT-05 acceptance, complete deterministic commit feasibility, remaining magic descriptions and final integrated qualification remain open.",
+    "Candidate04 parent-run evidence is 1 main + 1 focused + 8 affected cases and package PASS; reviewer executed no tests, builds, gameplay or replay."
+  ],
+  "nativeHandlerByteParity": {
+    "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs": true,
+    "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs": true,
+    "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs": true,
+    "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs": true,
+    "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionEpisodeClose.cs": true,
+    "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs": true,
+    "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs": true,
+    "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs": true
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogV1.cs",
+      "sha256": "8672ceb845588337937e6adc08337508041c26f0f8342be12a663879040c04af",
+      "bytes": 9895
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogV1.cs.meta",
+      "sha256": "6b733d289dbfc2c4961ffe33b169be0e876824bb8ff68bfe45395300e6998cb7",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogDiagnosticsV1.cs",
+      "sha256": "b3589b7f7f7277b60fd76d0174b590bc200541e63b42210e6184c96511f607ca",
+      "bytes": 11453
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogDiagnosticsV1.cs.meta",
+      "sha256": "ecb961402ae6e3211ff05b370f6ad72d7413269683437dd4190c3c3938f4d3ce",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "c9ca86bc6350de88366b67dca15882f94d5d074698d20481e2a248ded608e74b",
+      "bytes": 34727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "c5dfc7626b4f7d30f4cbcda07a645f181ac1859e0efa07ce050f960a14ce15c2",
+      "bytes": 32577
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "bae81db74c3a9331e3e3f66679e12502de832e2f7ec884dcb5d1eefc7564f0f4",
+      "bytes": 15860
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "6d609456e418a4fc731e771a4fcfaec2c36cfce62e05696262ad50a53cfb9a69",
+      "bytes": 50297
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedManagementCatalogCases.cs",
+      "sha256": "50f492dd22c371a45e95a9038f96a6f0bdfd19d7a878ca75329ef0789ddc4390",
+      "bytes": 11635
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedManagementCatalogCases.cs.meta",
+      "sha256": "bbb085815c2c9208bdcd487122e5384ca9893cc3b6a5e32c0c6d002eef2387b4",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "f00518362d8755e01c01f848f3e79beaaac3806d442411397e6882cc7acd379e",
+      "bytes": 21586
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "ac5ce1475ee70b4907560eaef164bbd5bd8e3ed17d9a9389b922ac4fa6784062",
+      "bytes": 132261
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalCatalogCases.cs",
+      "sha256": "567ee9f7e345b529eab633b97c4083a8ce3cfd18bef2c694e098a4eadf2d75f9",
+      "bytes": 11966
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs",
+      "sha256": "497ad0f75e38d3aa8cd3196ccd02aaea3b345a168370d080cdc49b94f00a06af",
+      "bytes": 18783
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs",
+      "sha256": "489f6261a06ef1e23f43ef4bfdecf99c7ab90d7985b2949d1f9a2fbfe98a57f2",
+      "bytes": 23310
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "12b57442b82dae2a81a8a0dc498c54c088ec12e6ab8d837f9e607e3d6e5d2495",
+      "bytes": 33447
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615",
+      "bytes": 21398
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs",
+      "sha256": "566d48c8d3892dcbbd387b43d4426033a05e5bace9bf3adc257b1e5b400ee711",
+      "bytes": 25432
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionEpisodeClose.cs",
+      "sha256": "942492a545373055380fcfc222c866c9a77f205ccff680704c09d4ad16bc4b43",
+      "bytes": 19582
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs",
+      "sha256": "aade834a488032d4d88aec4d460ba98b21206b2ad0054eb1a1bb0b53c505ceba",
+      "bytes": 30631
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterAgreement.cs",
+      "sha256": "111403686d479e4911ec729f08f4e5065313f762a9b2e4cea25e949695a3e7ef",
+      "bytes": 17924
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterAttempt.cs",
+      "sha256": "b2058563fd089b95281732a38736c542ad566029737eab09c817624982039de2",
+      "bytes": 33235
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedEconomyFactAccessV1.cs",
+      "sha256": "ba36204437dcfdf23b5963faeb54790527d2ccca59946d8104f853a835837761",
+      "bytes": 4740
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharterFactAccessV1.cs",
+      "sha256": "5fa0b948cf94dd847dd3c6c9110e676cbf75d0fc0682c385491825514a9a2512",
+      "bytes": 3088
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCloseFactAccessV1.cs",
+      "sha256": "207d2c20d60c6a01da5a4205c2118f91470d02a6892c4face200913ae343f4da",
+      "bytes": 1116
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752",
+      "bytes": 10832
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactsV1.cs",
+      "sha256": "c06a727739e58786d1630bf330bd13110bdf19e50a3c43ba296194dcfef70e09",
+      "bytes": 20704
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCloseFactsV1.cs",
+      "sha256": "e7307cc90412328241b860c5f2c87dace5a33aecb15b59ffd542949e6f51c602",
+      "bytes": 11223
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/OrdinaryInventory.cs",
+      "sha256": "0732327dec5f944bea6741375cde0ac351ba59b8c56578c46b59127e271a55ac",
+      "bytes": 15453
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518",
+      "bytes": 4456
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/InventoryRecords.cs",
+      "sha256": "f8a52e5dea4117e6e9a73cba97c80334301722de76bdd26b7b10e1a241fb0a9d",
+      "bytes": 9318
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NextCharterPlanRecords.cs",
+      "sha256": "447e59130260f2b224b8db02290266315df39540ea9f84a1c6717b4ccee7da57",
+      "bytes": 21112
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorldActivityRecord.cs",
+      "sha256": "5e227e728da9e5b1216121fbe81b13ce43b60bd8b7138a136f84ae709d8a1bf9",
+      "bytes": 42556
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "dceccb62b7c73726615d8767cc90840d590269818e7a3fb9d9e7837068e53d54",
+      "bytes": 407685
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_EXAMPLE_RECIPES.json",
+      "sha256": "5b703bdff718b4872f961fbcebeaf996e59c1267e3e694f542854d0871e126e5",
+      "bytes": 123763
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MANAGEMENT_WORK_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c005a0c8be09ac40adc7b30150a45bce142fd5c2a6665e9cf40bce09be6935b5",
+      "bytes": 487793
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d",
+      "bytes": 768664
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab",
+      "bytes": 1457470
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/INDEPENDENT_MAGIC_CARE_PLAN_AND_MANAGEMENT_ORIGIN_REVIEW.json",
+      "sha256": "0d86ca8d5edc65fad8a634d127f3b3c1a3cca009633c2e78174c2cf45db4e6a9",
+      "bytes": 271991
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate02/corrected-origin-diagnostics.json",
+      "sha256": "6848f1a73513d4378d5da8c2733a23f9872f261bf6b324b36cffb8b0954d3b57",
+      "bytes": 7296
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/observed-exits.json",
+      "sha256": "744238e61b836400a5a0034597fa58964057aa7fc701f47219e0764db401245d",
+      "bytes": 2293
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate01/run-20261201T122505442Z-25fd0455/results.json",
+      "sha256": "519ac3a9626b201c3bfba6a9f30ead2df51c8e2c56d4e04af8ddff09369b1c76",
+      "bytes": 1179
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate02/run-20261201T122627998Z-090da6f6/results.json",
+      "sha256": "9ff88153dec55b6b5dd5b9d6cd20b148aa69a26828b8b01ca90811556cfeca52",
+      "bytes": 116638
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate03/run-20261201T123959316Z-3deda4e4/results.json",
+      "sha256": "8f76003515b155a6a8c106aa1d12aeb9ceb48424cc9d4356280e1a47a433be33",
+      "bytes": 113203
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate03/focused/results.json",
+      "sha256": "47240e4c87825778d50ff3dd813525f817e2e2e1ec7aab8a64594c2a28b35c2f",
+      "bytes": 114019
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate03/affected/results.json",
+      "sha256": "847b163ad7a98aae3f646ce68212af2e8e1f1c50ce1a3999f7cb2da176533fa5",
+      "bytes": 115703
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate03/package/static-20261201T124258179Z-896011e4/results.json",
+      "sha256": "b224b9ff2491064b8d059773b06c7011420518a57cb4dc9ba605acfb0c22d4b7",
+      "bytes": 238058
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/run-20261201T124538728Z-6c7de0bb/results.json",
+      "sha256": "56f730fbe62c9080c529917c3b1814c991ed17d3ce138ad667b80a4106cff749",
+      "bytes": 113203
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/focused/results.json",
+      "sha256": "edd3dd3a1ff20b6d5d231022a8ab382f17638a50a5aec892fcc468e21c26e91c",
+      "bytes": 114019
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/affected/results.json",
+      "sha256": "bfcf68b522d1a61908069d4646c2b488ad457f83042ff443fd7abb6e1c782672",
+      "bytes": 115633
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/candidate04/package/static-20261201T124749564Z-82d0e72b/results.json",
+      "sha256": "e52691be345e5bf6cde822762581d47ac4f393afa82c093dc7236eec1d24112a",
+      "bytes": 238058
+    }
+  ],
+  "supersededCandidate03SourcePins": [],
+  "evidencePinRefresh": {
+    "reason": "Parent appended terminal candidate04 exits after previous review packaging; source unchanged.",
+    "previousObservedExitsPin": {
+      "path": "engine/artifacts/admitted-command-surface/management-catalog/observed-exits.json",
+      "sha256": "31316b6d319bcac8b1ef43375c05e05ecc51bdf0b8498955e160195147f1cb00",
+      "bytes": 1503
+    },
+    "reviewerExecutedTests": false
+  }
+}

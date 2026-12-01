@@ -1,0 +1,8 @@
+{
+  "status": "FAIL",
+  "command": "python engine/artifacts/admitted-command-surface/management-catalog/collect.py candidate04",
+  "error": "AssertionError: engine/artifacts/admitted-command-surface/management-catalog/observed-exits.json",
+  "cause": "Independent review pinned mutable observed-exits input before actual candidate04 exits were appended. No source mismatch. Collector stopped before evidence output/backlog writes.",
+  "resolution": "Reviewer refreshes final actual input pin; observed-exits frozen thereafter.",
+  "exitCode": "NOT_RETAINED_BY_CALLER_OUTPUT"
+}

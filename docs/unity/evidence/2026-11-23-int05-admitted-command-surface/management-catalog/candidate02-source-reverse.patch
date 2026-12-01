@@ -1,0 +1,431 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -20,7 +20,6 @@
+         private bool TryProjectAssessmentConstraintV1(Snapshot state,Authority grant,Authority observation,Command command,
+             NativeCommandConstraintV1 constraint,out ExpeditionConstraintCodeV1 code)
+         {
+-            if(TryProjectManagementCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectWorkCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectInteractionCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+             if(TryProjectCareCatalogConstraintV1(state,observation,command,constraint,out code))return true;
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogDiagnosticsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogDiagnosticsV1.cs
+@@ -1,137 +0,0 @@
+-#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+-using System;
+-using System.Linq;
+-namespace Decennium.Foundation.Laboratory
+-{
+-    public sealed partial class ConnectedExpeditionSession
+-    {
+-        private bool TryProjectManagementCatalogConstraintV1(Snapshot s,Authority observation,Command c,
+-            NativeCommandConstraintV1 origin,out ExpeditionConstraintCodeV1 code)
+-        {
+-            code=ExpeditionConstraintCodeV1.RequestUnavailable;
+-            if(origin==null||!ManagementCatalogKindsV1.Contains(c.Kind))return false;
+-            bool own=OwnPhysicalActorV1(s,observation,c.Actor);
+-            bool Bound(string file,int line,string token,CommandKind kind)=>c.Kind==kind&&origin.SourceLine==line
+-                &&origin.NativeCode==token&&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+file+".cs";
+-            bool Receipt(long revision,CommandKind kind,string actor,string target,string id=null) {
+-                if(!OwnPhysicalActorV1(s,observation,actor))return false;
+-                var receipt=OwnFactReceiptV1(s,observation,revision);if(receipt==null||id!=null&&receipt.Id!=id)return false;
+-                var command=CommandHistory.Read(receipt);
+-                return command.Kind==kind&&command.Actor==actor&&command.Target==target;
+-            }
+-            bool Appraisal(HavenAppraisalRecord j)=>j!=null&&policy.AppraisalReportAccessV1(j)
+-                &&Receipt(j.StartRevision,CommandKind.StartHavenAppraisal,j.WorkerId,TestOnlyHavenAppraisalProfile.DeskId);
+-            bool Sale(HavenSaleRecord j)=>j!=null&&policy.SaleReportAccessV1(s,j)
+-                &&Receipt(j.StartRevision,CommandKind.StartHavenSale,j.Basis.SellerId,TestOnlyHavenSaleProfile.OfferVersionId);
+-            bool Meal(HavenMealPurchaseRecord j)=>j!=null&&policy.MealReportAccessV1(s,j)
+-                &&Receipt(j.Revision,CommandKind.PurchaseHavenMeal,j.Offer.CustomerId,TestOnlyHavenMealProfile.OfferVersionId);
+-            bool Close() {var j=s.ExpeditionEpisodeClose;return j!=null&&policy.CloseReportAccessV1(s,j)
+-                &&Receipt(j.CloseRevision,CommandKind.CloseExpeditionEpisode,j.CloserId,TestOnlyExpeditionBillProfile.EpisodeId,j.CommandId);}
+-            bool Plan(NextCharterPlanRecord j)=>j!=null&&policy.PlanReportAccessV1(s,j)
+-                &&Receipt(j.StartRevision,CommandKind.StartNextCharterPlan,j.WorkerId,TestOnlyNextCharterPlanProfile.VersionId);
+-            bool Agreement() {var j=s.NextCharterAgreement;return j!=null&&policy.AgreementReportAccessV1(s,j)
+-                &&Receipt(j.AcceptedRevision,CommandKind.AcceptNextCharter,j.ActorId,TestOnlyNextCharterAgreementProfile.OfferId,j.CommandId);}
+-            bool Charter() {var j=s.CharterAttempt;return j!=null&&Agreement()&&policy.CharterReportAccessV1(s,j)
+-                &&Receipt(j.Admitted.Revision,CommandKind.StartCharterAttempt,Hero,j.CharterId,j.Admitted.CommandId)
+-                &&j.Events.All(e=>OwnFactReceiptV1(s,observation,e.Revision)?.Id==e.CommandId)
+-                &&ProjectWork(s,observation).Any(w=>w.Id==j.Id&&w.ActorId==Hero);}
+-            bool PublicStock(string id) {
+-                var item=PhysicalItemV1(s,observation,id);if(item==null||!item.Available.HasValue)return false;
+-                return OwnedPhysicalLotUnitV1(s,observation,s.InventoryLots.SingleOrDefault(l=>l.LotId==id),s.Work.Lots.SingleOrDefault(l=>l.Id==id));
+-            }
+-            bool PublicSupplies() {
+-                if(!own||c.Actor!=Hero||!policy.AgreementReportAccessV1(s,null))return false;
+-                var roots=policy.PlanFactSupplyRootsV1();if(roots.Length!=3)return false;
+-                foreach(var root in roots) {
+-                    var family=InventoryValidation.FamilyAt(s,root,s.RuleClock).Append(root).Distinct().ToArray();
+-                    if(!family.All(PublicStock))return false;
+-                }
+-                // A public quantity shortage is sufficient; hidden vessel openings or other
+-                // readiness causes are not reconstructed from this compound native guard.
+-                return roots.Any(root=>RuleQuantity.Sum(InventoryValidation.FamilyAt(s,root,s.RuleClock)
+-                    .Select(id=>s.Work.AvailableAmount(id)))<new RuleQuantity(4));
+-            }
+-            bool PublicBooking() {
+-                if(!own)return false;
+-                var jobs=ProjectWork(s,observation).Where(j=>j.ActorId==c.Actor).Select(j=>j.Id).ToArray();
+-                return s.WorldTraversals.Any(t=>t.ActorId==c.Actor)
+-                    ||s.Work.WorkerIntervals.Any(b=>b.WorkerId==c.Actor&&jobs.Contains(b.JobId)&&b.Start<=s.RuleClock&&b.End>s.RuleClock);
+-            }
+-            if(Bound("SharedHavenAppraisal",91,"AppraisalSubjectUnsupported",CommandKind.StartHavenAppraisal)) {
+-                if(own)code=ExpeditionConstraintCodeV1.TargetUnavailable;return true;
+-            }
+-            if(Bound("SharedHavenAppraisal",110,"AppraisalWholeSubjectNotAtDesk",CommandKind.StartHavenAppraisal)) {
+-                // Known service identity alone does not publish the station's coordinates.
+-                return true;
+-            }
+-            if(Bound("SharedHavenAppraisal",166,"AppraisalBasisAlreadyReported",CommandKind.StartHavenAppraisal)) {
+-                if(own&&s.HavenAppraisals.Any(j=>j.Status==HavenAppraisalStatus.Completed&&Appraisal(j)))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedHavenSale",207,"HavenSaleAppraisedIronUnavailable",CommandKind.StartHavenSale)) {
+-                if(own&&c.Actor==Companion&&policy.SaleReportAccessV1(s,null)&&policy.AppraisalReportAccessV1(null)
+-                    &&s.HavenAppraisals.All(Appraisal)&&!s.HavenAppraisals.Any(j=>j.Status==HavenAppraisalStatus.Completed))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedHavenSale",306,"HavenSaleAlreadyPaid",CommandKind.StartHavenSale)) {
+-                if(own&&s.HavenSales.Any(j=>j.Status==HavenSaleStatus.Paid&&Sale(j)))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedHavenMeal",141,"HavenMealPriorPaidTenderRequired",CommandKind.PurchaseHavenMeal)) {
+-                if(own&&c.Actor==Companion&&policy.MealReportAccessV1(s,null)&&policy.SaleReportAccessV1(s,null)&&s.HavenSales.All(Sale))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedHavenMeal",181,"HavenMealAlreadyPurchased",CommandKind.PurchaseHavenMeal)) {
+-                if(own&&s.HavenMealPurchases.Any(Meal))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedExpeditionBill",120,"ExpeditionBillPaidRecordsMissing",CommandKind.StartExpeditionBill)) {
+-                if(own&&policy.BillReportAccessV1(s,null)&&policy.SaleReportAccessV1(s,null)&&policy.MealReportAccessV1(s,null)
+-                    &&s.HavenSales.All(Sale)&&s.HavenMealPurchases.All(Meal))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedExpeditionBill",154,"ExpeditionBillWorkerNotAtDesk",CommandKind.StartExpeditionBill)
+-                ||Bound("SharedNextCharterPlan",154,"NextCharterPlanningWorkerNotAtDesk",CommandKind.StartNextCharterPlan)
+-                ||Bound("SharedExpeditionBill",195,"OffCalendarActionAlreadySpent",CommandKind.StartExpeditionBill))return true;
+-            if(Bound("SharedExpeditionBill",197,"ExpeditionBillWorkerBusy",CommandKind.StartExpeditionBill)) {
+-                if(PublicBooking())code=ExpeditionConstraintCodeV1.ActorBusy;return true;
+-            }
+-            if(Bound("SharedExpeditionBill",174,"ExpeditionBillAlreadyReconciled",CommandKind.StartExpeditionBill)) {
+-                if(own&&s.ExpeditionBills.Any(j=>j.Report!=null&&policy.BillReportAccessV1(s,j)
+-                    &&Receipt(j.StartRevision,CommandKind.StartExpeditionBill,j.WorkerId,TestOnlyExpeditionBillProfile.BillVersionId)))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedExpeditionBill",163,"ExpeditionEpisodeAlreadyClosed",CommandKind.StartExpeditionBill)
+-                ||Bound("SharedExpeditionEpisodeClose",76,"ExpeditionEpisodeAlreadyClosed",CommandKind.CloseExpeditionEpisode)) {
+-                if(own&&Close())code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedNextCharterPlan",105,"NextCharterPlanningCloseRequired",CommandKind.StartNextCharterPlan)) {
+-                if(own&&policy.PlanReportAccessV1(s,null)&&policy.CloseReportAccessV1(s)&&(s.ExpeditionEpisodeClose==null||Close()))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedNextCharterPlan",185,"NextCharterPlanningAlreadyCompleted",CommandKind.StartNextCharterPlan)) {
+-                if(own&&s.NextCharterPlans.Any(j=>j.Report!=null&&Plan(j)))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedNextCharterAgreement",175,"NextCharterAssentOfferOutsideWindow",CommandKind.AcceptNextCharter)) {
+-                if(own&&c.Actor==Hero&&policy.AgreementReportAccessV1(s,null))code=ExpeditionConstraintCodeV1.WindowUnavailable;return true;
+-            }
+-            if(Bound("SharedNextCharterAgreement",172,"NextCharterOfferAlreadyAccepted",CommandKind.AcceptNextCharter)) {
+-                if(own&&Agreement())code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedNextCharterAgreement",142,"NextCharterAssentReadyReservesInsufficient",CommandKind.AcceptNextCharter)) {
+-                if(PublicSupplies())code=ExpeditionConstraintCodeV1.OwnedResourceUnavailable;return true;
+-            }
+-            if(Bound("SharedNextCharterAgreement",137,"NextCharterAssentStationaryStagingRequired",CommandKind.AcceptNextCharter)
+-                ||Bound("SharedCharterAttempt",159,"CharterStationaryStagingRequired",CommandKind.StartCharterAttempt)) {
+-                // Report booleans do not publish staging coordinates.
+-                return true;
+-            }
+-            if(Bound("SharedCharterAttempt",200,"CharterAcceptedAgreementRequired",CommandKind.StartCharterAttempt)) {
+-                if(own&&c.Actor==Hero&&policy.AgreementReportAccessV1(s,null)&&(s.NextCharterAgreement==null||Agreement()))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;return true;
+-            }
+-            if(Bound("SharedCharterAttempt",202,"CharterAttemptAlreadyAdmitted",CommandKind.StartCharterAttempt)
+-                ||Bound("SharedCharterAttempt",222,"CharterObjectiveEnded",CommandKind.ObserveCharterApproach)
+-                ||Bound("SharedCharterAttempt",225,"CharterApproachAlreadyObserved",CommandKind.ObserveCharterApproach)) {
+-                if(own&&Charter())code=ExpeditionConstraintCodeV1.WorkStateRequired;return true;
+-            }
+-            if(Bound("SharedCharterAttempt",228,"CharterObservationRequiresStationaryArrival",CommandKind.ObserveCharterApproach)) {
+-                // No independent publication of the required arrival coordinates.
+-                return true;
+-            }
+-            return false;
+-        }
+-    }
+-}
+-#endif
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedManagementCatalogV1.cs
+@@ -61,10 +61,6 @@
+                         Obligation("sale.settlement",ExpeditionObligationConditionV1.NativeSaleWork,
+                             ExpeditionObligationConsequenceV1.BilateralSharedWorkAndRevalidatedEndpointExchangeOnly);
+                     } else if(kind==CommandKind.PurchaseHavenMeal) {
+-                        Cost("meal.reserved-tender",ExpeditionCostKindV1.ReservedInventory,
+-                            ExpeditionValueV1.OfQuantity(new RuleQuantity(2),TestOnlyHavenSaleProfile.CurrencyUnitId),ExpeditionCostTriggerV1.NativeWorkReservation);
+-                        Cost("meal.reserved-serving",ExpeditionCostKindV1.ReservedInventory,
+-                            ExpeditionValueV1.OfQuantity(TestOnlyHavenMealProfile.ServingPounds,TestOnlyInventoryPolicy.FoodUnit),ExpeditionCostTriggerV1.NativeWorkReservation);
+                         Cost("meal.conditional-time",ExpeditionCostKindV1.ImmediateElapsedTime,ExpeditionValueV1.OfTime(new RuleTime(1)),ExpeditionCostTriggerV1.NativeMealDelivery);
+                         Cost("meal.conditional-payment",ExpeditionCostKindV1.ConditionalPayment,
+                             ExpeditionValueV1.OfQuantity(new RuleQuantity(2),TestOnlyHavenSaleProfile.CurrencyUnitId),ExpeditionCostTriggerV1.NativeMealDelivery);
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
+@@ -12,7 +12,7 @@
+         {
+             var sim=CastingSimulation(session);var before=Bytes(sim);var s=sim.Capture();
+             var catalog=session.DescribeCommandsV1(ExpeditionSeat.Player,actor,s.Revision);
+-            Require(catalog.Disposition==ExpectedPlayerCatalogDispositionV1(s),"Selected Player catalog completeness mismatch.");
++            Require(catalog.Disposition==ExpeditionCatalogDispositionV1.ProjectionUnavailable,"Incomplete Player catalog claimed completion.");
+             Require(before.SequenceEqual(Bytes(sim)),"Exploration catalog changed state.");
+             var description=catalog.Operations.Single(d=>d.VariantKey==variant);
+             foreach(var e in description.Examples)Require(e.Assessment.Disposition!=ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedManagementCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedManagementCatalogCases.cs
+@@ -1,121 +1,99 @@
+-#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || HEADLESS_TESTS)
+-using System;
+-using System.Collections.Generic;
+-using System.IO;
+-using System.Linq;
+-using System.Reflection;
+-using Decennium.Foundation.Laboratory;
+-namespace Decennium.Foundation.Tests
+-{
+-    public static partial class FoundationCases
+-    {
+-        private static readonly CommandKind[] ManagementDescriptionKinds={CommandKind.StartHavenAppraisal,CommandKind.StartHavenSale,
+-            CommandKind.PurchaseHavenMeal,CommandKind.StartExpeditionBill,CommandKind.CloseExpeditionEpisode,
+-            CommandKind.StartNextCharterPlan,CommandKind.AcceptNextCharter,CommandKind.StartCharterAttempt,CommandKind.ObserveCharterApproach};
+-        private static ExpeditionCommandDescriptionV1 ManagementDescription(ConnectedExpeditionSession live,string actor,CommandKind kind)
+-        {
+-            var sim=CastingSimulation(live);var before=Bytes(sim);
+-            var catalog=live.DescribeCommandsV1(ExpeditionSeat.Player,actor,sim.Capture().Revision);
+-            var descriptions=catalog.Operations.Where(d=>ManagementDescriptionKinds.Contains(d.Kind)).ToArray();
+-            Require(descriptions.Length==9&&descriptions.All(d=>d.VariantKey==d.Kind.ToString()&&d.VariantOrdinal==0),"Management fixed variants changed.");
+-            Require(before.SequenceEqual(Bytes(sim)),"Management description mutated simulation.");
+-            return descriptions.Single(d=>d.Kind==kind);
+-        }
+-        private static void AddAdmittedManagementCatalogCases(Dictionary<string,Action> cases,string directory)
+-        {
+-            cases.Add("int05_management_catalog_generated_connected_restore",()=>{
+-                var live=ConnectedExpeditionSession.Start();var replay=ConnectedExpeditionSession.Start();
+-                var missing=new SortedSet<string>(StringComparer.Ordinal);int generated=0;
+-                foreach(var native in QualityWalkthrough().Take(90)) {
+-                    var state=ShortRestCapture(live);
+-                    foreach(var actor in new[]{ConnectedExpeditionSession.Hero,ConnectedExpeditionSession.Companion}) {
+-                        var before=Bytes(CastingSimulation(live));
+-                        var catalog=live.DescribeCommandsV1(ExpeditionSeat.Player,actor,state.Revision);
+-                        foreach(var d in catalog.Operations.Where(d=>ManagementDescriptionKinds.Contains(d.Kind)))foreach(var e in d.Examples) {
+-                            bool protectedGeometry=(state.Revision==17&&d.Kind==CommandKind.StartHavenAppraisal)
+-                                ||(state.Revision==39&&d.Kind==CommandKind.StartExpeditionBill)
+-                                ||(state.Revision==53&&d.Kind==CommandKind.StartNextCharterPlan)
+-                                ||(state.Revision==68&&d.Kind==CommandKind.AcceptNextCharter)
+-                                ||(state.Revision==79&&d.Kind==CommandKind.StartCharterAttempt)
+-                                ||(state.Revision==83&&d.Kind==CommandKind.ObserveCharterApproach);
+-                            if(protectedGeometry)Require(e.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable
+-                                &&e.Assessment.Diagnostic.Stage==null&&e.Assessment.InitialEligibility==null&&e.Assessment.CommitFeasibility==null,
+-                                "Service identity/report leaked protected location or native stage: "+state.Revision+"/"+d.Kind);
+-                            bool publicReport=(state.Revision==24&&d.Kind==CommandKind.StartHavenAppraisal)
+-                                ||(state.Revision==28&&d.Kind==CommandKind.StartHavenSale)
+-                                ||(state.Revision==30&&d.Kind==CommandKind.PurchaseHavenMeal)
+-                                ||(state.Revision==52&&d.Kind==CommandKind.StartExpeditionBill)
+-                                ||(state.Revision==53&&d.Kind==CommandKind.CloseExpeditionEpisode)
+-                                ||(state.Revision==67&&d.Kind==CommandKind.StartNextCharterPlan)
+-                                ||(state.Revision==78&&d.Kind==CommandKind.AcceptNextCharter);
+-                            if(publicReport)Require(e.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.PrerequisiteRequired,
+-                                "Authorized exact report prerequisite was lost: "+state.Revision+"/"+d.Kind);
+-                            if(e.Assessment.Disposition==ExpeditionAssessmentDispositionV1.ProjectionUnavailable) {
+-                                var grant=(Authority)typeof(ConnectedExpeditionSession).GetMethod("SeatCommandGrant",BindingFlags.Instance|BindingFlags.NonPublic)
+-                                    .Invoke(live,new object[]{state,ExpeditionSeat.Player,e.Command});
+-                                grant=(Authority)typeof(ConnectedExpeditionSession).GetMethod("SubmissionGrantAfterHostPrefixV1",BindingFlags.Static|BindingFlags.NonPublic)
+-                                    .Invoke(null,new object[]{state,ExpeditionSeat.Player,e.Command,grant});
+-                                var diagnostic=CastingSimulation(live).AssessCommandFactsV1(grant,e.Command,state.Revision).Constraint;
+-                                missing.Add(d.Kind+"/"+diagnostic?.SourcePath+":"+diagnostic?.SourceLine+"/"+diagnostic?.NativeCode);
+-                            }
+-                        }
+-                        Require(before.SequenceEqual(Bytes(CastingSimulation(live))),"Generated management assessments mutated state.");
+-                    }
+-                    if(ManagementDescriptionKinds.Contains(native.Kind)) {
+-                        var d=ManagementDescription(live,native.Actor,native.Kind);var e=d.Examples.Single();
+-                        Require(CommandCanonicalOrderV1.Compare(e.Command,native)==0,"Generated request lost native parameters.");
+-                        Require(d.RequiredAbsentPayloads.Contains("Command.MiningSelection"),"Management lost its actual initial mining-payload mask.");
+-                        if(native.Kind==CommandKind.StartHavenSale) {
+-                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedWorkDuration).Amount.Time==new RuleTime(1800),"Bilateral sale double-counted shared duration.");
+-                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.QuotedValue).Amount.Quantity==new RuleQuantity(7,3),"Quote rounded to payment.");
+-                            Require(d.KnownCosts.Single(c=>c.Key=="sale.tender").Amount.Quantity==new RuleQuantity(2),"Tender confused with quoted value.");
+-                        }
+-                        if(native.Kind==CommandKind.PurchaseHavenMeal) {
+-                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ConditionalAcquisition).Amount.Quantity==new RuleQuantity(2,3),"Meal acquisition changed.");
+-                            Require(d.KnownCosts.Single(c=>c.Key=="meal.reserved-tender").Kind==ExpeditionCostKindV1.ReservedInventory
+-                                &&d.KnownCosts.Single(c=>c.Key=="meal.reserved-serving").Amount.Quantity==new RuleQuantity(2,3),"Meal lost pre-advance reservations.");
+-                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ImmediateElapsedTime).Trigger==ExpeditionCostTriggerV1.NativeMealDelivery,"Conditional shared second became unconditional time.");
+-                        }
+-                        if(native.Kind==CommandKind.StartNextCharterPlan||native.Kind==CommandKind.AcceptNextCharter) {
+-                            Require(d.KnownCosts.All(c=>c.Kind!=ExpeditionCostKindV1.ReservedInventory),"Planned/designated support became reserved stock.");
+-                            var support=d.KnownCosts.Where(c=>c.Kind==ExpeditionCostKindV1.PlannedSupport||c.Kind==ExpeditionCostKindV1.NonexclusiveDesignation).ToArray();
+-                            Require(support.Length==4&&support.Count(c=>c.Amount.Quantity==new RuleQuantity(2))==2
+-                                &&support.Count(c=>c.Amount.Quantity==new RuleQuantity(4))==2,"Food partition or distinct water requirements changed.");
+-                        }
+-                        ExecuteCatalogPair(live,replay,ExpeditionSeat.Player,e);generated++;
+-                        var after=ShortRestCapture(live);
+-                        Require(after.RuleClock==state.RuleClock.AddSeconds(native.Kind==CommandKind.PurchaseHavenMeal?1:0),"Management start advanced unearned work or movement.");
+-                    } else {CommitVialRoute(live,native);CommitVialRoute(replay,native);}
+-                    Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(replay))),"Generated management continuation diverged.");
+-                    if(new long[]{23,27,30,51,52,53,66,67,78,83,85,86,88,90}.Contains(ShortRestCapture(live).Revision)) {
+-                        var path=Path.Combine(directory,"management-"+ShortRestCapture(live).Revision+".ddsave");live.Save(path);
+-                        var restored=ConnectedExpeditionSession.Start();restored.Restore(path);live=restored;
+-                        Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(replay))),"Management pending/report/return restore diverged.");
+-                    }
+-                }
+-                File.WriteAllLines(Path.Combine(directory,"unmapped-management-origins.txt"),missing);
+-                Require(generated==9,"Connected route did not execute all nine descriptions.");
+-                Require(missing.Count==0,"Unmapped management origins: "+string.Join(";",missing));
+-            });
+-            cases.Add("int05_management_catalog_terms_and_stock_separate",()=>{
+-                var live=ConnectedExpeditionSession.Start();foreach(var c in QualityWalkthrough().Take(26))CommitVialRoute(live,c);
+-                var actor=ConnectedExpeditionSession.Companion;var kind=CommandKind.StartHavenSale;
+-                var visible=ManagementDescription(live,actor,kind);
+-                Require(visible.KnownCosts.Any(c=>c.Kind==ExpeditionCostKindV1.QuotedValue),"Authorized current terms missing.");
+-                Require(visible.Parameters.Where(p=>p.ParameterPath=="Command.Target").Single().Alternatives.Single().Identity==TestOnlyHavenSaleProfile.OfferVersionId,"Service target lost.");
+-                var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+-                var policy=typeof(ConnectedExpeditionSession).GetField("policy",flags).GetValue(live);
+-                var field=policy.GetType().GetField("havenSaleProfile",flags);var original=field.GetValue(policy);
+-                try {
+-                    field.SetValue(policy,new TestOnlyHavenSaleProfile(writtenExemption:false));
+-                    var denied=ManagementDescription(live,actor,kind);
+-                    Require(denied.Examples.Count==1&&!denied.Examples.Single().Assessment.Admissible,"Revoked offer vanished or became admissible.");
+-                    Require(denied.KnownCosts.All(c=>c.Kind==ExpeditionCostKindV1.ImmediateElapsedTime),"Revoked terms disclosed quote or reservations.");
+-                } finally {field.SetValue(policy,original);}
+-                Require(ManagementDescription(live,ConnectedExpeditionSession.Hero,kind).Examples.Count==0,"Buyer transaction authority became a different actor's candidate.");
+-                Require(ManagementDescription(live,ConnectedExpeditionSession.Hero,CommandKind.ObserveCharterApproach).Examples.Count==0,"Future attempt ID guessed.");
+-            });
+-        }
+-    }
+-}
+-#endif
++#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || HEADLESS_TESTS)
++using System;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using Decennium.Foundation.Laboratory;
++namespace Decennium.Foundation.Tests
++{
++    public static partial class FoundationCases
++    {
++        private static readonly CommandKind[] ManagementDescriptionKinds={CommandKind.StartHavenAppraisal,CommandKind.StartHavenSale,
++            CommandKind.PurchaseHavenMeal,CommandKind.StartExpeditionBill,CommandKind.CloseExpeditionEpisode,
++            CommandKind.StartNextCharterPlan,CommandKind.AcceptNextCharter,CommandKind.StartCharterAttempt,CommandKind.ObserveCharterApproach};
++        private static ExpeditionCommandDescriptionV1 ManagementDescription(ConnectedExpeditionSession live,string actor,CommandKind kind)
++        {
++            var sim=CastingSimulation(live);var before=Bytes(sim);
++            var catalog=live.DescribeCommandsV1(ExpeditionSeat.Player,actor,sim.Capture().Revision);
++            var descriptions=catalog.Operations.Where(d=>ManagementDescriptionKinds.Contains(d.Kind)).ToArray();
++            Require(descriptions.Length==9&&descriptions.All(d=>d.VariantKey==d.Kind.ToString()&&d.VariantOrdinal==0),"Management fixed variants changed.");
++            Require(before.SequenceEqual(Bytes(sim)),"Management description mutated simulation.");
++            return descriptions.Single(d=>d.Kind==kind);
++        }
++        private static void AddAdmittedManagementCatalogCases(Dictionary<string,Action> cases,string directory)
++        {
++            cases.Add("int05_management_catalog_generated_connected_restore",()=>{
++                var live=ConnectedExpeditionSession.Start();var replay=ConnectedExpeditionSession.Start();
++                var missing=new SortedSet<string>(StringComparer.Ordinal);int generated=0;
++                foreach(var native in QualityWalkthrough().Take(90)) {
++                    var state=ShortRestCapture(live);
++                    foreach(var actor in new[]{ConnectedExpeditionSession.Hero,ConnectedExpeditionSession.Companion}) {
++                        var before=Bytes(CastingSimulation(live));
++                        var catalog=live.DescribeCommandsV1(ExpeditionSeat.Player,actor,state.Revision);
++                        foreach(var d in catalog.Operations.Where(d=>ManagementDescriptionKinds.Contains(d.Kind)))foreach(var e in d.Examples) {
++                            if(e.Assessment.Disposition==ExpeditionAssessmentDispositionV1.ProjectionUnavailable) {
++                                var grant=(Authority)typeof(ConnectedExpeditionSession).GetMethod("SeatCommandGrant",BindingFlags.Instance|BindingFlags.NonPublic)
++                                    .Invoke(live,new object[]{state,ExpeditionSeat.Player,e.Command});
++                                var diagnostic=CastingSimulation(live).AssessCommandFactsV1(grant,e.Command,state.Revision).Constraint;
++                                missing.Add(d.Kind+"/"+diagnostic?.SourcePath+":"+diagnostic?.SourceLine+"/"+diagnostic?.NativeCode);
++                            }
++                        }
++                        Require(before.SequenceEqual(Bytes(CastingSimulation(live))),"Generated management assessments mutated state.");
++                    }
++                    if(ManagementDescriptionKinds.Contains(native.Kind)) {
++                        var d=ManagementDescription(live,native.Actor,native.Kind);var e=d.Examples.Single();
++                        Require(CommandCanonicalOrderV1.Compare(e.Command,native)==0,"Generated request lost native parameters.");
++                        Require(d.RequiredAbsentPayloads.Contains("Command.MiningSelection"),"Management lost its actual initial mining-payload mask.");
++                        if(native.Kind==CommandKind.StartHavenSale) {
++                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedWorkDuration).Amount.Time==new RuleTime(1800),"Bilateral sale double-counted shared duration.");
++                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.QuotedValue).Amount.Quantity==new RuleQuantity(7,3),"Quote rounded to payment.");
++                            Require(d.KnownCosts.Single(c=>c.Key=="sale.tender").Amount.Quantity==new RuleQuantity(2),"Tender confused with quoted value.");
++                        }
++                        if(native.Kind==CommandKind.PurchaseHavenMeal) {
++                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ConditionalAcquisition).Amount.Quantity==new RuleQuantity(2,3),"Meal acquisition changed.");
++                            Require(d.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ImmediateElapsedTime).Trigger==ExpeditionCostTriggerV1.NativeMealDelivery,"Conditional shared second became unconditional time.");
++                        }
++                        if(native.Kind==CommandKind.StartNextCharterPlan||native.Kind==CommandKind.AcceptNextCharter) {
++                            Require(d.KnownCosts.All(c=>c.Kind!=ExpeditionCostKindV1.ReservedInventory),"Planned/designated support became reserved stock.");
++                            var support=d.KnownCosts.Where(c=>c.Kind==ExpeditionCostKindV1.PlannedSupport||c.Kind==ExpeditionCostKindV1.NonexclusiveDesignation).ToArray();
++                            Require(support.Length==4&&support.Count(c=>c.Amount.Quantity==new RuleQuantity(2))==2
++                                &&support.Count(c=>c.Amount.Quantity==new RuleQuantity(4))==2,"Food partition or distinct water requirements changed.");
++                        }
++                        ExecuteCatalogPair(live,replay,ExpeditionSeat.Player,e);generated++;
++                        var after=ShortRestCapture(live);
++                        Require(after.RuleClock==state.RuleClock.AddSeconds(native.Kind==CommandKind.PurchaseHavenMeal?1:0),"Management start advanced unearned work or movement.");
++                    } else {CommitVialRoute(live,native);CommitVialRoute(replay,native);}
++                    Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(replay))),"Generated management continuation diverged.");
++                    if(new long[]{23,27,30,51,52,53,66,67,78,83,85,86,88,90}.Contains(ShortRestCapture(live).Revision)) {
++                        var path=Path.Combine(directory,"management-"+ShortRestCapture(live).Revision+".ddsave");live.Save(path);
++                        var restored=ConnectedExpeditionSession.Start();restored.Restore(path);live=restored;
++                        Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(replay))),"Management pending/report/return restore diverged.");
++                    }
++                }
++                File.WriteAllLines(Path.Combine(directory,"unmapped-management-origins.txt"),missing);
++                Require(generated==9,"Connected route did not execute all nine descriptions.");
++                Require(missing.Count==0,"Unmapped management origins: "+string.Join(";",missing));
++            });
++            cases.Add("int05_management_catalog_terms_and_stock_separate",()=>{
++                var live=ConnectedExpeditionSession.Start();foreach(var c in QualityWalkthrough().Take(26))CommitVialRoute(live,c);
++                var actor=ConnectedExpeditionSession.Companion;var kind=CommandKind.StartHavenSale;
++                var visible=ManagementDescription(live,actor,kind);
++                Require(visible.KnownCosts.Any(c=>c.Kind==ExpeditionCostKindV1.QuotedValue),"Authorized current terms missing.");
++                Require(visible.Parameters.Where(p=>p.ParameterPath=="Command.Target").Single().Alternatives.Single().Identity==TestOnlyHavenSaleProfile.OfferVersionId,"Service target lost.");
++                var flags=BindingFlags.Instance|BindingFlags.NonPublic;
++                var policy=typeof(ConnectedExpeditionSession).GetField("policy",flags).GetValue(live);
++                var field=policy.GetType().GetField("havenSaleProfile",flags);var original=field.GetValue(policy);
++                try {
++                    field.SetValue(policy,new TestOnlyHavenSaleProfile(writtenExemption:false));
++                    var denied=ManagementDescription(live,actor,kind);
++                    Require(denied.Examples.Count==1&&!denied.Examples.Single().Assessment.Admissible,"Revoked offer vanished or became admissible.");
++                    Require(denied.KnownCosts.All(c=>c.Kind==ExpeditionCostKindV1.ImmediateElapsedTime),"Revoked terms disclosed quote or reservations.");
++                } finally {field.SetValue(policy,original);}
++                Require(ManagementDescription(live,ConnectedExpeditionSession.Hero,kind).Examples.Count==0,"Buyer transaction authority became a different actor's candidate.");
++                Require(ManagementDescription(live,ConnectedExpeditionSession.Hero,CommandKind.ObserveCharterApproach).Examples.Count==0,"Future attempt ID guessed.");
++            });
++        }
++    }
++}
++#endif
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalCatalogCases.cs
+@@ -12,7 +12,7 @@
+         {
+             var sim=CastingSimulation(session);var before=Bytes(sim);var s=sim.Capture();
+             var catalog=session.DescribeCommandsV1(ExpeditionSeat.Player,actor,s.Revision);
+-            Require(catalog.Disposition==ExpectedPlayerCatalogDispositionV1(s),"Selected Player catalog completeness mismatch.");
++            Require(catalog.Disposition==ExpeditionCatalogDispositionV1.ProjectionUnavailable,"Incomplete Player catalog claimed completion.");
+             Require(before.SequenceEqual(Bytes(sim)),"Physical catalog changed state.");
+             var description=catalog.Operations.Single(d=>d.VariantKey==variant);
+             foreach(var e in description.Examples)Require(e.Assessment.Disposition!=ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
+@@ -8,11 +8,6 @@
+ {
+     public static partial class FoundationCases
+     {
+-        // Only profiles selecting unfinished magic/advancement families remain partial.
+-        // A complete selected catalog does not assert module or whole-engine completion.
+-        private static ExpeditionCatalogDispositionV1 ExpectedPlayerCatalogDispositionV1(Snapshot s)
+-            =>s.ConnectedClericRepertoire||s.ConnectedClericCasting||s.ConnectedClericSettlement||s.ConnectedClericRp
+-                ||s.Consecration!=null||s.BishopEntry!=null?ExpeditionCatalogDispositionV1.ProjectionUnavailable:ExpeditionCatalogDispositionV1.Available;
+         private static ExpeditionCommandCatalogV1 ReadCombatCatalog(ConnectedExpeditionSession session,ExpeditionSeat seat,string actor)
+         {
+             var sim=CastingSimulation(session);var s=sim.Capture();var before=Bytes(sim);
+@@ -25,7 +20,7 @@
+                     +(s.ConnectedFleshWarden?2:0)+(s.ConnectedClericLongRest?3:0)+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
+             Require(read.Operations.Count==count&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==count,
+                 "Combat catalog lost registered variants: "+seat+"/"+read.Disposition);
+-            Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpectedPlayerCatalogDispositionV1(s)),
++            Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable),
+                 "Missing selected family became unsupported or falsely complete.");
+             Require(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).SequenceEqual(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).OrderBy(x=>x)),
+                 "Native kind/variant order changed.");

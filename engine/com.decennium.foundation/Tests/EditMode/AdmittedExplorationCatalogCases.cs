@@ -12,7 +12,7 @@ namespace Decennium.Foundation.Tests
         {
             var sim=CastingSimulation(session);var before=Bytes(sim);var s=sim.Capture();
             var catalog=session.DescribeCommandsV1(ExpeditionSeat.Player,actor,s.Revision);
-            Require(catalog.Disposition==ExpeditionCatalogDispositionV1.ProjectionUnavailable,"Incomplete Player catalog claimed completion.");
+            Require(catalog.Disposition==ExpectedPlayerCatalogDispositionV1(s),"Selected Player catalog completeness mismatch.");
             Require(before.SequenceEqual(Bytes(sim)),"Exploration catalog changed state.");
             var description=catalog.Operations.Single(d=>d.VariantKey==variant);
             foreach(var e in description.Examples)Require(e.Assessment.Disposition!=ExpeditionAssessmentDispositionV1.ProjectionUnavailable,

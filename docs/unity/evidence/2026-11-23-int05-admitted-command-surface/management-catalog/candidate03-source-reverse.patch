@@ -1,0 +1,45 @@
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedExplorationCatalogCases.cs
+@@ -12,7 +12,7 @@
+         {
+             var sim=CastingSimulation(session);var before=Bytes(sim);var s=sim.Capture();
+             var catalog=session.DescribeCommandsV1(ExpeditionSeat.Player,actor,s.Revision);
+-            Require(catalog.Disposition==ExpectedPlayerCatalogDispositionV1(s),"Selected Player catalog completeness mismatch.");
++            Require(catalog.Disposition==ExpeditionCatalogDispositionV1.ProjectionUnavailable,"Incomplete Player catalog claimed completion.");
+             Require(before.SequenceEqual(Bytes(sim)),"Exploration catalog changed state.");
+             var description=catalog.Operations.Single(d=>d.VariantKey==variant);
+             foreach(var e in description.Examples)Require(e.Assessment.Disposition!=ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalCatalogCases.cs
+@@ -12,7 +12,7 @@
+         {
+             var sim=CastingSimulation(session);var before=Bytes(sim);var s=sim.Capture();
+             var catalog=session.DescribeCommandsV1(ExpeditionSeat.Player,actor,s.Revision);
+-            Require(catalog.Disposition==ExpectedPlayerCatalogDispositionV1(s),"Selected Player catalog completeness mismatch.");
++            Require(catalog.Disposition==ExpeditionCatalogDispositionV1.ProjectionUnavailable,"Incomplete Player catalog claimed completion.");
+             Require(before.SequenceEqual(Bytes(sim)),"Physical catalog changed state.");
+             var description=catalog.Operations.Single(d=>d.VariantKey==variant);
+             foreach(var e in description.Examples)Require(e.Assessment.Disposition!=ExpeditionAssessmentDispositionV1.ProjectionUnavailable,
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
+@@ -8,11 +8,6 @@
+ {
+     public static partial class FoundationCases
+     {
+-        // Only profiles selecting unfinished magic/advancement families remain partial.
+-        // A complete selected catalog does not assert module or whole-engine completion.
+-        private static ExpeditionCatalogDispositionV1 ExpectedPlayerCatalogDispositionV1(Snapshot s)
+-            =>s.ConnectedClericRepertoire||s.ConnectedClericCasting||s.ConnectedClericSettlement||s.ConnectedClericRp
+-                ||s.Consecration!=null||s.BishopEntry!=null?ExpeditionCatalogDispositionV1.ProjectionUnavailable:ExpeditionCatalogDispositionV1.Available;
+         private static ExpeditionCommandCatalogV1 ReadCombatCatalog(ConnectedExpeditionSession session,ExpeditionSeat seat,string actor)
+         {
+             var sim=CastingSimulation(session);var s=sim.Capture();var before=Bytes(sim);
+@@ -25,7 +20,7 @@
+                     +(s.ConnectedFleshWarden?2:0)+(s.ConnectedClericLongRest?3:0)+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
+             Require(read.Operations.Count==count&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==count,
+                 "Combat catalog lost registered variants: "+seat+"/"+read.Disposition);
+-            Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpectedPlayerCatalogDispositionV1(s)),
++            Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpeditionCatalogDispositionV1.ProjectionUnavailable),
+                 "Missing selected family became unsupported or falsely complete.");
+             Require(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).SequenceEqual(read.Operations.Select(x=>(int)x.Kind*100+x.VariantOrdinal).OrderBy(x=>x)),
+                 "Native kind/variant order changed.");
