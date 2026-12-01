@@ -44,6 +44,7 @@ namespace Decennium.Foundation.Tests
                 ? session.SubmitSessionCommand(command) : session.Submit(seat, command);
             Require(result.Response == ExpeditionResponse.Committed && result.Revision == command.ExpectedRevision + 1,
                 "Carried-vial route did not commit " + command.Id + ": " + result.Response);
+            if(command.Kind==CommandKind.UseAlchemyDose)AssertDoseHistoryV1(session,command);
         }
 
         private static Command VialPickup(string id, int revision, long quantity = 1)

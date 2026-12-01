@@ -49,6 +49,10 @@ namespace Decennium.Foundation.Laboratory
             Snapshot s,Command c,Authority observation,Authority authority,CommandReceipt receipt,bool conflict)
         {
             if(!PhysicalFactsKindV1(c.Kind))return false;
+            if(c.Kind==CommandKind.UseAlchemyDose)
+                return ProjectDoseFactV1(facts,definition,s,c,observation,receipt,conflict);
+            if(c.Kind==CommandKind.StartHarvestPreservationTreatment)
+                return ProjectPreservationFactV1(facts,definition,s,c,observation,receipt,conflict);
             if(c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.PortionInventory)
                 return ProjectInventoryFactV1(facts,definition,s,c,observation,authority,receipt,conflict);
             if(c.Kind==CommandKind.StartIntake||c.Kind==CommandKind.InterruptIntake)

@@ -1654,7 +1654,7 @@ namespace Decennium.Foundation.Laboratory
                     string acting=ActingActor(current,out var decision,out string decisionId);
                     bool ledgerAllowed=ownsActor&&(receipt!=null||current.InventoryCombat
                         &&current.Encounter.CurrentActor==command.Actor||acting==command.Actor);
-                    if(PhysicalFactsKindV1(command.Kind))obligations=Array.Empty<ExpeditionConditionalObligationV1>();
+                    if(PhysicalFactsKindV1(command.Kind))obligations=PhysicalObligationsV1(current,command,observationGrant,receipt);
                     else if(CareFactsKindV1(command.Kind))obligations=CareObligationsV1(current,command,observationGrant,receipt);
                     else if(RestFactsKindV1(command.Kind))obligations=RestObligationsV1(current,command,observationGrant,result.Admissible);
                     else if(command.Kind==CommandKind.UseIntimidatingPresence)obligations=PresenceObligationsV1(current,command,observationGrant,receipt);

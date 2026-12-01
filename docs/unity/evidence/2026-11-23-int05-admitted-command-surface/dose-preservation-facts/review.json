@@ -1,0 +1,928 @@
+{
+  "schemaVersion": 1,
+  "review": "dose-preservation-review-01",
+  "status": "BOUNDED_STATIC_REVIEW_NO_UNRESOLVED_FINDINGS",
+  "reviewer": "/root/audit_management",
+  "reviewedAtUtc": "2026-12-01T01:23:39.035971+00:00",
+  "baseline": "cdc665a5e149bfcf62ef971eabb9900fda87be50",
+  "nativeOriginAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "scope": {
+    "kinds": [
+      "UseAlchemyDose",
+      "StartHarvestPreservationTreatment"
+    ],
+    "newDefinitions": 28,
+    "newOrderedReferences": 28,
+    "staticOnly": true,
+    "runtimeOrTestEdits": false,
+    "reviewerExecutedTests": false,
+    "reviewerExecutedGameplay": false,
+    "fullInt05AcceptanceClaim": false
+  },
+  "findings": [
+    {
+      "id": "DOSE-TEMPORAL-01",
+      "severity": "medium",
+      "status": "RESOLVED",
+      "initial": "Three unavailable historical HP interval fields were labeled AttemptInterval rather than fixed explanation OriginalCommit.",
+      "affectedKeys": [
+        "physical.dose.recipientHpBefore",
+        "physical.dose.recipientHpAfter",
+        "physical.dose.intervalHpChange"
+      ],
+      "correction": "All3 assessment definitions now OriginalCommit; new test assertion checks that temporal as well as NotRetained/no value/no causes.",
+      "finalSource": "ConnectedPhysicalFactMetadataV1.cs:74-76; AdmittedDosePreservationFactCases.cs:35",
+      "mechanicsChanged": false
+    }
+  ],
+  "unresolvedFindings": [],
+  "comparisons": [
+    {
+      "id": "DP01",
+      "source": "ConnectedDosePreservationFactsV1.cs:35-41",
+      "topic": "Dose current endpoint/owner/custody",
+      "result": "MATCH",
+      "basis": "Current Player actor, selected host target, actual retained owner inventory claim and actual custody control precede history applicability."
+    },
+    {
+      "id": "DP02",
+      "source": "ConnectedDosePreservationFactsV1.cs:43-46",
+      "topic": "Independent currentSpent",
+      "result": "MATCH",
+      "basis": "CurrentSpent still requires exact current ProjectItems. Linked spent zero may remain representable; spent loose dose can leave current view without losing separately authorized history."
+    },
+    {
+      "id": "DP03",
+      "source": "ConnectedDosePreservationFactsV1.cs:47-54",
+      "topic": "FIELD_POLICY05 retained use",
+      "result": "MATCH",
+      "basis": "No P_DOSE_ITEM gate on history; exact own queried receipt plus native spent/user/recipient and once-only committed UseAlchemyDose target binding. UsedAt alone is not a causal join."
+    },
+    {
+      "id": "DP04",
+      "source": "ConnectedDosePreservationFactsV1.cs:48-50",
+      "topic": "Recipient rights",
+      "result": "MATCH",
+      "basis": "Native destination is exact Inventory.Destination; recipient identity/healing/attempt HP fields independently require current O(recipient), beyond user/item rights."
+    },
+    {
+      "id": "DP05",
+      "source": "ConnectedDosePreservationFactsV1.cs:51-64",
+      "topic": "Available/absent history",
+      "result": "MATCH",
+      "basis": "Fresh authorized receiptless read is NA; conflicting ID Withheld; required mismatched committed native use PU; retained scalar healing uses native Int64 and exact original cause."
+    },
+    {
+      "id": "DP06",
+      "source": "ConnectedDosePreservationFactsV1.cs:62-63; metadata74-76",
+      "topic": "Unretained HP interval",
+      "result": "MATCH",
+      "basis": "No current-life-minus-healing reconstruction. Historical assessment uses NotRetained+OriginalCommit after independent recipient permission; future actual submission interval remains separately captured work."
+    },
+    {
+      "id": "DP07",
+      "source": "SharedManufacturing.cs:538-579; ManufacturingRecords.cs:65-86",
+      "topic": "Unchanged native dose source",
+      "result": "MATCH",
+      "basis": "Actual native recipient, once-only spent state and healing output used. Native dice values, roll stream, action effects and later HP are not exposed or rerun."
+    },
+    {
+      "id": "DP08",
+      "source": "ConnectedDosePreservationFactsV1.cs:13-15,73-75",
+      "topic": "Selected preservation envelope",
+      "result": "MATCH",
+      "basis": "Current selected Companion/specimen/vessel through OwnSelectedTreatment and exact KnownTarget. No generic treatment/foreign harvest permission inferred."
+    },
+    {
+      "id": "DP09",
+      "source": "ConnectedDosePreservationFactsV1.cs:77-81",
+      "topic": "Independent tool rights",
+      "result": "MATCH",
+      "basis": "Exact selected tool structure requires actual owner inventory/custodian control before applicability; fresh training, broken-tool, repair or station eligibility is not rerun."
+    },
+    {
+      "id": "DP10",
+      "source": "ConnectedDosePreservationFactsV1.cs:83-93",
+      "topic": "Supply and unit access",
+      "result": "MATCH",
+      "basis": "Exact selected lot/provenance/owner/custody/unit lineage then pure native Accessible before receipt/job/claim. Literal N_TREATMENT_SUPPLY preserved."
+    },
+    {
+      "id": "DP11",
+      "source": "PortableEquipment.cs:234-258; TestOnlyInventoryPolicy.cs:52-56; SharedConnectedBloodSpecimen.cs:149-158",
+      "topic": "Completed removed supply",
+      "result": "MATCH",
+      "basis": "Removed portable supply still has native lot/provenance/claim. Stowed retained lot access uses actual current container/Open; sealed details Withheld, reopened details may be authorized without nonexistent portable source."
+    },
+    {
+      "id": "DP12",
+      "source": "ConnectedDosePreservationFactsV1.cs:94-98",
+      "topic": "Preservation original receipt/job",
+      "result": "MATCH",
+      "basis": "Canonical harvest.preservation.<receipt.Revision>, exact worker/lot/committed amount/container/tool/supply. Missing committed required record PU after rights."
+    },
+    {
+      "id": "DP13",
+      "source": "ConnectedDosePreservationFactsV1.cs:102-109",
+      "topic": "Fixed role claims",
+      "result": "MATCH",
+      "basis": "Canonical .target/.supply claim IDs, JobId and LotId exact; original Amount retained; supplyConsumed current with no historical cause; native specimen and mass-pound units distinct."
+    },
+    {
+      "id": "DP14",
+      "source": "ConnectedDosePreservationFactsV1.cs:99-101,119-126",
+      "topic": "Temporal/terminal distinction",
+      "result": "MATCH",
+      "basis": "Original start versus current status/work vs actual terminal completion/seal/degree. No guessed resolving clock receipt; nullable endpoint and None degree are authorized NA until actual resolution."
+    },
+    {
+      "id": "DP15",
+      "source": "ConnectedDosePreservationFactsV1.cs:17-27",
+      "topic": "Pending treatment descriptor",
+      "result": "MATCH",
+      "basis": "Only exact own matching selected current Working job yields source-bound native check/settlement obligation. Fresh/missing/terminal/unowned returns none. No observed future fact, elapsed time or outcome prediction."
+    },
+    {
+      "id": "DP16",
+      "source": "ConnectedTacticalFactsV1.cs:1657",
+      "topic": "Owning projection scope",
+      "result": "MATCH",
+      "basis": "Physical obligation dispatch reuses same session gate and owning read/condition context; does not call execution, prepare future candidate, reserve resources or advance clock."
+    },
+    {
+      "id": "DP17",
+      "source": "ExpeditionFactsV1.cs:148-157 and obligation enums",
+      "topic": "Closed representation",
+      "result": "MATCH",
+      "basis": "Native status/degree exact enum families; future condition/consequence append existing enum lists without reordering. No unit, public numeric code or branch discriminator invented."
+    },
+    {
+      "id": "DP18",
+      "source": "ConnectedPhysicalFactMetadataV1.cs",
+      "topic": "Exact metadata",
+      "result": "MATCH",
+      "basis": "28 new definitions/28 exact ordered refs across2 routes; prior56 definition expressions unchanged; all new kinds/scalars/code families/Int64 widths/explanation temporals matched."
+    },
+    {
+      "id": "DP19",
+      "source": "AdmittedDosePreservationFactCases.cs:13-57",
+      "topic": "Dose assertions/isolated control",
+      "result": "MATCH",
+      "basis": "Native healing/history and current-list distinction, explicit OriginalCommit regression, revoked inventory and independent recipient controls. Narrow grants are isolated reflection observations."
+    },
+    {
+      "id": "DP20",
+      "source": "AdmittedDosePreservationFactCases.cs:60-91; AdmittedContainerFactCases.cs additions",
+      "topic": "Treatment assertions",
+      "result": "MATCH",
+      "basis": "Exact native work/claims, pending descriptor, terminal cause absence, sealed withholding then reopened0.5 mass-pound consumed; actual pending-work save/restore completion included."
+    },
+    {
+      "id": "DP21",
+      "source": "AdmittedDosePreservationFactCases.cs:96-145",
+      "topic": "Genuine loose-dose route source",
+      "result": "MATCH",
+      "basis": "Default selected public walkthrough, later entry/movement/automatic response, actual unlinked dose use, before/after saves, paired restored continuation and duplicate no-repeat assertions. Execution remains parent-owned."
+    },
+    {
+      "id": "DP22",
+      "source": "Three existing test files",
+      "topic": "Byte preservation",
+      "result": "MATCH",
+      "basis": "All original bytes including mixed line endings preserved in order; insertion-only additions, no newline normalization or prior assertion weakening."
+    },
+    {
+      "id": "DP23",
+      "source": "Native Core/execution/persistence",
+      "topic": "Compatibility boundary",
+      "result": "MATCH",
+      "basis": "No native source or persistence diff; read projection uses selectors, strict receipt parsing and approved pure access only. No tests or runtime executed by reviewer."
+    }
+  ],
+  "metadata": {
+    "routes": [
+      {
+        "kind": "UseAlchemyDose",
+        "expectedCount": 10,
+        "actualCount": 10,
+        "orderedMatch": true
+      },
+      {
+        "kind": "StartHarvestPreservationTreatment",
+        "expectedCount": 18,
+        "actualCount": 18,
+        "orderedMatch": true
+      }
+    ],
+    "definitions": [
+      {
+        "key": "physical.dose.id",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.usedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.userId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.recipientId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.potentialHealing",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.actualHealing",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.currentSpent",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.recipientHpBefore",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.recipientHpAfter",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.dose.intervalHpChange",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.attemptId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.workerId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.skillId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.lotId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.treatedAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.containerId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.toolId",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.startedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.status",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.labor",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.retainedProgress",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.remainingWork",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.completedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.sealedAt",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.degree",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.targetClaimAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.supplyClaimAmount",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      },
+      {
+        "key": "physical.preservation.supplyConsumed",
+        "kindMatch": true,
+        "scalarMatch": true,
+        "explanationTemporalMatch": true,
+        "codeFamilyMatch": true,
+        "integerWidthMatch": true,
+        "nativeUnitDeclared": true
+      }
+    ],
+    "prior56DefinitionsUnchanged": true,
+    "totalPhysicalDefinitionsNow": 84
+  },
+  "initialCandidate": {
+    "baseline": "cdc665a5e149bfcf62ef971eabb9900fda87be50",
+    "sourcePins": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDosePreservationFactsV1.cs",
+        "sha256": "87a0dd37b63095c044f70366b2fe563cc03697f14bae1a9e18e74c3518726d69",
+        "bytes": 10794
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDosePreservationFactsV1.cs.meta",
+        "sha256": "279e04a1b53bc539af33cbcc815d8b3a48cba2f17ae678187bfe79df67285f69",
+        "bytes": 62
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+        "sha256": "9b80dd67fdb097f2b4018c4b2ddb81dd1504f36186f3a06818be1d69c64fa1f0",
+        "bytes": 26812
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+        "sha256": "82c7f4ebc0626e813d4a2d0c46654d378e46a0efff9cc324cc794f0ce1339aa3",
+        "bytes": 10675
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "sha256": "7337f9d0a81ea29b5641365d93737989398f6009647ae30cf74b50c3b88301ec",
+        "bytes": 28441
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "sha256": "48b751de52b5c86bdd13d4b1cdc5269f2b05fa9061291a4fe37e84b231555ed1",
+        "bytes": 125214
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDosePreservationFactCases.cs",
+        "sha256": "7c5e9bcd681990eace7b2e3b7fc811d05356945e06a1c3c72138460f5e4a6d75",
+        "bytes": 11653
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDosePreservationFactCases.cs.meta",
+        "sha256": "ca22aa41b33ef22c96d7ed39ebfa53b618e790176cfdbed9eaaa87cf6303b7ca",
+        "bytes": 62
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "sha256": "51fd3d5034378ffd5386eea7e0852ffaaf6002c1462240deb6f6544f306b7e99",
+        "bytes": 130370
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+        "sha256": "afd79597401c6cf5f9ce64fc2a66815b40a8a3efc0bf23a7d4b30b7fb1442baa",
+        "bytes": 66028
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedContainerFactCases.cs",
+        "sha256": "b2161e349bc9077d5f7e5f95cf2be3880345f4b5700e6207fcdd6ebedd54e5f1",
+        "bytes": 13979
+      }
+    ],
+    "routeReconciliation": [
+      {
+        "kind": "UseAlchemyDose",
+        "count": 10,
+        "orderedMatch": true
+      },
+      {
+        "kind": "StartHarvestPreservationTreatment",
+        "count": 18,
+        "orderedMatch": true
+      }
+    ],
+    "existingEndings": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+        "existingTextEolChanges": []
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+        "existingTextEolChanges": []
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+        "existingTextEolChanges": []
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+        "existingTextEolChanges": []
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+        "existingTextEolChanges": []
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+        "existingTextEolChanges": []
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedContainerFactCases.cs",
+        "existingTextEolChanges": []
+      }
+    ]
+  },
+  "correctionFilesOnly": [
+    "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+    "engine/com.decennium.foundation/Tests/EditMode/AdmittedDosePreservationFactCases.cs"
+  ],
+  "finalSourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDosePreservationFactsV1.cs",
+      "sha256": "87a0dd37b63095c044f70366b2fe563cc03697f14bae1a9e18e74c3518726d69",
+      "bytes": 10794
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDosePreservationFactsV1.cs.meta",
+      "sha256": "279e04a1b53bc539af33cbcc815d8b3a48cba2f17ae678187bfe79df67285f69",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "sha256": "858098326612076aef7165bb9348bc3d84f2b89ab7cb3dcc3893a1aed2abdcd2",
+      "bytes": 26809
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "82c7f4ebc0626e813d4a2d0c46654d378e46a0efff9cc324cc794f0ce1339aa3",
+      "bytes": 10675
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "7337f9d0a81ea29b5641365d93737989398f6009647ae30cf74b50c3b88301ec",
+      "bytes": 28441
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "48b751de52b5c86bdd13d4b1cdc5269f2b05fa9061291a4fe37e84b231555ed1",
+      "bytes": 125214
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDosePreservationFactCases.cs",
+      "sha256": "0a5cb011361e61e64dfd9b7f7b208b7e291a07d6dbba36b75ad0dd36830e05b4",
+      "bytes": 11716
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDosePreservationFactCases.cs.meta",
+      "sha256": "ca22aa41b33ef22c96d7ed39ebfa53b618e790176cfdbed9eaaa87cf6303b7ca",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "51fd3d5034378ffd5386eea7e0852ffaaf6002c1462240deb6f6544f306b7e99",
+      "bytes": 130370
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "sha256": "afd79597401c6cf5f9ce64fc2a66815b40a8a3efc0bf23a7d4b30b7fb1442baa",
+      "bytes": 66028
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedContainerFactCases.cs",
+      "sha256": "b2161e349bc9077d5f7e5f95cf2be3880345f4b5700e6207fcdd6ebedd54e5f1",
+      "bytes": 13979
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedContainerFactsV1.cs",
+      "sha256": "a7db6a2e66822e1f73b86c1958fcf7df5e5b13e4422912dd3b558128cac70cb1",
+      "bytes": 5292
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedInventoryFactsV1.cs",
+      "sha256": "4c8357271fe2b945ba5c870fce396f08bab2a93d2d4881fb73d47b7f653aab39",
+      "bytes": 16268
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0",
+      "bytes": 60957
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e",
+      "bytes": 44727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "3b1d78f5017e8ad497c38a361ea2900d31b29011a842bc9c4c5cc2ac1f5d30d5",
+      "bytes": 23852
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactMetadataV1.cs",
+      "sha256": "cd899fda62cfb69529a69274ad96e6a40ddb79124ca09730dd66a5ee7d7c0050",
+      "bytes": 21471
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "sha256": "ad8b5144d93b722edde4c73a9f81848a6e9cb0accd1ecd51adb60de8983a9e9b",
+      "bytes": 56203
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "9c4393643a01e8e02de1fd728bac7c9648cc23957b5f5bb76b961f538556183b",
+      "bytes": 22102
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "cd545db3dc422e518ee28ffe424d6be4514e75c1612329ad4ea5486df23c2734",
+      "bytes": 41438
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedFormulaResearch.cs",
+      "sha256": "3560b44531557de55bd47c3653480a66ca512889ec9aa93f707250b37adbcc28",
+      "bytes": 10601
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "sha256": "c19f00559af9d5e6ad934d396bd7bcf04008aa2a4ad02e4582a42954305e577c",
+      "bytes": 26051
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyInventoryPolicy.cs",
+      "sha256": "02e09f8e09cd9c2b097670cd303011f568df258a59896c6e009431aeb37d5123",
+      "bytes": 29614
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ManufacturingRecords.cs",
+      "sha256": "0a86d1d96f844ae31ce60d2343b6a4762eb954ed99e25fecee4dfc6c2e907c6b",
+      "bytes": 10073
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedBloodSpecimen.cs",
+      "sha256": "4be39af72db53c5226715dc9203e9c3cc5b5fce82af44ad0c5f1086ea2cae05c",
+      "bytes": 8976
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HarvestPreservationRecords.cs",
+      "sha256": "004d9a8c476fa669b44a7f7078b77a087f915e6d7af3a02b934fe6693eb156e2",
+      "bytes": 58700
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "sha256": "d99822fda7926020e40ce3fc9f5c716b27824a7894c38882f741610ef3b9059b",
+      "bytes": 37948
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/InventoryRecords.cs",
+      "sha256": "f8a52e5dea4117e6e9a73cba97c80334301722de76bdd26b7b10e1a241fb0a9d",
+      "bytes": 9318
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747",
+      "bytes": 14225
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WorkLedger.cs",
+      "sha256": "c3eb5a420f8f10ff9511a522ad24a5a2ac943a5e70f1491e2fb1496ad88dc51b",
+      "bytes": 13511
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedVialRules.cs",
+      "sha256": "686615bb9942da15602f95f2910ec9dfb20aa3f4cddcd14a9a76512e0a0aa233",
+      "bytes": 6729
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57",
+      "bytes": 32328
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c",
+      "bytes": 2408
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854",
+      "bytes": 4419
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "ce5ad3cf1072039e2efa7fdff09dd71935ad00cea646f9e82ef42e864ed0984d",
+      "bytes": 116292
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273",
+      "bytes": 500259
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_VALUE_NORMALIZATION.json",
+      "sha256": "6d920c8bbbc4f272eb81495f1f76337493c6dc62d74657a6541563f29850984b",
+      "bytes": 634536
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/VALUE_NORMALIZATION_INDEX.json",
+      "sha256": "51030478cd8c54cb30c7e0bd8bd1e1249252070d52cb1ae06b36cff4f1077268",
+      "bytes": 310434
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d",
+      "bytes": 5900
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91",
+      "bytes": 5251
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_BINDINGS.json",
+      "sha256": "29f3ad15fa6f5778c4d1e7444dfd248030f7079f63e095bc9621dc87621fb9ec",
+      "bytes": 27186
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8",
+      "bytes": 13196
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166",
+      "bytes": 16404
+    }
+  ],
+  "testByteComparisons": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "byteInsertionOnly": true,
+      "algorithm": "Byte lines keepends=True; no CRLF/LF normalization",
+      "opcodes": [
+        [
+          "insert",
+          72,
+          72,
+          72,
+          73
+        ]
+      ],
+      "baselineSha256": "6509b98636b9d20a314e012e4bd8259931c8bda5493732ea3ec7ecc71e4cb860",
+      "currentSha256": "51fd3d5034378ffd5386eea7e0852ffaaf6002c1462240deb6f6544f306b7e99"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "byteInsertionOnly": true,
+      "algorithm": "Byte lines keepends=True; no CRLF/LF normalization",
+      "opcodes": [
+        [
+          "insert",
+          46,
+          46,
+          46,
+          47
+        ]
+      ],
+      "baselineSha256": "d1585e6d6b5fd67d267254c102e0d9c47e78f663a9e7c58f855a1d8b53b78f1f",
+      "currentSha256": "afd79597401c6cf5f9ce64fc2a66815b40a8a3efc0bf23a7d4b30b7fb1442baa"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedContainerFactCases.cs",
+      "byteInsertionOnly": true,
+      "algorithm": "Byte lines keepends=True; no CRLF/LF normalization",
+      "opcodes": [
+        [
+          "insert",
+          58,
+          58,
+          58,
+          60
+        ],
+        [
+          "insert",
+          66,
+          66,
+          68,
+          73
+        ],
+        [
+          "insert",
+          70,
+          70,
+          77,
+          88
+        ],
+        [
+          "insert",
+          84,
+          84,
+          102,
+          103
+        ]
+      ],
+      "baselineSha256": "68bbdf40eb2a6bee3a4540a2cea548eb146834df28095fcaa320b36afa03a1df",
+      "currentSha256": "b2161e349bc9077d5f7e5f95cf2be3880345f4b5700e6207fcdd6ebedd54e5f1"
+    }
+  ],
+  "existingLineBytePreservation": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs",
+      "unchangedLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "unchangedLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "unchangedLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "unchangedLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "unchangedLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedVialCases.cs",
+      "unchangedLineBytesPreserved": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedContainerFactCases.cs",
+      "unchangedLineBytesPreserved": true
+    }
+  ],
+  "parentEvidencePins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/dose-preservation-facts/candidate01-sources.zip",
+      "sha256": "394c8edbe6217c617593f9d0536b8d3cf64cd853ecf5ae33f8baa5da305b39ad",
+      "bytes": 2350742
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/dose-preservation-facts/candidate01-exits.json",
+      "sha256": "6991b4a068a98f7b04e5f153c85891791c0698cdff05115fa6b8f0751720c166",
+      "bytes": 477
+    }
+  ],
+  "parentExecutionEvidence": {
+    "candidate01": "Parent reports loose-dose build/test1PASS actualexit0, packagePASSexit0; exact source archive pinned. Earlier pass did not assert the incorrect temporal metadata and is not transferred.",
+    "final": "Parent reports final build31072 and package74384 live at freeze request. Reviewer did not execute or wait on these processes and claims no final runtime outcome.",
+    "actualCaseCoverageLimit": "Conditional recipient-control branch in source is not counted as executed without parent case results."
+  },
+  "interpretations": {
+    "supply": "Literal native accessible-stock conjunct remains effective. No inferred exception for sealed completed supply was adopted. Removing its portable record does not remove original lot/claim; native access via container can authorize after lawful opening.",
+    "hpTemporal": "This endpoint is read-only historical assessment/explanation, not an actual duplicate submission. Actual detailed submission/duplicate result handling remains separate work."
+  },
+  "limits": [
+    "These2 routes only; remaining physical interaction family and fullINT05 qualification remain open.",
+    "No independent compilation, gameplay, replay, privacy matrix, five paths, full regression or performance execution.",
+    "No new source authority, gameplay mechanic, save schema, Unity integration or final acceptance claim."
+  ]
+}

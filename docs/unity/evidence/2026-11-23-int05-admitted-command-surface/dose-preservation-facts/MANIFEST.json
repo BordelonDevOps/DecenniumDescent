@@ -1,0 +1,66 @@
+{
+  "status": "IMPLEMENTED_FOCUSED_VALIDATED_NOT_FINAL_INT05_ACCEPTANCE",
+  "baseline": "cdc665a5e149bfcf62ef971eabb9900fda87be50",
+  "nativeAuthority": "67f3d201b202ab2f815ab69940682f04e78c511c",
+  "routes": [
+    "UseAlchemyDose",
+    "StartHarvestPreservationTreatment"
+  ],
+  "addedDefinitions": 28,
+  "addedOrderedReferences": 28,
+  "cumulativeFactRoutes": 44,
+  "cumulativeDefinitions": 438,
+  "cumulativeOrderedReferences": 1686,
+  "behavior": [
+    "Exact once-only dose use preserves current owner/custody/user and independent recipient permissions. Spent unlinked dose can retain use history while currentSpent remains Withheld under current inventory visibility.",
+    "Native Int64 healing only; no raw dice or reconstruction of the three missing HP interval values. Historical unavailable HP fields retain OriginalCommit temporal meaning.",
+    "Selected specimen treatment preserves exact native source units, canonical role claims, original start, current labor/retained/remaining progress and actual terminal outcomes without fabricated resolving receipt.",
+    "Supply details require current native stock access: sealed vessel Withheld; lawful reopened vessel authorizes retained consumed stock via actual lot/custody/claim, without requiring the removed portable supply.",
+    "Exact own pending treatment advertises a native completion-check/settlement obligation. No predicted result, pause operation, rule change, source promotion or persistence change."
+  ],
+  "validation": {
+    "currentBuildCasesPassed": 5,
+    "package": "PASS",
+    "observedExits": {
+      "build": {
+        "session": 31072,
+        "exitCode": 0,
+        "result": "final/run-20261201T012132119Z-eb292b19/results.json"
+      },
+      "package": {
+        "session": 74384,
+        "exitCode": 0,
+        "result": "final/static-20261201T012132159Z-0b7dfef0/results.json"
+      },
+      "focused": {
+        "session": 48502,
+        "exitCode": 0,
+        "result": "final/focused/results.json"
+      }
+    },
+    "compiledSources": 537,
+    "packageSources": 541,
+    "assemblies": 4,
+    "genuineSaves": 12,
+    "finalLocalSourceArchiveSha256": "598d3d50e64c2cddeffada3680d9161c35833dd99844e255c4aef589561ad9e5"
+  },
+  "retainedCandidate": {
+    "buildCasesPassed": 1,
+    "package": "PASS",
+    "archiveSha256": "394c8edbe6217c617593f9d0536b8d3cf64cd853ecf5ae33f8baa5da305b39ad",
+    "finding": "Three historical HP interval field definitions mistakenly used AttemptInterval instead of fixed explanation OriginalCommit. Static review found it after a passing loose-dose case; corrected and asserted explicitly before final build.",
+    "reconstruction": "Apply candidate01-from-final.patch with git apply --unidiff-zero against final source. Original source inventory/report/exits retained; no pass transfer."
+  },
+  "review": {
+    "kind": "Independent static source review; reviewer did not execute tests",
+    "comparisons": 23,
+    "sourcePins": 11,
+    "dependencyPins": 21,
+    "contractPins": 11
+  },
+  "limits": [
+    "Remaining physical Interact/cache/trap route and other fact families remain open; full1097 definitions2850 refs still required.",
+    "Descriptions/discovery/choices, detailed results/console, full native feasibility/privacy/branch/performance and final integrated qualification/acceptance remain open.",
+    "Existing companion-dose test includes isolated negative/forged controls distinct from the12 named genuine saves. No whole-module or Unity acceptance."
+  ]
+}

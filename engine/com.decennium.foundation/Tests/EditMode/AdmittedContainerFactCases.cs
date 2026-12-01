@@ -56,6 +56,8 @@ namespace Decennium.Foundation.Tests
                     "The public walkthrough did not select the connected specimen.");
                 var sequence=QualityWalkthrough().ToArray();var firstOpen=sequence.Single(x=>x.Id=="i-90");
                 var controlledOpen=sequence.Single(x=>x.Id=="i-101");
+                var treatmentStart=sequence.Single(x=>x.Id=="i-91");
+                ConnectedExpeditionSession pendingTreatmentRestore=null;
                 Snapshot beforeTreatment=null;
                 foreach(var command in sequence.TakeWhile(x=>x.Id!="i-101")) {
                     if(command.Id=="i-90") {
@@ -64,10 +66,26 @@ namespace Decennium.Foundation.Tests
                             &&fresh.KnownFacts.Skip(15).All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable),
                             "A fresh opening invented treatment or opening history.");
                     }
+                    if(command.Id=="i-91") {
+                        var freshTreatment=ReadDosePreservationV1(session,command);
+                        Require(freshTreatment.Admissible&&freshTreatment.KnownFacts.All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotApplicable),
+                            "Fresh treatment invented a job or claims.");
+                    }
                     var result=command.Kind==CommandKind.AdvanceClock||command.Kind==CommandKind.EndFixedEncounter
                         ?session.SubmitSessionCommand(command):session.Submit(command.Actor==ConnectedExpeditionSession.FirstOpponent
                             ?ExpeditionSeat.FirstOpponent:player,command);
                     Require(result.Response==ExpeditionResponse.Committed,"Container public prefix failed at "+command.Id);
+                    if(command.Id=="i-91") {
+                        AssertPreservationHistoryV1(session,command,false,true);
+                        string pendingWork=Path.Combine(directory,"preservation-working.ddsave");session.Save(pendingWork);
+                        pendingTreatmentRestore=ConnectedExpeditionSession.Start();pendingTreatmentRestore.Restore(pendingWork);
+                    }
+                    if(command.Id=="i-92") {
+                        AssertPreservationHistoryV1(session,treatmentStart,true,false);
+                        Require(pendingTreatmentRestore.SubmitSessionCommand(command).Response==ExpeditionResponse.Committed
+                            &&Bytes(sim).SequenceEqual(Bytes(CastingSimulation(pendingTreatmentRestore))),"Pending treatment restore diverged at settlement.");
+                        session.Save(Path.Combine(directory,"preservation-sealed.ddsave"));
+                    }
                     if(command.Id=="i-90")AssertContainerHistoryV1(session,command);
                 }
                 var selected=sim.Capture().BloodSpecimen;
@@ -82,6 +100,7 @@ namespace Decennium.Foundation.Tests
                 var restored=ConnectedExpeditionSession.Start();restored.Restore(pending);
                 foreach(var target in new[]{session,restored}) {
                     Require(target.Submit(player,controlledOpen).Response==ExpeditionResponse.Committed,"Controlled opening failed.");
+                    AssertPreservationHistoryV1(target,treatmentStart,true,true);
                     AssertContainerHistoryV1(target,controlledOpen);
                 }
                 Require(Bytes(sim).SequenceEqual(Bytes(CastingSimulation(restored)))

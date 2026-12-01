@@ -70,6 +70,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedObservationFactCases(cases,directory);
             AddAdmittedPresenceFactCases(cases,directory);
             AddAdmittedContainerFactCases(cases,directory);
+            AddAdmittedDosePreservationFactCases(cases,directory);
             AddAdmittedRestFactCases(cases,directory);
             cases.Add("int05_operator_facts_fractional_retry_privacy_and_restore",()=> {
                 var session=ConnectedExpeditionSession.Start();const string hero=ConnectedExpeditionSession.Hero;

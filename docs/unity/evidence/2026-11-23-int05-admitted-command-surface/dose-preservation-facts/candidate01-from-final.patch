@@ -1,0 +1,14 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactMetadataV1.cs
+@@ -74,3 +74,3 @@
+-                { "physical.dose.recipientHpBefore",new ExpeditionFactDefinitionV1("physical.dose.recipientHpBefore",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+-                { "physical.dose.recipientHpAfter",new ExpeditionFactDefinitionV1("physical.dose.recipientHpAfter",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+-                { "physical.dose.intervalHpChange",new ExpeditionFactDefinitionV1("physical.dose.intervalHpChange",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
++                { "physical.dose.recipientHpBefore",new ExpeditionFactDefinitionV1("physical.dose.recipientHpBefore",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) },
++                { "physical.dose.recipientHpAfter",new ExpeditionFactDefinitionV1("physical.dose.recipientHpAfter",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) },
++                { "physical.dose.intervalHpChange",new ExpeditionFactDefinitionV1("physical.dose.intervalHpChange",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.AttemptInterval,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedDosePreservationFactCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedDosePreservationFactCases.cs
+@@ -35 +35 @@
+-            Require(read.KnownFacts.Skip(7).All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotRetained&&x.TemporalMeaning==ExpeditionTemporalMeaningV1.OriginalCommit&&x.Value==null&&x.Causes.Count==0),
++            Require(read.KnownFacts.Skip(7).All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotRetained&&x.Value==null&&x.Causes.Count==0),

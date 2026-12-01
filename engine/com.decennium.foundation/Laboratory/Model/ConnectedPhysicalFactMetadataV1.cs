@@ -64,6 +64,34 @@ namespace Decennium.Foundation.Laboratory
                 { "physical.container.openingEvidenceId",new ExpeditionFactDefinitionV1("physical.container.openingEvidenceId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
                 { "physical.container.openingKind",new ExpeditionFactDefinitionV1("physical.container.openingKind",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.OriginalCommit,codeFamily:"HarvestPreservationEvidenceKind") },
                 { "physical.container.currentProtection",new ExpeditionFactDefinitionV1("physical.container.currentProtection",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.dose.id",new ExpeditionFactDefinitionV1("physical.dose.id",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.dose.usedAt",new ExpeditionFactDefinitionV1("physical.dose.usedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.dose.userId",new ExpeditionFactDefinitionV1("physical.dose.userId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.dose.recipientId",new ExpeditionFactDefinitionV1("physical.dose.recipientId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.dose.potentialHealing",new ExpeditionFactDefinitionV1("physical.dose.potentialHealing",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+                { "physical.dose.actualHealing",new ExpeditionFactDefinitionV1("physical.dose.actualHealing",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+                { "physical.dose.currentSpent",new ExpeditionFactDefinitionV1("physical.dose.currentSpent",ExpeditionValueKindV1.Boolean,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.dose.recipientHpBefore",new ExpeditionFactDefinitionV1("physical.dose.recipientHpBefore",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+                { "physical.dose.recipientHpAfter",new ExpeditionFactDefinitionV1("physical.dose.recipientHpAfter",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+                { "physical.dose.intervalHpChange",new ExpeditionFactDefinitionV1("physical.dose.intervalHpChange",ExpeditionValueKindV1.Integer,ExpeditionTemporalMeaningV1.OriginalCommit,integerWidth:ExpeditionIntegerWidthV1.Int64) },
+                { "physical.preservation.attemptId",new ExpeditionFactDefinitionV1("physical.preservation.attemptId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.preservation.workerId",new ExpeditionFactDefinitionV1("physical.preservation.workerId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.preservation.skillId",new ExpeditionFactDefinitionV1("physical.preservation.skillId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.preservation.lotId",new ExpeditionFactDefinitionV1("physical.preservation.lotId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.preservation.treatedAmount",new ExpeditionFactDefinitionV1("physical.preservation.treatedAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
+                { "physical.preservation.containerId",new ExpeditionFactDefinitionV1("physical.preservation.containerId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.preservation.toolId",new ExpeditionFactDefinitionV1("physical.preservation.toolId",ExpeditionValueKindV1.Identity,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.preservation.startedAt",new ExpeditionFactDefinitionV1("physical.preservation.startedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.OriginalCommit) },
+                { "physical.preservation.status",new ExpeditionFactDefinitionV1("physical.preservation.status",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.CurrentObservation,codeFamily:"HarvestPreservationTreatmentStatus") },
+                { "physical.preservation.labor",new ExpeditionFactDefinitionV1("physical.preservation.labor",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.preservation.retainedProgress",new ExpeditionFactDefinitionV1("physical.preservation.retainedProgress",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.preservation.remainingWork",new ExpeditionFactDefinitionV1("physical.preservation.remainingWork",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.CurrentObservation) },
+                { "physical.preservation.completedAt",new ExpeditionFactDefinitionV1("physical.preservation.completedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) },
+                { "physical.preservation.sealedAt",new ExpeditionFactDefinitionV1("physical.preservation.sealedAt",ExpeditionValueKindV1.Time,ExpeditionTemporalMeaningV1.ResolvingCommit) },
+                { "physical.preservation.degree",new ExpeditionFactDefinitionV1("physical.preservation.degree",ExpeditionValueKindV1.Code,ExpeditionTemporalMeaningV1.ResolvingCommit,codeFamily:"HarvestPreservationTreatmentDegree") },
+                { "physical.preservation.targetClaimAmount",new ExpeditionFactDefinitionV1("physical.preservation.targetClaimAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
+                { "physical.preservation.supplyClaimAmount",new ExpeditionFactDefinitionV1("physical.preservation.supplyClaimAmount",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.OriginalCommit,nativeUnit:true) },
+                { "physical.preservation.supplyConsumed",new ExpeditionFactDefinitionV1("physical.preservation.supplyConsumed",ExpeditionValueKindV1.Quantity,ExpeditionTemporalMeaningV1.CurrentObservation,nativeUnit:true) },
             };
         private static readonly string[] HandlePortableEquipmentPhysicalKeysV1 = {
             "physical.portable.eventId",
@@ -201,10 +229,44 @@ namespace Decennium.Foundation.Laboratory
             "physical.container.openingKind",
             "physical.container.currentProtection",
         };
+        private static readonly string[] UseAlchemyDosePhysicalKeysV1 = {
+            "physical.dose.id",
+            "physical.dose.usedAt",
+            "physical.dose.userId",
+            "physical.dose.recipientId",
+            "physical.dose.potentialHealing",
+            "physical.dose.actualHealing",
+            "physical.dose.currentSpent",
+            "physical.dose.recipientHpBefore",
+            "physical.dose.recipientHpAfter",
+            "physical.dose.intervalHpChange",
+        };
+        private static readonly string[] StartHarvestPreservationTreatmentPhysicalKeysV1 = {
+            "physical.preservation.attemptId",
+            "physical.preservation.workerId",
+            "physical.preservation.skillId",
+            "physical.preservation.lotId",
+            "physical.preservation.treatedAmount",
+            "physical.preservation.containerId",
+            "physical.preservation.toolId",
+            "physical.preservation.startedAt",
+            "physical.preservation.status",
+            "physical.preservation.labor",
+            "physical.preservation.retainedProgress",
+            "physical.preservation.remainingWork",
+            "physical.preservation.completedAt",
+            "physical.preservation.sealedAt",
+            "physical.preservation.degree",
+            "physical.preservation.targetClaimAmount",
+            "physical.preservation.supplyClaimAmount",
+            "physical.preservation.supplyConsumed",
+        };
         private static bool PhysicalFactsKindV1(CommandKind kind)
-            =>kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem||kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.StartIntake||kind==CommandKind.InterruptIntake||kind==CommandKind.HandleVessel||kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer;
+            =>kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.RemovePortableItem||kind==CommandKind.HandleInventory||kind==CommandKind.PortionInventory||kind==CommandKind.StartIntake||kind==CommandKind.InterruptIntake||kind==CommandKind.HandleVessel||kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer||kind==CommandKind.UseAlchemyDose||kind==CommandKind.StartHarvestPreservationTreatment;
         private static string[] PhysicalFactKeysV1(CommandKind kind)
-            =>kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer?ContainerPhysicalKeysV1
+            =>kind==CommandKind.UseAlchemyDose?UseAlchemyDosePhysicalKeysV1
+                :kind==CommandKind.StartHarvestPreservationTreatment?StartHarvestPreservationTreatmentPhysicalKeysV1
+                :kind==CommandKind.OpenPortableContainer||kind==CommandKind.ClosePortableContainer?ContainerPhysicalKeysV1
                 :kind==CommandKind.HandleVessel?HandleVesselPhysicalKeysV1
                 :kind==CommandKind.HandlePortableEquipment?HandlePortableEquipmentPhysicalKeysV1
                 :kind==CommandKind.EquipPortableItem?EquipPortableItemPhysicalKeysV1
