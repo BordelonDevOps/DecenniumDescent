@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "int05-defender-results-candidate01-independent-static-review",
+  "reviewer": "audit_magic",
+  "reviewedAtUtc": "2026-12-01T15:58:34.769945+00:00",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "scope": {
+    "module": "INT-05",
+    "candidate": "candidate01",
+    "baseHead": "9c3976abd105e7520db87d99ddd1c9169fe9a329",
+    "nativeBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "runtimeCSharpFiles": 3,
+    "testCSharpFiles": 2,
+    "metaFiles": 3,
+    "work": "Independent static review of explicit defender submissions, current-principal defender receipt explanation, automatic result projection and immutable bounded candidate/admission DTOs; exact common seat projection extraction and three new test definitions/registration. Existing finite carrier/authority/privacy dependencies consulted, reusing pinned earlier carrier/seat reviews. Not an exhaustive review of every dependency file.",
+    "excluded": "No implementation/test changes, builds, tests or gameplay execution. No native gameplay, save schema, new controller command route, final result coverage or INT-05 acceptance. Only this ignored review JSON is written."
+  },
+  "findings": [],
+  "correctedFindings": [],
+  "reviewedConclusions": [
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderResultsV1.cs:9",
+      "finding": "Each explicit endpoint retains the outer session lock over the existing one-attempt carrier and optional projection. Supplied trusted grant remains the exact native explicit grant. Null ordinary observation plus restricted-defender diagnostic mode grants no party/source-seat actor, inventory, target or private outcome visibility."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:18",
+      "finding": "The shared ProjectCommandSubmissionV1 extraction preserves the existing seat path with restrictedDefender=false. Rejection projection still uses only the captured actual origin; accepted facts still use the owning current read and actual receipt/interval carrier. No extra assessment, resolver or execution was introduced."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderResultsV1.cs:19",
+      "finding": "Restricted defender diagnostics require an existing mapping and the exact Core-only disclosure allowlist. Other registered origins collapse to protected RequestUnavailable; absent/unmapped origins remain explicit projection gaps. The SharedLaterEncounter operator exception is excluded by the additional Core SourcePath check. Protected diagnostic stages remain null through the existing DTO."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderResultsV1.cs:33",
+      "finding": "Explanation requires current exact HasGrant and Later actor, preserves explicit source-profile/host-payload gates, and uses supplied authority for explicit routes versus canonical DefenderAuthority for the native automatic routes. The five automatic kinds use the existing finite support selector. Core authority, observation revision and exact own receipt checks precede facts; no current controller context, Plan, native eligibility or known-target response predicate is replayed."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderResultsV1.cs:54",
+      "finding": "Authorized retained facts reuse the existing permission-first dispatcher under an owning strict condition scope, with null ordinary observation. Missing original intervals are not reconstructed. Failed rich reads preserve safely identified matching receipt metadata and fixed protected unavailable shapes. No-receipt classification is limited to Available or the exact three post-authority Core origins; conflicts remain distinct."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderResultsV1.cs:82",
+      "finding": "Automatic execution invokes the accepted captured controller path exactly once. Existing Later/Ferry selection, native Plan and primary/fallback dispatch occur only there; projection does not plan, assess or execute again. Ferry obtains the current creature-seat observation, while Later remains restricted. A nonexecuted waiting/admission outcome creates no nested execution result."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAutomaticSubmissionV1.cs:20",
+      "finding": "Each admission preserves actual bounded order and identifies the candidate by ordinal, actor and kind only. Admitted/AlreadyCommitted are actual carrier statuses; RuleDenied/Rejected collapse to opaque Unavailable with null-stage RequestUnavailable and explicit ProjectionUnavailable until exact safe origin capture exists. No full command, target, grant, raw code or fingerprint is exported."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAutomaticSubmissionV1.cs:60",
+      "finding": "Native terminal DispatchStatus and legacy outcome are retained separately from public admission redaction, as the accepted DTO contract requires. TerminalCandidate and ExecutedCommand resolve independently to actual captured references: an unsuccessful Ferry fallback retains primary terminal identity, whereas Later can terminate on fallback. Identity lookup failure returns null and a detail gap rather than fabricating the last candidate."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAutomaticSubmissionV1.cs:77",
+      "finding": "ExecutedOperationId is public only when the actual nested submission has a matching committed/duplicate receipt revision; an unexecuted or rejected candidate has no invented receipt identity. Candidate descriptors and admission collection are immutable. Waiting/no-command exposes no execution, native receipt, synthetic command or new interval."
+    }
+  ],
+  "testSourceReview": {
+    "cases": [
+      {
+        "name": "int05_defender_results_explicit_presence_sanctuary_history_privacy",
+        "classification": "Hash-pinned retained genuine Presence and Sanctuary pending inputs",
+        "coverage": "Generated explicit requests execute through V1 and legacy wrappers with exact canonical state parity; private life/Presence fields withheld; original history versus duplicate interval; null grant and observation freshness; supported strict restore.",
+        "limits": "Current legacy parity shares the same accepted carrier implementation, so is not an independent predecessor implementation oracle. It does not cover every explicit denial or every retained fact."
+      },
+      {
+        "name": "int05_automatic_results_genuine_later_ferry_and_waiting",
+        "classification": "Genuine existing Later Opportunity route and hash-pinned Ferry input; ordinary no-command waiting and Ferry revocation",
+        "coverage": "One actual selected automatic execution and bounded admission; actual executed receipt identity; native versus legacy parity; Later trusted and Ferry seat receipt explanations; strict restore; revoked Ferry performs no execution or admission; waiting invents no receipt.",
+        "limits": "No claim that all automatic fallback/duplicate/stale branches have genuine gameplay producers in this test."
+      },
+      {
+        "name": "int05_automatic_results_bounded_primary_fallback_projection",
+        "classification": "Actual controller calls against an explicitly detached counted test-double policy and reflected decision/carrier construction",
+        "coverage": "Both controllers with primary denial plus successful or denied fallback; actual ordered policy admission calls and Resolve count; correct native terminal identity including Ferry primary versus Later fallback; executed ordinal1 when fallback executes; opaque admission denial shape.",
+        "limits": "This is a dispatch/DTO control, not a supported gameplay profile, source reachability witness, or supported save producer. The nested submission is constructed directly, so this control does not validate full family rich facts."
+      }
+    ],
+    "registrationVerified": true,
+    "executionClaim": "Static test-source inspection only. No reviewer execution and no in-flight worker outcome or parent-reported pass is attributed to this review."
+  },
+  "knownLimitations": [
+    "Required family-specific immediate intervals, cost/event fields and final integrated result qualification remain open; this wrapper does not waive their explicit ProjectionUnavailable states.",
+    "Exact native admission and uncaptured resolver/continuation/validation origin diagnostics remain required work. Opaque admission status is deliberate fault containment, not completed diagnostic coverage.",
+    "The reviewed automatic DTO does not provide a new manual command-dispatch route or expand trusted control into ordinary observation. Full profile/branch/five-path acceptance, console and final INT-05 acceptance remain outside this bounded review.",
+    "The new tests inspect genuine selected routes and bounded fallback controls; not all automatic stale/duplicate/error branches or optional projection faults are newly executed here. Earlier carrier/seat static findings are reused by explicit pins."
+  ],
+  "frozenSourceVerification": {
+    "inventory": "engine/artifacts/admitted-command-surface/defender-results/candidate01-sources.json",
+    "count": 622,
+    "allCurrentFilesMatch": true,
+    "mismatches": [],
+    "meaning": "Raw SHA256 equality only; not a build or test claim."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderResultsV1.cs",
+      "sha256": "e9dccba457319cb1b7c60d0c45031c451842e48fe9455377dc2e25351ffdfea0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderResultsV1.cs.meta",
+      "sha256": "e6e2b11a8bd05bea811eddd361942eee5eb0837e325274e0afe4c2f1d8d357d1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAutomaticSubmissionV1.cs",
+      "sha256": "c03ded5e090a1e61eb952910d87f9d4d20f2bec135100f8c392403f2364206de"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAutomaticSubmissionV1.cs.meta",
+      "sha256": "b57fa9d65f93356fe791bb0ee1869a47fb71e7a8d9a6c57a052e7c2a8a6dbdb4"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs",
+      "sha256": "4eec82a67db0ee96995f7b14e64acd397b13c989bb6f3e7e6ee6dde155c8fd5c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDefenderResultCases.cs",
+      "sha256": "1d8f7a708df29d27f4303445a2069c5a7cf7aed434b9b5694460657a067301e7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDefenderResultCases.cs.meta",
+      "sha256": "67a9b2d384021328f7c7053dcac7ee563f3852ba1aa023bf8b2104051dca87a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "41980c0a577eb42b5146a2a6947fc95d76c66f16b5ec257808a1d479cec5b16b"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "f43706bab34d241110a49d141bacdb93465e7262e78227b2f20f2184d045ae96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SubmissionAttemptV1.cs",
+      "sha256": "0b0eb7751a149fab00a7e603615bd404b33028987d32b29d7feed403920fb549"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs",
+      "sha256": "535b38d02462d5efc586b4de56f0649ef7437fe13568ae57bb64c47910ecf118"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/FerryWraithController.cs",
+      "sha256": "9ec6447f55e7cb2e1d230ae3a6e55649485db4207721a74d44beae21d20c5b3a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterDefenderDecision.cs",
+      "sha256": "24a2389bb0551ec22301a8b8c3cf3edba5989766d0287dfe718506240ae4661e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "a5131921d2aa148cca2a3472df6ea5cdd8c2820df2a94f67a811fc265dd85717"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionSubmissionV1.cs",
+      "sha256": "8f06f32802a0b4c3600efdb796e4a1f1d02ef8e4eee8b227487c0c07cc1f0083"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "05aa0c7b5626b936b3da831278d0867acb736432bfb3673966b7fec431f78bb0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPresenceFactsV1.cs",
+      "sha256": "939d1d103a1f006ed488df324c3fa001d0b841648488c00b72ac107237fed3ad"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedResponseFactsV1.cs",
+      "sha256": "dbb99998370067f962fdd44f390fa35fef89ba6e0388bdcb77c42d44adb936f6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "65f6e7c8e8203a30cf7e1ceca4d059b9d757c3f70eb5fd4314635bdbfc8403ab"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSubmissionCarrierCases.cs",
+      "sha256": "0b131f3941e5e3893e69bc21b32fa4be1d023ef9618fc3c8884ca424ae84fb69"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "engine/AGENTS.md",
+      "sha256": "a88e4dd8c3ed10bc03399d59dc992d4f96e0705d6afa17a530d2fe1e90fa4557"
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "3df0574e3f78fc4471e76d8909dd852125aa29eb0b0de23c683cec129bbeda3f"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-results/candidate01-sources.json",
+      "sha256": "7ea1c0f750354ba11351f4d7f2c313f0af1816c0507f3ff5fa50c363bb4c31bb"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-results/candidate01-sources.zip",
+      "sha256": "7bd0a4ad3ab391adb4a12dd2fa358b9fa6946692e4a972f2b7cbf4f9acfd07e2"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-results/candidate01-tracked.patch",
+      "sha256": "6753248781f601ab662e18f82c9d2b4eaf75597cc956c5cf2420b8d06226db30"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/seat-results/INDEPENDENT_REVIEW.json",
+      "sha256": "ee31bcb177c5d43bb5dee8d304a21f2e42e9b7792b6139ba33d100341569326b"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/result-carrier/INDEPENDENT_REVIEW.json",
+      "sha256": "e9591dc599ff48e7bdbcb7ab97cccfbce3be2f9045c8dc03d68f8808a4ab8c47"
+    }
+  ]
+}

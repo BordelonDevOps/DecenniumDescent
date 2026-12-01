@@ -16,6 +16,9 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private ExpeditionSubmissionV1 ProjectSeatSubmissionV1(SubmissionAttemptV1 attempt,Authority observation)
+            =>ProjectCommandSubmissionV1(attempt,observation,false);
+
+        private ExpeditionSubmissionV1 ProjectCommandSubmissionV1(SubmissionAttemptV1 attempt,Authority observation,bool restrictedDefender)
         {
             var diagnostic=SubmissionHostDiagnosticV1(attempt.HostFailure);
             var availability=attempt.HostFailure==HostSubmissionFailureV1.Authority
@@ -28,8 +31,7 @@ namespace Decennium.Foundation.Laboratory
                     using var conditions=ConditionResolutionScope.EnterRead(context,current);
                     if(current.Revision!=attempt.After.Revision)throw new InvalidOperationException("Result projection left its transaction.");
                     if(native.Outcome==Outcome.Rejected) {
-                        if(native.FailureConstraint==null||!TryProjectAssessmentConstraintV1(current,attempt.Grant,observation,
-                            attempt.Command,native.FailureConstraint,out var code))return false;
+                        if(!TryProjectResultConstraintV1(current,attempt,observation,restrictedDefender,out var code))return false;
                         diagnostic=new ExpeditionDiagnosticV1(code,PublicAssessmentStageV1(native.FailureStage),ExpeditionFactAvailabilityV1.Immediate);
                         if(code==ExpeditionConstraintCodeV1.RequestUnavailable)availability=ExpeditionResultDetailAvailabilityV1.Withheld;
                         return true;
