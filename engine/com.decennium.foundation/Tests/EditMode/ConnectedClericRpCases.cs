@@ -117,6 +117,7 @@ namespace Decennium.Foundation.Tests
                     && healing.Modifier == 2 && paid.ResonancePools.Single().Current == 1 && paid.RandomState != before.RandomState
                     && paid.WorldIntervals.Single(x => x.ActorId == ally).ActionSpent,
                     "Actual injury must heal using one Action, shared RNG and exactly two finite RP.");
+                ReadRiteFactsV1(session,command);
                 var paidBytes = codec.Encode(paid);
                 Require(session.Submit(player, command).Response == ExpeditionResponse.Duplicate
                     && paidBytes.SequenceEqual(codec.Encode(ShortRestCapture(session))), "Retry must not spend twice.");
@@ -126,6 +127,7 @@ namespace Decennium.Foundation.Tests
                 session.SetSeatEnabled(player, true);
                 string path = Path.Combine(directory, "cleric-paid.ddsave"); session.Save(path); session = NewClericExpedition(); session.Restore(path);
                 Require(paidBytes.SequenceEqual(codec.Encode(ShortRestCapture(session))), "Paid save must restore without refund or another RNG draw.");
+                ReadRiteFactsV1(session,command);
                 var forged = paid.Copy(); forged.ResonancePools = new[] { new ResonancePoolRecord(ally, 3, 3, paid.ResonancePools.Single().InitialFunding) };
                 Throws<ArgumentException>(() => codec.Encode(forged));
                 forged = paid.Copy();

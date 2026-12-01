@@ -78,6 +78,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedAdvancementFactCases(cases,directory);
             AddAdmittedMagicUtilityFactCases(cases,directory);
             AddAdmittedCastFactCases(cases,directory);
+            AddAdmittedRiteFactCases(cases,directory);
             AddAdmittedEconomyFactCases(cases,directory);
             AddAdmittedInteractionFactCases(cases,directory);
             AddAdmittedDosePreservationFactCases(cases,directory);

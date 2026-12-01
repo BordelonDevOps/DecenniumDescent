@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-rite-facts-review-01",
+  "reviewer": "independent child /root/audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "scope": {
+    "baseHead": "3532445946623fff1e70673d4740844f2571c1a6",
+    "contractBaseline": "67f3d201b interpreted through HC_ACCEPTANCE and CONTRACT_DECISION_ORDER",
+    "operations": [
+      "UseHealingRite"
+    ],
+    "definitionCount": 49,
+    "additionalDefinitions": 40,
+    "sharedCurrentDefinitions": 9,
+    "operationReferences": 49,
+    "method": "Bounded static source and test-source review, exact metadata reconciliation and final SHA256 pins. Source getter compile defect identified before execution and corrected by parent; current frozen candidate reviewed.",
+    "notPerformed": [
+      "No compilation, test execution or gameplay by reviewer.",
+      "No runtime/test edits; only this requested ignored review artifact was written.",
+      "No full INT-05 qualification, final module/API acceptance, whole-engine completion, Unity readiness or production authority claim."
+    ]
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "RITE-F01",
+      "discoveredBy": "independent static reviewer",
+      "severity": "P1",
+      "title": "Ground proof referenced a nonexistent Command property",
+      "problem": "The first draft accessed command.Consecrate; the actual Command API exposes GetConsecrateRequest(). This would prevent compilation.",
+      "resolution": "ConnectedRiteFactsV1.cs:35-37 now reads GetConsecrateRequest() once and checks its actual null/X/Y values, matching Simulation.cs getter and native Consecration receipt validation.",
+      "verification": "Read-only source verification; reviewer ran no compiler. Parent execution evidence remains separate."
+    }
+  ],
+  "sourceFindings": [
+    {
+      "topic": "Current per-field disclosure",
+      "locations": [
+        "ConnectedRiteFactsV1.cs:10-14",
+        "ConnectedRiteFactsV1.cs:100-121"
+      ],
+      "finding": "Own Cleric subview, actual Healing Rite grant, exact original own receipt and actual owned patient gate Rite history/payment. Shared current actor magic facts retain their separately defined permission. Current Radiance path/grants and Aura grant gate their respective stage families before row inspection; missing rider rights yields Withheld, not false. No Consecration Ground profile and no casting-origin profile use explicit NotApplicable after own Rite permission."
+    },
+    {
+      "topic": "Four recorded stages and absence",
+      "locations": [
+        "ConnectedRiteFactsV1.cs:15-89",
+        "ConnectedRiteFactsV1.cs:137-179",
+        "SharedResonance.cs:174-183"
+      ],
+      "finding": "Exact base→Ground→Radiance→Aura native chain is retained. Base record is mandatory for committed Rite; absent required base/source/activity proof fails ProjectionUnavailable. Authorized optional rider absence is recorded=false and associated stage values NotApplicable. Existing zero-potential/zero-gain stage remains recorded=true. HP quantities are native Int64; RP values are native Int32. No stage amount is inferred from current HP or recursively summed into base."
+    },
+    {
+      "topic": "Ground and independent zone cause",
+      "locations": [
+        "ConnectedRiteFactsV1.cs:27-39",
+        "ConnectedRiteFactsV1.cs:117-131",
+        "ConnectedRiteFactsV1.cs:144-148",
+        "ConsecrationRecords.cs:189-206",
+        "SharedConsecration.cs:230-248"
+      ],
+      "finding": "AfterGround uses immutable exact Rite/zone/source/past-position joins and recorded historical zone presence. Internal original UseConsecrate receipt kind/actor/payload matches the zone. Stage scalar access uses the H two-owned-actor history envelope, not present zone visibility. The zone-cause field independently requires current Consecrate ownership and exact same-principal original zone receipt before referenced integrity faults. A present foreign zone receipt can prove permitted healing scalars without leaking identity/Causes; an expired/now invisible zone does not erase own history."
+    },
+    {
+      "topic": "Radiance stored predecessor and full origin",
+      "locations": [
+        "ConnectedRiteFactsV1.cs:40-57",
+        "ConnectedRiteFactsV1.cs:132-136",
+        "ClericSettlementRecords.cs:120-164"
+      ],
+      "finding": "Radiance.PreRadianceHp() is the stored immediate predecessor after Ground, distinct from BaseHpAfter. Exact Rite command/revision/actor/patient/time/base result/selected preference and actual acquisition chronology are joined. Applicable casting activity and OMA context supply the native full origin; no earlier-profile origin is synthesized from the Rite TurnOrdinal. Current own-turn/Used/eligibility is not rerun to explain old outcomes."
+    },
+    {
+      "topic": "Cure provenance without replay",
+      "locations": [
+        "ConnectedRiteFactsV1.cs:58-74",
+        "ConnectedRiteFactsV1.cs:149-151",
+        "ClericSettlementValidation.cs:129-135"
+      ],
+      "finding": "Empty CureOperationId with no ended IDs is actual false. A nonempty result requires the exact target journal Cure operation, complete ConditionStamp, preference Subject, rite.radiance.cure identity and at least one recorded ended application. Every retained application ID joins an eligible Apply of the preferred kind, GenericCureAllowed, started by the cure and not expired at that marker. This is immutable structural evidence selection; no condition Restore, current absence inference, source-qualified settlement or application ID/count disclosure."
+    },
+    {
+      "topic": "Aura predecessor and independent acquisition",
+      "locations": [
+        "ConnectedRiteFactsV1.cs:75-89",
+        "ConnectedRiteFactsV1.cs:112-116",
+        "ConnectedRiteFactsV1.cs:151-154",
+        "AuraOfFaithRecords.cs:69-85"
+      ],
+      "finding": "Aura stage joins exact Rite receipt/time/recipient/owner, nonrecursive BaseGain, predecessor after Radiance or Ground/base, actual current valid Aura grant and recorded acquisition revision. Raw earlier Bishop advancement proof remains internal. The acquisition-revision field independently gates the exact own prior receipt and typed advancement join before publishing provenance. No current Aura qualification/geometry is rerun; zero requested bonus stays a recorded actual stage."
+    },
+    {
+      "topic": "Read purity and temporal truth",
+      "locations": [
+        "ConnectedRiteFactsV1.cs:97-98",
+        "ConnectedRiteFactsV1.cs:120",
+        "ConnectedTacticalFactsV1.cs:1658-1689"
+      ],
+      "finding": "Dispatch remains under owning current read and strict materialized condition scope. Added helpers perform immutable selections, scalar getter/arithmetic and source binding only; no resolver, RNG, clock advance, authoritative validation, history fold or trial candidate. Public ObserveConsecrationHealing is not reentered. Attempt interval HP/ActionSpent remain NotRetained on these reads; retained stage fields carry actual original Rite cause, while separately authorized zone/advancement provenance uses its own actual cause."
+    }
+  ],
+  "testSourceReview": {
+    "newCases": [
+      "int05_rite_facts_genuine_zero_restore_replay"
+    ],
+    "instrumentedExistingSources": [
+      "ConsecrationCases.cs: chr05_consecration_genuine_paid_zone_rite_and_expiry",
+      "ConnectedClericRpCases.cs: existing actual paid Healing Rite save/restore route"
+    ],
+    "genuineRoutes": "New main invokes existing FundBishop(NewWorkControlExpedition), reaches the real owner slot, pays a full-health Rite, verifies zero base gain and all authorized optional riders absent, then duplicate retry, strict checkpoint restore, actual clock continuation and a second complete repetition with identical final canonical bytes. Existing Consecration route reads the genuine four-stage result before/after strict restore and after actual zone expiry. Earlier noncasting Cleric route reads the paid Rite before/after supported save/restore.",
+    "independentExpectations": "Payment remains exactly2RP with actual before/after difference. Base actual gain is recorded HP-after minus HP-before. Four-stage assertions preserve each stage gain and immediate predecessor continuity, exact prior zone cause and actual empty-cure false. New full-health route requires base gain0 and rider recorded=false, not a fabricated zero-valued rider row.",
+    "detachedControls": "Restricted patient grant, foreign/missing zone and advancement receipts and missing required base row use explicitly detached projector copies. Foreign source proof preserves permitted scalar stage outcomes while source identity is withheld; missing proof leaves source identity withheld and authorized stage proof ProjectionUnavailable. These copies are not genuine gameplay producers or supported saves.",
+    "dtoOmission": "Protected controls correctly require Value=null, Values=null and nonnull empty Causes, matching ExpeditionFactV1 unavailable-payload representation.",
+    "coverageLimits": [
+      "The added public assertions exercise cure-applied=false. No new positive cure-applied=true public assertion is present. Existing native named-cure checks, if run by parent, do not by themselves validate this new public true branch; final INT-05 qualification must exercise it.",
+      "Source review does not establish all stage/condition/profile branches or the five final complete execution paths.",
+      "Current candidate compilation/tests/package results belong to parent evidence; no result is asserted or transferred by this reviewer."
+    ]
+  },
+  "staticMetadataComparison": {
+    "definitions": 49,
+    "additionalDefinitions": 40,
+    "sharedCurrentDefinitions": 9,
+    "references": 49,
+    "exactIndexOrderMatch": true,
+    "kindTemporalIntegerWidthCodeFamilyCardinalityIssues": [],
+    "quantityBindings": "No Quantity fields in this increment; HP/potential/gain/requested amounts preserve native Int64 rather than introducing a dimension."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRiteFactMetadataV1.cs",
+      "sha256": "034e0979838d43c944703088a909ea1bfe2e3cb5627887190095ab46b38a167e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRiteFactMetadataV1.cs.meta",
+      "sha256": "8e0122f59caffca744e87dcc606b753fadb8221569e7df1eea087b567fc04dc1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRiteFactsV1.cs",
+      "sha256": "e285441a212ade18b77f51707ff180cb434887bd0473efe6ed7b72f2033b1ad1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRiteFactsV1.cs.meta",
+      "sha256": "7e119c3290ced77fff18a9a7086fc559529495d5eadfbe0b9ddb6ac9fce7f760"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "b98c962b3f50c9f97a52846d5e6344fcdb397cc66dc7dfbfa58922f22b154cf0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCharterFactMetadataV1.cs",
+      "sha256": "fb5c23da8e0b0f58a0bfdce626a685bbb9f4f779a4154e2733b85fe22f775a77"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "947bca7bbb5e6e408695f16fb2bdf041e1ded84e961b14686d46606ef6498d3b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedRiteFactCases.cs",
+      "sha256": "d37b7a60428c92cda9a5842c2336a3a44c29189e2d27fa97939de362e4f28b45"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedRiteFactCases.cs.meta",
+      "sha256": "b95e416f6d3a4d74d897741b4d35bb10d39f7470a42bf6e97e6ddbbd53f4da4c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "8c81f0af5e64b40ae3401a90e8a5caeb84efbf1cb946959e68f34c02d61090e8"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConsecrationCases.cs",
+      "sha256": "3eb8e09e7e9901ea6e8dddfd8183832f8eafbccd326460a37bc82443d1fcc89b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedClericRpCases.cs",
+      "sha256": "e264e5ca2c79b0f798b9804dc90ef231afdb6e3f341dbaec545a402b1d79f57c"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs",
+      "sha256": "4340da59c947fb9d63e2e8f80ff0e953bfce8ddcbf5dcbab0024711b00c506a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs",
+      "sha256": "9cab0d18f953c522ce5111cf3b2ae6157bfcde16cac212e5721f3e0095495bb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactsV1.cs",
+      "sha256": "14aa78890b0a1d931aa8659eb1016c65ccf3103fecee873490b609685369af42"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs",
+      "sha256": "e17b2945bc0d8d71ee11e9fdafdba18d9d9855ca54447fce988d6fa7fd55bac1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRadiance.cs",
+      "sha256": "f0fe6386c466c47d2a3b6b4a4ece1b5025c9dbd9a3b61077f53bef0fbf055757"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs",
+      "sha256": "f625460d49503c23fa4ce2c2472e53c08e1814dbe8ff04c1f9d4c78c7571c774"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedAuraOfFaith.cs",
+      "sha256": "d70cc20bebf8c83b2349a5dfc1655ed52d5e1c2b4385cb69a1fe2fd83f2b904f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOrdinaryMagic.cs",
+      "sha256": "c3b8a3d247842529999bc304a55f452ee7cde8be969e6abef3b214b9b0926048"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CurrentConditionProjectionV1.cs",
+      "sha256": "d115e06f1e276f281cddb83806b37b6dbf80bec1153fea54457e398660a083dd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ReadStateProjectionV1.cs",
+      "sha256": "a72bebba30cee8dcb0e235550dfcc573176c192fff7a629c48bd62023b0ecfc3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "f1ac01f5ccfe755cc76dba68384d0f92e45528591d9317f0254b421baeed722d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "6484e6890286c03cdc54698bb5a5335b9bf9b3112d0e66e18c5e891d9530f747"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ResonanceRecords.cs",
+      "sha256": "4e5dbc06481e1298d7b5790455a31a1b10c5acae8c0cc29150d39a6144c26019"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClericSettlementRecords.cs",
+      "sha256": "67546f29fe012147e5022d5ed34b3481c35b4c7fc03697a1b36cc914fd1f2c2f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ClericSettlementValidation.cs",
+      "sha256": "e5b573954d0c847a60837ef674941336f908d437641880e2ef32fb6228c0e8f3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/AuraOfFaithRecords.cs",
+      "sha256": "6a8988fdac4ce1f76e7b029194eccf5995e24beecbc1edb48b63600464c4995c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConsecrationRecords.cs",
+      "sha256": "aa617c9d83c5a967d0c2cbd17f9c8263066fe34ca6d60e829bdd50dcfafb8e4b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/BishopEntryRecords.cs",
+      "sha256": "a486d4d55589d42ca3ca9c76f51433e41fb4fb031684156a0977044ec4a8292e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CharacterAdvancementRecords.cs",
+      "sha256": "9936bbf7dc6f1391800d020876f0e12f2641276fe1b1d80b55b0ceceb0bdc524"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/BishopEntryCases.cs",
+      "sha256": "2d640adf6c75ece434511faea7a54d600fe84dee80b6e54248a94f27e4739a82"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FACT_REGISTRY_INDEX.json",
+      "sha256": "a8fb2a834b075185f62bae46304e5cf652421a9c693c7767f4d42936c4a10273"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    }
+  ]
+}

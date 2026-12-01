@@ -1,0 +1,7 @@
+# Healing Rite assessment facts
+
+UseHealingRite exposes 49 registered fields (40 new, nine shared current). Exact paid Rite, casting origin and base → Ground → Radiance → Aura joins preserve the original healing sequence. Current caster and patient authority protects historical payment and healing. Independent zone/advancement cause disclosure precedes integrity checks. Optional absent stages remain distinct from recorded zero gain; transaction-only intervals are not reconstructed.
+
+One genuine earned route runs twice from genesis with paid full-health Rite, exact retry, strict restore and continued play. Same-DLL checks exercise actual four-stage healing and retained history after zone expiry, original earlier-profile payment/restore/continuation, native named cures, and the read guard. Detached missing/foreign proof and denied-patient probes are explicitly not supported saves or genuine producers. Public positive-cure projection execution remains a final qualification coverage requirement; native named-cure execution alone does not establish it.
+
+Source-pinned independent static review found a command accessor typo corrected before compilation, with no remaining blocker found in the reviewed increment. The review does not execute tests or establish final acceptance. Reports, actual exits, source hashes and selected checkpoint saves are retained. These checkpoints are not the five final qualification paths. The single current backlog remains authoritative; INT-05 and engine completion remain open.

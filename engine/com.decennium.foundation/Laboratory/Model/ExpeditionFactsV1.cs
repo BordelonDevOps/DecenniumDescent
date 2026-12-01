@@ -49,6 +49,11 @@ namespace Decennium.Foundation.Laboratory
             if(!ValidPublicSourceIdentityV1(value,role))throw new ArgumentException("Invalid source-qualified identity.");
             return OfIdentity(value);
         }
+        internal static ExpeditionValueV1 OfRadianceCurePreference(RadianceCurePreference value)
+        {
+            if(!Enum.IsDefined(typeof(RadianceCurePreference),value))throw new ArgumentOutOfRangeException(nameof(value));
+            return new ExpeditionValueV1(ExpeditionValueKindV1.Code,family:nameof(RadianceCurePreference),code:value.ToString());
+        }
         internal static ExpeditionValueV1 OfSpellExpiryKind(SpellExpiryKind value)
         {
             if(!Enum.IsDefined(typeof(SpellExpiryKind),value))throw new ArgumentOutOfRangeException(nameof(value));

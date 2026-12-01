@@ -122,7 +122,9 @@ namespace Decennium.Foundation.Tests
                 Require(rite.ActualGain>0 && ground.ActualGain==1 && ground.HpBefore==rite.HpAfter && radiance.BaseHpAfter==rite.HpAfter
                     && radiance.PreRadianceHp()==ground.HpAfter && aura.HpBefore==radiance.HpAfter
                     && after.ResonancePools.Single().Current==3,"Genuine base/Ground/Radiance/Aura chain lost provenance or payment.");
+                AssertFourStageRiteFactsV1(session,riteCommand,true);
                 BishopCheckpoint(session,directory,"consecration-rite");
+                AssertFourStageRiteFactsV1(session,riteCommand);
                 int rounds=0;
                 while(State().RuleClock<zone.ExpiresAt && rounds++<12) { End(); Auto(); }
                 var expired=State();
@@ -133,6 +135,7 @@ namespace Decennium.Foundation.Tests
                 Require(expired.Consecration.Attacks.Any(x=>x.Undead&&x.ZoneCommandId==zone.CommandId
                     &&x.Contribution==-1&&x.TotalModifier==2),"No genuine source Claw received the zone's one-point penalty.");
                 BishopCheckpoint(session,directory,"consecration-expired");
+                AssertFourStageRiteFactsV1(session,riteCommand);
             });
         }
     }
