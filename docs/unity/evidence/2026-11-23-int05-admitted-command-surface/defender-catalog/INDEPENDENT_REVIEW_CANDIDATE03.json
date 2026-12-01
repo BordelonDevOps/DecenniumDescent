@@ -1,0 +1,380 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "int05-defender-catalog-candidate03-independent-static-review",
+  "reviewer": "audit_magic",
+  "reviewedAtUtc": "2026-12-01T14:04:49.908443+00:00",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "scope": {
+    "module": "INT-05",
+    "candidate": "candidate03",
+    "baseHead": "851cd4a2da74e6721e78e6c63f8bc15b0dc692b9",
+    "nativeBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "changedCSharpFiles": 6,
+    "changedMetaFiles": 2,
+    "work": "Independent static review of trusted defender catalog, shared combat composer defenderRoute changes, exact-origin protected fallback and three generated-route test definitions. Dependency pins bind consulted finite method/view paths, not a complete semantic audit of every file.",
+    "excluded": "No source/test edits, builds, tests, gameplay execution, external GPT contact or final module acceptance by reviewer."
+  },
+  "findings": [],
+  "correctedFindings": [
+    {
+      "id": "DEFENDER-CATALOG-01",
+      "status": "RESOLVED",
+      "issue": "Numeric defender step cost exposed EffectiveProne through a trusted grant without the own-seat O predicate.",
+      "correction": "defenderRoute returns null amount without invoking TacticalStepDescriptionCostV1; MovementFeet descriptor and native enforcement remain. The test source checks absence of numeric defender movement costs."
+    },
+    {
+      "id": "DEFENDER-CATALOG-02",
+      "status": "RESOLVED",
+      "issue": "Coordinate parameter examples could expose defender origin while no authorized own regular-turn token existed.",
+      "correction": "Defender cell examples require turn!=null; full signed Int32/constrained coordinate domain remains. Waiting-context regression is present."
+    },
+    {
+      "id": "DEFENDER-CATALOG-03",
+      "status": "RESOLVED",
+      "issue": "Candidate02 protected fallback omitted accepted origins reached after the initial automatic Guard/Attack, although descriptions correctly retained denied candidates.",
+      "correction": "Candidate03 adds only SelectCombatStance/Club206 StanceAlreadySelected, AttackClub/Club226 ActionAlreadySpent and Club260 TargetOutOfReach, and TacticalStep/Movement53 BlockedTacticalStep and54 OccupiedTacticalStep. All are fixed RequestUnavailable; no candidate filtering or disclosure expansion.",
+      "qualification": "Reviewer identified the finite gap by source/control flow and verified the corrected source. Reviewer did not execute or claim observed failures/passes."
+    }
+  ],
+  "reviewedConclusions": [
+    "HasGrant is evaluated before freshness or owning read; actor remains exact LaterDefenderId. Canonical defender inventory scope is used for construction even when the supplied grant contains party/world privileges.",
+    "The original UsesLaterDefenderController expression is unchanged; only private-to-internal accessibility changes. No Plan, Dispatch, legacy admission resolver or ObserveLaterDefender tactical preference filter is invoked during construction.",
+    "Automatic capability kinds remain distinct from explicit Presence/Sanctuary dispatch routes. Assessment preserves canonical automatic grant versus supplied explicit grant. No new manual automatic submission route is introduced.",
+    "Current regular-turn and response tokens use actual roster/context and ActingActor priority. Sanctuary tokens belong to the actual defender; queued/other decisions are not materialized as commands.",
+    "Presence retains fixed variant ordinal1 and current visible party subsets. Target, held-source and embedded-election candidates retain fixed native parameter domains rather than controller preferences or private life/resource eligibility. Opportunity retarget stays native-unavailable and does not replace source continuation.",
+    "All17 registered diagnostic literals match authoritative67f original coordinates. The helper scopes kind/path/line/token and supplies only RequestUnavailable. ExpeditionDiagnosticV1 and ExpeditionAssessmentV1 suppress protected stage, eligibility and feasibility. Unknown origins still fail closed as ProjectionUnavailable.",
+    "The three test definitions use genuine existing CastingFirstOwnTurn/FrightenedArrival producers, actual automatic controller progression, explicit generated Presence after recharge, and actual generated Sanctuary Forgo/Retarget. Strict-restored pairs and exact retries are asserted in source. No detached snapshot producer is relabeled genuine.",
+    "ReadDefenderCatalog uses the existing full JSON catalog serializer for repeated/wider-grant comparisons, asserts byte-preserving reads and checks every generated example for projection completeness and protected-denial shape. These are static test-source observations, not observed execution results."
+  ],
+  "limits": [
+    "No candidate03 build/test/package result is asserted here. No prior candidate pass or parent-reported result is transferred.",
+    "The finite exact-origin review is not an exhaustive all-state/all-profile diagnostic census. Newly reached genuine origins may require another bounded source-bound correction.",
+    "Three test definitions do not alone close every automatic Opportunity branch, every privacy pair, every factory or all five full-module qualification paths.",
+    "No new source permission, save schema, gameplay mechanic, production authority, Unity integration or final INT-05 acceptance is claimed.",
+    "Legacy raw proposal labels are interpreted through HC_ACCEPTANCE and CONTRACT_DECISION_ORDER; they do not create an additional approval gate."
+  ],
+  "registeredOriginVerification": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "originalLine": 207,
+      "nativeCode": "NoApplicableCargoPenalty",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "originalLine": 206,
+      "nativeCode": "StanceAlreadySelected",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "originalLine": 408,
+      "nativeCode": "SharedMobileDistanceNotImplemented",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "originalLine": 232,
+      "nativeCode": "StanceRequired",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "originalLine": 226,
+      "nativeCode": "ActionAlreadySpent",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "originalLine": 260,
+      "nativeCode": "TargetOutOfReach",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "originalLine": 219,
+      "nativeCode": "StanceRequired",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "originalLine": 53,
+      "nativeCode": "BlockedTacticalStep",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "originalLine": 54,
+      "nativeCode": "OccupiedTacticalStep",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "originalLine": 389,
+      "nativeCode": "StanceRequired",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "originalLine": 45,
+      "nativeCode": "TacticalChoicePending",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "originalLine": 46,
+      "nativeCode": "WrongRegularTurn",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "originalLine": 56,
+      "nativeCode": "IntimidatingPresenceRecharging",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "originalLine": 62,
+      "nativeCode": "IntimidatingPresenceTargetUnavailable",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "originalLine": 66,
+      "nativeCode": "IntimidatingPresenceTargetUnavailable",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "originalLine": 90,
+      "nativeCode": "NoPendingSanctuaryAdmission",
+      "originalSourceLiteralVerified": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "originalLine": 100,
+      "nativeCode": "SanctuaryRetargetOutsideOriginalSource",
+      "originalSourceLiteralVerified": true
+    }
+  ],
+  "candidateReconciliation": {
+    "frozenSourceCount": 609,
+    "allFrozenSourceBytesMatchWorkingTree": true,
+    "changedFromCandidate02": [
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderCatalogV1.cs"
+    ],
+    "meaning": "Hash consistency only, not semantic review of all609 inputs. Candidate02 report creation was intentionally aborted when the byte check detected the candidate03 correction; no mismatched report was written."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderCatalogV1.cs",
+      "sha256": "f971a7845816295ee93b0cf2fd61b344965a7b84ce42fd9384e95cc4e0680c61"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderCatalogV1.cs.meta",
+      "sha256": "24bf8fc3c68620cf71eef5da05ce612d768925e5593b6cec58b387f0212fe730"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "330a1d4943ea3965ab144b59a7ba141bcdf0e386cb8492cfda504ae357dfabc3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "a5131921d2aa148cca2a3472df6ea5cdd8c2820df2a94f67a811fc265dd85717"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedLaterDefenderDecision.cs",
+      "sha256": "24a2389bb0551ec22301a8b8c3cf3edba5989766d0287dfe718506240ae4661e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDefenderCatalogCases.cs",
+      "sha256": "17151b5cdc9cba0f87dfeebc3f60949c386a3858a112cf3cff78ac60f00767f5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedDefenderCatalogCases.cs.meta",
+      "sha256": "0629caa2eab9aa1280d64e9f00019d625b2a4a1f21b556479a455970ecaa92b1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "b76b8b65fb61d12c7b9a154823442a9af859eae05e2d00c489bad5d757b4ab97"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/LaterDefenderController.cs",
+      "sha256": "b5d6a4f57a8d1d3b459c668486829f23c6e557a8a88051f1d37b5829c1d32d64"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "sha256": "47127bcd7ee41d7ce9d8ecc3d38c3efda1c704bc29e16799dacb4dab3fb4d484"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "sha256": "e32bdc4005506ae24d8b79a83ae1c6e328a1a1966b3f8c80acb42dec6239c13f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "24a432faa71a99e6fe3a5beb5a816e3759db192a6f159498fdb3cd4479f60a69"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "6f4cb98572e6efab5760685b60aeec0efcdcc619bfe85b23d8169f7dd32cd8be"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDeclaredGeometry.cs",
+      "sha256": "67c2073e9807247bf1fefdcf80f47e05b5387a1876ba34e26633a2a4a631ded1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "0e66f53609fcc101763042d7005efadca768149ebcccc38986608657199d2b6c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "e79a3f4ecff07ca009b8af68c0274ea78f6766845987ed61b10f52d7ac9acab3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "ebae8a0024dbe80bdb5c074b5d424a13295ec2948bbbefecf4e42accaed5d4f2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "9d5984ee60d93459256a62e6afefeea093fcce038c1d0fef74e829f16f229518"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "9f3ef75f1e662afeada8e2f4294707e433227c0498bc268bdf39ba988a7aa7cf"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "92c1ca44e9c024935e9f7a2cfad158faee92f3fa4c8412e077957d2090f80b8a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/AssessmentDiagnosticBindingsV1.cs",
+      "sha256": "09987306ee91645d07665f164aa849669f462a7508ee786b53f6aca20a90b8a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedOperatorCatalogCases.cs",
+      "sha256": "f8598bf487c484d343044137d08e297d0cd238cb64990c80e24a8d2c7230cf38"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SpellCastingCases.cs",
+      "sha256": "1e8c469a5299d3026b31e9309c964a0883b00e440a91bf6169a4a0eb35bdd080"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/FrightenedLifecycleCases.cs",
+      "sha256": "bbd083c5e64d9165a8997183d293eeeb5c10ff9455a5bd655ec1c04a8e7dd17d"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/SOURCE_API_CONTRACT.md",
+      "sha256": "1e11572d1c751588a234fe140e46e463ba5fd5e812b02be131ddaf706837a0ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "49173f195641d98b7393d5fa095ae906aa375833295b1433075c6b376aff8258"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_EXAMPLE_RECIPES.json",
+      "sha256": "8a14cf93987c69f7fa0f0aa65035f48c8e25e124944e2c6d87abefbdb589a157"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c486bb6964dd3059eb7a22aad7ec96cc50beeea3394392e3da6a12447985e8f6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/EXAMPLE_DOMAIN_ORDER.md",
+      "sha256": "1e2622783f600966c448b31e6bc00ccfab913eec43e433aafab88199a2f9f9dd"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONDITION_READ_BOUNDARY.md",
+      "sha256": "e3579ca2bb15326cef64f7ecc6b3e028a484f769024ad5c5a20f71dc107d8c81"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json",
+      "sha256": "47b524c098f7ce38b25f6b8d3db0d96b84369181491cf25fdc2ff6842232400b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/player-catalog/EXACT_ORIGIN_SUPPLEMENT.json",
+      "sha256": "8065d637a19f0b0ace82cd83f99cb1fabfb157c2424b2a2c26d38299e8a2461a"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/player-catalog/GPT_ORIGIN_REVIEW_RAW.txt",
+      "sha256": "82046ba000e82c26746e771598025832f9d94b97fb16836cc59e7d13dbbc8a05"
+    }
+  ],
+  "originalNativeSourcePins": [
+    {
+      "commit": "67f3d201b202ab2f815ab69940682f04e78c511c",
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFrightened.cs",
+      "sha256": "a3cb8ddd47e7deaa07370b4cde0135107d6586ece5f9b25fab7b063fc413b4f0"
+    },
+    {
+      "commit": "67f3d201b202ab2f815ab69940682f04e78c511c",
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSanctuary.cs",
+      "sha256": "aa4588be904870090060c078d0a5e9006abfc6406dd20e0367e6981d8bcfb561"
+    },
+    {
+      "commit": "67f3d201b202ab2f815ab69940682f04e78c511c",
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "sha256": "4331f03faa6de511610699b5a27d013e82f8c540484efb72d4fc9f01d3bb3bac"
+    },
+    {
+      "commit": "67f3d201b202ab2f815ab69940682f04e78c511c",
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "cd4a180b621563b3fff3b69d4b367cc508c8f64d8fb763c15588aae83c271e84"
+    },
+    {
+      "commit": "67f3d201b202ab2f815ab69940682f04e78c511c",
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "12b2047aa28d0cd46d2042f10a9b9e0fc757f3551f0d0f0d2d641de9323c02ee"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-catalog/candidate03-sources.json",
+      "sha256": "3574a0ba495ce04feefd4e21b1ffe474cd26200a566d8474e283c82249c5c316"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-catalog/candidate03-sources.zip",
+      "sha256": "479dc3553468576c423656886d130026ada1500053c1e7ab48be564564ec958c"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/defender-catalog/candidate01-auto-origins.json",
+      "sha256": "1849d328284e6a5e408a61f99ab341432c3fa039732342b5f193c618001f30a1"
+    }
+  ]
+}

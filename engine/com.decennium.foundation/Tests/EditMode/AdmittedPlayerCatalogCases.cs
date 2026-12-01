@@ -178,8 +178,14 @@ namespace Decennium.Foundation.Tests
                     var read=ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Hero);
                     Require(read.Operations.Single(x=>x.VariantKey=="oa.decline").Examples.Count==1
                         &&read.Operations.Single(x=>x.VariantKey=="oa.take-club").Examples.Count==6,"Actual response lost complete six elections.");
-                    Require(ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Companion).Operations
-                        .Where(x=>x.Kind==CommandKind.RespondOpportunityAttack).All(x=>x.Examples.Count==0),"Another controlled actor acquired the actual response.");
+                    var companionRead=ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Companion);
+                    Require(companionRead.Operations.Where(x=>x.Kind==CommandKind.RespondOpportunityAttack).All(x=>x.Examples.Count==0),
+                        "Another controlled actor acquired the actual response.");
+                    foreach(string variant in new[]{"research.start","manufacture.recipe4.start"}) {
+                        var examples=companionRead.Operations.Single(d=>d.VariantKey==variant).Examples;
+                        Require(examples.Count>0&&examples.All(e=>e.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.ChoicePending),
+                            "Work refusal lost the same seat's actual pending opportunity choice: "+variant);
+                    }
                     var selected=read.Operations.Single(x=>x.VariantKey==(take?"oa.take-club":"oa.decline")).Examples
                         .First(x=>!take||x.Command.Combat.Knockout==AttackKnockoutMode.AskIfEligible&&x.Command.Combat.PressInstruction==PressHitInstruction.ArmOrReplace);
                     Require(selected.Assessment.Admissible,"Actual owned reaction was unavailable.");

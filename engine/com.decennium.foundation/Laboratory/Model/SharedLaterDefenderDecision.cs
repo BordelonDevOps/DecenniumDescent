@@ -34,7 +34,7 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
 
-        private bool UsesLaterDefenderController(Snapshot state)
+        internal bool UsesLaterDefenderController(Snapshot state)
             => connectedRecipe4Batch && state?.TestOnly == true && state.ContentFingerprint == ContentFingerprint
                 && state.ConnectedBatch != null && state.InventoryCombat && WorldTiming.IsLaterActive(state)
                 && state.Encounter.Order.Contains(LaterDefenderId);

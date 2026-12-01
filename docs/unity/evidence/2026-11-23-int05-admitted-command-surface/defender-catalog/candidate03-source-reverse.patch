@@ -1,0 +1,40 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs
+@@ -14,18 +14,6 @@
+             bool fill=c.Kind==CommandKind.StartWaterFill||c.Kind==CommandKind.ResumeWaterFill;
+             bool research=c.Kind==CommandKind.StartFormulaResearch||c.Kind==CommandKind.ResumeFormulaWork;
+             bool manufacture=c.Kind==CommandKind.StartManufacturing||c.Kind==CommandKind.ResumeManufacturing;
+-            // Exact reached native PendingCalendarChoice guards. OWN_PENDING follows
+-            // the actual owning seat decision; command actor need not be its owner.
+-            bool pendingOrigin=research&&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs"&&Bound(1036,"TacticalChoicePending")
+-                ||manufacture&&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs"&&Bound(450,"TacticalChoicePending");
+-            if(pendingOrigin) {
+-                string acting=ActingActor(s,out var decision,out var id);
+-                if(own&&observation.Controls(acting)&&!string.IsNullOrEmpty(id)
+-                    &&(decision==ExpeditionDecisionKind.Sanctuary||decision==ExpeditionDecisionKind.Knockout
+-                        ||decision==ExpeditionDecisionKind.Opportunity||decision==ExpeditionDecisionKind.Press))
+-                    code=ExpeditionConstraintCodeV1.ChoicePending;
+-                return true;
+-            }
+             bool PublicResearchKnowledge()=>own&&s.FormulaWork.Any(j=>j.WorkerId==c.Actor&&j.RecipeId==Recipe&&j.Kind==FormulaWorkKind.Research
+                 &&policy.ResearchOutcomeFactAccessV1(j.WorkerId,j.RecipeId,j.EvidenceId,j.MethodId)
+                 &&KnowledgeWorkOriginV1(s,observation,j,null)!=null);
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
+@@ -178,14 +178,8 @@
+                     var read=ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Hero);
+                     Require(read.Operations.Single(x=>x.VariantKey=="oa.decline").Examples.Count==1
+                         &&read.Operations.Single(x=>x.VariantKey=="oa.take-club").Examples.Count==6,"Actual response lost complete six elections.");
+-                    var companionRead=ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Companion);
+-                    Require(companionRead.Operations.Where(x=>x.Kind==CommandKind.RespondOpportunityAttack).All(x=>x.Examples.Count==0),
+-                        "Another controlled actor acquired the actual response.");
+-                    foreach(string variant in new[]{"research.start","manufacture.recipe4.start"}) {
+-                        var examples=companionRead.Operations.Single(d=>d.VariantKey==variant).Examples;
+-                        Require(examples.Count>0&&examples.All(e=>e.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.ChoicePending),
+-                            "Work refusal lost the same seat's actual pending opportunity choice: "+variant);
+-                    }
++                    Require(ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Companion).Operations
++                        .Where(x=>x.Kind==CommandKind.RespondOpportunityAttack).All(x=>x.Examples.Count==0),"Another controlled actor acquired the actual response.");
+                     var selected=read.Operations.Single(x=>x.VariantKey==(take?"oa.take-club":"oa.decline")).Examples
+                         .First(x=>!take||x.Command.Combat.Knockout==AttackKnockoutMode.AskIfEligible&&x.Command.Combat.PressInstruction==PressHitInstruction.ArmOrReplace);
+                     Require(selected.Assessment.Admissible,"Actual owned reaction was unavailable.");

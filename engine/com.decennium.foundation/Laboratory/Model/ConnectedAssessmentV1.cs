@@ -324,7 +324,10 @@ namespace Decennium.Foundation.Laboratory
                             ExpeditionConstraintCodeV1.VerificationUnavailable,ExpeditionDiagnosticStageV1.Verification);
                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
-                    if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code))return ProjectionFailure();
+                    if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code)) {
+                        if(!RegisteredDefenderCatalogConstraintV1(command.Kind,native.Constraint))return ProjectionFailure();
+                        code=ExpeditionConstraintCodeV1.RequestUnavailable;
+                    }
                     // Only the registered Core request/grant/receipt origins have an
                     // independent disclosure predicate here. Defender control is not a
                     // party inventory, target or pending-choice disclosure entitlement.

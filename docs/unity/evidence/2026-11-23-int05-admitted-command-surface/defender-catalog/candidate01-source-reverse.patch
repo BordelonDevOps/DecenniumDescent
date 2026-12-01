@@ -1,0 +1,168 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs
+@@ -324,10 +324,7 @@
+                             ExpeditionConstraintCodeV1.VerificationUnavailable,ExpeditionDiagnosticStageV1.Verification);
+                     if(native.Status==NativeAssessmentStatusV1.ProjectionUnavailable
+                         ||native.Status==NativeAssessmentStatusV1.Unsupported)return ProjectionFailure();
+-                    if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code)) {
+-                        if(!RegisteredDefenderCatalogConstraintV1(command.Kind,native.Constraint))return ProjectionFailure();
+-                        code=ExpeditionConstraintCodeV1.RequestUnavailable;
+-                    }
++                    if(!AssessmentDiagnosticBindingsV1.TryGet(native.Constraint,out var code))return ProjectionFailure();
+                     // Only the registered Core request/grant/receipt origins have an
+                     // independent disclosure predicate here. Defender control is not a
+                     // party inventory, target or pending-choice disclosure entitlement.
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedDefenderCatalogV1.cs
+@@ -6,27 +6,6 @@
+ {
+     public sealed partial class ConnectedExpeditionSession
+     {
+-        // Exact native origins reached by the trusted catalog. Registration provides
+-        // a truthful coarse refusal only; it grants no reason, stage or own-seat view.
+-        private static bool RegisteredDefenderCatalogConstraintV1(CommandKind kind,NativeCommandConstraintV1 origin)
+-        {
+-            if(origin==null)return false;
+-            bool Bound(string file,int line,string token)=>origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+file+".cs"
+-                &&origin.SourceLine==line&&origin.NativeCode==token;
+-            if(kind==CommandKind.SelectCombatStance)return Bound("TestOnlyClubAttackPolicy",207,"NoApplicableCargoPenalty")
+-                ||Bound("TestOnlyClubAttackPolicy",206,"StanceAlreadySelected")||Bound("SharedWorldCombatPolicy",408,"SharedMobileDistanceNotImplemented");
+-            if(kind==CommandKind.AttackClub)return Bound("TestOnlyClubAttackPolicy",232,"StanceRequired")
+-                ||Bound("TestOnlyClubAttackPolicy",226,"ActionAlreadySpent")||Bound("TestOnlyClubAttackPolicy",260,"TargetOutOfReach");
+-            if(kind==CommandKind.TacticalStep)return Bound("TestOnlyClubAttackPolicy",219,"StanceRequired")
+-                ||Bound("TacticalMovementPolicy",53,"BlockedTacticalStep")||Bound("TacticalMovementPolicy",54,"OccupiedTacticalStep");
+-            if(kind==CommandKind.EndRegularTurn)return Bound("SharedWorldCombatPolicy",389,"StanceRequired");
+-            if(kind==CommandKind.UseIntimidatingPresence)return Bound("SharedFrightened",45,"TacticalChoicePending")
+-                ||Bound("SharedFrightened",46,"WrongRegularTurn")||Bound("SharedFrightened",56,"IntimidatingPresenceRecharging")
+-                ||Bound("SharedFrightened",62,"IntimidatingPresenceTargetUnavailable")||Bound("SharedFrightened",66,"IntimidatingPresenceTargetUnavailable");
+-            if(kind==CommandKind.RespondSanctuary)return Bound("SharedSanctuary",90,"NoPendingSanctuaryAdmission")
+-                ||Bound("SharedSanctuary",100,"SanctuaryRetargetOutsideOriginalSource");
+-            return false;
+-        }
+         /// <summary>Trusted LaterDefender descriptions. Automatic capabilities do not
+         /// acquire a manual submission route. A supplied wider grant is never a player view.</summary>
+         public ExpeditionCommandCatalogV1 DescribeDefenderCommandsV1(Authority grant,long expectedObservationRevision)
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs
+@@ -188,7 +188,7 @@
+             bool ferry=seat==ExpeditionSeat.FerryOpponent&&actor==FerryWraithProfile.Actor&&s.FerryWraith!=null;
+             var ownActor=s.Actors.SingleOrDefault(x=>x.Id==actor);
+             var cells=new List<CombatCell>();
+-            if(inRoster&&ownActor!=null&&(!defenderRoute||turn!=null))for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++) {
++            if(inRoster&&ownActor!=null)for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++) {
+                 long x=(long)ownActor.X+dx,y=(long)ownActor.Y+dy;
+                 if((dx!=0||dy!=0)&&x>=int.MinValue&&x<=int.MaxValue&&y>=int.MinValue&&y<=int.MaxValue)cells.Add(new CombatCell((int)x,(int)y));
+             }
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedWorkCatalogDiagnosticsV1.cs
+@@ -14,18 +14,6 @@
+             bool fill=c.Kind==CommandKind.StartWaterFill||c.Kind==CommandKind.ResumeWaterFill;
+             bool research=c.Kind==CommandKind.StartFormulaResearch||c.Kind==CommandKind.ResumeFormulaWork;
+             bool manufacture=c.Kind==CommandKind.StartManufacturing||c.Kind==CommandKind.ResumeManufacturing;
+-            // Exact reached native PendingCalendarChoice guards. OWN_PENDING follows
+-            // the actual owning seat decision; command actor need not be its owner.
+-            bool pendingOrigin=research&&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs"&&Bound(1036,"TacticalChoicePending")
+-                ||manufacture&&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs"&&Bound(450,"TacticalChoicePending");
+-            if(pendingOrigin) {
+-                string acting=ActingActor(s,out var decision,out var id);
+-                if(own&&observation.Controls(acting)&&!string.IsNullOrEmpty(id)
+-                    &&(decision==ExpeditionDecisionKind.Sanctuary||decision==ExpeditionDecisionKind.Knockout
+-                        ||decision==ExpeditionDecisionKind.Opportunity||decision==ExpeditionDecisionKind.Press))
+-                    code=ExpeditionConstraintCodeV1.ChoicePending;
+-                return true;
+-            }
+             bool PublicResearchKnowledge()=>own&&s.FormulaWork.Any(j=>j.WorkerId==c.Actor&&j.RecipeId==Recipe&&j.Kind==FormulaWorkKind.Research
+                 &&policy.ResearchOutcomeFactAccessV1(j.WorkerId,j.RecipeId,j.EvidenceId,j.MethodId)
+                 &&KnowledgeWorkOriginV1(s,observation,j,null)!=null);
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedDefenderCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedDefenderCatalogCases.cs
+@@ -45,46 +45,6 @@
+         }
+         private static void AddAdmittedDefenderCatalogCases(Dictionary<string,Action> cases,string directory)
+         {
+-            cases.Add("int05_defender_catalog_generated_sanctuary_choices",()=> {
+-                var live=CastingFirstOwnTurn();const string hero=ConnectedExpeditionSession.Hero,ally=ClericRpProfile.Actor;
+-                CommitVialRoute(live,new Command("defender.catalog.ward",ally,CastingSimulation(live).Capture().Revision,
+-                    CommandKind.CastKnownSpell,hero,spellCast:new SpellCastRequest("sanctuary",SpellCastingProfile.FocusId,true)));
+-                for(int round=0;round<5&&CastingSimulation(live).Capture().SanctuaryAdmissions.All(x=>!x.Pending);round++) {
+-                    if(round>0)ClericGuard(live,ally);
+-                    ClericEnd(live,ally);ClericGuard(live,hero);ClericEnd(live,hero);
+-                    for(int step=0;step<12&&live.View(ExpeditionSeat.Player).NextSeat==ExpeditionTurnSeat.AutomaticDefender;step++) {
+-                        ReadDefenderCatalog(live);
+-                        Require(live.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed,"Ward approach automatic step failed.");
+-                        if(CastingSimulation(live).Capture().SanctuaryAdmissions.Any(x=>x.Pending))break;
+-                    }
+-                }
+-                var state=CastingSimulation(live).Capture();var pending=state.SanctuaryAdmissions.Single(x=>x.Pending);
+-                string path=Path.Combine(directory,"defender-catalog-pending-sanctuary.ddsave");live.Save(path);
+-                var grant=LaterDefenderController.DefenderAuthority();
+-                foreach(bool retarget in new[]{false,true}) {
+-                    live.Restore(path);var restored=NewCastingExpedition();restored.Restore(path);
+-                    var catalog=ReadDefenderCatalog(live);
+-                    Require(OperatorCatalogSignature(catalog)==OperatorCatalogSignature(ReadDefenderCatalog(restored)),"Sanctuary descriptions changed across strict restore.");
+-                    Require(catalog.Operations.Where(d=>d.DispatchRoute==ExpeditionDispatchRouteV1.AutomaticDefender
+-                        ||d.Kind==CommandKind.UseIntimidatingPresence).All(d=>d.Examples.Count==0),"Sanctuary priority disclosed queued or ordinary turn requests.");
+-                    var d=catalog.Operations.Single(x=>x.VariantKey==(retarget?"sanctuary.retarget-regular":"sanctuary.forgo"));
+-                    var command=d.Examples.Single(e=>!retarget||e.Command.SanctuaryResponse.TargetId==ally).Command;
+-                    Require(command.Target==pending.Id&&command.Combat==null
+-                        &&command.SanctuaryResponse.TargetId==(retarget?ally:""),"Sanctuary catalog invented pending identity or replaced captured attack elections.");
+-                    Require(live.SubmitDefenderSanctuary(grant,command).Response==ExpeditionResponse.Committed
+-                        &&restored.SubmitDefenderSanctuary(grant,command).Response==ExpeditionResponse.Committed
+-                        &&Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(restored))),"Generated Sanctuary response failed or diverged.");
+-                    var after=CastingSimulation(live).Capture();
+-                    if(retarget)Require(after.MeleeAttacks.Length==state.MeleeAttacks.Length+1&&after.MeleeAttacks.Last().TargetId==ally
+-                        &&after.WorldIntervals.Single(x=>x.ActorId==pending.ActorId).ActionSpent,"Retarget did not execute its original attack budget.");
+-                    else Require(after.RandomState==state.RandomState&&after.MeleeAttacks.Length==state.MeleeAttacks.Length
+-                        &&!after.WorldIntervals.Single(x=>x.ActorId==pending.ActorId).ActionSpent,"Forgo spent attack resources or RNG.");
+-                    var bytes=Bytes(CastingSimulation(live));
+-                    Require(live.SubmitDefenderSanctuary(grant,command).Response==ExpeditionResponse.Duplicate
+-                        &&bytes.SequenceEqual(Bytes(CastingSimulation(live))),"Sanctuary retry repeated continuation.");
+-                    live.Save(Path.Combine(directory,"defender-catalog-sanctuary-"+(retarget?"retarget":"forgo")+".ddsave"));
+-                }
+-            });
+             cases.Add("int05_defender_catalog_authority_automatic_restore",()=> {
+                 var grant=LaterDefenderController.DefenderAuthority();var genesis=NewCastingExpedition();
+                 Require(genesis.DescribeDefenderCommandsV1(null,99).Disposition==ExpeditionCatalogDispositionV1.NotAuthorized
+@@ -93,12 +53,8 @@
+                 Require(genesis.DescribeDefenderCommandsV1(grant,99).Disposition==ExpeditionCatalogDispositionV1.StaleObservation,
+                     "Defender catalog omitted observation fence.");
+                 var initial=ReadDefenderCatalog(genesis);
+-                Require(initial.Operations.Count==15&&initial.Operations.All(d=>d.Examples.Count==0),"Genesis disclosed future defender identities or fabricated examples.");
+-                var live=CastingFirstOwnTurn();
+-                var waiting=ReadDefenderCatalog(live).Operations.Single(d=>d.Kind==CommandKind.TacticalStep);
+-                Require(waiting.Examples.Count==0&&waiting.Parameters.Where(p=>p.ParameterPath=="Command.X"||p.ParameterPath=="Command.Y")
+-                    .All(p=>p.Examples.Count==0),"Waiting defender catalog exposed cell coordinates.");
+-                ClericEnd(live,ClericRpProfile.Actor);
++                Require(initial.Operations.Count==14&&initial.Operations.All(d=>d.Examples.Count==0),"Genesis disclosed future defender identities or fabricated examples.");
++                var live=CastingFirstOwnTurn();ClericEnd(live,ClericRpProfile.Actor);
+                 ClericGuard(live,ConnectedExpeditionSession.Hero);ClericEnd(live,ConnectedExpeditionSession.Hero);
+                 string path=Path.Combine(directory,"defender-catalog-before-automatic.ddsave");live.Save(path);
+                 var restored=NewCastingExpedition();restored.Restore(path);int delivered=0;
+@@ -124,7 +80,7 @@
+             });
+             cases.Add("int05_defender_catalog_presence_recharge_generated_restore",()=> {
+                 var live=FrightenedArrival();var grant=LaterDefenderController.DefenderAuthority();
+-                Require(ReadDefenderCatalog(live).Operations.Count==12,"Frightened profile omitted its distinct defender variant.");
++                Require(ReadDefenderCatalog(live).Operations.Count==15,"Frightened profile omitted its distinct defender variant.");
+                 for(int round=0;round<3;round++) {
+                     ClericGuard(live,ConnectedExpeditionSession.Companion);ClericEnd(live,ConnectedExpeditionSession.Companion);
+                     ClericGuard(live,ConnectedExpeditionSession.Hero);ClericEnd(live,ConnectedExpeditionSession.Hero);
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs
+@@ -178,14 +178,8 @@
+                     var read=ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Hero);
+                     Require(read.Operations.Single(x=>x.VariantKey=="oa.decline").Examples.Count==1
+                         &&read.Operations.Single(x=>x.VariantKey=="oa.take-club").Examples.Count==6,"Actual response lost complete six elections.");
+-                    var companionRead=ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Companion);
+-                    Require(companionRead.Operations.Where(x=>x.Kind==CommandKind.RespondOpportunityAttack).All(x=>x.Examples.Count==0),
+-                        "Another controlled actor acquired the actual response.");
+-                    foreach(string variant in new[]{"research.start","manufacture.recipe4.start"}) {
+-                        var examples=companionRead.Operations.Single(d=>d.VariantKey==variant).Examples;
+-                        Require(examples.Count>0&&examples.All(e=>e.Assessment.Diagnostic?.Code==ExpeditionConstraintCodeV1.ChoicePending),
+-                            "Work refusal lost the same seat's actual pending opportunity choice: "+variant);
+-                    }
++                    Require(ReadCombatCatalog(live,ExpeditionSeat.Player,ConnectedExpeditionSession.Companion).Operations
++                        .Where(x=>x.Kind==CommandKind.RespondOpportunityAttack).All(x=>x.Examples.Count==0),"Another controlled actor acquired the actual response.");
+                     var selected=read.Operations.Single(x=>x.VariantKey==(take?"oa.take-club":"oa.decline")).Examples
+                         .First(x=>!take||x.Command.Combat.Knockout==AttackKnockoutMode.AskIfEligible&&x.Command.Combat.PressInstruction==PressHitInstruction.ArmOrReplace);
+                     Require(selected.Assessment.Admissible,"Actual owned reaction was unavailable.");

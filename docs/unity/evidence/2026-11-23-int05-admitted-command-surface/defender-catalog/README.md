@@ -1,0 +1,15 @@
+# INT-05 trusted defender command descriptions
+
+Implemented `DescribeDefenderCommandsV1`, including the final `presence.later-defender` variant. All 145 registered description variants now have implementations. This is not all-profile qualification or INT-05 completion.
+
+The canonical defender identity/inventory scope is retained even with a wider supplied grant. Automatic capabilities remain automatic; Presence and Sanctuary retain their existing explicit trusted endpoints. Candidates preserve visible roster targets, all eight adjacent cells on the actual own regular turn, attack elections, visible party subsets and actual owned Sanctuary choices. Descriptions never invoke controller Plan or execution. No new manual dispatch endpoint or gameplay predicate change.
+
+Independent review found and resolved two privacy defects: numeric movement costs could disclose private conditions, and coordinate examples could disclose location outside the authorized own regular turn. Those values are now withheld. Exact native-origin registration preserves truthful coarse refusals without stage, eligibility or feasibility disclosure.
+
+The final candidate05 compiles 609 sources with C#9 warnings-as-errors. **9 distinct selected cases and package validation pass on that build.** Generated Presence after actual recharge and Sanctuary forgo/retarget execute through real public endpoints, strict restore and exact retries. The automatic turn advances through its existing controller and continues byte-identically after restore. Six authentic saves are retained. Independent review is static; it did not run tests.
+
+Earlier failures remain in this packet. Candidate01 compiled but two tests had incorrect profile-count expectations. Candidate02 exposed missing exact protected stance/action/geometry mappings. Candidate03 passed all three new defender cases, but one of six affected cases failed. The same player opportunity/research failure was reproduced on the preceding committed 607-source DLL. Exact research1036/manufacturing450 mappings now follow the existing OWN_PENDING rule: the seat must control the actual current decision owner. The command actor may be the same seat's other character. Foreign or uncovered pending causes remain protected. Manufacturing450 was a genuine baseline guard omitted from the exact-origin index; its inclusion changes no native rule. Candidate04 passed the repaired scenario; candidate05 also strengthens the regression against vacuously empty candidate sets.
+
+Source inventories, DLL hashes and reverse patches bind the final and earlier candidates. Original source ZIPs/DLLs remain local artifacts; the reviewer made no independent execution claim. The collector verifies final source/report/review hash agreement and retains actual reports and observed worker exits.
+
+Remaining INT-05 work includes diagnostic/feasibility and genuine branch coverage, discovery and pending-choice APIs, detailed result carriers and console, then frozen regression/five paths/profile/performance qualification and actual final GPT/Codex acceptance. No successor, Unity integration, storage cleanup or source promotion.

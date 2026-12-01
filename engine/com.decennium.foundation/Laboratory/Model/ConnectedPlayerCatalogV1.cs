@@ -170,25 +170,25 @@ namespace Decennium.Foundation.Laboratory
                     complete?null:new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.ProjectionUnavailable,ExpeditionDiagnosticStageV1.Projection));
             }
         }
-        private List<CommandDescriptionDraftV1> BuildCombatCatalogDraftsV1(Snapshot s,ExpeditionSeat seat,string actor,Authority grant,CommandKind[] selected)
+        private List<CommandDescriptionDraftV1> BuildCombatCatalogDraftsV1(Snapshot s,ExpeditionSeat seat,string actor,Authority grant,CommandKind[] selected,bool defenderRoute=false)
         {
             var result=new List<CommandDescriptionDraftV1>();var ids=new ConnectedCommandExampleIdsV1(s.Receipts,grant.Principal);
             string acting=ActingActor(s,out var decision,out string decisionId);
             bool ownResponse=acting==actor&&(decision==ExpeditionDecisionKind.Knockout||decision==ExpeditionDecisionKind.Opportunity||decision==ExpeditionDecisionKind.Press);
-            bool activeSeat=seat==ExpeditionSeat.Player||seat==ExpeditionSeat.FirstOpponent&&FirstEncounterActive(s)
+            bool activeSeat=defenderRoute?policy.UsesLaterDefenderController(s):seat==ExpeditionSeat.Player||seat==ExpeditionSeat.FirstOpponent&&FirstEncounterActive(s)
                 ||seat==ExpeditionSeat.RecoveryOpponent&&PostRecoveryProfile.Active(s)||seat==ExpeditionSeat.FerryOpponent&&FerryWraithProfile.Active(s);
             bool inRoster=activeSeat&&s.InventoryCombat&&s.Encounter.Order.Contains(actor);
-            string turn=inRoster&&s.Encounter.CurrentActor==actor?s.Encounter.CurrentTurnId:null;
+            string turn=inRoster&&s.Encounter.CurrentActor==actor&&(!defenderRoute||acting==actor&&decision==ExpeditionDecisionKind.None)?s.Encounter.CurrentTurnId:null;
             string responseTurn=inRoster&&ownResponse?s.Encounter.CurrentTurnId:null;
             string[] targets=inRoster?s.Encounter.Order.Where(t=>t!=actor&&ObservationRules.CanSee(s,actor,t)).OrderBy(t=>t,StringComparer.Ordinal).ToArray():Array.Empty<string>();
             var life=s.Lives.SingleOrDefault(x=>x.ActorId==actor);
-            string[] clubs=life==null?Array.Empty<string>():s.Clubs.Where(x=>x.OwnerId==actor&&grant.MayUseInventory(x.OwnerId)
+            string[] clubs=life==null||defenderRoute&&!inRoster?Array.Empty<string>():s.Clubs.Where(x=>x.OwnerId==actor&&grant.MayUseInventory(x.OwnerId)
                 &&x.CustodianId==actor&&x.HeldBy==actor&&x.ProfileId==TestOnlyClubAttackPolicy.ClubProfile&&life.HeldItems.Contains(x.Id))
                 .Select(x=>x.Id).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
             bool ferry=seat==ExpeditionSeat.FerryOpponent&&actor==FerryWraithProfile.Actor&&s.FerryWraith!=null;
             var ownActor=s.Actors.SingleOrDefault(x=>x.Id==actor);
             var cells=new List<CombatCell>();
-            if(inRoster&&ownActor!=null)for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++) {
+            if(inRoster&&ownActor!=null&&(!defenderRoute||turn!=null))for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++) {
                 long x=(long)ownActor.X+dx,y=(long)ownActor.Y+dy;
                 if((dx!=0||dy!=0)&&x>=int.MinValue&&x<=int.MaxValue&&y>=int.MinValue&&y<=int.MaxValue)cells.Add(new CombatCell((int)x,(int)y));
             }
@@ -232,7 +232,8 @@ namespace Decennium.Foundation.Laboratory
                 var known=costs??Array.Empty<ExpeditionCostDescriptionV1>();
                 ExpeditionCostDescriptionV1[] ExampleCosts(Command c) {
                     if(kind!=CommandKind.TacticalStep)return known;
-                    long? amount=policy.TacticalStepDescriptionCostV1(s,actor,c.X,c.Y);
+                    // Trusted defender control has no own-seat condition/cost disclosure.
+                    long? amount=defenderRoute?(long?)null:policy.TacticalStepDescriptionCostV1(s,actor,c.X,c.Y);
                     return new[]{new ExpeditionCostDescriptionV1("move.native-cost",ExpeditionCostKindV1.MovementFeet,
                         ExpeditionCostTriggerV1.NativeMovementCompletion,amount.HasValue?ExpeditionValueV1.OfQuantity(new RuleQuantity(amount.Value),
                             ExpeditionQuantityDimensionV1.DistanceFeet):null,"Command.X","Command.Y")};
@@ -277,13 +278,13 @@ namespace Decennium.Foundation.Laboratory
                 } else if(kind==CommandKind.UseIntimidatingPresence) {
                     var visibleParty=targets.Where(Party.Contains).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
                     var requests=new List<Command>();
-                    if(turn!=null&&seat==ExpeditionSeat.RecoveryOpponent&&actor==PostRecoveryEncounterDefinition.Actor)
+                    if(turn!=null&&(defenderRoute||seat==ExpeditionSeat.RecoveryOpponent&&actor==PostRecoveryEncounterDefinition.Actor))
                         for(int mask=1;mask<(1<<visibleParty.Length);mask++)requests.Add(Make(kind,presence:new IntimidatingPresenceRequest(
                             visibleParty.Where((id,index)=>(mask&(1<<index))!=0))));
                     var domain=new ExpeditionParameterDomainV1("Command.IntimidatingPresence.TargetIds",ExpeditionValueKindV1.Identity,
                         ExpeditionParameterRequirementV1.Required,ExpeditionDomainKindV1.FiniteComplete,visibleParty.Select(ExpeditionValueV1.OfIdentity),
                         constraints:new[]{"presence.nonempty-distinct-subset-of-authorized-party","presence.native-canonical-identity-order"},cardinality:ExpeditionCardinalityV1.List);
-                    Add(kind,"presence.recovery-source",0,ExpeditionOperationSupportV1.Selected,new[]{""},requests,false,
+                    Add(kind,defenderRoute?"presence.later-defender":"presence.recovery-source",defenderRoute?1:0,ExpeditionOperationSupportV1.Selected,new[]{""},requests,false,
                         costs:ActionCost("presence.native-action"),obligations:new[]{new ExpeditionConditionalObligationV1("presence.repeat_and_recharge",
                             ExpeditionDiagnosticStageV1.NativeContinuation,ExpeditionObligationConditionV1.NativePresenceUse,
                             ExpeditionObligationConsequenceV1.NativeRepeatAndRechargeRequireExecution)},extra:new[]{domain},payload:"Command.IntimidatingPresence");
@@ -341,6 +342,7 @@ namespace Decennium.Foundation.Laboratory
                     }
                 }
             }
+            if(defenderRoute)return result;
             result.AddRange(BuildExplorationCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             result.AddRange(BuildPhysicalCatalogDraftsV1(s,seat,actor,grant,selected,ids));
             result.AddRange(BuildQuantityCatalogDraftsV1(s,seat,actor,grant,selected,ids));

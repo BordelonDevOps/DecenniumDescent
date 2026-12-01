@@ -14,6 +14,18 @@ namespace Decennium.Foundation.Laboratory
             bool fill=c.Kind==CommandKind.StartWaterFill||c.Kind==CommandKind.ResumeWaterFill;
             bool research=c.Kind==CommandKind.StartFormulaResearch||c.Kind==CommandKind.ResumeFormulaWork;
             bool manufacture=c.Kind==CommandKind.StartManufacturing||c.Kind==CommandKind.ResumeManufacturing;
+            // Exact reached native PendingCalendarChoice guards. OWN_PENDING follows
+            // the actual owning seat decision; command actor need not be its owner.
+            bool pendingOrigin=research&&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs"&&Bound(1036,"TacticalChoicePending")
+                ||manufacture&&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs"&&Bound(450,"TacticalChoicePending");
+            if(pendingOrigin) {
+                string acting=ActingActor(s,out var decision,out var id);
+                if(own&&observation.Controls(acting)&&!string.IsNullOrEmpty(id)
+                    &&(decision==ExpeditionDecisionKind.Sanctuary||decision==ExpeditionDecisionKind.Knockout
+                        ||decision==ExpeditionDecisionKind.Opportunity||decision==ExpeditionDecisionKind.Press))
+                    code=ExpeditionConstraintCodeV1.ChoicePending;
+                return true;
+            }
             bool PublicResearchKnowledge()=>own&&s.FormulaWork.Any(j=>j.WorkerId==c.Actor&&j.RecipeId==Recipe&&j.Kind==FormulaWorkKind.Research
                 &&policy.ResearchOutcomeFactAccessV1(j.WorkerId,j.RecipeId,j.EvidenceId,j.MethodId)
                 &&KnowledgeWorkOriginV1(s,observation,j,null)!=null);
