@@ -1,0 +1,157 @@
+{
+  "beforeRevision": 122,
+  "actors": [
+    {
+      "Id": "TEST_ONLY.actor",
+      "X": 0,
+      "Y": 2
+    },
+    {
+      "Id": "TEST_ONLY.companion",
+      "X": 1,
+      "Y": 3
+    },
+    {
+      "Id": "TEST_ONLY.third-combatant",
+      "X": 3,
+      "Y": 0
+    },
+    {
+      "Id": "TEST_ONLY.haven-copper-buyer",
+      "X": 2,
+      "Y": 4
+    },
+    {
+      "Id": "TEST_ONLY.later-defender",
+      "X": 0,
+      "Y": 3
+    }
+  ],
+  "steps": [
+    {
+      "y": 2,
+      "admissible": false,
+      "code": "PathUnavailable",
+      "x": 0
+    },
+    {
+      "y": 3,
+      "admissible": false,
+      "code": "PathUnavailable",
+      "x": 0
+    },
+    {
+      "y": 4,
+      "admissible": true,
+      "code": "",
+      "x": 0
+    },
+    {
+      "y": 2,
+      "admissible": true,
+      "code": "",
+      "x": 1
+    },
+    {
+      "y": 4,
+      "admissible": true,
+      "code": "",
+      "x": 1
+    },
+    {
+      "y": 2,
+      "admissible": true,
+      "code": "",
+      "x": 2
+    },
+    {
+      "y": 3,
+      "admissible": true,
+      "code": "",
+      "x": 2
+    },
+    {
+      "y": 4,
+      "admissible": false,
+      "code": "RequestUnavailable",
+      "x": 2
+    }
+  ],
+  "response": "Committed",
+  "afterRevision": 123,
+  "choices": [],
+  "moves": [
+    {
+      "Id": "move.7",
+      "ActorId": "TEST_ONLY.third-combatant",
+      "Reactors": [],
+      "ResponseIndex": 0,
+      "Completed": null
+    },
+    {
+      "Id": "move.115",
+      "ActorId": "TEST_ONLY.actor",
+      "Reactors": [
+        "TEST_ONLY.later-defender"
+      ],
+      "ResponseIndex": 1,
+      "Completed": null
+    },
+    {
+      "Id": "move.119",
+      "ActorId": "TEST_ONLY.later-defender",
+      "Reactors": [],
+      "ResponseIndex": 0,
+      "Completed": null
+    },
+    {
+      "Id": "move.123",
+      "ActorId": "TEST_ONLY.companion",
+      "Reactors": [],
+      "ResponseIndex": 0,
+      "Completed": null
+    }
+  ],
+  "tactical": [
+    {
+      "ActorId": "TEST_ONLY.actor",
+      "LastRegularStart": 0,
+      "ReactionAvailable": true,
+      "MobileFeet": 0,
+      "PressConsumed": false,
+      "DisengageTurn": -1
+    },
+    {
+      "ActorId": "TEST_ONLY.companion",
+      "LastRegularStart": 2,
+      "ReactionAvailable": true,
+      "MobileFeet": 0,
+      "PressConsumed": false,
+      "DisengageTurn": -1
+    },
+    {
+      "ActorId": "TEST_ONLY.third-combatant",
+      "LastRegularStart": 18887,
+      "ReactionAvailable": true,
+      "MobileFeet": 0,
+      "PressConsumed": false,
+      "DisengageTurn": -1
+    },
+    {
+      "ActorId": "TEST_ONLY.haven-copper-buyer",
+      "LastRegularStart": -1,
+      "ReactionAvailable": true,
+      "MobileFeet": 0,
+      "PressConsumed": false,
+      "DisengageTurn": -1
+    },
+    {
+      "ActorId": "TEST_ONLY.later-defender",
+      "LastRegularStart": 1,
+      "ReactionAvailable": true,
+      "MobileFeet": 0,
+      "PressConsumed": false,
+      "DisengageTurn": -1
+    }
+  ]
+}
