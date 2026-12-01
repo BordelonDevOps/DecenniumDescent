@@ -201,7 +201,7 @@ namespace Decennium.Foundation.Laboratory
             var degree=check.Degree==TaskDegree.CriticalFailure?PeriodicRiderCheckDegree.CriticalFailure
                 :check.Degree==TaskDegree.Failure?PeriodicRiderCheckDegree.Failure
                 :check.Degree==TaskDegree.Success?PeriodicRiderCheckDegree.Success:PeriodicRiderCheckDegree.CriticalSuccess;
-            SetInterval(s,interval.PayAction());s.RandomState=roll.NextRandomState;
+            SetInterval(s,PayActionWithEvidenceV1(s,interval));s.RandomState=roll.NextRandomState;
             if(success)s.PeriodicRiders=s.PeriodicRiders.Select(x=>x.Id==rider.Id?x.End(s.RuleClock,"medicine"):x).ToArray();
             AppendPeriodicEvent(s,new PeriodicRiderEventRecord(EventIdentity("medicine",N(s.Revision+1)),PeriodicRiderEventKind.Medicine,
                 success?PeriodicRiderOutcome.MedicineSuccess:PeriodicRiderOutcome.MedicineFailure,s.Revision+1,s.RuleClock,-1,c.Actor,rider.TargetId,rider.Id,

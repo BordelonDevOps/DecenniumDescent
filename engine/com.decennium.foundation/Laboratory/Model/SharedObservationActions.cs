@@ -13,6 +13,7 @@ namespace Decennium.Foundation.Laboratory
         private string Resolve(Snapshot s, Command c, PlanningPassage? passage, bool verifiedExecution = false)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
+            NativeExecutionCaptureV1.Support(s);
             using var conditions = ConditionResolutionScope.Enter(verifiedExecution && ReuseAdvanceConditions(s, c));
             Snapshot workWatchBefore=recipe347Fixture!=null&&Recipe347WorkStartCommand(c)?s.Copy():null;
             var pendingAdvance = s.ManufacturingAdvance;
@@ -72,7 +73,7 @@ namespace Decennium.Foundation.Laboratory
             }
             failure = c.Kind == CommandKind.Hide ? ResolveHide(s, c) : ResolveSearch(s, c, candidateCell);
             if (failure != null) return failure;
-            SetInterval(s, interval.PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,interval));
             PauseIncompatibleWork(s);
             return null;
         }

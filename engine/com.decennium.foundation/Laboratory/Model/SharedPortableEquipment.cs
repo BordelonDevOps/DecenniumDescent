@@ -378,7 +378,7 @@ namespace Decennium.Foundation.Laboratory
             if(tactical) {
                 if(operation==PortableOperation.ShieldDoff) {
                     var interval=Interval(s,c.Actor);
-                    SetInterval(s,interval.PayAction());
+                    SetInterval(s,PayActionWithEvidenceV1(s,interval));
                 } else {
                 if(connectedCombat==null||s.Encounter==null||s.Encounter.CurrentActor!=c.Actor||PendingCalendarChoice(s))return "TacticalChoicePending";
                 var interval=Interval(s,c.Actor);

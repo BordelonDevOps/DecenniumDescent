@@ -291,7 +291,7 @@ namespace Decennium.Foundation.Laboratory
             if(error!=null)return error;
             if(c.X==(int)HuntingTrapInteraction.Interrupt) {InterruptHuntingTrapAction(s,working);return null;}
             bool tactical=s.InventoryCombat;RuleTime start=s.RuleClock;string actionId=HuntingTrapIdentity("action|"+Number(s.Revision+1)+"|"+c.Actor+"|"+c.Target+"|"+Number(c.X));
-            SetInterval(s,Interval(s,c.Actor).PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             var action=new HuntingTrapActionRecord(actionId,kind,c.Actor,kind==HuntingTrapActionKind.Free?tether.TrapItemId:definition.ItemId,
                 kind==HuntingTrapActionKind.Free?c.Target:"",kind==HuntingTrapActionKind.Set?"":deployment.Id,start,null,
                 HuntingTrapActionStatus.Working,tactical);

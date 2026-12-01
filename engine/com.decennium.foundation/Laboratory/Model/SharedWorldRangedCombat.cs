@@ -649,7 +649,7 @@ namespace Decennium.Foundation.Laboratory
             s.SuppressionSlows=s.SuppressionSlows.Concat(slows).ToArray();
             var runtime=s.CharacterFeatureRuntime.Single(x=>x.ActorId==c.Actor).UseSuppressionFire();
             s.CharacterFeatureRuntime=s.CharacterFeatureRuntime.Select(x=>x.ActorId==c.Actor?runtime:x).ToArray();
-            SetInterval(s,facts.Interval.PayAction());return null;
+            SetInterval(s,PayActionWithEvidenceV1(s,facts.Interval));return null;
         }
 
         private string ResolveTacticalAssessment(Snapshot s,Command c)
@@ -808,7 +808,7 @@ namespace Decennium.Foundation.Laboratory
             s.AmmunitionLots=s.AmmunitionLots.Select(x=>x.Id==lot.Id?x.WithAvailable(x.AvailableQuantity-assessment.Amount):x).ToArray();
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id
                 ?new RepeatingCrossbowRecord(x.Id,x.ProfileId,x.OwnerId,x.CustodianId,x.HeldBy,1,x.CellX,x.CellY,x.LoadedBoltLots.Concat(Enumerable.Repeat(lot.Id,assessment.Amount)).ToArray()):x).ToArray();
-            SetInterval(s,interval.PayAction());return null;
+            SetInterval(s,PayActionWithEvidenceV1(s,interval));return null;
         }
 
         private string ResolveRepeatingAttack(Snapshot s,Command c,RepeatingCrossbowAssessment assessment)
@@ -854,7 +854,7 @@ namespace Decennium.Foundation.Laboratory
             ConsecrationRules.RecordAttack(s,attackId,c.Actor,recordedAttack.Modifier);
             if(shot.Attack.Attack.Hit)SoldierTacticalFeatures.ApplyHit(s,attackId,c.Actor,c.Target,c.Kind);
             SoldierTacticalFeatures.StartRecharge(s,c.Actor,c.Kind);
-            s.RandomState=next;SetInterval(s,interval.PayAction());
+            s.RandomState=next;SetInterval(s,PayActionWithEvidenceV1(s,interval));
             SettleSpellDamage(s,c.Target,c.Actor,c.Id,afterDefense);return null;
         }
 

@@ -1,0 +1,124 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || HEADLESS_TESTS)
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Decennium.Foundation.Laboratory;
+namespace Decennium.Foundation.Tests
+{
+    public static partial class FoundationCases
+    {
+        private static T ExecutionValueV1<T>(object value,string name)
+            =>(T)value.GetType().GetProperty(name,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).GetValue(value);
+        private static object ExecutionEvidenceV1(CommandResult result)=>ExecutionValueV1<object>(result,"ExecutionEvidenceV1");
+        private static object[] ExecutionEventsV1(object evidence)=>((IEnumerable)ExecutionValueV1<object>(evidence,"Events")).Cast<object>().ToArray();
+        private static RuleQuantity ExecutionTotalV1(object evidence,string actor,string kind)
+        {
+            var total=default(RuleQuantity);
+            foreach(var item in ExecutionEventsV1(evidence).Where(x=>ExecutionValueV1<string>(x,"Actor")==actor
+                &&ExecutionValueV1<object>(x,"Kind").ToString()==kind))total+=ExecutionValueV1<RuleQuantity>(item,"Amount");
+            return total;
+        }
+        // Detached execution-boundary control only; not gameplay authority/profile.
+        private sealed class ExecutionProbePolicyV1:ICommandPolicy
+        {
+            public string ContentFingerprint=>"TEST_ONLY.lab-v1";
+            public bool TestOnly=>true;
+            public bool RejectResolution,RejectValidation,OverflowEvidence;
+            public int Resolutions;
+            private static void Emit(Snapshot s,long amount)
+            {
+                var assembly=typeof(Simulation).Assembly;
+                var capture=assembly.GetType("Decennium.Foundation.NativeExecutionCaptureV1");
+                var kind=Enum.Parse(assembly.GetType("Decennium.Foundation.NativeExecutionEventKindV1"),"Action");
+                capture.GetMethod("Record",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{s,s.Actors[0].Id,kind,new RuleQuantity(amount)});
+            }
+            public string ValidateState(Snapshot state) {Emit(state,500);return RejectValidation?"ControlledValidationFailure":null;}
+            public string Resolve(Snapshot state,Command command)
+            {
+                Resolutions++;
+                typeof(Simulation).Assembly.GetType("Decennium.Foundation.NativeExecutionCaptureV1")
+                    .GetMethod("Support",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{state});
+                Emit(state.Copy(),100); // A copied probe shares values, but not the candidate identity.
+                for(int i=0;i<(OverflowEvidence?8193:1);i++)Emit(state,1);
+                return RejectResolution?"ControlledResolutionFailure":null;
+            }
+        }
+
+        private static void AddAdmittedExecutionEvidenceCases(Dictionary<string,Action> cases,string directory)
+        {
+            cases.Add("int05_execution_evidence_candidate_scope_replay_rollback_and_capacity",()=> {
+                foreach(string mode in new[]{"commit","resolver-reject","validation-reject","overflow"}) {
+                    var policy=new ExecutionProbePolicyV1();var initial=new TestOnlyPolicy().Initial();
+                    var sim=new Simulation(policy,initial,ExecutionProfile.Laboratory);
+                    policy.RejectResolution=mode=="resolver-reject";policy.RejectValidation=mode=="validation-reject";
+                    policy.OverflowEvidence=mode=="overflow";
+                    var actor=initial.Actors[0].Id;var grant=new Authority("TEST_ONLY.capture",new[]{actor});
+                    var command=new Command("capture.actual",actor,0,CommandKind.Move,"",1,0);
+                    var before=Bytes(sim);var result=sim.Execute(grant,command);var evidence=ExecutionEvidenceV1(result);
+                    Require(policy.Resolutions==1,"Actual execution was skipped/repeated.");
+                    if(mode.EndsWith("reject",StringComparison.Ordinal)) {
+                        Require(result.Outcome==Outcome.Rejected&&evidence==null&&before.SequenceEqual(Bytes(sim)),
+                            "Rolled-back candidate events escaped or native rejection changed.");continue;
+                    }
+                    Require(result.Outcome==Outcome.Committed&&evidence!=null,"Collector changed committed outcome.");
+                    if(mode=="overflow")Require(!ExecutionValueV1<bool>(evidence,"Complete"),"Truncated evidence claimed a complete zero/count.");
+                    else Require(ExecutionValueV1<bool>(evidence,"Complete")&&ExecutionEventsV1(evidence).Length==1
+                        &&ExecutionTotalV1(evidence,actor,"Action")==new RuleQuantity(1),"Copied probe or validation replay contaminated actual payment.");
+                    var committed=Bytes(sim);var duplicate=sim.Execute(grant,command);
+                    Require(duplicate.Outcome==Outcome.Duplicate&&ExecutionEvidenceV1(duplicate)==null&&policy.Resolutions==1
+                        &&committed.SequenceEqual(Bytes(sim)),"Duplicate retained a new execution interval or resolved again.");
+                }
+            });
+            cases.Add("int05_execution_evidence_real_run_fractional_progress_restore_and_privacy",()=> {
+                // The declared-geometry host admits running; the original Start host exposes walk only.
+                var live=NewWorkControlExpedition();var legacy=NewWorkControlExpedition();
+                string actor=ConnectedExpeditionSession.Hero;
+                var initial=CastingSimulation(live).Capture();
+                // PortableKit's carried load is Burdened: source30 minus10 =20feet/round.
+                Require(initial.ActorMovement.Single(x=>x.ActorId==actor).BaseWalkingSpeed==30
+                    &&PortableEquipmentRules.IsBurdened(initial,actor)&&TestOnlyClubAttackPolicy.WalkingSpeed(initial,actor)==20,
+                    "The genuine carried-kit speed premise changed.");
+                var run=new Command("events.run",actor,0,CommandKind.BeginWorldStep,"run",1,0);
+                var result=live.SubmitCommandV1(ExpeditionSeat.Player,run);
+                Require(result.Disposition==ExpeditionSubmissionDispositionV1.Committed,"Genuine running edge did not start.");
+                Require(ResultFactV1(result,"cost.action.count.actual").Value.Integer==1
+                    &&ResultFactV1(result,"cost.dash.count.actual").Value.Integer==1
+                    &&ResultFactV1(result,"cost.reaction.count.actual").Value.Integer==0
+                    &&ResultFactV1(result,"cost.press_entitlement.count.actual").Value.Integer==0
+                    &&ResultFactV1(result,"cost.movement.feet.actual").Value.Quantity==default(RuleQuantity)
+                    &&ResultFactV1(result,"travel.edge.completed.actual").Value.Boolean==false,
+                    "Run must pay one Action and one Dash immediately, with no distance/edge completion yet.");
+                Require(legacy.Submit(ExpeditionSeat.Player,run).Response==ExpeditionResponse.Committed
+                    &&Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(legacy))),"Native payment capture changed gameplay state.");
+                string save=Path.Combine(directory,"events-run-start.ddsave");live.Save(save);
+                var restored=NewWorkControlExpedition();restored.Restore(save);
+                Require(live.ExplainResultV1(ExpeditionSeat.Player,run,1).Facts.Where(x=>x.Key.StartsWith("cost.",StringComparison.Ordinal))
+                    .All(x=>x.Availability==ExpeditionFactAvailabilityV1.NotRetained),"History recomputed unretained payment.");
+                var first=new Command("events.half",actor,1,CommandKind.AdvanceClock,"",1,4);
+                var a=CaptureRouteV1(live,first);var b=CaptureRouteV1(restored,first);
+                AssertCapturedCommitV1(a,first);AssertCapturedCommitV1(b,first);
+                var evidence=ExecutionEvidenceV1(CarrierValueV1<CommandResult>(a,"NativeResult"));
+                Require(ExecutionValueV1<bool>(evidence,"Complete")&&ExecutionTotalV1(evidence,actor,"MovementFeet")==new RuleQuantity(5,3)
+                    &&ExecutionTotalV1(evidence,actor,"WorldEdgeCompleted")==default(RuleQuantity)
+                    &&ExecutionTotalV1(evidence,actor,"Dash")==default(RuleQuantity),"Quarter-second running interval must pay exactly5/3feet, without a second Dash or arrival.");
+                var finish=new Command("events.arrival",actor,2,CommandKind.AdvanceClock,"",1,2);
+                a=CaptureRouteV1(live,finish);b=CaptureRouteV1(restored,finish);AssertCapturedCommitV1(a,finish);AssertCapturedCommitV1(b,finish);
+                evidence=ExecutionEvidenceV1(CarrierValueV1<CommandResult>(a,"NativeResult"));
+                Require(ExecutionTotalV1(evidence,actor,"MovementFeet")==new RuleQuantity(10,3)
+                    &&ExecutionTotalV1(evidence,actor,"WorldEdgeCompleted")==new RuleQuantity(1)
+                    &&Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(restored))),"Arrival was inferred from absence or replay changed native payment.");
+                live.SetSeatEnabled(ExpeditionSeat.Player,false);
+                Require(live.ExplainResultV1(ExpeditionSeat.Player,run,3).Facts.Count==0,"Revocation leaked captured cost history.");
+                live.SetSeatEnabled(ExpeditionSeat.Player,true);
+                var duplicate=live.SubmitCommandV1(ExpeditionSeat.Player,run);
+                Require(duplicate.Disposition==ExpeditionSubmissionDispositionV1.Duplicate
+                    &&duplicate.Facts.All(x=>x.Availability!=ExpeditionFactAvailabilityV1.Immediate),"Retry invented another payment interval.");
+                live.Save(Path.Combine(directory,"events-run-arrived.ddsave"));
+            });
+        }
+    }
+}
+#endif

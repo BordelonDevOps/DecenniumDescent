@@ -102,6 +102,7 @@ namespace Decennium.Foundation.Laboratory
                 state.RuleClock, WorldActivityIntervalRecord.EndAt(state.WorldSchedule, activity.IntervalIndex),
                 new ExplorationSearchCell(command.X, command.Y));
             SetActivityInterval(state, activity.PaySearch(command.Id, state.Revision + 1));
+            NativeExecutionCaptureV1.Record(state,command.Actor,NativeExecutionEventKindV1.Action,new RuleQuantity(1));
             state.ExplorationSearch = state.ExplorationSearch.Start(attempt);
             return null;
         }

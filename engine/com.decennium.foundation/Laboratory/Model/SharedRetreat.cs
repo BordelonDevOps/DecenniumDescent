@@ -155,7 +155,7 @@ namespace Decennium.Foundation.Laboratory
                 var roll = RuleDice.RollD20(before, disadvantageSources: disadvantage ? 1 : 0);
                 var result = RuleResolution.TaskCheck(roll.Natural, modifier, d.TaskDc);
                 s.RandomState = roll.NextRandomState;
-                SetInterval(s, Interval(s, d.LeadId).PayAction());
+                SetInterval(s,PayActionWithEvidenceV1(s,Interval(s, d.LeadId)));
                 s.Retreat = retreat.WithRound(retreat.Round.WithTask(new RetreatTaskRecord(s.Revision + 1, c.Id,
                     s.RuleClock, e.TurnOrdinal, modifier, roll.First, roll.Second ?? 0, before, roll.NextRandomState,
                     roll.WordsConsumed, (RetreatTaskDegree)result.Degree)));

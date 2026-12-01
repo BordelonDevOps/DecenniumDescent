@@ -167,7 +167,7 @@ namespace Decennium.Foundation.Laboratory
             long potential = View(state, command.Target).HealingPotential(draw.Value + 1L + modifier);
             var healed = PlaytestLife.Heal(ActorLifeRules.ReadForResolution(state, before), potential);
             var paid = pool.Pay(2);
-            SetInterval(state, Interval(state, command.Actor).PayAction());
+            SetInterval(state,PayActionWithEvidenceV1(state,Interval(state, command.Actor)));
             state.ResonancePools = state.ResonancePools.Select(x => x.ActorId == command.Actor ? paid : x).ToArray();
             TestOnlyClubAttackPolicy.ApplyLife(state, before, healed);
             state.RandomState = draw.NextState;

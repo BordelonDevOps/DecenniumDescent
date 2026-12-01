@@ -140,10 +140,12 @@ namespace Decennium.Foundation.Laboratory
         private static void SpendMovement(Snapshot s,string actor,long cost) {
             if(s.WorldSchedule!=null) {
                 if(new RuleQuantity(cost)>RemainingMovement(s,actor))throw new ArgumentException("Insufficient shared movement.");
-                s.WorldIntervals=s.WorldIntervals.Select(a=>a.ActorId==actor?a.Spend(new RuleQuantity(cost)):a).ToArray();return;
+                s.WorldIntervals=s.WorldIntervals.Select(a=>a.ActorId==actor?a.Spend(new RuleQuantity(cost)):a).ToArray();
+                NativeExecutionCaptureV1.Record(s,actor,NativeExecutionEventKindV1.MovementFeet,new RuleQuantity(cost));return;
             }
             var ledger=WalkingLedger(s).Spend(cost,WalkingSpeed(s,actor));
             s.ActorMovement=s.ActorMovement.Select(m=>m.ActorId==actor?new ActorMovementRecord(m.ActorId,m.BaseWalkingSpeed,m.TurnOrdinal,ledger.Spent):m).ToArray();
+            NativeExecutionCaptureV1.Record(s,actor,NativeExecutionEventKindV1.MovementFeet,new RuleQuantity(cost));
         }
         private static void StartMovement(Snapshot s)
         {

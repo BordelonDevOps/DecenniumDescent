@@ -260,13 +260,13 @@ namespace Decennium.Foundation.Laboratory
             }
             bool tactical=s.InventoryCombat;var actionInterval=Interval(s,c.Actor);
             if(tactical) {
-                SetInterval(s,actionInterval.PayAction());
+                SetInterval(s,PayActionWithEvidenceV1(s,actionInterval));
                 var immediate=new OrdinaryReceptacleAttemptRecord(OrdinaryInventory.Identity(s,"ordinary-lock-attempt"),lockState.Id,c.Actor,
                     credential.Id,method,s.RuleClock,s.RuleClock,OrdinaryReceptacleAttemptStatus.Interrupted,tactical:true);
                 ResolveOrdinaryAttempt(s,immediate);return null;
             }
             string id=OrdinaryInventory.Identity(s,"ordinary-lock-attempt");RuleTime start=s.RuleClock,end=start.AddSeconds(6);
-            SetInterval(s,actionInterval.PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,actionInterval));
             s.Work=s.Work.Reserve(id,new[]{new WorkerInterval(id+".labor",id,c.Actor,start,end)},Array.Empty<ResourceReservation>());
             s.OrdinaryReceptacleAttempts=s.OrdinaryReceptacleAttempts.Concat(new[]{new OrdinaryReceptacleAttemptRecord(id,lockState.Id,
                 c.Actor,credential.Id,method,start,null,OrdinaryReceptacleAttemptStatus.Working)}).ToArray();

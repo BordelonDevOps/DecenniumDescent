@@ -231,7 +231,7 @@ namespace Decennium.Foundation.Laboratory
             int surcharge=source.Rank==0?0:prior.RankedSurcharge(pb,modifier); var pool=s.ResonancePools.Single(x=>x.ActorId==c.Actor);
             var focus=s.PortableEquipment.SingleOrDefault(x=>x.Id==c.SpellCast.FocusItemId); var stance=TestOnlyClubAttackPolicy.ActiveStance(s,c.Actor);
             int hands=AvailableHands(s,c.Actor); uint random=s.RandomState; long words=0; int stableD4=0;
-            SetInterval(s,Interval(s,c.Actor).PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             s.ResonancePools=s.ResonancePools.Select(x=>x.ActorId==c.Actor && source.BaseRpCost+surcharge>0?x.Pay(source.BaseRpCost+surcharge):x).ToArray();
             s.CastingStrain=s.CastingStrain.Select(x=>x.ActorId==c.Actor?next:x).ToArray();
             RecordCastingActivity(s,c,CastingActivityKind.Spell);
@@ -403,7 +403,7 @@ namespace Decennium.Foundation.Laboratory
                 EndSpellEffect(s,s.SpellEffects.Single(x=>x.Id==c.Target),c.Id,s.Revision+1,s.RuleClock,SpellEffectEndReason.Voluntary);
                 return null;
             }
-            SetInterval(s,Interval(s,c.Actor).PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             if(c.Kind==CommandKind.GroundCastingStrain) {
                 RecordCastingActivity(s,c,CastingActivityKind.Grounding);return null;
             }

@@ -569,7 +569,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var failure=AlchemyUseConstraintV1(s,c,out var dose,out var recipient,out var before);
             if(failure!=null||assessOnly)return failure?.NativeCode;
-            SetInterval(s,Interval(s,c.Actor).PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             var first=DiceStream.Draw(s.RandomState,4);var second=DiceStream.Draw(first.NextState,4);s.RandomState=second.NextState;
             long potential=View(s,recipient.Id).HealingPotential(first.Value+second.Value+4);
             var lifeBefore=ActorLifeRules.ReadForResolution(s,before);

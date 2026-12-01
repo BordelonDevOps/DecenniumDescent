@@ -99,7 +99,7 @@ namespace Decennium.Foundation.Laboratory
             string useId = "fear.use." + (state.Revision + 1).ToString(CultureInfo.InvariantCulture);
             var use = new FrightenedUseRecord(useId, command.Id, state.Revision + 1, command.Actor, FrightenedProfile.SourceId,
                 FrightenedProfile.SourceRevision, epoch.Id, local, state.RuleClock, dc, command.IntimidatingPresence.TargetIds);
-            SetInterval(state, Interval(state, command.Actor).PayAction());
+            SetInterval(state,PayActionWithEvidenceV1(state,Interval(state, command.Actor)));
             state.FrightenedUses = state.FrightenedUses.Append(use).ToArray();
             BreakSanctuaryForHostileSave(state,command.Actor,command.Id);
             state.AbilityRecharges = state.AbilityRecharges.Where(x=>x.ActorId!=command.Actor || x.AbilityId!=FrightenedProfile.SourceId)

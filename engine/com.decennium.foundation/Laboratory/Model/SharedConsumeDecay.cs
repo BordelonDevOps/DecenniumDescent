@@ -56,7 +56,7 @@ namespace Decennium.Foundation.Laboratory
             var actor = state.Actors.Single(x => x.Id == command.Actor);
             var life = state.Lives.Single(x => x.ActorId == actor.Id);
             int offer = state.Characters.Single(x => x.ActorId == actor.Id).Levels.Count;
-            SetInterval(state, interval.PayAction());
+            SetInterval(state,PayActionWithEvidenceV1(state,interval));
             var offered = new ConsumeDecayRecord(command.Id, state.Revision + 1, state.RuleClock, offer, true);
             var winner = TemporaryHpRules.Select(null, life.TemporaryHp, offered);
             bool accepted = ReferenceEquals(winner.Grant, offered);

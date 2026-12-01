@@ -232,13 +232,13 @@ namespace Decennium.Foundation.Laboratory
             }
             var actionInterval=Interval(s,c.Actor);
             if(s.InventoryCombat) {
-                SetInterval(s,actionInterval.PayAction());
+                SetInterval(s,PayActionWithEvidenceV1(s,actionInterval));
                 var immediate=new SupplyCacheAttemptRecord(OrdinaryInventory.Identity(s,"cache-attempt"),cache.Id,c.Actor,equipment.Id,method,
                     s.RuleClock,s.RuleClock,SupplyCacheAttemptStatus.Interrupted,tactical:true);
                 ResolveCacheAttempt(s,immediate);return null;
             }
             string id=OrdinaryInventory.Identity(s,"cache-attempt");RuleTime start=s.RuleClock,endAttempt=start.AddSeconds(6);
-            SetInterval(s,actionInterval.PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,actionInterval));
             s.Work=s.Work.Reserve(id,new[]{new WorkerInterval(id+".labor",id,c.Actor,start,endAttempt)},Array.Empty<ResourceReservation>());
             s.SupplyCacheAttempts=s.SupplyCacheAttempts.Concat(new[]{new SupplyCacheAttemptRecord(id,cache.Id,c.Actor,equipment.Id,method,start,null,SupplyCacheAttemptStatus.Working)}).ToArray();
             return null;

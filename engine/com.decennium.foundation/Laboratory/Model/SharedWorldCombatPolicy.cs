@@ -640,7 +640,7 @@ namespace Decennium.Foundation.Laboratory
             string triggerError=QueueCompletedMovementOverwatch(s);if(triggerError!=null)return triggerError;
             NormalizePendingOverwatchOffers(s);
             FinishDefensiveFormationContinuation(s,c.Id);
-            if(action)SetInterval(s,Interval(s,c.Actor).PayAction());
+            if(action)SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             PauseIncompatibleWork(s);return null;
         }
     }

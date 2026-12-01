@@ -92,7 +92,7 @@ namespace Decennium.Foundation.Laboratory
             var relocation = hide.LatestRelocation;
             var attempt = new ExplorationHideAttempt(state.Revision + 1, command.Id, state.WorldSchedule.Id,
                 interval.LastStart, state.RuleClock, due, anchor, relocation?.To.Equals(anchor) == true ? relocation : null);
-            SetInterval(state, interval.PayAction());
+            SetInterval(state,PayActionWithEvidenceV1(state,interval));
             state.ExplorationHide = hide.Start(attempt);
             return null;
         }

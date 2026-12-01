@@ -70,8 +70,11 @@ namespace Decennium.Foundation.Laboratory
                 scheduled?SealActionLedger.Scheduled:SealActionLedger.OffCalendar,calendar,interval,s.InventoryCombat,
                 original?.Id??"",original?.Origin??default,cycle,
                 original==null?s.RuleClock.AddSeconds(6):original.Origin.AddSeconds(checked((cycle+2)*6)));
-            if(scheduled)SetInterval(s,Interval(s,c.Actor).PayAction());
-            else SetActivityInterval(s,ActivityInterval(s,c.Actor).PaySealTear(c.Id,s.Revision+1));
+            if(scheduled)SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
+            else {
+                SetActivityInterval(s,ActivityInterval(s,c.Actor).PaySealTear(c.Id,s.Revision+1));
+                NativeExecutionCaptureV1.Record(s,c.Actor,NativeExecutionEventKindV1.Action,new RuleQuantity(1));
+            }
             s.FerryWraith=s.FerryWraith.Tear(rupture);
             return null;
         }

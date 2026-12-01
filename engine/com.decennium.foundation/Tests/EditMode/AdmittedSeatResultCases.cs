@@ -14,6 +14,7 @@ namespace Decennium.Foundation.Tests
             AddAdmittedImmediateStateResultCases(cases,directory);
             AddAdmittedWorkResourceResultCases(cases,directory);
             AddAdmittedPhysicalResultCases(cases,directory);
+            AddAdmittedExecutionEvidenceCases(cases,directory);
             cases.Add("int05_seat_results_connected_legacy_parity_restore_and_history",()=> {
                 var live=NewWorkControlExpedition();var legacy=NewWorkControlExpedition();int seats=0,immediate=0;
                 Command first=null;ExpeditionSubmissionV1 firstResult=null;string firstSignature=null;
@@ -70,7 +71,8 @@ namespace Decennium.Foundation.Tests
                 Require(result.Disposition==ExpeditionSubmissionDispositionV1.Committed
                     &&ResultFactV1(result,"travel.edge_present.before").Value.Boolean==false
                     &&ResultFactV1(result,"travel.edge_present.after").Value.Boolean==true
-                    &&ResultFactV1(result,"travel.edge.completed.actual").Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable,
+                    &&ResultFactV1(result,"travel.edge.completed.actual").Availability==ExpeditionFactAvailabilityV1.Immediate
+                    &&ResultFactV1(result,"travel.edge.completed.actual").Value.Boolean==false,
                     "Traversal result guessed completion from edge existence or lost the real interval.");
                 CommitVialRoute(live,commands[1]);CommitVialRoute(live,commands[2]);
                 var before=Bytes(sim);long revision=sim.Capture().Revision;

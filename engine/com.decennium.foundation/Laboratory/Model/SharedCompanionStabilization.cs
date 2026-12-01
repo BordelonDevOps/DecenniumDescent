@@ -73,7 +73,7 @@ namespace Decennium.Foundation.Laboratory
             uint randomAfter = roll.NextRandomState;
             long words = roll.WordsConsumed;
             int recoveryDie = 0;
-            SetInterval(state, interval.PayAction());
+            SetInterval(state,PayActionWithEvidenceV1(state,interval));
             if (check.Success) {
                 var recovery = DiceStream.Draw(randomAfter, 4);
                 recoveryDie = recovery.Value + 1;

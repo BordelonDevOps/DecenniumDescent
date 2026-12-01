@@ -162,7 +162,7 @@ namespace Decennium.Foundation.Laboratory
             var zones = s.Consecration.Zones.Select(x => x.End != ConsecrationEnd.Active ? x
                 : x.ExpiresAt <= s.RuleClock ? x.Finish(ConsecrationEnd.Expiry,s.Revision+1,x.ExpiresAt)
                 : x.Finish(ConsecrationEnd.Replacement,s.Revision+1,s.RuleClock)).Append(zone);
-            SetInterval(s,Interval(s,c.Actor).PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             s.ResonancePools = s.ResonancePools.Select(x => x.ActorId == c.Actor ? x.Pay(2) : x).ToArray();
             s.Consecration = s.Consecration.WithZones(zones);
             RecordCastingActivity(s,c,CastingActivityKind.MagicalClassAbility);

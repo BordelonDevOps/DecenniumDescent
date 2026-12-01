@@ -78,7 +78,7 @@ namespace Decennium.Foundation.Laboratory
             var strain=s.CastingStrain.Single(x=>x.ActorId==c.Actor);var turn=CurrentMagicalActionOrigin(s,c.Actor);
             var draw=DiceStream.Draw(s.RandomState,8);var rows=new List<InvocationHealingRecord>();
             uint random=s.RandomState;
-            SetInterval(s,Interval(s,c.Actor).PayAction());
+            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
             s.ResonancePools=s.ResonancePools.Select(x=>x.ActorId==c.Actor?x.Pay(3):x).ToArray();
             s.ConvictionBalance=new ConvictionBalanceRecord(conviction.FundingRestId,conviction.FundingRevision,conviction.Current-2);
             s.CastingStrain=s.CastingStrain.Select(x=>x.ActorId==c.Actor?x.ReduceAtSettledEnd(1):x).ToArray();

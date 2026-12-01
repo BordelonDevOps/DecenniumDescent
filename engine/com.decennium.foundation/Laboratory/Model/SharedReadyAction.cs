@@ -90,7 +90,7 @@ namespace Decennium.Foundation.Laboratory
             var action=new ReadyActionRecord(actionId,c.Id,c.Actor,c.Target,c.Combat.WeaponId,5,c.Combat.Knockout,
                 s.Encounter.TurnOrdinal,expires,s.WorldSchedule.Start(expires),s.Revision+1);
             s.ReadyActions=s.ReadyActions.Concat(new[]{action}).ToArray();
-            SetInterval(s,Interval(s,c.Actor).PayAction());PauseIncompatibleWork(s);return null;
+            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));PauseIncompatibleWork(s);return null;
         }
 
         private string QueueCompletedReadyOccurrences(Snapshot s)
@@ -161,6 +161,7 @@ namespace Decennium.Foundation.Laboratory
             s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==action.ActorId
                 ?new ActorTacticalRecord(x.ActorId,x.LastRegularStart,false,x.MobileFeet,x.PressConsumed,x.DisengageTurn):x).ToArray();
             SetInterval(s,Interval(s,action.ActorId).WithReaction(false));
+            NativeExecutionCaptureV1.Record(s,action.ActorId,NativeExecutionEventKindV1.Reaction,new RuleQuantity(1));
             string attackId="attack."+checked(s.Revision+1).ToString(CultureInfo.InvariantCulture);
             s.ReadyOccurrences=s.ReadyOccurrences.Select(x=>x.Id==occurrence.Id
                 ?x.Resolve(ReadyOccurrenceStatus.Accepted,s.Revision+1,c.Id,attackId):x).ToArray();

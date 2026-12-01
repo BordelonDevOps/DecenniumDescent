@@ -1017,11 +1017,12 @@ namespace Decennium.Foundation
         public RuleTime? ReachedClock { get; }
         // Trusted metadata from the actual rejecting check, not another assessment.
         // Uncaptured resolver origins remain absent; Code alone never establishes origin.
+        internal NativeExecutionEvidenceV1 ExecutionEvidenceV1 { get; }
         internal NativeCommandConstraintV1 FailureConstraint { get; }
         internal NativeAssessmentEnforcementStageV1? FailureStage { get; }
         internal CommandResult(Outcome outcome, string code, long revision, bool suspended = false,
             RuleTime? tacticalDecisionAt = null, RuleTime? reachedClock = null,
-            NativeCommandConstraintV1 failureConstraint = null, NativeAssessmentEnforcementStageV1? failureStage = null)
+            NativeCommandConstraintV1 failureConstraint = null, NativeAssessmentEnforcementStageV1? failureStage = null, NativeExecutionEvidenceV1 executionEvidence = null)
         {
             Outcome = outcome;
             Code = code;
@@ -1031,7 +1032,10 @@ namespace Decennium.Foundation
             ReachedClock = tacticalDecisionAt ?? reachedClock;
             FailureConstraint = failureConstraint;
             FailureStage = failureStage;
+            ExecutionEvidenceV1 = executionEvidence;
         }
+        internal CommandResult WithExecutionEvidenceV1(NativeExecutionEvidenceV1 evidence)
+            =>new CommandResult(Outcome,Code,Revision,IsSuspended,TacticalDecisionAt,ReachedClock,FailureConstraint,FailureStage,evidence);
     }
 
     public static class Validation
@@ -1617,10 +1621,13 @@ namespace Decennium.Foundation
             if (previous != null) return AcceptedResult(previous, Outcome.Duplicate);
             Snapshot candidate = state.Copy();
             string failure;
+            NativeExecutionEvidenceV1 executionEvidence;
             try {
+                using var capture = NativeExecutionCaptureV1.Enter(candidate,command,authority.Principal);
                 failure = checkpoint is IVerifiedCommandResolution resolution && resolution.Resolves(command)
                     ? resolution.ResolveNext(verificationOrigin, state.Copy(), candidate, command)
                     : policy.Resolve(candidate, command);
+                executionEvidence = capture.Freeze();
             }
             catch (Exception ex) when (ex is ArgumentException || ex is OverflowException || ex is InvalidOperationException)
             { return Reject("PolicyFailure"); }
@@ -1652,7 +1659,7 @@ namespace Decennium.Foundation
             checkpoint = nextCheckpoint;
             readStateV1 = nextReadState;
             readStateOwnerV1.Current = nextReadState.Stamp;
-            return AcceptedResult(acceptedReceipt, Outcome.Committed);
+            return AcceptedResult(acceptedReceipt, Outcome.Committed).WithExecutionEvidenceV1(executionEvidence);
         }
         public CommandQueryResult QueryCommand(Authority authority, Command command)
         {

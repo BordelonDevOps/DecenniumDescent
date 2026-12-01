@@ -198,6 +198,7 @@ namespace Decennium.Foundation.Laboratory
             s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==offer.OwnerId
                 ?new ActorTacticalRecord(x.ActorId,x.LastRegularStart,false,x.MobileFeet,x.PressConsumed,x.DisengageTurn):x).ToArray();
             SetInterval(s,Interval(s,offer.OwnerId).WithReaction(false));
+            NativeExecutionCaptureV1.Record(s,offer.OwnerId,NativeExecutionEventKindV1.Reaction,new RuleQuantity(1));
             s.OverwatchIntervals=s.OverwatchIntervals.Select(x=>x.ActorId==offer.OwnerId&&x.LastRegularStart==facts.Zone.LastRegularStart
                 ?x.WithStatus(OverwatchShotStatus.Spent):x).ToArray();
             if(facts.Weapon.GripHands<2)s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==facts.Weapon.Id?x.WithGrip(2):x).ToArray();

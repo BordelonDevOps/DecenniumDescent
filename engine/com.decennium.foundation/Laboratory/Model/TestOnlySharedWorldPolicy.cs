@@ -433,6 +433,8 @@ namespace Decennium.Foundation.Laboratory
             string failure = AssessDashPayment(s, actor, false);
             if (failure != null || Interval(s, actor).DashPaid) return failure;
             SetInterval(s, Interval(s, actor).PayDash());
+            NativeExecutionCaptureV1.Record(s,actor,NativeExecutionEventKindV1.Action,new RuleQuantity(1));
+            NativeExecutionCaptureV1.Record(s,actor,NativeExecutionEventKindV1.Dash,new RuleQuantity(1));
             ExpeditionStrainRules.RecordDash(s, actor, s.Revision + 1);
             return null;
         }
@@ -442,6 +444,8 @@ namespace Decennium.Foundation.Laboratory
             var activity = ActivityInterval(s, actor);
             if (failure != null || activity.DashPaid) return failure;
             SetActivityInterval(s, activity.PayDash(commandId, commandRevision));
+            NativeExecutionCaptureV1.Record(s,actor,NativeExecutionEventKindV1.Action,new RuleQuantity(1));
+            NativeExecutionCaptureV1.Record(s,actor,NativeExecutionEventKindV1.Dash,new RuleQuantity(1));
             ExpeditionStrainRules.RecordDash(s, actor, commandRevision);
             return null;
         }
@@ -633,6 +637,8 @@ namespace Decennium.Foundation.Laboratory
                     bool scheduled=WorldTiming.ForActor(s, edge.ActorId)!=null;
                     if(scheduled)SetInterval(s, Interval(s, edge.ActorId).Spend(distance.Scale(multiplier)));
                     else if(IsOffCalendarActivity(s,edge.ActorId))SetActivityInterval(s,ActivityInterval(s,edge.ActorId).Spend(distance.Scale(multiplier)));
+                    if(scheduled||IsOffCalendarActivity(s,edge.ActorId))
+                        NativeExecutionCaptureV1.Record(s,edge.ActorId,NativeExecutionEventKindV1.MovementFeet,distance.Scale(multiplier));
                     var progress = edge.DistanceFeet + distance;
                     if (distance > default(RuleQuantity)) observationSegments.Add(new ObservationMovementSegment(edge, priorDistance, progress));
                     if(distance>default(RuleQuantity)) {
@@ -664,6 +670,7 @@ namespace Decennium.Foundation.Laboratory
                             edge.ToX,edge.ToY,s.Revision+1,next);
                         if(trapError!=null)return trapError;
                         s.WorldTraversals = s.WorldTraversals.Where(x => x.ActorId != edge.ActorId).ToArray();
+                        NativeExecutionCaptureV1.Record(s,edge.ActorId,NativeExecutionEventKindV1.WorldEdgeCompleted,new RuleQuantity(1));
                     } else SetEdge(s, edge.With(progress, fearSuspensions.Contains(edge.ActorId)
                         ? WorldTraversalStatus.Suspended : edge.Status));
                 }

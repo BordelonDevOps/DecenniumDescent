@@ -355,6 +355,7 @@ namespace Decennium.Foundation.Laboratory
                 if (attack != null) {
                     var actor=TacticalActor(s,c.Actor);var reaction=new ReactionClock(actor.ReactionAvailable,lastRegularStart:actor.LastRegularStart).Spend();
                     SetTactical(s,new ActorTacticalRecord(actor.ActorId,actor.LastRegularStart,reaction.Available,actor.MobileFeet,actor.PressConsumed,actor.DisengageTurn));
+                    NativeExecutionCaptureV1.Record(s,c.Actor,NativeExecutionEventKindV1.Reaction,new RuleQuantity(1));
                     string error=Attack(s,attack,true);if(error!=null)return error;
                 }
                 AdvanceTacticalFlow(s);return null;
@@ -364,6 +365,7 @@ namespace Decennium.Foundation.Laboratory
             SetOffer(s,offer.Resolve(r.Choice?PressOfferStatus.Accepted:PressOfferStatus.Declined,s.Revision+1));
             if(r.Choice) {
                 var actor=TacticalActor(s,c.Actor);SetTactical(s,new ActorTacticalRecord(actor.ActorId,actor.LastRegularStart,actor.ReactionAvailable,actor.MobileFeet,true,actor.DisengageTurn));
+                NativeExecutionCaptureV1.Record(s,c.Actor,NativeExecutionEventKindV1.PressEntitlement,new RuleQuantity(1));
                 if(s.SchemaVersion<Snapshot.OverwatchExecutionSchema||TestOnlySharedWorldPolicy.NextPostStepAllowsPressFollow(s)) {
                     var departed=s.TacticalMoves.Single(m=>m.Id==offer.MoveId);BeginStep(s,c.Actor,departed.FromX,departed.FromY,TacticalMoveKind.Press,offer.Id);
                 }
