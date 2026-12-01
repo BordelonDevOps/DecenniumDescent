@@ -1,0 +1,384 @@
+{
+  "module": "INT-05",
+  "status": "IMPLEMENTED_INCREMENT_NOT_FINAL_ACCEPTANCE",
+  "baseline": "52dbbcbf6313b09535f5ab65e1fcc58c4e8c3646",
+  "finalCandidate": "candidate03",
+  "variants": [
+    "dose.bench",
+    "dose.selected-held",
+    "blood.preserve",
+    "care.stabilize-plain",
+    "care.stabilize-guidance",
+    "care.wound-start",
+    "care.wound-interrupt",
+    "care.consume-decay",
+    "rest.short",
+    "rest.short-cleric-candidate",
+    "rest.short-interrupt",
+    "rest.mutation-flesh-warden",
+    "rest.mutation-spinal-buffer",
+    "rest.long",
+    "rest.long-interrupt",
+    "rest.strain-point"
+  ],
+  "descriptionCount": 78,
+  "remainingDescriptions": 67,
+  "compiledSourceCount": 594,
+  "sourceInventory": "candidate03-sources.json",
+  "build": "engine\\artifacts\\admitted-command-surface\\care-catalog\\candidate03\\run-20261201T105001926Z-582332c5",
+  "assemblies": [
+    {
+      "path": "Decennium.Foundation.Core.dll",
+      "sha256": "17cc622431a15588a40fd0270dc8658a649f06c348e00aafc784871656cd4081"
+    },
+    {
+      "path": "Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "66afb73ed82afae688fffe47b57c7fd25930a0309f85fa80a31ad4a0c2038a98"
+    },
+    {
+      "path": "Decennium.Foundation.LabModel.dll",
+      "sha256": "6046cb580a56764fbdf08267ccf02e2c3958b89850fa38a488b14aaa25053ba8"
+    },
+    {
+      "path": "Decennium.Foundation.Persistence.dll",
+      "sha256": "41fed1afd1f5c6c15fa2589d710b8ca9ccd4aba57419da0e1538426296307dc6"
+    }
+  ],
+  "checks": {
+    "main": {
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    "focused": {
+      "status": "PASS",
+      "passed": 5,
+      "failed": 0
+    },
+    "affected": {
+      "status": "PASS",
+      "passed": 4,
+      "failed": 0
+    },
+    "package": {
+      "status": "PASS",
+      "passed": null,
+      "failed": null
+    }
+  },
+  "earlierCandidates": [
+    {
+      "candidate": "candidate01",
+      "sourceZipSha256": "ac0ceffaa3a37a5746456562063639e5bb6247c6337d408ab37ca6b5eeb6ec28",
+      "reports": [
+        {
+          "retained": "candidate01-focused-results.json",
+          "status": "PASS",
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "retained": "candidate01-run-20261201T103741832Z-296026e4-results.json",
+          "status": "FAIL",
+          "passed": 0,
+          "failed": 1
+        }
+      ]
+    },
+    {
+      "candidate": "candidate02",
+      "sourceZipSha256": "05664c87c569a14fbe853924ae12d0fcc234d109825d7c66074e0e5f6c9211a8",
+      "reports": [
+        {
+          "retained": "candidate02-affected-results.json",
+          "status": "PASS",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "retained": "candidate02-focused-results.json",
+          "status": "PASS",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "retained": "candidate02-package-static-20261201T104537636Z-a7689cc4-results.json",
+          "status": "PASS",
+          "passed": null,
+          "failed": null
+        },
+        {
+          "retained": "candidate02-run-20261201T104436233Z-a5f39c1a-results.json",
+          "status": "PASS",
+          "passed": 1,
+          "failed": 0
+        }
+      ]
+    },
+    {
+      "candidate": "candidate03",
+      "sourceZipSha256": "baf3d7baf41be0cd18b6c9900090257b9ea2e34d643be08996dd6bd05e0da836",
+      "reports": []
+    }
+  ],
+  "saves": [
+    {
+      "path": "saves/care-dose-used-False.ddsave",
+      "sha256": "444b077b1d5d7782c4b58aa625b3e730396a9af15db1b869f89391e9f0eda09a",
+      "producerReport": "focused\\cases\\int05_care_catalog_dose_generated_use_and_once_only_restore\\care-dose-used-False.ddsave"
+    },
+    {
+      "path": "saves/care-dose-used-True.ddsave",
+      "sha256": "047b7e2ec2f8ca3b753caf9f93523dcce0c0d0fb9b4fb408dba65421d1bfd10b",
+      "producerReport": "focused\\cases\\int05_care_catalog_dose_generated_use_and_once_only_restore\\care-dose-used-True.ddsave"
+    },
+    {
+      "path": "saves/care-strain-continued-long-rest-interrupted.ddsave",
+      "sha256": "bd311e65c7f72662dedc2c1aa8dce22e198b6618f892d8cff7544cb5e3d174f6",
+      "producerReport": "focused\\cases\\int05_care_catalog_recovery_point_continuation_and_long_rest\\care-strain-continued-long-rest-interrupted.ddsave"
+    },
+    {
+      "path": "saves/care-rest-completed-False.ddsave",
+      "sha256": "ce3e58e65d274d8b2c07d859709b7ca7480220634877c9fa2883ae820bd7e8ba",
+      "producerReport": "focused\\cases\\int05_care_catalog_short_mutation_generated_restore\\care-rest-completed-False.ddsave"
+    },
+    {
+      "path": "saves/care-rest-completed-True.ddsave",
+      "sha256": "5d75f32fd538483b818e525391fe34c23e1642039b37a08b52f7d30f819e48e4",
+      "producerReport": "focused\\cases\\int05_care_catalog_short_mutation_generated_restore\\care-rest-completed-True.ddsave"
+    },
+    {
+      "path": "saves/care-rest-pending-False.ddsave",
+      "sha256": "c62d2896d3b24e9937fe794cd17a5391859fd90367645d667995145491d7fd42",
+      "producerReport": "focused\\cases\\int05_care_catalog_short_mutation_generated_restore\\care-rest-pending-False.ddsave"
+    },
+    {
+      "path": "saves/care-rest-pending-True.ddsave",
+      "sha256": "01468b2e0deb6ab2a28aaf4c5d0188fa0803e065784871011974d641c80d32c5",
+      "producerReport": "focused\\cases\\int05_care_catalog_short_mutation_generated_restore\\care-rest-pending-True.ddsave"
+    },
+    {
+      "path": "saves/care-wound-restarted.ddsave",
+      "sha256": "ed7678bf588d9ddce2428042a90109763b4ab04704690756a12b6852b2eb0509",
+      "producerReport": "focused\\cases\\int05_care_catalog_wound_interruption_restart_and_completion\\care-wound-restarted.ddsave"
+    },
+    {
+      "path": "saves/care-wound-settled.ddsave",
+      "sha256": "56826272888adbdd6fa4c1e8dbe3df2ddd75602690354bea201568c2248a822d",
+      "producerReport": "focused\\cases\\int05_care_catalog_wound_interruption_restart_and_completion\\care-wound-settled.ddsave"
+    },
+    {
+      "path": "saves/care-preservation-sealed.ddsave",
+      "sha256": "52f079f61d3818660cb4cff37009d64b19da12beb7e660db020e999ad02dedc5",
+      "producerReport": "run-20261201T105001926Z-582332c5\\saves\\care-preservation-sealed.ddsave"
+    },
+    {
+      "path": "saves/care-preservation-working.ddsave",
+      "sha256": "0a74f6695326de8d14fb6acb029006c27e04964f9d9bf2d3c6ae3551a1d144ec",
+      "producerReport": "run-20261201T105001926Z-582332c5\\saves\\care-preservation-working.ddsave"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/unity/INT05_CURRENT_BACKLOG.json",
+      "sha256": "9255aa6171e57e43487fac79ae0990653ce706a97aad13b83e9960dedefb6e07"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/Diagnose.ps1",
+      "sha256": "4e911e98113a6cc3d28bd39226d5dc967437eaebc92afa9388bb2b56a48cdfcf"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/DiagnoseSaves.ps1",
+      "sha256": "07a02f2ebdb2c4886ab9b7008e97c98c4e5a696c9cfe387f60c2faf30114f302"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/GPT_DOSE_FORMULA_CORRECTION_RAW.txt",
+      "sha256": "9f59f7a1641e5c2f95dd4e985789d952067494a0359c9796c1e72339b3e7621c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/README.md",
+      "sha256": "f7a26cf60e48b7d997f6728bd525145209c33bedc7005c45f03b2e7a3add71a4"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/Run-SelectedCases.ps1",
+      "sha256": "39dea860a021ae139cdc475715f7874c6bccf1d70efbf9913a7fdb6c9c9aed0f"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/affected-results.json",
+      "sha256": "8b59d2c8b3ef447b27039b39e8dd137d65e7ef1e4d17def709508e2d2ee63591"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate01-focused-results.json",
+      "sha256": "58f9dfd73c939188b7bc3e7c3adf543a77c39a6543c28c662d6a3fdfcbacde17"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate01-origin-diagnostics.json",
+      "sha256": "6cd5108de53b1d656e2f771e8fd4f4cc8314d4a997985e1e1087bb4e84fcfb84"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate01-run-20261201T103741832Z-296026e4-results.json",
+      "sha256": "49acd40bf92d07a1267fd6f6e400a8a682c3660f4fa343568ee3e57e79d695e0"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate01-saved-origin-diagnostics.json",
+      "sha256": "1bd158a4b534d57de610165d3e9e26bb2b213b4bbb3e7318c2771324a431f8dc"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate01-source-reverse.patch",
+      "sha256": "f5e17f77ee2ca7603bfd5464ec0e775251da68303e75eb52076ddfa3010b43f0"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate01-sources.json",
+      "sha256": "463c685e9047f0609ab1f7822108bd1f14ab64f5d7bfc670232818907afffc57"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate02-affected-results.json",
+      "sha256": "c059aa0775a199ab6e50adb1fc6633357fba453e46fec77430344947ab90f110"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate02-focused-results.json",
+      "sha256": "9fbf2aa6dc89411050bc8d91aab53054873c9d632a45d204797ce33f06d28c81"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate02-package-static-20261201T104537636Z-a7689cc4-results.json",
+      "sha256": "a2a51d2f657d1b93376348f0aa3f0c4d6524dc1e72d32cd0300ba519373c34d7"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate02-run-20261201T104436233Z-a5f39c1a-results.json",
+      "sha256": "e12db772e7f00f30d978480bca9637782d7e13091ce7d18c97d3d9b8837594dd"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate02-source-reverse.patch",
+      "sha256": "49fa5db753d5bded72bd9c2c35c40bdcd082e9ac66b44f6efe2c61ef811d0397"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate02-sources.json",
+      "sha256": "899aa887ee262de993e71dad4723d450c441ca9bbffadfbc4b7cdd8e2d35bd2b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate03-source-reverse.patch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/candidate03-sources.json",
+      "sha256": "7accf9b851f39617eff6b47d66f43f2dc6cdafc16adb7e35b4ff56929b0dc739"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/collect.py",
+      "sha256": "6d2ed678d4a3e8124f3ed105bb5b269b9fe456406e7d7226b890dd3825a611e5"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/focused-results.json",
+      "sha256": "217584bfa4beeb31211c399d63ed0d45c9f5cbf67b094557a2bbd49fe62efca9"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/freeze.py",
+      "sha256": "6ef705a23aa536a26619685f635e73122c5f0148984fc19422347c125aa2fca9"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/main-results.json",
+      "sha256": "bbac301933102fc271fb6f588c0acaff2fcfa6aef2cd1ab1151d0cf5481b393c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/observed-exits.json",
+      "sha256": "f49e34c9bf70bcdb59a639b8e3d9449948f66d864ef7f759aff8357d42cc8527"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/package-results.json",
+      "sha256": "400122c534aad1f5ee10f3949d05d83b7f8f3f7b40fedc182728c59d3435acf6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/review-candidate02.json",
+      "sha256": "b7af0242f7c9e20f6d03811f91d0a4c2966ada8809ff8ec4aee7b5fc1f57193b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/review-final.json",
+      "sha256": "cb847ba5c90f4c60e1e513c38dbbb7028dba4a54acdc60f369ee219c5014e68e"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-dose-used-False.ddsave",
+      "sha256": "444b077b1d5d7782c4b58aa625b3e730396a9af15db1b869f89391e9f0eda09a"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-dose-used-True.ddsave",
+      "sha256": "047b7e2ec2f8ca3b753caf9f93523dcce0c0d0fb9b4fb408dba65421d1bfd10b"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-preservation-sealed.ddsave",
+      "sha256": "52f079f61d3818660cb4cff37009d64b19da12beb7e660db020e999ad02dedc5"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-preservation-working.ddsave",
+      "sha256": "0a74f6695326de8d14fb6acb029006c27e04964f9d9bf2d3c6ae3551a1d144ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-rest-completed-False.ddsave",
+      "sha256": "ce3e58e65d274d8b2c07d859709b7ca7480220634877c9fa2883ae820bd7e8ba"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-rest-completed-True.ddsave",
+      "sha256": "5d75f32fd538483b818e525391fe34c23e1642039b37a08b52f7d30f819e48e4"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-rest-pending-False.ddsave",
+      "sha256": "c62d2896d3b24e9937fe794cd17a5391859fd90367645d667995145491d7fd42"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-rest-pending-True.ddsave",
+      "sha256": "01468b2e0deb6ab2a28aaf4c5d0188fa0803e065784871011974d641c80d32c5"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-strain-continued-long-rest-interrupted.ddsave",
+      "sha256": "bd311e65c7f72662dedc2c1aa8dce22e198b6618f892d8cff7544cb5e3d174f6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-wound-restarted.ddsave",
+      "sha256": "ed7678bf588d9ddce2428042a90109763b4ab04704690756a12b6852b2eb0509"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-catalog/saves/care-wound-settled.ddsave",
+      "sha256": "56826272888adbdd6fa4c1e8dbe3df2ddd75602690354bea201568c2248a822d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "42b1bb1dfdf836e4500c16dfbaeb085653a6687fd5df15ecdced97898a8a2b21"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs",
+      "sha256": "d939aa54a37023079a9ffbbe7cf65c2a26b2380910392190da832805803b8cc1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs.meta",
+      "sha256": "fc5b50f77c7818529f24dd152be2e414e9e35516b50ed304c18617532b5cf512"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "4164b9c5c1b89ac13af4099c42ccac11e4dbf40b9966dca78a818c8c7d52fd6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "f01687188495756d1e85a0f39953038dfca7ddf9c09faf1075fb0f3e976b6963"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "2956bd9f79a7c9515f497ff704a636ce1f3bce0ab3e400998a93cc1d0215dedc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCareCatalogCases.cs",
+      "sha256": "66dcf720289eb6df2c01d24ffbf3e362d2b90bcd5f4f9186c1a7504b4cd64116"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCareCatalogCases.cs.meta",
+      "sha256": "10b1c3fba937bb53c4c99e8e70e544f7f400c71cd7324aecac6ef7df44926308"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "d77da925de535a8f14f3db361573184cfb314b1ce4c1cf7f72814b357c572893"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "6de1edd68c6263244cdb2d070f17283a86b9dca2ea1278ee92e7369e5320762c"
+    }
+  ],
+  "limits": "Implemented78/145 description variants: two operators,23 tactical,15 exploration,15 physical item/container/vessel,7 quantity/intake and16 care/dose/preservation/rest variants. Care descriptors preserve independently public targets, exact source costs, native late eligibility and current pending-point identity; no reads advance time or draw RNG. Ten focused/affected checks and package validation pass against the current594-source build, including genuine generated doses, preservation settlement, wound interruption/restart/check, short/mutation rest and pending strain recovery through resumed clock and Long Rest interruption. Player remains ProjectionUnavailable while selected composers are absent. Remaining67 variants, defender catalogs, remaining domains/choices and discovery remain missing implementation. Generated positive stabilization/Guidance/ConsumeDecay, all24-factory/branch coverage, positive counted-lot/tactical handling and waiting-running-activity execution remain missing evidence. Generic-harvest host route stays unestablished; separate ReinforcementAlreadyAttempted126 mapping remains to implement. Final full frozen regression/five paths and actual module acceptance remain open."
+}

@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "INT05-care-catalog-candidate03-final-static-review",
+  "reviewer": "audit_magic",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "findings": [],
+  "scope": {
+    "baselineHead": "52dbbcbf6313b09535f5ab65e1fcc58c4e8c3646",
+    "acceptedContractBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "candidate": "candidate03",
+    "kinds": 12,
+    "variants": 16,
+    "newNamedTestCases": 6,
+    "mode": "Independent static source/API/test-source review, including candidate02-to-candidate03 archive diff. No compilation, test execution, gameplay, native query, restore, replay, mutation of runtime/tests, or external message performed by reviewer. This ignored review artifact is the only file written.",
+    "acceptance": "No per-increment approval gate and no final INT-05/engine/Unity acceptance implied."
+  },
+  "correctedFindings": [
+    {
+      "id": "CARE-CATALOG-01",
+      "issue": "dose.consumed initially reused CommandScalar as a physical inventory cost outside its exact approved request-field binding.",
+      "resolution": "Cost Amount is now null, with Command.Target and Command.Inventory.Amount references under NativeDoseUse; exact dose parameter remains CommandScalar1. Test asserts null cost Amount and correct request dimension. No ItemCount or CommandScalar scope expansion."
+    },
+    {
+      "id": "CARE-CATALOG-02",
+      "issue": "Origin912 ActorBusy disclosure initially required only control of the requested wound-treatment participant.",
+      "resolution": "Now additionally requires observation.Controls(WoundTreatmentStation.Healer) before inspecting active WoundTreatments, matching ProjectWork689-691. Actual actor, selected profile and participant matching remain. An isolated full-versus-Companion-only authority check uses a genuine active snapshot, with no new public grant route or snapshot mutation."
+    }
+  ],
+  "withdrawnReviewerFindings": [
+    {
+      "id": "CARE-DOSE-FORMULA",
+      "correction": "Reviewer previously misread first.Value+second.Value+4 as 2d4+4 and called contract2d4+2 stale. DiceStream.Draw returns0..3 for d4; native recorded rolls add1, so native formula is correctly2d4+2. Concern withdrawn. No source formula or contract change requested; actual correction receipt pinned."
+    }
+  ],
+  "reviewedConclusions": [
+    {
+      "topic": "Exact domains and native support",
+      "detail": "All16 family variants remain registered when their operation is exposed. Requested actor, current public item/dose and actual host-known target predicates precede examples. Selected held vial is distinct from loose bench, and Companion delivery remains independently selected. Preservation reuses OwnPreservationRequestV1 and N_TREATMENT item/vessel/owner/custody joins. Hero/Companion care targets, rest site IDs, disclosed historical interval domains with active-only finite interruption examples, actual eligible mutation grants, and current pending recovery point IDs are preserved. Cleric BeginShortRest is a describable native-unavailable candidate with no cost/benefit; regular short rest is NotSelected there."
+    },
+    {
+      "topic": "Canonical payload and pure reads",
+      "detail": "Required Inventory/Guidance and absent unrelated payloads including exact Command.GetConsecrateRequest() are preserved; X/Y0 and Overwatch.None remain explicit. Guidance is an independently authorized current own-recipient effect, not a new pending choice or turn-filtered domain. Core canonical ordering/coalescing and principal-scoped hc1 allocation remain shared. Added selection/view construction is immutable and occurs in owning read; actual assessments follow after callback. No legacy DiscoverBloodTreatment/DiscoverClericLongRest invocation, resolver, validation of a candidate world, replay, settlement, RNG or clock advance is added."
+    },
+    {
+      "topic": "Costs and conditional effects",
+      "detail": "Dose request uses CommandScalar solely in its approved parameter. Preservation request/claim is1drop-black_blood_sample, separate1/2mass-pound supply and1800second future labor. Wound costs are fixed source roles and quantities from WoundTreatmentStation.Stock(0), not observations or IDs of a remaining basket; both28800second participant reservations and reusable kit remain distinct from spent stock. Short/long starts reserve3600/28800seconds without immediate completion. Healing, temporary-HP arbitration, mutation application, checks and interruption consequences remain source-bound conditional descriptors."
+    },
+    {
+      "topic": "Recovery continuation",
+      "detail": "Current pending own RecoveryOffer.PointIds are exposed as choices without selecting a point or substituting offer ID. Zero immediate request time is compatible with later native continuation: test correctly uses ExecuteCatalogPair rather than CareExecute for this route, and expects actual retained ManufacturingAdvance continuation to172806. No read invokes that continuation."
+    },
+    {
+      "topic": "Diagnostic disclosure",
+      "detail": "Exact path/line/token/operation gates reviewed for selected ClassRecoveryUnsupported, WoundTreatmentParticipantOccupied, OffCalendarActionAlreadySpent, AlchemyOwnTacticalTurnRequired, AlchemyUserIncapable, LongRestRequiresEarnedCleric2, HarvestTreatmentDuringCombatUnsupported, WoundTreatmentRequiresOrdinaryStation, WoundTreatmentRequiresStationaryAccess, NoActiveWoundTreatment and WoundTreatmentAlreadyActive. Public own mode/position/path/work predicates authorize only their independently public disjuncts; private closure, hand/compound ledger and pool-acquisition-only explanations retain RequestUnavailable with protected carrier. Origin896 linked reconciliation rationale is historically overbroad about host preemption; exact accepted Hero BeginShortRest candidate and native selected-profile denial are preserved without expanding other ShortRest routes."
+    },
+    {
+      "topic": "Candidate03 delta and test classification",
+      "detail": "Runtime delta from candidate02 is only the explicit Healer-control gate. Test delta adds isolated disclosure comparison over a genuine snapshot and a generated preservation route from the existing QualityWalkthrough prefix ending immediately before i-91. The actual original sequence defines i-91 as treatment start and i-92 as1800second work. New test checks exact specimen/supply units, no early roll/time, strict restore pair, successful native settlement,1/2supply consumed and1specimen released. Existing five cases retain source-pinned genuine inputs and exact restore/retry/continuation assertions. These are code observations, not reviewer execution passes."
+    }
+  ],
+  "limits": [
+    "Parent reported candidate02 nine cases plus package passing; those results are not transferred to candidate03 or independently reproduced here.",
+    "Candidate03 execution belongs to the parent. This report asserts only source and byte/hash checks, not compilation, gameplay or save/replay success.",
+    "The Companion-only disclosure regression is an isolated reflection-level predicate check; it is not a reachable newly supported public authority or paired gameplay save.",
+    "All sixteen variant branches/all selected factories are not newly executed by this increment. Generated plain/guided stabilization, ConsumeDecay and FleshWarden same-card branch need their separately allocated coverage; existing historical witnesses are not relabeled as new catalog execution.",
+    "Initial eligibility and prospective source costs do not prove terminal capacity, future settlement, complete pending-choice API, complete player descriptions or final INT-05 acceptance.",
+    "No successor module, new gameplay/profile/schema, production promotion or Unity integration is authorized by this review."
+  ],
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs",
+      "sha256": "d939aa54a37023079a9ffbbe7cf65c2a26b2380910392190da832805803b8cc1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs.meta",
+      "sha256": "fc5b50f77c7818529f24dd152be2e414e9e35516b50ed304c18617532b5cf512"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "42b1bb1dfdf836e4500c16dfbaeb085653a6687fd5df15ecdced97898a8a2b21"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "4164b9c5c1b89ac13af4099c42ccac11e4dbf40b9966dca78a818c8c7d52fd6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "f01687188495756d1e85a0f39953038dfca7ddf9c09faf1075fb0f3e976b6963"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "2956bd9f79a7c9515f497ff704a636ce1f3bce0ab3e400998a93cc1d0215dedc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCareCatalogCases.cs",
+      "sha256": "66dcf720289eb6df2c01d24ffbf3e362d2b90bcd5f4f9186c1a7504b4cd64116"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCareCatalogCases.cs.meta",
+      "sha256": "10b1c3fba937bb53c4c99e8e70e544f7f400c71cd7324aecac6ef7df44926308"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "d77da925de535a8f14f3db361573184cfb314b1ce4c1cf7f72814b357c572893"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "6de1edd68c6263244cdb2d070f17283a86b9dca2ea1278ee92e7369e5320762c"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "3c461eb39c6b739ba0e4f8b1ab5e0d2edb9198b2a30209ec3f014f6047a673e0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalFactsV1.cs",
+      "sha256": "cbb7802a4370a5ab6adbcf5063c08863e5026e1f5eae6d0fa29c72fc6c389752"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedContainerFactsV1.cs",
+      "sha256": "a7db6a2e66822e1f73b86c1958fcf7df5e5b13e4422912dd3b558128cac70cb1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedDosePreservationFactsV1.cs",
+      "sha256": "87a0dd37b63095c044f70366b2fe563cc03697f14bae1a9e18e74c3518726d69"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareFactsV1.cs",
+      "sha256": "2649e91aea5afd3908251d43a2921c4f33bb3b2da837b833f41c3db363af58b7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRestFactsV1.cs",
+      "sha256": "b0b73d71b6c9c1855f38be437f1cbedd5f36ce341e043cad2da218ffe031f350"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCurrentMagicFactsV1.cs",
+      "sha256": "9cab0d18f953c522ce5111cf3b2ae6157bfcde16cac212e5721f3e0095495bb6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastingView.cs",
+      "sha256": "f985d5124c2492b48c36d8a2f7a894c649ed54807b6d9db575312d3768315dae"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCommandExampleIdsV1.cs",
+      "sha256": "a8e9871c5fcf86d1b261b51852c4bc31a5c289d2d5af78599b75f811a411ddcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+      "sha256": "ad8b5144d93b722edde4c73a9f81848a6e9cb0accd1ecd51adb60de8983a9e9b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConnectedBloodSpecimen.cs",
+      "sha256": "9c4393643a01e8e02de1fd728bac7c9648cc23957b5f5bb76b961f538556183b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs",
+      "sha256": "cd545db3dc422e518ee28ffe424d6be4514e75c1612329ad4ea5486df23c2734"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWoundTreatment.cs",
+      "sha256": "2e763c65f230aff6fddd58751767fa322a18a926f777e4896f526dea71f9987f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",
+      "sha256": "1fece952dbd79dc65e11c358b9254a2318950edadb9816b0efc69547f4ee25ec"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedShortRest.cs",
+      "sha256": "b3a66a416bfcec7fc59577f0d7fb8be352f2d85a658b27b5cc87eeee88dbf133"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedStrainRecovery.cs",
+      "sha256": "4c49e9ab0ac46f64376fb35b6d82064ac1d214499d82ef2450f9a51339e4bc6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedMoraleRest.cs",
+      "sha256": "330b9d2f80b7cff5a8a9272eec29386846d19318a28fb3dad54968295a67f589"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFleshWarden.cs",
+      "sha256": "fda86735c54a08790829e761081940fef0923d03de8a0ceb315eaac02c88b82e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "2acbc2d259f17e47e99477c02db3cb65f72acf38b48abfc91b2667c1e86a45e6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConnectedVialRules.cs",
+      "sha256": "686615bb9942da15602f95f2910ec9dfb20aa3f4cddcd14a9a76512e0a0aa233"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/WoundTreatmentRecord.cs",
+      "sha256": "155e24b10f60e98c924db7e4e43d8e3db8ca053e5f512e95c82e3345ba4b54a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandCanonicalOrderV1.cs",
+      "sha256": "50b3e9ad56bbaef6ecc62f11f1554e24fb656e313f4a1092752c0b0275612341"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/DiceStream.cs",
+      "sha256": "cc0059f98da32685194bd7a69e6240d19ce386f8347317e5a2939e500689be68"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/ConnectedExpeditionQualityCases.cs",
+      "sha256": "43aa7a98898f3f06c010a284097c81173d60db6b2351fd7c166f9993386dab57"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPhysicalCatalogCases.cs",
+      "sha256": "cdfa25ebb85940276304cf48a5dd16622de570b04bf2078f54012e8ca4db1010"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedOperatorCatalogCases.cs",
+      "sha256": "f8598bf487c484d343044137d08e297d0cd238cb64990c80e24a8d2c7230cf38"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_PARAMETER_CONTRACT_PROPOSAL.json",
+      "sha256": "165003dc8417db417a7e2efaa6f37dc1331a80dcbc67ff60a38066d3df30f04d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PHYSICAL_CARE_EXAMPLE_RECIPES.json",
+      "sha256": "a18bae883d3935194af164c6eab1e4af49b6dd5f668d4df99d4e14ecc2382020"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CARE_REST_OPERATION_AUDIT.md",
+      "sha256": "3f66dc11d3160c6d431beabfcdcf4e13d1e234713ea792a6b4c60461458d18cf"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/REPRESENTATION_DECISIONS_07.md",
+      "sha256": "ae76886a49eee13a5d7a44a750a6abe76daf26697497153f042b7f66484a1f91"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PARAMETER_CONTRACT_CORRECTIONS_05.md",
+      "sha256": "99cd9d044dbd6857cefb5cdb1591f9b5e432dac3844fe8e803f39c683f9c6d3e"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/ADMISSION_DECISIONS_08.md",
+      "sha256": "b2abe9c86579f83578deb73f9b1edb8072a6d2bac9addf24b0af97d74d5d1432"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/OWNED_LOT_UNIT_BINDINGS.json",
+      "sha256": "29f3ad15fa6f5778c4d1e7444dfd248030f7079f63e095bc9621dc87621fb9ec"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DISCOVERY_EXAMPLE_ID_CONTRACT.md",
+      "sha256": "8e1bfc54c6676f5a6ba8eef85c3395f961625eb4b84183a6511eed393ecfe969"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_REMAINING_NATIVE_ORIGINS_01.json",
+      "sha256": "1de1be32407b7214e9df22c715140dc48c90b3d20e9d7c92637547693dcd9c59"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-catalog/candidate03-sources.json",
+      "sha256": "7accf9b851f39617eff6b47d66f43f2dc6cdafc16adb7e35b4ff56929b0dc739"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-catalog/candidate02-sources.json",
+      "sha256": "899aa887ee262de993e71dad4723d450c441ca9bbffadfbc4b7cdd8e2d35bd2b"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/care-catalog/GPT_DOSE_FORMULA_CORRECTION_RAW.txt",
+      "sha256": "9f59f7a1641e5c2f95dd4e985789d952067494a0359c9796c1e72339b3e7621c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/rest-facts/rest-facts-arrival-False.ddsave",
+      "sha256": "46c6338ff653490f39857fc7513868810b283a43708374f357d5bf519ea5d65f"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/rest-facts/rest-facts-arrival-True.ddsave",
+      "sha256": "b6dd46b3ba55592c2fda2faf7e06cea5bf28dbcde0feed80fa2167f42ec8d0e2"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/dose-preservation-facts/saves/companion-dose-ready.ddsave",
+      "sha256": "d7f8ae1bd0f3b2efdc52ebe52b022546659c41e6173092c193c6a047f02be297"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/dose-preservation-facts/saves/loose-dose-before-use.ddsave",
+      "sha256": "8d5fa53fe3543dec2bf74976aa40434ba2717be7150994be6636991ac5545b76"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/care-facts/wound-treatment-active.ddsave",
+      "sha256": "28fb5bf46c392c7d020032eecbebdcdc12ab261c90bc992138d1a93e2f9e563c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/rest-facts/int05-strain-pending-offer.ddsave",
+      "sha256": "4a00b9639affa48f46f520020fe3106d28ac56c5787a77b52f4aa719a2206518"
+    }
+  ],
+  "frozenSourceBinding": {
+    "inventory": "engine/artifacts/admitted-command-surface/care-catalog/candidate03-sources.json",
+    "totalFrozenCSharpFiles": 594,
+    "reviewedChangedCSharpFiles": 8,
+    "allReviewedChangedCSharpMatchFrozenInventory": true,
+    "metasPinnedSeparately": 2,
+    "sixPinnedSaveInputBytesMatchTestLiterals": true
+  }
+}

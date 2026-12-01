@@ -1,0 +1,80 @@
+--- a/engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs
++++ b/engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs
+@@ -20,7 +20,7 @@
+                     return true;
+                 }
+                 if(Bound(912,"WoundTreatmentParticipantOccupied")) {
+-                    if(own&&observation.Controls(WoundTreatmentStation.Healer)&&s.ConnectedWoundTreatment&&s.WoundTreatments.Any(r=>r.Outcome==WoundTreatmentOutcome.Active
++                    if(own&&s.ConnectedWoundTreatment&&s.WoundTreatments.Any(r=>r.Outcome==WoundTreatmentOutcome.Active
+                         &&(c.Actor==WoundTreatmentStation.Healer||c.Actor==WoundTreatmentStation.Patient)))code=ExpeditionConstraintCodeV1.ActorBusy;
+                     return true;
+                 }
+--- a/engine/com.decennium.foundation/Tests/EditMode/AdmittedCareCatalogCases.cs
++++ b/engine/com.decennium.foundation/Tests/EditMode/AdmittedCareCatalogCases.cs
+@@ -3,7 +3,6 @@
+ using System.Collections.Generic;
+ using System.IO;
+ using System.Linq;
+-using System.Reflection;
+ using Decennium.Foundation.Laboratory;
+ namespace Decennium.Foundation.Tests
+ {
+@@ -88,21 +87,6 @@
+                 live.Restore(CatalogInput(directory,"2026-11-23-int05-admitted-command-surface/care-facts/wound-treatment-active.ddsave",
+                     "28fb5bf46c392c7d020032eecbebdcdc12ab261c90bc992138d1a93e2f9e563c","genuine-wound-active"));
+                 var before=ShortRestCapture(live);var first=before.WoundTreatments.Single(r=>r.Outcome==WoundTreatmentOutcome.Active);
+-                // Isolated disclosure grants over the genuine active treatment; no new public authority or submitted fixture.
+-                var flags=BindingFlags.NonPublic|BindingFlags.Static;var type=typeof(ConnectedExpeditionSession);
+-                var owner=(Authority)type.GetField("PlayerGrant",flags).GetValue(null);
+-                var narrow=new Authority(owner.Principal,new[]{ConnectedExpeditionSession.Companion});
+-                var busy=new Command("care-busy-observation",ConnectedExpeditionSession.Companion,before.Revision,
+-                    CommandKind.UseAlchemyDose,before.AlchemyDoses.First().Id,inventory:new InventoryRequest(new RuleQuantity(1),hero));
+-                var origin=new NativeCommandConstraintV1("WoundTreatmentParticipantOccupied",
+-                    "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",912);
+-                var projection=type.GetMethod("TryProjectCareCatalogConstraintV1",flags);
+-                foreach(var authority in new[]{owner,narrow}) {
+-                    var arguments=new object[]{before,authority,busy,origin,default(ExpeditionConstraintCodeV1)};
+-                    Require((bool)projection.Invoke(null,arguments)&&(ExpeditionConstraintCodeV1)arguments[4]
+-                        ==(authority==owner?ExpeditionConstraintCodeV1.ActorBusy:ExpeditionConstraintCodeV1.RequestUnavailable),
+-                        "Companion control disclosed the healer's private treatment work.");
+-                }
+                 CareExecute(live,ConnectedExpeditionSession.StartWithWoundTreatment,directory,hero,"care.wound-interrupt");
+                 var interrupted=ShortRestCapture(live);
+                 Require(interrupted.WoundTreatments.Single(r=>r.Id==first.Id).Outcome==WoundTreatmentOutcome.Interrupted
+@@ -142,36 +126,6 @@
+                     "Generated Long Rest interruption lost its actual interval.");
+                 live.Save(Path.Combine(directory,"care-strain-continued-long-rest-interrupted.ddsave"));
+             });
+-            cases.Add("int05_care_catalog_preservation_generated_start_settlement_restore",()=>{
+-                const string actor=ConnectedExpeditionSession.Companion;
+-                var live=ConnectedExpeditionSession.Start();
+-                foreach(var c in QualityWalkthrough().TakeWhile(c=>c.Id!="i-91")) {
+-                    var r=c.Kind==CommandKind.AdvanceClock||c.Kind==CommandKind.EndFixedEncounter?live.SubmitSessionCommand(c)
+-                        :live.Submit(c.Actor==ConnectedExpeditionSession.FirstOpponent?ExpeditionSeat.FirstOpponent:ExpeditionSeat.Player,c);
+-                    Require(r.Response==ExpeditionResponse.Committed,"Genuine preservation prefix failed: "+c.Id);
+-                }
+-                var before=ShortRestCapture(live);var d=PhysicalDescription(live,actor,"blood.preserve");
+-                var amount=d.Parameters.Single(p=>p.ParameterPath=="Command.Inventory.Amount");
+-                Require(amount.UnitId=="drop-black_blood_sample"&&amount.Dimension==null
+-                    &&amount.Alternatives.Single().Quantity==new RuleQuantity(1)
+-                    &&d.KnownCosts.Single(c=>c.Key=="preservation.supply").Amount.Quantity==new RuleQuantity(1,2)
+-                    &&d.KnownCosts.Single(c=>c.Key=="preservation.supply").Amount.UnitId=="mass-pound",
+-                    "Selected specimen unit was replaced by mass, item count or a command scalar.");
+-                CareExecute(live,ConnectedExpeditionSession.Start,directory,actor,"blood.preserve");
+-                var started=ShortRestCapture(live);var treatment=started.HarvestPreservationTreatmentAttempts.Single();
+-                Require(started.RandomState==before.RandomState&&treatment.Work.Remaining==new RuleTime(1800),
+-                    "Treatment start invented a check or immediate elapsed labor.");
+-                string path=Path.Combine(directory,"care-preservation-working.ddsave");live.Save(path);
+-                var replay=ConnectedExpeditionSession.Start();replay.Restore(path);
+-                foreach(var current in new[]{live,replay})ClericCommit(current,ConnectedExpeditionSession.Hero,CommandKind.AdvanceClock,x:1800,y:1);
+-                var after=ShortRestCapture(live);var ended=after.HarvestPreservationTreatmentAttempts.Single();
+-                Require(Bytes(CastingSimulation(live)).SequenceEqual(Bytes(CastingSimulation(replay)))
+-                    &&ended.Status==HarvestPreservationTreatmentStatus.Success
+-                    &&after.Work.Reservations.Single(r=>r.Id==ended.SupplyReservationId).ConsumedAmount==new RuleQuantity(1,2)
+-                    &&after.Work.Reservations.Single(r=>r.Id==ended.TargetReservationId).ReleasedAmount==new RuleQuantity(1),
+-                    "Actual preservation check lost exact consumption, specimen release or deterministic settlement.");
+-                live.Save(Path.Combine(directory,"care-preservation-sealed.ddsave"));
+-            });
+             cases.Add("int05_care_catalog_profile_domains_costs_and_authority",()=>{
+                 const string hero=ConnectedExpeditionSession.Hero,companion=ConnectedExpeditionSession.Companion;
+                 var cleric=NewClericLongRestExpedition();var sim=CastingSimulation(cleric);var before=Bytes(sim);

@@ -1,0 +1,183 @@
+[
+  {
+    "producer": "NewCastingExpedition",
+    "revision": 0,
+    "variant": "rest.short-cleric-candidate",
+    "command": {
+      "Id": "hc1.r0.k59.v1.e0.n0",
+      "Actor": "TEST_ONLY.actor",
+      "Target": "TEST_ONLY.short-rest-berth",
+      "ExpectedRevision": 0,
+      "Kind": 189,
+      "X": 0,
+      "Y": 0,
+      "Inventory": null,
+      "Combat": null,
+      "Advancement": null,
+      "Ranged": null,
+      "OverwatchRider": 0,
+      "SuppressionFire": null,
+      "DefensiveFormation": null,
+      "ExpeditionAssignment": null,
+      "HarvestSelection": null,
+      "MiningSelection": null,
+      "ProspectingExposure": null,
+      "RouteMappingWork": null,
+      "IntimidatingPresence": null,
+      "HealingRite": null,
+      "SpellCast": null,
+      "Guidance": null,
+      "SanctuaryResponse": null,
+      "DivineInvocation": null
+    },
+    "native": {
+      "Status": 1,
+      "Supported": true,
+      "Admissible": false,
+      "ObservedRevision": 0,
+      "MatchingReceiptRevision": null,
+      "InitialEligibility": false,
+      "CommitFeasibility": null,
+      "Constraint": {
+        "NativeCode": "ClassRecoveryUnsupported",
+        "SourcePath": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+        "SourceLine": 896
+      },
+      "NativeEnforcementStage": 1,
+      "ProhibitedCallAttempts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "producer": "NewClericLongRestExpedition",
+    "revision": 0,
+    "variant": "rest.long",
+    "command": {
+      "Id": "hc1.r0.k5k.v0.e0.n0",
+      "Actor": "TEST_ONLY.companion",
+      "Target": "TEST_ONLY.cleric-long-rest-berth",
+      "ExpectedRevision": 0,
+      "Kind": 200,
+      "X": 0,
+      "Y": 0,
+      "Inventory": null,
+      "Combat": null,
+      "Advancement": null,
+      "Ranged": null,
+      "OverwatchRider": 0,
+      "SuppressionFire": null,
+      "DefensiveFormation": null,
+      "ExpeditionAssignment": null,
+      "HarvestSelection": null,
+      "MiningSelection": null,
+      "ProspectingExposure": null,
+      "RouteMappingWork": null,
+      "IntimidatingPresence": null,
+      "HealingRite": null,
+      "SpellCast": null,
+      "Guidance": null,
+      "SanctuaryResponse": null,
+      "DivineInvocation": null
+    },
+    "native": {
+      "Status": 1,
+      "Supported": true,
+      "Admissible": false,
+      "ObservedRevision": 0,
+      "MatchingReceiptRevision": null,
+      "InitialEligibility": false,
+      "CommitFeasibility": null,
+      "Constraint": {
+        "NativeCode": "LongRestRequiresEarnedCleric2",
+        "SourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",
+        "SourceLine": 49
+      },
+      "NativeEnforcementStage": 1,
+      "ProhibitedCallAttempts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "producer": "consumed-flask",
+    "revision": 222,
+    "variant": "dose.bench",
+    "command": {
+      "Id": "hc1.r66.k1k.v0.e0.n0",
+      "Actor": "TEST_ONLY.actor",
+      "Target": "manufacture.order.104.dose0",
+      "ExpectedRevision": 222,
+      "Kind": 56,
+      "X": 0,
+      "Y": 0,
+      "Inventory": {
+        "Amount": {
+          "Numerator": 1,
+          "Denominator": 1
+        },
+        "Destination": "TEST_ONLY.actor",
+        "Handling": 0
+      },
+      "Combat": null,
+      "Advancement": null,
+      "Ranged": null,
+      "OverwatchRider": 0,
+      "SuppressionFire": null,
+      "DefensiveFormation": null,
+      "ExpeditionAssignment": null,
+      "HarvestSelection": null,
+      "MiningSelection": null,
+      "ProspectingExposure": null,
+      "RouteMappingWork": null,
+      "IntimidatingPresence": null,
+      "HealingRite": null,
+      "SpellCast": null,
+      "Guidance": null,
+      "SanctuaryResponse": null,
+      "DivineInvocation": null
+    },
+    "native": {
+      "Status": 1,
+      "Supported": true,
+      "Admissible": false,
+      "ObservedRevision": 222,
+      "MatchingReceiptRevision": null,
+      "InitialEligibility": false,
+      "CommitFeasibility": null,
+      "Constraint": {
+        "NativeCode": "AlchemyOwnTacticalTurnRequired",
+        "SourcePath": "engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs",
+        "SourceLine": 501
+      },
+      "NativeEnforcementStage": 1,
+      "ProhibitedCallAttempts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+]

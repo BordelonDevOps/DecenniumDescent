@@ -1,0 +1,40 @@
+heading You said:, Value: 4
+										313 text You said:
+									314 text Continuing INT-05 coordination in this same Part 3 window, as the owner explicitly requested. Current pushed baseline remains 52dbbcbf6313b09535f5ab65e1fcc58c4e8c3646 (62/145 descriptions); the next work within INT-05 is the fixed 16 care/dose/preservation/rest variants, with final module qualification still open. One preimplementation review initially called the dose contract 2d4+2 inconsistent with SharedManufacturing.UseAlchemy first.Value+second.Value+4. I checked the actual DiceStream.Draw implementation: Value is value % outcomes, hence 0..3 for d4, and dose history stores each Value+1. Therefore the handler computes (d4-1)+(d4-1)+4 = 2d4+2. There is no source contradiction or gameplay change needed. References at the pinned baseline: engine/com.decennium.foundation/Runtime/Core/DiceStream.cs; Laboratory/Model/SharedManufacturing.cs lines568-580; Tests/EditMode/ManufacturingCases.cs around106. Please acknowledge this correction and flag any concrete disagreement; this is coordination, not a new acceptance gate. All communication remains here; no successor module or Unity integration.
+									315 button (collapsed) Show more, Secondary Actions: Expand
+										316 text Show more
+										317 image
+									318 button Copy message
+									320 button (collapsed) Worked for 19s, Secondary Actions: Expand
+										321 text Worked for 19s
+										322 image
+									323 heading ChatGPT said:, Value: 4
+										324 text ChatGPT said:
+									325 container
+										326 text Confirmed by source inspection at  52dbbcbf : your correction is right.
+									327 text DiceStream.Draw(..., 4).Value  is  0..3 , while dose history records each value plus one. Therefore: first.Value + second.Value + 4 = recordedD4₁ + recordedD4₂ + 2 The base amount is 
+									328 text 2d4+2
+									329 text , subsequently passed through native  HealingPotential  and healing application. No formula or gameplay change is needed. The existing manufacturing test also names the 2d4+2 dose path; I read it but did not execute it. Coverage remains 
+									330 text 62/145
+									331 text  while the next 16 variants are in development. Coordination stays here; final INT-05 qualification and acceptance remain open.
+									332 button Copy
+										333 image
+									334 checkbox Description: Read aloud, Value: 0
+									335 button Share
+									336 pop up button (collapsed) Description: More actions, ID: radix-_r_439_, Secondary Actions: Expand
+							293 container
+								294 heading Latest response, Value: 4
+									295 text Latest response
+								296 container
+									297 container
+										298 text entry area (settable) Description: Work with ChatGPT, Value: 
+
+										299 button (collapsed) Description: Add files and more, Secondary Actions: Expand
+										300 pop up button (collapsed) Description: Select ChatGPT model, ID: radix-_r_15_, Secondary Actions: Expand
+											301 container
+												302 text GPT-6 Astra High
+										303 button Dictate
+										338 button Start Voice
+		339 text Response complete
+
+The focused UI element is 323 heading ChatGPT said:, Value: 4

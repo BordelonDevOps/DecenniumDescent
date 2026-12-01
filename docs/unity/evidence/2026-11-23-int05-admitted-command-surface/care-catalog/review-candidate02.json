@@ -1,0 +1,53 @@
+{
+  "reviewer": "/root/audit_magic",
+  "mode": "bounded independent static source review; no edits or test execution",
+  "candidate": "candidate02",
+  "reviewedSources": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs",
+      "sha256": "95dfb1c1f7b6ac6c07bb7c23eb75f5f5073c7cee2e933b9651c28d07c6e627a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "42b1bb1dfdf836e4500c16dfbaeb085653a6687fd5df15ecdced97898a8a2b21"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs",
+      "sha256": "4164b9c5c1b89ac13af4099c42ccac11e4dbf40b9966dca78a818c8c7d52fd6e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionCommandCatalogV1.cs",
+      "sha256": "f01687188495756d1e85a0f39953038dfca7ddf9c09faf1075fb0f3e976b6963"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "2956bd9f79a7c9515f497ff704a636ce1f3bce0ab3e400998a93cc1d0215dedc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedCareCatalogCases.cs",
+      "sha256": "ec83f1c6a93c559ff321b64209e03bfaf6191cc973362729576fc79100f59978"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "d77da925de535a8f14f3db361573184cfb314b1ce4c1cf7f72814b357c572893"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPublicAssessmentCases.cs",
+      "sha256": "6de1edd68c6263244cdb2d070f17283a86b9dca2ea1278ee92e7369e5320762c"
+    }
+  ],
+  "findings": [
+    {
+      "id": "dose-cost-dimension",
+      "status": "RESOLVED_BEFORE_CANDIDATE01",
+      "finding": "CommandScalar is approved for the request field only; consumed-dose cost uses null Amount and exact Target/Inventory.Amount parameter references."
+    },
+    {
+      "id": "wound-work-disclosure",
+      "status": "OPEN_ON_CANDIDATE02",
+      "finding": "Origin912 ActorBusy must additionally require current control of WoundTreatmentStation.Healer to match ProjectWork."
+    }
+  ],
+  "formulaCorrection": "DiceStream returns zero-based values: first.Value + second.Value + 4 equals 2d4+2. Earlier review concern was incorrect; actual GPT source inspection confirmed correction in existing Part3 window.",
+  "moduleAcceptance": "OPEN"
+}
