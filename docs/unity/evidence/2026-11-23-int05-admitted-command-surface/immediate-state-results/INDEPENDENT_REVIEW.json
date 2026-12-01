@@ -1,0 +1,448 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "int05-immediate-state-results-candidate05-independent-static-review",
+  "reviewer": "audit_magic",
+  "reviewedAtUtc": "2026-12-01T16:35:42.374571+00:00",
+  "status": "NO_REMAINING_BLOCKER_FOUND_IN_REVIEWED_INCREMENT",
+  "testsRun": false,
+  "scope": {
+    "module": "INT-05",
+    "candidate": "candidate05",
+    "baseHead": "cfd4a2739babc3bc457637d7d5e20a7aa227db47",
+    "nativeBaseline": "67f3d201b202ab2f815ab69940682f04e78c511c",
+    "runtimeCSharpFiles": 4,
+    "testCSharpFiles": 3,
+    "metaFiles": 2,
+    "immediateKeys": 30,
+    "work": "Bounded static review of 30 actual transaction state keys and existing permission gates; corrected/new tests and exact short-rest census; four exact diagnostic origins across casting-club, meal handling, reinforcement and long rest. Immediate-state runtime remains byte-identical to reviewed candidate01/03. Candidate05 adds three source-bound diagnostic cases and assertions, with no native eligibility/resolver/save changes. Not an exhaustive audit of every dependency file.",
+    "excluded": "No source edits, tests, builds or gameplay execution. No native gameplay/save changes or final result/INT-05 acceptance. Only ignored review artifacts written."
+  },
+  "runtimeFindings": [],
+  "reviewedConclusions": [
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs:114",
+      "finding": "The exact new projector runs only after the existing family permission-first field projection, skips Withheld/ProjectionUnavailable, remains in the owning strict read, and is called only for fresh actual carrier or explicit historical explanation. Per-field exceptions become ProjectionUnavailable without altering the captured native result. Duplicate path bypasses fresh interval adaptation."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs:25",
+      "finding": "Life actor versus affected subject matches the existing boundary projector: direct command target, retained knockout subject, or retained response subject. Both acting-actor and selected-subject observation control are required. AffectedTarget context is emitted only after authorization. Temporary HP matches the existing LongRest/ConsumeDecay public view gate; absence there remains NotApplicable."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs:50",
+      "finding": "Hp, Dead and TemporaryHp use actual Before/After ActorLifeRecord values; signed net deltas span the whole transaction, not an alleged initiating attack damage amount. Nonnegative native Int64 Hp/TemporaryHp bounds make their signed subtraction representable. Present facts bind the actual initiating receipt and preserve native widths."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs:65",
+      "finding": "Seven magic operation Action pairs use actual actor WorldIntervalRecord.ActionSpent, with before/after selected by the key. No Action cost, future effect or time is inferred. Advancement Resonance Current/Maximum use actual selected native Int32 pool records; absence has no manufactured zero."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs:37",
+      "finding": "Ordinary Hide/Search fields inherit exact actor, branch and original/end receipt checks from the existing projector. New code reads only safe existing view constructors; Search exposes the public Found/NoFinding status, not raw private totals or DC. Missing ordinary record is already integrity-checked upstream, while a genuine tactical branch gets no invented ordinary attempt."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs:73",
+      "finding": "Presence recharge reads the exact selected native source record; seal status reads the actual post-state after independent existing source-seat/visible-seal gating. No new mutation, reservation, condition fold, RNG or resolver path is introduced."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs:44",
+      "finding": "Historical implemented intervals return NotRetained after existing permission/applicability handling. They do not reconstruct old life, Action, pool or status values from current mutable counters. Current observations and actual retained causal facts remain owned by their existing projectors."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs:83",
+      "finding": "New Bishop case uses the existing hash-pinned magic-funded archive member, actual source-selected generated Rite/Invocation/Consecrate requests and ordinary clock continuation. Each required Action before/after scalar is checked against actual native WorldInterval state, historical NotRetained, strict restore and the corrected live-simulation byte comparisons. The file inspection does not assert that current candidate execution has passed."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs:24",
+      "finding": "The changed census follows host kind selection, not native feature eligibility: ExposedCommand589/597 includes ShortRestBerth.IsCommand, whose exact three kinds are defined at ShortRestRecord83; CareCatalog Add107 emits each selected declaration while its Supported disposition remains independently false where appropriate."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs:29",
+      "finding": "PUBLIC_DENIAL_VOCABULARY_PROPOSAL nativeMappings202/sourceOrigins0 and the effective diagnostic index bind this exact original164 guard. Public geometry is not established by owned identity/placement: ExpeditionOwnedItem180-195 and club projection670-671 omit CellX/CellY. Fixed RequestUnavailable discloses no range value or private endpoint. Mapping reuses the existing protected diagnostic DTO suppression and does not add an assessment or token-wide fallback."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs:95",
+      "finding": "Exact HandlePortableEquipment/SharedHavenMeal251 maps to fixed RequestUnavailable under vocabulary503. Current owned lot/item/service identity supplies no counter coordinates; the native AtSalePosition uses its exact internal position and stationary context. The binding exports no counter position, lineage, stock, parent contents or invented public range cause."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs:99",
+      "finding": "Exact BeginReinforcementApproach/SharedReinforcement126 uses physical/tactical row36. WorkStateRequired requires own actor, actual Began and existing ReinforcementFactsAllowedV1: exact Player principal, controlled definition companion/controller, retained mandates/alliance/tie-choice bindings, correct target and matching own Began command ID/revision receipt. It does not infer entitlement from a supplied target or actor alone and does not rerun approach eligibility."
+    },
+    {
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs:45",
+      "finding": "Exact BeginLongRest/SharedClericLongRest56 follows vocabulary186. Current own selected Companion and exact site are required; visible own body coordinates versus publicly exposed ExpeditionClericLongRestView.SiteX/SiteY or actual own WorldTraversal independently establish ContextRequired. If hidden WorldWalkable is the sole failed conjunct, code remains protected RequestUnavailable. The projection does not execute WorldWalkable, settlement or the native access guard."
+    }
+  ],
+  "testSourceReview": {
+    "cases": [
+      "int05_immediate_state_presence_seal_and_target_privacy",
+      "int05_immediate_state_ordinary_observation_cancel",
+      "int05_immediate_state_earned_magic_and_resonance",
+      "int05_immediate_state_bishop_action_intervals"
+    ],
+    "coverage": "Hash-pinned genuine Presence/seal/creature/ordinary-observation inputs; source-selected earned progression and generated magic utility route; additional pinned Bishop funded route for Rite, Invocation and Consecrate Action pairs. Helper checks actual native immediate values/receipt causes, historical NotRetained, returned-object immutability, strict restore, and active-simulation legacy/retry byte parity. Existing catalog helper now counts exact selected host declarations. Candidate04 adds an assertion on the actual distant cleric-club example in the retained seal save: protected RequestUnavailable with null stage, initial eligibility and commit feasibility, while the same catalog still supplies the seal command. Candidate05 asserts the generated meal pickup has protected null-stage/null-eligibility details, the independently owned retained reinforcement has WorkStateRequired, and the public berth/own-position mismatch has ContextRequired before the same actual seal operation.",
+    "limits": [
+      "No dedicated positive owned affected-target life or positive temporary-HP change witness added in these four new cases.",
+      "Current legacy wrappers share implementation; meaningful predecessor execution remains separate evidence, not supplied by those comparisons alone.",
+      "This static review does not claim all 30 keys, profiles, branches or five complete paths have executed on candidate03.",
+      "New genuine assertions do not constitute exhaustive paired tests of null observation, foreign reinforcement receipts, wrong-operation scope or the hidden-walkability-only long-rest branch; those gates were inspected statically."
+    ],
+    "executionClaim": "No reviewer builds/tests executed. Existing raw predecessor census failure and retained candidate04 exact-origin diagnostic were read; no candidate05 execution or pass is inferred from the source or parent worker messages."
+  },
+  "knownLimitations": [
+    "All unimplemented immediate cost/event/result fields remain explicit acceptance gaps.",
+    "All-profile/all-branch/five-path qualification, native diagnostic-origin completion and final INT-05 acceptance remain outside this increment."
+  ],
+  "frozenSourceVerification": {
+    "inventory": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate05-sources.json",
+    "count": 624,
+    "allCurrentFilesMatch": true,
+    "mismatches": [],
+    "changedFromCandidate04": [
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs",
+      "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs",
+      "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs"
+    ],
+    "immediateStateRuntimeUnchangedFromCandidate01": true,
+    "meaning": "Raw SHA256 equality and finite source diff inspection only; not compilation or execution."
+  },
+  "sourcePins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs",
+      "sha256": "59816666e4a9740a4106d71b78a5e4b44fd1a2e8ace504cad81fde2e9704e4bb"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedImmediateStateFactsV1.cs.meta",
+      "sha256": "4ad020c8b7fec7dff32d24f882c12674a2a3747caf14746bdc63d12fb835db60"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedSeatResultsV1.cs",
+      "sha256": "3ff43d05ea0f9f8cb88b87c5eeb4aa7fd47d972db6e8d7dc5ea99af81d42e9d9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs",
+      "sha256": "11df71fbaa303badd6ab9c07fb8fb061cb3ed34d67792745e20280baa6130046"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs.meta",
+      "sha256": "e641afd8e00ddbcb8f27a02b6f49348ae6ff3b7a70db9e5d5082f99ee80e0fb7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedSeatResultCases.cs",
+      "sha256": "397d681bed5d06b648bcb3625fb5cdf8bdc3de8eba3d9a24f8501ad16745cd15"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs",
+      "sha256": "5a2c85711207bee8cf150a58d6c85aaf3d18afec61b8d824945611971360006f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs",
+      "sha256": "fdaab392c05444e6156e53aeafaea1ac5db3de395859f0c645cb916c5874271d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCareCatalogV1.cs",
+      "sha256": "d914b1547a7c211c256f4d8642154c02aa095302a837a4d3d089ea0298984b27"
+    }
+  ],
+  "dependencyPins": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedBoundaryFactsV1.cs",
+      "sha256": "eaa51aa1154e248411d24df0dfcc0be32a1b5ebc6f2ffe462d5e406a88d52755"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedKnockoutFactsV1.cs",
+      "sha256": "f50656b19b6a0622231e73d67a1bfb4ef16fcb222962fd252a6cf6492c905989"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedResponseFactsV1.cs",
+      "sha256": "dbb99998370067f962fdd44f390fa35fef89ba6e0388bdcb77c42d44adb936f6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPresenceFactsV1.cs",
+      "sha256": "939d1d103a1f006ed488df324c3fa001d0b841648488c00b72ac107237fed3ad"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedObservationFactsV1.cs",
+      "sha256": "29952177801271c8ca7a3fd274cd88a9bab56741bcd99cef53764676f0b94c58"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementFactsV1.cs",
+      "sha256": "14aa78890b0a1d931aa8659eb1016c65ccf3103fecee873490b609685369af42"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedCastFactsV1.cs",
+      "sha256": "a451e819286c363426d17f493fb76b1426b5358e6acc484db7ccbacf5d4aa445"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedMagicUtilityFactsV1.cs",
+      "sha256": "4340da59c947fb9d63e2e8f80ff0e953bfce8ddcbf5dcbab0024711b00c506a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedRiteFactsV1.cs",
+      "sha256": "e285441a212ade18b77f51707ff180cb434887bd0473efe6ed7b72f2033b1ad1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedFinalMagicFactsV1.cs",
+      "sha256": "48576f89cd3f07a5de2ac79c86d7c83bd59b9f104d650ddbadf8b5e24b529f5f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTacticalFactsV1.cs",
+      "sha256": "05aa0c7b5626b936b3da831278d0867acb736432bfb3673966b7fec431f78bb0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs",
+      "sha256": "f43706bab34d241110a49d141bacdb93465e7262e78227b2f20f2184d045ae96"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionFactsV1.cs",
+      "sha256": "2eba8de9a8822b019daf3fcc1b9cfb981365d276603917173b11057cfce25129"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ActorLifeRecords.cs",
+      "sha256": "de82d3fbc64d985c1128f6360c0bf45bcec9da4fec2396009f72032e398499d1"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExplorationHideRecords.cs",
+      "sha256": "9c3d2a555e1fe2c6f7427d7dc071067030de34079595ebccab03014f25317c5e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ExplorationSearchValidation.cs",
+      "sha256": "1e01429edcf53228c84abd8970456fb5d473ee87c4244e2d7719c494468326a3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ShortRestRecord.cs",
+      "sha256": "10add867a36a11ab1bee5079b5012376ef741144260dc0ecd70023650c188700"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",
+      "sha256": "f7b14545b357116af92a9a4db64fba76f648ba939bc9823d7a8a8c3c1fba5218"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs",
+      "sha256": "fa0fba1369b8f7dcacfde9ce35a6b239cfa2767b14da10828974eef700de8c3e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedAssessmentV1.cs",
+      "sha256": "a5131921d2aa148cca2a3472df6ea5cdd8c2820df2a94f67a811fc265dd85717"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ExpeditionAssessmentV1.cs",
+      "sha256": "fc26796df4848383360e8cf7d75ea62d624ef83c2bacd9efa21ed171e97dee08"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs",
+      "sha256": "e16572c4d44f17a0277d8566f50c39687e7b8d7bb66141a8d6cc0a6c52357615"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs",
+      "sha256": "12b57442b82dae2a81a8a0dc498c54c088ec12e6ab8d837f9e607e3d6e5d2495"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs",
+      "sha256": "2fa9d0ddef51b684c4d4d761383db5933cedcc40fe91eae69506da93d323ac35"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs",
+      "sha256": "1fece952dbd79dc65e11c358b9254a2318950edadb9816b0efc69547f4ee25ec"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConnectedTravelFactsV1.cs",
+      "sha256": "9af245e34fdd9f42e6dbeabc5fc0d0376dd89976d869506e552ec7d128089130"
+    }
+  ],
+  "contractPins": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/HC_ACCEPTANCE.md",
+      "sha256": "6532df17b705439f3bf8386e2b85bd83089af471130fe2126a84b712bb638a7c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/CONTRACT_DECISION_ORDER.json",
+      "sha256": "684fd5d0e26e35cd2fe18390676070f61e315101008446ae19b29fcc2e4a4854"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DETAILED_RESULT_CONTRACT.md",
+      "sha256": "b15572ebe080084d218dff9eb57b708e34da9071b74bba15568fc90134d15166"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/V1_DTO_PROPOSAL.md",
+      "sha256": "f84d17af88512341ea2f2e7b10a77d08b0b7856a8834aae92a445d02b7f075a8"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/FIELD_POLICY_DECISIONS_05.md",
+      "sha256": "e8d022a87e6d70544625076236773d0ca72506ae12967ccead64c8d8c211a17d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "c486bb6964dd3059eb7a22aad7ec96cc50beeea3394392e3da6a12447985e8f6"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/TACTICAL_OPERATOR_VALUE_NORMALIZATION.json",
+      "sha256": "72524d120bbd1b341b2202318b2e1cf121b9fa1838bd4201af30541d1768bf83"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_ADVANCEMENT_FACT_REGISTRY_PROPOSAL.json",
+      "sha256": "60dc042088db1ee54418d385377926ecb3b1d71cf35d0af400097617bc192d4c"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/MAGIC_VALUE_NORMALIZATION.json",
+      "sha256": "67c5041e2b38386ae8a2bc8877da220f877dbaf65a4c611af1c9ffa38753e965"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_VOCABULARY_PROPOSAL.json",
+      "sha256": "c2a05bd07e9b89f136c85916f669e8415ebda30248ca8bbe05d8f1d4d6601e5d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/DIAGNOSTIC_ORIGIN_INDEX.json",
+      "sha256": "defc2766a319025077081229af9763d91b90d64237390eaf6e3f5095a0bc3cab"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PUBLIC_DENIAL_PHYSICAL_TACTICAL_ORIGINS.json",
+      "sha256": "47b524c098f7ce38b25f6b8d3db0d96b84369181491cf25fdc2ff6842232400b"
+    }
+  ],
+  "inputPins": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate03-sources.json",
+      "sha256": "a92ddede64d208f9e299e8bb812feb97c9ac06818812f62377fcf9ca79831e84"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate03-sources.zip",
+      "sha256": "c5ad0e888e8dd3e5ec20fa04a37b2968cf10b0663e0caca40c59124e078d97cc"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate03-tracked.patch",
+      "sha256": "a9c36e57b69f22df5a72f75b3df656320dfceb83c5b0fbe52cb117dff901564b"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/INDEPENDENT_REVIEW_CANDIDATE01.json",
+      "sha256": "7c6451741b68b580e3e543ae9f31fde67383e0e5835afb62587d04ad61ded0ff"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/predecessor-seal-catalog.json",
+      "sha256": "9b67605ae88ebf79ee3fb572bc1c787f6a97157b23c05bf7f4a0b10fab12ea65"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/predecessor-catalog-check/results.json",
+      "sha256": "144112466fcbff24d2834074043bc0a1fb4cc1a6386feaf9780de7a66f694ffe"
+    },
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/magic-catalog/CONNECTED_SAVES.zip",
+      "sha256": "7bc782e1c6fbed9843a9e9a301391852fbeb6d1ff3461078be5bdaaaf6bf65b2"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/INDEPENDENT_REVIEW_CANDIDATE03.json",
+      "sha256": "829daec14ed8288369ee2403db3590dfb184da98bee519c3ce64fd3745bf6814"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate04-sources.json",
+      "sha256": "da7d0af8b5a7e50efe55faaf645d75d4c1efe394366b8aed4544982cd974b617"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate04-sources.zip",
+      "sha256": "64533fd859fab4f260acbc43e71720935d6d8828a8af684626c88d211dc195ab"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate04-tracked.patch",
+      "sha256": "41149d1619646f5a7c6de1a2d7416a515ea2cad62ab38e4b0dfc141e8c021b8f"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/INDEPENDENT_REVIEW_CANDIDATE04.json",
+      "sha256": "664e97d26661cb44c1592e12aaea52c56be19a8d4d7c5255324facdd8ce5c5a6"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate05-sources.json",
+      "sha256": "62406c1d7c673f584a365259c0b0f1a741894626dba1dca9bedc4873171b0567"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate05-sources.zip",
+      "sha256": "477880ed0e6b8113aa3f6d3fb85cfff5c7ae850b6c050d46e5c6cfd271771bb1"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate05-tracked.patch",
+      "sha256": "466bbc32fde8a47616b4faa162182981459fc8532da2fcd6dacafc5030d097d3"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate04-catalog-origins.json",
+      "sha256": "9daf5ef8dd1184de66b5fed31bf90ea995ce2ceb35b3fde92a65aadd86a7ad13"
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/Inspect-CatalogOrigins.ps1",
+      "sha256": "a4ee76f7a72f6fd94b0a4b82b93ba85d2f4905c552c2c3d02b04bf4143d76c35"
+    }
+  ],
+  "correctedFindings": [
+    {
+      "id": "IMMEDIATE-TEST-RESTORE-RETIRED-SIMULATION",
+      "severity": "P2",
+      "status": "RESOLVED_IN_CANDIDATE03",
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs:40",
+      "relatedLocation": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs:44",
+      "evidence": "engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs:196-210",
+      "finding": "Restore adopts a new Simulation, but the helper keeps its original sim reference. Both post-restore Bytes(sim) comparisons inspect the retired already-committed instance, making the intended restored legacy-parity and retry-state assertions ineffective.",
+      "requiredCorrection": "Reacquire CastingSimulation(session) after each Restore or call Bytes(CastingSimulation(session)) at both comparisons. Preserve the failed/earlier candidate evidence and validate the corrected frozen candidate.",
+      "resolution": "Both comparisons now use Bytes(CastingSimulation(session)), reading the adopted current simulation after Restore."
+    },
+    {
+      "id": "PREEXISTING-SHORTREST-CATALOG-CENSUS",
+      "status": "RESOLVED_IN_CANDIDATE03",
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedPlayerCatalogCases.cs:24",
+      "finding": "The prior test census counted InterruptShortRest only for ConnectedShortRest and mutation variants only for ConnectedFleshWarden. The native host selects all three ShortRestBerth command kinds when ConnectedClericRp or ConnectedShortRest. The catalog deliberately retains unsupported declarations for a selected kind.",
+      "resolution": "Count interrupt plus two mutation declarations for ConnectedShortRest OR ConnectedClericRp. No host predicate, support, eligibility or catalog source changed. Inspected predecessor report records the same existing special-catalog failure; diagnostic retained 119 distinct variants with ClericRp true and ShortRest/FleshWarden false."
+    },
+    {
+      "id": "CREATURE-PRIVACY-ASSERTION-SCOPE",
+      "status": "RESOLVED_IN_CANDIDATE03",
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs:68",
+      "finding": "The original broad life.* assertion also required independent life.event.* rows to be Withheld, although the existing boundary projector permits current-own event rows/authorized absence separately from private target life.",
+      "resolution": "Retain strict Withheld for life HP/dead/temporary-HP/conditions and exclude life.event.* only. This aligns the assertion with existing field predicates without expanding target-life access."
+    },
+    {
+      "id": "CHECKPOINT-BRANCH-FILENAME",
+      "status": "RESOLVED_IN_CANDIDATE03",
+      "location": "engine/com.decennium.foundation/Tests/EditMode/AdmittedImmediateStateResultCases.cs:15",
+      "finding": "Replaying different operation branches from the same revision could overwrite before/after test saves.",
+      "resolution": "Include Command.Kind with revision in checkpoint stems, preserving the distinct Rite and Invocation branches used here."
+    },
+    {
+      "id": "CASTING-CLUB-EXACT-ORIGIN-164",
+      "status": "RESOLVED_IN_CANDIDATE04",
+      "location": "engine/com.decennium.foundation/Laboratory/Model/ConnectedPhysicalCatalogDiagnosticsV1.cs:29",
+      "finding": "The genuine generated casting-club Pickup candidate reached accepted PortableItemOutOfReach origin164, which had no public diagnostic projection binding and therefore yielded ProjectionUnavailable.",
+      "resolution": "Add only the exact path/line/token, HandlePortableEquipment, selected casting, Cleric actor, CompanionClubId and Pickup binding. Return protected RequestUnavailable because the existing owned-item projection supplies no ground cell. Native predicates, candidates and source authority remain unchanged. New genuine catalog assertion preserves null public stage/eligibility/feasibility; no current execution pass inferred."
+    },
+    {
+      "id": "MEAL-REINFORCEMENT-LONGREST-EXACT-ORIGINS",
+      "status": "RESOLVED_IN_CANDIDATE05",
+      "finding": "The retained candidate04 catalog-origin diagnostic lists eight generated examples reaching three exact unmapped origins: HandlePortableEquipment/SharedHavenMeal251, BeginReinforcementApproach/SharedReinforcement126, and BeginLongRest/SharedClericLongRest56. Casting-club164 no longer appears in that diagnostic.",
+      "resolution": "Add only fixed-contract exact source/operation bindings. Meal uses protected fallback; reinforcement requires its existing independently owned retained approach predicate; long rest uses a public own-position/berth mismatch or own traversal while withholding hidden walkability. No native predicate or candidate is changed."
+    }
+  ],
+  "findings": [],
+  "saveInputMembers": [
+    {
+      "path": "docs/unity/evidence/2026-11-23-int05-admitted-command-surface/magic-catalog/CONNECTED_SAVES.zip",
+      "member": "focused/cases/int05_magic_catalog_generated_bishop_invocation_consecrate/magic-funded.ddsave",
+      "sha256": "23b40f7e24cb4ff4216e7f79cabb1b0d42782c701b46f28dafaa224fd5553da2",
+      "bytes": 135588,
+      "classification": "Existing retained genuine source producer input; byte hash verified, no save load or gameplay execution performed by reviewer."
+    }
+  ],
+  "observedRetainedEvidence": [
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/predecessor-catalog-check/results.json",
+      "classification": "Pre-existing frozen predecessor result read, not run by this reviewer",
+      "filter": "^int05_special_catalog_genuine_presence_subsets_and_ordinary_seal$",
+      "completed": 1,
+      "passed": 0,
+      "failed": 1,
+      "failure": "Combat catalog lost registered variants: Player/Available",
+      "purpose": "Retain proof this census failure predates the immediate-state runtime increment. No current candidate pass is inferred."
+    },
+    {
+      "path": "engine/artifacts/admitted-command-surface/immediate-state-results/candidate04-catalog-origins.json",
+      "classification": "Retained exact-origin diagnostic read, not executed by reviewer",
+      "rows": 8,
+      "uniqueExactOperationOrigins": 3,
+      "purpose": "Bind the finite reached missing origin cases; not a new broad census or current pass claim."
+    }
+  ]
+}

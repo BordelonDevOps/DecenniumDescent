@@ -42,6 +42,15 @@ namespace Decennium.Foundation.Laboratory
                     &&OwnSettlementFactAccessV1(s,observation,c.Actor)&&s.ClericInvocationPath==null)code=ExpeditionConstraintCodeV1.PrerequisiteRequired;
                 return true;
             }
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs"
+                &&c.Kind==CommandKind.BeginLongRest&&Bound(56,"LongRestRequiresStationaryBerthAccess")) {
+                // The owning long-rest view publishes berth coordinates. A visible position
+                // mismatch or own traversal suffices; hidden walkability is never explained.
+                if(own&&s.ConnectedClericLongRest&&c.Actor==Companion&&c.Target==ClericLongRestProfile.SiteId
+                    &&(s.Actors.Any(a=>a.Id==c.Actor&&(a.X!=ClericLongRestProfile.X||a.Y!=ClericLongRestProfile.Y))
+                        ||s.WorldTraversals.Any(t=>t.ActorId==c.Actor)))code=ExpeditionConstraintCodeV1.ContextRequired;
+                return true;
+            }
             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs"
                 &&c.Kind==CommandKind.StartHarvestPreservationTreatment&&Bound(380,"HarvestTreatmentDuringCombatUnsupported")) {
                 if(own&&s.InventoryCombat)code=ExpeditionConstraintCodeV1.ContextRequired;return true;

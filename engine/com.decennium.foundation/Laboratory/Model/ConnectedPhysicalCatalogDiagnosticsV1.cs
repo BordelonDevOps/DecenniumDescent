@@ -23,6 +23,12 @@ namespace Decennium.Foundation.Laboratory
                 // Vocabulary202: public ownership does not disclose the compound access
                 // guard's parent/root location. No private geometry is emitted.
                 if(Bound(228,"PortableItemOutOfReach")&&(portable||equipment))return true;
+                // Vocabulary202 also binds the distinct casting-club pickup origin.
+                // Owned item identity/placement does not expose its ground cell, so the
+                // PUBLIC_GEOMETRY gate cannot disclose this Manhattan-distance cause.
+                if(Bound(164,"PortableItemOutOfReach")&&c.Kind==CommandKind.HandlePortableEquipment
+                    &&s.ConnectedClericCasting&&c.Actor==ClericRpProfile.Actor&&c.Target==SpellCastingProfile.CompanionClubId
+                    &&c.Inventory?.Handling==HandlingKind.Pickup)return true;
                 // Vocabulary40: selection alone does not disclose the compound
                 // pack-contents/tactical-access relation. Keep its exact protected fallback.
                 if(Bound(217,"ConnectedVialPackHandlingUnsupported")&&portable)return true;
@@ -85,6 +91,18 @@ namespace Decennium.Foundation.Laboratory
                         code=ExpeditionConstraintCodeV1.InventoryAccessUnavailable;
                     return true;
                 }
+            }
+            // Vocabulary503: service/owned-lot identity does not publish the meal counter coordinates.
+            if(c.Kind==CommandKind.HandlePortableEquipment
+                &&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs"
+                &&Bound(251,"HavenMealServingRequiresCounter"))return true;
+            // Physical/tactical row36: disclose only the independently owned retained approach.
+            if(c.Kind==CommandKind.BeginReinforcementApproach
+                &&origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedReinforcement.cs"
+                &&Bound(126,"ReinforcementAlreadyAttempted")) {
+                if(own&&s.Reinforcement?.Began!=null&&ReinforcementFactsAllowedV1(s,c,observation,observation,null))
+                    code=ExpeditionConstraintCodeV1.WorkStateRequired;
+                return true;
             }
             // Exact missing-origin supplement agreed in Part3 on 2026-12-01.
             // This discloses only the fixed selected apparatus restriction, not batch state.

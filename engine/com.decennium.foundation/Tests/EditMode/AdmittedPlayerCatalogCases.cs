@@ -21,8 +21,8 @@ namespace Decennium.Foundation.Tests
                 +(seat==ExpeditionSeat.Player?(s.ConnectedClericCasting?3:0)+(s.FerryWraith!=null?3:0)
                     +(s.ConnectedClericRepertoire?10:0)+(s.ConnectedClericCasting?3:0)+(s.ConnectedClericSettlement?3:0)
                     +(s.ConnectedClericRp?1:0)+(s.BishopEntry!=null?1:0)+(s.Consecration!=null?1:0)+59+(ConnectedWorkControlProfile.SelectedFingerprint(s.ContentFingerprint)?17:0)+(s.ConnectedCompanionStabilization||s.ConnectedClericCasting?2:0)+(s.ConnectedWoundTreatment?2:0)
-                    +(s.ConnectedConsumeDecay?1:0)+(s.ConnectedShortRest||s.ConnectedClericRp?2:0)+(s.ConnectedShortRest?1:0)
-                    +(s.ConnectedFleshWarden?2:0)+(s.ConnectedClericLongRest?3:0)+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
+                    +(s.ConnectedConsumeDecay?1:0)+(s.ConnectedShortRest||s.ConnectedClericRp?2:0)+(s.ConnectedShortRest||s.ConnectedClericRp?1:0)
+                    +(s.ConnectedShortRest||s.ConnectedClericRp?2:0)+(s.ConnectedClericLongRest?3:0)+(s.ConnectedClericCasting?7:0)+(s.DeclaredGeometry!=null?3:0)+(s.ConnectedCompanionDose||s.ConnectedClericRp?1:0):0);
             Require(read.Operations.Count==count&&read.Operations.Select(x=>x.VariantKey).Distinct().Count()==count,
                 "Combat catalog lost registered variants: "+seat+"/"+read.Disposition);
             Require(read.Disposition==(seat!=ExpeditionSeat.Player?ExpeditionCatalogDispositionV1.Available:ExpectedPlayerCatalogDispositionV1(s)),

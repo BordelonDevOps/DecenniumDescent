@@ -111,6 +111,10 @@ namespace Decennium.Foundation.Laboratory
                     ||fact.Availability==ExpeditionFactAvailabilityV1.ProjectionUnavailable
                     ||fact.Availability==ExpeditionFactAvailabilityV1.NotRetained&&fact.Key.EndsWith(".historical",StringComparison.Ordinal)) {facts.Add(fact);continue;}
                 var definition=AssessmentKindFactDefinitionV1(command.Kind,fact.Key);
+                try {
+                    var immediate=ProjectImmediateStateFactV1(current,command,observation,grant,receipt,attempt,explain,definition);
+                    if(immediate!=null) {facts.Add(immediate);continue;}
+                } catch(Exception) {facts.Add(new ExpeditionFactV1(definition,ExpeditionFactAvailabilityV1.ProjectionUnavailable));continue;}
                 bool bound=BoundImmediateSeatFieldV1(fact.Key);
                 // Unimplemented per-family attempt projections remain explicit acceptance
                 // defects. Never relabel assessment-only absence as a completed result.
