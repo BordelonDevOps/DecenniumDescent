@@ -92,6 +92,19 @@ namespace Decennium.Foundation.Tests
                     && state.AmmunitionLots.Single().OriginalQuantity == 30
                     && state.AmmunitionLots.Single().AvailableQuantity == 30,
                     "Genesis fabricated loading or lost the amended thirty-bolt stock.");
+                Require(state.CampfireGenesis.Characters.Single(x => x.ActorId == CampfireSourceScenario.Party[1])
+                    .TrainingIds.Contains("tool.religious-implements"),
+                    "Cleric genesis omitted source-granted Religious implements training.");
+                var soldierBuild = state.CampfireGenesis.Characters.Single(x => x.ActorId == CampfireSourceScenario.Party[2]);
+                var sniperOrigin = state.CampfireGenesis.Allocations.Single(x => x.ActorId == soldierBuild.ActorId
+                    && x.ProfileId == "class.soldier.automatic-sniper-shot-soldier-base-sniper-shot");
+                var sniperSource = state.CampfireGenesis.Sources.Single(x => x.Id == sniperOrigin.SourceBindingId);
+                Require(sniperOrigin.SourceBindingId == "input-3" && soldierBuild.SourceBindingIds.Contains("input-3")
+                    && soldierBuild.SourceBindingIds.Contains("input-9")
+                    && sniperSource.Revision == "1cf42894bb48cf39acaf8a6553c6ca612b65387e"
+                    && sniperSource.Path == "docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md"
+                    && sniperSource.Sha256 == "347fd25579c40b792cb18e32314f13c1225158f2fa0d7f22c349bbeebf2b000d",
+                    "Automatic Sniper provenance does not bind the actual accepted amendment.");
                 var bytes = Bytes(simulation);
                 Require(bytes.SequenceEqual(Bytes(new Simulation(policy, codec.Decode(bytes), ExecutionProfile.Laboratory))),
                     "Exact source genesis did not survive strict restore.");
@@ -233,6 +246,35 @@ namespace Decennium.Foundation.Tests
                 var result = simulation.Execute(CampfireSourceScenario.PlayerAuthority(),club);
                 Require(result.Outcome == Outcome.Rejected && frozen.SequenceEqual(Bytes(simulation)),
                     "Unsupported real-character weapon attack silently became a Club attack.");
+            });
+
+            cases.Add("campfire_source_unavailable_exit_refuses_without_legacy_lookup_and_restores", () => {
+                var policy = CampfireSourceScenario.CreatePolicy(); var simulation = World(policy);
+                CampSourceBegin(simulation);
+                for (int i = 0; i < 10; i++) {
+                    CampSourceStance(simulation);
+                    var current = simulation.Capture(); var authority = CampSourceAuthority(current.Encounter.CurrentActor);
+                    var close = Tac(simulation, CommandKind.EndFixedEncounter);
+                    var frozen = Bytes(simulation);
+                    var query = simulation.QueryCommand(authority, close);
+                    Require(!query.Supported && !query.Admissible && query.Code == "UnsupportedOperation"
+                        && frozen.SequenceEqual(Bytes(simulation)),
+                        "Unavailable source-roster exit query reached the legacy conflict lookup.");
+                    var assessment = simulation.AssessCommandFactsV1(authority, close, current.Revision);
+                    Require(!assessment.Admissible && assessment.Constraint?.NativeCode == "SourceCampfireCapabilityUnavailable"
+                        && frozen.SequenceEqual(Bytes(simulation)),
+                        "Unavailable source-roster exit assessment did not refuse intentionally and purely.");
+                    RejectUnchanged(simulation, authority, close, "SourceCampfireCapabilityUnavailable");
+                    simulation = new Simulation(policy, codec.Decode(frozen), ExecutionProfile.Laboratory);
+                    Require(simulation.QueryCommand(authority, close).Code == "UnsupportedOperation"
+                        && simulation.AssessCommandFactsV1(authority, close, current.Revision).Constraint?.NativeCode
+                            == "SourceCampfireCapabilityUnavailable" && frozen.SequenceEqual(Bytes(simulation)),
+                        "Restoration changed the intentional unavailable-exit read boundary.");
+                    RejectUnchanged(simulation, authority, close, "SourceCampfireCapabilityUnavailable");
+                    CampSourceCommit(simulation, Tac(simulation, CommandKind.EndRegularTurn));
+                }
+                Require(simulation.Capture().InventoryCombat && simulation.Capture().Lives.All(x => !x.Dead),
+                    "Premature close or restored rejection ended the living ten-actor encounter.");
             });
 
             cases.Add("campfire_source_restore_rejects_altered_character_creature_and_resource_origins", () => {

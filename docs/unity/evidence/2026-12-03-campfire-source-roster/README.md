@@ -1,12 +1,12 @@
-# Campfire source roster composition — qualified candidate
+# Campfire source roster composition — corrected candidate
 
-Actual GPT runtime review is pending. The prior bounded Sniper acceptance at `1cf42894bb48cf39acaf8a6553c6ca612b65387e` remains intact. This candidate implements the first composition boundary approved in that review; it does not complete the fight or Unity integration.
+Actual GPT review `208b9b1b-fab6-562b-82a0-4d82c61fc8ec` required three corrections to original candidate `3fd1c0ffba1ee98252e05db264c7e4434e132918`; its [full audit](gpt-review-candidate01/FINAL_REVIEW.md) and original evidence remain retained. The [corrected candidate](correction-01/README.md) explicitly refuses unsupported encounter closure, adds Cleric Religious implements training, and binds the Soldier's automatic Sniper declaration to the accepted amendment. All six distinct Campfire checks, the five execution modes, ten compatibility checks, six old saved-byte checks and static validation pass on the corrected source. Actual corrected-candidate GPT acceptance is pending. Prior bounded Sniper acceptance at `1cf42894bb48cf39acaf8a6553c6ca612b65387e` remains intact; no full-fight or Unity completion is claimed.
 
 The shared simulation now holds four distinct source-built level-4 PCs (Paladin/Mercy, Cleric/Bishop, Soldier/Commander, Thief/Rake) and six distinct CR2 Deep Dwarf creature origins. It retains chronological source selections, physical possessions, explicit initial HP/Hit Dice/resources, separate player/enemy authority and a new wire117 envelope over the existing base61 state. Older profiles retain their original save layout.
 
 The runnable boundary uses an explicitly authored, fully exposed calibration arena and fixed calendar. It does not claim rolled initiative, stealth, scouting or an ambush procedure. All ten actors execute native movement/turn commands. The actual Soldier must pay to doff his shield, drop it, reload from his actual30-bolt lot, pick up and don the same shield, then spend an Action, Bonus Action and loaded bolt on Sniper Shot against an actual dwarf. Current hand occupancy, shield contribution and Strength/size-based carrying use native state. No generic Club attack, invented preparation history or fake Ferry declaration is used.
 
-## Retained qualification
+## Retained original qualification at 3fd1c0ffb
 
 | Evidence | Result |
 |---|---|
@@ -32,6 +32,7 @@ The five final saves share SHA256 `c72837d591368f7d2b9da330f30bbe68e3cac2d8a7bbb
 - The Cleric's redundant fixed mace designation and explicit initial resource allocations have their own GPT/Codex concurrence. They are not general-rule changes or repeatable refills. Soldier ammunition is30 total and initially unloaded; Thief prepared poison stock is zero.
 - The public Sniper read/assessment/discovery surface operates on the actual Soldier and six actual enemy identities. This is not full operation coverage for the source roster, a complete class implementation, or final INT-05/engine qualification.
 - No Unity import, Editor compilation, Play Mode, player build, model integration or observed fight was performed. Placeholder pack intake remains a separate retained result.
+- Encounter closure is explicitly unavailable in the corrected composition profile. Query returns `UnsupportedOperation`; native assessment/execution refuse with `SourceCampfireCapabilityUnavailable` before the historical fixed-actor helper. A complete fight/withdrawal and its lawful closure remain later work.
 
 Continue only after actual GPT review resolves concrete blockers and confirms this boundary and the successor order. Next work remains the selected native mechanics and real encounter interactions before Unity presentation.
 

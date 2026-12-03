@@ -57,7 +57,7 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static bool SourceCampfireCommand(CommandKind kind)=>kind==CommandKind.BeginFixedEncounter
-            ||kind==CommandKind.EndFixedEncounter||kind==CommandKind.EndRegularTurn||kind==CommandKind.TacticalStep
+            ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TacticalStep
             ||kind==CommandKind.SelectCombatStance||kind==CommandKind.ReloadRepeatingCrossbow
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot
             ||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem||kind==CommandKind.HandlePortableEquipment;

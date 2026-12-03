@@ -1,0 +1,110 @@
+{
+  "verdict": "CHANGES_REQUIRED",
+  "accepted_bounded_increment": false,
+  "candidate": "3fd1c0ffba1ee98252e05db264c7e4434e132918",
+  "parent": "3d340e792492b8d4963215f0798e877d4c8dbddf",
+  "published_prerequisite": "72190fd0bd51984adfddc60931968aaf31a2faf1",
+  "input_packet": {
+    "name": "Campfire_Source_Roster_Review_3fd1c0ffb.zip",
+    "bytes": 16917218,
+    "sha256": "57fcec0bc444d77cc681131744a03179f3d3009742d0773ff09c99a713d38d7e"
+  },
+  "review_method": [
+    "archive/hash verification",
+    "isolated Git bundle and tree inspection",
+    "source and test-body inspection",
+    "retained producer report reconciliation"
+  ],
+  "new_reviewer_runtime_execution": false,
+  "source_changes_by_reviewer": false,
+  "findings": [
+    {
+      "id": "CFR-01",
+      "type": "native-command-boundary",
+      "acceptance_blocker": true,
+      "summary": "Admitted EndFixedEncounter reaches legacy ResolvedConflict lookup for absent AdditionalTacticalActor.",
+      "source": [
+        "Laboratory/Model/CampfireSourceScenario.cs:59",
+        "Laboratory/Model/SharedWorldCombatPolicy.cs:307",
+        "Laboratory/Model/SharedWorldCombatPolicy.cs:376"
+      ],
+      "evidence_kind": "source-proven reachable; not freshly executed",
+      "minimal_correction": "Exclude EndFixedEncounter or explicitly refuse it before legacy guard; qualify genuine live/restored refusal without full-fight expansion."
+    },
+    {
+      "id": "CFR-02",
+      "type": "source-training-completeness",
+      "acceptance_blocker": true,
+      "summary": "Cleric TrainingIds omits fixed Religious implements proficiency.",
+      "source": [
+        "Laboratory/Model/CampfireSourceRosterContent.cs:78",
+        "authority/character-foundations/CHARACTER_FOUNDATION_TABLES.md:60",
+        "authority/character-foundations/CHARACTER_FOUNDATION_TABLES.md:83",
+        "authority/cleric/cleric.md:18"
+      ],
+      "minimal_correction": "Preserve existing fixed source training and verify genesis/restore; no new equipment or procedure."
+    },
+    {
+      "id": "CFR-03",
+      "type": "source-provenance",
+      "acceptance_blocker": true,
+      "summary": "Automatic Sniper allocation cites original manifest input-0; Soldier per-build sources omit amendment.",
+      "source": [
+        "Laboratory/Model/CampfireSourceRosterContent.cs:84",
+        "Laboratory/Model/CampfireSourceRosterContent.cs:284",
+        "authority/input-3/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md"
+      ],
+      "minimal_correction": "Bind declaration to accepted input-3 amendment and include it in Soldier per-build source list; assert strict-restored attribution."
+    },
+    {
+      "id": "E-01",
+      "type": "historical-document-binding",
+      "acceptance_blocker": false,
+      "clarification_required": true,
+      "summary": "INDEX_SOURCE_BINDINGS README row is stale; outer manifest and compiler bindings are correct.",
+      "old_readme": {
+        "bytes": 5631,
+        "sha256": "2d1728ee13433283fa540627d75de097c9d3613b360801b9ac8c89f0a741fae9"
+      },
+      "final_readme": {
+        "bytes": 6283,
+        "sha256": "7f1e1dd29dc7a4187ac40c7145bd27df9c57c04a8dfc772eed2e0156849adb0d"
+      },
+      "minimal_correction": "Keep original index snapshot and provide current README binding plus clarification; no native rerun solely for this."
+    }
+  ],
+  "verified_retained_evidence": {
+    "packet_members": 91,
+    "manifest_pins": 90,
+    "compiler_sources_per_archive": 649,
+    "candidate_archives": 4,
+    "authority_bindings": 34,
+    "final_dlls": 4,
+    "focused_passes": 5,
+    "compatibility_passes": 10,
+    "build_genesis_case_overlaps_focused": true,
+    "execution_modes": 5,
+    "commands_in_common_route": 72,
+    "continued_save_bytes": 125250,
+    "continued_save_sha256": "c72837d591368f7d2b9da330f30bbe68e3cac2d8a7bbbd26e513dbad5ab4a2fa",
+    "legacy_codec_report_inputs": 6,
+    "legacy_inputs_independently_matched_earlier_accepted_packet": 4
+  },
+  "correction_qualification": "One corrected build; direct guard/training/provenance regressions, existing bounded focused and five-mode route plus affected compatibility. Establish new hashes/results without pass transfer. No automatic full-1813 restart or accepted-module reopening.",
+  "next_scope_after_correction": "Reusable source-bound melee on actual issued weapons and already-concurred Heavy Blow, with required selected dependencies and genuine authority/payment/lifecycle/restore/retry evidence.",
+  "carried_limits": [
+    "fixed fully exposed TEST_ONLY calibration arena",
+    "fixed calendar, not rolled initiative",
+    "no real ambush/scouting/stealth qualification",
+    "selected class/ancestry/spell/Prepared Ground producers remain incomplete",
+    "no full melee/Heavy Blow or full-fight/history-bounds acceptance",
+    "no Unity Editor/Play Mode/build execution",
+    "no fresh full1813 regression for this composition",
+    "no co-op acceptance"
+  ],
+  "prior_acceptances_preserved": [
+    "Sniper implementation 1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+    "INT-05",
+    "TAC-10"
+  ]
+}
