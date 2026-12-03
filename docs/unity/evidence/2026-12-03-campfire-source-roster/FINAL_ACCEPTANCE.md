@@ -1,0 +1,11 @@
+# First Campfire source roster increment accepted
+
+Actual GPT response `4eb9bb29-806f-5d47-9fa1-e41a5cdf4bf6` accepts implementation `9ec40e1d156066d25889e66b38ae2c8d0e2bde69` as **ACCEPTED_BOUNDED_INCREMENT**. Codex concurs. [Exact response](GPT_FINAL_ACCEPTANCE.json) retains the inspected scope, verification and limits. CFR-01, CFR-02, CFR-03 and E-01 are resolved. The earlier candidate and its changes-required review remain preserved.
+
+The acceptance covers the exact four level-4 PC builds and six CR2 Deep Dwarves in one native simulation, source-bound genesis/resources/equipment, and actual paid shield preparation, loading and Sniper Shot. Final649 inputs match committed Git blobs. Six distinct Campfire cases, ten affected compatibility cases, five complete72-command execution modes with identical125301-byte continued saves, six historical saved-byte checks and static validation pass. Corrected evidence is under `correction-01/`; candidate README files and their accurate byte bindings remain unchanged as reviewed historical records.
+
+GPT independently inspected source, Git, hashes and retained producer reports; it did not rebuild or execute C#, gameplay or Unity. This is not a full fight, real ambush/initiative, complete selected class mechanics, Unity integration, production authority or overall engine acceptance. The complete selected mechanics, encounter/withdrawal/closure, history bounds and Unity model/camera/UI integration remain open. Prior Sniper, TAC-10 and INT-05 acceptance is unchanged.
+
+GPT and Codex agree the next dependency is actual issued-weapon melee and the already-concurred Deep Dwarf Heavy Blow. It must preserve actual physical custody/hands, source ability/proficiency/damage rules, real payment/current authority and pending-state restore/retry. Required selected effects must execute or make the affected action explicitly unavailable; optional missing actions remain visible. Full fight and visual integration follow native qualification. No next-module implementation preceded this acceptance.
+
+The accepted local chain is source scope3d340e792, original implementation3fd1c0ffb, correction9ec40e1d1, then these acceptance records. Normal Engine push and independent remote verification follow this record; confirmation is sent to the same GPT Part3 window. No main merge, storage cleanup or Support work.
