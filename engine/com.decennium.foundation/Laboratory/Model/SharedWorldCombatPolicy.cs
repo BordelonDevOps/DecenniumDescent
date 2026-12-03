@@ -306,6 +306,9 @@ namespace Decennium.Foundation.Laboratory
                 ||y.Status==DefensiveFormationShiftStatus.Moving));
         private static bool ResolvedConflict(Snapshot s)
         {
+            if (s.ContentFingerprint.StartsWith("TEST_ONLY.campfire-v1-", StringComparison.Ordinal))
+                return CampfireAmbushScenario.Enemies.All(id => s.Lives.Single(x => x.ActorId == id).Dead)
+                    || CampfireAmbushScenario.Party.All(id => s.Lives.Single(x => x.ActorId == id).Dead);
             string opponent = FerryWraithProfile.Active(s) ? FerryWraithProfile.Actor : PostRecoveryProfile.Active(s) ? PostRecoveryEncounterDefinition.Actor : WorldTiming.IsLaterActive(s) ? s.LaterEncounter.Definition.DefenderId : AdditionalTacticalActor.Id;
             return s.Lives.Single(x => x.ActorId == opponent).Dead;
         }

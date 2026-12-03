@@ -235,6 +235,7 @@ namespace Decennium.Foundation.Tests
             AddSharedWorldArchitectureCases(cases, directory);
             AddSparseEncounterCases(cases, directory);
             AddConnectedCombatCases(cases, directory);
+            AddCampfireAmbushCases(cases, directory);
             AddFormulaResearchCases(cases, directory);
             AddCraftingConsequenceCases(cases, directory);
             AddToolRepairCases(cases, directory);

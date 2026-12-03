@@ -170,6 +170,7 @@ namespace Decennium.Foundation.Laboratory
             s.Clubs = s.Clubs.Select(c => c.HeldBy == companion.Id ? new ClubInstance(c.Id, c.ProfileId, c.OwnerId, c.CustodianId, "", 3, 3) : c).ToArray();
             s.Lives = s.Lives.Select(l => l.ActorId == companion.Id ? ActorLifeRules.Record(l.ActorId, ActorLifeRules.Read(l), l.Prone) : l).ToArray();
             AddConfiguredActors(s);
+            InitializeCampfireActors(s);
             InitializeHavenBuyer(s);
             InitializeLaterEncounter(s);
             InitializePostRecoveryActor(s);
@@ -178,7 +179,7 @@ namespace Decennium.Foundation.Laboratory
             InitializeRetreat(s);
             InitializeReengagement(s);
             InitializeSurpriseEntry(s);
-            s.WorldSchedule = new WorldScheduleRecord("world.fixed-calendar", default, new[] { TestOnlyPolicy.ActorId, AdditionalTacticalActor.Id });
+            s.WorldSchedule = new WorldScheduleRecord("world.fixed-calendar", default, campfireAmbush ? CampfireAmbushScenario.Order : new[] { TestOnlyPolicy.ActorId, AdditionalTacticalActor.Id });
             s.WorldIntervals = s.WorldSchedule.Order.Select(a => new WorldIntervalRecord(a, s.WorldSchedule.LatestStart(a, 0))).ToArray();
             if (offCalendarActivityEnabled||s.SchemaVersion>=Snapshot.OffCalendarActivitySchema)
                 s.WorldActivityIntervals = s.Actors.Where(a => !s.WorldSchedule.Order.Contains(a.Id)).OrderBy(a => a.Id, StringComparer.Ordinal)
