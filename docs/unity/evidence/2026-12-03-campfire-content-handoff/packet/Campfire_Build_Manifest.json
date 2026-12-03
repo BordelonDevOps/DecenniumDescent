@@ -1,0 +1,930 @@
+{
+  "document_type": "authored_design_manifest_NOT_runtime_import_schema",
+  "version": 1,
+  "prepared_date": "2026-12-03",
+  "status": "Ready for Codex implementation planning; source gaps explicit; not runtime or balance acceptance",
+  "content_commit": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+  "technical_bootstrap_commit": "f94a9b584ff2b29f9ef5f04acda1abbe2abf0167",
+  "ability_order": [
+    "STR",
+    "DEX",
+    "CON",
+    "INT",
+    "WIS",
+    "CHA"
+  ],
+  "common": {
+    "character_level": 4,
+    "proficiency_bonus": 2,
+    "hit_dice_count": 4,
+    "no_multiclass": true,
+    "no_hero_path": true,
+    "no_feats": true,
+    "no_magical_equipment": true,
+    "initial_maxima_not_automatic_resource_funding": true,
+    "coins_in_actual_staging_cache": true,
+    "source_status": "Preserved rulebook plus reviewed operational PLAYTEST procedures and public promoted bestiary"
+  },
+  "players": [
+    {
+      "id": "C01",
+      "ancestry": "Dwarf",
+      "variant": "Mountain Dwarf",
+      "base_class": "Paladin",
+      "class_level": 4,
+      "stage": "Mercy Oath",
+      "background": "Aethel City Guard Veteran",
+      "role": "Front line, protection and emergency healing",
+      "standard_array": [
+        15,
+        10,
+        13,
+        8,
+        12,
+        14
+      ],
+      "ancestry_delta": [
+        2,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "asi_delta": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "ability_scores": [
+        18,
+        10,
+        16,
+        8,
+        12,
+        14
+      ],
+      "hp": 40,
+      "hd_sides": 10,
+      "ac": 19,
+      "ac_components": {
+        "chain_mail": 16,
+        "shield": 2,
+        "Defense": 1
+      },
+      "base_speed_ft": 25,
+      "approach_speed_ft": 25,
+      "approach_pounds": "78",
+      "load": "7.8",
+      "burden_threshold_load": "9",
+      "initiative": 0,
+      "resources_max": {
+        "RP": 4,
+        "LayOnHands": 20
+      },
+      "class_dc": 12,
+      "class_attack": 4,
+      "progression": {
+        "1": [
+          "Lay on Hands",
+          "Divine Sense",
+          "Martial Proficiency",
+          "Divine Strike",
+          "Protective Stance",
+          "Sacred Touch"
+        ],
+        "2": [
+          "Righteous Challenge",
+          "Bolstering Presence",
+          "Defense",
+          "Divine Smite pricing"
+        ],
+        "3": [
+          "Mercy Oath",
+          "Merciful Smite",
+          "Aura of Mercy",
+          "Blessing of the Meek",
+          "Divine Health"
+        ],
+        "4": [
+          "STR +1",
+          "CON +1"
+        ]
+      },
+      "weapons": [
+        {
+          "name": "Longsword",
+          "attack": 6,
+          "damage": "1d8+4",
+          "damage_type": "slashing",
+          "hands": 1
+        },
+        {
+          "name": "Javelin",
+          "count": 5,
+          "attack": 6,
+          "damage": "1d6+4",
+          "damage_type": "piercing",
+          "range_ft": [
+            30,
+            120
+          ]
+        }
+      ],
+      "spell_acquisitions": [
+        [
+          2,
+          0,
+          "Arcane Ward"
+        ],
+        [
+          2,
+          0,
+          "Guidance"
+        ],
+        [
+          2,
+          1,
+          "Sanctuary"
+        ],
+        [
+          2,
+          1,
+          "Detect Magic"
+        ],
+        [
+          3,
+          1,
+          "Blessing of the Meek",
+          "additional Oath grant"
+        ],
+        [
+          4,
+          1,
+          "Purify Food and Drink"
+        ]
+      ],
+      "trained_saves": {
+        "WIS": 3,
+        "CHA": 4
+      },
+      "skills": {
+        "Athletics": 6,
+        "Insight": 3,
+        "Intimidation": 4,
+        "Persuasion": 4
+      },
+      "tools": [
+        "Smith's tools",
+        "Dice set",
+        "Land vehicles"
+      ],
+      "languages": [
+        "Common",
+        "Dwarvish"
+      ],
+      "carried": [
+        "Chain mail",
+        "Longsword",
+        "Shield",
+        "5 javelins",
+        "Amulet holy symbol",
+        "Common clothes"
+      ],
+      "cached": [
+        "Priest's Pack",
+        "Guard insignia",
+        "Aethel map",
+        "Manacles",
+        "Belt pouch",
+        "10 gp"
+      ],
+      "initial_hands": "Longsword held; shield donned; S spell requires actual hand change",
+      "source_keys": [
+        "paladin",
+        "paladin_oaths",
+        "character_creation",
+        "character_foundations",
+        "ancestry_background",
+        "equipment_packages",
+        "spell_catalog"
+      ]
+    },
+    {
+      "id": "C02",
+      "ancestry": "Human",
+      "variant": "Nomadic Human",
+      "base_class": "Cleric",
+      "class_level": 4,
+      "stage": "Bishop",
+      "attunement": "Radiance",
+      "background": "Battlefield Medic",
+      "role": "Healing, cures, consecration and ranged divine attack",
+      "standard_array": [
+        12,
+        13,
+        14,
+        8,
+        15,
+        10
+      ],
+      "ancestry_delta": [
+        1,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "asi_delta": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "ability_scores": [
+        13,
+        14,
+        16,
+        9,
+        18,
+        12
+      ],
+      "hp": 35,
+      "hd_sides": 8,
+      "ac": 18,
+      "ac_components": {
+        "scale_mail": 14,
+        "DEX": 2,
+        "shield": 2
+      },
+      "base_speed_ft": 30,
+      "approach_speed_ft": 30,
+      "approach_pounds": "62",
+      "load": "6.2",
+      "burden_threshold_load": "6.5",
+      "initiative": 2,
+      "resources_max": {
+        "RP": 9,
+        "Conviction": 5
+      },
+      "class_dc": 14,
+      "class_attack": 6,
+      "progression": {
+        "1": [
+          "Consecrate",
+          "Healing Rite",
+          "Divine Smite",
+          "Conviction Pool"
+        ],
+        "2": [
+          "Consecrated Ground",
+          "Sacred Chant",
+          "Invocation Attunement: Radiance"
+        ],
+        "3": [
+          "Bishop",
+          "Divine Invocation",
+          "Aura of Faith"
+        ],
+        "4": [
+          "Sermon of Purpose",
+          "WIS +1",
+          "CHA +1"
+        ]
+      },
+      "weapons": [
+        {
+          "name": "Mace",
+          "attack": 3,
+          "damage": "1d6+1",
+          "damage_type": "bludgeoning"
+        }
+      ],
+      "spell_acquisitions": [
+        [
+          1,
+          0,
+          "Arcane Ward"
+        ],
+        [
+          1,
+          0,
+          "Guidance"
+        ],
+        [
+          1,
+          0,
+          "Spare the Dying"
+        ],
+        [
+          1,
+          1,
+          "Sanctuary"
+        ],
+        [
+          1,
+          1,
+          "Purify Food and Drink"
+        ],
+        [
+          2,
+          1,
+          "Detect Magic"
+        ],
+        [
+          3,
+          2,
+          "Dispel Magic (Lesser)"
+        ],
+        [
+          4,
+          0,
+          "Sense Magic"
+        ],
+        [
+          4,
+          1,
+          "Shield"
+        ]
+      ],
+      "trained_saves": {
+        "WIS": 6,
+        "CHA": 3
+      },
+      "skills": {
+        "Religion": 1,
+        "Persuasion": 3,
+        "Medicine": 6,
+        "Insight": 6,
+        "Perception": 6,
+        "Survival": 6
+      },
+      "tools": [
+        "Healer's kit",
+        "Herbalism kit"
+      ],
+      "languages": [
+        "Common",
+        "Dwarvish"
+      ],
+      "carried": [
+        "Scale mail",
+        "Mace",
+        "Shield",
+        "Amulet holy symbol",
+        "Common clothes",
+        "Healer's kit: 10 charges"
+      ],
+      "cached": [
+        "Priest's Pack",
+        "Service token",
+        "Journal",
+        "Belt pouch",
+        "10 gp"
+      ],
+      "initial_hands": "Mace sheathed; shield donned; one hand free",
+      "source_keys": [
+        "cleric",
+        "class_rules",
+        "character_creation",
+        "character_foundations",
+        "ancestry_background",
+        "equipment_packages",
+        "spell_catalog"
+      ]
+    },
+    {
+      "id": "C03",
+      "ancestry": "Dwarf",
+      "variant": "Mountain Dwarf",
+      "base_class": "Soldier",
+      "class_level": 4,
+      "stage": "Commander",
+      "background": "Aethel City Guard Veteran",
+      "role": "Repeating crossbow, reaction fire and suppression",
+      "standard_array": [
+        13,
+        15,
+        14,
+        10,
+        12,
+        8
+      ],
+      "ancestry_delta": [
+        2,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "asi_delta": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "ability_scores": [
+        15,
+        16,
+        16,
+        10,
+        13,
+        8
+      ],
+      "hp": 40,
+      "hd_sides": 10,
+      "ac": 18,
+      "ac_components": {
+        "chain_mail": 16,
+        "shield": 2
+      },
+      "base_speed_ft": 25,
+      "approach_speed_ft": 15,
+      "approach_pounds": "88.60",
+      "load": "8.86",
+      "burden_threshold_load": "7.5",
+      "initiative": 5,
+      "resources_max": {
+        "RP": null,
+        "ammunition_bolts": 20
+      },
+      "class_dc": 13,
+      "progression": {
+        "1": [
+          "Automatic Overwatch engine",
+          "Covering Fire",
+          "Warning Shot",
+          "Shield Trained",
+          "Tactical Awareness"
+        ],
+        "2": [
+          "Tactical Reposition",
+          "Steady Aim"
+        ],
+        "3": [
+          "Commander",
+          "Tactical Assessment",
+          "Suppression Fire"
+        ],
+        "4": [
+          "Command Step",
+          "DEX +1",
+          "WIS +1"
+        ]
+      },
+      "weapons": [
+        {
+          "name": "Repeating heavy crossbow",
+          "attack": 5,
+          "damage": "1d10+3",
+          "damage_type": "piercing",
+          "range_ft": [
+            80,
+            320
+          ],
+          "magazine_capacity": 5
+        },
+        {
+          "name": "Dagger",
+          "attack": 5,
+          "damage": "1d4+3",
+          "damage_type": "piercing",
+          "range_ft": [
+            20,
+            60
+          ]
+        }
+      ],
+      "spell_acquisitions": [],
+      "trained_saves": {
+        "STR": 4,
+        "CON": 5
+      },
+      "skills": {
+        "Perception": 3,
+        "Survival": 3,
+        "Athletics": 4,
+        "Insight": 3
+      },
+      "conditional_skill_bonus": {
+        "combat_Perception": 2
+      },
+      "tools": [
+        "Carpenter's tools",
+        "Siege engineer's kit",
+        "Mason's tools",
+        "Dice set",
+        "Land vehicles"
+      ],
+      "languages": [
+        "Common",
+        "Dwarvish"
+      ],
+      "carried": [
+        "Chain mail",
+        "Repeating heavy crossbow",
+        "20 total bolts",
+        "Dagger",
+        "Shield",
+        "Bolt case",
+        "Common clothes",
+        "Guard insignia",
+        "Pouch"
+      ],
+      "cached": [
+        "Dungeoneer's Pack",
+        "Manacles",
+        "Aethel map",
+        "9 gp"
+      ],
+      "authored_purchase": {
+        "item": "Crossbow bolt case",
+        "cost_gp": 1,
+        "initial_background_gp": 10,
+        "remaining_gp": 9
+      },
+      "magazine_state": {
+        "package_initial": 0,
+        "after_real_preparation": 5,
+        "case_after_preparation": 15,
+        "total": 20
+      },
+      "initial_hands": "Crossbow and strapped shield under actual Shield Trained; no free reload",
+      "source_keys": [
+        "soldier",
+        "class_rules",
+        "character_creation",
+        "character_foundations",
+        "ancestry_background",
+        "equipment_packages",
+        "equipment_catalog",
+        "body_equipment"
+      ]
+    },
+    {
+      "id": "C04",
+      "ancestry": "Goblin",
+      "variant": "Shadow Goblin",
+      "base_class": "Thief",
+      "class_level": 4,
+      "stage": "Rake",
+      "background": "Underworld Escapee",
+      "role": "Scout, flank, poison, illusion and recovery",
+      "standard_array": [
+        8,
+        15,
+        14,
+        13,
+        12,
+        10
+      ],
+      "ancestry_delta": [
+        0,
+        2,
+        1,
+        0,
+        0,
+        1
+      ],
+      "asi_delta": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "ability_scores": [
+        8,
+        18,
+        16,
+        13,
+        12,
+        11
+      ],
+      "hp": 35,
+      "hd_sides": 8,
+      "ac": 15,
+      "ac_components": {
+        "leather": 11,
+        "DEX": 4
+      },
+      "base_speed_ft": 30,
+      "approach_speed_ft": 30,
+      "approach_pounds": "23.56",
+      "load": "2.356",
+      "burden_threshold_load": "3",
+      "initiative": 9,
+      "resources_max": {
+        "RP": 3,
+        "prepared_poison_doses": 3
+      },
+      "class_dc": 14,
+      "class_attack": 6,
+      "progression": {
+        "1": [
+          "Automatic Sneak Attack",
+          "Automatic Tier I recipe knowledge",
+          "Disable Device",
+          "Feint",
+          "Lockpick Mastery",
+          "Apply Poison"
+        ],
+        "2": [
+          "Trap Intuition",
+          "Sneak Attack upgrade"
+        ],
+        "3": [
+          "Rake",
+          "Vanish",
+          "Combat Opener"
+        ],
+        "4": [
+          "Cunning Movement",
+          "DEX +1",
+          "CON +1"
+        ]
+      },
+      "weapons": [
+        {
+          "name": "Shortsword",
+          "attack": 6,
+          "damage": "1d6+4",
+          "damage_type": "piercing"
+        },
+        {
+          "name": "Dagger",
+          "count": 2,
+          "attack": 6,
+          "damage": "1d4+4",
+          "damage_type": "piercing",
+          "range_ft": [
+            20,
+            60
+          ]
+        }
+      ],
+      "sneak_attack_dice": "2d6",
+      "spell_acquisitions": [
+        [
+          1,
+          0,
+          "Minor Illusion"
+        ],
+        [
+          1,
+          0,
+          "Spare the Dying"
+        ],
+        [
+          3,
+          1,
+          "Disguise Self"
+        ],
+        [
+          3,
+          1,
+          "Mirror Image"
+        ],
+        [
+          4,
+          1,
+          "Silent Image"
+        ]
+      ],
+      "trained_saves": {
+        "DEX": 6,
+        "INT": 3
+      },
+      "skills": {
+        "Acrobatics": 6,
+        "Investigation": 3,
+        "Perception": 3,
+        "Sleight of Hand": 6,
+        "Stealth": 6,
+        "Deception": 2,
+        "Insight": 3
+      },
+      "tools": [
+        "Thieves' tools",
+        "Poisoner's kit",
+        "Disguise kit",
+        "Dice set"
+      ],
+      "languages": [
+        "Common",
+        "Goblin"
+      ],
+      "duplicate_replacements": {
+        "background_Stealth": "Insight",
+        "background_ThievesTools": "Disguise kit proficiency"
+      },
+      "noncombat_tool_sense_ability": "INT",
+      "class_spell_ability": "DEX",
+      "carried": [
+        "Leather armor",
+        "Shortsword",
+        "2 daggers",
+        "Thieves' tools",
+        "Thief class token",
+        "Memento",
+        "Common clothes",
+        "Hooded cloak",
+        "Pouch",
+        "Poisoner's kit",
+        "3 glass vials and 3 prepared doses"
+      ],
+      "cached": [
+        "Burglar's Pack",
+        "Disguise kit",
+        "10 gp"
+      ],
+      "authored_issue": {
+        "poisoners_kit": 1,
+        "glass_vials": 3,
+        "not_free_class_package": true,
+        "not_a_shop_execution_claim": true
+      },
+      "prepared_doses": [
+        {
+          "name": "Bloodleech",
+          "count": 1
+        },
+        {
+          "name": "Crippler",
+          "count": 1
+        },
+        {
+          "name": "Venombite",
+          "count": 1
+        }
+      ],
+      "known_unprepared_recipes": [
+        "Mindburn"
+      ],
+      "dose_mass_binding": {
+        "source_weight_lb": null,
+        "operational_estimate_per_dose_lb": "0.02",
+        "empty_vial_lb": "0.10",
+        "filled_vial_lb": "0.12",
+        "rule": "Existing genuinely small physical source-unit fallback, contents separate from container",
+        "source_key": "equipment_acquisition",
+        "not_basic_poison_gross_profile": true
+      },
+      "initial_hands": "Shortsword held; other hand free; daggers sheathed; doses uncoated",
+      "source_keys": [
+        "thief",
+        "class_rules",
+        "character_creation",
+        "character_foundations",
+        "ancestry_background",
+        "equipment_packages",
+        "equipment_catalog",
+        "equipment_acquisition",
+        "spell_catalog"
+      ]
+    }
+  ],
+  "enemy_profiles": {
+    "deep_dwarf": {
+      "source_name": "Deep Dwarf",
+      "source_key": "deep_dwarf",
+      "challenge_rating": 2,
+      "character_level": null,
+      "size": "Medium",
+      "type": "Humanoid",
+      "alignment": "Lawful Neutral",
+      "ac": 13,
+      "hp": 68,
+      "speed_ft": 40,
+      "ability_scores": [
+        12,
+        14,
+        13,
+        12,
+        12,
+        11
+      ],
+      "attack": {
+        "name": "Heavy Blow",
+        "bonus": 5,
+        "damage": "1d10+2",
+        "type": "bludgeoning",
+        "reach_action_category_status": "precise operational binding remains proposed"
+      },
+      "trait": {
+        "name": "Prepared Ground",
+        "printed_scope": "Advantage on the first attack or check made from a fortified position in its lair",
+        "operational_reset_check_lair_binding_status": "proposed completion not independently accepted"
+      },
+      "save_dc_field": 13,
+      "xp_budget": 450,
+      "no_listed_resistances": true,
+      "no_listed_immunities": true,
+      "no_listed_condition_immunities": true,
+      "senses_languages_physical_item_bindings": "not supplied by printed block; no PC racial import"
+    }
+  },
+  "enemies": [
+    {
+      "id": "camp.deep-dwarf.01",
+      "role": "Watch leader",
+      "initial_pose": "Seated facing main passage",
+      "profile": "deep_dwarf",
+      "role_is_authored_not_variant": true
+    },
+    {
+      "id": "camp.deep-dwarf.02",
+      "role": "Main-passage watch",
+      "initial_pose": "Standing at fire-circle edge",
+      "profile": "deep_dwarf",
+      "role_is_authored_not_variant": true
+    },
+    {
+      "id": "camp.deep-dwarf.03",
+      "role": "Side-passage watch",
+      "initial_pose": "Standing at opposite edge",
+      "profile": "deep_dwarf",
+      "role_is_authored_not_variant": true
+    },
+    {
+      "id": "camp.deep-dwarf.04",
+      "role": "Provision keeper",
+      "initial_pose": "Seated at cooking pot",
+      "profile": "deep_dwarf",
+      "role_is_authored_not_variant": true
+    },
+    {
+      "id": "camp.deep-dwarf.05",
+      "role": "Relief watch",
+      "initial_pose": "Seated beside fire",
+      "profile": "deep_dwarf",
+      "role_is_authored_not_variant": true
+    },
+    {
+      "id": "camp.deep-dwarf.06",
+      "role": "Cargo watch",
+      "initial_pose": "Seated near impounded case",
+      "profile": "deep_dwarf",
+      "role_is_authored_not_variant": true
+    }
+  ],
+  "enemy_hp_total": 408,
+  "xp_budget_sum_not_reward": 2700,
+  "encounter_authoring": {
+    "location": "Occupied stone waystation, Tier1 Floor4",
+    "affiliation": "One local passage-warden detachment; not a new canonical named faction",
+    "specific_hostility": "This unit forcibly seized legitimate expedition supplies and harmed couriers",
+    "objective": "Recover identifiable expedition case and secure the party's departure",
+    "campfire": "Meal/watch-break presentation; no invented burning or surprise rule",
+    "seated_pose_not_prone": true,
+    "no_additional_reinforcements": true,
+    "no_mandatory_massacre": true,
+    "respect_genuine_surrender": true,
+    "initiative": "Actual source procedure; not inherited fixture order",
+    "first_milestone": "Complete faithful solo encounter; later companion tasking/co-op"
+  },
+  "open_source_bindings": [
+    {
+      "id": "ENEMY-01",
+      "subject": "Heavy Blow reach/activation/category",
+      "disposition": "B02 5ft/oneAction completion remains proposed; bind exact procedure before faithful runtime claim"
+    },
+    {
+      "id": "ENEMY-02",
+      "subject": "Prepared Ground first-use/reset/check/lair predicates",
+      "disposition": "PG02 completion remains proposed; retain source trait"
+    },
+    {
+      "id": "ENEMY-03",
+      "subject": "NPC senses/languages and physical equipment",
+      "disposition": "Exact per-individual source allocation or explicit completion; no inherited PC racial traits or generic Club relabel"
+    }
+  ],
+  "implementation_gaps": [
+    "General four-character level4 creation and chronology",
+    "Selected Paladin/Mercy, Commander, Rake and level4 Bishop mechanics",
+    "Actual weapons, armor, hands, ammo, poison, selected spells and conditions",
+    "Bestiary action/trait integration",
+    "Awareness, legal scouting/stealth, initiative/surprise and enemy knowledge",
+    "Complete solo fight with supported save/restore and current history bounds",
+    "Unity presentation derived only from committed native state",
+    "Companion automation and co-op after solo milestone"
+  ],
+  "inspection_limits": {
+    "runtime_changes": false,
+    "gameplay_tests": false,
+    "unity_tests": false,
+    "balance_qualification": false,
+    "engine_acceptance": false
+  }
+}
