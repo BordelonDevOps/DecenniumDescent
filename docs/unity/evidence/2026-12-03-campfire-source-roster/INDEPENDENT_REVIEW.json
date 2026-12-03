@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "independent sub-agent /root/campfire_roster_audit",
+  "conclusion": "NO_CONFIRMED_BLOCKER_IN_BOUNDED_SOURCE_ROSTER_SCOPE",
+  "confidence": "high for reviewed composition and persistence paths; no independent execution",
+  "branch": "Engine",
+  "head": "3d340e792492b8d4963215f0798e877d4c8dbddf",
+  "acceptedPredecessor": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+  "scope": "First TEST_ONLY source-built four level-4 PCs plus six CR2 Deep Dwarves, open calibration calendar, shared native movement, physical Soldier shield/reload preparation and one Sniper Shot.",
+  "activity": {
+    "sourceEdits": false,
+    "testsRun": false,
+    "commits": false,
+    "method": "Read approved module and genesis concurrence, scoped AGENTS guidance, source diff and six new C# files; trace canonical replay, authority claims, native equipment transitions, numeric origins, and legacy codec extraction; inspect retained evidence."
+  },
+  "confirmedBlockers": [],
+  "checked": [
+    {
+      "subject": "Genesis and source authority",
+      "result": "Exact independent character and creature origins; chronological selected/automatic grants; explicit revision-zero HP/HD/RP/limited balances; empty magazine and30 real bolts; no manufactured advancement, rest or loading receipts.",
+      "references": [
+        "engine/com.decennium.foundation/Runtime/Core/CampfireGenesisRecords.cs:181",
+        "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceRosterContent.cs:64",
+        "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceRosterContent.cs:430"
+      ]
+    },
+    {
+      "subject": "Live permissions and replay authority",
+      "result": "Host authority controls the actual actor; inventory ownership is checked before duplicate receipt lookup. The source profile limits receipt principals to the party/enemy authority and commands to its explicit allowlist.",
+      "references": [
+        "engine/com.decennium.foundation/Runtime/Core/Simulation.cs:1448",
+        "engine/com.decennium.foundation/Runtime/Core/Simulation.cs:1478",
+        "engine/com.decennium.foundation/Runtime/Core/Simulation.cs:1495",
+        "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs:158"
+      ]
+    },
+    {
+      "subject": "Physical preparation and shot",
+      "result": "Native doff/drop/reload/pickup/don path retains the same shield identity, updates custody/placement/held life references, pays Action/interaction ledgers, requires a loading hand and conserves physical bolts. The actual Soldier numeric facts and bound dwarf target feed ranged resolution.",
+      "references": [
+        "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs:227",
+        "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs:402",
+        "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs:76",
+        "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs:749"
+      ]
+    },
+    {
+      "subject": "Strict restoration",
+      "result": "Policy validation reconstructs trusted Initial(), replays admitted receipt history, and compares every encoded persisted subsystem. Structural decoding alone does not grant acceptance; mutated genesis/source/build/stock/funding or continued state cannot match the canonical reconstruction.",
+      "references": [
+        "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs:1514",
+        "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs:158"
+      ]
+    },
+    {
+      "subject": "Wire117 and legacy codec",
+      "result": "Wire117 maps to base61 and adds an explicit Campfire marker/extension. Shared creature read/write preserves the previous Ferry field order, count bounds and strict Boolean values. New enum members append without renumbering prior values; legacy profile behavior remains gated.",
+      "references": [
+        "engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs:207",
+        "engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs:258",
+        "engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs:468",
+        "engine/com.decennium.foundation/Runtime/Persistence/CreatureActorCodec.cs:9",
+        "engine/com.decennium.foundation/Runtime/Persistence/FerryWraithCodec.cs:10"
+      ]
+    },
+    {
+      "subject": "Capability boundary",
+      "result": "Named class/spell/poison/enemy capabilities do not activate substitute attacks. The profile allowlist is applied in native resolution; leaving a hostile reach with an available unsupported reaction is explicitly rejected. Source calibration uses exposed sight and a fixed calendar as declared.",
+      "references": [
+        "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs:60",
+        "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs:107",
+        "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs:706",
+        "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs:899"
+      ]
+    }
+  ],
+  "retainedEvidence": {
+    "compilation": {
+      "path": "engine/artifacts/campfire-source-roster/run-20261203T231359157Z-e39dff28/results.json",
+      "status": "PASS",
+      "sourceInputs": 649,
+      "genesisCasesPassed": 1
+    },
+    "focused": {
+      "path": "engine/artifacts/campfire-source-roster/run-20261203T231359157Z-e39dff28/focused-20261203T231504122Z/results.json",
+      "status": "PASS",
+      "passed": 5,
+      "failed": 0
+    },
+    "compatibility": {
+      "path": "engine/artifacts/campfire-source-roster/run-20261203T231359157Z-e39dff28/compatibility-20261203T231504123Z/results.json",
+      "status": "PASS",
+      "passed": 10,
+      "failed": 0
+    },
+    "static": {
+      "path": "engine/artifacts/campfire-source-roster/static-20261203T231523953Z-ead168b5/results.json",
+      "status": "PASS"
+    },
+    "qualification": "Read-only evidence inspection. Root reports observed process exit0. Root added three explicit cost assertions after the listed run and is rerunning final evidence; runtime source remains unchanged."
+  },
+  "exclusions": [
+    "No full fight or class/spell/poison/enemy producer acceptance",
+    "No ambush/perception/rolled initiative acceptance",
+    "No Unity import/compilation/Play Mode/player build/runtime acceptance",
+    "No production promotion, storage cleanup or Support work"
+  ],
+  "followup": "Keep deferred capabilities explicit and link final rerun evidence after the test-only cost assertions. No source change requested by this review."
+}

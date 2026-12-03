@@ -120,13 +120,14 @@ namespace Decennium.Foundation.Laboratory
             if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 111);
             if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return new NativeCommandConstraintV1("TraversalRequiresStationaryInteraction", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 112);
             var build=s.InitialCharacterLoadouts.SingleOrDefault(x=>x.ActorId==c.Actor);
-            if(build==null||c.Target!=build.ShieldId)return new NativeCommandConstraintV1("ShieldDoffUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 114);
-            shield=s.PortableEquipment.SingleOrDefault(x=>x.Id==build.ShieldId);
+            var sourceShield=sourceCampfire?s.PortableEquipment.SingleOrDefault(x=>x.Id==c.Target):null;
+            if(sourceCampfire?!SourceCampfireShieldItem(s,c.Actor,sourceShield):build==null||c.Target!=build.ShieldId)return new NativeCommandConstraintV1("ShieldDoffUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 114);
+            shield=sourceCampfire?sourceShield:s.PortableEquipment.SingleOrDefault(x=>x.Id==build.ShieldId);
             if(shield==null||shield.ProfileId!="armor-and-shields.shield"||!shield.Wearable||shield.CustodianId!=c.Actor
                 ||shield.ParentId!=""||shield.Placement!=PortablePlacement.Worn||shield.HeldHands!=0)return new NativeCommandConstraintV1("ShieldNotWorn", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 117);
             if(!CharacterAdvancementRules.ShieldTrainedCrossbowException(s,c.Actor))return new NativeCommandConstraintV1("ShieldTrainedRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 118);
-            crossbow=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==build.CrossbowId);
-            if(crossbow==null||crossbow.HeldBy!=c.Actor||crossbow.CustodianId!=c.Actor||crossbow.GripHands!=2
+            crossbow=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==(sourceCampfire?CampfireSourceRosterContent.SoldierWeaponId:build.CrossbowId));
+            if(crossbow==null||crossbow.HeldBy!=c.Actor||crossbow.CustodianId!=c.Actor||(sourceCampfire?crossbow.GripHands<1||crossbow.GripHands>2:crossbow.GripHands!=2)
                 ||!s.Lives.Single(x=>x.ActorId==c.Actor).HeldItems.Contains(crossbow.Id))return new NativeCommandConstraintV1("CrossbowMustBeHeldTwoHanded", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 121);
             var interval=Interval(s,c.Actor);
             if(interval.Interactions!=s.InventoryInteractions)return new NativeCommandConstraintV1("TacticalInteractionLedgerMismatch", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 123);
@@ -135,7 +136,7 @@ namespace Decennium.Foundation.Laboratory
         }
         // One shared ordinary-handling payment path; legacy Club admission uses exactly the
         // same reservations, boundary denials and shared-time advancement as portable items.
-        internal bool PortableDescriptionSelectedV1=>portableKit!=null||soldierCharacterBuild!=null||harvestFixture!=null||ordinaryReceptacles!=null||huntingTrapFixture!=null;
+        internal bool PortableDescriptionSelectedV1=>sourceCampfire||portableKit!=null||soldierCharacterBuild!=null||harvestFixture!=null||ordinaryReceptacles!=null||huntingTrapFixture!=null;
         private string PayOrdinaryPortableHandling(Snapshot s,Command c)
         => PayOrdinaryPortableHandlingFailureV1(s,c)?.Code;
 
@@ -216,7 +217,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 AssessPortableEquipmentConstraintV1(Snapshot s,Command c,out PortableHandlingFactsV1 facts)
         {
             facts=null;
-            if(portableKit==null&&soldierCharacterBuild==null&&harvestFixture==null&&ordinaryReceptacles==null&&huntingTrapFixture==null)return new NativeCommandConstraintV1("PortableEquipmentNotSelected", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 185);
+            if(!sourceCampfire&&portableKit==null&&soldierCharacterBuild==null&&harvestFixture==null&&ordinaryReceptacles==null&&huntingTrapFixture==null)return new NativeCommandConstraintV1("PortableEquipmentNotSelected", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 185);
             bool transfer=c.Kind==CommandKind.HandlePortableEquipment;
             if(transfer!=(c.Inventory!=null)||c.Combat!=null||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidPortableRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 187);
             if(transfer&&c.Inventory.Amount!=new RuleQuantity(1))return new NativeCommandConstraintV1("PortableItemsAreIndivisible", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 188);
@@ -226,6 +227,22 @@ namespace Decennium.Foundation.Laboratory
                 return failure;
             }
             var item=s.PortableEquipment.SingleOrDefault(x=>x.Id==c.Target);if(item==null)return new NativeCommandConstraintV1("UnknownPortableItem", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 190);
+            bool sourceShield=sourceCampfire&&SourceCampfireShieldItem(s,c.Actor,item);
+            if(sourceCampfire&&(!sourceShield||c.Kind!=CommandKind.DoffPortableShield&&c.Kind!=CommandKind.EquipPortableItem
+                &&!(transfer&&(c.Inventory.Handling==HandlingKind.Drop||c.Inventory.Handling==HandlingKind.Pickup))))
+                return new NativeCommandConstraintV1("SourceCampfireEquipmentCapabilityUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",191);
+            bool sourceShieldDon=sourceShield&&c.Kind==CommandKind.EquipPortableItem;
+            if(sourceShield) {
+                if(!s.InventoryCombat||s.Encounter==null||PendingCalendarChoice(s)||s.Encounter.CurrentActor!=c.Actor)
+                    return new NativeCommandConstraintV1("ShieldPreparationRequiresRegularTurn","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",192);
+                if(c.Advancement!=null||c.Ranged!=null)return new NativeCommandConstraintV1("InvalidPortableRequest","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",193);
+                var sourceInterval=Interval(s,c.Actor);
+                if(sourceInterval.Interactions!=s.InventoryInteractions)return new NativeCommandConstraintV1("TacticalInteractionLedgerMismatch","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",194);
+                if(transfer&&(sourceInterval.Interactions>=2||sourceInterval.Interactions==1&&sourceInterval.ActionSpent))
+                    return new NativeCommandConstraintV1("InteractionBudgetUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",195);
+                if(transfer&&sourceInterval.Interactions==1&&!Permissions(s,c.Actor).Action)
+                    return new NativeCommandConstraintV1("ConditionPreventsAction","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",196);
+            }
             bool focus=SpellCastingProfile.IsFocus(s,item);
             if(focus&&transfer&&(c.Inventory.Handling==HandlingKind.Stow||c.Inventory.Handling==HandlingKind.Retrieve))
                 return new NativeCommandConstraintV1("SpellFocusStorageUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 193);
@@ -268,7 +285,7 @@ namespace Decennium.Foundation.Laboratory
             if(!CapableWorker(s,c.Actor))return new NativeCommandConstraintV1("WorkerCannotPerformTask", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 230);
             bool doffShield=c.Kind==CommandKind.DoffPortableShield;
             bool dropsHeldItem=transfer&&c.Inventory.Handling==HandlingKind.Drop&&item.HeldHands>0;
-            if(AvailableHands(s,c.Actor)<1&&!doffShield&&!dropsHeldItem&&!selectedStow&&!(focus&&item.HeldHands==1))return new NativeCommandConstraintV1("HandlingHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 233);
+            if(AvailableHands(s,c.Actor)<1&&!doffShield&&!dropsHeldItem&&!selectedStow&&!(focus&&item.HeldHands==1)&&!(sourceShieldDon&&item.HeldHands==1))return new NativeCommandConstraintV1("HandlingHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 233);
             if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return new NativeCommandConstraintV1("TraversalRequiresStationaryInteraction", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 234);
             var before=item.Placement;string from=item.ParentId,to="",recipient="";var after=before;PortableOperation operation;
             switch(c.Kind) {
@@ -320,6 +337,13 @@ namespace Decennium.Foundation.Laboratory
                     if(soldierCharacterBuild!=null&&!focus)return new NativeCommandConstraintV1("EquipmentDonDoffProcedureUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 282);
                     operation=PortableOperation.Wear;
                     if(c.Inventory!=null||!item.Wearable||item.ParentId!=""||item.CustodianId!=c.Actor||item.Placement!=PortablePlacement.Carried)return new NativeCommandConstraintV1("CannotWearPortableItem", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 284);
+                    if(sourceShieldDon) {
+                        if(!s.InventoryCombat||s.Encounter==null||PendingCalendarChoice(s)||s.Encounter.CurrentActor!=c.Actor)
+                            return new NativeCommandConstraintV1("ShieldDonRequiresRegularTurn","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",285);
+                        var donInterval=Interval(s,c.Actor);
+                        if(donInterval.ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",286);
+                        if(!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction","engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs",287);
+                    }
                     after=PortablePlacement.Worn;break;
                 case CommandKind.RemovePortableItem:
                     if(soldierCharacterBuild!=null&&!focus)return new NativeCommandConstraintV1("EquipmentDonDoffProcedureUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 287);
@@ -378,11 +402,12 @@ namespace Decennium.Foundation.Laboratory
                 parentId:newParent,placement:after,open:operation==PortableOperation.Open?true:operation==PortableOperation.Close?false:null,
                 groundX:ground?(stationaryProfileAccess?projectedItem.GroundX:projected.Actors.Single(x=>x.Id==c.Actor).X):0,
                 groundY:ground?(stationaryProfileAccess?projectedItem.GroundY:projected.Actors.Single(x=>x.Id==c.Actor).Y):0,
-                heldHands:after==PortablePlacement.Carried?(operation==PortableOperation.ShieldDoff||vial||focus?1:projectedItem.HeldHands):0);
+                heldHands:after==PortablePlacement.Carried?(operation==PortableOperation.ShieldDoff||vial||focus||SourceCampfireShieldItem(projected,c.Actor,projectedItem)?1:projectedItem.HeldHands):0);
             SetPortable(projected,changed);
+            SynchronizeSourceCampfireShieldHeld(projected,changed);
             if(operation==PortableOperation.ShieldDoff) {
-                var loadout=projected.InitialCharacterLoadouts.Single(x=>x.ActorId==c.Actor);
-                projected.RepeatingCrossbows=projected.RepeatingCrossbows.Select(x=>x.Id==loadout.CrossbowId?x.WithGrip(1):x).ToArray();
+                var crossbowId=sourceCampfire?CampfireSourceRosterContent.SoldierWeaponId:projected.InitialCharacterLoadouts.Single(x=>x.ActorId==c.Actor).CrossbowId;
+                projected.RepeatingCrossbows=projected.RepeatingCrossbows.Select(x=>x.Id==crossbowId?x.WithGrip(1):x).ToArray();
             }
             if(newCustodian!=item.CustodianId)foreach(var child in PortableEquipmentRules.Descendants(projected,item.Id))SetPortable(projected,child.With(custodianId:newCustodian));
             SynchronizeMiningToolStructureLocation(projected,projected.PortableEquipment.Single(x=>x.Id==item.Id));
@@ -391,7 +416,7 @@ namespace Decennium.Foundation.Laboratory
             bool tactical=s.InventoryCombat;
             RuleTime operationStart=s.RuleClock;
             if(tactical) {
-                if(operation==PortableOperation.ShieldDoff) {
+                if(operation==PortableOperation.ShieldDoff||sourceCampfire&&operation==PortableOperation.Wear&&SourceCampfireShieldItem(s,c.Actor,item)) {
                     var interval=Interval(s,c.Actor);
                     SetInterval(s,PayActionWithEvidenceV1(s,interval));
                 } else {
@@ -413,11 +438,12 @@ namespace Decennium.Foundation.Laboratory
                 parentId:newParent,placement:after,open:operation==PortableOperation.Open?true:operation==PortableOperation.Close?false:null,
                 groundX:ground?(stationaryProfileAccess?item.GroundX:s.Actors.Single(x=>x.Id==c.Actor).X):0,
                 groundY:ground?(stationaryProfileAccess?item.GroundY:s.Actors.Single(x=>x.Id==c.Actor).Y):0,
-                heldHands:after==PortablePlacement.Carried?(operation==PortableOperation.ShieldDoff||vial||focus?1:item.HeldHands):0);
+                heldHands:after==PortablePlacement.Carried?(operation==PortableOperation.ShieldDoff||vial||focus||SourceCampfireShieldItem(s,c.Actor,item)?1:item.HeldHands):0);
             SetPortable(s,changed);
+            SynchronizeSourceCampfireShieldHeld(s,changed);
             if(operation==PortableOperation.ShieldDoff) {
-                var loadout=s.InitialCharacterLoadouts.Single(x=>x.ActorId==c.Actor);
-                s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==loadout.CrossbowId?x.WithGrip(1):x).ToArray();
+                var crossbowId=sourceCampfire?CampfireSourceRosterContent.SoldierWeaponId:s.InitialCharacterLoadouts.Single(x=>x.ActorId==c.Actor).CrossbowId;
+                s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==crossbowId?x.WithGrip(1):x).ToArray();
             }
             if(newCustodian!=item.CustodianId)foreach(var child in PortableEquipmentRules.Descendants(s,item.Id))SetPortable(s,child.With(custodianId:newCustodian));
             SynchronizeMiningToolStructureLocation(s,s.PortableEquipment.Single(x=>x.Id==item.Id));

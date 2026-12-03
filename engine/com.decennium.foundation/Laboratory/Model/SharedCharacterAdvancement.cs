@@ -286,6 +286,13 @@ namespace Decennium.Foundation.Laboratory
         {
             var creature=s.Creatures.SingleOrDefault(x=>x.ActorId==actor);
             if(creature!=null)return creature.ArmorClass;
+            // Armor remains the source-built allocation; the admitted Soldier shield
+            // preparation route changes its current bonus using actual worn custody.
+            if(CampfireGenesisProfile.IsSelected(s)) {
+                bool initialShield=s.CampfireGenesis.Allocations.Any(x=>x.ActorId==actor&&x.Kind=="PhysicalItem"
+                    &&x.ProfileId=="armor-and-shields.shield"&&x.Placement=="Worn");
+                return CampfireSourceRosterContent.ArmorClass(actor)-(initialShield?2:0)+(ShieldOccupiesHand(s,actor)?2:0);
+            }
             int ac=checked((int)PrototypeArmor.UnarmoredBaseAc(dexterity));
             var armor=s.PortableEquipment.SingleOrDefault(x=>x.CustodianId==actor&&x.ParentId==""
                 &&x.Placement==PortablePlacement.Worn&&x.ProfileId=="armor-and-shields.chain-mail");
@@ -306,6 +313,9 @@ namespace Decennium.Foundation.Laboratory
                 &&x.ProfileId=="armor-and-shields.shield");
         internal static bool ShieldTrainedCrossbowException(Snapshot s,string actor)
         {
+            if(CampfireGenesisProfile.IsSelected(s))return s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
+                &&x.FeatureId==CharacterFeatureIds.ShieldTrained&&CampfireGenesisProfile.ValidGrant(s,x))
+                &&ShieldOccupiesHand(s,actor);
             var loadout=s.InitialCharacterLoadouts.SingleOrDefault(x=>x.ActorId==actor);
             return loadout!=null&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor&&x.FeatureId==CharacterFeatureIds.ShieldTrained)
                 &&s.PortableEquipment.Any(x=>x.Id==loadout.ShieldId&&x.CustodianId==actor&&x.ParentId==""
@@ -317,6 +327,9 @@ namespace Decennium.Foundation.Laboratory
                 &&(x.ClassLevel==3||x.ClassLevel==4&&s.SchemaVersion>=Snapshot.SharedCharacterAdvancementSchema));
         internal static int SaveProficiencyBonus(Snapshot s,string actor,string abilityId)
         {
+            var sourceBuild=CampfireGenesisProfile.Character(s,actor);
+            if(sourceBuild!=null&&sourceBuild.TrainingIds.Contains("save."+abilityId.ToLowerInvariant(),StringComparer.Ordinal))
+                return CharacterRuleFacts.ForActor(s,actor).ProficiencyBonus;
             if(s.ConnectedClericRp&&s.ClericEntry?.ActorId==actor&&s.ClericEntry.SavingThrows.Contains(abilityId,StringComparer.Ordinal))
                 return CharacterRuleFacts.ForActor(s,actor).ProficiencyBonus;
             var loadout=s.InitialCharacterLoadouts.SingleOrDefault(x=>x.ActorId==actor);

@@ -304,7 +304,12 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Duplicate or future portable equipment history.");
             bool Actor(string id)=>s.Actors.Any(x=>x.Id==id);
             foreach(var item in items) {
-                if(item.ProfileId==SpellCastingProfile.FocusProfileId&&!SpellCastingProfile.IsFocus(s,item))
+                if(item.ProfileId==SpellCastingProfile.FocusProfileId&&!SpellCastingProfile.IsFocus(s,item)
+                    &&!(CampfireGenesisProfile.IsSelected(s)&&item.OwnerId==item.CustodianId&&item.ParentId==""
+                        &&item.Placement==PortablePlacement.Worn&&item.HeldHands==0
+                        &&s.CampfireGenesis.Allocations.Any(a=>a.Kind=="PhysicalItem"&&a.ActorId==item.OwnerId
+                            &&a.ParentId==item.Id&&a.ProfileId==item.ProfileId&&a.Placement=="Worn"
+                            &&a.Quantity.Equals(new RuleQuantity(1))&&a.Unit=="item")))
                     throw new ArgumentException("The holy-symbol focus requires its explicit profile and origin.");
                 if(item.MassBasis==PortableMassBasis.Unmodeled&&s.SchemaVersion<Snapshot.OrdinaryReceptacleSchema)
                     throw new ArgumentException("Unmodeled mass requires schema50.");
@@ -392,7 +397,13 @@ namespace Decennium.Foundation
                 if(eventRecord.Operation==PortableOperation.ShieldDoff&&(s.SchemaVersion<Snapshot.SoldierInitialBuildSchema||!eventRecord.Tactical
                     ||eventRecord.Before!=PortablePlacement.Worn||eventRecord.After!=PortablePlacement.Carried
                     ||item.ProfileId!="armor-and-shields.shield"||!item.Wearable
-                    ||!s.InitialCharacterLoadouts.Any(x=>x.ActorId==eventRecord.ActorId&&x.ShieldId==item.Id)))
+                    ||(!s.InitialCharacterLoadouts.Any(x=>x.ActorId==eventRecord.ActorId&&x.ShieldId==item.Id)
+                        &&!(CampfireGenesisProfile.IsSelected(s)&&item.OwnerId==eventRecord.ActorId&&item.CustodianId==eventRecord.ActorId
+                            &&s.CampfireGenesis.Allocations.Any(x=>x.Kind=="PhysicalItem"&&x.ActorId==eventRecord.ActorId
+                                &&x.ParentId==item.Id&&x.ProfileId==item.ProfileId&&x.Placement=="Worn"
+                                &&x.Quantity.Equals(new RuleQuantity(1))&&x.Unit=="item")
+                            &&s.CharacterFeatureGrants.Any(x=>x.ActorId==eventRecord.ActorId&&x.ClassName=="Soldier"
+                                &&x.FeatureId==CharacterFeatureIds.ShieldTrained&&CampfireGenesisProfile.ValidGrant(s,x))))))
                     throw new ArgumentException("Invalid tactical shield-doff history.");
                 var work=s.Work.WorkerIntervals.Where(x=>x.JobId==eventRecord.Id).ToArray();
                 if(eventRecord.Tactical?(eventRecord.StartedAt!=eventRecord.EndedAt||work.Length!=0)

@@ -146,7 +146,7 @@ namespace Decennium.Foundation
         {
             if(s.SchemaVersion<Snapshot.CommandStepSchema||!s.CharacterFeatureGrants.Any(x=>x.ActorId==offer.SoldierActorId
                 &&x.FeatureId==CharacterFeatureIds.CommandStep&&x.ClassName=="Soldier"&&x.ClassLevel==3
-                &&x.Origin==CharacterFeatureGrantOrigin.SelectedCard))return false;
+                &&(x.Origin==CharacterFeatureGrantOrigin.SelectedCard||CampfireGenesisProfile.ValidGrant(s,x))))return false;
             var created=EncounterHistory.AtRevision(s,offer.CreatedRevision);
             if(created==null||!EncounterHistory.MatchesTurn(created,offer.TurnOrdinal,offer.SoldierActorId)
                 ||offer.RoundOrdinal!=created.RoundAt(offer.TurnOrdinal)-1

@@ -204,6 +204,10 @@ namespace Decennium.Foundation
                     writer.Write(OrdinaryMagicProfile.Marker);
                     OrdinaryMagicCodec.Write(writer,state.OrdinaryMagic);
                 }
+                if (state.CampfireGenesis != null) {
+                    writer.Write(CampfireGenesisProfile.Marker);
+                    CampfireGenesisCodec.Write(writer,state);
+                }
                 writer.Flush(); payload = stream.ToArray();
             }
             if (payload.Length + 32 > Limit(state.WireSchemaVersion)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -251,6 +255,7 @@ namespace Decennium.Foundation
                         Snapshot.FerryWraithSchema => Snapshot.SurpriseEntrySchema,
                         Snapshot.ConsecrationSchema => Snapshot.SurpriseEntrySchema,
                         Snapshot.OrdinaryMagicSchema => Snapshot.SurpriseEntrySchema,
+                        Snapshot.CampfireGenesisSchema => Snapshot.SharedCharacterAdvancementSchema,
                         _ => wireSchema
                     };
                     if (data.Length > Limit(wireSchema)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -459,6 +464,10 @@ namespace Decennium.Foundation
                     if (wireSchema == Snapshot.OrdinaryMagicSchema) {
                         if (reader.ReadByte() != OrdinaryMagicProfile.Marker) throw new InvalidDataException("Invalid ordinary-magic marker.");
                         s.OrdinaryMagic = OrdinaryMagicCodec.Read(reader);
+                    }
+                    if (wireSchema == Snapshot.CampfireGenesisSchema) {
+                        if (reader.ReadByte() != CampfireGenesisProfile.Marker) throw new InvalidDataException("Invalid Campfire genesis marker.");
+                        CampfireGenesisCodec.Read(reader,s);
                     }
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);

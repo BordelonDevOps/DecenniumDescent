@@ -297,7 +297,7 @@ namespace Decennium.Foundation
                 if(audit.TechniqueFeatureId=="")return true;
                 var attack=s.RangedAttacks.SingleOrDefault(x=>x.Id==audit.AttackId);
                 if(attack==null||!s.CharacterFeatureGrants.Any(g=>g.ActorId==audit.AttackerId&&g.FeatureId==audit.TechniqueFeatureId
-                    &&g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection))return false;
+                    &&(g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection||CampfireGenesisProfile.ValidGrant(s,g))))return false;
                 var kind=audit.TechniqueFeatureId==CharacterFeatureIds.WarningShot?SoldierTacticalEffectKind.WarningShot:SoldierTacticalEffectKind.CoveringFire;
                 return s.SoldierTacticalEffects.Count(x=>x.OriginAttackId==audit.AttackId&&x.Kind==kind)==(attack.Attack.Hit?1:0);
             }
@@ -312,7 +312,7 @@ namespace Decennium.Foundation
                 if(!audits.TryGetValue(effect.OriginAttackId,out var origin)||origin.AttackerId!=effect.SourceActorId||origin.TargetId!=effect.TargetActorId
                     ||origin.TechniqueFeatureId!=(effect.Kind==SoldierTacticalEffectKind.WarningShot?CharacterFeatureIds.WarningShot:CharacterFeatureIds.CoveringFire)
                     ||!s.CharacterFeatureGrants.Any(g=>g.ActorId==effect.SourceActorId&&g.FeatureId==origin.TechniqueFeatureId
-                        &&g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection)
+                        &&(g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection||CampfireGenesisProfile.ValidGrant(s,g)))
                     ||!attacks.Any(a=>a.Id==effect.OriginAttackId&&a.Hit&&a.Revision==effect.AppliedRevision&&a.At==effect.AppliedAt))return false;
                 if(effect.Kind==SoldierTacticalEffectKind.WarningShot&&(effect.ExpiryActorId!=effect.TargetActorId||effect.ExpiryPhase!=SoldierTacticalEffectPhase.End))return false;
                 if(effect.Kind==SoldierTacticalEffectKind.CoveringFire&&(effect.ExpiryActorId!=effect.SourceActorId||effect.ExpiryPhase!=SoldierTacticalEffectPhase.Start))return false;
@@ -345,7 +345,7 @@ namespace Decennium.Foundation
                     ||!Actor(assessment.EnemyActorId)||!Ally(assessment.SourceActorId,assessment.AllyActorId)
                     ||assessment.AppliedRevision>s.Revision||assessment.ResolvedRevision>s.Revision||assessment.AppliedAt>s.RuleClock
                     ||!s.CharacterFeatureGrants.Any(g=>g.ActorId==assessment.SourceActorId&&g.FeatureId==CharacterFeatureIds.TacticalAssessment
-                        &&g.Origin==CharacterFeatureGrantOrigin.SelectedCard&&g.ClassLevel==3))return false;
+                        &&(g.Origin==CharacterFeatureGrantOrigin.SelectedCard||CampfireGenesisProfile.ValidGrant(s,g))&&g.ClassLevel==3))return false;
                 var receipt=s.Receipts.SingleOrDefault(r=>r.Id==assessment.Id&&r.Revision==assessment.AppliedRevision);
                 if(receipt==null)return false;
                 var command=CommandHistory.Read(receipt);
@@ -370,7 +370,7 @@ namespace Decennium.Foundation
                 if(s.SchemaVersion<Snapshot.SuppressionFireSchema||!Actor(volley.SourceActorId)||!s.WorldSchedule.Order.Contains(volley.SourceActorId)
                     ||volley.Revision>s.Revision||volley.At>s.RuleClock||volley.TurnOrdinal<0
                     ||!s.CharacterFeatureGrants.Any(g=>g.ActorId==volley.SourceActorId&&g.FeatureId==CharacterFeatureIds.SuppressionFire
-                        &&g.ClassName=="Soldier"&&g.ClassLevel==3&&g.Origin==CharacterFeatureGrantOrigin.SelectedCard))return false;
+                        &&g.ClassName=="Soldier"&&g.ClassLevel==3&&(g.Origin==CharacterFeatureGrantOrigin.SelectedCard||CampfireGenesisProfile.ValidGrant(s,g))))return false;
                 var receipt=s.Receipts.SingleOrDefault(r=>r.Id==volley.Id&&r.Revision==volley.Revision);if(receipt==null)return false;
                 Command command;try{command=CommandHistory.Read(receipt);}catch(ArgumentException){return false;}
                 if(command.Kind!=CommandKind.SuppressionFire||command.Actor!=volley.SourceActorId||command.SuppressionFire==null
@@ -424,7 +424,7 @@ namespace Decennium.Foundation
                     ||!ValidTechniqueAudit(x)
                     ||x.TechniqueFeatureId!=""&&(!s.RangedAttacks.Any(a=>a.Id==x.AttackId)
                         ||!s.CharacterFeatureGrants.Any(g=>g.ActorId==x.AttackerId&&g.FeatureId==x.TechniqueFeatureId
-                            &&g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection)))
+                            &&(g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection||CampfireGenesisProfile.ValidGrant(s,g)))))
                 ||s.SoldierTacticalEffects.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.SoldierTacticalEffects.Length
                 ||s.SoldierTacticalEffects.Select(x=>x.ApplicationOrder).Distinct().Count()!=s.SoldierTacticalEffects.Length
                 ||s.SoldierTacticalEffects.Any(x=>!ValidEffect(x))
@@ -442,13 +442,13 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Invalid Soldier tactical feature history.");
             foreach(var runtime in s.CharacterFeatureRuntime) {
                 if((runtime.WarningShotRechargeRemaining>0&&!s.CharacterFeatureGrants.Any(x=>x.ActorId==runtime.ActorId&&x.FeatureId==CharacterFeatureIds.WarningShot
-                        &&x.Origin==CharacterFeatureGrantOrigin.InitialClassSelection))
+                        &&(x.Origin==CharacterFeatureGrantOrigin.InitialClassSelection||CampfireGenesisProfile.ValidGrant(s,x))))
                     ||(runtime.CoveringFireRechargeRemaining>0&&!s.CharacterFeatureGrants.Any(x=>x.ActorId==runtime.ActorId&&x.FeatureId==CharacterFeatureIds.CoveringFire
-                        &&x.Origin==CharacterFeatureGrantOrigin.InitialClassSelection))
+                        &&(x.Origin==CharacterFeatureGrantOrigin.InitialClassSelection||CampfireGenesisProfile.ValidGrant(s,x))))
                     ||(runtime.TacticalAssessmentRechargeRemaining>0&&!s.CharacterFeatureGrants.Any(x=>x.ActorId==runtime.ActorId
-                        &&x.FeatureId==CharacterFeatureIds.TacticalAssessment&&x.Origin==CharacterFeatureGrantOrigin.SelectedCard))
+                        &&x.FeatureId==CharacterFeatureIds.TacticalAssessment&&(x.Origin==CharacterFeatureGrantOrigin.SelectedCard||CampfireGenesisProfile.ValidGrant(s,x))))
                     ||(runtime.SuppressionFireRechargeRemaining>0&&!s.CharacterFeatureGrants.Any(x=>x.ActorId==runtime.ActorId
-                        &&x.FeatureId==CharacterFeatureIds.SuppressionFire&&x.ClassLevel==3&&x.Origin==CharacterFeatureGrantOrigin.SelectedCard)))
+                        &&x.FeatureId==CharacterFeatureIds.SuppressionFire&&x.ClassLevel==3&&(x.Origin==CharacterFeatureGrantOrigin.SelectedCard||CampfireGenesisProfile.ValidGrant(s,x)))))
                     throw new ArgumentException("Unowned Soldier tactical feature has recharge state.");
             }
         }

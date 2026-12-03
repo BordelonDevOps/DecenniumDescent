@@ -160,6 +160,7 @@ namespace Decennium.Foundation.Laboratory
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.HistoryReplay);
             initializationStarted = true;
             if(contentManifest!=null&&contentManifest.ValidateBindings()!=null)throw new InvalidOperationException("ContentManifestBuildMismatch");
+            if(sourceCampfire)return InitialSourceCampfire();
             var s = bodies.Initial(); s.SchemaVersion = SelectedSchema; s.ContentFingerprint = ContentFingerprint;
             s.DeclaredGeometry = declaredGeometry;
             s.Consecration = consecrationDeclaration;
@@ -366,7 +367,7 @@ namespace Decennium.Foundation.Laboratory
             return ActorLifeRules.CanAct(s, actor) && !ExpeditionStrainRules.Current(s, actor).Incapacitated
                 && !view.Unaware && !view.Clauses.Incapacitated && !view.Clauses.Immobile;
         }
-        private static int AvailableHands(Snapshot s, string actor) => s.Creatures.Any(x=>x.ActorId==actor) ? 0 : 2 - s.Clubs.Where(c => c.HeldBy == actor).Count()
+        private static int AvailableHands(Snapshot s, string actor) => CampfireGenesisProfile.IsSelected(s)?SourceCampfireHands(s,actor):s.Creatures.Any(x=>x.ActorId==actor) ? 0 : 2 - s.Clubs.Where(c => c.HeldBy == actor).Count()
             - s.RepeatingCrossbows.Where(c => c.HeldBy == actor).Sum(c => c.GripHands)
             - s.PortableEquipment.Where(x=>x.CustodianId==actor&&x.ParentId==""&&x.Placement==PortablePlacement.Carried).Sum(x=>x.HeldHands)
             - (CharacterAdvancementRules.ShieldOccupiesHand(s,actor)?1:0);
@@ -1261,6 +1262,7 @@ namespace Decennium.Foundation.Laboratory
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.PolicyValidation);
             try {
+                if(sourceCampfire)return ValidateSourceCampfire(s,verifyHistory);
                 if ((s.SchemaVersion != SelectedSchema
                     && !(expeditionPressureProfile != null && s.SchemaVersion == Snapshot.ExpeditionPressureSchema))
                     || s.Receipts.Length != s.Revision) return "InvalidSharedWorldHeader";

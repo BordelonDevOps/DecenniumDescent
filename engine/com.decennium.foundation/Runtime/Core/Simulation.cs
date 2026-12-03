@@ -188,6 +188,7 @@ namespace Decennium.Foundation
         public const int FerryWraithSchema = 114;
         public const int ConsecrationSchema = 115;
         public const int OrdinaryMagicSchema = 116;
+        public const int CampfireGenesisSchema = 117;
         public const int MaxActors = 64;
         public const int MaxCropBatches = 8;
         public const int MaxCropWorkRecords = 128;
@@ -356,6 +357,8 @@ namespace Decennium.Foundation
         public FerryWraithRecord FerryWraith;
         public ConsecrationRecord Consecration;
         public MagicalActivityCalendarRecord OrdinaryMagic;
+        public CampfireGenesisRecord CampfireGenesis;
+        public CampfireResourcePoolRecord[] CampfireResources = Array.Empty<CampfireResourcePoolRecord>();
         public ClericLongRestRecord[] ClericLongRests = Array.Empty<ClericLongRestRecord>();
         public ClericLongRestSettlementRecord[] ClericLongRestSettlements = Array.Empty<ClericLongRestSettlementRecord>();
         public ConvictionBalanceRecord ConvictionBalance;
@@ -383,7 +386,8 @@ namespace Decennium.Foundation
         public ClericClassEntryRecord ClericEntry;
         public ResonancePoolRecord[] ResonancePools = Array.Empty<ResonancePoolRecord>();
         public HealingRiteRecord[] HealingRites = Array.Empty<HealingRiteRecord>();
-        public int WireSchemaVersion => OrdinaryMagic != null ? OrdinaryMagicSchema
+        public int WireSchemaVersion => CampfireGenesis != null ? CampfireGenesisSchema
+            : OrdinaryMagic != null ? OrdinaryMagicSchema
             : Consecration != null ? ConsecrationSchema
             : FerryWraith != null ? FerryWraithSchema
             : DeclaredGeometry != null ? DeclaredGeometrySchema
@@ -541,7 +545,7 @@ namespace Decennium.Foundation
             ConnectedClericSettlement = ConnectedClericSettlement, ClericMilestone = ClericMilestone, ClericObjective = ClericObjective,
             ConnectedClericCasting = ConnectedClericCasting, CastingStrain = CastingStrain.ToArray(), SpellCasts = SpellCasts.ToArray(),
             ConnectedClericLongRest = ConnectedClericLongRest, ClericLongRests = ClericLongRests.ToArray(),
-            PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic,
+            PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(),
             ClericLongRestSettlements = ClericLongRestSettlements.ToArray(), ConvictionBalance = ConvictionBalance,
             CastingActivities = CastingActivities.ToArray(), CastingTurnEnds = CastingTurnEnds.ToArray(), SpellEffects = SpellEffects.ToArray(),
             GuidanceUses = GuidanceUses.ToArray(), SpellSaves = SpellSaves.ToArray(), SanctuaryAdmissions = SanctuaryAdmissions.ToArray(),
@@ -1159,6 +1163,7 @@ namespace Decennium.Foundation
             VesselHandlingValidation.Validate(s);
             EncounterHistory.Validate(s);
             FixedEncounterValidation.Validate(s);
+            CampfireGenesisProfile.Validate(s);
             ActorLifeValidation.Validate(s);
             ClubAttackValidation.Validate(s);
             ActorMovementValidation.Validate(s);

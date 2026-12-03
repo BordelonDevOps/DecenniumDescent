@@ -1,5 +1,7 @@
 # Native support for the corrected Campfire party
 
+Current composition update (2026-12-03): [the source roster candidate](../2026-12-03-campfire-source-roster/README.md) supplies four actual level-4 PC origins, six actual creature origins, chronological ownership, physical stock and initial resources, actual STR/size carrying, separate authority, native movement and the real Soldier preparation/Sniper route with strict save/replay. It is qualified locally and awaiting actual GPT review. The selected spells/class capabilities and enemy attack/Prepared Ground producers below remain unfinished where the candidate explicitly lists them as declarations or unavailable. No full-fight or Unity completion is claimed; the original inspection below remains historical.
+
 Original static inspection against Engine `f94a9b584ff2b29f9ef5f04acda1abbe2abf0167`, 2026-12-03. The map was independently prepared by the `campfire_native_map` review agent; it is an implementation starting point, not exhaustive capability qualification. The current scoped amendment/source-disposition section below updates the resumed task without claiming a fresh whole-engine audit or runtime acceptance.
 
 All named C# files below are in `engine/com.decennium.foundation/Laboratory/Model/`; explicit `Laboratory/Model/` prefixes refer to that same directory. Catalog presence does not establish executable mechanics or applicability to the proposed actors.

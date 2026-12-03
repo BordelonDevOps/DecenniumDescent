@@ -88,7 +88,8 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private SharedCraftingFixture crafting;
-        private int SelectedSchema => campfireAmbush ? Snapshot.SoldierTacticalTechniquesSchema
+        private int SelectedSchema => sourceCampfire ? Snapshot.SharedCharacterAdvancementSchema
+            : campfireAmbush ? Snapshot.SoldierTacticalTechniquesSchema
             : surpriseEntryBinding != null ? Snapshot.SurpriseEntrySchema
             : reengagementDefinition != null ? Snapshot.ReengagementSchema
             : retreatDefinition != null ? Snapshot.RetreatSchema

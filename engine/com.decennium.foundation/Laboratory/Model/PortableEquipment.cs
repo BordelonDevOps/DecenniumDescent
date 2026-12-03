@@ -156,7 +156,14 @@ namespace Decennium.Foundation.Laboratory
         public static bool IsBurdened(Snapshot s,string actor)
         {
             var burden=CarriedBurden(s,actor);if(!burden.Pounds.HasValue||!burden.Load.HasValue)throw new InvalidOperationException("Portable carrying evidence is incomplete.");
-            return PlaytestCarrying.IsBurdened(burden.Load.Value,PlaytestCarrying.Limits(CarrierSize.Medium,10).Load);
+            return PlaytestCarrying.IsBurdened(burden.Load.Value,CarrierLimits(s,actor).Load);
+        }
+        private static CarryLimits CarrierLimits(Snapshot s,string actor)
+        {
+            if(!CampfireGenesisProfile.IsSelected(s))return PlaytestCarrying.Limits(CarrierSize.Medium,10);
+            string size=CampfireSourceRosterContent.Size(actor);
+            return PlaytestCarrying.Limits(size=="Small"?CarrierSize.Small:CarrierSize.Medium,
+                ActorNumericFacts.ForActor(s,actor).AbilityScore(CharacterAbility.Strength));
         }
         internal static string[] Owners(Snapshot s,string itemId)
         {
@@ -279,7 +286,7 @@ namespace Decennium.Foundation.Laboratory
         internal static bool FitsCarrier(Snapshot s,string actor)
         {
             var burden=CarriedBurden(s,actor);return burden.Pounds.HasValue&&burden.Load.HasValue
-                &&PlaytestCarrying.CanCarry(PlaytestCarrying.Limits(CarrierSize.Medium,10),burden)==true;
+                &&PlaytestCarrying.CanCarry(CarrierLimits(s,actor),burden)==true;
         }
         internal static void RegisterInventoryLot(Snapshot s,string lotId,string location,string custodian)
         {

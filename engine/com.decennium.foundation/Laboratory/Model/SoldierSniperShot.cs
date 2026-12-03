@@ -44,7 +44,8 @@ namespace Decennium.Foundation.Laboratory
         internal static bool Owns(Snapshot s,string actor)=>SoldierSniperContent.IsEnabled(s)
             &&s.Characters.Any(x=>x.ActorId==actor&&x.Levels.Any(l=>l.ClassName=="Soldier"))
             &&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor&&x.FeatureId==FeatureId&&x.ClassName=="Soldier"
-                &&x.ClassLevel==1&&x.Origin==CharacterFeatureGrantOrigin.AutomaticClassFeature);
+                &&x.ClassLevel==1&&(x.Origin==CharacterFeatureGrantOrigin.AutomaticClassFeature
+                    ||x.Origin==CharacterFeatureGrantOrigin.SourceBuildAutomatic&&CampfireGenesisProfile.ValidGrant(s,x)));
         internal static bool WearsPlate(Snapshot s,string actor)=>s.PortableEquipment.Any(x=>x.CustodianId==actor
             &&x.Placement==PortablePlacement.Worn&&x.ParentId==""&&x.ProfileId=="armor-and-shields.plate");
     }

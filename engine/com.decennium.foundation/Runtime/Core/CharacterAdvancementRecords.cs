@@ -24,7 +24,7 @@ namespace Decennium.Foundation
         public const string SuppressionFire="soldier.arch.suppression-fire";
         public const string DefensiveFormation="soldier.arch.defensive-formation";
     }
-    public enum CharacterFeatureGrantOrigin { SelectedCard, AutomaticClassFeature, InitialClassSelection, TestOnlyFixtureEntitlement, EarnedAutomaticClassFeature }
+    public enum CharacterFeatureGrantOrigin { SelectedCard, AutomaticClassFeature, InitialClassSelection, TestOnlyFixtureEntitlement, EarnedAutomaticClassFeature, SourceBuildSelection, SourceBuildAutomatic }
     public enum HitPointGainMethod { FixedAverage }
 
     /// <summary>Explicit map marker for a solid feature or cover that qualifies for this one passive.</summary>
@@ -193,7 +193,8 @@ namespace Decennium.Foundation
                 ||origin==CharacterFeatureGrantOrigin.EarnedAutomaticClassFeature&&(!Validation.ValidId(milestoneId)||grantedRevision<1)
                 ||origin==CharacterFeatureGrantOrigin.AutomaticClassFeature&&(milestoneId!=""||grantedRevision!=0)
                 ||origin==CharacterFeatureGrantOrigin.InitialClassSelection&&(milestoneId!=""||grantedRevision!=0)
-                ||origin==CharacterFeatureGrantOrigin.TestOnlyFixtureEntitlement&&(milestoneId!=""||grantedRevision!=0))
+                ||origin==CharacterFeatureGrantOrigin.TestOnlyFixtureEntitlement&&(milestoneId!=""||grantedRevision!=0)
+                ||(origin==CharacterFeatureGrantOrigin.SourceBuildSelection||origin==CharacterFeatureGrantOrigin.SourceBuildAutomatic)&&(milestoneId!=""||grantedRevision!=0))
                 throw new ArgumentException("Invalid feature grant.");
             ActorId=actorId;FeatureId=featureId;ClassName=className;ClassLevel=classLevel;MilestoneId=milestoneId;GrantedRevision=grantedRevision;Origin=origin;
         }
@@ -465,7 +466,7 @@ namespace Decennium.Foundation
                     ||s.CharacterFeatureRuntime.Any(r=>r.ActorId==c.ActorId)||s.InitialClassSelections.Any(r=>r.ActorId==c.ActorId))
                     .Any(c=>s.CharacterHitDice.Count(d=>d.ActorId==c.ActorId)!=c.Levels.Count)
                 ||s.CharacterFeatureRuntime.Any(x=>!Actor(x.ActorId)||!s.CharacterFeatureGrants.Any(g=>g.ActorId==x.ActorId&&g.FeatureId==CharacterFeatureIds.TacticalReposition
-                    &&(g.Origin==CharacterFeatureGrantOrigin.SelectedCard||g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection))
+                    &&(g.Origin==CharacterFeatureGrantOrigin.SelectedCard||g.Origin==CharacterFeatureGrantOrigin.InitialClassSelection||CampfireGenesisProfile.ValidGrant(s,g)))
                     ||x.LastRegularStart>=0&&s.WorldSchedule!=null&&x.LastRegularStart!=s.WorldSchedule.LatestStart(x.ActorId,s.WorldSchedule.ProcessedSlot)
                     ||x.RepositionTurnOrdinal>=0&&(!s.InventoryCombat||s.Encounter==null||x.RepositionTurnOrdinal!=s.Encounter.TurnOrdinal)
                     ||s.SchemaVersion>=Snapshot.SharedBonusActionSchema&&s.BonusActions.SingleOrDefault(b=>b.ActorId==x.ActorId)?.Available!=x.BonusActionAvailable)
@@ -483,6 +484,7 @@ namespace Decennium.Foundation
                         ||s.SchemaVersion>=Snapshot.CharacterAdvancementHistorySchema&&!s.CharacterAdvancements.Any(a=>a.ActorId==g.ActorId
                             &&a.Revision==g.GrantedRevision&&a.ClassName==g.ClassName&&a.ClassLevel==g.ClassLevel&&a.SelectedFeatureIds.Contains(g.FeatureId))
                         ||g.ClassLevel> s.Characters.Single(c=>c.ActorId==g.ActorId).Levels.Count(x=>x.ClassName==g.ClassName))
+                    ||(g.Origin==CharacterFeatureGrantOrigin.SourceBuildSelection||g.Origin==CharacterFeatureGrantOrigin.SourceBuildAutomatic)&&!CampfireGenesisProfile.ValidGrant(s,g)
                     ||g.Origin==CharacterFeatureGrantOrigin.EarnedAutomaticClassFeature&&!ClericSettlementProfile.ValidEarnedGrant(s,g)
                     ||g.Origin==CharacterFeatureGrantOrigin.AutomaticClassFeature&&!ValidSniperAutomaticGrant(s,g)&&(s.SchemaVersion<Snapshot.SharedBonusActionSchema||g.FeatureId!=CharacterFeatureIds.Overwatch
                         ||g.ClassName!="Soldier"||g.ClassLevel!=1||g.MilestoneId!=""||g.GrantedRevision!=0
@@ -688,6 +690,13 @@ namespace Decennium.Foundation
 
         private static void ValidateInitialCharacterLoadouts(Snapshot s)
         {
+            if(CampfireGenesisProfile.IsSelected(s)) {
+                if(s.InitialCharacterLoadouts.Length!=0||s.InitialClassSelections.Length!=0
+                    ||s.ShieldStationarity.Any(x=>CampfireGenesisProfile.Character(s,x.ActorId)==null)
+                    ||s.ShieldStationarity.Select(x=>x.ActorId).Distinct(StringComparer.Ordinal).Count()!=s.ShieldStationarity.Length)
+                    throw new ArgumentException("Campfire creation must use its source-bound genesis, not legacy initial loadouts.");
+                return;
+            }
             if(s.SchemaVersion<Snapshot.SoldierInitialBuildSchema) {
                 if(s.InitialCharacterLoadouts.Length!=0||s.ShieldStationarity.Length!=0)
                     throw new ArgumentException("Initial Soldier build provenance requires schema28.");

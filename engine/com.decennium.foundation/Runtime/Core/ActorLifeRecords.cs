@@ -101,7 +101,7 @@ namespace Decennium.Foundation
                 if(s.Characters.Length!=0||s.Creatures.Length!=0||s.Lives.Length!=0||s.LifeEvents.Length!=0)throw new ArgumentException("Actor life requires schema8.");return;
             }
             var actors=s.Actors.Select(x=>x.Id).OrderBy(x=>x,StringComparer.Ordinal).ToArray();
-            if(s.FerryWraith==null&&s.Creatures.Length!=0)throw new ArgumentException("Creature origins require their selected version.");
+            if(s.FerryWraith==null&&!CampfireGenesisProfile.IsSelected(s)&&s.Creatures.Length!=0)throw new ArgumentException("Creature origins require their selected version.");
             var origins=s.Characters.Select(x=>x.ActorId).Concat(s.Creatures.Select(x=>x.ActorId)).OrderBy(x=>x,StringComparer.Ordinal);
             if(!actors.SequenceEqual(origins)
                 ||!actors.SequenceEqual(s.Lives.Select(x=>x.ActorId).OrderBy(x=>x,StringComparer.Ordinal))

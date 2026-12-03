@@ -703,6 +703,9 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 WorldOpeningConstraintV1(Snapshot s, Command c)
         {
             const string source = "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs";
+            if(sourceCampfire&&!SourceCampfireCommand(c.Kind))return new NativeCommandConstraintV1("SourceCampfireCapabilityUnavailable",
+                "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",59);
+            if(sourceCampfire) {var sourceMovement=SourceCampfireMovementConstraint(s,c);if(sourceMovement!=null)return sourceMovement;}
             if (!s.Actors.Any(a => a.Id == c.Actor)) return new NativeCommandConstraintV1("UnknownWorldActor", source, 866);
             if(s.FerryWraith!=null&&c.Kind==CommandKind.EncounterDash) {
                 if(!FerryWraithProfile.DashPayloadValid(c))return new NativeCommandConstraintV1("InvalidFerryDashPayload", source, 868);

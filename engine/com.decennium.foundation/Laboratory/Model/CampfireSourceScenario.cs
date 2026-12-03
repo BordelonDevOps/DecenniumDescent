@@ -1,0 +1,174 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+
+namespace Decennium.Foundation.Laboratory
+{
+    /// <summary>Exact source-built roster in a bounded, fully exposed calibration arena.
+    /// The fixed calendar is supplied test chronology, not rolled initiative or an ambush procedure.</summary>
+    public static class CampfireSourceScenario
+    {
+        public static IReadOnlyList<string> Party=>CampfireSourceRosterContent.Party;
+        public static IReadOnlyList<string> Enemies=>CampfireSourceRosterContent.Enemies;
+        internal static string[] Order=>Party.Concat(Enemies).ToArray();
+        internal static readonly int[,] Starts={{0,0},{1,0},{2,0},{3,0},{4,2},{3,2},{3,4},{4,3},{2,3},{2,2}};
+        public static TestOnlySharedWorldPolicy CreatePolicy(uint seed=1)
+            =>new TestOnlySharedWorldPolicy(new SharedCombatFixture(seed:seed)).EnableSourceCampfire();
+        public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
+        public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
+    }
+
+    public sealed partial class TestOnlySharedWorldPolicy
+    {
+        private bool sourceCampfire;
+        internal TestOnlySharedWorldPolicy EnableSourceCampfire()
+        {
+            if(initializationStarted||sourceCampfire||campfireAmbush||connectedCombat==null)
+                throw new InvalidOperationException("Source Campfire requires a fresh shared simulation.");
+            sourceCampfire=true;soldierSniperShotEnabled=true;ammunitionBleedEnabled=true;
+            ContentFingerprint=CampfireGenesisProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint+"|"
+                +CampfireSourceRosterContent.ContentBinding+"|open-calibration-v1|fixed-party-then-enemies|"
+                +"0,0;1,0;2,0;3,0;4,2;3,2;3,4;4,3;2,3;2,2|empty-magazine");
+            return this;
+        }
+
+        private Snapshot InitialSourceCampfire()
+        {
+            var order=CampfireSourceScenario.Order;
+            var s=new Snapshot {SchemaVersion=Snapshot.SharedCharacterAdvancementSchema,ContentFingerprint=ContentFingerprint,
+                TestOnly=true,RandomState=connectedCombat.Seed,Actors=order.Select((id,i)=>new ActorState {
+                    Id=id,X=CampfireSourceScenario.Starts[i,0],Y=CampfireSourceScenario.Starts[i,1]}).ToArray(),
+                Objects=Array.Empty<ObjectState>(),Receipts=Array.Empty<CommandReceipt>(),Work=new WorkLedger()};
+            CampfireSourceRosterContent.PopulateGenesis(s);
+            s.WorldSchedule=new WorldScheduleRecord("camp.source-calendar",default,order);
+            s.WorldIntervals=order.Select(id=>new WorldIntervalRecord(id,s.WorldSchedule.LatestStart(id,0))).ToArray();
+            s.ActorMovement=order.Select(id=>new ActorMovementRecord(id,CampfireSourceRosterContent.WalkingSpeed(id),
+                checked((int)s.WorldSchedule.LatestStart(id,0)))).ToArray();
+            s.TacticalActors=order.Select(id=>new ActorTacticalRecord(id,checked((int)s.WorldSchedule.LatestStart(id,0)))).ToArray();
+            s.BonusActions=order.Select(id=>new ActorBonusActionRecord(id,checked((int)s.WorldSchedule.LatestStart(id,0)))).ToArray();
+            s.Conditions=order.Select(id=>new ConditionJournal(ConditionHistory.PolicyId,id,new ConditionStamp(s.RuleClock))).ToArray();
+            var allies=new List<TacticalAllyRecord>();
+            foreach(var side in new[]{CampfireSourceScenario.Party,CampfireSourceScenario.Enemies})
+                for(int i=0;i<side.Count;i++)for(int j=i+1;j<side.Count;j++)allies.Add(new TacticalAllyRecord(side[i],side[j]));
+            s.TacticalAllies=allies.ToArray();
+            return s;
+        }
+
+        private static bool SourceCampfireCommand(CommandKind kind)=>kind==CommandKind.BeginFixedEncounter
+            ||kind==CommandKind.EndFixedEncounter||kind==CommandKind.EndRegularTurn||kind==CommandKind.TacticalStep
+            ||kind==CommandKind.SelectCombatStance||kind==CommandKind.ReloadRepeatingCrossbow
+            ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot
+            ||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem||kind==CommandKind.HandlePortableEquipment;
+
+        private NativeCommandConstraintV1 SourceCampfireQueryConstraint(Snapshot s,Command c)
+        {
+            var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
+            if(c.Kind==CommandKind.BeginFixedEncounter)return CalendarEntryConstraintV1(s,c);
+            if(!s.InventoryCombat||s.Encounter==null)return SharedUnimplementedConstraintV1(c);
+            if(PortableCommand(c.Kind))return BeforeWorkBranchConstraintV1(s,c)??AssessPortableEquipmentConstraintV1(s,c,out _);
+            return c.Kind==CommandKind.TacticalStep?TacticalDeclarationCalendarConstraintV1(s,c):BasicCalendarActionConstraintV1(s,c);
+        }
+
+        private static bool SourceCampfireShieldItem(Snapshot s,string actor,PortableEquipmentRecord item)
+            =>CampfireGenesisProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Soldier&&item!=null
+                &&item.OwnerId==actor&&item.ProfileId=="armor-and-shields.shield"
+                &&s.CampfireGenesis.Allocations.Any(x=>x.ActorId==actor&&x.Kind=="PhysicalItem"&&x.ParentId==item.Id
+                    &&x.ProfileId==item.ProfileId&&x.Placement=="Worn");
+
+        private static void SynchronizeSourceCampfireShieldHeld(Snapshot s,PortableEquipmentRecord item)
+        {
+            if(!SourceCampfireShieldItem(s,CampfireSourceRosterContent.Soldier,item))return;
+            var actor=CampfireSourceRosterContent.Soldier;var life=s.Lives.Single(x=>x.ActorId==actor);
+            var held=life.HeldItems.Where(x=>x!=item.Id);
+            if(item.CustodianId==actor&&item.ParentId==""&&(item.Placement==PortablePlacement.Worn||item.HeldHands==1))held=held.Concat(new[]{item.Id});
+            var changed=new ActorLifeRecord(life.ActorId,life.MaximumHp,life.Hp,life.TemporaryHp,life.LinkedInjuries,life.Stable,life.Dead,
+                life.UsesDeathSaves,life.DeathSuccesses,life.DeathFailures,life.StableUntil,life.LastDeathTurn,life.Prone,held.OrderBy(x=>x,StringComparer.Ordinal));
+            s.Lives=s.Lives.Select(x=>x.ActorId==actor?changed:x).ToArray();
+        }
+
+        internal static int SourceCampfireHands(Snapshot s,string actor)
+        {
+            var life=s.Lives.Single(x=>x.ActorId==actor);
+            int native=s.RepeatingCrossbows.Where(x=>x.HeldBy==actor).Sum(x=>x.GripHands)
+                +s.PortableEquipment.Where(x=>x.CustodianId==actor&&x.ParentId==""&&x.Placement==PortablePlacement.Carried).Sum(x=>x.HeldHands)
+                +(CharacterAdvancementRules.ShieldOccupiesHand(s,actor)?1:0);
+            foreach(var allocation in s.CampfireGenesis.Allocations.Where(x=>x.ActorId==actor&&x.Kind=="PhysicalItem"
+                &&life.HeldItems.Contains(x.ParentId)&&!s.RepeatingCrossbows.Any(w=>w.Id==x.ParentId)
+                &&s.PortableEquipment.Any(p=>p.Id==x.ParentId&&p.CustodianId==actor&&p.ParentId==""
+                    &&p.Placement==PortablePlacement.Carried&&p.HeldHands==0)))
+                native+=allocation.Placement=="HeldTwoHands"?2:allocation.Placement=="HeldOneHand"?1:0;
+            // Preserve the negative occupancy used by the existing Shield Trained
+            // attack exception; clamping would invent a free loading hand.
+            return 2-native;
+        }
+
+        private static NativeCommandConstraintV1 SourceCampfireMovementConstraint(Snapshot s,Command c)
+        {
+            if(c.Kind!=CommandKind.TacticalStep||!s.InventoryCombat)return null;
+            var actor=s.Actors.SingleOrDefault(x=>x.Id==c.Actor);if(actor==null)return null;
+            var from=new CombatCell(actor.X,actor.Y);var to=new CombatCell(c.X,c.Y);
+            // Heavy Blow and the party's actual melee weapons have no admitted native
+            // reaction producer in this composition increment. Do not substitute an
+            // unarmed/Club reaction or silently forfeit a possible attack opportunity.
+            bool unsupported=s.Actors.Where(x=>x.Id!=c.Actor&&!SoldierTacticalFeatures.IsAlly(s,c.Actor,x.Id))
+                .Any(x=>ActorLifeRules.CanAct(s,x.Id)&&s.TacticalActors.Any(t=>t.ActorId==x.Id&&t.ReactionAvailable)
+                    &&PlanarCombatGeometry.DistanceFeet(from,new CombatCell(x.X,x.Y))<=5
+                    &&PlanarCombatGeometry.DistanceFeet(to,new CombatCell(x.X,x.Y))>5);
+            return unsupported?new NativeCommandConstraintV1("SourceCampfireReactionCapabilityUnavailable",
+                "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",100):null;
+        }
+
+        private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
+        {
+            if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            int index=0;
+            Command Make(CommandKind kind,string target="",int x=0,int y=0,CombatRequest combat=null,RangedRequest ranged=null,InventoryRequest inventory=null)
+                =>new Command("camp.option."+s.Revision.ToString(CultureInfo.InvariantCulture)+"."+(index++).ToString(CultureInfo.InvariantCulture),
+                    actor,s.Revision,kind,target,x,y,combat:combat,ranged:ranged,inventory:inventory);
+            if(!s.InventoryCombat) {yield return Make(CommandKind.BeginFixedEncounter);yield break;}
+            if(s.Encounter==null||s.Encounter.CurrentActor!=actor||PendingCalendarChoice(s))yield break;
+            string turn=s.Encounter.CurrentTurnId;
+            yield return Make(CommandKind.EndRegularTurn,turn);
+            foreach(CombatStance stance in Enum.GetValues(typeof(CombatStance)))
+                yield return Make(CommandKind.SelectCombatStance,combat:new CombatRequest(turn,stance:(int)stance));
+            var body=s.Actors.Single(x=>x.Id==actor);
+            for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)if(x!=0||y!=0)
+                yield return Make(CommandKind.TacticalStep,turn,body.X+x,body.Y+y);
+            if(actor!=CampfireSourceRosterContent.Soldier)yield break;
+            foreach(var shield in s.PortableEquipment.Where(x=>SourceCampfireShieldItem(s,actor,x))) {
+                yield return Make(CommandKind.DoffPortableShield,shield.Id);
+                yield return Make(CommandKind.EquipPortableItem,shield.Id);
+                yield return Make(CommandKind.HandlePortableEquipment,shield.Id,inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Drop));
+                yield return Make(CommandKind.HandlePortableEquipment,shield.Id,inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Pickup));
+            }
+            var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==CampfireSourceRosterContent.SoldierWeaponId&&x.CustodianId==actor&&x.HeldBy==actor);
+            if(weapon==null)yield break;
+            foreach(var lot in s.AmmunitionLots.Where(x=>x.OwnerId==actor&&x.CustodianId==actor&&x.Accessible&&x.AvailableQuantity>0)) {
+                int amount=Math.Min(5-weapon.LoadedBoltLots.Count,lot.AvailableQuantity);
+                if(amount>0)yield return Make(CommandKind.ReloadRepeatingCrossbow,ranged:new RangedRequest(turn,weapon.Id,lot.Id,amount));
+            }
+            foreach(string target in CampfireSourceScenario.Enemies) {
+                yield return Make(CommandKind.AttackRepeatingCrossbow,target,ranged:new RangedRequest(turn,weapon.Id,"",0));
+                if(SoldierSniperShotRules.Owns(s,actor))yield return Make(CommandKind.SniperShot,target,ranged:new RangedRequest(turn,weapon.Id,"",0));
+            }
+        }
+
+        private string ValidateSourceCampfire(Snapshot s,Func<string> verifyHistory)
+        {
+            if(!CampfireGenesisProfile.IsSelected(s)||s.SchemaVersion!=Snapshot.SharedCharacterAdvancementSchema
+                ||s.ContentFingerprint!=ContentFingerprint||s.Receipts.Length!=s.Revision||s.Clubs.Length!=0
+                ||s.WorldSchedule==null||!s.WorldSchedule.Order.SequenceEqual(CampfireSourceScenario.Order,StringComparer.Ordinal)
+                ||s.ConnectedClericRp||s.FerryWraith!=null)return "InvalidSourceCampfireState";
+            foreach(var receipt in s.Receipts) {
+                var c=CommandHistory.Read(receipt);
+                var grant=receipt.Principal=="camp.player"?CampfireSourceScenario.PlayerAuthority()
+                    :receipt.Principal=="camp.enemies"?CampfireSourceScenario.EnemyAuthority():null;
+                if(grant==null||!grant.Controls(c.Actor)||!SourceCampfireCommand(c.Kind))return "InvalidSourceCampfireAuthorityHistory";
+            }
+            return verifyHistory();
+        }
+    }
+}
+#endif

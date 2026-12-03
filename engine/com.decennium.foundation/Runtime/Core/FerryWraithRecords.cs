@@ -198,7 +198,7 @@ namespace Decennium.Foundation
         {
             if((state.FerryWraith!=null)!=SelectedFingerprint(state.ContentFingerprint))throw new ArgumentException("Ferry envelope mismatch.");
             if(state.FerryWraith==null) {
-                if(state.Creatures.Length!=0)throw new ArgumentException("Creature origins require their trusted selected profile.");
+                if(state.Creatures.Length!=0&&!CampfireGenesisProfile.IsSelected(state))throw new ArgumentException("Creature origins require their trusted selected profile.");
                 return;
             }
             var record=state.FerryWraith;

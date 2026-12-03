@@ -10,7 +10,7 @@ namespace Decennium.Foundation
     {
         public const string Prefix="TEST_ONLY.soldier-sniper-v1-";
         public static bool IsEnabled(Snapshot s)=>s?.ContentFingerprint!=null
-            &&s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+            &&(s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal)||CampfireGenesisProfile.SelectedFingerprint(s.ContentFingerprint));
     }
 
     /// <summary>Persistent custody and physical magazine state for the authored Repeating heavy crossbow.</summary>

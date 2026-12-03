@@ -7,13 +7,7 @@ namespace Decennium.Foundation
     {
         internal static void Write(BinaryWriter w,Snapshot state)
         {
-            w.Write(state.Creatures.Length);
-            foreach(var c in state.Creatures) {
-                Text(w,c.ActorId);Text(w,c.SourceId);Text(w,c.SourceRevision);Text(w,c.SourcePath);Text(w,c.SourceSha256);
-                foreach(int score in c.Abilities)w.Write(score);
-                w.Write(c.ArmorClass);w.Write(c.MaximumHp);w.Write(c.WalkingSpeed);w.Write(c.ClassificationKnown);
-                Names(w,c.Types);w.Write((int)c.LivingRecipient);Names(w,c.DamageResistances);Names(w,c.DamageImmunities);Names(w,c.ConditionImmunities);
-            }
+            CreatureActorCodec.Write(w,state.Creatures);
             var record=state.FerryWraith;
             Text(w,record.PredecessorFingerprint);w.Write(record.CompanionConsents);w.Write(record.DirectorAuthorizes);
             w.Write(record.Contacts.Count);
@@ -57,14 +51,7 @@ namespace Decennium.Foundation
         }
         internal static void Read(BinaryReader r,Snapshot state)
         {
-            var creatures=new CreatureActorRecord[SnapshotCodec.ReadCount(r,64)];
-            for(int i=0;i<creatures.Length;i++) {
-                string actor=Text(r),source=Text(r),revision=Text(r),path=Text(r),hash=Text(r);
-                var abilities=Enumerable.Range(0,6).Select(_=>r.ReadInt32()).ToArray();
-                int ac=r.ReadInt32();long hp=r.ReadInt64();int speed=r.ReadInt32();bool known=Flag(r);
-                var types=Names(r);var living=(LivingRecipientQualification)r.ReadInt32();
-                creatures[i]=new CreatureActorRecord(actor,source,revision,path,hash,abilities,ac,hp,speed,known,types,living,Names(r),Names(r),Names(r));
-            }
+            var creatures=CreatureActorCodec.Read(r);
             string predecessor=Text(r);bool consent=Flag(r),mandate=Flag(r);
             var contacts=new FerryWraithContact[SnapshotCodec.ReadCount(r,FerryWraithRecord.MaxContacts)];
             for(int i=0;i<contacts.Length;i++)contacts[i]=new FerryWraithContact(r.ReadInt64(),r.ReadInt64(),Text(r),Time(r),Time(r),Text(r));

@@ -209,7 +209,8 @@ namespace Decennium.Foundation
                     &&!(s.SchemaVersion>=Snapshot.RouteMappingWorkSchema&&x.SkillId=="survival")
                     &&!(s.SchemaVersion>=Snapshot.HarvestPreservationTreatmentSchema&&x.SkillId=="cooking")
                     &&!(s.ConnectedClericRp&&x.ActorId==ClericRpProfile.Actor&&x.SkillId=="religion")
-                    &&!(s.SchemaVersion>=Snapshot.SoldierInitialBuildSchema&&s.InitialCharacterLoadouts.Any(b=>b.ActorId==x.ActorId&&b.SelectedSkillIds.Contains(x.SkillId)))))
+                    &&!(s.SchemaVersion>=Snapshot.SoldierInitialBuildSchema&&s.InitialCharacterLoadouts.Any(b=>b.ActorId==x.ActorId&&b.SelectedSkillIds.Contains(x.SkillId)))
+                    &&!(CampfireGenesisProfile.Character(s,x.ActorId)?.TrainingIds.Contains("skill."+x.SkillId)==true)))
                 throw new ArgumentException("Invalid periodic rider references.");
             foreach(var rider in s.PeriodicRiders.Where(x=>x.Present))
                 if(rider.NextStartSlot<=s.WorldSchedule.ProcessedSlot||rider.EndedAt.HasValue||rider.RemainingTicks<1)
