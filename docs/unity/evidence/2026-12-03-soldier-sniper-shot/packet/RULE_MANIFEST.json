@@ -1,0 +1,92 @@
+{
+  "schema": "authoring-handoff-v1-not-a-runtime-import-schema",
+  "amendment": "SOLDIER_SNIPER_SHOT_V1",
+  "status": "owner-authorized implementation; code and push not performed by this handoff",
+  "feature": {
+    "id": "soldier.base.sniper-shot",
+    "name": "Sniper Shot",
+    "class": "Soldier",
+    "minimum_class_level": 1,
+    "acquisition": "automatic",
+    "retained_paths": [
+      "Commander",
+      "Champion",
+      "Artillerist",
+      "Tyrant"
+    ],
+    "choice_cost": 0,
+    "attack_count": 1,
+    "action_cost": 1,
+    "bonus_action_cost": 1,
+    "projectiles": 1,
+    "base_die": "1d12",
+    "critical_base": "2d12",
+    "dex_count": 1,
+    "damage_formula": "1d12 + actual DEX + actual ammunition + legally applicable bonus damage",
+    "concealed_shooter_multiplier": {
+      "numerator": 23,
+      "denominator": 20,
+      "rounding": "floor",
+      "checkpoint": "native pre-reveal entitlement; initial damage before defenses",
+      "damage_type_allocation": "largest fractional remainder; ordinal canonical type-ID tie-break"
+    },
+    "extra_accuracy_bonus": 0,
+    "additional_recharge": null
+  },
+  "new_ammunition": {
+    "scope": "every actual compatible individual projectile hit, not every ammo-consuming effect",
+    "standard_tipped": {
+      "flat_damage": 2
+    },
+    "bleed": {
+      "flat_damage": 3,
+      "effect_id": "ammunition.bleed.v1",
+      "family": "family.bleeding",
+      "tick_damage": 1,
+      "tick_damage_type": "piercing",
+      "future_regular_target_starts": 2,
+      "refresh": "two future ticks; no additive stacking across shooters",
+      "critical_or_sniper_tick_scaling": false,
+      "family_arbitration": "highest expected unmitigated damage; all due groups consume their tick",
+      "medicine_cure_dc": 10,
+      "positive_potential_magical_healing_cures": true
+    },
+    "crush": {
+      "actual_worn_plate_flat_damage": 5,
+      "otherwise_flat_damage": 0
+    }
+  },
+  "weapon_bases": {
+    "ordinary_repeating_crossbow": "1d10",
+    "overwatch_repeating_crossbow": "1d8",
+    "sniper_shot": "1d12"
+  },
+  "campfire_stock": {
+    "total": 30,
+    "loaded": 5,
+    "reserve": 25,
+    "initial_tip": "Standard-tipped",
+    "new_special_tip_allocation": null,
+    "global_soldier_starting_package_changed": false
+  },
+  "historical_compatibility": "new rule/content identity; no implicit change to old grant/bolt/receipt/save interpretation",
+  "owner_confirmations": [
+    "class-wide implementation",
+    "Action plus Bonus Action",
+    "1d12 plus DEX plus ammunition plus applicable bonuses",
+    "concealed shooter receives15%",
+    "ammo effects apply to every compatible shot including ordinary and Overwatch",
+    "Bleed1 at next2starts with refresh-only",
+    "Campfire30total and5magazine"
+  ],
+  "explicit_operational_completions": [
+    "automatic Soldier1 retention without selection cost",
+    "exact floor before defenses and type-preserving allocation",
+    "pre-reveal native unseen-attacker entitlement and Invisible exception",
+    "separate two-tick Bleeding-family profile and explicit ordinary cures",
+    "Warning Shot gains physical tip modifier but still no DEX",
+    "default Campfire Standard-only stock; no free special allocation"
+  ],
+  "full_text_authority": "Soldier_Sniper_Shot_Class_Amendment.md",
+  "implementation_task": "CODEX_IMPLEMENTATION_INSTRUCTIONS.md"
+}

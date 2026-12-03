@@ -593,7 +593,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.SuppressionFire) {
                 NativeResolutionFailureV1 error=ResolveSuppressionFireFailureV1(s,c);if(error==null)NormalizePendingOverwatchOffers(s);return error;
             }
-            if(c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
+            if(c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
                 ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire) {
                 NativeResolutionFailureV1 error=ResolveRepeatingCrossbowFailureV1(s,c);if(error==null)NormalizePendingOverwatchOffers(s);return error;
             }

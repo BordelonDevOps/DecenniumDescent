@@ -183,7 +183,7 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.RespondOpportunityAttack && c.Combat?.Choice == true)
                 return new NativeCommandConstraintV1("RetreatAdditionalHostileAttackUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedRetreat.cs", 172);
             if (c.Kind != CommandKind.AttackClub && c.Kind != CommandKind.AttackUnarmed
-                && c.Kind != CommandKind.AttackRepeatingCrossbow && c.Kind != CommandKind.RespondOverwatch
+                && c.Kind != CommandKind.AttackRepeatingCrossbow && c.Kind != CommandKind.SniperShot && c.Kind != CommandKind.RespondOverwatch
                 && c.Kind != CommandKind.RespondReady) return null;
             if (PendingCalendarChoiceAfterSanctuaryV1(s,completingSanctuary)) return null;
             return c.Kind == CommandKind.AttackClub && c.Target == d.LeadId && c.Combat?.WeaponId == d.ClubId

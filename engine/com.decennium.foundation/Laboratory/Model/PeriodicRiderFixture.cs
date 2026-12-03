@@ -69,12 +69,18 @@ namespace Decennium.Foundation.Laboratory
         public System.Collections.Generic.IReadOnlyList<PeriodicMedicineFact> Medicine { get; }
         public System.Collections.Generic.IReadOnlyList<PeriodicRiderRecord> InitialRiders { get; }
         public PeriodicHealingFact Healing { get; }
+        internal bool SourceProducedOnly { get; }
         public PeriodicRiderFixture(PeriodicRiderApplicationFact[] applications,PeriodicMedicineFact[] medicine=null,PeriodicHealingFact healing=null,
             PeriodicRiderRecord[] initialRiders=null)
+            :this(applications,medicine,healing,initialRiders,false)
+        { }
+        private PeriodicRiderFixture(PeriodicRiderApplicationFact[] applications,PeriodicMedicineFact[] medicine,PeriodicHealingFact healing,
+            PeriodicRiderRecord[] initialRiders,bool sourceProducedOnly)
         {
             var apps=applications??Array.Empty<PeriodicRiderApplicationFact>();var skills=medicine??Array.Empty<PeriodicMedicineFact>();
             var active=initialRiders??Array.Empty<PeriodicRiderRecord>();
-            if(apps.Length<1||apps.Length>16||apps.Any(x=>x==null)||skills.Length>64||skills.Any(x=>x==null)
+            if((!sourceProducedOnly&&apps.Length<1)||apps.Length>16||apps.Any(x=>x==null)||skills.Length>64||skills.Any(x=>x==null)
+                ||sourceProducedOnly&&(apps.Length!=0||skills.Length!=0||active.Length!=0||healing!=null)
                 ||apps.Select(x=>x.EventId).Distinct(StringComparer.Ordinal).Count()!=apps.Length
                 ||skills.Select(x=>x.ActorId).Distinct(StringComparer.Ordinal).Count()!=skills.Length
                 ||apps.Select(x=>x.RiderId).Distinct(StringComparer.Ordinal).Count()!=apps.Length
@@ -86,12 +92,18 @@ namespace Decennium.Foundation.Laboratory
                 throw new ArgumentException("Invalid periodic rider fixture inventory.");
             this.applications=apps.ToArray();this.medicine=skills.ToArray();this.initialRiders=active.ToArray();
             Applications=Array.AsReadOnly(this.applications);Medicine=Array.AsReadOnly(this.medicine);InitialRiders=Array.AsReadOnly(this.initialRiders);Healing=healing;
+            SourceProducedOnly=sourceProducedOnly;
         }
+        // Only the explicit source-built Soldier composition uses this binding. It
+        // creates no manual application/healing event, training grant or active rider.
+        internal static PeriodicRiderFixture ForSourceProducedOverwatch()
+            =>new PeriodicRiderFixture(Array.Empty<PeriodicRiderApplicationFact>(),null,null,null,true);
         internal string Key=>"periodic-rider-schema23-v1|"+string.Join(";",applications.Select(x=>x.Key))+"|medicine="
             +string.Join(";",medicine.OrderBy(x=>x.ActorId,StringComparer.Ordinal).Select(x=>x.Key))+"|healing="+(Healing?.Key??"none")
             +"|initial="+string.Join(";",initialRiders.OrderBy(x=>x.Id,StringComparer.Ordinal).Select(x=>x.Id+"|"+x.OwnerId+"|"+x.TargetId+"|"
                 +x.OriginEventId+"|"+x.ApplyingDc.ToString(CultureInfo.InvariantCulture)+"|"+x.NextStartSlot.ToString(CultureInfo.InvariantCulture)+"|"+(x.Suppressed?"1":"0")))
-            +"|profile="+ProfileId+"|family="+FamilyId+"|source="+SourceId+"|damage=piercing|ticks=1|sources="+SourceReferences;
+            +"|profile="+ProfileId+"|family="+FamilyId+"|source="+SourceId+"|damage=piercing|ticks=1|sources="+SourceReferences
+            +(SourceProducedOnly?"|producer=actual-overwatch-hit-only-v1":"");
         internal string BindFingerprint(string prior)
         {
             using(var sha=SHA256.Create())return "TEST_ONLY.periodic-rider-v1-"+string.Concat(sha.ComputeHash(Encoding.UTF8.GetBytes(prior+"|"+Key))

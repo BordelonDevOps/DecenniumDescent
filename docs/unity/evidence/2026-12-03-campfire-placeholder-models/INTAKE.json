@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-03T20:24:41.641825+00:00",
+  "status": "INTAKE_RECORDED_NOT_INTEGRATED",
+  "branch": "Engine",
+  "repositoryHeadAtIntake": "fea0e2cc1f5fe57d3482398c996c317640022f70",
+  "archive": {
+    "path": "C:\\Users\\cbord\\Downloads\\Decennium_Campfire_Placeholder_Models_V1.zip",
+    "bytes": 25565385,
+    "sha256": "c9654d2fa61d4f18d68570b9122ab04990edc20b55f669133d324d9cbb580737"
+  },
+  "extractedPackageRoot": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders",
+  "reviewStagingRoot": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f",
+  "apiReviewStagingRoot": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-placeholder-api-review-20261203",
+  "apiCompilationRunRoot": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-placeholder-api-review-20261203\\run-20261203T201942325Z",
+  "sourcePin": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+  "scope": "Text evidence retention only. No archive/art/model/C# asset import, source-art duplication, native implementation change, module acceptance, or Unity integration.",
+  "preservation": {
+    "extractedMembersComparedToArchive": 80,
+    "archiveMemberMismatches": 0,
+    "manifestMemberHashesAndLengthsChecked": 79,
+    "manifestMismatches": 0,
+    "originalPacketModified": false,
+    "binaryOrSourceArtCopiedIntoRepository": false,
+    "giantAbilityBindingJsonDuplicated": false,
+    "exactPacketSubset": true
+  },
+  "independentStructure": {
+    "report": "MODEL_STRUCTURE_REVIEW.json",
+    "reviewScript": "review_model_structure.py",
+    "status": "PASS_STATIC_STRUCTURE",
+    "actualFormatsInspected": [
+      "GLB JSON",
+      "GLB BIN",
+      "associated metadata"
+    ],
+    "modelCount": 10,
+    "roleCounts": {
+      "Cleric": 1,
+      "DeepDwarf": 6,
+      "Paladin": 1,
+      "Soldier": 1,
+      "Thief": 1
+    },
+    "clipInstances": 135,
+    "distinctClipNames": 31,
+    "bonesPerModel": 22,
+    "trianglesTotal": 86281,
+    "sharedJointTopology": true,
+    "distinctRestPoseHashes": 9,
+    "fbxValidation": "10 files present with manifest hashes; no independent FBX decode or Unity import",
+    "limitations": [
+      "Same named 22-bone hierarchy establishes structural compatibility only; proportions/rest poses differ and generic clip retargeting across actors is not validated.",
+      "Equipment is represented by separately skinned mesh groups and their observed bone weights, not authoritative native item custody or dynamic attachment procedures.",
+      "No visual pose/mesh-quality judgment, contact/IK/foot-locking check, certified Humanoid Avatar, FBX import, Unity rig/Animator playback, Play Mode or Windows build qualification.",
+      "Supplied Blender/export/static validation reports were parsed as package data, not adopted as independent runtime evidence."
+    ]
+  },
+  "independentIntegrationReview": {
+    "report": "REVIEW_INTEGRATION.json",
+    "method": "Static documentation, Editor/Runtime C#, assembly and current-host seam review",
+    "presentationBindings": 314,
+    "bindingIdsUnique": true,
+    "perActorCueMappingMatchesSuppliedClipMetadata": true,
+    "nativeMechanicsAcceptance": false,
+    "exhaustive314BindingSourceRuleAudit": false,
+    "note": "This report predates the separately recorded API compilation and correctly states that its own review did not compile."
+  },
+  "isolatedApiCompilation": {
+    "report": "API_COMPILATION_REPORT.json",
+    "harness": "Compile-PlaceholderApi.ps1",
+    "status": "PASS",
+    "harnessExitCode": 0,
+    "unityVersion": "6000.3.28f1",
+    "runtimeCompilerExitCode": 0,
+    "editorCompilerExitCode": 0,
+    "runtimeSourceCount": 4,
+    "editorSourceCount": 1,
+    "outputAssembliesExecuted": false,
+    "scope": "Actual isolated C# compiler runs against installed Unity managed reference assemblies, not Unity Editor compilation or asset import. Full source/reference/compiler/output hashes are in the exact report.",
+    "outputBinaryArtifactsRetainedInRepo": false
+  },
+  "producerClaims": {
+    "retainedUnder": "packet/",
+    "clipConfigurationCounts": {
+      "distinctNames": 31,
+      "roleTemplateEntriesIncludingSharedNames": 75,
+      "tenModelInstances": 135
+    },
+    "provenance": "Owner-delivered producer documentation preserved exactly, including original claims and limitations; copied documentation does not execute or authorize its embedded integration steps.",
+    "sourceArtAndVisualQualityClaims": "Producer evidence only; no independent Blender generation, visual-art/contact or exported FBX playback acceptance."
+  },
+  "currentIntegrationBlockers": [
+    "Qualified historical numerical Club fixture is not the requested source-built Paladin/Cleric/Soldier/Thief plus six bestiary actors; its old profile and saves must retain their identities.",
+    "Current Campfire view is XY sprites, scales tokens for turn emphasis, and uses a Renderer2D pipeline. Introduce neutral fixed-scale 3D anchors, an explicit coordinate mapping and scoped tactical camera/renderer without changing engine movement distances.",
+    "Current Refresh renders full captured actor/life state; actual stealth presentation needs authorized observer projections for models, effects, status, shadows and endpoints.",
+    "PlaceholderEffect caches shared-material color at Awake and overwrites later tints each Update; an explicit tint API or correctly preconfigured variants are needed for the dark-red Bleed alias.",
+    "Typed adapter integration needs an explicit reference or separate gated bridge; preserve DECENNIUM_TEST_ONLY and Editor/Development gameplay gating.",
+    "One-shot animations return to Idle; restore current authorized crouch/aim/pose through the presentation queue. Generic sidearm/throw aliases and missing held-secondary choreography remain disclosed art limitations."
+  ],
+  "sourceBoundConstraints": [
+    "Four level-4 party roles; six distinct CR-2 Deep Dwarves. Art/content IDs map to actual native identities without renaming historical actors.",
+    "Current Overwatch d8, Sniper Shot d12 and Campfire 30 total bolts remain source decisions; visuals never calculate damage, spend ammunition, grant hands/actions, apply conditions or execute commands.",
+    "Individual warhammers/common clothes do not grant armor, PC Deep Dwarf traits, alternate attacks or item custody merely through mesh presence.",
+    "Actual native authority, item/hand state, observation, pending reactions, committed outcomes and retained receipts drive render updates; retries/load never redispatch gameplay from animation.",
+    "Persistent effects/ghosts require host-controlled authorized visibility and lifetime; root motion, projectiles, pulses and visual clocks remain cosmetic."
+  ],
+  "notRun": {
+    "unityEditorImport": "NOT_RUN",
+    "unityEditorCompilation": "NOT_RUN",
+    "importerMenuAndPrefabGeneration": "NOT_RUN",
+    "secondGenerationGuidStability": "NOT_RUN",
+    "animatorAndFbxPlayback": "NOT_RUN",
+    "playMode": "NOT_RUN",
+    "nativeVisualParitySaveRestoreRetry": "NOT_RUN",
+    "windowsPlayerBuild": "NOT_RUN"
+  },
+  "retainedFiles": [
+    {
+      "retainedPath": "REVIEW_INTEGRATION.json",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\REVIEW_INTEGRATION.json",
+        "bytes": 10740,
+        "sha256": "6fa40a8ef35bbe356426304aaf22c8cb8a99d8e18e580c48df81c01d87fb5303"
+      },
+      "retainedBytes": 10740,
+      "retainedSha256": "6fa40a8ef35bbe356426304aaf22c8cb8a99d8e18e580c48df81c01d87fb5303",
+      "byteExact": true,
+      "authority": "local_independent_review_or_api_check"
+    },
+    {
+      "retainedPath": "MODEL_STRUCTURE_REVIEW.json",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\MODEL_STRUCTURE_REVIEW.json",
+        "bytes": 136668,
+        "sha256": "826023c8c4e260be8f6dbb6229bbe101ae117962fd5c659aabac38f0b1f696ad"
+      },
+      "retainedBytes": 136668,
+      "retainedSha256": "826023c8c4e260be8f6dbb6229bbe101ae117962fd5c659aabac38f0b1f696ad",
+      "byteExact": true,
+      "authority": "local_independent_review_or_api_check"
+    },
+    {
+      "retainedPath": "review_model_structure.py",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\review_model_structure.py",
+        "bytes": 18191,
+        "sha256": "5f4193f8dd34a6ac5bf96a151597b979ff568824c9a094a1882e333c392668d5"
+      },
+      "retainedBytes": 18191,
+      "retainedSha256": "5f4193f8dd34a6ac5bf96a151597b979ff568824c9a094a1882e333c392668d5",
+      "byteExact": true,
+      "authority": "local_independent_review_or_api_check"
+    },
+    {
+      "retainedPath": "API_COMPILATION_REPORT.json",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-placeholder-api-review-20261203\\run-20261203T201942325Z\\API_COMPILATION_REPORT.json",
+        "bytes": 79010,
+        "sha256": "11ddbcc2efaf96c56ff4f1496f6cec5fd8fa0777248f4ca15447eb31fe6d775e"
+      },
+      "retainedBytes": 79010,
+      "retainedSha256": "11ddbcc2efaf96c56ff4f1496f6cec5fd8fa0777248f4ca15447eb31fe6d775e",
+      "byteExact": true,
+      "authority": "local_independent_review_or_api_check"
+    },
+    {
+      "retainedPath": "Compile-PlaceholderApi.ps1",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-placeholder-api-review-20261203\\Compile-PlaceholderApi.ps1",
+        "bytes": 5735,
+        "sha256": "e1001daf4680c732f1b8eb44ba89fc9e27c60958522f6424a03f8d9c04aaa76f"
+      },
+      "retainedBytes": 5735,
+      "retainedSha256": "e1001daf4680c732f1b8eb44ba89fc9e27c60958522f6424a03f8d9c04aaa76f",
+      "byteExact": true,
+      "authority": "local_independent_review_or_api_check"
+    },
+    {
+      "retainedPath": "packet/README.md",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders\\README.md",
+        "bytes": 8090,
+        "sha256": "2770d324db9a2a2e4b7a567bac511a5291dcc1e1d152b2c574ff881d1f88070e"
+      },
+      "retainedBytes": 8090,
+      "retainedSha256": "2770d324db9a2a2e4b7a567bac511a5291dcc1e1d152b2c574ff881d1f88070e",
+      "byteExact": true,
+      "authority": "producer_documentation"
+    },
+    {
+      "retainedPath": "packet/CODEX_INTEGRATION.md",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders\\CODEX_INTEGRATION.md",
+        "bytes": 12836,
+        "sha256": "7a4a08eff09aa906d24bbe5f3f01b1c989115a89c27c17a17bd0f49c36c20b30"
+      },
+      "retainedBytes": 12836,
+      "retainedSha256": "7a4a08eff09aa906d24bbe5f3f01b1c989115a89c27c17a17bd0f49c36c20b30",
+      "byteExact": true,
+      "authority": "producer_documentation"
+    },
+    {
+      "retainedPath": "packet/ABILITY_COVERAGE.md",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders\\ABILITY_COVERAGE.md",
+        "bytes": 6305,
+        "sha256": "1215c1018c6b0cbc9d06a616a86f432bdf1a02aa3abaf80071857e13fb9c8be2"
+      },
+      "retainedBytes": 6305,
+      "retainedSha256": "1215c1018c6b0cbc9d06a616a86f432bdf1a02aa3abaf80071857e13fb9c8be2",
+      "byteExact": true,
+      "authority": "producer_documentation"
+    },
+    {
+      "retainedPath": "packet/ART_NOTES.md",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders\\ART_NOTES.md",
+        "bytes": 2003,
+        "sha256": "3a82454fd5b331ce1ebc5c6020920b7c71d6635fec87afe332228666a1bb0b36"
+      },
+      "retainedBytes": 2003,
+      "retainedSha256": "3a82454fd5b331ce1ebc5c6020920b7c71d6635fec87afe332228666a1bb0b36",
+      "byteExact": true,
+      "authority": "producer_documentation"
+    },
+    {
+      "retainedPath": "packet/MANIFEST.json",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders\\MANIFEST.json",
+        "bytes": 13275,
+        "sha256": "6830ed76ae14e8b11ffa33647744279e01b1df8d4a0c8e2ca4418737b4b19217"
+      },
+      "retainedBytes": 13275,
+      "retainedSha256": "6830ed76ae14e8b11ffa33647744279e01b1df8d4a0c8e2ca4418737b4b19217",
+      "byteExact": true,
+      "authority": "producer_documentation"
+    },
+    {
+      "retainedPath": "packet/Docs/README_UNITY.md",
+      "origin": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders\\Docs\\README_UNITY.md",
+        "bytes": 11509,
+        "sha256": "8e6fbf22a0accc48f99a1c65e38f1aaccf8d5ce48b3850b0c4754d2609a4e21e"
+      },
+      "retainedBytes": 11509,
+      "retainedSha256": "8e6fbf22a0accc48f99a1c65e38f1aaccf8d5ce48b3850b0c4754d2609a4e21e",
+      "byteExact": true,
+      "authority": "producer_documentation"
+    }
+  ],
+  "retentionOperation": {
+    "onlyDirectoryWritten": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\docs\\unity\\evidence\\2026-12-03-campfire-placeholder-models",
+    "gitStaged": false,
+    "gitCommitted": false,
+    "nativeOrFrozenToolsModified": false
+  }
+}

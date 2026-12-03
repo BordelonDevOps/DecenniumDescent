@@ -136,7 +136,7 @@ namespace Decennium.Foundation
     public static class TacticalMovementValidation
     {
         private static bool CommandStepAction(CommandKind kind)
-            =>kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
+            =>kind==CommandKind.SniperShot||kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
                 ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire||kind==CommandKind.DoffPortableShield
                 ||kind==CommandKind.Disengage||kind==CommandKind.EncounterDash||kind==CommandKind.HandleInventory
                 ||kind==CommandKind.HandleVessel||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem

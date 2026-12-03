@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "soldier-sniper-v1-independent-public-static-review",
+  "reviewedAtUtc": "2026-12-03T19:23:21.8898527Z",
+  "reviewer": "campfire_native_map",
+  "disposition": "BLOCKED_CONFIRMED_INVENTORY_AUTHORITY_OMISSION",
+  "methodology": "Read-only source inspection of the two public-surface files written by another agent and bounded direct dependencies. No runtime source was modified.",
+  "independence": "Reviewer did not author SoldierSniperCommandsV1.cs or SoldierSniperV1.ps1; reviewer previously authored Core/persistence and focused tests in this increment.",
+  "testsExecutedDuringThisReview": false,
+  "engineCompilationExecutedDuringThisReview": false,
+  "evidenceClaim": "Static finding only. No runtime reproduction or independent test-pass claim is made by this review. Prior diagnostics by this agent are separate artifacts and are not presented as review execution.",
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperCommandsV1.cs",
+      "sha256": "be6a8a04d93db4976cb0c2ba7302bda31af0c0ee62af480527b9adffbb1520d6",
+      "inspectedScope": "Entire file: DTOs, Describe, Discover, Assess, Execute, Explain"
+    },
+    {
+      "path": "engine/tools/SoldierSniperV1.ps1",
+      "sha256": "61a4774f12da0bba0a50b9fef5a8fe5b77153b6f34dbf8830c2884e442090252",
+      "inspectedScope": "Entire file: fixed operation envelopes and conversion"
+    },
+    {
+      "path": "engine/tools/ConnectedExpeditionV1.ps1",
+      "sha256": "198f906aa4bfcf64f90482b413311e1afdcaa628046b7163328a2ce122fe1670",
+      "inspectedScope": "Assert-ConsoleKeysV1, Read-ConsoleValueV1 scalar conversion, ConvertTo-ConsoleValueV1; transport initialization/tail"
+    },
+    {
+      "path": "engine/tools/ConsoleProjectionV1.cs",
+      "sha256": "7659046df0ac58fc596c88bfad348a7210eebb138422ef577a2cf3f4d8ffc024",
+      "inspectedScope": "Entire file: disclosed DTO conversion"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HostReadAccessV1.cs",
+      "sha256": "6f1dccda99e9e5e5b70db02ed24feec54474eb93828823f725ac265775b8ed2c",
+      "inspectedScope": "Entire file: owning read bridge and callback lifetime"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeCommandAssessmentV1.cs",
+      "sha256": "3609faec564cef85849443247f1f0cf91509420b59d11c13e3a644e20b37d4dd",
+      "inspectedScope": "Core preflight and current owning assessment methods"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/NativeReadInspectionV1.cs",
+      "sha256": "2ef46272e668b73af23b326407aa465c23a7aeeefdf9aaff185f4086f704b3f4",
+      "inspectedScope": "Entire file: prohibited read-operation tracking"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "c97c0d8a793e8e992d5650db4089b94157a7b5a68270dfc9d1e851e2ed69c07e",
+      "inspectedScope": "Authority, command shape and authority preflight, inventory claims, receipt lookup, Execute ordering"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionHistory.cs",
+      "sha256": "12c0fda5c0a0971d709f7c849f00ad01d88b3a792cc1f228cf00dd3f07c94b2b",
+      "inspectedScope": "ConditionResolutionScope owning read path"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "93daa8b15139a870ba7f10fffa7dffc51c42ee2d61e81c78a0e8a670f3cffc9c",
+      "inspectedScope": "ConditionsFor and CanSee read dependencies"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "sha256": "8148d6cc3aa3fb64a128fcd7993eabaf266a8b1fed0f85c682ba464fe51dcf08",
+      "inspectedScope": "BonusActionAvailable read helper"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",
+      "sha256": "33de807e435b82e0edbdb26081539cb64409fdd7a6cd78e4e93c18d551fc1a2f",
+      "inspectedScope": "RequiredInventoryOwners method"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperShot.cs",
+      "sha256": "4d58569287b2d2f7085ffe3c6846488bf5829cbac84216b73f634653d5f75d2c",
+      "inspectedScope": "Source Soldier opt-in, grant ownership, bounded ammo/Plate and visual-firing predicates"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SoldierSniperShotCases.cs",
+      "sha256": "4618ccacfa1e196a28ae669870eaeea776601888f5e958795dbc0d24d42c1a8e",
+      "inspectedScope": "Existing typed facade authority checks only, to identify missing no-inventory execution regression"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SNIPER-PUBLIC-AUTH-01",
+      "severity": "blocking",
+      "confidence": "confirmed-static",
+      "title": "Sniper Shot bypasses weapon inventory authority before execution and receipt recognition",
+      "paths": [
+        "engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs:122",
+        "engine/com.decennium.foundation/Runtime/Core/Simulation.cs:1473",
+        "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperCommandsV1.cs:224",
+        "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperCommandsV1.cs:335"
+      ],
+      "evidence": "RequiredInventoryOwners includes AttackRepeatingCrossbow, ReloadRepeatingCrossbow, WarningShot and CoveringFire but omits SniperShot. The remaining method returns an empty owner array for this command. Core uses that method to enforce ranged inventory grants before receipts. The facade Gate checks actor control, then Assess/Execute delegate to Core without an additional pre-execution weapon or ammunition authority gate. OwnWeapon/OwnAmmunition checks in Explain occur only after successful execution or retry.",
+      "consequence": "A currently controlled Soldier with a known valid Sniper request can bypass missing weapon inventory permission; a same-principal exact retry is likewise not denied for inventory revocation at the required pre-receipt boundary. Describe withholding does not authorize execution.",
+      "logicalCase": "Prepare a lawful source-built, loaded Soldier under the full host grant. Reuse the actual request with new Authority(host.Principal, new[]{actor}) and no inventoryOwners. Check native and typed assessment/execution, then a matching receipt under inventory-revoked current authority.",
+      "correction": "Admit Sniper Shot into the established inventory-claims boundary, retaining current authority before receipt lookup. Add meaningful actor-controlled/no-inventory regressions for fresh native and typed submissions and matching exact retries. Keep historical command behavior unchanged.",
+      "existingCoverageGap": "The typed facade test checks only that noInventory Describe returns zero weapons. It does not assess or execute the request with noInventory."
+    }
+  ],
+  "soundBoundariesObserved": [
+    "The supplied host Authority is separate from request JSON; no transport operation manufactures a grant or chooses arbitrary runtime types.",
+    "Actor control and requested observation revision gate reads before details; Core current actor and inventory checks are structurally before receipt recognition, subject to the confirmed Sniper omission.",
+    "Exact matching receipts are recognized before fresh gameplay eligibility or target visibility in assessment.",
+    "Assessment DTO omits native origin, stage, initial eligibility and commit feasibility, retaining coarse admissibility and receipt revision only.",
+    "Retained result projection withholds Crush/Plate arithmetic, concealment bonus and total/after-defense damage from shooter-only grants; separate target control permits these fields.",
+    "Read methods use TryReadCurrentV1 and ConditionResolutionScope.EnterRead. The internal callback is lifetime-bound; prohibited operations are retained as violations even when exceptions are caught.",
+    "Request conversion requires exact allowed keys and actual integer/string values; projection visits disclosed DTO properties without receiving simulation or authority."
+  ],
+  "visibleLimits": [
+    "TEST_ONLY additive, explicit source-built Soldier content fingerprint and existing repeating-crossbow lane; no production authority or universal ranged-weapon implementation is claimed.",
+    "No independent exhaustive transitive purity, binary hash, whole-engine, INT-05 or Unity qualification was performed.",
+    "Exact retry can retain its native Duplicate outcome while result details are StaleObservation after later revisions, because Execute passes the original receipt revision to Explain; callers can explicitly Explain at the current revision. This conservative result-availability behavior is noted, not classified as an authority defect.",
+    "Genuine worn-Plate producer, broader weapons/classes, genuine hidden-attacker producer and hearing/projectile-trail evidence remain separately bounded or pending; visual firing uses actual DirectSightAt observers only.",
+    "Source Soldier automatic-grant retention and explicit stock allocation do not establish the full accepted four-character Campfire party or the six-enemy Unity fight."
+  ],
+  "followup": "Resolve SNIPER-PUBLIC-AUTH-01, qualify the corrected source candidate and obtain a focused review addendum before acceptance. Do not overwrite this original finding."
+}

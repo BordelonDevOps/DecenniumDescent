@@ -139,6 +139,7 @@ namespace Decennium.Foundation.Laboratory
             var ammunition=s.AmmunitionLots.SingleOrDefault(x=>x.Id==weapon.LoadedBoltLots[0]);
             var attacker=s.RangedCombatants.SingleOrDefault(x=>x.ActorId==offer.OwnerId);
             if(ammunition==null||attacker==null||ammunition.CustodianId!=offer.OwnerId)return false;
+            if(ProjectileHitCapacity(s,ammunition.Id,offer.TargetId)!=null)return false;
             var attackerFacts=CharacterRuleFacts.ForActor(s,offer.OwnerId);
             var targetFacts=ActorNumericFacts.ForActor(s,offer.TargetId);
             long distance=PlanarCombatGeometry.DistanceFeet(new CombatCell(shooter.X,shooter.Y),new CombatCell(target.X,target.Y));
@@ -201,6 +202,7 @@ namespace Decennium.Foundation.Laboratory
             if(s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits)
                 return NativeResolutionFailureV1.AtOrigin("TacticalAttackAuditCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",196);
             string attackId="ranged.ow."+N(s.Revision+1);
+            RecordProjectileFiringEvidence(s,c);
             s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==offer.OwnerId
                 ?new ActorTacticalRecord(x.ActorId,x.LastRegularStart,false,x.MobileFeet,x.PressConsumed,x.DisengageTurn):x).ToArray();
             SetInterval(s,Interval(s,offer.OwnerId).WithReaction(false));
@@ -212,12 +214,14 @@ namespace Decennium.Foundation.Laboratory
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==facts.Weapon.Id?x.WithMagazine(magazine.Skip(1).ToArray()):x).ToArray();
             NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,offer.OwnerId,offer.TargetId,"",out _);
             if(captureFailure!=null)return captureFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
-            uint before=s.RandomState;var shot=facts.Attack;uint next=shot.RandomStateAfter;int[] dice=Array.Empty<int>();long diceWords=0,total=0,afterDefense=0;RolledDamage rolled=null;
-            int flatDamage=checked(facts.Attacker.AbilityModifier(CharacterAbility.Dexterity)
+            uint before=s.RandomState;var shot=facts.Attack;uint next=shot.RandomStateAfter,effectStart=next;int[] dice=Array.Empty<int>();long diceWords=0,total=0,afterDefense=0;RolledDamage rolled=null;
+            int ammoModifier=shot.Attack.Hit?ProjectileModifier(s,ammunitionId,offer.TargetId):0;
+            int flatDamage=checked(ammoModifier+facts.Attacker.AbilityModifier(CharacterAbility.Dexterity)
                 +(TestOnlyClubAttackPolicy.ActiveStance(s,offer.OwnerId)?.Kind==CombatStance.Aggressive?2:0));
             if(shot.Attack.Hit) {
                 int count=shot.Critical?2:1;dice=new int[count];
                 for(int i=0;i<count;i++){var die=DiceStream.Draw(next,8);dice[i]=die.Value+1;next=die.NextState;diceWords=checked(diceWords+die.WordsConsumed);}
+                effectStart=next;
                 total=Math.Max(0L,dice.Sum(x=>(long)x)+flatDamage);
                 afterDefense=SharedTypedDamage.Resolve(s,attackId,offer.TargetId,"piercing",total).Effective;
                 int con=checked(ActorNumericFacts.ForActor(s,offer.TargetId).AbilityModifier(CharacterAbility.Constitution)
@@ -228,9 +232,14 @@ namespace Decennium.Foundation.Laboratory
                 next=rolled.NextRandomState;
                 TestOnlyClubAttackPolicy.ApplyLife(s,facts.TargetLife,rolled.Outcome.State);
             } else flatDamage=0;
-            long effectsWords=rolled?.WordsConsumed??0;uint effectsSeed=shot.RandomStateAfter;
+            // New provenance separates damage dice from life-effect draws. Preserve the
+            // historical profile's recorded seed exactly for supported saves and replay.
+            long effectsWords=rolled?.WordsConsumed??0;uint effectsSeed=SoldierSniperContent.IsEnabled(s)?effectStart:shot.RandomStateAfter;
+            int dex=shot.Attack.Hit?facts.Attacker.AbilityModifier(CharacterAbility.Dexterity):0;
+            var amendment=SoldierSniperContent.IsEnabled(s)?new RangedDamageAmendment("overwatch",8,dex,ammoModifier,
+                flatDamage-dex-ammoModifier,false,0,total):null;
             var damage=new RangedDamageRoll(dice,flatDamage,total,afterDefense,diceWords,effectsSeed,next,effectsWords,
-                rolled?.WoundRoll?.Natural??0,rolled?.InjuryD6??0,rolled?.StableD4??0);
+                rolled?.WoundRoll?.Natural??0,rolled?.InjuryD6??0,rolled?.StableD4??0,amendment);
             var attackRecord=new CombatAttackRoll(shot.Roll.First,shot.Roll.Second??0,shot.Roll.Natural,shot.AttackModifier,
                 shot.EffectiveArmorClass,shot.Attack.Hit,shot.Critical,before,shot.Roll.NextRandomState,shot.Roll.WordsConsumed);
             var record=new RangedAttackRecord(attackId,s.Revision+1,s.Encounter.TurnOrdinal,offer.OwnerId,offer.TargetId,
@@ -238,6 +247,7 @@ namespace Decennium.Foundation.Laboratory
             s.RangedAttacks=s.RangedAttacks.Concat(new[]{record}).ToArray();s.RandomState=next;
             ConsecrationRules.RecordAttack(s,attackId,offer.OwnerId,attackRecord.Modifier);
             SettleSpellDamage(s,offer.TargetId,offer.OwnerId,c.Id,afterDefense);
+            SettleProjectileHit(s,c,ammunitionId,offer.TargetId,attackId,shot.Attack.Hit);
             s.OverwatchOffers=s.OverwatchOffers.Select(x=>x.Id==offer.Id?x.Resolve(OverwatchOfferStatus.Accepted,s.Revision+1,attackId):x).ToArray();
             var targetLife=s.Lives.Single(x=>x.ActorId==offer.TargetId);
             if(shot.Attack.Hit&&!targetLife.Dead) {

@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "soldier-sniper-v1-bounded-native-independent-review",
+  "reviewer": "/root/sniper_bleed",
+  "reviewedAtUtc": "2026-12-03T19:20:07.3212844Z",
+  "baseHead": "fea0e2cc1f5fe57d3482398c996c317640022f70",
+  "status": "NO_REMAINING_CONFIRMED_DEFECT_IN_REVIEWED_DIFF",
+  "scope": {
+    "purpose": "Independent static review of root-authored Sniper/ranged changes and other-agent Core, persistence and class-grant changes.",
+    "reviewedBoundaries": [
+      "Native Action, Bonus Action and projectile costs on the detached command candidate.",
+      "Pre-reveal target-relative concealment and integer floor(15% initial damage) before defenses.",
+      "Observer-specific firing evidence through the exact existing DirectSightAt predicate.",
+      "New ammunition and damage-record content gating, appended command value, legacy encoding and exact policy binding.",
+      "Automatic Soldier level-one grant and source-built ammunition allowances."
+    ],
+    "independenceLimits": [
+      "Reviewer subsequently authored the firing-evidence correction, its call-site wiring, Overwatch Bleed-capacity preflight and firing-evidence tests. Those corrections are disclosed corrective work, not an independent review of the reviewer's own implementation.",
+      "Reviewer-authored ammunition Bleed lifecycle, periodic records, healing integration and Bleed tests are excluded from independently reviewed implementation.",
+      "This is not a whole-engine purity audit, exhaustive source-authority audit, module acceptance or Unity qualification."
+    ]
+  },
+  "findings": [
+    {
+      "id": "VISUAL-EVIDENCE-01",
+      "original": "Post-shot unconditional target disclosure bypassed perceptible evidence and could reveal to a blind/unaware observer or latch an unobserved Invisible episode.",
+      "disposition": "CORRECTED",
+      "correction": "At firing, capture actual shooter/observer positions and time, evaluate every distinct existing observer independently with DirectSightAt, then immediately disclose inside the detached candidate before damage/status changes. No ally propagation or delayed position/Invisible reconstruction.",
+      "limits": "DirectSightAt ignores Hidden and does not produce a genuine hidden-attacker exposure channel. Hearing/projectile-trail evidence remains unsupported.",
+      "verification": "Static call-order review and eight genuine native shots on the prior frozen build; final helper and call-site hashes bound below. Reviewer authored this correction."
+    },
+    {
+      "id": "OVERWATCH-RNG-01",
+      "original": "An amended Overwatch hit stored EffectsSeed before d8 draws; the new record guard rejected a hit with zero secondary-effect RNG because EffectsSeed differed from FinalRandom.",
+      "disposition": "CORRECTED_BY_PARENT_AND_STATICALLY_RECHECKED",
+      "correction": "Capture effectStart immediately after d8 draws and before AuraOfFaithRules.Damage. Only the new fingerprint records effectStart; historical profiles retain shot.RandomStateAfter.",
+      "verification": "Final SharedOverwatchExecution.cs inspected: amended no-effect hit has EffectsSeed == FinalRandom; misses retain the attack endpoint; legacy seed selection remains unchanged."
+    },
+    {
+      "id": "OVERWATCH-CAPACITY-01",
+      "original": "Overwatch lacked the ordinary projectile path's Bleed-capacity preflight. Reachable saturation was not demonstrated in the then-admitted profile.",
+      "disposition": "DEFENSIVE_GAP_CORRECTED",
+      "correction": "TryBuildOverwatchShot now applies ProjectileHitCapacity to the actual loaded lot and target before spending resources.",
+      "verification": "Static inspection only; reviewer authored the preflight addition."
+    }
+  ],
+  "compatibilityReview": {
+    "conclusions": [
+      "SniperShot is appended to CommandKind; historical numeric values are unchanged.",
+      "Historical RangedCombatCodec fields remain in the same order. Extra amendment fields are gated by the new content fingerprint, already decoded before ranged records.",
+      "Old fingerprints reject versioned ammunition and damage amendments. Legacy d10 record bounds and twenty-bolt quantity cap remain.",
+      "Automatic Sniper grant admission requires the new fingerprint, exact feature/Soldier/level-one/revision-zero/empty-milestone values and actual Soldier membership.",
+      "Simulation still checks exact policy fingerprint and TestOnly binding, verified history and Release exclusion.",
+      "Action, Bonus Action and projectile spending occur only on Core's detached candidate; a later rejection cannot partially commit them."
+    ],
+    "claimLimit": "Static inspection supports these narrow conclusions; unchanged bytes were not independently regenerated against every historical save."
+  },
+  "observedEvidence": {
+    "finalBuildInventory": "engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527/results.json",
+    "finalSourceBinding": "All ten source hashes below were independently compared with that frozen build's sourceHashes inventory and matched.",
+    "frozenBuildReportInspected": {
+      "status": "PASS",
+      "testsDiscovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "coreCompilation": "PASS"
+    },
+    "compilationExecutedByReviewer": false,
+    "fullRegressionExecutedByReviewer": false,
+    "focusedSuiteExecutedByReviewer": false,
+    "fivePathQualificationExecutedByReviewer": false,
+    "nativeDiagnostic": {
+      "build": "engine/artifacts/soldier-sniper-shot/run-20261203T190819258Z-2d234057",
+      "script": "engine/artifacts/soldier-sniper-shot/firing-evidence-reproduction-20261203.ps1",
+      "report": "engine/artifacts/soldier-sniper-shot/firing-evidence-reproduction-20261203.json",
+      "reportSha256": "2eb2aeac5a7548c92b622547d42f704d0adacdc63823f11247d00ae52ebccd776",
+      "actualShots": 8,
+      "result": "Continuous direct sight supersedes firing AttackEvidence with DirectSight at the committed revision. A target made unable to see by the hit retains firing AttackEvidence. A zero-range target gains no shooter entry; visible natural-one misses still record the firing revision.",
+      "limitation": "ObserverKnowledge stores latest knowledge, not append-only per-observer shot history. Native attack history and the accepted receipt retain attack/revision provenance. Two original focused failures were assertions expecting AttackEvidence to remain the latest kind; corrected tests preserve this established model. Original failed report was not altered."
+    }
+  },
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperShot.cs",
+      "sha256": "4d58569287b2d2f7085ffe3c6846488bf5829cbac84216b73f634653d5f75d2c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "sha256": "b090c44d46e93727e4049976ba99b81ac1db9c7033c1015d90b3c302bffec4fe"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+      "sha256": "00579aa6307d3b40ad7eb89471c93b75a28f748679040f6e0d532a14d9111593"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CharacterAdvancementRecords.cs",
+      "sha256": "186edb76d981be1f16252c0bfbc794e8e9f69bfe8d69677c285df89f649f1eb0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "sha256": "3146d907e41c98022ee1117669a7b5f88265ab1ed4fb680c31547367927c64ee"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "c97c0d8a793e8e992d5650db4089b94157a7b5a68270dfc9d1e851e2ed69c07e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/RangedCombatRecords.cs",
+      "sha256": "a31f791b51e89092fb0ef4f585d7610d7ceba23bf7ab5ff4e710dfa2a6bdad81"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/RangedCombatCodec.cs",
+      "sha256": "00288691657c72170b10884ad109c5658903a9a26da011fa0bf8f37b94f3bb66"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "sha256": "c890147d6475ac82fe624dd18504c82ddcef12b003d0cc878c2607c3bdf6d2ff"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs",
+      "sha256": "b571188ee9246df35765241a92435d285dc7f687fcf5380bf140a3f40f918f70"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "threadId": "6afc835f-7e18-83e9-abab-c586b2dcc107",
+  "sourceUrl": "https://chatgpt.com/g/g-p-67f17555a8dc8191a2b5b81e6d8adc12-dungeon-crawler/c/6afc835f-7e18-83e9-abab-c586b2dcc107",
+  "turns": [
+    {
+      "id": "a5a3fb92-83c2-45c3-b7cc-b623262460a8",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1796324150.305,
+      "completedAt": 1796324285.018526,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "a5a3fb92-83c2-45c3-b7cc-b623262460a8",
+          "content": [
+            {
+              "type": "text",
+              "text": "Owner resumed Campfire slice in Codex. Implementing received SOLDIER_SNIPER_SHOT_V1 (archive738069ba), preserving ordinaryd10/Overwatchd8 and old bytes via a distinct content fingerprint. Operational class guide/JSON updated; native command, real ammo/damage provenance, fixed1x2Bleed, cures and typed/console path in progress; first C# compile passes, focused gameplay checks underway. Your later-level scaling is still a proposal; staying with approved1d12.\n\nOne concrete source conflict needs narrow concurrence: packet says capture pre-reveal concealment then native reveal, but OBSERVATION_RULE_DECISIONS.md explicitly leaves attack-evidence eligibility as an adapter dependency; current code has DiscloseLocation(AttackEvidence) but no attack caller. Unconditionally revealing shooter to attacked target would leak to blind/unaware observers and improperly latch Invisible. Proposed V1 visual-only completion: after a committed shot, reveal shooter to each existing observer who is alive/aware, not sight-blocked, has geometric sight to the shooter's position, and can see the shooter apart from a Hidden episode; genuinely Invisible shooter remains unseen unless independently perceived attack evidence exists. No hearing/trail inferred. Capture Sniper eligibility before this; canceled advantage doesn't erase it. Please confirm exact source-faithful observer predicates or give necessary correction. We will not make blind/unaware targets omniscient or fabricate a visual/hearing evidence channel. Continue all independent integration/tests; no new planning ceremony or engine-completion claim."
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "a5ce8e8d-a580-5b72-8624-7cd116b961d7",
+          "text": "**Concur with the visual-only restriction, with two necessary corrections: it does not yet establish disclosure of a genuinely hidden shooter, and evidence must be bound to the shot event rather than reconstructed afterward.**\n\nI inspected the pinned **f94a9b5** sources, not your uncommitted candidate.\n\n1. **Reuse the exact existing sight predicate.** Require observation enabled, a distinct existing observer, valid authored observation data, and `ObservationRules.DirectSightAt` evaluated at the actual observer/shooter positions. This preserves its life, awareness, sight-blocking, operative Invisible, range and geometry checks. Do not substitute action availability, team membership, target status or location knowledge for those checks. [Source](https://github.com/BordelonDevOps/DecenniumDescent/blob/f94a9b584ff2b29f9ef5f04acda1abbe2abf0167/engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs#L188)\n\n2. **Acknowledge the concrete limitation.** `DirectSightAt` already ignores Hidden. `HiddenTo` returns true only while that sight predicate is false. Therefore “can see the shooter apart from Hidden” cannot make a previously hidden shooter observable under unchanged conditions. It can support evidence for an already visually observable shot, but does **not** close the missing hidden-attacker evidence channel. Do not bypass an obstruction or Invisible to manufacture a positive case. The accepted observation contract explicitly retains this gap. [Hidden predicate](https://github.com/BordelonDevOps/DecenniumDescent/blob/f94a9b584ff2b29f9ef5f04acda1abbe2abf0167/engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs#L135) · [Contract limit](https://github.com/BordelonDevOps/DecenniumDescent/blob/f94a9b584ff2b29f9ef5f04acda1abbe2abf0167/docs/unity/OBSERVATION_RULE_DECISIONS.md#L50)\n\n3. **Capture evidence at the actual firing/exposure checkpoint.** Preserve eligible observers, shooter position, time and attack provenance before subsequent damage, blindness, death or movement changes them. Keep Sniper eligibility based on pre-reveal information. Persist disclosure within the successful candidate transaction; no separate post-commit mutation. A fired miss can provide evidence; rejection, rollback and duplicate submission create no new evidence.\n\n   `DiscloseLocation` currently reads the shooter’s **current position and current Invisible episode**. Use it only where those still match the captured event, or extend the binding explicitly. Otherwise it can disclose a later position or latch the wrong episode. [Source](https://github.com/BordelonDevOps/DecenniumDescent/blob/f94a9b584ff2b29f9ef5f04acda1abbe2abf0167/engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs#L211)\n\n4. **Keep disclosure observer-specific.** No propagation to allies. No disclosure to blind, unaware, occluded or out-of-range observers. Existing Search knowledge or an Invisible revelation latch does not itself prove perception of this shot. Preserve prior knowledge without inventing hearing or projectile trails.\n\nProceed with this bounded binding and focused observer-isolation, miss/retry/rollback and restore checks. Retain hidden-shooter attack-evidence production as an explicit gap until an actual supported exposure channel exists. This does not reopen the approved **1d12**, class grant or ammunition decisions, and is not runtime acceptance."
+        }
+      ]
+    }
+  ],
+  "codexDisposition": "Concur with bounded native visual evidence; hidden-attacker exposure channel remains unsupported; implementation and tests still require review."
+}

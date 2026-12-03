@@ -1,0 +1,47 @@
+{
+  "status": "PASS_AUTHORING_ONLY",
+  "runtime_or_unity_execution": false,
+  "mixed_damage_arithmetic_vectors": 9261,
+  "checks": [
+    "exact total multiplier",
+    "type-preserving deterministic remainder allocation",
+    "input-order invariance",
+    "four printed examples",
+    "30=5+25"
+  ],
+  "examples": [
+    {
+      "ammo": "Standard",
+      "base_roll": 10,
+      "dex": 3,
+      "ammo_flat": 2,
+      "initial": 15,
+      "concealed_initial": 17
+    },
+    {
+      "ammo": "Bleed",
+      "base_roll": 10,
+      "dex": 3,
+      "ammo_flat": 3,
+      "initial": 16,
+      "concealed_initial": 18
+    },
+    {
+      "ammo": "Crush_Plate",
+      "base_roll": 10,
+      "dex": 3,
+      "ammo_flat": 5,
+      "initial": 18,
+      "concealed_initial": 20
+    },
+    {
+      "ammo": "Crush_Other",
+      "base_roll": 10,
+      "dex": 3,
+      "ammo_flat": 0,
+      "initial": 13,
+      "concealed_initial": 14
+    }
+  ],
+  "note": "These are specification/arithmetic checks, not native gameplay tests or balance qualification."
+}

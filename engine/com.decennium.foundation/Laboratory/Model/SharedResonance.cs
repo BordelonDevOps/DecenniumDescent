@@ -148,7 +148,9 @@ namespace Decennium.Foundation.Laboratory
             if (PlanarCombatGeometry.DistanceFeet(new CombatCell(actor.X, actor.Y), new CombatCell(target.X, target.Y)) > 30
                 || !ObservationGeometry.LineOfEffectClear(state, actor.Id, target.Id)
                 || actor.Id != target.Id && !ObservationRules.CanSee(state, actor.Id, target.Id)) return new NativeCommandConstraintV1("HealingRiteTargetUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 144);
-            if (state.PeriodicRiders.Any(x => x.TargetId == target.Id && x.Present)) return new NativeCommandConstraintV1("HealingRiteSourceInteractionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 145);
+            if (state.PeriodicRiders.Any(x => x.TargetId == target.Id && x.Present
+                && (!SoldierSniperContent.IsEnabled(state) || !AmmunitionBleedRules.IsValidProfile(x))))
+                return new NativeCommandConstraintV1("HealingRiteSourceInteractionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 145);
             var pool = state.ResonancePools.SingleOrDefault(x => x.ActorId == command.Actor);
             if (pool == null || pool.Maximum != DeriveResonanceMaximum(character)) return new NativeCommandConstraintV1("ResonancePoolUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 147);
             if (pool.Current < 2) return new NativeCommandConstraintV1("InsufficientResonance", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 148);
@@ -183,6 +185,7 @@ namespace Decennium.Foundation.Laboratory
                 state.RuleClock, pool.Current, 2, paid.Current, draw.Value + 1, modifier, potential, before.Hp, healed.Hp,
                 random, draw.NextState, draw.WordsConsumed);
             state.HealingRites = state.HealingRites.Append(rite).ToArray();
+            AmmunitionBleedRules.CureFromPositiveMagicalHealing(state,command.Target,potential);
             RecordCastingActivity(state,command,CastingActivityKind.MagicalClassAbility);
             ConsecrationRules.HealAfterRite(state,command,rite);
             if (state.ConnectedClericSettlement) SettleRadiance(state,command,rite);

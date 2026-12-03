@@ -46,6 +46,20 @@ namespace Decennium.Foundation
             return new PeriodicRiderRecord(Id,ProfileId,FamilyId,OwnerId,SourceId,TargetId,OriginEventId,DamageType,
                 ApplyingDc,ApplicationOrder,AppliedAt,Math.Max(NextStartSlot,nextStartSlot),RemainingTicks,Suppressed);
         }
+        public PeriodicRiderRecord Refresh(long nextStartSlot,int remainingTicks)
+        {
+            if(!Present||remainingTicks<1||remainingTicks>64)throw new InvalidOperationException("Only a present rider can refresh to a positive tick count.");
+            return new PeriodicRiderRecord(Id,ProfileId,FamilyId,OwnerId,SourceId,TargetId,OriginEventId,DamageType,
+                ApplyingDc,ApplicationOrder,AppliedAt,Math.Max(NextStartSlot,nextStartSlot),remainingTicks,Suppressed);
+        }
+        public PeriodicRiderRecord ConsumeTick(long followingStartSlot,RuleTime at)
+        {
+            if(!Present||at<AppliedAt)throw new InvalidOperationException("Only a present rider can consume a tick.");
+            if(RemainingTicks==1)return End(at,"tick");
+            if(followingStartSlot<=NextStartSlot)throw new ArgumentOutOfRangeException(nameof(followingStartSlot));
+            return new PeriodicRiderRecord(Id,ProfileId,FamilyId,OwnerId,SourceId,TargetId,OriginEventId,DamageType,
+                ApplyingDc,ApplicationOrder,AppliedAt,followingStartSlot,RemainingTicks-1,Suppressed);
+        }
         public PeriodicRiderRecord WithSuppressed(bool value)
         {
             if(!Present)throw new InvalidOperationException("Only a present rider can change suppression.");
@@ -200,6 +214,12 @@ namespace Decennium.Foundation
             foreach(var rider in s.PeriodicRiders.Where(x=>x.Present))
                 if(rider.NextStartSlot<=s.WorldSchedule.ProcessedSlot||rider.EndedAt.HasValue||rider.RemainingTicks<1)
                     throw new ArgumentException("Active periodic rider has no future marker.");
+            var ammunition=s.PeriodicRiders.Where(x=>x.ProfileId=="ammunition.bleed.v1").ToArray();
+            if(ammunition.Length>0&&(!SoldierSniperContent.IsEnabled(s)
+                ||ammunition.Any(x=>x.SourceId!="ammunition.bleed.v1"||x.FamilyId!="family.bleeding"
+                    ||x.DamageType!="piercing"||x.ApplyingDc!=10||x.RemainingTicks>2)
+                ||ammunition.Where(x=>x.Present).GroupBy(x=>x.TargetId,StringComparer.Ordinal).Any(g=>g.Count()>1)))
+                throw new ArgumentException("Invalid versioned ammunition Bleed profile.");
         }
     }
 }

@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "scope": "Static operational data preservation; not runtime acceptance",
+  "source": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+  "sha256": "b8a5125290d7bfa59a9e9f3bb4953b08aa953ba67f9bb5f271c5b3cd566461a0",
+  "checks": {
+    "prior49CardRecordsUnchanged": true,
+    "oneAutomaticCardAppended": true,
+    "asiLevelsUnchanged": true,
+    "rpByClassLevelUnchanged": true,
+    "spellRankScheduleUnchanged": true,
+    "exceptionScheduleUnchanged": true,
+    "scheduleChangeLimitedToLevelOneAutomaticGrant": true
+  },
+  "scheduleDelta": [
+    {
+      "zeroBasedRow": 0,
+      "field": "automaticGrants",
+      "before": null,
+      "after": [
+        "soldier.base.sniper-shot"
+      ]
+    }
+  ]
+}

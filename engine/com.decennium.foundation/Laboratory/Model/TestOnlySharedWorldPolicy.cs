@@ -251,6 +251,7 @@ namespace Decennium.Foundation.Laboratory
             InitializePostRecoverySource(s);
             InitializeBishopEntry(s);
             InitializeFerrySource(s);
+            InitializeSoldierSniperShot(s);
             if(contentManifest!=null) {
                 string bindingError=contentManifest.ValidatePortableSnapshot(s);
                 if(bindingError!=null)throw new InvalidOperationException(bindingError);
@@ -1068,7 +1069,7 @@ namespace Decennium.Foundation.Laboratory
                 ||c.Kind==CommandKind.ActivateDefensiveFormation||c.Kind==CommandKind.RespondDefensiveFormation)
                 return FormationOutsideEncounterConstraintV1(c);
             if(c.Kind==CommandKind.SuppressionFire)return RangedOutsideEncounterConstraintV1(c);
-            if(c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
+            if(c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
                 ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)
                 return RangedOutsideEncounterConstraintV1(c);
             if (c.Combat != null) return SharedUnimplementedConstraintV1(c);
@@ -1350,13 +1351,14 @@ namespace Decennium.Foundation.Laboratory
                 if(overwatchRuntime!=null&&((s.SchemaVersion!=Snapshot.OverwatchSchema&&s.SchemaVersion!=Snapshot.OverwatchExecutionSchema
                     &&!(huntingTrapFixture!=null&&s.SchemaVersion==Snapshot.HuntingTrapSchema)
                     &&!(dodgeActionEnabled&&s.SchemaVersion==Snapshot.DodgeSchema)
-                    &&!(readyActionEnabled&&s.SchemaVersion==Snapshot.ReadyActionSchema))||s.OverwatchIntervals.Length<1
+                    &&!(readyActionEnabled&&s.SchemaVersion==Snapshot.ReadyActionSchema)
+                    &&!SoldierOverwatchRuntimeSchema(s))||s.OverwatchIntervals.Length<1
                     ||s.OverwatchIntervals.Any(x=>x.ActorId!=TestOnlyPolicy.ActorId)))return "InvalidOverwatchDesignationFixture";
                 if(periodicRider!=null) {
-                    if(s.SchemaVersion<Snapshot.PeriodicRiderSchema||s.PeriodicRiders.Any(x=>x.ProfileId!=PeriodicRiderFixture.ProfileId
-                        ||x.FamilyId!=PeriodicRiderFixture.FamilyId||x.SourceId!=PeriodicRiderFixture.SourceId||x.DamageType!="piercing"||x.RemainingTicks>1)
+                    if(s.SchemaVersion<Snapshot.PeriodicRiderSchema||s.PeriodicRiders.Any(x=>!(ammunitionBleedEnabled&&AmmunitionBleedRules.IsProfile(x))&&(x.ProfileId!=PeriodicRiderFixture.ProfileId
+                        ||x.FamilyId!=PeriodicRiderFixture.FamilyId||x.SourceId!=PeriodicRiderFixture.SourceId||x.DamageType!="piercing"||x.RemainingTicks>1))
                         ||s.PeriodicRiders.Where(x=>x.Present).GroupBy(x=>x.TargetId+"|"+x.OwnerId+"|"+x.SourceId,StringComparer.Ordinal).Any(g=>g.Count()>1)
-                        ||s.SkillTraining.Any(x=>x.SkillId!="medicine"))return "InvalidPeriodicRiderFixture";
+                        ||!soldierSniperShotEnabled&&s.SkillTraining.Any(x=>x.SkillId!="medicine"))return "InvalidPeriodicRiderFixture";
                 }
                 var miningSkills=s.SkillTraining.Where(x=>x.SkillId=="mining-tools").ToArray();
                 if(miningFixture!=null) {

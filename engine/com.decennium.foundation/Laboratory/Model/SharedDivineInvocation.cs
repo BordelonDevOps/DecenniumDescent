@@ -57,7 +57,9 @@ namespace Decennium.Foundation.Laboratory
                 if(PlanarCombatGeometry.DistanceFeet(new CombatCell(actor.X,actor.Y),new CombatCell(target.X,target.Y))>30
                     ||!ObservationGeometry.LineOfEffectClear(s,c.Actor,id)
                     ||id!=c.Actor&&!ObservationRules.CanSee(s,c.Actor,id))return new NativeCommandConstraintV1("InvocationTargetUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedDivineInvocation.cs", 53);
-                if(s.PeriodicRiders.Any(x=>x.TargetId==id&&x.Present))return new NativeCommandConstraintV1("InvocationSourceInteractionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedDivineInvocation.cs", 54);
+                if(s.PeriodicRiders.Any(x=>x.TargetId==id&&x.Present
+                    &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
+                    return new NativeCommandConstraintV1("InvocationSourceInteractionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedDivineInvocation.cs", 54);
             }
             if(c.DivineInvocation.CurePreference!=RadianceCurePreference.None) {
                 if(!Validation.ValidId(c.Id+".invocation.cure")||!Validation.ValidId(c.Id+".invocation.sync"))return new NativeCommandConstraintV1("InvocationIdentityCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedDivineInvocation.cs", 57);
@@ -94,6 +96,7 @@ namespace Decennium.Foundation.Laboratory
                 var healed=PlaytestLife.Heal(ActorLifeRules.ReadForResolution(s,before),potential);
                 TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);
                 rows.Add(new InvocationHealingRecord(id,before.Hp,potential,healed.Hp));
+                AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,id,potential);
             }
             s.RandomState=draw.NextState;
             string target=c.DivineInvocation.CureTargetId;

@@ -63,7 +63,7 @@ namespace Decennium.Foundation.Laboratory
                 ||kind==CommandKind.DesignateOverwatch||kind==CommandKind.CurePeriodicRider;
 
         private static bool IsRangedAssessmentKindV1(CommandKind kind)
-            =>kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
+            =>kind==CommandKind.SniperShot||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
                 ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire
                 ||kind==CommandKind.SuppressionFire||kind==CommandKind.TacticalAssessment;
 
@@ -363,6 +363,7 @@ namespace Decennium.Foundation.Laboratory
                     return BeforeWorkBranchConstraintV1(current,command)
                         ?? (connectedCombat!=null && current.InventoryCombat
                             ?TacticalDeclarationCalendarConstraintV1(current,command):SharedUnimplementedConstraintV1(command));
+                case CommandKind.SniperShot:
                 case CommandKind.AttackRepeatingCrossbow:
                 case CommandKind.ReloadRepeatingCrossbow:
                 case CommandKind.WarningShot:

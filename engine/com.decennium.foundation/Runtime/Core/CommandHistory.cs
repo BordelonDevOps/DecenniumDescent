@@ -119,7 +119,7 @@ namespace Decennium.Foundation
             }
             if (p.Length == 11 && p[6] == "ranged-v1") {
                 if ((kind != CommandKind.AttackRepeatingCrossbow && kind != CommandKind.ReloadRepeatingCrossbow
-                    &&kind!=CommandKind.WarningShot&&kind!=CommandKind.CoveringFire) || p[6] != "ranged-v1")
+                    &&kind!=CommandKind.WarningShot&&kind!=CommandKind.CoveringFire&&kind!=CommandKind.SniperShot) || p[6] != "ranged-v1")
                     throw new ArgumentException("Unknown ranged receipt version or command.");
                 ranged = new RangedRequest(p[7], p[8], p[9], Int(p[10]));
             }

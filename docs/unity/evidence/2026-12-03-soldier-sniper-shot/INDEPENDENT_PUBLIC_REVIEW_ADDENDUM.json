@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "soldier-sniper-v1-independent-public-correction-review",
+  "reviewedAtUtc": "2026-12-03T19:30:38.0579585Z",
+  "reviewer": "campfire_native_map",
+  "disposition": "PUBLIC_CORRECTIONS_VERIFIED_NO_ADDITIONAL_CONFIRMED_BLOCKER",
+  "originalReview": "INDEPENDENT_PUBLIC_REVIEW.json",
+  "originalRuntimeReproduction": "INDEPENDENT_PUBLIC_REVIEW_REPRODUCTION.json",
+  "runtimeCodeModifiedByReviewer": false,
+  "testsExecutedDuringThisAddendum": false,
+  "engineCompilationExecutedDuringThisAddendum": false,
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperCommandsV1.cs",
+      "sha256": "da4a10a1c8e687fea0f5c721383dc182192c7085eb8a929cc25ed07115b68275",
+      "candidate192658InventoryMatch": false
+    },
+    {
+      "path": "engine/tools/SoldierSniperV1.ps1",
+      "sha256": "61a4774f12da0bba0a50b9fef5a8fe5b77153b6f34dbf8830c2884e442090252",
+      "candidate192658InventoryMatch": null
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",
+      "sha256": "d7388fb7eede8ef49a34f81ca402bd05424990a869d999e81436bb9fdd80d06f",
+      "candidate192658InventoryMatch": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "c97c0d8a793e8e992d5650db4089b94157a7b5a68270dfc9d1e851e2ed69c07e",
+      "candidate192658InventoryMatch": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/SoldierSniperShotCases.cs",
+      "sha256": "fefa2814524e20e4af1def9ee87731f28a155aa7048aeb584e2e6736bd99cd0d",
+      "candidate192658InventoryMatch": false
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "SNIPER-PUBLIC-AUTH-01",
+      "staticStatus": "CORRECTED",
+      "evidence": "SharedToolRepair.RequiredInventoryOwners now includes SniperShot in the established ranged weapon-owner claim branch. Core evaluates current actor and inventory authority before lookup of a matching receipt. The typed adapter relies on this Core assessment and maps the denial to coarse Unavailable, avoiding an origin/cause disclosure.",
+      "runtimeStatus": "Corrected authority regression PASS in final candidate192953, including native and typed fresh denial, revoked matching receipt and restored denial. Verified from retained coordinated-run report; no independent rerun."
+    }
+  ],
+  "additionalCorrection": {
+    "topic": "Current result observation for an older exact receipt",
+    "staticStatus": "CORRECTED",
+    "evidence": "Execute now calls Explain with simulation.Capture().Revision after native execution while preserving the native result.Revision. Explain obtains CommitRevision from the exact retained receipt. Current authority and visibility remain checked by Explain.",
+    "newRegression": "soldier_sniper_typed_exact_retry_after_lawful_turn_advance_keeps_current_details",
+    "runtimeStatus": "Later-turn exact retry regression PASS in final candidate192953, retaining original commit revision/current observation details and current inventory revocation. Verified from retained coordinated-run report; no independent rerun."
+  },
+  "inspectedExecutionReports": [
+    {
+      "path": "engine/artifacts/soldier-sniper-shot/run-20261203T192658273Z-32b982a1/results.json",
+      "sha256": "2452579b7c0682720e0992311e1cbdc53daba1e3398b3213535f1cf416d41c4e",
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0,
+      "caseNames": [
+        "soldier_sniper_current_inventory_authority_precedes_fresh_execution_and_receipts"
+      ]
+    },
+    {
+      "path": "engine/artifacts/soldier-sniper-shot/run-20261203T192658273Z-32b982a1/focused-20261203T192834942Z/results.json",
+      "sha256": "e784d5efd24f5daf65f725fe404dace7eac76427e02e9b721dd5de02b0f74b0b",
+      "status": "PASS",
+      "selected": 25,
+      "passed": 25,
+      "failed": 0,
+      "independentlyRerunByReviewer": false
+    }
+  ],
+  "regressionChangesByReviewer": [
+    "Added native and typed no-inventory fresh denial, authorized control, revoked matching-receipt denial, and strict-restored denial with byte-for-byte state preservation.",
+    "Added genuine earned level-three Command Step after an actual paid Sniper Shot, with discovered receipt-bound offer, willing ally movement, pending restore, exact replay and retry.",
+    "Added a later-turn typed exact retry after lawful TacEnd, retaining the original commit revision and current observation revision, with current inventory revocation and strict restore."
+  ],
+  "otherReviewConclusions": [
+    "No additional confirmed public or transport blocker found in the bounded source inspection.",
+    "The public adapter continues to omit native diagnostic stage, origin, initial eligibility and commit feasibility.",
+    "Result disclosure remains limited by current weapon/ammunition permission and separately authorized target control for Crush/Plate, concealment and damage totals.",
+    "Read paths continue through the owning read bridge and condition projection. No new resolver, RNG, lifecycle or history replay call was introduced by these public corrections.",
+    "Transport still accepts explicit fixed envelopes and scalar types, receives Authority from the trusted host, and converts already-disclosed DTOs."
+  ],
+  "retainedLimits": [
+    "TEST_ONLY source-built Soldier opt-in and admitted repeating-crossbow lane; broader weapons, production authority and full Campfire party/fight are not established.",
+    "Genuine Plate, wider Sanctuary/ranged combination, hidden-attacker and nonvisual attack-evidence producers remain separately bounded or pending.",
+    "This review is not an exhaustive transitive purity audit, independent complete test run, INT-05 requalification or Unity runtime acceptance.",
+    "The final public fix and new regression have matching current-source, focused and five-path evidence. Full regression remains in progress and is not declared passed by this review."
+  ],
+  "requiredFollowup": "Complete and retain coordinated full/affected regression and final acceptance review. Preserve original defect, superseded candidate results, explicit content/producer limits and review provenance.",
+  "priorPendingVerificationState": {
+    "recordedAtUtc": "2026-12-03T19:30:38.0579585Z",
+    "disposition": "STATIC_CORRECTIONS_REVIEWED_LATEST_EXECUTION_PENDING",
+    "authorityRuntimeStatus": "The coordinated runner retained candidate192658 PASS for the new authority regression; this reviewer inspected that report and the corrected claims-source hash. This is report inspection, not an independent rerun.",
+    "retryRuntimeStatus": "PENDING in latest source; candidate192658 predates this public change and new regression.",
+    "requiredFollowup": "Run the final corrected candidate and retain its exact source, compilation, focused, connected-path and affected/full regression evidence. Original superseded failures and this review history remain retained."
+  },
+  "finalRetainedEvidenceVerification": {
+    "verifiedAtUtc": "2026-12-03T19:35:51.0730392Z",
+    "reviewer": "campfire_native_map",
+    "method": "Inspected retained parent-run JSON reports; independently hashed current source, transport and frozen assemblies. No tests, engine compilation or runtime execution performed during this final verification.",
+    "testsExecutedByReviewer": false,
+    "engineCompilationExecutedByReviewer": false,
+    "runtimeCodeChanged": false,
+    "sourceBinding": {
+      "currentSourceCount": 643,
+      "currentSourceMismatches": [],
+      "focusedInventoryCount": 643,
+      "focusedMatchesBuild": true,
+      "fivePathInventoryCount": 643,
+      "fivePathMatchesBuild": true,
+      "transport": [
+        {
+          "path": "engine/tools/SoldierSniperV1.ps1",
+          "sha256": "61a4774f12da0bba0a50b9fef5a8fe5b77153b6f34dbf8830c2884e442090252",
+          "matchesCurrent": true
+        },
+        {
+          "path": "engine/tools/ConnectedExpeditionV1.ps1",
+          "sha256": "198f906aa4bfcf64f90482b413311e1afdcaa628046b7163328a2ce122fe1670",
+          "matchesCurrent": true
+        }
+      ],
+      "binaryHashes": [
+        {
+          "path": "Decennium.Foundation.Core.dll",
+          "sha256": "1d1f4fb8890f534416d69b76c2a79f18f0ddd2794d41984eb72b48a76e13c727",
+          "matchesActual": true
+        },
+        {
+          "path": "Decennium.Foundation.Persistence.dll",
+          "sha256": "bb7546f90800fb339ca1d3e5fc8bc664e634dd9e63e55348ba286d980eb1efad",
+          "matchesActual": true
+        },
+        {
+          "path": "Decennium.Foundation.LabModel.dll",
+          "sha256": "9c871c95e62131684d96d7f5ef168ff1f917ed7752efdb4f5f4340337861b05a",
+          "matchesActual": true
+        },
+        {
+          "path": "Decennium.Foundation.HeadlessTests.dll",
+          "sha256": "578985a4b1223a94c9877c3f4c6f07d6a9a1b81ae37f9c5af4c153603a26319a",
+          "matchesActual": true
+        }
+      ]
+    },
+    "hashVerificationArtifact": {
+      "path": "engine/artifacts/soldier-sniper-shot/run-20261203T192953559Z-a64e347d/public-review-hash-verification.json",
+      "sha256": "642164a4fc21f5b0fe72798787cb61d9c64d56fcc155113d7c5c8a3f8f55b6a9"
+    },
+    "relevantCases": [
+      {
+        "name": "soldier_sniper_current_inventory_authority_precedes_fresh_execution_and_receipts",
+        "passed": true,
+        "error": ""
+      },
+      {
+        "name": "soldier_sniper_earned_command_step_uses_paid_shot_receipt_and_replays_ally_move",
+        "passed": true,
+        "error": ""
+      },
+      {
+        "name": "soldier_sniper_typed_exact_retry_after_lawful_turn_advance_keeps_current_details",
+        "passed": true,
+        "error": ""
+      }
+    ],
+    "reports": [
+      {
+        "path": "engine/artifacts/soldier-sniper-shot/run-20261203T192953559Z-a64e347d/results.json",
+        "sha256": "17eb37ff25e35cbe78cb275a6fa929cc9dc7653155dbdf3e89fb38a32c116339",
+        "status": "PASS",
+        "coreCompilation": "PASS",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "path": "engine/artifacts/soldier-sniper-shot/run-20261203T192953559Z-a64e347d/focused-20261203T193140057Z/results.json",
+        "sha256": "30224be6492df60d642620b4da7beadd0ec66db84bdac39e00f9f068963a810a",
+        "status": "PASS",
+        "selected": 26,
+        "passed": 26,
+        "failed": 0
+      },
+      {
+        "path": "engine/artifacts/soldier-sniper-shot/run-20261203T192953559Z-a64e347d/five-paths-20261203T193141144Z/results.json",
+        "sha256": "04ec0fe62af615538c72a7f0b36d63eef9b8f6a3b88b895672f38d7957b30131",
+        "status": "PASS",
+        "scope": "Genuine existing Soldier-1 source builder, paid native preparation, Bleed shot and two native target starts; not the Campfire level-4 build",
+        "checks": 53,
+        "paths": [
+          {
+            "name": "native",
+            "status": "PASS",
+            "initialRevision": 17,
+            "shotRevision": 18,
+            "finalRevision": 28
+          },
+          {
+            "name": "typed",
+            "status": "PASS",
+            "initialRevision": 17,
+            "shotRevision": 18,
+            "finalRevision": 28
+          },
+          {
+            "name": "console",
+            "status": "PASS",
+            "initialRevision": 17,
+            "shotRevision": 18,
+            "finalRevision": 28
+          },
+          {
+            "name": "file-restore-typed",
+            "status": "PASS",
+            "initialRevision": 17,
+            "shotRevision": 18,
+            "finalRevision": 28
+          },
+          {
+            "name": "file-restore-console",
+            "status": "PASS",
+            "initialRevision": 17,
+            "shotRevision": 18,
+            "finalRevision": 28
+          }
+        ]
+      }
+    ],
+    "reviewedFileMatches": [
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperCommandsV1.cs",
+        "sha256": "da4a10a1c8e687fea0f5c721383dc182192c7085eb8a929cc25ed07115b68275",
+        "matchesCurrent": true
+      },
+      {
+        "path": "engine/tools/SoldierSniperV1.ps1",
+        "sha256": "61a4774f12da0bba0a50b9fef5a8fe5b77153b6f34dbf8830c2884e442090252",
+        "matchesCurrent": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",
+        "sha256": "d7388fb7eede8ef49a34f81ca402bd05424990a869d999e81436bb9fdd80d06f",
+        "matchesCurrent": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+        "sha256": "c97c0d8a793e8e992d5650db4089b94157a7b5a68270dfc9d1e851e2ed69c07e",
+        "matchesCurrent": true
+      },
+      {
+        "path": "engine/com.decennium.foundation/Tests/EditMode/SoldierSniperShotCases.cs",
+        "sha256": "fefa2814524e20e4af1def9ee87731f28a155aa7048aeb584e2e6736bd99cd0d",
+        "matchesCurrent": true
+      }
+    ],
+    "conclusion": "No additional confirmed blocker in the bounded public adapter/transport review. The confirmed inventory-authority omission and later-revision detail issue are corrected with matching final source and focused execution evidence. This does not claim full regression, full engine or Unity readiness.",
+    "fullRegressionStatus": "IN_PROGRESS_NOT_EVALUATED_HERE",
+    "originalFindingPreserved": "INDEPENDENT_PUBLIC_REVIEW.json",
+    "originalActualReproductionPreserved": "INDEPENDENT_PUBLIC_REVIEW_REPRODUCTION.json"
+  }
+}

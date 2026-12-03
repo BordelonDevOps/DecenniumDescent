@@ -4,6 +4,15 @@ using System.Collections.ObjectModel;
 
 namespace Decennium.Foundation
 {
+    /// <summary>Explicit opt-in content version. Existing schemas and historical fingerprints
+    /// retain their original ranged record encoding and ammunition rules.</summary>
+    public static class SoldierSniperContent
+    {
+        public const string Prefix="TEST_ONLY.soldier-sniper-v1-";
+        public static bool IsEnabled(Snapshot s)=>s?.ContentFingerprint!=null
+            &&s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+    }
+
     /// <summary>Persistent custody and physical magazine state for the authored Repeating heavy crossbow.</summary>
     public sealed class RepeatingCrossbowRecord
     {
@@ -47,13 +56,16 @@ namespace Decennium.Foundation
         public bool Accessible { get; }
         public AmmunitionLotRecord(string id,string profileId,string ownerId,string custodianId,int originalQuantity,int availableQuantity,bool accessible)
         {
-            if(!Validation.ValidId(id)||profileId!="ammunition.crossbow-bolts-20"||!Validation.ValidId(ownerId)||!Validation.ValidId(custodianId)
-                ||originalQuantity<1||originalQuantity>20||availableQuantity<0||availableQuantity>originalQuantity)
+            bool legacy=profileId=="ammunition.crossbow-bolts-20";
+            if(!Validation.ValidId(id)||!legacy&&!IsVersionedBoltProfile(profileId)||!Validation.ValidId(ownerId)||!Validation.ValidId(custodianId)
+                ||originalQuantity<1||originalQuantity>(legacy?20:1000)||availableQuantity<0||availableQuantity>originalQuantity)
                 throw new ArgumentException("Invalid ammunition provenance or quantity.");
             Id=id;ProfileId=profileId;OwnerId=ownerId;CustodianId=custodianId;OriginalQuantity=originalQuantity;
             AvailableQuantity=availableQuantity;Accessible=accessible;
         }
         public AmmunitionLotRecord WithAvailable(int amount)=>new AmmunitionLotRecord(Id,ProfileId,OwnerId,CustodianId,OriginalQuantity,amount,Accessible);
+        public static bool IsVersionedBoltProfile(string profileId)=>profileId=="ammunition.bolt.standard.v1"
+            ||profileId=="ammunition.bolt.bleed.v1"||profileId=="ammunition.bolt.crush.v1";
         public bool SameAs(AmmunitionLotRecord x)=>x!=null&&Id==x.Id&&ProfileId==x.ProfileId&&OwnerId==x.OwnerId&&CustodianId==x.CustodianId
             &&OriginalQuantity==x.OriginalQuantity&&AvailableQuantity==x.AvailableQuantity&&Accessible==x.Accessible;
     }
@@ -80,6 +92,38 @@ namespace Decennium.Foundation
             &&CrossbowProficient==x.CrossbowProficient&&TrainingId==x.TrainingId;
     }
 
+    /// <summary>Source-qualified initial-hit arithmetic for the Soldier Sniper ammunition version.
+    /// Concealment describes the pre-reveal entitlement, including a shot that misses.</summary>
+    public sealed class RangedDamageAmendment
+    {
+        public string AttackKind { get; }
+        public int BaseDieSides { get; }
+        public int DexterityModifier { get; }
+        public int AmmunitionModifier { get; }
+        public int OtherModifier { get; }
+        public bool Concealed { get; }
+        public long ConcealmentBonus { get; }
+        public long InitialDamageBeforeBonus { get; }
+        public RangedDamageAmendment(string attackKind,int baseDieSides,int dexterityModifier,int ammunitionModifier,
+            int otherModifier,bool concealed,long concealmentBonus,long initialDamageBeforeBonus)
+        {
+            int expectedDie=attackKind=="sniper"?12:attackKind=="overwatch"?8:
+                attackKind=="ordinary"||attackKind=="warning"||attackKind=="covering"?10:0;
+            if(expectedDie==0||baseDieSides!=expectedDie||dexterityModifier< -100||dexterityModifier>100
+                ||ammunitionModifier<0||ammunitionModifier>100||otherModifier< -100||otherModifier>100
+                ||attackKind=="warning"&&dexterityModifier!=0||concealed&&attackKind!="sniper"
+                ||initialDamageBeforeBonus<0||concealmentBonus<0
+                ||concealmentBonus!=(concealed?checked(initialDamageBeforeBonus*3)/20:0))
+                throw new ArgumentException("Invalid ranged damage amendment.");
+            AttackKind=attackKind;BaseDieSides=baseDieSides;DexterityModifier=dexterityModifier;
+            AmmunitionModifier=ammunitionModifier;OtherModifier=otherModifier;Concealed=concealed;
+            ConcealmentBonus=concealmentBonus;InitialDamageBeforeBonus=initialDamageBeforeBonus;
+        }
+        public bool SameAs(RangedDamageAmendment x)=>x!=null&&AttackKind==x.AttackKind&&BaseDieSides==x.BaseDieSides
+            &&DexterityModifier==x.DexterityModifier&&AmmunitionModifier==x.AmmunitionModifier&&OtherModifier==x.OtherModifier
+            &&Concealed==x.Concealed&&ConcealmentBonus==x.ConcealmentBonus&&InitialDamageBeforeBonus==x.InitialDamageBeforeBonus;
+    }
+
     public sealed class RangedDamageRoll
     {
         private readonly int[] dice;
@@ -94,17 +138,28 @@ namespace Decennium.Foundation
         public int WoundNatural { get; }
         public int InjuryD6 { get; }
         public int StableD4 { get; }
+        public RangedDamageAmendment Amendment { get; }
         public RangedDamageRoll(int[] dice,int flatModifier,long total,long afterDefense,long diceWords,uint effectsSeed,uint finalRandom,long effectsWords,
-            int woundNatural,int injuryD6,int stableD4)
+            int woundNatural,int injuryD6,int stableD4,RangedDamageAmendment amendment=null)
         {
-            if(dice==null||dice.Length>2||dice.Any(x=>x<1||x>10)||flatModifier< -100||flatModifier>100||total<0||diceWords<0
+            if(dice==null||dice.Length>2||dice.Any(x=>x<1||x>(amendment?.BaseDieSides??10))||flatModifier< -100||flatModifier>100||total<0||diceWords<0
                 ||afterDefense<0||afterDefense>total||effectsSeed==0||finalRandom==0||effectsWords<0||woundNatural<0||woundNatural>20||injuryD6<0||injuryD6>6||stableD4<0||stableD4>4
-                ||total!=Math.Max(0L,dice.Sum(x=>(long)x)+flatModifier))throw new ArgumentException("Invalid ranged damage record.");
+                ||total!=checked(Math.Max(0L,dice.Sum(x=>(long)x)+flatModifier)+(amendment?.ConcealmentBonus??0)))
+                throw new ArgumentException("Invalid ranged damage record.");
+            if(amendment!=null&&(flatModifier!=checked(amendment.DexterityModifier+amendment.AmmunitionModifier+amendment.OtherModifier)
+                ||amendment.InitialDamageBeforeBonus!=Math.Max(0L,dice.Sum(x=>(long)x)+flatModifier)
+                ||diceWords<dice.Length||effectsWords==0&&effectsSeed!=finalRandom
+                ||dice.Length==0&&(flatModifier!=0||amendment.DexterityModifier!=0||amendment.AmmunitionModifier!=0
+                    ||amendment.OtherModifier!=0||total!=0||afterDefense!=0||diceWords!=0||effectsWords!=0
+                    ||woundNatural!=0||injuryD6!=0||stableD4!=0)))
+                throw new ArgumentException("Invalid amended ranged damage provenance.");
             this.dice=(int[])dice.Clone();Dice=Array.AsReadOnly(this.dice);FlatModifier=flatModifier;Total=total;AfterDefense=afterDefense;DiceWords=diceWords;
             EffectsSeed=effectsSeed;FinalRandom=finalRandom;EffectsWords=effectsWords;WoundNatural=woundNatural;InjuryD6=injuryD6;StableD4=stableD4;
+            Amendment=amendment;
         }
         public bool SameAs(RangedDamageRoll x)=>x!=null&&Dice.SequenceEqual(x.Dice)&&FlatModifier==x.FlatModifier&&Total==x.Total&&AfterDefense==x.AfterDefense&&DiceWords==x.DiceWords
-            &&EffectsSeed==x.EffectsSeed&&FinalRandom==x.FinalRandom&&EffectsWords==x.EffectsWords&&WoundNatural==x.WoundNatural&&InjuryD6==x.InjuryD6&&StableD4==x.StableD4;
+            &&EffectsSeed==x.EffectsSeed&&FinalRandom==x.FinalRandom&&EffectsWords==x.EffectsWords&&WoundNatural==x.WoundNatural&&InjuryD6==x.InjuryD6&&StableD4==x.StableD4
+            &&(Amendment==null?x.Amendment==null:Amendment.SameAs(x.Amendment));
     }
 
     /// <summary>Settled ordinary ranged attack. A miss still records and spends its actual bolt.</summary>
@@ -125,7 +180,8 @@ namespace Decennium.Foundation
         {
             if(!Validation.ValidId(id)||revision<1||turnOrdinal<0||!Validation.ValidId(attackerId)||!Validation.ValidId(targetId)||attackerId==targetId
                 ||!Validation.ValidId(weaponId)||!Validation.ValidId(ammunitionLotId)||attack==null||damage==null
-                ||attack.Hit&&damage.Dice.Count!=(attack.Critical?2:1)||!attack.Hit&&damage.Dice.Count!=0)
+                ||attack.Hit&&damage.Dice.Count!=(attack.Critical?2:1)||!attack.Hit&&damage.Dice.Count!=0
+                ||damage.Amendment!=null&&!attack.Hit&&damage.EffectsSeed!=attack.RandomAfter)
                 throw new ArgumentException("Invalid ranged attack result.");
             Id=id;Revision=revision;TurnOrdinal=turnOrdinal;AttackerId=attackerId;TargetId=targetId;WeaponId=weaponId;AmmunitionLotId=ammunitionLotId;At=at;Attack=attack;Damage=damage;
         }
@@ -142,6 +198,10 @@ namespace Decennium.Foundation
                 ||s.RepeatingCrossbows.Length>64||s.AmmunitionLots.Length>128||s.RangedCombatants.Length>64||s.RangedAttacks.Length>128
                 ||s.RepeatingCrossbows.Any(x=>x==null)||s.AmmunitionLots.Any(x=>x==null)||s.RangedCombatants.Any(x=>x==null)||s.RangedAttacks.Any(x=>x==null))
                 throw new ArgumentException("Invalid ranged combat collections.");
+            bool amended=SoldierSniperContent.IsEnabled(s);
+            if(s.RangedAttacks.Any(x=>(x.Damage.Amendment!=null)!=amended)
+                ||!amended&&s.AmmunitionLots.Any(x=>AmmunitionLotRecord.IsVersionedBoltProfile(x.ProfileId)))
+                throw new ArgumentException("Ranged amendment requires its explicit content version.");
             if(s.SchemaVersion<Snapshot.RepeatingCrossbowSchema) {
                 if(s.RepeatingCrossbows.Length+s.AmmunitionLots.Length+s.RangedCombatants.Length+s.RangedAttacks.Length!=0)
                     throw new ArgumentException("Ranged combat requires schema22.");
@@ -164,6 +224,13 @@ namespace Decennium.Foundation
                     ||!s.RangedCombatants.Any(a=>a.ActorId==x.AttackerId)
                     ||EncounterHistory.AtRevision(s,x.Revision)==null||!EncounterHistory.InCurrent(s,x.Revision)))
                 throw new ArgumentException("Invalid ranged combat references.");
+            if(amended)foreach(var attack in s.RangedAttacks) {
+                var profile=s.AmmunitionLots.Single(x=>x.Id==attack.AmmunitionLotId).ProfileId;
+                int modifier=attack.Damage.Amendment.AmmunitionModifier;
+                bool valid=!attack.Attack.Hit?modifier==0:profile=="ammunition.bolt.standard.v1"?modifier==2:
+                    profile=="ammunition.bolt.bleed.v1"?modifier==3:profile=="ammunition.bolt.crush.v1"?modifier==0||modifier==5:modifier==0;
+                if(!valid)throw new ArgumentException("Ranged ammunition damage disagrees with the actual projectile profile.");
+            }
             foreach(var lot in s.AmmunitionLots) {
                 int loaded=s.RepeatingCrossbows.Sum(w=>w.LoadedBoltLots.Count(id=>id==lot.Id));
                 int spent=s.RangedAttacks.Count(a=>a.AmmunitionLotId==lot.Id);

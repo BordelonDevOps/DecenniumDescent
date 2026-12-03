@@ -117,7 +117,7 @@ namespace Decennium.Foundation.Laboratory
                 return new[]{lockState.OwnerId}.Concat(PortableEquipmentRules.Owners(s,credentialId)).Distinct(StringComparer.Ordinal).ToArray();
             }
             if(c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.ReloadRepeatingCrossbow
-                ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire) {
+                ||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire||c.Kind==CommandKind.SniperShot) {
                 var weapon=s.RepeatingCrossbows.FirstOrDefault(x=>x.Id==c.Ranged?.WeaponId);
                 var lot=c.Kind==CommandKind.ReloadRepeatingCrossbow?s.AmmunitionLots.FirstOrDefault(x=>x.Id==c.Ranged?.AmmoLotId):null;
                 return new[]{weapon?.OwnerId,lot?.OwnerId}.Where(x=>x!=null).Distinct(StringComparer.Ordinal).ToArray();

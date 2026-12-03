@@ -86,7 +86,8 @@ namespace Decennium.Foundation.Laboratory
             bool trapLayeredSchema=huntingTrapFixture!=null&&s.SchemaVersion==Snapshot.HuntingTrapSchema;
             bool dodgeLayeredSchema=dodgeActionEnabled&&s.SchemaVersion==Snapshot.DodgeSchema;
             bool readyLayeredSchema=readyActionEnabled&&s.SchemaVersion==Snapshot.ReadyActionSchema;
-            bool executionSchema=s.SchemaVersion==Snapshot.OverwatchExecutionSchema||trapLayeredSchema||dodgeLayeredSchema||readyLayeredSchema;
+            bool executionSchema=s.SchemaVersion==Snapshot.OverwatchExecutionSchema||trapLayeredSchema||dodgeLayeredSchema||readyLayeredSchema
+                ||SoldierOverwatchRuntimeSchema(s);
             if((s.SchemaVersion!=Snapshot.OverwatchSchema&&!executionSchema)
                 ||executionSchema!=(overwatchExecution!=null)
                 ||overwatchFoundation==null||periodicRider==null||rangedCombat==null

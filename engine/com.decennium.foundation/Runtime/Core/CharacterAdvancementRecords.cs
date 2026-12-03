@@ -484,7 +484,7 @@ namespace Decennium.Foundation
                             &&a.Revision==g.GrantedRevision&&a.ClassName==g.ClassName&&a.ClassLevel==g.ClassLevel&&a.SelectedFeatureIds.Contains(g.FeatureId))
                         ||g.ClassLevel> s.Characters.Single(c=>c.ActorId==g.ActorId).Levels.Count(x=>x.ClassName==g.ClassName))
                     ||g.Origin==CharacterFeatureGrantOrigin.EarnedAutomaticClassFeature&&!ClericSettlementProfile.ValidEarnedGrant(s,g)
-                    ||g.Origin==CharacterFeatureGrantOrigin.AutomaticClassFeature&&(s.SchemaVersion<Snapshot.SharedBonusActionSchema||g.FeatureId!=CharacterFeatureIds.Overwatch
+                    ||g.Origin==CharacterFeatureGrantOrigin.AutomaticClassFeature&&!ValidSniperAutomaticGrant(s,g)&&(s.SchemaVersion<Snapshot.SharedBonusActionSchema||g.FeatureId!=CharacterFeatureIds.Overwatch
                         ||g.ClassName!="Soldier"||g.ClassLevel!=1||g.MilestoneId!=""||g.GrantedRevision!=0
                         ||(s.Characters.Single(c=>c.ActorId==g.ActorId).ProfileId!=CharacterAdvancementProfileIds.TestOnlySoldierLevel1
                             &&s.Characters.Single(c=>c.ActorId==g.ActorId).ProfileId!=CharacterAdvancementProfileIds.TestOnlySoldierLevel1WithInitialCards
@@ -538,6 +538,11 @@ namespace Decennium.Foundation
                 return grant.FeatureId==CharacterFeatureIds.DefensiveFormation;
             return false;
         }
+
+        private static bool ValidSniperAutomaticGrant(Snapshot s,CharacterFeatureGrantRecord grant)
+            =>SoldierSniperContent.IsEnabled(s)&&grant.FeatureId=="soldier.base.sniper-shot"&&grant.ClassName=="Soldier"
+                &&grant.ClassLevel==1&&grant.GrantedRevision==0&&grant.MilestoneId==""
+                &&s.Characters.Any(x=>x.ActorId==grant.ActorId&&x.Levels.Any(l=>l.ClassName=="Soldier"));
 
         private static bool ValidAdvancementResult(Snapshot s,CharacterAdvancementRecord advancement)
         {
@@ -760,7 +765,8 @@ namespace Decennium.Foundation
                     &&build.CrossbowId=="TEST_ONLY.actor-repeating-crossbow"&&crossbow!=null&&crossbow.OwnerId==build.ActorId
                     &&crossbow.ProfileId=="new.repeating-heavy-crossbow"
                     &&build.AmmunitionLotId=="TEST_ONLY.actor-crossbow-bolts"&&ammunition!=null&&ammunition.OwnerId==build.ActorId
-                    &&ammunition.ProfileId=="ammunition.crossbow-bolts-20"&&ammunition.OriginalQuantity==20
+                    &&((ammunition.ProfileId=="ammunition.crossbow-bolts-20"&&ammunition.OriginalQuantity==20)
+                        ||SoldierSniperContent.IsEnabled(s)&&AmmunitionLotRecord.IsVersionedBoltProfile(ammunition.ProfileId))
                     &&s.PortableEquipment.Any(x=>x.Id==SoldierInitialEquipmentIds.Crowbar&&x.ProfileId=="adventuring-gear.crowbar"
                         &&x.OwnerId==build.ActorId&&x.SourceWeightLb==new RuleQuantity(5)&&x.OperationalWeightLb==new RuleQuantity(5))
                     &&s.PortableEquipment.Any(x=>x.Id==SoldierInitialEquipmentIds.Hammer&&x.ProfileId=="adventuring-gear.hammer"

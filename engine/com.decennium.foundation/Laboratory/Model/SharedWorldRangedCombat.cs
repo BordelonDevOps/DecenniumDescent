@@ -64,6 +64,7 @@ namespace Decennium.Foundation.Laboratory
             public AmmunitionLotRecord AmmoLot;
             public WorldIntervalRecord Interval;
             public RangedAttackRequest AttackFacts;
+            public bool Concealed;
             public int CarriedBolts;
             public CommandKind Technique;
         }
@@ -77,7 +78,7 @@ namespace Decennium.Foundation.Laboratory
             public int SaveDc;
         }
 
-        public bool SupportsCommand(CommandKind kind)=>kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
+        public bool SupportsCommand(CommandKind kind)=>kind==CommandKind.SniperShot||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
             ||consecrationDeclaration!=null&&kind==CommandKind.UseConsecrate
             ||ferryDeclaration!=null&&(kind==CommandKind.TearExposedSeal||kind==CommandKind.EncounterDash)
             ||connectedClericLongRest&&ClericLongRestProfile.IsCommand(kind)
@@ -284,6 +285,9 @@ namespace Decennium.Foundation.Laboratory
                 var request=new RangedRequest(turnId,weapon.Id,"",0);
                 options.Add(new Command("option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".ranged."+optionIndex.ToString(CultureInfo.InvariantCulture),
                     actor,s.Revision,CommandKind.AttackRepeatingCrossbow,rangedCombat.TargetId,ranged:request));
+                if(soldierSniperShotEnabled&&SoldierSniperShotRules.Owns(s,actor))
+                    options.Add(new Command("option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".sniper",actor,s.Revision,
+                        CommandKind.SniperShot,rangedCombat.TargetId,ranged:request));
                 if(s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema) {
                     foreach(var technique in new[]{CommandKind.WarningShot,CommandKind.CoveringFire})
                         if(s.CharacterFeatureGrants.Any(x=>x.ActorId==actor&&x.FeatureId==SoldierTacticalFeatures.Technique(technique)))
@@ -484,9 +488,10 @@ namespace Decennium.Foundation.Laboratory
             var costs=new System.Collections.Generic.List<CommandCost>();
             if(failure==null) {
                 costs.Add(new CommandCost("action","",1));
+                if(c.Kind==CommandKind.SniperShot)costs.Add(new CommandCost("bonus-action","",1));
                 long bolts=c.Kind==CommandKind.ReloadRepeatingCrossbow?c.Ranged.Amount:1;
                 string resource=c.Kind==CommandKind.ReloadRepeatingCrossbow?c.Ranged.AmmoLotId:c.Ranged.WeaponId;
-                if(c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)resource=assessment.Weapon.LoadedBoltLots[0];
+                if(c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)resource=assessment.Weapon.LoadedBoltLots[0];
                 costs.Add(new CommandCost("ammunition",resource,bolts));
             }
             return new CommandQueryResult(true,failure==null,failure??"Available",s.Revision,costs);
@@ -716,7 +721,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 AssessRepeatingCrossbowConstraintV1(Snapshot s,Command c,out RepeatingCrossbowAssessment assessment)
         {
-            assessment=new RepeatingCrossbowAssessment{Attack=c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire,
+            assessment=new RepeatingCrossbowAssessment{Attack=c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire,
                 Technique=c.Kind};
             if(rangedCombat==null||s.SchemaVersion<Snapshot.RepeatingCrossbowSchema)return new NativeCommandConstraintV1("RangedCommandNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 690);
             if(assessment.Attack&&AttackingFromActiveOverwatchZone(s,c.Actor,c.Target))return new NativeCommandConstraintV1("OverwatchAttackTriggerNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 691);
@@ -724,6 +729,7 @@ namespace Decennium.Foundation.Laboratory
             if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("RangedCombatRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 693);
             if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 694);
             if(c.Actor!=s.Encounter.CurrentActor||c.Ranged.TurnId!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 695);
+            var sniperFailure=SniperConstraint(s,c);if(sniperFailure!=null)return sniperFailure;
             var interval=Interval(s,c.Actor);assessment.Interval=interval;
             if(interval.ActionSpent)return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 697);
             if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 698);
@@ -810,6 +816,9 @@ namespace Decennium.Foundation.Laboratory
             int carriedBolts=s.AmmunitionLots.Where(x=>x.CustodianId==c.Actor&&x.Accessible).Sum(x=>x.AvailableQuantity);
             var shotFailure=RepeatingCrossbowShotRules.CheckLegality(rangedFacts,new RepeatingFiveMagazine(weapon.LoadedBoltLots.Count),carriedBolts);
             if(shotFailure!=RepeatingCrossbowShotFailure.None)return ShotFailureConstraintV1(shotFailure);
+            string projectileFailure=ProjectileHitCapacity(s,weapon.LoadedBoltLots[0],c.Target);
+            if(projectileFailure!=null)return new NativeCommandConstraintV1(projectileFailure,"engine/com.decennium.foundation/Laboratory/Model/SoldierSniperShot.cs",99);
+            assessment.Concealed=c.Kind==CommandKind.SniperShot&&attackerUnseenAdvantage;
             assessment.AttackFacts=rangedFacts;assessment.CarriedBolts=carriedBolts;
             return null;
         }
@@ -843,9 +852,10 @@ namespace Decennium.Foundation.Laboratory
             var life=s.Lives.Single(x=>x.ActorId==c.Target);
             uint randomBefore=s.RandomState;
             string attackId="ranged."+N(s.Revision+1);string technique=SoldierTacticalFeatures.Technique(c.Kind);
+            RecordProjectileFiringEvidence(s,c);
             NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,c.Actor,c.Target,technique,out _);
             if(captureFailure!=null)return changedGrip?captureFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):captureFailure;
-            var shot=RepeatingCrossbowShotRules.Resolve(randomBefore,assessment.AttackFacts,new RepeatingFiveMagazine(weapon.LoadedBoltLots.Count),assessment.CarriedBolts);
+            var shot=RepeatingCrossbowShotRules.Resolve(randomBefore,assessment.AttackFacts,new RepeatingFiveMagazine(weapon.LoadedBoltLots.Count),assessment.CarriedBolts,c.Kind==CommandKind.SniperShot?12:10);
             if(!shot.Legal) {
                 var shotFailure=ShotFailureCodeFailureV1(shot.Failure);
                 // Defensive return after the same preflight legality checks. Older schemas
@@ -857,11 +867,15 @@ namespace Decennium.Foundation.Laboratory
             var magazine=weapon.LoadedBoltLots.Skip(1).ToArray();
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id?x.WithMagazine(magazine):x).ToArray();
             uint effectsSeed=shot.RandomStateAfter,next=effectsSeed;int[] dice=shot.DamageDice.ToArray();long diceWords=shot.RandomWordsConsumed-shot.Attack.Roll.WordsConsumed;
-            int flatDamage=0;long damageTotal=0,afterDefense=0;RolledDamage rolled=null;
+            int flatDamage=0,ammoModifier=0,dexModifier=0,otherModifier=0;long damageTotal=0,initialDamage=0,concealmentBonus=0,afterDefense=0;RolledDamage rolled=null;
             if(shot.Attack.Attack.Hit) {
                 int aggressive=c.Kind==CommandKind.WarningShot?0:TestOnlyClubAttackPolicy.ActiveStance(s,c.Actor)?.Kind==CombatStance.Aggressive?2:0;
-                flatDamage=c.Kind==CommandKind.WarningShot?0:checked(attackerFacts.AbilityModifier(CharacterAbility.Dexterity)+aggressive);
-                damageTotal=Math.Max(0L,dice.Sum(x=>(long)x)+flatDamage);
+                dexModifier=c.Kind==CommandKind.WarningShot?0:attackerFacts.AbilityModifier(CharacterAbility.Dexterity);
+                otherModifier=aggressive;ammoModifier=ProjectileModifier(s,ammunitionLot,c.Target);
+                flatDamage=checked(dexModifier+otherModifier+ammoModifier);
+                initialDamage=Math.Max(0L,dice.Sum(x=>(long)x)+flatDamage);
+                concealmentBonus=assessment.Concealed?SoldierSniperShotRules.Bonus(initialDamage):0;
+                damageTotal=checked(initialDamage+concealmentBonus);
                 afterDefense=SharedTypedDamage.Resolve(s,attackId,c.Target,"piercing",damageTotal).Effective;
                 int constitutionSave=checked(ActorNumericFacts.ForActor(s,c.Target).AbilityModifier(CharacterAbility.Constitution)
                     +CharacterAdvancementRules.SaveProficiencyBonus(s,c.Target,"CON")
@@ -871,8 +885,11 @@ namespace Decennium.Foundation.Laboratory
                 next=rolled.NextRandomState;
             } else {dice=Array.Empty<int>();}
             var attack=shot.Attack.Attack;
+            string shotKind=c.Kind==CommandKind.SniperShot?"sniper":c.Kind==CommandKind.WarningShot?"warning":c.Kind==CommandKind.CoveringFire?"covering":"ordinary";
+            var amendment=SoldierSniperContent.IsEnabled(s)?new RangedDamageAmendment(shotKind,c.Kind==CommandKind.SniperShot?12:10,
+                dexModifier,ammoModifier,otherModifier,assessment.Concealed,concealmentBonus,initialDamage):null;
             var damage=new RangedDamageRoll(dice,flatDamage,damageTotal,afterDefense,diceWords,effectsSeed,
-                next,rolled?.WordsConsumed??0,rolled?.WoundRoll?.Natural??0,rolled?.InjuryD6??0,rolled?.StableD4??0);
+                next,rolled?.WordsConsumed??0,rolled?.WoundRoll?.Natural??0,rolled?.InjuryD6??0,rolled?.StableD4??0,amendment);
             if(shot.Attack.Attack.Hit)TestOnlyClubAttackPolicy.ApplyLife(s,life,rolled.Outcome.State);
             var recordedAttack=new CombatAttackRoll(shot.Attack.Roll.First,shot.Attack.Roll.Second??0,shot.Attack.Roll.Natural,
                 shot.Attack.AttackModifier,shot.Attack.EffectiveArmorClass,shot.Attack.Attack.Hit,shot.Attack.Critical,
@@ -883,6 +900,9 @@ namespace Decennium.Foundation.Laboratory
             if(shot.Attack.Attack.Hit)SoldierTacticalFeatures.ApplyHit(s,attackId,c.Actor,c.Target,c.Kind);
             SoldierTacticalFeatures.StartRecharge(s,c.Actor,c.Kind);
             s.RandomState=next;SetInterval(s,PayActionWithEvidenceV1(s,interval));
+            if(c.Kind==CommandKind.SniperShot&&!CharacterAdvancementRules.SpendBonusAction(s,c.Actor))
+                throw new InvalidOperationException("Admitted Sniper Shot lost its Bonus Action.");
+            SettleProjectileHit(s,c,ammunitionLot,c.Target,attackId,shot.Attack.Attack.Hit);
             SettleSpellDamage(s,c.Target,c.Actor,c.Id,afterDefense);return null;
         }
 

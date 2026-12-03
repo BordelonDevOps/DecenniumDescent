@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-12-03T20:19:20.535218+00:00",
+  "scope": "Read-only review of supplied documentation, all five Editor/Runtime C# files, assembly definitions, presentation mapping and selected current Unity integration seams. Original package members untouched. No package code executed.",
+  "disposition": "SUITABLE_PRESENTATION_INPUT_WITH_IDENTIFIED_INTEGRATION_WORK; NOT_UNITY_OR_GAMEPLAY_ACCEPTANCE",
+  "archive": {
+    "path": "C:\\Users\\cbord\\Downloads\\Decennium_Campfire_Placeholder_Models_V1.zip",
+    "bytes": 25565385,
+    "sha256": "c9654d2fa61d4f18d68570b9122ab04990edc20b55f669133d324d9cbb580737"
+  },
+  "preservation": {
+    "extractedPackageRoot": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\Decennium_Campfire_Placeholders",
+    "archiveMembersCompared": 80,
+    "archiveByteMismatches": 0,
+    "manifestEntriesVerified": 79,
+    "manifestHashOrLengthMismatches": 0,
+    "originalMembersModified": false,
+    "repositoryModified": false,
+    "onlyWrittenFile": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\campfire-models-c9654d2f\\REVIEW_INTEGRATION.json"
+  },
+  "verifiedStaticFacts": [
+    "All 80 extracted files match the archive bytes; all 79 MANIFEST.json member hash/length records agree. The manifest does not self-list.",
+    "Ten mapped models are Paladin, Cleric, Soldier, Thief and DeepDwarf01 through DeepDwarf06. The stated level-4 party and six CR-2 bestiary identities match the settled roster; content IDs are expressly not runtime actor IDs.",
+    "314 distinct presentation entry IDs; per-actor counts 78/78/71/82 and 16 for each Deep Dwarf. Every resolved per-actor animation cue is present in the supplied per-model Docs clip inventories. All source-reference keys and effect aliases resolve inside the manifest.",
+    "The source pin is 46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4. The narrative retains amended Overwatch d8, Sniper Shot d12, 30 total bolts, actual reload/hands, six separate held warhammers/common clothes, and no PC Deep Dwarf traits.",
+    "Runtime assembly contains no engine reference; reviewed runtime components only play Animator states, toggle renderers, interpolate a cosmetic projectile, pulse render properties, or create a mesh-only ghost. No commands, damage, RNG, actor cloning, pathfinding, collision outcomes or gameplay clocks are implemented.",
+    "Editor code is Editor-only and menu-invoked. It confines writes to the package Models importer settings and Generated output; no scene, pipeline, native rule or save edits are coded.",
+    "Importer explicitly selects Generic/CreateFromThisModel, preserved hierarchy, exactly one Root motion node, in-place root locks, and Animator.applyRootMotion=false. Primitive effect colliders are removed. Generated controller/material paths are reused; repeat-generation behavior is not runtime-verified.",
+    "Target project versions match Unity 6000.3.28f1 and URP 17.3.0. The current configured UniversalRP has one Renderer2D entry; current Campfire view and scene builder use XY sprites."
+  ],
+  "findings": [
+    {
+      "id": "MODEL-INT-01",
+      "severity": "high",
+      "confidence": "confirmed_static",
+      "kind": "current_host_integration_blocker",
+      "title": "Existing token transforms are not neutral 3D actor anchors",
+      "evidence": [
+        "repository: engine/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs:66-69,104-107",
+        "repository: engine/com.decennium.foundation/Editor/Builder/CampfireSceneBuilder.cs:38-39",
+        "repository: engine/UnityLaboratory/Assets/Settings/UniversalRP.asset:19-21",
+        "repository: engine/UnityLaboratory/ProjectSettings/QualitySettings.asset:51"
+      ],
+      "finding": "The current view places tokens in XY at z=-0.2 and resizes them to .56 or .68 for turn emphasis. The camera faces that plane. Direct child attachment would inherit token scale/selection resizing and does not establish an upright XZ tactical world for the metre-scale Y-up models.",
+      "safeChoice": "Use fixed-scale visual anchors, an explicit native-grid-to-world mapping with unchanged engine distances, and a deliberately scoped 3D camera/renderer configuration. Preserve the historical bootstrap scene/profile. Actual lit-mesh rendering remains unverified."
+    },
+    {
+      "id": "MODEL-INT-02",
+      "severity": "high",
+      "confidence": "confirmed_static",
+      "kind": "current_host_integration_blocker",
+      "title": "Current Refresh is not an authorized stealth presentation projection",
+      "evidence": [
+        "repository: engine/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs:94-107",
+        "package: CODEX_INTEGRATION.md sections 3,5,6"
+      ],
+      "finding": "Current Refresh reads the whole session Capture and renders every actor and its life state. The asset helper itself also makes no authority or observer decision. That combination must not become the real ambush/stealth display path.",
+      "safeChoice": "Drive model presence, status, endpoints and cues only from the native owning observer projection; key one-shots by actual retained action/event/stage/recipient. Hide the entire actor visual subtree and independently manage spawned effects/ghosts on observation changes and restore. Do not replay commands from animation."
+    },
+    {
+      "id": "MODEL-INT-03",
+      "severity": "medium",
+      "confidence": "confirmed_static",
+      "kind": "support_code_limitation",
+      "title": "Later per-instance tint is overwritten by effect pulses",
+      "evidence": [
+        "package: Assets/DecenniumPlaceholders/Runtime/PlaceholderEffect.cs:21-32,49-55",
+        "package: ability_visuals.json effect_bindings.Poison and C03.overwatch.bleed.rider"
+      ],
+      "finding": "Awake caches each shared-material _BaseColor. Every Update writes that cached color back through a MaterialPropertyBlock. The documented poison-to-dark-red-Bleed alias cannot retain an after-Awake property-block/material tint change while this effect runs.",
+      "safeChoice": "In a future integration copy, add a presentation-only tint setter that updates the cached color, or use separately preconfigured material/prefab variants whose correct tint exists before Awake. Do not mutate the preserved packet or shared material for one actor."
+    },
+    {
+      "id": "MODEL-INT-04",
+      "severity": "medium",
+      "confidence": "confirmed_static",
+      "kind": "assembly_integration_requirement",
+      "title": "Typed use requires an explicit gated assembly bridge",
+      "evidence": [
+        "repository: engine/com.decennium.foundation/Laboratory/Unity/Decennium.Foundation.UnityLaboratory.asmdef",
+        "package: Assets/DecenniumPlaceholders/Runtime/Decennium.Placeholders.asmdef"
+      ],
+      "finding": "The current UnityLaboratory assembly references Core/Persistence/LabModel only and is DECENNIUM_TEST_ONLY plus Editor/Development gated. The visual assembly has no gameplay reference and no equivalent gate.",
+      "safeChoice": "Add an explicit reference only where the future adapter is compiled, or a separate gated bridge assembly; keep all engine-backed encounter authority behind its existing TEST_ONLY/development conditions. The presence of a reusable visual-only assembly does not create production gameplay authority."
+    },
+    {
+      "id": "MODEL-INT-05",
+      "severity": "low",
+      "confidence": "confirmed_static",
+      "kind": "disclosed_art_limit",
+      "title": "Generic cues and equipment groups require explicit host interpretation",
+      "evidence": [
+        "package: Assets/DecenniumPlaceholders/Editor/DecenniumPlaceholderImporter.cs:173-185",
+        "package: Assets/DecenniumPlaceholders/Runtime/PlaceholderActorVisual.cs:34-66",
+        "package: Docs/README_UNITY.md Playback and integration boundary / Equipment visibility hooks",
+        "package: Docs/Soldier.json renderers",
+        "package: ability_visuals.json resolved_animation_by_actor"
+      ],
+      "finding": "One-shots return to Idle, not the previous crouch/aim/sitting pose. Soldier has crossbow HeldWeapon and dagger StowedWeapon but no separate held-dagger alternate. Some throws/tool/sidearm cues are intentionally generic. Renderer toggles do not establish hand or item legality.",
+      "safeChoice": "Reassert the current authorized pose after the cosmetic queue; use per-role resolved aliases. Keep missing held-weapon choreography explicitly provisional and bind only actual item states. Do not suppress legal native actions because bespoke animation is absent."
+    }
+  ],
+  "safeIntegrationChoices": [
+    "Copy only the owned Assets/DecenniumPlaceholders subtree when integration is authorized; leave Blend/GLB/generator sources outside Assets. Use the explicit menu and retain generated asset GUIDs, testing a second generation in Unity.",
+    "Preserve the ten art identities as presentation mappings onto a legitimate source-built Campfire profile. These assets do not turn the old numerical Club fixture into the requested classes or bestiary actors.",
+    "Use read-only authorized results for gestures/VFX; actual equipment transitions determine render groups, not Cast/Reload completion. Keep model root motion cosmetic and collider-free.",
+    "Host owns persistent area and ghost visibility/lifetime. PlaceholderGhost creates an independent root and does not inherit subsequent source hiding; looped effects do not expire from native deadlines by themselves.",
+    "Use author-supplied palette/materials as provisional art. Do not turn apparent armor, stock props, color, size or glow into rules, item counts or source authority."
+  ],
+  "claimsNotIndependentlyVerified": [
+    "31 distinct clip names, 75 role-template entries and 135 instances are consistent with supplied configuration/metadata, not independently reimported FBX/Unity clip verification.",
+    "Blender export, portable-validator and earlier source-review reports remain producer evidence. No generator, embedded validation script, Blender operation or Unity import was executed in this review.",
+    "No exhaustive transitive check of all 314 presentation bindings against original rules was performed; selected roster, loadout boundaries, amendments and enemy identity were checked.",
+    "Unity compilation, import, generated GUID/state stability, material appearance, clip contacts/orientation/scale, Play Mode, native parity, observer non-disclosure, save/retry playback and Windows builds remain untested here."
+  ],
+  "noRuntimeAcceptance": true,
+  "noSuccessorModuleStarted": true
+}

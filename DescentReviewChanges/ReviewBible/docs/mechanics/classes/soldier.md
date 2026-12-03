@@ -1,10 +1,12 @@
-# Soldier — class playtest v0.1
+# Soldier — class playtest v0.1 with Sniper Shot V1 amendment
 
 **PROVISIONAL — exact numbers and acquisition are proposals for table testing.** Approved source books remain intact. The17 class names identify Base classes; Arch and Hero are later stages, with explicit exceptions below.
 
 [All classes](../CLASS_PLAYTEST_INDEX.md) · [Shared test rules](../CLASS_PLAYTEST_RULES.md) · [Session log](../CLASS_PLAYTEST_SESSION_LOG.md)
 
 [Preserved book and registry evidence](../../../data/playtest/class_sources/soldier.json) · [Normalized card data](../../../data/public/class_playtests/soldier.json)
+
+**Owner amendment, 2026-12-03:** `SOLDIER_SNIPER_SHOT_V1` is authorized for class-wide implementation. Codex concurs with its exact design; the remaining class draft keeps its stated provisional status. This source update is not runtime, balance or release acceptance. [Authority, complete amendment and compatibility record](../../../../../docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md).
 
 ## Class engine and setup
 
@@ -25,7 +27,11 @@ At 5 automatically gain Palisade Deployment. Spend one carried barricade kit and
 
 Palisade Tier II at 13 doubles wall HP and grants resistance to damage from area effects. Hold Position: while adjacent to your intact wall gain+1 AC and+1 saves. Brace Line: an ally immediately behind you relative to a ranged attacker, with your wall adjacent to both of you, has 2 flat DR against that attacker. These bonuses do not stack with another Soldier wall; strongest flat DR applies. Full cover prevents attacks rather than granting an additional AC bonus.
 
-Base 1–2, Commander Arch 3–9, then Champion/Artillerist/Tyrant Hero 10–20. Palisade 5 is automatic; Intercepting Shot has minimum 6 and Fortify Zone 9. Other cards require selection. There is no source automatic Arch capstone. At 20 gain the new Final Command below, clearly a playtest addition. No spell or sustained technique may be used to obtain infinite ammunition, structures, actions or permanent healing.
+Base 1–2, Commander Arch 3–9, then Champion/Artillerist/Tyrant Hero 10–20. Sniper Shot 1 and Palisade Deployment 5 are automatic; Intercepting Shot has minimum 6 and Fortify Zone 9. Other nonautomatic cards require selection. There is no source automatic Arch capstone. At 20 gain the new Final Command below, clearly a playtest addition. No spell or sustained technique may be used to obtain infinite ammunition, structures, actions or permanent healing.
+
+Sniper Shot is an automatic Soldier-1 Base feature (soldier.base.sniper-shot), retained through Commander, Champion, Artillerist and Tyrant. It consumes no selected card and does not count toward the four level-1 choices or their two-active minimum. During an own legal action opportunity, spend one Action, one Bonus Action and one actual compatible projectile for a single Dexterity ranged weapon attack. Replace the ordinary base die with 1d12 (2d12 on a critical); add actual DEX once, actual ammunition and other legally applicable damage. A shooter concealed from the target under native pre-reveal rules receives exactly floor(3D/20) additional initial damage before defenses; preserve types and the amendment's allocation, perception and damage-floor rules. This is owner amendment SOLDIER_SNIPER_SHOT_V1, not preserved book wording or runtime acceptance.
+
+SOLDIER_SNIPER_SHOT_V1 also defines versioned physical projectile effects for every compatible individual hit: Standard-tipped +2; Bleed +3 and ammunition.bleed.v1, fixed 1 piercing at each of two future regular target starts, cross-shooter refresh only; Crush +5 only against actual worn Plate, otherwise +0. Ordinary repeating-crossbow base remains d10, Overwatch d8 and Sniper d12; Warning Shot gains the tip but still no DEX damage. Save/zone procedures are not multiplied by bolts spent. Historical ammunition and saved profiles retain their old damage; ammunition identity, loading order, acquisition and provenance remain physical state. See the owner-amendment section and rule record for full lifecycle, cures, arbitration, rounding and compatibility.
 
 **Protected source interface:** No general Weave casting; class power is entirely positional and martial.
 
@@ -35,7 +41,7 @@ RP authority: No RP: protected class contract. Rank access is separate from RP c
 
 | Class level | Stage | RP maximum | Max ordinary spell rank | Class choices / automatic grants |
 |---:|---|---:|---:|---|
-| 1 | Base | 0 | — | Choose 4 Base; at least 2 active |
+| 1 | Base | 0 | — | Choose 4 Base; at least 2 active; automatic: Sniper Shot (no selection credit) |
 | 2 | Base | 0 | — | Choose 2 Base |
 | 3 | Arch | 0 | — | Choose 2 Arch; at least 1 active |
 | 4 | Arch | 0 | — | Choose 1 Base/Arch; ASI or feat |
@@ -60,7 +66,9 @@ Source-listed options for mutually exclusive paths are alternatives, not simulta
 
 See [legal build examples](../CLASS_PLAYTEST_BUILD_EXAMPLES.md) for actual level-by-level choices and exceptional progression combinations.
 
-## Worked encounter
+## Worked encounter — historical ammunition profile
+
+This preserved example uses the pre-amendment ammunition version. Its Overwatch die remains d8 in both versions; new physical ammunition bonuses are shown separately below.
 
 1. Soldier 6, DEX 16, CON 16, PB 3, S 2, M 3. Carry 2 barricade kits and begin with one encounter deployment available.
 2. Turn 1 Action deploy a 10-by 5 ft wall: kits 2→1, encounter uses 1→0, wall HP 8. Bonus Action designate Overwatch. Standing adjacent grants+1 AC/+1 saves.
@@ -68,7 +76,38 @@ See [legal build examples](../CLASS_PLAYTEST_BUILD_EXAMPLES.md) for actual level
 4. Turn 2 use Covering Fire: one ranged attack with its printed rider. You cannot add an ordinary Attack Action. Renew Overwatch with Bonus Action; its next shot still needs your Reaction.
 5. If the wall is destroyed, encounter deployment stays 0. An intact wall could receive its once/encounter repair for 3 HP. After combat a new encounter still requires a carried kit; long rest restores at most 2 kits.
 
+## Worked Sniper Shot — amended physical ammunition
+
+A source-built Soldier with DEX 16 and the automatic level-1 grant spends one available Action, one available Bonus Action and the next physically loaded Standard-tipped bolt. On a noncritical hit with d12 roll 10, initial damage is 10 + 3 DEX + 2 ammunition = 15 piercing. If the shooter was concealed from this target under the native pre-reveal rules, add floor(3 × 15 / 20) = 2 for 17 piercing before defenses; ordinary cover alone is insufficient. A miss still pays both allowances and one bolt.
+
+With the same roll and DEX, an actually acquired/loaded Bleed bolt gives 16, or 18 while concealed, followed by two separate future 1-piercing ticks subject to defenses, family arbitration and cure. An actual Crush bolt gives 18, or 20 while concealed, against worn Plate; against non-Plate it gives 13, or 14 while concealed. No special stock is granted by these examples. Ordinary/Overwatch hits with new Standard ammunition retain d10/d8 respectively and add DEX + 2; Warning Shot retains its own weapon die and no DEX, adding +2 once.
+
+These are arithmetic examples of the owner amendment, not executed gameplay evidence.
+
 ## Base cards
+
+#### Sniper Shot
+
+**Soldier level 1 · Automatic Base feature · `soldier.base.sniper-shot`**
+
+| Property | Rule |
+|---|---|
+| Activation | Action **and** Bonus Action together, during your own legal action opportunity |
+| Cost | One actual compatible arrow or bolt; a repeating crossbow spends its next loaded bolt |
+| Target | One legal target for the wielded ranged weapon |
+| Range | The weapon's existing normal and long range; normal penalties and targeting restrictions apply |
+| Duration | Instantaneous attack; any ammunition rider retains its own duration |
+| Frequency | Limited by the actual Action, Bonus Action and ammunition available; no added recharge |
+
+Take a deliberate ranged shot. Make **one ranged weapon attack** using Dexterity and your applicable proficiency and attack modifiers. On a hit, replace the weapon's ordinary base damage die with **1d12**, then add your Dexterity modifier once, the fired ammunition's applicable damage modifier, and other damage bonuses that legally apply to this attack.
+
+If you are concealed from this target under the game's actual pre-attack perception rules, increase the attack's total initial damage by **15%, rounded down, before damage reduction, resistance or immunity**. Determine concealment before the shot reveals your position. Cover by itself does not grant this bonus. Later bleeding ticks and other separately resolved damage are not increased.
+
+A critical hit doubles eligible attack damage dice: the Sniper Shot base becomes **2d12**. Dexterity and flat ammunition/other bonuses are still added once. Apply the concealment increase afterward. The shot does not also make an ordinary Attack, spend extra ammunition for imaginary shots, or become an Overwatch/Ready/opportunity attack.
+
+You retain Sniper Shot through Commander and all subsequent Soldier paths. It consumes no selected class card, replaces no existing selection, and changes no ASI/feat entitlement. Other classes do not acquire Sniper Shot merely by holding a crossbow.
+
+**Provenance:** Owner amendment `SOLDIER_SNIPER_SHOT_V1`, 2026-12-03; no original-book line is claimed. [Complete operational rules](../../../../../docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md).
 
 #### Overwatch
 
@@ -871,3 +910,80 @@ The complete original Soldier book section, including lore, examples and alterna
 - Do support actions compete fairly with attacking?
 
 A complete card specification is not balance approval. Record actual play results, particularly resource exhaustion, condition locks, survival and how often choices become unusable.
+
+## Owner amendment — physical ammunition and exact Sniper resolution
+
+The following operational rules apply only under `SOLDIER_SNIPER_SHOT_V1` and its explicit new content version; the preserved class-source extraction and historical runtime profiles are unchanged.
+
+### Ammunition interaction
+
+These are physical ammunition effects, not additional Dexterity modifiers. Add a qualifying ammunition bonus once to each actual compatible projectile hit, whatever class legally fires it. They do not grant proficiency or make an otherwise illegal attack legal.
+
+| New ammunition profile | Initial-hit modifier | Additional effect |
+|---|---:|---|
+| Standard-tipped | +2 | None |
+| Bleed | +3 | On a legal hit, apply the Bleed-ammunition effect described below, subject to its actual condition/immunity rules |
+| Crush | +5 against a target actually wearing Plate; +0 otherwise | Does not bypass AC, cover, resistance or damage reduction |
+
+The Bleed +3 is the previously proposed **ammunition** amount. Dexterity is a separate actual character modifier and is never hard-coded to +3. The approved formula therefore gives a DEX +3 Soldier using a Bleed bolt `1d12 + 3 DEX + 3 ammunition`, before other applicable bonuses. This explicit separation prevents counting Dexterity twice or disguising it as ammunition damage.
+
+The flat tip modifier has the fired projectile's existing direct damage type. The name Crush does not itself convert piercing damage to bludgeoning. Plate means the actual worn Plate armor profile (or a separately explicit equivalent), not any heavy armor, high AC, natural armor, shield, class label or cosmetic mesh. The selected Deep Dwarves have no newly granted Plate and receive no Crush +5 merely because they are dwarves.
+
+#### Bleed ammunition
+
+Register a distinct stable effect such as `ammunition.bleed.v1`. After application, deal **1 piercing damage at each of the next two future regular starts of the affected target**, then end it. The current turn's already-passed start is not a tick; bonus/extra turns do not create extra regular starts. Use existing native start-event ordering and condition-family/immunity/suppression rules, with exact source binding. An encounter transition, save/load or interface refresh is not a tick or reset.
+
+A later qualifying Bleed-ammunition hit refreshes the one active ammunition effect to two future ticks. It neither adds a concurrent copy nor increases a tick above 1. This applies across shooters. Retain already-resolved tick history; the refresh records its own actual hit cause. Misses do not apply or refresh it. The effect is not critically doubled or amplified by Sniper Shot's 15% bonus. Its actual damage still goes through the native defenses/life rules.
+
+This is not the existing Soldier Overwatch d4 Bleed rider, generic poison, or a Thief dose. Sniper Shot does not acquire an Overwatch rider. Register the new ammunition effect under `family.bleeding` without generating a second generic Bleeding instance.
+
+At each identical target marker, use the accepted family rule: highest expected unmitigated damage wins, then earliest application, then existing stable tie-breaking. All due groups consume their due tick, including losers. Consequently an eligible Overwatch d4 beats the ammunition's fixed 1 at the same start: do not deal d4+1. The ammunition can still have its second future tick. An initial family immunity prevents application; later suppression/immunity preserves the clock but prevents active effects. Damage-type defenses apply after family selection. Fixed 1 damage does not itself draw a damage die, although native damage consequences may have their own legitimate RNG.
+
+For completeness, explicitly bind these ordinary cure endpoints to the **new** ammunition profile: an Action and DC 10 Wisdom (Medicine) check by the target or an adjacent helper can end one eligible present ammunition-Bleed record selected before rolling; a legal magical healing event with positive healing potential ends the recipient's eligible ammunition-Bleed records even when actual HP gain is zero. Existing precise cure target/presence/authority restrictions apply, including to suppressed records. This is a declared operational completion, not a property inherited from the Bleeding family and not a global heal-cures-all rule. Do not borrow the firing Soldier's class DC or add these permissions to other records.
+
+Outside initiative, preserve the accepted periodic clock: one due step per complete six elapsed seconds, with no duplicate ticks on entering/leaving initiative. Keep the exact scheduled future markers when carrying the effect across a transition; do not reset its two ticks at encounter entry. Application requires a legal hit and a surviving target, not an invented positive-HP-damage threshold. Source immunity and actual hit-effect rules still govern.
+
+Concrete native support gap found during source inspection: `SharedPeriodicRider.ProcessPeriodicRiderMarker` at the inspected Engine pin selects the earliest eligible record and draws d4, which was sufficient for its existing equal-die profiles. It must be extended for the new profile's fixed 1, two due ticks, cross-shooter refresh and expected-damage arbitration. Merely constructing a record with two remaining ticks is insufficient. Preserve older profiles' exact outcomes and RNG consumption.
+
+### Covered attacks and preserved weapon dice
+
+| Attack using the new physical ammunition | Damage expression before other modifiers and defenses |
+|---|---|
+| Ordinary repeating-crossbow hit | `1d10 + DEX + ammunition` |
+| Repeating-crossbow Overwatch hit | `1d8 + DEX + ammunition` |
+| Sniper Shot hit | `1d12 + DEX + ammunition` |
+| Covering Fire | Its existing ordinary weapon-attack expression, plus the actual ammunition modifier once |
+| Warning Shot | Its existing weapon-die expression, plus the actual ammunition modifier once; it still does not gain DEX damage |
+
+The ammunition addition to Warning Shot is an explicit consequence of the owner's new every-compatible-shot rule. Do not quietly change its base die, accuracy, recharge or control effect. Overwatch still has its actual Reaction/designation/one-shot rules, its d8 override, and its separately chosen rider. Its initial ammunition damage does not turn it into a Sniper Shot.
+
+Here, a compatible shot means an actual individual ranged weapon attack using that physical projectile. Spending several bolts to fuel a separate save/zone procedure does not create several projectile hits. Do not multiply the modifier by the ammunition expense of Suppression Fire or relabel a special Net Bolt as ordinary ammunition. Preserve such procedures until their own exact projectile/effect binding is specified; do not claim them covered by this individual-hit amendment.
+
+No fire, frost, explosive, silver damage bonus, additional poison or other unchosen tip is added by this amendment.
+
+## Exact resolution rules
+
+1. Validate the actual controller, class grant, command/current revision, turn/action opportunity, target legality, range, line of effect, weapon/grip, ammunition and both allowances through native shared C#. An invalid attempt pays nothing and consumes no RNG. No Unity-side alternate calculation is permitted.
+2. Capture the native pre-attack shooter-to-target concealment entitlement. Use the actual underlying unseen-attacker/Hidden predicates and their exceptions, not the final advantage flag. Another disadvantage can cancel attack advantage without changing a separately true concealment entitlement. Generic advantage, owning the actor, a dark UI, an unseen target, or ordinary cover is insufficient. Respect the existing known-position Invisible exception rather than giving every invisible actor a permanent bonus.
+3. Make one normal attack roll. No proposed +2 Sniper accuracy bonus is adopted. One committed legal shot spends one Action, one Bonus Action and one actual projectile on a hit or a miss, atomically. A duplicate returns the prior result without payment or a second roll. Existing native rollback/refusal behavior remains authoritative.
+4. Build the initial attack damage using the d12 replacement, actual DEX once, applicable ammunition and separately entitled bonuses. Apply critical treatment to eligible dice before the 15% step. Do not add the ordinary d10 as another base die, grant Sneak Attack merely from concealment, or combine independent active techniques into one shot.
+5. For a concealed shot let `D` be total eligible initial damage after normal native damage-floor handling and before defenses. Add `floor(3 × D / 20)` once, equivalently `floor(23 × D / 20)` total. Use exact checked integer/rational arithmetic, not binary floating-point percentage rounding. An unrepresentable result is handled through the established atomic failure path, never wraparound.
+6. Preserve types if a legitimate initial bonus uses another damage type. Group eligible initial damage by canonical type. Give each type `floor(3 × D[type] / 20)` bonus, then distribute the remaining points needed to equal `floor(3 × sum(D[type]) / 20)` by descending fractional remainder; ties use ordinal canonical damage-type ID. Record these additions as Sniper Shot's bonus to the existing attack, not new hits. This prevents per-type rounding from changing the owner's total and avoids applying flat DR repeatedly merely because the new bonus has its own provenance record.
+7. Apply existing defenses and life consequences to the resulting typed attack. Separate save-triggered exposures, later ticks, copied attacks and subsequent explosions are not silently folded into this initial damage packet. Afterwards apply the native reveal and eligible hit-effect lifecycle in its established order.
+
+Examples without additional bonuses or defenses: a base roll 10, DEX +3 and Standard +2 gives 15, or **17** when concealed. The same roll with Bleed +3 gives 16, or **18**, followed by the separate two 1-damage ticks. Crush against actual Plate gives 18, or **20**; against non-Plate it gives 13, or **14**. Those examples use the current level-4 Soldier's DEX; they are not fixed class-wide modifiers.
+
+## Terrain and concealment
+
+Use Decennium's already written cover/sight rules, which match the requested 5e cover values: half cover gives +2 AC/DEX saves, three-quarters +5, strongest cover only, and total cover blocks direct targeting through it. Existing Steady Aim ignores only the specific cover penalty its source allows. It does not ignore total cover or grant sight. Elevation has no newly invented flat attack/damage bonus.
+
+Keep sight, known position and line of effect separate. The amendment does not replace Decennium's Hide/Search, surprise, perception, initiative or Invisible exception with the rest of D&D's rules. The 15% is an explicit new Decennium feature, not a 5e terrain bonus.
+
+## Physical inventory and compatibility
+
+- Store the real tip/profile on the arrow or bolt lot and retain its provenance through loading, firing, recovery and restore. A repeating crossbow fires the actual next loaded projectile. A menu selection cannot swap a loaded Standard into an unloaded Bleed/Crush bolt for free.
+- Preserve the five-bolt magazine and legal reload cost/hand requirements. Empty magazines do not fire or replenish themselves. Arrows are not crossbow bolts; every weapon retains actual compatibility.
+- The Campfire allowance stays **30 total**, initially **5 loaded + 25 reserve** after real preparation. Do not interpret it as 30 reserve plus five. This changes no general Soldier starting-package quantity.
+- In the absence of a separate authored special-tip allocation, keep those 30 as Standard-tipped under the new content version. Do not manufacture free Bleed/Crush stock or assign an unapproved 20/5/5 mix. Special ammunition needs actual acquisition/encounter inventory. This amendment fixes combat effects; it does not invent prices, recipes or a shop economy.
+- Preserve source-defined physical mass and container constraints. Thirty ordinary-size bolts total 2.25 lb at the reviewed unit mass; changed material/shape needs its own physical binding. Do not silently remove mass to fit the character's Load.
+- Introduce an explicit rule/content version for the new grant and ammunition behavior. Historical ordinary bolts and accepted d8 Overwatch receipts in old profiles retain their previous damage. Do not rewrite saved fingerprints, replay old receipts under the new +2, repair old saves on load, or alter accepted source evidence.

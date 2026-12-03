@@ -1,0 +1,62 @@
+{
+  "status": "INTERRUPTED",
+  "reason": "Independent review confirmed missing native inventory authorization for SniperShot. Stop superseded frozen-candidate regression before correction; no full-suite pass claimed.",
+  "stoppedUtc": "2026-12-03T19:22:58.1409956Z",
+  "processes": [
+    {
+      "ProcessId": 22704,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\npwsh -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern '^' -OutputName regression-2 -ShardIndex 2 -ShardCount 4\""
+    },
+    {
+      "ProcessId": 25512,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\npwsh -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern '^' -OutputName regression-3 -ShardIndex 3 -ShardCount 4\""
+    },
+    {
+      "ProcessId": 25560,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\npwsh -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern '^' -OutputName regression-1 -ShardIndex 1 -ShardCount 4\""
+    },
+    {
+      "ProcessId": 14408,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\npwsh -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern '^' -OutputName regression-0 -ShardIndex 0 -ShardCount 4\""
+    },
+    {
+      "ProcessId": 12648,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern ^ -OutputName regression-3 -ShardIndex 3 -ShardCount 4"
+    },
+    {
+      "ProcessId": 23868,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern ^ -OutputName regression-2 -ShardIndex 2 -ShardCount 4"
+    },
+    {
+      "ProcessId": 25384,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern ^ -OutputName regression-1 -ShardIndex 1 -ShardCount 4"
+    },
+    {
+      "ProcessId": 25432,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -File engine/artifacts/soldier-sniper-shot/Run-Focused.ps1 -BuildDirectory engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527 -CasePattern ^ -OutputName regression-0 -ShardIndex 0 -ShardCount 4"
+    },
+    {
+      "ProcessId": 26048,
+      "CommandLine": "\"C:\\Users\\cbord\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\native\\powershell\\pwsh.exe\" -NoProfile -Command \"try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n$runs=@(Get-CimInstance Win32_Process -Filter \\\"Name='pwsh.exe'\\\" | Where-Object { $_.CommandLine -like '*Run-Focused.ps1*' -and $_.CommandLine -like '*run-20261203T191453201Z-a1b77527*' -and $_.CommandLine -like '*-ShardCount 4*' }); $record=[ordered]@{status='INTERRUPTED';reason='Independent review confirmed missing native inventory authorization for SniperShot. Stop superseded frozen-candidate regression before correction; no full-suite pass claimed.';stoppedUtc=[DateTime]::UtcNow.ToString('o');processes=@($runs | Select-Object ProcessId,CommandLine)}; $record | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'engine/artifacts/soldier-sniper-shot/run-20261203T191453201Z-a1b77527/REGRESSION_INTERRUPTED.json' -Encoding utf8; $runs | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress; foreach($run in $runs){Stop-Process -Id $run.ProcessId -ErrorAction Stop}\""
+    }
+  ],
+  "observedSessionExits": [
+    {
+      "session": 62406,
+      "exitCode": -1
+    },
+    {
+      "session": 36341,
+      "exitCode": -1
+    },
+    {
+      "session": 29707,
+      "exitCode": -1
+    },
+    {
+      "session": 42709,
+      "exitCode": -1
+    }
+  ],
+  "completedCaseResults": "No per-case completion journal was written by this runner before interruption; do not count created case directories as passes."
+}

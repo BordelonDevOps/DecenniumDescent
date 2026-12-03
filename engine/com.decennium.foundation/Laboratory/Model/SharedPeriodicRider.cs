@@ -111,6 +111,7 @@ namespace Decennium.Foundation.Laboratory
                     TestOnlyClubAttackPolicy.ApplyLife(s,before,after);
                     foreach(var rider in s.PeriodicRiders.Where(x=>x.TargetId==fact.TargetId&&x.ProfileId==PeriodicRiderFixture.ProfileId&&x.Present).ToArray())
                         s.PeriodicRiders=s.PeriodicRiders.Select(x=>x.Id==rider.Id?x.End(s.RuleClock,"healing"):x).ToArray();
+                    if(ammunitionBleedEnabled)AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,fact.TargetId,potential);
                     PauseIncompatibleWork(s);ReconcileTraversal(s);
                 }
                 AppendPeriodicEvent(s,new PeriodicRiderEventRecord(fact.EventId,PeriodicRiderEventKind.MagicalHealing,
@@ -128,15 +129,18 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ProcessPeriodicRiderMarker(Snapshot s,long previousSlot,Command cause=null)
         {
-            if(periodicRider==null||s.WorldSchedule.ProcessedSlot==previousSlot||s.WorldSchedule.Start(s.WorldSchedule.ProcessedSlot)!=s.RuleClock)return;
+            if((periodicRider==null&&!ammunitionBleedEnabled)||s.WorldSchedule.ProcessedSlot==previousSlot||s.WorldSchedule.Start(s.WorldSchedule.ProcessedSlot)!=s.RuleClock)return;
             long slot=s.WorldSchedule.ProcessedSlot;
             var due=s.PeriodicRiders.Where(x=>x.Present&&x.NextStartSlot==slot).OrderBy(x=>x.TargetId,StringComparer.Ordinal)
                 .ThenBy(x=>x.ApplicationOrder).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
             if(due.Length==0)return;
+            if(due.Any(AmmunitionBleedRules.IsProfile)&&(!ammunitionBleedEnabled||!SoldierSniperContent.IsEnabled(s)))
+                throw new InvalidOperationException("Ammunition Bleed requires its versioned content profile.");
             foreach(var group in due.GroupBy(x=>x.TargetId,StringComparer.Ordinal)) {
                 var targetId=group.Key;var target=s.Lives.Single(x=>x.ActorId==targetId);bool dead=target.Dead;
                 var eligible=group.Where(x=>!dead&&!x.Suppressed&&!ImmuneToPeriodicFamily(s,x.TargetId,x.FamilyId))
-                    .OrderBy(x=>x.ApplicationOrder).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
+                    .OrderByDescending(AmmunitionBleedRules.ExpectedDamageTimesTwo)
+                    .ThenBy(x=>x.ApplicationOrder).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
                 string winner=eligible.FirstOrDefault()?.Id??"";
                 foreach(var rider in group.OrderBy(x=>x.ApplicationOrder).ThenBy(x=>x.Id,StringComparer.Ordinal)) {
                     uint beforeRandom=s.RandomState;int die=0;long damage=0,words=0;uint afterRandom=beforeRandom;
@@ -147,9 +151,14 @@ namespace Decennium.Foundation.Laboratory
                     else if(rider.Suppressed)outcome=PeriodicRiderOutcome.Suppressed;
                     else if(rider.Id!=winner)outcome=PeriodicRiderOutcome.FamilyLost;
                     else {
-                        var draw=DiceStream.Draw(s.RandomState,4);die=draw.Value+1;afterRandom=draw.NextState;words=draw.WordsConsumed;
+                        long unmitigated;
+                        if(AmmunitionBleedRules.IsProfile(rider))unmitigated=AmmunitionBleedRules.TickDamage;
+                        else {
+                            var draw=DiceStream.Draw(s.RandomState,4);die=draw.Value+1;afterRandom=draw.NextState;words=draw.WordsConsumed;
+                            unmitigated=die;
+                        }
                         damage=SharedTypedDamage.Resolve(s,EventIdentity("tick",rider.Id+"|"+slot.ToString(CultureInfo.InvariantCulture)),
-                            rider.TargetId,rider.DamageType,die).Effective;
+                            rider.TargetId,rider.DamageType,unmitigated).Effective;
                         var character=ActorNumericFacts.ForActor(s,rider.TargetId);
                         int constitutionSave=checked(character.AbilityModifier(CharacterAbility.Constitution)
                             +CharacterAdvancementRules.SaveProficiencyBonus(s,rider.TargetId,"CON")
@@ -161,7 +170,8 @@ namespace Decennium.Foundation.Laboratory
                         target=s.Lives.Single(x=>x.ActorId==rider.TargetId);outcome=PeriodicRiderOutcome.Damage;
                         PauseIncompatibleWork(s);ReconcileTraversal(s);
                     }
-                    s.PeriodicRiders=s.PeriodicRiders.Select(x=>x.Id==rider.Id?x.End(s.RuleClock,"tick"):x).ToArray();
+                    s.PeriodicRiders=s.PeriodicRiders.Select(x=>x.Id==rider.Id
+                        ?x.ConsumeTick(checked(slot+s.WorldSchedule.Order.Count),s.RuleClock):x).ToArray();
                     AppendPeriodicEvent(s,new PeriodicRiderEventRecord(EventIdentity("tick",rider.Id+"|"+slot.ToString(CultureInfo.InvariantCulture)),
                         PeriodicRiderEventKind.Tick,outcome,s.Revision+1,s.RuleClock,slot,rider.OwnerId,rider.TargetId,rider.Id,rider.SourceId,
                         rider.Id==winner,0,0,0,die,damage,0,beforeRandom,afterRandom,words));
@@ -178,13 +188,16 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 AssessPeriodicMedicineConstraintV1(Snapshot s,Command c,out PeriodicRiderRecord rider,out WorldIntervalRecord interval,out int modifier,out bool disadvantage)
         {
             rider=null;interval=null;modifier=0;disadvantage=false;
-            if(periodicRider==null||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return new NativeCommandConstraintV1("PeriodicRiderNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 171);
+            if((periodicRider==null&&!ammunitionBleedEnabled)||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return new NativeCommandConstraintV1("PeriodicRiderNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 171);
             if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidMedicineRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 172);
             if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("MedicineRequiresTacticalAction", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 173);
             if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 174);
             if(c.Actor!=s.Encounter.CurrentActor||c.Target=="")return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 175);
             rider=s.PeriodicRiders.SingleOrDefault(x=>x.Id==c.Target&&x.Present);
             if(rider==null)return new NativeCommandConstraintV1("PeriodicRiderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 177);
+            if(AmmunitionBleedRules.IsProfile(rider)&&(!ammunitionBleedEnabled||!SoldierSniperContent.IsEnabled(s)
+                ||!AmmunitionBleedRules.IsValidProfile(rider)))
+                return new NativeCommandConstraintV1("PeriodicRiderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/AmmunitionBleedRules.cs", 1);
             var medic=s.Actors.Single(x=>x.Id==c.Actor);string patientId=rider.TargetId;var patient=s.Actors.Single(x=>x.Id==patientId);
             if(medic.Id!=patient.Id&&Math.Max(Math.Abs((long)medic.X-patient.X),Math.Abs((long)medic.Y-patient.Y))>1)return new NativeCommandConstraintV1("MedicineTargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 179);
             if(AvailableHands(s,c.Actor)<1)return new NativeCommandConstraintV1("UsableHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 180);

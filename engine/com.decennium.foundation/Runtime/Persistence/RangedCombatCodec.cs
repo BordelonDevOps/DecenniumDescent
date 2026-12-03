@@ -30,6 +30,12 @@ namespace Decennium.Foundation
                 w.Write(a.RandomBefore);w.Write(a.RandomAfter);w.Write(a.Words);
                 var d=x.Damage;w.Write(d.Dice.Count);foreach(int die in d.Dice)w.Write(die);w.Write(d.FlatModifier);w.Write(d.Total);w.Write(d.AfterDefense);w.Write(d.DiceWords);
                 w.Write(d.EffectsSeed);w.Write(d.FinalRandom);w.Write(d.EffectsWords);w.Write(d.WoundNatural);w.Write(d.InjuryD6);w.Write(d.StableD4);
+                if(SoldierSniperContent.IsEnabled(s)) {
+                    var amendment=d.Amendment??throw new InvalidDataException("Missing versioned ranged damage amendment.");
+                    Text(w,amendment.AttackKind);w.Write(amendment.BaseDieSides);w.Write(amendment.DexterityModifier);
+                    w.Write(amendment.AmmunitionModifier);w.Write(amendment.OtherModifier);w.Write(amendment.Concealed);
+                    w.Write(amendment.ConcealmentBonus);w.Write(amendment.InitialDamageBeforeBonus);
+                } else if(d.Amendment!=null)throw new InvalidDataException("Historical ranged content cannot encode an amendment.");
             }
         }
         public static void Read(BinaryReader r,Snapshot s)
@@ -49,7 +55,12 @@ namespace Decennium.Foundation
                 string id=Text(r);long revision=r.ReadInt64();int ordinal=r.ReadInt32();string attacker=Text(r),target=Text(r),weapon=Text(r),lot=Text(r);var at=Time(r);
                 var attack=new CombatAttackRoll(r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),Bool(r),Bool(r),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64());
                 var dice=new int[Count(r,2)];for(int j=0;j<dice.Length;j++)dice[j]=r.ReadInt32();
-                var damage=new RangedDamageRoll(dice,r.ReadInt32(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32());
+                int flat=r.ReadInt32();long total=r.ReadInt64(),afterDefense=r.ReadInt64(),diceWords=r.ReadInt64();
+                uint effectsSeed=r.ReadUInt32(),finalRandom=r.ReadUInt32();long effectsWords=r.ReadInt64();
+                int wound=r.ReadInt32(),injury=r.ReadInt32(),stable=r.ReadInt32();
+                RangedDamageAmendment amendment=SoldierSniperContent.IsEnabled(s)
+                    ?new RangedDamageAmendment(Text(r),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),Bool(r),r.ReadInt64(),r.ReadInt64()):null;
+                var damage=new RangedDamageRoll(dice,flat,total,afterDefense,diceWords,effectsSeed,finalRandom,effectsWords,wound,injury,stable,amendment);
                 s.RangedAttacks[i]=new RangedAttackRecord(id,revision,ordinal,attacker,target,weapon,lot,at,attack,damage);
             }
         }
