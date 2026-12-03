@@ -94,7 +94,7 @@ namespace Decennium.Foundation.Laboratory
                     if(PublicHandsUnavailableV1(s,observation,c.Actor))code=ExpeditionConstraintCodeV1.HandsUnavailable;
                     return true;
                 }
-                if(Bound(312,"PortableItemHasPendingWork")&&c.Kind==CommandKind.HandlePortableEquipment) {
+                if(Bound(312,"PortableItemHasPendingWork")&&(c.Kind==CommandKind.HandlePortableEquipment||c.Kind==CommandKind.ClosePortableContainer)) {
                     if(PublicPortableClaimV1(s,observation,c.Actor,c.Target))code=ExpeditionConstraintCodeV1.ActorBusy;
                     return true;
                 }

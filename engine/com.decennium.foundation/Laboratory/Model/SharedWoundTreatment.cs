@@ -94,7 +94,7 @@ namespace Decennium.Foundation.Laboratory
         {
             // Same lazy arithmetic as WoundTreatmentRecord.DueAt; no candidate job or claims.
             return state.Work.WorkerIntervals.Any(x => (x.WorkerId == command.Actor || x.WorkerId == command.Target)
-                && x.Start < startedAt.AddSeconds(WoundTreatmentStation.DurationSeconds) && x.End > startedAt)
+                && x.Start < GuardArithmeticV1("WoundTreatmentWindow.endpoint",()=>startedAt.AddSeconds(WoundTreatmentStation.DurationSeconds)) && x.End > startedAt)
                 ? new NativeCommandConstraintV1("WoundTreatmentParticipantOccupied", "engine/com.decennium.foundation/Laboratory/Model/SharedWoundTreatment.cs", 88) : null;
         }
 

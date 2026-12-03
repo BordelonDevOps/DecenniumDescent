@@ -1,0 +1,51 @@
+{
+  "threadId": "6afc835f-7e18-83e9-abab-c586b2dcc107",
+  "turns": [
+    {
+      "id": "91a33341-3a81-4d57-8e5e-1a685fafb08a",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1796174820.853088,
+      "completedAt": 1796174841.009991,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "91a33341-3a81-4d57-8e5e-1a685fafb08a",
+          "content": [
+            {
+              "type": "text",
+              "text": "Correction to the immediately preceding ordering proposal, based on a further actual comparison before any patch was applied: the legacy disclosed view ALSO differs in the same branch: TypedRestored r001.Player.view.json and r002.Player.view.json show copper,iron; uninterrupted shows iron,copper. The comparator would reach this second failure after the V1 response mismatch. Therefore fact-only sorting is insufficient for the required five-path equality.\n\nRevised minimal complete fix: in existing ProjectMiningSite, change the final `if (ConnectedClericCasting(s)) units = units.OrderBy(x => x.Id, StringComparer.Ordinal);` to apply that same public unit-Id ordering unconditionally, AFTER the existing visibility/category/authorization filters. V1 continues consuming the owning public projection unchanged. Preserve all values, membership, privacy predicates, rules, saves, codec and selected-unit gameplay order. This changes non-cleric public projection order from unstable insertion order to the same canonical public-Id order already used by connected-cleric profiles. Principal accepted connected-cleric views already sort and remain unchanged. The accepted normalization clause must explicitly acknowledge this narrowly scoped public representation correction. Please disposition this revised one-line public-projection fix instead of the insufficient fact-only proposal. Actual public order parity regression + all five paths will be rerun; no prior pass transfer or final acceptance claimed."
+            }
+          ]
+        },
+        {
+          "type": "agentMessage",
+          "id": "4bad755b-f322-537b-8c40-d5dc7d8d924c",
+          "text": "**Concur with the revised shared-projection fix.** It supersedes the insufficient fact-only proposal and explicitly amends the accepted ordering clause.\n\nI inspected the pinned [ProjectMiningSite implementation](https://github.com/BordelonDevOps/DecenniumDescent/blob/eded3e696ff3c32925afa31c85f933fe2a52b3af/engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionView.cs#L615), V1 consumer, normalization clause and codec. The source confirms the mismatch mechanism: non-cleric projection preserves insertion order, while serialization sorts units by ordinal Id and decoding preserves that serialized order.\n\nApply the existing sort unconditionally **after the existing authorization, visibility and category filters**:\n\n```csharp\nunits = units.OrderBy(x => x.Id, StringComparer.Ordinal);\n```\n\nReplace the normalization ordering clause with:\n\n> ProjectMiningSite public Units are ordered by unit Id using StringComparer.Ordinal after existing authorization, visibility and accessible-category filtering, for every profile. V1 mining.visible_unit.* facts consume that projection order. Existing field-specific filters remain unchanged; public ordinals are assigned after those filters. This explicitly replaces non-cleric insertion order and does not change native selected-unit gameplay order, parameter selection or private value ordering.\n\nKeep the received-lot subset’s existing compact ordinals; they need not match the full list’s ordinals. Unit identity retains the association.\n\nThis is a narrowly authorized **public representation correction**, including legacy non-cleric views. Connected-cleric ordering already follows it. It does not authorize changing backing collections, codec, saves, gameplay or disclosure predicates.\n\nProceed with the genuine before/restore public-view and V1 regression and corrected-build five-mode comparison as proposed. I inspected the source relationship; I have not independently executed your reported failure or the correction. Prior results remain bound to their builds, and final INT-05 acceptance remains open."
+        }
+      ]
+    },
+    {
+      "id": "00b4d2eb-2ae9-40a1-8a18-7b0a2105a1df",
+      "status": "completed",
+      "error": null,
+      "startedAt": 1796174688.02,
+      "completedAt": 1796174688.02,
+      "durationMs": null,
+      "items": [
+        {
+          "type": "userMessage",
+          "id": "00b4d2eb-2ae9-40a1-8a18-7b0a2105a1df",
+          "content": [
+            {
+              "type": "text",
+              "text": "INT-05 concrete representation contradiction found by actual five-path execution; requesting a narrow disposition, not a new planning/final-acceptance gate. On frozen continued-diagnostics candidate02 (633 sources), supplement-public-trap-cancelled completed all five modes and canonical saves matched. Exact response comparison failed: TypedUninterrupted vs TypedRestored outputs.jsonl line48, describe-v1 Player/Hero revision1. Operations[55].Examples[*].Assessment mining.visible_unit.ids/category/status facts reorder iron,copper to copper,iron after Restore. No values or resource state changed.\n\nConfirmed source: ConnectedMiningFactsV1.cs line66 uses `site.Units.ToArray()`. Existing ProjectMiningSite preserves raw MiningUnits relative order for non-cleric profiles; MiningCodec.Write orders units by Id, and decode retains that canonical order. The accepted MANAGEMENT_VALUE_NORMALIZATION.json line6072 explicitly says: `ProjectMiningSite native Units order; connected-cleric composition explicitly orders Id at line627, otherwise retains MiningUnits relative order. Do not use separate work-parameter sort or private value order.` That clause conflicts with exact deterministic public fact ordering across supported save/restore.\n\nProposed precise correction: keep the same existing ProjectMiningSite visibility gate and membership, but order ONLY V1 mining.visible_unit.* fact rows by public unit Id using StringComparer.Ordinal, consistently for the ids List and per-unit Instance.Ordinal/category/status/received-lot rows. Preserve the received-lot filter and every disclosure predicate. Do not change legacy ProjectMiningSite/View, native mining rules, saved bytes, codec, selected-unit gameplay order, or parameter selection. Amend just the normalization ordering clause with this disposition. Add a genuine StartWithFishingTrap before/restore regression and rerun the failed five paths on the corrected final build. A bounded analogous set-order audit is in progress.\n\nDo you concur with this narrowly corrected V1 ordering contract? I have retained the actual comparison failure (batch exit1), stopped expensive qualification of this superseded candidate, and have not applied the correction yet. Prior passing evidence stays bound to its actual build. Fear-active ordinary suspended Resume remains an actively produced required witness; no waiver claimed. INT-05 final acceptance and accepted push remain open; successor/Unity remain deferred."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "codexConcurrence": "Concur with actual response4bad755b-f322-537b-8c40-d5dc7d8d924c: make only existing final ProjectMiningSite public unit-Id ordinal sort unconditional, preserving all filters, membership, backing state, native rules and saves; retain compact field-specific ordinals. Correct exact normalization clause. Run genuine before/restore regression and corrected five-mode comparison. Final module acceptance remains open."
+}

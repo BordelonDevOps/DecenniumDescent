@@ -125,7 +125,7 @@ namespace Decennium.Foundation.Laboratory
                 if (epoch == null || turn == null || turn.LocalStart < 0) return new NativeCommandConstraintV1("ConsecrateCalendarUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs", 119);
                 long slot = epoch.SlotAt(s.RuleClock);
                 if (slot != epoch.ProcessedSlot || epoch.LatestStart(c.Actor,slot) != slot
-                    || s.RuleClock >= epoch.Start(checked(slot+1))
+                    || s.RuleClock >= GuardArithmeticV1("ConsecrateConstraint.ownerSlotEnd",()=>epoch.Start(checked(slot+1)))
                     || Interval(s,c.Actor).LastStart != WorldTiming.TurnOrdinal(s,epoch.Id,slot)
                     || s.CastingTurnEnds.Any(x => x.Turn.SameAs(turn))) return new NativeCommandConstraintV1("ConsecrateOpenOwnerSlotRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs", 124);
                 if (s.InventoryCombat && (s.Encounter?.CurrentActor != c.Actor || s.InventoryTurnActor != c.Actor)) return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs", 125);

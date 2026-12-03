@@ -77,6 +77,7 @@ namespace Decennium.Foundation.Tests
                         Require(current.AssessCommandV1(ExpeditionSeat.Player,command,sim.Capture().Revision-1).KnownFacts.All(x=>x.Availability==ExpeditionFactAvailabilityV1.Withheld),"Stale OA read leaked facts.");
                     }
                     Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"OA restore/continuation differs.");
+                    session.Save(Path.Combine(directory,"response-facts-opportunity-after-"+take+".ddsave"));
                 }
             });
             cases.Add("int05_sanctuary_response_facts_genuine_forgo_retarget_restore",()=> {

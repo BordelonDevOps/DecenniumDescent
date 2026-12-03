@@ -59,6 +59,76 @@ namespace Decennium.Foundation.Tests
                     &&fact.Availability!=ExpeditionFactAvailabilityV1.Immediate,"Read fabricated an attempt or lost a projection: "+fact.Key);
             }
         }
+        private static void AssertFerryClawDenialV1(ConnectedExpeditionSession session,int line,ExpeditionConstraintCodeV1 expected)
+        {
+            var sim=CastingSimulation(session);var state=sim.Capture();var before=Bytes(sim);
+            const string actor=FerryWraithProfile.Actor;var grant=FerryWraithController.CreatureAuthority();
+            var ns=BindingFlags.Static|BindingFlags.NonPublic;Command command;NativeCommandAssessmentV1 native;ExpeditionAssessmentV1 read;
+#if HEADLESS_TESTS
+            var auditType=typeof(NativeReadInspectionV1).Assembly.GetType("Decennium.Foundation.NativeReadAuditV1",true);
+            using(var audit=(IDisposable)auditType.GetMethod("Begin",ns).Invoke(null,null))
+#endif
+            {
+                var catalog=session.DescribeCommandsV1(ExpeditionSeat.FerryOpponent,actor,state.Revision);
+                var claw=catalog.Operations.Single(x=>x.Kind==CommandKind.AttackCreatureFeature);
+                int targets=claw.Parameters.Single(x=>x.ParameterPath=="Command.Target").Alternatives.Count;
+                Require(targets>0&&claw.Examples.Count==targets*6,"Denied Claw lost targets or embedded elections.");
+                command=claw.Examples[0].Command;native=sim.AssessCommandFactsV1(grant,command,state.Revision);
+                read=session.AssessCommandV1(ExpeditionSeat.FerryOpponent,command,state.Revision);
+                var collections=new[]{catalog.Operations,session.DiscoverCommandsV1(ExpeditionSeat.FerryOpponent,actor,state.Revision).Operations,
+                    session.DescribeChoicesV1(ExpeditionSeat.FerryOpponent,actor,state.Revision).Operations};
+                foreach(var ops in collections) {
+                    var description=ops.Single(x=>x.Kind==CommandKind.AttackCreatureFeature);
+                    Require(description.Examples.Count==targets*6&&description.Examples.All(x=>x.Assessment.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+                        &&x.Assessment.Diagnostic?.Code==expected&&x.Assessment.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility
+                        &&x.Assessment.InitialEligibility==false&&x.Assessment.CommitFeasibility==null),"Claw catalog/discovery/choices lost its source-bound denial.");
+                }
+#if HEADLESS_TESTS
+                var ni=BindingFlags.Instance|BindingFlags.NonPublic;var counts=(long[])auditType.GetMethod("Attempts",ni).Invoke(audit,null);
+                Require((long)auditType.GetProperty("ScopeEntries",ni).GetValue(audit)>0&&counts.Length==9&&counts.All(x=>x==0),"Claw public reads attempted prohibited work.");
+#endif
+            }
+            string token=line==226?"ActionAlreadySpent":"StanceRequired";
+            Require(native.Status==NativeAssessmentStatusV1.Unavailable&&native.InitialEligibility==false&&native.CommitFeasibility==null
+                &&native.Constraint?.NativeCode==token&&native.Constraint.SourceLine==line
+                &&native.Constraint.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+                &&native.NativeEnforcementStage==NativeAssessmentEnforcementStageV1.NativeEligibility
+                &&native.ProhibitedCallAttempts.Count==9&&native.ProhibitedCallAttempts.All(x=>x==0)
+                &&read.Disposition==ExpeditionAssessmentDispositionV1.Unavailable&&read.Diagnostic?.Code==expected
+                &&read.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility&&read.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.ObservedCurrent
+                &&read.InitialEligibility==false&&read.CommitFeasibility==null&&before.SequenceEqual(Bytes(sim)),"Claw public/native denial disagreed or mutated state.");
+            var mapper=typeof(ConnectedExpeditionSession).GetMethod("TryProjectCatalogConstraintV1",ns);
+            void Protected(Snapshot current,Authority observer) {
+                object[] args={current,observer,command,native.Constraint,default(ExpeditionConstraintCodeV1)};
+                Require((bool)mapper.Invoke(null,args)&&(ExpeditionConstraintCodeV1)args[4]==ExpeditionConstraintCodeV1.RequestUnavailable,"Claw inferred private current-actor or composite-ledger permission.");
+                var diagnostic=(ExpeditionDiagnosticV1)typeof(ExpeditionDiagnosticV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single()
+                    .Invoke(new object[]{args[4],ExpeditionDiagnosticStageV1.NativeEligibility,ExpeditionFactAvailabilityV1.ObservedCurrent});
+                var protectedRead=(ExpeditionAssessmentV1)typeof(ExpeditionAssessmentV1).GetConstructors(BindingFlags.Instance|BindingFlags.NonPublic).Single()
+                    .Invoke(new object[]{state.Revision,"TEST_ONLY.claw-projection-control",actor,command.Kind,true,ExpeditionAssessmentDispositionV1.Unavailable,diagnostic,false,null,null,null,null});
+                Require(protectedRead.InitialEligibility==null&&protectedRead.CommitFeasibility==null&&protectedRead.Diagnostic.Stage==null
+                    &&protectedRead.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.Withheld,"Protected Claw reason disclosed progress.");
+            }
+            // Detached mapper controls only; no altered state is submitted or saved.
+            Protected(state,null);Protected(state,TestOnlySharedWorldPolicy.Host());
+            var noCombat=state.Copy();noCombat.InventoryCombat=false;Protected(noCombat,grant);
+            if(line==226) {
+                var fixedComposite=state.Copy();fixedComposite.WorldSchedule=null;Protected(fixedComposite,grant);
+                var missing=state.Copy();missing.WorldIntervals=missing.WorldIntervals.Where(x=>x.ActorId!=actor).ToArray();Protected(missing,grant);
+                var duplicate=state.Copy();duplicate.WorldIntervals=duplicate.WorldIntervals.Append(state.WorldIntervals.Single(x=>x.ActorId==actor)).ToArray();Protected(duplicate,grant);
+            }
+            var excluded=new Command("claw-unarmed-caller-excluded",actor,state.Revision,CommandKind.AttackUnarmed,command.Target,combat:command.Combat);
+            object[] wrong={state,grant,excluded,native.Constraint,default(ExpeditionConstraintCodeV1)};
+            Require(!(bool)mapper.Invoke(null,wrong),"Claw caller supplement expanded to unarmed attacks.");
+            var actual=session.SubmitCommandV1(ExpeditionSeat.FerryOpponent,command);
+            Require(actual.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&actual.CoreExecutionReached&&actual.Legacy.Response==ExpeditionResponse.Unavailable
+                &&actual.MatchingReceiptRevision==null&&actual.DetailAvailability==ExpeditionResultDetailAvailabilityV1.Available
+                &&actual.Diagnostic?.Code==expected&&actual.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility
+                &&actual.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.Immediate&&before.SequenceEqual(Bytes(sim)),"Actual Claw denial changed state or lost its diagnostic.");
+            var rejected=sim.Execute(grant,command);
+            Require(rejected.Outcome==Outcome.Rejected&&rejected.Code==token&&before.SequenceEqual(Bytes(sim))
+                &&sim.Capture().RandomState==state.RandomState&&sim.Capture().RuleClock==state.RuleClock
+                &&sim.Capture().Revision==state.Revision&&sim.Capture().Receipts.Length==state.Receipts.Length,"Rejected Claw consumed resources or created a receipt.");
+        }
         private static void AddAdmittedPublicAssessmentCases(Dictionary<string,Action> cases,string directory)
         {
             AddAdmittedOperatorCatalogCases(cases,directory);
@@ -830,14 +900,23 @@ namespace Decennium.Foundation.Tests
                 BishopCommit(session,new Command("melee-ferry-guard",hero,state.Revision,CommandKind.SelectCombatStance,
                     combat:new CombatRequest(state.Encounter.CurrentTurnId,stance:(int)CombatStance.Guarded)));
                 state=ShortRestCapture(session);BishopCommit(session,new Command("melee-ferry-end",hero,state.Revision,CommandKind.EndRegularTurn,state.Encounter.CurrentTurnId));
-                Command attack=null;
+                Command attack=null;bool checkedStance=false;
                 for(int i=0;i<16&&session.View(ExpeditionSeat.Player).NextSeat==ExpeditionTurnSeat.FerryOpponent;i++) {
+                    var turn=ShortRestCapture(session);
+                    if(!checkedStance&&!turn.Stances.Any(x=>x.TurnOrdinal==turn.Encounter.TurnOrdinal&&EncounterHistory.InCurrent(turn,x.Revision))) {
+                        AssertFerryClawDenialV1(session,232,ExpeditionConstraintCodeV1.PrerequisiteRequired);
+                        string unselectedPath=Path.Combine(directory,"public-ferry-claw-no-stance.ddsave");session.Save(unselectedPath);
+                        var unselected=NewFerryExpedition();unselected.Restore(unselectedPath);
+                        AssertFerryClawDenialV1(unselected,232,ExpeditionConstraintCodeV1.PrerequisiteRequired);
+                        Require(Bytes(CastingSimulation(unselected)).SequenceEqual(Bytes(CastingSimulation(session))),"Restored Claw stance denial changed state.");
+                        checkedStance=true;
+                    }
                     attack=session.DiscoverCastingCommands(ExpeditionSeat.FerryOpponent,creature)
                         .FirstOrDefault(x=>x.Command.Kind==CommandKind.AttackCreatureFeature&&x.Query.Admissible)?.Command;
                     if(attack!=null)break;
                     Require(session.AdvanceAutomaticDefender().Response==ExpeditionResponse.Committed,"Real Ferry approach failed before Claw.");
                 }
-                Require(attack!=null,"No genuine legal regular Claw reached by existing controller.");
+                Require(attack!=null&&checkedStance,"No genuine regular Claw and pre-stance denial reached by existing controller.");
                 state=ShortRestCapture(session);string path=Path.Combine(directory,"public-ferry-before-claw.ddsave");session.Save(path);
                 var restored=NewFerryExpedition();restored.Restore(path);
                 foreach(var current in new[]{session,restored}) {
@@ -851,6 +930,10 @@ namespace Decennium.Foundation.Tests
                 Require(after.MeleeAttacks.Length==state.MeleeAttacks.Length+1&&after.MeleeAttacks.Last().WeaponId==FerryWraithProfile.Feature
                     &&after.RandomState!=state.RandomState&&after.WorldIntervals.Single(x=>x.ActorId==creature).ActionSpent
                     &&Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Genuine source Claw diverged after restore.");
+                AssertFerryClawDenialV1(session,226,ExpeditionConstraintCodeV1.AllowanceUnavailable);
+                string spentPath=Path.Combine(directory,"public-ferry-claw-action-spent.ddsave");session.Save(spentPath);restored.Restore(spentPath);
+                AssertFerryClawDenialV1(restored,226,ExpeditionConstraintCodeV1.AllowanceUnavailable);
+                Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored))),"Restored Claw action denial changed state.");
             });
 
             cases.Add("int05_public_stance_end_restore_and_authorized_retry",()=> {
@@ -970,11 +1053,13 @@ namespace Decennium.Foundation.Tests
                 Require(retry.Disposition==ExpeditionAssessmentDispositionV1.AlreadyCommitted && retry.InitialEligibility==null
                     && session.Submit(ExpeditionSeat.Player,retrieve).Response==ExpeditionResponse.Duplicate
                     && before.SequenceEqual(Bytes(CastingSimulation(session))),"Retrieval retry restarted work or moved the catch twice.");
+                session.Save(Path.Combine(directory,"public-trap-retrieval-completed.ddsave"));
                 session=ConnectedExpeditionSession.StartWithFishingTrap();
                 Commit(session,Request("public-cancel-set",FishingTrapInteraction.Set));
                 Commit(session,Request("public-cancel",FishingTrapInteraction.Cancel));
                 Require(State().FishingTrapAttempts.Single().Status==FishingTrapAttemptStatus.Cancelled
                     && State().FishingTrapAttempts.Single().BaitExposedAt==null,"Unexposed cancellation changed bait exposure.");
+                session.Save(Path.Combine(directory,"public-trap-cancelled.ddsave"));
             });
 
             cases.Add("int05_other_native_interaction_remains_unqualified",()=> {
@@ -1303,10 +1388,10 @@ namespace Decennium.Foundation.Tests
                     ExpeditionDiagnosticStageV1.NativeContinuation,ExpeditionDiagnosticStageV1.CommitValidation})
                 foreach(bool? eligible in new bool?[]{null,false,true})
                 foreach(bool? feasible in new bool?[]{null,false,true}) {
-                    var diagnostic=(ExpeditionDiagnosticV1)diagnosticConstructor.Invoke(new object[]{ExpeditionConstraintCodeV1.RequestUnavailable,stage});
+                    var diagnostic=(ExpeditionDiagnosticV1)diagnosticConstructor.Invoke(new object[]{ExpeditionConstraintCodeV1.RequestUnavailable,stage,ExpeditionFactAvailabilityV1.ObservedCurrent});
                     var result=(ExpeditionAssessmentV1)assessmentConstructor.Invoke(new object[]{
                         7L,"TEST_ONLY.projection-control",ConnectedExpeditionSession.Companion,CommandKind.StartWaterFill,true,
-                        ExpeditionAssessmentDispositionV1.Unavailable,diagnostic,eligible,feasible,null});
+                        ExpeditionAssessmentDispositionV1.Unavailable,diagnostic,eligible,feasible,null,null,null});
                     Require(result.InitialEligibility==null && result.CommitFeasibility==null
                         && result.Diagnostic.Stage==null && result.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.Withheld,
                         "Protected assessment exposed native progress through stage or eligibility.");
@@ -1319,7 +1404,7 @@ namespace Decennium.Foundation.Tests
                 }
                 var available=(ExpeditionAssessmentV1)assessmentConstructor.Invoke(new object[]{
                     7L,"TEST_ONLY.projection-control",ConnectedExpeditionSession.Companion,CommandKind.StartWaterFill,true,
-                    ExpeditionAssessmentDispositionV1.Available,null,true,true,null});
+                    ExpeditionAssessmentDispositionV1.Available,null,true,true,null,null,null});
                 Require(available.Admissible && available.InitialEligibility==true && available.CommitFeasibility==true,
                     "Protected-field suppression removed independently permitted positive eligibility.");
             });

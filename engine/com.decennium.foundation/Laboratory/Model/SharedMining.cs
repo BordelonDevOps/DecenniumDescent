@@ -1151,7 +1151,7 @@ namespace Decennium.Foundation.Laboratory
                 else if(categories.Any(x=>x.Tier==0))return new NativeCommandConstraintV1("MiningUnknownTierRequiresExactDc", "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs", 1138);
                 else dc=MiningExtractionRules.TierDc(categories.Max(x=>x.Tier));
                 int duration=MiningExtractionRules.DurationSeconds(accessible.Length,categories.Length,c.MiningSelection.Hurried);
-                RuleTime end=AddMiningTime(s.RuleClock,new RuleTime(duration));
+                RuleTime end=GuardArithmeticV1("MiningStart.endpoint",()=>AddMiningTime(s.RuleClock,new RuleTime(duration)));
                 if(s.SchemaVersion==Snapshot.MiningAssistantSchema&&(!MiningIntervalAvailable(s,c.Actor,s.RuleClock,end)
                     ||assistantId!=""&&!MiningIntervalAvailable(s,assistantId,s.RuleClock,end)))return new NativeCommandConstraintV1("MiningWorkerIntervalConflict", "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs", 1143);
                 MiningToolCandidateProfileRecord toolProfile=null;string preparedUnitId="",reservedUnitId="";
@@ -1203,13 +1203,13 @@ namespace Decennium.Foundation.Laboratory
                 if(s.SchemaVersion!=Snapshot.MiningAssistantSchema)return new NativeCommandConstraintV1("MiningAssistantRequiresSchema77", "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs", 1190);
                 var assistantAccess=MiningAssistantAccessConstraintV1(s,current.AssistantId,depositToResume,current.Id);
                 if(assistantAccess!=null)return assistantAccess;
-                RuleTime remaining=SubtractMiningTime(new RuleTime(current.DurationSeconds),current.WorkDone);
-                RuleTime end=AddMiningTime(s.RuleClock,remaining);
+                RuleTime remaining=GuardArithmeticV1("MiningResume.remaining",()=>SubtractMiningTime(new RuleTime(current.DurationSeconds),current.WorkDone));
+                RuleTime end=GuardArithmeticV1("MiningResume.endpoint",()=>AddMiningTime(s.RuleClock,remaining));
                 if(!MiningIntervalAvailable(s,c.Actor,s.RuleClock,end,current.Id)
                     ||!MiningIntervalAvailable(s,current.AssistantId,s.RuleClock,end,current.Id))return new NativeCommandConstraintV1("MiningWorkerIntervalConflict", "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs", 1196);
             } else if(current.Status==MiningAttemptStatus.Paused&&s.SchemaVersion==Snapshot.MiningAssistantSchema) {
-                RuleTime remaining=SubtractMiningTime(new RuleTime(current.DurationSeconds),current.WorkDone);
-                if(!MiningIntervalAvailable(s,c.Actor,s.RuleClock,AddMiningTime(s.RuleClock,remaining),current.Id))return new NativeCommandConstraintV1("MiningWorkerIntervalConflict", "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs", 1199);
+                RuleTime remaining=GuardArithmeticV1("MiningResume.remaining",()=>SubtractMiningTime(new RuleTime(current.DurationSeconds),current.WorkDone));
+                if(!MiningIntervalAvailable(s,c.Actor,s.RuleClock,GuardArithmeticV1("MiningResume.endpoint",()=>AddMiningTime(s.RuleClock,remaining)),current.Id))return new NativeCommandConstraintV1("MiningWorkerIntervalConflict", "engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs", 1199);
             }
             facts=new MiningAssessment { Current=current,Deposit=depositToResume };
             return null;

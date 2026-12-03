@@ -220,7 +220,8 @@ namespace Decennium.Foundation.Laboratory
 
             var failure = NextCharterPlanBasisFailureConstraintV1(state, job, out passageRevision, verified);
             if (failure != null) return failure;
-            var end = CampGreens.Add(state.RuleClock, job?.Work.Remaining ?? new RuleTime(NextCharterPlanRecord.RequiredSeconds));
+            var selectedJob=job;
+            var end = GuardArithmeticV1("NextCharterPlanConstraint.endpoint",()=>CampGreens.Add(state.RuleClock, selectedJob?.Work.Remaining ?? new RuleTime(NextCharterPlanRecord.RequiredSeconds)));
             if (!terms.AuthorizedAt(state.RuleClock) || end >= terms.AuthorizationUntil) return new NativeCommandConstraintV1("NextCharterPlanningAuthorizationWindow", "engine/com.decennium.foundation/Laboratory/Model/SharedNextCharterPlan.cs", 201);
             failure = NextCharterPlannerFailureConstraintV1(state);
             if (failure != null) return failure;

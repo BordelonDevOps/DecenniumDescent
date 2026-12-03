@@ -204,7 +204,8 @@ namespace Decennium.Foundation.Laboratory
                 if (command.Kind == CommandKind.FinalizeExpeditionBill && job.Status != ExpeditionBillStatus.PendingCompletion)
                     return new NativeCommandConstraintV1("ExpeditionBillWorkIncomplete", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs", 184);
             }
-            var end = CampGreens.Add(state.RuleClock, job?.Work.Remaining ?? new RuleTime(ExpeditionBillRecord.RequiredSeconds));
+            var selectedJob=job;
+            var end = GuardArithmeticV1("ExpeditionBillConstraint.endpoint",()=>CampGreens.Add(state.RuleClock, selectedJob?.Work.Remaining ?? new RuleTime(ExpeditionBillRecord.RequiredSeconds)));
             var charter = state.ExpeditionBillCharter;
             if (!charter.AuthorizedAt(state.RuleClock) || end >= charter.AuthorizationUntil) return new NativeCommandConstraintV1("ExpeditionBillAuthorizationWindow", "engine/com.decennium.foundation/Laboratory/Model/SharedExpeditionBill.cs", 188);
             var failure= ExpeditionBillInputsConstraintV1(state, job?.Basis, out basis) ?? ExpeditionBillWorkerFailureConstraintV1(state, command.Actor);

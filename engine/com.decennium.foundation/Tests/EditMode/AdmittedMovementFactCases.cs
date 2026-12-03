@@ -130,6 +130,7 @@ namespace Decennium.Foundation.Tests
                         &&OperatorFactSignature(session.AssessCommandV1(ExpeditionSeat.FerryOpponent,command,CastingSimulation(session).Capture().Revision))
                             ==OperatorFactSignature(restored.AssessCommandV1(ExpeditionSeat.FerryOpponent,command,CastingSimulation(restored).Capture().Revision)),
                         "Press facts/continuation diverged after restore.");
+                    session.Save(Path.Combine(directory,"press-facts-after-"+choice+".ddsave"));
                 }
             });
         }

@@ -6069,7 +6069,7 @@
       "baseGate": "M_LOCAL including current local observation, in addition to own deposit inventory/worker control",
       "elementGate": "Same deposit and accessible category through existing ProjectMiningSite Units; never mining value/condition/rank/shortlist",
       "scope": "AuthorizedCurrentlyObservedUnitsInAccessibleCategories",
-      "nativeOrder": "ProjectMiningSite native Units order; connected-cleric composition explicitly orders Id at line627, otherwise retains MiningUnits relative order. Do not use separate work-parameter sort or private value order.",
+      "nativeOrder": "ProjectMiningSite public Units are ordered by unit Id using StringComparer.Ordinal after existing authorization, visibility and accessible-category filtering, for every profile. V1 mining.visible_unit.* facts consume that projection order. Existing field-specific filters remain unchanged; public ordinals are assigned after those filters. This explicitly replaces non-cleric insertion order and does not change native selected-unit gameplay order, parameter selection or private value ordering. Actual GPT disposition: 4bad755b-f322-537b-8c40-d5dc7d8d924c; Codex concurs.",
       "nativeProjection": "ConnectedExpeditionView.cs:615-629,391-428",
       "typeRef": "IdentityList",
       "emptyMeaning": "No values in this authorized projection; does not assert the underlying native collection is empty.",

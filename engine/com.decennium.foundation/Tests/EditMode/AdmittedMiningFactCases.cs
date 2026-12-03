@@ -107,6 +107,84 @@ namespace Decennium.Foundation.Tests
                 string remote=Path.Combine(directory,"mining-facts-remote.ddsave");session.Save(remote);var restored=NewWorkControlExpedition();restored.Restore(remote);session=restored;Same();ReadMiningFactsV1(session,start);
             });
             cases.Add("int05_mining_facts_predecessor_permissions_and_integrity",()=> {
+                // Same genuine non-cleric profile and revision that exposed the five-path order drift.
+                var orderSession=ConnectedExpeditionSession.StartWithFishingTrap();
+                var set=new Command("mining-order-trap-set",ConnectedExpeditionSession.Companion,0,CommandKind.Interact,
+                    SharedFishingTrapFixture.TrapId,(int)FishingTrapInteraction.Set);
+                Require(orderSession.Submit(ExpeditionSeat.Player,set).Response==ExpeditionResponse.Committed,"Mining-order trap prefix failed.");
+                string MiningPublicOrder(ConnectedExpeditionSession target) {
+                    var beforeOrder=Bytes(CastingSimulation(target));var stateOrder=CastingSimulation(target).Capture();
+                    var expectedUnits=new[]{SharedMiningFixture.UnitB,SharedMiningFixture.UnitA};
+                    var wholeView=target.View(ExpeditionSeat.Player);var site=wholeView.MiningSite;
+                    Require(wholeView.Items.Select(x=>x.Id).SequenceEqual(wholeView.Items.OrderBy(x=>x.Id,StringComparer.Ordinal).Select(x=>x.Id))
+                        &&wholeView.Work.Select(x=>x.Kind+":"+x.Id).SequenceEqual(wholeView.Work.OrderBy(x=>x.Kind,StringComparer.Ordinal)
+                            .ThenBy(x=>x.Id,StringComparer.Ordinal).Select(x=>x.Kind+":"+x.Id)),"Legacy item/work view is not in stable public identity order.");
+                    Require(site!=null&&site.ObservedLocally&&site.Units.Select(x=>x.Id).SequenceEqual(expectedUnits),
+                        "Public mining view is not in canonical visible identity order.");
+                    var rows=new List<string>{System.Text.Json.JsonSerializer.Serialize(wholeView)};
+                    foreach(string actorOrder in new[]{ConnectedExpeditionSession.Hero,ConnectedExpeditionSession.Companion}) {
+                        var catalog=target.DescribeCommandsV1(ExpeditionSeat.Player,actorOrder,stateOrder.Revision);
+                        var examples=catalog.Operations.Where(x=>x.Kind==CommandKind.StartMining).SelectMany(x=>x.Examples).ToArray();
+                        Require(catalog.Disposition==ExpeditionCatalogDispositionV1.Available&&examples.Length>0,"Mining-order catalog is absent.");
+                        foreach(var example in examples) {
+                            var readOrder=example.Assessment;
+                            Require(OperatorFact(readOrder,"mining.visible_unit.ids").Values.Select(x=>x.Identity).SequenceEqual(expectedUnits),
+                                "Mining identity-list fact differs from public canonical order.");
+                            var categories=readOrder.KnownFacts.Where(x=>x.Key=="mining.visible_unit.category.current").ToArray();
+                            var statuses=readOrder.KnownFacts.Where(x=>x.Key=="mining.visible_unit.status.current").ToArray();
+                            Require(categories.Select(x=>x.Instance.SubjectId).SequenceEqual(expectedUnits)
+                                &&categories.Select(x=>x.Value.Identity).SequenceEqual(new[]{SharedMiningFixture.CategoryB,SharedMiningFixture.CategoryA})
+                                &&categories.Select(x=>x.Instance.PublicOrdinal).SequenceEqual(new[]{0,1})
+                                &&statuses.Select(x=>x.Instance.SubjectId).SequenceEqual(expectedUnits)
+                                &&statuses.Select(x=>x.Instance.PublicOrdinal).SequenceEqual(new[]{0,1}),"Mining repeated facts changed identity/category/ordinal binding.");
+                        }
+                        rows.Add(System.Text.Json.JsonSerializer.Serialize(examples));
+                    }
+                    Require(beforeOrder.SequenceEqual(Bytes(CastingSimulation(target))),"Mining public-order reads changed canonical state.");
+                    return string.Join("\n",rows);
+                }
+                var beforeRestoreOrder=MiningPublicOrder(orderSession);
+                string orderPath=Path.Combine(directory,"mining-public-order-before-restore.ddsave");orderSession.Save(orderPath);
+                var orderBytes=Bytes(CastingSimulation(orderSession));var restoredOrder=ConnectedExpeditionSession.StartWithFishingTrap();restoredOrder.Restore(orderPath);
+                Require(orderBytes.SequenceEqual(Bytes(CastingSimulation(restoredOrder)))&&beforeRestoreOrder==MiningPublicOrder(restoredOrder),
+                    "Mining public view/catalog/facts changed order after exact restore.");
+                // Real zero-labor starts and interruptions cross the unpadded revision 9/10 boundary.
+                void OrderCommit(Command c)=>Require(orderSession.Submit(ExpeditionSeat.Player,c).Response==ExpeditionResponse.Committed,"Legacy-order producer rejected "+c.Id);
+                Snapshot OrderState()=>CastingSimulation(orderSession).Capture();
+                const string orderActor=ConnectedExpeditionSession.Hero;
+                OrderCommit(new Command("ordering.portion",orderActor,OrderState().Revision,CommandKind.PortionInventory,PortableKitFixture.Rations,
+                    inventory:new InventoryRequest(new RuleQuantity(1,3))));
+                string orderServing=OrderState().InventoryLots.Single(x=>x.ParentId==PortableKitFixture.Rations).LotId;
+                OrderCommit(new Command("ordering.retrieve",orderActor,OrderState().Revision,CommandKind.HandlePortableEquipment,orderServing,
+                    inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve)));
+                Require(orderSession.SubmitSessionCommand(new Command("ordering.ready",orderActor,OrderState().Revision,CommandKind.AdvanceClock,x:6,y:1))
+                    .Response==ExpeditionResponse.Committed,"Legacy-order intake preparation time failed.");
+                for(int i=0;i<4;i++) {
+                    OrderCommit(new Command("ordering.start."+i,orderActor,OrderState().Revision,CommandKind.StartIntake,orderServing,
+                        inventory:new InventoryRequest(new RuleQuantity(1,3))));
+                    string activeIntake=OrderState().Intakes.Single(x=>x.Status==IntakeStatus.Working).Id;
+                    OrderCommit(new Command("ordering.stop."+i,orderActor,OrderState().Revision,CommandKind.InterruptIntake,activeIntake));
+                }
+                Require(OrderState().Intakes.Select(x=>x.Id).SequenceEqual(new[]{"inventory.5.intake","inventory.7.intake","inventory.9.intake","inventory.11.intake"})
+                    &&OrdinaryInventory.Consumed(OrderState(),orderActor,NutritionKind.FoodPounds)==default(RuleQuantity),
+                    "Legacy Work order witness lost its genuine crossing or consumed unworked food.");
+                string workOrder=MiningPublicOrder(orderSession);var workBytes=Bytes(CastingSimulation(orderSession));
+                string workPath=Path.Combine(directory,"legacy-work-order-before-restore.ddsave");orderSession.Save(workPath);
+                var restoredWorkOrder=ConnectedExpeditionSession.StartWithFishingTrap();restoredWorkOrder.Restore(workPath);
+                Require(workBytes.SequenceEqual(Bytes(CastingSimulation(restoredWorkOrder)))&&workOrder==MiningPublicOrder(restoredWorkOrder),
+                    "Full legacy view and mining facts changed after the genuine intake-history restore.");
+                var castingFactories=new Func<ConnectedExpeditionSession>[] {NewCastingExpedition,NewClericLongRestExpedition,NewPostRecoveryExpedition};
+                for(int i=0;i<castingFactories.Length;i++) {
+                    var castingOrder=castingFactories[i]();var castingBytes=Bytes(CastingSimulation(castingOrder));
+                    string viewBefore=System.Text.Json.JsonSerializer.Serialize(castingOrder.View(ExpeditionSeat.Player));
+                    string discoveryBefore=System.Text.Json.JsonSerializer.Serialize(castingOrder.DiscoverCastingCommands(ExpeditionSeat.Player,ConnectedExpeditionSession.Companion));
+                    string castingPath=Path.Combine(directory,"legacy-casting-order-"+i+".ddsave");castingOrder.Save(castingPath);
+                    var castingRestored=castingFactories[i]();castingRestored.Restore(castingPath);
+                    Require(castingBytes.SequenceEqual(Bytes(CastingSimulation(castingOrder)))&&castingBytes.SequenceEqual(Bytes(CastingSimulation(castingRestored)))
+                        &&viewBefore==System.Text.Json.JsonSerializer.Serialize(castingRestored.View(ExpeditionSeat.Player))
+                        &&discoveryBefore==System.Text.Json.JsonSerializer.Serialize(castingRestored.DiscoverCastingCommands(ExpeditionSeat.Player,ConnectedExpeditionSession.Companion))
+                        &&castingBytes.SequenceEqual(Bytes(CastingSimulation(castingRestored))),"Legacy full view/discovery identities changed after restore.");
+                }
                 var session=ConnectedExpeditionSession.Start();var start=QualityWalkthrough().Single(x=>x.Kind==CommandKind.StartMining);
                 foreach(var c in QualityWalkthrough().Take(15))CommitVialRoute(session,c);
                 var owner=(Authority)typeof(ConnectedExpeditionSession).GetField("PlayerGrant",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);

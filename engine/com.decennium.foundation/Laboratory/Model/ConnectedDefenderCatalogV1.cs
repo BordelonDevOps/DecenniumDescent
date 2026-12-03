@@ -13,6 +13,23 @@ namespace Decennium.Foundation.Laboratory
             if(origin==null)return false;
             bool Bound(string file,int line,string token)=>origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+file+".cs"
                 &&origin.SourceLine==line&&origin.NativeCode==token;
+            // The trusted route has no ordinary observation grant. Exact known
+            // origins permit only the same opaque refusal, never party/source facts.
+            bool attack=kind==CommandKind.AttackClub||kind==CommandKind.AttackCreatureFeature;
+            bool body=attack||kind==CommandKind.SelectCombatStance||kind==CommandKind.TacticalStep;
+            // The trusted grant supplies no ordinary OWN_ACTOR observation predicate.
+            if((kind==CommandKind.SelectCombatStance||kind==CommandKind.AttackClub||kind==CommandKind.TacticalStep)
+                &&Bound("TestOnlyClubAttackPolicy",184,"ActorCannotAct"))return true;
+            if(kind!=CommandKind.RespondSanctuary&&Bound("SharedSanctuary",91,"SanctuaryChoicePending"))return true;
+            if(RecoveryOriginCallerV1(kind)&&Bound("SharedStrainRecovery",129,"ExpeditionStrainRecoveryChoicePending"))return true;
+            if((attack||kind==CommandKind.RespondSanctuary)&&Bound("TestOnlyClubAttackPolicy",255,"InvalidLivingTarget"))return true;
+            if(attack&&Bound("SharedSanctuary",43,"SanctuaryTargetProhibitedThisInterval"))return true;
+            if(body&&(Bound("TacticalMovementPolicy",288,"OpportunityChoicePending")||Bound("TacticalMovementPolicy",304,"PressChoicePending")))return true;
+            if(kind==CommandKind.EndRegularTurn&&Bound("SharedWorldCombatPolicy",386,"TacticalChoicePending"))return true;
+            if(kind==CommandKind.TacticalStep&&Bound("TacticalMovementPolicy",125,"ContinuationCapacityReached"))return true;
+            if((body||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress)
+                &&Bound("TestOnlyClubAttackPolicy",164,"KnockoutChoicePending"))return true;
+            if(kind==CommandKind.TacticalStep&&Bound("TacticalMovementPolicy",75,"InsufficientMovement"))return true;
             if(kind==CommandKind.SelectCombatStance)return Bound("TestOnlyClubAttackPolicy",207,"NoApplicableCargoPenalty")
                 ||Bound("TestOnlyClubAttackPolicy",206,"StanceAlreadySelected")||Bound("SharedWorldCombatPolicy",408,"SharedMobileDistanceNotImplemented");
             if(kind==CommandKind.AttackClub)return Bound("TestOnlyClubAttackPolicy",232,"StanceRequired")

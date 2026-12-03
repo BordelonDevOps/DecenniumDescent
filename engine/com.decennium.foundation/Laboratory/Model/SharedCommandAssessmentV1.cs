@@ -78,10 +78,14 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandAssessmentV1 AssessInitialFactsV1(NativeReadContextV1 context,
             Snapshot current, Command command, PlanningPassage? passage = null)
         {
-            var initial=AssessEligibilityFactsV1(context,current,command,passage);
+            NativeCommandAssessmentV1 initial;
+            try {initial=AssessEligibilityFactsV1(context,current,command,passage);}
+            catch(InitialGuardArithmeticFailureV1) {return NativeCommandAssessmentV1.GuardArithmeticImpossibleAtV1(current.Revision);}
             if(!initial.Admissible||initial.InitialEligibility!=true)return initial;
             var arithmetic=ImmediateArithmeticImpossibilityV1(current,command);
             if(arithmetic.HasValue)return NativeCommandAssessmentV1.ArithmeticImpossibleAtV1(current.Revision,arithmetic.Value);
+            var schedule=MandatoryScheduleImpossibilityV1(current,command);
+            if(schedule!=null)return schedule;
             if(current.Consecration==null)return initial;
             // Consecration validation unconditionally decodes every committed receipt.
             // A successful candidate cannot remove its selected envelope. Check only
@@ -94,6 +98,126 @@ namespace Decennium.Foundation.Laboratory
                 return NativeCommandAssessmentV1.ReceiptGrammarImpossibleAtV1(current.Revision);
             }
             return initial;
+        }
+
+        // Per-call arithmetic evidence from individually named initial-guard expressions.
+        // Outside an owning inspection the original exception propagates unchanged.
+        // No last-failure state, candidate, guard replay or execution callback is retained.
+        private sealed class InitialGuardArithmeticFailureV1 : Exception
+        {
+            internal string Site { get; }
+            internal InitialGuardArithmeticFailureV1(string site,OverflowException inner):base("Initial guard arithmetic is unrepresentable.",inner)
+            {Site=site;}
+        }
+        private static T GuardArithmeticV1<T>(string site,Func<T> expression)
+        {
+            try {return expression();}
+            catch(OverflowException ex) when(NativeReadInspectionV1.IsInspecting)
+            {throw new InitialGuardArithmeticFailureV1(site,ex);}
+        }
+
+        private NativeCommandAssessmentV1 MandatoryScheduleImpossibilityV1(Snapshot s,Command c)
+        {
+            // Every selector below follows completed initial admission. The callbacks
+            // contain only the named mandatory arithmetic, never admission or execution.
+            NativeCommandAssessmentV1 Calculate(bool continuation,Action expression) {
+                try {expression();return null;}
+                catch(OverflowException) {return NativeCommandAssessmentV1.ArithmeticImpossibleAtV1(s.Revision,
+                    continuation?NativeCommitImpossibilityV1.ContinuationScheduleArithmetic:NativeCommitImpossibilityV1.ImmediateScheduleArithmetic);}
+            }
+            if(c.Kind==CommandKind.StartWaterFill)
+                return Calculate(true,()=>{_=CampGreens.Add(s.RuleClock,CampGreens.Subtract(new RuleTime(60),default));});
+            if(c.Kind==CommandKind.ResumeWaterFill) {
+                var job=s.WaterFills.Single(x=>x.Id==c.Target);
+                return job.Status==WaterFillStatus.Paused?Calculate(false,()=>{_=CampGreens.Add(s.RuleClock,CampGreens.Subtract(new RuleTime(60),job.Progress));}):null;
+            }
+            if(c.Kind==CommandKind.StartFormulaResearch) {
+                string recipe=SharedResearchFixture.RecipeForSelector(c.Y);
+                long hours=SharedResearchFixture.MinimumResearchHours(recipe);
+                return Calculate(false,()=>{_=CampGreens.Add(s.RuleClock,FormulaResearchRules.RequiredTime(hours));});
+            }
+            if(c.Kind==CommandKind.ResumeFormulaWork) {
+                var job=s.FormulaWork.Single(x=>x.Id==c.Target);
+                return job.Status==FormulaWorkStatus.Paused?Calculate(false,()=>{_=CampGreens.Add(s.RuleClock,job.Work.Remaining);}):null;
+            }
+            if(c.Kind==CommandKind.StartManufacturing) {
+                var recipe=ManufacturingRules.Recipe(c.Target);
+                return Calculate(true,()=>{
+                    // ActiveWorkProgress.Required sums both phases before Remaining
+                    // subtracts the zero retained work of the new order.
+                    var required=RuleQuantity.Sum(new[]{new RuleQuantity(recipe.FirstPhase.Numerator,recipe.FirstPhase.Denominator),
+                        new RuleQuantity(recipe.RemainingPhase.Numerator,recipe.RemainingPhase.Denominator)});
+                    var remaining=required-default(RuleQuantity);
+                    _=CampGreens.Add(s.RuleClock,new RuleTime(remaining.Numerator,remaining.Denominator));
+                });
+            }
+            if(c.Kind==CommandKind.ResumeManufacturing) {
+                var job=s.ManufacturingOrders.Single(x=>x.Id==c.Target);
+                return job.Status==ManufacturingStatus.Paused?Calculate(false,()=>{_=CampGreens.Add(s.RuleClock,job.Work.Remaining);}):null;
+            }
+            if(c.Kind==CommandKind.ResumeMining) {
+                var job=s.MiningAttempts.Single(x=>x.Id==c.Target);
+                return job.Status==MiningAttemptStatus.Paused?Calculate(false,()=>{
+                    _=AddMiningTime(s.RuleClock,SubtractMiningTime(new RuleTime(job.DurationSeconds),job.WorkDone));}):null;
+            }
+            if(!s.InventoryCombat&&(c.Kind==CommandKind.HandlePortableEquipment||c.Kind==CommandKind.OpenPortableContainer
+                ||c.Kind==CommandKind.ClosePortableContainer||c.Kind==CommandKind.EquipPortableItem||c.Kind==CommandKind.RemovePortableItem
+                ||c.Kind==CommandKind.HandleInventory||c.Kind==CommandKind.HandleVessel))
+                return Calculate(false,()=>{_=s.RuleClock.AddSeconds(1);});
+            if(s.InventoryCombat&&c.Kind==CommandKind.HandleInventory) {
+                var amount=s.Work.Lots.Single(x=>x.Id==c.Target).Amount;
+                return Calculate(true,()=>{_=amount-c.Inventory.Amount;});
+            }
+            if(c.Kind==CommandKind.Interact&&IsSupplyCacheCommand(c)&&!s.InventoryCombat
+                &&(SupplyCacheInteraction)c.X==SupplyCacheInteraction.PickWithTools)
+                return Calculate(false,()=>{_=s.RuleClock.AddSeconds(6);});
+            if(c.Kind==CommandKind.Interact&&IsFishingTrapCommand(c)) {
+                var operation=(FishingTrapInteraction)c.X;
+                if(operation==FishingTrapInteraction.Set) {
+                    var first=Calculate(false,()=>{_=s.RuleClock.AddSeconds(300);});
+                    return first??(fishingTrapLegacy?null:Calculate(true,()=>{_=s.RuleClock.AddSeconds(3300);}));
+                }
+                if(operation==FishingTrapInteraction.Resume) {
+                    var job=CurrentFishingTrap(s,c.Actor);
+                    return Calculate(false,()=>{
+                        var remaining=RuleTime.FromFraction((System.Numerics.BigInteger)300*job.SetupLabor.Denominator-job.SetupLabor.Numerator,job.SetupLabor.Denominator);
+                        _=AddTime(s.RuleClock,remaining);
+                    });
+                }
+                if(operation==FishingTrapInteraction.Retrieve)return Calculate(false,()=>{_=AddTime(s.RuleClock,new RuleTime(300));});
+                if(operation==FishingTrapInteraction.ResumeRetrieval) {
+                    var profile=FishingTrapProfile(c.Target);
+                    var job=s.FishingTrapRetrievals.Single(x=>x.TrapId==profile.TrapIdentity&&x.Status==FishingTrapRetrievalStatus.Paused);
+                    return Calculate(false,()=>{
+                        var remaining=RuleTime.FromFraction((System.Numerics.BigInteger)300*job.WorkDone.Denominator-job.WorkDone.Numerator,job.WorkDone.Denominator);
+                        _=AddTime(s.RuleClock,remaining);
+                    });
+                }
+            }
+            if(c.Kind==CommandKind.BeginShortRest||c.Kind==CommandKind.BeginMutationShortRest)
+                return Calculate(false,()=>{_=s.RuleClock.AddSeconds(ShortRestBerth.DurationSeconds);});
+            if(c.Kind==CommandKind.StartWoundTreatment)
+                return Calculate(false,()=>{_=s.RuleClock.AddSeconds(WoundTreatmentStation.DurationSeconds);});
+            if(c.Kind==CommandKind.ConsumeDecay)
+                return Calculate(true,()=>{_=s.RuleClock.AddSeconds(3600);});
+            if(c.Kind==CommandKind.CastKnownSpell&&PersistentSpell(c.SpellCast.SpellId)) {
+                string spell=c.SpellCast.SpellId;var turn=CurrentMagicalActionOrigin(s,c.Actor);var epoch=WorldTiming.ForActor(s,c.Actor);
+                return Calculate(true,()=>{
+                    // The native resolver computes local even for absolute-expiry spells.
+                    long local=s.OrdinaryMagic!=null?OrdinaryMagicProfile.NextOwnerStart(s,epoch,s.RuleClock):turn.LocalStart+epoch.Order.Count;
+                    if(spell=="arcane-ward") {_=epoch.Start(local);_=WorldTiming.TurnOrdinal(s,epoch.Id,local);}
+                    else _=s.RuleClock.AddSeconds(spell=="detect-magic"?600:60);
+                });
+            }
+            if(c.Kind==CommandKind.UseConsecrate) {
+                var origin=CurrentMagicalActionOrigin(s,c.Actor);
+                var epoch=s.OrdinaryMagic==null?WorldTiming.ForActor(s,c.Actor):WorldTiming.FindEpoch(s,origin.EpochId);
+                return Calculate(false,()=>{
+                    long local=s.OrdinaryMagic==null?epoch.LatestStart(c.Actor,epoch.ProcessedSlot):origin.LocalStart;
+                    _=s.InventoryCombat?epoch.Start(checked(local+3L*epoch.Order.Count)):s.RuleClock.AddSeconds(18);
+                });
+            }
+            return null;
         }
 
         // Required arithmetic after shared guards and before candidate mutation. Each

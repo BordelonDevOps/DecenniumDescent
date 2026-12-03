@@ -9,11 +9,53 @@ namespace Decennium.Foundation.Laboratory
             NativeCommandConstraintV1 origin,out ExpeditionConstraintCodeV1 code)
         {
             code=ExpeditionConstraintCodeV1.RequestUnavailable;
-            if(origin==null||!MagicCatalogKindsV1.Contains(c.Kind))return false;
+            if(origin==null)return false;
             bool Bound(string file,int line,string token)=>origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+file+".cs"
                 &&origin.SourceLine==line&&origin.NativeCode==token;
+            // Exact accepted origin408 / physical-tactical row110. A published
+            // owned choice is sufficient; source recharge/use history is unrelated.
+            if(c.Kind==CommandKind.UseIntimidatingPresence&&Bound("SharedFrightened",45,"TacticalChoicePending")) {
+                string acting=ActingActor(s,out var decision,out var id);
+                bool actorKnown=observation!=null&&observation.Controls(c.Actor)&&s.Actors.Any(x=>x.Id==c.Actor);
+                bool choice=actorKnown&&observation.Controls(acting)&&!string.IsNullOrEmpty(id)
+                    &&(decision==ExpeditionDecisionKind.Sanctuary||decision==ExpeditionDecisionKind.Knockout
+                        ||decision==ExpeditionDecisionKind.Opportunity||decision==ExpeditionDecisionKind.Press
+                        ||decision==ExpeditionDecisionKind.ManufacturingQuality);
+                bool recovery=OwnPhysicalActorV1(s,observation,c.Actor)&&s.ConnectedClericLongRest
+                    &&observation.Controls(Companion)&&s.ExpeditionStrainRecoveryOffers.Any(x=>x.Pending&&x.ActorId==Companion);
+                if(choice||recovery)code=ExpeditionConstraintCodeV1.ChoicePending;
+                return true;
+            }
+            // Exact accepted origin415 / physical-tactical row117 / correction3.
+            // Recovery's own-use/current-recharge route is distinct from Cleric magic
+            // and the trusted defender route, which has no observation grant.
+            if(c.Kind==CommandKind.UseIntimidatingPresence&&Bound("SharedFrightened",56,"IntimidatingPresenceRecharging")) {
+                if(OwnPresenceRouteV1(s,c,observation)&&s.ConnectedFrightened&&PostRecoveryProfile.Active(s)
+                    &&s.FrightenedUses.Any(use=>use.ActorId==c.Actor&&use.SourceId==FrightenedProfile.SourceId
+                        &&s.Receipts.Any(receipt=>receipt.Principal==observation.Principal
+                            &&receipt.Id==use.CommandId&&receipt.Revision==use.Revision))
+                    &&s.AbilityRecharges.Any(x=>x.ActorId==c.Actor&&x.AbilityId==FrightenedProfile.SourceId&&x.Remaining>0))
+                    code=ExpeditionConstraintCodeV1.RechargeRequired;
+                return true;
+            }
+            if(!MagicCatalogKindsV1.Contains(c.Kind))return false;
             bool progression=c.Kind==CommandKind.AwardCharacterMilestone||c.Kind==CommandKind.AdvanceCharacterLevel;
             bool own=OwnPhysicalActorV1(s,observation,c.Actor);
+            // Accepted MAGIC_CARE_DENIAL_ORIGIN_MAPPING rows69-71. Repertoire
+            // knowledge and selected profile capabilities are independently public;
+            // these exact denials never create a casting or acquisition entitlement.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Runtime/Core/SpellRepertoireRecords.cs") {
+                bool cast=c.Kind==CommandKind.CastKnownSpell&&origin.SourceLine==126&&origin.NativeCode=="OrdinarySpellcastingUnsupported";
+                bool atomic=c.Kind==CommandKind.AcquireEarnedSpell&&origin.SourceLine==127&&origin.NativeCode=="EarnedSpellAcquisitionRequiresAdvancementTransaction";
+                bool unselected=c.Kind==CommandKind.AcquireEarnedSpell&&origin.SourceLine==127&&origin.NativeCode=="ClericEarnedAdvancementUnavailable";
+                if(cast||atomic||unselected) {
+                    if(OwnRepertoireFactAccessV1(s,observation,c.Actor)
+                        &&(cast&&!s.ConnectedClericCasting||atomic&&OwnSettlementFactAccessV1(s,observation,c.Actor)
+                            ||unselected&&!s.ConnectedClericSettlement))
+                        code=ExpeditionConstraintCodeV1.OperationNotSelected;
+                    return true;
+                }
+            }
             // Accepted vocabulary mappings294/237/238. Permission precedes subject lookup.
             if(c.Kind==CommandKind.CastKnownSpell&&Bound("SharedSpellCasting",119,"SpellNotKnown")) {
                 if(OwnRepertoireFactAccessV1(s,observation,c.Actor))code=ExpeditionConstraintCodeV1.PrerequisiteRequired;

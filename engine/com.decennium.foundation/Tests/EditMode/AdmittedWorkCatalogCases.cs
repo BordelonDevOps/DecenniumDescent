@@ -29,6 +29,34 @@ namespace Decennium.Foundation.Tests
             live.Save(path);var replay=NewWorkControlExpedition();replay.Restore(path);
             ExecuteCatalogPair(live,replay,ExpeditionSeat.Player,e);
         }
+        private static void AssertWorkDenialV1(ConnectedExpeditionSession live,string directory,Command command,
+            ExpeditionConstraintCodeV1 code,string nativeCode,string nativeFile,int nativeLine)
+        {
+            string saved=Path.Combine(directory,command.Id+".ddsave");live.Save(saved);
+            var restored=NewWorkControlExpedition();restored.Restore(saved);
+            foreach(var session in new[]{live,restored}) {
+                var sim=CastingSimulation(session);var before=Bytes(sim);var state=sim.Capture();
+                var assessment=session.AssessCommandV1(ExpeditionSeat.Player,command,state.Revision);
+                Require(assessment.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+                    &&assessment.Diagnostic.Code==code&&assessment.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility
+                    &&assessment.InitialEligibility==false&&assessment.CommitFeasibility==null
+                    &&assessment.KnownFacts.All(f=>f.Availability!=ExpeditionFactAvailabilityV1.ProjectionUnavailable),
+                    "Exact public work denial is missing or technical.");
+                var result=session.SubmitCommandV1(ExpeditionSeat.Player,command);
+                Require(result.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&result.Legacy.Response==ExpeditionResponse.Unavailable
+                    &&result.DetailAvailability==ExpeditionResultDetailAvailabilityV1.Available&&result.Diagnostic.Code==code
+                    &&result.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility&&result.MatchingReceiptRevision==null
+                    &&before.SequenceEqual(Bytes(sim)),"Work denial changed native outcome/state or lost actual provenance.");
+                // Mechanical projection control only: an unowned observation cannot
+                // use the reached origin to learn profile/choice progress.
+                var method=typeof(ConnectedExpeditionSession).GetMethod("TryProjectWorkCatalogConstraintV1",
+                    System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                var args=new object[]{state,new Authority("int05.unowned",Array.Empty<string>()),command,
+                    new NativeCommandConstraintV1(nativeCode,"engine/com.decennium.foundation/Laboratory/Model/"+nativeFile+".cs",nativeLine),null};
+                Require((bool)method.Invoke(session,args)&&(ExpeditionConstraintCodeV1)args[4]==ExpeditionConstraintCodeV1.RequestUnavailable
+                    &&before.SequenceEqual(Bytes(sim)),"Unowned work origin disclosed protected details or changed state.");
+            }
+        }
         private static void AddAdmittedWorkCatalogCases(Dictionary<string,Action> cases,string directory)
         {
             cases.Add("int05_work_catalog_fill_generated_fractional_restore",()=>{
@@ -76,6 +104,11 @@ namespace Decennium.Foundation.Tests
                     if(e.Command.MiningSelection.Hurried)minutes=(minutes+1)/2;
                     Require(e.KnownCosts.Single(c=>c.Kind==ExpeditionCostKindV1.ReservedWorkDuration).Amount.Time==new RuleTime(minutes*60),"Mining exact cost disagrees with independently derived source duration.");
                 }
+                var selected=native.MiningSelection;
+                AssertWorkDenialV1(live,directory,new Command("work.denial.assistant",actor,State().Revision,native.Kind,native.Target,
+                    miningSelection:new MiningSelectionRequest(selected.DepositVersionId,selected.CategoryIds,selected.Ability,selected.Hurried,
+                        selected.FailureVictimPreference,selected.CriticalRecoveryPreference,ConnectedExpeditionSession.Hero)),
+                    ExpeditionConstraintCodeV1.OperationNotSelected,"MiningAssistantRequiresSchema77","SharedMining",1130);
                 WorkExecute(live,directory,actor,"mining.start",e=>CommandCanonicalOrderV1.Compare(e.Command,native)==0);
                 ClericCommit(live,ConnectedExpeditionSession.Hero,CommandKind.AdvanceClock,x:1,y:2);
                 WorkExecute(live,directory,actor,"mining.pause.working");var job=State().MiningAttempts.Single();
@@ -100,6 +133,12 @@ namespace Decennium.Foundation.Tests
                     } else CommitVialRoute(live,native);
                 }
                 var before=ShortRestCapture(live);Require(before.ManufacturingOrders.Single().Status==ManufacturingStatus.AwaitingChoice,"Genuine producer did not reach quality decision.");
+                AssertWorkDenialV1(live,directory,new Command("work.denial.standard",actor,before.Revision,CommandKind.ResolveManufacturingQuality,
+                    before.ManufacturingOrders.Single().Id,0,0),ExpeditionConstraintCodeV1.ChoiceUnavailable,
+                    "NoManufacturingQualityChoice","SharedManufacturing",180);
+                AssertWorkDenialV1(live,directory,new Command("work.denial.cancel-pending",actor,before.Revision,CommandKind.CancelManufacturing,
+                    before.ManufacturingOrders.Single().Id),ExpeditionConstraintCodeV1.ChoicePending,
+                    "ManufacturingChoicePending","TestOnlySharedWorldPolicy",1003);
                 var choice=WorkDescription(live,actor,"manufacture.quality.exceptional.durability");
                 Require(choice.KnownCosts.All(c=>c.Kind!=ExpeditionCostKindV1.ImmediateElapsedTime)
                     &&WorkDescription(live,actor,"manufacture.quality.masterwork.fullyield").Examples.Count==0,"Quality response invented immediate time or a Masterwork opportunity.");
@@ -157,10 +196,14 @@ namespace Decennium.Foundation.Tests
                 var legacy=new Command("work.catalog.legacy-research",actor,original.ExpectedRevision,original.Kind,original.Target,
                     miningSelection:QualityWalkthrough().Single(c=>c.Kind==CommandKind.StartMining).MiningSelection);
                 var sim=CastingSimulation(live);before=Bytes(sim);var assessment=live.AssessCommandV1(ExpeditionSeat.Player,legacy,sim.Capture().Revision);
-                Require(assessment.Admissible&&before.SequenceEqual(Bytes(sim)),"Native accepted unused mining payload was tightened or mutated.");
-                Require(assessment.InitialEligibility==true&&assessment.CommitFeasibility==null
+                Require(!assessment.Admissible&&assessment.Disposition==ExpeditionAssessmentDispositionV1.Unavailable&&before.SequenceEqual(Bytes(sim)),"Receipt-grammar assessment lost its proven refusal or changed state.");
+                Require(assessment.InitialEligibility==true&&assessment.CommitFeasibility==false
+                    &&assessment.Diagnostic.Code==ExpeditionConstraintCodeV1.InvalidRequest
+                    &&assessment.Diagnostic.Stage==ExpeditionDiagnosticStageV1.CommitValidation
+                    &&assessment.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.ObservedCurrent
+                    &&assessment.MatchingReceiptRevision==null
                     &&research.ConditionalObligations.Any(o=>o.ConsequenceCode==ExpeditionObligationConsequenceV1.NonMiningReceiptCannotEncodeMiningPayload),
-                    "Later receipt constraint was mislabeled as an initial guard or a proven feasible commit.");
+                    "Selected receipt grammar lost initial eligibility, commit impossibility, or its exact disclosed stage.");
                 Require(live.Submit(ExpeditionSeat.Player,legacy).Response==ExpeditionResponse.Unavailable
                     &&before.SequenceEqual(Bytes(sim)),"Existing receipt-validation refusal did not roll back atomically.");
             });

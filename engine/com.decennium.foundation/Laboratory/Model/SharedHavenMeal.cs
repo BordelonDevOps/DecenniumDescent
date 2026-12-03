@@ -204,7 +204,7 @@ namespace Decennium.Foundation.Laboratory
             if (s.HavenMealPurchases.Length != 0) return new NativeCommandConstraintV1("HavenMealAlreadyPurchased", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 181);
             terms = havenMealProfile.Offer;
             var start = s.RuleClock;
-            var end = start.AddSeconds(1);
+            var end = GuardArithmeticV1("HavenMealPurchase.endpoint",()=>start.AddSeconds(1));
             if (start < terms.ValidFrom || end >= terms.ExpiresAt) return new NativeCommandConstraintV1("HavenMealOfferNotCurrent", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 185);
             if (end >= terms.FreshUntil) return new NativeCommandConstraintV1("HavenMealServingExpiresBeforeDelivery", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenMeal.cs", 186);
             var failure = MealTermsFailureConstraintV1() ?? MealAssetsFailureConstraintV1(s, terms, out _);

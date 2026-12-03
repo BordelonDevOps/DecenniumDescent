@@ -32,6 +32,74 @@ namespace Decennium.Foundation.Tests
         private static void AddAdmittedExplorationCatalogCases(Dictionary<string,Action> cases,string directory)
         {
             const string hero=ConnectedExpeditionSession.Hero,ally=ConnectedExpeditionSession.Companion;
+            cases.Add("int05_original_checkpoint_operator_and_inventory_diagnostics",()=> {
+                var probes=new (Func<ConnectedExpeditionSession> Factory,string Save,string Hash,bool Operator,string File,int Line,string Token,ExpeditionConstraintCodeV1 Code,Command Command)[]{
+                    (NewWorkControlExpedition,"mining-r017.ddsave","57713c0839a293d7a4ac2be43373e0f329df148897ab4806c6cc46e38492bf68",false,
+                        "SharedPortableEquipment.cs",312,"PortableItemHasPendingWork",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("checkpoint-mining-close-17",ally,17,CommandKind.ClosePortableContainer,"TEST_ONLY.mining.receiver")),
+                    (NewWorkControlExpedition,"mining-r024.ddsave","8726daf29649583241d65048af9ba1f5f551d2bc2ee8a9db540a77c2a5bc40b3",false,
+                        "SharedPortableEquipment.cs",312,"PortableItemHasPendingWork",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("checkpoint-mining-close-24",ally,24,CommandKind.ClosePortableContainer,"TEST_ONLY.mining.receiver")),
+                    (NewWorkControlExpedition,"mining-r025.ddsave","da42a9c458c4d2e8b38117adfa20462e4aaeed7854feaebf9f1d37108174ebea",false,
+                        "SharedPortableEquipment.cs",312,"PortableItemHasPendingWork",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("checkpoint-mining-close-25",ally,25,CommandKind.ClosePortableContainer,"TEST_ONLY.mining.receiver")),
+                    (()=>ConnectedExpeditionSession.StartWithClericCompanion(ClericInitialSelection.AuthoredExample()),"wire105-middle.ddsave","3d92a29a33aac6f7fe37ad8685d9375a0f3ab4fc3a6bb73bffc2a931903688bf",false,
+                        "SharedConnectedBloodSpecimen.cs",116,"BloodTreatmentContainerFitNotEstablished",ExpeditionConstraintCodeV1.PrerequisiteRequired,
+                        new Command("checkpoint-blood",ally,90,CommandKind.StartHarvestPreservationTreatment,"manufacture.recipe14.set0.component2",inventory:new InventoryRequest(new RuleQuantity(1)))),
+                    (()=>ConnectedExpeditionSession.StartWithPostRecoveryEncounter(ClericInitialSelection.AuthoredExample(),ClericRepertoireSelection.AuthoredExample(),ClericMilestoneDeclaration.AuthoredExample()),"wire111-middle.ddsave","c2f1ad548c5e9693a631987e73b71f92bb5a8dbfe53ebc73cfc45ea3441d17a1",false,
+                        "SharedCompanionStabilization.cs",39,"ActionAlreadySpent",ExpeditionConstraintCodeV1.AllowanceUnavailable,
+                        new Command("checkpoint-medicine",hero,165,CommandKind.StabilizeCompanion,ally)),
+                    (()=>ConnectedExpeditionSession.StartWithFerryWraith(ClericInitialSelection.AuthoredExample(),ClericRepertoireSelection.AuthoredExample(),ClericMilestoneDeclaration.AuthoredExample(),BishopEntryRecord.Announced()),"wire114-middle.ddsave","4209e50424c1779faf24c1281d912c70cd3f5f73e9fa96f1ebd08517b702fbf3",false,
+                        "SharedClericLongRest.cs",52,"LongRestRequiresSettledEncounterClosure",ExpeditionConstraintCodeV1.PrerequisiteRequired,
+                        new Command("checkpoint-long-rest",ally,231,CommandKind.BeginLongRest,"TEST_ONLY.cleric-long-rest-berth")),
+                    (()=>ConnectedExpeditionSession.StartWithConsecration(ClericInitialSelection.AuthoredExample(),ClericRepertoireSelection.AuthoredExample(),ClericMilestoneDeclaration.AuthoredExample(),BishopEntryRecord.Announced()),"wire115-middle.ddsave","1393722a086fdb3a332a3495d4ca3736f08a4e1cce329101ead8e8ef0022080a",false,
+                        "SharedPortableEquipment.cs",168,"TraversalRequiresStationaryInteraction",ExpeditionConstraintCodeV1.ContextRequired,
+                        new Command("checkpoint-club",ally,214,CommandKind.HandlePortableEquipment,"TEST_ONLY.companion-club",inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Pickup))),
+                    (NewWorkControlExpedition,"r106.ddsave","4d7fc70cd789bf1913d9acbe65a760ddc9b886901baaf9285249f7d495a38d27",true,
+                        "TestOnlySharedWorldPolicy.cs",1003,"ManufacturingChoicePending",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("checkpoint-clock",hero,106,CommandKind.AdvanceClock,x:1,y:1)),
+                    (NewWorkControlExpedition,"r128.ddsave","7596f7315fbaebf0973354de5b269d916c95726402cc11ce9453def9a59c52bc",true,
+                        "SharedWorldCombatPolicy.cs",385,"WrongRegularTurn",ExpeditionConstraintCodeV1.RequestUnavailable,
+                        new Command("checkpoint-close",hero,128,CommandKind.EndFixedEncounter,"TEST_ONLY.later-conflict.turn.2")),
+                    (ConnectedExpeditionSession.StartWithStowedVial,"wire97-middle.ddsave","da736e4f95975f30ce9dfa8c64f88412a182f3b696493bf0e3857cfa2b064a58",false,
+                        "TestOnlySharedWorldPolicy.cs",1124,"TraversalRequiresStationaryInteraction",ExpeditionConstraintCodeV1.ContextRequired,
+                        new Command("checkpoint-portion",hero,84,CommandKind.PortionInventory,"TEST_ONLY.clean-pool",inventory:new InventoryRequest(new RuleQuantity(16)))),
+                    (ConnectedExpeditionSession.StartWithStowedVial,"wire97-middle.ddsave","da736e4f95975f30ce9dfa8c64f88412a182f3b696493bf0e3857cfa2b064a58",false,
+                        "TestOnlySharedWorldPolicy.cs",1124,"TraversalRequiresStationaryInteraction",ExpeditionConstraintCodeV1.ContextRequired,
+                        new Command("checkpoint-intake",hero,84,CommandKind.StartIntake,"TEST_ONLY.pack-rations",inventory:new InventoryRequest(new RuleQuantity(1)))),
+                    (ConnectedExpeditionSession.StartWithCompanionStabilization,"wire100-middle.ddsave","c3cb9fb92aa660e8200c2e4d0cce8342d3937294b7c79f727d08e2bb9110eb74",false,
+                        "SharedPortableEquipment.cs",220,"WrongRegularTurn",ExpeditionConstraintCodeV1.TurnRequired,
+                        new Command("checkpoint-portable",hero,175,CommandKind.HandlePortableEquipment,"manufacture.order.104.dose0",
+                            inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve)))
+                };
+                var type=typeof(ConnectedExpeditionSession);var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Instance;
+                foreach(var p in probes)foreach(bool again in new[]{false,true}) {
+                    string path=CatalogInput(directory,"2026-11-23-int05-admitted-command-surface/final-read-corrections/"+p.Save,p.Hash,p.Command.Id);
+                    var session=p.Factory();session.Restore(path);
+                    if(again) {string saved=Path.Combine(directory,p.Command.Id+".again.ddsave");session.Save(saved);session=p.Factory();session.Restore(saved);}
+                    var sim=CastingSimulation(session);var before=Bytes(sim);var s=sim.Capture();var c=p.Command;
+                    var grant=p.Operator?(Authority)type.GetMethod("SessionCommandGrantV1",flags).Invoke(null,new object[]{c})
+                        :(Authority)type.GetMethod("SeatCommandGrant",flags).Invoke(session,new object[]{s,ExpeditionSeat.Player,c});
+                    if(!p.Operator)grant=(Authority)type.GetMethod("SubmissionGrantAfterHostPrefixV1",flags).Invoke(session,new object[]{s,ExpeditionSeat.Player,c,grant});
+                    var native=sim.AssessCommandFactsV1(grant,c,s.Revision);
+                    Require(native.Constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/"+p.File
+                        &&native.Constraint.SourceLine==p.Line&&native.Constraint.NativeCode==p.Token&&native.InitialEligibility==false
+                        &&native.ProhibitedCallAttempts.All(x=>x==0),"Original checkpoint selected a different native guard: "+c.Id);
+                    var read=p.Operator?session.AssessSessionCommandV1(c,s.Revision):session.AssessCommandV1(ExpeditionSeat.Player,c,s.Revision);
+                    Require(read.Disposition==ExpeditionAssessmentDispositionV1.Unavailable&&read.Diagnostic.Code==p.Code,"Indexed checkpoint diagnostic missing: "+c.Id);
+                    if(p.Code==ExpeditionConstraintCodeV1.RequestUnavailable)Require(read.Diagnostic.Stage==null&&read.InitialEligibility==null&&read.CommitFeasibility==null,
+                        "Operator world permission disclosed a private turn or pending choice.");
+                    else {
+                        var args=new object[]{s,grant,new Authority("TEST_ONLY.checkpoint-observer",Array.Empty<string>()),c,native.Constraint,default(ExpeditionConstraintCodeV1)};
+                        Require((bool)type.GetMethod("TryProjectAssessmentConstraintV1",flags).Invoke(session,args)
+                            &&(ExpeditionConstraintCodeV1)args[5]==ExpeditionConstraintCodeV1.RequestUnavailable,"Checkpoint reason ignored independent observation rights.");
+                    }
+                    Require(before.SequenceEqual(Bytes(sim)),"Checkpoint read changed authoritative state.");
+                    var actual=sim.Execute(grant,c);Require(actual.Outcome==Outcome.Rejected&&actual.Code==p.Token&&before.SequenceEqual(Bytes(sim)),"Native denial/rollback changed.");
+                    var result=p.Operator?session.SubmitSessionCommandV1(c):session.SubmitCommandV1(ExpeditionSeat.Player,c);
+                    Require(result.Legacy.Response==ExpeditionResponse.Unavailable&&result.Diagnostic.Code==p.Code&&before.SequenceEqual(Bytes(sim)),"Checkpoint detailed rejection changed outcome or state.");
+                }
+            });
             cases.Add("int05_connected_denial_origins_genuine_restore_and_privacy",()=> {
                 var probes=new (int Revision,string Hash,string File,int Line,string Token,ExpeditionConstraintCodeV1 Code,Command Command)[]{
                     (16,"84587e676176e20006a81281b1436ec3ee95f8b89460fba85926e0616cd9a7a9","TestOnlyFillingPolicy.cs",130,"WorkerBusy",ExpeditionConstraintCodeV1.ActorBusy,

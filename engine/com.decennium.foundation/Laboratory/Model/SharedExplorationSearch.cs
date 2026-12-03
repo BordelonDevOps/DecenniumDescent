@@ -82,8 +82,9 @@ namespace Decennium.Foundation.Laboratory
             activity = ActivityInterval(state, d.SearcherId);
             if (command.Target != ExplorationSearchRecord.Marker(activity.CalendarId, activity.IntervalIndex))
                 return new NativeCommandConstraintV1("WrongOrdinaryActivityInterval", "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationSearch.cs", 78);
-            var start = WorldActivityIntervalRecord.StartAt(state.WorldSchedule, activity.IntervalIndex);
-            var end = WorldActivityIntervalRecord.EndAt(state.WorldSchedule, activity.IntervalIndex);
+            var selectedActivity=activity;
+            var start = GuardArithmeticV1("ExplorationSearch.start",()=>WorldActivityIntervalRecord.StartAt(state.WorldSchedule, selectedActivity.IntervalIndex));
+            var end = GuardArithmeticV1("ExplorationSearch.end",()=>WorldActivityIntervalRecord.EndAt(state.WorldSchedule, selectedActivity.IntervalIndex));
             if (state.RuleClock != start) return new NativeCommandConstraintV1("OrdinarySearchRequiresIntervalStart", "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationSearch.cs", 81);
             if (activity.Action != WorldActionCommitment.None) return new NativeCommandConstraintV1("OffCalendarActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationSearch.cs", 82);
             if (WorldActivityValidation.HasActiveLabor(state, d.SearcherId, start, end)

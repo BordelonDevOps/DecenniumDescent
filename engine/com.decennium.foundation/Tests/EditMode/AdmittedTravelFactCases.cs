@@ -122,6 +122,7 @@ namespace Decennium.Foundation.Tests
                 }
                 Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored)))
                     &&State().Actors.Single(x=>x.Id==actor).X==origin.X,"Run continuation diverged after restore.");
+                session.Save(Path.Combine(directory,"travel-facts-completed.ddsave"));
             });
             cases.Add("int05_reinforcement_facts_real_approach_control_admission_restore",()=> {
                 var session=StartVialScenario(NewWorkControlExpedition());
@@ -201,6 +202,7 @@ namespace Decennium.Foundation.Tests
                 Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored)))
                     &&OperatorFactSignature(ReadTravelFacts(session,begin))==OperatorFactSignature(ReadTravelFacts(restored,begin)),
                     "Reinforcement save/restore changed gameplay or public facts.");
+                session.Save(Path.Combine(directory,"travel-facts-reinforcement-admitted.ddsave"));
             });
         }
     }

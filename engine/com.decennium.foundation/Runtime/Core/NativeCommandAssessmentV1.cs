@@ -23,7 +23,8 @@ namespace Decennium.Foundation
 
     // A proved necessary condition for commitment, not a captured native rejection.
     // This marker contains no payload, exception text, or invented native guard identity.
-    internal enum NativeCommitImpossibilityV1 { SelectedReceiptGrammar, IntakeScheduleArithmetic, PortionRemainderArithmetic, ClockEndpointArithmetic }
+    internal enum NativeCommitImpossibilityV1 { SelectedReceiptGrammar, IntakeScheduleArithmetic, PortionRemainderArithmetic, ClockEndpointArithmetic,
+        InitialGuardArithmetic, ImmediateScheduleArithmetic, ContinuationScheduleArithmetic }
 
     public enum NativeAssessmentStatusV1
     {
@@ -58,10 +59,14 @@ namespace Decennium.Foundation
         internal static NativeCommandAssessmentV1 ArithmeticImpossibleAtV1(long revision,NativeCommitImpossibilityV1 proof)
         {
             if(proof!=NativeCommitImpossibilityV1.IntakeScheduleArithmetic&&proof!=NativeCommitImpossibilityV1.PortionRemainderArithmetic
-                &&proof!=NativeCommitImpossibilityV1.ClockEndpointArithmetic)throw new ArgumentOutOfRangeException(nameof(proof));
+                &&proof!=NativeCommitImpossibilityV1.ClockEndpointArithmetic&&proof!=NativeCommitImpossibilityV1.ImmediateScheduleArithmetic
+                &&proof!=NativeCommitImpossibilityV1.ContinuationScheduleArithmetic)throw new ArgumentOutOfRangeException(nameof(proof));
             return new NativeCommandAssessmentV1(NativeAssessmentStatusV1.Unavailable,revision,
                 initialEligibility:true,commitFeasibility:false,commitImpossibility:proof);
         }
+        internal static NativeCommandAssessmentV1 GuardArithmeticImpossibleAtV1(long revision)
+            =>new NativeCommandAssessmentV1(NativeAssessmentStatusV1.Unavailable,revision,
+                initialEligibility:false,commitFeasibility:null,commitImpossibility:NativeCommitImpossibilityV1.InitialGuardArithmetic);
 
         public NativeCommandAssessmentV1(long revision, bool initialEligibility, bool? commitFeasibility,
             NativeCommandConstraintV1 constraint = null,
@@ -82,7 +87,9 @@ namespace Decennium.Foundation
         {
             if (revision < 0) throw new ArgumentOutOfRangeException(nameof(revision));
             if(commitImpossibility.HasValue&&(status!=NativeAssessmentStatusV1.Unavailable||constraint!=null
-                ||initialEligibility!=true||commitFeasibility!=false||matchingReceiptRevision.HasValue))
+                ||(commitImpossibility==NativeCommitImpossibilityV1.InitialGuardArithmetic
+                    ?initialEligibility!=false||commitFeasibility.HasValue:initialEligibility!=true||commitFeasibility!=false)
+                ||matchingReceiptRevision.HasValue))
                 throw new ArgumentException("An assessed impossibility cannot represent a captured native rejection or receipt.");
             Status = status; ObservedRevision = revision; Constraint = constraint;
             MatchingReceiptRevision = matchingReceiptRevision; InitialEligibility = initialEligibility;
@@ -90,7 +97,8 @@ namespace Decennium.Foundation
             CommitImpossibilityV1=commitImpossibility;
             NativeEnforcementStage = commitImpossibility.HasValue
                 ?(commitImpossibility==NativeCommitImpossibilityV1.SelectedReceiptGrammar
-                    ?NativeAssessmentEnforcementStageV1.CommitValidation:NativeAssessmentEnforcementStageV1.NativeEligibility)
+                    ?NativeAssessmentEnforcementStageV1.CommitValidation:commitImpossibility==NativeCommitImpossibilityV1.ContinuationScheduleArithmetic
+                        ?NativeAssessmentEnforcementStageV1.NativeContinuation:NativeAssessmentEnforcementStageV1.NativeEligibility)
                 : constraint == null ? null : enforcementStage
                 ?? (status == NativeAssessmentStatusV1.Rejected ? NativeAssessmentEnforcementStageV1.CorePreflight
                     : NativeAssessmentEnforcementStageV1.NativeEligibility);

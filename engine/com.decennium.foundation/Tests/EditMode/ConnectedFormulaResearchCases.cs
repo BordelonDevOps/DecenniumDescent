@@ -14,9 +14,29 @@ namespace Decennium.Foundation.Tests
         private static Command FormulaControl(Simulation sim, CommandKind kind)
             => ResearchCommand(sim, kind, ResearchJob(sim).Id);
 
-        private static void FormulaDenial(Simulation sim, Authority host, Command command, string code)
+        private static void AssertCorePreflightRejectionV1(Simulation sim, Command command, Authority authority, string code, int originLine)
         {
-            if(IsAdmittedFormulaKindV1(command.Kind) || IsAdmittedManufacturingKindV1(command.Kind))
+            byte[] before = Bytes(sim);
+            long revision = sim.Capture().Revision;
+            for (int i = 0; i < 3; i++) {
+                var read = sim.AssessCommandFactsV1(authority, command, revision);
+                Require(read.Supported && !read.Admissible && read.Status == NativeAssessmentStatusV1.Rejected
+                    && read.ObservedRevision == revision && read.InitialEligibility == null && read.CommitFeasibility == null
+                    && read.MatchingReceiptRevision == null && read.NativeEnforcementStage == NativeAssessmentEnforcementStageV1.CorePreflight
+                    && read.Constraint?.NativeCode == code
+                    && read.Constraint.SourcePath == "engine/com.decennium.foundation/Runtime/Core/Simulation.cs"
+                    && read.Constraint.SourceLine == originLine
+                    && read.ProhibitedCallAttempts.Count == 9 && read.ProhibitedCallAttempts.All(x => x == 0)
+                    && before.SequenceEqual(Bytes(sim)),
+                    "Core preflight rejection disagreed, reached gameplay eligibility, or changed state: " + command.Kind + "/" + code);
+            }
+        }
+
+        private static void FormulaDenial(Simulation sim, Authority host, Command command, string code, int? corePreflightOriginLine = null)
+        {
+            if (corePreflightOriginLine.HasValue)
+                AssertCorePreflightRejectionV1(sim, command, host, code, corePreflightOriginLine.Value);
+            else if(IsAdmittedFormulaKindV1(command.Kind) || IsAdmittedManufacturingKindV1(command.Kind))
                 AssertNativeInitialAssessmentV1(sim,command,host,code);
             byte[] before = Bytes(sim);
             var query = sim.QueryCommand(host, command);
@@ -225,6 +245,37 @@ namespace Decennium.Foundation.Tests
                     "The due condition expiry must defer the check after retaining the final labor.");
                 FormulaDenial(sim, host, FormulaControl(sim, CommandKind.ResumeFormulaWork), "ResearchWorkerIncapable");
                 var restored = SaveConnectedResearch(sim, policy, directory, "awaiting-check");
+                // MW-AXIS-40: separate forks of this existing authored-condition
+                // model's actual AwaitingCheck save, not a selected-host producer.
+                var pendingBytes=Bytes(sim);var pendingState=sim.Capture();var pendingJob=ResearchJob(sim);
+                var cancelledFork=SaveConnectedResearch(sim,policy,directory,"awaiting-check-cancel-before");
+                var cancelledReplay=SaveConnectedResearch(cancelledFork,policy,directory,"awaiting-check-cancel-replay");
+                Require(pendingJob.Kind==FormulaWorkKind.Research&&pendingJob.Work.Complete
+                    &&!pendingState.Work.Reservations.Any(x=>x.JobId==pendingJob.Id),
+                    "Existing research model unexpectedly reserved copying supplies.");
+                foreach(var run in new[]{cancelledFork,cancelledReplay}) {
+                    var cancel=FormulaControl(run,CommandKind.CancelFormulaWork);
+                    AssertNativeInitialAssessmentV1(run,cancel,host);
+                    LaterCommit(run,cancel);
+                    var after=run.Capture();var job=ResearchJob(run);
+                    Require(job.Id==pendingJob.Id&&job.Status==FormulaWorkStatus.Cancelled
+                        &&job.Work.Complete&&job.Work.Labor==pendingJob.Work.Labor
+                        &&job.First==0&&job.Second==0&&job.Natural==0
+                        &&after.RandomState==rng&&after.RuleClock==pendingState.RuleClock
+                        &&!FormulaResearchRules.Knows(after,FormulaCompanion,job.RecipeId)
+                        &&after.Work.WorkerIntervals.Where(x=>x.JobId==job.Id).All(x=>x.End<=after.RuleClock)
+                        &&!after.Work.Reservations.Any(x=>x.JobId==job.Id)
+                        &&after.Work.Lots.Count==pendingState.Work.Lots.Count
+                        &&pendingState.Work.Lots.All(l=>after.Work.Lots.Single(x=>x.Id==l.Id).Amount==l.Amount),
+                        "AwaitingCheck cancellation drew, granted knowledge, lost labor, refunded stock or retained future work.");
+                    var cancelledBytes=Bytes(run);
+                    Require(run.Execute(host,cancel).Outcome==Outcome.Duplicate&&cancelledBytes.SequenceEqual(Bytes(run)),
+                        "Repeated model cancellation changed state.");
+                }
+                Require(Bytes(cancelledFork).SequenceEqual(Bytes(cancelledReplay))
+                    &&pendingBytes.SequenceEqual(Bytes(sim))&&pendingBytes.SequenceEqual(Bytes(restored)),
+                    "Model cancellation changed the original resume branches or diverged after restore.");
+                SaveConnectedResearch(cancelledFork,policy,directory,"awaiting-check-cancelled");
                 foreach (var run in new[] { sim, restored }) {
                     WorldAdvance(run, 1);
                     LaterCommit(run, CCCommand(run, "research-cure", FormulaCompanion));

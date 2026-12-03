@@ -72,9 +72,10 @@ namespace Decennium.Foundation.Laboratory
             var schedule = state.WorldSchedule;
             if (interval.LastStart < 0 || command.Target != schedule.MarkerId(interval.LastStart))
                 return new NativeCommandConstraintV1("WrongOrdinaryHideStart", "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationHide.cs", 66);
-            if (state.RuleClock != schedule.Start(interval.LastStart)) return new NativeCommandConstraintV1("OrdinaryHideRequiresOwnStart", "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationHide.cs", 67);
+            var selectedInterval=interval;
+            if (state.RuleClock != GuardArithmeticV1("ExplorationHide.start",()=>schedule.Start(selectedInterval.LastStart))) return new NativeCommandConstraintV1("OrdinaryHideRequiresOwnStart", "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationHide.cs", 67);
             if (interval.ActionSpent) return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedExplorationHide.cs", 68);
-            due = schedule.Start(checked(interval.LastStart + schedule.Order.Count));
+            due = GuardArithmeticV1("ExplorationHide.end",()=>schedule.Start(checked(selectedInterval.LastStart + schedule.Order.Count)));
             if (WorldActivityValidation.HasActiveLabor(state, d.HiderId, state.RuleClock, due)
                 || state.RestIntervals.Any(x => x.ActorId == d.HiderId && x.Status == RestIntervalStatus.Active)
                 || OrdinaryInventory.Busy(state, d.HiderId))

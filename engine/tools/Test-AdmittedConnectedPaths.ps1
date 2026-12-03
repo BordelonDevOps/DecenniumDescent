@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory)][string]$AssemblyRoot,
     [Parameter(Mandatory)][string]$ResultsRoot,
     [Parameter(Mandatory)][ValidateSet('TypedUninterrupted','TypedRestored','ConsoleUninterrupted','ConsoleRestored','ReceiptReplay')][string]$Mode,
-    [int]$StopAfter=244
+    [int]$StopAfter=244,
+    [string]$RoutePlan=''
 )
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -13,14 +14,21 @@ $null=New-Item -ItemType Directory -Path $ResultsRoot
 function Require($value,[string]$message){if(!$value){throw $message}}
 function Digest([string]$path){(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()}
 $planPath=Join-Path $repo 'docs/unity/evidence/2026-11-23-int05-admitted-command-surface/PRINCIPAL_ROUTE_ALLOCATION.json'
+if($RoutePlan){$planPath=(Resolve-Path -LiteralPath $RoutePlan).Path}
 $plan=Get-Content -LiteralPath $planPath -Raw|ConvertFrom-Json -AsHashtable
 $build=Get-Content -LiteralPath (Join-Path $AssemblyRoot 'results.json') -Raw|ConvertFrom-Json
 Require ($build.coreCompilation-eq'PASS') 'Missing compiled candidate.'
-Require ($StopAfter-ge1-and$StopAfter-le244-and$plan.commandCount-eq244) 'Invalid route boundary.'
+if($RoutePlan){$StopAfter=$plan.commandCount}
+Require ($StopAfter-ge1-and$StopAfter-le$plan.commandCount) 'Invalid route boundary.'
 $empty=Join-Path $ResultsRoot 'empty.jsonl';[IO.File]::WriteAllText($empty,'')
 . (Join-Path $PSScriptRoot 'Open-ConnectedExpedition.ps1') -AssemblyRoot $AssemblyRoot -InputPath $empty -ConnectedWorkControl
 $typedHelper=Join-Path $repo 'docs/unity/evidence/2026-11-23-mgt02-connected-work-control/support/TypedCommand.ps1'
 . $typedHelper
+$qualificationHelper=Join-Path $PSScriptRoot 'AdmittedQualificationCommands.ps1'
+. $qualificationHelper
+$checkpointHelper=Join-Path $PSScriptRoot 'AdmittedCheckpointControls.ps1'
+. $checkpointHelper
+$script:checkpointControls=[Collections.Generic.List[object]]::new()
 $grant=[Decennium.Foundation.Laboratory.LaterDefenderController]::DefenderAuthority()
 $codec=[Decennium.Foundation.SnapshotCodec]::new()
 $simulationField=[Decennium.Foundation.Laboratory.ConnectedExpeditionSession].GetField('simulation',[Reflection.BindingFlags]'Instance,NonPublic')
@@ -33,6 +41,7 @@ function State{(Simulation).Capture()}
 function Json($value){ConvertTo-Json -InputObject (ConvertTo-ConsoleValueV1 $value) -Depth 64 -Compress}
 function CommandWire($command){(Json $command)|ConvertFrom-Json -AsHashtable}
 function FreshSession{
+    if($RoutePlan){return (New-QualificationSession $plan.factory)}
     [Decennium.Foundation.Laboratory.ConnectedExpeditionSession]::StartWithConnectedWorkControl(
         [Decennium.Foundation.Laboratory.ClericInitialSelection]::AuthoredExample(),
         [Decennium.Foundation.Laboratory.ClericRepertoireSelection]::AuthoredExample(),
@@ -42,13 +51,21 @@ function FreshSession{
 $session=FreshSession
 $report=[ordered]@{status='RUNNING';mode=$Mode;commands=0;checkpoints=0;calls=0;sourceHashes=$build.sourceHashes;
     planSha256=(Digest $planPath);assemblies=@(Get-ChildItem -LiteralPath $AssemblyRoot -Filter '*.dll'|ForEach-Object{@{name=$_.Name;sha256=(Digest $_.FullName)}});
-    hostInputs=@($PSCommandPath,$typedHelper,(Join-Path $PSScriptRoot 'Open-ConnectedExpedition.ps1'),(Join-Path $PSScriptRoot 'ConnectedExpeditionV1.ps1'),(Join-Path $PSScriptRoot 'ConsoleProjectionV1.cs')|ForEach-Object{@{path=$_;sha256=(Digest $_)}});
-    startedUtc=[DateTime]::UtcNow.ToString('o');fullPath=($StopAfter-eq244);moduleAcceptance='OPEN';nativeReadAudit=@()}
+    hostInputs=@($PSCommandPath,$typedHelper,$qualificationHelper,$checkpointHelper,(Join-Path $PSScriptRoot 'Open-ConnectedExpedition.ps1'),(Join-Path $PSScriptRoot 'ConnectedExpeditionV1.ps1'),(Join-Path $PSScriptRoot 'ConsoleProjectionV1.cs')|ForEach-Object{@{path=$_;sha256=(Digest $_)}});
+    startedUtc=[DateTime]::UtcNow.ToString('o');fullPath=($StopAfter-eq$plan.commandCount);moduleAcceptance='OPEN';nativeReadAudit=@()}
 $measurements=[Collections.Generic.List[object]]::new()
 $auditRows=[Collections.Generic.List[object]]::new()
 $technicalFailures=[Collections.Generic.List[object]]::new()
 $inputs=[IO.StreamWriter]::new((Join-Path $ResultsRoot 'inputs.jsonl'),$false,[Text.UTF8Encoding]::new($false))
-$outputs=[IO.StreamWriter]::new((Join-Path $ResultsRoot 'outputs.jsonl'),$false,[Text.UTF8Encoding]::new($false))
+$outputFile=[IO.FileStream]::new((Join-Path $ResultsRoot 'outputs.jsonl.gz'),[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
+$outputCompression=$null
+try{
+    $outputCompression=[IO.Compression.GZipStream]::new($outputFile,[IO.Compression.CompressionLevel]::Fastest,$false)
+    $outputs=[IO.StreamWriter]::new($outputCompression,[Text.UTF8Encoding]::new($false))
+}catch{
+    if($null-ne$outputCompression){$outputCompression.Dispose()}else{$outputFile.Dispose()}
+    $inputs.Dispose();throw
+}
 function InvokeTyped($r,$command){
     switch -CaseSensitive ($r.op){
         'describe-v1' {return (Json ($session.DescribeCommandsV1($r.seat,$r.actor,$r.expectedObservationRevision)))}
@@ -83,6 +100,33 @@ function RequireV1Shape($value,[string]$op){
     foreach($key in $required){Require ($value.Contains($key)) "Missing V1 field $key in $op."}
     Require ($value.Disposition-is[string]) "Missing V1 disposition: $op."
 }
+# The checkpoint caller discards catalog bodies, but still retains the complete
+# unchanged response JSON for exact cross-path comparison. A JSON DOM validates
+# the same envelope keys without materializing every nested object in PowerShell.
+# Responses containing ProjectionUnavailable retain the original full parse and
+# recursive diagnostic-path scan in InvokePath.
+function RequireV1CatalogJson([string]$json,[string]$op){
+    $document=[System.Text.Json.JsonDocument]::Parse($json)
+    try{
+        $root=$document.RootElement
+        Require ($root.ValueKind-eq[System.Text.Json.JsonValueKind]::Object) "Missing V1 envelope: $op."
+        $required=@('ApiVersion','ObservedRevision','Profile','TestOnly','Disposition','Diagnostic')
+        if($op.StartsWith('describe-')){$required+='Operations'}
+        elseif($op-eq'discover-v1'){$required+=@('Operations','Candidates','CandidateCoverage')}
+        elseif($op.StartsWith('choices-')){$required+=@('Operations','Choices','EmbeddedElections')}
+        foreach($key in $required){
+            $field=[System.Text.Json.JsonElement]::new()
+            Require ($root.TryGetProperty($key,[ref]$field)) "Missing V1 field $key in $op."
+        }
+        $api=$root.GetProperty('ApiVersion');$testOnly=$root.GetProperty('TestOnly')
+        $version=[long]0
+        Require ($api.ValueKind-eq[System.Text.Json.JsonValueKind]::Number-and$api.TryGetInt64([ref]$version)-and$version-eq1 `
+            -and$testOnly.ValueKind-eq[System.Text.Json.JsonValueKind]::True) "Missing V1 envelope: $op."
+        $disposition=$root.GetProperty('Disposition')
+        Require ($disposition.ValueKind-eq[System.Text.Json.JsonValueKind]::String) "Missing V1 disposition: $op."
+        return $disposition.GetString()
+    }finally{$document.Dispose()}
+}
 function RecordTechnicalFailures($value,[string]$path='response'){
     if($value-is[Collections.IDictionary]){
         foreach($key in $value.Keys){
@@ -97,7 +141,8 @@ function RecordTechnicalFailures($value,[string]$path='response'){
         $i=0;foreach($item in $value){RecordTechnicalFailures $item ($path+'['+$i+']');$i++}
     }
 }
-function InvokePath($r,$command=$null){
+function InvokePath($r,$command=$null,[switch]$DiscardCatalog){
+    Require (!$DiscardCatalog-or$r.op-in@('describe-v1','discover-v1','choices-v1','describe-session-v1','describe-defender-v1','choices-defender-v1')) 'Only discarded catalog bodies use the DOM validator.'
     $line=ConvertTo-Json -InputObject $r -Depth 64 -Compress -EnumsAsStrings
     $inputs.WriteLine($line);$inputs.Flush()
     $isRead=$r.op-notin@('submit-v1','submit-session-v1','defender-presence-v1','defender-sanctuary-v1','auto-v1')
@@ -116,13 +161,19 @@ function InvokePath($r,$command=$null){
     }
     $outputs.WriteLine($json);$outputs.Flush();$report.calls++
     if($isRead){Require (@($attempts|Where-Object{$_-ne0}).Count-eq0) "Prohibited work during $($r.op)."}
-    $value=ConvertFrom-Json -AsHashtable -InputObject $json
-    RequireV1Shape $value $r.op
-    # Both paths use this host's serializer, which writes enum names as literal ASCII.
-    # Avoid a PowerShell traversal of every successful scalar; retain exact paths for
-    # every response containing the technical-failure enum (including nested fields).
-    if($json.Contains('ProjectionUnavailable')){RecordTechnicalFailures $value}
-    if($isRead-and$value.Disposition-in@('Available','AlreadyCommitted')){
+    $hasTechnicalFailure=$json.Contains('ProjectionUnavailable')
+    if($DiscardCatalog-and!$hasTechnicalFailure){
+        $disposition=RequireV1CatalogJson $json $r.op
+        $value=$null
+    }else{
+        $value=ConvertFrom-Json -AsHashtable -InputObject $json
+        RequireV1Shape $value $r.op
+        # Preserve the complete original diagnostic scan for every response that
+        # contains the technical-failure token, including nested fields.
+        if($hasTechnicalFailure){RecordTechnicalFailures $value}
+        $disposition=$value.Disposition
+    }
+    if($isRead-and$disposition-in@('Available','AlreadyCommitted')){
         Require ($entries-gt0) "Successful current read did not enter an owning inspection: $($r.op)."
     }
     $measurements.Add(@{op=$r.op;revision=(State).Revision;elapsedTicks=$watch.ElapsedTicks;frequency=[Diagnostics.Stopwatch]::Frequency})
@@ -131,6 +182,11 @@ function InvokePath($r,$command=$null){
 function Mark([long]$revision){
     if($revision-notin$plan.checkpointRevisions){return}
     $stem=Join-Path $ResultsRoot ('r'+$revision.ToString('D3'));$session.Save($stem+'.ddsave')
+    if($RoutePlan){
+        foreach($pin in $plan.checkpointPins|Where-Object{$_.revision-eq$revision}){
+            Require ((Digest $pin.path)-ceq$pin.sha256-and(Digest ($stem+'.ddsave'))-ceq$pin.sha256) 'Original branch checkpoint differs.'
+        }
+    }
     foreach($seat in 'Player','FirstOpponent','RecoveryOpponent','FerryOpponent'){
         # Retain the original ordered disclosed view through its established console projection.
         foreach($legacyOp in 'view','ferry','terrain','terrain-healing','seal','discover','work'){
@@ -151,12 +207,12 @@ function Mark([long]$revision){
         }
         foreach($actor in $actors){
             foreach($op in 'describe-v1','discover-v1','choices-v1'){
-                $null=InvokePath @{op=$op;seat=$seat;actor=$actor;expectedObservationRevision=$revision}
+                $null=InvokePath @{op=$op;seat=$seat;actor=$actor;expectedObservationRevision=$revision} -DiscardCatalog
             }
         }
     }
     foreach($op in 'describe-session-v1','describe-defender-v1','choices-defender-v1'){
-        $null=InvokePath @{op=$op;expectedObservationRevision=$revision}
+        $null=InvokePath @{op=$op;expectedObservationRevision=$revision} -DiscardCatalog
     }
     $session.Save($stem+'.after-reads.ddsave')
     Require ((Digest ($stem+'.ddsave'))-ceq(Digest ($stem+'.after-reads.ddsave'))) 'Checkpoint reads mutated canonical state.'
@@ -164,17 +220,22 @@ function Mark([long]$revision){
         $script:session=FreshSession;$session.Restore($stem+'.ddsave');$session.Save($stem+'.restored.ddsave')
         Require ((Digest ($stem+'.ddsave'))-ceq(Digest ($stem+'.restored.ddsave'))) 'Strict restore changed canonical state.'
     }
+    # In restored modes the controls exercise the newly restored session. Other
+    # modes execute the same calls in the same order without a restore boundary.
+    Test-AdmittedCheckpointControls $revision
     $report.checkpoints++;$report|ConvertTo-Json -Depth 12|Set-Content -LiteralPath (Join-Path $ResultsRoot 'progress.json') -Encoding utf8
     Write-Output "$Mode checkpoint $revision"
 }
 try{
     $original=Join-Path $repo 'engine/artifacts/connected-work-control/five-paths-02/TypedUninterrupted/r244.ddsave'
+    if($RoutePlan){$original=$plan.originalSave}
     Require ((Digest $original)-ceq$plan.predecessorFinalSaveSha256) 'Original replay source hash mismatch.'
     $source=[Decennium.Foundation.FileSaveStore]::new().Load($original)
     Mark 0
     foreach($r in $plan.orderedCommands){
         if($report.commands-ge$StopAfter){break}
         $command=if($Mode-eq'ReceiptReplay'){[Decennium.Foundation.CommandHistory]::Read($source.Receipts[$report.commands])}
+            elseif($RoutePlan-and$r.op-ne'auto'){New-QualificationCommand $r.command}
             elseif($r.op-ne'auto'){New-TypedCommand $r}else{$null}
         # Auto trace rows deliberately omit nested command payloads. The controller owns
         # actual command production; bind its complete actual receipt after dispatch.
@@ -200,14 +261,17 @@ try{
         $explain=@{op=if($op-eq'submit-session-v1'){'explain-session-v1'}elseif($op.StartsWith('defender-')-or$op-eq'auto-v1'){'explain-defender-v1'}else{'explain-v1'};
             command=(CommandWire $command);expectedObservationRevision=$report.commands}
         if($explain.op-eq'explain-v1'){$explain.seat=$r.seat}
+        if($op-eq'auto-v1'-and$actualReceipt.Principal-ceq'TEST_ONLY.ferry-controller'){
+            $explain.op='explain-v1';$explain.seat='FerryOpponent'
+        }
         $history=InvokePath $explain $command
         Require ($history.MatchingReceiptRevision-eq$actualReceipt.Revision-and$history.OperationId-ceq$actualReceipt.Id) 'Explanation lost its actual receipt binding.'
         Mark $report.commands
     }
     $session.Save((Join-Path $ResultsRoot 'final.ddsave'))
     Require ($technicalFailures.Count-eq0) "Technical projection failures retained: $($technicalFailures.Count)."
-    if($StopAfter-eq244){
-        Require ($report.commands-eq244-and$report.checkpoints-eq28) 'Incomplete principal path.'
+    if($StopAfter-eq$plan.commandCount){
+        Require ($report.commands-eq$plan.commandCount-and$report.checkpoints-eq$plan.checkpointRevisions.Count) 'Incomplete allocated path.'
         Require ((Digest (Join-Path $ResultsRoot 'final.ddsave'))-ceq$plan.predecessorFinalSaveSha256) 'Final state differs from accepted original route.'
         $report.status='PASS'
     }else{$report.status='SMOKE_ONLY_NOT_QUALIFICATION'}
@@ -221,6 +285,7 @@ try{
     $report.nativeReadAudit=@{reads=$auditRows.Count;scopeEntries=($auditRows|Measure-Object -Property scopeEntries -Sum).Sum;
         violatingReads=@($auditRows|Where-Object{@($_.prohibitedAttempts|Where-Object{$_-ne0}).Count-gt0}).Count}
     $measurements|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $ResultsRoot 'measurements.json') -Encoding utf8
+    ConvertTo-Json -InputObject $script:checkpointControls.ToArray() -Depth 8|Set-Content -LiteralPath (Join-Path $ResultsRoot 'checkpoint-controls.json') -Encoding utf8
     $report|ConvertTo-Json -Depth 12|Set-Content -LiteralPath (Join-Path $ResultsRoot 'results.json') -Encoding utf8
 }
 if($report.status-eq'FAIL'){throw $report.error}

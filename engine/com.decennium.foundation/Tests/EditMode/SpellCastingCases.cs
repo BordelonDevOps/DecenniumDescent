@@ -754,6 +754,16 @@ namespace Decennium.Foundation.Tests
                 ClericCommit(session,hero,CommandKind.TacticalStep,session.View(ExpeditionSeat.Player).TurnId,1,1);ClericDefender(session);
                 ClericCommit(session,hero,CommandKind.TacticalStep,session.View(ExpeditionSeat.Player).TurnId,1,2);ClericDefender(session);
                 var before=ShortRestCapture(session);string path=Path.Combine(directory,"tac08-guidance-before-medicine.ddsave");session.Save(path);
+                var declined=NewCastingExpedition();declined.Restore(path);
+                var unassisted=new Command("tac08.medicine.declined-guidance",hero,before.Revision,CommandKind.StabilizeCompanion,actor);
+                CommitVialRoute(declined,unassisted);var unassistedAfter=ShortRestCapture(declined);
+                var unassistedCheck=unassistedAfter.CompanionStabilizations.Single();
+                Require(unassistedAfter.GuidanceUses.Length==0&&unassistedAfter.SpellEffects.Single().Present
+                    &&unassistedCheck.RandomBefore==before.RandomState
+                    &&unassistedCheck.Modifier==CharacterStateFacts.ForActor(before,hero,"medicine").TotalWithInjury(CharacterAbility.Wisdom),
+                    "Declining Guidance must retain the benefit and use the native unassisted Medicine check.");
+                AssertMedicalFacts(declined,unassisted);
+                declined.Save(Path.Combine(directory,"tac08-guidance-medicine-declined.ddsave"));
                 var command=new Command("tac08.medicine.actual-check",hero,before.Revision,CommandKind.StabilizeCompanion,actor,guidance:new GuidanceChoice(benefit));
                 AssertPureUtility(session,command);
                 var query=CastingSimulation(session).QueryCommand(CastingAuthority(),command);

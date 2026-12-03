@@ -26,6 +26,7 @@ namespace Decennium.Foundation
 #endif
         }
         internal static NativeReadInspectionV1 Enter() => new NativeReadInspectionV1();
+        internal static bool IsInspecting => current != null;
         internal int[] Attempts() => (int[])attempts.Clone();
         internal bool HasViolation => attempts.Any(x => x != 0);
         public static void RequireExecution(NativeReadOperationV1 operation)

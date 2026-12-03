@@ -65,7 +65,7 @@ namespace Decennium.Foundation.Laboratory
                 || ExpeditionStrainRules.Current(s,actor).Level >= 6) return new NativeCommandConstraintV1("LongRestBodyUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs", 62);
             if (s.SpellEffects.Any(x => x.CasterId == actor && x.Present && x.RequiresConcentration))
                 return new NativeCommandConstraintV1("LongRestRequiresConcentrationEnded", "engine/com.decennium.foundation/Laboratory/Model/SharedClericLongRest.cs", 64);
-            var end = active?.DueAt ?? s.RuleClock.AddSeconds(ClericLongRestProfile.DurationSeconds);
+            var end = active?.DueAt ?? GuardArithmeticV1("LongRestWindow.endpoint",()=>s.RuleClock.AddSeconds(ClericLongRestProfile.DurationSeconds));
             if (s.Work.WorkerIntervals.Any(x => x.WorkerId == actor && x.JobId != active?.Id
                     && x.Start < end && x.End > s.RuleClock)
                 || WorldActivityProjection.CurrentWork(s).Any(x => x.ActorId == actor && x.Id != active?.Id)

@@ -25,8 +25,12 @@ namespace Decennium.Foundation.Laboratory
                 ?ExpeditionResultDetailAvailabilityV1.Withheld:ExpeditionResultDetailAvailabilityV1.Available;
             if(attempt.NativeResult?.Outcome==Outcome.Rejected) {
                 var origin=attempt.NativeResult.FailureConstraint;
-                if(origin!=null&&OperatorConstraintDisclosureV1(origin)&&AssessmentDiagnosticBindingsV1.TryGet(origin,out var code))
-                    diagnostic=new ExpeditionDiagnosticV1(code,PublicAssessmentStageV1(attempt.NativeResult.FailureStage),ExpeditionFactAvailabilityV1.Immediate);
+                if(origin!=null&&AssessmentDiagnosticBindingsV1.TryGet(origin,out var code))
+                    diagnostic=OperatorConstraintDisclosureV1(origin)
+                        ?new ExpeditionDiagnosticV1(code,PublicAssessmentStageV1(attempt.NativeResult.FailureStage),ExpeditionFactAvailabilityV1.Immediate)
+                        :new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.RequestUnavailable,null);
+                else if(ProtectedOperatorConstraintV1(attempt.Command,origin))
+                    diagnostic=new ExpeditionDiagnosticV1(ExpeditionConstraintCodeV1.RequestUnavailable,null);
                 else {
                     // Missing exact resolver-origin capture remains an explicit coverage
                     // defect. Never reconstruct it from the token or a second assessment.

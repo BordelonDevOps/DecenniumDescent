@@ -423,7 +423,7 @@ namespace Decennium.Foundation.Laboratory
                 ||resource.Amount>new RuleQuantity(10)||c.Inventory.Amount!=resource.Amount
                 ||s.Work.AvailableAmount(c.Target)!=resource.Amount)
                 return new NativeCommandConstraintV1("HarvestTreatmentRequiresWholeAvailableLotUnderTenPounds", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 394);
-            RuleTime finish=s.RuleClock.AddSeconds(HarvestPreservationTreatmentValidation.WorkSeconds);
+            RuleTime finish=GuardArithmeticV1("HarvestTreatmentConstraint.endpoint",()=>s.RuleClock.AddSeconds(HarvestPreservationTreatmentValidation.WorkSeconds));
             if(!HarvestPreservationRules.TryProjectAt(s,c.Target,finish,out var atFinish)
                 ||atFinish.State==HarvestPreservationState.Spoiled)
                 return new NativeCommandConstraintV1("HarvestTreatmentCannotFinishBeforeSpoilage", "engine/com.decennium.foundation/Laboratory/Model/SharedHarvestPreservationTreatment.cs", 398);

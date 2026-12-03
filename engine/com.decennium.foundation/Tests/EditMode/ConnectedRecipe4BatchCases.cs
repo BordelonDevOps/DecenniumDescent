@@ -130,7 +130,7 @@ namespace Decennium.Foundation.Tests
                 FormulaDenial(sim, host, BatchCommand(sim, CommandKind.StartManufacturing, x: 1), "ConnectedRecipe4RequestNotSelected");
                 FormulaDenial(sim, host, BatchCommand(sim, CommandKind.StartManufacturing, y: 3), "ConnectedRecipe4RequestNotSelected");
                 var withoutStock = new Authority("TEST_ONLY.batch-no-inventory", new[] { BatchWorker }, true, true);
-                FormulaDenial(sim, withoutStock, BatchCommand(sim, CommandKind.StartManufacturing), "InventoryNotAuthorized");
+                FormulaDenial(sim, withoutStock, BatchCommand(sim, CommandKind.StartManufacturing), "InventoryNotAuthorized", corePreflightOriginLine: 1449);
                 var manipulate = new Command("recipe4.apparatus.open", BatchWorker, before.Revision,
                     CommandKind.OpenPortableContainer, before.ConnectedBatch.ApparatusId);
                 FormulaDenial(sim, host, manipulate, "ConnectedRecipe4ApparatusIsFixed");

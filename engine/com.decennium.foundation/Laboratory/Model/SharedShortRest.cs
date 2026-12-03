@@ -73,7 +73,7 @@ namespace Decennium.Foundation.Laboratory
         {
             // Same lazy arithmetic as ShortRestRecord.DueAt inside the native overlap predicate.
             return state.Work.WorkerIntervals.Any(x => x.WorkerId == actor
-                && x.Start < startedAt.AddSeconds(ShortRestBerth.DurationSeconds) && x.End > startedAt)
+                && x.Start < GuardArithmeticV1("ShortRestWindow.endpoint",()=>startedAt.AddSeconds(ShortRestBerth.DurationSeconds)) && x.End > startedAt)
                 ? new NativeCommandConstraintV1("ShortRestActorOccupied", "engine/com.decennium.foundation/Laboratory/Model/SharedShortRest.cs", 69) : null;
         }
 

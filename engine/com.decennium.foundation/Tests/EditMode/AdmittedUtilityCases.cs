@@ -40,6 +40,40 @@ namespace Decennium.Foundation.Tests
                     var actual=sim.Execute(authority,command);
                     Require(actual.Outcome==Outcome.Rejected&&actual.Code==code&&before.SequenceEqual(Bytes(sim)),
                         "Source/profile denial changed state or differed from native execution.");
+                    if(code=="OrdinarySpellcastingUnsupported"||code=="ClericEarnedAdvancementUnavailable"
+                        ||code=="EarnedSpellAcquisitionRequiresAdvancementTransaction") {
+                        var publicRead=session.AssessCommandV1(ExpeditionSeat.Player,command,state.Revision);
+                        Require(publicRead.Disposition==ExpeditionAssessmentDispositionV1.Unavailable
+                            &&publicRead.Diagnostic?.Code==ExpeditionConstraintCodeV1.OperationNotSelected
+                            &&publicRead.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility
+                            &&publicRead.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.ObservedCurrent
+                            &&publicRead.InitialEligibility==false&&publicRead.CommitFeasibility==null
+                            &&publicRead.KnownFacts.All(x=>x.Availability!=ExpeditionFactAvailabilityV1.ProjectionUnavailable),
+                            "Selected repertoire denial lost its exact public profile diagnostic.");
+                        var submitted=session.SubmitCommandV1(ExpeditionSeat.Player,command);
+                        Require(submitted.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&submitted.CoreExecutionReached
+                            &&submitted.Legacy.Response==ExpeditionResponse.Unavailable&&submitted.MatchingReceiptRevision==null
+                            &&submitted.DetailAvailability==ExpeditionResultDetailAvailabilityV1.Available
+                            &&submitted.Diagnostic?.Code==ExpeditionConstraintCodeV1.OperationNotSelected
+                            &&submitted.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility
+                            &&submitted.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.Immediate
+                            &&before.SequenceEqual(Bytes(sim)),"Selected repertoire actual rejection lost diagnostics or changed state.");
+                        var explanation=session.ExplainResultV1(ExpeditionSeat.Player,command,state.Revision);
+                        Require(explanation.Disposition==ExpeditionResultExplanationDispositionV1.NotRetained
+                            &&explanation.MatchingReceiptRevision==null&&before.SequenceEqual(Bytes(sim)),
+                            "Denied acquisition/casting fabricated a receipt.");
+                        // Detached disclosure controls: no new host grant or gameplay witness.
+                        var mapper=typeof(ConnectedExpeditionSession).GetMethod("TryProjectMagicCatalogConstraintV1",
+                            System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+                        foreach(var observation in new Authority[]{null,new Authority("TEST_ONLY.host",new[]{ConnectedExpeditionSession.Hero})}) {
+                            object[] args={state,observation,command,read.Constraint,default(ExpeditionConstraintCodeV1)};
+                            Require((bool)mapper.Invoke(null,args)&&(ExpeditionConstraintCodeV1)args[4]==ExpeditionConstraintCodeV1.RequestUnavailable,
+                                "Profile diagnostic bypassed independently owned repertoire permission.");
+                        }
+                        var unrelated=new Command("int05.profile.wrong-kind",command.Actor,state.Revision,CommandKind.EndRegularTurn,command.Target);
+                        object[] wrong={state,CastingAuthority(),unrelated,read.Constraint,default(ExpeditionConstraintCodeV1)};
+                        Require(!(bool)mapper.Invoke(null,wrong),"Exact repertoire origin was mapped for an unrelated operation.");
+                    }
                     facts.Add(new {state.WireSchemaVersion,kind=command.Kind.ToString(),code,
                         read.Constraint.SourcePath,read.Constraint.SourceLine});
                 }
@@ -54,7 +88,7 @@ namespace Decennium.Foundation.Tests
                     intimidatingPresence:new IntimidatingPresenceRequest(new[]{ConnectedExpeditionSession.Hero})),
                     "IntimidatingPresenceUnavailable",LaterDefenderController.DefenderAuthority());
                 File.WriteAllText(Path.Combine(directory,"int05-fear-repertoire-denials.json"),
-                    System.Text.Json.JsonSerializer.Serialize(new {scope="Seven authentic factory native denials; no public V1 or acquired entitlement claim",facts}));
+                    System.Text.Json.JsonSerializer.Serialize(new {scope="Seven authentic factory native denials; three exact public V1 repertoire denials plus detached disclosure controls; no acquired entitlement",facts}));
             });
 
             cases.Add("int05_genuine_grounding_assessment_pays_action_once",()=> {

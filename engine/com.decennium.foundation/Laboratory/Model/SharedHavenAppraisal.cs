@@ -212,7 +212,8 @@ namespace Decennium.Foundation.Laboratory
                     ||activity.Action==WorldActionCommitment.ActiveLabor&&!CanContinueActivityLabor(s,c.Actor))
                     return new NativeCommandConstraintV1("OffCalendarActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs", 186);
             }
-            RuleTime remaining=current?.Work.Remaining??new RuleTime(HavenAppraisalRecord.RequiredSeconds);
+            var selectedCurrent=current;
+            RuleTime remaining=GuardArithmeticV1("AppraisalConstraint.remaining",()=>selectedCurrent?.Work.Remaining??new RuleTime(HavenAppraisalRecord.RequiredSeconds));
             RuleTime end=AppraisalBookingEnd(s,remaining);
             if(s.ExpeditionAssignments.Any(x=>x.WorkerId==c.Actor&&x.Open)||OrdinaryInventory.Busy(s,c.Actor)
                 ||end>s.RuleClock&&WorldActivityValidation.HasActiveLabor(s,c.Actor,s.RuleClock,end))return new NativeCommandConstraintV1("AppraisalWorkerBusy", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenAppraisal.cs", 191);
@@ -221,7 +222,7 @@ namespace Decennium.Foundation.Laboratory
 
         private RuleTime AppraisalBookingEnd(Snapshot s,RuleTime remaining)
         {
-            var full=CampGreens.Add(s.RuleClock,remaining);
+            var full=GuardArithmeticV1("AppraisalBookingEnd.endpoint",()=>CampGreens.Add(s.RuleClock,remaining));
             return full<havenAppraisalProfile.AvailableUntil?full:havenAppraisalProfile.AvailableUntil;
         }
 

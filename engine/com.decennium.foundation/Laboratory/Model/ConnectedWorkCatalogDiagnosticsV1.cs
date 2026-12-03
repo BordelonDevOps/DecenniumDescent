@@ -47,6 +47,23 @@ namespace Decennium.Foundation.Laboratory
                 if(own&&c.Actor==Hero)code=ExpeditionConstraintCodeV1.OperationNotSelected;
                 return true;
             }
+            // Accepted PROFILE mapping /nativeMappings/51. The selected connected
+            // profile exposes an empty assistant domain; no assistant state is read.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs"
+                &&c.Kind==CommandKind.StartMining&&Bound(1130,"MiningAssistantRequiresSchema77")) {
+                if(own&&WorkControlSelected(s))code=ExpeditionConstraintCodeV1.OperationNotSelected;
+                return true;
+            }
+            // Accepted OWN_PENDING mapping /nativeMappings/131. Disclose only the
+            // caller's invalid election for the independently visible current token.
+            if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedManufacturing.cs"
+                &&c.Kind==CommandKind.ResolveManufacturingQuality&&Bound(180,"NoManufacturingQualityChoice")) {
+                string acting=ActingActor(s,out var decision,out var id);
+                if(own&&WorkControlSelected(s)&&observation.Controls(acting)&&acting==c.Actor
+                    &&decision==ExpeditionDecisionKind.ManufacturingQuality&&id==c.Target&&(c.X<1||c.X>2))
+                    code=ExpeditionConstraintCodeV1.ChoiceUnavailable;
+                return true;
+            }
             if(origin.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/SharedMining.cs"
                 &&(c.Kind==CommandKind.StartMining||c.Kind==CommandKind.ResumeMining)&&Bound(625,"WorkerBusy")) {
                 if(PublicBooking())code=ExpeditionConstraintCodeV1.ActorBusy;
@@ -64,7 +81,7 @@ namespace Decennium.Foundation.Laboratory
                     if(own&&s.WorldTraversals.Any(t=>t.ActorId==c.Actor))code=ExpeditionConstraintCodeV1.ContextRequired;
                     return true;
                 }
-                if(Bound(1003,"ManufacturingChoicePending")&&(fill||research||manufacture)) {
+                if(Bound(1003,"ManufacturingChoicePending")&&(fill||research||manufacture||c.Kind==CommandKind.CancelManufacturing)) {
                     var actor=ActingActor(s,out var decision,out var id);
                     if(own&&observation.Controls(actor)&&decision==ExpeditionDecisionKind.ManufacturingQuality)code=ExpeditionConstraintCodeV1.ChoicePending;
                     return true;

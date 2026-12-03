@@ -356,8 +356,9 @@ namespace Decennium.Foundation.Laboratory
             }
             if (!SaleTermsValidAt(s.RuleClock)) return new NativeCommandConstraintV1("HavenSaleOfferNotCurrent", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 320);
             bool finalizing = command.Kind == CommandKind.FinalizeHavenSale;
-            var remaining = sale?.Work.Remaining ?? new RuleTime(HavenSaleRecord.RequiredSeconds);
-            var end = CampGreens.Add(s.RuleClock, remaining);
+            var selectedSale=sale;
+            var remaining = GuardArithmeticV1("HavenSaleConstraint.remaining",()=>selectedSale?.Work.Remaining ?? new RuleTime(HavenSaleRecord.RequiredSeconds));
+            var end = GuardArithmeticV1("HavenSaleConstraint.endpoint",()=>CampGreens.Add(s.RuleClock, remaining));
             if (!finalizing && end >= havenSaleProfile.ExpiresAt) return new NativeCommandConstraintV1("HavenSaleCannotFinishBeforeExpiry", "engine/com.decennium.foundation/Laboratory/Model/SharedHavenSale.cs", 324);
             var failure = SaleTermsFailureConstraintV1() ?? SaleAssetsConstraintV1(s);
             if (failure != null) return failure;

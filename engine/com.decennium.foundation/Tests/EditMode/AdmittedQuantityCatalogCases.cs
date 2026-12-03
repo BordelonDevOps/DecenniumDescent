@@ -19,6 +19,78 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddAdmittedQuantityCatalogCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("int05_schedule_arithmetic_native_stages_genuine_restore_and_rollback",()=>{
+                var auditType=typeof(NativeReadInspectionV1).Assembly.GetType("Decennium.Foundation.NativeReadAuditV1",true);
+                var flags=System.Reflection.BindingFlags.NonPublic;
+                for(int scenario=0;scenario<4;scenario++) {
+                    var session=NewWorkControlExpedition();
+                    Snapshot State()=>CastingSimulation(session).Capture();
+                    const string hero=ConnectedExpeditionSession.Hero,companion=ConnectedExpeditionSession.Companion;
+                    void Commit(Command c)=>CommitVialRoute(session,c);
+                    void Clock(int n,int d)=>Commit(new Command("schedule.clock."+scenario+"."+State().Revision,hero,State().Revision,CommandKind.AdvanceClock,x:n,y:d));
+                    Command request;
+                    if(scenario<=1) {
+                        request=new Command("schedule.fill",companion,State().Revision,CommandKind.StartWaterFill,TestOnlyFillingPolicy.SupplyId,
+                            inventory:new InventoryRequest(new RuleQuantity(1,2),TestOnlyFillingPolicy.CompanionSkinId));
+                        if(scenario==1) {
+                            Commit(request);string job=State().WaterFills.Single().Id;
+                            Commit(new Command("schedule.pause",companion,State().Revision,CommandKind.PauseWaterFill,job));
+                            request=new Command("schedule.resume",companion,State().Revision,CommandKind.ResumeWaterFill,job);
+                        }
+                    } else if(scenario==2) {
+                        Commit(new Command("schedule.portion",hero,State().Revision,CommandKind.PortionInventory,PortableKitFixture.Rations,
+                            inventory:new InventoryRequest(new RuleQuantity(1,3))));
+                        string child=State().InventoryLots.Single(x=>x.ParentId==PortableKitFixture.Rations).LotId;
+                        Clock(2,1);
+                        request=new Command("schedule.retrieve",hero,State().Revision,CommandKind.HandlePortableEquipment,child,
+                            inventory:new InventoryRequest(new RuleQuantity(1),handling:HandlingKind.Retrieve));
+                    } else {
+                        request=null;
+                        foreach(var c in QualityWalkthrough()) {
+                            if(c.Kind==CommandKind.StartHavenAppraisal) {request=c;break;}
+                            Commit(c);
+                        }
+                        Require(request!=null,"Existing genuine route lacks appraisal.");
+                    }
+                    var initial=CastingSimulation(session).AssessCommandFactsV1(HavenSaleHost(),request,State().Revision);
+                    Require(initial.Admissible&&initial.CommitFeasibility==null,"Representable schedule was denied or certified: "+scenario+"/"+initial.Constraint?.NativeCode);
+                    long seconds=scenario==2?1:scenario==3?HavenAppraisalRecord.RequiredSeconds:60;
+                    var clock=State().RuleClock;Require(clock.Denominator==1,"Boundary setup requires an actual whole-second route checkpoint.");
+                    int first=(int)Math.Min(int.MaxValue,Math.Floor(Math.Sqrt((double)long.MaxValue/(clock.Numerator+seconds/2.0))));
+                    int second=first-1;
+                    var den=(System.Numerics.BigInteger)first*second;
+                    var num=(System.Numerics.BigInteger)clock.Numerator*den+first+second;
+                    var gcd=System.Numerics.BigInteger.GreatestCommonDivisor(num,den);
+                    var end=num+seconds*den;var endGcd=System.Numerics.BigInteger.GreatestCommonDivisor(end,den);
+                    Require(num/gcd<=long.MaxValue&&den/gcd<=long.MaxValue&&end/endGcd>long.MaxValue,
+                        "Independent normalized integer calculation does not prove the selected boundary.");
+                    Clock(1,first);Clock(1,second);
+                    request=new Command(request.Id+".boundary",request.Actor,State().Revision,request.Kind,request.Target,request.X,request.Y,inventory:request.Inventory);
+                    string path=Path.Combine(directory,"schedule-arithmetic-"+scenario+".ddsave");session.Save(path);
+                    for(int restored=0;restored<2;restored++) {
+                        if(restored!=0) {session=NewWorkControlExpedition();session.Restore(path);}
+                        var sim=CastingSimulation(session);var bytes=Bytes(sim);
+                        NativeCommandAssessmentV1 native;ExpeditionAssessmentV1 read;
+                        using(var audit=(IDisposable)auditType.GetMethod("Begin",flags|System.Reflection.BindingFlags.Static).Invoke(null,null)) {
+                            native=sim.AssessCommandFactsV1(HavenSaleHost(),request,State().Revision);
+                            read=session.AssessCommandV1(ExpeditionSeat.Player,request,State().Revision);
+                            long entries=(long)auditType.GetProperty("ScopeEntries",flags|System.Reflection.BindingFlags.Instance).GetValue(audit);
+                            var attempts=(long[])auditType.GetMethod("Attempts",flags|System.Reflection.BindingFlags.Instance).Invoke(audit,null);
+                            Require(entries>=2&&attempts.All(x=>x==0),"Arithmetic inspection executed prohibited work.");
+                        }
+                        Require(native.Status==NativeAssessmentStatusV1.Unavailable&&native.Constraint==null
+                            &&native.InitialEligibility==(scenario!=3)&&native.CommitFeasibility==(scenario==3?(bool?)null:false)
+                            &&native.NativeEnforcementStage==(scenario==0?NativeAssessmentEnforcementStageV1.NativeContinuation:NativeAssessmentEnforcementStageV1.NativeEligibility),
+                            "Arithmetic failed at the wrong native stage: "+scenario+"/"+native.Status+"/"+native.Constraint?.NativeCode+"/"+native.InitialEligibility+"/"+native.NativeEnforcementStage);
+                        Require(!read.Admissible&&read.Diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable
+                            &&read.Diagnostic.Stage==null&&read.InitialEligibility==null&&read.CommitFeasibility==null&&bytes.SequenceEqual(Bytes(sim)),
+                            "New arithmetic proof leaked a protected origin or changed state.");
+                        var actual=sim.Execute(HavenSaleHost(),request);
+                        Require(actual.Outcome==Outcome.Rejected&&actual.Code=="PolicyFailure"&&bytes.SequenceEqual(Bytes(sim)),
+                            "Independent native execution did not reject atomically: "+scenario+"/"+actual.Code);
+                    }
+                }
+            });
             cases.Add("int05_immediate_arithmetic_feasibility_genuine_restore_and_priority",()=>{
                 const string actor=ConnectedExpeditionSession.Hero;
                 var session=NewWorkControlExpedition();

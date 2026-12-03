@@ -43,6 +43,88 @@ namespace Decennium.Foundation.Tests
                 &&before.SequenceEqual(Bytes(sim)),"Defender read mutated state, was nondeterministic or widened disclosure with the supplied grant.");
             return catalog;
         }
+        private static string AssertZeroLifeDefenderDescriptionsV1(ConnectedExpeditionSession session)
+        {
+            var sim=CastingSimulation(session);var state=sim.Capture();var before=Bytes(sim);
+            const string actor=TestOnlySharedWorldPolicy.LaterDefenderId;
+            var life=state.Lives.Single(x=>x.ActorId==actor);
+            Require(state.Revision==182&&life.Hp==0&&!life.Dead&&!life.Stable&&state.Encounter.CurrentActor==actor,
+                "Genuine defender midpoint lost its zero-life current-turn premise.");
+            var grant=LaterDefenderController.DefenderAuthority();
+            var wide=new Authority(grant.Principal,new[]{actor,ConnectedExpeditionSession.Hero,ConnectedExpeditionSession.Companion},
+                canAdvanceClock:true,canModifyWorld:true,inventoryOwners:new[]{actor,ConnectedExpeditionSession.Hero,ConnectedExpeditionSession.Companion});
+            ExpeditionCommandCatalogV1 catalog;ExpeditionChoiceCatalogV1 choices;Command[] denied;
+            void Protected(ExpeditionAssessmentV1 value)
+            {
+                Require(value.Disposition==ExpeditionAssessmentDispositionV1.Unavailable&&!value.Admissible
+                    &&value.Diagnostic?.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&value.Diagnostic.Stage==null
+                    &&value.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.Withheld
+                    &&value.InitialEligibility==null&&value.CommitFeasibility==null&&value.MatchingReceiptRevision==null,
+                    "Trusted zero-life denial disclosed its private reason/progress or became a projection failure.");
+            }
+#if HEADLESS_TESTS
+            var auditType=typeof(NativeReadInspectionV1).Assembly.GetType("Decennium.Foundation.NativeReadAuditV1",true);
+            var statics=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static;
+            using(var audit=(IDisposable)auditType.GetMethod("Begin",statics).Invoke(null,null))
+#endif
+            {
+                catalog=session.DescribeDefenderCommandsV1(grant,state.Revision);
+                choices=session.DescribeDefenderChoicesV1(grant,state.Revision);
+                Require(catalog.Disposition==ExpeditionCatalogDispositionV1.Available&&choices.Disposition==ExpeditionCatalogDispositionV1.Available,
+                    "Zero-life trusted descriptions or choices lost their available envelope.");
+                // Current-turn recipes retain all eight destinations and all five stances.
+                // Mobile reaches its earlier shared-calendar guard; the other four reach body184.
+                Require(catalog.Operations.Where(d=>d.Kind==CommandKind.SelectCombatStance).Count()==5
+                    &&catalog.Operations.Where(d=>d.Kind==CommandKind.SelectCombatStance).All(d=>d.Examples.Count==1)
+                    &&catalog.Operations.Single(d=>d.Kind==CommandKind.TacticalStep).Examples.Count==8,
+                    "Zero-life eligibility filtered the existing stance or movement candidate domain.");
+                denied=catalog.Operations.Where(d=>d.Kind==CommandKind.TacticalStep
+                    ||d.Kind==CommandKind.SelectCombatStance&&d.VariantKey!="stance.mobile").SelectMany(d=>d.Examples).Select(e=>e.Command).ToArray();
+                Require(denied.Length==12,"Genuine zero-life denial coverage changed.");
+                foreach(var c in denied) {
+                    var native=sim.AssessCommandFactsV1(grant,c,state.Revision);
+                    Require(native.Status==NativeAssessmentStatusV1.Unavailable&&native.InitialEligibility==false&&native.CommitFeasibility==null
+                        &&native.Constraint?.SourcePath=="engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs"
+                        &&native.Constraint.SourceLine==184&&native.Constraint.NativeCode=="ActorCannotAct"
+                        &&native.NativeEnforcementStage==NativeAssessmentEnforcementStageV1.NativeEligibility
+                        &&native.ProhibitedCallAttempts.Count==9&&native.ProhibitedCallAttempts.All(x=>x==0),
+                        "Zero-life assessment lost the original native guard or attempted prohibited work.");
+                    var direct=session.AssessDefenderCommandV1(grant,c,state.Revision);Protected(direct);
+                    var wideDirect=session.AssessDefenderCommandV1(wide,c,state.Revision);Protected(wideDirect);
+                    Require(DiscoverySignature(direct)==DiscoverySignature(wideDirect),"A wider trusted grant acquired own-seat disclosure.");
+                    foreach(var operations in new[]{catalog.Operations,choices.Operations,choices.EmbeddedElections}) {
+                        var example=operations.SelectMany(d=>d.Examples).Single(e=>e.Command.Id==c.Id);Protected(example.Assessment);
+                        Require(DiscoverySignature(example.Assessment)==DiscoverySignature(direct),"Trusted direct and catalog denials disagree.");
+                    }
+                }
+                Require(OperatorCatalogSignature(catalog)==OperatorCatalogSignature(session.DescribeDefenderCommandsV1(wide,state.Revision))
+                    &&DiscoverySignature(choices)==DiscoverySignature(session.DescribeDefenderChoicesV1(wide,state.Revision)),
+                    "Wider supplied grants changed trusted descriptions or choices.");
+                Require(session.AssessDefenderCommandV1(null,denied[0],state.Revision).Disposition==ExpeditionAssessmentDispositionV1.NotAuthorized
+                    &&session.DescribeDefenderCommandsV1(null,state.Revision).Disposition==ExpeditionCatalogDispositionV1.NotAuthorized
+                    &&session.DescribeDefenderChoicesV1(null,state.Revision).Disposition==ExpeditionCatalogDispositionV1.NotAuthorized,
+                    "Trusted zero-life descriptions survived revoked authority.");
+#if HEADLESS_TESTS
+                var instances=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+                var counts=(long[])auditType.GetMethod("Attempts",instances).Invoke(audit,null);
+                Require((long)auditType.GetProperty("ScopeEntries",instances).GetValue(audit)>0&&counts.Length==9&&counts.All(x=>x==0),
+                    "Trusted zero-life public reads attempted prohibited work.");
+#endif
+            }
+            // Canonical encoding and actual rejection are outside the public-read audit.
+            Require(before.SequenceEqual(Bytes(sim)),"Trusted zero-life reads changed canonical state.");
+            foreach(var c in denied) {
+                Require(session.Submit(ExpeditionSeat.Player,c).Response==ExpeditionResponse.NotAuthorized,
+                    "Trusted description added a player dispatch route.");
+                var rejected=sim.Execute(grant,c);
+                Require(rejected.Outcome==Outcome.Rejected&&rejected.Code=="ActorCannotAct"
+                    &&before.SequenceEqual(Bytes(sim))&&sim.Capture().RandomState==state.RandomState
+                    &&sim.Capture().RuleClock==state.RuleClock&&sim.Capture().Receipts.Length==state.Receipts.Length,
+                    "Zero-life native rejection consumed state, time, RNG or a receipt.");
+            }
+            return OperatorCatalogSignature(catalog)+"\n"+DiscoverySignature(choices);
+        }
+
         private static void AddAdmittedDefenderCatalogCases(Dictionary<string,Action> cases,string directory)
         {
             cases.Add("int05_defender_catalog_generated_sanctuary_choices",()=> {
@@ -121,6 +203,19 @@ namespace Decennium.Foundation.Tests
                     delivered++;
                 }
                 Require(delivered>=2,"No complete genuine automatic turn was exercised.");
+                // Exact genuine midpoint of the retained TAC-10 seal route, reproduced by
+                // final08 TypedUninterrupted. This is not a detached zero-life arrangement.
+                string zeroInput=CatalogInput(directory,
+                    "2026-11-23-int05-admitted-command-surface/final-read-corrections/defender-r182.ddsave",
+                    "723bc54e2ab13f2efac3a4b958f937342b0f7d9bdf06e3627e27c260f72404b4","defender-zero-life-input");
+                var zero=NewFerryExpedition();zero.Restore(zeroInput);
+                string zeroSignature=AssertZeroLifeDefenderDescriptionsV1(zero);
+                string zeroSaved=Path.Combine(directory,"defender-zero-life-roundtrip.ddsave");zero.Save(zeroSaved);
+                var zeroRestored=NewFerryExpedition();zeroRestored.Restore(zeroSaved);
+                Require(zeroSignature==AssertZeroLifeDefenderDescriptionsV1(zeroRestored)
+                    &&File.ReadAllBytes(zeroInput).SequenceEqual(File.ReadAllBytes(zeroSaved))
+                    &&Bytes(CastingSimulation(zero)).SequenceEqual(Bytes(CastingSimulation(zeroRestored))),
+                    "Trusted zero-life descriptions changed across genuine strict save/restore.");
             });
             cases.Add("int05_defender_catalog_presence_recharge_generated_restore",()=> {
                 var live=FrightenedArrival();var grant=LaterDefenderController.DefenderAuthority();

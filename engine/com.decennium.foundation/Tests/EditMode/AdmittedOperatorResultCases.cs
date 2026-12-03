@@ -125,12 +125,17 @@ namespace Decennium.Foundation.Tests
                     &&coreDenied.MatchingReceiptRevision==null&&coreDenied.Facts.Count==0,
                     "Actual Core rejection lost its originating check or was re-assessed.");
                 var nativeBad=new Command("operator.native-denied",ConnectedExpeditionSession.Hero,revision,CommandKind.AdvanceClock,x:1,y:0);
-                var unbound=live.SubmitSessionCommandV1(nativeBad);
-                Require(unbound.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&unbound.CoreExecutionReached
-                    &&unbound.DetailAvailability==ExpeditionResultDetailAvailabilityV1.ProjectionUnavailable
-                    &&unbound.Diagnostic.Code==ExpeditionConstraintCodeV1.RequestUnavailable&&unbound.Diagnostic.Stage==null
+                var nativeDenied=live.SubmitSessionCommandV1(nativeBad);
+                // SharedLaterEncounter original62 is the approved public request
+                // shape origin. Actual dispatch now retains that exact constraint.
+                Require(nativeDenied.Disposition==ExpeditionSubmissionDispositionV1.Rejected&&nativeDenied.CoreExecutionReached
+                    &&nativeDenied.DetailAvailability==ExpeditionResultDetailAvailabilityV1.Available
+                    &&nativeDenied.Diagnostic.Code==ExpeditionConstraintCodeV1.InvalidRequest
+                    &&nativeDenied.Diagnostic.Stage==ExpeditionDiagnosticStageV1.NativeEligibility
+                    &&nativeDenied.Diagnostic.StageAvailability==ExpeditionFactAvailabilityV1.Immediate
+                    &&nativeDenied.MatchingReceiptRevision==null&&nativeDenied.Facts.Count==0
                     &&live.ExplainSessionResultV1(nativeBad,revision).Disposition==ExpeditionResultExplanationDispositionV1.NotRetained,
-                    "Uncaptured resolver origin was guessed, hidden as completed coverage, or backfilled later.");
+                    "Actual native payload rejection lost its source-bound diagnostic or fabricated receipt history.");
                 Require(before.SequenceEqual(Bytes(sim)),"Read/retry/denial probes changed authoritative state.");
                 live.Save(Path.Combine(directory,"operator-results-receipt-controls.ddsave"));
             });

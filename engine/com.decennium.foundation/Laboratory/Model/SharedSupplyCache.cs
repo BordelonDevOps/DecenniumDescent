@@ -151,7 +151,7 @@ namespace Decennium.Foundation.Laboratory
                     if(interval.Interactions==1&&!Permissions(s,c.Actor).Action)return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 143);
                     return null;
                 }
-                RuleTime end=s.RuleClock.AddSeconds(1);
+                RuleTime end=GuardArithmeticV1("SupplyCacheOpenConstraint.endpoint",()=>s.RuleClock.AddSeconds(1));
                 var condition=NextConditionDeadline(s);if(condition.HasValue&&condition.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 147);
                 var formula=NextFormulaBoundary(s);if(formula.HasValue&&formula.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 148);
                 var dying=NextDyingMarker(s);if(dying.HasValue&&dying.Value<=end)return new NativeCommandConstraintV1("TimedHandlingBoundaryUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedSupplyCache.cs", 149);

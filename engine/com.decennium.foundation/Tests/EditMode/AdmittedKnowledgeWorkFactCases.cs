@@ -147,6 +147,7 @@ namespace Decennium.Foundation.Tests
                         &&OperatorFact(read,"manufacture.settlement.xp_awarded").Availability==ExpeditionFactAvailabilityV1.NotApplicable
                         &&OperatorFact(read,"manufacture.output.ids").Values.Count==0
                         &&OperatorFact(read,"manufacture.specimen.disposition").Value.Code=="Consumed","Cancelled batch fabricated Complete outcomes.");
+                    session.Save(Path.Combine(directory,research?"knowledge-facts-research-cancelled.ddsave":"knowledge-facts-manufacturing-cancelled.ddsave"));
                 }
             });
 

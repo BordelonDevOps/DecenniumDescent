@@ -123,6 +123,7 @@ namespace Decennium.Foundation.Tests
                     Require(Bytes(CastingSimulation(session)).SequenceEqual(Bytes(CastingSimulation(restored)))
                         &&OperatorFactSignature(ReadObservationFacts(session,search))==OperatorFactSignature(ReadObservationFacts(restored,search)),
                         "Ordinary observation restore diverged.");
+                    session.Save(Path.Combine(directory,"observation-facts-after-"+cancel+".ddsave"));
                 }
             });
             cases.Add("int05_observation_facts_tactical_hide_guided_search_restore",()=> {

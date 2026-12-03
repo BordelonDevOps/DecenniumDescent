@@ -581,11 +581,11 @@ namespace Decennium.Foundation.Laboratory
                     targets=new ReadOnlyDictionary<CommandKind,string>(physical);
                 }
                 IEnumerable<ExpeditionWorkStatus> work=player?ProjectWork(state,grant):Array.Empty<ExpeditionWorkStatus>();
-                if(state.ConnectedClericCasting)work=work.OrderBy(x=>x.Kind,StringComparer.Ordinal).ThenBy(x=>x.Id,StringComparer.Ordinal);
+                work=work.OrderBy(x=>x.Kind,StringComparer.Ordinal).ThenBy(x=>x.Id,StringComparer.Ordinal);
                 return new ExpeditionSeatView(position, true, discloseTacticalSlot && state.InventoryCombat,
                     ownedActing, turn, ownedDecision,
                     state.Actors.Where(x => grant.Controls(x.Id)).Select(x => new ExpeditionOwnActor(state, x, grant)),
-                    state.ConnectedClericCasting?ProjectItems(state,grant).OrderBy(x=>x.Id,StringComparer.Ordinal):ProjectItems(state, grant),
+                    ProjectItems(state,grant).OrderBy(x=>x.Id,StringComparer.Ordinal),
                     work,
                     commands, targets,
                     player ? state.HavenSales.Where(x => grant.Controls(x.Basis.SellerId)).Sum(x => x.PaymentCopper ?? 0) : 0,
@@ -624,7 +624,7 @@ namespace Decennium.Foundation.Laboratory
             var categories = state.MiningCategories.Where(x => x.DepositId == deposit.Id && x.Accessible);
             var units = observed ? state.MiningUnits.Where(x => x.DepositId == deposit.Id && categories.Any(c => c.Id == x.CategoryId))
                 .Select(x => new ExpeditionMiningUnitView(x)) : Enumerable.Empty<ExpeditionMiningUnitView>();
-            if(state.ConnectedClericCasting)units=units.OrderBy(x=>x.Id,StringComparer.Ordinal);
+            units=units.OrderBy(x=>x.Id,StringComparer.Ordinal);
             bool? claimClosed = observed ? state.MiningAttempts.Any(x => x.DepositId == deposit.Id) : (bool?)null;
             return new ExpeditionMiningSiteView(deposit, observed, claimClosed, units);
         }
