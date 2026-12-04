@@ -129,7 +129,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ProcessPeriodicRiderMarker(Snapshot s,long previousSlot,Command cause=null)
         {
-            if((periodicRider==null&&!ammunitionBleedEnabled)||s.WorldSchedule.ProcessedSlot==previousSlot||s.WorldSchedule.Start(s.WorldSchedule.ProcessedSlot)!=s.RuleClock)return;
+            if((periodicRider==null&&!ammunitionBleedEnabled&&!CampfirePoisonProfile.IsSelected(s))||s.WorldSchedule.ProcessedSlot==previousSlot||s.WorldSchedule.Start(s.WorldSchedule.ProcessedSlot)!=s.RuleClock)return;
             long slot=s.WorldSchedule.ProcessedSlot;
             var due=s.PeriodicRiders.Where(x=>x.Present&&x.NextStartSlot==slot).OrderBy(x=>x.TargetId,StringComparer.Ordinal)
                 .ThenBy(x=>x.ApplicationOrder).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
@@ -157,13 +157,14 @@ namespace Decennium.Foundation.Laboratory
                             var draw=DiceStream.Draw(s.RandomState,4);die=draw.Value+1;afterRandom=draw.NextState;words=draw.WordsConsumed;
                             unmitigated=die;
                         }
-                        damage=SharedTypedDamage.Resolve(s,EventIdentity("tick",rider.Id+"|"+slot.ToString(CultureInfo.InvariantCulture)),
-                            rider.TargetId,rider.DamageType,unmitigated).Effective;
+                        string tickId=EventIdentity("tick",rider.Id+"|"+slot.ToString(CultureInfo.InvariantCulture));
+                        var typed=SharedTypedDamage.Resolve(s,tickId,rider.TargetId,rider.DamageType,unmitigated);
+                        damage=typed.Effective;SourcePoisonRules.RecordTick(s,rider,tickId,typed);
                         var character=ActorNumericFacts.ForActor(s,rider.TargetId);
                         int constitutionSave=checked(character.AbilityModifier(CharacterAbility.Constitution)
                             +CharacterAdvancementRules.SaveProficiencyBonus(s,rider.TargetId,"CON")
                             +ExpeditionStrainRules.Current(s,rider.TargetId).SavingThrowModifier);
-                        var result=AuraOfFaithRules.Damage(s,target,cause?.Id??rider.Id,damage,s.RuleClock,afterRandom,
+                        var result=AuraOfFaithRules.Damage(s,target,CampfirePoisonProfile.IsSelected(s)?tickId:cause?.Id??rider.Id,damage,s.RuleClock,afterRandom,
                             constitutionSaveModifier:constitutionSave,melee:false);
                         s.RandomState=result.NextRandomState;afterRandom=s.RandomState;words=checked(words+result.WordsConsumed);
                         TestOnlyClubAttackPolicy.ApplyLife(s,target,result.Outcome.State);
@@ -188,13 +189,15 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 AssessPeriodicMedicineConstraintV1(Snapshot s,Command c,out PeriodicRiderRecord rider,out WorldIntervalRecord interval,out int modifier,out bool disadvantage)
         {
             rider=null;interval=null;modifier=0;disadvantage=false;
-            if((periodicRider==null&&!ammunitionBleedEnabled)||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return new NativeCommandConstraintV1("PeriodicRiderNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 171);
+            if((periodicRider==null&&!ammunitionBleedEnabled&&!CampfirePoisonProfile.IsSelected(s))||s.SchemaVersion<Snapshot.PeriodicRiderSchema)return new NativeCommandConstraintV1("PeriodicRiderNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 171);
             if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidMedicineRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 172);
             if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("MedicineRequiresTacticalAction", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 173);
             if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 174);
             if(c.Actor!=s.Encounter.CurrentActor||c.Target=="")return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 175);
             rider=s.PeriodicRiders.SingleOrDefault(x=>x.Id==c.Target&&x.Present);
             if(rider==null)return new NativeCommandConstraintV1("PeriodicRiderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 177);
+            if(CampfirePoisonProfile.IsSelected(s)&&(!SourcePoisonRules.IsBloodleech(rider)||s.PeriodicRiderEvents.Length>=PeriodicRiderValidation.MaxEvents))
+                return new NativeCommandConstraintV1("PoisonMedicineUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",177);
             if(AmmunitionBleedRules.IsProfile(rider)&&(!ammunitionBleedEnabled||!SoldierSniperContent.IsEnabled(s)
                 ||!AmmunitionBleedRules.IsValidProfile(rider)))
                 return new NativeCommandConstraintV1("PeriodicRiderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/AmmunitionBleedRules.cs", 1);

@@ -1,0 +1,78 @@
+{
+  "schema": "campfire-poison-independent-qualification-addendum-v1",
+  "recorded_utc": "2026-12-04T07:26:40.802322+00:00",
+  "status": "NO_CONFIRMED_BLOCKER_IN_THREE_REVIEWED_CORRECTIONS",
+  "initial_review": {
+    "path": "engine/artifacts/campfire-poison/INDEPENDENT_QUALIFICATION_REVIEW.json",
+    "sha256": "15ee80b8f284c166d3c91ee125ecfaf2aad095b78cb2db2f655ae46779d891a3",
+    "retained_unchanged": true
+  },
+  "scope": "Only the three corrected test changes: exact internal CanSee reflection, initial Mercy beneficiary geometry/order, and detached owning-journal Poisoned immunity grant. No renewed full test-suite/runtime review.",
+  "reviewed_files": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfirePoisonCases.cs",
+      "initial_review_sha256": "36916129186b422301cc5efeefeda7f5cea8f8b65ea221febd7036280b13592b",
+      "final_sha256": "32bfffb1d82d3baa098d2273948291a7f4e96125b1bb7e57c850b824bbe4928d",
+      "bytes": 17732
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfirePoisonRecipeCases.cs",
+      "initial_review_sha256": "f5501c84bf84783e4865b2c6ad83d5835edc9ad7133f3dd450f1b6c2d7cf1f6b",
+      "final_sha256": "0e18f1211fb451f3a07c16ff8d2d73c548f2568fba214765aa62e690cd568570",
+      "bytes": 15353
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfirePoisonMechanicalCases.cs",
+      "initial_review_sha256": "88d3006999dd1232a7ce90097e1ceae151903922b1f5a0426ef4f7779dd86d06",
+      "final_sha256": "b6d0ed322e1c575e426fd044c9f43d935cd62298a8fdfcf269f75ef71bb8e990",
+      "bytes": 9720
+    }
+  ],
+  "corrections": [
+    {
+      "file": "CampfirePoisonCases.cs",
+      "lines": [
+        92,
+        108
+      ],
+      "former_issue": "The test directly called internal CanSee from another assembly.",
+      "final_change": "The test finds the exact nonpublic static CanSee(Snapshot,string,string) overload, verifies bool return type, and invokes it only as an explicitly labeled internal owning-visibility component probe.",
+      "assessment": "The access correction does not widen production visibility or claim a public observation API. Actual pre-entry command denial remains independently checked.",
+      "initial_review_limit": "This file was initially supporting context, not one of the three fully reviewed test files. The static pass did not establish cross-assembly compilation; compilation was the decisive gate."
+    },
+    {
+      "file": "CampfirePoisonRecipeCases.cs",
+      "lines": [
+        15,
+        19,
+        90,
+        95
+      ],
+      "former_issue": "The initial Paladin Start at(0,0) attempted to select the Thief at(3,0), outside10ft, before the subsequent lawful movement.",
+      "final_change": "The initial selection now uses the actual in-range Paladin/Cleric/Soldier set. Actual Paladin movement to(1,1) and Thief movement to(3,1) still occur; the later Paladin Start selects the Thief within10ft before Bloodleech recovery on the next Thief turn.",
+      "assessment": "Selection ordering now matches current event-time geometry and the genuine later Mercy healing checkpoint.",
+      "initial_review_miss": "I checked the intended later positions and recovery route but failed to evaluate the first mandatory selection before movement. My initial no-confirmed-blocker conclusion missed this setup defect. Executing the real command admission rejected it with MercyBeneficiaryUnavailable, exposing the error before effects could run."
+    },
+    {
+      "file": "CampfirePoisonMechanicalCases.cs",
+      "lines": [
+        57,
+        70
+      ],
+      "former_issue": "The detached immunity control changed Creature.ConditionImmunities but did not grant immunity into the already-existing owning condition journal; its intended immunity was therefore not active.",
+      "final_change": "The detached copy restores the target journal, advances its actual condition stamp when needed, appends an explicitly unearned Poisoned immunity grant, replaces only that detached target journal, and asserts the actual ConditionsFor projection is immune before resolving the paid attack.",
+      "assessment": "The control now reaches the owning native condition mechanism and still requires a failed actual poison save, prevention of only the normal Poisoned component, retention of the separate critical rider, and unchanged genuine source state. It remains labeled mechanical-only and is never adopted/restored as campaign history.",
+      "initial_review_miss": "I accepted the clearly labeled statblock mutation as an effective immunity input without tracing its precedence against the owning condition journal. The initial static review missed this test setup defect. Runtime qualification reached the final assertion and the compiled diagnostic showed the expected immunity had never entered the projection; using ConditionOperation.Grant corrected the control."
+    }
+  ],
+  "execution": "No runtime edits, compilation, tests, diagnostics or compatibility execution performed for this addendum.",
+  "parent_reported_qualification": {
+    "source": "Root task message; not independently rerun by this reviewer",
+    "candidate": "candidate05",
+    "direct_mechanical": "PASS1/1",
+    "remaining_focused": "PASS8/8",
+    "older_save_paths": "PASS51"
+  },
+  "authorship_disclosure": "Reviewer authored poison Lab effects and narrow runtime hooks, not these tests. This addendum reviews test corrections only; it is not independent qualification of reviewer-authored runtime.",
+  "conclusion": "The reviewed corrections address the stated setup/access defects. The original static review remains preserved, including its mistakes and earlier withdrawn hypothesis; this addendum does not rewrite failed qualification history or portray static review as execution evidence."
+}

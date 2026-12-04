@@ -74,6 +74,7 @@ namespace Decennium.Foundation.Laboratory
                 ||c.Actor!=c.Target&&!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target))
                 return SourceBlessingConstraint("BlessingTargetUnavailable");
             if(s.PeriodicRiders.Any(x=>x.TargetId==c.Target&&x.Present
+                &&!(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonRules.IsBloodleech(x))
                 &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
                 return SourceBlessingConstraint("BlessingSourceInteractionUnsupported");
             var strain=s.SourceBlessing.Strain;
@@ -94,7 +95,7 @@ namespace Decennium.Foundation.Laboratory
             if(mercy?.Eligible==true&&!SourceMercyRules.HealingUsed(s,mercy)
                 &&s.MercyHealing.Length>=CampfireHealingProfile.MaxMercyUses)
                 return SourceBlessingConstraint("MercyHealingHistoryFull");
-            return null;
+            return SourcePoisonRules.AssessHealingCapacity(s,new[]{c.Target});
         }
 
         private NativeResolutionFailureV1 ResolveSourceBlessingFailureV1(Snapshot s,Command c)
@@ -120,6 +121,7 @@ namespace Decennium.Foundation.Laboratory
             var healed=PlaytestLife.Heal(actualLife,potential);
             TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);
             AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,c.Target,potential);
+            SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,c.Target,dice.Sum()+modifier,healed.Hp-before.Hp);
             s.RandomState=second.NextState;
             SpellEffectRecord armor=null;
             if(before.Hp<actualLife.MaximumHp-before.Hp) {

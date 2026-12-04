@@ -336,6 +336,7 @@ namespace Decennium.Foundation
                 &&s.WoundTreatments.All(j=>j.Id!=w.JobId)
                 &&s.ShortRests.All(j=>j.Id!=w.JobId)
                 &&!ClericLongRestProfile.RestOccupancy(s,w)
+                &&!CampfirePoisonProfile.RestOccupancy(s,w)
                 &&s.CacheExcavations.All(j=>j.Id!=w.JobId)
                 &&s.HavenAppraisals.All(j=>j.Id!=w.JobId)
                 &&s.HavenSales.All(j=>j.Id!=w.JobId)

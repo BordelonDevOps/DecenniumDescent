@@ -1,0 +1,13 @@
+{
+  "status": "SOURCE_FIXED_AND_REFROZEN_NOT_EXECUTION_QUALIFIED",
+  "recorded_utc": "2026-12-04T07:15:10.590307+00:00",
+  "diagnosed_candidate": "run-20261204T070858948Z-a2a4bbda",
+  "diagnostic": "bloodleech-first-tick-candidate03-diagnostic.json",
+  "source_candidate": "candidate04",
+  "file": "engine/com.decennium.foundation/Laboratory/Model/SharedTypedDamage.cs",
+  "before_sha256": "1f93df0145e69706ef7f6c7a0b93319551b00c34b1835ab9e7180b3c24cfe7ae",
+  "after_sha256": "c8b946e7c6c3a421d33b9b31fc2deeed7ec147e84c0bb26a69271084e2f9131c",
+  "cause": "Actual source125 tick lacked condition journal evidence because SharedTypedDamage.Resolve retained it only for FerryWraith. SourcePoisonValidation rejected ConditionOperationCount=-1.",
+  "change": "Retain actual condition prefix when FerryWraith is present OR CampfirePoisonProfile.IsSelected; all legacy profile predicates and global typed-damage insertion remain unchanged.",
+  "verification": "Static narrow diff review only; no compilation or tests executed by this agent. Root owns candidate4 qualification; candidate3 binaries/evidence remain unchanged."
+}

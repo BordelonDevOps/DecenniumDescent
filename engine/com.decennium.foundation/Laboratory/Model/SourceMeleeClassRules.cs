@@ -49,8 +49,8 @@ namespace Decennium.Foundation.Laboratory
             var poisoned=ledger.View().Sources(ConditionKind.Poisoned);
             if(ledger.Applications.Any(x=>x.Application.Owner==actor&&x.Application.Target==target
                 &&x.Application.Kind==ConditionKind.Poisoned&&poisoned.Contains(x.Id,StringComparer.Ordinal)))return true;
-            // Only a genuine, currently operative owner-attributed Bleed may qualify. There is
-            // no admitted Crippled producer, and no generic condition is substituted for it.
+            if(SourcePoisonRules.IsCrippledBy(s,actor,target))return true;
+            // Only a genuine, currently operative owner-attributed Bleed may qualify.
             return !s.PeriodicImmunities.Any(x=>x.TargetId==target&&x.FamilyId=="family.bleeding"&&x.Present)
                 &&s.PeriodicRiders.Any(x=>x.TargetId==target&&x.OwnerId==actor&&x.FamilyId=="family.bleeding"
                     &&x.Present&&!x.Suppressed);
@@ -92,8 +92,10 @@ namespace Decennium.Foundation.Laboratory
             var ownerLife=s.Lives.Single(x=>x.ActorId==owner);var targetLife=s.Lives.Single(x=>x.ActorId==target);
             var ownerConditions=TestOnlyClubAttackPolicy.ConditionsFor(s,owner).View();
             var targetConditions=TestOnlyClubAttackPolicy.ConditionsFor(s,target).View();
-            bool conscious=!ownerLife.Dead&&ownerLife.Hp>0&&!ownerConditions.Unaware;
-            bool recipientConscious=!targetLife.Dead&&targetLife.Hp>0&&!targetConditions.Unaware;
+            bool conscious=!ownerLife.Dead&&ownerLife.Hp>0&&!ownerConditions.Unaware
+                &&(!CampfirePoisonProfile.IsSelected(s)||CampfirePoisonProfile.IsLocal(s,owner));
+            bool recipientConscious=!targetLife.Dead&&targetLife.Hp>0&&!targetConditions.Unaware
+                &&(!CampfirePoisonProfile.IsSelected(s)||CampfirePoisonProfile.IsLocal(s,target));
             bool perceived=recipientConscious&&!targetConditions.BlocksSight&&(target==owner||TestOnlyClubAttackPolicy.CanSee(s,target,owner));
             var a=ObservationGeometry.Position(s,owner);var b=ObservationGeometry.Position(s,target);
             return new SourceAuraOfFaithQualification(owner,target,"cleric",0,conscious,
@@ -118,13 +120,15 @@ namespace Decennium.Foundation.Laboratory
             var prior=reconstructPending?s.SourceAuraSaves.SingleOrDefault(x=>x.Consumer==AuraSaveConsumer.Wound
                 &&x.Qualification.TargetId==before.ActorId&&x.At==at&&x.RandomBefore==randomState&&x.CauseId==cause):null;
             var qualified=reconstructPending?prior?.Qualification:QualifyAura(s,before.ActorId);
-            int basis=checked(constitutionSaveModifier-life.Wounds.Count);
+            int poisonPenalty=SourcePoisonRules.SavePenalty(s,before.ActorId,cause,reconstructPending);
+            int basis=checked(constitutionSaveModifier-life.Wounds.Count+poisonPenalty);
             if(prior!=null&&prior.BaseModifier!=basis)throw new ArgumentException("Pending Wound base modifier changed.");
             var result=PlaytestDamageDice.Resolve(life,resolvedDamage,at,randomState,
-                AuraModifier(qualified,constitutionSaveModifier,prior?.OtherTemporaryBonus??0),critical,maiming,melee,knockout);
+                AuraModifier(qualified,checked(constitutionSaveModifier+poisonPenalty),prior?.OtherTemporaryBonus??0),critical,maiming,melee,knockout);
             if(result.WoundRoll!=null) {
                 long post=resolvedDamage-Math.Min(life.TemporaryHp,resolvedDamage),dc=Math.Max(10,post/2);
                 var roll=result.WoundRoll;
+                if(!reconstructPending)SourcePoisonRules.ConsumeSavePenalty(s,before.ActorId,cause);
                 bool success=(long)roll.Natural+AuraModifier(qualified,basis,prior?.OtherTemporaryBonus??0)>=dc;
                 if(reconstructPending) {
                     if(prior==null||prior.Natural!=roll.Natural||prior.Success!=success||prior.Dc!=dc

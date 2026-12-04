@@ -336,6 +336,7 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("action","",1));
                         sourceCosts.Add(new CommandCost("lay-on-hands",c.Actor,c.LayOnHands.Points));
                     }
+                    if(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonCommand(c.Kind))sourceCosts.AddRange(SourcePoisonCosts(c));
                     if(CampfireBlessingProfile.IsSelected(s)&&c.Kind==CommandKind.CastKnownSpell)
                         sourceCosts.AddRange(SourceBlessingCosts(s,c));
                     if(CampfireSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.ResolveMercifulSmite&&c.MercifulSmite.RpPaid>0)
@@ -848,7 +849,8 @@ namespace Decennium.Foundation.Laboratory
             var attackerLife=s.Lives.Single(x=>x.ActorId==c.Actor);
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,c.Actor,c.Target);
             int flatAttack=checked((attackerLife.LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)-incomingEffects.CoveringFirePenalty
-                +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor));
+                +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor)
+                +SourcePoisonRules.AttackPenalty(s,c.Actor));
             var rangedFacts=new RangedAttackRequest(distance,
                 RepeatingCrossbowShotRules.NormalRangeFeet,RepeatingCrossbowShotRules.MaximumRangeFeet,armorClass,
                 attackerFacts.AbilityModifier(CharacterAbility.Dexterity),attackerFacts.ProficiencyBonus,combatant.CrossbowProficient,flatAttack,
@@ -864,6 +866,7 @@ namespace Decennium.Foundation.Laboratory
             if(shotFailure!=RepeatingCrossbowShotFailure.None)return ShotFailureConstraintV1(shotFailure);
             string projectileFailure=ProjectileHitCapacity(s,weapon.LoadedBoltLots[0],c.Target);
             if(projectileFailure!=null)return new NativeCommandConstraintV1(projectileFailure,"engine/com.decennium.foundation/Laboratory/Model/SoldierSniperShot.cs",99);
+            var poisonCapacity=SourcePoisonRules.AssessAttackCapacity(s,c.Actor,c.Target,"");if(poisonCapacity!=null)return poisonCapacity;
             assessment.Concealed=c.Kind==CommandKind.SniperShot&&attackerUnseenAdvantage;
             assessment.AttackFacts=rangedFacts;assessment.CarriedBolts=carriedBolts;
             return null;
@@ -909,6 +912,7 @@ namespace Decennium.Foundation.Laboratory
                 return changedGrip||s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema
                     ?shotFailure?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):shotFailure;
             }
+            SourcePoisonRules.ConsumeAttackPenalty(s,c.Actor,attackId);
             var ammunitionLot=weapon.LoadedBoltLots[0];
             var magazine=weapon.LoadedBoltLots.Skip(1).ToArray();
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id?x.WithMagazine(magazine):x).ToArray();

@@ -180,6 +180,7 @@ namespace Decennium.Foundation
                 if(heal.ProducerKind==SourceHealingProducerKind.LayOnHands) {CampfireLayOnHandsProfile.ValidateMercy(s,heal);continue;}
                 if(heal.ProducerKind==SourceHealingProducerKind.MercifulSmite) {CampfireSmiteProfile.ValidateMercy(s,heal);continue;}
                 if(heal.ProducerKind==SourceHealingProducerKind.Blessing) {CampfireBlessingProfile.ValidateMercy(s,heal);continue;}
+                if(heal.ProducerKind==SourceHealingProducerKind.Bloodleech) {CampfirePoisonProfile.ValidateMercy(s,heal);continue;}
                 var rite=s.HealingRites.SingleOrDefault(x=>x.CommandId==heal.RiteCommandId);
                 if(rite==null||rite.Revision!=heal.Revision||rite.At!=heal.At||rite.TargetId!=q.TargetId||rite.ActualGain!=heal.BaseGain
                     ||heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp

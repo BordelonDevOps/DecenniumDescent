@@ -229,6 +229,9 @@ namespace Decennium.Foundation
                 if(CampfireBlessingProfile.IsSelected(state)) {
                     writer.Write(CampfireBlessingProfile.Marker);SourceBlessingCodec.Write(writer,state);
                 }
+                if(CampfirePoisonProfile.IsSelected(state)) {
+                    writer.Write(CampfirePoisonProfile.Marker);SourcePoisonCodec.Write(writer,state);
+                }
                 writer.Flush(); payload = stream.ToArray();
             }
             if (payload.Length + 32 > Limit(state.WireSchemaVersion)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -284,6 +287,7 @@ namespace Decennium.Foundation
                         Snapshot.CampfireLayOnHandsSchema => Snapshot.SharedCharacterAdvancementSchema,
                         Snapshot.CampfireSmiteSchema => Snapshot.SharedCharacterAdvancementSchema,
                         Snapshot.CampfireBlessingSchema => Snapshot.SharedCharacterAdvancementSchema,
+                        Snapshot.CampfirePoisonSchema => Snapshot.SharedCharacterAdvancementSchema,
                         _ => wireSchema
                     };
                     if (data.Length > Limit(wireSchema)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -493,37 +497,41 @@ namespace Decennium.Foundation
                         if (reader.ReadByte() != OrdinaryMagicProfile.Marker) throw new InvalidDataException("Invalid ordinary-magic marker.");
                         s.OrdinaryMagic = OrdinaryMagicCodec.Read(reader);
                     }
-                    if (wireSchema == Snapshot.CampfireGenesisSchema || wireSchema == Snapshot.CampfireMeleeSchema || wireSchema == Snapshot.CampfireHealingSchema || wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if (wireSchema == Snapshot.CampfireGenesisSchema || wireSchema == Snapshot.CampfireMeleeSchema || wireSchema == Snapshot.CampfireHealingSchema || wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if (reader.ReadByte() != CampfireGenesisProfile.Marker) throw new InvalidDataException("Invalid Campfire genesis marker.");
                         CampfireGenesisCodec.Read(reader,s);
                     }
-                    if(wireSchema == Snapshot.CampfireMeleeSchema || wireSchema == Snapshot.CampfireHealingSchema || wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if(wireSchema == Snapshot.CampfireMeleeSchema || wireSchema == Snapshot.CampfireHealingSchema || wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if(reader.ReadByte()!=CampfireMeleeProfile.Marker)throw new InvalidDataException("Invalid source melee marker.");
                         SourceMeleeCodec.Read(reader,s);
                     }
-                    if(wireSchema == Snapshot.CampfireHealingSchema || wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if(wireSchema == Snapshot.CampfireHealingSchema || wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if(reader.ReadByte()!=CampfireHealingProfile.Marker)throw new InvalidDataException("Invalid source healing marker.");
                         SourceHealingCodec.Read(reader,s);
                     }
-                    if(wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if(wireSchema == Snapshot.CampfireConsecrationSchema || wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if(reader.ReadByte()!=CampfireConsecrationProfile.Marker)throw new InvalidDataException("Invalid source Consecration marker.");
                         SourceConsecrationCodec.Read(reader,s);
                     }
-                    if(wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if(wireSchema == Snapshot.CampfireInvocationSchema || wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if(reader.ReadByte()!=CampfireInvocationProfile.Marker)throw new InvalidDataException("Invalid source Invocation marker.");
                         SourceInvocationCodec.Read(reader,s);
                     }
-                    if(wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if(wireSchema == Snapshot.CampfireLayOnHandsSchema || wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if(reader.ReadByte()!=CampfireLayOnHandsProfile.Marker)throw new InvalidDataException("Invalid source Lay on Hands marker.");
                         SourceLayOnHandsCodec.Read(reader,s);
                     }
-                    if(wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if(wireSchema == Snapshot.CampfireSmiteSchema || wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if(reader.ReadByte()!=CampfireSmiteProfile.Marker)throw new InvalidDataException("Invalid source Smite marker.");
                         SourceSmiteCodec.Read(reader,s);
                     }
-                    if(wireSchema == Snapshot.CampfireBlessingSchema) {
+                    if(wireSchema == Snapshot.CampfireBlessingSchema || wireSchema == Snapshot.CampfirePoisonSchema) {
                         if(reader.ReadByte()!=CampfireBlessingProfile.Marker)throw new InvalidDataException("Invalid source Blessing marker.");
                         SourceBlessingCodec.Read(reader,s);
+                    }
+                    if(wireSchema == Snapshot.CampfirePoisonSchema) {
+                        if(reader.ReadByte()!=CampfirePoisonProfile.Marker)throw new InvalidDataException("Invalid source poison marker.");
+                        SourcePoisonCodec.Read(reader,s);
                     }
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);

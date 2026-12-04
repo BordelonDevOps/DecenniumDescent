@@ -25,6 +25,7 @@ namespace Decennium.Foundation.Laboratory
         public static int ExpectedDamageTimesTwo(PeriodicRiderRecord rider)
         {
             if(IsValidProfile(rider))return 2*TickDamage;
+            if(SourcePoisonRules.IsBloodleech(rider))return 5;
             if(rider!=null&&rider.ProfileId==PeriodicRiderFixture.ProfileId
                 &&rider.SourceId==PeriodicRiderFixture.SourceId&&rider.FamilyId==PeriodicRiderFixture.FamilyId)return 5;
             throw new ArgumentException("Unregistered periodic damage profile.",nameof(rider));

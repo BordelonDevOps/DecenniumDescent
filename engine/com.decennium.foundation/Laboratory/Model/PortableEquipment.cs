@@ -197,6 +197,7 @@ namespace Decennium.Foundation.Laboratory
         internal static bool HasPendingClaim(Snapshot s,PortableEquipmentRecord item,bool ignoreExactInstalledCampAnchor)
         {
             var ids=Descendants(s,item.Id).Select(x=>x.Id).Append(item.Id).ToHashSet(StringComparer.Ordinal);
+            if(ids.Any(id=>CampfirePoisonProfile.ClaimsItem(s,id)))return true;
             var lots=s.PortableEquipment.Where(x=>ids.Contains(x.Id)&&x.LinkKind==PortableLinkKind.InventoryLot).Select(x=>x.LinkedId).ToHashSet(StringComparer.Ordinal);
             var vessels=s.PortableEquipment.Where(x=>ids.Contains(x.Id)&&x.LinkKind==PortableLinkKind.WaterVessel).Select(x=>x.LinkedId).ToHashSet(StringComparer.Ordinal);
             var tools=s.PortableEquipment.Where(x=>ids.Contains(x.Id)&&x.LinkKind==PortableLinkKind.SupplyEquipment).Select(x=>x.LinkedId).ToHashSet(StringComparer.Ordinal);

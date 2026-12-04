@@ -438,6 +438,7 @@ namespace Decennium.Foundation
                 &&!s.WoundTreatments.Any(j=>j.Id==w.JobId)
                 &&!s.ShortRests.Any(j=>j.Id==w.JobId)
                 &&!ClericLongRestProfile.RestOccupancy(s,w)
+                &&!CampfirePoisonProfile.RestOccupancy(s,w)
                 &&!s.CraftingIncidents.Any(j=>w.JobId=="craft.remedy."+j.Revision.ToString(System.Globalization.CultureInfo.InvariantCulture))))
                 throw new ArgumentException("Unattributed worker interval.");
         }
@@ -477,7 +478,7 @@ namespace Decennium.Foundation
         public static RuleQuantity Mass(Snapshot s,PortableEquipmentRecord item) {
             if(item.MassBasis==PortableMassBasis.AlchemyDose)
                 return s.AlchemyDoses.Single(x=>x.Id==item.LinkedId).MassPounds;
-            if(item.MassBasis==PortableMassBasis.Fixed)return item.OperationalWeightLb.Value;
+            if(item.MassBasis==PortableMassBasis.Fixed)return item.OperationalWeightLb.Value+CampfirePoisonProfile.ContentMass(s,item.Id);
             if(item.MassBasis==PortableMassBasis.Unmodeled)throw new InvalidOperationException("Portable item mass is not modeled.");
             var lot=s.Work.Lots.Single(x=>x.Id==item.LinkedId);
             if(item.MassBasis!=PortableMassBasis.CountedQuantity)return lot.Amount;

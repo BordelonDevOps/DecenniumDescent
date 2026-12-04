@@ -55,6 +55,7 @@ namespace Decennium.Foundation.Laboratory
                 ||c.Actor!=c.Target&&!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target))
                 return SourceHealingConstraint("HealingRiteTargetUnavailable");
             if(s.PeriodicRiders.Any(x=>x.TargetId==c.Target&&x.Present
+                &&!(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonRules.IsBloodleech(x))
                 &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
                 return SourceHealingConstraint("HealingRiteSourceInteractionUnsupported");
             var pool=s.ResonancePools.SingleOrDefault(x=>x.ActorId==c.Actor);

@@ -38,6 +38,7 @@ namespace Decennium.Foundation.Laboratory
             ? ConditionsFor(s, actor).View().Has(ConditionKind.Prone) : s.Lives.Single(x => x.ActorId == actor).Prone;
         internal static bool CanSee(Snapshot s, string observer, string target)
         {
+            if(!CampfirePoisonProfile.IsLocal(s,observer)||!CampfirePoisonProfile.IsLocal(s,target))return false;
             if (ObservationRules.Enabled(s)) return ObservationRules.CanSee(s, observer, target);
             bool conditionSight = !WithConditions(s)
                 || Aware(s, observer) && !ConditionsFor(s, observer).View().BlocksSight

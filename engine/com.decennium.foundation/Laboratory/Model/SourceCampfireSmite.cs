@@ -110,12 +110,13 @@ namespace Decennium.Foundation.Laboratory
                 if(!SourceSmiteHealingRules.EligibleRecipient(s,c.Actor,allocation.TargetId))
                     return SourceSmiteConstraint("InvalidMercifulSmiteRecipient");
                 if(s.PeriodicRiders.Any(x=>x.TargetId==allocation.TargetId&&x.Present
+                    &&!(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonRules.IsBloodleech(x))
                     &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
                     return SourceSmiteConstraint("MercifulSmiteHealingInteractionUnsupported");
             }
             if(s.MercyHealing.Length+c.SmiteHealing.Allocations.Count>CampfireHealingProfile.MaxMercyUses)
                 return SourceSmiteConstraint("MercyHealingHistoryFull");
-            return null;
+            return SourcePoisonRules.AssessHealingCapacity(s,c.SmiteHealing.Allocations.Select(x=>x.TargetId));
         }
         private NativeResolutionFailureV1 ResolveSourceSmiteHealingFailureV1(Snapshot s,Command c)
         {

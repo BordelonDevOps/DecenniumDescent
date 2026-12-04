@@ -102,6 +102,7 @@ namespace Decennium.Foundation.Laboratory
             var known = new List<ObservationKnownLocation>();
             foreach (var target in s.Actors.Where(x => x.Id != observerId).OrderBy(x => x.Id, StringComparer.Ordinal))
             {
+                if(!CampfirePoisonProfile.IsLocal(s,observerId)||!CampfirePoisonProfile.IsLocal(s,target.Id))continue;
                 var point = ObservationGeometry.Position(s, target.Id);
                 var row = Knowledge(s, observerId, target.Id);
                 if (CanSee(s, observerId, target.Id))
@@ -116,6 +117,7 @@ namespace Decennium.Foundation.Laboratory
 
         public static bool CanSee(Snapshot s, string observerId, string targetId)
         {
+            if(!CampfirePoisonProfile.IsLocal(s,observerId)||!CampfirePoisonProfile.IsLocal(s,targetId))return false;
             if (!Enabled(s) || observerId == targetId) return false;
             if (!DirectSightAt(s, observerId, targetId, ObservationGeometry.Position(s, observerId), ObservationGeometry.Position(s, targetId)))
                 return false;
@@ -125,6 +127,7 @@ namespace Decennium.Foundation.Laboratory
         /// <summary>Known location is separate from sight, but successful Hide suppresses stale knowledge.</summary>
         public static bool LocationKnown(Snapshot s, string observerId, string targetId)
         {
+            if(!CampfirePoisonProfile.IsLocal(s,observerId)||!CampfirePoisonProfile.IsLocal(s,targetId))return false;
             if (CanSee(s, observerId, targetId)) return true;
             var row = Knowledge(s, observerId, targetId);
             if (row == null || !row.CurrentLocationKnown || HiddenTo(s, observerId, targetId)) return false;

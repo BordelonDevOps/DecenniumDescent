@@ -1,0 +1,14 @@
+{
+  "scope": "TEST_ONLY_DETACHED_COMPONENT_INPUT_CORRECTION",
+  "path": "engine/com.decennium.foundation/Tests/EditMode/CampfirePoisonMechanicalCases.cs",
+  "beforeSha256": "88d3006999dd1232a7ce90097e1ceae151903922b1f5a0426ef4f7779dd86d06",
+  "afterSha256": "b6d0ed322e1c575e426fd044c9f43d935cd62298a8fdfcf269f75ef71bb8e990",
+  "failedBuild": "run-20261204T071617605Z-1dcdaf37",
+  "diagnostic": "immunity-candidate04-diagnostic.json",
+  "diagnosticSha256": "03a5f6777f00bc256bec604ef7a13f8c28472ceb6fc56bbc97a17826413cbf5a",
+  "reason": "Post-genesis Creature.ConditionImmunities mutation did not grant immunity in the owning condition journal. The original control therefore supplied no effective immunity.",
+  "change": "Grant explicit unearned Poisoned immunity through ConditionHistory/ConditionOperation.Grant, assert owning projection, preserve original failed-save and independent-critical assertions.",
+  "runtimeChanges": false,
+  "newCandidateTestsRun": false,
+  "fullCampaignRestoreClaimed": false
+}

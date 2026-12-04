@@ -19,15 +19,16 @@ namespace Decennium.Foundation.Laboratory
             var view=ledger?.View();
             bool petrified=view?.Has(ConditionKind.Petrified)==true;
             var journal=s.Conditions.SingleOrDefault(x=>x.Target==target);
+            bool retainConditions=s.FerryWraith!=null||CampfirePoisonProfile.IsSelected(s);
             // The additive Ferry path supplies condition poison immunity. Supported95-113
             // profiles retain their historical behavior and wire representation.
             if(s.FerryWraith!=null&&petrified&&type=="poison"&&immunity=="")immunity=TypedDamageRecord.PetrifiedPoisonSource;
             var record=new TypedDamageRecord(eventId,s.Revision+1,s.RuleClock,target,type,raw,
                 CharacterAdvancementRules.ReduceIncomingDamage(s,target,successfulSaveHalf?raw/2:raw,ignoredFlatReduction),successfulSaveHalf,resistance,immunity,petrified,
-                s.FerryWraith==null?-1:journal.Operations.Count,s.FerryWraith==null?null:view.Sources(ConditionKind.Petrified)
+                !retainConditions?-1:journal.Operations.Count,!retainConditions?null:view.Sources(ConditionKind.Petrified)
                     .Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
-                s.FerryWraith==null?"":journal.PolicyId,s.FerryWraith==null?default:journal.Origin,
-                s.FerryWraith==null?default:ConditionHistory.Stamp(ledger.Now));
+                !retainConditions?"":journal.PolicyId,!retainConditions?default:journal.Origin,
+                !retainConditions?default:ConditionHistory.Stamp(ledger.Now));
             if(CampfireHealingProfile.IsSelected(s))record=SourceMercyRules.SettleNecrotic(s,record);
             if(s.FerryWraith!=null) {
                 if(s.TypedDamage.Length>=TypedDamageRecord.MaxRecords||s.TypedDamage.Any(x=>x.EventId==eventId&&x.TargetId==target))

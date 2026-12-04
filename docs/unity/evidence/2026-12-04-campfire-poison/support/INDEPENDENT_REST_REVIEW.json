@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "campfire-poison-independent-initial-rest-static-review",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-04T06:59:15.964119+00:00",
+  "baseCommit": "8c96434e30419ffcc07876c2e2103798643b8b46",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_REST_SCOPE_PREBUILD",
+  "testsRun": false,
+  "compilerRun": false,
+  "ownershipDisclosure": "Reviewer authored the new Core/Persistence125 DTOs, codec and structural/authority validators. Those files were read as integration context only and are excluded from this independent verdict. Independently reviewed root Laboratory rest/factory/query/time/presence/claims changes; unrelated poison attack/effect changes in shared files are excluded.",
+  "authority": [
+    {
+      "path": "engine/artifacts/campfire-poison/REST_CONCURRENCE.json",
+      "actualResponse": "114fc01d-f75d-5def-bb53-7c1446fd3ae5",
+      "requestId": "5054a0e4-8f6f-4612-9074-0a0033db46c7"
+    },
+    {
+      "path": "engine/artifacts/campfire-poison/EFFECT_CONCURRENCE.json",
+      "actualResponse": "709837b8-e564-515e-8858-985735fae1b5",
+      "requestId": "701b4cd8-f252-49ae-8eed-12d6a58dc3ea"
+    }
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfirePoison.cs",
+      "rawSha256": "c99a1aacd8fc118d71a80eca3c6930e0a53a289273d53b1a2f25a69bd482eb64",
+      "bytes": 17828
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfirePoison.cs.meta",
+      "rawSha256": "7197b1bcee50ee9f32e364f669a79f0c41950325a01ce0134d76ad4c7b7cb7f1",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "rawSha256": "207134f97daaa958b1b0325291f419fd009c08bf0589ef13f8b9917a7afc52c4",
+      "bytes": 20707
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "rawSha256": "7611e75d8b76465d49e5d8301fa69558bac64693f7b930905a5a51dfb95dac80",
+      "bytes": 57653
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "rawSha256": "b6faf2822cf3ffc7d65518165f9d5725d0339c43b59ac08ab42c83e0b76beb17",
+      "bytes": 92364
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "rawSha256": "0d1751be6737e520281a09bab6640ae54a68067456260252d0da4b25587d4b56",
+      "bytes": 56512
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "rawSha256": "d7d5bdf84521ae937f32fdf4ec99a71cff3ef9a33d9efebc95779e2ae57ebacc",
+      "bytes": 145400
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "rawSha256": "f1a34b73dd39814e62f3a38cff90679c0899668d053021ce7c2a1c406448d352",
+      "bytes": 15133
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "rawSha256": "eb2356708d8df3bedf9ee0e20c9f8adbc7d12d974ca46ba1bcce24b585155e74",
+      "bytes": 25719
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "rawSha256": "7633272b48c9e807cab3905bd5c389e5711ddf6916ea253b92e810ea14c9fab0",
+      "bytes": 23223
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PortableEquipment.cs",
+      "rawSha256": "1e05e2004f97097fb1e7e3f005ae6b5e49ee5d3cb43b7e7817a27470bb8df512",
+      "bytes": 26539
+    }
+  ],
+  "findings": [],
+  "checkedBoundaries": [
+    {
+      "claim": "The selected factory starts zero-dose and wraps the accepted Blessing policy with explicit poison125 fingerprinted site/presence/pressure/supplies concurrence, keeping legacy factories separate.",
+      "paths": [
+        "CampfireSourceScenario.cs:33",
+        "SourceCampfirePoison.cs:18"
+      ]
+    },
+    {
+      "claim": "Initial rest requires clock0, open finite opportunity, matching SiteId, no active attempt, pristine life/resources/conditions and no overlapping actual Thief worker interval; no legacy Cleric factory/refill is enabled.",
+      "paths": [
+        "SourceCampfirePoison.cs:47",
+        "SourceCampfirePoison.cs:75",
+        "SourceCampfirePoison.cs:92"
+      ]
+    },
+    {
+      "claim": "Actual kit/three issued vials must be owned/custodied and accessible. Active typed item claims are joined into native pending-claim lookup; actual WorkLedger occupation is reserved with the real initiating attempt identity.",
+      "paths": [
+        "SourceCampfirePoison.cs:80",
+        "SourceCampfirePoison.cs:158",
+        "PortableEquipment.cs:200"
+      ]
+    },
+    {
+      "claim": "Accessible actual food/water lots are independently checked within the explicitly authored secured5x5 site, without a fabricated reagent lot, pickup, proration, consumption or full-day hydration claim.",
+      "paths": [
+        "SourceCampfirePoison.cs:59"
+      ]
+    },
+    {
+      "claim": "Clock input stays positive and within initial28800. Central AdvanceTo supplies actual elapsed work/condition/calendar processing. Completion follows access/pristine checks at exactly28800; cancelled/interrupted attempts emit no output and CancelFutureWork releases future occupation. Zero-time versus elapsed restart restriction derives from immutable attempts.",
+      "paths": [
+        "SourceCampfirePoison.cs:107",
+        "SourceCampfirePoison.cs:163",
+        "TestOnlySharedWorldPolicy.cs:531",
+        "TestOnlySharedWorldPolicy.cs:873"
+      ]
+    },
+    {
+      "claim": "Completion creates exactly three source-selected dose contents joined to the actual completed attempt, kit, vial and finite supplies fact. Beneficial completion and supplies consumption are derived once from completed history; no unrelated healing/refill code is called.",
+      "paths": [
+        "SourceCampfirePoison.cs:168"
+      ]
+    },
+    {
+      "claim": "Preparation phase admits only dedicated rest/clock and lawful entry; active rest blocks entry. Encounter entry retains current shared cursor, marks enemies local and permanently closes preparation. Sight, known-location, LoE and discovery omit nonlocal enemies.",
+      "paths": [
+        "SourceCampfirePoison.cs:36",
+        "SharedWorldCombatPolicy.cs:258",
+        "SharedWorldCombatPolicy.cs:284",
+        "ConditionCombatPolicy.cs:41",
+        "ObservationGeometry.cs:193",
+        "ObservationRules.cs:105",
+        "CampfireSourceScenario.cs:192"
+      ]
+    },
+    {
+      "claim": "Rest/coating guard reads contain no direct state assignment, RNG draw or resolver invocation. Existing Simulation.QueryCommand/DiscoverCommands run current Core authority preflight on candidate commands; new Lab discovery is filtered through that established wrapper.",
+      "paths": [
+        "SourceCampfirePoison.cs:75",
+        "SourceCampfirePoison.cs:182",
+        "Runtime/Core/Simulation.cs:1800"
+      ]
+    },
+    {
+      "claim": "Actual coating spends Bonus Action once after current turn/bonus/hand/custody/access/claim checks and joins an unspent actual vial dose to a held issued melee weapon; projectile path remains unavailable.",
+      "paths": [
+        "SourceCampfirePoison.cs:117",
+        "SourceCampfirePoison.cs:149"
+      ]
+    }
+  ],
+  "limits": [
+    "Static source/diff inspection only; no independent execution, compilation, save-byte comparison, performance measurement or full transitive purity audit.",
+    "No claim of full poison effects, Cure lifecycle, full rest/provisioning/travel system, full fight, production or Unity acceptance.",
+    "Initial secured-site facts are explicit TEST_ONLY operational input, not an earned safety/travel procedure. Reagent quantities remain unresolved; no transferable supply item or replenishment is introduced.",
+    "Exact old-wire compatibility and real whole/split/restored clock paths remain for coordinated tests.",
+    "Own Core/Persistence changes require independent review by another reviewer. The parent-detected magical healing ActorId audit omission was tightened in own Core separately; this report does not claim to have independently found or validated that effects defect."
+  ]
+}

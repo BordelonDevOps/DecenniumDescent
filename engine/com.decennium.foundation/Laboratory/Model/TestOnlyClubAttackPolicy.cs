@@ -121,6 +121,7 @@ namespace Decennium.Foundation.Laboratory
                 &&s.Encounter.TurnOrdinal<=x.ExpiresAfterTurnOrdinal))speed=Math.Max(0,speed-10);
             if(s.SchemaVersion>=Snapshot.SuppressionFireSchema&&s.SuppressionSlows.Any(x=>x.TargetActorId==actor
                 &&x.Status==SuppressionSlowStatus.Active&&s.WorldSchedule.ProcessedSlot<=x.ExpirySlot))speed=Math.Max(0,speed-10);
+            speed=SourcePoisonRules.AdjustSpeed(s,actor,speed);
             if(s.SchemaVersion>=Snapshot.PortableEquipmentSchema&&speed>0&&PortableEquipmentRules.IsBurdened(s,actor))
                 speed=PlaytestCarrying.SpeedWithBurden(new RuleQuantity(speed),true).Numerator;
             if(!s.InventoryCombat&&speed>0&&strain.SlowTravel)speed/=2;
@@ -379,6 +380,7 @@ namespace Decennium.Foundation.Laboratory
             var spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityConstraintV1(s,c.Target);
             if(spellCapacity!=null)return spellCapacity;
             var smiteCapacity=smiteContinuation?null:TestOnlySharedWorldPolicy.SourceSmiteAttackCapacity(s,c,false);if(smiteCapacity!=null)return smiteCapacity;
+            var poisonCapacity=smiteContinuation?null:SourcePoisonRules.AssessAttackCapacity(s,c.Actor,c.Target,request.WeaponId);if(poisonCapacity!=null)return poisonCapacity;
             facts=new MeleeAttackFactsV1{Request=request,Unarmed=unarmed,CreatureAttack=creatureAttack,Weapon=weapon,SourceWeapon=sourceWeapon,Attacker=attacker,Target=target};
             return null;
         }
@@ -404,7 +406,8 @@ namespace Decennium.Foundation.Laboratory
             var attackerFacts=ActorNumericFacts.ForActor(s,c.Actor);
             int strengthModifier=attackerFacts.AbilityModifier(CharacterAbility.Strength);
             int otherAttack=checked((attacker.LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)-incomingEffects.CoveringFirePenalty
-                +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor));
+                +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor)
+                +SourcePoisonRules.AttackPenalty(s,c.Actor));
             int modifier=checked((sourceWeapon!=null?sourceWeapon.AbilityAttack+sourceWeapon.Proficiency:creatureAttack?3:strengthModifier)+otherAttack);
             int dexterity=ActorNumericFacts.ForActor(s,c.Target).AbilityScore(CharacterAbility.Dexterity);
             int ac=TestOnlySharedWorldPolicy.EffectiveArmorClass(s,c.Target,dexterity);
@@ -412,6 +415,7 @@ namespace Decennium.Foundation.Laboratory
             uint before=s.RandomState;var roll=PlaytestDice.RollD20(before,advantage?1:0,disadvantage?1:0);
             var hit=PlaytestRolls.AttackRoll(roll.Natural,modifier,ac);bool critical=hit.Hit&&(hit.Critical||modifiers.CriticalIfHit);
             var attack=new CombatAttackRoll(roll.First,roll.Second??0,roll.Natural,modifier,ac,hit.Hit,critical,before,roll.NextRandomState,roll.WordsConsumed);
+            SourcePoisonRules.CaptureMeleeAttempt(s,c,attackId,s.Revision+1,request.WeaponId,attack);
             if(hit.Hit&&TestOnlySharedWorldPolicy.SourceSmiteCanOffer(s,c,opportunity)) {
                 TestOnlySharedWorldPolicy.SourceMeleeSetGrip(s,sourceWeapon.Item.Id,sourceWeapon.Hands);
                 TestOnlySharedWorldPolicy.OpenSourceSmiteHit(s,c,attackId,attack,sourceWeapon.Source(otherAttack,
@@ -502,7 +506,10 @@ namespace Decennium.Foundation.Laboratory
             s.RandomState=next;
             var record=new MeleeAttackRecord(attackId,attackRevision,pending?0:s.Revision+1,s.Encounter.TurnOrdinal,c.Actor,c.Target,creatureAttack?request.FeatureId:sourceWeapon!=null?sourceWeapon.Item.Id:unarmed?CombatProfileIds.OrdinaryUnarmed:weapon.Id,s.RuleClock,request.Knockout,attack,damage,opportunity,request.PressInstruction);
             s.MeleeAttacks=s.MeleeAttacks.Concat(new[]{record}).ToArray();
-            if(!pending)TestOnlySharedWorldPolicy.SettleSpellDamage(s,c.Target,c.Actor,c.Id,damage.Total);
+            if(!pending) {
+                TestOnlySharedWorldPolicy.SettleSpellDamage(s,c.Target,c.Actor,c.Id,damage.Total);
+                SourcePoisonRules.ResolveAfterMelee(s,c,record);
+            }
             return null;
         }
         internal static string ResolveReadyAttack(Snapshot s,string commandId,string actorId,string targetId,string weaponId,
@@ -576,6 +583,7 @@ namespace Decennium.Foundation.Laboratory
                     d.Smite==null?null:SourceSmiteDamageRules.Complete(d.Smite,result.Outcome)),pending.Opportunity,pending.PressInstruction);
             s.MeleeAttacks=s.MeleeAttacks.Select(a=>a.Id==pending.Id?resolved:a).ToArray();
             TestOnlySharedWorldPolicy.SettleSpellDamage(s,pending.TargetId,pending.AttackerId,c.Id,d.Total);
+            SourcePoisonRules.ResolveAfterMelee(s,c,resolved);
             TestOnlySharedWorldPolicy.FinishSourceSmiteWithoutRecipients(s,c);return null;
         }
         internal static void ApplyLife(Snapshot s,ActorLifeRecord before,LifeState after)

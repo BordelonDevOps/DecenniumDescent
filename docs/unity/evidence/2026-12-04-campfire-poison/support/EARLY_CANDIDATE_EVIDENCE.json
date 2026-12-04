@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual early candidate evidence. Failures retained; none establishes passing gameplay.",
+  "candidate1": {
+    "compilerInputs": {
+      "chunk_id": "a58b79",
+      "wall_time_seconds": 1.659109,
+      "exit_code": 0,
+      "original_token_count": 65,
+      "output": "{\"sources\": 732, \"directory\": \"C:\\\\Users\\\\cbord\\\\Documents\\\\ChatGPT\\\\Decennium Descent\\\\github-delivery\\\\engine\\\\artifacts\\\\campfire-poison\\\\inputs-20261204T065956570466Z\", \"archiveSha256\": \"cadc044402a56b0a491bb6d0d49a201a5ea3ae9e43ca2233922827b57f60c2b1\"}\r\n"
+    },
+    "process": {
+      "chunk_id": "d30c7c",
+      "wall_time_seconds": 0.0000353,
+      "exit_code": 1,
+      "original_token_count": 244,
+      "output": "FAIL: 0/0 cases; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\run-20261204T065958742Z-dd4eef8f\\results.json\r\nWrite-Error: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\tools\\Test-Foundation.ps1:62\r\nLine |\r\n  62 |  if ($report.status -ne 'PASS') { Write-Error $report.error; exit 1 }\r\n     |                                   ~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Named C# compilation failed: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium\r\n     | Descent\\github-delivery\\engine\\com.decennium.foundation\\Tests\\EditMode\\CampfirePoisonCases.cs(100,87): error\r\n     | CS0117: 'TestOnlyClubAttackPolicy' does not contain a definition for 'CanSee'\r\n     | C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium\r\n     | Descent\\github-delivery\\engine\\com.decennium.foundation\\Tests\\EditMode\\CampfirePoisonCases.cs(100,138): error\r\n     | CS0117: 'TestOnlyClubAttackPolicy' does not contain a definition for 'CanSee'\r\n"
+    },
+    "failure": "Headless test compilation CS0117: direct internal CanSee access. Three earlier assembly DLLs emitted; headless DLL is zero bytes, not a successful test assembly."
+  },
+  "candidate2": {
+    "compilerInputs": {
+      "chunk_id": "00b2ac",
+      "wall_time_seconds": 1.4782618,
+      "exit_code": 0,
+      "original_token_count": 65,
+      "output": "{\"sources\": 732, \"directory\": \"C:\\\\Users\\\\cbord\\\\Documents\\\\ChatGPT\\\\Decennium Descent\\\\github-delivery\\\\engine\\\\artifacts\\\\campfire-poison\\\\inputs-20261204T070228715546Z\", \"archiveSha256\": \"d89bb2ed072ec056f72de7038eb0305393108afccf306a0e98595b0ad6f50aa4\"}\r\n"
+    },
+    "process": {
+      "chunk_id": "987a92",
+      "wall_time_seconds": 0.0000262,
+      "exit_code": 1,
+      "original_token_count": 124,
+      "output": "FAIL: 0/1 cases; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\run-20261204T070230656Z-9ffbde35\\results.json\r\nWrite-Error: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\tools\\Test-Foundation.ps1:62\r\nLine |\r\n  62 |  if ($report.status -ne 'PASS') { Write-Error $report.error; exit 1 }\r\n     |                                   ~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Regression suite failed or discovered zero tests.\r\n"
+    },
+    "compilation": "All four assemblies compiled according to results.json coreCompilation=PASS.",
+    "directCase": "FAIL BeginPoisonPreparation InvalidResult",
+    "diagnostic": "preparation-diagnostic.json: detached diagnostic only; Validation.Snapshot throws Unattributed worker interval from PortableEquipmentValidation.",
+    "diagnosticTerminal": {
+      "chunk_id": "2a084e",
+      "exit_code": 0
+    }
+  },
+  "sourceComparison": {
+    "chunk_id": "e40e08",
+    "exit_code": 0,
+    "oldInputs": 732,
+    "newInputs": 732,
+    "changed": [
+      "com.decennium.foundation/Tests/EditMode/CampfirePoisonCases.cs"
+    ],
+    "runtimeChanged": 0
+  },
+  "static": {
+    "chunk_id": "41d9b2",
+    "wall_time_seconds": 7.0166252,
+    "exit_code": 0,
+    "original_token_count": 45,
+    "output": "PASS: static package checks; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\static-20261204T070026177Z-77382fda\\results.json\r\n"
+  }
+}

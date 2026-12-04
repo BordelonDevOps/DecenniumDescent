@@ -201,11 +201,12 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Duplicate source Aura result.");
             foreach(var save in s.SourceAuraSaves) {
                 var q=save.Qualification;
+                if(save.Consumer==AuraSaveConsumer.Poison&&!CampfirePoisonProfile.ValidAuraCause(s,save))throw new ArgumentException("Poison Aura lost its actual source save.");
                 if(save.Revision>s.Revision||save.At>s.RuleClock||!s.Actors.Any(x=>x.Id==q.TargetId)
                     ||!s.CampfireGenesis.Sources.Any(x=>x.Id==q.SourceBindingId)
                     ||!s.CharacterFeatureGrants.Any(x=>x.ActorId==q.OwnerId&&x.FeatureId==BishopProfile.Aura&&CampfireGenesisProfile.ValidGrant(s,x))
                     ||!s.MeleeAttacks.Any(x=>x.Id==save.CauseId&&x.Revision<=save.Revision&&x.TargetId==q.TargetId)
-                        &&!s.RangedAttacks.Any(x=>x.Id==save.CauseId&&x.Revision<=save.Revision&&x.TargetId==q.TargetId))
+                        &&!s.RangedAttacks.Any(x=>x.Id==save.CauseId&&x.Revision<=save.Revision&&x.TargetId==q.TargetId)&&!CampfirePoisonProfile.ValidAuraCause(s,save))
                     throw new ArgumentException("Source Aura result lacks its owned attack cause.");
             }
         }

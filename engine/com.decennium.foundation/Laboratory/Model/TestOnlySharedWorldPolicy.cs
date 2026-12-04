@@ -528,6 +528,8 @@ namespace Decennium.Foundation.Laboratory
                 ReconcileShortRest(s, initiating);
                 ReconcileClericLongRestAccess(s, initiating);
                 RuleTime segmentStart = s.RuleClock; RuleTime next = target;
+                var poisonDue=SourcePoisonRules.NextBoundary(s);if(poisonDue.HasValue&&poisonDue.Value<next)next=poisonDue.Value;
+                var preparationDue=s.SourcePoison?.Active?.ScheduledEnd;if(preparationDue.HasValue&&preparationDue.Value<next)next=preparationDue.Value;
                 var groundDue=NextConsecrationBoundary(s);if(groundDue.HasValue&&groundDue.Value<next)next=groundDue.Value;
                 var sealDue=NextFerrySealBoundary(s);if(sealDue.HasValue&&sealDue.Value<next)next=sealDue.Value;
                 var castingDue=NextCastingBoundary(s); if(castingDue.HasValue&&castingDue.Value<next)next=castingDue.Value;
@@ -867,6 +869,8 @@ namespace Decennium.Foundation.Laboratory
                     }
                     return null;
                 }
+                SourcePoisonRules.Expire(s,initiating);
+                SettleSourcePoisonRest(s,initiating);
                 ReconcileShortRest(s, initiating);
                 NativeResolutionFailureV1 longRestFailure=ProcessClericLongRestBoundaryFailureV1(s,initiating);
                 if(longRestFailure!=null)return (longRestFailure)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
@@ -921,6 +925,8 @@ namespace Decennium.Foundation.Laboratory
             NativeResolutionFailureV1 guidanceFailure=GuidanceChoiceFailureFailureV1(s,c);if(guidanceFailure!=null)return guidanceFailure;
             NativeResolutionFailureV1 contaminationFailure=SpellCastingProfile.PhysicalConstraintV1(s,c);
             if(contaminationFailure!=null)return contaminationFailure;
+            if(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonCommand(c.Kind))
+                return assessTactical?SourcePoisonCommandConstraintV1(s,c):ResolveSourcePoisonFailureV1(s,c);
             if (CampfireBlessingProfile.IsSelected(s) && c.Kind==CommandKind.CastKnownSpell)
                 return assessTactical?SourceBlessingConstraintV1(s,c):ResolveSourceBlessingFailureV1(s,c);
             if (s.ConnectedClericCasting && c.Kind==CommandKind.CastKnownSpell)
@@ -1084,6 +1090,7 @@ namespace Decennium.Foundation.Laboratory
                 return RangedOutsideEncounterConstraintV1(c);
             if (c.Combat != null) return SharedUnimplementedConstraintV1(c);
             if (c.Kind == CommandKind.AdvanceClock) {
+                if(CampfirePoisonProfile.IsSelected(s)) {var poisonClock=SourcePoisonClockConstraintV1(s,c);if(poisonClock!=null)return poisonClock;}
                 NativeResolutionFailureV1 clockPayloadFailure = WorldAdvancePayloadFailureFailureV1(c); if (clockPayloadFailure != null) return clockPayloadFailure;
                 return AdvanceToFailureV1(s, CampGreens.Add(s.RuleClock, new RuleTime(c.X, c.Y)),initiating:c);
             }

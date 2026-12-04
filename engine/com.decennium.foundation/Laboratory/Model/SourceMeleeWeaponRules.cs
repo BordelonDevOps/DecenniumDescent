@@ -106,6 +106,7 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static bool CanThreaten(Snapshot s,string actor,string target)
         {
+            if(CampfirePoisonProfile.IsSelected(s)&&(!CampfirePoisonProfile.IsLocal(s,actor)||!CampfirePoisonProfile.IsLocal(s,target)))return false;
             if(!HasReadySource(s,actor)||!TestOnlyClubAttackPolicy.CanSee(s,actor,target))return false;
             var a=s.Actors.SingleOrDefault(x=>x.Id==actor);var t=s.Actors.SingleOrDefault(x=>x.Id==target);
             return a!=null&&t!=null&&PlanarCombatGeometry.DistanceFeet(new CombatCell(a.X,a.Y),new CombatCell(t.X,t.Y))<=5;

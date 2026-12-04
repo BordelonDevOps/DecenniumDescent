@@ -57,7 +57,7 @@ namespace Decennium.Foundation.Laboratory
                 if(journal.Operations.Count+worstCase>ConditionJournal.MaxOperations)
                     return new NativeCommandConstraintV1("ConditionHistoryCapacityReached",Site,56);
             }
-            return null;
+            return SourcePoisonRules.AssessHealingCapacity(s,new[]{c.Target});
         }
 
         internal static void ValidateRadianceCureTrigger(Snapshot s,Command c,HealingRiteRecord rite)

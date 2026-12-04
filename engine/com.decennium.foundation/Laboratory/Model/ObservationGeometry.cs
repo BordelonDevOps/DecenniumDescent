@@ -190,11 +190,12 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public static bool CanSee(Snapshot s, ObservationFixture fixture, string observerId, string targetId)
-            => CanSeeAt(fixture, Profile(fixture, observerId), Point.From(Position(s, observerId)), Point.From(Position(s, targetId)));
+            => CampfirePoisonProfile.IsLocal(s,observerId)&&CampfirePoisonProfile.IsLocal(s,targetId)
+                &&CanSeeAt(fixture, Profile(fixture, observerId), Point.From(Position(s, observerId)), Point.From(Position(s, targetId)));
 
         public static bool CanSee(Snapshot s, string observerId, string targetId)
         {
-            if (s == null || s.ObservationMapWidth < 1) return false;
+            if (s == null || s.ObservationMapWidth < 1||!CampfirePoisonProfile.IsLocal(s,observerId)||!CampfirePoisonProfile.IsLocal(s,targetId)) return false;
             return GeometricSight(s, observerId, Position(s, observerId), Position(s, targetId));
         }
 
@@ -209,10 +210,11 @@ namespace Decennium.Foundation.Laboratory
         }
 
         public static bool LineOfEffectClear(Snapshot s, ObservationFixture fixture, string sourceId, string targetId)
-            => ClearLine(fixture, Point.From(Position(s, sourceId)), Point.From(Position(s, targetId)), ObservationChannel.Effect);
+            => CampfirePoisonProfile.IsLocal(s,sourceId)&&CampfirePoisonProfile.IsLocal(s,targetId)
+                &&ClearLine(fixture, Point.From(Position(s, sourceId)), Point.From(Position(s, targetId)), ObservationChannel.Effect);
 
         public static bool LineOfEffectClear(Snapshot s, string sourceId, string targetId)
-            => s != null && s.ObservationMapWidth > 0
+            => s != null && s.ObservationMapWidth > 0&&CampfirePoisonProfile.IsLocal(s,sourceId)&&CampfirePoisonProfile.IsLocal(s,targetId)
                 && ClearLine(s, Point.From(Position(s, sourceId)), Point.From(Position(s, targetId)), ObservationChannel.Effect);
 
         internal static bool LineOfEffectClearFromCell(Snapshot state, int x, int y, string actor)

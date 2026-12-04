@@ -42,6 +42,12 @@ namespace Decennium.Foundation
             SanctuaryResponseRequest sanctuaryResponse=null;
             DivineInvocationRequest divineInvocation=null;
             LayOnHandsRequest layOnHands=null;
+            SourcePoisonApplyRequest poisonApply=null;
+            if(p.Length==8&&p[6]=="poison-apply-v1") {
+                if(kind!=CommandKind.ApplyPreparedPoison)throw new ArgumentException("Invalid poison application receipt.");
+                poisonApply=new SourcePoisonApplyRequest(p[7]);
+            }
+            if(kind==CommandKind.ApplyPreparedPoison&&poisonApply==null)throw new ArgumentException("Missing prepared poison selection.");
             MercifulSmiteRequest mercifulSmite=null;SmiteHealingRequest smiteHealing=null;
             if(p.Length==8&&p[6]=="merciful-smite-v1") {
                 if(kind!=CommandKind.ResolveMercifulSmite)throw new ArgumentException("Invalid Smite election receipt.");
@@ -203,7 +209,7 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Intimidating Presence requires its immutable target selection.");
             if (kind == CommandKind.RespondSanctuary && sanctuaryResponse == null)
                 throw new ArgumentException("Sanctuary response requires its immutable selection.");
-            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection,layOnHands,mercifulSmite,smiteHealing);
+            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection,layOnHands,mercifulSmite,smiteHealing,poisonApply);
             // Includes expected revision and exact canonical numeric representation, versions and fields.
             if (!command.MatchesReceipt(receipt)) throw new ArgumentException("Noncanonical or inconsistent command receipt.");
             return command;

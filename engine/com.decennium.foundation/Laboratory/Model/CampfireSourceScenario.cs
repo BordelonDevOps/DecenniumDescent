@@ -30,6 +30,9 @@ namespace Decennium.Foundation.Laboratory
             =>CreateLayOnHandsPolicy(seed).EnableSourceCampfireSmite();
         public static TestOnlySharedWorldPolicy CreateBlessingPolicy(uint seed=1)
             =>CreateSmitePolicy(seed).EnableSourceCampfireBlessing();
+        public static TestOnlySharedWorldPolicy CreatePoisonPolicy(uint seed=1)
+            =>CreateBlessingPolicy(seed).EnableSourceCampfirePoison();
+        public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
     }
@@ -89,6 +92,8 @@ namespace Decennium.Foundation.Laboratory
                 "paladin-oaths",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin-oaths").Revision);
             if(sourceCampfireBlessing)s.SourceBlessing=new SourceBlessingRecord(CampfireSourceRosterContent.Paladin,
                 "paladin-oaths",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin-oaths").Revision);
+            if(sourceCampfirePoison)s.SourcePoison=new SourcePoisonRecord(CampfireSourceRosterContent.Thief,
+                "thief",s.CampfireGenesis.Sources.Single(x=>x.Id=="thief").Revision);
             return s;
         }
 
@@ -103,6 +108,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireLayOnHands&&kind==CommandKind.UseLayOnHands
             ||sourceCampfireSmite&&(kind==CommandKind.ResolveMercifulSmite||kind==CommandKind.AllocateMercifulSmiteHealing)
             ||sourceCampfireBlessing&&kind==CommandKind.CastKnownSpell
+            ||sourceCampfirePoison&&(SourcePoisonCommand(kind)||kind==CommandKind.AdvanceClock||kind==CommandKind.CurePeriodicRider)
             ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
                 ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
                 ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
@@ -112,6 +118,10 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SourceCampfireQueryConstraint(Snapshot s,Command c)
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
+            if(CampfirePoisonProfile.IsSelected(s)) {
+                if(SourcePoisonCommand(c.Kind))return SourcePoisonCommandConstraintV1(s,c);
+                if(c.Kind==CommandKind.AdvanceClock)return SourcePoisonClockConstraintV1(s,c);
+            }
             if(CampfireMeleeProfile.IsSelected(s)) {
                 outer=ActiveLongRestInterruptionV1(s,c);if(outer!=null)return outer;
                 if(IsRegularMeleeKindV1(c.Kind))return MeleeInitialConstraintV1(s,c);
@@ -179,6 +189,18 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            if(sourceCampfirePoison) {
+                if(!CampfirePoisonProfile.IsLocal(s,actor))yield break;
+                foreach(var command in DiscoverSourcePoison(s,authority,actor))yield return command;
+                if(!s.SourcePoison.EnemiesLocal) {
+                    if(s.SourcePoison.Active==null&&authority.CanModifyWorld)yield return new Command("poison.option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".entry",actor,s.Revision,CommandKind.BeginFixedEncounter);
+                    yield break;
+                }
+                foreach(var rider in s.PeriodicRiders.Where(x=>x.Present&&x.ProfileId=="thief.bloodleech.bleed")) {
+                    var medicine=new Command("poison.option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".medicine."+rider.Id,actor,s.Revision,CommandKind.CurePeriodicRider,rider.Id);
+                    if(AssessPeriodicMedicineConstraintV1(s,medicine,out _,out _,out _,out _)==null)yield return medicine;
+                }
+            }
             if(sourceCampfireSmite) {
                 foreach(var command in DiscoverSourceSmite(s,authority,actor))yield return command;
                 if(s.SourceSmite.PendingHit!=null||CampfireSmiteProfile.PendingAllocation(s)!=null)yield break;
@@ -240,7 +262,8 @@ namespace Decennium.Foundation.Laboratory
             foreach(var receipt in s.Receipts) {
                 var c=CommandHistory.Read(receipt);
                 var grant=receipt.Principal=="camp.player"?CampfireSourceScenario.PlayerAuthority()
-                    :receipt.Principal=="camp.enemies"?CampfireSourceScenario.EnemyAuthority():null;
+                    :receipt.Principal=="camp.enemies"?CampfireSourceScenario.EnemyAuthority()
+                    :sourceCampfirePoison&&receipt.Principal=="camp.preparation-clock"&&c.Kind==CommandKind.AdvanceClock?CampfireSourceScenario.PreparationClockAuthority():null;
                 if(grant==null||!grant.Controls(c.Actor)||!SourceCampfireCommand(c.Kind))return "InvalidSourceCampfireAuthorityHistory";
             }
             return verifyHistory();

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "status": "NARROW_WORK_ATTRIBUTION_FIX_REFROZEN_AWAITING_COORDINATED_BUILD",
+  "atUtc": "2026-12-04T07:05:35.807512+00:00",
+  "failedCandidate": "run-20261204T070230656Z-9ffbde35",
+  "diagnosticEvidence": "run-20261204T070230656Z-9ffbde35/preparation-diagnostic.json",
+  "confirmedException": "Unattributed worker interval.",
+  "confirmedOrigin": "PortableEquipmentValidation.Validate",
+  "change": "Add selected source poison RestOccupancy to the two existing exhaustive worker attribution checks, beside old Cleric rest. No new generic job admission or old profile predicate relaxation.",
+  "files": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs",
+      "beforeRawSha256": "24f12646f2a25b558498da1371264b72bcd9536cfc320a4e926c5c2750083bcd",
+      "afterRawSha256": "c9cc4c15042ee2e2e0e59a6904f70568d3832aa00dfd3bdb376e545f2edda305",
+      "bytes": 39245
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/HuntingTrapRecords.cs",
+      "beforeRawSha256": "0b1b9eb3046d5da42a6734350a90187676116a5be0daa3deba5f6ef84fe5589f",
+      "afterRawSha256": "85789f6569944ef0eee11634822b7feada4548c8fae0493077c0f23373c99558",
+      "bytes": 27645
+    }
+  ],
+  "testsRunByAuthor": false,
+  "compilerRunByAuthor": false,
+  "scopeAudit": "The Core occurrences of ClericLongRestProfile.RestOccupancy include two WorldActivity labor exclusions already gated for poison, and the two exhaustive worker attribution checks now fixed. No other exhaustive known-job attribution check found in bounded Core search."
+}

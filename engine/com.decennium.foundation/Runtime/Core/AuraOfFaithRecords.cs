@@ -32,7 +32,7 @@ namespace Decennium.Foundation
             DistanceFeet=(dx>=dy?dx:dy).Scale(5);
         }
     }
-    public enum AuraSaveConsumer { Frightened, Sanctuary, Concentration, Wound, Push, SuppressionFire, HuntingTrap }
+    public enum AuraSaveConsumer { Frightened, Sanctuary, Concentration, Wound, Push, SuppressionFire, HuntingTrap, Poison }
     public sealed class AuraOfFaithSaveRecord
     {
         public string Id { get; }
@@ -100,6 +100,7 @@ namespace Decennium.Foundation
             }
             foreach(var save in saves) {
                 Qualified(save.Qualification,save.Revision,save.At);
+                if(save.Consumer==AuraSaveConsumer.Poison)throw new ArgumentException("Source poison Aura is not a legacy Bishop consumer.");
                 // Exact source save, sensory facts, strongest-flat arbitration and pending Wound identity are replayed by the selected policy.
                 if(save.Consumer==AuraSaveConsumer.Frightened&&!s.FrightenedSaves.Any(x=>x.Id==save.CauseId&&x.Revision==save.Revision
                     &&x.TargetId==save.Qualification.TargetId&&x.Modifier==save.Modifier&&x.Natural==save.Natural&&x.Success==save.Success)

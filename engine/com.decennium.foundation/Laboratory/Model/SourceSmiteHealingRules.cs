@@ -50,6 +50,7 @@ namespace Decennium.Foundation.Laboratory
                 TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);
                 rows.Add(new InvocationHealingRecord(allocation.TargetId,before.Hp,potential,healed.Hp));
                 AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,allocation.TargetId,potential);
+                SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,allocation.TargetId,allocation.Points,healed.Hp-before.Hp);
             }
             var use=new SourceSmiteHealingRecord(c.Id,s.Revision+1,offer.AttackId,s.RuleClock,c.SmiteHealing,rows);
             s.SourceSmite=s.SourceSmite.WithHealing(s.SourceSmite.Healing.Append(use));

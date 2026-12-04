@@ -8,7 +8,7 @@ namespace Decennium.Foundation.Laboratory
     {
         // Incremental implementation inventory, not the final INT-05 operation catalog.
         bool ICommandAssessmentFactsPolicyV1.SupportsAssessment(CommandKind kind)
-            => kind == CommandKind.CastKnownSpell || kind == CommandKind.AcquireEarnedSpell
+            => sourceCampfirePoison&&SourcePoisonCommand(kind) || kind == CommandKind.CastKnownSpell || kind == CommandKind.AcquireEarnedSpell
                 || kind == CommandKind.AdvanceClock || kind == CommandKind.TearExposedSeal
                 || kind == CommandKind.UseIntimidatingPresence
                 || connectedClericCasting && (kind == CommandKind.EndSpellConcentration
@@ -287,11 +287,15 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
             switch (command.Kind) {
+                case CommandKind.BeginPoisonPreparation:
+                case CommandKind.InterruptPoisonPreparation:
+                case CommandKind.ApplyPreparedPoison: return SourcePoisonCommandConstraintV1(current,command);
                 case CommandKind.BeginFixedEncounter:
                     return BeforeWorkBranchConstraintV1(current,command)??CalendarEntryConstraintV1(current,command);
                 case CommandKind.TearExposedSeal:
                     return BeforeWorkBranchConstraintV1(current,command)??AssessFerrySealConstraintV1(current,command);
                 case CommandKind.AdvanceClock:
+                    if(CampfirePoisonProfile.IsSelected(current))return SourcePoisonClockConstraintV1(current,command);
                     return BeforeWorkBranchConstraintV1(current,command)
                         ??(connectedCombat!=null&&current.InventoryCombat?CalendarClockConstraintV1(command)
                             :command.Combat!=null?SharedUnimplementedConstraintV1(command):WorldAdvancePayloadConstraintV1(command));
@@ -723,6 +727,7 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfire&&!SourceCampfireCommand(c.Kind))return new NativeCommandConstraintV1("SourceCampfireCapabilityUnavailable",
                 "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",59);
             if(sourceCampfire) {var sourceMovement=SourceCampfireMovementConstraint(s,c);if(sourceMovement!=null)return sourceMovement;}
+            var poisonPhase=SourcePoisonPhaseConstraint(s,c);if(poisonPhase!=null)return poisonPhase;
             var smite=SourceSmiteOpeningConstraint(s,c);if(smite!=null)return smite;
             if(CampfireHealingProfile.IsSelected(s)&&s.MercyPending!=null&&c.Kind!=CommandKind.SelectMercyBeneficiaries)
                 return SourceHealingConstraint("MercySelectionPending");

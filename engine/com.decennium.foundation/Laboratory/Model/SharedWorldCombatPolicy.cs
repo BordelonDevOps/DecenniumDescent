@@ -255,6 +255,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private NativeCommandConstraintV1 CalendarEntryConstraintV1(Snapshot s,Command c)
         {
+            if(CampfirePoisonProfile.IsSelected(s)) {var phase=SourcePoisonPhaseConstraint(s,c);if(phase!=null)return phase;}
             if(harvestPreservationTreatmentEnabled&&s.HarvestPreservationTreatmentAttempts.Any(x=>
                 x.Status==HarvestPreservationTreatmentStatus.Working))return new NativeCommandConstraintV1("HarvestTreatmentInterruptionUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 259);
             if(s.RestIntervals.Any(x=>x.Status==RestIntervalStatus.Active))return new NativeCommandConstraintV1("RestInterruptionAuthorityUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 260);
@@ -280,6 +281,7 @@ namespace Decennium.Foundation.Laboratory
             if(routeMotionFixture!=null)
                 foreach(var spatial in s.RouteTravelSpatial.Where(x=>!x.Detached).ToArray())
                     SetRouteSpatial(s,spatial.With(spatial.X,spatial.Y,true));
+            if(CampfirePoisonProfile.IsSelected(s))s.SourcePoison=s.SourcePoison.WithEntry(c.Id,s.Revision+1,s.RuleClock);
             if(s.Encounter==null)s.Encounter=new FixedEncounterRecord("world.fixed-conflict",s.WorldSchedule.Origin,s.WorldSchedule.Order,new[]{s.Revision+1},new[]{(int)s.WorldSchedule.ProcessedSlot});
             foreach(string actor in s.WorldSchedule.Order)PauseParticipantWork(s,actor);
             // Starts have already been processed by shared advancement. Do not replay one here.

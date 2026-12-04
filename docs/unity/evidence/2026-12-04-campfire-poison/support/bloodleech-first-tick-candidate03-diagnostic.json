@@ -1,0 +1,69 @@
+{
+  "diagnosticOnly": true,
+  "buildDirectory": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\run-20261204T070858948Z-a2a4bbda",
+  "seed": 82,
+  "failedPublicRoute": "System.Management.Automation.MethodInvocationException: Exception calling \"Invoke\" with \"2\" argument(s): \"Campfire native EndRegularTurn rejected: InvalidResult\"\r\n ---> System.Exception: Campfire native EndRegularTurn rejected: InvalidResult\r\n   at Decennium.Foundation.Tests.FoundationCases.Require(Boolean condition, String message)\r\n   at Decennium.Foundation.Tests.FoundationCases.CampSourceCommit(Simulation simulation, Command command)\r\n   at Decennium.Foundation.Tests.FoundationCases.CampHealingCommit(Simulation simulation, Command command, List`1 commands)\r\n   at Decennium.Foundation.Tests.FoundationCases.CampHealingAdvance(Simulation simulation, String actor, Boolean next, List`1 commands, String[] beneficiarySelection)\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithManyArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   --- End of inner exception stack trace ---\r\n   at System.Management.Automation.ExceptionHandlingOps.CheckActionPreference(FunctionContext funcContext, Exception exception)\r\n   at System.Management.Automation.Interpreter.ActionCallInstruction`2.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)",
+  "beforeRevision": 32,
+  "beforeClock": "28806/1",
+  "beforeSlot": 48010,
+  "actor": "camp.party.paladin",
+  "command": "tactical.command.33",
+  "resolution": null,
+  "shape": null,
+  "policyValidation": null,
+  "exception": "System.Management.Automation.MethodInvocationException: Exception calling \"Snapshot\" with \"1\" argument(s): \"Bloodleech tick lost actual native defense or condition prefix.\"\r\n ---> System.ArgumentException: Bloodleech tick lost actual native defense or condition prefix.\r\n   at Decennium.Foundation.CampfirePoisonProfile.Check(Boolean valid, String message)\r\n   at Decennium.Foundation.CampfirePoisonProfile.ValidateEffects(Snapshot s)\r\n   at Decennium.Foundation.CampfirePoisonProfile.Validate(Snapshot s)\r\n   at Decennium.Foundation.Validation.Snapshot(Snapshot s)\r\n   at CallSite.Target(Closure, CallSite, Type, Object)\r\n   --- End of inner exception stack trace ---\r\n   at System.Management.Automation.ExceptionHandlingOps.CheckActionPreference(FunctionContext funcContext, Exception exception)\r\n   at System.Management.Automation.Interpreter.ActionCallInstruction`2.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)\r\n   at System.Management.Automation.Interpreter.EnterTryCatchFinallyInstruction.Run(InterpretedFrame frame)",
+  "afterClock": "144033/5",
+  "afterSlot": 48011,
+  "ticks": [
+    {
+      "eventId": "periodic.tick.a1d186c2a2b12b9ea75bba93",
+      "revision": 33,
+      "at": "144033/5",
+      "raw": 1,
+      "effective": 1,
+      "target": "camp.party.cleric",
+      "conditionCount": -1,
+      "conditionEvaluation": "Decennium.Foundation.ConditionStamp"
+    }
+  ],
+  "periodicEvents": [
+    {
+      "id": "poison.apply.7f19148cd49c0eca4600699e",
+      "kind": "Applied",
+      "at": "144009/5",
+      "slot": -1,
+      "amount": 0,
+      "die": 0,
+      "randomBefore": 3581390862,
+      "randomAfter": 3581390862
+    },
+    {
+      "id": "periodic.tick.a1d186c2a2b12b9ea75bba93",
+      "kind": "Tick",
+      "at": "144033/5",
+      "slot": 48011,
+      "amount": 1,
+      "die": 1,
+      "randomBefore": 3581390862,
+      "randomAfter": 1304057621
+    }
+  ],
+  "binaries": [
+    {
+      "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\run-20261204T070858948Z-a2a4bbda\\Decennium.Foundation.Core.dll",
+      "sha256": "d9fa41ff83110f47cf387fd2a7cc8e32f63ddee5872adddff9d277236b245edb"
+    },
+    {
+      "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\run-20261204T070858948Z-a2a4bbda\\Decennium.Foundation.Persistence.dll",
+      "sha256": "e38bf14ba96affba8c93f9bcf1045002275d569abcd5a8cd5f454b6152cad7ba"
+    },
+    {
+      "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\run-20261204T070858948Z-a2a4bbda\\Decennium.Foundation.LabModel.dll",
+      "sha256": "19aa258057c4609004eb886e81b59a54a52e5ae0242bcfee83788decce44af7d"
+    },
+    {
+      "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-poison\\run-20261204T070858948Z-a2a4bbda\\Decennium.Foundation.HeadlessTests.dll",
+      "sha256": "c0e6d47847d658816998d3219c353c353fa33081f493eef5874da801e9c09fa9"
+    }
+  ]
+}

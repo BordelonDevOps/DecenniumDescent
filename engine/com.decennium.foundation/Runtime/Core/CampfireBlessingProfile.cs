@@ -10,7 +10,7 @@ namespace Decennium.Foundation
         public const int MaxUses=128,MaxActivities=512,MaxTurnEnds=2048;
         public const string FeatureId="paladin.supplement.oath-of-mercy.blessing-of-the-meek",SpellId=FeatureId;
         public const string OathPrimingFeatureId="paladin.engine.oath-melee-entitlement";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal)||CampfirePoisonProfile.SelectedFingerprint(value);
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s,string actor)=>IsSelected(s)&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
             &&x.FeatureId==FeatureId&&x.ClassName=="Paladin"&&x.ClassLevel==3&&x.Origin==CharacterFeatureGrantOrigin.SourceBuildAutomatic

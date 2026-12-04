@@ -120,6 +120,12 @@ namespace Decennium.Foundation.Laboratory
             HealFromProducer(s,c,use.TargetId,use.ActualGain,SourceHealingProducerKind.Blessing);
         }
 
+        internal static void HealAfterBloodleech(Snapshot s,Command c,SourcePoisonCriticalHealingRecord use)
+        {
+            SourcePoisonRules.ValidateBloodleechHealingTrigger(s,c,use);
+            if(use.ActualGain>0)HealFromProducer(s,c,use.ActorId,use.ActualGain,SourceHealingProducerKind.Bloodleech);
+        }
+
         private static void HealFromProducer(Snapshot s,Command c,string target,long originalGain,SourceHealingProducerKind kind)
         {
             var qualification=QualifyCurrent(s,target);
@@ -133,6 +139,7 @@ namespace Decennium.Foundation.Laboratory
             // Record consumption even if the independently adjusted/capped bonus is zero.
             s.MercyHealing=s.MercyHealing.Append(new SourceMercyHealingRecord(c.Id,s.Revision+1,s.RuleClock,
                 qualification,originalGain,before.Hp,potential,healed.Hp,producerKind:kind)).ToArray();
+            SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,target,1,healed.Hp-before.Hp,"mercy");
         }
 
         internal static TypedDamageRecord SettleNecrotic(Snapshot s,TypedDamageRecord withoutMercy)
