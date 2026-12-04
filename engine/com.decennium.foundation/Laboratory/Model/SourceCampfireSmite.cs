@@ -88,6 +88,8 @@ namespace Decennium.Foundation.Laboratory
             var election=new SourceSmiteElectionRecord(c.Id,s.Revision+1,offer.AttackId,rp.Current,c.MercifulSmite.RpPaid);
             if(election.RpPaid>0)s.ResonancePools=s.ResonancePools.Select(x=>x==rp?x.Pay(election.RpPaid):x).ToArray();
             s.SourceSmite=s.SourceSmite.WithElections(s.SourceSmite.Elections.Append(election));
+            if(election.RpPaid>0)RecordSourceBlessingActivity(s,c,new SpellTurnIdentity(offer.ActorId,offer.CalendarId,offer.TurnOrdinal,offer.TurnOrdinal),
+                CastingActivityKind.MagicalClassAbility);
             var result=TestOnlyClubAttackPolicy.ResumeSourceSmite(s,offer,election.RpPaid);
             if(result!=null)return result;
             FinishSourceSmiteWithoutRecipients(s,c);

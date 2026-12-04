@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "campfire-blessing-independent-effects-static-review",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-04T05:40:35.089824+00:00",
+  "head": "8030d44b4786592b2d6a46e73427e61f1b576e54",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "testsRun": false,
+  "compilationRun": false,
+  "runtimeExecutionPerformed": false,
+  "ownershipDisclosure": "Reviewer authored this increment Core/Persistence. Verdict covers only the five listed effects-agent-owned files; own Core/Persistence and root producer code were context, not independently certified.",
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceBlessingRules.cs",
+      "sha256": "a8b8c14d5a4e54a14269f9f810c1f2f62e100ae754569a583c40b9b65530f275",
+      "bytes": 4698
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceBlessingRules.cs.meta",
+      "sha256": "9337c8549bc447042fce9c128366adfe986ce7cd4e57fdad9f271c3a43ed3446",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "sha256": "304911c84782a18ac9311870434daa163c8ffc137fd29f31c5640849da14dff7",
+      "bytes": 10177
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMeleeClassRules.cs",
+      "sha256": "7de1967402ea4b1055ad211e42230b1ed45bf4004359dad877e53700248da9e8",
+      "bytes": 10564
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedSpellEffects.cs",
+      "sha256": "9c99ad66b65ecd58affd8666ac6562913e3e9a32f6497b1943275d9f317aa8dc",
+      "bytes": 6553
+    }
+  ],
+  "contextOnly": [
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-smite/gpt-final-review/FINAL_REVIEW.md",
+      "sha256": "7dc87531f66feaac1b82c9f365dd0470fe94022c6bee94dab50402ec123d00e8",
+      "bytes": 14396
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-blessing/GPT_COMPONENT_ACTIVITY_CONCURRENCE.json",
+      "sha256": "3c7850b30a4319c749bae49f115ec108f716386c8805cdfbe63b624b52a299d6",
+      "bytes": 9597
+    },
+    {
+      "path": "engine/artifacts/campfire-blessing/CORE_API.md",
+      "sha256": "02e9b7feab65d90786d13dbaa8886d71485d16d8f69f4215ccb3cf7edb35c2c9",
+      "bytes": 3413
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireBlessing.cs",
+      "sha256": "9a91f63dc96aeacf58311453c3520ef08ba9e72f56620ec60d95f0f7272fba7c",
+      "bytes": 15484
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceBlessingRecords.cs",
+      "sha256": "34380e3155147ffaff22671e6a35f14c4f26791e86d10a6b69cbd7599052e641",
+      "bytes": 11859
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireBlessingProfile.cs",
+      "sha256": "08968cd558fd6ea1ce351e12ed09b30ee29bac838847f9524c3f5d4d91b35713",
+      "bytes": 13902
+    }
+  ],
+  "authorityResponses": [
+    "19ca3146-c5c6-58fa-8e72-b24b5953628b",
+    "5cf78503-e5ea-5c2e-9de9-76d179f04823"
+  ],
+  "checks": [
+    {
+      "area": "Paid actual producer",
+      "finding": "SourceBlessingRules requires the exact staged use, command/revision/source owner and source grant, current regular-turn identity, paid Action and RP after-state, actual RNG after-state, matching Spell activity and chronological strain. It checks existing entitlement at the pre-use revision and recipient checkpoint before Mercy."
+    },
+    {
+      "area": "RNG and healing sequence",
+      "finding": "The helper checks retained two d6 results against the exact retained stream without consuming simulation RNG. It requires the base healing checkpoint and independent armor threshold record before invoking Mercy. It does not resolve another healing die, add Rite/Ground/Radiance/Faith riders or operate a cure."
+    },
+    {
+      "area": "Mercy typed allowance",
+      "finding": "HealAfterBlessing validates the staged primary event even at zero gain, then triggers only for positive original ActualGain. Existing common HealFromProducer reads current actual beneficiary qualification, checks the shared source/target/calendar/round allowance, applies one independent native restricted/capped point and retains consumption even when that bonus gains zero. It does not recursively invoke another producer."
+    },
+    {
+      "area": "AC read and compatibility",
+      "finding": "Only the selected124 profile takes the new armor read branch. Base armor and Aggressive penalty are retained; the greatest Blessing/Guarded/DefensivePositioning temporary bonus is used. Legacy noncasting and legacy Cleric paths remain byte-for-byte unchanged except the inserted preceding branch. The read neither expires nor mutates effects; actual lifecycle production is a root responsibility."
+    },
+    {
+      "area": "Oath availability consumer",
+      "finding": "Only selected124 delegates existing Oath availability to the new consumed-entitlement helper. Earlier profiles retain their exact prior hit scan. This review verifies the delegation, not an independent certification of the reviewer-authored Core entitlement implementation."
+    },
+    {
+      "area": "Component/activity responsibility",
+      "finding": "The reviewed effects do not independently admit components or produce regular-End activity. Actual V/S/F checking, paid Blessing/LoH/Smite markers and clock settlement are in root-owned integration, inspected only as context. No reviewed rider produces an extra activity marker or grants a hand exemption."
+    },
+    {
+      "area": "Metadata",
+      "finding": "New SourceBlessingRules.cs.meta has a32-hex GUID and corresponds to the new file."
+    }
+  ],
+  "confirmedOpenBlockers": [],
+  "knownPreFreezeCorrection": {
+    "finding": "Effects author reported that the reviewer-authored SourceBlessingUse initially required full effective-max cap, conflicting with native Critical max-1 healing ceiling.",
+    "disposition": "Corrected in Core before freeze to structurally bound gain; exact native result remains policy replay responsibility. This is disclosed context, not a finding credited to this independent effects review."
+  },
+  "limits": [
+    "Static source and diff inspection only. No tests, compiler, simulation execution, saved-file byte qualification or Unity execution performed by this reviewer.",
+    "Five-file verdict is not whole-module acceptance and does not independently qualify own Core/Persistence or root admission/payment/clock integration.",
+    "High-strain surcharge/block states remain mechanical-only for the finite RP4 roster; this review adds no resource, rest, Grounding or legacy casting authority."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "before": "inputs-20261204T054618006457Z",
+  "after": "inputs-20261204T055222578872Z",
+  "sourceCount": 718,
+  "changed": [
+    {
+      "path": "com.decennium.foundation/Tests/EditMode/CampfireBlessingContinuationCases.cs",
+      "beforeSha256": "6c84d9bfb06653c7730c28a3855188edce9dba122e86e13d86bd5c86dca9bfb6",
+      "afterSha256": "ec1b38c6ee540b937768347ef8766b2591eebb4b9b6fef7999c7bc7653be040a",
+      "addedLines": 3,
+      "removedLines": 0
+    }
+  ],
+  "allRuntimeCompilerInputsByteIdentical": true,
+  "diff": [
+    "--- inputs-20261204T054618006457Z/com.decennium.foundation/Tests/EditMode/CampfireBlessingContinuationCases.cs",
+    "+++ inputs-20261204T055222578872Z/com.decennium.foundation/Tests/EditMode/CampfireBlessingContinuationCases.cs",
+    "@@ -90,6 +90,9 @@",
+    "                 CampSmiteCommit(bank,CampSmiteElection(bank,0));var older=bank.Capture().MeleeAttacks.Last();",
+    "                 CampHealingAdvance(bank,enemy,beneficiarySelection:CampSmiteBeneficiaries());CampHealingCommit(bank,Tac(bank,CommandKind.TacticalStep,x:3,y:3));",
+    "                 var move=TestOnlyClubAttackPolicy.PendingMove(bank.Capture());CampSmiteCommit(bank,SourceClassAttack(bank,enemy,\"martial-melee-weapons.longsword\",opportunity:true,moveId:move.Id));",
+    "+                var press=TestOnlyClubAttackPolicy.CurrentPressOffer(bank.Capture());",
+    "+                Require(press!=null&&press.ActorId==paladin,\"Actual armed Press after the bank-route OA was not retained.\");",
+    "+                CampHealingCommit(bank,PressChoice(bank,false));",
+    "                 var newer=bank.Capture().MeleeAttacks.Last();CampHealingAdvance(bank,paladin,beneficiarySelection:CampSmiteBeneficiaries());CampBlessCommit(bank,CampBlessing(bank));",
+    "                 Require(bank.Capture().SourceBlessing.Uses.Single().PrimingAttackId==newer.Id&&newer.Id!=older.Id",
+    "                     &&CampfireBlessingProfile.CurrentOathEntitlement(bank.Capture(),paladin)==null,\"An older unconsumed hit reappeared after a newer primed Oath.\");"
+  ],
+  "scope": "Raw frozen archive comparison only. Later final tests execute separately; no transfer of failed candidate results."
+}

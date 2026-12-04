@@ -24,6 +24,8 @@ namespace Decennium.Foundation.Laboratory
             int baseAc=CharacterAdvancementRules.ArmorClass(s,target,dexterity);
             int penalty=stance?.Kind==CombatStance.Aggressive?-2:0,guarded=stance?.Kind==CombatStance.Guarded?1:0;
             int positioning=CharacterAdvancementRules.DefensivePositioningBonus(s,target);
+            if(CampfireBlessingProfile.IsSelected(s))return checked(baseAc+penalty
+                +Math.Max(CampfireBlessingProfile.ArmorBonus(s,target),Math.Max(guarded,positioning)));
             if(!s.ConnectedClericCasting)return checked(baseAc+penalty+guarded+positioning);
             int ward=s.SpellEffects.Any(x=>x.Present&&x.SpellId=="arcane-ward"&&x.TargetId==target&&x.ExpiresAt>s.RuleClock)?1:0;
             return checked(baseAc+penalty+SpellCastingProfile.CombineFlatArmorBonuses(ward,guarded,0,positioning));

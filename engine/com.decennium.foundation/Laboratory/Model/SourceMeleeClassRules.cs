@@ -66,6 +66,7 @@ namespace Decennium.Foundation.Laboratory
         /// actor turn supplies the exclusive end boundary; no spell use or RP discount is granted.</summary>
         public static RuleTime? OathEntitlementExpiresAt(Snapshot s,string actor)
         {
+            if(CampfireBlessingProfile.IsSelected(s))return CampfireBlessingProfile.CurrentOathEntitlement(s,actor)?.ExpiresAt;
             if(!CanEarnOathEntitlement(s,actor))return null;
             RuleTime? latest=null;
             foreach(var attack in s.MeleeAttacks.Where(x=>x.AttackerId==actor&&x.Attack.Hit&&x.Damage.Provenance!=null

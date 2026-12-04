@@ -709,6 +709,7 @@ namespace Decennium.Foundation.Laboratory
                 // Movement duration was bounded before their advance, so they cannot over-credit it.
                 long previousSlot=s.WorldSchedule.ProcessedSlot;
                 SettleCastingTime(s,segmentStart,next,initiating);
+                SettleSourceBlessingTime(s,segmentStart,next,initiating);
                 var ready = new System.Collections.Generic.List<string>();
                 var routeMappingReady = new System.Collections.Generic.List<string>();
                 var routeReconnaissanceReady = new System.Collections.Generic.List<string>();
@@ -920,6 +921,8 @@ namespace Decennium.Foundation.Laboratory
             NativeResolutionFailureV1 guidanceFailure=GuidanceChoiceFailureFailureV1(s,c);if(guidanceFailure!=null)return guidanceFailure;
             NativeResolutionFailureV1 contaminationFailure=SpellCastingProfile.PhysicalConstraintV1(s,c);
             if(contaminationFailure!=null)return contaminationFailure;
+            if (CampfireBlessingProfile.IsSelected(s) && c.Kind==CommandKind.CastKnownSpell)
+                return assessTactical?SourceBlessingConstraintV1(s,c):ResolveSourceBlessingFailureV1(s,c);
             if (s.ConnectedClericCasting && c.Kind==CommandKind.CastKnownSpell)
                 return assessTactical?AssessSpellCastFailureV1(s,c):ResolveSpellCastFailureV1(s,c);
             if (s.ConnectedClericCasting && SpellCastingProfile.IsUtilityCommand(c.Kind))
@@ -1168,6 +1171,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if (s.RuleClock > before) {
                 SettleCastingTime(s,before,s.RuleClock,c);
+                SettleSourceBlessingTime(s,before,s.RuleClock,c);
                 CreditFormulaWork(s,CampGreens.Subtract(s.RuleClock,before),new System.Collections.Generic.List<string>());
                 CreditRemedyWork(s,CampGreens.Subtract(s.RuleClock,before));
                 CreditRepairWork(s,CampGreens.Subtract(s.RuleClock,before),new System.Collections.Generic.List<string>());

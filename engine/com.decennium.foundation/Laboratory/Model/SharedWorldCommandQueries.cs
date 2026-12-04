@@ -582,6 +582,7 @@ namespace Decennium.Foundation.Laboratory
             if (connectedWorkControl && TestOnlyFillingPolicy.IsWaterFillCommand(c.Kind)) return QueryConnectedWaterFill(s, c);
             string contaminationFailure=SpellCastingProfile.PhysicalFailure(s,c);
             if(contaminationFailure!=null)return new CommandQueryResult(true,false,contaminationFailure,s.Revision);
+            if(CampfireBlessingProfile.IsSelected(s)&&c.Kind==CommandKind.CastKnownSpell)return QuerySourceBlessing(s,c);
             if(s.ConnectedClericCasting&&c.Kind==CommandKind.CastKnownSpell)return QuerySpellCast(s,c);
             if(s.ConnectedClericCasting&&SpellCastingProfile.IsUtilityCommand(c.Kind))return QueryCastingUtility(s,c);
             if(s.ConnectedClericCasting&&SpellCastingProfile.IsPhysicalCommand(c.Kind)) {

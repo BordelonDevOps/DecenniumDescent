@@ -81,6 +81,8 @@ namespace Decennium.Foundation
 
         public static NativeCommandConstraintV1 PayloadConstraintV1(Snapshot s, Command c)
         {
+            if(CampfireBlessingProfile.IsSelected(s)&&(c.SpellCast!=null||c.Kind==CommandKind.CastKnownSpell))
+                return CampfireBlessingProfile.PayloadConstraintV1(s,c);
             bool cast = c.SpellCast != null, guidance = c.Guidance != null, response = c.SanctuaryResponse != null;
             if (!cast && !guidance && !response && !IsUtilityCommand(c.Kind)) return null;
             if (!s.TestOnly || !SelectedFingerprint(s.ContentFingerprint)) return new NativeCommandConstraintV1("OrdinarySpellcastingUnsupported", "engine/com.decennium.foundation/Runtime/Core/SpellCastingProfile.cs", 80);

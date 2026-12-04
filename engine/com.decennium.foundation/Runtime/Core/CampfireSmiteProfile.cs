@@ -9,7 +9,7 @@ namespace Decennium.Foundation
         public const byte Marker=0xCD;
         public const int MaxOffers=128;
         public const string FeatureId="paladin.supplement.oath-of-mercy.merciful-smite";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireBlessingProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s,string actor)=>IsSelected(s)&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
             &&x.FeatureId==FeatureId&&x.ClassName=="Paladin"&&x.ClassLevel==3&&CampfireGenesisProfile.ValidGrant(s,x));
@@ -105,7 +105,7 @@ namespace Decennium.Foundation
                 var choice=Receipt(s,election.CommandId,election.Revision);
                 if(election.Revision>s.Revision||choice?.Kind!=CommandKind.ResolveMercifulSmite||choice.Actor!=record.OwnerId||choice.Target!=offer.AttackId
                     ||choice.MercifulSmite?.RpPaid!=election.RpPaid||PayloadConstraintV1(s,choice)!=null
-                    ||election.RpBefore!=pool.InitialFunding.Amount-RpPaidBefore(s,record.OwnerId,election.Revision)
+                    ||election.RpBefore!=pool.InitialFunding.Amount-RpPaidBefore(s,record.OwnerId,election.Revision)-CampfireBlessingProfile.RpPaidBefore(s,record.OwnerId,election.Revision)
                     ||attack==null||attack.Revision!=offer.Revision||attack.AttackerId!=record.OwnerId||attack.TargetId!=offer.TargetId
                     ||attack.TurnOrdinal!=offer.TurnOrdinal||attack.At!=offer.At||attack.Opportunity||!attack.Attack.SameAs(offer.Attack)
                     ||!attack.Damage.Provenance.Source.SameAs(offer.WeaponSource)||attack.Instruction!=offer.Request.Knockout

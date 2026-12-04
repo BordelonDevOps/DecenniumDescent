@@ -113,6 +113,13 @@ namespace Decennium.Foundation.Laboratory
             HealFromProducer(s,c,recipient.TargetId,recipient.ActualGain,SourceHealingProducerKind.MercifulSmite);
         }
 
+        internal static void HealAfterBlessing(Snapshot s,Command c,SourceBlessingUse use)
+        {
+            SourceBlessingRules.ValidateHealingTrigger(s,c,use);
+            if(use.ActualGain<=0)return;
+            HealFromProducer(s,c,use.TargetId,use.ActualGain,SourceHealingProducerKind.Blessing);
+        }
+
         private static void HealFromProducer(Snapshot s,Command c,string target,long originalGain,SourceHealingProducerKind kind)
         {
             var qualification=QualifyCurrent(s,target);

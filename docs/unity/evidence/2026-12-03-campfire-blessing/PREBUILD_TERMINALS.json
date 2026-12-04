@@ -1,0 +1,23 @@
+{
+  "source": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "96196a",
+      "wall_time_seconds": 0.7440026,
+      "exit_code": 0,
+      "original_token_count": 23,
+      "output": "{\"status\": \"PASS\", \"compiledBindings\": 34, \"supplementalAuthorities\": 4, \"mismatches\": []}\r\n"
+    }
+  },
+  "earlyStatic": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "78a853",
+      "wall_time_seconds": 2.1311505,
+      "exit_code": 1,
+      "original_token_count": 128,
+      "output": "FAIL: static package checks; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-blessing\\static-20261204T054401002Z-baab661f\\results.json\r\nWrite-Error: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\tools\\Validate-Package.ps1:163\r\nLine |\r\n 163 |  if ($report.status -ne 'PASS') { Write-Error $report.error; exit 1 }\r\n     |                                   ~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Every package asset and subdirectory has metadata\r\n"
+    }
+  },
+  "note": "Static check ran while test assets were still being authored; metadata was not yet present. Retain failure and rerun after test freeze."
+}

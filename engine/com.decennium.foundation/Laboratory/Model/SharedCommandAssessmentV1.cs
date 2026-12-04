@@ -203,6 +203,8 @@ namespace Decennium.Foundation.Laboratory
                 return Calculate(false,()=>{_=s.RuleClock.AddSeconds(WoundTreatmentStation.DurationSeconds);});
             if(c.Kind==CommandKind.ConsumeDecay)
                 return Calculate(true,()=>{_=s.RuleClock.AddSeconds(3600);});
+            if(CampfireBlessingProfile.IsSelected(s)&&c.Kind==CommandKind.CastKnownSpell)
+                return Calculate(false,()=>{_=s.WorldSchedule.Start(checked(s.Encounter.TurnOrdinal+(long)s.WorldSchedule.Order.Count));});
             if(c.Kind==CommandKind.CastKnownSpell&&PersistentSpell(c.SpellCast.SpellId)) {
                 string spell=c.SpellCast.SpellId;var turn=CurrentMagicalActionOrigin(s,c.Actor);var epoch=WorldTiming.ForActor(s,c.Actor);
                 return Calculate(true,()=>{
@@ -293,7 +295,8 @@ namespace Decennium.Foundation.Laboratory
                     return BeforeWorkBranchConstraintV1(current,command)
                         ??(connectedCombat!=null&&current.InventoryCombat?CalendarClockConstraintV1(command)
                             :command.Combat!=null?SharedUnimplementedConstraintV1(command):WorldAdvancePayloadConstraintV1(command));
-                case CommandKind.CastKnownSpell: return current.ConnectedClericCasting
+                case CommandKind.CastKnownSpell: return CampfireBlessingProfile.IsSelected(current)
+                    ? SourceBlessingConstraintV1(current,command) : current.ConnectedClericCasting
                     ? SpellCastConstraintV1(current, command) : ClericRepertoireProfile.CommandConstraintV1(current, command);
                 case CommandKind.AcquireEarnedSpell: return ClericRepertoireProfile.CommandConstraintV1(current, command);
                 case CommandKind.UseIntimidatingPresence: return IntimidatingPresenceConstraintV1(current, command);

@@ -108,6 +108,8 @@ namespace Decennium.Foundation.Laboratory
                 s.Encounter.TurnOrdinal,s.RuleClock,c.Target,c.LayOnHands,pool.Current,before.Hp,potential,
                 s.Lives.Single(x=>x.ActorId==c.Target).Hp,s.RandomState,at);
             s.SourceLayOnHands=s.SourceLayOnHands.WithUses(s.SourceLayOnHands.Uses.Append(use));
+            RecordSourceBlessingActivity(s,c,new SpellTurnIdentity(c.Actor,s.WorldSchedule.Id,s.Encounter.TurnOrdinal,s.Encounter.TurnOrdinal),
+                CastingActivityKind.MagicalClassAbility);
             SourceLayOnHandsRules.SettleAfterBaseEffect(s,c,use);
             ReconcileDyingCadences(s);PauseIncompatibleWork(s);
             return null;

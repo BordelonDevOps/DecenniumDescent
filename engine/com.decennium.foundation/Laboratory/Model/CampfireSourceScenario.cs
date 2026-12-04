@@ -28,6 +28,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateInvocationPolicy(seed).EnableSourceCampfireLayOnHands();
         public static TestOnlySharedWorldPolicy CreateSmitePolicy(uint seed=1)
             =>CreateLayOnHandsPolicy(seed).EnableSourceCampfireSmite();
+        public static TestOnlySharedWorldPolicy CreateBlessingPolicy(uint seed=1)
+            =>CreateSmitePolicy(seed).EnableSourceCampfireBlessing();
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
     }
@@ -85,6 +87,8 @@ namespace Decennium.Foundation.Laboratory
                 "paladin",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin").Revision);
             if(sourceCampfireSmite)s.SourceSmite=new SourceSmiteRecord(CampfireSourceRosterContent.Paladin,
                 "paladin-oaths",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin-oaths").Revision);
+            if(sourceCampfireBlessing)s.SourceBlessing=new SourceBlessingRecord(CampfireSourceRosterContent.Paladin,
+                "paladin-oaths",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin-oaths").Revision);
             return s;
         }
 
@@ -98,6 +102,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireInvocation&&kind==CommandKind.UseDivineInvocation
             ||sourceCampfireLayOnHands&&kind==CommandKind.UseLayOnHands
             ||sourceCampfireSmite&&(kind==CommandKind.ResolveMercifulSmite||kind==CommandKind.AllocateMercifulSmiteHealing)
+            ||sourceCampfireBlessing&&kind==CommandKind.CastKnownSpell
             ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
                 ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
                 ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
@@ -188,6 +193,8 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceInvocation(s,actor))yield return command;
             if(sourceCampfireLayOnHands)
                 foreach(var command in DiscoverSourceLayOnHands(s,authority,actor))yield return command;
+            if(sourceCampfireBlessing)
+                foreach(var command in DiscoverSourceBlessing(s,authority,actor))yield return command;
             if(sourceCampfireMelee) {
                 foreach(var command in DiscoverSourceMelee(s,actor))yield return command;
                 if(PendingCalendarChoice(s))yield break;
