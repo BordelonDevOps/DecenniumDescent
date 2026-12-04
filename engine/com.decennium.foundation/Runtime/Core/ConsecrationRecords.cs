@@ -189,6 +189,7 @@ namespace Decennium.Foundation
         public static long AfterGround(Snapshot s, HealingRiteRecord rite)
         {
             if (rite == null) throw new ArgumentNullException(nameof(rite));
+            if (CampfireConsecrationProfile.IsSelected(s)) return CampfireConsecrationProfile.AfterGround(s,rite);
             var ground = s.Consecration?.Healing.SingleOrDefault(x => x.RiteCommandId == rite.CommandId);
             if (ground == null) return rite.HpAfter;
             var zone = s.Consecration.Zones.SingleOrDefault(x => x.CommandId == ground.ZoneCommandId);

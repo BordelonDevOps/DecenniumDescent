@@ -1,0 +1,73 @@
+{
+  "artifactVersion": 1,
+  "retainedAtUtc": "2026-12-04T02:37:43Z",
+  "reviewer": "/root/campfire_roster_audit",
+  "module": "Campfire source Consecrate and Consecrated Ground, opt-in wire120",
+  "finding": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewMode": "STATIC_SOURCE_REVIEW_ONLY",
+  "executionPerformed": false,
+  "runtimeEditsDuringReview": false,
+  "finalTestAcceptanceClaimed": false,
+  "repositoryRoot": "C:/Users/cbord/Documents/ChatGPT/Decennium Descent/github-delivery",
+  "hashMethod": "SHA-256 of raw on-disk bytes using PowerShell Get-FileHash, without normalization",
+  "scope": "Independent static review of the root agent's five runtime integration files and new file metadata: source admission, creation, payment, fixed-calendar recharge/expiry, native discovery/cost/arithmetic guards, capacity and command authority integration.",
+  "reviewedFiles": [
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/SourceCampfireConsecration.cs","rawSha256":"def01ee97aaf95b8b412e5aa7314edebb43bd8b685d98ad06930bab435c70231"},
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/SourceCampfireConsecration.cs.meta","rawSha256":"95c5ffccff98d60cc0bbb8885b13fa049ce3f2c521cbf01f9e85d5bf68a8e66b"},
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs","rawSha256":"390fd54f8b73cc39a1d1ca022795ee88760f49bd8c5e68261da0952b8156c08e"},
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs","rawSha256":"1faa22060329a388fd710b283bda523166012e770aa0c342aa6e3d2241dbd194"},
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs","rawSha256":"5102466ac4efc2329c25de1521be32a55003982d02bfb816989e48d1dc31fca6"},
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/SourceCampfireHealing.cs","rawSha256":"cff2e550adb8cec2de187456c5ba6c772e4ab285565a9701e88989065208d2fa"}
+  ],
+  "supportingCatalogFiles": [
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/ConnectedAdvancementCatalogV1.cs","rawSha256":"d40a131bb014428d9ead4ca994880c1dd752d2b100f63ea5d4a785a6dd904336"},
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/ConnectedExpeditionSession.cs","rawSha256":"f43706bab34d241110a49d141bacdb93465e7262e78227b2f20f2184d045ae96"},
+    {"path":"engine/com.decennium.foundation/Laboratory/Model/ConnectedPlayerCatalogV1.cs","rawSha256":"330a1d4943ea3965ab144b59a7ba141bcdf0e386cb8492cfda504ae357dfabc3"}
+  ],
+  "observations": [
+    {
+      "area":"Admission",
+      "reference":"SourceCampfireConsecration.cs:27 SourceConsecrateConstraintV1",
+      "result":"No confirmed blocker",
+      "detail":"Requires the actual source grant and level-4 Cleric, its own fixed calendar slot and LastStart, no pending choice, available Action, capable actor, stationary access, completed recharge, source RP and legal perceived center. Conditional line of effect follows the accepted exposed calibration; movement-blocked terrain is not silently promoted to an opaque obstacle."
+    },
+    {
+      "area":"Creation, payment and timing",
+      "reference":"SourceCampfireConsecration.cs:71 ResolveSourceConsecrateFailureV1",
+      "result":"No confirmed blocker",
+      "detail":"Creates a source-bound fixed zone and pays exactly one Action and 2 RP. Deadline is the original owner turn plus three ten-actor calendar rounds. Recharge starts at 3 with the actual calendar and owner start. Same-owner prior zones are handled independently: due zones end as Expiry before recast; active Replacement remains an explicitly mechanical control in this initiative-only scope."
+    },
+    {
+      "area":"Factory, command availability and discovery",
+      "reference":"CampfireSourceScenario.cs:23 CreateConsecrationPolicy and source-specific initialization/allowlist/discovery",
+      "result":"No confirmed blocker",
+      "detail":"New behavior is selected only through the successor factory. Discovery enumerates the existing five-by-five supported floor and runs source admission; it does not add terrain, a host surface or an outside-initiative path. Older factory fingerprints and admitted command sets remain separate."
+    },
+    {
+      "area":"Costs, arithmetic and capacity",
+      "reference":"SharedWorldRangedCombat.cs:325; SharedCommandAssessmentV1.cs:215; SourceCampfireHealing.cs:68",
+      "result":"No confirmed blocker",
+      "detail":"Native query reports Action plus 2 RP for Consecrate. The assessment arithmetic branch evaluates the same third-future-owner-start expression as execution. Rite preflight includes the source Ground history capacity while preserving null/older-profile behavior."
+    },
+    {
+      "area":"Authority and predecessor integration",
+      "result":"No confirmed root-integration blocker",
+      "detail":"The public Simulation continues to check current authority and request shape before duplicate receipt lookup. Root creation uses the source Cleric binding and original calendar, without historical Cleric/Bishop/Ferry flags. Ground precedes the already accepted source healing aggregate through the existing shared hook. The Core AfterGround/accounting/selector bridges were being completed by their owning agent during this review and are not independently certified by this report."
+    }
+  ],
+  "connectedCatalogReachability": {
+    "finding":"SUBSEQUENT_HOST_BINDING_NOT_A_NATIVE120_BLOCKER",
+    "observedSelector":"ConnectedAdvancementCatalogV1.cs:88 uses s.Consecration != null, which is false for source120.",
+    "reason":"That catalog is a ConnectedExpeditionSession surface. Its constructor is private; public factories build the legacy ExpeditionPolicy and fixed legacy Hero/Companion party and seat grants. The Consecrate catalog also requires the legacy Companion actor. Restore validates against that existing policy, whose fingerprint cannot accept source120. No Connected* factory or binding to the Campfire source profile was found.",
+    "nativeRoute":"CampfireSourceScenario.CreateConsecrationPolicy returns TestOnlySharedWorldPolicy; native Simulation query/discovery uses its source allowlist and DiscoverSourceConsecration, not ConnectedExpeditionSession.DescribeCommandsV1.",
+    "recommendation":"Do not widen the single catalog boolean in isolation. A future source host binding must consistently supply party identity, seats, profile selection, command payloads and projections.",
+    "references":["ConnectedExpeditionSession.cs:43-56 legacy identity and grants","ConnectedExpeditionSession.cs:74 private constructor","ConnectedExpeditionSession.cs:193 policy-bound restore validation","ConnectedAdvancementCatalogV1.cs:57 legacy Companion ownership","ConnectedPlayerCatalogV1.cs:143 DescribeCommandsV1"]
+  },
+  "limits": [
+    "Static source review only: no compilation, test execution, simulation execution, save round-trip or runtime report verification was performed by this reviewer.",
+    "This report independently reviews the root's integration; it does not independently review SourceConsecrationRules or SharedConsecration changes authored by this reviewer.",
+    "Core/Persistence were in flight during the original review. Their owner subsequently reported them frozen; that notification does not expand this report's scope. A separate Core/Persistence review is requested and will be retained separately.",
+    "No final test acceptance, genuine active replacement or Undead source120 campaign witness, outside-initiative creation/transition, complete encounter, Unity runtime or release approval is claimed.",
+    "The conclusion applies to the exact hashed file bytes. Subsequent changes require a delta review."
+  ]
+}

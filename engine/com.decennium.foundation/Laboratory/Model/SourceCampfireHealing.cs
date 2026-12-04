@@ -65,6 +65,8 @@ namespace Decennium.Foundation.Laboratory
                 return SourceHealingConstraint("HealingRiteHistoryFull");
             if(s.Consecration?.Healing.Count>=ConsecrationRecord.MaxHealing)
                 return SourceHealingConstraint("GroundHealingHistoryFull");
+            if(s.SourceConsecration?.Healing.Count>=CampfireConsecrationProfile.MaxHealing)
+                return SourceHealingConstraint("GroundHealingHistoryFull");
             return SourceHealingClassRules.RadianceConstraintV1(s,c);
         }
 

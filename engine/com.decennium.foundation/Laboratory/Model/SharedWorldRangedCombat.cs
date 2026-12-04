@@ -322,7 +322,8 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("interaction","",1));
                         if(Interval(s,c.Actor).Interactions==1)sourceCosts.Add(new CommandCost("action","",1));
                     }
-                    if(CampfireHealingProfile.IsSelected(s)&&c.Kind==CommandKind.UseHealingRite) {
+                    if(CampfireHealingProfile.IsSelected(s)&&c.Kind==CommandKind.UseHealingRite
+                        ||CampfireConsecrationProfile.IsSelected(s)&&c.Kind==CommandKind.UseConsecrate) {
                         sourceCosts.Add(new CommandCost("action","",1));
                         sourceCosts.Add(new CommandCost("rp",c.Actor,2));
                     }

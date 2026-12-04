@@ -11,7 +11,7 @@ namespace Decennium.Foundation
         public const byte Marker=0xC9;
         public const int MaxHealing=128,MaxMercySelections=256,MaxMercyUses=2048;
         public const string MercyFeature="paladin.supplement.oath-of-mercy.aura-of-mercy";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireConsecrationProfile.SelectedFingerprint(value);
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s,string actor,string feature)=>IsSelected(s)&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
             &&x.FeatureId==feature&&CampfireGenesisProfile.ValidGrant(s,x));
@@ -100,13 +100,15 @@ namespace Decennium.Foundation
                 if(pool==null||character.Levels.Count(x=>x.ClassName=="Cleric")!=4||rite.Modifier!=Math.Max(1,(character.Abilities[(int)CharacterAbility.Wisdom]-10)/2)
                     ||rite.SourceId!=ClericRpProfile.HealingRite||rite.SourceRevision!=s.CampfireGenesis.Sources.Single(x=>x.Id=="cleric").Revision
                     ||rite.RpPaid!=2||rite.RpBefore!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==rite.ActorId&&x.Revision<rite.Revision).Sum(x=>x.RpPaid)
+                        -CampfireConsecrationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)
                     ||rite.At>s.RuleClock||rite.HpAfter>s.Lives.Single(x=>x.ActorId==rite.TargetId).MaximumHp
                     ||CampfireGenesisProfile.Character(s,rite.TargetId)==null||c.Kind!=CommandKind.UseHealingRite||c.Actor!=rite.ActorId||c.Target!=rite.TargetId
                     ||draw.Value+1!=rite.Die||draw.NextState!=rite.RandomAfter||draw.WordsConsumed!=rite.WordsConsumed)
                     throw new ArgumentException("Invalid source Rite payment, target, RNG or calendar history.");
             }
             foreach(var pool in s.ResonancePools)
-                if(pool.Current!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==pool.ActorId).Sum(x=>x.RpPaid))
+                if(pool.Current!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==pool.ActorId).Sum(x=>x.RpPaid)
+                    -CampfireConsecrationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue))
                     throw new ArgumentException("Source RP balance differs from its paid Rite history.");
             if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.UseHealingRite)!=s.HealingRites.Length)
                 throw new ArgumentException("Source Rite receipt coverage mismatch.");
@@ -115,7 +117,7 @@ namespace Decennium.Foundation
                 var rite=s.HealingRites.SingleOrDefault(x=>x.CommandId==use.RiteCommandId);
                 var c=Receipt(s,use.RiteCommandId,use.Revision);Turn(s,use.Revision,use.TurnOrdinal,use.ActorId,use.At.Time,use.CalendarId);
                 if(rite==null||rite.Revision!=use.Revision||rite.ActorId!=use.ActorId||rite.TargetId!=use.TargetId||rite.ActualGain<=0
-                    ||rite.At!=use.At.Time||rite.TurnOrdinal!=use.TurnOrdinal||rite.HpAfter!=use.BaseHpAfter||use.HpBefore!=rite.HpAfter
+                    ||rite.At!=use.At.Time||rite.TurnOrdinal!=use.TurnOrdinal||rite.HpAfter!=use.BaseHpAfter||use.HpBefore!=ConsecrationProfile.AfterGround(s,rite)
                     ||use.SourceRevision!=rite.SourceRevision||use.HpAfter>s.Lives.Single(x=>x.ActorId==use.TargetId).MaximumHp
                     ||(c.HealingRite?.CurePreference??RadianceCurePreference.None)!=use.CurePreference
                     ||s.SourceRadianceUses.Any(x=>x!=use&&x.ActorId==use.ActorId&&x.CalendarId==use.CalendarId&&x.TurnOrdinal==use.TurnOrdinal))
@@ -139,7 +141,7 @@ namespace Decennium.Foundation
                 var rite=s.HealingRites.SingleOrDefault(x=>x.CommandId==heal.RiteCommandId);
                 if(rite==null||rite.Revision!=heal.Revision||rite.At!=heal.At||rite.TargetId!=q.TargetId||rite.ActorId!=q.OwnerId
                     ||rite.ActualGain!=heal.BaseGain||heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp
-                    ||heal.HpBefore!=(s.SourceRadianceUses.SingleOrDefault(x=>x.RiteCommandId==rite.CommandId)?.HpAfter??rite.HpAfter))
+                    ||heal.HpBefore!=(s.SourceRadianceUses.SingleOrDefault(x=>x.RiteCommandId==rite.CommandId)?.HpAfter??ConsecrationProfile.AfterGround(s,rite)))
                     throw new ArgumentException("Source Faith healing lost its paid Rite predecessor.");
             }
             foreach(var selection in s.MercySelections) {
@@ -167,7 +169,7 @@ namespace Decennium.Foundation
                 if(rite==null||rite.Revision!=heal.Revision||rite.At!=heal.At||rite.TargetId!=q.TargetId||rite.ActualGain!=heal.BaseGain
                     ||heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp
                     ||heal.HpBefore!=(s.SourceAuraHealing.SingleOrDefault(x=>x.RiteCommandId==rite.CommandId)?.HpAfter
-                        ??s.SourceRadianceUses.SingleOrDefault(x=>x.RiteCommandId==rite.CommandId)?.HpAfter??rite.HpAfter))
+                        ??s.SourceRadianceUses.SingleOrDefault(x=>x.RiteCommandId==rite.CommandId)?.HpAfter??ConsecrationProfile.AfterGround(s,rite)))
                     throw new ArgumentException("Mercy healing lost its original positive Rite or immediate predecessor.");
             }
             foreach(var damage in s.MercyNecrotic) {

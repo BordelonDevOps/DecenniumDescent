@@ -191,6 +191,7 @@ namespace Decennium.Foundation
         public const int CampfireGenesisSchema = 117;
         public const int CampfireMeleeSchema = 118;
         public const int CampfireHealingSchema = 119;
+        public const int CampfireConsecrationSchema = 120;
         public const int MaxActors = 64;
         public const int MaxCropBatches = 8;
         public const int MaxCropWorkRecords = 128;
@@ -364,6 +365,7 @@ namespace Decennium.Foundation
         public SourceAuraOfFaithSaveRecord[] SourceAuraSaves = Array.Empty<SourceAuraOfFaithSaveRecord>();
         public SourceRadianceUseRecord[] SourceRadianceUses = Array.Empty<SourceRadianceUseRecord>();
         public SourceAuraHealingRecord[] SourceAuraHealing = Array.Empty<SourceAuraHealingRecord>();
+        public SourceConsecrationRecord SourceConsecration;
         public MercyStartOfferRecord MercyPending;
         public SourceMercySelectionRecord[] MercySelections = Array.Empty<SourceMercySelectionRecord>();
         public SourceMercyHealingRecord[] MercyHealing = Array.Empty<SourceMercyHealingRecord>();
@@ -396,7 +398,7 @@ namespace Decennium.Foundation
         public ClericClassEntryRecord ClericEntry;
         public ResonancePoolRecord[] ResonancePools = Array.Empty<ResonancePoolRecord>();
         public HealingRiteRecord[] HealingRites = Array.Empty<HealingRiteRecord>();
-        public int WireSchemaVersion => CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
+        public int WireSchemaVersion => CampfireConsecrationProfile.IsSelected(this) ? CampfireConsecrationSchema : CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
             : OrdinaryMagic != null ? OrdinaryMagicSchema
             : Consecration != null ? ConsecrationSchema
             : FerryWraith != null ? FerryWraithSchema
@@ -557,6 +559,7 @@ namespace Decennium.Foundation
             ConnectedClericLongRest = ConnectedClericLongRest, ClericLongRests = ClericLongRests.ToArray(),
             PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(), MeleeWeaponReadiness = MeleeWeaponReadiness.ToArray(), SourceAuraSaves = SourceAuraSaves.ToArray(),
             SourceRadianceUses = SourceRadianceUses.ToArray(), SourceAuraHealing = SourceAuraHealing.ToArray(), MercyPending = MercyPending,
+            SourceConsecration = SourceConsecration,
             MercySelections = MercySelections.ToArray(), MercyHealing = MercyHealing.ToArray(), MercyNecrotic = MercyNecrotic.ToArray(),
             ClericLongRestSettlements = ClericLongRestSettlements.ToArray(), ConvictionBalance = ConvictionBalance,
             CastingActivities = CastingActivities.ToArray(), CastingTurnEnds = CastingTurnEnds.ToArray(), SpellEffects = SpellEffects.ToArray(),
@@ -1193,6 +1196,7 @@ namespace Decennium.Foundation
             PortableEquipmentValidation.Validate(s);
             CampfireMeleeProfile.Validate(s);
             CampfireHealingProfile.Validate(s);
+            CampfireConsecrationProfile.Validate(s);
             CharacterAdvancementValidation.Validate(s);
             RangedCombatValidation.Validate(s);
             PeriodicRiderValidation.Validate(s);

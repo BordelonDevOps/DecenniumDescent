@@ -174,7 +174,7 @@ namespace Decennium.Foundation
                 || state.FrightenedUses.Any(x => x == null) || state.FrightenedSaves.Any(x => x == null) || state.FrightenedTimings.Any(x => x == null))
                 throw new ArgumentException("Invalid Frightened envelope.");
             if (!selected) {
-                if (state.WarriorAbilityChoices.Length + state.AbilityRecharges.Length + state.FrightenedUses.Length
+                if (state.WarriorAbilityChoices.Length + state.AbilityRecharges.Count(x=>!CampfireConsecrationProfile.ValidRechargeOwner(state,x)) + state.FrightenedUses.Length
                     + state.FrightenedSaves.Length + state.FrightenedTimings.Length != 0
                     || state.Conditions.Any(x => x.PolicyId == ConditionJournal.RelationshipPolicyId))
                     throw new ArgumentException("Frightened source state requires its explicit profile.");

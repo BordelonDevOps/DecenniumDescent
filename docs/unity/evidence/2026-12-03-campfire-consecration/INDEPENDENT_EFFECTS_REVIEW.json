@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "campfire-consecration120-independent-effects-static-review",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-04T02:38:45.154046+00:00",
+  "baseHead": "0c7e1b22ff6c8d1597c7922dae88a673cdc1108d",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "testsRun": false,
+  "compiledByReviewer": false,
+  "independence": "Reviewed the other agents Laboratory producer/effect code independently. Reviewer authored Core/Persistence120; associated Core checks are integration context, not an independent review of own implementation.",
+  "scope": "Frozen opt-in source Campfire Consecrate/Ground120. Creation, paid own-turn eligibility, fixed geometry, original expiry/recharge, healing stage order and legacy branch separation.",
+  "findings": [
+    {
+      "area": "Creation and transaction",
+      "result": "Source factory selects a distinct fingerprint and nullable source envelope. Admission requires actual source Cleric4 grant, live own-turn Action eligibility, RP2, valid center, no pending mandatory choice and recharge0. Resolution pays Action/RP once and records the original source/calendar/center/deadline. Core current authority is checked before receipt matching; exact retry does not resolve again."
+    },
+    {
+      "area": "Ground scope and causality",
+      "result": "SharedResonance appends the actual paid original Rite then dispatches Ground before SourceHealingClassRules. Ground requires positive original gain, actual source-owned Ground grant, same-owner active zone and living target. ValidatePaidTrigger binds receipt command/revision/time, RP, Action, RNG and exact base HP. Ground calls shared condition healing potential and PlaytestLife.Heal independently, with no additional RNG/payment. Source Radiance/cure, Faith and Mercy follow the resulting checkpoint."
+    },
+    {
+      "area": "Geometry and creator state",
+      "result": "Contains uses the recipient current position against immutable center with inclusive Chebyshev radius3 squares. It conditionally checks line of effect only for an enabled observation geometry; the existing exposed calibration floor is not silently treated as an opaque map. Neither Contains, zone lifetime, attack contribution nor Ground adds a creator consciousness/death/current-location gate. Cast eligibility still requires an able creator."
+    },
+    {
+      "area": "Expiry and recharge",
+      "result": "Original expiry is calculated from creation owner ordinal plus3 times fixed calendar count. World AdvanceTo includes the zone deadline, calls ExpireConsecration before RefreshActivityIntervals/regular-start recharge processing, and completes boundary processing before voluntary recast. Shared named recharge ticks on actual owner starts independent of incapacity. Source state retains expiry terminal revision/time separately from new paid creation."
+    },
+    {
+      "area": "Classification and old profiles",
+      "result": "Source attacks read actual creature classification or exact source-PC origin. Current Humanoid actors contribute0. No legacy Ferry attack rows or flags are fabricated. Shared effect entry points branch only when the explicit120 selector matches; prior code paths remain selected for older profiles."
+    }
+  ],
+  "confirmedBlockers": [],
+  "limits": [
+    "Static source inspection only. No tests, compiler, execution, independent save replay or binary hashing performed by this reviewer.",
+    "Actual120 active same-owner replacement is unreachable because recharge and original expiry coincide. Mechanical control and older genuine115/116 witnesses retain their separate identities.",
+    "Current exact roster has no Undead actor; positive Undead contribution remains mechanical plus older witnesses, not a120 campaign claim.",
+    "No exhaustive transitive purity/security audit. Public legacy Consecration observation views remain legacy-scoped; this increment uses the existing native command/query/discovery surfaces and source history.",
+    "Source-built outside-initiative creation/transitions, genuine named-condition producer/cure, Invocation, wider fight completion and Unity integration remain outside this review."
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceConsecrationRules.cs",
+      "sha256": "38668b2a6631e433831b43560cc6bb4c14940aae9f672e8b7a101914ba1f629f",
+      "bytes": 7362
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs",
+      "sha256": "33099cd04343d6dcf3edd9ed63efd11a3101f09725984bbe81447a295adbf9e4",
+      "bytes": 21014
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireConsecration.cs",
+      "sha256": "def01ee97aaf95b8b412e5aa7314edebb43bd8b685d98ad06930bab435c70231",
+      "bytes": 7308
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs",
+      "sha256": "60b0a277087213f9ae2606621a5ed9e252a3219c4a234dcfa066d4548f2e97ef",
+      "bytes": 18540
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceHealingClassRules.cs",
+      "sha256": "32db51b338d74f073ac11366e29c0ebec3230bd2a5e3791a22e0755a36b8da11",
+      "bytes": 9819
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedAuraOfFaith.cs",
+      "sha256": "52087b57277f04c75fc45d54f85d076e899b3faa4937929423e66462f8265284",
+      "bytes": 5777
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "sha256": "e5b2125b6b4babebd3173185653b5419e95241ee5197c0b71067fc658b7928df",
+      "bytes": 77732
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "sha256": "17bd65209642cb1aa19d12de707bd79e76e5431c5806342e5aff7ad08d97739f",
+      "bytes": 144002
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedDeclaredGeometry.cs",
+      "sha256": "67c2073e9807247bf1fefdcf80f47e05b5387a1876ba34e26633a2a4a631ded1",
+      "bytes": 2116
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "sha256": "390fd54f8b73cc39a1d1ca022795ee88760f49bd8c5e68261da0952b8156c08e",
+      "bytes": 16142
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "5102466ac4efc2329c25de1521be32a55003982d02bfb816989e48d1dc31fca6",
+      "bytes": 56306
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "sha256": "1faa22060329a388fd710b283bda523166012e770aa0c342aa6e3d2241dbd194",
+      "bytes": 90907
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireHealing.cs",
+      "sha256": "cff2e550adb8cec2de187456c5ba6c772e4ab285565a9701e88989065208d2fa",
+      "bytes": 10585
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "sha256": "38c5441e9b9a4f054daa0fbd73f297713e3f59eb3a89701ec27aa31fc96f1672",
+      "bytes": 148721
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireConsecrationProfile.cs",
+      "sha256": "a10378c32cd2adb928a6d234436ead9b647ae806ccbc683dce66cd0b27ba798a",
+      "bytes": 9895
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireHealingProfile.cs",
+      "sha256": "d2c684ffed447b58074079d3eef5f78804228805f55316afb25fae8dd9c82c06",
+      "bytes": 16894
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/ConsecrationRecords.cs",
+      "sha256": "06e72b251184ff3fc239eb8d2c16fa6ddee21541d84d983bbb980670ed10da04",
+      "bytes": 23559
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-consecration/GPT_SOURCE_API_CONCURRENCE.json",
+      "sha256": "9c232fe6e0e81dc7b24e674264c9e50085042d28c82530eae1b8a02a2861f4f8",
+      "bytes": 5437
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-consecration/MODULE_DEFINITION.md",
+      "sha256": "d7f20ff91dbb0951cf068492354862a4c45611e7669cca00e481f3af7e5d7328",
+      "bytes": 5633
+    }
+  ],
+  "addenda": [
+    {
+      "atUtc": "2026-12-04T02:40:17.987847+00:00",
+      "reason": "Parent first candidate compile passed but native genesis failed InvalidSnapshotHeader. Actual old prefix35 + SHA256hex64 =99 exceeds ValidId96; changed only new prefix to TEST_ONLY.campfire-ground-v1- (29+64=93). Existing guards and older factories unchanged. All C# references use the shared constant.",
+      "reportedCandidate": "run-20261204T023821881Z-aba6bc15",
+      "discovery": "Parent execution; not detected in initial static review. No tests executed by this reviewer.",
+      "previousFile": {
+        "path": "engine/com.decennium.foundation/Runtime/Core/CampfireConsecrationProfile.cs",
+        "sha256": "508f15db0cbdecb1bb6e63f3b259f3eb1447f007286e316fb66b3a45a243ca71",
+        "bytes": 9901
+      },
+      "currentFile": {
+        "path": "engine/com.decennium.foundation/Runtime/Core/CampfireConsecrationProfile.cs",
+        "sha256": "a10378c32cd2adb928a6d234436ead9b647ae806ccbc683dce66cd0b27ba798a",
+        "bytes": 9895
+      },
+      "otherReviewedPathsChanged": false
+    }
+  ]
+}

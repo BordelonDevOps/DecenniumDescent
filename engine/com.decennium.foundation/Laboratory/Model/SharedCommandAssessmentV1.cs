@@ -212,6 +212,8 @@ namespace Decennium.Foundation.Laboratory
                 });
             }
             if(c.Kind==CommandKind.UseConsecrate) {
+                if(CampfireConsecrationProfile.IsSelected(s))
+                    return Calculate(false,()=>{_=s.WorldSchedule.Start(checked(s.Encounter.TurnOrdinal+3L*s.WorldSchedule.Order.Count));});
                 var origin=CurrentMagicalActionOrigin(s,c.Actor);
                 var epoch=s.OrdinaryMagic==null?WorldTiming.ForActor(s,c.Actor):WorldTiming.FindEpoch(s,origin.EpochId);
                 return Calculate(false,()=>{

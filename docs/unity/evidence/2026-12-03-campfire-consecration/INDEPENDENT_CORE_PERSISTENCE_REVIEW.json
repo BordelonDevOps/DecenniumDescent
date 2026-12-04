@@ -1,0 +1,100 @@
+{
+  "artifactVersion": 1,
+  "reviewedAtUtc": "2026-12-04T02:41:10Z",
+  "reviewer": "/root/campfire_roster_audit",
+  "module": "Campfire source Consecrate and Consecrated Ground, opt-in wire120",
+  "finding": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewMode": "INDEPENDENT_STATIC_SOURCE_REVIEW_ONLY",
+  "executionPerformed": false,
+  "runtimeEditsDuringReview": false,
+  "finalTestAcceptanceClaimed": false,
+  "repositoryRoot": "C:/Users/cbord/Documents/ChatGPT/Decennium Descent/github-delivery",
+  "hashMethod": "SHA-256 of raw on-disk bytes using PowerShell Get-FileHash, without normalization",
+  "scope": "The frozen three new Core/Persistence files and their metadata, plus the five changed existing Core/Persistence integration files. This is separate from the root-integration review and does not independently review this reviewer's Lab effect implementation.",
+  "reviewedFiles": [
+    {"path":"engine/com.decennium.foundation/Runtime/Core/CampfireConsecrationProfile.cs","rawSha256":"a10378c32cd2adb928a6d234436ead9b647ae806ccbc683dce66cd0b27ba798a"},
+    {"path":"engine/com.decennium.foundation/Runtime/Core/CampfireConsecrationProfile.cs.meta","rawSha256":"051aa4fb9456eff4fb341e4d2d1caa1e952e1e796c5aa065bb0cfa0c5f55cf68"},
+    {"path":"engine/com.decennium.foundation/Runtime/Core/SourceConsecrationRecords.cs","rawSha256":"4a995cf218f330450a3665750fca6d22ce02fe5090cfbc10044b395e403013fc"},
+    {"path":"engine/com.decennium.foundation/Runtime/Core/SourceConsecrationRecords.cs.meta","rawSha256":"21e27f20a9568605b0bbcdc58352f04e85994feab460ef79d31628d00611d23f"},
+    {"path":"engine/com.decennium.foundation/Runtime/Persistence/SourceConsecrationCodec.cs","rawSha256":"6d0602ce01cade09bbdb4ca4b1e7e0bb98bcb1b9c5c1c93c4f71289c974e53bc"},
+    {"path":"engine/com.decennium.foundation/Runtime/Persistence/SourceConsecrationCodec.cs.meta","rawSha256":"09e0296ad14d0f4fafc4254f98a9ed18bc51ffba001668993e99217970bb830f"},
+    {"path":"engine/com.decennium.foundation/Runtime/Core/Simulation.cs","rawSha256":"38c5441e9b9a4f054daa0fbd73f297713e3f59eb3a89701ec27aa31fc96f1672"},
+    {"path":"engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs","rawSha256":"e4a296712aa8c7acc576c089ff6268304f1baddfc194ad62e6898700acfd35a4"},
+    {"path":"engine/com.decennium.foundation/Runtime/Core/CampfireHealingProfile.cs","rawSha256":"d2c684ffed447b58074079d3eef5f78804228805f55316afb25fae8dd9c82c06"},
+    {"path":"engine/com.decennium.foundation/Runtime/Core/ConsecrationRecords.cs","rawSha256":"06e72b251184ff3fc239eb8d2c16fa6ddee21541d84d983bbb980670ed10da04"},
+    {"path":"engine/com.decennium.foundation/Runtime/Core/FrightenedRecords.cs","rawSha256":"8d4e36894c0d8eb82338caa32b6bc9e8c9d1e398d4de2fc5590a492c36784520"}
+  ],
+  "correctedFindings": [
+    {
+      "id":"CGR-CORE-01",
+      "severityWhenPresent":"BLOCKER",
+      "status":"CORRECTED_IN_REVIEWED_BYTES",
+      "reference":"engine/com.decennium.foundation/Runtime/Core/CampfireConsecrationProfile.cs:8",
+      "discoveredBy":"Root agent's first integrated execution; subsequently verified by this reviewer through static length measurement",
+      "retainedFailedCandidate":"engine/artifacts/campfire-consecration/run-20261204T023821881Z-aba6bc15",
+      "originalPrefix":"TEST_ONLY.campfire-consecration-v1-",
+      "originalPrefixLength":35,
+      "sha256SuffixLength":64,
+      "originalFingerprintLength":99,
+      "validIdMaximumLength":96,
+      "correctedPrefix":"TEST_ONLY.campfire-ground-v1-",
+      "correctedPrefixLength":29,
+      "correctedFingerprintLength":93,
+      "explanation":"The original prefix plus the hash exceeded Validation.ValidId's snapshot header bound and rejected genesis. The final new-profile constant fits. Earlier conversational length estimates were inaccurate; these figures were measured from the actual strings. Older profile constants were not changed.",
+      "runtimeEvidenceLimit":"Root reported compilation passed but the direct genesis case failed for the original candidate. This reviewer did not execute either candidate and does not claim a runtime pass for the correction."
+    }
+  ],
+  "remainingConfirmedBlockers": [],
+  "observations": [
+    {
+      "area":"Record integrity and snapshot isolation",
+      "result":"No remaining confirmed blocker",
+      "detail":"Zone records retain actual owner/source binding/revision, fixed center, original calendar/start/deadline, RP payment and terminal cause. Constructors bound identifiers, coordinates, times, HP effects, history sizes, uniqueness, chronology and active-zone multiplicity. Collections and row fields are immutable, so Snapshot.Copy sharing the SourceConsecrationRecord is safe."
+    },
+    {
+      "area":"Native history validation",
+      "result":"No remaining confirmed blocker",
+      "detail":"CampfireConsecrationProfile ties creation to the actual UseConsecrate receipt, source grant, owning calendar turn and original third-future-owner-start deadline. Payment is reconciled with earlier zones and Rites. Genuine terminal records must be Expiry at the third future owner start, with the owning EndRegularTurn receipt; genuine recasts require earlier expiry and completed recharge. Active Replacement can be constructed for mechanical controls but is rejected as a wire120 campaign history."
+    },
+    {
+      "area":"Recharge envelope",
+      "result":"No remaining confirmed blocker",
+      "detail":"The source profile permits at most one exact source Consecrate recharge, requires a paid zone origin and checks actor, calendar, latest actual owner start, start time and Remaining against the three-start countdown. The Frightened exclusion admits only that source-qualified row; it continues rejecting unrelated recharge and Frightened histories in unselected profiles."
+    },
+    {
+      "area":"Ground and subsequent healing predecessors",
+      "result":"No remaining confirmed blocker",
+      "detail":"AfterGround validates the original positive paid Rite, same-owner zone present at the historical revision/time, source Ground grant, target position inside the fixed radius, living source-character provenance and capped HP. Existing ConsecrationProfile.AfterGround dispatches to source120. Radiance, Faith and Mercy validators use the actual immediate Ground-aware predecessor; source RP chronology and final balances subtract both zones and Rites. No creator consciousness/death requirement is added to historical terrain ownership."
+    },
+    {
+      "area":"Wire120 codec symmetry and envelope",
+      "result":"No remaining confirmed blocker",
+      "detail":"Wire120 is selected before119 and maps to base schema61. Encode and decode use the matching genesis, melee, healing and new Consecration tail order. All zone, healing and recharge fields are read in the order written; counts are bounded. The marker, trailing-data check, complete snapshot validation and final WireSchemaVersion equality reject inconsistent envelopes. The new tail owns source recharge serialization without enabling a legacy Frightened section."
+    },
+    {
+      "area":"Historical profile preservation",
+      "result":"No static regression identified",
+      "detail":"New fields default to null; new encoding and validation branches are selected only for source120. The selector chain extends genesis/melee/healing recognition without changing older prefixes. Old119 Ground fallback still resolves to the original Rite HP; legacy Consecration and Frightened selected branches retain their existing bodies. Actual byte compatibility and restore equivalence require the root's runtime evidence and are not certified by static inspection alone."
+    },
+    {
+      "area":"Structural validation versus replay",
+      "result":"Boundary retained",
+      "detail":"DTO/Core checks are structural and causal evidence, not independent authentication of supplied history. The selected Campfire policy still reconstructs commands and historical sensory/position/condition truth and compares the resulting canonical state. A manually arranged replacement, Undead identity or source state is not thereby a genuine source120 campaign save."
+    }
+  ],
+  "staticChecks": {
+    "prefixLength":"Measured: original99 exceeds96; final93 is within96",
+    "whitespaceCommand":"git -c core.whitespace=cr-at-eol diff --check -- engine/com.decennium.foundation/Runtime/Core engine/com.decennium.foundation/Runtime/Persistence",
+    "whitespaceResult":"PASS",
+    "lineEndingPolicy":"Existing raw CRLF/mixed files were preserved. An unconfigured diff check flags carriage returns; the repository's command-local cr-at-eol convention was used. No normalization was performed.",
+    "hashBindings":"Verified against all listed raw files when retaining this artifact"
+  },
+  "limits": [
+    "No build, test, simulation, encode/decode round-trip, restore or replay execution was performed by this reviewer. File inspection, raw hashing, string length measurement and diff checking are the only executed checks.",
+    "The corrected header defect was found by root execution, not by the initial static review. The failed candidate is not represented as passing.",
+    "Root had reported the second integrated candidate running; this reviewer did not check its outcome. No final test or runtime acceptance is claimed here.",
+    "This is independent of the Core/Persistence author's work. It does not certify this reviewer's own Lab effect hooks or replace the separate root-integration review.",
+    "No genuine source120 active-replacement or Undead producer witness, outside-initiative creation/transition, future Invocation integration, complete encounter, Unity runtime or release qualification is claimed.",
+    "The conclusion applies only to the exact listed hashes; subsequent changes require a delta review."
+  ]
+}

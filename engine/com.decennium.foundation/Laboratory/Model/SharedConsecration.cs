@@ -7,10 +7,12 @@ namespace Decennium.Foundation.Laboratory
 {
     internal static class ConsecrationRules
     {
-        internal static bool Owns(Snapshot s, string actor, string feature) => s.Consecration != null
+        internal static bool Owns(Snapshot s, string actor, string feature) => CampfireConsecrationProfile.IsSelected(s)
+            ? SourceConsecrationRules.Owns(s,actor,feature) : s.Consecration != null
             && s.CharacterFeatureGrants.Any(x => x.ActorId == actor && x.FeatureId == feature && ClericRpProfile.ValidInitialGrant(s,x));
         internal static bool PerceivesCenter(Snapshot s, string actor, int x, int y)
         {
+            if(CampfireConsecrationProfile.IsSelected(s))return SourceConsecrationRules.PerceivesCenter(s,actor,x,y);
             if (!SharedDeclaredGeometry.SupportsAnchorAt(s,x,y) || !s.Actors.Any(a => a.Id == actor)) return false;
             var view = TestOnlyClubAttackPolicy.ConditionsFor(s,actor).View();
             return !view.Unaware && !view.BlocksSight && ObservationGeometry.GeometricSight(s,actor,
@@ -27,6 +29,7 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static int AttackModifier(Snapshot s, string actor)
         {
+            if(CampfireConsecrationProfile.IsSelected(s))return SourceConsecrationRules.AttackModifier(s,actor);
             if (s.Consecration == null) return 0;
             var creature = s.Creatures.SingleOrDefault(x => x.ActorId == actor);
             bool undead;
@@ -39,6 +42,7 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static void RecordAttack(Snapshot s, string attackId, string actor, int totalModifier)
         {
+            if(CampfireConsecrationProfile.IsSelected(s)) {SourceConsecrationRules.RecordAttack(s,attackId,actor,totalModifier);return;}
             if(s.Consecration==null)return;
             int contribution=AttackModifier(s,actor);
             var zone=contribution==0?null:s.Consecration.Zones.First(x => Contains(s,x,actor));
@@ -49,6 +53,7 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static void HealAfterRite(Snapshot s, Command c, HealingRiteRecord rite)
         {
+            if(CampfireConsecrationProfile.IsSelected(s)) {SourceConsecrationRules.HealAfterRite(s,c,rite);return;}
             if (rite == null) throw new ArgumentNullException(nameof(rite));
             if (rite.ActualGain <= 0 || !Owns(s,c.Actor,ConsecrationProfile.Ground)
                 || !s.Consecration.HumanoidActors.Contains(c.Target)) return;
@@ -111,6 +116,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 ConsecrateConstraintV1(Snapshot s, Command c)
         {
+            if(CampfireConsecrationProfile.IsSelected(s))return SourceConsecrateConstraintV1(s,c);
             if (s.Consecration == null) return new NativeCommandConstraintV1("ConsecrationUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs", 108);
             if (!ConsecrationRules.PayloadValid(c)) return new NativeCommandConstraintV1("InvalidConsecrateRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs", 109);
             if (!ConsecrationRules.Owns(s,c.Actor,ConsecrationProfile.Consecrate)) return new NativeCommandConstraintV1("ConsecrateNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedConsecration.cs", 110);
@@ -157,6 +163,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeResolutionFailureV1 ResolveConsecrateFailureV1(Snapshot s, Command c)
         {
+            if(CampfireConsecrationProfile.IsSelected(s))return ResolveSourceConsecrateFailureV1(s,c);
             NativeResolutionFailureV1 failure = AssessConsecrateFailureV1(s,c); if (failure != null) return failure;
             var origin=CurrentMagicalActionOrigin(s,c.Actor);
             var epoch = s.OrdinaryMagic==null ? WorldTiming.ForActor(s,c.Actor) : WorldTiming.FindEpoch(s,origin.EpochId);
@@ -192,9 +199,11 @@ namespace Decennium.Foundation.Laboratory
                             consecrate:new ConsecrateRequest(x,y));
         }
         private static RuleTime? NextConsecrationBoundary(Snapshot s)
-            => s.Consecration?.Zones.Where(x => x.End == ConsecrationEnd.Active).Select(x => (RuleTime?)x.ExpiresAt).Min();
+            => CampfireConsecrationProfile.IsSelected(s)?SourceConsecrationRules.NextBoundary(s)
+                :s.Consecration?.Zones.Where(x => x.End == ConsecrationEnd.Active).Select(x => (RuleTime?)x.ExpiresAt).Min();
         private static void ExpireConsecration(Snapshot s)
         {
+            if(CampfireConsecrationProfile.IsSelected(s)) {SourceConsecrationRules.Expire(s);return;}
             if (s.Consecration == null || !s.Consecration.Zones.Any(x => x.End == ConsecrationEnd.Active && x.ExpiresAt <= s.RuleClock)) return;
             s.Consecration = s.Consecration.WithZones(s.Consecration.Zones.Select(x => x.End == ConsecrationEnd.Active && x.ExpiresAt <= s.RuleClock
                 ? x.Finish(ConsecrationEnd.Expiry,s.Revision+1,x.ExpiresAt) : x));
