@@ -41,6 +41,12 @@ namespace Decennium.Foundation
             SpellCastRequest spellCast=null;
             SanctuaryResponseRequest sanctuaryResponse=null;
             DivineInvocationRequest divineInvocation=null;
+            LayOnHandsRequest layOnHands=null;
+            if(p.Length==9&&p[6]=="lay-on-hands-v1") {
+                if(kind!=CommandKind.UseLayOnHands)throw new ArgumentException("Invalid Lay on Hands receipt.");
+                layOnHands=new LayOnHandsRequest((LayOnHandsMode)Int(p[7]),Int(p[8]));
+            }
+            if(kind==CommandKind.UseLayOnHands&&layOnHands==null)throw new ArgumentException("Missing Lay on Hands selection.");
             ConsecrateRequest consecrate=null;
             if(p.Length==9&&p[6]=="consecrate-v1") {
                 if(kind!=CommandKind.UseConsecrate)throw new ArgumentException("Invalid Consecrate receipt.");
@@ -99,7 +105,7 @@ namespace Decennium.Foundation
                 string[] recipients=p[8].Length==0?Array.Empty<string>():p[8].Split(',');
                 defensiveFormation=new DefensiveFormationRequest(p[7],recipients);
             }
-            if(p.Length==9&&p[6]!="defensive-formation-v1"&&p[6]!="prospecting-exposure-v1"&&p[6]!="sanctuary-response-v1"&&p[6]!="consecrate-v1") {
+            if(p.Length==9&&p[6]!="defensive-formation-v1"&&p[6]!="prospecting-exposure-v1"&&p[6]!="sanctuary-response-v1"&&p[6]!="consecrate-v1"&&p[6]!="lay-on-hands-v1") {
                 if(kind!=CommandKind.AdvanceCharacterLevel||p[6]!="character-level-v1"||p[7]!=""&&!Validation.ValidId(p[7])||p[8]!=""&&!Validation.ValidId(p[8]))throw new ArgumentException("Invalid advancement receipt version or choices.");
                 advancement=new CharacterAdvancementRequest(p[7],p[8]);
             }
@@ -183,7 +189,7 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Intimidating Presence requires its immutable target selection.");
             if (kind == CommandKind.RespondSanctuary && sanctuaryResponse == null)
                 throw new ArgumentException("Sanctuary response requires its immutable selection.");
-            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection);
+            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection,layOnHands);
             // Includes expected revision and exact canonical numeric representation, versions and fields.
             if (!command.MatchesReceipt(receipt)) throw new ArgumentException("Noncanonical or inconsistent command receipt.");
             return command;

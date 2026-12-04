@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewer": "/root/campfire_roster_audit",
+  "createdAtUtc": "2026-12-04T04:13:04.6516426Z",
+  "baseline": "211501602a37cbb6254b6c1e28435fd70eefb642",
+  "reviewMode": "Independent static review of the seven assigned root Lab files. No compilation, tests, native gameplay, semantic codec/replay execution or final acceptance claim.",
+  "independence": "Reviewer authored SourceLayOnHandsRules and the separate Mercy/qualified-cure effect bridges. Those effect implementations are contextual dependencies only, excluded from this independent verdict. The seven reviewed root integration files were not authored or edited by this reviewer.",
+  "scope": "Root factory/selector, command admission and dispatch, read surfaces/costs, actual touch eligibility, finite pool payment, living-target eligibility and root calls into life/cure/Mercy settlement.",
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs",
+      "bytes": 9623,
+      "sha256": "abf096950ffc9449ccb09e36a185835a58edbb59892c7393c647f3ac52a680f6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs.meta",
+      "bytes": 62,
+      "sha256": "7b4e223d0f72fdfd02700e94c04ea0740cb482158a4e74a13c0ab144be6bfd36"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "bytes": 17318,
+      "sha256": "3c4f7c92a1c35e83eea53c77a33eb5d893379cba4eca673ddaeb78b5e3eafa8d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "bytes": 56445,
+      "sha256": "20c4db36033268aee6eefa12f89a6218e35bf87a4420c879c46e971a8750069e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "bytes": 144101,
+      "sha256": "41b7f84262a87f57e61667b08517761c130c3f15b9c681c48829efb5bd09ea18"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "bytes": 67093,
+      "sha256": "4faf5133cb2b309b7d761a77f0e95132a8d16cd0745e6045386af84df7076274"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "bytes": 91568,
+      "sha256": "71f851c0f58a3e0e6d06a2631533414844df36ae780d59492849dd14623f5cc1"
+    }
+  ],
+  "supportingContextOnly": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceLayOnHandsRules.cs",
+      "bytes": 5395,
+      "sha256": "ee401315d31ec0745749d30ee389080877310cbb0c648fc80c83b8dfe599c0da"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "bytes": 9454,
+      "sha256": "11ee92057876118e06ade6d2033530dbadd6e87288b6cd3e81eb9a6e1513eadf"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceQualifiedConditionCure.cs",
+      "bytes": 7447,
+      "sha256": "b7c9d47ae0c6d9d226ddf2f984b48a34752b81a8381744f04790e2cf201a5b61"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/AmmunitionBleedRules.cs",
+      "bytes": 6503,
+      "sha256": "bcc2b77ad7c7c254806dbf2e3c610a865a775049bf2a42726222b8e308f52ff6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "bytes": 149853,
+      "sha256": "872a6bb5ec8f0968b0b92a33e723733f8b78dcb21541253c0bb238ed90f2891f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireLayOnHandsProfile.cs",
+      "bytes": 8062,
+      "sha256": "aa15160c437b46db91e674f1f004e54b4f7fcb203ac3a8a27117ccaf3f4a4e2d"
+    }
+  ],
+  "authorities": [
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-lay-on-hands/MODULE_DEFINITION.md",
+      "bytes": 3723,
+      "sha256": "79f275f35ac87744f0cbbde6c4e63a1f73c39caa48aaa7aa1b268477e34b4186"
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-lay-on-hands/GPT_TOUCH_CONCURRENCE.json",
+      "bytes": 5356,
+      "sha256": "9e6440c7ea7e365572a002e55c71d97adabfd015b8566d3f46c5e09590cd3bac"
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-invocation/gpt-final-review/FINAL_REVIEW.md",
+      "bytes": 13255,
+      "sha256": "b08c6d7a9213e6eea1d1ed6584fa151dee65d152e38108f60233d7168b8091c6"
+    }
+  ],
+  "findings": [],
+  "observations": [
+    {
+      "subject": "Explicit successor",
+      "references": [
+        "SourceCampfireLayOnHands.cs:14",
+        "CampfireSourceScenario.cs:27",
+        "CampfireSourceScenario.cs:82",
+        "CampfireSourceScenario.cs:95"
+      ],
+      "finding": "New factory opts into Lay on Hands only after Invocation and creates source-owned Paladin history at genesis. Existing factories remain unchanged. Native command allowlist and discovery are separately selected."
+    },
+    {
+      "subject": "Actual touch and source guards",
+      "references": [
+        "SourceCampfireLayOnHands.cs:28",
+        "SourceCampfireLayOnHands.cs:51",
+        "TestOnlySharedWorldPolicy.cs:345",
+        "TestOnlySharedWorldPolicy.cs:362"
+      ],
+      "finding": "Admission requires the actual grant, current processed regular turn, no pending choice/deadline, capable body and Action permissions, actual free hand, stationary access, living target, contact within5ft and existing perception/conditional line-of-effect rules. No ally-only predicate, focus or V/S/F cost is introduced. DiseaseSave is explicitly unavailable. Both heal and cleanse pass the same physical-touch guard before payment."
+    },
+    {
+      "subject": "Payment and life/effect ordering",
+      "references": [
+        "SourceCampfireLayOnHands.cs:91",
+        "SourceCampfireLayOnHands.cs:96",
+        "SourceCampfireLayOnHands.cs:107",
+        "SourceCampfireLayOnHands.cs:111"
+      ],
+      "finding": "Resolver reruns admission, pays one actual Action and elected finite pool points, applies ordinary adjusted/capped life healing only for Heal, appends the actual paid use with unchanged RNG and base HP checkpoint, then calls the separate source effect helper. CurePoisoned creates no base healing. No RP/Dissonance/recharge/refill or Rite/Ground/Radiance/Faith-healing calls occur. Dying cadences and incompatible work are reconciled after settlement. Existing ammunition-Bleed cure consumes positive magical-healing potential by its explicit accepted predicate, separately from Mercy actual-gain qualification."
+    },
+    {
+      "subject": "Query, assessment and discovery purity",
+      "references": [
+        "SourceCampfireLayOnHands.cs:116",
+        "SourceCampfireLayOnHands.cs:123",
+        "SharedCommandAssessmentV1.cs:17",
+        "SharedCommandAssessmentV1.cs:301",
+        "SharedWorldCommandQueries.cs:595",
+        "SharedWorldRangedCombat.cs:335"
+      ],
+      "finding": "New read paths call pure native constraints; they do not call resolution. Both query routes disclose exactly Action1 and the elected Lay-on-Hands pool amount, without RP. Discovery filters currently controlled targets, enumerates1-4 healing and5-point Poisoned choices, and retains native admission checks. Required cure-operation identity/capacity and Mercy history capacity are checked before mutation."
+    },
+    {
+      "subject": "Host authority boundary",
+      "references": [
+        "SourceCampfireLayOnHands.cs:127",
+        "CampfireSourceScenario.cs:218",
+        "Simulation.cs:1373",
+        "Simulation.cs:1654"
+      ],
+      "finding": "Root discovery uses host-controlled recipients; native eligibility intentionally permits any living creature. Contextual Core code currently validates recipient authority before the existing receipt lookup, while actor authority remains in the common host boundary. Direct policy effect calls are not represented as independently authorized public Simulation execution. Core/Persistence remains a separate in-flight dependency and is not independently accepted by this Lab review."
+    }
+  ],
+  "staticCheck": {
+    "command": "git -c core.whitespace=cr-at-eol diff --check -- engine/com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+    "observedExitCode": 0
+  },
+  "limitations": [
+    "Static only: no tests, builds, gameplay, save roundtrip or replay execution by this reviewer.",
+    "No final integrated qualification or GPT implementation acceptance is claimed.",
+    "Core/Persistence work was still in progress; inspected authority/profile seams are context only, hash-bound to their observed bytes.",
+    "The reviewer-authored effect helper/bridges are outside the independent conclusion.",
+    "Positive Poisoned controls are not a genuine poison producer; DiseaseSave remains unavailable. Genuine Thief poison to actual Cleric cure, complete encounter, Unity and production qualification remain open.",
+    "These hashes bind the reviewed root files; subsequent edits require review of their delta."
+  ]
+}

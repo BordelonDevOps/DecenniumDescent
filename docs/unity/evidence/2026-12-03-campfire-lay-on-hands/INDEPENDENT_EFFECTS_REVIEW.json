@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "campfire-lay-on-hands122-independent-effects-static-review",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-04T04:14:11.228163+00:00",
+  "baseHead": "211501602a37cbb6254b6c1e28435fd70eefb642",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "testsRun": false,
+  "compiledByReviewer": false,
+  "independence": "Independent static review of the three Laboratory effect/cure files authored by campfire_roster_audit. Root admission/resolution and reviewer-authored Core records/validators were read only as integration context; this is not independent review of the reviewer own Core implementation or a review of all root admission/public paths.",
+  "scope": "Actual source Lay on Hands postpayment/base-effect settlement, exclusive Poisoned cure versus positive-healing Mercy, and preservation of shared Mercy allowance and source-qualified cure semantics.",
+  "findings": [
+    {
+      "area": "Actual staged producer",
+      "result": "ValidateStagedProducer requires the appended source use, current command and expected/candidate revision, actual actor and target, Paladin grant/source revision, owning calendar turn, elected mode/points, spent Action, exact remaining pool, unchanged RNG and no prior cure/Mercy settlement. It checks the current target/base HP checkpoint and condition-adjusted elected healing potential; cure mode retains unchanged HP. Root touch eligibility/payment remains an upstream boundary, not a permission supplied by this helper."
+    },
+    {
+      "area": "Separate modes and effect order",
+      "result": "SettleAfterBaseEffect dispatches Heal to typed Mercy only after the paid original base recovery; CurePoisoned uses only the source-qualified Poisoned cure. DiseaseSave cannot reach a paid effect use. No Ground, Rite Radiance, Faith-healing, spell strain, additional payment or new random draw is introduced by these effect files."
+    },
+    {
+      "area": "Qualified Poisoned cure",
+      "result": "ForLayOnHands validates the actual five-point CurePoisoned staged use and exact target condition stamp. Its invocation binds actual feature, source revision, actor and target, and allows only Poisoned. Settlement checks present generic-curable components, advances the same target journal only if needed, records the exact hands.cure operation and ended IDs, and replaces only the actual immutable use. Protected/nonpresent components are left to the established ledger rules. Absence of an eligible Poisoned component retains the paid no-op history without fabricated cure IDs."
+    },
+    {
+      "area": "Typed positive Mercy and shared allowance",
+      "result": "HealAfterLayOnHands validates the staged producer before testing original ActualGain>0. It calls the existing settlement once with LayOnHands kind; no zero-base or cure-only event consumes Mercy. SameAllowance still keys actual owner/source/recipient/calendar/round across all producers, excluding producer kind so a different healing command does not reset the allowance. Independent current Mercy eligibility and restrictions/cap apply to the one-point recovery, and consumption is retained even when that bonus yields zero."
+    },
+    {
+      "area": "Legacy and nonrecursive behavior",
+      "result": "The SourceMercyRules diff adds only the Lay on Hands entry point; the accepted Rite and Invocation entry points, same-round key, current qualification, and separate necrotic ledger are unchanged. SourceQualifiedConditionCure adds one typed factory while preserving existing factories and settlement. No helper calls another original-healing producer or recursively settles Mercy."
+    }
+  ],
+  "confirmedBlockers": [],
+  "limits": [
+    "Static source inspection only; no C# compilation, tests, gameplay commands, save replay, binary inspection or execution of submitted scripts performed by this reviewer.",
+    "No exhaustive transitive purity/security audit. Current actor/recipient authority, touch/free usable hand, action admission and atomic transaction rollback are upstream Core/root responsibilities read only as context.",
+    "Positive Poisoned cure remains a mechanical control until the genuine source-built poison producer exists. Disease/save is explicitly unavailable. This review does not close the required genuine Thief preparation to poison to Cleric cure witness.",
+    "No claim of old-save byte equality, focused runtime success, full fight, Unity readiness or final GPT acceptance is made by this static review.",
+    "This reviewer authored the new Core/Persistence 122 implementation; those files are explicitly context-only here and require the separate reviewer/parent inspection."
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceLayOnHandsRules.cs",
+      "role": "independent-effect-source",
+      "sha256": "ee401315d31ec0745749d30ee389080877310cbb0c648fc80c83b8dfe599c0da",
+      "bytes": 5395
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "role": "independent-effect-source",
+      "sha256": "11ee92057876118e06ade6d2033530dbadd6e87288b6cd3e81eb9a6e1513eadf",
+      "bytes": 9454
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceQualifiedConditionCure.cs",
+      "role": "independent-effect-source",
+      "sha256": "b7c9d47ae0c6d9d226ddf2f984b48a34752b81a8381744f04790e2cf201a5b61",
+      "bytes": 7447
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs",
+      "role": "root-producer-context-only",
+      "sha256": "abf096950ffc9449ccb09e36a185835a58edbb59892c7393c647f3ac52a680f6",
+      "bytes": 9623
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceLayOnHandsRecords.cs",
+      "role": "reviewer-authored-core-context-only",
+      "sha256": "ca71e2f9146d15589bb7e45ffb39d73b6970a9b2a138c62817d293779406b6bf",
+      "bytes": 6184
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireLayOnHandsProfile.cs",
+      "role": "reviewer-authored-core-context-only",
+      "sha256": "aa15160c437b46db91e674f1f004e54b4f7fcb203ac3a8a27117ccaf3f4a4e2d",
+      "bytes": 8062
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceMercyRecords.cs",
+      "role": "reviewer-authored-core-context-only",
+      "sha256": "ac24c92ecda25057b48511294772491c1359d98c9c48ae4634f5e53dc76df885",
+      "bytes": 8642
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionLedger.cs",
+      "role": "existing-helper-context-only",
+      "sha256": "4ebc469701d3e11ec9e27ab52a14f3b06ee8f655b1bb44338b4f6aeeb15520e5",
+      "bytes": 15647
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedRadiance.cs",
+      "role": "existing-helper-context-only",
+      "sha256": "11f9d46fa30ea5998e980702b4c310b467398efe64cf3901688eaebe787e733b",
+      "bytes": 11241
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "role": "existing-helper-context-only",
+      "sha256": "57dd7e7b6a32ea3cb5debf5383f6e471c138edb296af5480da0ef6faaa79da39",
+      "bytes": 56452
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-invocation/gpt-final-review/FINAL_REVIEW.md",
+      "role": "controlling-scope",
+      "sha256": "b08c6d7a9213e6eea1d1ed6584fa151dee65d152e38108f60233d7168b8091c6",
+      "bytes": 13255
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-invocation/gpt-final-review/paladin_next_scope.md",
+      "role": "controlling-source-map",
+      "sha256": "674257f27dedd88b9309f23ddf7c7aca690bc730ca8adbfd7a7b8a869a91f257",
+      "bytes": 11672
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-lay-on-hands/MODULE_DEFINITION.md",
+      "role": "module-scope",
+      "sha256": "79f275f35ac87744f0cbbde6c4e63a1f73c39caa48aaa7aa1b268477e34b4186",
+      "bytes": 3723
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-lay-on-hands/GPT_SOURCE_API_CONCURRENCE.json",
+      "role": "actual-source-api-concurrence",
+      "sha256": "406e007c11cfd1914ca88ac9272aa31dbbd4df06d915e50b8df8f756e655d04a",
+      "bytes": 5356
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-lay-on-hands/GPT_TOUCH_CONCURRENCE.json",
+      "role": "actual-physical-touch-concurrence",
+      "sha256": "9e6440c7ea7e365572a002e55c71d97adabfd015b8566d3f46c5e09590cd3bac",
+      "bytes": 5356
+    }
+  ]
+}

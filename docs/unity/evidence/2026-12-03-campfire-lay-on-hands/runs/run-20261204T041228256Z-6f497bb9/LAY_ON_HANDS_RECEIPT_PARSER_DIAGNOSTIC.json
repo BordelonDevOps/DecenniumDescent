@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "scope": "Isolated frozen-Core receipt parser diagnostic. Command DTO and synthetic receipt test only; no gameplay setup, authority acceptance, compile or new qualification.",
+  "build": "run-20261204T041228256Z-6f497bb9",
+  "startedUtc": "2026-12-04T04:15:12.4078405Z",
+  "status": "REPRODUCED_OLD_ADVANCEMENT_FALLTHROUGH",
+  "coreSha256": "a1bb11baea4aee5ef627a5fc4a03dbae89aa7ca992eb347ad1ca7b18ce68e1dc",
+  "cases": [
+    {
+      "mode": "Heal",
+      "points": 1,
+      "fingerprint": "211|camp.party.paladin|camp.party.cleric|0|0|0|lay-on-hands-v1|0|1",
+      "parserResult": "REJECTED",
+      "exception": "System.ArgumentException: Invalid advancement receipt version or choices.\r\n   at Decennium.Foundation.CommandHistory.Read(CommandReceipt receipt)\r\n   at CallSite.Target(Closure, CallSite, Type, Object)"
+    },
+    {
+      "mode": "CurePoisoned",
+      "points": 5,
+      "fingerprint": "211|camp.party.paladin|camp.party.cleric|0|0|0|lay-on-hands-v1|1|5",
+      "parserResult": "REJECTED",
+      "exception": "System.ArgumentException: Invalid advancement receipt version or choices.\r\n   at Decennium.Foundation.CommandHistory.Read(CommandReceipt receipt)\r\n   at CallSite.Target(Closure, CallSite, Type, Object)"
+    },
+    {
+      "mode": "DiseaseSave",
+      "points": 5,
+      "fingerprint": "211|camp.party.paladin|camp.party.cleric|0|0|0|lay-on-hands-v1|2|5",
+      "parserResult": "REJECTED",
+      "exception": "System.ArgumentException: Invalid advancement receipt version or choices.\r\n   at Decennium.Foundation.CommandHistory.Read(CommandReceipt receipt)\r\n   at CallSite.Target(Closure, CallSite, Type, Object)"
+    }
+  ],
+  "finishedUtc": "2026-12-04T04:15:12.6313491Z"
+}

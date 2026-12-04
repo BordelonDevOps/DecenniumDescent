@@ -15,7 +15,7 @@ namespace Decennium.Foundation
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s,string actor,string feature)=>IsSelected(s)&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
             &&x.FeatureId==feature&&CampfireGenesisProfile.ValidGrant(s,x));
-        public static bool QualifiesCure(Snapshot s,string target,ConditionOperation operation)=>CampfireInvocationProfile.QualifiesCure(s,target,operation)||IsSelected(s)&&operation.Kind==ConditionOperationKind.Cure
+        public static bool QualifiesCure(Snapshot s,string target,ConditionOperation operation)=>CampfireLayOnHandsProfile.QualifiesCure(s,target,operation)||CampfireInvocationProfile.QualifiesCure(s,target,operation)||IsSelected(s)&&operation.Kind==ConditionOperationKind.Cure
             &&s.SourceRadianceUses.Any(x=>x.TargetId==target&&x.CureOperationId==operation.Id&&x.At.Equals(operation.At)
                 &&x.CurePreference!=RadianceCurePreference.None&&operation.Subject==x.CurePreference.ToString()&&x.EndedApplicationIds.Count>0);
         internal static bool CuredBefore(Snapshot s,FrightenedTimingRecord timing,ConditionStamp deadline)=>CampfireInvocationProfile.CuredBefore(s,timing,deadline)||IsSelected(s)
@@ -84,6 +84,8 @@ namespace Decennium.Foundation
                 :x.RiteCommandId+"|"+x.Qualification.OwnerId,x=>x.Revision);
             if(!CampfireInvocationProfile.IsSelected(s)&&s.MercyHealing.Any(x=>x.ProducerKind!=SourceHealingProducerKind.HealingRite))
                 throw new ArgumentException("Invocation Mercy requires its explicit successor envelope.");
+            if(!CampfireLayOnHandsProfile.IsSelected(s)&&s.MercyHealing.Any(x=>x.ProducerKind==SourceHealingProducerKind.LayOnHands))
+                throw new ArgumentException("Lay on Hands Mercy requires its explicit successor envelope.");
             Rows(s.MercyNecrotic,MaxMercyUses,x=>x.CauseId+"|"+x.Qualification.OwnerId,x=>x.Revision);
             if(!IsSelected(s)) {
                 if(SelectedFingerprint(s.ContentFingerprint)||s.MercyPending!=null||s.SourceRadianceUses.Length!=0||s.SourceAuraHealing.Length!=0
@@ -171,6 +173,7 @@ namespace Decennium.Foundation
                 var q=heal.Qualification;Mercy(s,q,heal.Revision,heal.At);
                 if(heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp)throw new ArgumentException("Mercy recovery exceeds actual maximum HP.");
                 if(heal.ProducerKind==SourceHealingProducerKind.DivineInvocation) {CampfireInvocationProfile.ValidateMercy(s,heal);continue;}
+                if(heal.ProducerKind==SourceHealingProducerKind.LayOnHands) {CampfireLayOnHandsProfile.ValidateMercy(s,heal);continue;}
                 var rite=s.HealingRites.SingleOrDefault(x=>x.CommandId==heal.RiteCommandId);
                 if(rite==null||rite.Revision!=heal.Revision||rite.At!=heal.At||rite.TargetId!=q.TargetId||rite.ActualGain!=heal.BaseGain
                     ||heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp

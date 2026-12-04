@@ -83,7 +83,7 @@ namespace Decennium.Foundation
             BeneficiaryIds=Array.AsReadOnly(rows.Select(x=>x.TargetId).ToArray());
         }
     }
-    public enum SourceHealingProducerKind { HealingRite, DivineInvocation }
+    public enum SourceHealingProducerKind { HealingRite, DivineInvocation, LayOnHands }
     public sealed class SourceMercyHealingRecord
     {
         public string ProducerCommandId { get; }

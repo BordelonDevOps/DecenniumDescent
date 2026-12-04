@@ -59,6 +59,13 @@ namespace Decennium.Foundation.Laboratory
                 command.Actor,command.DivineInvocation.CureTargetId,use.CureAt,new[]{kind},true);
         }
 
+        internal static ConditionCureInvocation ForLayOnHands(Snapshot staged,Command command,SourceLayOnHandsUse use)
+        {
+            SourceLayOnHandsRules.ValidateCureTrigger(staged,command,use);
+            return new ConditionCureInvocation(command.Id+".hands",CampfireLayOnHandsProfile.FeatureId,use.SourceRevision,
+                command.Actor,use.TargetId,use.CureAt,new[]{ConditionKind.Poisoned},true);
+        }
+
         // Explicit detached component authority. These facts cannot qualify a connected
         // source, and the current gameplay profile rejects any Frightened cure operation.
         internal static ConditionCureInvocation ForDetachedTest(string authority, string id, string source,

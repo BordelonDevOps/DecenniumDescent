@@ -99,6 +99,13 @@ namespace Decennium.Foundation.Laboratory
             HealFromProducer(s,c,recipient.TargetId,recipient.ActualGain,SourceHealingProducerKind.DivineInvocation);
         }
 
+        internal static void HealAfterLayOnHands(Snapshot s,Command c,SourceLayOnHandsUse use)
+        {
+            SourceLayOnHandsRules.ValidateHealingTrigger(s,c,use);
+            if(use.ActualGain<=0)return;
+            HealFromProducer(s,c,use.TargetId,use.ActualGain,SourceHealingProducerKind.LayOnHands);
+        }
+
         private static void HealFromProducer(Snapshot s,Command c,string target,long originalGain,SourceHealingProducerKind kind)
         {
             var qualification=QualifyCurrent(s,target);

@@ -592,6 +592,7 @@ namespace Decennium.Foundation.Laboratory
                 return new CommandQueryResult(true, false, ClericRepertoireProfile.CommandFailure(s, c), s.Revision);
             if (c.Kind == CommandKind.UseConsecrate) return QueryConsecrate(s,c);
             if (c.Kind == CommandKind.UseDivineInvocation) return QueryDivineInvocation(s,c);
+            if (c.Kind == CommandKind.UseLayOnHands) return QuerySourceLayOnHands(s,c);
             if (c.Kind == CommandKind.UseHealingRite) return QueryHealingRite(s, c);
             if (c.Kind == CommandKind.UseIntimidatingPresence) return QueryIntimidatingPresence(s, c);
             if (s.ConnectedClericRp && ShortRestBerth.IsCommand(c.Kind))
