@@ -1,0 +1,11 @@
+--- failed-candidate/com.decennium.foundation/Runtime/Core/CommandHistory.cs
++++ final/com.decennium.foundation/Runtime/Core/CommandHistory.cs
+@@ -105,7 +105,7 @@
+                 string[] recipients=p[8].Length==0?Array.Empty<string>():p[8].Split(',');
+                 defensiveFormation=new DefensiveFormationRequest(p[7],recipients);
+             }
+-            if(p.Length==9&&p[6]!="defensive-formation-v1"&&p[6]!="prospecting-exposure-v1"&&p[6]!="sanctuary-response-v1"&&p[6]!="consecrate-v1") {
++            if(p.Length==9&&p[6]!="defensive-formation-v1"&&p[6]!="prospecting-exposure-v1"&&p[6]!="sanctuary-response-v1"&&p[6]!="consecrate-v1"&&p[6]!="lay-on-hands-v1") {
+                 if(kind!=CommandKind.AdvanceCharacterLevel||p[6]!="character-level-v1"||p[7]!=""&&!Validation.ValidId(p[7])||p[8]!=""&&!Validation.ValidId(p[8]))throw new ArgumentException("Invalid advancement receipt version or choices.");
+                 advancement=new CharacterAdvancementRequest(p[7],p[8]);
+             }
