@@ -315,11 +315,26 @@ namespace Decennium.Foundation.Laboratory
                 var sourceFailure=SourceCampfireQueryConstraint(s,c);
                 var sourceCosts=new System.Collections.Generic.List<CommandCost>();
                 if(sourceFailure==null) {
-                    if(c.Kind==CommandKind.DoffPortableShield||c.Kind==CommandKind.EquipPortableItem)sourceCosts.Add(new CommandCost("action","",1));
-                    if(c.Kind==CommandKind.HandlePortableEquipment) {
+                    if(CampfireMeleeProfile.IsSelected(s)&&SourceMeleeHandlingCommand(c.Kind))
+                        sourceCosts.AddRange(SourceMeleeHandlingCosts(s,c));
+                    else if(c.Kind==CommandKind.DoffPortableShield||c.Kind==CommandKind.EquipPortableItem)sourceCosts.Add(new CommandCost("action","",1));
+                    else if(c.Kind==CommandKind.HandlePortableEquipment) {
                         sourceCosts.Add(new CommandCost("interaction","",1));
                         if(Interval(s,c.Actor).Interactions==1)sourceCosts.Add(new CommandCost("action","",1));
                     }
+                    if(CampfireMeleeProfile.IsSelected(s)&&(IsRegularMeleeKindV1(c.Kind)||c.Kind==CommandKind.Disengage))
+                        sourceCosts.Add(new CommandCost("action","",1));
+                    if(CampfireMeleeProfile.IsSelected(s)&&c.Kind==CommandKind.TacticalStep) {
+                        var movementFailure=bodies.AssessTacticalMovementConstraintV1(s,c,out long movementCost);
+                        if(movementFailure!=null)sourceFailure=movementFailure;
+                        else if(movementCost>0)sourceCosts.Add(new CommandCost("movement-feet","",movementCost));
+                    }
+                    if(CampfireMeleeProfile.IsSelected(s)&&c.Kind==CommandKind.StandFromProne) {
+                        long standingCost=TestOnlyClubAttackPolicy.WalkingSpeed(s,c.Actor)/2;
+                        if(standingCost>0)sourceCosts.Add(new CommandCost("movement-feet","",standingCost));
+                    }
+                    if(CampfireMeleeProfile.IsSelected(s)&&c.Kind==CommandKind.RespondOpportunityAttack&&c.Combat?.Choice==true)
+                        sourceCosts.Add(new CommandCost("reaction","",1));
                 }
                 return new CommandQueryResult(SourceCampfireCommand(c.Kind),sourceFailure==null,sourceFailure?.NativeCode??"Available",s.Revision,sourceCosts);
             }
@@ -893,7 +908,7 @@ namespace Decennium.Foundation.Laboratory
                 int constitutionSave=checked(ActorNumericFacts.ForActor(s,c.Target).AbilityModifier(CharacterAbility.Constitution)
                     +CharacterAdvancementRules.SaveProficiencyBonus(s,c.Target,"CON")
                     +ExpeditionStrainRules.Current(s,c.Target).SavingThrowModifier);
-                rolled=AuraOfFaithRules.Damage(s,life,c.Id,afterDefense,s.RuleClock,effectsSeed,
+                rolled=AuraOfFaithRules.Damage(s,life,CampfireMeleeProfile.IsSelected(s)?attackId:c.Id,afterDefense,s.RuleClock,effectsSeed,
                     constitutionSaveModifier:constitutionSave,critical:shot.Attack.Critical,melee:false,knockout:KnockoutInstruction.OrdinaryOutcome);
                 next=rolled.NextRandomState;
             } else {dice=Array.Empty<int>();}

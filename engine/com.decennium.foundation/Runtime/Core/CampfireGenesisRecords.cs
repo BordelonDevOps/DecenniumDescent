@@ -158,7 +158,7 @@ namespace Decennium.Foundation
     {
         public const string Prefix="TEST_ONLY.campfire-source-v1-";
         public const byte Marker=0xC7;
-        public static bool SelectedFingerprint(string fingerprint)=>fingerprint!=null&&fingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string fingerprint)=>fingerprint!=null&&(fingerprint.StartsWith(Prefix,StringComparison.Ordinal)||CampfireMeleeProfile.SelectedFingerprint(fingerprint));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&s.ContentFingerprint!=null
             &&SelectedFingerprint(s.ContentFingerprint);
         public static CampfireCharacterGenesis Character(Snapshot s,string actor)
@@ -187,7 +187,7 @@ namespace Decennium.Foundation
         }
         internal static void Validate(Snapshot s)
         {
-            bool fingerprint=s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+            bool fingerprint=SelectedFingerprint(s.ContentFingerprint);
             if((s.CampfireGenesis!=null)!=fingerprint)throw new ArgumentException("Campfire genesis envelope mismatch.");
             if(!fingerprint) {
                 if(s.CampfireResources==null||s.CampfireResources.Length!=0)throw new ArgumentException("Campfire resources require their selected profile.");

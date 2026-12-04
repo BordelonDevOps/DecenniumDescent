@@ -16,6 +16,8 @@ namespace Decennium.Foundation.Laboratory
         internal static readonly int[,] Starts={{0,0},{1,0},{2,0},{3,0},{4,2},{3,2},{3,4},{4,3},{2,3},{2,2}};
         public static TestOnlySharedWorldPolicy CreatePolicy(uint seed=1)
             =>new TestOnlySharedWorldPolicy(new SharedCombatFixture(seed:seed)).EnableSourceCampfire();
+        public static TestOnlySharedWorldPolicy CreateMeleePolicy(uint seed=1)
+            =>new TestOnlySharedWorldPolicy(new SharedCombatFixture(seed:seed)).EnableSourceCampfire().EnableSourceCampfireMelee();
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
     }
@@ -23,6 +25,15 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private bool sourceCampfire;
+        private bool sourceCampfireMelee;
+        internal TestOnlySharedWorldPolicy EnableSourceCampfireMelee()
+        {
+            if(initializationStarted||!sourceCampfire||sourceCampfireMelee)
+                throw new InvalidOperationException("Source melee requires a fresh source Campfire policy.");
+            sourceCampfireMelee=true;
+            ContentFingerprint=CampfireMeleeProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint+"|issued-melee-v1|body-readiness|source-class-effects|wire118");
+            return this;
+        }
         internal TestOnlySharedWorldPolicy EnableSourceCampfire()
         {
             if(initializationStarted||sourceCampfire||campfireAmbush||connectedCombat==null)
@@ -53,18 +64,34 @@ namespace Decennium.Foundation.Laboratory
             foreach(var side in new[]{CampfireSourceScenario.Party,CampfireSourceScenario.Enemies})
                 for(int i=0;i<side.Count;i++)for(int j=i+1;j<side.Count;j++)allies.Add(new TacticalAllyRecord(side[i],side[j]));
             s.TacticalAllies=allies.ToArray();
+            if(sourceCampfireMelee) {
+                InitializeSourceMeleeEquipment(s);
+                SourceMeleeClassRules.Initialize(s);
+            }
             return s;
         }
 
-        private static bool SourceCampfireCommand(CommandKind kind)=>kind==CommandKind.BeginFixedEncounter
+        private bool SourceCampfireCommand(CommandKind kind)=>kind==CommandKind.BeginFixedEncounter
             ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TacticalStep
             ||kind==CommandKind.SelectCombatStance||kind==CommandKind.ReloadRepeatingCrossbow
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot
-            ||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem||kind==CommandKind.HandlePortableEquipment;
+            ||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem||kind==CommandKind.HandlePortableEquipment
+            ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
+                ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
+                ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
+                ||kind==CommandKind.DropProne||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage
+                ||kind==CommandKind.OfferCommandStep||kind==CommandKind.RespondCommandStep);
 
         private NativeCommandConstraintV1 SourceCampfireQueryConstraint(Snapshot s,Command c)
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
+            if(CampfireMeleeProfile.IsSelected(s)) {
+                outer=ActiveLongRestInterruptionV1(s,c);if(outer!=null)return outer;
+                if(IsRegularMeleeKindV1(c.Kind))return MeleeInitialConstraintV1(s,c);
+                if(IsReactionAssessmentKindV1(c.Kind))return ReactionInitialConstraintV1(s,c);
+                if(c.Kind!=CommandKind.BeginFixedEncounter)return GuidanceChoiceConstraintV1(s,c)
+                    ??SpellCastingProfile.PhysicalConstraintV1(s,c)??SelectedInitialConstraintV1(s,c);
+            }
             if(c.Kind==CommandKind.BeginFixedEncounter)return CalendarEntryConstraintV1(s,c);
             if(!s.InventoryCombat||s.Encounter==null)return SharedUnimplementedConstraintV1(c);
             if(PortableCommand(c.Kind))return BeforeWorkBranchConstraintV1(s,c)??AssessPortableEquipmentConstraintV1(s,c,out _);
@@ -90,6 +117,7 @@ namespace Decennium.Foundation.Laboratory
 
         internal static int SourceCampfireHands(Snapshot s,string actor)
         {
+            if(CampfireMeleeProfile.IsSelected(s))return SourceMeleeFreeHands(s,actor);
             var life=s.Lives.Single(x=>x.ActorId==actor);
             int native=s.RepeatingCrossbows.Where(x=>x.HeldBy==actor).Sum(x=>x.GripHands)
                 +s.PortableEquipment.Where(x=>x.CustodianId==actor&&x.ParentId==""&&x.Placement==PortablePlacement.Carried).Sum(x=>x.HeldHands)
@@ -106,6 +134,7 @@ namespace Decennium.Foundation.Laboratory
 
         private static NativeCommandConstraintV1 SourceCampfireMovementConstraint(Snapshot s,Command c)
         {
+            if(CampfireMeleeProfile.IsSelected(s))return null;
             if(c.Kind!=CommandKind.TacticalStep||!s.InventoryCombat)return null;
             var actor=s.Actors.SingleOrDefault(x=>x.Id==c.Actor);if(actor==null)return null;
             var from=new CombatCell(actor.X,actor.Y);var to=new CombatCell(c.X,c.Y);
@@ -123,6 +152,10 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            if(sourceCampfireMelee) {
+                foreach(var command in DiscoverSourceMelee(s,actor))yield return command;
+                if(PendingCalendarChoice(s))yield break;
+            }
             int index=0;
             Command Make(CommandKind kind,string target="",int x=0,int y=0,CombatRequest combat=null,RangedRequest ranged=null,InventoryRequest inventory=null)
                 =>new Command("camp.option."+s.Revision.ToString(CultureInfo.InvariantCulture)+"."+(index++).ToString(CultureInfo.InvariantCulture),

@@ -8,7 +8,7 @@ namespace Decennium.Foundation.Laboratory
     /// Pending knockout consumes the retained effective amount and never calls this again.</summary>
     public static class SharedTypedDamage
     {
-        public static TypedDamageRecord Resolve(Snapshot s,string eventId,string target,string type,long raw,bool successfulSaveHalf=false)
+        public static TypedDamageRecord Resolve(Snapshot s,string eventId,string target,string type,long raw,bool successfulSaveHalf=false,int ignoredFlatReduction=0)
         {
             if(s==null||!TypedDamageRecord.SupportedType(type)||!s.Lives.Any(x=>x.ActorId==target))
                 throw new ArgumentException("Unsupported damage source or target.");
@@ -23,7 +23,7 @@ namespace Decennium.Foundation.Laboratory
             // profiles retain their historical behavior and wire representation.
             if(s.FerryWraith!=null&&petrified&&type=="poison"&&immunity=="")immunity=TypedDamageRecord.PetrifiedPoisonSource;
             var record=new TypedDamageRecord(eventId,s.Revision+1,s.RuleClock,target,type,raw,
-                CharacterAdvancementRules.ReduceIncomingDamage(s,target,successfulSaveHalf?raw/2:raw),successfulSaveHalf,resistance,immunity,petrified,
+                CharacterAdvancementRules.ReduceIncomingDamage(s,target,successfulSaveHalf?raw/2:raw,ignoredFlatReduction),successfulSaveHalf,resistance,immunity,petrified,
                 s.FerryWraith==null?-1:journal.Operations.Count,s.FerryWraith==null?null:view.Sources(ConditionKind.Petrified)
                     .Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
                 s.FerryWraith==null?"":journal.PolicyId,s.FerryWraith==null?default:journal.Origin,

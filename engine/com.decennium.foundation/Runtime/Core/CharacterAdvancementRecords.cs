@@ -289,18 +289,20 @@ namespace Decennium.Foundation
         public string ActorId { get; }
         public int LastRegularStart { get; }
         public bool MovedSinceRegularStart { get; }
-        public ShieldStationarityRecord(string actorId,int lastRegularStart,bool movedSinceRegularStart)
+        public bool SourceBootstrap { get; }
+        public ShieldStationarityRecord(string actorId,int lastRegularStart,bool movedSinceRegularStart,bool sourceBootstrap=false)
         {
-            if(!Validation.ValidId(actorId)||lastRegularStart< -1||lastRegularStart<0&&movedSinceRegularStart)
+            if(!Validation.ValidId(actorId)||lastRegularStart< -1||lastRegularStart<0&&movedSinceRegularStart&&!sourceBootstrap
+                ||sourceBootstrap&&lastRegularStart!=-1)
                 throw new ArgumentException("Invalid shield stationarity record.");
-            ActorId=actorId;LastRegularStart=lastRegularStart;MovedSinceRegularStart=movedSinceRegularStart;
+            ActorId=actorId;LastRegularStart=lastRegularStart;MovedSinceRegularStart=movedSinceRegularStart;SourceBootstrap=sourceBootstrap;
         }
         public ShieldStationarityRecord RegularStart(int ordinal)
         {
             if(ordinal<=LastRegularStart)throw new ArgumentException("Shield stationarity start cannot repeat or go backward.");
             return new ShieldStationarityRecord(ActorId,ordinal,false);
         }
-        public ShieldStationarityRecord MarkMoved()=>MovedSinceRegularStart?this:new ShieldStationarityRecord(ActorId,LastRegularStart,true);
+        public ShieldStationarityRecord MarkMoved()=>MovedSinceRegularStart?this:new ShieldStationarityRecord(ActorId,LastRegularStart,true,SourceBootstrap);
     }
 
     /// <summary>Auditable, replay-derived result for a single earned level.</summary>
@@ -690,9 +692,13 @@ namespace Decennium.Foundation
 
         private static void ValidateInitialCharacterLoadouts(Snapshot s)
         {
+            if(s.ShieldStationarity.Any(x=>x.SourceBootstrap&&!CampfireMeleeProfile.IsSelected(s)))
+                throw new ArgumentException("Source bootstrap stationarity requires the melee profile.");
             if(CampfireGenesisProfile.IsSelected(s)) {
                 if(s.InitialCharacterLoadouts.Length!=0||s.InitialClassSelections.Length!=0
-                    ||s.ShieldStationarity.Any(x=>CampfireGenesisProfile.Character(s,x.ActorId)==null)
+                    ||s.ShieldStationarity.Any(x=>!CampfireMeleeProfile.IsSelected(s)||CampfireGenesisProfile.Character(s,x.ActorId)==null
+                        ||!s.CharacterFeatureGrants.Any(g=>g.ActorId==x.ActorId&&g.FeatureId==CharacterFeatureIds.ShieldTrained&&CampfireGenesisProfile.ValidGrant(s,g))
+                        ||s.WorldIntervals.SingleOrDefault(i=>i.ActorId==x.ActorId)?.LastStart!=x.LastRegularStart)
                     ||s.ShieldStationarity.Select(x=>x.ActorId).Distinct(StringComparer.Ordinal).Count()!=s.ShieldStationarity.Length)
                     throw new ArgumentException("Campfire creation must use its source-bound genesis, not legacy initial loadouts.");
                 return;

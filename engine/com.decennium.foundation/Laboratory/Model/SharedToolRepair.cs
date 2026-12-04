@@ -39,6 +39,8 @@ namespace Decennium.Foundation.Laboratory
         private readonly SharedRepairFixture repair;
         public IEnumerable<string> RequiredInventoryOwners(Snapshot s, Command c)
         {
+            if(CampfireMeleeProfile.IsSelected(s)&&SourceMeleeHandlingCommand(c.Kind))
+                return SourceMeleeHandlingOwners(s,c);
             if(s.ConnectedClericCasting && c.SpellCast!=null) {
                 var focus=s.PortableEquipment.SingleOrDefault(x=>x.Id==c.SpellCast.FocusItemId);
                 var batch=c.SpellCast.SpellId=="purify-food-and-drink"?s.InventoryLots.SingleOrDefault(x=>x.LotId==c.Target):null;

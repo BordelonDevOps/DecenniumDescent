@@ -367,7 +367,7 @@ namespace Decennium.Foundation.Laboratory
             return ActorLifeRules.CanAct(s, actor) && !ExpeditionStrainRules.Current(s, actor).Incapacitated
                 && !view.Unaware && !view.Clauses.Incapacitated && !view.Clauses.Immobile;
         }
-        private static int AvailableHands(Snapshot s, string actor) => CampfireGenesisProfile.IsSelected(s)?SourceCampfireHands(s,actor):s.Creatures.Any(x=>x.ActorId==actor) ? 0 : 2 - s.Clubs.Where(c => c.HeldBy == actor).Count()
+        private static int AvailableHands(Snapshot s, string actor) => CampfireMeleeProfile.IsSelected(s)?SourceMeleeFreeHands(s,actor):CampfireGenesisProfile.IsSelected(s)?SourceCampfireHands(s,actor):s.Creatures.Any(x=>x.ActorId==actor) ? 0 : 2 - s.Clubs.Where(c => c.HeldBy == actor).Count()
             - s.RepeatingCrossbows.Where(c => c.HeldBy == actor).Sum(c => c.GripHands)
             - s.PortableEquipment.Where(x=>x.CustodianId==actor&&x.ParentId==""&&x.Placement==PortablePlacement.Carried).Sum(x=>x.HeldHands)
             - (CharacterAdvancementRules.ShieldOccupiesHand(s,actor)?1:0);
@@ -1021,6 +1021,8 @@ namespace Decennium.Foundation.Laboratory
                 return ResolveExpeditionAssignmentFailureV1(s,c);
             if(c.Kind==CommandKind.TearExposedSeal)return ResolveFerrySealFailureV1(s,c,assessTactical);
             if(CacheExcavationCommand(c))return ResolveCacheExcavationControlFailureV1(s,c);
+            if(CampfireMeleeProfile.IsSelected(s)&&SourceMeleeHandlingCommand(c.Kind))
+                return ResolveSourceMeleeHandlingFailureV1(s,c);
             if(PortableCommand(c.Kind)) {
                 NativeResolutionFailureV1 preservationHandlingError=HarvestPreservationTreatmentPortableHandlingFailureFailureV1(s,c);
                 if(preservationHandlingError!=null)return preservationHandlingError;

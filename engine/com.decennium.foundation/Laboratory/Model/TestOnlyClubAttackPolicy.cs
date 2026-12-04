@@ -107,7 +107,7 @@ namespace Decennium.Foundation.Laboratory
             ||k==CommandKind.EncounterDash||k==CommandKind.SelectCombatStance||k==CommandKind.AttackClub||k==CommandKind.ResolveKnockout||k==CommandKind.Dodge
             ||Posture&&(k==CommandKind.StandFromProne||k==CommandKind.DropProne)
             ||conditions!=null&&k==CommandKind.DispatchConditionEvent
-            ||tactical!=null&&(k==CommandKind.AttackUnarmed||k==CommandKind.AttackCreatureFeature||k==CommandKind.TacticalStep||k==CommandKind.TacticalRepositionStep||k==CommandKind.RespondOpportunityAttack||k==CommandKind.RespondPress||k==CommandKind.Disengage);
+            ||tactical!=null&&(k==CommandKind.AttackMeleeWeapon||k==CommandKind.AttackUnarmed||k==CommandKind.AttackCreatureFeature||k==CommandKind.TacticalStep||k==CommandKind.TacticalRepositionStep||k==CommandKind.RespondOpportunityAttack||k==CommandKind.RespondPress||k==CommandKind.Disengage);
         public static long WalkingSpeed(Snapshot s,string actor)
         {
             var m=s.ActorMovement.Single(x=>x.ActorId==actor);var l=s.Lives.Single(x=>x.ActorId==actor);
@@ -253,7 +253,7 @@ namespace Decennium.Foundation.Laboratory
         {
             combat=false;
             if(!Admitted(c.Kind))return new NativeCommandConstraintV1("ClubCommandNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 158);
-            combat=c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.ResolveKnockout
+            combat=c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackMeleeWeapon||c.Kind==CommandKind.ResolveKnockout
                 ||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature||c.Kind==CommandKind.RespondOpportunityAttack||c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.Dodge;
             if(c.Inventory!=null||combat!=(c.Combat!=null))return new NativeCommandConstraintV1("UnexpectedCombatPayload", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 161);
             return null;
@@ -339,6 +339,7 @@ namespace Decennium.Foundation.Laboratory
             internal CombatRequest Request;
             internal bool Unarmed,CreatureAttack;
             internal ClubInstance Weapon;
+            internal SourceMeleeWeaponRules.Facts SourceWeapon;
             internal ActorLifeRecord Attacker,Target;
         }
         private static NativeCommandConstraintV1 AssessMeleeAttackConstraintV1(Snapshot s,Command c,out MeleeAttackFactsV1 facts)
@@ -350,6 +351,15 @@ namespace Decennium.Foundation.Laboratory
             if(s.MeleeAttacks.Length==128)return new NativeCommandConstraintV1("AttackHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 242);
             if(s.FerryWraith!=null&&s.TypedDamage.Length>=TypedDamageRecord.MaxRecords)return new NativeCommandConstraintV1("TypedDamageHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 243);
             bool unarmed=c.Kind==CommandKind.AttackUnarmed,creatureAttack=c.Kind==CommandKind.AttackCreatureFeature;
+            SourceMeleeWeaponRules.Facts sourceWeapon=null;
+            if(CampfireMeleeProfile.IsSelected(s)) {
+                if(c.Kind!=CommandKind.AttackMeleeWeapon&&!creatureAttack)
+                    return new NativeCommandConstraintV1("SourceMeleeWeaponChoiceRequired","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",355);
+                var sourceFailure=SourceMeleeWeaponRules.Resolve(s,c.Actor,request.WeaponId,request.FeatureId,
+                    request.WeaponAbility,request.WeaponGripHands,out sourceWeapon);
+                if(sourceFailure!=null)return new NativeCommandConstraintV1(sourceFailure,"engine/com.decennium.foundation/Laboratory/Model/SourceMeleeWeaponRules.cs",60);
+            } else if(c.Kind==CommandKind.AttackMeleeWeapon)
+                return new NativeCommandConstraintV1("SourceMeleeProfileUnavailable","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",355);
             if(creatureAttack) {
                 var source=TestOnlySharedWorldPolicy.CreatureAttackConstraintV1(s,c.Actor,request.FeatureId);
                 if(source!=null)return source;
@@ -358,7 +368,7 @@ namespace Decennium.Foundation.Laboratory
             if(unarmed&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||request.WeaponId!=""))return new NativeCommandConstraintV1("InvalidUnarmedRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 250);
             var weapon=s.Clubs.SingleOrDefault(w=>w.Id==request.WeaponId);
             var attacker=s.Lives.Single(l=>l.ActorId==c.Actor);
-            if(!unarmed&&!creatureAttack&&(weapon==null||weapon.ProfileId!=ClubProfile||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor||!attacker.HeldItems.Contains(weapon.Id)))return new NativeCommandConstraintV1("ClubNotHeld", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 253);
+            if(sourceWeapon==null&&!unarmed&&!creatureAttack&&(weapon==null||weapon.ProfileId!=ClubProfile||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor||!attacker.HeldItems.Contains(weapon.Id)))return new NativeCommandConstraintV1("ClubNotHeld", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 253);
             var target=s.Lives.SingleOrDefault(l=>l.ActorId==c.Target);
             if(target==null||target.ActorId==c.Actor||target.Dead)return new NativeCommandConstraintV1("InvalidLivingTarget", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 255);
             if(!DamageConditionCapacity(s,c.Target))return new NativeCommandConstraintV1("ConditionHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 256);
@@ -368,11 +378,11 @@ namespace Decennium.Foundation.Laboratory
             if(PlanarCombatGeometry.DistanceFeet(new CombatCell(a.X,a.Y),new CombatCell(t.X,t.Y))>5)return new NativeCommandConstraintV1("TargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 260);
             var spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityConstraintV1(s,c.Target);
             if(spellCapacity!=null)return spellCapacity;
-            facts=new MeleeAttackFactsV1{Request=request,Unarmed=unarmed,CreatureAttack=creatureAttack,Weapon=weapon,Attacker=attacker,Target=target};
+            facts=new MeleeAttackFactsV1{Request=request,Unarmed=unarmed,CreatureAttack=creatureAttack,Weapon=weapon,SourceWeapon=sourceWeapon,Attacker=attacker,Target=target};
             return null;
         }
-        private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result)
-            =>new CombatDamageRoll(dice,total,diceWords,seed,result.NextRandomState,result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0);
+        private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result,MeleeDamageProvenance provenance=null)
+            =>new CombatDamageRoll(dice,total,diceWords,seed,result.NextRandomState,result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0,provenance);
         private static string Attack(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
         => AttackFailureV1(s,c,opportunity,assessTactical)?.Code;
 
@@ -380,7 +390,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var failure=AssessMeleeAttackConstraintV1(s,c,out var facts);if(failure!=null)return failure;
             var request=facts.Request;bool unarmed=facts.Unarmed,creatureAttack=facts.CreatureAttack;
-            var weapon=facts.Weapon;var attacker=facts.Attacker;var target=facts.Target;
+            var weapon=facts.Weapon;var sourceWeapon=facts.SourceWeapon;var attacker=facts.Attacker;var target=facts.Target;
             if (assessTactical) return SoldierTacticalFeatures.AttackAuditCapacityFailureFailureV1(s);
             bool attackerInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Target,c.Actor);
             bool targetInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Actor,c.Target);
@@ -392,9 +402,9 @@ namespace Decennium.Foundation.Laboratory
                 ||DodgeEffective(s,c.Target)&&CanSee(s,c.Target,c.Actor);
             var attackerFacts=ActorNumericFacts.ForActor(s,c.Actor);
             int strengthModifier=attackerFacts.AbilityModifier(CharacterAbility.Strength);
-            int modifier=checked((creatureAttack?3:strengthModifier)
-                +(attacker.LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)-incomingEffects.CoveringFirePenalty
-                +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor)); // STR10, explicitly no Club proficiency grant.
+            int otherAttack=checked((attacker.LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)-incomingEffects.CoveringFirePenalty
+                +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor));
+            int modifier=checked((sourceWeapon!=null?sourceWeapon.AbilityAttack+sourceWeapon.Proficiency:creatureAttack?3:strengthModifier)+otherAttack);
             int dexterity=ActorNumericFacts.ForActor(s,c.Target).AbilityScore(CharacterAbility.Dexterity);
             int ac=TestOnlySharedWorldPolicy.EffectiveArmorClass(s,c.Target,dexterity);
             string attackId="attack."+N(s.Revision+1);
@@ -403,29 +413,47 @@ namespace Decennium.Foundation.Laboratory
             var hit=PlaytestRolls.AttackRoll(roll.Natural,modifier,ac);bool critical=hit.Hit&&(hit.Critical||modifiers.CriticalIfHit);
             var attack=new CombatAttackRoll(roll.First,roll.Second??0,roll.Natural,modifier,ac,hit.Hit,critical,before,roll.NextRandomState,roll.WordsConsumed);
             ConsecrationRules.RecordAttack(s,attackId,c.Actor,modifier);
+            if(sourceWeapon!=null)TestOnlySharedWorldPolicy.SourceMeleeSetGrip(s,sourceWeapon.Item.Id,sourceWeapon.Hands);
             uint next=roll.NextRandomState;CombatDamageRoll damage;bool pending=false;
             if(hit.Hit) {
                 var dice=new int[unarmed?0:critical?2:1];long words=0;
-                for(int i=0;i<dice.Length;i++){var d=DiceStream.Draw(next,4);dice[i]=d.Value+1;next=d.NextState;words=checked(words+d.WordsConsumed);}
+                for(int i=0;i<dice.Length;i++){var d=DiceStream.Draw(next,sourceWeapon?.DieSides??4);dice[i]=d.Value+1;next=d.NextState;words=checked(words+d.WordsConsumed);}
                 int flat=ActiveStance(s,c.Actor)?.Kind==CombatStance.Aggressive?2:0;
+                var groups=new System.Collections.Generic.List<MeleeDamageDiceGroup>();
+                var applied=new System.Collections.Generic.List<string>();
+                bool sneak=sourceWeapon!=null&&sourceWeapon.Finesse&&SourceMeleeClassRules.QualifiesSneakAttack(s,c.Actor,c.Target,advantage,disadvantage,opportunity);
+                int ignored=sourceWeapon==null?0:SourceMeleeClassRules.IgnoreFlatReduction(s,c.Actor,sneak);
+                if(sourceWeapon!=null) {
+                    groups.Add(new MeleeDamageDiceGroup(sourceWeapon.FeatureId!=""?sourceWeapon.FeatureId:sourceWeapon.Item.ProfileId,sourceWeapon.DieSides,1,dice,true));
+                    if(sneak) {
+                        var extra=new int[critical?4:2];
+                        for(int i=0;i<extra.Length;i++){var d=DiceStream.Draw(next,6);extra[i]=d.Value+1;next=d.NextState;words=checked(words+d.WordsConsumed);}
+                        groups.Add(new MeleeDamageDiceGroup(SourceMeleeClassRules.SneakFeatureId,6,2,extra,true));
+                        dice=dice.Concat(extra).ToArray();applied.Add(SourceMeleeClassRules.SneakFeatureId);
+                        if(ignored>0)applied.Add(SourceMeleeClassRules.SneakUpgradeFeatureId);
+                    }
+                    if(SourceMeleeClassRules.CanEarnOathEntitlement(s,c.Actor))applied.Add(SourceMeleeClassRules.OathEntitlementFeatureId);
+                }
                 long total=unarmed?PrototypeUnarmed.Damage(attackerFacts.AbilityScore(CharacterAbility.Strength),flat)
-                    :Math.Max(0L,dice.Sum(x=>(long)x)+(creatureAttack?0:strengthModifier)+flat);
-                total=SharedTypedDamage.Resolve(s,attackId,c.Target,creatureAttack?"fire":"bludgeoning",total).Effective;
+                    :Math.Max(0L,dice.Sum(x=>(long)x)+(sourceWeapon?.DamageModifier??(creatureAttack?0:strengthModifier))+flat);
+                var provenance=sourceWeapon==null?null:new MeleeDamageProvenance(sourceWeapon.Source(otherAttack,flat),groups,total,ignored,applied);
+                total=SharedTypedDamage.Resolve(s,attackId,c.Target,sourceWeapon?.DamageType??(creatureAttack?"fire":"bludgeoning"),total,ignoredFlatReduction:ignored).Effective;
                 int constitutionSave=checked(ActorNumericFacts.ForActor(s,c.Target).AbilityModifier(CharacterAbility.Constitution)
                     +CharacterAdvancementRules.SaveProficiencyBonus(s,c.Target,"CON")
                     +ExpeditionStrainRules.Current(s,c.Target).SavingThrowModifier);
                 var result=AuraOfFaithRules.Damage(s,target,attackId,total,s.RuleClock,next,constitutionSaveModifier:constitutionSave,
                     critical:critical,melee:true,knockout:(KnockoutInstruction)request.Knockout);
-                damage=DamageRecord(dice,total,words,next,result);next=result.NextRandomState;pending=result.Pending!=null;
+                damage=DamageRecord(dice,total,words,next,result,provenance);next=result.NextRandomState;pending=result.Pending!=null;
                 if(pending&&s.Receipts.Length>=511)return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",299,NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(!pending)ApplyLife(s,target,result.Outcome.State);
-                if(request.PressInstruction==PressHitInstruction.ArmOrReplace&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||s.Encounter.CurrentActor==c.Actor&&!TacticalActor(s,c.Actor).PressConsumed)) {
+                if(!(sourceWeapon!=null&&creatureAttack)&&request.PressInstruction==PressHitInstruction.ArmOrReplace&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||s.Encounter.CurrentActor==c.Actor&&!TacticalActor(s,c.Actor).PressConsumed)) {
                     var press=new PressRecord(c.Actor,c.Target,s.Revision+1,s.Encounter.NextOwnStart(s.Encounter.TurnOrdinal));
                     s.Presses=s.Presses.Where(p=>p.ActorId!=c.Actor).Concat(new[]{press}).ToArray();
                 }
-            } else damage=new CombatDamageRoll(Array.Empty<int>(),0,0,next,next,0,0,0,0);
+            } else damage=new CombatDamageRoll(Array.Empty<int>(),0,0,next,next,0,0,0,0,
+                sourceWeapon==null?null:new MeleeDamageProvenance(sourceWeapon.Source(otherAttack,ActiveStance(s,c.Actor)?.Kind==CombatStance.Aggressive?2:0),Array.Empty<MeleeDamageDiceGroup>(),0,0,Array.Empty<string>()));
             s.RandomState=next;
-            var record=new MeleeAttackRecord(attackId,s.Revision+1,pending?0:s.Revision+1,s.Encounter.TurnOrdinal,c.Actor,c.Target,creatureAttack?request.FeatureId:unarmed?CombatProfileIds.OrdinaryUnarmed:weapon.Id,s.RuleClock,request.Knockout,attack,damage,opportunity,request.PressInstruction);
+            var record=new MeleeAttackRecord(attackId,s.Revision+1,pending?0:s.Revision+1,s.Encounter.TurnOrdinal,c.Actor,c.Target,creatureAttack?request.FeatureId:sourceWeapon!=null?sourceWeapon.Item.Id:unarmed?CombatProfileIds.OrdinaryUnarmed:weapon.Id,s.RuleClock,request.Knockout,attack,damage,opportunity,request.PressInstruction);
             s.MeleeAttacks=s.MeleeAttacks.Concat(new[]{record}).ToArray();
             if(!pending)TestOnlySharedWorldPolicy.SettleSpellDamage(s,c.Target,c.Actor,c.Id,damage.Total);
             return null;
@@ -494,10 +522,10 @@ namespace Decennium.Foundation.Laboratory
                 +ExpeditionStrainRules.Current(s,pending.TargetId).SavingThrowModifier);
             var prior=AuraOfFaithRules.Damage(s,before,pending.Id,d.Total,pending.At,d.EffectsSeed,constitutionSaveModifier:constitutionSave,
                 critical:pending.Attack.Critical,melee:true,knockout:KnockoutInstruction.AskIfEligible,reconstructPending:true);
-            if(prior.Pending==null||!d.SameAs(DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,prior))||s.RandomState!=prior.NextRandomState)return NativeResolutionFailureV1.AtOrigin("InvalidPendingKnockout","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",337);
+            if(prior.Pending==null||!d.SameAs(DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,prior,d.Provenance))||s.RandomState!=prior.NextRandomState)return NativeResolutionFailureV1.AtOrigin("InvalidPendingKnockout","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",337);
             var result=prior.Pending.Complete(r.Choice);s.RandomState=result.NextRandomState;ApplyLife(s,before,result.Outcome.State);
             var resolved=new MeleeAttackRecord(pending.Id,pending.Revision,s.Revision+1,pending.TurnOrdinal,pending.AttackerId,pending.TargetId,pending.WeaponId,pending.At,
-                pending.Instruction,pending.Attack,DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,result),pending.Opportunity,pending.PressInstruction);
+                pending.Instruction,pending.Attack,DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,result,d.Provenance),pending.Opportunity,pending.PressInstruction);
             s.MeleeAttacks=s.MeleeAttacks.Select(a=>a.Id==pending.Id?resolved:a).ToArray();
             TestOnlySharedWorldPolicy.SettleSpellDamage(s,pending.TargetId,pending.AttackerId,c.Id,d.Total);return null;
         }
@@ -506,7 +534,8 @@ namespace Decennium.Foundation.Laboratory
             bool newlyUnconscious=!after.Dead&&after.Hp==0&&before.Hp>0;
             // The initial HP/Wound facts and bounded Club damage exclude death while still holding equipment.
             bool dropEquipment=newlyUnconscious||after.Dead;
-            var record=ActorLifeRules.RecordFromResolution(before,after,before.Prone||newlyUnconscious&&!WithConditions(s),dropEquipment?Array.Empty<string>():before.HeldItems);
+            var record=ActorLifeRules.RecordFromResolution(before,after,before.Prone||newlyUnconscious&&!WithConditions(s),
+                dropEquipment&&!CampfireMeleeProfile.IsSelected(s)?Array.Empty<string>():before.HeldItems);
             s.Lives=s.Lives.Select(l=>l.ActorId==record.ActorId?record:l).ToArray();
             TestOnlySharedWorldPolicy.ReconcileTemporaryHpLoss(s, before, after);
             ExpeditionStrainRules.ClampLife(s, before.ActorId, s.RuleClock, s.Revision + 1);
@@ -516,6 +545,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(dropEquipment) {
                 var a=s.Actors.Single(x=>x.Id==before.ActorId);
+                TestOnlySharedWorldPolicy.DropSourceMeleeEquipment(s,a);
                 TestOnlySharedWorldPolicy.DropConnectedVial(s, a);
                 TestOnlySharedWorldPolicy.DropCastingFocus(s, a);
                 s.Clubs=s.Clubs.Select(w=>w.HeldBy==a.Id?new ClubInstance(w.Id,w.ProfileId,w.OwnerId,w.CustodianId,"",a.X,a.Y):w).ToArray();

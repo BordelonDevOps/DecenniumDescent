@@ -47,7 +47,7 @@ namespace Decennium.Foundation
         StartCharterAttempt, ObserveCharterApproach, AbortCharterAttempt, InspectCharterAttempt,
         BeginReinforcementApproach, CancelReinforcementApproach,
         DeclareRetreat, AttemptRetreatEscape, AbandonRetreat, CancelExplorationSearch, CancelExplorationHide, StabilizeCompanion, StartWoundTreatment, InterruptWoundTreatment, ConsumeDecay, BeginShortRest, InterruptShortRest, BeginMutationShortRest, UseHealingRite, CastKnownSpell, AcquireEarnedSpell, UseIntimidatingPresence,
-        GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot }
+        GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip }
     public enum Outcome { Rejected, Committed, Duplicate }
 
     // DTOs are detached copies. No caller ever receives the owned simulation state.
@@ -189,6 +189,7 @@ namespace Decennium.Foundation
         public const int ConsecrationSchema = 115;
         public const int OrdinaryMagicSchema = 116;
         public const int CampfireGenesisSchema = 117;
+        public const int CampfireMeleeSchema = 118;
         public const int MaxActors = 64;
         public const int MaxCropBatches = 8;
         public const int MaxCropWorkRecords = 128;
@@ -358,6 +359,8 @@ namespace Decennium.Foundation
         public ConsecrationRecord Consecration;
         public MagicalActivityCalendarRecord OrdinaryMagic;
         public CampfireGenesisRecord CampfireGenesis;
+        public SourceWeaponReadinessRecord[] MeleeWeaponReadiness = Array.Empty<SourceWeaponReadinessRecord>();
+        public SourceAuraOfFaithSaveRecord[] SourceAuraSaves = Array.Empty<SourceAuraOfFaithSaveRecord>();
         public CampfireResourcePoolRecord[] CampfireResources = Array.Empty<CampfireResourcePoolRecord>();
         public ClericLongRestRecord[] ClericLongRests = Array.Empty<ClericLongRestRecord>();
         public ClericLongRestSettlementRecord[] ClericLongRestSettlements = Array.Empty<ClericLongRestSettlementRecord>();
@@ -386,7 +389,7 @@ namespace Decennium.Foundation
         public ClericClassEntryRecord ClericEntry;
         public ResonancePoolRecord[] ResonancePools = Array.Empty<ResonancePoolRecord>();
         public HealingRiteRecord[] HealingRites = Array.Empty<HealingRiteRecord>();
-        public int WireSchemaVersion => CampfireGenesis != null ? CampfireGenesisSchema
+        public int WireSchemaVersion => CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
             : OrdinaryMagic != null ? OrdinaryMagicSchema
             : Consecration != null ? ConsecrationSchema
             : FerryWraith != null ? FerryWraithSchema
@@ -545,7 +548,7 @@ namespace Decennium.Foundation
             ConnectedClericSettlement = ConnectedClericSettlement, ClericMilestone = ClericMilestone, ClericObjective = ClericObjective,
             ConnectedClericCasting = ConnectedClericCasting, CastingStrain = CastingStrain.ToArray(), SpellCasts = SpellCasts.ToArray(),
             ConnectedClericLongRest = ConnectedClericLongRest, ClericLongRests = ClericLongRests.ToArray(),
-            PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(),
+            PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(), MeleeWeaponReadiness = MeleeWeaponReadiness.ToArray(), SourceAuraSaves = SourceAuraSaves.ToArray(),
             ClericLongRestSettlements = ClericLongRestSettlements.ToArray(), ConvictionBalance = ConvictionBalance,
             CastingActivities = CastingActivities.ToArray(), CastingTurnEnds = CastingTurnEnds.ToArray(), SpellEffects = SpellEffects.ToArray(),
             GuidanceUses = GuidanceUses.ToArray(), SpellSaves = SpellSaves.ToArray(), SanctuaryAdmissions = SanctuaryAdmissions.ToArray(),
@@ -1177,6 +1180,7 @@ namespace Decennium.Foundation
             Recipe347Validation.Validate(s);
             SupplyCacheValidation.Validate(s);
             PortableEquipmentValidation.Validate(s);
+            CampfireMeleeProfile.Validate(s);
             CharacterAdvancementValidation.Validate(s);
             RangedCombatValidation.Validate(s);
             PeriodicRiderValidation.Validate(s);
@@ -1343,17 +1347,29 @@ namespace Decennium.Foundation
                 || (command.Target.Length != 0 && !Validation.ValidId(command.Target)) || command.ExpectedRevision < 0
                 || !Enum.IsDefined(typeof(CommandKind), command.Kind)) return new NativeCommandConstraintV1("InvalidCommand", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1313);
             bool combatKind=command.Kind==CommandKind.SelectCombatStance||command.Kind==CommandKind.AttackClub||command.Kind==CommandKind.ResolveKnockout||command.Kind==CommandKind.Dodge
-                ||command.Kind==CommandKind.AttackCreatureFeature
+                ||command.Kind==CommandKind.AttackCreatureFeature||command.Kind==CommandKind.AttackMeleeWeapon
                 ||command.Kind==CommandKind.AttackUnarmed||command.Kind==CommandKind.RespondOpportunityAttack||command.Kind==CommandKind.RespondPress
                 ||command.Kind==CommandKind.RespondOverwatch||command.Kind==CommandKind.Ready||command.Kind==CommandKind.RespondReady
                 ||command.Kind==CommandKind.TacticalAssessment
                 ||command.Kind==CommandKind.OfferCommandStep||command.Kind==CommandKind.RespondCommandStep||command.Kind==CommandKind.RespondDefensiveFormation;
             if(combatKind!=(command.Combat!=null)||command.Combat!=null&&command.Inventory!=null)return new NativeCommandConstraintV1("UnexpectedCombatPayload", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1320);
             if(command.Kind==CommandKind.AttackCreatureFeature&&command.Combat?.FeatureId=="")return new NativeCommandConstraintV1("CreatureAttackSourceRequired", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1321);
-            if(command.Combat!=null&&command.Combat.FeatureId!=""&&(state.FerryWraith==null||command.Actor!=FerryWraithProfile.Actor
-                ||command.Combat.FeatureId!=FerryWraithProfile.Feature
-                ||command.Kind!=CommandKind.AttackCreatureFeature&&(command.Kind!=CommandKind.RespondOpportunityAttack||!command.Combat.Choice)))
+            if(command.Combat!=null&&command.Combat.FeatureId!=""
+                &&(!(state.FerryWraith!=null&&command.Actor==FerryWraithProfile.Actor&&command.Combat.FeatureId==FerryWraithProfile.Feature)
+                    &&CampfireMeleeProfile.HeavyBlowWeaponId(state,command.Actor,command.Combat.FeatureId)==null
+                    ||command.Kind!=CommandKind.AttackCreatureFeature&&(command.Kind!=CommandKind.RespondOpportunityAttack||!command.Combat.Choice)))
                 return new NativeCommandConstraintV1("CreatureAttackSourceUnavailable", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1325);
+            if(command.Combat?.WeaponAbility!=null&&(!CampfireMeleeProfile.IsSelected(state)
+                ||command.Kind!=CommandKind.AttackMeleeWeapon&&(command.Kind!=CommandKind.RespondOpportunityAttack||!command.Combat.Choice))
+                ||command.Kind==CommandKind.AttackMeleeWeapon&&command.Combat?.WeaponAbility==null)
+                return new NativeCommandConstraintV1("PhysicalMeleePayloadUnavailable", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1326);
+            if(command.Kind==CommandKind.HandleMeleeWeapon||command.Kind==CommandKind.ReleaseMeleeGrip) {
+                if(!CampfireMeleeProfile.IsSelected(state)||!Validation.ValidId(command.Target)||command.X!=0||command.Y!=0
+                    ||command.Kind==CommandKind.ReleaseMeleeGrip&&command.Inventory!=null
+                    ||command.Kind==CommandKind.HandleMeleeWeapon&&(command.Inventory==null||command.Inventory.Amount!=new RuleQuantity(1)
+                        ||command.Inventory.Destination!=""||command.Inventory.Handling==HandlingKind.Handover))
+                    return new NativeCommandConstraintV1("PhysicalMeleeHandlingUnavailable", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1326);
+            }
             if((command.Kind==CommandKind.AdvanceCharacterLevel)!=(command.Advancement!=null)
                 ||command.Advancement!=null&&(command.Inventory!=null||command.Combat!=null))return new NativeCommandConstraintV1("UnexpectedCommandPayload", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1327);
             if(command.Fingerprint.Length>512)return new NativeCommandConstraintV1("CommandFingerprintTooLong", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1328);
@@ -1533,6 +1549,14 @@ namespace Decennium.Foundation
             if (command.Kind == CommandKind.ResumeFormulaWork) {
                 var job = state.FormulaWork.FirstOrDefault(x => x.Id == command.Target && x.Kind == FormulaWorkKind.Copy);
                 if (job != null && !authority.MayUseInventory(job.WorkerId)) return new NativeCommandConstraintV1("InventoryNotAuthorized", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1504);
+            }
+            if(CampfireMeleeProfile.IsSelected(state)) {
+                string physicalId=command.Kind==CommandKind.HandleMeleeWeapon||command.Kind==CommandKind.ReleaseMeleeGrip?command.Target
+                    :command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.RespondOpportunityAttack&&command.Combat?.Choice==true?command.Combat.WeaponId:null;
+                if(command.Kind==CommandKind.AttackCreatureFeature||command.Kind==CommandKind.RespondOpportunityAttack&&command.Combat?.Choice==true)
+                    physicalId=CampfireMeleeProfile.HeavyBlowWeaponId(state,command.Actor,command.Combat?.FeatureId)??physicalId;
+                var physical=state.PortableEquipment.FirstOrDefault(x=>x.Id==physicalId);
+                if(physical!=null&&!authority.MayUseInventory(physical.OwnerId))return new NativeCommandConstraintV1("InventoryNotAuthorized", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1507);
             }
             if(command.Kind==CommandKind.AttackClub||command.Kind==CommandKind.RespondOpportunityAttack&&command.Combat.Choice) {
                 var club=state.Clubs.FirstOrDefault(w=>w.Id==command.Combat.WeaponId);

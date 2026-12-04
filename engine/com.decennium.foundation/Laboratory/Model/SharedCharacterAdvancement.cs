@@ -336,13 +336,18 @@ namespace Decennium.Foundation.Laboratory
             if(loadout==null||!loadout.SavingThrowProficiencyIds.Contains(abilityId,StringComparer.Ordinal))return 0;
             return CharacterRuleFacts.ForActor(s,actor).ProficiencyBonus;
         }
-        public static long ReduceIncomingDamage(Snapshot s,string actor,long amount)
+        public static long ReduceIncomingDamage(Snapshot s,string actor,long amount,int ignoredFlatReduction=0)
         {
             if(amount<0)throw new ArgumentOutOfRangeException(nameof(amount));
+            if(ignoredFlatReduction<0||ignoredFlatReduction>1||ignoredFlatReduction!=0&&!CampfireMeleeProfile.IsSelected(s))
+                throw new ArgumentOutOfRangeException(nameof(ignoredFlatReduction));
             var loadout=s.InitialCharacterLoadouts.SingleOrDefault(x=>x.ActorId==actor);
             bool wearingShield=loadout!=null&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor&&x.FeatureId==CharacterFeatureIds.ShieldTrained)
                 &&s.ShieldStationarity.SingleOrDefault(x=>x.ActorId==actor)?.MovedSinceRegularStart==false
                 &&s.PortableEquipment.Any(x=>x.Id==loadout.ShieldId&&x.CustodianId==actor&&x.ParentId==""&&x.Placement==PortablePlacement.Worn);
+            if(CampfireMeleeProfile.IsSelected(s))wearingShield=SourceMeleeClassRules.Owns(s,actor,CharacterFeatureIds.ShieldTrained)
+                &&s.ShieldStationarity.SingleOrDefault(x=>x.ActorId==actor)?.MovedSinceRegularStart==false
+                &&ShieldOccupiesHand(s,actor);
             var target=s.Actors.SingleOrDefault(x=>x.Id==actor);
             bool formation=s.SchemaVersion>=Snapshot.DefensiveFormationSchema&&target!=null&&s.DefensiveFormations
                 .Where(x=>x.Active).Any(x=> {
@@ -352,7 +357,7 @@ namespace Decennium.Foundation.Laboratory
                         return partner!=null&&PlanarCombatGeometry.DistanceFeet(new CombatCell(target.X,target.Y),new CombatCell(partner.X,partner.Y))==5;
                     });
                 });
-            return amount>0&&(wearingShield||formation)?amount-1:amount;
+            return amount>0&&(wearingShield||formation)&&ignoredFlatReduction==0?amount-1:amount;
         }
         internal static void TacticalExit(Snapshot s)
             =>s.CharacterFeatureRuntime=s.CharacterFeatureRuntime.Select(x=>x.RepositionTurnOrdinal>=0?x.EndTacticalUse():x).ToArray();

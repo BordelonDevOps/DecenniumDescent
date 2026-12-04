@@ -407,14 +407,14 @@ namespace Decennium.Foundation.Laboratory
 
         private static NativeCommandConstraintV1 CalendarMeleeTargetConstraintV1(Snapshot s,Command c)
         {
-            if ((c.Kind == CommandKind.AttackClub || c.Kind == CommandKind.AttackUnarmed || c.Kind==CommandKind.AttackCreatureFeature) && !s.Encounter.Order.Contains(c.Target))
+            if (IsRegularMeleeKindV1(c.Kind) && !s.Encounter.Order.Contains(c.Target))
                 return s.Reinforcement?.Pending == true && c.Target == s.Reinforcement.Definition.CompanionId
                     ? new NativeCommandConstraintV1("ReinforcementPreAdmissionCombatUnsupported", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 411) : new NativeCommandConstraintV1("TargetOutsideEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 411);
             return null;
         }
         private static NativeCommandConstraintV1 CalendarMeleeZoneConstraintV1(Snapshot s,Command c)
         {
-            if((c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature)&&AttackingFromActiveOverwatchZone(s,c.Actor,c.Target))
+            if(IsRegularMeleeKindV1(c.Kind)&&AttackingFromActiveOverwatchZone(s,c.Actor,c.Target))
                 return new NativeCommandConstraintV1("OverwatchAttackTriggerNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 446);
             return null;
         }
@@ -646,7 +646,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.Ready)return ResolveReadyDeclarationFailureV1(s,c);
             if(c.Kind==CommandKind.CurePeriodicRider)return ResolvePeriodicMedicineFailureV1(s,c);
             var zoneFailure=CalendarMeleeZoneConstraintV1(s,c);if(zoneFailure!=null)return zoneFailure;
-            bool action=c.Kind==CommandKind.AttackClub||c.Kind==CommandKind.AttackUnarmed||c.Kind==CommandKind.AttackCreatureFeature||c.Kind==CommandKind.Disengage||c.Kind==CommandKind.Dodge;
+            bool action=IsRegularMeleeKindV1(c.Kind)||c.Kind==CommandKind.Disengage||c.Kind==CommandKind.Dodge;
             NativeResolutionFailureV1 failure = bodies.ResolveFailureV1(s, c, assessTactical);
             if (failure != null || assessTactical) return failure;
             NativeResolutionFailureV1 triggerError=QueueCompletedMovementOverwatchFailureV1(s)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);if(triggerError!=null)return triggerError.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);

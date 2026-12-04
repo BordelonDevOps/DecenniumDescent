@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
             =>s.CommandStepOffers.SingleOrDefault(x=>x.Status==CommandStepOfferStatus.Pending);
 
         private static bool CommandStepAction(CommandKind kind)
-            =>kind==CommandKind.SniperShot||kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
+            =>kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.SniperShot||kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
                 ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire||kind==CommandKind.DoffPortableShield
                 ||kind==CommandKind.Disengage||kind==CommandKind.EncounterDash||kind==CommandKind.HandleInventory
                 ||kind==CommandKind.HandleVessel||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem
@@ -39,6 +39,8 @@ namespace Decennium.Foundation.Laboratory
                 else if(ordinal>turnOrdinal)nextStart=Math.Min(nextStart,encounter.StartRevisions[i]);
             }
             if(start==0||receipt.Revision<start||receipt.Revision>=nextStart)return null;
+            if(CampfireMeleeProfile.IsSelected(s)&&(action.Kind==CommandKind.HandleMeleeWeapon||action.Kind==CommandKind.HandlePortableEquipment)
+                &&!CampfireMeleeProfile.PaidHandlingReceipt(s,receipt,start))return null;
             string recordedTurn=action.Combat?.TurnId??action.Ranged?.TurnId;
             if(!string.IsNullOrEmpty(recordedTurn)&&recordedTurn!=turnId)return null;
             return action;
@@ -61,7 +63,9 @@ namespace Decennium.Foundation.Laboratory
             if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 55);
             if(c.Actor!=s.Encounter.CurrentActor||c.Combat.TurnId!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 56);
             if(!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterFeatureIds.CommandStep
-                &&x.ClassName=="Soldier"&&x.ClassLevel==3&&x.Origin==CharacterFeatureGrantOrigin.SelectedCard))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 58);
+                &&x.ClassName=="Soldier"&&(CampfireMeleeProfile.IsSelected(s)
+                    ?x.ClassLevel>=3&&CampfireGenesisProfile.ValidGrant(s,x)
+                    :x.ClassLevel==3&&x.Origin==CharacterFeatureGrantOrigin.SelectedCard)))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 58);
             if(!TestOnlyClubAttackPolicy.ActionSpent(s))return new NativeCommandConstraintV1("CommandStepRequiresCompletedAction", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 59);
             if(CommandStepActionReceipt(s,c.Combat.WeaponId,c.Actor,s.Encounter.TurnOrdinal,s.Encounter.CurrentTurnId)==null)
                 return new NativeCommandConstraintV1("CommandStepActionReceiptUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 61);

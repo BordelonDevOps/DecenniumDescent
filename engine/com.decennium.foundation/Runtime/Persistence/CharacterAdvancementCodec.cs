@@ -129,6 +129,7 @@ namespace Decennium.Foundation
             w.Write(s.ShieldStationarity.Length);
             foreach(var x in s.ShieldStationarity.OrderBy(x=>x.ActorId,StringComparer.Ordinal)) {
                 Text(w,x.ActorId);w.Write(x.LastRegularStart);w.Write(x.MovedSinceRegularStart);
+                if(CampfireMeleeProfile.IsSelected(s))w.Write(x.SourceBootstrap);
             }
         }
         public static void ReadInitialBuild(BinaryReader r,Snapshot s)
@@ -144,7 +145,7 @@ namespace Decennium.Foundation
                     chainMail,shield,dagger,pack,crossbow,ammunition,rations,skin,water,x,y);
             }
             s.ShieldStationarity=new ShieldStationarityRecord[Count(r,64)];
-            for(int i=0;i<s.ShieldStationarity.Length;i++)s.ShieldStationarity[i]=new ShieldStationarityRecord(Text(r),r.ReadInt32(),Bool(r));
+            for(int i=0;i<s.ShieldStationarity.Length;i++)s.ShieldStationarity[i]=new ShieldStationarityRecord(Text(r),r.ReadInt32(),Bool(r),CampfireMeleeProfile.SelectedFingerprint(s.ContentFingerprint)&&Bool(r));
         }
         private static bool Bool(BinaryReader r){byte b=r.ReadByte();if(b>1)throw new InvalidDataException("Invalid advancement flag.");return b==1;}
         private static int Count(BinaryReader r,int max){int n=r.ReadInt32();if(n<0||n>max)throw new InvalidDataException("Invalid advancement count.");return n;}

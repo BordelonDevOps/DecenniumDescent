@@ -33,16 +33,20 @@ namespace Decennium.Foundation
         public bool Choice { get; }
         public PressHitInstruction PressInstruction { get; }
         public string FeatureId { get; }
-        public CombatRequest(string turnId,string weaponId="",int stance=0,AttackKnockoutMode knockout=AttackKnockoutMode.OrdinaryOutcome,bool choice=false,PressHitInstruction pressInstruction=PressHitInstruction.ArmOrReplace,string featureId="")
+        public CharacterAbility? WeaponAbility { get; }
+        public int WeaponGripHands { get; }
+        public CombatRequest(string turnId,string weaponId="",int stance=0,AttackKnockoutMode knockout=AttackKnockoutMode.OrdinaryOutcome,bool choice=false,PressHitInstruction pressInstruction=PressHitInstruction.ArmOrReplace,string featureId="",CharacterAbility? weaponAbility=null,int weaponGripHands=0)
         {
             if(!Validation.ValidId(turnId)||weaponId==null||weaponId!=""&&!Validation.ValidId(weaponId)||stance<0||stance>5
                 ||featureId==null||featureId!=""&&(!Validation.ValidId(featureId)||weaponId!="")
+                ||weaponAbility.HasValue&&(weaponAbility!=CharacterAbility.Strength&&weaponAbility!=CharacterAbility.Dexterity||weaponId==""||featureId!=""||weaponGripHands<1||weaponGripHands>2)
+                ||!weaponAbility.HasValue&&weaponGripHands!=0
                 ||!Enum.IsDefined(typeof(AttackKnockoutMode),knockout)||!Enum.IsDefined(typeof(PressHitInstruction),pressInstruction))throw new ArgumentException("Invalid combat request.");
-            TurnId=turnId;WeaponId=weaponId;Stance=stance;Knockout=knockout;Choice=choice;PressInstruction=pressInstruction;FeatureId=featureId;
+            TurnId=turnId;WeaponId=weaponId;Stance=stance;Knockout=knockout;Choice=choice;PressInstruction=pressInstruction;FeatureId=featureId;WeaponAbility=weaponAbility;WeaponGripHands=weaponGripHands;
         }
-        internal string FingerprintVersion=>FeatureId!=""?"combat-v3":PressInstruction==PressHitInstruction.ArmOrReplace?"combat-v1":"combat-v2";
+        internal string FingerprintVersion=>WeaponAbility.HasValue?"combat-v4":FeatureId!=""?"combat-v3":PressInstruction==PressHitInstruction.ArmOrReplace?"combat-v1":"combat-v2";
         internal string Fingerprint=>TurnId+"|"+WeaponId+"|"+Stance.ToString(CultureInfo.InvariantCulture)+"|"+((int)Knockout).ToString(CultureInfo.InvariantCulture)+"|"+(Choice?"1":"0")
-            +(FeatureId!=""?"|"+((int)PressInstruction).ToString(CultureInfo.InvariantCulture)+"|"+FeatureId:PressInstruction==PressHitInstruction.ArmOrReplace?"":"|1");
+            +(WeaponAbility.HasValue?"|"+((int)PressInstruction).ToString(CultureInfo.InvariantCulture)+"||"+((int)WeaponAbility.Value).ToString(CultureInfo.InvariantCulture)+"|"+WeaponGripHands.ToString(CultureInfo.InvariantCulture):FeatureId!=""?"|"+((int)PressInstruction).ToString(CultureInfo.InvariantCulture)+"|"+FeatureId:PressInstruction==PressHitInstruction.ArmOrReplace?"":"|1");
     }
     public sealed class ClubInstance
     {
@@ -119,15 +123,19 @@ namespace Decennium.Foundation
         public int WoundNatural { get; }
         public int InjuryD6 { get; }
         public int StableD4 { get; }
-        public CombatDamageRoll(IEnumerable<int> dice,long total,long diceWords,uint effectsSeed,uint finalRandom,long effectsWords,int woundNatural,int injuryD6,int stableD4)
+        public MeleeDamageProvenance Provenance { get; }
+        public CombatDamageRoll(IEnumerable<int> dice,long total,long diceWords,uint effectsSeed,uint finalRandom,long effectsWords,int woundNatural,int injuryD6,int stableD4,MeleeDamageProvenance provenance=null)
         {
             if(dice==null||total<0||diceWords<0||effectsSeed==0||finalRandom==0||effectsWords<0||woundNatural<0||woundNatural>20||injuryD6<0||injuryD6>6||stableD4<0||stableD4>4)
                 throw new ArgumentException("Invalid recorded damage roll.");
-            var d=dice.ToArray();if(d.Length>2||d.Any(n=>n<1||n>4))throw new ArgumentException("Invalid club damage dice.");
-            Dice=Array.AsReadOnly(d);Total=total;DiceWords=diceWords;EffectsSeed=effectsSeed;FinalRandom=finalRandom;EffectsWords=effectsWords;WoundNatural=woundNatural;InjuryD6=injuryD6;StableD4=stableD4;
+            var d=dice.ToArray();
+            if(provenance==null?(d.Length>2||d.Any(n=>n<1||n>4)):
+                (d.Length>32||!d.SequenceEqual(provenance.Groups.SelectMany(g=>g.RolledDice))||total>provenance.RawDamage))
+                throw new ArgumentException("Invalid recorded melee damage dice.");
+            Dice=Array.AsReadOnly(d);Total=total;DiceWords=diceWords;EffectsSeed=effectsSeed;FinalRandom=finalRandom;EffectsWords=effectsWords;WoundNatural=woundNatural;InjuryD6=injuryD6;StableD4=stableD4;Provenance=provenance;
         }
         public bool SameAs(CombatDamageRoll x)=>x!=null&&Dice.SequenceEqual(x.Dice)&&Total==x.Total&&DiceWords==x.DiceWords&&EffectsSeed==x.EffectsSeed&&FinalRandom==x.FinalRandom
-            &&EffectsWords==x.EffectsWords&&WoundNatural==x.WoundNatural&&InjuryD6==x.InjuryD6&&StableD4==x.StableD4;
+            &&EffectsWords==x.EffectsWords&&WoundNatural==x.WoundNatural&&InjuryD6==x.InjuryD6&&StableD4==x.StableD4&&(Provenance==null?x.Provenance==null:Provenance.SameAs(x.Provenance));
     }
     public sealed class MeleeAttackRecord
     {
@@ -188,6 +196,7 @@ namespace Decennium.Foundation
                 ||s.MeleeAttacks.Any(a=>!Actor(a.AttackerId)||!Actor(a.TargetId)
                     ||!s.Clubs.Any(w=>w.Id==a.WeaponId)&&!(s.SchemaVersion>=Snapshot.TacticalMovementSchema&&a.WeaponId==CombatProfileIds.OrdinaryUnarmed)
                         &&!(s.FerryWraith!=null&&a.AttackerId==FerryWraithProfile.Actor&&a.WeaponId==FerryWraithProfile.Feature)
+                        &&!CampfireMeleeProfile.ValidAttackSource(s,a)
                     ||a.Revision>s.Revision||a.ResolvedRevision>s.Revision||a.At>s.RuleClock)
                 ||s.SchemaVersion>=Snapshot.SharedWorldSchema&&s.MeleeAttacks.Any(a=>EncounterHistory.AtRevision(s,a.Revision)==null
                     ||a.Pending&&!EncounterHistory.InCurrent(s,a.Revision)||!a.Pending&&EncounterHistory.AtRevision(s,a.Revision)?.Id!=EncounterHistory.AtRevision(s,a.ResolvedRevision)?.Id)

@@ -57,7 +57,8 @@ namespace Decennium.Foundation.Laboratory
             bool prone = ledger.Applications.Any(x => x.Application.Kind == ConditionKind.Prone && x.Present(ledger.Now));
             var before = s.Lives.Single(x => x.ActorId == actor);
             bool drop = result.Consequences.Any(x => x.Kind == ConditionConsequenceKind.DropHeldItems);
-            s.Lives = s.Lives.Select(x => x.ActorId == actor ? ActorLifeRules.Record(actor, ActorLifeRules.Read(before), prone, drop ? Array.Empty<string>() : before.HeldItems) : x).ToArray();
+            s.Lives = s.Lives.Select(x => x.ActorId == actor ? ActorLifeRules.Record(actor, ActorLifeRules.Read(before), prone,
+                drop&&!CampfireMeleeProfile.IsSelected(s)?Array.Empty<string>():before.HeldItems) : x).ToArray();
             if (drop) DropConditionEquipment(s, actor);
             foreach(var consequence in result.Consequences.Where(x=>x.Kind==ConditionConsequenceKind.EndConcentration))
                 TestOnlySharedWorldPolicy.EndCastingConcentration(s,actor,result.State.Journal.Operations.Last().Id,
@@ -66,6 +67,7 @@ namespace Decennium.Foundation.Laboratory
         private static void DropConditionEquipment(Snapshot s, string actor)
         {
             var body = s.Actors.Single(x => x.Id == actor);
+            TestOnlySharedWorldPolicy.DropSourceMeleeEquipment(s, body);
             TestOnlySharedWorldPolicy.DropConnectedVial(s, body);
             TestOnlySharedWorldPolicy.DropCastingFocus(s, body);
             s.Clubs = s.Clubs.Select(x => x.HeldBy == actor ? new ClubInstance(x.Id, x.ProfileId, x.OwnerId, x.CustodianId, "", body.X, body.Y) : x).ToArray();

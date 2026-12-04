@@ -237,6 +237,12 @@ namespace Decennium.Foundation.Tests
             AddConnectedCombatCases(cases, directory);
             AddCampfireAmbushCases(cases, directory);
             AddCampfireSourceRosterCases(cases, directory);
+            AddCampfireMeleeCases(cases, directory);
+            AddCampfireMeleeHandlingCases(cases, directory);
+            AddCampfireMeleeRangedCases(cases, directory);
+            AddSourceMeleeClassCases(cases, directory);
+            AddCampfireMeleeContinuationCases(cases, directory);
+            AddCampfireMeleeReadCases(cases, directory);
             AddAmmunitionBleedCases(cases,directory);
             AddSoldierSniperShotCases(cases,directory);
             AddSoldierFiringEvidenceCases(cases,directory);

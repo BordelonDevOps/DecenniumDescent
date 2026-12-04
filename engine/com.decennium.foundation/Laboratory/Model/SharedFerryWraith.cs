@@ -14,6 +14,10 @@ namespace Decennium.Foundation.Laboratory
             =>CreatureAttackConstraintV1(s,actor,feature);
         internal static NativeCommandConstraintV1 CreatureAttackConstraintV1(Snapshot s,string actor,string feature)
         {
+            if(CampfireMeleeProfile.IsSelected(s)) {
+                var failure=SourceMeleeWeaponRules.Resolve(s,actor,"",feature,null,0,out _);
+                return failure==null?null:new NativeCommandConstraintV1(failure,"engine/com.decennium.foundation/Laboratory/Model/SourceMeleeWeaponRules.cs",60);
+            }
             if(s.FerryWraith==null||actor!=FerryWraithProfile.Actor||feature!=FerryWraithProfile.Feature
                 ||!s.Creatures.Any(x=>x.ActorId==actor))return new NativeCommandConstraintV1("CreatureAttackSourceUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 13);
             if(s.FerryWraith.Admission==null)return new NativeCommandConstraintV1("FerryWraithHoldsAuthoredPosition", "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs", 14);
@@ -21,7 +25,7 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         internal static bool HasOrdinaryMeleeSource(Snapshot s,string actor)
-            =>s.Creatures.Any(x=>x.ActorId==actor)
+            =>CampfireMeleeProfile.IsSelected(s)?SourceMeleeWeaponRules.HasReadySource(s,actor):s.Creatures.Any(x=>x.ActorId==actor)
                 ?CreatureAttackFailure(s,actor,FerryWraithProfile.Feature)==null:s.Characters.Any(x=>x.ActorId==actor);
         internal TestOnlySharedWorldPolicy EnableFerryWraith(bool companionConsents=true,bool directorAuthorizes=true)
         {

@@ -41,6 +41,8 @@ namespace Decennium.Foundation.Laboratory
             int constitutionSaveModifier=0,bool critical=false,bool maiming=false,bool melee=false,
             KnockoutInstruction knockout=KnockoutInstruction.OrdinaryOutcome,bool reconstructPending=false)
         {
+            if(CampfireMeleeProfile.IsSelected(s))return SourceMeleeClassRules.Damage(s,before,cause,resolvedDamage,at,randomState,
+                constitutionSaveModifier,critical,maiming,melee,knockout,reconstructPending);
             var life=ActorLifeRules.ReadForResolution(s,before);
             var prior=reconstructPending?s.BishopEntry?.AuraSaves.SingleOrDefault(x=>x.Consumer==AuraSaveConsumer.Wound
                 &&x.Qualification.TargetId==before.ActorId&&x.At==at&&x.RandomBefore==randomState&&x.CauseId==cause):null;

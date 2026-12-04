@@ -217,6 +217,8 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 AssessPortableEquipmentConstraintV1(Snapshot s,Command c,out PortableHandlingFactsV1 facts)
         {
             facts=null;
+            if(CampfireMeleeProfile.IsSelected(s)&&SourceMeleeHandlingCommand(c.Kind))
+                return AssessSourceMeleeHandlingConstraintV1(s,c);
             if(!sourceCampfire&&portableKit==null&&soldierCharacterBuild==null&&harvestFixture==null&&ordinaryReceptacles==null&&huntingTrapFixture==null)return new NativeCommandConstraintV1("PortableEquipmentNotSelected", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 185);
             bool transfer=c.Kind==CommandKind.HandlePortableEquipment;
             if(transfer!=(c.Inventory!=null)||c.Combat!=null||c.X!=0||c.Y!=0)return new NativeCommandConstraintV1("InvalidPortableRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedPortableEquipment.cs", 187);
@@ -384,6 +386,8 @@ namespace Decennium.Foundation.Laboratory
         private NativeResolutionFailureV1 ResolvePortableEquipmentFailureV1(Snapshot s,Command c)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.Resolver);
+            if(CampfireMeleeProfile.IsSelected(s)&&SourceMeleeHandlingCommand(c.Kind))
+                return ResolveSourceMeleeHandlingFailureV1(s,c);
             var initial=AssessPortableEquipmentConstraintV1(s,c,out var facts);if(initial!=null)return initial;
             if(facts.Club!=null)return CompleteCastingClubPickupFailureV1(s,c,facts.Club);
             var item=facts.Item;bool focus=facts.Focus,vial=facts.Vial;

@@ -26,6 +26,7 @@ namespace Decennium.Foundation
                 w.Write(r.RandomBefore);w.Write(r.RandomAfter);w.Write(r.Words);var d=a.Damage;
                 w.Write(d.Dice.Count);foreach(int n in d.Dice)w.Write(n);w.Write(d.Total);w.Write(d.DiceWords);w.Write(d.EffectsSeed);w.Write(d.FinalRandom);
                 w.Write(d.EffectsWords);w.Write(d.WoundNatural);w.Write(d.InjuryD6);w.Write(d.StableD4);
+                if(CampfireMeleeProfile.IsSelected(s))SourceMeleeCodec.WriteProvenance(w,d.Provenance);
                 if(s.SchemaVersion>=Snapshot.TacticalMovementSchema){w.Write(a.Opportunity);w.Write((int)a.PressInstruction);}
             }
             w.Write(s.Presses.Length);
@@ -48,8 +49,12 @@ namespace Decennium.Foundation
                 string id=Text(r);long revision=r.ReadInt64(),resolved=r.ReadInt64();int ordinal=r.ReadInt32();string actor=Text(r),target=Text(r),weapon=Text(r);
                 var at=Time(r);var instruction=(AttackKnockoutMode)r.ReadInt32();
                 var attack=new CombatAttackRoll(r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),Bool(r),Bool(r),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64());
-                var dice=new int[Count(r,2)];for(int j=0;j<dice.Length;j++)dice[j]=r.ReadInt32();
-                var damage=new CombatDamageRoll(dice,r.ReadInt64(),r.ReadInt64(),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32());
+                bool sourceMelee=CampfireMeleeProfile.SelectedFingerprint(s.ContentFingerprint);
+                var dice=new int[Count(r,sourceMelee?32:2)];for(int j=0;j<dice.Length;j++)dice[j]=r.ReadInt32();
+                long total=r.ReadInt64(),words=r.ReadInt64();uint seed=r.ReadUInt32(),final=r.ReadUInt32();
+                long effectsWords=r.ReadInt64();int wound=r.ReadInt32(),injury=r.ReadInt32(),stable=r.ReadInt32();
+                var provenance=sourceMelee?SourceMeleeCodec.ReadProvenance(r):null;
+                var damage=new CombatDamageRoll(dice,total,words,seed,final,effectsWords,wound,injury,stable,provenance);
                 bool opportunity=s.SchemaVersion>=Snapshot.TacticalMovementSchema&&Bool(r);
                 var press=s.SchemaVersion>=Snapshot.TacticalMovementSchema?(PressHitInstruction)r.ReadInt32():PressHitInstruction.ArmOrReplace;
                 s.MeleeAttacks[i]=new MeleeAttackRecord(id,revision,resolved,ordinal,actor,target,weapon,at,instruction,attack,damage,opportunity,press);

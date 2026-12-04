@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "campfire-melee-candidate662-final-bounded-source-review",
+  "reviewer": "campfire_packet_review",
+  "reviewedAtUtc": "2026-12-04T00:43:59.088317+00:00",
+  "baselineCommit": "680643d9e8406412dc54fd1c9a01c935bb46ce93",
+  "status": "NO_CONFIRMED_REMAINING_BLOCKER_IN_INSPECTED_SCOPE",
+  "reviewKind": "Bounded static source and retained-report inspection; no compilation or test execution by this reviewer.",
+  "independenceDisclosure": "Reviewer did not implement the root attack kernel, source weapon handling, Core validation, public discovery, or ranged cause correction. Reviewer did implement source class effects, their Lab hooks and SourceMeleeClassCases; inspection of those authored portions is integration self-review, not independent approval. Exact authored-path flags appear below. This report is not GPT acceptance.",
+  "testsRun": false,
+  "sourceVerification": {
+    "inventoryPath": "engine/artifacts/campfire-melee/inputs-20261204T003939618944Z/source-inventory.json",
+    "inventorySha256": "4e7476d7c9afec58fd93989ff70ef9effafd7a50f00ad22c01165f777a971389",
+    "expectedEntries": 662,
+    "currentRawFilesHashed": 662,
+    "matchingEntries": 662,
+    "mismatches": [],
+    "scope": "Independently hashed current raw compiler input files against retained frozen inventory. Did not independently hash binaries or source ZIPs."
+  },
+  "reviewedPaths": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/TacticalMovementRecords.cs",
+      "sha256": "5dd66254771eaef2ae1f5d9d8a7e269664d8a67156d08202dae8794e3445b699",
+      "bytes": 21501,
+      "inspectedSections": "ValidCommandStepOffer: selected source class level4, actual same-turn receipt, paid handling coupling, response linkage.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceMeleeRecords.cs",
+      "sha256": "1f13cda03e52732a62f2e4c02698cd467031475bce74dc670e4804d0e3a16c43",
+      "bytes": 15430,
+      "inspectedSections": "PaidHandlingReceipt and source melee/Aura shape, cause and RNG validation.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs",
+      "sha256": "3eb8e1b43b689f255239bd6ab9c9d8b21f31755f02c793eacbb25163a089f228",
+      "bytes": 12580,
+      "inspectedSections": "CommandStepActionReceipt and source grant predicate; explicit optional offer, pending response.",
+      "reviewerAlsoImplementedPortions": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "sha256": "271462ae3b0446bfc9a224ae90b59f8e32af537ccfcedb31d23daa69dd47cd6a",
+      "bytes": 55713,
+      "inspectedSections": "New-profile initial assessment admission and ordinary melee classification.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "sha256": "683e865c268012ed10a7f22c7c4f7d0763cdd130b3ab8dca33eadcb18dbb694c",
+      "bytes": 15206,
+      "inspectedSections": "Additive melee profile selection, initialization, finite admitted commands and discovery routing.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMeleeDiscovery.cs",
+      "sha256": "15fc0714975d4b7945c5234e1775fe5ab7262bf946c835b425044ec83d71df4a",
+      "bytes": 7014,
+      "inspectedSections": "Finite source weapons, physical crossbow handling, own response options, exact eligible action receipt.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "sha256": "59ae475b237f05778721f8a4d47eab6b78259e0511baae47bdb1c9b816420107",
+      "bytes": 90536,
+      "inspectedSections": "Source query cost branch and new-profile-only retained ranged attack cause passed to Aura Wound resolution.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "sha256": "57dd7e7b6a32ea3cb5debf5383f6e471c138edb296af5480da0ef6faaa79da39",
+      "bytes": 56452,
+      "inspectedSections": "Actual weapon attack kernel, mandatory Sneak and Oath markers, typed damage order, Heavy Blow Press exclusion, pending KO and held-item consequence.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMeleeWeaponRules.cs",
+      "sha256": "8ed4db7834e1ebc659e853bafaf8e621dcbaacf841b5c0807d5e4b0d4e784902",
+      "bytes": 7304,
+      "inspectedSections": "Finite catalog properties, actual source training and custody/readiness, printed Heavy Blow base, actual ready ally threat.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMeleeWeaponHandling.cs",
+      "sha256": "8304946ab3c9b8df3715268fc85c8baf0e9e4e7c3551412f86269f9c141efa60",
+      "bytes": 19928,
+      "inspectedSections": "Physical ready/stowed/ground transitions, hands and costs, mandatory drops, worn shield preservation.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMeleeClassRules.cs",
+      "sha256": "4d43dd50a20560a07c343d792bfced77f7d05ed55439e8a28fc8afe1c8c39908",
+      "bytes": 10436,
+      "inspectedSections": "Exact-roster Sneak eligibility and retained use evidence, source Aura Wound qualification, Oath endpoint query.",
+      "reviewerAlsoImplementedPortions": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedAuraOfFaith.cs",
+      "sha256": "338145995700b47f4258b63fbe6c9f1ccbaf72c6dd274d373d6bc5dd06b9f1e6",
+      "bytes": 5662,
+      "inspectedSections": "New-profile branch only; historical Bishop path retained.",
+      "reviewerAlsoImplementedPortions": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "sha256": "e5b2125b6b4babebd3173185653b5419e95241ee5197c0b71067fc658b7928df",
+      "bytes": 77732,
+      "inspectedSections": "New-profile stationary shield reduction and explicit flat reduction penetration; existing armor projection.",
+      "reviewerAlsoImplementedPortions": true
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedTypedDamage.cs",
+      "sha256": "a55104b05a2daaef70e31127b7f24a84fa0c6971c2ecdff389a2ebb80b2e8444",
+      "bytes": 4272,
+      "inspectedSections": "Flat reduction/ignore before typed defenses, old callers default unchanged.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",
+      "sha256": "bc3853dc315ecebb9c0da89e1fd0c273312abe615b6003dc1027a63f9b9de7cd",
+      "bytes": 15019,
+      "inspectedSections": "Version-gated held state preservation and actual source equipment drops.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "sha256": "6240fc2ac9e1124ac0cfa2e24e1f799f09731a19fea09e51f817deec09859c11",
+      "bytes": 36096,
+      "inspectedSections": "Actual source opportunity command forwarding, declared ability/grip and existing response sequence.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedFerryWraith.cs",
+      "sha256": "e2f99735256e87231cb3c701f2402e3c629f5d70740623b91f4410c3640e5b21",
+      "bytes": 15154,
+      "inspectedSections": "Version-gated source creature attack admission and actual ordinary melee source.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireMeleeReadCases.cs",
+      "sha256": "63522a69fb1df155d01be5ab0729be42d81b81defd9f0b975156c6b7d95506c9",
+      "bytes": 9113,
+      "inspectedSections": "Public discovery/query/assessment purity and costs; current actor/item authority; accepted old wire117; first-free vs second-paid Command Step receipt and pending restore.",
+      "reviewerAlsoImplementedPortions": false
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireMeleeRangedCases.cs",
+      "sha256": "ce89f98ae91e18c4b513864a374a950ab552fd3a2b9a77531dd3581cce618f1d",
+      "bytes": 9339,
+      "inspectedSections": "Actual empty magazine, shield doff/drop, paid reload, three native Sniper hits, retained zero-bonus Wound cause, restore/current-authority/retry.",
+      "reviewerAlsoImplementedPortions": false
+    }
+  ],
+  "findings": [],
+  "confirmedResolutions": [
+    {
+      "id": "COMMAND-STEP-SOURCE-GRANT",
+      "conclusion": "Core and Lab now admit the exact valid source-built Soldier Command Step acquired at class level4. Legacy admission remains on its prior branch."
+    },
+    {
+      "id": "COMMAND-STEP-PAID-HANDLING",
+      "conclusion": "New-profile HandleMeleeWeapon and HandlePortableEquipment may support Command Step only when the retained requested receipt is the actual second ordinary interaction since the actor start. The first free receipt cannot become paid because a later action was spent. Native read test explicitly rejects the first, accepts the second and restores/completes the pending offer."
+    },
+    {
+      "id": "READ-DISCOVERY",
+      "conclusion": "The additive profile enumerates finite actual held weapons, actual crossbow handling and current response choices, preserving explicit knockout/Press choices. Pure native query costs describe handling, Action, movement, standing and OA Reaction. Retained tests cover current authority, read nonmutation, and unchanged accepted wire117 behavior."
+    },
+    {
+      "id": "RANGED-WOUND-CAUSE",
+      "conclusion": "Only the selected melee profile supplies retained attackId to source Aura Wound resolution; historical profiles retain commandId. The native Sniper test constructs its Wound by paid preparation and three attacks, binds cause to the exact ranged result, retains truthful zero Aura bonus for an enemy and verifies restore plus current-authority retry behavior."
+    },
+    {
+      "id": "SOURCE-EFFECT-INTERPLAY",
+      "conclusion": "Inspected kernel preserves physical custody/readiness, source proficiency, Heavy Blow printed base with separate active stance, source-selected Sneak dice/DR, source Aura and Oath evidence, PC own-turn Press and explicit Heavy Blow Press exclusion. Optional Smite, Fury and poison effects are not silently added."
+    }
+  ],
+  "retainedReportsInspected": [
+    {
+      "label": "compile-and-direct-command-step",
+      "path": "engine/artifacts/campfire-melee/run-20261204T003940873Z-85ac645e/results.json",
+      "sha256": "e256ec78d334cbcc8dc8273030541263f6eee86198ac273196505e29e49c692e",
+      "reportedStatus": "PASS",
+      "executedByThisReviewer": false,
+      "passed": 1,
+      "failed": 0,
+      "testsDiscovered": 1,
+      "coreCompilation": "PASS",
+      "sourceInventoryEntries": 662,
+      "sourceInventoryMatchesFrozen662": true
+    },
+    {
+      "label": "focused-17",
+      "path": "engine/artifacts/campfire-melee/run-20261204T003940873Z-85ac645e/focused-20261204T004105860Z/results.json",
+      "sha256": "364fede0a9cf405ad327cc12617d4eeaea8cbdae2968801ca020fb5a2e458a7d",
+      "reportedStatus": "PASS",
+      "executedByThisReviewer": false,
+      "passed": 17,
+      "failed": 0,
+      "testsDiscovered": 17,
+      "sourceInventoryEntries": 662,
+      "sourceInventoryMatchesFrozen662": true
+    },
+    {
+      "label": "legacy-byte-11",
+      "path": "engine/artifacts/campfire-melee/run-20261204T003940873Z-85ac645e/legacy-save-byte-compatibility.json",
+      "sha256": "58d03efa5e85504ac6c5816fd4b4c4405b8dfcab89f18f1522276c936d530cf2",
+      "reportedStatus": "PASS",
+      "executedByThisReviewer": false,
+      "scope": "Codec-only strict shape validation and exact-byte re-encoding of actual retained accepted saves; not gameplay replay",
+      "cases": 11,
+      "allReportedByteEqual": true,
+      "sourceInventoryEntries": 662,
+      "sourceInventoryMatchesFrozen662": true
+    },
+    {
+      "label": "static-package",
+      "path": "engine/artifacts/campfire-melee/static-20261204T004121510Z-c4476854/results.json",
+      "sha256": "e754d6f7f02c132248e0a235ea2d6abc4a0fbc0e5135b71ab58132a3813fe0be",
+      "reportedStatus": "PASS",
+      "executedByThisReviewer": false,
+      "scope": "Static package structure only; not Unity import, compilation or release-build validation",
+      "sourceInventoryEntries": 1371,
+      "sourceInventoryMatchesFrozen662": false
+    }
+  ],
+  "compatibilityRegression": {
+    "path": "engine/artifacts/campfire-melee/run-20261204T003940873Z-85ac645e/compatibility-20261204T004105888Z/results.json",
+    "terminalReportPresentAtReview": false,
+    "disposition": "Running at review; no terminal pass claimed by this report."
+  },
+  "limits": [
+    "No exhaustive engine, transitive purity, security or performance audit. Final GPT review and completion of the running compatibility regression remain outside this source-review disposition.",
+    "Exact TEST_ONLY four-level4-character/six-CR2-creature calibration profile, not a complete playable Campfire scene or production-authority promotion.",
+    "Sneak implementation is the actual level4 roster. No admitted Thief ranged, poison or Crippled producer; no generated initial effects or extra grants.",
+    "Oath entitlement is retained/queryable, with no Oath spell cost consumer in this increment. Body armor remains fixed; changing body armor requires later owning support.",
+    "No Unity import, Editor/EditMode/PlayMode, player build, animation, art integration or observed Unity gameplay was run or accepted.",
+    "The inherited five-by-five calibration arena and blocked2,1 cell remain unchanged; source actor positions and test routes do not establish final ambush staging."
+  ]
+}

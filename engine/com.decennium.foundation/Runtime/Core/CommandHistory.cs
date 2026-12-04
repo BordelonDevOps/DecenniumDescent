@@ -125,7 +125,13 @@ namespace Decennium.Foundation
             }
             if (p.Length >= 12 && p[6] != "mining-selection-v1" && p[6] != "mining-selection-v2"
                 && p[6] != "expedition-mining-assignment-v1") {
-                if(p[6]=="combat-v3") {
+                if(p[6]=="combat-v4") {
+                    if(p.Length!=16||p[11]!="0"&&p[11]!="1"||p[12]!="0"&&p[12]!="1"||p[13]!=""
+                        ||kind!=CommandKind.AttackMeleeWeapon&&kind!=CommandKind.RespondOpportunityAttack)
+                        throw new ArgumentException("Invalid physical melee receipt.");
+                    combat=new CombatRequest(p[7],p[8],Int(p[9]),(AttackKnockoutMode)Int(p[10]),p[11]=="1",
+                        (PressHitInstruction)Int(p[12]),"",(CharacterAbility)Int(p[14]),Int(p[15]));
+                } else if(p[6]=="combat-v3") {
                     if(p.Length!=14||p[11]!="0"&&p[11]!="1"||p[12]!="0"&&p[12]!="1"||!Validation.ValidId(p[13])
                         ||kind!=CommandKind.AttackCreatureFeature&&kind!=CommandKind.RespondOpportunityAttack)
                         throw new ArgumentException("Invalid source attack receipt.");

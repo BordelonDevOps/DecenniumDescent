@@ -326,14 +326,15 @@ namespace Decennium.Foundation.Laboratory
         }
         internal void ContinueTacticalFlow(Snapshot s)=>AdvanceTacticalFlow(s);
 
-        private static Command OpportunityAttackCommand(Command response, TacticalMoveRecord move)
+        private static Command OpportunityAttackCommand(Snapshot s,Command response, TacticalMoveRecord move)
         {
             var request = response.Combat;
             bool unarmed = request.WeaponId == CombatProfileIds.OrdinaryUnarmed;
             return new Command(response.Id, response.Actor, response.ExpectedRevision,
-                request.FeatureId!=""?CommandKind.AttackCreatureFeature:unarmed ? CommandKind.AttackUnarmed : CommandKind.AttackClub, move.ActorId,
+                request.FeatureId!=""?CommandKind.AttackCreatureFeature:CampfireMeleeProfile.IsSelected(s)?CommandKind.AttackMeleeWeapon:unarmed ? CommandKind.AttackUnarmed : CommandKind.AttackClub, move.ActorId,
                 combat: new CombatRequest(request.TurnId, unarmed ? "" : request.WeaponId,
-                    knockout: request.Knockout, pressInstruction: request.PressInstruction,featureId:request.FeatureId));
+                    knockout: request.Knockout, pressInstruction: request.PressInstruction,featureId:request.FeatureId,
+                    weaponAbility:request.WeaponAbility,weaponGripHands:request.WeaponGripHands));
         }
         private NativeCommandConstraintV1 OpportunityResponseConstraintV1(Snapshot s,Command c,TacticalMoveRecord move)
         {
@@ -362,7 +363,7 @@ namespace Decennium.Foundation.Laboratory
             // The Sanctuary pre-save branch already enforces these checks before rolling.
             // Ordinary OA reaches Attack only after index advancement and Reaction spending.
             if(!sanctuaryPreflight||!c.Combat.Choice)return null;
-            return AssessMeleeAttackConstraintV1(s,OpportunityAttackCommand(c,move),out _)
+            return AssessMeleeAttackConstraintV1(s,OpportunityAttackCommand(s,c,move),out _)
                 ??SoldierTacticalFeatures.AttackAuditCapacityConstraintV1(s);
         }
         // Called only after the full shared initial route has succeeded. Native execution
@@ -372,7 +373,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var move=PendingMove(s);
             if(c.Kind!=CommandKind.RespondOpportunityAttack||c.Combat?.Choice!=true||move==null)return null;
-            return AssessMeleeAttackConstraintV1(s,OpportunityAttackCommand(c,move),out _);
+            return AssessMeleeAttackConstraintV1(s,OpportunityAttackCommand(s,c,move),out _);
         }
         private string ResolveTacticalChoice(Snapshot s, Command c, bool assessTactical)
         => ResolveTacticalChoiceFailureV1(s,c,assessTactical)?.Code;
@@ -382,7 +383,7 @@ namespace Decennium.Foundation.Laboratory
             var move=PendingMove(s);var r=c.Combat;
             if(move!=null) {
                 var responseFailure=OpportunityResponseConstraintV1(s,c,move);if(responseFailure!=null)return responseFailure;
-                var attack = r.Choice ? OpportunityAttackCommand(c, move) : null;
+                var attack = r.Choice ? OpportunityAttackCommand(s,c, move) : null;
                 if (assessTactical) return attack == null ? null : AttackFailureV1(s, attack, opportunity: true, assessTactical: true)?.ForCommand(attack);
                 SetMove(s,move.Progress(move.ResponseIndex+1,move.Status));
                 if (attack != null) {

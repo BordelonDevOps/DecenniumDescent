@@ -208,6 +208,9 @@ namespace Decennium.Foundation
                     writer.Write(CampfireGenesisProfile.Marker);
                     CampfireGenesisCodec.Write(writer,state);
                 }
+                if(CampfireMeleeProfile.IsSelected(state)) {
+                    writer.Write(CampfireMeleeProfile.Marker);SourceMeleeCodec.Write(writer,state);
+                }
                 writer.Flush(); payload = stream.ToArray();
             }
             if (payload.Length + 32 > Limit(state.WireSchemaVersion)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -256,6 +259,7 @@ namespace Decennium.Foundation
                         Snapshot.ConsecrationSchema => Snapshot.SurpriseEntrySchema,
                         Snapshot.OrdinaryMagicSchema => Snapshot.SurpriseEntrySchema,
                         Snapshot.CampfireGenesisSchema => Snapshot.SharedCharacterAdvancementSchema,
+                        Snapshot.CampfireMeleeSchema => Snapshot.SharedCharacterAdvancementSchema,
                         _ => wireSchema
                     };
                     if (data.Length > Limit(wireSchema)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -465,9 +469,13 @@ namespace Decennium.Foundation
                         if (reader.ReadByte() != OrdinaryMagicProfile.Marker) throw new InvalidDataException("Invalid ordinary-magic marker.");
                         s.OrdinaryMagic = OrdinaryMagicCodec.Read(reader);
                     }
-                    if (wireSchema == Snapshot.CampfireGenesisSchema) {
+                    if (wireSchema == Snapshot.CampfireGenesisSchema || wireSchema == Snapshot.CampfireMeleeSchema) {
                         if (reader.ReadByte() != CampfireGenesisProfile.Marker) throw new InvalidDataException("Invalid Campfire genesis marker.");
                         CampfireGenesisCodec.Read(reader,s);
+                    }
+                    if(wireSchema == Snapshot.CampfireMeleeSchema) {
+                        if(reader.ReadByte()!=CampfireMeleeProfile.Marker)throw new InvalidDataException("Invalid source melee marker.");
+                        SourceMeleeCodec.Read(reader,s);
                     }
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);

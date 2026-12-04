@@ -28,6 +28,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind==CommandKind.StartIntake || kind==CommandKind.InterruptIntake || kind==CommandKind.Interact
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
                 || IsReactionAssessmentKindV1(kind) || IsFormationCommandKindV1(kind) || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
+                || sourceCampfireMelee&&(kind==CommandKind.BeginFixedEncounter||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -280,6 +281,8 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
             switch (command.Kind) {
+                case CommandKind.BeginFixedEncounter:
+                    return BeforeWorkBranchConstraintV1(current,command)??CalendarEntryConstraintV1(current,command);
                 case CommandKind.TearExposedSeal:
                     return BeforeWorkBranchConstraintV1(current,command)??AssessFerrySealConstraintV1(current,command);
                 case CommandKind.AdvanceClock:
@@ -332,6 +335,9 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.SuspendWorldStep:
                 case CommandKind.ResumeWorldStep:
                     return MovementBranchConstraintV1(current,command);
+                case CommandKind.HandleMeleeWeapon:
+                case CommandKind.ReleaseMeleeGrip:
+                    return BeforeWorkBranchConstraintV1(current,command)??AssessSourceMeleeHandlingConstraintV1(current,command);
                 case CommandKind.HandlePortableEquipment:
                 case CommandKind.EquipPortableItem:
                 case CommandKind.RemovePortableItem:
@@ -600,7 +606,7 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static bool IsRegularMeleeKindV1(CommandKind kind)
-            =>kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackCreatureFeature;
+            =>kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackCreatureFeature;
 
         private NativeCommandConstraintV1 MeleeUnwardedConstraintV1(Snapshot s,Command c, SanctuaryAdmissionRecord completingSanctuary = null)
             =>GuidanceChoiceConstraintV1(s,c)??SpellCastingProfile.PhysicalConstraintV1(s,c)

@@ -136,7 +136,7 @@ namespace Decennium.Foundation
     public static class TacticalMovementValidation
     {
         private static bool CommandStepAction(CommandKind kind)
-            =>kind==CommandKind.SniperShot||kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
+            =>kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.SniperShot||kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackClub||kind==CommandKind.AttackUnarmed||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow
                 ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire||kind==CommandKind.DoffPortableShield
                 ||kind==CommandKind.Disengage||kind==CommandKind.EncounterDash||kind==CommandKind.HandleInventory
                 ||kind==CommandKind.HandleVessel||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem
@@ -145,8 +145,10 @@ namespace Decennium.Foundation
         private static bool ValidCommandStepOffer(Snapshot s,CommandStepOfferRecord offer)
         {
             if(s.SchemaVersion<Snapshot.CommandStepSchema||!s.CharacterFeatureGrants.Any(x=>x.ActorId==offer.SoldierActorId
-                &&x.FeatureId==CharacterFeatureIds.CommandStep&&x.ClassName=="Soldier"&&x.ClassLevel==3
-                &&(x.Origin==CharacterFeatureGrantOrigin.SelectedCard||CampfireGenesisProfile.ValidGrant(s,x))))return false;
+                &&x.FeatureId==CharacterFeatureIds.CommandStep&&x.ClassName=="Soldier"
+                &&(CampfireMeleeProfile.IsSelected(s)
+                    ?x.ClassLevel>=3&&CampfireGenesisProfile.ValidGrant(s,x)
+                    :x.ClassLevel==3&&(x.Origin==CharacterFeatureGrantOrigin.SelectedCard||CampfireGenesisProfile.ValidGrant(s,x)))))return false;
             var created=EncounterHistory.AtRevision(s,offer.CreatedRevision);
             if(created==null||!EncounterHistory.MatchesTurn(created,offer.TurnOrdinal,offer.SoldierActorId)
                 ||offer.RoundOrdinal!=created.RoundAt(offer.TurnOrdinal)-1
@@ -170,6 +172,8 @@ namespace Decennium.Foundation
             var actionEncounter=EncounterHistory.AtRevision(s,actionReceipt.Revision);
             if(actionEncounter==null||actionEncounter.Id!=created.Id||!EncounterHistory.MatchesTurn(actionEncounter,offer.TurnOrdinal,offer.SoldierActorId)
                 ||actionReceipt.Revision<ownStart||actionReceipt.Revision>=nextOwnStart)return false;
+            if(CampfireMeleeProfile.IsSelected(s)&&(action.Kind==CommandKind.HandleMeleeWeapon||action.Kind==CommandKind.HandlePortableEquipment)
+                &&!CampfireMeleeProfile.PaidHandlingReceipt(s,actionReceipt,ownStart))return false;
             string actionTurn=action.Combat?.TurnId??action.Ranged?.TurnId;
             if(!string.IsNullOrEmpty(actionTurn)&&actionTurn!=offer.TurnId)return false;
             if(offer.Status==CommandStepOfferStatus.Pending)return true;
