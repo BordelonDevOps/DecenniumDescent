@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "campfire-invocation121-independent-effects-static-review",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-04T03:29:16.788392+00:00",
+  "baseHead": "8a2aa8118713e8e46afa915afef38e1334b7c194",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "testsRun": false,
+  "compiledByReviewer": false,
+  "independence": "Independent static review of three Laboratory effect/cure files authored by the other agent. Root producer and reviewer-authored Core records/validators were read only as integration context; this is not an independent review of the reviewer own Core implementation.",
+  "scope": "Actual source Invocation effect continuation, independent optional cure, and typed Mercy recipient settlement after the paid shared base roll.",
+  "findings": [
+    {
+      "area": "Actual paid source trigger",
+      "result": "ValidateStagedProducer requires the actual appended use, source Cleric grants/revision, command and expected/candidate revision, own calendar turn, exact choice, postpayment RP/Conviction, spent Action, advanced shared RNG, registered recharge3 and every original recipient HP checkpoint. It rejects an already-cured or already-Mercy-settled use."
+    },
+    {
+      "area": "Shared roll and ordering",
+      "result": "Root producer settles every sorted base recipient from one shared d8+actual modifier before calling SettleAfterBaseHealing. Helper rechecks the same deterministic draw without advancing state. It settles the independent chosen cure before iterating recipient Mercy, with no Ground, Rite Radiance or Faith-healing call and no new RNG/payment."
+    },
+    {
+      "area": "Independent cure",
+      "result": "Source-specific overload obtains ConditionCureInvocation only from ValidateCureTrigger. Actual source/revision, cure recipient/kind and exact ConditionStamp are bound. No positive-gain requirement is imposed; a full-HP Invocation may cure. Existing lifecycle settlement determines all eligible ended applications, including protected-source exclusions, and immutable WithCure preserves original base/payment/draw facts."
+    },
+    {
+      "area": "Mercy recipient and allowance",
+      "result": "HealAfterInvocation requires the actual use and recipient object, candidate command/revision/time and unchanged base recipient HP. Positive original recipient gain is required. Current postcure eligibility and independently adjusted/capped S1 recovery are read once per recipient. The history records DivineInvocation plus actual command and recipient; same owner/source/recipient/calendar/round allowance is shared with Rite. Zero original gain or failed eligibility consumes none; capped bonus still records consumption."
+    },
+    {
+      "area": "Legacy and separate ledgers",
+      "result": "Rite entry retains its original profile and positive-gain guard and calls the same settlement primitive with explicit HealingRite kind. Its prior ordering is unchanged. SameAllowance and necrotic ledger/settlement remain unchanged; changing producer does not reset healing allowance or consume necrotic allowance."
+    }
+  ],
+  "confirmedBlockers": [],
+  "limits": [
+    "Static source inspection only; no C# compilation, tests, gameplay, save replay or binary verification run by this reviewer.",
+    "No exhaustive transitive purity or security audit. Public command authority is owned by existing Core preflight and root admission, not the internal effect helper alone.",
+    "Positive named-condition cure remains mechanical until a genuine source-built condition producer exists. This review does not manufacture positive cure execution evidence.",
+    "Source strain begins at explicit0 and has no genuine positive producer. Positive vent record arithmetic remains mechanical; actual paid zero-floor vent is the admitted native route.",
+    "Whole fight, broader casting/rest/funding/condition producers and Unity integration remain outside this review."
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceInvocationRules.cs",
+      "role": "independent-effect-source",
+      "sha256": "1e54cd09e240951c55178916e95b833aff8dcdf67a4afb5b11fd3d242108f8a0",
+      "bytes": 6827
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "role": "independent-effect-source",
+      "sha256": "12ed937474b2bd77f7b56a583ab627cabe99a1819da526490e4c058d062bb2ac",
+      "bytes": 9130
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceQualifiedConditionCure.cs",
+      "role": "independent-effect-source",
+      "sha256": "c14268b05364107c6652402ce782612f067f3930de4e37c31ae59cd62f4093ce",
+      "bytes": 7018
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireInvocation.cs",
+      "role": "integration-or-contract-context",
+      "sha256": "3c3c6febd0853d19c72224b08c6401c3ae5e1cd952b0fd8f0181b0749588dedb",
+      "bytes": 11763
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireHealingProfile.cs",
+      "role": "integration-or-contract-context",
+      "sha256": "083e3ed705af5fc3b2539664eb2ec65bf1495c142555f2894e546f3e3efcd742",
+      "bytes": 17862
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireInvocationProfile.cs",
+      "role": "integration-or-contract-context",
+      "sha256": "f16044adc4dd7fed4ce48caf157eb9cc667e1194c1af593ccce01cf7911cdd97",
+      "bytes": 10969
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceMercyRecords.cs",
+      "role": "integration-or-contract-context",
+      "sha256": "36ba5bca384dd70a1b7e2ea7e594bd89921db55298a56f753e60b48005e9c7bd",
+      "bytes": 8630
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceInvocationRecords.cs",
+      "role": "integration-or-contract-context",
+      "sha256": "2c4896ac7d179b7b673ccf7999471330018e4559b3c32ca73a67373495cbdcb8",
+      "bytes": 6594
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-consecration/gpt-final-review/FINAL_REVIEW.md",
+      "role": "integration-or-contract-context",
+      "sha256": "e525e4374dec52b85192e269c708f7b22e826b24b88c214ba89f3587f46aa6a7",
+      "bytes": 10672
+    }
+  ]
+}

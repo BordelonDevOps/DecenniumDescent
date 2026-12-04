@@ -84,17 +84,34 @@ namespace Decennium.Foundation.Laboratory
         internal static void HealAfterRite(Snapshot s,Command c,HealingRiteRecord rite)
         {
             if(!CampfireHealingProfile.IsSelected(s)||rite.ActualGain<=0)return;
-            var qualification=QualifyCurrent(s,rite.TargetId);
+            HealFromProducer(s,c,rite.TargetId,rite.ActualGain,SourceHealingProducerKind.HealingRite);
+        }
+
+        internal static void HealAfterInvocation(Snapshot s,Command c,SourceDivineInvocationUse use,InvocationHealingRecord recipient)
+        {
+            if(!CampfireInvocationProfile.IsSelected(s)||use==null||recipient==null||s.SourceInvocation==null
+                ||!s.SourceInvocation.Uses.Contains(use)||!use.Recipients.Contains(recipient)
+                ||c.Kind!=CommandKind.UseDivineInvocation||use.CommandId!=c.Id||use.ActorId!=c.Actor
+                ||c.ExpectedRevision!=s.Revision||use.Revision!=s.Revision+1||use.At!=s.RuleClock
+                ||s.Lives.Single(x=>x.ActorId==recipient.TargetId).Hp!=recipient.HpAfter)
+                throw new ArgumentException("Invocation Mercy requires the actual paid producer and its recipient checkpoint.");
+            if(recipient.ActualGain<=0)return;
+            HealFromProducer(s,c,recipient.TargetId,recipient.ActualGain,SourceHealingProducerKind.DivineInvocation);
+        }
+
+        private static void HealFromProducer(Snapshot s,Command c,string target,long originalGain,SourceHealingProducerKind kind)
+        {
+            var qualification=QualifyCurrent(s,target);
             if(qualification?.Eligible!=true||HealingUsed(s,qualification))return;
             if(s.MercyHealing.Length>=CampfireHealingProfile.MaxMercyUses)
                 throw new InvalidOperationException("Mercy healing history is full.");
-            var before=s.Lives.Single(x=>x.ActorId==rite.TargetId);
-            long potential=TestOnlyClubAttackPolicy.ConditionsFor(s,rite.TargetId).View().HealingPotential(1);
+            var before=s.Lives.Single(x=>x.ActorId==target);
+            long potential=TestOnlyClubAttackPolicy.ConditionsFor(s,target).View().HealingPotential(1);
             var healed=PlaytestLife.Heal(ActorLifeRules.ReadForResolution(s,before),potential);
             TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);
             // Record consumption even if the independently adjusted/capped bonus is zero.
             s.MercyHealing=s.MercyHealing.Append(new SourceMercyHealingRecord(c.Id,s.Revision+1,s.RuleClock,
-                qualification,rite.ActualGain,before.Hp,potential,healed.Hp)).ToArray();
+                qualification,originalGain,before.Hp,potential,healed.Hp,producerKind:kind)).ToArray();
         }
 
         internal static TypedDamageRecord SettleNecrotic(Snapshot s,TypedDamageRecord withoutMercy)

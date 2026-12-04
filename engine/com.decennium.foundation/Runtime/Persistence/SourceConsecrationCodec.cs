@@ -34,7 +34,7 @@ namespace Decennium.Foundation
             for(int i=0;i<healing.Length;i++)healing[i]=new SourceConsecratedGroundHealing(Text(r),Text(r),r.ReadInt64(),Time(r),Text(r),Text(r),
                 Quantity(r),Quantity(r),r.ReadInt64(),r.ReadInt64(),r.ReadInt64());
             s.SourceConsecration=new SourceConsecrationRecord(zones,healing);
-            s.AbilityRecharges=new CharacterAbilityRechargeRecord[SnapshotCodec.ReadCount(r,1)];
+            s.AbilityRecharges=new CharacterAbilityRechargeRecord[SnapshotCodec.ReadCount(r,CampfireInvocationProfile.IsSelected(s)?2:1)];
             for(int i=0;i<s.AbilityRecharges.Length;i++)s.AbilityRecharges[i]=new CharacterAbilityRechargeRecord(Text(r),Text(r),Text(r),r.ReadInt64(),Time(r),r.ReadInt32());
         }
         private static void Text(BinaryWriter w,string value)=>SnapshotCodec.WriteText(w,value);

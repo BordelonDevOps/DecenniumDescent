@@ -15,10 +15,10 @@ namespace Decennium.Foundation
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s,string actor,string feature)=>IsSelected(s)&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
             &&x.FeatureId==feature&&CampfireGenesisProfile.ValidGrant(s,x));
-        public static bool QualifiesCure(Snapshot s,string target,ConditionOperation operation)=>IsSelected(s)&&operation.Kind==ConditionOperationKind.Cure
+        public static bool QualifiesCure(Snapshot s,string target,ConditionOperation operation)=>CampfireInvocationProfile.QualifiesCure(s,target,operation)||IsSelected(s)&&operation.Kind==ConditionOperationKind.Cure
             &&s.SourceRadianceUses.Any(x=>x.TargetId==target&&x.CureOperationId==operation.Id&&x.At.Equals(operation.At)
                 &&x.CurePreference!=RadianceCurePreference.None&&operation.Subject==x.CurePreference.ToString()&&x.EndedApplicationIds.Count>0);
-        internal static bool CuredBefore(Snapshot s,FrightenedTimingRecord timing,ConditionStamp deadline)=>IsSelected(s)
+        internal static bool CuredBefore(Snapshot s,FrightenedTimingRecord timing,ConditionStamp deadline)=>CampfireInvocationProfile.CuredBefore(s,timing,deadline)||IsSelected(s)
             &&s.SourceRadianceUses.Any(x=>x.TargetId==timing.TargetId&&x.CurePreference==RadianceCurePreference.Frightened
                 &&x.At.CompareTo(deadline)<0&&x.EndedApplicationIds.Contains(timing.ApplicationId)
                 &&s.Conditions.Single(j=>j.Target==timing.TargetId).Operations.Any(o=>o.Id==x.CureOperationId&&QualifiesCure(s,timing.TargetId,o)));
@@ -79,7 +79,11 @@ namespace Decennium.Foundation
             Rows(s.SourceRadianceUses,MaxHealing,x=>x.RiteCommandId,x=>x.Revision);
             Rows(s.SourceAuraHealing,MaxHealing,x=>x.RiteCommandId,x=>x.Revision);
             Rows(s.MercySelections,MaxMercySelections,x=>x.CommandId,x=>x.Revision);
-            Rows(s.MercyHealing,MaxMercyUses,x=>x.RiteCommandId+"|"+x.Qualification.OwnerId,x=>x.Revision);
+            Rows(s.MercyHealing,MaxMercyUses,x=>CampfireInvocationProfile.IsSelected(s)
+                ?x.ProducerKind+"|"+x.ProducerCommandId+"|"+x.ProducerTargetId+"|"+x.Qualification.OwnerId
+                :x.RiteCommandId+"|"+x.Qualification.OwnerId,x=>x.Revision);
+            if(!CampfireInvocationProfile.IsSelected(s)&&s.MercyHealing.Any(x=>x.ProducerKind!=SourceHealingProducerKind.HealingRite))
+                throw new ArgumentException("Invocation Mercy requires its explicit successor envelope.");
             Rows(s.MercyNecrotic,MaxMercyUses,x=>x.CauseId+"|"+x.Qualification.OwnerId,x=>x.Revision);
             if(!IsSelected(s)) {
                 if(SelectedFingerprint(s.ContentFingerprint)||s.MercyPending!=null||s.SourceRadianceUses.Length!=0||s.SourceAuraHealing.Length!=0
@@ -100,7 +104,7 @@ namespace Decennium.Foundation
                 if(pool==null||character.Levels.Count(x=>x.ClassName=="Cleric")!=4||rite.Modifier!=Math.Max(1,(character.Abilities[(int)CharacterAbility.Wisdom]-10)/2)
                     ||rite.SourceId!=ClericRpProfile.HealingRite||rite.SourceRevision!=s.CampfireGenesis.Sources.Single(x=>x.Id=="cleric").Revision
                     ||rite.RpPaid!=2||rite.RpBefore!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==rite.ActorId&&x.Revision<rite.Revision).Sum(x=>x.RpPaid)
-                        -CampfireConsecrationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)
+                        -CampfireConsecrationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireInvocationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)
                     ||rite.At>s.RuleClock||rite.HpAfter>s.Lives.Single(x=>x.ActorId==rite.TargetId).MaximumHp
                     ||CampfireGenesisProfile.Character(s,rite.TargetId)==null||c.Kind!=CommandKind.UseHealingRite||c.Actor!=rite.ActorId||c.Target!=rite.TargetId
                     ||draw.Value+1!=rite.Die||draw.NextState!=rite.RandomAfter||draw.WordsConsumed!=rite.WordsConsumed)
@@ -108,7 +112,7 @@ namespace Decennium.Foundation
             }
             foreach(var pool in s.ResonancePools)
                 if(pool.Current!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==pool.ActorId).Sum(x=>x.RpPaid)
-                    -CampfireConsecrationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue))
+                    -CampfireConsecrationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireInvocationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue))
                     throw new ArgumentException("Source RP balance differs from its paid Rite history.");
             if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.UseHealingRite)!=s.HealingRites.Length)
                 throw new ArgumentException("Source Rite receipt coverage mismatch.");
@@ -165,6 +169,8 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Mercy allowance was consumed more than once in its ordinary round.");
             foreach(var heal in s.MercyHealing) {
                 var q=heal.Qualification;Mercy(s,q,heal.Revision,heal.At);
+                if(heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp)throw new ArgumentException("Mercy recovery exceeds actual maximum HP.");
+                if(heal.ProducerKind==SourceHealingProducerKind.DivineInvocation) {CampfireInvocationProfile.ValidateMercy(s,heal);continue;}
                 var rite=s.HealingRites.SingleOrDefault(x=>x.CommandId==heal.RiteCommandId);
                 if(rite==null||rite.Revision!=heal.Revision||rite.At!=heal.At||rite.TargetId!=q.TargetId||rite.ActualGain!=heal.BaseGain
                     ||heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp

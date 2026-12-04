@@ -83,9 +83,13 @@ namespace Decennium.Foundation
             BeneficiaryIds=Array.AsReadOnly(rows.Select(x=>x.TargetId).ToArray());
         }
     }
+    public enum SourceHealingProducerKind { HealingRite, DivineInvocation }
     public sealed class SourceMercyHealingRecord
     {
-        public string RiteCommandId { get; }
+        public string ProducerCommandId { get; }
+        public SourceHealingProducerKind ProducerKind { get; }
+        public string ProducerTargetId=>Qualification.TargetId;
+        public string RiteCommandId=>ProducerKind==SourceHealingProducerKind.HealingRite?ProducerCommandId:"";
         public long Revision { get; }
         public RuleTime At { get; }
         public SourceMercyQualification Qualification { get; }
@@ -97,12 +101,12 @@ namespace Decennium.Foundation
         public long ActualGain=>HpAfter-HpBefore;
         public bool AllowanceConsumed=>true;
         public SourceMercyHealingRecord(string riteCommandId,long revision,RuleTime at,SourceMercyQualification qualification,
-            long baseGain,long hpBefore,long potential,long hpAfter)
+            long baseGain,long hpBefore,long potential,long hpAfter,SourceHealingProducerKind producerKind=SourceHealingProducerKind.HealingRite)
         {
-            if(!Validation.ValidId(riteCommandId)||revision<1||at<default(RuleTime)||qualification==null||!qualification.Eligible||baseGain<1
+            if(!Enum.IsDefined(typeof(SourceHealingProducerKind),producerKind)||!Validation.ValidId(riteCommandId)||revision<1||at<default(RuleTime)||qualification==null||!qualification.Eligible||baseGain<1
                 ||hpBefore<0||potential<0||potential>1||hpAfter<hpBefore||hpAfter-hpBefore>potential)
                 throw new ArgumentException("Invalid consumed Mercy healing allowance.");
-            RiteCommandId=riteCommandId;Revision=revision;At=at;Qualification=qualification;BaseGain=baseGain;
+            ProducerCommandId=riteCommandId;ProducerKind=producerKind;Revision=revision;At=at;Qualification=qualification;BaseGain=baseGain;
             HpBefore=hpBefore;Potential=potential;HpAfter=hpAfter;
         }
     }

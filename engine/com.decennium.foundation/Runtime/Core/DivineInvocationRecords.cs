@@ -99,6 +99,7 @@ namespace Decennium.Foundation
 
         public static NativeCommandConstraintV1 InvocationPayloadConstraintV1(Snapshot s,Command c)
         {
+            if(CampfireInvocationProfile.IsSelected(s))return CampfireInvocationProfile.InvocationPayloadConstraintV1(s,c);
             if(c.DivineInvocation==null)return c.Kind==CommandKind.UseDivineInvocation?new NativeCommandConstraintV1("InvocationSelectionRequired", "engine/com.decennium.foundation/Runtime/Core/DivineInvocationRecords.cs", 99):null;
             if(s.BishopEntry==null||c.Kind!=CommandKind.UseDivineInvocation)return new NativeCommandConstraintV1("InvocationUnsupported", "engine/com.decennium.foundation/Runtime/Core/DivineInvocationRecords.cs", 100);
             return c.Target!=""||c.X!=0||c.Y!=0||c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null

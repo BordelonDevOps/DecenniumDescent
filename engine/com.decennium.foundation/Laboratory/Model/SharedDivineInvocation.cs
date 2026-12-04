@@ -33,6 +33,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 DivineInvocationConstraintV1(Snapshot s,Command c)
         {
+            if(CampfireInvocationProfile.IsSelected(s))return SourceInvocationConstraintV1(s,c);
             var shape=BishopProfile.InvocationPayloadConstraintV1(s,c);if(shape!=null)return shape;
             if(s.BishopEntry==null||c.Actor!=ClericRpProfile.Actor||!BishopProfile.Earned(s)
                 ||!s.CharacterFeatureGrants.Any(x=>x.FeatureId==BishopProfile.Invocation&&BishopProfile.ValidGrant(s,x))
@@ -81,6 +82,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeResolutionFailureV1 ResolveDivineInvocationFailureV1(Snapshot s,Command c)
         {
+            if(CampfireInvocationProfile.IsSelected(s))return ResolveSourceInvocationFailureV1(s,c);
             NativeResolutionFailureV1 failure=AssessDivineInvocationFailureV1(s,c);if(failure!=null)return failure;
             var pool=s.ResonancePools.Single(x=>x.ActorId==c.Actor);var conviction=s.ConvictionBalance;
             var strain=s.CastingStrain.Single(x=>x.ActorId==c.Actor);var turn=CurrentMagicalActionOrigin(s,c.Actor);

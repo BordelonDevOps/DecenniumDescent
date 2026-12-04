@@ -152,6 +152,11 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Invalid source-built resource balance.");
             ActorId=actorId;ResourceId=resourceId;Maximum=maximum;Current=current;FundingId=fundingId;InitialAmount=initialAmount;
         }
+        public CampfireResourcePoolRecord Pay(int amount)
+        {
+            if(amount<0||amount>Current)throw new ArgumentException("Insufficient source resource balance.");
+            return new CampfireResourcePoolRecord(ActorId,ResourceId,Maximum,Current-amount,FundingId,InitialAmount);
+        }
     }
 
     public static class CampfireGenesisProfile

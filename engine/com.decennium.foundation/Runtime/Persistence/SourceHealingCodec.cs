@@ -29,8 +29,9 @@ namespace Decennium.Foundation
             }
             w.Write(s.MercyHealing.Length);
             foreach(var x in s.MercyHealing) {
-                Text(w,x.RiteCommandId);w.Write(x.Revision);Time(w,x.At);Mercy(w,x.Qualification);
+                Text(w,x.ProducerCommandId);w.Write(x.Revision);Time(w,x.At);Mercy(w,x.Qualification);
                 w.Write(x.BaseGain);w.Write(x.HpBefore);w.Write(x.Potential);w.Write(x.HpAfter);
+                if(CampfireInvocationProfile.IsSelected(s))w.Write((int)x.ProducerKind);
             }
             w.Write(s.MercyNecrotic.Length);
             foreach(var x in s.MercyNecrotic) {
@@ -58,7 +59,12 @@ namespace Decennium.Foundation
                 for(int j=0;j<qs.Length;j++)qs[j]=Mercy(r);s.MercySelections[i]=new SourceMercySelectionRecord(id,revision,at,offer,qs);
             }
             s.MercyHealing=new SourceMercyHealingRecord[Count(r,CampfireHealingProfile.MaxMercyUses)];
-            for(int i=0;i<s.MercyHealing.Length;i++)s.MercyHealing[i]=new SourceMercyHealingRecord(Text(r),r.ReadInt64(),Time(r),Mercy(r),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64());
+            for(int i=0;i<s.MercyHealing.Length;i++) {
+                string command=Text(r);long revision=r.ReadInt64();var at=Time(r);var qualification=Mercy(r);
+                long gain=r.ReadInt64(),before=r.ReadInt64(),potential=r.ReadInt64(),after=r.ReadInt64();
+                var producer=CampfireInvocationProfile.IsSelected(s)?(SourceHealingProducerKind)r.ReadInt32():SourceHealingProducerKind.HealingRite;
+                s.MercyHealing[i]=new SourceMercyHealingRecord(command,revision,at,qualification,gain,before,potential,after,producer);
+            }
             s.MercyNecrotic=new SourceMercyNecroticRecord[Count(r,CampfireHealingProfile.MaxMercyUses)];
             for(int i=0;i<s.MercyNecrotic.Length;i++)s.MercyNecrotic[i]=new SourceMercyNecroticRecord(Text(r),r.ReadInt64(),Time(r),Mercy(r),r.ReadInt64(),r.ReadInt64(),Bool(r),r.ReadInt64(),r.ReadInt64());
         }
