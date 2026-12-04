@@ -1,3 +1,5 @@
+Status update: **accepted bounded increment** at `ecb3c9d4388c726cd7ddb2cdc4b30cd4198ad439` by actual GPT response `f81adcfe-7b03-58d3-ad9f-9630c5ca767d` and Codex concurrence. [Final acceptance, verified evidence and next scope](FINAL_ACCEPTANCE.md) supersede the historical pending-review status below. Normal Engine publication/independent remote verification follows; engine source remains unchanged.
+
 # Campfire source Radiance Divine Invocation
 
 Status: **local qualification passed; actual final GPT review pending**. Published predecessor `8a2aa8118713e8e46afa915afef38e1334b7c194` retains accepted Ground runtime `c5bb920d5`. Actual GPT responses `d414bb6d-1718-50c1-bc48-04531f0811fc` and `488eb057-2866-538f-8090-2185723c990a`, with Codex concurrence, define the [bounded module](MODULE_DEFINITION.md). This record does not claim final acceptance.
