@@ -9,7 +9,7 @@ summary=json.loads((evidence/'QUALIFICATION_SUMMARY.json').read_text(encoding='u
 final=artifact/summary['build']
 packet=root.parent/('Campfire_Melee_Review_'+head[:9]+'.zip')
 bundle=artifact/('campfire-melee-'+head[:9]+'.bundle')
-subprocess.run(['git','bundle','create',str(bundle),base+'..'+head],cwd=root,check=True,capture_output=True)
+subprocess.run(['git','bundle','create',str(bundle),base+'..HEAD'],cwd=root,check=True,capture_output=True)
 subprocess.run(['git','bundle','verify',str(bundle)],cwd=root,check=True,capture_output=True)
 def data(p):return pathlib.Path('\\\\?\\'+str(p.resolve())).read_bytes()
 report=json.loads(data(final/'results.json'))
