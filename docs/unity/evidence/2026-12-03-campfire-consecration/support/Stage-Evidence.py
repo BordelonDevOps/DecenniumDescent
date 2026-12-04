@@ -2,6 +2,10 @@ import hashlib,json,pathlib,subprocess
 artifact=pathlib.Path(__file__).resolve().parent
 root=artifact.parents[2]
 evidence=root/'docs/unity/evidence/2026-12-03-campfire-consecration'
+def tree(base,pattern='*'):
+    extended=pathlib.Path('\\\\?\\'+str(base.resolve()))
+    for path in extended.rglob(pattern):yield base/path.relative_to(extended)
+
 def git(*args):return subprocess.check_output(['git',*args],cwd=root)
 assert not git('diff','--cached','--name-only').strip(),'Preserve any existing staged work separately.'
 tracked=git('diff','--name-only','--','engine/com.decennium.foundation').decode().splitlines()
@@ -15,7 +19,7 @@ for relative in ['Runtime/Core/CampfireConsecrationProfile.cs','Runtime/Core/Sou
 'Runtime/Persistence/SourceConsecrationCodec.cs','Laboratory/Model/SourceCampfireConsecration.cs','Laboratory/Model/SourceConsecrationRules.cs',
 'Tests/EditMode/CampfireConsecrationCases.cs','Tests/EditMode/CampfireConsecrationMechanicalCases.cs','Tests/EditMode/CampfireConsecrationIntegrityCases.cs']:
     new.extend([prefix+relative,prefix+relative+'.meta'])
-docs=[p.relative_to(root).as_posix() for p in evidence.rglob('*') if pathlib.Path('\\\\?\\'+str(p.resolve())).is_file()]
+docs=[p.relative_to(root).as_posix() for p in tree(evidence) if pathlib.Path('\\\\?\\'+str(p.resolve())).is_file()]
 docs.append('docs/unity/evidence/2026-12-03-campfire-healing/PUBLICATION_CONFIRMATION.json')
 files=sorted(set(tracked+new+docs))
 assert not any(p.endswith(('.dll','.zip','.bundle','.ddsave')) for p in files)

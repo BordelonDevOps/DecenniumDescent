@@ -3,6 +3,10 @@ from datetime import datetime,timezone
 artifact=pathlib.Path(__file__).resolve().parent
 root=artifact.parents[2]
 evidence=root/'docs/unity/evidence/2026-12-03-campfire-consecration'
+def tree(base,pattern='*'):
+    extended=pathlib.Path('\\\\?\\'+str(base.resolve()))
+    for path in extended.rglob(pattern):yield base/path.relative_to(extended)
+
 final=artifact/sys.argv[1]
 def data(p):return pathlib.Path('\\\\?\\'+str(p.resolve())).read_bytes()
 def sha(p):return hashlib.sha256(data(p)).hexdigest()
@@ -11,7 +15,7 @@ def copy(p,d):
     d.parent.mkdir(parents=True,exist_ok=True)
     d.write_bytes(data(p))
 for run in sorted(artifact.glob('run-*')):
-    for p in run.rglob('*'):
+    for p in tree(run):
         if pathlib.Path('\\\\?\\'+str(p.resolve())).is_file() and (p.name in {'results.json','started.json','cases.jsonl','legacy-save-byte-compatibility.json'}
             or p.name.endswith('.compile.log') or p.name.startswith('campfire-ground-') and p.suffix in {'.txt','.json'}):
             copy(p,evidence/'runs'/p.relative_to(artifact))
@@ -55,7 +59,7 @@ fnames={x['Name'] for x in f['cases']}
 cnames=[x['Name'] for c in cs for x in c['cases']]
 assert len(cnames)==len(set(cnames))==42 and not fnames.intersection(cnames)
 assert {x['Name'] for x in report['cases']}.issubset(fnames)
-saves=[{'path':p.relative_to(artifact).as_posix(),'bytes':len(data(p)),'sha256':sha(p)} for p in sorted(final.rglob('*.ddsave'))]
+saves=[{'path':p.relative_to(artifact).as_posix(),'bytes':len(data(p)),'sha256':sha(p)} for p in sorted(tree(final,'*.ddsave'))]
 group=[r for r in saves if r['path'].split('/')[-1].startswith('campfire-ground-path-')]
 assert len(group)==5 and len({r['sha256'] for r in group})==1 and all(r['bytes']==129442 for r in group)
 legacy=json.loads(data(final/'legacy-save-byte-compatibility.json'))
