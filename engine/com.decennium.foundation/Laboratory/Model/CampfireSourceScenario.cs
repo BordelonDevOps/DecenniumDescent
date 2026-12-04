@@ -26,6 +26,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateConsecrationPolicy(seed).EnableSourceCampfireInvocation();
         public static TestOnlySharedWorldPolicy CreateLayOnHandsPolicy(uint seed=1)
             =>CreateInvocationPolicy(seed).EnableSourceCampfireLayOnHands();
+        public static TestOnlySharedWorldPolicy CreateSmitePolicy(uint seed=1)
+            =>CreateLayOnHandsPolicy(seed).EnableSourceCampfireSmite();
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
     }
@@ -81,6 +83,8 @@ namespace Decennium.Foundation.Laboratory
                 "cleric",SourceHealingClassRules.ClericSourceRevision(s));
             if(sourceCampfireLayOnHands)s.SourceLayOnHands=new SourceLayOnHandsRecord(CampfireSourceRosterContent.Paladin,
                 "paladin",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin").Revision);
+            if(sourceCampfireSmite)s.SourceSmite=new SourceSmiteRecord(CampfireSourceRosterContent.Paladin,
+                "paladin-oaths",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin-oaths").Revision);
             return s;
         }
 
@@ -93,6 +97,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireConsecration&&kind==CommandKind.UseConsecrate
             ||sourceCampfireInvocation&&kind==CommandKind.UseDivineInvocation
             ||sourceCampfireLayOnHands&&kind==CommandKind.UseLayOnHands
+            ||sourceCampfireSmite&&(kind==CommandKind.ResolveMercifulSmite||kind==CommandKind.AllocateMercifulSmiteHealing)
             ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
                 ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
                 ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
@@ -169,6 +174,10 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            if(sourceCampfireSmite) {
+                foreach(var command in DiscoverSourceSmite(s,authority,actor))yield return command;
+                if(s.SourceSmite.PendingHit!=null||CampfireSmiteProfile.PendingAllocation(s)!=null)yield break;
+            }
             if(sourceCampfireHealing) {
                 foreach(var command in DiscoverSourceHealing(s,actor))yield return command;
                 if(s.MercyPending!=null)yield break;

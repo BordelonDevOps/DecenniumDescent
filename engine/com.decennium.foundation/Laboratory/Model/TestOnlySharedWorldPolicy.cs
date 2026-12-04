@@ -930,6 +930,8 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.UseConsecrate) return ResolveConsecrateFailureV1(s,c);
             if (c.Kind == CommandKind.UseDivineInvocation) return ResolveDivineInvocationFailureV1(s,c);
             if (c.Kind == CommandKind.UseLayOnHands) return ResolveSourceLayOnHandsFailureV1(s,c);
+            if (c.Kind == CommandKind.ResolveMercifulSmite) return ResolveSourceSmiteElectionFailureV1(s,c);
+            if (c.Kind == CommandKind.AllocateMercifulSmiteHealing) return ResolveSourceSmiteHealingFailureV1(s,c);
             if (c.Kind == CommandKind.UseHealingRite) return ResolveHealingRiteFailureV1(s, c);
             if (c.Kind == CommandKind.SelectMercyBeneficiaries) return ResolveMercySelectionFailureV1(s,c);
             if (c.Kind == CommandKind.UseIntimidatingPresence) return assessTactical

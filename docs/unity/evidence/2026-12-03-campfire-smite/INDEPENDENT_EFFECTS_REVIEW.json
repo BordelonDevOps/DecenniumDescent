@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "campfire-smite123-independent-effects-static-review",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-04T04:57:26.747744+00:00",
+  "baseHead": "32f7b616f8bbaa53c9f6fa89ca935f6f581885d2",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "testsRun": false,
+  "compiledByReviewer": false,
+  "independence": "Independent static review of four Laboratory effect sources plus two metadata files authored by campfire_roster_audit. Root producer/kernel and reviewer-authored Core records/validators were read only as context. This verdict is not independent review of the reviewer own Core/Persistence implementation or root public/authority integration.",
+  "scope": "Source Smite paid radiant dice and already-allocated component defenses, actual completed life counters, complete primary healing allocation and typed nonrecursive Mercy.",
+  "controllingDecision": "Actual GPT c0238e2e-a8f1-580f-a6c8-5274090da19c; source-selected scope retained under Lay on Hands acceptance1bde22cd-a69b-5537-ae79-a10ee4628d47.",
+  "findings": [
+    {
+      "area": "Real paid checkpoint and deterministic dice",
+      "result": "RollAndResolve requires selected123, actual retained offer/owner grant, calendar/turn/time, actual just-appended election, actual ResonancePools postpayment balance and unchanged pre-event target HP/temporary HP. It draws only the elected radiant dice from the supplied post-weapon seed:1d6 or2d8, doubled on the frozen critical. It returns the next RNG/words without rerolling the attack or invoking life settlement."
+    },
+    {
+      "area": "One flat reduction budget and component defenses",
+      "result": "The native admitted roster supplies no physical/radiant type-specific flat DR. The helper derives its strongest actual generic reduction once from the combined raw amount, spends it weapon first and carries only its unspent remainder to radiant. The component helper applies existing type resistance/immunity after that supplied reduction and never refreshes the budget. It retains the actual condition prefix and embeds both facts under one attack ID without appending independent global damage events. General positive type-specific DR arithmetic is in reviewer-authored Core and is explicitly outside this independent verdict."
+    },
+    {
+      "area": "Single life/KO and actual damage credit",
+      "result": "Complete requires an unsettled amendment and one actual DamageResolution whose PostTempDamage+TemporaryAbsorbed equals combined post-defense damage. It passes actual TemporaryAbsorbed and NormalHpLost to immutable settlement, never derives loss from final LifeState.Hp. Root context invokes it only after ordinary or completed KO outcome, preserving unset attribution while KO is pending. No effect helper creates a second Wound save or weapon-only death boundary; overkill remains in the aggregate life input."
+    },
+    {
+      "area": "Full primary allocation before Mercy",
+      "result": "SettleAllocation requires the actual completed retained attack/amendment, matching pending allocation, exact source command/actor/expected revision and full positive budget. It checks every elected recipient before mutation, then applies all primary allocations in canonical order using the existing healing restrictions/caps, retains per-recipient checkpoints, and only then invokes typed Mercy for each recipient. No auto-redistribution or refund is performed and no Rite/Ground/Radiance/Faith healing consumer is called."
+    },
+    {
+      "area": "Eligibility and empty-set distinction",
+      "result": "EligibleRecipient reads actual living classification, alliance,10ft geometry, existing observation-enabled line of effect and perception/self rules. It does not read principal authority or filter by authority. Missing source owner or unresolved living classification throws instead of returning absence of a legal recipient. Root context tests all actual actors for the explicit no-legal branch; its current-authority checks remain upstream and outside this effects verdict."
+    },
+    {
+      "area": "Nonrecursive typed Mercy and preserved allowance",
+      "result": "The added Mercy entry validates the actual appended allocation and recipient checkpoint and requires positive original ActualGain. It uses MercifulSmite plus the allocation command/recipient, while the unchanged owner/source/recipient/calendar/round key shares allowance with every prior producer. Capped or restricted zero Mercy recovery still consumes the allowance; zero primary healing does not. The separate necrotic allowance and accepted original entry points are unchanged. There is no recursive producer call."
+    },
+    {
+      "area": "Metadata",
+      "result": "Both new metadata files contain a32-character lowercase hexadecimal GUID."
+    }
+  ],
+  "correctedFindingsBeforeFreeze": [
+    {
+      "area": "Actual RP storage",
+      "discovery": "Reviewer observed an initial staged-payment lookup for nonexistent CampfireResources resource paladin.rp while implementing Core integration.",
+      "resolution": "Author corrected it before this frozen review to actual s.ResonancePools.Single(actor).Current. Final reviewed bytes include the correction. No runtime failure or test execution is claimed for that finding."
+    }
+  ],
+  "confirmedBlockers": [],
+  "limits": [
+    "Static source inspection only. Reviewer ran no C# compilation, native command/test, save/replay, binary validation or supplied reproduction script for this review.",
+    "No exhaustive transitive purity/security audit. Current principal/physical inventory/recipient authority and transaction rollback remain root/Core boundaries read as context only.",
+    "Positive generic/type-specific defenses, immunity and prevention combinations that lack a native source producer remain mechanical controls. The actual Deep Dwarves have no radiant resistance or generic DR; this review does not manufacture such a campaign.",
+    "Core actual-attribution formula and codec/causal validators were authored by this reviewer and are context-only; independent parent/other-agent review is required for those files.",
+    "No final build success, full fight, Unity readiness, broader feature support, old-save byte equality or final GPT acceptance is inferred."
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceSmiteDamageRules.cs",
+      "role": "independent-effect-source",
+      "sha256": "5d2393f3f5cab20202a6a015f8898cf9afef619cc88967381e7ca942aeeddb5a",
+      "bytes": 3938
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceSmiteDamageRules.cs.meta",
+      "role": "independent-effect-metadata",
+      "sha256": "7f3c38825e0c3682b86af9fe3e831bcf3dff4a806e0084aade0cda168e9958ea",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceSmiteHealingRules.cs",
+      "role": "independent-effect-source",
+      "sha256": "ee01e8f51336989e50ca9cff32cb2a31e0d5a8287d15c3a572454b4f21f409bc",
+      "bytes": 5749
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceSmiteHealingRules.cs.meta",
+      "role": "independent-effect-metadata",
+      "sha256": "ab77ac83e123ed9a3975356fff5a97b103eb72ed655d8c909f119df4d2cf65ef",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedTypedDamage.cs",
+      "role": "independent-effect-source",
+      "sha256": "1f93df0145e69706ef7f6c7a0b93319551b00c34b1835ab9e7180b3c24cfe7ae",
+      "bytes": 6092
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "role": "independent-effect-source",
+      "sha256": "32ab688c04e3116aa72b17a61136108e693f6dacc01515201c796882a9aa6a9e",
+      "bytes": 9860
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireSmite.cs",
+      "role": "root-integration-context-only",
+      "sha256": "61e5838a00227e35e9d7d6a7e745b5716ce2096cf5e88b1de7ec03dbb98aeead",
+      "bytes": 12212
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "role": "root-integration-context-only",
+      "sha256": "25ac7ac66872d3b73ff500b4aee85fafa06d6d74eead7156e83094d54a4e9e0e",
+      "bytes": 60564
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PlaytestLife.cs",
+      "role": "existing-life-context-only",
+      "sha256": "2657098b9c3590409e113b9f46510d9ca13611bab353e2f390dc0a81f9c10dfe",
+      "bytes": 17189
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceSmiteRecords.cs",
+      "role": "reviewer-authored-core-context-only",
+      "sha256": "31c4e9ef14b183fe168cef0fd9bad327ad39f6b281691c984dfe4462d8384383",
+      "bytes": 17178
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireSmiteProfile.cs",
+      "role": "reviewer-authored-core-context-only",
+      "sha256": "e9a98b0021f77903182a6a8e1ff0bbf35076642dfbb839473e93b20494f29df7",
+      "bytes": 15918
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/TypedDamageRecords.cs",
+      "role": "reviewer-authored-core-context-only",
+      "sha256": "c3d2dcb6c9e2e98eb3e9b9e7b10fea7999bebdc5a00fb6095f9b059603b2a4ce",
+      "bytes": 5981
+    },
+    {
+      "path": "engine/artifacts/campfire-smite/GPT_COMPOSITION_CONCURRENCE.json",
+      "role": "actual-controlling-concurrence",
+      "sha256": "c7e709e7f596b37eb4c098a6bc1482dd0f2d40b57844fa95e3716ede5be324bf",
+      "bytes": 9685
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-smite/MODULE_DEFINITION.md",
+      "role": "bounded-module-contract",
+      "sha256": "dc1ccb01aca06c1eab7dc4071779f2ce802c61f22697c4867d8c587573414d4e",
+      "bytes": 4458
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-03-campfire-lay-on-hands/gpt-final-review/FINAL_REVIEW.md",
+      "role": "accepted-predecessor-and-successor-scope",
+      "sha256": "1e4c8f8ab430da64d00092cfcc9ddcbc4cd17af530973f09ed7aa5c11cbc2afe",
+      "bytes": 11936
+    }
+  ]
+}

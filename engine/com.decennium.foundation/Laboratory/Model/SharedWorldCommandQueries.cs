@@ -593,6 +593,7 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.UseConsecrate) return QueryConsecrate(s,c);
             if (c.Kind == CommandKind.UseDivineInvocation) return QueryDivineInvocation(s,c);
             if (c.Kind == CommandKind.UseLayOnHands) return QuerySourceLayOnHands(s,c);
+            if (c.Kind == CommandKind.ResolveMercifulSmite || c.Kind == CommandKind.AllocateMercifulSmiteHealing) return QuerySourceSmite(s,c);
             if (c.Kind == CommandKind.UseHealingRite) return QueryHealingRite(s, c);
             if (c.Kind == CommandKind.UseIntimidatingPresence) return QueryIntimidatingPresence(s, c);
             if (s.ConnectedClericRp && ShortRestBerth.IsCommand(c.Kind))

@@ -54,7 +54,7 @@ namespace Decennium.Foundation
         }
         // Only currently sourced consumers and the approved defense controls are admitted.
         public static bool SupportedType(string type)=>type=="bludgeoning"||type=="piercing"||type=="slashing"
-            ||type=="fire"||type=="acid"||type=="necrotic"||type=="poison"||type=="corruption";
+            ||type=="fire"||type=="acid"||type=="necrotic"||type=="poison"||type=="corruption"||type=="radiant";
         internal static void Validate(Snapshot s)
         {
             if(s.TypedDamage==null||s.TypedDamage.Length>MaxRecords||s.TypedDamage.Any(x=>x==null)
@@ -67,7 +67,7 @@ namespace Decennium.Foundation
                 string immunity=source!=null&&source.DamageImmunities.Contains(x.DamageType)?source.SourceId:"";
                 if(immunity==""&&x.Petrified&&x.DamageType=="poison")immunity=PetrifiedPoisonSource;
                 var journal=s.Conditions.SingleOrDefault(c=>c.Target==x.TargetId);
-                if(!s.Actors.Any(a=>a.Id==x.TargetId)||x.Revision>s.Revision||x.At>s.RuleClock
+                if(x.DamageType=="radiant"||!s.Actors.Any(a=>a.Id==x.TargetId)||x.Revision>s.Revision||x.At>s.RuleClock
                     ||x.InnateResistanceSource!=resistance||x.ImmunitySource!=immunity
                     ||journal==null||x.ConditionOperationCount<0||x.ConditionOperationCount>journal.Operations.Count
                     ||journal.PolicyId!=x.ConditionPolicyId||!journal.Origin.Equals(x.ConditionOrigin)

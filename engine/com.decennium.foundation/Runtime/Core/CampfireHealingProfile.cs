@@ -86,6 +86,8 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Invocation Mercy requires its explicit successor envelope.");
             if(!CampfireLayOnHandsProfile.IsSelected(s)&&s.MercyHealing.Any(x=>x.ProducerKind==SourceHealingProducerKind.LayOnHands))
                 throw new ArgumentException("Lay on Hands Mercy requires its explicit successor envelope.");
+            if(!CampfireSmiteProfile.IsSelected(s)&&s.MercyHealing.Any(x=>x.ProducerKind==SourceHealingProducerKind.MercifulSmite))
+                throw new ArgumentException("Smite Mercy requires its explicit successor envelope.");
             Rows(s.MercyNecrotic,MaxMercyUses,x=>x.CauseId+"|"+x.Qualification.OwnerId,x=>x.Revision);
             if(!IsSelected(s)) {
                 if(SelectedFingerprint(s.ContentFingerprint)||s.MercyPending!=null||s.SourceRadianceUses.Length!=0||s.SourceAuraHealing.Length!=0
@@ -106,7 +108,7 @@ namespace Decennium.Foundation
                 if(pool==null||character.Levels.Count(x=>x.ClassName=="Cleric")!=4||rite.Modifier!=Math.Max(1,(character.Abilities[(int)CharacterAbility.Wisdom]-10)/2)
                     ||rite.SourceId!=ClericRpProfile.HealingRite||rite.SourceRevision!=s.CampfireGenesis.Sources.Single(x=>x.Id=="cleric").Revision
                     ||rite.RpPaid!=2||rite.RpBefore!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==rite.ActorId&&x.Revision<rite.Revision).Sum(x=>x.RpPaid)
-                        -CampfireConsecrationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireInvocationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)
+                        -CampfireConsecrationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireInvocationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireSmiteProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)
                     ||rite.At>s.RuleClock||rite.HpAfter>s.Lives.Single(x=>x.ActorId==rite.TargetId).MaximumHp
                     ||CampfireGenesisProfile.Character(s,rite.TargetId)==null||c.Kind!=CommandKind.UseHealingRite||c.Actor!=rite.ActorId||c.Target!=rite.TargetId
                     ||draw.Value+1!=rite.Die||draw.NextState!=rite.RandomAfter||draw.WordsConsumed!=rite.WordsConsumed)
@@ -114,7 +116,7 @@ namespace Decennium.Foundation
             }
             foreach(var pool in s.ResonancePools)
                 if(pool.Current!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==pool.ActorId).Sum(x=>x.RpPaid)
-                    -CampfireConsecrationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireInvocationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue))
+                    -CampfireConsecrationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireInvocationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireSmiteProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue))
                     throw new ArgumentException("Source RP balance differs from its paid Rite history.");
             if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.UseHealingRite)!=s.HealingRites.Length)
                 throw new ArgumentException("Source Rite receipt coverage mismatch.");
@@ -174,6 +176,7 @@ namespace Decennium.Foundation
                 if(heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp)throw new ArgumentException("Mercy recovery exceeds actual maximum HP.");
                 if(heal.ProducerKind==SourceHealingProducerKind.DivineInvocation) {CampfireInvocationProfile.ValidateMercy(s,heal);continue;}
                 if(heal.ProducerKind==SourceHealingProducerKind.LayOnHands) {CampfireLayOnHandsProfile.ValidateMercy(s,heal);continue;}
+                if(heal.ProducerKind==SourceHealingProducerKind.MercifulSmite) {CampfireSmiteProfile.ValidateMercy(s,heal);continue;}
                 var rite=s.HealingRites.SingleOrDefault(x=>x.CommandId==heal.RiteCommandId);
                 if(rite==null||rite.Revision!=heal.Revision||rite.At!=heal.At||rite.TargetId!=q.TargetId||rite.ActualGain!=heal.BaseGain
                     ||heal.HpAfter>s.Lives.Single(x=>x.ActorId==q.TargetId).MaximumHp

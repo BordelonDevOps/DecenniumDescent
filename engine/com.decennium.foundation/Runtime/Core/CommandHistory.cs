@@ -42,6 +42,20 @@ namespace Decennium.Foundation
             SanctuaryResponseRequest sanctuaryResponse=null;
             DivineInvocationRequest divineInvocation=null;
             LayOnHandsRequest layOnHands=null;
+            MercifulSmiteRequest mercifulSmite=null;SmiteHealingRequest smiteHealing=null;
+            if(p.Length==8&&p[6]=="merciful-smite-v1") {
+                if(kind!=CommandKind.ResolveMercifulSmite)throw new ArgumentException("Invalid Smite election receipt.");
+                mercifulSmite=new MercifulSmiteRequest(Int(p[7]));
+            }
+            if(p.Length==8&&p[6]=="smite-healing-v1") {
+                if(kind!=CommandKind.AllocateMercifulSmiteHealing)throw new ArgumentException("Invalid Smite healing receipt.");
+                var rows=p[7].Length==0?Array.Empty<string>():p[7].Split(',');
+                smiteHealing=new SmiteHealingRequest(rows.Select(value=>{
+                    var parts=value.Split(':');if(parts.Length!=2)throw new ArgumentException("Invalid Smite allocation tuple.");
+                    return new SmiteHealingAllocation(parts[0],Int(parts[1]));}));
+            }
+            if(kind==CommandKind.ResolveMercifulSmite&&mercifulSmite==null||kind==CommandKind.AllocateMercifulSmiteHealing&&smiteHealing==null)
+                throw new ArgumentException("Missing Smite selection.");
             if(p.Length==9&&p[6]=="lay-on-hands-v1") {
                 if(kind!=CommandKind.UseLayOnHands)throw new ArgumentException("Invalid Lay on Hands receipt.");
                 layOnHands=new LayOnHandsRequest((LayOnHandsMode)Int(p[7]),Int(p[8]));
@@ -189,7 +203,7 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Intimidating Presence requires its immutable target selection.");
             if (kind == CommandKind.RespondSanctuary && sanctuaryResponse == null)
                 throw new ArgumentException("Sanctuary response requires its immutable selection.");
-            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection,layOnHands);
+            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection,layOnHands,mercifulSmite,smiteHealing);
             // Includes expected revision and exact canonical numeric representation, versions and fields.
             if (!command.MatchesReceipt(receipt)) throw new ArgumentException("Noncanonical or inconsistent command receipt.");
             return command;

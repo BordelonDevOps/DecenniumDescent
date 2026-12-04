@@ -15,6 +15,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.GroundCastingStrain || kind == CommandKind.FocusDetectedAura || kind == CommandKind.RespondSanctuary)
                 || ClericLongRestProfile.IsCommand(kind) || kind == CommandKind.UseHealingRite
                 || kind == CommandKind.UseDivineInvocation || kind == CommandKind.UseConsecrate || kind == CommandKind.UseLayOnHands
+                || kind == CommandKind.ResolveMercifulSmite || kind == CommandKind.AllocateMercifulSmiteHealing
                 || ShortRestBerth.IsCommand(kind) || kind == CommandKind.ConsumeDecay
                 || WoundTreatmentStation.IsCommand(kind) || kind == CommandKind.StabilizeCompanion
                 || kind == CommandKind.Hide || kind == CommandKind.Search || kind == CommandKind.CancelExplorationHide
@@ -299,6 +300,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseConsecrate: return ConsecrateConstraintV1(current, command);
                 case CommandKind.UseDivineInvocation: return DivineInvocationConstraintV1(current, command);
                 case CommandKind.UseLayOnHands: return SourceLayOnHandsConstraintV1(current,command);
+                case CommandKind.ResolveMercifulSmite:
+                case CommandKind.AllocateMercifulSmiteHealing: return SourceSmiteConstraintV1(current,command);
                 case CommandKind.UseHealingRite: return HealingRiteConstraintV1(current, command);
                 case CommandKind.SelectMercyBeneficiaries: return MercySelectionConstraintV1(current,command);
                 case CommandKind.BeginShortRest:
@@ -717,6 +720,7 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfire&&!SourceCampfireCommand(c.Kind))return new NativeCommandConstraintV1("SourceCampfireCapabilityUnavailable",
                 "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",59);
             if(sourceCampfire) {var sourceMovement=SourceCampfireMovementConstraint(s,c);if(sourceMovement!=null)return sourceMovement;}
+            var smite=SourceSmiteOpeningConstraint(s,c);if(smite!=null)return smite;
             if(CampfireHealingProfile.IsSelected(s)&&s.MercyPending!=null&&c.Kind!=CommandKind.SelectMercyBeneficiaries)
                 return SourceHealingConstraint("MercySelectionPending");
             if (!s.Actors.Any(a => a.Id == c.Actor)) return new NativeCommandConstraintV1("UnknownWorldActor", source, 866);

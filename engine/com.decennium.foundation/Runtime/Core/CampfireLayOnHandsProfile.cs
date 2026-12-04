@@ -9,7 +9,7 @@ namespace Decennium.Foundation
         public const byte Marker=0xCC;
         public const int MaxUses=128;
         public const string FeatureId="paladin.base.lay-on-hands",PoolId="paladin.lay-on-hands";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireSmiteProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s,string actor)=>IsSelected(s)&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
             &&x.FeatureId==FeatureId&&x.ClassName=="Paladin"&&x.ClassLevel==1&&x.Origin==CharacterFeatureGrantOrigin.SourceBuildAutomatic
@@ -23,7 +23,7 @@ namespace Decennium.Foundation
                 ||c.OverwatchRider!=OverwatchRider.None||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null
                 ||c.HarvestSelection!=null||c.MiningSelection!=null||c.ProspectingExposure!=null||c.RouteMappingWork!=null
                 ||c.IntimidatingPresence!=null||c.HealingRite!=null||c.SpellCast!=null||c.Guidance!=null||c.SanctuaryResponse!=null
-                ||c.DivineInvocation!=null||c.GetConsecrateRequest()!=null||c.MercySelection!=null
+                ||c.DivineInvocation!=null||c.GetConsecrateRequest()!=null||c.MercySelection!=null||c.MercifulSmite!=null||c.SmiteHealing!=null
                 ?new NativeCommandConstraintV1("UnexpectedLayOnHandsPayload",site,27):null;
         }
         public static bool QualifiesCure(Snapshot s,string target,ConditionOperation operation)=>IsSelected(s)&&s.SourceLayOnHands!=null

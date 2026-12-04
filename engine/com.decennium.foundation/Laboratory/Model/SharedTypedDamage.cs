@@ -10,7 +10,7 @@ namespace Decennium.Foundation.Laboratory
     {
         public static TypedDamageRecord Resolve(Snapshot s,string eventId,string target,string type,long raw,bool successfulSaveHalf=false,int ignoredFlatReduction=0)
         {
-            if(s==null||!TypedDamageRecord.SupportedType(type)||!s.Lives.Any(x=>x.ActorId==target))
+            if(s==null||type=="radiant"||!TypedDamageRecord.SupportedType(type)||!s.Lives.Any(x=>x.ActorId==target))
                 throw new ArgumentException("Unsupported damage source or target.");
             var creature=s.Creatures.SingleOrDefault(x=>x.ActorId==target);
             string resistance=creature!=null&&creature.DamageResistances.Contains(type)?creature.SourceId:"";
@@ -35,6 +35,26 @@ namespace Decennium.Foundation.Laboratory
                 s.TypedDamage=s.TypedDamage.Append(record).ToArray();
             }
             return record;
+        }
+        // Only the selected compound Smite producer supplies an already allocated flat
+        // reduction. Its two facts live inside that one hit, not as independent events.
+        internal static TypedDamageRecord ResolveSmiteComponentAfterFlat(Snapshot s,string attackId,string target,
+            string type,long raw,long afterFlat)
+        {
+            if(!CampfireSmiteProfile.IsSelected(s)||s.SourceSmite==null
+                ||!s.SourceSmite.Offers.Any(x=>x.AttackId==attackId&&x.TargetId==target)
+                ||!new[]{"bludgeoning","piercing","slashing","radiant"}.Contains(type)
+                ||raw<0||afterFlat<0||afterFlat>raw||!s.Lives.Any(x=>x.ActorId==target))
+                throw new ArgumentException("Smite component requires its actual hit and allocated reduction.");
+            var creature=s.Creatures.SingleOrDefault(x=>x.ActorId==target);
+            string resistance=creature!=null&&creature.DamageResistances.Contains(type)?creature.SourceId:"";
+            string immunity=creature!=null&&creature.DamageImmunities.Contains(type)?creature.SourceId:"";
+            var ledger=TestOnlyClubAttackPolicy.ConditionsFor(s,target);
+            var view=ledger.View();var journal=s.Conditions.Single(x=>x.Target==target);
+            return new TypedDamageRecord(attackId,s.Revision+1,s.RuleClock,target,type,raw,afterFlat,false,
+                resistance,immunity,view.Has(ConditionKind.Petrified),journal.Operations.Count,
+                view.Sources(ConditionKind.Petrified).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
+                journal.PolicyId,journal.Origin,ConditionHistory.Stamp(ledger.Now));
         }
         public static void ValidateConditionHistory(Snapshot s)
         {

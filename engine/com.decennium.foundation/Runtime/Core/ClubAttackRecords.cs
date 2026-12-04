@@ -124,18 +124,21 @@ namespace Decennium.Foundation
         public int InjuryD6 { get; }
         public int StableD4 { get; }
         public MeleeDamageProvenance Provenance { get; }
-        public CombatDamageRoll(IEnumerable<int> dice,long total,long diceWords,uint effectsSeed,uint finalRandom,long effectsWords,int woundNatural,int injuryD6,int stableD4,MeleeDamageProvenance provenance=null)
+        public SourceSmiteDamageRecord Smite { get; }
+        public CombatDamageRoll(IEnumerable<int> dice,long total,long diceWords,uint effectsSeed,uint finalRandom,long effectsWords,int woundNatural,int injuryD6,int stableD4,MeleeDamageProvenance provenance=null,SourceSmiteDamageRecord smite=null)
         {
             if(dice==null||total<0||diceWords<0||effectsSeed==0||finalRandom==0||effectsWords<0||woundNatural<0||woundNatural>20||injuryD6<0||injuryD6>6||stableD4<0||stableD4>4)
                 throw new ArgumentException("Invalid recorded damage roll.");
             var d=dice.ToArray();
             if(provenance==null?(d.Length>2||d.Any(n=>n<1||n>4)):
-                (d.Length>32||!d.SequenceEqual(provenance.Groups.SelectMany(g=>g.RolledDice))||total>provenance.RawDamage))
+                (d.Length>32||!d.SequenceEqual(provenance.Groups.SelectMany(g=>g.RolledDice))||(smite==null?total>provenance.RawDamage
+                    :total!=smite.CombinedEffective||provenance.RawDamage!=smite.WeaponDefense.Raw||effectsSeed!=smite.RandomAfter)))
                 throw new ArgumentException("Invalid recorded melee damage dice.");
-            Dice=Array.AsReadOnly(d);Total=total;DiceWords=diceWords;EffectsSeed=effectsSeed;FinalRandom=finalRandom;EffectsWords=effectsWords;WoundNatural=woundNatural;InjuryD6=injuryD6;StableD4=stableD4;Provenance=provenance;
+            if(smite!=null&&provenance==null)throw new ArgumentException("Smite damage requires its original weapon provenance.");
+            Dice=Array.AsReadOnly(d);Total=total;DiceWords=diceWords;EffectsSeed=effectsSeed;FinalRandom=finalRandom;EffectsWords=effectsWords;WoundNatural=woundNatural;InjuryD6=injuryD6;StableD4=stableD4;Provenance=provenance;Smite=smite;
         }
         public bool SameAs(CombatDamageRoll x)=>x!=null&&Dice.SequenceEqual(x.Dice)&&Total==x.Total&&DiceWords==x.DiceWords&&EffectsSeed==x.EffectsSeed&&FinalRandom==x.FinalRandom
-            &&EffectsWords==x.EffectsWords&&WoundNatural==x.WoundNatural&&InjuryD6==x.InjuryD6&&StableD4==x.StableD4&&(Provenance==null?x.Provenance==null:Provenance.SameAs(x.Provenance));
+            &&EffectsWords==x.EffectsWords&&WoundNatural==x.WoundNatural&&InjuryD6==x.InjuryD6&&StableD4==x.StableD4&&(Provenance==null?x.Provenance==null:Provenance.SameAs(x.Provenance))&&(Smite==null?x.Smite==null:Smite.SameAs(x.Smite));
     }
     public sealed class MeleeAttackRecord
     {

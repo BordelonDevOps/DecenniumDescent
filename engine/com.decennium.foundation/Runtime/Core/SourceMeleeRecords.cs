@@ -177,7 +177,8 @@ namespace Decennium.Foundation
             foreach(var attack in s.MeleeAttacks) {
                 if(!ValidAttackSource(s,attack))throw new ArgumentException("Invalid source melee attack identity.");
                 var p=attack.Damage.Provenance;
-                if(attack.Attack.Modifier!=p.Source.AttackModifier||attack.Damage.Total>p.RawDamage
+                if(attack.Attack.Modifier!=p.Source.AttackModifier||(attack.Damage.Smite==null?attack.Damage.Total>p.RawDamage
+                    :!CampfireSmiteProfile.IsSelected(s)||attack.Damage.Total!=attack.Damage.Smite.CombinedEffective)
                     ||!attack.Damage.Dice.SequenceEqual(p.Groups.SelectMany(x=>x.RolledDice))
                     ||attack.Attack.Hit!=(p.Groups.Count>0)
                     ||p.Groups.Any(x=>x.RolledDice.Count!=x.BaseDiceCount*(attack.Attack.Critical&&x.CriticalEligible?2:1)))
@@ -187,6 +188,11 @@ namespace Decennium.Foundation
                     var draw=DiceStream.Draw(random,group.DieSides);
                     if(draw.Value+1!=natural)throw new ArgumentException("Source melee dice differ from their RNG stream.");
                     random=draw.NextState;words=checked(words+draw.WordsConsumed);
+                }
+                if(attack.Damage.Smite!=null) {
+                    var smite=attack.Damage.Smite;
+                    if(smite.RandomBefore!=random)throw new ArgumentException("Smite dice do not follow the original weapon stream.");
+                    random=smite.RandomAfter;words=checked(words+smite.WordsConsumed);
                 }
                 if(random!=attack.Damage.EffectsSeed||words!=attack.Damage.DiceWords)
                     throw new ArgumentException("Source melee damage RNG boundary mismatch.");

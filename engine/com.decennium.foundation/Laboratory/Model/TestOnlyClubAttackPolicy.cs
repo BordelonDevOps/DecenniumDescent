@@ -342,7 +342,7 @@ namespace Decennium.Foundation.Laboratory
             internal SourceMeleeWeaponRules.Facts SourceWeapon;
             internal ActorLifeRecord Attacker,Target;
         }
-        private static NativeCommandConstraintV1 AssessMeleeAttackConstraintV1(Snapshot s,Command c,out MeleeAttackFactsV1 facts)
+        private static NativeCommandConstraintV1 AssessMeleeAttackConstraintV1(Snapshot s,Command c,out MeleeAttackFactsV1 facts,bool smiteContinuation=false)
         {
             facts=null;
             var physical=PhysicalAttackConstraintV1(s,c.Actor);if(physical!=null)return physical;
@@ -378,11 +378,12 @@ namespace Decennium.Foundation.Laboratory
             if(PlanarCombatGeometry.DistanceFeet(new CombatCell(a.X,a.Y),new CombatCell(t.X,t.Y))>5)return new NativeCommandConstraintV1("TargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 260);
             var spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityConstraintV1(s,c.Target);
             if(spellCapacity!=null)return spellCapacity;
+            var smiteCapacity=smiteContinuation?null:TestOnlySharedWorldPolicy.SourceSmiteAttackCapacity(s,c,false);if(smiteCapacity!=null)return smiteCapacity;
             facts=new MeleeAttackFactsV1{Request=request,Unarmed=unarmed,CreatureAttack=creatureAttack,Weapon=weapon,SourceWeapon=sourceWeapon,Attacker=attacker,Target=target};
             return null;
         }
-        private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result,MeleeDamageProvenance provenance=null)
-            =>new CombatDamageRoll(dice,total,diceWords,seed,result.NextRandomState,result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0,provenance);
+        private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result,MeleeDamageProvenance provenance=null,SourceSmiteDamageRecord smite=null)
+            =>new CombatDamageRoll(dice,total,diceWords,seed,result.NextRandomState,result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0,provenance,smite);
         private static string Attack(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
         => AttackFailureV1(s,c,opportunity,assessTactical)?.Code;
 
@@ -408,14 +409,55 @@ namespace Decennium.Foundation.Laboratory
             int dexterity=ActorNumericFacts.ForActor(s,c.Target).AbilityScore(CharacterAbility.Dexterity);
             int ac=TestOnlySharedWorldPolicy.EffectiveArmorClass(s,c.Target,dexterity);
             string attackId="attack."+N(s.Revision+1);
-            NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,c.Actor,c.Target,"",out _);if(captureFailure!=null)return captureFailure;
             uint before=s.RandomState;var roll=PlaytestDice.RollD20(before,advantage?1:0,disadvantage?1:0);
             var hit=PlaytestRolls.AttackRoll(roll.Natural,modifier,ac);bool critical=hit.Hit&&(hit.Critical||modifiers.CriticalIfHit);
             var attack=new CombatAttackRoll(roll.First,roll.Second??0,roll.Natural,modifier,ac,hit.Hit,critical,before,roll.NextRandomState,roll.WordsConsumed);
-            ConsecrationRules.RecordAttack(s,attackId,c.Actor,modifier);
+            if(hit.Hit&&TestOnlySharedWorldPolicy.SourceSmiteCanOffer(s,c,opportunity)) {
+                TestOnlySharedWorldPolicy.SourceMeleeSetGrip(s,sourceWeapon.Item.Id,sourceWeapon.Hands);
+                TestOnlySharedWorldPolicy.OpenSourceSmiteHit(s,c,attackId,attack,sourceWeapon.Source(otherAttack,
+                    ActiveStance(s,c.Actor)?.Kind==CombatStance.Aggressive?2:0),sourceWeapon.DieSides,target);
+                return null;
+            }
+            return CompleteMeleeDamage(s,c,opportunity,facts,attackId,s.Revision+1,attack,advantage,disadvantage,otherAttack);
+        }
+
+        internal static NativeCommandConstraintV1 AssessSourceSmiteResume(Snapshot s,SourceSmiteOfferRecord offer)
+        {
+            var command=new Command(offer.CommandId,offer.ActorId,offer.Revision-1,CommandKind.AttackMeleeWeapon,
+                offer.TargetId,combat:offer.Request);
+            // The original Action is already paid. Recheck unchanged physical facts, not another Action.
+            var failure=AssessMeleeAttackConstraintV1(s,command,out var facts,smiteContinuation:true);if(failure!=null)return failure;
+            if(facts.SourceWeapon==null||facts.SourceWeapon.DieSides!=offer.WeaponDieSides
+                ||!facts.SourceWeapon.Source(offer.WeaponSource.OtherAttackModifier,offer.WeaponSource.OtherDamageModifier).SameAs(offer.WeaponSource)
+                ||facts.SourceWeapon.Item.OwnerId!=offer.WeaponOwnerId||facts.SourceWeapon.Item.CustodianId!=offer.WeaponCustodianId
+                ||!facts.Target.SameAs(offer.TargetBefore)||s.RandomState!=offer.Attack.RandomAfter)
+                return TestOnlySharedWorldPolicy.SourceSmiteConstraint("MercifulSmiteFrozenFactsChanged");
+            return null;
+        }
+        internal static NativeResolutionFailureV1 ResumeSourceSmite(Snapshot s,SourceSmiteOfferRecord offer,int rpPaid)
+        {
+            var failure=AssessSourceSmiteResume(s,offer);if(failure!=null)return failure;
+            var c=new Command(offer.CommandId,offer.ActorId,offer.Revision-1,CommandKind.AttackMeleeWeapon,
+                offer.TargetId,combat:offer.Request);
+            failure=AssessMeleeAttackConstraintV1(s,c,out var facts,smiteContinuation:true);if(failure!=null)return failure;
+            return CompleteMeleeDamage(s,c,false,facts,offer.AttackId,offer.Revision,offer.Attack,false,false,
+                offer.WeaponSource.OtherAttackModifier,offer,rpPaid);
+        }
+        private static NativeResolutionFailureV1 CompleteMeleeDamage(Snapshot s,Command c,bool opportunity,
+            MeleeAttackFactsV1 facts,string attackId,long attackRevision,CombatAttackRoll attack,
+            bool advantage,bool disadvantage,int otherAttack,SourceSmiteOfferRecord smiteOffer=null,int smiteRp=0)
+        {
+            var request=facts.Request;bool unarmed=facts.Unarmed,creatureAttack=facts.CreatureAttack;
+            var weapon=facts.Weapon;var sourceWeapon=facts.SourceWeapon;var attacker=facts.Attacker;var target=facts.Target;
+            var attackerFacts=ActorNumericFacts.ForActor(s,c.Actor);
+            int strengthModifier=attackerFacts.AbilityModifier(CharacterAbility.Strength);
+            bool critical=attack.Critical;
+            NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(
+                s,attackId,c.Actor,c.Target,"",out _,attackRevision);if(captureFailure!=null)return captureFailure;
+            ConsecrationRules.RecordAttack(s,attackId,c.Actor,attack.Modifier);
             if(sourceWeapon!=null)TestOnlySharedWorldPolicy.SourceMeleeSetGrip(s,sourceWeapon.Item.Id,sourceWeapon.Hands);
-            uint next=roll.NextRandomState;CombatDamageRoll damage;bool pending=false;
-            if(hit.Hit) {
+            uint next=attack.RandomAfter;CombatDamageRoll damage;bool pending=false;
+            if(attack.Hit) {
                 var dice=new int[unarmed?0:critical?2:1];long words=0;
                 for(int i=0;i<dice.Length;i++){var d=DiceStream.Draw(next,sourceWeapon?.DieSides??4);dice[i]=d.Value+1;next=d.NextState;words=checked(words+d.WordsConsumed);}
                 int flat=ActiveStance(s,c.Actor)?.Kind==CombatStance.Aggressive?2:0;
@@ -437,23 +479,28 @@ namespace Decennium.Foundation.Laboratory
                 long total=unarmed?PrototypeUnarmed.Damage(attackerFacts.AbilityScore(CharacterAbility.Strength),flat)
                     :Math.Max(0L,dice.Sum(x=>(long)x)+(sourceWeapon?.DamageModifier??(creatureAttack?0:strengthModifier))+flat);
                 var provenance=sourceWeapon==null?null:new MeleeDamageProvenance(sourceWeapon.Source(otherAttack,flat),groups,total,ignored,applied);
-                total=SharedTypedDamage.Resolve(s,attackId,c.Target,sourceWeapon?.DamageType??(creatureAttack?"fire":"bludgeoning"),total,ignoredFlatReduction:ignored).Effective;
+                SourceSmiteDamageRecord smite=null;
+                if(smiteOffer!=null&&smiteRp>0) {
+                    smite=SourceSmiteDamageRules.RollAndResolve(s,smiteOffer,smiteRp,total,next);
+                    next=smite.RandomAfter;words=checked(words+smite.WordsConsumed);total=smite.CombinedEffective;
+                } else total=SharedTypedDamage.Resolve(s,attackId,c.Target,sourceWeapon?.DamageType??(creatureAttack?"fire":"bludgeoning"),total,ignoredFlatReduction:ignored).Effective;
                 int constitutionSave=checked(ActorNumericFacts.ForActor(s,c.Target).AbilityModifier(CharacterAbility.Constitution)
                     +CharacterAdvancementRules.SaveProficiencyBonus(s,c.Target,"CON")
                     +ExpeditionStrainRules.Current(s,c.Target).SavingThrowModifier);
                 var result=AuraOfFaithRules.Damage(s,target,attackId,total,s.RuleClock,next,constitutionSaveModifier:constitutionSave,
                     critical:critical,melee:true,knockout:(KnockoutInstruction)request.Knockout);
-                damage=DamageRecord(dice,total,words,next,result,provenance);next=result.NextRandomState;pending=result.Pending!=null;
+                if(smite!=null&&result.Pending==null)smite=SourceSmiteDamageRules.Complete(smite,result.Outcome);
+                damage=DamageRecord(dice,total,words,next,result,provenance,smite);next=result.NextRandomState;pending=result.Pending!=null;
                 if(pending&&s.Receipts.Length>=511)return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",299,NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(!pending)ApplyLife(s,target,result.Outcome.State);
                 if(!(sourceWeapon!=null&&creatureAttack)&&request.PressInstruction==PressHitInstruction.ArmOrReplace&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||s.Encounter.CurrentActor==c.Actor&&!TacticalActor(s,c.Actor).PressConsumed)) {
-                    var press=new PressRecord(c.Actor,c.Target,s.Revision+1,s.Encounter.NextOwnStart(s.Encounter.TurnOrdinal));
+                    var press=new PressRecord(c.Actor,c.Target,attackRevision,s.Encounter.NextOwnStart(s.Encounter.TurnOrdinal));
                     s.Presses=s.Presses.Where(p=>p.ActorId!=c.Actor).Concat(new[]{press}).ToArray();
                 }
             } else damage=new CombatDamageRoll(Array.Empty<int>(),0,0,next,next,0,0,0,0,
                 sourceWeapon==null?null:new MeleeDamageProvenance(sourceWeapon.Source(otherAttack,ActiveStance(s,c.Actor)?.Kind==CombatStance.Aggressive?2:0),Array.Empty<MeleeDamageDiceGroup>(),0,0,Array.Empty<string>()));
             s.RandomState=next;
-            var record=new MeleeAttackRecord(attackId,s.Revision+1,pending?0:s.Revision+1,s.Encounter.TurnOrdinal,c.Actor,c.Target,creatureAttack?request.FeatureId:sourceWeapon!=null?sourceWeapon.Item.Id:unarmed?CombatProfileIds.OrdinaryUnarmed:weapon.Id,s.RuleClock,request.Knockout,attack,damage,opportunity,request.PressInstruction);
+            var record=new MeleeAttackRecord(attackId,attackRevision,pending?0:s.Revision+1,s.Encounter.TurnOrdinal,c.Actor,c.Target,creatureAttack?request.FeatureId:sourceWeapon!=null?sourceWeapon.Item.Id:unarmed?CombatProfileIds.OrdinaryUnarmed:weapon.Id,s.RuleClock,request.Knockout,attack,damage,opportunity,request.PressInstruction);
             s.MeleeAttacks=s.MeleeAttacks.Concat(new[]{record}).ToArray();
             if(!pending)TestOnlySharedWorldPolicy.SettleSpellDamage(s,c.Target,c.Actor,c.Id,damage.Total);
             return null;
@@ -522,12 +569,14 @@ namespace Decennium.Foundation.Laboratory
                 +ExpeditionStrainRules.Current(s,pending.TargetId).SavingThrowModifier);
             var prior=AuraOfFaithRules.Damage(s,before,pending.Id,d.Total,pending.At,d.EffectsSeed,constitutionSaveModifier:constitutionSave,
                 critical:pending.Attack.Critical,melee:true,knockout:KnockoutInstruction.AskIfEligible,reconstructPending:true);
-            if(prior.Pending==null||!d.SameAs(DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,prior,d.Provenance))||s.RandomState!=prior.NextRandomState)return NativeResolutionFailureV1.AtOrigin("InvalidPendingKnockout","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",337);
+            if(prior.Pending==null||!d.SameAs(DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,prior,d.Provenance,d.Smite))||s.RandomState!=prior.NextRandomState)return NativeResolutionFailureV1.AtOrigin("InvalidPendingKnockout","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",337);
             var result=prior.Pending.Complete(r.Choice);s.RandomState=result.NextRandomState;ApplyLife(s,before,result.Outcome.State);
             var resolved=new MeleeAttackRecord(pending.Id,pending.Revision,s.Revision+1,pending.TurnOrdinal,pending.AttackerId,pending.TargetId,pending.WeaponId,pending.At,
-                pending.Instruction,pending.Attack,DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,result,d.Provenance),pending.Opportunity,pending.PressInstruction);
+                pending.Instruction,pending.Attack,DamageRecord(d.Dice.ToArray(),d.Total,d.DiceWords,d.EffectsSeed,result,d.Provenance,
+                    d.Smite==null?null:SourceSmiteDamageRules.Complete(d.Smite,result.Outcome)),pending.Opportunity,pending.PressInstruction);
             s.MeleeAttacks=s.MeleeAttacks.Select(a=>a.Id==pending.Id?resolved:a).ToArray();
-            TestOnlySharedWorldPolicy.SettleSpellDamage(s,pending.TargetId,pending.AttackerId,c.Id,d.Total);return null;
+            TestOnlySharedWorldPolicy.SettleSpellDamage(s,pending.TargetId,pending.AttackerId,c.Id,d.Total);
+            TestOnlySharedWorldPolicy.FinishSourceSmiteWithoutRecipients(s,c);return null;
         }
         internal static void ApplyLife(Snapshot s,ActorLifeRecord before,LifeState after)
         {

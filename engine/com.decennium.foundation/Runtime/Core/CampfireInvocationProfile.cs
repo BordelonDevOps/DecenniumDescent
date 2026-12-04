@@ -28,7 +28,7 @@ namespace Decennium.Foundation
                 ||c.OverwatchRider!=OverwatchRider.None||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null
                 ||c.HarvestSelection!=null||c.MiningSelection!=null||c.ProspectingExposure!=null||c.RouteMappingWork!=null
                 ||c.IntimidatingPresence!=null||c.HealingRite!=null||c.SpellCast!=null||c.Guidance!=null||c.SanctuaryResponse!=null
-                ||c.GetConsecrateRequest()!=null||c.MercySelection!=null||c.LayOnHands!=null
+                ||c.GetConsecrateRequest()!=null||c.MercySelection!=null||c.LayOnHands!=null||c.MercifulSmite!=null||c.SmiteHealing!=null
                 ?new NativeCommandConstraintV1("UnexpectedInvocationPayload",site,29):null;
         }
         public static bool QualifiesCure(Snapshot s,string target,ConditionOperation operation)=>IsSelected(s)&&s.SourceInvocation!=null

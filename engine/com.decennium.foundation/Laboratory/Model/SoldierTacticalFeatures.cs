@@ -54,8 +54,9 @@ namespace Decennium.Foundation.Laboratory
         public static string CaptureAndConsume(Snapshot s,string attackId,string attacker,string target,string technique,out TacticalAttackEffects effects)
         => CaptureAndConsumeFailureV1(s,attackId,attacker,target,technique,out effects)?.Code;
 
-        internal static NativeResolutionFailureV1 CaptureAndConsumeFailureV1(Snapshot s,string attackId,string attacker,string target,string technique,out TacticalAttackEffects effects)
+        internal static NativeResolutionFailureV1 CaptureAndConsumeFailureV1(Snapshot s,string attackId,string attacker,string target,string technique,out TacticalAttackEffects effects,long? originalAttackRevision=null)
         {
+            long attackRevision=originalAttackRevision??checked(s.Revision+1);
             effects=ForAttack(s,attacker,target);
             if(s.SchemaVersion<Snapshot.SoldierTacticalTechniquesSchema)return null;
             NativeResolutionFailureV1 failure = AttackAuditCapacityFailureFailureV1(s);
@@ -63,9 +64,9 @@ namespace Decennium.Foundation.Laboratory
             if(effects.EffectIds.Length>0) {
                 var selected=new System.Collections.Generic.HashSet<string>(effects.EffectIds,StringComparer.Ordinal);
                 s.SoldierTacticalEffects=s.SoldierTacticalEffects.Select(x=>selected.Contains(x.Id)
-                    ?x.Resolve(SoldierTacticalEffectStatus.Consumed,s.Revision+1,attackId):x).ToArray();
+                    ?x.Resolve(SoldierTacticalEffectStatus.Consumed,attackRevision,attackId):x).ToArray();
                 s.TacticalAssessments=s.TacticalAssessments.Select(x=>selected.Contains(x.Id)
-                    ?x.Resolve(TacticalAssessmentStatus.Consumed,s.Revision+1,attackId):x).ToArray();
+                    ?x.Resolve(TacticalAssessmentStatus.Consumed,attackRevision,attackId):x).ToArray();
             }
             s.TacticalAttackAudits=s.TacticalAttackAudits.Concat(new[]{new TacticalAttackAuditRecord(attackId,attacker,target,technique,effects.EffectIds)}).ToArray();
             return null;

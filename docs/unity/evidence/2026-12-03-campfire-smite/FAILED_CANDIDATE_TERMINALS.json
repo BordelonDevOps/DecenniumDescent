@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "candidates": [
+    {
+      "build": "run-20261204T045649977Z-1c042ee3",
+      "freeze": {
+        "chunk_id": "32b4de",
+        "wall_time_seconds": 2.2375133,
+        "exit_code": 0,
+        "original_token_count": 65,
+        "output": "{\"sources\": 708, \"directory\": \"C:\\\\Users\\\\cbord\\\\Documents\\\\ChatGPT\\\\Decennium Descent\\\\github-delivery\\\\engine\\\\artifacts\\\\campfire-smite\\\\inputs-20261204T045647210522Z\", \"archiveSha256\": \"a317f937d00da2cad17de2fc647fd550ef331dbbd036e0b79eafd349fb805437\"}\r\n"
+      },
+      "direct": {
+        "chunk_id": "2fe2c3",
+        "wall_time_seconds": 0.0000195,
+        "exit_code": 1,
+        "original_token_count": 225,
+        "output": "FAIL: 0/0 cases; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-smite\\run-20261204T045649977Z-1c042ee3\\results.json\r\nWrite-Error: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\tools\\Test-Foundation.ps1:62\r\nLine |\r\n  62 |  if ($report.status -ne 'PASS') { Write-Error $report.error; exit 1 }\r\n     |                                   ~~~~~~~~~~~~~~~~~~~~~~~~~\r\n     | Named C# compilation failed: C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium\r\n     | Descent\\github-delivery\\engine\\com.decennium.foundation\\Tests\\EditMode\\CampfireSmiteCases.cs(90,55): error\r\n     | CS1061: 'CombatAttackRoll' does not contain a definition for 'Natural' and no accessible extension method\r\n     | 'Natural' accepting a first argument of type 'CombatAttackRoll' could be found (are you missing a using\r\n     | directive or an assembly reference?)\r\n"
+      },
+      "static": {
+        "chunk_id": "ae3142",
+        "wall_time_seconds": 0.0000146,
+        "exit_code": 0,
+        "original_token_count": 45,
+        "output": "PASS: static package checks; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-smite\\static-20261204T045649978Z-fb079400\\results.json\r\n"
+      },
+      "correction": "Test-only compiler API correction: CombatAttackRoll.Natural -> Selected. No runtime source change. No tests executed on this failed compile."
+    },
+    {
+      "build": "run-20261204T045852058Z-0e1708fa",
+      "freeze": {
+        "chunk_id": "b66676",
+        "wall_time_seconds": 2.0087479,
+        "exit_code": 0,
+        "original_token_count": 65,
+        "output": "{\"sources\": 708, \"directory\": \"C:\\\\Users\\\\cbord\\\\Documents\\\\ChatGPT\\\\Decennium Descent\\\\github-delivery\\\\engine\\\\artifacts\\\\campfire-smite\\\\inputs-20261204T045849538308Z\", \"archiveSha256\": \"adb464017f63a199eee94ea6ccf76e6b92cb7d4a88d8405724137d32ec3c4935\"}\r\n"
+      },
+      "direct": {
+        "chunk_id": "791499",
+        "wall_time_seconds": 0.0000177,
+        "exit_code": 0,
+        "original_token_count": 41,
+        "output": "PASS: 1/1 cases; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-smite\\run-20261204T045852058Z-0e1708fa\\results.json\r\n"
+      },
+      "focused": {
+        "chunk_id": "eaabd6",
+        "wall_time_seconds": 0.0000153,
+        "exit_code": 1,
+        "original_token_count": 209,
+        "output": "FAIL campfire_smite_strict_pending_payment_allocation_mercy_and_round_forgeries: System.Exception: Malformed Smite history accepted removed separately retained radiant defense or changed genuine state.\r\n   at Decennium.Foundation.Tests.FoundationCases.Require(Boolean condition, String message)\r\n   at Decennium.Foundation.Tests.FoundationCases.<>c__DisplayClass296_1.<AddCampfireSmiteIntegrityCases>g__Reject|1(Snapshot genuine, Func`2 forge, String label)\r\n   at Decennium.Foundation.Tests.FoundationCases.<>c__DisplayClass296_0.<AddCampfireSmiteIntegrityCases>b__0()\r\n   at Decennium.Foundation.Tests.FoundationCases.Run(String name, String directory)\r\nFAIL: 6/7 cases; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-smite\\run-20261204T045852058Z-0e1708fa\\focused-20261204T050053455Z\r\n"
+      },
+      "compatibility": {
+        "chunk_id": "e7a0e4",
+        "wall_time_seconds": 0.0000157,
+        "exit_code": 0,
+        "original_token_count": 47,
+        "output": "PASS: 20/20 cases; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-smite\\run-20261204T045852058Z-0e1708fa\\compatibility-20261204T050053740Z\r\n"
+      },
+      "legacy": {
+        "chunk_id": "834730",
+        "wall_time_seconds": 6.6266067,
+        "exit_code": 0,
+        "original_token_count": 14,
+        "output": "PASS: 41 actual retained saves preserved byte-for-byte\r\n"
+      },
+      "static": {
+        "chunk_id": "db9f55",
+        "wall_time_seconds": 0.0000184,
+        "exit_code": 0,
+        "original_token_count": 45,
+        "output": "PASS: static package checks; C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-smite\\static-20261204T050052348Z-6de66371\\results.json\r\n"
+      },
+      "diagnosis": "Integrity control removed radiant records from global TypedDamage, which contains no Smite component facts. Actual components are retained within CombatDamageRoll.Smite; the purported corruption was a no-op. This failed run remains failed; final qualification requires correcting the test to alter the nested record."
+    }
+  ]
+}

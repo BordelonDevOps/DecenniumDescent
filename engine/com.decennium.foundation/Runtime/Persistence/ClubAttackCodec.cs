@@ -27,6 +27,7 @@ namespace Decennium.Foundation
                 w.Write(d.Dice.Count);foreach(int n in d.Dice)w.Write(n);w.Write(d.Total);w.Write(d.DiceWords);w.Write(d.EffectsSeed);w.Write(d.FinalRandom);
                 w.Write(d.EffectsWords);w.Write(d.WoundNatural);w.Write(d.InjuryD6);w.Write(d.StableD4);
                 if(CampfireMeleeProfile.IsSelected(s))SourceMeleeCodec.WriteProvenance(w,d.Provenance);
+                if(CampfireSmiteProfile.IsSelected(s))SourceSmiteCodec.WriteDamage(w,d.Smite);
                 if(s.SchemaVersion>=Snapshot.TacticalMovementSchema){w.Write(a.Opportunity);w.Write((int)a.PressInstruction);}
             }
             w.Write(s.Presses.Length);
@@ -54,7 +55,8 @@ namespace Decennium.Foundation
                 long total=r.ReadInt64(),words=r.ReadInt64();uint seed=r.ReadUInt32(),final=r.ReadUInt32();
                 long effectsWords=r.ReadInt64();int wound=r.ReadInt32(),injury=r.ReadInt32(),stable=r.ReadInt32();
                 var provenance=sourceMelee?SourceMeleeCodec.ReadProvenance(r):null;
-                var damage=new CombatDamageRoll(dice,total,words,seed,final,effectsWords,wound,injury,stable,provenance);
+                var smite=CampfireSmiteProfile.SelectedFingerprint(s.ContentFingerprint)?SourceSmiteCodec.ReadDamage(r):null;
+                var damage=new CombatDamageRoll(dice,total,words,seed,final,effectsWords,wound,injury,stable,provenance,smite);
                 bool opportunity=s.SchemaVersion>=Snapshot.TacticalMovementSchema&&Bool(r);
                 var press=s.SchemaVersion>=Snapshot.TacticalMovementSchema?(PressHitInstruction)r.ReadInt32():PressHitInstruction.ArmOrReplace;
                 s.MeleeAttacks[i]=new MeleeAttackRecord(id,revision,resolved,ordinal,actor,target,weapon,at,instruction,attack,damage,opportunity,press);

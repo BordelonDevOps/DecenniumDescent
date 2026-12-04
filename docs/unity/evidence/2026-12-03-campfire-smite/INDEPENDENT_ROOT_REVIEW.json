@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "/root/campfire_roster_audit",
+  "createdAtUtc": "2026-12-04T04:54:55.529708+00:00",
+  "baselineCommit": "32f7b616f8bbaa53c9f6fa89ca935f6f581885d2",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewMode": "Independent static source review only; no compilation or runtime execution by this reviewer.",
+  "scope": "Root-owned source123 Merciful Smite admission/factory, actual-hit pause, retained original attack continuation, query/discovery, calendar gates, knockout completion and allocation integration; changes against HEAD plus their immediate callers.",
+  "independenceDisclosure": "Reviewer authored SourceSmiteDamageRules.cs, SourceSmiteHealingRules.cs, changes to SharedTypedDamage.cs and SourceMercyRules.cs. Those effect implementations are excluded from this independent verdict; their call signatures were consulted only as integration context.",
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireSmite.cs",
+      "rawSha256": "61e5838a00227e35e9d7d6a7e745b5716ce2096cf5e88b1de7ec03dbb98aeead",
+      "bytes": 12212
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireSmite.cs.meta",
+      "rawSha256": "16407de375943311cd82c0ec52e319a4dae2f688f1ec9ede3d7347b71633687b",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "rawSha256": "a32eb81ba341cddeefb4393b945df0236f691afb6878320c65f0386ca8f2bcbc",
+      "bytes": 18067
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "rawSha256": "c153a63285fa2491d54bd32076969008db844eca5907b2c7c06b20ed8476759b",
+      "bytes": 56809
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "rawSha256": "96b7bf081df99713fb738883d81f846b47a2d92877da86bc9eb076bad32f5d95",
+      "bytes": 56263
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs",
+      "rawSha256": "efeba7ba26fc4b1bb462e5abc83c6c8584fddba798a7f460b6edf034007e6cfc",
+      "bytes": 67237
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+      "rawSha256": "1fd990f9cdade94963bc3d26f811ec875e6211c6bfff90315d5f911b646d8c4e",
+      "bytes": 11824
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "rawSha256": "25ac7ac66872d3b73ff500b4aee85fafa06d6d74eead7156e83094d54a4e9e0e",
+      "bytes": 60564
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "rawSha256": "8c24eee82c5828099ca9c1becefd3d7c4ff488dc30ab5886124954bfe1c22765",
+      "bytes": 144326
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "rawSha256": "5ba879baaa283bc626f63b97c3dc5e60a317dad79fd260a582af779de3e51f4b",
+      "bytes": 91790
+    }
+  ],
+  "findings": [
+    {
+      "id": "SMITE-ROOT-01",
+      "severity": "blocking",
+      "confidence": "high",
+      "status": "FIXED_BY_ROOT_AND_STATICALLY_RECHECKED",
+      "file": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "line": 86,
+      "issue": "The initial factory bound SourceSmiteRecord to paladin instead of the actual paladin-oaths source. The agreed source profile requires the latter binding and revision, so the original candidate could not validate source123 genesis.",
+      "correction": "Root changed both SourceBindingId and looked-up source revision to paladin-oaths. Current bytes were re-read before hashing.",
+      "executionStatus": "Found and corrected before qualification; no passing execution inferred."
+    },
+    {
+      "id": "SMITE-ROOT-02",
+      "severity": "blocking",
+      "confidence": "high",
+      "status": "FIXED_BY_ROOT_AND_STATICALLY_RECHECKED",
+      "file": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "line": 339,
+      "issue": "The existing Campfire QueryCommand early return bypasses QuerySharedWorldCommand/QuerySourceSmite. Its sourceCosts list lacked elected Smite RP, so available paid elections were quoted without their one or two RP cost.",
+      "correction": "Root added a selected-Smite-profile paid ResolveMercifulSmite branch reporting actual elected RP only, with no extra Action or Reaction. The current caller branch was re-read before hashing.",
+      "executionStatus": "Found and corrected before qualification; no passing execution inferred."
+    }
+  ],
+  "staticObservations": [
+    "Eligible successful ordinary own-turn source weapon attacks retain the actual hit/critical and target-before life, physical weapon owner/custodian/source/grip, original command/revision/calendar/round and attack RNG boundary before any weapon or Smite damage dice. Existing shared Action payment occurs once on the original attack command.",
+    "The election path checks retained command owner, actual calendar/time/RNG and unchanged physical/target facts; decline and paid election resume the original attack. Payment uses the actual ResonancePools entry; the continuation does not reroll the hit or pay another Action.",
+    "The paid route invokes the effect helper once for components, then the existing aggregate Aura/life/Wound/KO procedure once. Pending knockout retains unset actual attribution; completion reconstructs existing native outcome from retained effects seed and binds attribution after completion.",
+    "SourceSmiteOpeningConstraint and PendingCalendarChoice integrate actual hit and allocation pending states into world/calendar gates. The existing melee pending-knockout gate continues to own the intervening knockout response.",
+    "Positive pool allocation admission requires at least one selected recipient, exact total allocation equal to the completed damage budget, and actual eligible recipients. Zero pool has no allocation pending; no-legal-recipient completion checks actual eligibility independently of authority. Missing classification/projection is not swallowed by the root wrapper.",
+    "New source-specific query/assessment/discovery paths inspected call pure guards and projections, not the resolver or damage RNG. Discovery filters allocation recipients by supplied current authority but does not treat authority absence as no legal recipient.",
+    "The refactored ordinary attack tail keeps historical defaults; source offer opening is selected-profile and own-regular-turn gated. Soldier tactical consumption retains original attack revision on resumed hits, with default revision unchanged elsewhere.",
+    "SharedWorldRangedCombat.cs was added to the requested review scope after following the real QueryCommand early-return caller and finding SMITE-ROOT-02; root explicitly approved this addition."
+  ],
+  "verification": {
+    "staticWhitespaceCommand": "git -c core.whitespace=cr-at-eol diff --check -- <eight reviewed modified existing C# paths>",
+    "staticWhitespaceExitCode": 0,
+    "testsRunByReviewer": false,
+    "buildsRunByReviewer": false
+  },
+  "limits": [
+    "No runtime qualification, strict save/restore replay, compatibility execution, Unity import or publication acceptance is asserted.",
+    "Core and Persistence were still being changed by their owner during this review and are not reviewed or approved here. The actual Core authority-before-idempotency and recipient/weapon-owner checks require the separate Core review and tests; this report checks the Lab integration context only.",
+    "The reviewer-owned effect helpers and their arithmetic/eligibility implementations are outside the independent verdict.",
+    "Only exact hashed bytes are covered. Subsequent changes require a targeted addendum or new review.",
+    "Fixed source roster, exposed calibration geometry and the approved source123 Smite boundary only; no off-turn higher-level Smite, new type-specific defense grants, encounter closure or broader producer implementation is implied."
+  ]
+}

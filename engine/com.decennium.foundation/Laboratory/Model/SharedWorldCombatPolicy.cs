@@ -296,7 +296,8 @@ namespace Decennium.Foundation.Laboratory
         // Only the exact immutable admission being answered is virtually completed. Every
         // other choice remains pending; execution calls the ordinary null-context wrapper.
         private static bool PendingCalendarChoiceAfterSanctuaryV1(Snapshot s,SanctuaryAdmissionRecord completingSanctuary)
-            =>s.MercyPending!=null||PendingSanctuary(s)!=null&&!ReferenceEquals(PendingSanctuary(s),completingSanctuary)
+            =>s.SourceSmite?.PendingHit!=null||CampfireSmiteProfile.PendingAllocation(s)!=null
+            ||s.MercyPending!=null||PendingSanctuary(s)!=null&&!ReferenceEquals(PendingSanctuary(s),completingSanctuary)
             ||s.MeleeAttacks.Any(x=>x.Pending)||TestOnlyClubAttackPolicy.PendingMove(s)!=null
             ||TestOnlyClubAttackPolicy.CurrentPressOffer(s)!=null||s.OverwatchOffers.Any(x=>x.Status==OverwatchOfferStatus.Pending)
             ||s.ReadyOccurrences.Any(x=>x.Status==ReadyOccurrenceStatus.Pending)
