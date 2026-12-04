@@ -1,6 +1,6 @@
 # Campfire source healing and Mercy
 
-This bounded increment follows accepted melee runtime `d61284164eef936329cd2fe7ece2f0e53e206009` and published prerequisite `5ba741f7a20416004012f4b72d3caed50b66a65f`. Actual GPT source/API concurrence is response `78c09c58-dc5f-50e5-b4ab-2c8ea73acd4d`, retained verbatim beside the module definition. Local qualification passes; actual final GPT acceptance remains pending.
+This bounded increment follows accepted melee runtime `d61284164eef936329cd2fe7ece2f0e53e206009` and published prerequisite `5ba741f7a20416004012f4b72d3caed50b66a65f`. Actual GPT source/API concurrence is response `78c09c58-dc5f-50e5-b4ab-2c8ea73acd4d`, retained verbatim beside the module definition. Actual final response `8f3ee2b1-4e90-51eb-868d-712402442869` and Codex concurrence accept exact implementation/evidence commit `1d9144ddef41a23f6eb5232e3068beebf651d05f`. [Final acceptance and next dependency](FINAL_ACCEPTANCE.md) retain the qualification and limits; normal Engine publication follows.
 
 `CampfireSourceScenario.CreateHealingPolicy` selects TEST_ONLY wire119 over shared schema61. It uses the accepted four level-four source characters and six CR2 Deep Dwarves, with the same fully exposed calibration, fixed calendar and five-by-five floor. The existing movement-blocked square does not acquire invented sight/effect opacity. Shared perception and line-of-effect gating follows the same observation-enabled distinction as existing melee/ranged attacks. This is not the final campfire scene or an implemented ambush procedure.
 
