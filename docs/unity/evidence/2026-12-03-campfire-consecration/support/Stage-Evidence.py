@@ -15,7 +15,7 @@ for relative in ['Runtime/Core/CampfireConsecrationProfile.cs','Runtime/Core/Sou
 'Runtime/Persistence/SourceConsecrationCodec.cs','Laboratory/Model/SourceCampfireConsecration.cs','Laboratory/Model/SourceConsecrationRules.cs',
 'Tests/EditMode/CampfireConsecrationCases.cs','Tests/EditMode/CampfireConsecrationMechanicalCases.cs','Tests/EditMode/CampfireConsecrationIntegrityCases.cs']:
     new.extend([prefix+relative,prefix+relative+'.meta'])
-docs=[p.relative_to(root).as_posix() for p in evidence.rglob('*') if p.is_file()]
+docs=[p.relative_to(root).as_posix() for p in evidence.rglob('*') if pathlib.Path('\\\\?\\'+str(p.resolve())).is_file()]
 docs.append('docs/unity/evidence/2026-12-03-campfire-healing/PUBLICATION_CONFIRMATION.json')
 files=sorted(set(tracked+new+docs))
 assert not any(p.endswith(('.dll','.zip','.bundle','.ddsave')) for p in files)

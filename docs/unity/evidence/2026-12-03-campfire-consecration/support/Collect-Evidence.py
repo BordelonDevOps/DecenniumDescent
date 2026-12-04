@@ -7,11 +7,12 @@ final=artifact/sys.argv[1]
 def data(p):return pathlib.Path('\\\\?\\'+str(p.resolve())).read_bytes()
 def sha(p):return hashlib.sha256(data(p)).hexdigest()
 def copy(p,d):
+    d=pathlib.Path('\\\\?\\'+str(d.resolve()))
     d.parent.mkdir(parents=True,exist_ok=True)
-    pathlib.Path('\\\\?\\'+str(d.resolve())).write_bytes(data(p))
+    d.write_bytes(data(p))
 for run in sorted(artifact.glob('run-*')):
     for p in run.rglob('*'):
-        if p.is_file() and (p.name in {'results.json','started.json','cases.jsonl','legacy-save-byte-compatibility.json'}
+        if pathlib.Path('\\\\?\\'+str(p.resolve())).is_file() and (p.name in {'results.json','started.json','cases.jsonl','legacy-save-byte-compatibility.json'}
             or p.name.endswith('.compile.log') or p.name.startswith('campfire-ground-') and p.suffix in {'.txt','.json'}):
             copy(p,evidence/'runs'/p.relative_to(artifact))
 for run in sorted(artifact.glob('static-*')):copy(run/'results.json',evidence/'runs'/run.name/'results.json')
@@ -21,7 +22,7 @@ for directory in sorted(artifact.glob('inputs-*')):
     copy(directory/'source-inventory.json',evidence/'inputs'/directory.name/'source-inventory.json')
     inputs.append({'directory':directory.name,'count':len(inventory['sources']),'archiveSha256':sha(directory/'compiler-inputs.zip')})
 for p in artifact.iterdir():
-    if p.is_file() and p.suffix in {'.py','.ps1'}:copy(p,evidence/'support'/p.name)
+    if pathlib.Path('\\\\?\\'+str(p.resolve())).is_file() and p.suffix in {'.py','.ps1'}:copy(p,evidence/'support'/p.name)
 for name in ['TERMINAL_EVIDENCE.json','SOURCE_BINDING_VERIFICATION.json','INDEPENDENT_ROOT_INTEGRATION_REVIEW.json',
     'INDEPENDENT_EFFECTS_REVIEW.json','INDEPENDENT_CORE_PERSISTENCE_REVIEW.json','PRIOR_PROFILE_WITNESSES.json']:
     copy(artifact/name,evidence/name)
