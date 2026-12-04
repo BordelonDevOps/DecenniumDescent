@@ -37,7 +37,8 @@ namespace Decennium.Foundation.Laboratory
         {
             RadianceRules.ValidateCureTrigger(staged,command,rite);
             var kind = command.HealingRite.CurePreference == RadianceCurePreference.Frightened ? ConditionKind.Frightened : ConditionKind.Poisoned;
-            return new ConditionCureInvocation(command.Id + ".radiance",ClericSettlementProfile.Radiance,ClericRpProfile.SourceRevision,
+            string revision=CampfireHealingProfile.IsSelected(staged)?SourceHealingClassRules.ClericSourceRevision(staged):ClericRpProfile.SourceRevision;
+            return new ConditionCureInvocation(command.Id + ".radiance",ClericSettlementProfile.Radiance,revision,
                 command.Actor,command.Target,RadianceRules.TargetStamp(staged,command.Target),new[] {kind},true);
         }
 

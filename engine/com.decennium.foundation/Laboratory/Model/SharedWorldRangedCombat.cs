@@ -322,6 +322,10 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("interaction","",1));
                         if(Interval(s,c.Actor).Interactions==1)sourceCosts.Add(new CommandCost("action","",1));
                     }
+                    if(CampfireHealingProfile.IsSelected(s)&&c.Kind==CommandKind.UseHealingRite) {
+                        sourceCosts.Add(new CommandCost("action","",1));
+                        sourceCosts.Add(new CommandCost("rp",c.Actor,2));
+                    }
                     if(CampfireMeleeProfile.IsSelected(s)&&(IsRegularMeleeKindV1(c.Kind)||c.Kind==CommandKind.Disengage))
                         sourceCosts.Add(new CommandCost("action","",1));
                     if(CampfireMeleeProfile.IsSelected(s)&&c.Kind==CommandKind.TacticalStep) {

@@ -28,6 +28,7 @@ namespace Decennium.Foundation.Laboratory
                     .Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
                 s.FerryWraith==null?"":journal.PolicyId,s.FerryWraith==null?default:journal.Origin,
                 s.FerryWraith==null?default:ConditionHistory.Stamp(ledger.Now));
+            if(CampfireHealingProfile.IsSelected(s))record=SourceMercyRules.SettleNecrotic(s,record);
             if(s.FerryWraith!=null) {
                 if(s.TypedDamage.Length>=TypedDamageRecord.MaxRecords||s.TypedDamage.Any(x=>x.EventId==eventId&&x.TargetId==target))
                     throw new InvalidOperationException("Typed damage history unavailable.");

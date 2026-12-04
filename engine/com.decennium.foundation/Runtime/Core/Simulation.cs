@@ -47,7 +47,7 @@ namespace Decennium.Foundation
         StartCharterAttempt, ObserveCharterApproach, AbortCharterAttempt, InspectCharterAttempt,
         BeginReinforcementApproach, CancelReinforcementApproach,
         DeclareRetreat, AttemptRetreatEscape, AbandonRetreat, CancelExplorationSearch, CancelExplorationHide, StabilizeCompanion, StartWoundTreatment, InterruptWoundTreatment, ConsumeDecay, BeginShortRest, InterruptShortRest, BeginMutationShortRest, UseHealingRite, CastKnownSpell, AcquireEarnedSpell, UseIntimidatingPresence,
-        GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip }
+        GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip, SelectMercyBeneficiaries }
     public enum Outcome { Rejected, Committed, Duplicate }
 
     // DTOs are detached copies. No caller ever receives the owned simulation state.
@@ -190,6 +190,7 @@ namespace Decennium.Foundation
         public const int OrdinaryMagicSchema = 116;
         public const int CampfireGenesisSchema = 117;
         public const int CampfireMeleeSchema = 118;
+        public const int CampfireHealingSchema = 119;
         public const int MaxActors = 64;
         public const int MaxCropBatches = 8;
         public const int MaxCropWorkRecords = 128;
@@ -361,6 +362,12 @@ namespace Decennium.Foundation
         public CampfireGenesisRecord CampfireGenesis;
         public SourceWeaponReadinessRecord[] MeleeWeaponReadiness = Array.Empty<SourceWeaponReadinessRecord>();
         public SourceAuraOfFaithSaveRecord[] SourceAuraSaves = Array.Empty<SourceAuraOfFaithSaveRecord>();
+        public SourceRadianceUseRecord[] SourceRadianceUses = Array.Empty<SourceRadianceUseRecord>();
+        public SourceAuraHealingRecord[] SourceAuraHealing = Array.Empty<SourceAuraHealingRecord>();
+        public MercyStartOfferRecord MercyPending;
+        public SourceMercySelectionRecord[] MercySelections = Array.Empty<SourceMercySelectionRecord>();
+        public SourceMercyHealingRecord[] MercyHealing = Array.Empty<SourceMercyHealingRecord>();
+        public SourceMercyNecroticRecord[] MercyNecrotic = Array.Empty<SourceMercyNecroticRecord>();
         public CampfireResourcePoolRecord[] CampfireResources = Array.Empty<CampfireResourcePoolRecord>();
         public ClericLongRestRecord[] ClericLongRests = Array.Empty<ClericLongRestRecord>();
         public ClericLongRestSettlementRecord[] ClericLongRestSettlements = Array.Empty<ClericLongRestSettlementRecord>();
@@ -389,7 +396,7 @@ namespace Decennium.Foundation
         public ClericClassEntryRecord ClericEntry;
         public ResonancePoolRecord[] ResonancePools = Array.Empty<ResonancePoolRecord>();
         public HealingRiteRecord[] HealingRites = Array.Empty<HealingRiteRecord>();
-        public int WireSchemaVersion => CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
+        public int WireSchemaVersion => CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
             : OrdinaryMagic != null ? OrdinaryMagicSchema
             : Consecration != null ? ConsecrationSchema
             : FerryWraith != null ? FerryWraithSchema
@@ -549,6 +556,8 @@ namespace Decennium.Foundation
             ConnectedClericCasting = ConnectedClericCasting, CastingStrain = CastingStrain.ToArray(), SpellCasts = SpellCasts.ToArray(),
             ConnectedClericLongRest = ConnectedClericLongRest, ClericLongRests = ClericLongRests.ToArray(),
             PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(), MeleeWeaponReadiness = MeleeWeaponReadiness.ToArray(), SourceAuraSaves = SourceAuraSaves.ToArray(),
+            SourceRadianceUses = SourceRadianceUses.ToArray(), SourceAuraHealing = SourceAuraHealing.ToArray(), MercyPending = MercyPending,
+            MercySelections = MercySelections.ToArray(), MercyHealing = MercyHealing.ToArray(), MercyNecrotic = MercyNecrotic.ToArray(),
             ClericLongRestSettlements = ClericLongRestSettlements.ToArray(), ConvictionBalance = ConvictionBalance,
             CastingActivities = CastingActivities.ToArray(), CastingTurnEnds = CastingTurnEnds.ToArray(), SpellEffects = SpellEffects.ToArray(),
             GuidanceUses = GuidanceUses.ToArray(), SpellSaves = SpellSaves.ToArray(), SanctuaryAdmissions = SanctuaryAdmissions.ToArray(),
@@ -774,6 +783,7 @@ namespace Decennium.Foundation
         public RouteMappingWorkRequest RouteMappingWork { get; }
         public IntimidatingPresenceRequest IntimidatingPresence { get; }
         public HealingRiteRequest HealingRite { get; }
+        public MercySelectionRequest MercySelection { get; }
         public SpellCastRequest SpellCast { get; }
         public GuidanceChoice Guidance { get; }
         public SanctuaryResponseRequest SanctuaryResponse { get; }
@@ -788,10 +798,10 @@ namespace Decennium.Foundation
             MiningSelectionRequest miningSelection = null, ProspectingExposureRequest prospectingExposure = null,
             RouteMappingWorkRequest routeMappingWork = null, IntimidatingPresenceRequest intimidatingPresence = null,
             HealingRiteRequest healingRite = null, SpellCastRequest spellCast = null, GuidanceChoice guidance = null,
-            SanctuaryResponseRequest sanctuaryResponse = null, DivineInvocationRequest divineInvocation = null, ConsecrateRequest consecrate = null)
+            SanctuaryResponseRequest sanctuaryResponse = null, DivineInvocationRequest divineInvocation = null, ConsecrateRequest consecrate = null, MercySelectionRequest mercySelection = null)
         { if(!Enum.IsDefined(typeof(OverwatchRider),overwatchRider))throw new ArgumentException("Invalid Overwatch rider selection.");
             Id = id; Actor = actor; ExpectedRevision = revision; Kind = kind; Target = target; X = x; Y = y; Inventory = inventory; Combat = combat; Advancement=advancement; Ranged=ranged; OverwatchRider=overwatchRider; SuppressionFire=suppressionFire;DefensiveFormation=defensiveFormation; ExpeditionAssignment=expeditionAssignment;HarvestSelection=harvestSelection;MiningSelection=miningSelection;ProspectingExposure=prospectingExposure;RouteMappingWork=routeMappingWork; IntimidatingPresence=intimidatingPresence; HealingRite=healingRite;
-            SpellCast = spellCast; Guidance = guidance; SanctuaryResponse = sanctuaryResponse; DivineInvocation = divineInvocation; consecrateRequest = consecrate; }
+            SpellCast = spellCast; Guidance = guidance; SanctuaryResponse = sanctuaryResponse; DivineInvocation = divineInvocation; consecrateRequest = consecrate; MercySelection = mercySelection; }
         internal string Fingerprint => ((int)Kind).ToString(System.Globalization.CultureInfo.InvariantCulture)
             + "|" + Actor + "|" + Target + "|" + ExpectedRevision.ToString(System.Globalization.CultureInfo.InvariantCulture)
             + "|" + X.ToString(System.Globalization.CultureInfo.InvariantCulture)
@@ -824,6 +834,7 @@ namespace Decennium.Foundation
             + (HealingRite == null ? "" : "|healing-rite-v1|" + ((int)HealingRite.CurePreference).ToString(System.Globalization.CultureInfo.InvariantCulture))
             + (SpellCast == null ? "" : "|spell-cast-v1|" + SpellCast.Fingerprint)
             + (SanctuaryResponse == null ? "" : "|sanctuary-response-v1|" + SanctuaryResponse.Fingerprint)
+            + (MercySelection == null ? "" : "|mercy-selection-v1|" + string.Join(",",MercySelection.BeneficiaryIds))
             + (Guidance == null ? "" : "|guidance-v1|" + Guidance.EffectId);
         // Structural history consistency only; receipts are not authentication credentials.
         public bool MatchesReceipt(CommandReceipt receipt) => receipt != null && ExpectedRevision >= 0
@@ -1181,6 +1192,7 @@ namespace Decennium.Foundation
             SupplyCacheValidation.Validate(s);
             PortableEquipmentValidation.Validate(s);
             CampfireMeleeProfile.Validate(s);
+            CampfireHealingProfile.Validate(s);
             CharacterAdvancementValidation.Validate(s);
             RangedCombatValidation.Validate(s);
             PeriodicRiderValidation.Validate(s);
@@ -1380,7 +1392,16 @@ namespace Decennium.Foundation
             var spellShape = SpellCastingProfile.PayloadConstraintV1(state, command);
             if (spellShape != null) return spellShape;
             if (command.SpellCast?.WillingTarget == true && !authority.Controls(command.Target)) return new NativeCommandConstraintV1("NotAuthorized", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1335);
-            if (command.HealingRite != null && (command.Kind != CommandKind.UseHealingRite || !state.ConnectedClericSettlement
+            if ((command.Kind == CommandKind.SelectMercyBeneficiaries) != (command.MercySelection != null)
+                || command.MercySelection != null && (!CampfireHealingProfile.IsSelected(state) || !Validation.ValidId(command.Target)
+                    || command.X != 0 || command.Y != 0 || command.Inventory != null || command.Combat != null || command.Advancement != null
+                    || command.Ranged != null || command.OverwatchRider != OverwatchRider.None || command.SuppressionFire != null
+                    || command.DefensiveFormation != null || command.ExpeditionAssignment != null || command.HarvestSelection != null
+                    || command.MiningSelection != null || command.ProspectingExposure != null || command.RouteMappingWork != null
+                    || command.IntimidatingPresence != null || command.HealingRite != null || command.SpellCast != null || command.Guidance != null
+                    || command.SanctuaryResponse != null || command.DivineInvocation != null || command.GetConsecrateRequest() != null))
+                return new NativeCommandConstraintV1("UnexpectedMercySelectionPayload", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1383);
+            if (command.HealingRite != null && (command.Kind != CommandKind.UseHealingRite || !state.ConnectedClericSettlement&&!CampfireHealingProfile.IsSelected(state)
                 || command.Inventory != null || command.Combat != null || command.Advancement != null || command.Ranged != null
                 || command.IntimidatingPresence != null || command.OverwatchRider != OverwatchRider.None
                 || command.SuppressionFire != null || command.DefensiveFormation != null || command.ExpeditionAssignment != null

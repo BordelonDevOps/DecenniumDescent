@@ -29,6 +29,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind==CommandKind.BeginWorldStep || kind==CommandKind.SuspendWorldStep || kind==CommandKind.ResumeWorldStep
                 || IsReactionAssessmentKindV1(kind) || IsFormationCommandKindV1(kind) || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || sourceCampfireMelee&&(kind==CommandKind.BeginFixedEncounter||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip)
+                || sourceCampfireHealing&&kind==CommandKind.SelectMercyBeneficiaries
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -296,6 +297,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseConsecrate: return ConsecrateConstraintV1(current, command);
                 case CommandKind.UseDivineInvocation: return DivineInvocationConstraintV1(current, command);
                 case CommandKind.UseHealingRite: return HealingRiteConstraintV1(current, command);
+                case CommandKind.SelectMercyBeneficiaries: return MercySelectionConstraintV1(current,command);
                 case CommandKind.BeginShortRest:
                 case CommandKind.InterruptShortRest:
                 case CommandKind.BeginMutationShortRest:
@@ -712,6 +714,8 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfire&&!SourceCampfireCommand(c.Kind))return new NativeCommandConstraintV1("SourceCampfireCapabilityUnavailable",
                 "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",59);
             if(sourceCampfire) {var sourceMovement=SourceCampfireMovementConstraint(s,c);if(sourceMovement!=null)return sourceMovement;}
+            if(CampfireHealingProfile.IsSelected(s)&&s.MercyPending!=null&&c.Kind!=CommandKind.SelectMercyBeneficiaries)
+                return SourceHealingConstraint("MercySelectionPending");
             if (!s.Actors.Any(a => a.Id == c.Actor)) return new NativeCommandConstraintV1("UnknownWorldActor", source, 866);
             if(s.FerryWraith!=null&&c.Kind==CommandKind.EncounterDash) {
                 if(!FerryWraithProfile.DashPayloadValid(c))return new NativeCommandConstraintV1("InvalidFerryDashPayload", source, 868);

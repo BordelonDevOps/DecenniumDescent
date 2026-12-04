@@ -113,12 +113,13 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 HealingRiteConstraintV1(Snapshot state, Command command)
         {
-            if (!state.ConnectedClericRp || command.Actor != ClericRpProfile.Actor) return new NativeCommandConstraintV1("HealingRiteUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 110);
+            if (!CampfireHealingProfile.IsSelected(state) && (!state.ConnectedClericRp || command.Actor != ClericRpProfile.Actor)) return new NativeCommandConstraintV1("HealingRiteUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 110);
             if (command.X != 0 || command.Y != 0 || command.Inventory != null || command.Combat != null || command.Advancement != null
                 || command.Ranged != null || command.OverwatchRider != OverwatchRider.None || command.SuppressionFire != null
                 || command.DefensiveFormation != null || command.ExpeditionAssignment != null || command.HarvestSelection != null
                 || command.MiningSelection != null || command.ProspectingExposure != null || command.RouteMappingWork != null)
                 return new NativeCommandConstraintV1("InvalidHealingRiteRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs", 115);
+            if(CampfireHealingProfile.IsSelected(state))return SourceHealingRiteConstraintV1(state,command);
             bool postClosure = state.ConnectedClericSettlement && !state.InventoryCombat;
             if(state.OrdinaryMagic!=null) {
                 var context=MagicalActivityContextConstraintV1(state,command.Actor); if(context!=null)return context;
@@ -188,8 +189,11 @@ namespace Decennium.Foundation.Laboratory
             AmmunitionBleedRules.CureFromPositiveMagicalHealing(state,command.Target,potential);
             RecordCastingActivity(state,command,CastingActivityKind.MagicalClassAbility);
             ConsecrationRules.HealAfterRite(state,command,rite);
-            if (state.ConnectedClericSettlement) SettleRadiance(state,command,rite);
-            AuraOfFaithRules.HealAfterRite(state,command,rite);
+            if(CampfireHealingProfile.IsSelected(state))SourceHealingClassRules.HealAfterRite(state,command,rite);
+            else {
+                if (state.ConnectedClericSettlement) SettleRadiance(state,command,rite);
+                AuraOfFaithRules.HealAfterRite(state,command,rite);
+            }
             ReconcileDyingCadences(state); PauseIncompatibleWork(state);
             return null;
         }

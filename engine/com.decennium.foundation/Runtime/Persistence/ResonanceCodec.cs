@@ -18,14 +18,7 @@ namespace Decennium.Foundation
                 var funding = pool.InitialFunding;
                 Text(w, funding.Id); Text(w, funding.ActorId); Text(w, funding.PolicyId); w.Write(funding.Amount); w.Write(funding.Revision);
             }
-            w.Write(state.HealingRites.Length);
-            foreach (var result in state.HealingRites) {
-                Text(w, result.CommandId); w.Write(result.Revision); Text(w, result.ActorId); Text(w, result.TargetId);
-                Text(w, result.SourceId); Text(w, result.SourceRevision); w.Write(result.TurnOrdinal); Time(w, result.At);
-                w.Write(result.RpBefore); w.Write(result.RpPaid); w.Write(result.RpAfter); w.Write(result.Die); w.Write(result.Modifier);
-                w.Write(result.Potential); w.Write(result.HpBefore); w.Write(result.HpAfter);
-                w.Write(result.RandomBefore); w.Write(result.RandomAfter); w.Write(result.WordsConsumed);
-            }
+            WriteHealingRites(w,state);
         }
         internal static void Read(BinaryReader r, Snapshot state)
         {
@@ -39,6 +32,21 @@ namespace Decennium.Foundation
                 var funding = new ResonanceFundingRecord(Text(r), Text(r), Text(r), r.ReadInt32(), r.ReadInt64());
                 state.ResonancePools[i] = new ResonancePoolRecord(owner, maximum, current, funding);
             }
+            ReadHealingRites(r,state);
+        }
+        internal static void WriteHealingRites(BinaryWriter w,Snapshot state)
+        {
+            w.Write(state.HealingRites.Length);
+            foreach (var result in state.HealingRites) {
+                Text(w, result.CommandId); w.Write(result.Revision); Text(w, result.ActorId); Text(w, result.TargetId);
+                Text(w, result.SourceId); Text(w, result.SourceRevision); w.Write(result.TurnOrdinal); Time(w, result.At);
+                w.Write(result.RpBefore); w.Write(result.RpPaid); w.Write(result.RpAfter); w.Write(result.Die); w.Write(result.Modifier);
+                w.Write(result.Potential); w.Write(result.HpBefore); w.Write(result.HpAfter);
+                w.Write(result.RandomBefore); w.Write(result.RandomAfter); w.Write(result.WordsConsumed);
+            }
+        }
+        internal static void ReadHealingRites(BinaryReader r,Snapshot state)
+        {
             state.HealingRites = new HealingRiteRecord[SnapshotCodec.ReadCount(r, 128)];
             for (int i = 0; i < state.HealingRites.Length; i++)
                 state.HealingRites[i] = new HealingRiteRecord(Text(r), r.ReadInt64(), Text(r), Text(r), Text(r), Text(r),

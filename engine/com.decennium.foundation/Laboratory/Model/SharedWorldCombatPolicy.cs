@@ -290,13 +290,13 @@ namespace Decennium.Foundation.Laboratory
             PauseIncompatibleTemporaryCampConstruction(s);
             PauseIncompatibleCacheExcavation(s);
             PauseIncompatibleRemedies(s);PauseIncompatibleRepairs(s);PauseIncompatibleManufacturing(s);PauseIncompatibleRecipe347(s);
-            PauseIncompatibleHarvesting(s);return null;
+            PauseIncompatibleHarvesting(s);ProduceSourceMercyStart(s,c);return null;
         }
         internal static bool PendingCalendarChoice(Snapshot s)=>PendingCalendarChoiceAfterSanctuaryV1(s,null);
         // Only the exact immutable admission being answered is virtually completed. Every
         // other choice remains pending; execution calls the ordinary null-context wrapper.
         private static bool PendingCalendarChoiceAfterSanctuaryV1(Snapshot s,SanctuaryAdmissionRecord completingSanctuary)
-            =>PendingSanctuary(s)!=null&&!ReferenceEquals(PendingSanctuary(s),completingSanctuary)
+            =>s.MercyPending!=null||PendingSanctuary(s)!=null&&!ReferenceEquals(PendingSanctuary(s),completingSanctuary)
             ||s.MeleeAttacks.Any(x=>x.Pending)||TestOnlyClubAttackPolicy.PendingMove(s)!=null
             ||TestOnlyClubAttackPolicy.CurrentPressOffer(s)!=null||s.OverwatchOffers.Any(x=>x.Status==OverwatchOfferStatus.Pending)
             ||s.ReadyOccurrences.Any(x=>x.Status==ReadyOccurrenceStatus.Pending)
@@ -620,6 +620,7 @@ namespace Decennium.Foundation.Laboratory
                 if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(s.ManufacturingAdvance!=null || s.Encounter==null)return null;
                 s.InventoryInteractions=Interval(s,s.Encounter.CurrentActor).Interactions;
+                ProduceSourceMercyStart(s,c);
                 // Time and consequences are committed even if the exit predicate no longer holds.
                 if(exit&&ResolvedConflict(s)&&!PendingCalendarChoice(s)){
                     s.InventoryCombat=false;s.InventoryTurnActor="";s.InventoryInteractions=0;CharacterAdvancementRules.TacticalExit(s);

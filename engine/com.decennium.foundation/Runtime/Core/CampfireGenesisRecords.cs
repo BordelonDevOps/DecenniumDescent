@@ -198,7 +198,7 @@ namespace Decennium.Foundation
                 ||s.Characters.Any(x=>x==null)||s.Creatures.Any(x=>x==null)||s.CharacterFeatureGrants.Any(x=>x==null))
                 throw new ArgumentException("Invalid Campfire state collections.");
             if(!s.TestOnly||s.SchemaVersion!=Snapshot.SharedCharacterAdvancementSchema||s.FerryWraith!=null
-                ||s.ConnectedClericRp||s.ClericEntry!=null||s.HealingRites.Length!=0)
+                ||s.ConnectedClericRp||s.ClericEntry!=null||s.HealingRites.Length!=0&&!CampfireHealingProfile.IsSelected(s))
                 throw new ArgumentException("Invalid independently selected Campfire profile.");
             var genesis=s.CampfireGenesis;
             if(s.CharacterFeatureGrants.Any(x=>!ValidGrant(s,x)))

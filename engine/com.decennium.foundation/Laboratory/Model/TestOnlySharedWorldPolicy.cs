@@ -930,6 +930,7 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.UseConsecrate) return ResolveConsecrateFailureV1(s,c);
             if (c.Kind == CommandKind.UseDivineInvocation) return ResolveDivineInvocationFailureV1(s,c);
             if (c.Kind == CommandKind.UseHealingRite) return ResolveHealingRiteFailureV1(s, c);
+            if (c.Kind == CommandKind.SelectMercyBeneficiaries) return ResolveMercySelectionFailureV1(s,c);
             if (c.Kind == CommandKind.UseIntimidatingPresence) return assessTactical
                 ? AssessIntimidatingPresenceFailureV1(s, c) : ResolveIntimidatingPresenceFailureV1(s, c);
             if (ShortRestBerth.IsCommand(c.Kind)) return ResolveShortRestFailureV1(s, c);

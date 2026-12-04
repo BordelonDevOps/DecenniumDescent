@@ -60,6 +60,9 @@ namespace Decennium.Foundation.Laboratory
 
         internal static void ValidateCureTrigger(Snapshot s, Command c, HealingRiteRecord rite)
         {
+            if(CampfireHealingProfile.IsSelected(s)) {
+                SourceHealingClassRules.ValidateRadianceCureTrigger(s,c,rite);return;
+            }
             if (c.Kind != CommandKind.UseHealingRite || c.HealingRite == null || c.HealingRite.CurePreference == RadianceCurePreference.None
                 || OwnTurnFailure(s,c.Actor) != null || Used(s,c.Actor) || rite == null || !s.HealingRites.Contains(rite)
                 || rite.CommandId != c.Id || rite.Revision != s.Revision + 1 || c.ExpectedRevision != s.Revision

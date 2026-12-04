@@ -18,6 +18,8 @@ namespace Decennium.Foundation.Laboratory
             =>new TestOnlySharedWorldPolicy(new SharedCombatFixture(seed:seed)).EnableSourceCampfire();
         public static TestOnlySharedWorldPolicy CreateMeleePolicy(uint seed=1)
             =>new TestOnlySharedWorldPolicy(new SharedCombatFixture(seed:seed)).EnableSourceCampfire().EnableSourceCampfireMelee();
+        public static TestOnlySharedWorldPolicy CreateHealingPolicy(uint seed=1)
+            =>CreateMeleePolicy(seed).EnableSourceCampfireHealing();
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
     }
@@ -76,6 +78,7 @@ namespace Decennium.Foundation.Laboratory
             ||kind==CommandKind.SelectCombatStance||kind==CommandKind.ReloadRepeatingCrossbow
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot
             ||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem||kind==CommandKind.HandlePortableEquipment
+            ||sourceCampfireHealing&&(kind==CommandKind.UseHealingRite||kind==CommandKind.SelectMercyBeneficiaries)
             ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
                 ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
                 ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
@@ -152,6 +155,10 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            if(sourceCampfireHealing) {
+                foreach(var command in DiscoverSourceHealing(s,actor))yield return command;
+                if(s.MercyPending!=null)yield break;
+            }
             if(sourceCampfireMelee) {
                 foreach(var command in DiscoverSourceMelee(s,actor))yield return command;
                 if(PendingCalendarChoice(s))yield break;

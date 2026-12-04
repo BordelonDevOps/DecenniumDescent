@@ -106,7 +106,7 @@ namespace Decennium.Foundation
         public const string HeavyBlowFeature="deep-dwarf.heavy-blow";
         public const byte Marker=0xC8;
         public const int MaxAuraSaves=2048;
-        public static bool SelectedFingerprint(string fingerprint)=>fingerprint!=null&&fingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string fingerprint)=>fingerprint!=null&&(fingerprint.StartsWith(Prefix,StringComparison.Ordinal)||CampfireHealingProfile.SelectedFingerprint(fingerprint));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsOrdinaryMeleeProfile(string profile)=>profile!=null&&(profile.StartsWith("simple-melee-weapons.",StringComparison.Ordinal)
             ||profile.StartsWith("martial-melee-weapons.",StringComparison.Ordinal));

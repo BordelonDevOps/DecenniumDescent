@@ -63,6 +63,7 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static void HealAfterRite(Snapshot s,Command c,HealingRiteRecord rite)
         {
+            if(CampfireHealingProfile.IsSelected(s)) {SourceHealingClassRules.HealAuraAfterRite(s,c,rite);return;}
             if(rite.ActualGain<=0)return;
             var qualified=Qualify(s,rite.TargetId);if(qualified==null)return;
             var before=s.Lives.Single(x=>x.ActorId==rite.TargetId);

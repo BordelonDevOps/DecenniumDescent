@@ -21,7 +21,7 @@ namespace Decennium.Foundation
 
         // Structural causal links are also reconstructed by the selected policy's strict command replay.
         public static bool QualifiesCure(Snapshot s, string target, ConditionOperation operation)
-            => BishopProfile.QualifiesInvocationCure(s,target,operation) || s.ConnectedClericSettlement && operation.Kind == ConditionOperationKind.Cure
+            => CampfireHealingProfile.QualifiesCure(s,target,operation) || BishopProfile.QualifiesInvocationCure(s,target,operation) || s.ConnectedClericSettlement && operation.Kind == ConditionOperationKind.Cure
                 && s.RadianceUses.Any(x => x.TargetId == target && x.CureOperationId == operation.Id
                     && x.At.Equals(operation.At) && x.CurePreference != RadianceCurePreference.None
                     && operation.Subject == x.CurePreference.ToString() && x.EndedApplicationIds.Count != 0);
@@ -33,7 +33,7 @@ namespace Decennium.Foundation
             => CuredBefore(s,timing,timing.FinalAt);
 
         private static bool CuredBefore(Snapshot s,FrightenedTimingRecord timing,ConditionStamp deadline)
-            => BishopProfile.InvocationCuredBefore(s,timing,deadline) || s.ConnectedClericSettlement && s.RadianceUses.Any(x => x.TargetId == timing.TargetId
+            => CampfireHealingProfile.CuredBefore(s,timing,deadline) || BishopProfile.InvocationCuredBefore(s,timing,deadline) || s.ConnectedClericSettlement && s.RadianceUses.Any(x => x.TargetId == timing.TargetId
                 && x.CurePreference == RadianceCurePreference.Frightened && x.At.CompareTo(deadline) < 0
                 && x.EndedApplicationIds.Contains(timing.ApplicationId)
                 && s.Conditions.Single(j => j.Target == timing.TargetId).Operations.Any(o => o.Id == x.CureOperationId && QualifiesCure(s,timing.TargetId,o)));

@@ -1,0 +1,138 @@
+{
+  "artifactVersion": 1,
+  "reviewedAtUtc": "2026-12-04T01:33:47Z",
+  "reviewer": "/root/campfire_roster_audit",
+  "module": "Campfire source Healing Rite and Aura of Mercy, selected wire119 profile",
+  "finding": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewMode": "STATIC_SOURCE_REVIEW_ONLY",
+  "executionPerformed": false,
+  "runtimeEditsDuringThisReview": false,
+  "finalTestAcceptanceClaimed": false,
+  "repositoryRoot": "C:/Users/cbord/Documents/ChatGPT/Decennium Descent/github-delivery",
+  "hashMethod": "SHA-256 of raw on-disk file bytes using PowerShell Get-FileHash; no newline normalization",
+  "scope": [
+    "Independent review of the root agent's source119 command integration: admission, authority boundaries, native assessment, discovery, reported costs and dispatch.",
+    "Mercy start-choice production after native mandatory start processing, pending-choice gating, current offer identity and selection chronology.",
+    "Healing Rite's source actor, own turn, living allied target, range, perception, line of effect, Action and RP requirements.",
+    "Shared resolver ordering: original paid Rite, existing Ground hook, then the source healing aggregator; historical settlers are excluded from the source branch."
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireHealing.cs",
+      "rawSha256": "f5d105c43563a32ca38983e253c08f8cc3e69316fe34927ee8ede0007b144421"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "rawSha256": "32f684fab3b3a20137396c14474b54d667171b0ad0353a176047fe8b9f946858"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "rawSha256": "c51c844664fa3866a6dde4ae0735f695627a7f918e16224b7faae8044b46548b"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs",
+      "rawSha256": "60b0a277087213f9ae2606621a5ed9e252a3219c4a234dcfa066d4548f2e97ef"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "rawSha256": "70ded4d210ea0830eb5c8aea584aa43b566825b160c905395882d5e568b89ce6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "rawSha256": "4c1d868e9570c4fa928256a0231c531454593f694cb495eb5259f5922ea1de54"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "rawSha256": "17bd65209642cb1aa19d12de707bd79e76e5431c5806342e5aff7ad08d97739f"
+    }
+  ],
+  "supportingFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "rawSha256": "cfb0019a707fd3c54db0694a4e050ae641d6600de27ac2e07fd0fd6c5cdd09df",
+      "purpose": "Checked the corrected conditional line-of-effect seam at line32. This helper was authored by this reviewer and is not represented as independently reviewed effect-settlement implementation."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "rawSha256": "57dd7e7b6a32ea3cb5debf5383f6e471c138edb296af5480da0ef6faaa79da39",
+      "purpose": "Existing melee line-of-effect gate at line377 and shared life/condition integration context."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "rawSha256": "43d9e08ecfcca69c54ecb5b95fa80eb503fff3f2fc409a1577e65a32a290b57c",
+      "purpose": "Inspected public command preflight, payload shape, current authority checks before duplicate lookup, and query/discovery entry context; not a full independent Core review."
+    }
+  ],
+  "observations": [
+    {
+      "area": "Rite admission and costs",
+      "result": "No confirmed blocker",
+      "references": [
+        "SourceCampfireHealing.cs:27 SourceHealingRiteConstraintV1",
+        "SharedWorldRangedCombat.cs:325 source Healing Rite costs",
+        "SharedResonance.cs:166 ResolveHealingRiteFailureV1"
+      ],
+      "detail": "The actual source Cleric and its own regular turn are required; the target is a living ally in the encounter, within 30 ft and perceptible under the shared source policy. Action availability and 2 RP are checked. Query reports Action plus 2 RP; Mercy selection reports no cost. No hand, touch, implement, kit, Conviction or Oath-entitlement cost is introduced."
+    },
+    {
+      "area": "Mercy selection and mandatory starts",
+      "result": "No confirmed blocker in the current bounded profile",
+      "references": [
+        "SourceCampfireHealing.cs:73 ProduceSourceMercyStart",
+        "SourceCampfireHealing.cs:89 MercySelectionConstraintV1",
+        "SharedWorldCombatPolicy.cs:293 Begin entry completion",
+        "SharedWorldCombatPolicy.cs:623 EndRegularTurn continuation",
+        "SharedCommandAssessmentV1.cs:717 pending selection gate"
+      ],
+      "detail": "The offer is produced at completed Begin/End entry only for the conscious actual Paladin. The End path runs AdvanceToFailureV1 and its final condition/calendar processing before offering. Selection binds the exact offer, owner, calendar, turn, round and time. Pending selection blocks other voluntary commands, while zero-recipient selection is available. The current admitted start consequences do not open a melee knockout response choice."
+    },
+    {
+      "area": "Authority, assessment and discovery",
+      "result": "No confirmed blocker",
+      "references": [
+        "CampfireSourceScenario.cs:81 source119 allowlist",
+        "SourceCampfireHealing.cs:126 DiscoverSourceHealing",
+        "SharedCommandAssessmentV1.cs:32 SupportsAssessment",
+        "SharedCommandAssessmentV1.cs:300 selected selection assessment",
+        "TestOnlySharedWorldPolicy.cs:933 selection execution dispatch",
+        "Simulation.cs:1635 PreflightCommand"
+      ],
+      "detail": "The selected source profile admits the new operations without extending old profile lists. Native assessment and execution select the same guards. Discovery is restricted to the controlled actor and exposes the active selection or Rite candidates. The public Simulation checks current authority and payload shape before consulting duplicate receipts."
+    },
+    {
+      "area": "Shared healing settlement entry",
+      "result": "No confirmed blocker",
+      "references": [
+        "SharedResonance.cs:191 existing Ground hook",
+        "SharedResonance.cs:192 source healing aggregator branch"
+      ],
+      "detail": "The source branch follows the original paid Rite and existing Ground hook and excludes the legacy Radiance/Aura branch, avoiding duplicate settlement. The existing casting-activity helper remains a no-op because the source profile does not set the historical ConnectedClericCasting flag. No Bishop acquisition or legacy calendar history is synthesized."
+    }
+  ],
+  "correctedLineOfEffectFinding": {
+    "status": "CORRECTED_IN_HASHED_SOURCE",
+    "discoveredBy": "Root agent's first integrated execution, after the initial static review",
+    "retainedFailedCandidate": "engine/artifacts/campfire-healing/run-20261204T012729950Z-57304dee",
+    "originalIssue": "The source calibration has no authored observation map. An unconditional ObservationGeometry.LineOfEffectClear call returned false, including for self, and incorrectly rejected recipients.",
+    "currentRule": "Check ObservationGeometry.LineOfEffectClear only when ObservationRules.Enabled(s); otherwise retain the accepted exposed calibration behavior.",
+    "correctedReferences": [
+      "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireHealing.cs:54",
+      "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs:32"
+    ],
+    "existingRuleReferences": [
+      "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs:377",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs:624",
+      "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs:817"
+    ],
+    "boundary": "The inherited movement-blocked cell is not treated as an authored opaque obstacle. This correction follows existing melee/ranged behavior; it does not create new visibility mechanics."
+  },
+  "limits": [
+    "Static source review only: this reviewer did not compile, execute tests, run commands through the simulation, or independently verify runtime reports for this review.",
+    "This artifact is independent of the root agent's integration changes, not an independent review of this reviewer's SourceHealingClassRules or SourceMercyRules effect implementations.",
+    "Core/codec validation and serialization were still being finalized and are not comprehensively reviewed by this artifact.",
+    "The root reported that its second candidate compiled and passed 9 of 11 focused cases, with two test-setup corrections pending. That report is context only, not independently verified execution evidence or final acceptance.",
+    "The original static review did not identify the unconditional line-of-effect defect; the corrected rule was subsequently inspected and is included in the recorded hashes.",
+    "No final test acceptance, complete fight implementation, genuine Poisoned/Frightened/necrotic producer coverage, Unity runtime qualification, or release approval is claimed.",
+    "The conclusion applies only to the exact reviewed file bytes listed above; subsequent changes require a delta review."
+  ]
+}

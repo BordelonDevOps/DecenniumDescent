@@ -37,6 +37,7 @@ namespace Decennium.Foundation
             RouteMappingWorkRequest routeMappingWork=null;
             IntimidatingPresenceRequest intimidatingPresence=null;
             HealingRiteRequest healingRite=null;
+            MercySelectionRequest mercySelection=null;
             SpellCastRequest spellCast=null;
             SanctuaryResponseRequest sanctuaryResponse=null;
             DivineInvocationRequest divineInvocation=null;
@@ -77,6 +78,11 @@ namespace Decennium.Foundation
                 if(kind!=CommandKind.AdvanceCharacterLevel)throw new ArgumentException("Invalid earned Cleric receipt.");
                 advancement=new CharacterAdvancementRequest(p[7].Length==0?Array.Empty<string>():p[7].Split(','),p[8],p[9]);
             }
+            if(p.Length==8&&p[6]=="mercy-selection-v1") {
+                if(kind!=CommandKind.SelectMercyBeneficiaries)throw new ArgumentException("Invalid Mercy selection receipt.");
+                mercySelection=new MercySelectionRequest(p[7].Length==0?Array.Empty<string>():p[7].Split(','));
+            }
+            if(kind==CommandKind.SelectMercyBeneficiaries&&mercySelection==null)throw new ArgumentException("Missing Mercy selection.");
             if(p.Length==8&&p[6]=="healing-rite-v1") {
                 if(kind!=CommandKind.UseHealingRite)throw new ArgumentException("Invalid Healing Rite choice receipt.");
                 healingRite=new HealingRiteRequest((RadianceCurePreference)Int(p[7]));
@@ -177,7 +183,7 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Intimidating Presence requires its immutable target selection.");
             if (kind == CommandKind.RespondSanctuary && sanctuaryResponse == null)
                 throw new ArgumentException("Sanctuary response requires its immutable selection.");
-            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate);
+            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection);
             // Includes expected revision and exact canonical numeric representation, versions and fields.
             if (!command.MatchesReceipt(receipt)) throw new ArgumentException("Noncanonical or inconsistent command receipt.");
             return command;

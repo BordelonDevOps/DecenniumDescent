@@ -148,7 +148,7 @@ namespace Decennium.Foundation
             if (state.ResonancePools == null || state.HealingRites == null || state.ResonancePools.Any(x => x == null)
                 || state.HealingRites.Any(x => x == null) || state.HealingRites.Length > 128
                 || selected != state.ConnectedClericRp
-                || !selected && (state.ClericEntry != null || state.ResonancePools.Length != 0&&!CampfireGenesisProfile.IsSelected(state) || state.HealingRites.Length != 0))
+                || !selected && (state.ClericEntry != null || state.ResonancePools.Length != 0&&!CampfireGenesisProfile.IsSelected(state) || state.HealingRites.Length != 0&&!CampfireHealingProfile.IsSelected(state)))
                 throw new ArgumentException("Invalid Cleric RP envelope.");
             if (!selected) return;
             if (!state.TestOnly || state.SchemaVersion != Snapshot.SurpriseEntrySchema || state.ConnectedBatch == null
