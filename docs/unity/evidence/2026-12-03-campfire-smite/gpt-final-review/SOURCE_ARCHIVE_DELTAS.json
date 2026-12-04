@@ -1,0 +1,32 @@
+{
+  "pairs": [
+    {
+      "before": "inputs-20261204T045647210522Z",
+      "after": "inputs-20261204T045849538308Z",
+      "inputCount": 708,
+      "changes": [
+        {
+          "path": "com.decennium.foundation/Tests/EditMode/CampfireSmiteCases.cs",
+          "beforeSha256": "20e8bc1a9538fac7ed3fa603efa6e17bb310b0304105800ee5c95e1fe94b19d3",
+          "afterSha256": "f4d0e26fc89cee446da03a4bc87167f03d626cb01b0a3a39d70fcc98426e4472",
+          "diff": "--- inputs-20261204T045647210522Z/com.decennium.foundation/Tests/EditMode/CampfireSmiteCases.cs\n+++ inputs-20261204T045849538308Z/com.decennium.foundation/Tests/EditMode/CampfireSmiteCases.cs\n@@ -87,7 +87,7 @@\n             cases.Add(\"campfire_smite_genuine_decline_normal_critical_prices_and_no_extra_action\",()=>{\r\n                 foreach(int natural in new[]{18,20})foreach(int paid in new[]{0,1,2}){\r\n                     var s=CampSmiteAtHit(SeedForNatural(natural));var before=s.Capture();var offer=before.SourceSmite.PendingHit;\r\n-                    Require(offer!=null&&offer.Attack.Natural==natural&&offer.Attack.Critical==(natural==20)\r\n+                    Require(offer!=null&&offer.Attack.Selected==natural&&offer.Attack.Critical==(natural==20)\r\n                         &&before.MeleeAttacks.Length==0&&before.Lives.Single(x=>x.ActorId==offer.TargetId).Hp==68\r\n                         &&before.RandomState==offer.Attack.RandomAfter&&before.WorldIntervals.Single(x=>x.ActorId==offer.ActorId).ActionSpent,\r\n                         \"After-hit offer rolled damage early, changed HP or failed to retain the actual Action/hit.\");\r\n"
+        }
+      ],
+      "runtimeUnchanged": true
+    },
+    {
+      "before": "inputs-20261204T045849538308Z",
+      "after": "inputs-20261204T050620813037Z",
+      "inputCount": 708,
+      "changes": [
+        {
+          "path": "com.decennium.foundation/Tests/EditMode/CampfireSmiteIntegrityCases.cs",
+          "beforeSha256": "b8b203d51bc044b175342d8d4aafc6663f0a3217c5d2b158c77829a95a1d23da",
+          "afterSha256": "aec4d00a8d45ff833e22ede9073c2b8339da143c5056dc53286f8ce1b21cd971",
+          "diff": "--- inputs-20261204T045849538308Z/com.decennium.foundation/Tests/EditMode/CampfireSmiteIntegrityCases.cs\n+++ inputs-20261204T050620813037Z/com.decennium.foundation/Tests/EditMode/CampfireSmiteIntegrityCases.cs\n@@ -17,9 +17,14 @@\n                 CampSmiteCommit(s,CampMeleeAttack(s,paladin,CampfireSourceScenario.Enemies[5],paladin+\".longsword.1\"));\r\n                 var pending=s.Capture();var pendingBytes=Bytes(s);\r\n                 void Reject(Snapshot genuine,Func<Snapshot,Snapshot> forge,string label){\r\n-                    var live=Bytes(s);bool denied=false;\r\n-                    try{var bad=forge(genuine.Copy());_=new Simulation(policy,codec.Decode(codec.Encode(bad)),ExecutionProfile.Laboratory);}\r\n+                    var live=Bytes(s);var original=codec.Encode(genuine);bool denied=false;byte[] malformed=null;\r\n+                    try{malformed=codec.Encode(forge(genuine.Copy()));}\r\n                     catch(ArgumentException){denied=true;}catch(InvalidDataException){denied=true;}\r\n+                    if(malformed!=null){\r\n+                        Require(!original.SequenceEqual(malformed),\"Malformed Smite control is a no-op: \"+label);\r\n+                        try{_=new Simulation(policy,codec.Decode(malformed),ExecutionProfile.Laboratory);}\r\n+                        catch(ArgumentException){denied=true;}catch(InvalidDataException){denied=true;}\r\n+                    }\r\n                     Require(denied&&live.SequenceEqual(Bytes(s)),\"Malformed Smite history accepted \"+label+\" or changed genuine state.\");rejected.Add(label);\r\n                 }\r\n                 Reject(pending,b=>{b.SourceSmite=b.SourceSmite.WithOffers(Array.Empty<SourceSmiteOfferRecord>());return b;},\"removed actual frozen hit offer\");\r\n@@ -33,7 +38,13 @@\n                 Reject(paid,b=>{b.ResonancePools=b.ResonancePools.Select(x=>x.ActorId==paladin?new ResonancePoolRecord(x.ActorId,x.Maximum,x.Current+2,x.InitialFunding):x).ToArray();return b;},\"refunded actual finite RP\");\r\n                 Reject(paid,b=>{b.SourceSmite=b.SourceSmite.WithElections(new[]{new SourceSmiteElectionRecord(pay.CommandId,pay.Revision,pay.AttackId,3,pay.RpPaid)});return b;},\"invented payment predecessor\");\r\n                 Reject(paid,b=>{b.SourceSmite=b.SourceSmite.WithElections(new[]{pay,pay});return b;},\"duplicated same attack/round paid election\");\r\n-                Reject(paid,b=>{b.TypedDamage=b.TypedDamage.Where(x=>x.DamageType!=\"radiant\").ToArray();return b;},\"removed separately retained radiant defense\");\r\n+                Reject(paid,b=>{var attack=b.MeleeAttacks.Single(x=>x.Id==pay.AttackId);var d=attack.Damage;\r\n+                    // Remove the actual nested paid component and retain a structurally ordinary weapon-only damage record.\r\n+                    var erased=new CombatDamageRoll(d.Dice,d.Provenance.RawDamage,d.DiceWords,d.EffectsSeed,d.FinalRandom,d.EffectsWords,\r\n+                        d.WoundNatural,d.InjuryD6,d.StableD4,d.Provenance);\r\n+                    b.MeleeAttacks=b.MeleeAttacks.Select(x=>x.Id==attack.Id?new MeleeAttackRecord(x.Id,x.Revision,x.ResolvedRevision,x.TurnOrdinal,\r\n+                        x.AttackerId,x.TargetId,x.WeaponId,x.At,x.Instruction,x.Attack,erased,x.Opportunity,x.PressInstruction):x).ToArray();return b;\r\n+                },\"removed actual nested paid Smite record and radiant total\");\r\n                 CampSmiteCommit(s,CampSmiteAllocation(s,CampSmiteBeneficiaries().Select(x=>new SmiteHealingAllocation(x,1))));var complete=s.Capture();var healing=complete.SourceSmite.Healing.Single();\r\n                 Reject(complete,b=>{b.SourceSmite=b.SourceSmite.WithHealing(Array.Empty<SourceSmiteHealingRecord>());return b;},\"removed elected full healing allocation\");\r\n                 Reject(complete,b=>{var selections=healing.Choice.Allocations.Take(2).ToArray();b.SourceSmite=b.SourceSmite.WithHealing(new[]{new SourceSmiteHealingRecord(\r\n"
+        }
+      ],
+      "runtimeUnchanged": true
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+# Campfire Merciful Smite: admission, authority and continuation review
+
+Exact candidate: `c31870916b2f1aba9b601805fe55840341edb688`.
+Published predecessor: `32f7b616f8bbaa53c9f6fa89ca935f6f581885d2`.
+Bounded composition concurrence: `c0238e2e-a8f1-580f-a6c8-5274090da19c`.
+
+**Disposition: no confirmed blocker in the inspected native hit-offer/election, retained-hit continuation, current authority/payment, read/query/discovery and pending-priority scope.** This component report is supplied to the parent final reviewer; it is not an independent whole-module, encounter or Unity acceptance.
+
+## Concrete inspected conclusions
+
+1. **The opt-in profile and real source grant are enforced.** `SourceCampfireSmite.cs:13–21` requires a fresh Lay on Hands successor and binds wire123/fingerprint to the explicit composition decision. `CampfireSmiteProfile.cs:13–15` requires the actual source-valid level3 Paladin Merciful Smite grant; `:74–79` validates the real Paladin4 build and finite RP4 origin. `CampfireSourceScenario.cs:29–30`, `:86` and `:100` introduce only the successor/envelope/election/allocation. Earlier profile execution reaches no new Smite behavior because the helpers first test this selected profile.
+
+2. **The offer comes from an actual hit, before damage RNG.** `TestOnlyClubAttackPolicy.cs:390–419` performs the normal physical attack eligibility and actual d20 roll, computes hit/critical, and opens an offer only for a successful qualifying hit. `SourceSmiteCanOffer` (`SourceCampfireSmite.cs:26–35`) requires the actual owner, regular-turn AttackMeleeWeapon, no opportunity attack, actual current owner start, at least1 RP, and no paid Smite in the existing calendar/round. The offer retains original command/revision, actor/target/calendar/turn/round/time, CombatRequest, actual attack result/RNG, source weapon/grip, owner/custodian and target life (`:46–54`; `SourceSmiteRecords.cs:36–71`). No damage dice are rolled or previewed to decide whether to elect.
+
+3. **The original melee Action is paid once.** After the native attack opens its pending offer, the ordinary calendar melee path pays its actual Action (`SharedWorldCombatPolicy.cs:651–658`). The continuation rechecks physical eligibility/custody/target checkpoint without a second Action check or payment (`TestOnlyClubAttackPolicy.cs:424–444`). It supplies the retained attack to damage completion and begins damage RNG at its `RandomAfter`; it does not call the attack-roll path again. Ordinary critical state remains the real hit's state. These properties agree with the retained test assertions at `CampfireSmiteCases.cs:88–107`, which I read but did not execute.
+
+4. **Election pays only explicitly chosen RP.** `MercifulSmiteRequest` represents only0/1/2 RP (`SourceSmiteRecords.cs:8–14`). `SourceSmiteElectionConstraintV1` (`SourceCampfireSmite.cs:65–81`) checks the exact pending offer/actor/attack, current frozen clock/RNG/turn/calendar, actual remaining RP and existing paid-round allowance, then verifies the unchanged source weapon/custody/grip and target. Resolution at `:83–94` records the real election and pays only the selected RP before resuming that one hit. Decline is0 RP; no additional Action, Reaction, new attack, resource refill, spell Dissonance or level7 reactive permission is introduced. Native rejection rolls back through the existing staged Core transaction.
+
+5. **Current actor, inventory and recipient authority remain before exact retries.** Core validates the new shape and every healing recipient's current control (`Simulation.cs:1380–1383`). For an election it separately checks control of the offered actor and current inventory permission for the actual offered physical weapon owner (`:1384–1388`), while normal command actor control remains in the shared preflight. The same preflight precedes principal-scoped matching-receipt recognition in Query/Assess/Execute. Thus an old paid election does not bypass revoked weapon permission, and an old allocation does not bypass revoked recipient permission. `CampfireSmiteCases.cs:115–142` retains direct current-permission, retry/conflict and unchanged-state assertions. Healing allocation after completed damage consumes no weapon and correctly uses actor/recipient authority rather than inventing another inventory payment.
+
+6. **Pending boundaries preserve the genuine damage/KO order.** `SourceSmiteOpeningConstraint` (`SourceCampfireSmite.cs:56–63`) blocks unrelated commands during the hit election or completed-damage allocation. It is called from the common `WorldOpeningConstraintV1` (`SharedCommandAssessmentV1.cs:717–725`), and both states join the existing pending-calendar test (`SharedWorldCombatPolicy.cs:295–307`). `CampfireSmiteProfile.PendingAllocation` (`:21–24`) requires settled damage with no pending KO and a positive actual healing budget. Thus a native pending KO resolves before allocation. The existing KO continuation completes the retained composite event and then evaluates the no-recipient branch (`TestOnlyClubAttackPolicy.cs:572–579`). The later allocation cannot repeat the hit, damage or RP payment.
+
+7. **Allocation is explicit, full and finite.** `SmiteHealingRequest` permits at most3 distinct recipients with positive whole shares and total at most3 (`SourceSmiteRecords.cs:16–34`); native admission requires nonempty shares summing exactly to the actual damage-derived pool (`SourceCampfireSmite.cs:96–115`). Recipient eligibility uses actual living origin, allied relation,10ft range, normal perception and observation-enabled line of effect (`SourceSmiteHealingRules.cs:12–28`), including self through the shared ally definition. Caps or normal restrictions may waste elected shares; no automatic redistribution or refund occurs. All primary allocations settle before typed fixed Mercy (`:31–56`), with actual primary gain retained. Full damage arithmetic and Mercy persistence receive separate review; this inspection confirms that native commands consume their actual settled producer rather than client-supplied damage or budget.
+
+8. **No-recipient completion cannot disguise missing authority or a technical failure.** `FinishSourceSmiteWithoutRecipients` (`SourceCampfireSmite.cs:126–134`) examines actual game eligibility across actors, without filtering by the requester's grant. Unknown recipient classification throws (`SourceSmiteHealingRules.cs:19–21`) rather than becoming false. A restricted grant can therefore yield no offered allocation commands while leaving the real pending choice intact; it cannot silently forfeit the paid healing. Zero budget creates no pending allocation. Positive budget with actual legal recipients rejects empty/partial allocations. The special no-legal-recipient history retains its actual damage-completion cause and source replay validation.
+
+9. **Queries and discovery are pure and honest about costs.** The native assessment switch routes both commands to the source constraint; source Query runs the common opening/pending gates before that constraint. Only a paid election publishes elected RP; neither election nor allocation advertises another Action/Reaction (`SharedWorldRangedCombat.cs:339–340`; `SourceCampfireSmite.cs:136–143`). Discovery returns0/1/2 elections under the same guard, or enumerates every finite positive full-budget partition over currently controlled legal recipients, up to3, in stable ordinal order (`:145–178`). `CampfireSourceScenario.cs:177–179` stops normal-source discovery while either Smite choice is pending. These read functions do not roll damage, execute/reserve, pay resources or mutate the pending offer. Costs are prospective and do not reconstruct an extra paid interval.
+
+## Source consistency and inspection limits
+
+The actual source grants1RP for S d6 or2RP for(S+1)d8 after the Paladin's own regular-turn melee hit, doubles dice on a critical, gives no spell Dissonance, and caps paid Smite to once per round (`authority/paladin/paladin.md:28`, `:42`, `:423–425`). For the fixed actual level4 source build this is1d6/2d8 and a healing cap3. The retained composition concurrence expressly governs pre-damage election, mixed-hit ordering, actual damage credit and full allocation. No unselected higher-level reactive Smite or additional class feature was assumed.
+
+This review read extracted actual source/diff, selected source authority/concurrence and retained test implementations. It performed no compiler/test/gameplay/Unity execution and did not run submitted scripts or decode/replay saves. Retained passing reports are not fresh execution by this reviewer. Hashes below bind inspected bytes, not an independent certification of every archive member or all708 compiler inputs. The parent handles raw-Git/evidence integration and the final consolidated verdict; other reviewers cover composite damage accounting/effects/persistence in depth.
+
+Generic/type defense, TempHP, overkill/prevention and Corrupted probes remain mechanical where declared. Actual Deep Dwarves do not gain invented radiant resistance or generic DR. No extra Action is fabricated to claim a second eligible same-round Paladin attack. Full fight, encounter entry/initiative/awareness/Prepared Ground/outcome/history qualification, Blessing components/consumer, genuine Thief poison-to-Cleric-cure and Unity remain open. Accepted earlier qualification retains its original bounded scope.
+
+## Raw SHA256 pins
+
+Complete raw bytes without newline normalization; paths relative to the extracted packet.
+
+| Inspected input | SHA256 |
+| --- | --- |
+| `README_FOR_GPT.md` | `07f7c140fcbf6836efe59983664b4fd0f8eae0ab8172baa6c8ec0d4a6730eca5` |
+| `evidence/MODULE_DEFINITION.md` | `dc1ccb01aca06c1eab7dc4071779f2ce802c61f22697c4867d8c587573414d4e` |
+| `evidence/GPT_COMPOSITION_CONCURRENCE.json` | `c7e709e7f596b37eb4c098a6bc1482dd0f2d40b57844fa95e3716ede5be324bf` |
+| `authority/paladin/paladin.md` | `8a38c2bcbf982575ea7e7464794b7fcd8be5caa3b732f56d7cda4b8b2ed3825c` |
+| `source/com.decennium.foundation/Laboratory/Model/SourceCampfireSmite.cs` | `61e5838a00227e35e9d7d6a7e745b5716ce2096cf5e88b1de7ec03dbb98aeead` |
+| `source/com.decennium.foundation/Laboratory/Model/SourceSmiteHealingRules.cs` | `ee01e8f51336989e50ca9cff32cb2a31e0d5a8287d15c3a572454b4f21f409bc` |
+| `source/com.decennium.foundation/Laboratory/Model/SourceSmiteDamageRules.cs` | `5d2393f3f5cab20202a6a015f8898cf9afef619cc88967381e7ca942aeeddb5a` |
+| `source/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs` | `25ac7ac66872d3b73ff500b4aee85fafa06d6d74eead7156e83094d54a4e9e0e` |
+| `source/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs` | `96b7bf081df99713fb738883d81f846b47a2d92877da86bc9eb076bad32f5d95` |
+| `source/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs` | `c153a63285fa2491d54bd32076969008db844eca5907b2c7c06b20ed8476759b` |
+| `source/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs` | `5ba879baaa283bc626f63b97c3dc5e60a317dad79fd260a582af779de3e51f4b` |
+| `source/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs` | `a32eb81ba341cddeefb4393b945df0236f691afb6878320c65f0386ca8f2bcbc` |
+| `source/com.decennium.foundation/Laboratory/Model/SourceMeleeWeaponRules.cs` | `8ed4db7834e1ebc659e853bafaf8e621dcbaacf841b5c0807d5e4b0d4e784902` |
+| `source/com.decennium.foundation/Runtime/Core/CampfireSmiteProfile.cs` | `e9a98b0021f77903182a6a8e1ff0bbf35076642dfbb839473e93b20494f29df7` |
+| `source/com.decennium.foundation/Runtime/Core/SourceSmiteRecords.cs` | `31c4e9ef14b183fe168cef0fd9bad327ad39f6b281691c984dfe4462d8384383` |
+| `source/com.decennium.foundation/Runtime/Core/Simulation.cs` | `f7ba7d1e3ee830826e7e82e45b930b726dddec3176bc6a79254adcd9d25680a2` |
+| `source/com.decennium.foundation/Tests/EditMode/CampfireSmiteCases.cs` | `f4d0e26fc89cee446da03a4bc87167f03d626cb01b0a3a39d70fcc98426e4472` |
+| `source/com.decennium.foundation/Tests/EditMode/CampfireSmiteIntegrityCases.cs` | `aec4d00a8d45ff833e22ede9073c2b8339da143c5056dc53286f8ce1b21cd971` |
