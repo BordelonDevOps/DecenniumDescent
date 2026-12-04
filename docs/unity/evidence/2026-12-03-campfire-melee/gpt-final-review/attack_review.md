@@ -1,0 +1,29 @@
+# Campfire melee — attack kernel review
+
+Candidate implementation `d61284164eef936329cd2fe7ece2f0e53e206009`, packaging successor `e0240b10614395c46adc08efd7fab8d834b60558`.
+
+**Result: no confirmed remaining attack-kernel/source-rule blocker found in the inspected bounded scope.** This is an independent static review, not a new execution result or the combined acceptance verdict.
+
+## Inspected conclusions
+
+- `Laboratory/Model/SourceMeleeWeaponRules.cs:21–27,46–95` selects actual issued equipment profiles: dagger d4 piercing, javelin d6 piercing, mace d6 bludgeoning, longsword d8/d10 slashing, shortsword d6 piercing, and warhammer d8/d10 bludgeoning. PC attacks use explicit lawful STR/DEX selection, the actual character modifier and matching recorded training. DEX requires Finesse; a two-handed PC use requires Versatile and the current extra hand. The item must actually be held, carried, unparented and owned/custodied by the attacker, with matching life-held state. These are current-state predicates, not an immutable-issued-item substitute.
+- The six creature attacks require the exact `deep-dwarf.heavy-blow` feature and resolve the actor's uniquely issued hammer. Heavy Blow uses two hands, 5-ft reach, fixed printed +5 attack and d10+2 bludgeoning; it does not recalculate monster attack/damage from PC STR/PB or apply ordinary warhammer dice instead (`SourceMeleeWeaponRules.cs:65–95`). Missing current hammer readiness refuses the attack. No unarmed/Club fallback is supplied.
+- `TestOnlyClubAttackPolicy.cs:345–381` admits the new source weapon resolution only for the selected melee profile; ordinary source melee outside it is explicitly unavailable. The shared kernel retains current physical-condition, target life, location/line-of-effect when enabled, reach and capacity guards. The versioned calibration's fully exposed observation mode is not stealth/ambush qualification.
+- Sharing the historical file/kernel does not mean relabeling Club statistics: lines407 and420 use resolved source modifiers and die sizes. Lines437–440 use the source damage type and modifier, then the ordinary typed mitigation pipeline. Other modifiers remain independently computed. Old callers retain their historical source/default branches.
+- Criticals double the base damage dice and qualifying Sneak dice, not the source/stance flat modifiers (`TestOnlyClubAttackPolicy.cs:419–440`). Heavy Blow's active Aggressive +2 is separate from printed +2, and effective AC continues through the normal stance projection. `CampfireMeleeCases.cs:42–57` directly asserts a genuine critical Heavy Blow, raw dice+4, no enemy Press and the associated effective AC11. This agrees with the retained general stance/critical authorities and the exact accepted Heavy Blow clarification.
+- The kernel's Heavy Blow path explicitly excludes Press arming (`TestOnlyClubAttackPolicy.cs:449`). It grants no Multiattack or knockdown. PC Press continues under the existing explicit request and own-current-turn/unconsumed conditions. Selected class-effect qualification itself is separately reviewed; this inspection checked that the attack kernel preserves its raw advantage/disadvantage inputs and records applied groups/ignore-one-DR provenance rather than reconstructing it later.
+- Ordinary Action payment remains in the existing calendar transaction after successful resolution (`SharedWorldCombatPolicy.cs:649` onward). The shared initial guards check the current action ledger before attacking. OA uses the existing departure trigger, reaction availability, condition/Focused/sight rules, and current ready melee source (`TacticalMovementPolicy.cs:83–103`). The generated OA command retains exact weapon ability/grip/feature choice (`:329–337`); a chosen legal OA spends one Reaction before invoking the same attack kernel (`:383–394`). It does not pay an extra Action.
+- Pending knockout retains source/dice/mitigation and reconstructs the event-time Wound resolution before completing the actual pending choice (`TestOnlyClubAttackPolicy.cs:518–533`). Provenance is preserved through both sides of that comparison. The actual drop/life synchronization and deeper persistence validation are separate assigned review surfaces.
+- New-profile ranged Wound resolution now passes the actual attack identity to the source Aura procedure; old profiles retain their prior command identity (`SharedWorldRangedCombat.cs:908–912`). The supplied ranged-focused test earns its target HP/Wound through paid native shots rather than fabricating the event.
+
+## Test-body and scope observations
+
+I read the main 49-command ten-attacker/five-mode route, actual javelin STR/proficiency/property checks, Aggressive Heavy Blow check, versatile-weapon/hand-release test, dropped-hammer refusal, and genuine pending knockout branches. These assertions support the declared bounded behavior. I did not execute their assemblies or independently witness their passes.
+
+Mobile's opportunity damage-die step is not implemented by this kernel, but actual Mobile selection remains explicitly refused by `CalendarMobileConstraintV1` (`SharedWorldCombatPolicy.cs:387–390`). This is an unfinished capability, not a reachable incorrect result in the admitted source profile. Generic Ready/extra attacks, thrown/ranged Thief, poisons, spells, unsupported optional features, full-fight closure and history capacity remain outside this increment; they are not granted by the shared kernel.
+
+No attack-kernel change is requested by this report. Overall acceptance still depends on the separate class-effects, handling/authority, persistence and retained-evidence reviews.
+
+## Limits
+
+Read-only source, diff, authority and test-body inspection only. No C# build, DLL/test execution, gameplay reproduction, codec roundtrip or Unity operation was performed. Exact packet/compiler/Git/report identities are audited separately by the parent/evidence reviewer. No implementation source was changed.
