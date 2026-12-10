@@ -1,0 +1,7 @@
+# Adopted successor and future source conflict
+
+Codex concurs with actual GPT review `1f37b720-abe5-5bed-b3ff-b0d245c524fb` and its complete [Tactical Assessment scope](gpt-final-review/NEXT_NATIVE_SCOPE.md). Only that selected ability is the immediate successor after verified publication/report. Equipment-derived armor category, explicitly authored calibration cover, paid receipt-bound retained observations and current observation authority are settled for that bounded implementation.
+
+**NEXT-SUPPRESSION-SCALING-01 remains unresolved.** The original retained proposal's inference of4d6 for Soldier4 is not adopted. Pinned CLASS_PLAYTEST_RULES.md:7 defines S by class-level tiers1/5/11/17, while the accepted older SOLDIER_LEVEL3_RULE_DECISIONS.md:46–51 defines Soldier-level scaling and explicitly uses3d6 at level3. These conflicting definitions require a separate source/API disposition before any new source-built Suppression implementation. Neither new1d6 nor4d6 is approved here. Preserve historical behavior, bytes and the original proposal as evidence.
+
+The correction affects future scope wording only. Source128 implementation, tests, qualification and acceptance remain unchanged. Suppression placement, multiple targets, perception/cover/order and three-bolt save/zone ammunition effects also remain separate. No successor implementation or Unity acceptance is claimed by this record.
