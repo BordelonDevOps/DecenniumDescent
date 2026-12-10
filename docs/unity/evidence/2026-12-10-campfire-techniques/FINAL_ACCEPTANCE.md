@@ -1,0 +1,9 @@
+# Accepted source127 selected techniques
+
+Actual GPT response `307f6a0f-c006-5da1-bcc3-7003a8c43f56` accepts exact candidate `f7bba63781b4b03a73b9c08d17e0f0d8b38946d9` as a bounded TEST_ONLY increment. Codex concurs: Covering Fire and Warning Shot meet the agreed source, actual payment/effect, authority, persistence and deterministic continuation requirements. No confirmed blocker remains in this reviewed scope.
+
+Qualification: 746 exact compiler inputs, seven focused groups, 20 affected compatibility cases, 61 byte-preserved original older saves and five equal 134-command / 140925-byte paths. All selected execution used the same final build. GPT inspected source, Git/archives/hashes and retained reports; it did not run compilation, native tests/scripts, save replay or Unity. [Exact acceptance](FINAL_ACCEPTANCE.json) and [review](gpt-final-review/FINAL_REVIEW.md) retain those distinctions.
+
+Mechanical replacement/combined effects, detached immunity and skipped-Start arithmetic remain component coverage. Differentiated carrier ownership remains source-inspected only. Incomplete Overwatch channels, Staggered, remaining selected mechanics, encounter entry/outcome/history bounds, complete native fight and Unity remain open. This acceptance does not complete the Commander or whole engine.
+
+Publish the exact accepted chain normally, independently verify Engine and report to the same GPT window. Then implement the actual selected [Tactical Reposition scope](gpt-final-review/NEXT_NATIVE_SCOPE.md): real Bonus Action and separate Recharge2, half-current-Speed budget (15ft to7ft yields one5ft step), no OA from the reposition step while preserving route restrictions, Press/post-step consumers and movement-sensitive state. No broader qualification restart, storage/Support work or main merge.
