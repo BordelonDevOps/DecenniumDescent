@@ -1,3 +1,5 @@
+Accepted on 2026-12-10 by actual GPT response `90c2e365-5041-5e9a-b0c6-7dc0f82fa0d5` and Codex concurrence, at exact candidate `67dc37f96fe6411e09d69b0e12a4dbd72bfb0ae8`. [Final acceptance and carried limits](FINAL_ACCEPTANCE.md). The original pre-review submission below is retained as historical context; publication is pending.
+
 # Campfire poison operational decisions
 
 Status: source/API concurrence; implementation and qualification in progress. No runtime acceptance is claimed. Canonical source remains commit `46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4`; the actual GPT rest and effect responses are retained verbatim with Codex concurrence. Existing rules take precedence over these narrow completions.

@@ -1,3 +1,5 @@
+Accepted on 2026-12-10 by actual GPT response `90c2e365-5041-5e9a-b0c6-7dc0f82fa0d5` and Codex concurrence, at exact candidate `67dc37f96fe6411e09d69b0e12a4dbd72bfb0ae8`. [Final acceptance and carried limits](FINAL_ACCEPTANCE.md). The original pre-review submission below is retained as historical context; publication is pending.
+
 # Campfire poison preparation and cure — local qualification, GPT review pending
 
 This candidate follows accepted Blessing, published at `8c96434e30419ffcc07876c2e2103798643b8b46`. It adds the selected Thief's preparation, three melee-delivered poison recipes and genuine Cleric cure paths in TEST_ONLY wire125. [Module scope](MODULE_DEFINITION.md) and [operational decisions](OPERATIONAL_DECISIONS.md) preserve the actual GPT rest/effects agreements. These agreements are separate from pending runtime acceptance.
