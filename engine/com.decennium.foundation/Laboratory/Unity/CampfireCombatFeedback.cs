@@ -37,6 +37,8 @@ namespace Decennium.Foundation.Laboratory
         public int ActiveCount=>pool.Count(x=>x.Root.gameObject.activeSelf);
         public CampfireCombatPopup Last=>history.Count==0?null:history[history.Count-1];
         public void Configure(Camera value){feedbackCamera=value;}
+        /// <summary>Discard only active cosmetics when the owning snapshot is replaced.</summary>
+        public void ClearVisible(){foreach(var bubble in pool)bubble.Root.gameObject.SetActive(false);}
 
         private static Color Tint(string type)
         {

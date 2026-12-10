@@ -40,14 +40,30 @@ namespace Decennium.Foundation.Laboratory
                 lock(gate) {
                     var s=simulation.Capture();
                     if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return "In progress";
-                    // Presentation outcome only: do not synthesize the unsupported
-                    // encounter-close command or modify a fallen actor's native life.
-                    bool Down(string id){var life=s.Lives.Single(x=>x.ActorId==id);return life.Dead||life.Hp==0;}
-                    if(CampfireSourceScenario.Enemies.All(Down))return "Victory";
-                    if(CampfireSourceScenario.Party.All(Down))return "Defeat";
-                    return "In progress";
+                    return DescribeBattleState(
+                        s.Lives.Where(x=>CampfireSourceScenario.Party.Contains(x.ActorId)),
+                        s.Lives.Where(x=>CampfireSourceScenario.Enemies.Contains(x.ActorId)));
                 }
             }
+        }
+
+        /// <summary>Pure presentation classification; never admits commands or closes an encounter.</summary>
+        public static string DescribeBattleState(IEnumerable<ActorLifeRecord> party,IEnumerable<ActorLifeRecord> enemies)
+        {
+            if(party==null)throw new ArgumentNullException(nameof(party));
+            if(enemies==null)throw new ArgumentNullException(nameof(enemies));
+            var allies=party.ToArray();var foes=enemies.ToArray();
+            bool partyDead=allies.Length>0&&allies.All(x=>x.Dead);
+            bool enemiesDead=foes.Length>0&&foes.All(x=>x.Dead);
+            if(partyDead&&enemiesDead)return "Both sides dead · encounter active";
+            if(enemiesDead)return "All enemies dead · encounter active";
+            if(partyDead)return "Party dead · encounter active";
+            bool partyDown=allies.Length>0&&allies.All(x=>x.Hp==0);
+            bool enemiesDown=foes.Length>0&&foes.All(x=>x.Hp==0);
+            if(partyDown&&enemiesDown)return "Both sides downed · encounter active";
+            if(partyDown)return "Party downed · encounter active";
+            if(enemiesDown)return "Enemies downed · encounter active";
+            return "In progress";
         }
 
         public IReadOnlyList<Command> Options(string actor)
@@ -90,7 +106,7 @@ namespace Decennium.Foundation.Laboratory
         public CommandResult StepEnemy()
         {
             lock(gate) {
-                if(BattleOutcome!="In progress")return null;
+                // A presentation label cannot stop native calendar/life continuation.
                 var s=simulation.Capture();string actor=DecisionActor(s);
                 if(actor==null||!enemies.Controls(actor))return null;
                 var command=Choose(s,actor,Options(actor));

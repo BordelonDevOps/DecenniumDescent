@@ -34,6 +34,7 @@ namespace Decennium.Foundation.Laboratory
         public event Action Changed;
         public event Action<Command> CommandCommitted;
         public event Action<Snapshot,Snapshot> StateCommitted;
+        public event Action<Snapshot> StateReplaced;
         public event Action NavigationCancelled;
         public Snapshot Snapshot => presentation;
         public IReadOnlyList<Command> AvailableOptions => options;
@@ -104,10 +105,10 @@ namespace Decennium.Foundation.Laboratory
         public void LoadEncounter(){CancelNavigation();Attempt(()=>{
             session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(SavePath)));
             previousTurn=null;
-        },"Saved encounter restored.");}
+        },"Saved encounter restored.",()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){CancelNavigation();Attempt(()=>{
             session=new CampfireSourceSession();selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
-        },"A new encounter begins.");}
+        },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
         public void SelectActor(string actor)
@@ -251,7 +252,8 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.ResolveMercifulSmite)return "Choose ordinary damage or an offered radiant Smite. Any subsequent healing is a separate choice.";
             if(kind==CommandKind.SelectMercyBeneficiaries)return "Choose the available companions who will receive Mercy this round. Resolve this response before other actions.";
             if(kind==CommandKind.SelectCombatStance)return "Choose an available combat stance for this turn.";
-            if(kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep)return "Choose a listed destination, or use a highlighted ground tile.";
+            if(kind==CommandKind.TacticalStep)return "Choose a listed destination or click reachable ground. Ground clicks use ordinary movement.";
+            if(kind==CommandKind.TacticalRepositionStep)return "Choose an available Reposition destination here. Ground clicks use ordinary movement.";
             if(kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem)return "Choose an available handling option for the actual carried or nearby item.";
             return "Open the currently available options. Selecting this icon does not spend a resource or perform the ability.";
         }
@@ -286,14 +288,14 @@ namespace Decennium.Foundation.Laboratory
                 }
             },null);
         }
-        private void Attempt(Action action,string success)
+        private void Attempt(Action action,string success,Action afterRefresh=null)
         {
-            try {action();if(success!=null){feedback.text=success;Log(success);}Refresh();}
+            try {action();if(success!=null){feedback.text=success;Log(success);}Refresh();afterRefresh?.Invoke();}
             catch(Exception error){feedback.text=error.Message;Log(error.Message);Debug.LogWarning(error.ToString());}
         }
         private void Update()
         {
-            if(session==null||panel==null||!automaticEnemies.value||Time.unscaledTime<nextEnemy||session.BattleOutcome!="In progress")return;
+            if(session==null||panel==null||!automaticEnemies.value||Time.unscaledTime<nextEnemy)return;
             nextEnemy=Time.unscaledTime+.65f;
             try {
                 var before=session.Capture();var result=session.StepEnemy();
@@ -423,6 +425,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.ResolveKnockout)return c.Combat.Choice?"Knock out target":"Resolve ordinary damage";
             if(c.Kind==CommandKind.RespondOpportunityAttack)return c.Combat.Choice?"Opportunity attack · "+MeleeChoices(c,s):"Let them pass";
             if(c.Kind==CommandKind.RespondPress)return c.Combat.Choice?"Follow the retreat":"Hold position";
+            if(c.Kind==CommandKind.RespondCommandStep)return c.Combat.Choice?"Accept Command Step · "+Name(c.Actor)+" → "+c.X+", "+c.Y:"Decline Command Step · "+Name(c.Actor)+" holds position";
             if(c.Kind==CommandKind.RespondOverwatch)return c.Combat.Choice?"Fire Overwatch shot":"Hold fire";
             if(c.Kind==CommandKind.AttackMeleeWeapon)return "Strike "+Name(c.Target)+" · "+MeleeChoices(c,s);
             if(c.Kind==CommandKind.AttackRepeatingCrossbow)return "Shoot "+Name(c.Target);

@@ -60,10 +60,18 @@ namespace Decennium.Foundation.Laboratory
             CameraPose(true);
             Subscribe();
         }
-        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;subscribed=true;}}
-        private void OnEnable(){Subscribe();}
-        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;}subscribed=false;}
+        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;subscribed=true;}}
+        private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
+        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;}subscribed=false;}
         private void ShowState(Snapshot before,Snapshot after){combatFeedback?.Record(before,after);}
+        private void ShowReplacement(Snapshot restored)
+        {
+            // Revision identifies a commit within one history, not a different loaded history.
+            revision=-1;selection=null;
+            combatFeedback?.ClearVisible();
+            if(routeLine!=null)routeLine.enabled=false;
+            Synchronize(restored,true);
+        }
         private void ShowCommand(Command command)
         {
             if(view.Snapshot==null)return;
@@ -227,7 +235,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private LineRenderer Line(string name,Vector3 start,Vector3 end,Material material,float width)
         {var go=new GameObject(name);go.transform.SetParent(transform,false);var l=go.AddComponent<LineRenderer>();l.positionCount=2;l.SetPosition(0,start);l.SetPosition(1,end);l.widthMultiplier=width;l.sharedMaterial=material;return l;}
-        private void Synchronize(Snapshot s)
+        private void Synchronize(Snapshot s,bool replacement=false)
         {
             for(int i=0;i<10;i++)
             {
@@ -250,12 +258,18 @@ namespace Decennium.Foundation.Laboratory
                     bodies.Add(id,body);
                 }
                 body.Destination=Position(actor.X,actor.Y);
-                if(life.Hp<body.Hp){body.HitUntil=Time.unscaledTime+.6f;body.Animation=null;}
+                if(replacement)
+                {
+                    body.Root.position=body.Destination;body.Root.rotation=Quaternion.identity;body.Velocity=Vector3.zero;
+                    body.HitUntil=0;body.ActionUntil=0;body.ActionAnimation=null;body.Animation=null;
+                }
+                else if(life.Hp<body.Hp){body.HitUntil=Time.unscaledTime+.6f;body.Animation=null;}
                 body.Hp=life.Hp;body.Dead=life.Dead;
                 SynchronizeEquipment(s,body,life);
                 body.Label.text=CampfireAmbushView.Name(id)+"\n"+life.Hp+" / "+life.MaximumHp;
                 body.Ring.startColor=body.Ring.endColor=id==view.SelectedActor?new Color(1,.83f,.40f):Color.white;
                 body.Ring.widthMultiplier=id==view.SelectedActor?.085f:.035f;
+                if(replacement)Animate(body,life.Dead?"Death":"Idle",true);
                 // No supplied unconscious clip exists. Keep the existing zero-HP pose fallback on
                 // the visual child only; Death is reserved for actual Dead and uses its authored clip.
                 body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
@@ -340,13 +354,14 @@ namespace Decennium.Foundation.Laboratory
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
             HandleInput();CameraPose(false);
         }
-        private static void Animate(Body body,string wanted)
+        private static void Animate(Body body,string wanted,bool immediate=false)
         {
             if(body.Animator==null||body.Animator.runtimeAnimatorController==null)return;
-            if(body.Animation==wanted)return;
+            if(!immediate&&body.Animation==wanted)return;
             int hash=Animator.StringToHash("Base Layer."+wanted);
             if(!body.Animator.HasState(0,hash))return;
-            body.Animator.CrossFadeInFixedTime(hash,.08f,0,0f);
+            if(immediate){body.Animator.Play(hash,0,wanted=="Death"?1f:0f);body.Animator.Update(0f);}
+            else body.Animator.CrossFadeInFixedTime(hash,.08f,0,0f);
             body.Animation=wanted;
         }
         private void HandleInput()
