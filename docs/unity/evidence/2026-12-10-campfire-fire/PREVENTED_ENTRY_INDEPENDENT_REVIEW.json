@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "reviewedUtc": "2026-12-10T22:04:28.603603+00:00",
+  "reviewer": "campfire_packet_review",
+  "status": "NO_CONFIRMED_BLOCKER_IN_BOUNDED_SOURCE_AND_RETAINED_REPORT_INSPECTION",
+  "request": "F131-PREVENT-01",
+  "independentExecution": false,
+  "reviewedFiles": [
+    {
+      "path": "engine/artifacts/campfire-hazard/PreventedEntryWitness.cs",
+      "bytes": 12045,
+      "sha256": "81c2f75a9ef6c79babf07d6eb6442a48ccee996afdbb7f2b166d05b138c27b86"
+    },
+    {
+      "path": "engine/artifacts/campfire-hazard/Run-PreventedEntry.ps1",
+      "bytes": 2964,
+      "sha256": "e0fc7f18af4fd41ffdadb157fd81fcaa66981d86b157230b90b71a86b4ad30b6"
+    },
+    {
+      "path": "engine/artifacts/campfire-hazard/F131_PREVENT_01_INVENTORY.json",
+      "bytes": 8565,
+      "sha256": "3827d7eba2fd0133244670b08a48b07c0d5dd3dca6c0e30e11f090784db6ba3b"
+    },
+    {
+      "path": "engine/artifacts/campfire-hazard/run-20261210T211606289Z-87610b36/prevented-entry-20261210T215954883Z/results.json",
+      "bytes": 10099,
+      "sha256": "b08a5d4fd61ff73536629d032a09e006fb961f156ee984ac52a988c0c387ff50"
+    },
+    {
+      "path": "engine/artifacts/campfire-hazard/run-20261210T211606289Z-87610b36/prevented-entry-20261210T215954883Z/witness.json",
+      "bytes": 4592,
+      "sha256": "000259d1be8782eee983400e51d1b8a0de5ad6573a70c88de581092cc5bcd422"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireHazardCases.cs",
+      "bytes": 17759,
+      "sha256": "f6e0fc122ca3c53494cc2a9196220ab0a31433da7c8e2d8bc2acd32b541c711e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireOverwatchLifeCases.cs",
+      "bytes": 12345,
+      "sha256": "aac85f355a758ce9641903016e0097cd90d06646a7f79facaf20dc4397c546fd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireHealingCases.cs",
+      "bytes": 19384,
+      "sha256": "ab48a7b2cc91c9cf47633247b64907c20a0b798aca9601944061bda824589ec9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireSourceRosterCases.cs",
+      "bytes": 23931,
+      "sha256": "7f27ac55a3f40b49be76657813b8163750a31c74066eca52e3770631c50c7e53"
+    }
+  ],
+  "findings": [],
+  "observations": [
+    "Witness setup invokes genuine native commands through frozen helpers; reflection obtains helpers and seed selection only, with no snapshot mutations. Four paid Sniper hits reduce actual target HP68 to11.",
+    "Actual proposed2,2 to3,3 entry pauses for lawful Paladin opportunity attack. Pending OA and pending knockout retain original position and zero hazard occurrences.",
+    "Code reconstructs OA attack d20, weapon d8, Wound d20 and selected knockout recovery d4 from the pre-departure stream; retained final state1756943383 matches that sequence, with no fire draw.",
+    "Actual knockout leaves living Stable0HP mover at2,2, interrupts movement before payment and arrival. Original/pending-OA-restored/pending-KO-restored continuations each exercise exact retries."
+  ],
+  "independentlyVerifiedRetainedBytes": {
+    "inventoryRows": 19,
+    "runtimeBinaryHashes": 4,
+    "reportArtifacts": 10,
+    "mismatches": 0,
+    "actualCommandLines": 137,
+    "retainedChecks": 40,
+    "threeTerminalFilesEqual": true,
+    "terminalBytes": 138876,
+    "terminalSha256": "624d748a99f17777279350e3f90247503ab7daf78a60c3dcd5c5bf45e59cce25"
+  },
+  "limits": [
+    "Read-only inspection and raw file/hash comparisons only; did not rerun the witness, compile, invoke Unity or execute independent RNG draws.",
+    "RNG independence means source-inspected reconstruction of the expected draw sequence in the retained witness, not a separate RNG implementation.",
+    "One genuine prevented-entry route with two restored pending checkpoints; no full-fight, all actor/state combination or broad regression acceptance.",
+    "Reviewer authored some frozen helper tests earlier; current independent verdict covers the separately authored witness/runner and its retained records, not independent approval of own test authorship."
+  ]
+}
