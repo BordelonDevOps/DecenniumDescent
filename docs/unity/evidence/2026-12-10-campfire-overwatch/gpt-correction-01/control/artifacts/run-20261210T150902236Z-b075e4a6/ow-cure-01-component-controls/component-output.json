@@ -1,0 +1,767 @@
+{
+  "classification": "MECHANICAL ONLY",
+  "controls": [
+    {
+      "after": {
+        "revision": 50,
+        "at": "28809/1",
+        "randomState": 3989289633,
+        "lives": [
+          {
+            "actor": "camp.deep-dwarf.01",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.02",
+            "hp": 52,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.03",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.04",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.05",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.06",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.cleric",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.paladin",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.soldier",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.thief",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          }
+        ],
+        "riders": [
+          {
+            "id": "overwatch.caac15be7a9240f0f04f1aa239fde27c",
+            "target": "camp.party.cleric",
+            "profile": "soldier.overwatch.bleed",
+            "owner": "camp.party.soldier",
+            "source": "soldier.overwatch",
+            "origin": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "present": false,
+            "ending": "healing",
+            "ticks": 0
+          },
+          {
+            "id": "poison.bleed.dea2ec19582dcae0913dbdd5",
+            "target": "camp.deep-dwarf.02",
+            "profile": "thief.bloodleech.bleed",
+            "owner": "camp.party.thief",
+            "source": "thief.bloodleech.bleed",
+            "origin": "poison.save.8ace50e01d4c5dad9840768f",
+            "present": true,
+            "ending": "",
+            "ticks": 1
+          }
+        ],
+        "mercy": [
+          {
+            "command": "ow.component.mercy.parent",
+            "producer": "HealingRite",
+            "target": "camp.party.cleric",
+            "owner": "camp.party.paladin",
+            "source": "paladin-oaths",
+            "calendar": "camp.source-calendar",
+            "round": 4802,
+            "revision": 51,
+            "baseGain": 1,
+            "requested": 1,
+            "potential": 0,
+            "actualGain": 0,
+            "consumed": true
+          }
+        ],
+        "events": [
+          {
+            "id": "poison.apply.dea2ec19582dcae0913dbdd5",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 42,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 1783776432,
+            "words": 0
+          },
+          {
+            "id": "periodic.tick.32f8d6d73bae69dc65041d3a",
+            "kind": "Tick",
+            "outcome": "Damage",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 45,
+            "amount": 2,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 2051993490,
+            "words": 1
+          },
+          {
+            "id": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.soldier",
+            "target": "camp.deep-dwarf.02",
+            "source": "soldier.overwatch",
+            "revision": 50,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 3989289633,
+            "randomAfter": 3989289633,
+            "words": 0
+          },
+          {
+            "id": "overwatch.healing.8bbda4371475e5c036b785e4",
+            "kind": "MagicalHealing",
+            "outcome": "HealingCure",
+            "actor": "camp.party.paladin",
+            "target": "camp.party.cleric",
+            "source": "source.mercy",
+            "revision": 51,
+            "amount": 1,
+            "gain": 0,
+            "randomBefore": 3989289633,
+            "randomAfter": 3989289633,
+            "words": 0
+          }
+        ],
+        "conditions": [
+          {
+            "target": "camp.deep-dwarf.01",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.02",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.03",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.04",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.05",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.06",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.cleric",
+            "operations": 2
+          },
+          {
+            "target": "camp.party.paladin",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.soldier",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.thief",
+            "operations": 0
+          }
+        ]
+      },
+      "before": {
+        "revision": 50,
+        "at": "28809/1",
+        "randomState": 3989289633,
+        "lives": [
+          {
+            "actor": "camp.deep-dwarf.01",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.02",
+            "hp": 52,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.03",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.04",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.05",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.06",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.cleric",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.paladin",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.soldier",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.thief",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          }
+        ],
+        "riders": [
+          {
+            "id": "overwatch.caac15be7a9240f0f04f1aa239fde27c",
+            "target": "camp.party.cleric",
+            "profile": "soldier.overwatch.bleed",
+            "owner": "camp.party.soldier",
+            "source": "soldier.overwatch",
+            "origin": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "present": true,
+            "ending": "",
+            "ticks": 1
+          },
+          {
+            "id": "poison.bleed.dea2ec19582dcae0913dbdd5",
+            "target": "camp.deep-dwarf.02",
+            "profile": "thief.bloodleech.bleed",
+            "owner": "camp.party.thief",
+            "source": "thief.bloodleech.bleed",
+            "origin": "poison.save.8ace50e01d4c5dad9840768f",
+            "present": true,
+            "ending": "",
+            "ticks": 1
+          }
+        ],
+        "mercy": [],
+        "events": [
+          {
+            "id": "poison.apply.dea2ec19582dcae0913dbdd5",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 42,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 1783776432,
+            "words": 0
+          },
+          {
+            "id": "periodic.tick.32f8d6d73bae69dc65041d3a",
+            "kind": "Tick",
+            "outcome": "Damage",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 45,
+            "amount": 2,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 2051993490,
+            "words": 1
+          },
+          {
+            "id": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.soldier",
+            "target": "camp.deep-dwarf.02",
+            "source": "soldier.overwatch",
+            "revision": 50,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 3989289633,
+            "randomAfter": 3989289633,
+            "words": 0
+          }
+        ],
+        "conditions": [
+          {
+            "target": "camp.deep-dwarf.01",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.02",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.03",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.04",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.05",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.06",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.cleric",
+            "operations": 2
+          },
+          {
+            "target": "camp.party.paladin",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.soldier",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.thief",
+            "operations": 0
+          }
+        ]
+      },
+      "name": "mercy_raw1_corrupted_adjusted0",
+      "status": "PASS",
+      "passed": true,
+      "classification": "declared positive-parent-gain component stimulus; native Mercy row and cure execution"
+    },
+    {
+      "status": "PASS",
+      "name": "raw_zero_no_cure_event",
+      "classification": "direct raw-zero component input",
+      "state": {
+        "revision": 50,
+        "at": "28809/1",
+        "randomState": 3989289633,
+        "lives": [
+          {
+            "actor": "camp.deep-dwarf.01",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.02",
+            "hp": 52,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.03",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.04",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.05",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.06",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.cleric",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.paladin",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.soldier",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.thief",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          }
+        ],
+        "riders": [
+          {
+            "id": "overwatch.caac15be7a9240f0f04f1aa239fde27c",
+            "target": "camp.party.cleric",
+            "profile": "soldier.overwatch.bleed",
+            "owner": "camp.party.soldier",
+            "source": "soldier.overwatch",
+            "origin": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "present": true,
+            "ending": "",
+            "ticks": 1
+          },
+          {
+            "id": "poison.bleed.dea2ec19582dcae0913dbdd5",
+            "target": "camp.deep-dwarf.02",
+            "profile": "thief.bloodleech.bleed",
+            "owner": "camp.party.thief",
+            "source": "thief.bloodleech.bleed",
+            "origin": "poison.save.8ace50e01d4c5dad9840768f",
+            "present": true,
+            "ending": "",
+            "ticks": 1
+          }
+        ],
+        "mercy": [],
+        "events": [
+          {
+            "id": "poison.apply.dea2ec19582dcae0913dbdd5",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 42,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 1783776432,
+            "words": 0
+          },
+          {
+            "id": "periodic.tick.32f8d6d73bae69dc65041d3a",
+            "kind": "Tick",
+            "outcome": "Damage",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 45,
+            "amount": 2,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 2051993490,
+            "words": 1
+          },
+          {
+            "id": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.soldier",
+            "target": "camp.deep-dwarf.02",
+            "source": "soldier.overwatch",
+            "revision": 50,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 3989289633,
+            "randomAfter": 3989289633,
+            "words": 0
+          }
+        ],
+        "conditions": [
+          {
+            "target": "camp.deep-dwarf.01",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.02",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.03",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.04",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.05",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.06",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.cleric",
+            "operations": 2
+          },
+          {
+            "target": "camp.party.paladin",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.soldier",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.thief",
+            "operations": 0
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "declaredRiteActualGain": 0,
+      "name": "zero_base_gain_no_mercy_producer",
+      "status": "PASS",
+      "passed": true,
+      "state": {
+        "revision": 50,
+        "at": "28809/1",
+        "randomState": 3989289633,
+        "lives": [
+          {
+            "actor": "camp.deep-dwarf.01",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.02",
+            "hp": 52,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.03",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.04",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.05",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.deep-dwarf.06",
+            "hp": 68,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.cleric",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.paladin",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.soldier",
+            "hp": 40,
+            "temporaryHp": 0,
+            "dead": false
+          },
+          {
+            "actor": "camp.party.thief",
+            "hp": 35,
+            "temporaryHp": 0,
+            "dead": false
+          }
+        ],
+        "riders": [
+          {
+            "id": "overwatch.caac15be7a9240f0f04f1aa239fde27c",
+            "target": "camp.party.cleric",
+            "profile": "soldier.overwatch.bleed",
+            "owner": "camp.party.soldier",
+            "source": "soldier.overwatch",
+            "origin": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "present": true,
+            "ending": "",
+            "ticks": 1
+          },
+          {
+            "id": "poison.bleed.dea2ec19582dcae0913dbdd5",
+            "target": "camp.deep-dwarf.02",
+            "profile": "thief.bloodleech.bleed",
+            "owner": "camp.party.thief",
+            "source": "thief.bloodleech.bleed",
+            "origin": "poison.save.8ace50e01d4c5dad9840768f",
+            "present": true,
+            "ending": "",
+            "ticks": 1
+          }
+        ],
+        "mercy": [],
+        "events": [
+          {
+            "id": "poison.apply.dea2ec19582dcae0913dbdd5",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 42,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 1783776432,
+            "words": 0
+          },
+          {
+            "id": "periodic.tick.32f8d6d73bae69dc65041d3a",
+            "kind": "Tick",
+            "outcome": "Damage",
+            "actor": "camp.party.thief",
+            "target": "camp.deep-dwarf.02",
+            "source": "thief.bloodleech.bleed",
+            "revision": 45,
+            "amount": 2,
+            "gain": 0,
+            "randomBefore": 1783776432,
+            "randomAfter": 2051993490,
+            "words": 1
+          },
+          {
+            "id": "periodic.overwatch-bleed.de9dc9208f40ed0dbc895cf9",
+            "kind": "Applied",
+            "outcome": "None",
+            "actor": "camp.party.soldier",
+            "target": "camp.deep-dwarf.02",
+            "source": "soldier.overwatch",
+            "revision": 50,
+            "amount": 0,
+            "gain": 0,
+            "randomBefore": 3989289633,
+            "randomAfter": 3989289633,
+            "words": 0
+          }
+        ],
+        "conditions": [
+          {
+            "target": "camp.deep-dwarf.01",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.02",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.03",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.04",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.05",
+            "operations": 0
+          },
+          {
+            "target": "camp.deep-dwarf.06",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.cleric",
+            "operations": 2
+          },
+          {
+            "target": "camp.party.paladin",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.soldier",
+            "operations": 0
+          },
+          {
+            "target": "camp.party.thief",
+            "operations": 0
+          }
+        ]
+      },
+      "classification": "declared zero-gain immutable Rite component result; no real payment or receipt claimed"
+    }
+  ],
+  "originalUnchanged": true
+}

@@ -11,13 +11,13 @@ namespace Decennium.Foundation.Laboratory
             &&rider.ProfileId==PeriodicRiderFixture.ProfileId&&rider.SourceId==PeriodicRiderFixture.SourceId
             &&rider.FamilyId==PeriodicRiderFixture.FamilyId;
 
-        // The registered Overwatch endpoint requires positive adjusted magical healing
-        // potential, including capped healing. Raw potential is retained for the actual
-        // producer join; unlike Bloodleech it does not bypass a zero adjusted potential.
+        // The registered automatic-healing endpoint uses positive potential before
+        // caps or prohibitions. Corrupted may reduce actual healing to zero without
+        // preventing this cure; retain the raw amount for its actual producer join.
         internal static void CureFromMagicalHealing(Snapshot s,Command c,string target,long rawPotential,
             long adjustedPotential,long actualGain,string producer="primary")
         {
-            if(!CampfireOverwatchProfile.IsSelected(s)||adjustedPotential<=0
+            if(!CampfireOverwatchProfile.IsSelected(s)||rawPotential<=0
                 ||s.Lives.Single(x=>x.ActorId==target).Dead)return;
             var riders=s.PeriodicRiders.Where(x=>IsBleed(x)&&x.TargetId==target&&x.Present).ToArray();
             if(riders.Length==0)return;

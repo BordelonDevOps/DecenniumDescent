@@ -1,6 +1,6 @@
 # Campfire source126 movement Overwatch review
 
-Local qualification is complete for this bounded TEST_ONLY increment. Actual GPT acceptance and Engine publication of this increment remain pending. The prerequisite poison acceptance remains published at31609f830063bcea1bb65451e97edeb481f8a8da.
+GPT review 2cf9cbfe-3839-5b61-8a3c-f7e99516dab8 found OW-CURE-01 in candidate eadfabe2db11f4158a3b19ea2fa76e4bed817d72: the Overwatch Bleed cure incorrectly required positive adjusted healing. The narrow source126 correction now passes fresh compilation, eight focused groups, five matching execution paths and three separately labeled mechanical Mercy/raw-zero controls. See gpt-correction-01/README.md for the corrected source and retained actual review. Actual GPT acceptance and Engine publication remain pending; the original qualification below retains its own source/build identity. The prerequisite poison acceptance remains published at31609f830063bcea1bb65451e97edeb481f8a8da.
 
 The actual level4 Soldier/Commander can designate an exposed supported15ft zone, react once to completed entry/inside movement with the issued crossbow and finite Standard bolts, and elect Snare, registered Bleed or Push. Shared hands, current authority, Bonus Action, Reaction, calendar, RNG, conditions and saved history govern the transaction. No fixture target is relabeled as a game creature.
 

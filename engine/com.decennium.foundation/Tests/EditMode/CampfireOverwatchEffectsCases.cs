@@ -136,6 +136,50 @@ namespace Decennium.Foundation.Tests
                 var recipients=CampfireSourceScenario.Party.Concat(new[]{target}).ToArray();
                 var touchAuthority=new Authority("camp.player",recipients,false,true,recipients,recipients);
                 var heal=CampLayCommand(magic,target,1);CampHealingReject(magic,CampfireSourceScenario.PlayerAuthority(),heal);
+                var beforeHealing=Bytes(magic);var livingBefore=magic.Capture().Lives.Single(x=>x.ActorId==target);
+                // Unearned Corrupted component control only; the actual source126 roster has no Corrupted producer.
+                var corrupted=CampHealingMechanicalCondition(magic.Capture(),target,"Corrupted","overwatch.mechanical.corrupted");
+                var mechanicalPolicy=CampfireSourceScenario.CreateOverwatchPolicy(seed);uint mechanicalRandom=corrupted.RandomState;
+                var quote=mechanicalPolicy.QueryCommand(corrupted,touchAuthority,heal);
+                Require(quote.Admissible&&quote.Costs.Count==2&&quote.Costs.Any(x=>x.Kind=="action"&&x.Amount==1)
+                    &&quote.Costs.Any(x=>x.Kind=="lay-on-hands"&&x.ResourceId==paladin&&x.Amount==1)
+                    &&mechanicalPolicy.Resolve(corrupted,heal)==null,"Corrupted component control lost the actual one-point healing resolver and costs.");
+                var zero=corrupted.SourceLayOnHands.Uses.Single();
+                var zeroEvents=corrupted.PeriodicRiderEvents.Where(x=>x.Kind==PeriodicRiderEventKind.MagicalHealing).ToArray();
+                Require(zero.Mode==LayOnHandsMode.Heal&&zero.CommandId==heal.Id&&zero.TargetId==target&&zero.RequestedHealing==1
+                    &&zero.PointsPaid==1&&zero.PoolBefore==20&&zero.PoolAfter==19&&zero.Potential==0&&zero.ActualGain==0
+                    &&corrupted.WorldIntervals.Single(x=>x.ActorId==paladin).ActionSpent
+                    &&corrupted.Lives.Single(x=>x.ActorId==target).Hp==livingBefore.Hp&&corrupted.RandomState==mechanicalRandom
+                    &&corrupted.PeriodicRiders.Single(x=>x.Id==ow.Id).EndingMethod=="healing"
+                    &&corrupted.PeriodicRiders.Single(x=>x.Id==blood.Id).EndingMethod=="healing"&&corrupted.PeriodicRiders.All(x=>!x.Present)
+                    &&zeroEvents.Length==2&&zeroEvents.Select(x=>x.EventId).Distinct().Count()==2
+                    &&zeroEvents.Count(x=>x.EventId.StartsWith("overwatch.healing.",StringComparison.Ordinal))==1
+                    &&zeroEvents.All(x=>x.ActorId==paladin&&x.TargetId==target&&x.SourceId=="source.UseLayOnHands"
+                        &&x.Outcome==PeriodicRiderOutcome.HealingCure&&x.Amount==1&&x.HitPointGain==0
+                        &&x.RandomBefore==mechanicalRandom&&x.RandomAfter==mechanicalRandom&&x.WordsConsumed==0)
+                    &&corrupted.MercyHealing.Length==0&&TestOnlyClubAttackPolicy.ConditionsFor(corrupted,target).View().Has(ConditionKind.Corrupted)
+                    &&beforeHealing.SequenceEqual(Bytes(magic)),
+                    "Raw-positive Corrupted healing failed a source Bleed cure, changed HP/RNG, invented Mercy, cleansed Corrupted or mutated genuine history.");
+                File.WriteAllText(Path.Combine(directory,"campfire-overwatch-mechanical-corrupted-cure.txt"),
+                    "MECHANICAL ONLY: Corrupted is deliberately unearned on a detached copy of the genuine two-rider/free-hand touch checkpoint. The real one-point LoH resolver pays one Action and pool point; raw1 becomes adjusted0/gain0, yet both source Bleeds end through distinct cure events. Corrupted remains, HP/RNG and original genuine bytes stay unchanged; no Mercy, supported campaign restore or Corrupted producer is claimed.\n");
+                // Genuine paid cleansing has no healing component and must not invoke either Bleed endpoint.
+                var cleanse=new Simulation(CampfireSourceScenario.CreateOverwatchPolicy(seed),new SnapshotCodec().Decode(beforeHealing),ExecutionProfile.Laboratory);
+                var cleanseCommand=CampLayCommand(cleanse,target,5,LayOnHandsMode.CurePoisoned);
+                CampHealingReject(cleanse,CampfireSourceScenario.PlayerAuthority(),cleanseCommand);CampLayCommit(cleanse,cleanseCommand,authority:touchAuthority);
+                var cleansed=cleanse.Capture();var cleansing=cleansed.SourceLayOnHands.Uses.Single();
+                Require(cleansing.Mode==LayOnHandsMode.CurePoisoned&&cleansing.PointsPaid==5&&cleansing.PoolBefore==20&&cleansing.PoolAfter==15
+                    &&cleansing.RequestedHealing==0&&cleansing.Potential==0&&cleansing.ActualGain==0&&cleansing.EndedApplicationIds.Count==0
+                    &&cleansed.WorldIntervals.Single(x=>x.ActorId==paladin).ActionSpent&&cleansed.RandomState==mechanicalRandom
+                    &&cleansed.Lives.Single(x=>x.ActorId==target).Hp==livingBefore.Hp&&cleansed.MercyHealing.Length==0
+                    &&cleansed.PeriodicRiders.Single(x=>x.Id==ow.Id).Present&&cleansed.PeriodicRiders.Single(x=>x.Id==blood.Id).Present
+                    &&cleansed.PeriodicRiderEvents.All(x=>x.Kind!=PeriodicRiderEventKind.MagicalHealing)&&beforeHealing.SequenceEqual(Bytes(magic)),
+                    "Genuine paid cure-only LoH invented a positive healing event, ended a Bleed, altered HP/RNG or spent the wrong resources.");
+                var cleanseBytes=Bytes(cleanse);var restoredCleanse=new Simulation(CampfireSourceScenario.CreateOverwatchPolicy(seed),
+                    new SnapshotCodec().Decode(cleanseBytes),ExecutionProfile.Laboratory);
+                Require(cleanseBytes.SequenceEqual(Bytes(restoredCleanse))&&restoredCleanse.Execute(touchAuthority,cleanseCommand).Outcome==Outcome.Duplicate
+                    &&cleanseBytes.SequenceEqual(Bytes(restoredCleanse)),"Genuine cure-only negative failed strict restore/retry.");
+                CampHealingReject(restoredCleanse,CampfireSourceScenario.PlayerAuthority(),cleanseCommand);
+                new FileSaveStore().Save(Path.Combine(directory,"campfire-overwatch-genuine-cleansing-without-healing.ddsave"),cleansed);
                 uint healingRandom=magic.Capture().RandomState;CampLayCommit(magic,heal,authority:touchAuthority);var healed=magic.Capture();
                 var healing=healed.SourceLayOnHands.Uses.Single();
                 Require(healing.TargetId==target&&healing.Potential==1&&healing.ActualGain==1&&healing.PoolAfter==19

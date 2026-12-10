@@ -1,0 +1,950 @@
+{
+  "schemaVersion": 1,
+  "status": "CORRECTION_LOCAL_QUALIFICATION_GPT_REVIEW_PENDING",
+  "baseCandidate": "eadfabe2db11f4158a3b19ea2fa76e4bed817d72",
+  "capturedUtc": "2026-12-10T15:18:18.552860+00:00",
+  "originalPacket": {
+    "name": "Campfire_Overwatch_Review_eadfabe2d.zip",
+    "bytes": 43169697,
+    "sha256": "56f2e0eac965b47d496df7233376160d57716aa1e5cbd77bbab512b79ac0be64"
+  },
+  "authoredContextDocuments": [
+    {
+      "path": "docs/unity/DEVELOPMENT_BRIEF.md",
+      "sha256": "f9dbcc1c967c7505cbecfbe3e98ef9b373fd39b715081e21a7ad72f5828d07bb"
+    },
+    {
+      "path": "docs/unity/DEVELOPMENT_HANDOFF.md",
+      "sha256": "aad86f99c0448068641dd6c0a0c33712e4d5544688ae0fe1347912c5d248c0f3"
+    },
+    {
+      "path": "docs/unity/IMPLEMENTATION_MAP.md",
+      "sha256": "54c7962c2561bb6230d22bbf6720be4fccf8adef9e3e44eff61b612673493ac6"
+    },
+    {
+      "path": "docs/unity/IMPLEMENTATION_STATUS.json",
+      "sha256": "f97a1fcd91f6f26cc15886f33f635d3fa01cd07c8b78455ed3f7ac6d783aac20"
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-10-campfire-overwatch/OPERATIONAL_DECISIONS.md",
+      "sha256": "7ec64b8b36a6ce1f5e1360fd2f14653f09d94b0dcf3925b83c09bbbbc7e8bb66"
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-10-campfire-overwatch/README.md",
+      "sha256": "bfb5c699dddb4b69ba75a1c7b708e1e769d5ebf65c99535d32304e84ea689789"
+    }
+  ],
+  "supportEvidence": [
+    {
+      "path": "OW_CURE_01_INDEPENDENT_REVIEW.json",
+      "bytes": 5926,
+      "sha256": "b8c2c5a70bdd096d754ebbcb8db7be4f07d57900cadec33a0576e8ac121f83bb"
+    },
+    {
+      "path": "rejected-candidate/GPT_REQUEST.json",
+      "bytes": 5044,
+      "sha256": "c5a83c019198504a94279be57bd6efb3af4dd18adb9c9f27c6c328cb938931a8"
+    },
+    {
+      "path": "support/CORRECTION_HELPER_USAGE.md",
+      "bytes": 7962,
+      "sha256": "5599e2dce0a2424604b314dcedd02d11d28caaf922f61ac9ca5c904cd70f66fc"
+    },
+    {
+      "path": "support/Correction-Evidence.py",
+      "bytes": 26402,
+      "sha256": "d0c6045263c0943d67264940c6ca16577ab23fc45a052b121d1000831ffe647d"
+    },
+    {
+      "path": "support/Record-Correction-Status.py",
+      "bytes": 2203,
+      "sha256": "217be01d65371145efcb5d7ef83b11bc22ccaee6fe9ba163b963896b6beb4b97"
+    }
+  ],
+  "originalPacketRehashed": false,
+  "originalQualificationSha256": "5e16d1254c7b3873b2041b8e7c2b94b60512ce2d40144c1874af53f0731914ab",
+  "newRun": "run-20261210T150902236Z-b075e4a6",
+  "frozenInputs": "inputs-20261210T150849178699Z",
+  "compilerInputs": 740,
+  "sourceDifferences": [
+    {
+      "path": "com.decennium.foundation/Laboratory/Model/SourceOverwatchEffects.cs",
+      "priorSha256": "6d50e5ee6cc452292a98a86c638322707d679b9ba93b029b540096a2c83be0b5",
+      "correctionSha256": "e8ea0be33fbba357814105dfa7264ec3954c1391127306b7fbdb8e6ae3768c5b"
+    },
+    {
+      "path": "com.decennium.foundation/Tests/EditMode/CampfireOverwatchEffectsCases.cs",
+      "priorSha256": "054de5c76ec5c5a49ab0e7b0303f060e4a5633f123664cd89db9d0d64b6f3d02",
+      "correctionSha256": "6116bd25e9c041bfd99da6d56c9e276086d0a3c9bb6566dd17a2817145e2e057"
+    }
+  ],
+  "corePersistenceInputsIdenticalToOriginalCandidate": true,
+  "directCases": [
+    "campfire_overwatch_actual_two_targets_and_five_paths"
+  ],
+  "focused": {
+    "distinctPassed": 8,
+    "cases": [
+      "campfire_overwatch_actual_two_targets_and_five_paths",
+      "campfire_overwatch_actual_wound_cause_and_pending_continuation",
+      "campfire_overwatch_authority_pure_reads_and_atomic_refusals",
+      "campfire_overwatch_bloodleech_family_and_medicine",
+      "campfire_overwatch_paid_hit_critical_miss_decline_and_expiry",
+      "campfire_overwatch_push_actual_save_and_displacement",
+      "campfire_overwatch_reaction_priority_and_real_dagger_conflict",
+      "campfire_overwatch_strict_offer_shot_rider_and_interval_history"
+    ],
+    "reports": [
+      {
+        "path": "run-20261210T150902236Z-b075e4a6/focused-20261210T151052135Z/results.json",
+        "bytes": 140578,
+        "sha256": "ad5df41e924214150e7587064b1a59c09d641838651d94a253e9fdd8ece9573d",
+        "role": "focused",
+        "cases": [
+          "campfire_overwatch_actual_wound_cause_and_pending_continuation",
+          "campfire_overwatch_authority_pure_reads_and_atomic_refusals",
+          "campfire_overwatch_bloodleech_family_and_medicine",
+          "campfire_overwatch_paid_hit_critical_miss_decline_and_expiry",
+          "campfire_overwatch_push_actual_save_and_displacement",
+          "campfire_overwatch_reaction_priority_and_real_dagger_conflict",
+          "campfire_overwatch_strict_offer_shot_rider_and_interval_history"
+        ]
+      }
+    ]
+  },
+  "completePaths": {
+    "commands": 91,
+    "bytes": 134265,
+    "sha256": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c",
+    "reports": {
+      "path": "run-20261210T150902236Z-b075e4a6/saves/campfire-overwatch-five-paths.txt",
+      "bytes": 331,
+      "sha256": "16a1ddebafc525d4be8a93a063b2b3294fa606d198153bacbe8e0454225cedae"
+    },
+    "saves": [
+      {
+        "path": "run-20261210T150902236Z-b075e4a6/saves/campfire-overwatch-path-0.ddsave",
+        "bytes": 134265,
+        "sha256": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c"
+      },
+      {
+        "path": "run-20261210T150902236Z-b075e4a6/saves/campfire-overwatch-path-1.ddsave",
+        "bytes": 134265,
+        "sha256": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c"
+      },
+      {
+        "path": "run-20261210T150902236Z-b075e4a6/saves/campfire-overwatch-path-2.ddsave",
+        "bytes": 134265,
+        "sha256": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c"
+      },
+      {
+        "path": "run-20261210T150902236Z-b075e4a6/saves/campfire-overwatch-path-3.ddsave",
+        "bytes": 134265,
+        "sha256": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c"
+      },
+      {
+        "path": "run-20261210T150902236Z-b075e4a6/saves/campfire-overwatch-path-4.ddsave",
+        "bytes": 134265,
+        "sha256": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c"
+      }
+    ]
+  },
+  "static": {
+    "path": "static-20261210T150921734Z-a4c0b384/results.json",
+    "bytes": 291660,
+    "sha256": "7b2aa3f750ce3f6b0c1f51b28f148ad5b9e4b14f6e81077ec7ad49744205372b",
+    "status": "PASS",
+    "executionIdentity": "NEW_CORRECTION_RUN"
+  },
+  "priorCompatibilityAndLegacyReuse": {
+    "basis": "Only selected126 raw-positive cure helper and its focused test changed; exact Core/Persistence input identity verified. Prior profile compatibility and codec results retain their actual old build/source identity.",
+    "newExecutionsClaimed": false,
+    "compatibility": {
+      "passed": 20,
+      "distinctCases": [
+        "campfire_melee_ranged_wound_retains_actual_attack_cause_with_zero_aura_bonus",
+        "campfire_poison_genuine_bloodleech_ticks_critical_healing_and_refresh",
+        "campfire_poison_genuine_venombite_rite_cure_and_five_paths",
+        "overwatch_accepted_opportunity_attack_invalidates_without_refiring_or_duplicate_trigger",
+        "overwatch_and_press_mixed_occurrences_follow_source_application_order",
+        "overwatch_decline_forfeits_interval_without_spending_reaction_or_ammunition",
+        "overwatch_miss_spends_reaction_and_bolt_without_opening_rider_choice",
+        "overwatch_prevented_departure_has_no_post_step_offer_or_movement_cost",
+        "overwatch_push_failure_stops_at_blocked_cell_without_collision_or_refund",
+        "overwatch_push_uses_recorded_strength_save_and_forced_move",
+        "overwatch_registered_bleed_choice_uses_shared_periodic_record_and_calendar",
+        "overwatch_rejects_unconnected_attack_and_hidden_trigger_facts",
+        "overwatch_schema25_designation_spends_shared_bonus_action_and_persists_zone",
+        "overwatch_schema25_zone_expires_and_interval_entitlement_refreshes_at_next_soldier_start",
+        "overwatch_schema26_completed_entry_persists_response_and_snare_choice",
+        "periodic_rider_family_arbitration_rolls_winner_then_consumes_loser",
+        "periodic_rider_positive_potential_healing_cures_at_full_hp_without_hp_gain",
+        "ready_and_overwatch_compete_for_one_shared_reaction_in_application_order",
+        "repeating_crossbow_query_discovers_costs_without_mutating_rng_or_authoritative_state",
+        "soldier_sniper_source_built_overwatch_uses_actual_tips_d8_reaction_and_pending_replay"
+      ],
+      "retainedPassingExecutions": 20,
+      "overlappingExecutionsNotCountedAsAdditionalCases": true,
+      "reports": [
+        {
+          "path": "run-20261210T143138587Z-fa0199d2/compatibility-20261210T143318433Z/results.json",
+          "bytes": 144026,
+          "sha256": "8ec498b772f5edb86f909456b945b350423c533b8b40108ac9cdff6f8eb1627c",
+          "role": "compatibility",
+          "build": "run-20261210T143138587Z-fa0199d2",
+          "passed": 20,
+          "cases": [
+            "campfire_melee_ranged_wound_retains_actual_attack_cause_with_zero_aura_bonus",
+            "campfire_poison_genuine_bloodleech_ticks_critical_healing_and_refresh",
+            "campfire_poison_genuine_venombite_rite_cure_and_five_paths",
+            "overwatch_accepted_opportunity_attack_invalidates_without_refiring_or_duplicate_trigger",
+            "overwatch_and_press_mixed_occurrences_follow_source_application_order",
+            "overwatch_decline_forfeits_interval_without_spending_reaction_or_ammunition",
+            "overwatch_miss_spends_reaction_and_bolt_without_opening_rider_choice",
+            "overwatch_prevented_departure_has_no_post_step_offer_or_movement_cost",
+            "overwatch_push_failure_stops_at_blocked_cell_without_collision_or_refund",
+            "overwatch_push_uses_recorded_strength_save_and_forced_move",
+            "overwatch_registered_bleed_choice_uses_shared_periodic_record_and_calendar",
+            "overwatch_rejects_unconnected_attack_and_hidden_trigger_facts",
+            "overwatch_schema25_designation_spends_shared_bonus_action_and_persists_zone",
+            "overwatch_schema25_zone_expires_and_interval_entitlement_refreshes_at_next_soldier_start",
+            "overwatch_schema26_completed_entry_persists_response_and_snare_choice",
+            "periodic_rider_family_arbitration_rolls_winner_then_consumes_loser",
+            "periodic_rider_positive_potential_healing_cures_at_full_hp_without_hp_gain",
+            "ready_and_overwatch_compete_for_one_shared_reaction_in_application_order",
+            "repeating_crossbow_query_discovers_costs_without_mutating_rng_or_authoritative_state",
+            "soldier_sniper_source_built_overwatch_uses_actual_tips_d8_reaction_and_pending_replay"
+          ],
+          "sourceDifferencesFromFinal": [
+            {
+              "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireBlessing.cs",
+              "reportedSha256": "d520a76d67f3a8c97653032cb8f7a57de491277da02af6bc3e406d3ca1f449ac",
+              "finalSha256": "4307bb56d7f01e1b5620968448ab1e023957a150207760ad08f1c735bb6cacae"
+            },
+            {
+              "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireHealing.cs",
+              "reportedSha256": "7b222d7948ddbe756ed5db668d6f58aa4600544c5cae844c8ac2e5ef615f8b6e",
+              "finalSha256": "6ef3babb705d4deece9096e3f8b7571482613caf4b5186d08d52ebb55c6dd4c5"
+            },
+            {
+              "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireInvocation.cs",
+              "reportedSha256": "bc5089221d5ab54c0f8f8f6c18fad96860b9be158b9073c609ec3639c4ab5f56",
+              "finalSha256": "f06d56a3c8ecf7538a037fef40359f2f720ae3e16201f05c285f4ce91caa3e77"
+            },
+            {
+              "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs",
+              "reportedSha256": "e75ca953443a463d372d902b59d7cb798fe8a0dbe20c0ef8a8dc7cffc2647846",
+              "finalSha256": "511470d3b9ae3f6163cee63ae46ec3d21da5c85b43d0a86cd531811b110607bf"
+            },
+            {
+              "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+              "reportedSha256": "ee9b56e1cd4c5f4737fa4ce9994a2b7ec5c14f05115aef503bce57a718405c32",
+              "finalSha256": "80733987f3961e0278b3d9aec5ef61146cd2f45d2711e300e485ef12c22b2e0d"
+            },
+            {
+              "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireSmite.cs",
+              "reportedSha256": "051c0dba44ea429efd34fcd6161527ad9a409d439aae73211993b660773632c0",
+              "finalSha256": "3da906d4375a8f66e5dda959bfa4616c4e57a90c6236f71f80e68e2f86b11910"
+            },
+            {
+              "path": "com.decennium.foundation/Tests/EditMode/CampfireOverwatchEffectsCases.cs",
+              "reportedSha256": "10300cd2601c37a9aa62cba6eb648979d470359afdd3a466873861ec2ab773cb",
+              "finalSha256": "054de5c76ec5c5a49ab0e7b0303f060e4a5633f123664cd89db9d0d64b6f3d02"
+            },
+            {
+              "path": "com.decennium.foundation/Tests/EditMode/CampfireOverwatchIntegrityCases.cs",
+              "reportedSha256": "a98023ee9a38886d6c3b3549f548c92d9c51a712117db089ad8289c49d98471d",
+              "finalSha256": "1373aa5789af6c19ea66fbb203412b455b74214081ce93837f8c9cb44a776b44"
+            },
+            {
+              "path": "com.decennium.foundation/Tests/EditMode/CampfireOverwatchLifeCases.cs",
+              "reportedSha256": "e089f51eb5360054ad3018c3e3018f4ee9217cfed82807897fe19e669d3e1ecd",
+              "finalSha256": "aac85f355a758ce9641903016e0097cd90d06646a7f79facaf20dc4397c546fd"
+            }
+          ]
+        }
+      ]
+    },
+    "legacySavedBytes": [
+      {
+        "path": "artifacts\\soldier-sniper-shot\\run-20261203T192953559Z-a64e347d\\regression-1-20261203T193246829Z\\saves\\chr02_cleric_initial_class_source_funding_and_save_boundaries\\cleric-initial.ddsave",
+        "bytes": 23499,
+        "wire": 105,
+        "originalSha256": "0b31e8e5bbc030ee50eab058321f8b2f915e1c7dc1f9d8288017f815c5a30079",
+        "currentCodecSha256": "0b31e8e5bbc030ee50eab058321f8b2f915e1c7dc1f9d8288017f815c5a30079",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\soldier-sniper-shot\\run-20261203T192953559Z-a64e347d\\regression-0-20261203T193246788Z\\saves\\tac10_ferry_numeric_origin_and_source_payload_roundtrip\\ferry-genesis-source.ddsave",
+        "bytes": 30740,
+        "wire": 114,
+        "originalSha256": "da569d0ecb579c643230c7d33ff32b2cb6b27d7de4c2594630cc99375664c6e2",
+        "currentCodecSha256": "da569d0ecb579c643230c7d33ff32b2cb6b27d7de4c2594630cc99375664c6e2",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\soldier-sniper-shot\\run-20261203T192953559Z-a64e347d\\focused-20261203T193140057Z\\saves\\soldier_sniper_hit_miss_critical_pay_both_allowances_and_replay_exactly\\soldier-sniper-natural-1.ddsave",
+        "bytes": 13368,
+        "wire": 29,
+        "originalSha256": "cc81c18f388da65fb4dac3fb1cd8c33860a307ecc11c8254dcc86ee63c81ecec",
+        "currentCodecSha256": "cc81c18f388da65fb4dac3fb1cd8c33860a307ecc11c8254dcc86ee63c81ecec",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\soldier-sniper-shot\\run-20261203T192953559Z-a64e347d\\focused-20261203T193140057Z\\saves\\soldier_sniper_hit_miss_critical_pay_both_allowances_and_replay_exactly\\soldier-sniper-natural-18.ddsave",
+        "bytes": 13372,
+        "wire": 29,
+        "originalSha256": "0c68f07fc655c5a35c7d28ef822af554024239760b9742055d0e686743671ebc",
+        "currentCodecSha256": "0c68f07fc655c5a35c7d28ef822af554024239760b9742055d0e686743671ebc",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\soldier-sniper-shot\\run-20261203T192953559Z-a64e347d\\focused-20261203T193140057Z\\saves\\soldier_sniper_hit_miss_critical_pay_both_allowances_and_replay_exactly\\soldier-sniper-natural-20.ddsave",
+        "bytes": 13376,
+        "wire": 29,
+        "originalSha256": "a319b93c06b67ca6bbe4682ba0200def7fb5afad9bcc685679b777b94b64cbc9",
+        "currentCodecSha256": "a319b93c06b67ca6bbe4682ba0200def7fb5afad9bcc685679b777b94b64cbc9",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\soldier-sniper-shot\\run-20261203T192953559Z-a64e347d\\focused-20261203T193140057Z\\saves\\soldier_sniper_source_built_level_one_grant_preserves_selections_and_explicit_stock\\soldier-sniper-source-built-loaded.ddsave",
+        "bytes": 12849,
+        "wire": 29,
+        "originalSha256": "66c0cd650660a477267043e8f0ac26a95d8045983f3c56f31516dd558128e51c",
+        "currentCodecSha256": "66c0cd650660a477267043e8f0ac26a95d8045983f3c56f31516dd558128e51c",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-source-roster\\run-20261203T234319253Z-f0215b18\\focused-20261203T234436416Z\\saves\\campfire_source_real_reload_sniper_and_five_execution_paths_agree\\campfire-source-path-0.ddsave",
+        "bytes": 125301,
+        "wire": 117,
+        "originalSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "currentCodecSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-source-roster\\run-20261203T234319253Z-f0215b18\\focused-20261203T234436416Z\\saves\\campfire_source_real_reload_sniper_and_five_execution_paths_agree\\campfire-source-path-1.ddsave",
+        "bytes": 125301,
+        "wire": 117,
+        "originalSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "currentCodecSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-source-roster\\run-20261203T234319253Z-f0215b18\\focused-20261203T234436416Z\\saves\\campfire_source_real_reload_sniper_and_five_execution_paths_agree\\campfire-source-path-2.ddsave",
+        "bytes": 125301,
+        "wire": 117,
+        "originalSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "currentCodecSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-source-roster\\run-20261203T234319253Z-f0215b18\\focused-20261203T234436416Z\\saves\\campfire_source_real_reload_sniper_and_five_execution_paths_agree\\campfire-source-path-3.ddsave",
+        "bytes": 125301,
+        "wire": 117,
+        "originalSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "currentCodecSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-source-roster\\run-20261203T234319253Z-f0215b18\\focused-20261203T234436416Z\\saves\\campfire_source_real_reload_sniper_and_five_execution_paths_agree\\campfire-source-path-4.ddsave",
+        "bytes": 125301,
+        "wire": 117,
+        "originalSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "currentCodecSha256": "809473ef9b8dc6215578c133d1b860fbf3978850aea77ba189f85d1ef7c11401",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-melee\\run-20261204T003940873Z-85ac645e\\focused-20261204T004105860Z\\saves\\campfire_melee_ten_actual_attackers_and_five_complete_execution_paths\\campfire-melee-path-0.ddsave",
+        "bytes": 127042,
+        "wire": 118,
+        "originalSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "currentCodecSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-melee\\run-20261204T003940873Z-85ac645e\\focused-20261204T004105860Z\\saves\\campfire_melee_ten_actual_attackers_and_five_complete_execution_paths\\campfire-melee-path-1.ddsave",
+        "bytes": 127042,
+        "wire": 118,
+        "originalSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "currentCodecSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-melee\\run-20261204T003940873Z-85ac645e\\focused-20261204T004105860Z\\saves\\campfire_melee_ten_actual_attackers_and_five_complete_execution_paths\\campfire-melee-path-2.ddsave",
+        "bytes": 127042,
+        "wire": 118,
+        "originalSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "currentCodecSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-melee\\run-20261204T003940873Z-85ac645e\\focused-20261204T004105860Z\\saves\\campfire_melee_ten_actual_attackers_and_five_complete_execution_paths\\campfire-melee-path-3.ddsave",
+        "bytes": 127042,
+        "wire": 118,
+        "originalSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "currentCodecSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-melee\\run-20261204T003940873Z-85ac645e\\focused-20261204T004105860Z\\saves\\campfire_melee_ten_actual_attackers_and_five_complete_execution_paths\\campfire-melee-path-4.ddsave",
+        "bytes": 127042,
+        "wire": 118,
+        "originalSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "currentCodecSha256": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-dying-path-0.ddsave",
+        "bytes": 141840,
+        "wire": 119,
+        "originalSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "currentCodecSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-dying-path-1.ddsave",
+        "bytes": 141840,
+        "wire": 119,
+        "originalSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "currentCodecSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-dying-path-2.ddsave",
+        "bytes": 141840,
+        "wire": 119,
+        "originalSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "currentCodecSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-dying-path-3.ddsave",
+        "bytes": 141840,
+        "wire": 119,
+        "originalSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "currentCodecSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-dying-path-4.ddsave",
+        "bytes": 141840,
+        "wire": 119,
+        "originalSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "currentCodecSha256": "e714b610f3d4d1fc3ab53cf48ef05d2347d8cca52f0a357f81f14304eeed2e75",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-stable-path-0.ddsave",
+        "bytes": 141668,
+        "wire": 119,
+        "originalSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "currentCodecSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-stable-path-1.ddsave",
+        "bytes": 141668,
+        "wire": 119,
+        "originalSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "currentCodecSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-stable-path-2.ddsave",
+        "bytes": 141668,
+        "wire": 119,
+        "originalSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "currentCodecSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-stable-path-3.ddsave",
+        "bytes": 141668,
+        "wire": 119,
+        "originalSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "currentCodecSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-healing\\run-20261204T013340542Z-c9eb9eb4\\focused-20261204T013452947Z\\saves\\campfire_healing_real_dying_stable_revival_preparation_continuation_five_paths\\campfire-healing-stable-path-4.ddsave",
+        "bytes": 141668,
+        "wire": 119,
+        "originalSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "currentCodecSha256": "3a7254988553b5cbce6275a60c0d9356985445df40bd70f84279e900eac235fc",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-consecration\\run-20261204T024024360Z-a3a45acc\\focused-20261204T024131009Z\\saves\\campfire_ground_genuine_creation_healing_expiry_paid_recast_five_paths\\campfire-ground-path-0.ddsave",
+        "bytes": 129442,
+        "wire": 120,
+        "originalSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "currentCodecSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-consecration\\run-20261204T024024360Z-a3a45acc\\focused-20261204T024131009Z\\saves\\campfire_ground_genuine_creation_healing_expiry_paid_recast_five_paths\\campfire-ground-path-1.ddsave",
+        "bytes": 129442,
+        "wire": 120,
+        "originalSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "currentCodecSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-consecration\\run-20261204T024024360Z-a3a45acc\\focused-20261204T024131009Z\\saves\\campfire_ground_genuine_creation_healing_expiry_paid_recast_five_paths\\campfire-ground-path-2.ddsave",
+        "bytes": 129442,
+        "wire": 120,
+        "originalSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "currentCodecSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-consecration\\run-20261204T024024360Z-a3a45acc\\focused-20261204T024131009Z\\saves\\campfire_ground_genuine_creation_healing_expiry_paid_recast_five_paths\\campfire-ground-path-3.ddsave",
+        "bytes": 129442,
+        "wire": 120,
+        "originalSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "currentCodecSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-consecration\\run-20261204T024024360Z-a3a45acc\\focused-20261204T024131009Z\\saves\\campfire_ground_genuine_creation_healing_expiry_paid_recast_five_paths\\campfire-ground-path-4.ddsave",
+        "bytes": 129442,
+        "wire": 120,
+        "originalSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "currentCodecSha256": "b84519222e4b8d11c1abd5ef4ee05bd3ecb4e06f24c49cd9f02f9e0750031a2f",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-invocation\\run-20261204T032851601Z-fc5c49df\\focused-20261204T033049213Z\\saves\\campfire_invocation_genuine_shared_roll_caps_mercy_recharge_five_paths\\campfire-invocation-path-0.ddsave",
+        "bytes": 136107,
+        "wire": 121,
+        "originalSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "currentCodecSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-invocation\\run-20261204T032851601Z-fc5c49df\\focused-20261204T033049213Z\\saves\\campfire_invocation_genuine_shared_roll_caps_mercy_recharge_five_paths\\campfire-invocation-path-1.ddsave",
+        "bytes": 136107,
+        "wire": 121,
+        "originalSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "currentCodecSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-invocation\\run-20261204T032851601Z-fc5c49df\\focused-20261204T033049213Z\\saves\\campfire_invocation_genuine_shared_roll_caps_mercy_recharge_five_paths\\campfire-invocation-path-2.ddsave",
+        "bytes": 136107,
+        "wire": 121,
+        "originalSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "currentCodecSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-invocation\\run-20261204T032851601Z-fc5c49df\\focused-20261204T033049213Z\\saves\\campfire_invocation_genuine_shared_roll_caps_mercy_recharge_five_paths\\campfire-invocation-path-3.ddsave",
+        "bytes": 136107,
+        "wire": 121,
+        "originalSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "currentCodecSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-invocation\\run-20261204T032851601Z-fc5c49df\\focused-20261204T033049213Z\\saves\\campfire_invocation_genuine_shared_roll_caps_mercy_recharge_five_paths\\campfire-invocation-path-4.ddsave",
+        "bytes": 136107,
+        "wire": 121,
+        "originalSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "currentCodecSha256": "70fb76ca7cf58caa10d2ab5bdc45134ba4e5b8812197a37703dd0b6a1b0462f1",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-lay-on-hands\\run-20261204T041553814Z-ad62bcbf\\focused-20261204T041726925Z\\saves\\campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths\\campfire-lay-on-hands-dying-path-0.ddsave",
+        "bytes": 131073,
+        "wire": 122,
+        "originalSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "currentCodecSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-lay-on-hands\\run-20261204T041553814Z-ad62bcbf\\focused-20261204T041726925Z\\saves\\campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths\\campfire-lay-on-hands-dying-path-1.ddsave",
+        "bytes": 131073,
+        "wire": 122,
+        "originalSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "currentCodecSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-lay-on-hands\\run-20261204T041553814Z-ad62bcbf\\focused-20261204T041726925Z\\saves\\campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths\\campfire-lay-on-hands-dying-path-2.ddsave",
+        "bytes": 131073,
+        "wire": 122,
+        "originalSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "currentCodecSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-lay-on-hands\\run-20261204T041553814Z-ad62bcbf\\focused-20261204T041726925Z\\saves\\campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths\\campfire-lay-on-hands-dying-path-3.ddsave",
+        "bytes": 131073,
+        "wire": 122,
+        "originalSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "currentCodecSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-lay-on-hands\\run-20261204T041553814Z-ad62bcbf\\focused-20261204T041726925Z\\saves\\campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths\\campfire-lay-on-hands-dying-path-4.ddsave",
+        "bytes": 131073,
+        "wire": 122,
+        "originalSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "currentCodecSha256": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-smite\\run-20261204T050633808Z-7546f5e1\\focused-20261204T050751814Z\\saves\\campfire_smite_genuine_multi_recipient_budget_mercy_caps_and_five_paths\\campfire-smite-path-0.ddsave",
+        "bytes": 136513,
+        "wire": 123,
+        "originalSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "currentCodecSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-smite\\run-20261204T050633808Z-7546f5e1\\focused-20261204T050751814Z\\saves\\campfire_smite_genuine_multi_recipient_budget_mercy_caps_and_five_paths\\campfire-smite-path-1.ddsave",
+        "bytes": 136513,
+        "wire": 123,
+        "originalSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "currentCodecSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-smite\\run-20261204T050633808Z-7546f5e1\\focused-20261204T050751814Z\\saves\\campfire_smite_genuine_multi_recipient_budget_mercy_caps_and_five_paths\\campfire-smite-path-2.ddsave",
+        "bytes": 136513,
+        "wire": 123,
+        "originalSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "currentCodecSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-smite\\run-20261204T050633808Z-7546f5e1\\focused-20261204T050751814Z\\saves\\campfire_smite_genuine_multi_recipient_budget_mercy_caps_and_five_paths\\campfire-smite-path-3.ddsave",
+        "bytes": 136513,
+        "wire": 123,
+        "originalSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "currentCodecSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-smite\\run-20261204T050633808Z-7546f5e1\\focused-20261204T050751814Z\\saves\\campfire_smite_genuine_multi_recipient_budget_mercy_caps_and_five_paths\\campfire-smite-path-4.ddsave",
+        "bytes": 136513,
+        "wire": 123,
+        "originalSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "currentCodecSha256": "02c3d189b1781c56117d192510d04f93318970b5dab98f77c4809df6d79f7cbb",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-blessing\\run-20261204T055224407Z-2b6ba8ca\\focused-20261204T055403306Z\\saves\\campfire_blessing_genuine_thresholds_caster_start_expiry_and_five_paths\\campfire-blessing-path-0.ddsave",
+        "bytes": 131024,
+        "wire": 124,
+        "originalSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "currentCodecSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-blessing\\run-20261204T055224407Z-2b6ba8ca\\focused-20261204T055403306Z\\saves\\campfire_blessing_genuine_thresholds_caster_start_expiry_and_five_paths\\campfire-blessing-path-1.ddsave",
+        "bytes": 131024,
+        "wire": 124,
+        "originalSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "currentCodecSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-blessing\\run-20261204T055224407Z-2b6ba8ca\\focused-20261204T055403306Z\\saves\\campfire_blessing_genuine_thresholds_caster_start_expiry_and_five_paths\\campfire-blessing-path-2.ddsave",
+        "bytes": 131024,
+        "wire": 124,
+        "originalSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "currentCodecSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-blessing\\run-20261204T055224407Z-2b6ba8ca\\focused-20261204T055403306Z\\saves\\campfire_blessing_genuine_thresholds_caster_start_expiry_and_five_paths\\campfire-blessing-path-3.ddsave",
+        "bytes": 131024,
+        "wire": 124,
+        "originalSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "currentCodecSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-blessing\\run-20261204T055224407Z-2b6ba8ca\\focused-20261204T055403306Z\\saves\\campfire_blessing_genuine_thresholds_caster_start_expiry_and_five_paths\\campfire-blessing-path-4.ddsave",
+        "bytes": 131024,
+        "wire": 124,
+        "originalSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "currentCodecSha256": "144a8120af183303928289ac675a8309352091757a18c743641dbe58c153fcf2",
+        "byteEqual": true,
+        "origin": "Original accepted older-save input retained in wire125 qualification"
+      },
+      {
+        "path": "artifacts\\campfire-poison\\run-20261204T072250742Z-a93b4d4a\\focused-20261204T072412677Z\\saves\\campfire_poison_genuine_venombite_rite_cure_and_five_paths\\campfire-poison-path-0.ddsave",
+        "bytes": 128063,
+        "wire": 125,
+        "originalSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "currentCodecSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "byteEqual": true,
+        "origin": "Accepted67dc37f96fe6411e09d69b0e12a4dbd72bfb0ae8 actual poison continuation mode; identity retained even when bytes equal"
+      },
+      {
+        "path": "artifacts\\campfire-poison\\run-20261204T072250742Z-a93b4d4a\\focused-20261204T072412677Z\\saves\\campfire_poison_genuine_venombite_rite_cure_and_five_paths\\campfire-poison-path-1.ddsave",
+        "bytes": 128063,
+        "wire": 125,
+        "originalSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "currentCodecSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "byteEqual": true,
+        "origin": "Accepted67dc37f96fe6411e09d69b0e12a4dbd72bfb0ae8 actual poison continuation mode; identity retained even when bytes equal"
+      },
+      {
+        "path": "artifacts\\campfire-poison\\run-20261204T072250742Z-a93b4d4a\\focused-20261204T072412677Z\\saves\\campfire_poison_genuine_venombite_rite_cure_and_five_paths\\campfire-poison-path-2.ddsave",
+        "bytes": 128063,
+        "wire": 125,
+        "originalSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "currentCodecSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "byteEqual": true,
+        "origin": "Accepted67dc37f96fe6411e09d69b0e12a4dbd72bfb0ae8 actual poison continuation mode; identity retained even when bytes equal"
+      },
+      {
+        "path": "artifacts\\campfire-poison\\run-20261204T072250742Z-a93b4d4a\\focused-20261204T072412677Z\\saves\\campfire_poison_genuine_venombite_rite_cure_and_five_paths\\campfire-poison-path-3.ddsave",
+        "bytes": 128063,
+        "wire": 125,
+        "originalSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "currentCodecSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "byteEqual": true,
+        "origin": "Accepted67dc37f96fe6411e09d69b0e12a4dbd72bfb0ae8 actual poison continuation mode; identity retained even when bytes equal"
+      },
+      {
+        "path": "artifacts\\campfire-poison\\run-20261204T072250742Z-a93b4d4a\\focused-20261204T072412677Z\\saves\\campfire_poison_genuine_venombite_rite_cure_and_five_paths\\campfire-poison-path-4.ddsave",
+        "bytes": 128063,
+        "wire": 125,
+        "originalSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "currentCodecSha256": "b57cfef3ae8436f749aa3d4b3c0194f2eea013bc30d4eaea6fed417c4dcef706",
+        "byteEqual": true,
+        "origin": "Accepted67dc37f96fe6411e09d69b0e12a4dbd72bfb0ae8 actual poison continuation mode; identity retained even when bytes equal"
+      }
+    ],
+    "legacyReport": {
+      "path": "run-20261210T143138587Z-fa0199d2/legacy-save-byte-compatibility.json",
+      "bytes": 172967,
+      "sha256": "b78897f8b69df11abc89983401e598ff997d86f75ba9a48b88f983068f6120fc",
+      "build": "run-20261210T143138587Z-fa0199d2",
+      "sourceDifferencesFromFinal": [
+        {
+          "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireBlessing.cs",
+          "reportedSha256": "d520a76d67f3a8c97653032cb8f7a57de491277da02af6bc3e406d3ca1f449ac",
+          "finalSha256": "4307bb56d7f01e1b5620968448ab1e023957a150207760ad08f1c735bb6cacae"
+        },
+        {
+          "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireHealing.cs",
+          "reportedSha256": "7b222d7948ddbe756ed5db668d6f58aa4600544c5cae844c8ac2e5ef615f8b6e",
+          "finalSha256": "6ef3babb705d4deece9096e3f8b7571482613caf4b5186d08d52ebb55c6dd4c5"
+        },
+        {
+          "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireInvocation.cs",
+          "reportedSha256": "bc5089221d5ab54c0f8f8f6c18fad96860b9be158b9073c609ec3639c4ab5f56",
+          "finalSha256": "f06d56a3c8ecf7538a037fef40359f2f720ae3e16201f05c285f4ce91caa3e77"
+        },
+        {
+          "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs",
+          "reportedSha256": "e75ca953443a463d372d902b59d7cb798fe8a0dbe20c0ef8a8dc7cffc2647846",
+          "finalSha256": "511470d3b9ae3f6163cee63ae46ec3d21da5c85b43d0a86cd531811b110607bf"
+        },
+        {
+          "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+          "reportedSha256": "ee9b56e1cd4c5f4737fa4ce9994a2b7ec5c14f05115aef503bce57a718405c32",
+          "finalSha256": "80733987f3961e0278b3d9aec5ef61146cd2f45d2711e300e485ef12c22b2e0d"
+        },
+        {
+          "path": "com.decennium.foundation/Laboratory/Model/SourceCampfireSmite.cs",
+          "reportedSha256": "051c0dba44ea429efd34fcd6161527ad9a409d439aae73211993b660773632c0",
+          "finalSha256": "3da906d4375a8f66e5dda959bfa4616c4e57a90c6236f71f80e68e2f86b11910"
+        },
+        {
+          "path": "com.decennium.foundation/Tests/EditMode/CampfireOverwatchEffectsCases.cs",
+          "reportedSha256": "10300cd2601c37a9aa62cba6eb648979d470359afdd3a466873861ec2ab773cb",
+          "finalSha256": "054de5c76ec5c5a49ab0e7b0303f060e4a5633f123664cd89db9d0d64b6f3d02"
+        },
+        {
+          "path": "com.decennium.foundation/Tests/EditMode/CampfireOverwatchIntegrityCases.cs",
+          "reportedSha256": "a98023ee9a38886d6c3b3549f548c92d9c51a712117db089ad8289c49d98471d",
+          "finalSha256": "1373aa5789af6c19ea66fbb203412b455b74214081ce93837f8c9cb44a776b44"
+        },
+        {
+          "path": "com.decennium.foundation/Tests/EditMode/CampfireOverwatchLifeCases.cs",
+          "reportedSha256": "e089f51eb5360054ad3018c3e3018f4ee9217cfed82807897fe19e669d3e1ecd",
+          "finalSha256": "aac85f355a758ce9641903016e0097cd90d06646a7f79facaf20dc4397c546fd"
+        }
+      ]
+    }
+  },
+  "standaloneMechanicalControl": {
+    "path": "run-20261210T150902236Z-b075e4a6/ow-cure-01-component-controls/OW_CURE_01_COMPONENT_CONTROLS.json",
+    "bytes": 29640,
+    "sha256": "0e36e417cc8fefab850e675be234d8a0d0c991a7d126ab0797261820c31c6a49",
+    "classification": "DETACHED_MECHANICAL_CONTROL",
+    "countedAsFocusedGroup": false
+  },
+  "binaryHashes": [
+    {
+      "path": "Decennium.Foundation.Core.dll",
+      "bytes": 1997824,
+      "sha256": "dd3ae0133a2b5e46fcbe50c73ed21b656bf343117383ab2be9edca86b574f6d8"
+    },
+    {
+      "path": "Decennium.Foundation.HeadlessTests.dll",
+      "bytes": 4760064,
+      "sha256": "682e8269bd1ae766e2addb6d28223e7e1b22a98a894fdbf8ea2a53768d353024"
+    },
+    {
+      "path": "Decennium.Foundation.LabModel.dll",
+      "bytes": 4455424,
+      "sha256": "da60c3b913d5d3e30513b474641099bd8a1e5f6b17907d3862e2ce170b95f225"
+    },
+    {
+      "path": "Decennium.Foundation.Persistence.dll",
+      "bytes": 368128,
+      "sha256": "8ef10e3839f4b7bb5b20ca02be5c03a039e56f5d8d465b17df249148322b0c39"
+    }
+  ],
+  "retentionArchive": {
+    "path": "retained-correction-01-run-20261210T150902236Z-b075e4a6.zip",
+    "bytes": 7933419,
+    "sha256": "0dced8c218bfc836a29f4f1876c304c6fc484220bc0679299472ba6f3e43b1a7",
+    "payloadMembers": 91
+  },
+  "rejection": {
+    "status": "RETAINED_REJECTION_NOT_ACCEPTANCE",
+    "originalCandidate": "eadfabe2db11f4158a3b19ea2fa76e4bed817d72",
+    "responseId": "2cf9cbfe-3839-5b61-8a3c-f7e99516dab8",
+    "actualDisposition": "BLOCKED_PENDING_CORRECTION",
+    "responseSha256": "284d825955a7c167afc7900b428bfe0e613ba5a10d5854c177ff849ebfa23c96",
+    "archive": {
+      "name": "Campfire_Overwatch_Bounded_Review_eadfabe2d.zip",
+      "bytes": 204563,
+      "sha256": "13d5baea0fd7059c7d26ba6f8da4a4fac7af37c84e6078d0a9a8ac529edc6729",
+      "crc": "PASS",
+      "scriptsExecuted": false
+    },
+    "originalQualificationPreserved": true,
+    "acceptanceDeclared": false,
+    "returnedVerdict": {
+      "schemaVersion": 1,
+      "reviewDate": "2026-12-10",
+      "candidate": "eadfabe2db11f4158a3b19ea2fa76e4bed817d72",
+      "publishedPredecessor": "31609f830063bcea1bb65451e97edeb481f8a8da",
+      "sourceAgreement": "1fe271db-c95f-505f-9a1f-857278851029",
+      "verdict": "BLOCKED_PENDING_CORRECTION",
+      "accepted": false,
+      "blockingFindings": [
+        "OW-CURE-01"
+      ],
+      "otherConfirmedBlockers": [],
+      "freshReviewerExecution": [
+        "archive CRC/SHA256/size",
+        "raw Git blob/tree/diff/lineage checks",
+        "source/report/test-body inspection",
+        "pinned JSON retrieval and raw Git/SHA256 verification"
+      ],
+      "notExecuted": [
+        "candidate compiler",
+        "candidate DLLs/native tests",
+        "save decoder/replay",
+        "supplied scripts",
+        "Unity"
+      ],
+      "finalRetainedEvidence": {
+        "build": "run-20261210T144157652Z-f971d60e",
+        "compilerInputs": 740,
+        "focusedGroups": 8,
+        "fiveModes": 5,
+        "routeCommands": 91,
+        "finalSaveBytes": 134265,
+        "finalSaveSha256": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c"
+      },
+      "explicitEarlierEvidence": {
+        "build": "run-20261210T143138587Z-fa0199d2",
+        "compatibilityCases": 20,
+        "olderSaveCodecPaths": 56,
+        "rerunOnFinalDlls": false,
+        "reuseSourceProofReviewed": true
+      },
+      "packetVerification": {
+        "outerPayloads": 1003,
+        "retainedPayloads": 349,
+        "rawCompilerGitMatches": 740,
+        "changedEngineFiles": 40,
+        "rawEvidenceGitMatches": 108,
+        "authorityLabels": 47,
+        "uniqueAuthorityRevisionPaths": 44
+      },
+      "previousAcceptances": "unchanged",
+      "broadQualificationRestart": false,
+      "nextImmediateWork": "correct OW-CURE-01 and return bounded correction evidence",
+      "conditionalFollowingNativeScope": "actual selected Covering Fire and Warning Shot after corrected acceptance/publication",
+      "successorRuntimeAuthorizedByThisVerdict": false,
+      "retainedLimits": [
+        "movement-only",
+        "no ally-attack/reveal producer",
+        "Staggered static-only unsupported guard",
+        "no optional upgrade",
+        "not complete Commander/action bar",
+        "exposed calibration not earned approach/awareness/initiative",
+        "no full fight/Unity/production/whole engine"
+      ],
+      "reviewCorrectionDisclosure": "Initial healing component report missed explicit Corrupted source wording; superseded report retained and corrected before parent verdict."
+    },
+    "manifestSha256": "50631e60d2a614c7241be44b45fc87e5f2951aaad95cdc2abac6906d18a40cfa",
+    "requestSha256": "c5a83c019198504a94279be57bd6efb3af4dd18adb9c9f27c6c328cb938931a8"
+  },
+  "acceptanceDeclared": false,
+  "published": false,
+  "previousReportsOverwritten": false
+}

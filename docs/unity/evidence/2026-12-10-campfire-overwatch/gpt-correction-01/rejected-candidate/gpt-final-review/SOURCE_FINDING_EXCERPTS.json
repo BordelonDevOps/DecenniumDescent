@@ -1,0 +1,260 @@
+{
+  "candidate": "eadfabe2db11f4158a3b19ea2fa76e4bed817d72",
+  "finding": "OW-CURE-01",
+  "purpose": "Exact bounded excerpts; raw authority JSON was retrieved additionally, not falsely counted among submitted47 labels",
+  "sources": [
+    {
+      "path": "supplemental-authority/custom-condition-bindings/CUSTOM_CONDITION_BINDINGS.md",
+      "sha256": "745cbd788c454e4a9a77ce30eb7ba62f27b2a84dc20b2a870ff4ca2482356830",
+      "bytes": 143396,
+      "excerpts": [
+        {
+          "firstLine": 45,
+          "lastLine": 49,
+          "lines": [
+            "**Timing.** Explicit start/end timing wins. An omitted next-turn periodic marker is provisionally end of the next regular target turn. Extra turns add no periodic ticks or ending saves. Outside initiative preserve the clock and consume one due step per complete six seconds; initiative transitions do not duplicate events.",
+            "",
+            "**Bleed treatment.** A WIS (Medicine) Action by self or an adjacent helper selects one ordinary Bleed record before rolling: printed cure DC, otherwise recorded applying effect/class/spell DC, otherwise 10. Success ends that record. One legal magical-healing event with positive pre-cap/pre-prohibition potential ends every eligible automatic-healing-cure record; each Blood Curse instead receives its own CON save. An explicit remover keeps its stated one/all/owner scope.",
+            "",
+            "**Cure presence.** Treatment, magical-healing cure and permitted per-record ending saves can remove a still-present suppressed or condition-immune Bleed/fire record. Cure scope and special prerequisites remain unchanged. Effect eligibility and damage arbitration still exclude suppressed records. Successful removal ends the record permanently; immunity ending cannot restore it."
+          ]
+        },
+        {
+          "firstLine": 1238,
+          "lastLine": 1247,
+          "lines": [
+            "```json",
+            "{",
+            "  \"ordinaryConditionRemoval\": true,",
+            "  \"specialCureRequired\": false,",
+            "  \"artifactLevel\": false,",
+            "  \"magicalHealingEndpoint\": \"end\",",
+            "  \"magicalHealingScope\": \"every eligible present record on recipient\",",
+            "  \"positivePotentialRequired\": true,",
+            "  \"actualHpGainRequired\": false,",
+            "  \"medicine\": {"
+          ]
+        },
+        {
+          "firstLine": 1996,
+          "lastLine": 2003,
+          "lines": [
+            "### Core Bleeding — `core.bleeding`",
+            "",
+            "At the end of the affected creature's regular turn, take damage equal to its current PB, unless the selected reviewed application prints a different magnitude. Use that application's specified physical type; if none, slashing.",
+            "",
+            "**Ending:** Persists until its source or applicable cure ends it. Self or adjacent helper spends an Action selecting one present eligible Bleed record before a WIS (Medicine) check: printed cure DC, otherwise recorded applying effect/class/spell DC, otherwise 10. Success or Critical Success ends that record only. One legal magical healing event with positive pre-cap/pre-prohibition potential ends all ordinary records with an automatic-healing endpoint, even at full HP or while Corrupted/Decay prevents actual HP gain. Each Shaman Blood Curse instead gets its own printed CON save. Explicit end-one/end-all removers retain exact scope and protected-source exceptions.",
+            "",
+            "**Stacking:** Independent source-owner records enter unified family arbitration at their actual marker. No DC tie-break or separate generic damage layer. Medicine ends one selected record; positive-potential magical healing ends all eligible automatic-cure records.",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "path": "source/com.decennium.foundation/Laboratory/Model/SourceOverwatchEffects.cs",
+      "sha256": "6d50e5ee6cc452292a98a86c638322707d679b9ba93b029b540096a2c83be0b5",
+      "bytes": 5389,
+      "excerpts": [
+        {
+          "firstLine": 14,
+          "lastLine": 34,
+          "lines": [
+            "        // The registered Overwatch endpoint requires positive adjusted magical healing",
+            "        // potential, including capped healing. Raw potential is retained for the actual",
+            "        // producer join; unlike Bloodleech it does not bypass a zero adjusted potential.",
+            "        internal static void CureFromMagicalHealing(Snapshot s,Command c,string target,long rawPotential,",
+            "            long adjustedPotential,long actualGain,string producer=\"primary\")",
+            "        {",
+            "            if(!CampfireOverwatchProfile.IsSelected(s)||adjustedPotential<=0",
+            "                ||s.Lives.Single(x=>x.ActorId==target).Dead)return;",
+            "            var riders=s.PeriodicRiders.Where(x=>IsBleed(x)&&x.TargetId==target&&x.Present).ToArray();",
+            "            if(riders.Length==0)return;",
+            "            if(c==null||rawPotential<=0||actualGain<0||s.PeriodicRiderEvents.Length>=PeriodicRiderValidation.MaxEvents)",
+            "                throw new InvalidOperationException(\"Overwatch cure requires its actual healing event and history capacity.\");",
+            "            string id=\"overwatch.healing.\"+TestOnlyContentManifest.Hash(c.Id+\"|\"+target+\"|\"+producer).Substring(0,24);",
+            "            if(s.PeriodicRiderEvents.Any(x=>x.EventId==id))throw new InvalidOperationException(\"Overwatch cure already settled.\");",
+            "            string healer=producer==\"mercy\"?s.MercyHealing.Single(x=>x.ProducerCommandId==c.Id",
+            "                &&x.ProducerTargetId==target&&x.Revision==s.Revision+1).Qualification.OwnerId:c.Actor;",
+            "            s.PeriodicRiders=s.PeriodicRiders.Select(x=>riders.Contains(x)?x.End(s.RuleClock,\"healing\"):x).ToArray();",
+            "            s.PeriodicRiderEvents=s.PeriodicRiderEvents.Append(new PeriodicRiderEventRecord(id,",
+            "                PeriodicRiderEventKind.MagicalHealing,PeriodicRiderOutcome.HealingCure,s.Revision+1,s.RuleClock,-1,",
+            "                healer,target,\"\",producer==\"mercy\"?\"source.mercy\":\"source.\"+c.Kind,true,",
+            "                0,0,0,0,rawPotential,actualGain,s.RandomState,s.RandomState,0)).ToArray();"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "source/com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs",
+      "sha256": "511470d3b9ae3f6163cee63ae46ec3d21da5c85b43d0a86cd531811b110607bf",
+      "bytes": 10355,
+      "excerpts": [
+        {
+          "firstLine": 98,
+          "lastLine": 107,
+          "lines": [
+            "            SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));",
+            "            s.CampfireResources=s.CampfireResources.Select(x=>x==pool?x.Pay(c.LayOnHands.Points):x).ToArray();",
+            "            long potential=0;",
+            "            if(c.LayOnHands.Mode==LayOnHandsMode.Heal) {",
+            "                potential=View(s,c.Target).HealingPotential(c.LayOnHands.Points);",
+            "                var healed=PlaytestLife.Heal(ActorLifeRules.ReadForResolution(s,before),potential);",
+            "                TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);",
+            "                AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,c.Target,potential);",
+            "                SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,c.Target,c.LayOnHands.Points,healed.Hp-before.Hp);",
+            "                SourceOverwatchRules.CureFromMagicalHealing(s,c,c.Target,c.LayOnHands.Points,potential,healed.Hp-before.Hp);"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "source/com.decennium.foundation/Laboratory/Model/ConditionLedger.cs",
+      "sha256": "4ebc469701d3e11ec9e27ab52a14f3b06ee8f655b1bb44338b4f6aeeb15520e5",
+      "bytes": 15647,
+      "excerpts": [
+        {
+          "firstLine": 51,
+          "lastLine": 52,
+          "lines": [
+            "        public long HealingPotential(long amount, HpRestorationKind kind = HpRestorationKind.HealingEffect)",
+            "            => PlaytestConditions.HpRestorationAmount(amount, Has(ConditionKind.Corrupted), kind);"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "source/com.decennium.foundation/Laboratory/Model/PlaytestConditions.cs",
+      "sha256": "8b0775dc10fbd421f08e2d9cfb8a648e42253eeb9e21dafe0f3121fea1b5c1dc",
+      "bytes": 9996,
+      "excerpts": [
+        {
+          "firstLine": 116,
+          "lastLine": 120,
+          "lines": [
+            "        public static long HpRestorationAmount(long potential,bool corrupted,HpRestorationKind kind=HpRestorationKind.HealingEffect)",
+            "        {",
+            "            if(potential<0||!Enum.IsDefined(typeof(HpRestorationKind),kind)||kind!=HpRestorationKind.HealingEffect&&potential!=1)throw new ArgumentException(\"Invalid restoration amount/kind.\");",
+            "            return corrupted&&kind==HpRestorationKind.HealingEffect?potential/2:potential;",
+            "        }"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "source/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "sha256": "7be20cc56484a2e372d8fde13939caf97f749c20adfa1205b5a3c2dfb0cb7269",
+      "bytes": 10714,
+      "excerpts": [
+        {
+          "firstLine": 136,
+          "lastLine": 144,
+          "lines": [
+            "            long potential=TestOnlyClubAttackPolicy.ConditionsFor(s,target).View().HealingPotential(1);",
+            "            var healed=PlaytestLife.Heal(ActorLifeRules.ReadForResolution(s,before),potential);",
+            "            TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);",
+            "            // Record consumption even if the independently adjusted/capped bonus is zero.",
+            "            s.MercyHealing=s.MercyHealing.Append(new SourceMercyHealingRecord(c.Id,s.Revision+1,s.RuleClock,",
+            "                qualification,originalGain,before.Hp,potential,healed.Hp,producerKind:kind)).ToArray();",
+            "            SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,target,1,healed.Hp-before.Hp,\"mercy\");",
+            "            SourceOverwatchRules.CureFromMagicalHealing(s,c,target,1,potential,healed.Hp-before.Hp,\"mercy\");",
+            "        }"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "DescentReviewChanges/ReviewBible/data/playtest/custom_condition_bindings.json",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "gitBlob": "47605df81404d19f96e943dc06f61b9ac43ce34d",
+      "sha256": "453a805fabc86a1f1961f285960acc0457b57bd45c2fa570793d7ff8387d5ce5",
+      "bytes": 265048,
+      "retrieval": "exact Git blob through connected GitHub repository; recomputed raw identity matches pinned tree",
+      "jsonPointer": "/definitions/38",
+      "value": {
+        "mechanicalId": "soldier.overwatch.bleed",
+        "displayName": "Overwatch Bleed",
+        "kind": "periodic-rider",
+        "status": "REVIEWED / reference-VALIDATED within periodic-family scope; broader registry IN_PROGRESS",
+        "familyTags": [
+          "family.bleeding"
+        ],
+        "effect": "1d4 physical damage at start of each of the next 1 regular target turns.",
+        "ending": "After 1 due ticks, or an applicable ending method. Losing arbitration consumes a due tick.",
+        "stacking": "Same owner/source profile refreshes without adding dice; source-group caps apply before family arbitration. Independent records retain their endpoints.",
+        "immunityRule": "Explicit family immunity applies only to the registered family. Damage resistance/immunity uses the actual damage type. An immune or suppressed record cannot satisfy active-effect hooks.",
+        "applicationSources": [
+          {
+            "kind": "engine",
+            "path": "data/public/class_playtests/soldier.json",
+            "engineIndex": 1,
+            "text": "Overwatch is an automatic Base engine at 1. Bonus Action designate a visible 15 ft square within weapon range until start next regular turn. Once during that interval, spend your Reaction when a perceived enemy enters, moves inside, attacks an ally from, or reveals itself inside the zone. Make one legal ranged attack with ammunition and line of fire, normally 1d8+DEX piercing. On hit choose Snare (Speed-10 ft until end next turn), Bleed (1d4 at start next turn), or Push 5 ft (STR save negates push). Concealment still applies. Only one Overwatch zone; no extra Reaction. The optional Overwatch card upgrades this engine. At 17 you may move 5 ft without opportunity attacks after its shot, once/round.",
+            "textSha256": "6ff82608cef4523def5d2f3be83bd0c8c4e1d7e527c493f89872e11a198989a8"
+          }
+        ],
+        "periodic": {
+          "dice": "1d4",
+          "damageType": "applying-physical-hit-or-slashing",
+          "ticks": 1,
+          "marker": "target.regular-turn.start",
+          "stackGroupTemplate": "soldier.overwatch.bleed:<ownerCharacterId>",
+          "maximumDamagingInstancesPerGroup": 1,
+          "replacementTiming": true,
+          "extraTurnTicks": false,
+          "outsideInitiative": "Preserve clock; one due step per complete 6 elapsed seconds, without duplicate ticks when entering/leaving initiative.",
+          "baseDurationTicks": 1,
+          "refreshNeverShortens": true,
+          "withinGroupDamagePolicy": "one strongest expected due application; ties earliest"
+        },
+        "cure": {
+          "ordinaryConditionRemoval": true,
+          "specialCureRequired": false,
+          "artifactLevel": false,
+          "magicalHealingEndpoint": "end",
+          "magicalHealingScope": "every eligible present record on recipient",
+          "positivePotentialRequired": true,
+          "actualHpGainRequired": false,
+          "medicine": {
+            "activation": "Action",
+            "actor": "self or adjacent helper",
+            "ability": "WIS",
+            "skill": "Medicine",
+            "dcPrecedence": [
+              "printed cure DC",
+              "recorded applying effect/class/spell DC",
+              "10"
+            ],
+            "scope": "one eligible record selected before roll"
+          },
+          "explicitRemoval": "Use remover exact one/all/owner restrictions.",
+          "provenance": "NEW explicit gap-fill endpoints from periodic-profile conference; not inherited from family membership.",
+          "presenceRule": "Existing unexpired/not-ended record, including suppressed/condition-immune records. Actual cure method/endpoint/prerequisites still required."
+        },
+        "integrationDecisions": [],
+        "reviewEvidence": [
+          "docs/audit/2026-10-08/full-game/GPT_CUSTOM_RIDER_FIRST_REVIEW.md",
+          "docs/audit/2026-10-08/full-game/GPT_CUSTOM_RIDER_SCOPE_REVIEW.md",
+          "docs/audit/2026-10-08/full-game/GPT_CUSTOM_RIDER_FIRE_CURE_REVIEW.md",
+          "docs/audit/2026-10-08/full-game/CODEX_PERIODIC_PROFILE_CONFERENCE.md",
+          "docs/audit/2026-10-08/full-game/GPT_PERIODIC_PROFILE_REVIEW.md",
+          "docs/audit/2026-10-08/full-game/GPT_PERIODIC_REFRESH_CLOSURE.md",
+          "docs/audit/2026-10-08/full-game/GPT_PERIODIC_EXACT_FINDINGS.md",
+          "docs/audit/2026-10-08/full-game/GPT_COMBAT_ACTION_TIMING_FIRST_REVIEW.md",
+          "docs/audit/2026-10-08/full-game/GPT_HEALING_DEATH_FIRST_REVIEW.md"
+        ]
+      }
+    },
+    {
+      "path": "docs/unity/OVERWATCH_RULE_DECISIONS.md",
+      "gitBlob": "6b13d1e0e1af086f507d1858e8b60170640443ef",
+      "sha256": "c36915c79c6655cbe88521f352744f89fa00aa9b6acda78af659e7a9ed0f1d0d",
+      "bytes": 12999,
+      "selectedLines": [
+        {
+          "line": 36,
+          "text": "4. **Bleed.** Apply registered `soldier.overwatch.bleed` (`custom_condition_bindings.json` `/definitions/38`), not generic Core Bleeding. Deal one piercing d4 at the next regular Start. Preserve its registry's suppression, immunity/family arbitration, Medicine Action cure and healing removal. The source family arbitration is scoped to one target's identical timing marker, so the one-damaging-instance group cap does not prevent the same owner/source from maintaining separate applications on different targets. The ordinary fallback cure DC is the Soldier class DC. A Medicine check resolves through the shared adjusted task degree; Success and Critical Success cure. Do not substitute an incurable one-tick timer."
+        }
+      ]
+    }
+  ]
+}

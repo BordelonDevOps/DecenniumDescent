@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "OW-CURE-01-independent-two-file-static-addendum",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-10T15:11:25.857269+00:00",
+  "baselineCommit": "eadfabe2db11f4158a3b19ea2fa76e4bed817d72",
+  "scope": "Exact two-file correction relative to submitted source126 candidate; source endpoint and new control design. No whole-module acceptance.",
+  "status": "NO_CONFIRMED_CODE_BLOCKER_IN_REVIEWED_DELTA; MERCY_PRODUCER_QUALIFICATION_NOT_YET_ESTABLISHED",
+  "independence": {
+    "reviewedImplementationAuthor": "parent/root",
+    "reviewedTestsAuthor": "campfire_packet_review",
+    "reviewerAuthoredOtherSource126Adapters": true,
+    "ownEarlierAdapterWorkExcludedFromIndependentVerdict": true
+  },
+  "files": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceOverwatchEffects.cs",
+      "rawSha256": "e8ea0be33fbba357814105dfa7264ec3954c1391127306b7fbdb8e6ae3768c5b",
+      "bytes": 5371,
+      "baselineRawSha256": "6d50e5ee6cc452292a98a86c638322707d679b9ba93b029b540096a2c83be0b5",
+      "baselineBytes": 5389
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireOverwatchEffectsCases.cs",
+      "rawSha256": "6116bd25e9c041bfd99da6d56c9e276086d0a3c9bb6566dd17a2817145e2e057",
+      "bytes": 22046,
+      "baselineRawSha256": "054de5c76ec5c5a49ab0e7b0303f060e4a5633f123664cd89db9d0d64b6f3d02",
+      "baselineBytes": 16316
+    }
+  ],
+  "sourceAuthority": {
+    "path": "DescentReviewChanges/ReviewBible/data/playtest/custom_condition_bindings.json",
+    "pinnedRevision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+    "rawSha256": "453a805fabc86a1f1961f285960acc0457b57bd45c2fa570793d7ff8387d5ce5",
+    "bytes": 265048,
+    "workingBytesEqualPinned": true,
+    "anchors": [
+      "/definitions/38 cure: magicalHealingEndpoint=end, positivePotentialRequired=true, actualHpGainRequired=false",
+      "line3262: positive pre-cap/pre-prohibition potential, including Corrupted/Decay prevents actual gain",
+      "line3482: HP prohibition does not prevent registered positive-potential magical Bleed cure"
+    ]
+  },
+  "correctionReview": [
+    "Runtime delta changes only the source126 cure gate adjustedPotential<=0 to rawPotential<=0 and three explanatory comment lines. Existing profile gate, living target requirement, exact rider family/profile/source, present-record scope, capacity, duplicate event rejection and producer identity are preserved.",
+    "Actual HP calculation, costs, current authority, RNG, codec and historical factory code are unchanged by this delta. The source126 profile gate still prevents this helper from changing accepted earlier-profile behavior. This is static reachability reasoning, not a fresh compatibility execution.",
+    "All six callers already supply actual raw potential separately from adjusted potential. SourcePoisonValidation.MagicalHealingCause already joins requested raw amount and actual gain independently, including zero gain. No additional caller or Core change is indicated."
+  ],
+  "testDesignReview": [
+    "The added Corrupted branch uses an explicitly unearned condition on a detached copy of a genuine source126 two-rider/free-hand touch checkpoint. It queries then invokes the real one-point Lay on Hands resolver, and asserts paid Action/pool20->19, raw1/adjusted0/gain0, both distinct Bleed cure events, actual Paladin producer identity, no RNG, Corrupted remains and original genuine bytes unchanged. It does not assert supported replay for the arranged condition state.",
+    "The separate genuine CurePoisoned branch spends5 pool and Action, has requested healing0 and no magical-healing event, preserves both Bleeds and HP/RNG, and requests strict restore/exact retry/current recipient authority checks. It is a real no-healing-event negative; it does not directly invoke the cure helper with a raw-zero healing event.",
+    "Existing genuine positive-healing branch remains after these independent forks. No test names or registration changes were added."
+  ],
+  "requestedQualificationCoverage": {
+    "raw1CorruptedAdjusted0": "New explicit mechanical test designed; execution by parent pending/not reviewed here.",
+    "raw0NoEvent": "Genuine paid CurePoisoned no-healing-event branch has requested healing0 and preserves riders. No direct raw0 helper invocation is present.",
+    "mercyProducerBoundary": "New tests assert no Mercy on this ineligible nonally. This proves a negative boundary only. No inspected source126 test affirmatively exercises a staged source.mercy cure with raw1/adjusted0, actual Mercy owner identity and zero gain. Actual GPT FINAL_REVIEW explicitly identifies that path; additional bounded qualification remains warranted.",
+    "freshBuildEightGroupsFiveModes": "Parent coordinates execution; not executed or claimed by this reviewer."
+  },
+  "earlierMiss": {
+    "acknowledged": true,
+    "statement": "The earlier static endpoint assessment failed to challenge the unsupported adjusted-positive assumption. The pinned Overwatch endpoint has no exception from positive pre-prohibition potential. This addendum corrects that interpretation without deleting or rewriting earlier review evidence."
+  },
+  "checks": {
+    "exactGitDiffInspected": true,
+    "rawWorkingAndBaselineHashesComputed": true,
+    "pinnedSourceByteEqualityChecked": true,
+    "gitDiffCheckCrAtEol": "PASS for these two paths",
+    "testsExecutedByReviewer": false,
+    "compilationExecutedByReviewer": false,
+    "gameplayDiagnosticsExecutedByReviewer": false,
+    "frozenSourceEditedByReviewer": false
+  },
+  "limits": [
+    "Static review does not establish runtime passage, full source126 acceptance, full-fight readiness or Unity integration readiness.",
+    "No broad accepted qualification, unrelated source or Editor changes were reviewed or modified."
+  ]
+}
