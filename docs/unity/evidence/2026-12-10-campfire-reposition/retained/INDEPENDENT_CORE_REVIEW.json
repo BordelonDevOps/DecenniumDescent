@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "source128-independent-core-persistence-review",
+  "reviewer": "campfire_native_map",
+  "reviewedAtUtc": "2026-12-10T16:14:44.451946+00:00",
+  "baseCommit": "cee0996b269d785b341a587c3779119c5e914e09",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_STATIC_SCOPE",
+  "writerFreezeAcknowledged": true,
+  "files": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireRepositionProfile.cs",
+      "rawSha256": "5898dbe3a8d2678e5660c62da164074be8253649d9c9919c3a5fee9523b565d9",
+      "bytes": 7859
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireRepositionProfile.cs.meta",
+      "rawSha256": "dc17e00792db633ce746a0287ec66c503ea4408d03d8d6e61084b7790400823b",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireTechniquesProfile.cs",
+      "rawSha256": "3a8166940380fa3c8c2728f3e5a0dc9c10270d818bfa3551231551c4827523f7",
+      "bytes": 10596
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "rawSha256": "5ed21636964ba95cec819a20312d64637fa765448e001dc2d128fcefb3a88fd6",
+      "bytes": 156423
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs",
+      "rawSha256": "e5b39913503f73b40bf484cf111bf96ff2c6ae62cb48441e86241d55e144d43b",
+      "bytes": 58565
+    }
+  ],
+  "scope": "Exact new source128 profile, selector, shared preflight/validation wiring and codec delta. Actual source ownership, activation/move history, no-OA identity, independent recharge, own-turn budget lifetime and old-profile preservation.",
+  "independence": {
+    "reviewedAuthor": "campfire_roster_audit",
+    "reviewerAuthoredTheseFiles": false,
+    "reviewerOwnLabAdaptersAreContextOnly": true
+  },
+  "findings": [
+    {
+      "boundary": "Source and request shape",
+      "evidence": "CampfireRepositionProfile.Owns requires actual Soldier level2 SourceBuildSelection and CampfireGenesisProfile.ValidGrant. New payload validation admits only activation/current-turn target or movement coordinates with no unrelated payload. Simulation invokes this selected128 guard in shared preflight before receipt handling; ordinary movement actor control remains inherited.",
+      "disposition": "No confirmed synthetic milestone/grant admission or new inventory permission requirement."
+    },
+    {
+      "boundary": "Activation and movement history",
+      "evidence": "Validator obtains actual observed owner turn from EncounterHistory, joins request turn/actor and each step receipt to its completed TacticalReposition move, positive cost and prior same-turn activation. Actual source step has no OA reactors/response index, no borrowed Press/CommandStep/Formation parent. Reverse movement-to-receipt join rejects orphan Reposition records. Native BeginStep uses EligibleOpportunity filtering, whose TacticalReposition exemption produces the expected empty reactor list.",
+      "disposition": "No confirmed conflict with completed movement followed by a separate pending Press response."
+    },
+    {
+      "boundary": "Shared Bonus Action, recharge and lifetime",
+      "evidence": "Actual activation history excludes same-turn paid Sniper/Overwatch designation. Consecutive activation turns require two owner cycles; current independent Recharge2 is reconstructed from last activation and actual LastRegularStart. Current active turn must agree with actor/encounter/activation and no completed own-End; active runtime and shared actor Bonus Action both remain spent. Existing source127 validation also retains the actual latest Soldier Start and independent technique counters.",
+      "disposition": "No confirmed refund, accelerated recharge or stale turn-budget admission in inspected invariants."
+    },
+    {
+      "boundary": "Historical speed and exact remaining budget",
+      "evidence": "Existing runtime stores the activation allowance and remaining budget, not a second historical Speed ledger. New structural validation does not reinterpret present carrying load as past activation Speed. Exact speed/2, completed route costs and remaining-budget result are recomputed by the selected policy canonical replay through ValidateSourceCampfire(...,verifyHistory).",
+      "disposition": "Intentional division of responsibility. SnapshotCodec structural acceptance alone does not establish all historical budget arithmetic; supported Simulation restore/replay must enforce it."
+    },
+    {
+      "boundary": "Version preservation",
+      "evidence": "New prefix TEST_ONLY.campfire-repos-v1- plus64 digest fits ValidId96. Wire128 maps to shared in-memory61, inherits all117-127 tails and appends markerD2 afterD1. Decode admits128 in each inherited tail and requiresD2, exact stream end, structural validation and wire/layout agreement. Existing record codecs and old factory initialization remain unchanged; parent127 selector recognizes only the new child prefix in addition to its former prefix.",
+      "disposition": "No confirmed old127 or earlier serialization change in the exact delta; runtime byte-equality checks remain parent-owned."
+    }
+  ],
+  "checks": {
+    "testsExecutedByReviewer": false,
+    "compilationExecutedByReviewer": false,
+    "runtimeOrDecoderExecutedByReviewer": false,
+    "frozenSourceEditedByReviewer": false,
+    "rawPathHashesRetained": true,
+    "broadTransitivePurityAudit": false
+  },
+  "limits": [
+    "Read-only static review is not focused test, five-mode, pending-continuation or final acceptance evidence.",
+    "Press remains native post-step processing; this review does not claim a hostile enemy Press/Overwatch entitlement or a new source producer. A separately controlled friendly-fire Press witness must retain its actual source/actor classification.",
+    "No full engine, complete Commander/Overwatch/full-fight or Unity qualification is claimed."
+  ]
+}

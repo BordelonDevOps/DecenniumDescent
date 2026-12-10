@@ -372,7 +372,9 @@ namespace Decennium.Foundation.Laboratory
             if(c.Target!=s.Encounter.CurrentTurnId||c.X!=0||c.Y!=0||c.Inventory!=null||c.Combat!=null||c.Advancement!=null)return new NativeCommandConstraintV1("InvalidTacticalReposition", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 353);
             if(c.Actor!=s.Encounter.CurrentActor)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 354);
             if(!ActorLifeRules.CanAct(s,c.Actor))return new NativeCommandConstraintV1("ActorCannotAct", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 355);
-            if(!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterAdvancementFixture.TacticalReposition))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 356);
+            bool owns=CampfireRepositionProfile.IsSelected(s)?CampfireRepositionProfile.Owns(s,c.Actor)
+                :s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterAdvancementFixture.TacticalReposition);
+            if(!owns)return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 356);
             runtime=Runtime(s,c.Actor);if(runtime==null)return new NativeCommandConstraintV1("FeatureRuntimeUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 357);
             var life=s.Lives.Single(x=>x.ActorId==c.Actor);speed=TestOnlyClubAttackPolicy.WalkingSpeed(s,c.Actor);
             if(speed==0)return new NativeCommandConstraintV1("ZeroSpeedCannotMove", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 359);

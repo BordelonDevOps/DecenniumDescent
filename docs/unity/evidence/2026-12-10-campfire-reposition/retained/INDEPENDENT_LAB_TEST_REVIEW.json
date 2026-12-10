@@ -1,0 +1,155 @@
+{
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewKind": "INDEPENDENT_STATIC_LAB_AND_TEST_SOURCE_REVIEW",
+  "baseline": "cee0996b269d785b341a587c3779119c5e914e09",
+  "acceptedPredecessor": "f7bba63781b4b03a73b9c08d17e0f0d8b38946d9",
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireReposition.cs",
+      "rawSha256": "b156925c2b1e11418fdfa8276d9d23922e8377970029a22ee7e060cf972c88a9",
+      "bytes": 1441
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireReposition.cs.meta",
+      "rawSha256": "74c7d4d40ac6636472e2dfbd129085a28e08448b53c8ebb81a9540702f86666e",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "rawSha256": "6778efa42e566d9da2cd2d12ab9deaed15730173bb79c2cc378b128d78d9018e",
+      "bytes": 22817
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "rawSha256": "869d3e88ce7a11eea95cf0791ef4fa6ec25af42a23a21e006f28e2dcb1843e28",
+      "bytes": 77859
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "rawSha256": "a908e27b5856148039401b36f8d3d327cdce0678bf77c3a919f88dae447d1231",
+      "bytes": 93392
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionCases.cs",
+      "rawSha256": "c686ce79782e7935634a68c862a1269360660f94c9c400f1037cb175a54a8bbd",
+      "bytes": 10741
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionCases.cs.meta",
+      "rawSha256": "d18e3a06deab6b083584c88344633a41b3bad16c7d6f979c29b5a1a3073426ce",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionContinuationCases.cs",
+      "rawSha256": "9706a38c83be20b3d1ce2d9545e1f2eb0b4ca7ec926e00d463d608fd66672fc1",
+      "bytes": 10633
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionContinuationCases.cs.meta",
+      "rawSha256": "9b1bf8ea3bf239ea3d3de9a62728e767dc01eb37f20239433c0c2d2792383045",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionIntegrityCases.cs",
+      "rawSha256": "807b674533913bfa94134bbd2e9683d91c3742941565e8bad43192d2048359dd",
+      "bytes": 11512
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionIntegrityCases.cs.meta",
+      "rawSha256": "ffc8289b967b21a8320fb1c7f8073683d38462efbe0ff1450ac2ed04671c1d67",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/FoundationCases.cs",
+      "rawSha256": "7c5ab0ed708f887f67366bb1c0eb05e9399400c05ab1ff4bf211b4d4dd62bf89",
+      "bytes": 27162
+    }
+  ],
+  "contributionDisclosure": "Reviewer authored source128 Core/Persistence, excluded from this independent verdict. Separately authored five Lab paths and seven test/meta/registration paths listed above are the independent scope; own Core APIs are context only.",
+  "scope": [
+    "Frozen source128 Lab integration delta and unchanged native seams needed to understand its calls",
+    "Three frozen test source files/six focused groups, three metadata files and one registration delta",
+    "Accepted NEXT_NATIVE_SCOPE movement/rounding/source boundaries"
+  ],
+  "resolvedBeforeFreeze": [
+    {
+      "finding": "RP-TEST-API-01",
+      "discoveredBy": "This independent reviewer",
+      "reference": "CampfireRepositionContinuationCases.cs:16",
+      "original": "Readiness lookup used nonexistent SourceWeaponReadinessRecord.ActorId",
+      "resolution": "Test author joined actual Thief shortsword PortableEquipment ownership to readiness by ItemId",
+      "classification": "Precompile test API correction; no runtime change; no failed execution claimed"
+    },
+    {
+      "finding": "RP-TEST-API-02",
+      "discoveredBy": "Test author during concurrent self-review",
+      "reference": "CampfireRepositionCases.cs:57",
+      "original": "Crossbow position assertion used X/Y rather than CellX/CellY",
+      "resolution": "Final reviewed source uses actual CellX/CellY",
+      "classification": "Precompile test assertion API correction; this review did not independently discover it"
+    }
+  ],
+  "findings": [
+    {
+      "area": "Activation, scope and costs",
+      "result": "No confirmed blocker",
+      "references": [
+        "SourceCampfireReposition.cs:10",
+        "CampfireSourceScenario.cs:39",
+        "SharedCharacterAdvancement.cs:375",
+        "SharedWorldRangedCombat.cs:348"
+      ],
+      "detail": "Factory inherits127 and adds only actual selected Reposition. Source128 ownership uses exact level2 source grant; old grant branch is retained. Existing pure calendar/activation guard enforces actual actor/turn, conditions, current walking Speed, shared Bonus Action and independent recharge. Costs report one Bonus Action for activation and actual separate route cost for a step. No resolver/RNG query call was added."
+    },
+    {
+      "area": "Movement and authority",
+      "result": "No confirmed blocker",
+      "references": [
+        "CampfireSourceScenario.cs:255",
+        "CampfireRepositionCases.cs:42",
+        "CampfireRepositionIntegrityCases.cs:13"
+      ],
+      "detail": "Existing per-step body/condition/route/budget guard and actual completion are reused. No-OA classification remains limited to the special move, with post-step Press processing preserved. Tests assert15-to7 rounding,5-foot completion,2 remaining, second-step refusal, ordinary allowance unchanged, body/crossbow position and movement-dependent shield state. Current actor control is checked before fresh and matching retries; no inventory-transfer claim is invented for moving the controlled body."
+    },
+    {
+      "area": "Controlled-party-hit Press and genuine no-OA comparison",
+      "result": "No confirmed blocker",
+      "references": [
+        "CampfireRepositionContinuationCases.cs:11",
+        "CampfireRepositionContinuationCases.cs:44",
+        "CampfireRepositionContinuationCases.cs:68"
+      ],
+      "detail": "A paid actual Thief shortsword hit against Soldier uses the existing living-target predicate and ArmOrReplace Press behavior. It is explicitly labeled a controlled-party-hit witness, not hostile-target discovery or an enemy grant. A real hostile adjacent dwarf supplies the ordinary-departure OA comparison. Reposition completes without that OA while retaining actual pending Thief Press and the follow into the vacated space."
+    },
+    {
+      "area": "Persistence, lifetime and test authenticity",
+      "result": "No confirmed blocker",
+      "references": [
+        "CampfireRepositionContinuationCases.cs:24",
+        "CampfireRepositionCases.cs:66",
+        "CampfireRepositionIntegrityCases.cs:65"
+      ],
+      "detail": "Five modes replay actual complete command lists: fresh, restored genesis, restored pending Press after completed Reposition, retry each command, and restore each command. Exact final bytes are compared. Tests preserve active-budget and pending checkpoints, actual own-End expiry and2-to1-to0 recharge, shared BA competition, separate Warning/Covering counters, strict malformed-budget/move/grant rejection and preceding127 boundary. Historical exact allowance checks use strict policy restoration and existing canonical replay."
+    },
+    {
+      "area": "Mechanical controls",
+      "result": "Explicitly labeled",
+      "references": [
+        "CampfireRepositionIntegrityCases.cs:50"
+      ],
+      "detail": "Recognized Restrained on a detached snapshot and the existing corner predicate are component evidence, never earned source128 restraint/two-wall histories. Original campaign bytes remain asserted unchanged. No hostile Overwatch, enemy Press grant, unburdened inventory mutation or encounter exit was added."
+    }
+  ],
+  "blockers": [],
+  "execution": {
+    "compiled": false,
+    "testsRun": false,
+    "runtimePassClaim": false,
+    "note": "No build, tests, save execution or command simulation performed by this reviewer. Root execution is separate. Static reading cannot establish actual route success or canonical byte equality."
+  },
+  "limits": [
+    "Own Core/Persistence implementation is excluded from independent verdict and reviewed separately by another agent",
+    "Unchanged transitive movement helpers inspected only to explain the new calls; no broad old-profile requalification claimed",
+    "No assertion of full-fight, Unity, hidden observation, hostile Overwatch or general enemy capability completion"
+  ]
+}

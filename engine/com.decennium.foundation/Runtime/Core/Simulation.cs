@@ -199,6 +199,7 @@ namespace Decennium.Foundation
         public const int CampfirePoisonSchema = 125;
         public const int CampfireOverwatchSchema = 126;
         public const int CampfireTechniquesSchema = 127;
+        public const int CampfireRepositionSchema = 128;
         public const int MaxActors = 64;
         public const int MaxCropBatches = 8;
         public const int MaxCropWorkRecords = 128;
@@ -410,7 +411,7 @@ namespace Decennium.Foundation
         public ClericClassEntryRecord ClericEntry;
         public ResonancePoolRecord[] ResonancePools = Array.Empty<ResonancePoolRecord>();
         public HealingRiteRecord[] HealingRites = Array.Empty<HealingRiteRecord>();
-        public int WireSchemaVersion => CampfireTechniquesProfile.IsSelected(this) ? CampfireTechniquesSchema : CampfireOverwatchProfile.IsSelected(this) ? CampfireOverwatchSchema : CampfirePoisonProfile.IsSelected(this) ? CampfirePoisonSchema : CampfireBlessingProfile.IsSelected(this) ? CampfireBlessingSchema : CampfireSmiteProfile.IsSelected(this) ? CampfireSmiteSchema : CampfireLayOnHandsProfile.IsSelected(this) ? CampfireLayOnHandsSchema : CampfireInvocationProfile.IsSelected(this) ? CampfireInvocationSchema : CampfireConsecrationProfile.IsSelected(this) ? CampfireConsecrationSchema : CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
+        public int WireSchemaVersion => CampfireRepositionProfile.IsSelected(this) ? CampfireRepositionSchema : CampfireTechniquesProfile.IsSelected(this) ? CampfireTechniquesSchema : CampfireOverwatchProfile.IsSelected(this) ? CampfireOverwatchSchema : CampfirePoisonProfile.IsSelected(this) ? CampfirePoisonSchema : CampfireBlessingProfile.IsSelected(this) ? CampfireBlessingSchema : CampfireSmiteProfile.IsSelected(this) ? CampfireSmiteSchema : CampfireLayOnHandsProfile.IsSelected(this) ? CampfireLayOnHandsSchema : CampfireInvocationProfile.IsSelected(this) ? CampfireInvocationSchema : CampfireConsecrationProfile.IsSelected(this) ? CampfireConsecrationSchema : CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
             : OrdinaryMagic != null ? OrdinaryMagicSchema
             : Consecration != null ? ConsecrationSchema
             : FerryWraith != null ? FerryWraithSchema
@@ -1230,6 +1231,7 @@ namespace Decennium.Foundation
             ReadyActionValidation.Validate(s);
             SoldierTacticalFeatureValidation.Validate(s);
             CampfireTechniquesProfile.Validate(s);
+            CampfireRepositionProfile.Validate(s);
             DefensiveFormationValidation.Validate(s);
             FishingTrapValidation.Validate(s);
             HarvestValidation.Validate(s);
@@ -1389,6 +1391,8 @@ namespace Decennium.Foundation
                 || !Validation.ValidId(command.Actor) || command.Target == null || command.Target.Length > 96
                 || (command.Target.Length != 0 && !Validation.ValidId(command.Target)) || command.ExpectedRevision < 0
                 || !Enum.IsDefined(typeof(CommandKind), command.Kind)) return new NativeCommandConstraintV1("InvalidCommand", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1313);
+            var repositionShape=CampfireRepositionProfile.PayloadConstraintV1(state,command);
+            if(repositionShape!=null)return repositionShape;
             var techniqueShape=CampfireTechniquesProfile.PayloadConstraintV1(state,command);
             if(techniqueShape!=null)return techniqueShape;
             var overwatchShape=CampfireOverwatchProfile.PayloadConstraintV1(state,command);

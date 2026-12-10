@@ -1,0 +1,128 @@
+{
+  "status": "SELECTION_ONLY_NOT_EXECUTED",
+  "acceptedBase": "cee0996b269d785b341a587c3779119c5e914e09",
+  "count": 20,
+  "verification": "Each name occurs exactly once in actual existing cases.Add source; runtime FoundationCases.Names verification and execution remain coordinator-owned. No new tests or full-suite rerun implied.",
+  "cases": [
+    {
+      "name": "soldier_features_apply_explicit_cover_and_tactical_reposition_preserves_press",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CharacterAdvancementCases.cs",
+      "sourceSha256": "d1b6d534ace3bab6f3c9099dbbfb0d4f28ba661028cc467182da2230803c1614",
+      "rationale": "prior actual Reposition/Press/budget/recharge procedure"
+    },
+    {
+      "name": "overwatch_schema24_reposition_spends_shared_budget_and_regular_start_refills_it",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CharacterAdvancementCases.cs",
+      "sourceSha256": "d1b6d534ace3bab6f3c9099dbbfb0d4f28ba661028cc467182da2230803c1614",
+      "rationale": "legacy shared Bonus Action and owner Start"
+    },
+    {
+      "name": "overwatch_schema24_separates_automatic_grant_and_persists_shared_bonus_actions",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CharacterAdvancementCases.cs",
+      "sourceSha256": "d1b6d534ace3bab6f3c9099dbbfb0d4f28ba661028cc467182da2230803c1614",
+      "rationale": "legacy source grant and allowance isolation"
+    },
+    {
+      "name": "soldier_sniper_unavailable_allowances_empty_magazine_and_authority_reject_atomically",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/SoldierSniperShotCases.cs",
+      "sourceSha256": "fefa2814524e20e4af1def9ee87731f28a155aa7048aeb584e2e6736bd99cd0d",
+      "rationale": "Sniper shared Bonus Action competition"
+    },
+    {
+      "name": "soldier_command_step_is_action_linked_consentful_and_free_of_normal_movement_cost",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CharacterAdvancementCases.cs",
+      "sourceSha256": "d1b6d534ace3bab6f3c9099dbbfb0d4f28ba661028cc467182da2230803c1614",
+      "rationale": "other special movement budget isolation"
+    },
+    {
+      "name": "tactical_ordinary_step_spends_cost_without_action_time_or_dice",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "ordinary movement accounting"
+    },
+    {
+      "name": "tactical_destination_terrain_and_crawl_costs_use_shared_ledger",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "terrain and real prone cost"
+    },
+    {
+      "name": "tactical_invalid_and_occupied_steps_reject_before_reactions",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "spatial refusal before reactions"
+    },
+    {
+      "name": "tactical_departure_captures_offer_before_motion_and_freezes_other_commands",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "ordinary pending OA checkpoint"
+    },
+    {
+      "name": "tactical_declining_oa_preserves_reaction_and_finishes_fixed_step",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "decline and completed move"
+    },
+    {
+      "name": "tactical_press_triggers_after_actual_retreat_and_uses_separate_budget",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "actual Press budget/trigger"
+    },
+    {
+      "name": "tactical_press_difficult_destination_or_prone_cost_exceeds_separate_budget",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "Press route cost guard"
+    },
+    {
+      "name": "tactical_accepted_press_interrupted_by_oa_retains_entitlement_cost",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/TacticalMovementCases.cs",
+      "sourceSha256": "9462f1483801778fcadc148a2a49b658c20ed54b754838f6d52126bd5bb3f790",
+      "rationale": "nested reaction and Press payment"
+    },
+    {
+      "name": "campfire_source_ten_actual_subjects_share_turns_and_movement",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CampfireSourceRosterCases.cs",
+      "sourceSha256": "7f27ac55a3f40b49be76657813b8163750a31c74066eca52e3770631c50c7e53",
+      "rationale": "real roster movement/calendar"
+    },
+    {
+      "name": "campfire_melee_shield_dr_follows_actual_movement_start_and_doff",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/SourceMeleeClassCases.cs",
+      "sourceSha256": "f14375d36b9292f311b65d9fa92a3d4a36df811efd08956c79e65c2f44fa7ec4",
+      "rationale": "movement-sensitive selected shield state"
+    },
+    {
+      "name": "campfire_overwatch_actual_two_targets_and_five_paths",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CampfireOverwatchContinuationCases.cs",
+      "sourceSha256": "441ab67fab74174f6bf915e3c2b59b3da279cdcede64168400f93a083ce1e664",
+      "rationale": "accepted post-step source126 continuation"
+    },
+    {
+      "name": "campfire_overwatch_authority_pure_reads_and_atomic_refusals",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CampfireOverwatchIntegrityCases.cs",
+      "sourceSha256": "1373aa5789af6c19ea66fbb203412b455b74214081ce93837f8c9cb44a776b44",
+      "rationale": "actual live OW guard/authority"
+    },
+    {
+      "name": "campfire_techniques_independent_recharge_and_exact_effect_expiry",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesCases.cs",
+      "sourceSha256": "8a625113ecc3bcabbdf64951afaeeb7abcc21481fd5467186f92b854de4aa97f",
+      "rationale": "independent source127 counters/expiry"
+    },
+    {
+      "name": "campfire_techniques_two_enemies_native_consumers_and_five_paths",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesContinuationCases.cs",
+      "sourceSha256": "fcec6f24164898fff877612b197a2c6e098c7e69992f11467e2f675f05c6b914",
+      "rationale": "source127 actual native continuation"
+    },
+    {
+      "name": "campfire_techniques_current_authority_pure_reads_and_finite_atomic_denials",
+      "source": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesIntegrityCases.cs",
+      "sourceSha256": "e6f668c4a9d86aeb5859098bceec6ea3cb4d9d868f4b4c5d15ceb271ee27d7e2",
+      "rationale": "current source127 authority/retry"
+    }
+  ]
+}

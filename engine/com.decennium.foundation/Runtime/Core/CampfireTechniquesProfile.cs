@@ -14,7 +14,8 @@ namespace Decennium.Foundation
         public const string OwnerId=CampfireOverwatchProfile.OwnerId;
         public const string WeaponId=CampfireOverwatchProfile.WeaponId;
         public const string AmmoLotId=CampfireOverwatchProfile.AmmoLotId;
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)
+            ||CampfireRepositionProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind kind)=>kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire;
         private static string Feature(CommandKind kind)=>kind==CommandKind.WarningShot?CharacterFeatureIds.WarningShot:

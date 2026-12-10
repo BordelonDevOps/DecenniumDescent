@@ -1,0 +1,48 @@
+{
+  "status": "NO_CONFIRMED_BLOCKER_IN_CORRECTED_CALL_STATIC_SCOPE",
+  "kind": "SEPARATE_STATIC_REVIEW_CORRECTION_ADDENDUM",
+  "originalReview": {
+    "path": "engine/artifacts/campfire-reposition/INDEPENDENT_LAB_TEST_REVIEW.json",
+    "rawSha256": "1b9c2ae85909b1bb67a67fe3b9ce8e1164214ff83e4c92df948bf43c36b64a47",
+    "preserved": true
+  },
+  "finding": {
+    "id": "RP-TEST-API-03",
+    "reference": "CampfireRepositionIntegrityCases.cs:57",
+    "discovery": "Actual first-candidate test compilation, terminal ca7b80",
+    "error": "CS7036: NeighborPassesCornerRule requires CombatCell from, CombatCell to, bool horizontalSideCompletelyBlocked, bool verticalSideCompletelyBlocked; both original calls supplied only the booleans",
+    "staticMiss": "The initial independent source review read the assertion but failed to verify the called method signature. The no-blocker verdict did not establish compilation, and actual compilation caught this test API defect.",
+    "originalTestRawSha256": "807b674533913bfa94134bbd2e9683d91c3742941565e8bad43192d2048359dd",
+    "failedCandidate": {
+      "inputs": "engine/artifacts/campfire-reposition/inputs-20261210T161736164598Z",
+      "inputCount": 751,
+      "results": "engine/artifacts/campfire-reposition/run-20261210T161746804Z-92d3327e/results.json",
+      "resultsRawSha256": "85fdd899a7a94522d6b9a11ea5e2edc78f6c9e38926bf9995cb53595a585b6a1",
+      "status": "FAIL",
+      "testsDiscovered": 0,
+      "testsRan": 0,
+      "runtimeAssemblies": "Parent reported all three runtime assemblies compiled; test assembly compilation failed. This agent did not execute compilation."
+    }
+  },
+  "correction": {
+    "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionIntegrityCases.cs",
+    "rawSha256": "8fe3e1ec28721a60517f24e88947db113102e9e6b1b10dd4972ff76e2ba7902d",
+    "bytes": 11592,
+    "author": "Test writer",
+    "change": "Both calls now supply new CombatCell(0,0), new CombatCell(1,1), followed by true/true or true/false",
+    "inspection": "Read the exact final call and existing method at PlanarCombatGeometry.cs:36-40. Displacements are1/1, a valid diagonal neighboring step. Both blocked sides yield false; one unblocked side yields true. This exercises the corner branch rather than its cardinal bypass.",
+    "scope": "One test assertion line only; no Core or Lab correction. Existing MECHANICAL ONLY labeling remains and no two-wall source campaign is claimed."
+  },
+  "context": {
+    "path": "engine/com.decennium.foundation/Laboratory/Model/PlanarCombatGeometry.cs",
+    "rawSha256": "9bc2587e15daaf85582e14d88cb2983901aade3ebdbdbb4a2db961719028c2ab",
+    "changed": false
+  },
+  "execution": {
+    "testsRunByReviewer": false,
+    "buildRunByReviewer": false,
+    "claimsCorrectedRuntimePass": false,
+    "note": "Static correction inspection only. Fresh frozen compilation and runtime qualification remain separately owned by root."
+  },
+  "contributionDisclosure": "Reviewer authored source128 Core/Persistence, excluded from this narrow independent test-call review."
+}

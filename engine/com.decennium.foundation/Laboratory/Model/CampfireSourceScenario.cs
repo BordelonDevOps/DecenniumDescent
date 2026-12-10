@@ -36,6 +36,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreatePoisonPolicy(seed).EnableSourceCampfireOverwatch();
         public static TestOnlySharedWorldPolicy CreateTechniquesPolicy(uint seed=1)
             =>CreateOverwatchPolicy(seed).EnableSourceCampfireTechniques();
+        public static TestOnlySharedWorldPolicy CreateRepositionPolicy(uint seed=1)
+            =>CreateTechniquesPolicy(seed).EnableSourceCampfireReposition();
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
@@ -116,6 +118,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfirePoison&&(SourcePoisonCommand(kind)||kind==CommandKind.AdvanceClock||kind==CommandKind.CurePeriodicRider)
             ||sourceCampfireOverwatch&&SourceOverwatchCommand(kind)
             ||sourceCampfireTechniques&&CampfireTechniquesProfile.IsCommand(kind)
+            ||sourceCampfireReposition&&CampfireRepositionProfile.IsCommand(kind)
             ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
                 ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
                 ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
@@ -249,6 +252,12 @@ namespace Decennium.Foundation.Laboratory
             for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)if(x!=0||y!=0)
                 yield return Make(CommandKind.TacticalStep,turn,body.X+x,body.Y+y);
             if(actor!=CampfireSourceRosterContent.Soldier)yield break;
+            if(sourceCampfireReposition&&CampfireRepositionProfile.Owns(s,actor)) {
+                yield return Make(CommandKind.ActivateTacticalReposition,turn);
+                if(CharacterAdvancementRules.RepositionBudget(s,actor,s.Encounter.TurnOrdinal)>0)
+                    for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)if(x!=0||y!=0)
+                        yield return Make(CommandKind.TacticalRepositionStep,turn,body.X+x,body.Y+y);
+            }
             foreach(var shield in s.PortableEquipment.Where(x=>SourceCampfireShieldItem(s,actor,x))) {
                 yield return Make(CommandKind.DoffPortableShield,shield.Id);
                 yield return Make(CommandKind.EquipPortableItem,shield.Id);

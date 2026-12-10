@@ -1,0 +1,18 @@
+{
+ "status":"FAILED_TEST_COMPILATION_NO_GAMEPLAY_EXECUTED",
+ "build":"run-20261210T161746804Z-92d3327e",
+ "inputs":"inputs-20261210T161736164598Z",
+ "terminal":"ca7b80",
+ "exitCode":1,
+ "compiledAssemblies":["Core","Persistence","LabModel"],
+ "headlessTestDllBytes":0,
+ "testsExecuted":0,
+ "failure":"IntegrityCases line57 called the existing corner predicate with two booleans instead of from/to CombatCell plus two booleans",
+ "correctedPath":"engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionIntegrityCases.cs",
+ "beforeSha256":"807b674533913bfa94134bbd2e9683d91c3742941565e8bad43192d2048359dd",
+ "afterSha256":"8fe3e1ec28721a60517f24e88947db113102e9e6b1b10dd4972ff76e2ba7902d",
+ "correction":"Both component calls supply explicit diagonal(0,0) to(1,1); the first has both blocked sides, second only one. Mechanical label retained.",
+ "runtimeChanged":false,
+ "originalEvidenceRetained":true,
+ "qualificationCredit":"NONE_FROM_FAILED_CANDIDATE"
+}

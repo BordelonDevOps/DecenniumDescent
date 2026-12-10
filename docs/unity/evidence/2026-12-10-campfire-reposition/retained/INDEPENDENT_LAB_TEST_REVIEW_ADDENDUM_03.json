@@ -1,0 +1,103 @@
+{
+  "status": "NO_CONFIRMED_BLOCKER_IN_CORRECTED_ASSERTION_STATIC_SCOPE",
+  "kind": "SEPARATE_STATIC_REVIEW_LEDGER_AND_DISCOVERY_ADDENDUM",
+  "preservedPriorReviews": [
+    {
+      "path": "engine/artifacts/campfire-reposition/INDEPENDENT_LAB_TEST_REVIEW.json",
+      "rawSha256": "1b9c2ae85909b1bb67a67fe3b9ce8e1164214ff83e4c92df948bf43c36b64a47"
+    },
+    {
+      "path": "engine/artifacts/campfire-reposition/INDEPENDENT_LAB_TEST_REVIEW_ADDENDUM_01.json",
+      "rawSha256": "1ef852f2cb3d0e7a60affa932c938d5f82a09de735ab720b0f3454a4d832452b"
+    },
+    {
+      "path": "engine/artifacts/campfire-reposition/INDEPENDENT_LAB_TEST_REVIEW_ADDENDUM_02.json",
+      "rawSha256": "d53352ca5bcf15cdd0a7fba2dd2d13b24ae3563aa966f215173b0b388ea7a15a"
+    }
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionCases.cs",
+      "rawSha256": "1bec3d0c5c137185537ff1d5fb266b804f5a2264bc56662017dc7f22afaa2294",
+      "bytes": 12228
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionIntegrityCases.cs",
+      "rawSha256": "58ffab68aed2acfc4d2ac729201d422f6244e4cfea6ab6aff461b6c14e328a41",
+      "bytes": 12751
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireRepositionContinuationCases.cs",
+      "rawSha256": "15643d61702e65eb43504a02509bd465ff362851b01106fdafe14c3038db387a",
+      "bytes": 10633
+    },
+    {
+      "path": "engine/artifacts/campfire-reposition/LEDGER_DISCOVERY_ASSERTION_CORRECTION.json",
+      "rawSha256": "cbda2d9953a20f6b53bfc8a19bc5c5317b1596d1dfc72c3e7d421bf89730d59e",
+      "bytes": 1642
+    },
+    {
+      "path": "engine/artifacts/campfire-reposition/Diagnose-LedgerDiscovery.ps1",
+      "rawSha256": "9b6d1ca4a65d6ab85e00b04b9579fedcde0e5601446fc6c460a33ed7567b05cf",
+      "bytes": 3997
+    },
+    {
+      "path": "engine/artifacts/campfire-reposition/run-20261210T162427162Z-53b049cd/reposition-ledger-discovery-diagnostic.json",
+      "rawSha256": "9193fb341e6005bb3d310b693888e838c3282bd9d00ebaaaa5152e019a032329",
+      "bytes": 15823
+    }
+  ],
+  "actualCandidate3Evidence": {
+    "direct": {
+      "path": "engine/artifacts/campfire-reposition/run-20261210T162427162Z-53b049cd/results.json",
+      "rawSha256": "23f2ebaab45bede9b482ef2aabe2299e1ac569ce782df7e5ae08de4c993c26c8",
+      "status": "PASS",
+      "testsDiscovered": 1,
+      "passed": 1,
+      "failed": 0,
+      "case": "campfire_reposition_actual_press_pending_recharge_and_five_paths"
+    },
+    "focused": {
+      "path": "engine/artifacts/campfire-reposition/run-20261210T162427162Z-53b049cd/focused-20261210T162747283Z/results.json",
+      "rawSha256": "c2f4a1933f8ed5af08aa64ba170f43c27942c7197687d64e9e539bc6093816b0",
+      "status": "FAIL",
+      "testsDiscovered": 5,
+      "passed": 3,
+      "failed": 2,
+      "failedCases": [
+        "campfire_reposition_actual_burdened_budget_movement_and_lifetime",
+        "campfire_reposition_authority_pure_reads_route_and_body_refusals"
+      ]
+    },
+    "diagnosticTerminal": "9d9abb exit0",
+    "note": "These are retained root execution results read by this reviewer, not executions by this agent. Earlier candidate1 compile and candidate2 stance failures remain preserved."
+  },
+  "findings": [
+    {
+      "id": "RP-TEST-ASSERT-01",
+      "reference": "CampfireRepositionCases.cs:64-66",
+      "staticMiss": "Earlier static review did not trace the shared-world branch of SpendMovement and accepted an assertion against legacy ActorMovement.Spent.",
+      "observed": "Exact candidate3 diagnostic shows special allowance7-to2, then ordinary WorldIntervals.MovementSpent0-to5 while legacy ActorMovement.Spent remains0.",
+      "correction": "Assert actual WorldIntervals debit5 and unchanged legacy ActorMovement, while special remaining allowance stays2.",
+      "sourceCheck": "TestOnlyClubAttackPolicy.cs:143-150 uses WorldIntervals and returns when WorldSchedule exists; legacy ActorMovement is only the alternative branch."
+    },
+    {
+      "id": "RP-TEST-ASSERT-02",
+      "reference": "CampfireRepositionIntegrityCases.cs:31-48",
+      "staticMiss": "Earlier static review assumed discovery filtered every refusal and did not verify the supported-but-denied catalog contract.",
+      "observed": "Candidate3 diagnostic retains eight neighboring candidate rows: two admissible at allowance7 and none at2, with query/assessment refusal codes matching every row and unchanged serialized state.",
+      "correction": "Assert actual admissible route plus blocked/occupied annotations, row-by-row catalog/query/assessment agreement and appropriate costs. At remaining2 assert no admissible route and an InsufficientRepositionMovement refusal, rather than an empty catalog.",
+      "sourceCheck": "Simulation.cs:1831-1844 retains a CommandOption whenever its result is Supported, regardless of Admissible."
+    }
+  ],
+  "execution": {
+    "compiledByReviewer": false,
+    "testsRunByReviewer": false,
+    "diagnosticRunByReviewer": false,
+    "claimsCorrectedCandidatePass": false,
+    "note": "Static inspection of frozen test assertions and retained exact-DLL diagnostic only. Root owns subsequent frozen compilation and qualification."
+  },
+  "scope": "Two test assertion corrections; latest third continuation-file hash retained unchanged. No Core/Lab edit, test execution or broad review restart. Original reports/diagnostics are not overwritten.",
+  "contributionDisclosure": "Reviewer authored source128 Core/Persistence; independent verdict here is limited to separately authored test corrections and retained evidence.",
+  "artifactRetentionNote": "Initial in-progress addendum write (terminal14949e) omitted three evidence hashes due to PowerShell array concatenation. Those artifact metadata entries were corrected and all six exact paths were read successfully before handoff; no engine/test source or previous review changed."
+}

@@ -345,6 +345,13 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("rp",c.Actor,c.MercifulSmite.RpPaid));
                     if(CampfireMeleeProfile.IsSelected(s)&&(IsRegularMeleeKindV1(c.Kind)||c.Kind==CommandKind.Disengage))
                         sourceCosts.Add(new CommandCost("action","",1));
+                    if(CampfireRepositionProfile.IsSelected(s)&&c.Kind==CommandKind.ActivateTacticalReposition)
+                        sourceCosts.Add(new CommandCost("bonus-action","",1));
+                    if(CampfireRepositionProfile.IsSelected(s)&&c.Kind==CommandKind.TacticalRepositionStep) {
+                        var repositionFailure=bodies.AssessTacticalMovementConstraintV1(s,c,out long repositionCost);
+                        if(repositionFailure!=null)sourceFailure=repositionFailure;
+                        else if(repositionCost>0)sourceCosts.Add(new CommandCost("reposition-feet","",repositionCost));
+                    }
                     if(CampfireMeleeProfile.IsSelected(s)&&c.Kind==CommandKind.TacticalStep) {
                         var movementFailure=bodies.AssessTacticalMovementConstraintV1(s,c,out long movementCost);
                         if(movementFailure!=null)sourceFailure=movementFailure;
