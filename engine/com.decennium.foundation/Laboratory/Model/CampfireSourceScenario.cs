@@ -34,6 +34,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateBlessingPolicy(seed).EnableSourceCampfirePoison();
         public static TestOnlySharedWorldPolicy CreateOverwatchPolicy(uint seed=1)
             =>CreatePoisonPolicy(seed).EnableSourceCampfireOverwatch();
+        public static TestOnlySharedWorldPolicy CreateTechniquesPolicy(uint seed=1)
+            =>CreateOverwatchPolicy(seed).EnableSourceCampfireTechniques();
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
@@ -113,6 +115,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireBlessing&&kind==CommandKind.CastKnownSpell
             ||sourceCampfirePoison&&(SourcePoisonCommand(kind)||kind==CommandKind.AdvanceClock||kind==CommandKind.CurePeriodicRider)
             ||sourceCampfireOverwatch&&SourceOverwatchCommand(kind)
+            ||sourceCampfireTechniques&&CampfireTechniquesProfile.IsCommand(kind)
             ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
                 ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
                 ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
@@ -261,6 +264,9 @@ namespace Decennium.Foundation.Laboratory
             foreach(string target in CampfireSourceScenario.Enemies) {
                 yield return Make(CommandKind.AttackRepeatingCrossbow,target,ranged:new RangedRequest(turn,weapon.Id,"",0));
                 if(SoldierSniperShotRules.Owns(s,actor))yield return Make(CommandKind.SniperShot,target,ranged:new RangedRequest(turn,weapon.Id,"",0));
+                if(sourceCampfireTechniques)foreach(var technique in new[]{CommandKind.CoveringFire,CommandKind.WarningShot})
+                    if(CampfireTechniquesProfile.Owns(s,actor,technique))
+                        yield return Make(technique,target,ranged:new RangedRequest(turn,weapon.Id,"",0));
             }
         }
 

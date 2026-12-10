@@ -1,0 +1,142 @@
+{
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewKind": "INDEPENDENT_STATIC_LAB_AND_TEST_SOURCE_REVIEW",
+  "baseline": "2dae9a2c42d47363c4643bed1d7818f28ad6bf8a",
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireTechniques.cs",
+      "rawSha256": "289c709197b5dbc90ab549ee4bb8b58de715ad0b886b072eff932bba6d24da5c",
+      "bytes": 1414
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireTechniques.cs.meta",
+      "rawSha256": "5dbe60cbb74bce2aa225dbd4c8662509313c3cab6ab0bafb96d996f6c68a5bbb",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "rawSha256": "0da4c3bc4c1ed3b0b05e04041b8e94d90436324df1d7dbbfdcc914f89f6c4438",
+      "bytes": 22117
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "rawSha256": "0340192490e103254c20c4397e36748d95750ba9ad50b2bd497b64f86c2e7d51",
+      "bytes": 92747
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesCases.cs",
+      "rawSha256": "8a625113ecc3bcabbdf64951afaeeb7abcc21481fd5467186f92b854de4aa97f",
+      "bytes": 10521
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesCases.cs.meta",
+      "rawSha256": "3454a0e80b6d1a7b3a6a6f08de9c31e0ffcdfc2ecc3aa415aa81336d823bd0e3",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesContinuationCases.cs",
+      "rawSha256": "fcec6f24164898fff877612b197a2c6e098c7e69992f11467e2f675f05c6b914",
+      "bytes": 15301
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesContinuationCases.cs.meta",
+      "rawSha256": "1908aa3afd083b0fa10c4d19e7fa5eb750e81466876e8e55a342484e476331bd",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesIntegrityCases.cs",
+      "rawSha256": "e6f668c4a9d86aeb5859098bceec6ea3cb4d9d868f4b4c5d15ceb271ee27d7e2",
+      "bytes": 8933
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesIntegrityCases.cs.meta",
+      "rawSha256": "5cfbdade1cc38cf42f0a53c22c14b32943aa83f0f6d785b44b8aa8e759d29f6d",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesMechanicalCases.cs",
+      "rawSha256": "5868f82e437362d58fd7d0d1941030054435f8b9d0e932b8cb7d2f5996e95f15",
+      "bytes": 7390
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireTechniquesMechanicalCases.cs.meta",
+      "rawSha256": "8670b64c978a604dae92c707da73963e174d78b9806a10b2de131b9e0b7f744c",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/FoundationCases.cs",
+      "rawSha256": "3d15c88fa65392f6cd5c597b375d50a8db183b4edfc070d6a8b5f69433d06324",
+      "bytes": 27104
+    }
+  ],
+  "contributionDisclosure": "Reviewer authored source127 Core/Persistence and SharedToolRepair. This independent verdict covers only the separately authored four Lab paths and nine test/metadata/registration paths listed here; own implementation is context, not independently reviewed by this report.",
+  "scope": [
+    "Frozen source127 Lab delta and transitive assessment/resolution seams needed to understand it",
+    "Four frozen focused test source files, four metadata files and one registration delta",
+    "Static comparison with accepted NEXT_NATIVE_SCOPE and Soldier tactical/ammunition decisions"
+  ],
+  "findings": [
+    {
+      "area": "Activation and selected source",
+      "result": "No confirmed blocker",
+      "references": [
+        "SourceCampfireTechniques.cs:10",
+        "CampfireSourceScenario.cs:37",
+        "SharedWorldRangedCombat.cs:809"
+      ],
+      "detail": "Descendant factory inherits126 and enables only the two techniques, with source references as metadata rather than a legacy fixture initialization. Actual SourceBuildSelection ownership is used only for127; the old InitialClassSelection branch remains for other profiles."
+    },
+    {
+      "area": "Paid routing, read purity and costs",
+      "result": "No confirmed blocker",
+      "references": [
+        "SharedWorldRangedCombat.cs:314",
+        "SharedWorldRangedCombat.cs:536",
+        "SharedWorldRangedCombat.cs:771",
+        "CampfireSourceScenario.cs:267",
+        "CampfireTechniquesCases.cs:11"
+      ],
+      "detail": "Both techniques reach the existing pure ranged assessment and disclose one Action plus the actual first loaded projectile. The shared existing resolver retains custody, hand, current turn, target, visibility, recharge and live Overwatch guard checks. Tests assert byte equality across query/assessment and paid miss/hit/critical, separate recharge, exact retry, finite ammunition and dropped custody."
+    },
+    {
+      "area": "Genuine consumer chronology and five paths",
+      "result": "No confirmed blocker",
+      "references": [
+        "CampfireTechniquesContinuationCases.cs:14",
+        "CampfireTechniquesContinuationCases.cs:26",
+        "CampfireTechniquesContinuationCases.cs:45"
+      ],
+      "detail": "The replay command list contains actual preparation, ten-actor starts, doff/drop/reload, two source enemy targets, own-Soldier nonqualifying victim, declined and subsequently missed qualifying Heavy Blow OA, and Warning consumed after actual Prone advantage cancellation. Five modes compare complete final bytes, including restored actual pending OA and restore/retry at every command. Seed searches select RNG input only. No route-state mutation was found in this genuine path."
+    },
+    {
+      "area": "Authority and malformed history controls",
+      "result": "No confirmed blocker",
+      "references": [
+        "CampfireTechniquesIntegrityCases.cs:13",
+        "CampfireTechniquesIntegrityCases.cs:45"
+      ],
+      "detail": "Tests check revoked actor/inventory permissions both fresh and matching retry, retained retry after turn advancement, conflict/invalid target/weapon, real empty magazine and custody loss. Forged copied histories are rejection controls, kept separate from genuine state and save restoration."
+    },
+    {
+      "area": "Detached mechanical boundaries",
+      "result": "Explicitly labeled and limited",
+      "references": [
+        "CampfireTechniquesMechanicalCases.cs:14"
+      ],
+      "detail": "Zero-damage immunity uses a detached changed-defense snapshot through the existing resolver. Replacement/simultaneous effects invoke the existing internal component on arranged copies. These are not restored as valid source127 histories. Original genuine bytes are asserted unchanged. No fabricated enemy ranged or extra Soldier grant is claimed."
+    }
+  ],
+  "blockers": [],
+  "execution": {
+    "compiled": false,
+    "testsRun": false,
+    "runtimePassClaim": false,
+    "note": "Root qualification is separate and may be running. This report does not establish seed-search success, route execution success, save byte compatibility, or completion of any runtime suite."
+  },
+  "limits": [
+    "Static review can miss runtime interactions; root must retain actual compilation and focused/compatibility results",
+    "No broad reassessment of accepted115-126 mechanics",
+    "No claim of all transitive query purity beyond inspected shared assessment calls and proposed tests",
+    "Single-Soldier replacement/multiple-warning and enemy ranged/Overwatch consumer reachability remain the stated mechanical/shared-component boundaries"
+  ]
+}

@@ -16,7 +16,7 @@ namespace Decennium.Foundation
         public const string FeatureId="soldier.engine.overwatch";
         public const string OwnerId="camp.party.soldier",WeaponId="camp.party.soldier.crossbow",AmmoLotId="camp.party.soldier.standard-bolts";
         public const string BleedProfileId="soldier.overwatch.bleed",BleedSourceId="soldier.overwatch";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireTechniquesProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s,string actor)=>IsSelected(s)&&actor==OwnerId&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor
             &&x.FeatureId==FeatureId&&x.ClassName=="Soldier"&&x.ClassLevel==1

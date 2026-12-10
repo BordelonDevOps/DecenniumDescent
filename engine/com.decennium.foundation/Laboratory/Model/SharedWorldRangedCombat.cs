@@ -311,7 +311,8 @@ namespace Decennium.Foundation.Laboratory
 
         public CommandQueryResult QueryCommand(Snapshot s,Authority authority,Command c)
         {
-            if(sourceCampfire&&c.Kind!=CommandKind.ReloadRepeatingCrossbow&&c.Kind!=CommandKind.AttackRepeatingCrossbow&&c.Kind!=CommandKind.SniperShot) {
+            if(sourceCampfire&&c.Kind!=CommandKind.ReloadRepeatingCrossbow&&c.Kind!=CommandKind.AttackRepeatingCrossbow&&c.Kind!=CommandKind.SniperShot
+                &&!(sourceCampfireTechniques&&CampfireTechniquesProfile.IsCommand(c.Kind))) {
                 var sourceFailure=SourceCampfireQueryConstraint(s,c);
                 var sourceCosts=new System.Collections.Generic.List<CommandCost>();
                 if(sourceFailure==null) {
@@ -805,8 +806,10 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire) {
                 if(s.SchemaVersion<Snapshot.SoldierTacticalTechniquesSchema)return new NativeCommandConstraintV1("TacticalFeatureNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 721);
                 string feature=SoldierTacticalFeatures.Technique(c.Kind);
-                if(!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==feature
-                    &&x.Origin==CharacterFeatureGrantOrigin.InitialClassSelection))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 724);
+                bool owned=CampfireTechniquesProfile.IsSelected(s)?CampfireTechniquesProfile.Owns(s,c.Actor,c.Kind)
+                    :s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==feature
+                        &&x.Origin==CharacterFeatureGrantOrigin.InitialClassSelection);
+                if(!owned)return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 724);
                 var runtime=s.CharacterFeatureRuntime.SingleOrDefault(x=>x.ActorId==c.Actor);if(runtime==null)return new NativeCommandConstraintV1("FeatureRuntimeUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 725);
                 if(c.Kind==CommandKind.WarningShot&&runtime.WarningShotRechargeRemaining>0)return new NativeCommandConstraintV1("WarningShotRecharging", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 726);
                 if(c.Kind==CommandKind.CoveringFire&&runtime.CoveringFireRechargeRemaining>0)return new NativeCommandConstraintV1("CoveringFireRecharging", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 727);
