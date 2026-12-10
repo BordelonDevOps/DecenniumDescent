@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "corrections": [
+    {
+      "executionChunk": "23cd11",
+      "exitCode": 1,
+      "tool": "Collect-Evidence.py",
+      "scope": "Evidence helper only; no C# change or gameplay failure.",
+      "reason": "The direct Test-Foundation single-case runner writes directly to run/saves; same-assembly focused runner uses run/focused/saves/case-name. Collector initially allowed only the latter.",
+      "fix": "Admit flat final run/saves only when the direct report contains exactly the passing canonical five-path case. All actual path/save/hash/result checks remain.",
+      "beforeSha256": "dbbf7de2deda527b25eb1e35a468dc6b6c01ad7dc39c9ccd244923da04771a4c",
+      "afterSha256": "e8e2e3ff3a92a1fd6858ec8ac9a1642e332bfa447b6be77277f65252c5b78588",
+      "archiveCreated": false
+    }
+  ]
+}

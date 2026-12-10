@@ -70,6 +70,7 @@ namespace Decennium.Foundation.Laboratory
                 return SourceLayOnHandsConstraint("LayOnHandsTouchUnavailable");
             if(s.PeriodicRiders.Any(x=>x.TargetId==c.Target&&x.Present
                 &&!(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonRules.IsBloodleech(x))
+                &&!(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchRules.IsBleed(x))
                 &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
                 return SourceLayOnHandsConstraint("LayOnHandsSourceInteractionUnsupported");
             if(c.LayOnHands.Mode==LayOnHandsMode.Heal) {
@@ -103,6 +104,7 @@ namespace Decennium.Foundation.Laboratory
                 TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);
                 AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,c.Target,potential);
                 SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,c.Target,c.LayOnHands.Points,healed.Hp-before.Hp);
+                SourceOverwatchRules.CureFromMagicalHealing(s,c,c.Target,c.LayOnHands.Points,potential,healed.Hp-before.Hp);
             }
             var at=c.LayOnHands.Mode==LayOnHandsMode.CurePoisoned?RadianceRules.TargetStamp(s,c.Target):new ConditionStamp(s.RuleClock);
             var source=s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin");

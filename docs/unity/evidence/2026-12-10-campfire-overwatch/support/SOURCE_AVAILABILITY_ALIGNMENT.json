@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-10T14:28:49.083703+00:00",
+  "finding": "Unsupported ally-attack guard used a subset of actual shot admission and could still block an attack when a shot history/condition capacity was unavailable.",
+  "fix": "Both source126 actual shot construction and potentially-qualifying ally-attack guard now call shared immutable SourceOverwatchShotCapacity; guard also requires actual RangedCombatant and exact Standard lot. No synthetic offer, event identity, RNG, state mutation or scenario knob. Older-profile predicates unchanged.",
+  "reachability": "Only30 actual Standard bolts exist with no ammo acquisition in this profile, so128 ranged-attack capacity and Bleed-tip projectile application limits are not genuinely reachable. Shared source capacity nevertheless retains ranged/tactical/rider/condition/Aura/poison limits consistently; no claim that every limit is reachable or independently reproduced. Tactical/condition histories have other actual producers.",
+  "changedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+      "rawSha256Before": "64a2aa21838875efb68970f2d7991c2b925e2c1130392b7ad9ab361d7189fdd8",
+      "rawSha256After": "ee9b56e1cd4c5f4737fa4ce9994a2b7ec5c14f05115aef503bce57a718405c32"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+      "rawSha256Before": "0c52ae4645a8338183670f62e2acf7149bf2fbac55cb553d3052f65c9f65c6a5",
+      "rawSha256After": "2bc827c0a615e20eed500a88d4d161c0303b3f61da3d1ddc26c0b762a07e534f"
+    }
+  ],
+  "testsOrCompileExecuted": false
+}

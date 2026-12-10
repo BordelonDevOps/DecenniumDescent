@@ -32,6 +32,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateSmitePolicy(seed).EnableSourceCampfireBlessing();
         public static TestOnlySharedWorldPolicy CreatePoisonPolicy(uint seed=1)
             =>CreateBlessingPolicy(seed).EnableSourceCampfirePoison();
+        public static TestOnlySharedWorldPolicy CreateOverwatchPolicy(uint seed=1)
+            =>CreatePoisonPolicy(seed).EnableSourceCampfireOverwatch();
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
@@ -94,6 +96,7 @@ namespace Decennium.Foundation.Laboratory
                 "paladin-oaths",s.CampfireGenesis.Sources.Single(x=>x.Id=="paladin-oaths").Revision);
             if(sourceCampfirePoison)s.SourcePoison=new SourcePoisonRecord(CampfireSourceRosterContent.Thief,
                 "thief",s.CampfireGenesis.Sources.Single(x=>x.Id=="thief").Revision);
+            if(sourceCampfireOverwatch)InitializeSourceOverwatch(s);
             return s;
         }
 
@@ -109,6 +112,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireSmite&&(kind==CommandKind.ResolveMercifulSmite||kind==CommandKind.AllocateMercifulSmiteHealing)
             ||sourceCampfireBlessing&&kind==CommandKind.CastKnownSpell
             ||sourceCampfirePoison&&(SourcePoisonCommand(kind)||kind==CommandKind.AdvanceClock||kind==CommandKind.CurePeriodicRider)
+            ||sourceCampfireOverwatch&&SourceOverwatchCommand(kind)
             ||sourceCampfireMelee&&(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackCreatureFeature
                 ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip
                 ||kind==CommandKind.RespondOpportunityAttack||kind==CommandKind.RespondPress||kind==CommandKind.ResolveKnockout
@@ -118,6 +122,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SourceCampfireQueryConstraint(Snapshot s,Command c)
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
+            if(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchCommand(c.Kind))return SourceOverwatchCommandConstraintV1(s,c);
             if(CampfirePoisonProfile.IsSelected(s)) {
                 if(SourcePoisonCommand(c.Kind))return SourcePoisonCommandConstraintV1(s,c);
                 if(c.Kind==CommandKind.AdvanceClock)return SourcePoisonClockConstraintV1(s,c);
@@ -196,10 +201,16 @@ namespace Decennium.Foundation.Laboratory
                     if(s.SourcePoison.Active==null&&authority.CanModifyWorld)yield return new Command("poison.option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".entry",actor,s.Revision,CommandKind.BeginFixedEncounter);
                     yield break;
                 }
-                foreach(var rider in s.PeriodicRiders.Where(x=>x.Present&&x.ProfileId=="thief.bloodleech.bleed")) {
+                foreach(var rider in s.PeriodicRiders.Where(x=>x.Present&&(x.ProfileId=="thief.bloodleech.bleed"
+                    ||CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchRules.IsBleed(x)))) {
                     var medicine=new Command("poison.option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".medicine."+rider.Id,actor,s.Revision,CommandKind.CurePeriodicRider,rider.Id);
                     if(AssessPeriodicMedicineConstraintV1(s,medicine,out _,out _,out _,out _)==null)yield return medicine;
                 }
+            }
+            if(sourceCampfireOverwatch) {
+                foreach(var command in DiscoverSourceOverwatch(s,actor))yield return command;
+                if(s.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending)
+                    ||NextPostStepChoice(s)==PostStepChoiceKind.Overwatch)yield break;
             }
             if(sourceCampfireSmite) {
                 foreach(var command in DiscoverSourceSmite(s,authority,actor))yield return command;

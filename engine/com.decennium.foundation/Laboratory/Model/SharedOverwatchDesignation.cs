@@ -113,6 +113,9 @@ namespace Decennium.Foundation.Laboratory
         {
             if(s.SchemaVersion<Snapshot.OverwatchSchema)return;
             var before=CurrentOverwatchInterval(s,actor);
+            if(before==null&&CampfireOverwatchProfile.Owns(s,actor)&&ordinal>=0) {
+                s.OverwatchIntervals=s.OverwatchIntervals.Append(new OverwatchIntervalRecord(actor,ordinal)).ToArray();return;
+            }
             if(before==null||ordinal<=before.LastRegularStart)return;
             s.OverwatchDesignations=s.OverwatchDesignations.Select(x=>x.OwnerId==actor&&x.Status==OverwatchDesignationStatus.Active
                 ?x.End(OverwatchDesignationStatus.Expired,revision):x).ToArray();
@@ -134,22 +137,23 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 AssessOverwatchDesignationConstraintV1(Snapshot s,Command c,out OverwatchIntervalRecord interval)
         {
             interval=null;
-            if(overwatchRuntime==null||s.SchemaVersion<Snapshot.OverwatchSchema)return new NativeCommandConstraintV1("OverwatchDesignationNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 135);
+            bool source=CampfireOverwatchProfile.IsSelected(s)&&sourceCampfireOverwatch;
+            if(!source&&overwatchRuntime==null||s.SchemaVersion<Snapshot.OverwatchSchema)return new NativeCommandConstraintV1("OverwatchDesignationNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 135);
             if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("OverwatchRequiresTacticalCombat", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 136);
             if(c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.Target!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("InvalidOverwatchDesignation", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 137);
             if(c.Actor!=s.Encounter.CurrentActor)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 138);
             if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 139);
             if(s.ManufacturingAdvance!=null)return new NativeCommandConstraintV1("ManufacturingChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 140);
             if(!ActorLifeRules.CanAct(s,c.Actor))return new NativeCommandConstraintV1("ActorCannotAct", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 141);
-            if(!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterFeatureIds.Overwatch))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 142);
+            if(source?!CampfireOverwatchProfile.Owns(s,c.Actor):!s.CharacterFeatureGrants.Any(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterFeatureIds.Overwatch))return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 142);
             var life=s.Lives.Single(x=>x.ActorId==c.Actor);
             if(!View(s,c.Actor).PermissionsForLife(ActorLifeRules.Read(life)).BonusAction)return new NativeCommandConstraintV1("ConditionPreventsBonusAction", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 144);
             interval=CurrentOverwatchInterval(s,c.Actor);
             if(interval==null||interval.LastRegularStart!=s.Encounter.TurnOrdinal)return new NativeCommandConstraintV1("OverwatchIntervalUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 146);
-            if(c.X!=overwatchRuntime.X0||c.Y!=overwatchRuntime.Y0)return new NativeCommandConstraintV1("UnsupportedOverwatchPlacement", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 147);
+            if(source?!SourceOverwatchZoneSupported(s,c.X,c.Y):c.X!=overwatchRuntime.X0||c.Y!=overwatchRuntime.Y0)return new NativeCommandConstraintV1("UnsupportedOverwatchPlacement", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 147);
             if(!ZoneWithinWeaponRange(s,c.Actor,c.X,c.Y))return new NativeCommandConstraintV1("OverwatchZoneOutOfRange", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 148);
-            if(!overwatchRuntime.EntireZoneVisible)return new NativeCommandConstraintV1("OverwatchZoneNotVisible", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 149);
-            var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==RepeatingCrossbowFixture.WeaponId);
+            if(source?!SourceOverwatchZoneVisible(s,c.Actor,c.X,c.Y):!overwatchRuntime.EntireZoneVisible)return new NativeCommandConstraintV1("OverwatchZoneNotVisible", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 149);
+            var weapon=source?SourceOverwatchWeapon(s,c.Actor):s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==RepeatingCrossbowFixture.WeaponId);
             if(weapon==null||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor)return new NativeCommandConstraintV1("OverwatchWeaponUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 151);
             if(s.OverwatchDesignations.Length>=OverwatchValidation.MaxDesignations)return new NativeCommandConstraintV1("OverwatchHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 152);
             if(!CharacterAdvancementRules.BonusActionAvailable(s,c.Actor))return new NativeCommandConstraintV1("BonusActionUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 153);
@@ -162,6 +166,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeResolutionFailureV1 ResolveOverwatchDesignationFailureV1(Snapshot s,Command c)
         {
+            if(CampfireOverwatchProfile.IsSelected(s)) {var shape=SourceOverwatchCommandConstraintV1(s,c);if(shape!=null)return shape;}
             var failure=AssessOverwatchDesignationConstraintV1(s,c,out var interval);if(failure!=null)return failure;
             // All source, resource and fixture checks precede spending. A second zone replaces
             // the first while the interval-owned shot status remains untouched.

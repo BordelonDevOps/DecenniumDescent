@@ -337,6 +337,7 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("lay-on-hands",c.Actor,c.LayOnHands.Points));
                     }
                     if(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonCommand(c.Kind))sourceCosts.AddRange(SourcePoisonCosts(c));
+                    if(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchCommand(c.Kind))sourceCosts.AddRange(SourceOverwatchCosts(s,c));
                     if(CampfireBlessingProfile.IsSelected(s)&&c.Kind==CommandKind.CastKnownSpell)
                         sourceCosts.AddRange(SourceBlessingCosts(s,c));
                     if(CampfireSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.ResolveMercifulSmite&&c.MercifulSmite.RpPaid>0)

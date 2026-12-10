@@ -111,6 +111,7 @@ namespace Decennium.Foundation.Laboratory
                     return SourceSmiteConstraint("InvalidMercifulSmiteRecipient");
                 if(s.PeriodicRiders.Any(x=>x.TargetId==allocation.TargetId&&x.Present
                     &&!(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonRules.IsBloodleech(x))
+                    &&!(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchRules.IsBleed(x))
                     &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
                     return SourceSmiteConstraint("MercifulSmiteHealingInteractionUnsupported");
             }

@@ -75,6 +75,7 @@ namespace Decennium.Foundation.Laboratory
                 return SourceBlessingConstraint("BlessingTargetUnavailable");
             if(s.PeriodicRiders.Any(x=>x.TargetId==c.Target&&x.Present
                 &&!(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonRules.IsBloodleech(x))
+                &&!(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchRules.IsBleed(x))
                 &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
                 return SourceBlessingConstraint("BlessingSourceInteractionUnsupported");
             var strain=s.SourceBlessing.Strain;
@@ -122,6 +123,7 @@ namespace Decennium.Foundation.Laboratory
             TestOnlyClubAttackPolicy.ApplyLife(s,before,healed);
             AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,c.Target,potential);
             SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,c.Target,dice.Sum()+modifier,healed.Hp-before.Hp);
+            SourceOverwatchRules.CureFromMagicalHealing(s,c,c.Target,dice.Sum()+modifier,potential,healed.Hp-before.Hp);
             s.RandomState=second.NextState;
             SpellEffectRecord armor=null;
             if(before.Hp<actualLife.MaximumHp-before.Hp) {

@@ -24,6 +24,7 @@ namespace Decennium.Foundation.Laboratory
             public ActorState Target;
             public ActorLifeRecord TargetLife;
             public RangedAttackResolution Attack;
+            public RangedAttackRequest Request;
         }
 
         private static string OverwatchIdentity(string input)
@@ -65,7 +66,8 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static bool AttackingFromActiveOverwatchZone(Snapshot s,string actor,string target)
-            =>s.SchemaVersion>=Snapshot.OverwatchExecutionSchema&&s.OverwatchDesignations.Any(z=>z.Status==OverwatchDesignationStatus.Active
+            =>CampfireOverwatchProfile.IsSelected(s)?SourceOverwatchAttackTriggerUnavailable(s,actor,target)
+                :s.SchemaVersion>=Snapshot.OverwatchExecutionSchema&&s.OverwatchDesignations.Any(z=>z.Status==OverwatchDesignationStatus.Active
                 &&z.OwnerId!=actor&&z.OwnerId==target&&CurrentOverwatchInterval(s,z.OwnerId)?.LastRegularStart==z.LastRegularStart
                 &&z.Contains(s.Actors.Single(a=>a.Id==actor).X,s.Actors.Single(a=>a.Id==actor).Y));
 
@@ -74,23 +76,28 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeResolutionFailureV1 QueueCompletedMovementOverwatchFailureV1(Snapshot s)
         {
-            if(!readyActionEnabled&&(s.SchemaVersion<Snapshot.OverwatchExecutionSchema||overwatchExecution==null))return null;
+            bool source=CampfireOverwatchProfile.IsSelected(s)&&sourceCampfireOverwatch;
+            if(!readyActionEnabled&&(s.SchemaVersion<Snapshot.OverwatchExecutionSchema||!source&&overwatchExecution==null))return null;
             var completed=s.TacticalMoves.Where(x=>x.Status==TacticalMoveStatus.Completed&&x.ResolvedRevision==s.Revision+1)
                 .OrderBy(x=>x.ResolvedRevision).ThenBy(x=>x.Id,StringComparer.Ordinal).ToArray();
             foreach(var move in completed) {
-                foreach(var zone in s.OverwatchDesignations.Where(x=>overwatchExecution!=null&&s.SchemaVersion>=Snapshot.OverwatchExecutionSchema
+                foreach(var zone in s.OverwatchDesignations.Where(x=>(source||overwatchExecution!=null)&&s.SchemaVersion>=Snapshot.OverwatchExecutionSchema
                     &&x.Status==OverwatchDesignationStatus.Active&&x.OwnerId!=move.ActorId
                     &&CurrentOverwatchInterval(s,x.OwnerId)?.LastRegularStart==x.LastRegularStart)
                     .OrderBy(x=>x.CreatedRevision).ThenBy(x=>x.Id,StringComparer.Ordinal)) {
                     bool horizontal=move.ToY==zone.Y0+1&&move.ToX>=zone.X0&&move.ToX<=zone.X0+2;
                     bool vertical=move.ToX==zone.X0+1&&move.ToY>=zone.Y0&&move.ToY<=zone.Y0+2;
-                    if(move.ActorId!=rangedCombat?.TargetId||!zone.Contains(move.ToX,move.ToY)||!horizontal&&!vertical)continue;
-                    if(!overwatchExecution.TargetVisible||!TestOnlyClubAttackPolicy.CanSee(s,zone.OwnerId,move.ActorId))continue;
-                    if(s.OverwatchOffers.Any(x=>x.DesignationId==zone.Id))continue; // one occurrence per zone and interval
+                    if(!zone.Contains(move.ToX,move.ToY)||(source?!SourceOverwatchShotSubject(s,zone.OwnerId,move.ActorId)
+                        :move.ActorId!=rangedCombat?.TargetId||!horizontal&&!vertical))continue;
+                    if(!source&&!overwatchExecution.TargetVisible||!TestOnlyClubAttackPolicy.CanSee(s,zone.OwnerId,move.ActorId))continue;
+                    if(source?CurrentOverwatchInterval(s,zone.OwnerId)?.ShotStatus!=OverwatchShotStatus.Available
+                        ||s.OverwatchOffers.Any(x=>x.DesignationId==zone.Id&&(x.MoveId==move.Id||x.Status==OverwatchOfferStatus.Pending))
+                        :s.OverwatchOffers.Any(x=>x.DesignationId==zone.Id))continue; // Invalidated occurrences do not forfeit a future event.
                     if(s.OverwatchOffers.Length>=OverwatchExecutionValidation.MaxOffers)return NativeResolutionFailureV1.AtOrigin("OverwatchHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",87);
                     string id=OverwatchIdentity("offer|"+move.Id+"|"+zone.Id);
                     s.OverwatchOffers=s.OverwatchOffers.Concat(new[]{new OverwatchOfferRecord(id,move.Id,zone.OwnerId,move.ActorId,
                         zone.Id,s.Revision+1,zone.CreatedRevision)}).ToArray();
+                    if(source)NormalizePendingOverwatchOffers(s);
                 }
             }
             NativeResolutionFailureV1 readyError=QueueCompletedReadyOccurrencesFailureV1(s);if(readyError!=null)return readyError;
@@ -108,10 +115,10 @@ namespace Decennium.Foundation.Laboratory
 
         private bool TryBuildOverwatchShot(Snapshot s,OverwatchOfferRecord offer,out OverwatchShotFacts facts)
         {
-            facts=null;
-            if(overwatchExecution==null||rangedCombat==null||s.SchemaVersion<Snapshot.OverwatchExecutionSchema||!s.InventoryCombat||s.Encounter==null
+            facts=null;bool source=CampfireOverwatchProfile.IsSelected(s)&&sourceCampfireOverwatch;
+            if(!source&&(overwatchExecution==null||rangedCombat==null)||s.SchemaVersion<Snapshot.OverwatchExecutionSchema||!s.InventoryCombat||s.Encounter==null
                 ||!s.WorldSchedule.Order.Contains(offer.OwnerId)||!s.WorldSchedule.Order.Contains(offer.TargetId)
-                ||offer.OwnerId!=rangedCombat.ShooterId||offer.TargetId!=rangedCombat.TargetId)return false;
+                ||(source?!SourceOverwatchShotSubject(s,offer.OwnerId,offer.TargetId):offer.OwnerId!=rangedCombat.ShooterId||offer.TargetId!=rangedCombat.TargetId))return false;
             var zone=s.OverwatchDesignations.SingleOrDefault(x=>x.Id==offer.DesignationId&&x.OwnerId==offer.OwnerId
                 &&x.CreatedRevision==offer.SourceAppliedRevision&&x.Status==OverwatchDesignationStatus.Active
                 &&CurrentOverwatchInterval(s,offer.OwnerId)?.LastRegularStart==x.LastRegularStart);
@@ -119,31 +126,35 @@ namespace Decennium.Foundation.Laboratory
             // The source interval is the designation's regular-start ordinal, not its application revision.
             var entitlement=s.OverwatchIntervals.SingleOrDefault(x=>x.ActorId==offer.OwnerId&&x.LastRegularStart==zone.LastRegularStart);
             if(entitlement==null||entitlement.ShotStatus!=OverwatchShotStatus.Available
-                ||s.OverwatchOffers.Any(x=>x.Id!=offer.Id&&x.DesignationId==zone.Id))return false;
+                ||!source&&s.OverwatchOffers.Any(x=>x.Id!=offer.Id&&x.DesignationId==zone.Id))return false;
             var shooter=s.Actors.Single(x=>x.Id==offer.OwnerId);var target=s.Actors.Single(x=>x.Id==offer.TargetId);
             bool horizontal=target.Y==zone.Y0+1&&target.X>=zone.X0&&target.X<=zone.X0+2&&shooter.Y==target.Y;
             bool vertical=target.X==zone.X0+1&&target.Y>=zone.Y0&&target.Y<=zone.Y0+2&&shooter.X==target.X;
-            if(!zone.Contains(target.X,target.Y)||!horizontal&&!vertical)return false;
+            if(!zone.Contains(target.X,target.Y)||!source&&!horizontal&&!vertical)return false;
             var tactical=s.TacticalActors.SingleOrDefault(x=>x.ActorId==offer.OwnerId);
             var world=Interval(s,offer.OwnerId);
-            var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==RepeatingCrossbowFixture.WeaponId);
+            var weapon=source?SourceOverwatchWeapon(s,offer.OwnerId):s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==RepeatingCrossbowFixture.WeaponId);
             var targetLife=s.Lives.SingleOrDefault(x=>x.ActorId==offer.TargetId);
             if(tactical==null||!tactical.ReactionAvailable||!world.ReactionAvailable||!Permissions(s,offer.OwnerId).Reaction
+                ||source&&TestOnlyClubAttackPolicy.ActiveStance(s,offer.OwnerId)?.Kind==CombatStance.Focused
                 ||!ActorLifeRules.CanAct(s,offer.OwnerId)||TestOnlyClubAttackPolicy.PhysicalAttackFailure(s,offer.OwnerId)!=null
-                ||!s.CharacterFeatureGrants.Any(x=>x.ActorId==offer.OwnerId&&x.FeatureId==CharacterFeatureIds.Overwatch)
+                ||(source?!CampfireOverwatchProfile.Owns(s,offer.OwnerId):!s.CharacterFeatureGrants.Any(x=>x.ActorId==offer.OwnerId&&x.FeatureId==CharacterFeatureIds.Overwatch))
                 ||weapon==null||weapon.HeldBy!=offer.OwnerId||weapon.CustodianId!=offer.OwnerId||weapon.LoadedBoltLots.Count==0
-                ||AvailableHands(s,offer.OwnerId)+weapon.GripHands<2||targetLife==null||targetLife.Dead
-                ||s.RangedAttacks.Length>=128||s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits
-                ||s.OverwatchRiderChoices.Length>=OverwatchExecutionValidation.MaxRiderChoices
-                ||!TestOnlyClubAttackPolicy.DamageConditionCapacity(s,offer.TargetId))return false;
+                ||(source?RepeatingCrossbowAttackHands(s,offer.OwnerId,weapon):AvailableHands(s,offer.OwnerId)+weapon.GripHands)<2||targetLife==null||targetLife.Dead
+                ||(source?!SourceOverwatchShotCapacity(s,offer.OwnerId,offer.TargetId)
+                    :s.RangedAttacks.Length>=128||s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits
+                    ||s.OverwatchRiderChoices.Length>=OverwatchExecutionValidation.MaxRiderChoices
+                    ||!TestOnlyClubAttackPolicy.DamageConditionCapacity(s,offer.TargetId)))return false;
             var ammunition=s.AmmunitionLots.SingleOrDefault(x=>x.Id==weapon.LoadedBoltLots[0]);
             var attacker=s.RangedCombatants.SingleOrDefault(x=>x.ActorId==offer.OwnerId);
-            if(ammunition==null||attacker==null||ammunition.CustodianId!=offer.OwnerId)return false;
+            if(ammunition==null||attacker==null||ammunition.CustodianId!=offer.OwnerId
+                ||source&&(ammunition.OwnerId!=offer.OwnerId||ammunition.Id!=CampfireOverwatchProfile.AmmoLotId
+                    ||ammunition.ProfileId!=SoldierSniperShotRules.Standard))return false;
             if(ProjectileHitCapacity(s,ammunition.Id,offer.TargetId)!=null)return false;
             var attackerFacts=CharacterRuleFacts.ForActor(s,offer.OwnerId);
             var targetFacts=ActorNumericFacts.ForActor(s,offer.TargetId);
             long distance=PlanarCombatGeometry.DistanceFeet(new CombatCell(shooter.X,shooter.Y),new CombatCell(target.X,target.Y));
-            if(distance>RepeatingCrossbowShotRules.MaximumRangeFeet||!overwatchExecution.TargetVisible
+            if(distance>RepeatingCrossbowShotRules.MaximumRangeFeet||!source&&!overwatchExecution.TargetVisible
                 ||!TestOnlyClubAttackPolicy.CanSee(s,offer.OwnerId,offer.TargetId))return false;
             int targetDexterity=targetFacts.AbilityScore(CharacterAbility.Dexterity);
             int ac=EffectiveArmorClass(s,offer.TargetId,targetDexterity);
@@ -156,7 +167,8 @@ namespace Decennium.Foundation.Laboratory
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,offer.OwnerId,offer.TargetId);
             int flatAttack=checked((s.Lives.Single(x=>x.ActorId==offer.OwnerId).LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)
                 -incomingEffects.CoveringFirePenalty+incomingEffects.TacticalAssessmentBonus
-                +ExpeditionStrainRules.Current(s,offer.OwnerId).AttackModifier+ConsecrationRules.AttackModifier(s,offer.OwnerId));
+                +ExpeditionStrainRules.Current(s,offer.OwnerId).AttackModifier+ConsecrationRules.AttackModifier(s,offer.OwnerId)
+                +(source?SourcePoisonRules.AttackPenalty(s,offer.OwnerId):0));
             bool attackerInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,offer.TargetId,offer.OwnerId);
             bool targetInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,offer.OwnerId,offer.TargetId);
             bool attackerUnseen=!TestOnlyClubAttackPolicy.CanSee(s,offer.TargetId,offer.OwnerId);
@@ -164,16 +176,20 @@ namespace Decennium.Foundation.Laboratory
                 &&ObservationRules.InvisibleIsOnlySightBlocker(s,offer.TargetId,offer.OwnerId));
             var request=new RangedAttackRequest(distance,RepeatingCrossbowShotRules.NormalRangeFeet,RepeatingCrossbowShotRules.MaximumRangeFeet,ac,
                 attackerFacts.AbilityModifier(CharacterAbility.Dexterity),attackerFacts.ProficiencyBonus,attacker.CrossbowProficient,flatAttack,
-                overwatchExecution.TargetCover,overwatchExecution.TargetLocationKnown,true,overwatchExecution.LineOfFireClear,
+                source?CombatCover.None:overwatchExecution.TargetCover,source?(!ObservationRules.Enabled(s)||ObservationRules.LocationKnown(s,offer.OwnerId,offer.TargetId)):overwatchExecution.TargetLocationKnown,
+                true,source?(!ObservationRules.Enabled(s)||ObservationGeometry.LineOfEffectClear(s,offer.OwnerId,offer.TargetId)):overwatchExecution.LineOfFireClear,
                 attackerUnseen,closeHostile,
                 TestOnlyClubAttackPolicy.CombatConditions(s,offer.OwnerId),TestOnlyClubAttackPolicy.CombatConditions(s,offer.TargetId),
                 attackerInvisibleLocationKnown:attackerInvisibleKnown,targetInvisibleLocationKnown:targetInvisibleKnown,
+                frightenedSourceVisible:source&&FrightenedRules.VisibleSource(s,offer.OwnerId),
                 additionalDisadvantageSources:(incomingEffects.WarningShot?1:0)
                     +(TestOnlyClubAttackPolicy.DodgeEffective(s,offer.TargetId)&&TestOnlyClubAttackPolicy.CanSee(s,offer.TargetId,offer.OwnerId)?1:0),
                 targetUnseenDisadvantage:false,attackerUnseenAdvantage:attackerUnseenAdvantage);
-            var attack=RangedAttackRules.Resolve(s.RandomState,request);if(!attack.Legal)return false;
+            if(!RangedAttackRules.CheckLegality(request).Legal)return false;
+            // Source reads construct immutable facts only. The actual response owns the RNG draw.
+            var attack=source?default(RangedAttackResolution):RangedAttackRules.Resolve(s.RandomState,request);
             facts=new OverwatchShotFacts{Zone=zone,Weapon=weapon,Ammunition=ammunition,Attacker=attackerFacts,Shooter=shooter,Target=target,
-                TargetLife=targetLife,Attack=attack};
+                TargetLife=targetLife,Attack=attack,Request=request};
             return true;
         }
 
@@ -182,6 +198,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeResolutionFailureV1 ResolveOverwatchResponseFailureV1(Snapshot s,Command c)
         {
+            if(CampfireOverwatchProfile.IsSelected(s)) {var initial=SourceOverwatchCommandConstraintV1(s,c);if(initial!=null)return initial;}
             var offer=PendingOverwatchOffer(s);var request=c.Combat;
             if(offer==null)return NativeResolutionFailureV1.AtOrigin("NoPendingOverwatchChoice","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",179);
             if(NextPostStepChoice(s)!=PostStepChoiceKind.Overwatch)return NativeResolutionFailureV1.AtOrigin("EarlierPostStepChoicePending","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",180);
@@ -203,6 +220,7 @@ namespace Decennium.Foundation.Laboratory
                 return NativeResolutionFailureV1.AtOrigin("TacticalAttackAuditCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",196);
             string attackId="ranged.ow."+N(s.Revision+1);
             RecordProjectileFiringEvidence(s,c);
+            if(CampfireOverwatchProfile.IsSelected(s))SourcePoisonRules.ConsumeAttackPenalty(s,offer.OwnerId,attackId);
             s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==offer.OwnerId
                 ?new ActorTacticalRecord(x.ActorId,x.LastRegularStart,false,x.MobileFeet,x.PressConsumed,x.DisengageTurn):x).ToArray();
             SetInterval(s,Interval(s,offer.OwnerId).WithReaction(false));
@@ -214,7 +232,7 @@ namespace Decennium.Foundation.Laboratory
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==facts.Weapon.Id?x.WithMagazine(magazine.Skip(1).ToArray()):x).ToArray();
             NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,offer.OwnerId,offer.TargetId,"",out _);
             if(captureFailure!=null)return captureFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
-            uint before=s.RandomState;var shot=facts.Attack;uint next=shot.RandomStateAfter,effectStart=next;int[] dice=Array.Empty<int>();long diceWords=0,total=0,afterDefense=0;RolledDamage rolled=null;
+            uint before=s.RandomState;var shot=CampfireOverwatchProfile.IsSelected(s)?RangedAttackRules.Resolve(before,facts.Request):facts.Attack;uint next=shot.RandomStateAfter,effectStart=next;int[] dice=Array.Empty<int>();long diceWords=0,total=0,afterDefense=0;RolledDamage rolled=null;
             int ammoModifier=shot.Attack.Hit?ProjectileModifier(s,ammunitionId,offer.TargetId):0;
             int flatDamage=checked(ammoModifier+facts.Attacker.AbilityModifier(CharacterAbility.Dexterity)
                 +(TestOnlyClubAttackPolicy.ActiveStance(s,offer.OwnerId)?.Kind==CombatStance.Aggressive?2:0));
@@ -227,7 +245,7 @@ namespace Decennium.Foundation.Laboratory
                 int con=checked(ActorNumericFacts.ForActor(s,offer.TargetId).AbilityModifier(CharacterAbility.Constitution)
                     +CharacterAdvancementRules.SaveProficiencyBonus(s,offer.TargetId,"CON")
                     +ExpeditionStrainRules.Current(s,offer.TargetId).SavingThrowModifier);
-                rolled=AuraOfFaithRules.Damage(s,facts.TargetLife,c.Id,afterDefense,s.RuleClock,next,
+                rolled=AuraOfFaithRules.Damage(s,facts.TargetLife,CampfireOverwatchProfile.IsSelected(s)?attackId:c.Id,afterDefense,s.RuleClock,next,
                     constitutionSaveModifier:con,critical:shot.Critical,melee:false,knockout:KnockoutInstruction.OrdinaryOutcome);
                 next=rolled.NextRandomState;
                 TestOnlyClubAttackPolicy.ApplyLife(s,facts.TargetLife,rolled.Outcome.State);
@@ -263,6 +281,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeResolutionFailureV1 ResolveOverwatchRiderChoiceFailureV1(Snapshot s,Command c)
         {
+            if(CampfireOverwatchProfile.IsSelected(s)) {var initial=SourceOverwatchCommandConstraintV1(s,c);if(initial!=null)return initial;}
             var pending=s.OverwatchRiderChoices.SingleOrDefault(x=>x.Status==OverwatchRiderChoiceStatus.Pending);
             if(pending==null)return NativeResolutionFailureV1.AtOrigin("NoPendingOverwatchRiderChoice","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",247);
             if(c.Kind!=CommandKind.ResolveOverwatchRider||c.Actor!=pending.OwnerId||c.Target!=pending.Id||c.X!=0||c.Y!=0
@@ -283,7 +302,7 @@ namespace Decennium.Foundation.Laboratory
                 case OverwatchRider.Push:
                     BreakSanctuaryForHostileSave(s,pending.OwnerId,c.Id);
                     if(TestOnlyClubAttackPolicy.ConditionsFor(s,pending.TargetId).View().Clauses.Has(ConditionClause.Staggered))return NativeResolutionFailureV1.AtOrigin("UnsupportedStaggeredPush","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",265);
-                    if(owner.X!=target.X&&owner.Y!=target.Y)return NativeResolutionFailureV1.AtOrigin("UnsupportedOverwatchPushGeometry","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",266);
+                    if(!CampfireOverwatchProfile.IsSelected(s)&&owner.X!=target.X&&owner.Y!=target.Y)return NativeResolutionFailureV1.AtOrigin("UnsupportedOverwatchPushGeometry","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",266);
                     int directionX=Math.Sign(target.X-owner.X),directionY=Math.Sign(target.Y-owner.Y);
                     if((directionX!=0||directionY!=0)
                         &&PendingHuntingTrapEntryBlocksMove(s,pending.TargetId,target.X+directionX,target.Y+directionY))
@@ -291,6 +310,8 @@ namespace Decennium.Foundation.Laboratory
                     if((directionX!=0||directionY!=0)
                         &&HuntingTrapValidation.BlocksGridMove(s,pending.TargetId,target.X+directionX,target.Y+directionY))
                         return NativeResolutionFailureV1.AtOrigin("HuntingTrapTetherPreventsPush","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",273);
+                    if(CampfireOverwatchProfile.IsSelected(s))ResolveSourceOverwatchPushSave(s,c,pending,out natural,out modifier,out dc,out total,out success,out randomBefore,out randomAfter,out words);
+                    else {
                     var targetFacts=ActorNumericFacts.ForActor(s,pending.TargetId);
                     var ownerFacts=CharacterRuleFacts.ForActor(s,pending.OwnerId);
                     dc=checked(8+ownerFacts.ProficiencyBonus+ownerFacts.AbilityModifier(CharacterAbility.Constitution));
@@ -307,11 +328,15 @@ namespace Decennium.Foundation.Laboratory
                         var result=PlaytestRolls.SavingThrow(natural,modifier,dc);total=result.Total;success=result.Success;s.RandomState=randomAfter;
                     }
                     AuraOfFaithRules.RecordSave(s,aura,AuraSaveConsumer.Push,c.Id,basis,dc,natural,automaticFailure,success,saveBefore,randomAfter,words);
+                    }
                     if(!success) {
                         toX=target.X+directionX;toY=target.Y+directionY;
-                        if((directionX!=0||directionY!=0)&&SharedDeclaredGeometry.SupportsAnchorAt(s,toX,toY,ObservationRules.Enabled(s))
+                        if(CampfireOverwatchProfile.IsSelected(s)?SourceOverwatchPushDestinationClear(s,target.Id,fromX,fromY,directionX,directionY)
+                            :(directionX!=0||directionY!=0)&&SharedDeclaredGeometry.SupportsAnchorAt(s,toX,toY,ObservationRules.Enabled(s))
                             &&!s.Actors.Any(x=>x.Id!=target.Id&&x.X==toX&&x.Y==toY)) {
                             target.X=toX;target.Y=toY;moved=5;
+                            // Source ordinary held equipment is carrier-relative; retain its actual custody/readiness.
+                            if(CampfireOverwatchProfile.IsSelected(s)&&ObservationRules.Enabled(s))ObservationRules.Refresh(s,s.RuleClock,s.Revision+1);
                             CharacterAdvancementRules.MarkMoved(s,target.Id);
                             s.Clubs=s.Clubs.Select(x=>x.HeldBy==target.Id?new ClubInstance(x.Id,x.ProfileId,x.OwnerId,x.CustodianId,x.HeldBy,toX,toY):x).ToArray();
                             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.HeldBy==target.Id

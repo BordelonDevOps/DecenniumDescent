@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "retainedAtUtc": "2026-12-10T14:41:12.398864+00:00",
+  "reviewer": "campfire_roster_audit",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_CORRECTION",
+  "scope": "Independent static review only of the just-frozen source126 hostile-side diagonal-corner correction in SourceOverwatchPushDestinationClear, with source size/hostility and shared edge-rule context. Earlier report is retained unchanged.",
+  "contributionDisclosure": "Reviewer authored source126 Core/persistence and earlier source implementations. This helper correction was authored by campfire_native_map; Core/persistence remains outside the independent verdict.",
+  "reviewedFile": {
+    "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+    "rawSha256": "80733987f3961e0278b3d9aec5ef61146cd2f45d2711e300e485ef12c22b2e0d",
+    "bytes": 15210
+  },
+  "previousFileHash": "ee9b56e1cd4c5f4737fa4ce9994a2b7ec5c14f05115aef503bce57a718405c32",
+  "correctionDisclosure": {
+    "path": "engine/artifacts/campfire-overwatch/SOURCE_PUSH_HOSTILE_SIDE_CORRECTION.json",
+    "rawSha256": "c0d051280b4f90911ce5aac22338eb7a287a4551f9e867ee29a703275c83e2f8",
+    "bytes": 1231
+  },
+  "priorReview": {
+    "path": "engine/artifacts/campfire-overwatch/INDEPENDENT_LAB_REVIEW.json",
+    "rawSha256": "ead3ff4e9fb0b7450ecc75dc1e9ad2633a7d69a064e6fb877d212c0fc45636a3",
+    "bytes": 8703
+  },
+  "priorRawSource": {
+    "archive": "engine/artifacts/campfire-overwatch/inputs-20261210T143136874568Z/compiler-inputs.zip",
+    "member": "com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+    "archiveSha256": "743ec4d1b519250585ee666a07bbe061364a80202e75f4d42d9ede266cd62e90"
+  },
+  "deltaVerification": "Located the exact prior raw hash in a retained frozen compiler-input archive. Raw bytes outside SourceOverwatchPushDestinationClear match current bytes exactly. SharedOverwatchExecution remains byte-identical to the earlier independent Lab review; no new execution-path verdict is substituted.",
+  "contextFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceRosterContent.cs",
+      "rawSha256": "d530d07ed0f132ec7f9fc38637990b765329cff40af67706196fbd63e08a6b52",
+      "bytes": 85727
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "rawSha256": "5905c1c956344245a840bcf5b7f42498cb4ae39fb1b2258fa1004641b61852cd",
+      "bytes": 21568
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",
+      "rawSha256": "1fd990f9cdade94963bc3d26f811ec875e6211c6bfff90315d5f911b646d8c4e",
+      "bytes": 11824
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldDefinitions.cs",
+      "rawSha256": "d33512c0ad8876d3651decb0cf3ca2e296036d48d3bcb61df6c542cace060fd6",
+      "bytes": 20525
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/PlanarCombatGeometry.cs",
+      "rawSha256": "9bc2587e15daaf85582e14d88cb2983901aade3ebdbdbb4a2db961719028c2ab",
+      "bytes": 3299
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+      "rawSha256": "2bc827c0a615e20eed500a88d4d161c0303b3f61da3d1ddc26c0b762a07e534f",
+      "bytes": 34535
+    }
+  ],
+  "sourceReferences": [
+    {
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/COMBAT_ACTION_PLAYTEST.md",
+      "rawSha256": "f90d039142145fbd31c37992ebece70d7926dc4b6081e340f9a2fd9dc7237bc6",
+      "inspectedLines": [
+        158,
+        162,
+        164
+      ]
+    },
+    {
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/ANCESTRY_BACKGROUND_SOURCE_BINDINGS.md",
+      "rawSha256": "6ddd6127c67ff3b4e98dfefbb54858ddacd2c49be78d1b50e36e444e93684bc0",
+      "inspectedLines": [
+        213,
+        426,
+        482
+      ]
+    },
+    {
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "path": "docs/bestiary/Decennium_Descent_Monster_Manual_Canon_Rewrite_Source_Pack/Monster_Manual_of_the_Known_Descent_Source/entries/deep-dwarf.md",
+      "rawSha256": "01f3ae8bbcfeae0236379957627e99429bff3e2d7fc39824950f1956c3bcd4e0",
+      "inspectedLines": [
+        40
+      ]
+    }
+  ],
+  "scopeConcurrence": {
+    "path": "engine/artifacts/campfire-overwatch/GPT_SCOPE_RESPONSE.json",
+    "rawSha256": "1e0724c0004dd6c297ad87e7ff050c7b4ad7d55bcd1b5caea58da1a955533538",
+    "bytes": 5096
+  },
+  "findings": [
+    {
+      "topic": "Exact body facts",
+      "references": [
+        "CampfireSourceRosterContent.cs:58",
+        "SourceCampfireOverwatch.cs:105"
+      ],
+      "finding": "The actual Shadow Goblin Thief is Small; Paladin/Soldier Dwarves, Human Cleric and all six Deep Dwarves are Medium. Pinned ancestry/source and creature rows support those categories. The helper maps only these categories to adjacent ranks; unknown actors/sizes throw instead of receiving a default."
+    },
+    {
+      "topic": "Actual hostility and locality",
+      "references": [
+        "SourceCampfireOverwatch.cs:113",
+        "SoldierTacticalFeatures.cs:22",
+        "CampfireSourceScenario.cs:80"
+      ],
+      "finding": "The side predicate is relative to the pushed target, excludes that target, considers only actual local actors at the side coordinates, and uses the existing TacticalAllies relation. Within the admitted two-side roster this distinguishes hostile party members from friendly Deep Dwarves correctly. Allied occupants do not become side blockers; unsupported ground still does."
+    },
+    {
+      "topic": "Full adjacent edge",
+      "references": [
+        "SourceCampfireOverwatch.cs:102",
+        "SourceCampfireOverwatch.cs:116",
+        "SharedWorldDefinitions.cs:192",
+        "PlanarCombatGeometry.cs:36"
+      ],
+      "finding": "Shared Step first retains adjacency, destination support/bounds, existing terrain-corner and destination-occupancy checks. The added predicate then supplies unsupported ground OR a hostile actor with absolute size-rank difference below two for each adjacent orthogonal side to the unchanged shared corner formula. Only a diagonal with both sides blocked is rejected; cardinal movement or one passable side remains permitted."
+    },
+    {
+      "topic": "Bounded preservation",
+      "finding": "The helper has only the selected-source126 call site in the existing Push failure branch. No alternate direction, voluntary movement expenditure, global spatial-provider change, new save or damage rule is introduced. WorldSpatialQueries source bytes match the accepted baseline exactly."
+    }
+  ],
+  "earlierStaticMiss": "The earlier independent Lab review recognized the shared support/destination/corner checks but did not detect that the corner-side predicate lacked hostile occupied spaces. Its old hash and limited verdict remain intact; this addendum covers the concrete correction and does not retroactively assert the old helper implemented the complete hostile-side edge rule.",
+  "confirmedBlockers": [],
+  "compiled": false,
+  "executedTests": false,
+  "runtimeEdited": false,
+  "limitations": [
+    "No compilation, tests, replay, restore, qualification collector or packaging helper execution was performed.",
+    "Only this one helper delta was reviewed anew. Genuine hostile-side/friendly-side witness results remain owned by root and the test agent.",
+    "Source126 only; no broader creature-size, movement, forced-movement or legacy-profile requalification is claimed."
+  ]
+}

@@ -342,6 +342,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind!=CommandKind.RespondOpportunityAttack)return new NativeCommandConstraintV1("OpportunityChoicePending", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 288);
             if(r==null||r.TurnId!=s.Encounter.CurrentTurnId||c.Target!=move.Id||c.X!=0||c.Y!=0||r.Stance!=0)return new NativeCommandConstraintV1("InvalidOpportunityResponse", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 289);
             if(move.ResponseIndex>=move.Reactors.Count||c.Actor!=move.Reactors[move.ResponseIndex])return new NativeCommandConstraintV1("WrongReactionController", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 290);
+            if(r.Choice&&TestOnlySharedWorldPolicy.SourceOverwatchAttackTriggerUnavailable(s,c.Actor,move.ActorId))
+                return new NativeCommandConstraintV1("OverwatchAttackTriggerNotImplemented","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",345);
             if(!EligibleOpportunity(s,c.Actor,move))return new NativeCommandConstraintV1("OpportunityNoLongerEligible", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 291);
             if(!r.Choice&&(r.WeaponId!=""||r.FeatureId!=""||r.Knockout!=AttackKnockoutMode.OrdinaryOutcome||r.PressInstruction!=PressHitInstruction.ArmOrReplace))return new NativeCommandConstraintV1("InvalidOpportunityResponse", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 292);
             return null;

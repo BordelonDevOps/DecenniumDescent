@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-12-10T14:36:54.910703+00:00",
+  "finding": "The failed genuine diagonal assertion treated two allied Deep Dwarves as completely blocked sides. They are nonhostile to the pushed Deep Dwarf and source movement explicitly allows nonhostile occupied space as difficult terrain.",
+  "actualDiagnostic": {
+    "build": "run-20261210T143138587Z-fa0199d2",
+    "report": "push-corner-diagnostic.json",
+    "beforeSave": "push-corner-before.ddsave",
+    "afterSave": "push-corner-after.ddsave",
+    "terminalChunkId": "e298e1",
+    "exitCode": 0,
+    "sourceMutation": false,
+    "compiled": false,
+    "actualFrom": [
+      3,
+      3
+    ],
+    "actualTo": [
+      4,
+      4
+    ],
+    "movedFeet": 5,
+    "saveNatural": 8,
+    "saveModifier": 1,
+    "saveDc": 13
+  },
+  "source": {
+    "path": "DescentReviewChanges/ReviewBible/docs/mechanics/COMBAT_ACTION_PLAYTEST.md",
+    "rawSha256": "f90d039142145fbd31c37992ebece70d7926dc4b6081e340f9a2fd9dc7237bc6",
+    "lines": [
+      158,
+      164
+    ]
+  },
+  "runtimeScope": "Existing WorldSpatialQueries.Step uses supported terrain for orthogonal corner-side blockers and checks actual occupancy only at destination. This explains the observed correct passage between friendly side occupants.",
+  "additionalPotentialGap": "Two same-size hostile side occupants would be impassable under source158, but current source helper inherits terrain-only side checks. Reported to parent for a narrow source126-only decision before any edit; no global legacy spatial rule change authorized or performed."
+}

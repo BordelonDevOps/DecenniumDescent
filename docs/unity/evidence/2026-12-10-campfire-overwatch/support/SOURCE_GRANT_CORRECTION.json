@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-12-10T14:20:23.769919+00:00",
+  "finding": "CONFIRMED_SOURCE_GRANT_ID_MISMATCH",
+  "failedCandidate": "run-20261210T141814333Z-f7540b84",
+  "failedInputs": "inputs-20261210T141756767152Z",
+  "observedResult": "Retained first report: coreCompilation PASS; direct driver case FAIL at source Overwatch genesis validation. Report inspected, no test run by this agent.",
+  "cause": {
+    "legacyFeatureId": "soldier.base.overwatch",
+    "actualAutomaticSourceFeatureId": "soldier.engine.overwatch",
+    "references": [
+      "engine/com.decennium.foundation/Runtime/Core/CharacterAdvancementRecords.cs:18",
+      "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceRosterContent.cs:80",
+      "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceRosterContent.cs:501"
+    ]
+  },
+  "correction": "Use exact automatic source feature ID in the new profile; delegate existing interval grant validation to that same strict Owns predicate only when source126 is selected. Class Soldier/level1/automatic origin/ValidGrant and pinned source revision+SHA predicates remain. No grant minted or aliased.",
+  "reviewLimitation": "Initial static self-review and independent review missed the legacy-card versus automatic-engine ID mismatch; actual candidate execution exposed it. First failure and immutable inputs remain unchanged. This correction has not been compiled or tested by this agent.",
+  "files": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireOverwatchProfile.cs",
+      "beforeRawSha256": "eac72d78eaa965460545959ec2fb1c8614fa11c7dd0cde61a47c9d71c1ba2a54",
+      "afterRawSha256": "17a57b5e74adaebae63757d183c8501ea24acd0a486c9d4e4fc176b8882968d4"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/OverwatchRecords.cs",
+      "beforeRawSha256": "46cdbc55b4a6b28508e9cfd3a6f76a8e7b8dd4e0d01d41563bbf2dee95b39884",
+      "afterRawSha256": "c1c0f30a19c55f6c73bc0caca69699fa6c06e987459c3b62328e9c231128acf6"
+    }
+  ]
+}

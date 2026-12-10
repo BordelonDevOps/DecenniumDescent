@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-10T14:23:15.447013+00:00",
+  "finding": "Source shot recheck incorrectly required legacy soldier.base.overwatch instead of source-owned automatic soldier.engine.overwatch.",
+  "confirmation": "Static predicate inspection matched parent-observed compiled-candidate missing-offer failure. No independent successful runtime reproduction claimed.",
+  "failedDiagnosticAttempt": {
+    "script": "engine/artifacts/campfire-overwatch/Diagnose-OfferGrant.ps1",
+    "invocation": "powershell -NoProfile -ExecutionPolicy Bypass",
+    "result": "Unable to find type [Decennium.Foundation.Tests.FoundationCases]. Diagnostic stopped before creating simulation or commands.",
+    "candidate": "run-20261210T142039609Z-1d2ca685"
+  },
+  "fix": {
+    "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+    "rawSha256Before": "bcfbb3b7fb371ba12e534d075ab70298386cd2e764eeb66ff359488f3d498a41",
+    "rawSha256After": "92b41c285524fd49da635c3b9e5a33adda144b8deb816168270eb078e104c330",
+    "scope": "Source126 branch uses CampfireOverwatchProfile.Owns; legacy predicate unchanged for older profiles."
+  },
+  "compileOrTestsAfterFix": false
+}

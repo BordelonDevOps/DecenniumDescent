@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-10T14:38:58.451361+00:00",
+  "finding": "The previous helper checked unsupported-ground corner sides but not comparable-size hostile actors. Friendly occupied sides are passable under source158; hostile comparable-size occupied sides are not.",
+  "source": "COMBAT_ACTION_PLAYTEST.md158/164 and actual GPT1fe271db-c95f-505f-9a1f-857278851029 complete-edge binding.",
+  "fix": "Selected126 helper retains WorldSpatialQueries.Step support/bounds/destination occupancy, then existing PlanarCombatGeometry.NeighborPassesCornerRule with actual source hostility and exact CampfireSourceRosterContent.Size facts. Small/Medium are the only admitted sizes; no guessed default, alternate route, voluntary movement spend or global legacy provider edit.",
+  "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+  "rawSha256Before": "ee9b56e1cd4c5f4737fa4ce9994a2b7ec5c14f05115aef503bce57a718405c32",
+  "rawSha256After": "80733987f3961e0278b3d9aec5ef61146cd2f45d2711e300e485ef12c22b2e0d",
+  "qualification": "No build/tests after fix by this agent. Prior genuine diagnostic retained separately; test agent owns new actual hostile-side witness."
+}

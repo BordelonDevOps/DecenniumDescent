@@ -39,6 +39,8 @@ namespace Decennium.Foundation.Laboratory
         private readonly SharedRepairFixture repair;
         public IEnumerable<string> RequiredInventoryOwners(Snapshot s, Command c)
         {
+            if(CampfireOverwatchProfile.IsSelected(s)&&CampfireOverwatchProfile.IsCommand(c.Kind))
+                return CampfireOverwatchProfile.InventoryOwners(s,c);
             if(CampfireMeleeProfile.IsSelected(s)&&SourceMeleeHandlingCommand(c.Kind))
                 return SourceMeleeHandlingOwners(s,c);
             if(s.ConnectedClericCasting && c.SpellCast!=null) {

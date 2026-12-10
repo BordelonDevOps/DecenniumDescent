@@ -109,7 +109,7 @@ namespace Decennium.Foundation
                         &&s.RangedAttacks.Any(x=>x.Id==consumption.CauseId&&x.AttackerId==application.TargetId&&x.Revision==consumption.Revision),"Crippler consumption lacks actual attack.");
                 else Check(application.RecipeId=="poison.venombite"&&application.CriticalComponentId!=""&&consumption.At<application.CriticalExpiresAt
                     &&s.SourceAuraSaves.Any(x=>x.CauseId==consumption.CauseId&&x.Qualification.TargetId==application.TargetId&&x.Revision==consumption.Revision
-                        &&(x.Consumer==AuraSaveConsumer.Wound||x.Consumer==AuraSaveConsumer.Poison)),"Venombite consumption lacks actual eligible save.");
+                        &&(x.Consumer==AuraSaveConsumer.Wound||x.Consumer==AuraSaveConsumer.Poison||x.Consumer==AuraSaveConsumer.Push&&CampfireOverwatchProfile.ValidAuraCause(s,x))),"Venombite consumption lacks actual eligible save.");
             }
             foreach(var healing in p.CriticalHealing) {
                 var attempt=p.AttackAttempts.SingleOrDefault(x=>x.AttackId==healing.AttackId);var dose=p.Doses.SingleOrDefault(x=>x.Id==healing.DoseId);

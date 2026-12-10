@@ -95,7 +95,8 @@ namespace Decennium.Foundation.Laboratory
         internal static NativeCommandConstraintV1 AssessHealingCapacity(Snapshot s,IEnumerable<string> targets)
         {
             if(!Enabled(s))return null;
-            int events=targets.Distinct(StringComparer.Ordinal).Count(target=>s.PeriodicRiders.Any(x=>IsBloodleech(x)&&x.TargetId==target&&x.Present));
+            int events=targets.Distinct(StringComparer.Ordinal).Sum(target=>(s.PeriodicRiders.Any(x=>IsBloodleech(x)&&x.TargetId==target&&x.Present)?1:0)
+                +(CampfireOverwatchProfile.IsSelected(s)&&s.PeriodicRiders.Any(x=>SourceOverwatchRules.IsBleed(x)&&x.TargetId==target&&x.Present)?1:0));
             return s.PeriodicRiderEvents.Length>PeriodicRiderValidation.MaxEvents-events?Constraint("PoisonCureHistoryFull"):null;
         }
         internal static void CaptureMeleeAttempt(Snapshot s,Command c,string attackId,long revision,string weaponId,CombatAttackRoll attack)

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "reviewedAtUtc": "2026-12-10T14:14:05.811560+00:00",
+  "reviewer": "campfire_native_map",
+  "scope": "Independent static review of source126 Core/persistence/authority changes authored by campfire_roster_audit. Own source126 Laboratory implementation used only as integration context, excluded from independent verdict.",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "executedTests": false,
+  "compiled": false,
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireOverwatchProfile.cs",
+      "rawSha256": "eac72d78eaa965460545959ec2fb1c8614fa11c7dd0cde61a47c9d71c1ba2a54",
+      "bytes": 13643
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireOverwatchProfile.cs.meta",
+      "rawSha256": "942566d0d85c8bd6687fc15f71c9f510d1d71dd6cafd721595361a70fcdacc9a",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "rawSha256": "09aa56a292a6ca371681b260bd14fcddeb9e7fba1cf134f1d464b8ee17e6beac",
+      "bytes": 155748
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfirePoisonProfile.cs",
+      "rawSha256": "a2772fb44561ab2644e956748774027e047226bbbc9f2a0011a847501c40bcd1",
+      "bytes": 13455
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceMeleeRecords.cs",
+      "rawSha256": "fd66c1554afbf49cbf09928022b61edb4695f72eff61e73987e5636f805d92ce",
+      "bytes": 16255
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourcePoisonValidation.cs",
+      "rawSha256": "947e28dccc82ea3b4eaea6c7d4a6e3bd7670730de31a24885d3d010f425c276c",
+      "bytes": 18536
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs",
+      "rawSha256": "88fba96d39f52bc1da35075ccd9189783116c116d999900e81750db1d7d7c723",
+      "bytes": 56578
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedToolRepair.cs",
+      "rawSha256": "96146a2c29c844ad867809ef01f783aaf3b967e734f340a66b97738497e8cc47",
+      "bytes": 26368
+    }
+  ],
+  "findings": [
+    {
+      "id": "CORE126-01",
+      "result": "Current actor authority and new physical inventory-owner claims execute before receipt matching; source claims include actual weapon/ammunition owner plus issued Soldier authority even after an offer is compacted."
+    },
+    {
+      "id": "CORE126-02",
+      "result": "Wire126 maps to existing in-memory61, writes all predecessor envelopes followed by marker0xD0, validates selected fingerprint/layout equality and trailing bytes. Existing117-125 routes are not selected by the new fingerprint branch."
+    },
+    {
+      "id": "CORE126-03",
+      "result": "Retained prior/current interval rows bind paid designation, response and shot. Compacted historical rider causes derive the exact existing choice hash from retained response receipt and actual ranged attack, avoiding a dependency on deleted offer rows."
+    },
+    {
+      "id": "CORE126-04",
+      "result": "Push Aura requires actual rider election/shot and exact current save facts; source Overwatch periodic Wound joins actual tick/rider. Venombite extends only to source126 validated Push causes. Actual hit/d8/physical weapon/ammunition bindings are retained."
+    }
+  ],
+  "limits": [
+    "Static review only; no builds, engine execution, hashes of produced DLLs, byte-compatibility execution, or independent replay performed.",
+    "Canonical policy replay remains the acceptance boundary for historical geometry, actor state, resource payment, RNG and exact causal arithmetic not fully reconstructed by structural validators.",
+    "Movement-only source126 remains TEST_ONLY; ally-attack and reveal event producers remain unavailable. No complete Overwatch or full-fight qualification claimed."
+  ],
+  "confirmedDefects": [],
+  "addenda": [
+    {
+      "reviewedAtUtc": "2026-12-10T14:23:35.693732+00:00",
+      "status": "CORRECTION_REVIEWED_NO_ADDITIONAL_CONFIRMED_BLOCKER",
+      "missDisclosure": "Initial static review missed the mismatch between legacy CharacterFeatureIds.Overwatch (soldier.base.overwatch) and the actual Campfire automatic soldier.engine.overwatch grant. Parent first-candidate execution found genesis failure. Original review and hashes are retained.",
+      "reviewedFiles": [
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/CampfireOverwatchProfile.cs",
+          "rawSha256": "17a57b5e74adaebae63757d183c8501ea24acd0a486c9d4e4fc176b8882968d4",
+          "bytes": 13690
+        },
+        {
+          "path": "engine/com.decennium.foundation/Runtime/Core/OverwatchRecords.cs",
+          "rawSha256": "c1c0f30a19c55f6c73bc0caca69699fa6c06e987459c3b62328e9c231128acf6",
+          "bytes": 6610
+        }
+      ],
+      "inspection": "Newprofile FeatureId/Owns now match the real immutable source grant with class1/SourceBuildAutomatic/ValidGrant requirements. Overwatch interval structural validation dispatches to that exact predicate only for selected126; older predicate unchanged. Empty pristine interval at actual LastStart=-1 remains allowed.",
+      "ownWorkContext": "A separate analogous old-grant predicate in my Lab shot recheck was found during parent second-candidate missing-offer failure and corrected separately; independent Core verdict does not claim review of that authored Lab fix.",
+      "executedTests": false,
+      "compiled": false
+    }
+  ]
+}

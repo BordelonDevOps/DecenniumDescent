@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "retainedAtUtc": "2026-12-10T14:22:31.010496+00:00",
+  "reviewer": "campfire_roster_audit",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "scope": "Independent static review of root-authored source126 Overwatch effects delta, six healing hooks, periodic Medicine guard and source poison healing-event capacity. Whole-file hashes bind exact bytes; unchanged earlier implementations were context, not newly requalified.",
+  "contributionDisclosure": "Reviewer authored source126 Core/persistence and earlier source poison/healing implementations. Those implementations are excluded from this independent verdict; reviewed current Lab changes were authored by root.",
+  "compiled": false,
+  "executedTests": false,
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceOverwatchEffects.cs",
+      "rawSha256": "6d50e5ee6cc452292a98a86c638322707d679b9ba93b029b540096a2c83be0b5",
+      "bytes": 5389
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceOverwatchEffects.cs.meta",
+      "rawSha256": "ebb343988751c0c45e073d58d001172e5122d4dd2e9abf891878cffda4b6dd87",
+      "bytes": 60
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedResonance.cs",
+      "rawSha256": "c1ba39cb3f05d8211c604ffe85bcfb01c58d16cf60dac8ed5d8da1f15ba5c1e3",
+      "bytes": 18817
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireInvocation.cs",
+      "rawSha256": "bc5089221d5ab54c0f8f8f6c18fad96860b9be158b9073c609ec3639c4ab5f56",
+      "bytes": 12165
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs",
+      "rawSha256": "e75ca953443a463d372d902b59d7cb798fe8a0dbe20c0ef8a8dc7cffc2647846",
+      "bytes": 10262
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireBlessing.cs",
+      "rawSha256": "d520a76d67f3a8c97653032cb8f7a57de491277da02af6bc3e406d3ca1f449ac",
+      "bytes": 15869
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceSmiteHealingRules.cs",
+      "rawSha256": "205fea86ed27e0194a5434fc44657310575060833ed1deeb660a10a299d7ad11",
+      "bytes": 6014
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "rawSha256": "7be20cc56484a2e372d8fde13939caf97f749c20adfa1205b5a3c2dfb0cb7269",
+      "bytes": 10714
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",
+      "rawSha256": "87483cf5a1fcc866c9e4bae491d17311ee254e1cb8f64287aa7b46bc799ada0f",
+      "bytes": 23151
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourcePoisonRules.cs",
+      "rawSha256": "707c710e05c3fedff277535ee670c4c171b7cdcb5a11de6a70d49e12c68a6b66",
+      "bytes": 10205
+    }
+  ],
+  "findings": [],
+  "observations": [
+    "Pinned custom_condition_bindings.json definitions/38 requires positive adjusted healing potential, not actual HP gain, and includes every present eligible rider including suppressed or family-immune records. New Overwatch cure preserves this; accepted Bloodleech raw-positive removal remains separate.",
+    "All six producer hooks pass original raw request, existing adjusted potential and actual HP gain. Separate event identity prevents conflation with Bloodleech; magical Mercy uses the actual recorded Paladin healer.",
+    "Push uses actual STR/save proficiency minus wound count plus strain and applicable Venombite, source Aura and actual automatic-failure handling. Penalty consumption and zero-contribution Aura records remain joined to the actual rider command.",
+    "Literal poison prefix and schema allowlist scan in Runtime and Laboratory/Model found no missed poison-only gate. SharedTypedDamage uses inherited CampfirePoisonProfile.IsSelected."
+  ],
+  "limits": [
+    "Static review only; no execution, final qualification, GPT acceptance, Unity or publication claim.",
+    "Core source grant mismatch discovered by first candidate execution is outside this Lab-effects review and retained separately in SOURCE_GRANT_CORRECTION.json.",
+    "Initial reviewed source126 boundary still defers ally-attack/reveal triggers and Staggered Push."
+  ]
+}

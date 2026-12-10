@@ -78,6 +78,7 @@ namespace Decennium.Foundation.Laboratory
                     return SourceInvocationConstraint("InvocationTargetUnavailable");
                 if(s.PeriodicRiders.Any(x=>x.TargetId==id&&x.Present
                     &&!(CampfirePoisonProfile.IsSelected(s)&&SourcePoisonRules.IsBloodleech(x))
+                    &&!(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchRules.IsBleed(x))
                     &&(!SoldierSniperContent.IsEnabled(s)||!AmmunitionBleedRules.IsValidProfile(x))))
                     return SourceInvocationConstraint("InvocationSourceInteractionUnsupported");
                 var mercy=SourceMercyRules.QualifyCurrent(s,id);
@@ -118,6 +119,7 @@ namespace Decennium.Foundation.Laboratory
                 rows.Add(new InvocationHealingRecord(id,before.Hp,potential,healed.Hp));
                 AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,id,potential);
                 SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,id,draw.Value+1L+modifier,healed.Hp-before.Hp);
+                SourceOverwatchRules.CureFromMagicalHealing(s,c,id,draw.Value+1L+modifier,potential,healed.Hp-before.Hp);
             }
             s.RandomState=draw.NextState;
             var epoch=s.WorldSchedule;int turn=s.Encounter.TurnOrdinal;

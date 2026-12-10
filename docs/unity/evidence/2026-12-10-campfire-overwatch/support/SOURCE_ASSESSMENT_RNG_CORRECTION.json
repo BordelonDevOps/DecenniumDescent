@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-10T14:26:13.842809+00:00",
+  "finding": "Native source126 assessment invoked actual RNG through TryBuildOverwatchShot -> RangedAttackRules.Resolve. State bytes did not change, but owning pure-read instrumentation correctly rejected the RandomDraw attempt.",
+  "diagnostic": {
+    "build": "run-20261210T142334458Z-9937830d",
+    "file": "response-assessment-diagnostic.json",
+    "terminalChunkId": "b10f74",
+    "exitCode": 0,
+    "status": "ProjectionUnavailable",
+    "queryCode": "Available",
+    "initialEligibility": null,
+    "prohibitedCallAttempts": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "bytesUnchanged": true,
+    "runtimeRoute": "Actual preparation/reload/designation/completed movement through frozen compiled helper commands; no forged state."
+  },
+  "fix": {
+    "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+    "rawSha256Before": "92b41c285524fd49da635c3b9e5a33adda144b8deb816168270eb078e104c330",
+    "rawSha256After": "0c52ae4645a8338183670f62e2acf7149bf2fbac55cb553d3052f65c9f65c6a5",
+    "scope": "Source126 TryBuild retains immutable RangedAttackRequest and invokes CheckLegality only. Actual accepted response resolves RNG once using retained request. Older profiles retain their prior rolled-facts path."
+  },
+  "compileOrTestsAfterFix": false
+}

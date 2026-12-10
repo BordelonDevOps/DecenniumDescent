@@ -31,6 +31,7 @@ namespace Decennium.Foundation.Laboratory
                 || IsReactionAssessmentKindV1(kind) || IsFormationCommandKindV1(kind) || IsTacticalDeclarationKindV1(kind) || IsRangedAssessmentKindV1(kind) || IsRegularMeleeKindV1(kind) || IsBasicTacticalKindV1(kind) || ReinforcementValidation.IsInstruction(kind) || PortableCommand(kind) || IsPhysicalInventoryKindV1(kind)
                 || sourceCampfireMelee&&(kind==CommandKind.BeginFixedEncounter||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.ReleaseMeleeGrip)
                 || sourceCampfireHealing&&kind==CommandKind.SelectMercyBeneficiaries
+                || sourceCampfireOverwatch&&SourceOverwatchCommand(kind)
                 || kind==CommandKind.StartMining || kind==CommandKind.PauseMining || kind==CommandKind.ResumeMining
                 || ManufacturingCommand(kind) || FormulaCommand(kind)
                 || HarvestPreservationTreatmentCommand(kind)
@@ -286,6 +287,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
+            if(CampfireOverwatchProfile.IsSelected(current)&&SourceOverwatchCommand(command.Kind))return SourceOverwatchCommandConstraintV1(current,command);
             switch (command.Kind) {
                 case CommandKind.BeginPoisonPreparation:
                 case CommandKind.InterruptPoisonPreparation:

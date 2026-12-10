@@ -188,6 +188,7 @@ namespace Decennium.Foundation.Laboratory
             state.HealingRites = state.HealingRites.Append(rite).ToArray();
             AmmunitionBleedRules.CureFromPositiveMagicalHealing(state,command.Target,potential);
             SourcePoisonRules.CureBloodleechFromMagicalHealing(state,command,command.Target,draw.Value+1L+modifier,healed.Hp-before.Hp);
+            SourceOverwatchRules.CureFromMagicalHealing(state,command,command.Target,draw.Value+1L+modifier,potential,healed.Hp-before.Hp);
             RecordCastingActivity(state,command,CastingActivityKind.MagicalClassAbility);
             ConsecrationRules.HealAfterRite(state,command,rite);
             if(CampfireHealingProfile.IsSelected(state))SourceHealingClassRules.HealAfterRite(state,command,rite);

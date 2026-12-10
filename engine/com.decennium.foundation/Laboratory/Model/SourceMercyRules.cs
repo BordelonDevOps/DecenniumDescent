@@ -140,6 +140,7 @@ namespace Decennium.Foundation.Laboratory
             s.MercyHealing=s.MercyHealing.Append(new SourceMercyHealingRecord(c.Id,s.Revision+1,s.RuleClock,
                 qualification,originalGain,before.Hp,potential,healed.Hp,producerKind:kind)).ToArray();
             SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,target,1,healed.Hp-before.Hp,"mercy");
+            SourceOverwatchRules.CureFromMagicalHealing(s,c,target,1,potential,healed.Hp-before.Hp,"mercy");
         }
 
         internal static TypedDamageRecord SettleNecrotic(Snapshot s,TypedDamageRecord withoutMercy)

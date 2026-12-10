@@ -51,6 +51,7 @@ namespace Decennium.Foundation.Laboratory
                 rows.Add(new InvocationHealingRecord(allocation.TargetId,before.Hp,potential,healed.Hp));
                 AmmunitionBleedRules.CureFromPositiveMagicalHealing(s,allocation.TargetId,potential);
                 SourcePoisonRules.CureBloodleechFromMagicalHealing(s,c,allocation.TargetId,allocation.Points,healed.Hp-before.Hp);
+                SourceOverwatchRules.CureFromMagicalHealing(s,c,allocation.TargetId,allocation.Points,potential,healed.Hp-before.Hp);
             }
             var use=new SourceSmiteHealingRecord(c.Id,s.Revision+1,offer.AttackId,s.RuleClock,c.SmiteHealing,rows);
             s.SourceSmite=s.SourceSmite.WithHealing(s.SourceSmite.Healing.Append(use));

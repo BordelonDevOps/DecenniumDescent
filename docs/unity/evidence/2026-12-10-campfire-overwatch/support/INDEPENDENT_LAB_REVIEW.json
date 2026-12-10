@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "retainedAtUtc": "2026-12-10T14:34:03.364343+00:00",
+  "reviewer": "campfire_roster_audit",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "baseline": "31609f830063bcea1bb65451e97edeb481f8a8da",
+  "scope": "Independent static review of current source126 Laboratory integration authored by campfire_native_map. Focus: actual grant fixes, pure command admission/request construction, potential-shot versus actual-shot capacity, unsupported opportunity-attack victim resolution, and paid rider continuations. Whole-file hashes bind inspected bytes; the verdict covers the source126 delta, not renewed qualification of every unchanged implementation.",
+  "contributionDisclosure": "Reviewer authored source126 Core/persistence validation and SharedToolRepair inventory-authority claims and earlier source-module effects. Those implementations are excluded from this independent Lab verdict. Reviewed Lab files were not authored by this reviewer. Existing Core APIs and root-authored SourceOverwatchEffects were consulted only as integration context; the separate effects review remains separate.",
+  "compiled": false,
+  "executedTests": false,
+  "runtimeEdited": false,
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+      "rawSha256": "ee9b56e1cd4c5f4737fa4ce9994a2b7ec5c14f05115aef503bce57a718405c32",
+      "bytes": 14155
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs.meta",
+      "rawSha256": "ac66ac8f449c9b11de4be37d13ae098bd17b60d89ce0fbc5d5a0ad04b5f1b6e2",
+      "bytes": 62
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs",
+      "rawSha256": "2ec58d4affb89c130ce87e00d8965ed49ca22841edb55f4ce15c74f2a005da1c",
+      "bytes": 15246
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",
+      "rawSha256": "2bc827c0a615e20eed500a88d4d161c0303b3f61da3d1ddc26c0b762a07e534f",
+      "bytes": 34535
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "rawSha256": "5905c1c956344245a840bcf5b7f42498cb4ae39fb1b2258fa1004641b61852cd",
+      "bytes": 21568
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "rawSha256": "8dbbf4f0bbea944052f03b51864d82e2d5924b61433c0ff18415dbb2f39aaa06",
+      "bytes": 57885
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "rawSha256": "17129927f760be82beb1d245ab7f1023eb56570542abe12371e3638a8d510244",
+      "bytes": 92508
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "rawSha256": "c6e62e590f9c2c3be3cc88b94ea0355ff6a7e66c190c2ffe787786e37941845f",
+      "bytes": 36389
+    }
+  ],
+  "checks": [
+    {
+      "topic": "Actual source grant and weapon",
+      "references": [
+        "SharedOverwatchDesignation.cs:148",
+        "SharedOverwatchDesignation.cs:156",
+        "SharedOverwatchExecution.cs:141",
+        "SourceCampfireOverwatch.cs:40"
+      ],
+      "finding": "Source126 designation and shot construction use CampfireOverwatchProfile.Owns and the actual issued weapon/custody helpers. The legacy CharacterFeatureIds.Overwatch predicate remains in the non-source branch. This statically closes the analogous Lab legacy-grant gate identified by the retained candidate2 failure; it does not retroactively make that candidate pass."
+    },
+    {
+      "topic": "Pure admission and request construction",
+      "references": [
+        "SharedOverwatchExecution.cs:188",
+        "SharedOverwatchExecution.cs:190",
+        "SharedOverwatchExecution.cs:235",
+        "SourceCampfireOverwatch.cs:110",
+        "SharedCommandAssessmentV1.cs"
+      ],
+      "finding": "The source path uses RangedAttackRules.CheckLegality and retains an immutable RangedAttackRequest without resolving RNG in TryBuildOverwatchShot. The accepted response resolver performs the actual roll. Assessment and discovery route through the same read-only source constraint. The legacy path retains its prior precomputed resolution behavior. This is a static review of the candidate3 RandomDraw correction, not an execution result."
+    },
+    {
+      "topic": "Potential shot and actual shot",
+      "references": [
+        "SourceCampfireOverwatch.cs:67",
+        "SourceCampfireOverwatch.cs:75",
+        "SharedOverwatchExecution.cs:144"
+      ],
+      "finding": "Both source potential-shot and actual-shot paths invoke the same capacity guard for attack/audit/rider, condition, Aura and poison-consumption history. Both require actual source owner/hostile target, available interval and Reaction ledgers, living/acting owner, physical permissions, lawful held crossbow and Standard ammunition, target visibility/range and the accepted observation gate. Separate Bleed-tip application capacity is inapplicable to the fixed Standard source ammunition."
+    },
+    {
+      "topic": "Unsupported attack-trigger boundary and actual OA victim",
+      "references": [
+        "SourceCampfireOverwatch.cs:58",
+        "TacticalMovementPolicy.cs:345",
+        "SharedOverwatchExecution.cs:69"
+      ],
+      "finding": "The unsupported ally-attack producer guard is tied to a current active zone and a genuinely potential shot. For opportunity responses it reads move.ActorId as the actual victim, rather than the command target movement ID; a declined OA does not invoke the attack guard. No additional guard was inserted into already-paid KO continuation resolution."
+    },
+    {
+      "topic": "Rider continuation and movement",
+      "references": [
+        "SharedOverwatchExecution.cs:284",
+        "SharedOverwatchExecution.cs:293",
+        "SharedOverwatchExecution.cs:313",
+        "SharedOverwatchExecution.cs:334",
+        "SharedOverwatchExecution.cs:383",
+        "SourceCampfireOverwatch.cs:98"
+      ],
+      "finding": "Pending rider admission preserves Snare, Bleed and source Push continuation choices after the paid shot. Source Push delegates its save to the separately reviewed source helper, applies the approved sign-vector step through shared occupancy/corner/support checks, and updates movement-sensitive state and held crossbow location. Staggered Push remains explicitly unavailable. Snare expires through the existing actual target-turn-end hook; pending offers/riders block unrelated calendar progression through the existing shared pending-choice gate."
+    },
+    {
+      "topic": "Activation and older profiles",
+      "references": [
+        "CampfireSourceScenario.cs",
+        "SharedCommandAssessmentV1.cs",
+        "SharedWorldRangedCombat.cs",
+        "SharedOverwatchDesignation.cs"
+      ],
+      "finding": "New factory/command/discovery and cost branches are selected by the distinct source126 policy/profile. Initial interval construction does not invent a Soldier regularStart before its actual WorldInterval start. Earlier source profiles retain their command allowlist and the legacy Overwatch fixture branches."
+    }
+  ],
+  "contextFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SoldierSniperShot.cs",
+      "rawSha256": "15fd76f48beea9079a57f3add14b85ecedc5b8247f3e5133f684f4023610b5e2",
+      "bytes": 8694
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "rawSha256": "0d1751be6737e520281a09bab6640ae54a68067456260252d0da4b25587d4b56",
+      "bytes": 56512
+    }
+  ],
+  "confirmedBlockers": [],
+  "limitations": [
+    "Static inspection only: no compilation, tests, replay, save restoration, qualification helper, staging or commit executed by this reviewer.",
+    "The retained candidate1 source-grant failure, candidate2 Lab-grant failure and disclosed build-input race, and candidate3 pure-assessment RandomDraw failure remain failures. This review neither replaces nor relabels their reports.",
+    "Candidate4 runtime qualification and test-route corrections are owned by root/test agent and were not claimed to pass here.",
+    "No broad Core/persistence audit or requalification of accepted profiles115-125 is included. Whole-file hashes identify bytes but do not expand the reviewed delta.",
+    "Movement-triggered source Overwatch only. Ally-attack/reveal producers, Staggered Push, full combat closure and Unity execution remain outside the bounded enabled scope."
+  ]
+}

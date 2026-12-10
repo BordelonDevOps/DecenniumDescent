@@ -14,7 +14,7 @@ namespace Decennium.Foundation
         public const int MaxRestAttempts=8,MaxAttempts=MaxRestAttempts,MaxCoatings=3,MaxAttackAttempts=6,MaxSaves=6,MaxApplications=6,MaxConsumptions=32,MaxCriticalHealing=3,MaxTicks=12;
         public static IReadOnlyList<string> Recipes { get; }=Array.AsReadOnly(new[]{"poison.bloodleech","poison.crippler","poison.venombite"});
         public static IReadOnlyList<string> VialIds { get; }=Array.AsReadOnly(new[]{"camp.party.thief.glass-vial.1","camp.party.thief.glass-vial.2","camp.party.thief.glass-vial.3"});
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireOverwatchProfile.SelectedFingerprint(value);
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsPreparedRecipe(string id)=>Recipes.Contains(id,StringComparer.Ordinal);
         public static bool Owns(Snapshot s,string actor)=>IsSelected(s)&&actor==OwnerId&&s.CharacterFeatureGrants.Any(x=>x.ActorId==actor

@@ -196,7 +196,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Actor!=s.Encounter.CurrentActor||c.Target=="")return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 175);
             rider=s.PeriodicRiders.SingleOrDefault(x=>x.Id==c.Target&&x.Present);
             if(rider==null)return new NativeCommandConstraintV1("PeriodicRiderUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs", 177);
-            if(CampfirePoisonProfile.IsSelected(s)&&(!SourcePoisonRules.IsBloodleech(rider)||s.PeriodicRiderEvents.Length>=PeriodicRiderValidation.MaxEvents))
+            if(CampfirePoisonProfile.IsSelected(s)&&(!(SourcePoisonRules.IsBloodleech(rider)
+                ||CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchRules.IsBleed(rider))||s.PeriodicRiderEvents.Length>=PeriodicRiderValidation.MaxEvents))
                 return new NativeCommandConstraintV1("PoisonMedicineUnavailable","engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs",177);
             if(AmmunitionBleedRules.IsProfile(rider)&&(!ammunitionBleedEnabled||!SoldierSniperContent.IsEnabled(s)
                 ||!AmmunitionBleedRules.IsValidProfile(rider)))

@@ -78,7 +78,8 @@ namespace Decennium.Foundation
             if(s.WorldSchedule==null||s.OverwatchIntervals.Select(x=>x.ActorId+"|"+x.LastRegularStart).Distinct(StringComparer.Ordinal).Count()!=s.OverwatchIntervals.Length
                 ||s.OverwatchIntervals.Any(x=>!Actor(x.ActorId)||!s.WorldSchedule.Order.Contains(x.ActorId)
                     ||x.LastRegularStart>s.WorldSchedule.LatestStart(x.ActorId,s.WorldSchedule.ProcessedSlot)
-                    ||!s.CharacterFeatureGrants.Any(g=>g.ActorId==x.ActorId&&g.FeatureId==CharacterFeatureIds.Overwatch))
+                    ||!(CampfireOverwatchProfile.IsSelected(s)?CampfireOverwatchProfile.Owns(s,x.ActorId)
+                        :s.CharacterFeatureGrants.Any(g=>g.ActorId==x.ActorId&&g.FeatureId==CharacterFeatureIds.Overwatch)))
                 ||s.OverwatchIntervals.Select(x=>x.ActorId).Distinct(StringComparer.Ordinal).Any(actor=>!s.OverwatchIntervals.Any(x=>x.ActorId==actor
                     &&x.LastRegularStart==s.WorldSchedule.LatestStart(actor,s.WorldSchedule.ProcessedSlot)))
                 ||s.OverwatchDesignations.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.OverwatchDesignations.Length
