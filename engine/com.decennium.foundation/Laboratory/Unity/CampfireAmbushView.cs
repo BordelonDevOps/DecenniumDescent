@@ -9,10 +9,11 @@ using UnityEngine.UIElements;
 namespace Decennium.Foundation.Laboratory
 {
     [RequireComponent(typeof(UIDocument))]
-    public sealed class CampfireAmbushView : MonoBehaviour
+    public sealed partial class CampfireAmbushView : MonoBehaviour
     {
         [SerializeField] private StyleSheet style;
         [SerializeField] private Font font;
+        private PanelSettings originalPanelSettings,runtimePanelSettings;
         private CampfireSourceSession session;
         private Snapshot presentation;
         private Command committed;
@@ -50,7 +51,13 @@ namespace Decennium.Foundation.Laboratory
             if(panel!=null)return;
             session=session??new CampfireSourceSession();
             selected=selected??CampfireSourceScenario.Party[0];
-            var root=GetComponent<UIDocument>().rootVisualElement;
+            var document=GetComponent<UIDocument>();
+            originalPanelSettings=document.panelSettings;
+            runtimePanelSettings=Instantiate(originalPanelSettings);
+            runtimePanelSettings.scaleMode=PanelScaleMode.ConstantPixelSize;
+            runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
+            document.panelSettings=runtimePanelSettings;
+            var root=document.rootVisualElement;
             root.pickingMode=PickingMode.Ignore;
             panel=new VisualElement {name="campfire-hud",pickingMode=PickingMode.Ignore};
             if(style!=null)panel.styleSheets.Add(style);
@@ -78,7 +85,7 @@ namespace Decennium.Foundation.Laboratory
             var currentResources=Box(selectedSummary,"current-resources","current-resources");resourceRow=Box(currentResources,"resources","resource-row");resourceDetails=Text(currentResources,"","resource-details");
             selectionHint=Text(selectedSummary,"","selection-hint");
             abilityTitle=Text(abilityShell,"AVAILABLE ACTIONS","ability-bar-title");
-            abilityBar=new ScrollView(ScrollViewMode.Horizontal) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Auto,verticalScrollerVisibility=ScrollerVisibility.Hidden};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
+            abilityBar=new ScrollView(ScrollViewMode.Vertical) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Hidden,verticalScrollerVisibility=ScrollerVisibility.Auto};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
             endTurn=Box(dock,"turn-controls","turn-controls");
             var log=Box(panel,"campfire-journal","journal-panel");var logFold=new Foldout {text="Combat log",value=false};log.Add(logFold);journal=Text(logFold,"","journal-lines");
             feedback=Text(panel,"Choose the highlighted companion to begin.","feedback");feedback.pickingMode=PickingMode.Ignore;
@@ -89,6 +96,7 @@ namespace Decennium.Foundation.Laboratory
             contextPanel.style.display=DisplayStyle.None;
             abilityTooltip=Box(panel,"ability-tooltip","hud-surface");abilityTooltip.pickingMode=PickingMode.Ignore;
             tooltipTitle=Text(abilityTooltip,"","tooltip-title");tooltipBody=Text(abilityTooltip,"","tooltip-body");tooltipChoices=Text(abilityTooltip,"","tooltip-choices");tooltipTitle.pickingMode=PickingMode.Ignore;tooltipBody.pickingMode=PickingMode.Ignore;tooltipChoices.pickingMode=PickingMode.Ignore;HideAbilityTooltip();
+            BuildTargetingPanel();
             Log("Four companions. Six Deep Dwarves. Hold the camp.");
             Refresh();
         }
@@ -118,6 +126,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public void ShowTargetActions(string target)
         {
+            if(TryFinishTargetedApproach(target))return;
             if(panel==null||presentation==null||!CampfireSourceScenario.Enemies.Contains(target))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var attacks=options.Where(c=>c.Target==target&&Group(c)=="Attacks").ToArray();
@@ -134,9 +143,10 @@ namespace Decennium.Foundation.Laboratory
         public void ShowAbilityActions(CommandKind kind)
         {
             if(panel==null||presentation==null)return;
+            if(BeginAbilityTargeting(kind))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var choices=options.Where(c=>c.Kind==kind).ToArray();
-            if(choices.Length==0){feedback.text="No choice for this ability is currently available.";return;}
+            if(choices.Length==0){ShowUnavailableAbility(kind);return;}
             ShowContext(AbilityTitle(kind));
             actions.Clear();AddButton(actions,"All actions",ShowAllActions,"back-actions");
             var fold=new Foldout {text=AbilityTitle(kind),value=true};fold.AddToClassList("action-group");actions.Add(fold);
@@ -170,14 +180,16 @@ namespace Decennium.Foundation.Laboratory
         private void RebuildAbilityBar()
         {
             abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
-            var kinds=options.Where(c=>c.Kind!=CommandKind.EndRegularTurn).GroupBy(c=>c.Kind).ToArray();
+            var cards=session.ActionCards(selected).Where(c=>c.Kind!=CommandKind.EndRegularTurn).ToArray();
             foreach(var section in new[]{"WEAPONS","COMMON","CLASS"}){
                 var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");Text(column,section,"ability-section-title");
                 var row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
-                var sectionKinds=kinds.Where(g=>AbilitySection(g.First())==section).ToArray();
-                foreach(var group in sectionKinds){
-                    var kind=group.Key;int count=group.Count();
+                var sectionKinds=cards.Where(c=>CardSection(c.Kind)==section).ToArray();
+                foreach(var card in sectionKinds){
+                    var kind=card.Kind;int count=card.AvailableCommands.Count;
                     var button=new Button(()=>ShowAbilityActions(kind)) {name="ability-"+kind,userData=kind};button.AddToClassList("ability-button");
+                    button.EnableInClassList("ability-unavailable",!card.Available);
+                    button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,ShortAbilityTitle(kind),"ability-caption");
                     button.RegisterCallback<PointerEnterEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<PointerLeaveEvent>(_=>HideAbilityTooltip());
                     button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
@@ -188,8 +200,9 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ShowAbilityTooltip(CommandKind kind,int count)
         {
-            tooltipTitle.text=AbilityTitle(kind);tooltipBody.text=AbilityDescription(kind);
-            tooltipChoices.text=count+" available "+(count==1?"choice":"choices")+" · Choose an option before acting.";
+            var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
+            tooltipTitle.text=AbilityTitle(kind);tooltipBody.text=card?.Description??AbilityDescription(kind);
+            tooltipChoices.text=card!=null&&!card.Available?card.BlockedReason+"\n"+card.EquipmentGuidance:IsWorldTargeted(kind)?"Select, aim in the scene, then click to use.":"Choose an available option.";
             abilityTooltip.style.display=DisplayStyle.Flex;
         }
         private void HideAbilityTooltip(){if(abilityTooltip!=null)abilityTooltip.style.display=DisplayStyle.None;}
@@ -260,7 +273,7 @@ namespace Decennium.Foundation.Laboratory
         public void SubmitOption(int index)
         {if(index<0||index>=options.Count)throw new ArgumentOutOfRangeException(nameof(index));Execute(options[index]);}
         public void SetPresentationHint(string message){if(feedback!=null)feedback.text=message??"";}
-        public void CancelNavigation()=>NavigationCancelled?.Invoke();
+        public void CancelNavigation(){CancelAbilityTargeting();NavigationCancelled?.Invoke();}
         public void Execute(Command command)
         {
             if(command!=null&&!IsResponse(command))CancelNavigation();
@@ -295,6 +308,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Update()
         {
+            if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
             if(session==null||panel==null||!automaticEnemies.value||Time.unscaledTime<nextEnemy)return;
             nextEnemy=Time.unscaledTime+.65f;
             try {
@@ -314,7 +328,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(panel==null||session==null)return;
             var s=session.Capture();presentation=s;string active=s.Encounter?.CurrentActor;
-            if(autoSelect&&active!=previousTurn&&CampfireSourceScenario.Party.Contains(active))selected=active;
+            if(autoSelect&&active!=previousTurn&&CampfireSourceScenario.Party.Contains(active)){CancelAbilityTargeting();selected=active;}
             previousTurn=active;
             options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
             if(responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
@@ -356,7 +370,9 @@ namespace Decennium.Foundation.Laboratory
             }
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
             var shown=responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn);
-            foreach(var group in shown.GroupBy(Group).OrderBy(g=>GroupOrder(g.Key))){
+            bool mercyPicker=shown.Any(c=>c.Kind==CommandKind.SelectMercyBeneficiaries)&&shown.All(c=>c.Kind==CommandKind.SelectMercyBeneficiaries);
+            if(mercyPicker)BuildMercyPicker(shown.ToArray());
+            foreach(var group in (mercyPicker?Enumerable.Empty<Command>():shown).GroupBy(Group).OrderBy(g=>GroupOrder(g.Key))){
                 var fold=new Foldout {text=group.Key+"  "+group.Count(),value=group.Key!="Movement"&&group.Key!="Equipment"};
                 fold.AddToClassList("action-group");actions.Add(fold);
                 foreach(var command in group){var captured=command;AddButton(fold,CommandLabel(command,s),()=>Execute(captured),IsResponse(command)?"response-action":"command-action");}
@@ -370,6 +386,7 @@ namespace Decennium.Foundation.Laboratory
             else contextPanel.style.display=DisplayStyle.None;
             actions.scrollOffset=scroll;
             RebuildAbilityBar();
+            RefreshTargeting();
             Changed?.Invoke();
             var notification=committed;committed=null;if(notification!=null)CommandCommitted?.Invoke(notification);
         }
@@ -467,7 +484,8 @@ namespace Decennium.Foundation.Laboratory
             return "—";
         }
         private void OnDisable()
-        {panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();}
+        {panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();CancelAbilityTargeting();
+            if(runtimePanelSettings!=null){GetComponent<UIDocument>().panelSettings=originalPanelSettings;Destroy(runtimePanelSettings);runtimePanelSettings=null;}}
     }
 }
 #endif

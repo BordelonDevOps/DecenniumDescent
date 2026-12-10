@@ -1,0 +1,210 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Decennium.Foundation.Laboratory
+{
+    /// <summary>A supported, actually owned action remains visible even when it has no admitted
+    /// variant. These presentation facts grant no authority and never supply executable commands.</summary>
+    public sealed class CampfireActionCard
+    {
+        public CommandKind Kind { get; }
+        public IReadOnlyList<Command> AvailableCommands { get; }
+        public bool Available => AvailableCommands.Count != 0;
+        public string NativeReason { get; }
+        public string BlockedReason { get; }
+        public string Description { get; }
+        public string EquipmentGuidance { get; }
+        internal CampfireActionCard(CommandKind kind,IEnumerable<Command> commands,string nativeReason,
+            string blockedReason,string description,string equipmentGuidance)
+        {
+            Kind=kind;AvailableCommands=Array.AsReadOnly(commands.ToArray());NativeReason=Available?"":nativeReason??"";
+            BlockedReason=Available?"":blockedReason??"No legal option in the current state.";
+            Description=description??"";EquipmentGuidance=equipmentGuidance??"";
+        }
+    }
+
+    /// <summary>Source128 presentation catalog. Only connected handlers and actual owned source
+    /// grants are catalogued; missing class mechanics do not become contextual action cards.</summary>
+    public static class CampfireActionPresentationCatalog
+    {
+        internal sealed class Projection
+        {
+            internal Command[] Commands { get; }
+            internal IReadOnlyList<CampfireActionCard> Cards { get; }
+            internal Projection(Command[] commands,IReadOnlyList<CampfireActionCard> cards)
+            {Commands=commands;Cards=cards;}
+        }
+
+        internal static IReadOnlyList<CampfireActionCard> Build(Snapshot s,string actor,
+            IReadOnlyList<Command> available,IReadOnlyDictionary<CommandKind,string> refusals)
+        {
+            if(!CampfireGenesisProfile.IsSelected(s)||!CampfireSourceScenario.Party.Contains(actor))
+                return Array.Empty<CampfireActionCard>();
+            var kinds=SupportedKinds(s,actor).Concat(available.Select(x=>x.Kind)).Distinct().ToArray();
+            return Array.AsReadOnly(kinds.Select(kind=> {
+                var commands=available.Where(x=>x.Kind==kind).ToArray();
+                string native=refusals.TryGetValue(kind,out var code)&&SafeReason(code)?code:"";
+                return new CampfireActionCard(kind,commands,native,commands.Length==0?Blocked(s,actor,kind,native):"",
+                    Describe(s,actor,kind),Equipment(s,actor,kind));
+            }).ToArray());
+        }
+
+        private static bool Owns(Snapshot s,string actor,string feature)
+            =>s.CharacterFeatureGrants.Any(x=>x.ActorId==actor&&x.FeatureId==feature&&CampfireGenesisProfile.ValidGrant(s,x));
+
+        private static IEnumerable<CommandKind> SupportedKinds(Snapshot s,string actor)
+        {
+            yield return CommandKind.AttackMeleeWeapon;
+            yield return CommandKind.HandleMeleeWeapon;
+            yield return CommandKind.TacticalStep;
+            yield return CommandKind.SelectCombatStance;
+            yield return CommandKind.Disengage;
+            yield return CommandKind.StandFromProne;
+            if(s.PortableEquipment.Any(x=>x.OwnerId==actor&&x.ProfileId=="armor-and-shields.shield")) {
+                yield return CommandKind.DoffPortableShield;
+                yield return CommandKind.EquipPortableItem;
+                yield return CommandKind.HandlePortableEquipment;
+            }
+            if(s.RepeatingCrossbows.Any(x=>x.OwnerId==actor)) {
+                yield return CommandKind.AttackRepeatingCrossbow;
+                yield return CommandKind.ReloadRepeatingCrossbow;
+            }
+            if(SoldierSniperShotRules.Owns(s,actor))yield return CommandKind.SniperShot;
+            foreach(var kind in new[]{CommandKind.WarningShot,CommandKind.CoveringFire})
+                if(CampfireTechniquesProfile.Owns(s,actor,kind))yield return kind;
+            if(CampfireOverwatchProfile.Owns(s,actor))yield return CommandKind.DesignateOverwatch;
+            if(CampfireRepositionProfile.Owns(s,actor))yield return CommandKind.ActivateTacticalReposition;
+            if(Owns(s,actor,CharacterFeatureIds.CommandStep))yield return CommandKind.OfferCommandStep;
+            if(CampfireHealingProfile.Owns(s,actor,ClericRpProfile.HealingRite))yield return CommandKind.UseHealingRite;
+            if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
+            if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
+            if(CampfireLayOnHandsProfile.Owns(s,actor))yield return CommandKind.UseLayOnHands;
+            if(CampfireBlessingProfile.Owns(s,actor))yield return CommandKind.CastKnownSpell;
+            if(CampfireSmiteProfile.Owns(s,actor))yield return CommandKind.ResolveMercifulSmite;
+            if(CampfireHealingProfile.Owns(s,actor,CampfireHealingProfile.MercyFeature))yield return CommandKind.SelectMercyBeneficiaries;
+            if(CampfirePoisonProfile.Owns(s,actor))yield return CommandKind.ApplyPreparedPoison;
+        }
+
+        // Only own allowances/readiness and ordinary exposed-target constraints are copied to
+        // presentation. Unknown/internal protection or history failures are not disclosed here.
+        private static bool SafeReason(string code)
+            =>new[]{"WrongRegularTurn","TacticalChoicePending","ActionAlreadySpent","BonusActionAlreadySpent",
+                "BonusActionUnavailable","ReactionUnavailable","ConditionPreventsAction","ActorCannotAct",
+                "StanceRequired","TargetOutOfReach","TargetOutOfRange","NoAmmunition","CrossbowNotHeld",
+                "TwoHandsRequired","LoadingHandRequired","MagazineFull","AmmunitionInaccessible",
+                "InsufficientCarriedBolts","InsufficientResonance","InsufficientConviction",
+                "InsufficientLayOnHandsPoints","WarningShotRecharging","CoveringFireRecharging",
+                "DivineInvocationRecharging","SourceWeaponNotHeld","HandlingHandRequired",
+                "InteractionBudgetUnavailable","ShieldMustBeDoffedToDrop","ShieldMustBeHeldToDon",
+                "ShieldNotWorn","SourceWeaponNotBodyStowed","SourceWeaponNotGrounded",
+                "LayOnHandsFreeHandRequired","SpellSomaticHandUnavailable","SpellVerbalComponentUnavailable",
+                "RankedCastingBlockedByDissonance"}.Contains(code,StringComparer.Ordinal);
+
+        private static string Blocked(Snapshot s,string actor,CommandKind kind,string native)
+        {
+            var life=s.Lives.Single(x=>x.ActorId==actor);
+            if(life.Dead)return "This character is dead.";
+            if(!ActorLifeRules.CanAct(s,actor))return "This character cannot currently act.";
+            if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return "Resolve the pending response first.";
+            if(s.Encounter==null||s.Encounter.CurrentActor!=actor)return "Wait for this character's turn.";
+            switch(native) {
+                case "ActionAlreadySpent":return "Action already spent this turn.";
+                case "BonusActionAlreadySpent":case "BonusActionUnavailable":return "Bonus Action is unavailable this turn.";
+                case "StanceRequired":return "Choose a combat stance first.";
+                case "TargetOutOfReach":return "No legal target is within melee reach.";
+                case "TargetOutOfRange":return "No legal target is within range.";
+                case "NoAmmunition":return "The crossbow magazine is empty. Reload first.";
+                case "CrossbowNotHeld":return "The actual crossbow must be held.";
+                case "LoadingHandRequired":return "Free a hand before reloading.";
+                case "TwoHandsRequired":return "The required weapon grip is unavailable.";
+                case "MagazineFull":return "The crossbow magazine is already full.";
+                case "InsufficientCarriedBolts":case "AmmunitionInaccessible":return "No accessible reserve bolts for this reload.";
+                case "InsufficientResonance":return "Not enough RP.";
+                case "InsufficientConviction":return "Not enough Conviction.";
+                case "InsufficientLayOnHandsPoints":return "Not enough Lay on Hands points.";
+                case "WarningShotRecharging":case "CoveringFireRecharging":case "DivineInvocationRecharging":return "This ability is recharging.";
+                case "SourceWeaponNotHeld":return "Draw a weapon before attacking.";
+                case "HandlingHandRequired":case "LayOnHandsFreeHandRequired":case "SpellSomaticHandUnavailable":return "A free hand is required.";
+                case "InteractionBudgetUnavailable":return "No handling allowance remains this turn.";
+                case "ShieldMustBeDoffedToDrop":return "Remove the worn shield before dropping it.";
+                case "ShieldMustBeHeldToDon":return "The shield must be held before equipping it.";
+                case "ShieldNotWorn":return "The shield is not currently worn.";
+                case "SourceWeaponNotBodyStowed":return "This item is not currently stowed on the character.";
+                case "SourceWeaponNotGrounded":return "This item is not on the ground.";
+                case "SpellVerbalComponentUnavailable":return "The verbal spell component is unavailable.";
+                case "RankedCastingBlockedByDissonance":return "Current casting strain prevents this spell.";
+            }
+            var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==actor);
+            if(interval!=null&&interval.ActionSpent&&new[]{CommandKind.AttackMeleeWeapon,CommandKind.AttackRepeatingCrossbow,
+                CommandKind.ReloadRepeatingCrossbow,CommandKind.SniperShot,CommandKind.WarningShot,CommandKind.CoveringFire,
+                CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseLayOnHands,
+                CommandKind.CastKnownSpell,CommandKind.Disengage,CommandKind.DoffPortableShield,CommandKind.EquipPortableItem}.Contains(kind))
+                return "Action already spent this turn.";
+            int requiredRp=kind==CommandKind.UseDivineInvocation?3:
+                kind==CommandKind.UseHealingRite||kind==CommandKind.UseConsecrate?2:0;
+            if(requiredRp>0&&(s.ResonancePools.SingleOrDefault(x=>x.ActorId==actor)?.Current??0)<requiredRp)
+                return "Not enough RP.";
+            if(kind==CommandKind.UseDivineInvocation&&(s.CampfireResources.SingleOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction")?.Current??0)<2)
+                return "Not enough Conviction.";
+            if(kind==CommandKind.UseLayOnHands&&(s.CampfireResources.SingleOrDefault(x=>x.ActorId==actor&&x.ResourceId==CampfireLayOnHandsProfile.PoolId)?.Current??0)==0)
+                return "No Lay on Hands points remain.";
+            if(kind==CommandKind.ResolveMercifulSmite)return "A successful eligible melee hit opens the Smite choice.";
+            if(kind==CommandKind.SelectMercyBeneficiaries)return "Mercy selection opens at this character's regular Start.";
+            if(kind==CommandKind.ApplyPreparedPoison)return "Requires an actual prepared dose and an eligible held weapon. Fresh encounter entry supplies no doses.";
+            if(kind==CommandKind.StandFromProne&&!life.Prone)return "This character is already standing.";
+            if(kind==CommandKind.AttackMeleeWeapon&&!HeldMelee(s,actor))return "Draw a weapon through Weapon handling first.";
+            var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.OwnerId==actor);
+            if(IsCrossbow(kind)&&weapon!=null) {
+                if(weapon.HeldBy!=actor||weapon.CustodianId!=actor)return "The actual crossbow must be held.";
+                if(kind!=CommandKind.ReloadRepeatingCrossbow&&weapon.LoadedBoltLots.Count==0)return "The crossbow magazine is empty. Reload first.";
+            }
+            if(kind==CommandKind.OfferCommandStep)return "Requires an eligible completed own Action and a willing adjacent ally.";
+            return "No legal option in the current state. Check turn, target, resources and equipment.";
+        }
+
+        private static bool HeldMelee(Snapshot s,string actor)
+            =>s.MeleeWeaponReadiness.Any(x=>x.Kind==WeaponReadinessKind.Held&&s.PortableEquipment.Any(p=>
+                p.Id==x.ItemId&&p.CustodianId==actor)&&s.Lives.Single(l=>l.ActorId==actor).HeldItems.Contains(x.ItemId));
+        private static bool IsCrossbow(CommandKind kind)=>kind==CommandKind.AttackRepeatingCrossbow
+            ||kind==CommandKind.ReloadRepeatingCrossbow||kind==CommandKind.SniperShot
+            ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire||kind==CommandKind.DesignateOverwatch;
+        private static string Equipment(Snapshot s,string actor,CommandKind kind)
+        {
+            if(IsCrossbow(kind)) {
+                var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.OwnerId==actor);if(weapon==null)return "";
+                string stock="Magazine: "+weapon.LoadedBoltLots.Count+" / 5. ";
+                if(weapon.HeldBy!=actor||weapon.CustodianId!=actor)return stock+"Use an available weapon-handling option to hold the crossbow.";
+                bool worn=s.PortableEquipment.Any(x=>x.CustodianId==actor&&x.ProfileId=="armor-and-shields.shield"&&x.Placement==PortablePlacement.Worn);
+                bool held=s.PortableEquipment.Any(x=>x.CustodianId==actor&&x.ProfileId=="armor-and-shields.shield"&&x.Placement==PortablePlacement.Carried&&x.HeldHands>0);
+                return stock+(worn?"To load: Remove shield, drop the removed shield through Equipment handling, then Reload. Each step keeps its native cost."
+                    :held?"Drop the held shield through Equipment handling to free the loading hand, then Reload. Each step keeps its native cost."
+                    :"Reload uses actual reserve bolts and its native action; it is not free preparation.");
+            }
+            if(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.HandleMeleeWeapon) {
+                if(HeldMelee(s,actor))return "Choose the actual held weapon, grip and attack variant.";
+                if(actor==CampfireSourceRosterContent.Cleric)return "Weapon handling: Retrieve mace. Drawing uses the native handling allowance.";
+                if(actor==CampfireSourceRosterContent.Soldier)return "For the dagger, free a hand by dropping the held crossbow, then Retrieve dagger. Each step keeps its native handling cost.";
+                return "Use Weapon handling to retrieve a stowed weapon or pick up a dropped weapon.";
+            }
+            return "";
+        }
+        private static string Describe(Snapshot s,string actor,CommandKind kind)
+        {
+            if(kind==CommandKind.AttackMeleeWeapon)
+                return Owns(s,actor,SourceMeleeClassRules.SneakFeatureId)
+                    ?"Attack with an actual held weapon. Sneak Attack applies automatically to an eligible own-turn finesse hit; it is not a separate attack action."
+                    :"Attack with an actual held melee weapon. Choose the target, grip and native attack variant.";
+            if(kind==CommandKind.ResolveMercifulSmite)return "After an eligible melee hit, choose ordinary damage or a paid Merciful Smite.";
+            if(kind==CommandKind.SniperShot)return "The Soldier's actual Sniper Shot uses the loaded crossbow and native Action/Bonus Action costs.";
+            if(kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire)return "A native crossbow technique with its own recharge and actual loaded ammunition.";
+            if(kind==CommandKind.DesignateOverwatch)return "Designate a native zone; supported movement triggers can offer an actual Reaction shot.";
+            if(kind==CommandKind.ActivateTacticalReposition)return "Activate the actual half-Speed budget, then choose an explicit Reposition destination.";
+            if(kind==CommandKind.CastKnownSpell)return "Cast the currently supported Blessing of the Meek binding.";
+            if(kind==CommandKind.ApplyPreparedPoison)return "Apply a genuinely prepared Bloodleech, Crippler or Venombite dose to an eligible held weapon.";
+            return "Choose an available native option. This card alone never spends resources or performs an action.";
+        }
+    }
+}
+#endif

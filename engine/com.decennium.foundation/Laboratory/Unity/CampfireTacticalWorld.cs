@@ -38,6 +38,8 @@ namespace Decennium.Foundation.Laboratory
         private CampfireCombatFeedback combatFeedback;
         private CampfirePointAndClick navigation;
         private LineRenderer routeLine;
+        private LineRenderer aimOutline;
+        private string hoverActor;
         public CampfirePointAndClick Navigation=>navigation;
         public long CombatPopupCount=>combatFeedback?.Count??0;
         public int ActiveCombatPopupCount=>combatFeedback?.ActiveCount??0;
@@ -57,6 +59,7 @@ namespace Decennium.Foundation.Laboratory
                 throw new InvalidOperationException("Campfire scene needs its source host, camera and all ten supplied model prefabs.");
             BuildEnvironment();
             routeLine=Line("Selected movement route",Vector3.zero,Vector3.zero,Material("Route preview",new Color(.4f,.86f,.94f,.8f),true),.045f);routeLine.enabled=false;
+            aimOutline=Line("Ability target preview",Vector3.zero,Vector3.zero,Material("Target preview",Color.white,true),.065f);aimOutline.loop=true;aimOutline.enabled=false;
             CameraPose(true);
             Subscribe();
         }
@@ -185,13 +188,6 @@ namespace Decennium.Foundation.Laboratory
                 if(!TestOnlyPolicy.Walkable(x,y))
                     Shape("Native blocked cell",PrimitiveType.Sphere,Position(x,y)+Vector3.up*.45f,new Vector3(1.6f,1.2f,1.65f),stone);
             }
-            var gridMat=Material("Subtle tactical grid",new Color(.50f,.59f,.53f,.22f),true);
-            for(int i=0;i<6;i++)
-            {
-                float edge=(i-2.5f)*Cell;
-                Line("Grid",new Vector3(edge,.018f,-2.5f*Cell),new Vector3(edge,.018f,2.5f*Cell),gridMat,.015f);
-                Line("Grid",new Vector3(-2.5f*Cell,.018f,edge),new Vector3(2.5f*Cell,.018f,edge),gridMat,.015f);
-            }
             Vector3 center=Position(3,3);
             for(int i=0;i<12;i++)
             {
@@ -280,10 +276,6 @@ namespace Decennium.Foundation.Laboratory
                 Ring("Legal step",marker.transform,.78f,new Color(.37f,.78f,.88f,.65f),.025f);moveMarkers.Add(marker);
             }
             foreach(var marker in moveMarkers)marker.SetActive(false);
-            foreach(var command in view.AvailableOptions.Where(c=>c.Kind==CommandKind.TacticalStep))
-            {
-                if(command.X>=0&&command.X<5&&command.Y>=0&&command.Y<5)moveMarkers[command.X*5+command.Y].SetActive(true);
-            }
             revision=s.Revision;selection=view.SelectedActor;
         }
         private static bool HeldMelee(Snapshot s,string actor,string itemId,ActorLifeRecord life)
@@ -300,7 +292,7 @@ namespace Decennium.Foundation.Laboratory
             return item!=null&&item.CustodianId==actor&&item.ParentId==""&&item.Placement==PortablePlacement.Carried
                 &&ready!=null&&ready.Kind==WeaponReadinessKind.BodyStowed&&!life.HeldItems.Contains(itemId);
         }
-        private static void SynchronizeEquipment(Snapshot s,Body body,ActorLifeRecord life)
+        private void SynchronizeEquipment(Snapshot s,Body body,ActorLifeRecord life)
         {
             string actor=body.Id;bool held=false,stowed=false,alternate=false;
             if(actor==CampfireSourceRosterContent.Soldier)
@@ -331,11 +323,101 @@ namespace Decennium.Foundation.Laboratory
             {
                 if(renderer==null)continue;
                 string name=renderer.gameObject.name;
-                if(name.EndsWith("_HeldWeapon",StringComparison.Ordinal))renderer.enabled=held;
+                if(name.EndsWith("_HeldWeapon",StringComparison.Ordinal))
+                {
+                    ImproveEquipmentReadability(body,renderer,true);
+                    renderer.enabled=held;
+                }
                 else if(name.EndsWith("_AlternateStowedWeapon",StringComparison.Ordinal))renderer.enabled=alternate;
                 else if(name.EndsWith("_StowedWeapon",StringComparison.Ordinal))renderer.enabled=stowed;
-                else if(name.EndsWith("_Shield",StringComparison.Ordinal))renderer.enabled=shield;
+                else if(name.EndsWith("_Shield",StringComparison.Ordinal))
+                {
+                    ImproveEquipmentReadability(body,renderer,false);
+                    renderer.enabled=shield;
+                }
             }
+            // Delivered Soldier/Thief meshes contain only body-stowed daggers. Project a
+            // separate physical dagger only when the same actual item is held or otherwise
+            // cannot be represented by the delivered combined two-dagger belt mesh.
+            if(actor==CampfireSourceRosterContent.Soldier)
+                SynchronizeDaggerVisual(s,body,life,actor+".dagger.1",false,0);
+            if(actor==CampfireSourceRosterContent.Thief)
+            {
+                SynchronizeDaggerVisual(s,body,life,actor+".dagger.1",!stowed,0);
+                SynchronizeDaggerVisual(s,body,life,actor+".dagger.2",!stowed,1);
+            }
+        }
+        private void ImproveEquipmentReadability(Body body,Renderer renderer,bool weapon)
+        {
+            if(!CampfireSourceScenario.Party.Contains(body.Id))return;
+            var skin=renderer as SkinnedMeshRenderer;var source=skin!=null?skin.sharedMesh:null;
+            if(source==null||source.name.EndsWith(".native-visible",StringComparison.Ordinal))return;
+            var weights=source.boneWeights;if(weights.Length==0)return;
+            int index=weights[0].boneIndex0;
+            // These supplied props are rigid, single-bone meshes. Do not reinterpret a
+            // differently authored skin or change its skeleton, animations or source asset.
+            if(index>=skin.bones.Length||index>=source.bindposes.Length
+                ||weights.Any(w=>w.boneIndex0!=index||w.weight0<.999f))return;
+            var bone=skin.bones[index];if(bone==null)return;
+            var mesh=Instantiate(source);mesh.name=source.name+".native-visible";meshes.Add(mesh);
+            var bind=source.bindposes[index];var inverse=bind.inverse;var vertices=mesh.vertices;
+            Vector3 pivot=Vector3.zero,offset=Vector3.zero;Quaternion rotation=Quaternion.identity;float scale=1;
+            if(weapon)
+            {
+                // The supplied downward sword pose puts the Paladin blade below the
+                // ground plane. Rotate around the true grip, retaining its animated bone.
+                if(body.Id==CampfireSourceRosterContent.Paladin||body.Id==CampfireSourceRosterContent.Thief)
+                    rotation=Quaternion.AngleAxis(180,bone.InverseTransformDirection(body.Root.forward));
+                else scale=body.Id==CampfireSourceRosterContent.Cleric?1.12f:1.06f;
+            }
+            else
+            {
+                var bounds=new Bounds(bind.MultiplyPoint3x4(vertices[0]),Vector3.zero);
+                foreach(var v in vertices)bounds.Encapsulate(bind.MultiplyPoint3x4(v));
+                pivot=bounds.center;scale=1.22f;
+                offset=bone.worldToLocalMatrix.MultiplyVector(body.Root.TransformDirection(new Vector3(-.06f,.025f,.07f)));
+            }
+            for(int i=0;i<vertices.Length;i++)vertices[i]=inverse.MultiplyPoint3x4(pivot+rotation*((bind.MultiplyPoint3x4(vertices[i])-pivot)*scale)+offset);
+            mesh.vertices=vertices;mesh.RecalculateNormals();mesh.RecalculateBounds();skin.sharedMesh=mesh;
+            skin.updateWhenOffscreen=true;
+        }
+        private void SynchronizeDaggerVisual(Snapshot s,Body body,ActorLifeRecord life,string itemId,bool showSingleStowed,int slot)
+        {
+            bool held=HeldMelee(s,body.Id,itemId,life),stowed=showSingleStowed&&StowedMelee(s,body.Id,itemId,life);
+            string visualName="Native equipment "+itemId;
+            var existing=body.Visual.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name==visualName);
+            if(!held&&!stowed){if(existing!=null)existing.gameObject.SetActive(false);return;}
+            bool otherRight=HeldMelee(s,body.Id,body.Id+".shortsword.1",life)
+                ||slot==1&&HeldMelee(s,body.Id,body.Id+".dagger.1",life);
+            string boneName=held?(otherRight?"Hand.L":"Hand.R"):"Hips";
+            var bone=body.Visual.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name==boneName);
+            if(bone==null)return;
+            if(existing==null)
+            {
+                existing=new GameObject(visualName).transform;
+                var materials=body.Renderers.Where(r=>r!=null).SelectMany(r=>r.sharedMaterials).Where(m=>m!=null).ToArray();
+                var steel=materials.FirstOrDefault(m=>m.name.IndexOf("edge",StringComparison.OrdinalIgnoreCase)>=0)
+                    ??materials.FirstOrDefault(m=>m.name.IndexOf("steel",StringComparison.OrdinalIgnoreCase)>=0)??materials.FirstOrDefault();
+                var leather=materials.FirstOrDefault(m=>m.name.IndexOf("leather",StringComparison.OrdinalIgnoreCase)>=0)??steel;
+                EquipmentPart(existing,"Grip",new Vector3(0,.025f,0),new Vector3(.035f,.13f,.035f),leather);
+                EquipmentPart(existing,"Guard",new Vector3(0,.10f,0),new Vector3(.13f,.025f,.04f),steel);
+                EquipmentPart(existing,"Blade",new Vector3(0,.255f,0),new Vector3(.045f,.29f,.018f),steel);
+                EquipmentPart(existing,"Pommel",new Vector3(0,-.05f,0),new Vector3(.047f,.035f,.04f),steel);
+            }
+            if(existing.parent!=bone)
+            {
+                existing.SetParent(bone,false);
+                var scale=bone.lossyScale;existing.localScale=new Vector3(1/Mathf.Max(.001f,Mathf.Abs(scale.x)),1/Mathf.Max(.001f,Mathf.Abs(scale.y)),1/Mathf.Max(.001f,Mathf.Abs(scale.z)));
+                existing.rotation=body.Root.rotation*(held?Quaternion.Euler(0,0,otherRight?-12:12):Quaternion.Euler(0,0,180));
+                existing.position=bone.position+(stowed?body.Root.TransformDirection(new Vector3(slot==0?-.18f:.18f,-.02f,-.12f)):Vector3.zero);
+            }
+            existing.gameObject.SetActive(true);
+        }
+        private static void EquipmentPart(Transform parent,string name,Vector3 position,Vector3 scale,Material material)
+        {
+            var part=GameObject.CreatePrimitive(PrimitiveType.Cube);part.name=name;part.transform.SetParent(parent,false);
+            part.transform.localPosition=position;part.transform.localScale=scale;part.GetComponent<Renderer>().sharedMaterial=material;
+            var collider=part.GetComponent<Collider>();if(collider!=null){collider.enabled=false;Destroy(collider);}
         }
         private void Update()
         {
@@ -349,6 +431,8 @@ namespace Decennium.Foundation.Laboratory
                 else {body.Root.position=body.Destination;body.Velocity=Vector3.zero;}
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":Time.unscaledTime<body.HitUntil?"HitReact":Time.unscaledTime<body.ActionUntil?body.ActionAnimation:"Idle");
                 body.Label.transform.rotation=tacticalCamera.transform.rotation;
+                body.Label.gameObject.SetActive(body.Id==hoverActor||body.Id==view.SelectedActor);
+                body.Ring.enabled=!body.Dead&&(body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
             }
             if(fire!=null)fire.intensity=2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
@@ -386,23 +470,54 @@ namespace Decennium.Foundation.Laboratory
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
-            if(overUi){view.HoverTarget(null);return;}
+            if(overUi){hoverActor=null;view.HoverTarget(null);view.ClearAbilityAim();if(aimOutline!=null)aimOutline.enabled=false;return;}
             if(mouse.middleButton.isPressed){var drag=mouse.delta.ReadValue();focus-=Quaternion.Euler(0,yaw,0)*new Vector3(drag.x,0,drag.y)*(.0025f*zoom);focus.x=Mathf.Clamp(focus.x,-6,6);focus.z=Mathf.Clamp(focus.z,-6,6);}
             zoom=Mathf.Clamp(zoom-mouse.scroll.ReadValue().y*.009f,5.5f,13);
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>hit.transform==b.Root);
+            hoverActor=pointed?.Id;
             view.HoverTarget(pointed?.Id);
+            var ground=new Plane(Vector3.up,Vector3.zero);
+            bool onGround=ground.Raycast(ray,out float enter);
+            Vector3 groundPoint=onGround?ray.GetPoint(enter):Vector3.zero;
+            int x=Mathf.RoundToInt(groundPoint.x/Cell+2),y=Mathf.RoundToInt(groundPoint.z/Cell+2);
+            if(view.IsTargeting){
+                if(onGround){view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);}
+                else {view.ClearAbilityAim();aimOutline.enabled=false;}
+                if(mouse.leftButton.wasPressedThisFrame){
+                    if(view.AimIsValid)view.ConfirmAbilityTarget();
+                    else if(pointed!=null&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
+                    else view.ConfirmAbilityTarget();
+                }
+                return;
+            }
+            if(aimOutline!=null)aimOutline.enabled=false;
             if(!mouse.leftButton.wasPressedThisFrame)return;
             if(pointed!=null)
             {
                 if(CampfireSourceScenario.Party.Contains(pointed.Id)){view.SelectActor(pointed.Id);return;}
                 navigation.ApproachTarget(pointed.Id);return;
             }
-            var ground=new Plane(Vector3.up,Vector3.zero);
-            if(ground.Raycast(ray,out float enter))
-            {
-                Vector3 p=ray.GetPoint(enter);int x=Mathf.RoundToInt(p.x/Cell+2),y=Mathf.RoundToInt(p.z/Cell+2);
-                navigation.MoveToCell(x,y);
+            if(onGround)navigation.MoveToCell(x,y);
+        }
+        private void ShowAimPreview(Body pointed,int x,int y)
+        {
+            bool ground=view.IsGroundTargeting;
+            aimOutline.enabled=ground||pointed!=null;if(!aimOutline.enabled)return;
+            var color=view.AimIsValid?new Color(.48f,.9f,.77f,.9f):new Color(1,.3f,.23f,.8f);
+            if(view.TargetingKind==CommandKind.UseConsecrate&&view.AimIsValid)color=new Color(1,.83f,.35f,.95f);
+            aimOutline.startColor=aimOutline.endColor=color;
+            Vector3 center=ground?Position(x,y):pointed.Root.position;
+            if(ground){
+                // Consecration's owning projection uses Chebyshev distance <=3 cells.
+                float extent=(view.TargetingKind==CommandKind.UseConsecrate?3.5f:.5f)*Cell;
+                aimOutline.positionCount=4;
+                aimOutline.SetPosition(0,center+new Vector3(-extent,.08f,-extent));
+                aimOutline.SetPosition(1,center+new Vector3(-extent,.08f,extent));
+                aimOutline.SetPosition(2,center+new Vector3(extent,.08f,extent));
+                aimOutline.SetPosition(3,center+new Vector3(extent,.08f,-extent));
+            }else{
+                aimOutline.positionCount=48;for(int i=0;i<48;i++){float angle=i*Mathf.PI*2/48;aimOutline.SetPosition(i,center+new Vector3(Mathf.Cos(angle)*.72f,.08f,Mathf.Sin(angle)*.72f));}
             }
         }
         private void CameraPose(bool instant)

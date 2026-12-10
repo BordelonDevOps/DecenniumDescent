@@ -16,6 +16,7 @@ namespace Decennium.Foundation.Laboratory
         private readonly Authority enemies=CampfireSourceScenario.EnemyAuthority();
         private readonly object gate=new object();
         private readonly Dictionary<string,IReadOnlyList<Command>> cachedOptions=new Dictionary<string,IReadOnlyList<Command>>(StringComparer.Ordinal);
+        private readonly Dictionary<string,IReadOnlyList<CampfireActionCard>> cachedCards=new Dictionary<string,IReadOnlyList<CampfireActionCard>>(StringComparer.Ordinal);
         private long optionsRevision=-1;
 
         public CampfireSourceSession(uint seed=1,byte[] saved=null)
@@ -73,23 +74,38 @@ namespace Decennium.Foundation.Laboratory
                 Authority grant=CampfireSourceScenario.Party.Contains(actor)?player:enemies;
                 if(!grant.Controls(actor))return Array.Empty<Command>();
                 long revision=simulation.Capture().Revision;
-                if(optionsRevision!=revision){cachedOptions.Clear();optionsRevision=revision;}
+                if(optionsRevision!=revision){cachedOptions.Clear();cachedCards.Clear();optionsRevision=revision;}
                 if(cachedOptions.TryGetValue(actor,out var known))return known;
                 bool read=simulation.TryReadCurrentV1((Snapshot s,NativeReadContextV1 context,
                     Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
                     using var scope=ConditionResolutionScope.EnterRead(context,s);
                     var available=new List<Command>();
+                    var refusals=new Dictionary<CommandKind,string>();
                     foreach(var command in policy.DiscoverCommands(s,grant,actor)) {
                         var admission=assess(grant,command);
                         if(admission.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                             ||admission.Status==NativeAssessmentStatusV1.VerificationUnavailable)
                             throw new InvalidOperationException("Campfire command assessment unavailable.");
                         if(admission.Status==NativeAssessmentStatusV1.Available)available.Add(command);
+                        else if(admission.Constraint!=null&&!refusals.ContainsKey(command.Kind))
+                            refusals.Add(command.Kind,admission.Constraint.NativeCode);
                     }
-                    return available.ToArray();
-                },out Command[] result);
+                    var commands=available.ToArray();
+                    return new CampfireActionPresentationCatalog.Projection(commands,
+                        CampfireActionPresentationCatalog.Build(s,actor,commands,refusals));
+                },out CampfireActionPresentationCatalog.Projection result);
                 if(!read)throw new InvalidOperationException("Campfire command projection unavailable.");
-                var options=Array.AsReadOnly(result);cachedOptions.Add(actor,options);return options;
+                var options=Array.AsReadOnly(result.Commands);cachedOptions.Add(actor,options);
+                cachedCards.Add(actor,result.Cards);return options;
+            }
+        }
+
+        public IReadOnlyList<CampfireActionCard> ActionCards(string actor)
+        {
+            lock(gate) {
+                if(actor==null||!player.Controls(actor))return Array.Empty<CampfireActionCard>();
+                Options(actor);
+                return cachedCards.TryGetValue(actor,out var cards)?cards:Array.Empty<CampfireActionCard>();
             }
         }
 
