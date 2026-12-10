@@ -11,7 +11,7 @@ namespace Decennium.Foundation
         public const string Prefix="TEST_ONLY.campfire-repos-v1-";
         public const byte Marker=0xD2;
         public const string OwnerId=CampfireTechniquesProfile.OwnerId;
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireHazardProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind kind)=>kind==CommandKind.ActivateTacticalReposition||kind==CommandKind.TacticalRepositionStep;
         public static bool Owns(Snapshot s,string actor)=>IsSelected(s)&&actor==OwnerId

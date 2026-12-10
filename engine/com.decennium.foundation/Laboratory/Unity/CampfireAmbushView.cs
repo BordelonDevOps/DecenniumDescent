@@ -26,6 +26,7 @@ namespace Decennium.Foundation.Laboratory
         private Label abilityTitle, tooltipTitle, tooltipBody, tooltipChoices, resourceDetails;
         private readonly Dictionary<CommandKind,Button> abilityButtons = new Dictionary<CommandKind,Button>();
         private Label turn, selectedTitle, selectionHint, feedback, outcome, journal;
+        private Label hazardHint;
         private ScrollView actions;
         private Toggle automaticEnemies;
         private readonly Queue<string> history = new Queue<string>();
@@ -40,7 +41,9 @@ namespace Decennium.Foundation.Laboratory
         public Snapshot Snapshot => presentation;
         public IReadOnlyList<Command> AvailableOptions => options;
         public string SelectedActor => selected;
-        public string SavePath => Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-source-v1.ddsave");
+        private string LegacySavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-source-v1.ddsave");
+        public string SavePath => CampfireHazardProfile.IsSelected(presentation)
+            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-fire-v1.ddsave"):LegacySavePath;
         public long Revision => presentation?.Revision ?? -1;
         public int ActorCount => presentation?.Actors.Length ?? 0;
         public void Configure(StyleSheet stylesheet, Font textFont) { style=stylesheet; font=textFont; }
@@ -49,7 +52,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession();
+            session=session??new CampfireSourceSession(fireHazard:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -67,6 +70,7 @@ namespace Decennium.Foundation.Laboratory
             var header=Box(panel,"campfire-header","hud-surface");
             Text(header,"CAMPFIRE","scene-title");turn=Text(header,"","turn-label");outcome=Text(header,"","outcome");
             Text(panel,"Click a destination or enemy · Esc / right-click cancel · 1–4 select · WASD pan · Q/E rotate · wheel zoom · F focus", "control-hint");
+            hazardHint=Text(panel,"Campfire · 1d4 fire on contact or turn start","hazard-hint");hazardHint.pickingMode=PickingMode.Ignore;hazardHint.style.display=DisplayStyle.None;
             var utility=Box(panel,"campfire-utility","utility-panel");
             var files=Box(utility,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",LoadEncounter);AddButton(files,"Restart",RestartEncounter);
             automaticEnemies=new Toggle("Auto enemy turns") {value=true};automaticEnemies.AddToClassList("enemy-toggle");utility.Add(automaticEnemies);
@@ -111,11 +115,12 @@ namespace Decennium.Foundation.Laboratory
             new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));
         },"Encounter saved.");}
         public void LoadEncounter(){CancelNavigation();Attempt(()=>{
-            session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(SavePath)));
+            string path=File.Exists(SavePath)?SavePath:LegacySavePath;
+            session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(path)));
             previousTurn=null;
         },"Saved encounter restored.",()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){CancelNavigation();Attempt(()=>{
-            session=new CampfireSourceSession();selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
+            session=new CampfireSourceSession(fireHazard:true);selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -143,6 +148,9 @@ namespace Decennium.Foundation.Laboratory
         public void ShowAbilityActions(CommandKind kind)
         {
             if(panel==null||presentation==null)return;
+            // Every new action intent replaces the prior aim and route, including
+            // menu-based actions and temporarily unavailable cards.
+            CancelNavigation();
             if(BeginAbilityTargeting(kind))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var choices=options.Where(c=>c.Kind==kind).ToArray();
@@ -273,6 +281,7 @@ namespace Decennium.Foundation.Laboratory
         public void SubmitOption(int index)
         {if(index<0||index>=options.Count)throw new ArgumentOutOfRangeException(nameof(index));Execute(options[index]);}
         public void SetPresentationHint(string message){if(feedback!=null)feedback.text=message??"";}
+        public void ShowFireWarning(bool visible){if(hazardHint!=null)hazardHint.style.display=visible&&CampfireHazardProfile.IsSelected(presentation)?DisplayStyle.Flex:DisplayStyle.None;}
         public void CancelNavigation(){CancelAbilityTargeting();NavigationCancelled?.Invoke();}
         public void Execute(Command command)
         {

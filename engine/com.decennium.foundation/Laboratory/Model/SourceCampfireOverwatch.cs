@@ -155,6 +155,7 @@ namespace Decennium.Foundation.Laboratory
                 return SourceOverwatchConstraint("UnsupportedStaggeredPush");
             if(c.OverwatchRider==OverwatchRider.Push&&(s.SourceAuraSaves.Length>=CampfireMeleeProfile.MaxAuraSaves
                 ||s.SourcePoison.Consumptions.Count>=CampfirePoisonProfile.MaxConsumptions))return SourceOverwatchConstraint("SourcePushHistoryCapacityReached");
+            if(c.OverwatchRider==OverwatchRider.Push)return SourceHazardPushConstraint(s,pending);
             return null;
         }
         private IEnumerable<CommandCost> SourceOverwatchCosts(Snapshot s,Command c)

@@ -300,6 +300,7 @@ namespace Decennium.Foundation.Laboratory
                     ApplyOverwatchBleed(s,pending);
                     break;
                 case OverwatchRider.Push:
+                    var hazardFailure=SourceHazardPushConstraint(s,pending);if(hazardFailure!=null)return hazardFailure;
                     BreakSanctuaryForHostileSave(s,pending.OwnerId,c.Id);
                     if(TestOnlyClubAttackPolicy.ConditionsFor(s,pending.TargetId).View().Clauses.Has(ConditionClause.Staggered))return NativeResolutionFailureV1.AtOrigin("UnsupportedStaggeredPush","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",265);
                     if(!CampfireOverwatchProfile.IsSelected(s)&&owner.X!=target.X&&owner.Y!=target.Y)return NativeResolutionFailureV1.AtOrigin("UnsupportedOverwatchPushGeometry","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",266);
@@ -351,6 +352,7 @@ namespace Decennium.Foundation.Laboratory
                 c.OverwatchRider==OverwatchRider.Push?toX:0,c.OverwatchRider==OverwatchRider.Push?toY:0,
                 c.OverwatchRider==OverwatchRider.Push?moved:0);
             s.OverwatchRiderChoices=s.OverwatchRiderChoices.Select(x=>x.Id==pending.Id?resolved:x).ToArray();
+            if(moved>0&&!CampfireHazardProfile.IsCell(fromX,fromY))SourceCampfireHazardRules.Apply(s,pending.TargetId,SourceCampfireHazardTrigger.ForcedMovement,pending.Id);
             return null;
         }
 

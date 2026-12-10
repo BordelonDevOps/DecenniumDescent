@@ -39,6 +39,7 @@ namespace Decennium.Foundation.Laboratory
         private CampfirePointAndClick navigation;
         private LineRenderer routeLine;
         private LineRenderer aimOutline;
+        private LineRenderer fireOutline;
         private string hoverActor;
         public CampfirePointAndClick Navigation=>navigation;
         public long CombatPopupCount=>combatFeedback?.Count??0;
@@ -60,6 +61,9 @@ namespace Decennium.Foundation.Laboratory
             BuildEnvironment();
             routeLine=Line("Selected movement route",Vector3.zero,Vector3.zero,Material("Route preview",new Color(.4f,.86f,.94f,.8f),true),.045f);routeLine.enabled=false;
             aimOutline=Line("Ability target preview",Vector3.zero,Vector3.zero,Material("Target preview",Color.white,true),.065f);aimOutline.loop=true;aimOutline.enabled=false;
+            fireOutline=Line("Native campfire danger",Vector3.zero,Vector3.zero,Material("Fire danger",new Color(1,.18f,.08f,.85f),true),.07f);fireOutline.loop=true;fireOutline.positionCount=4;
+            var fireCenter=Position(CampfireHazardProfile.CellX,CampfireHazardProfile.CellY);float halfCell=Cell*.5f;
+            fireOutline.SetPositions(new[]{fireCenter+new Vector3(-halfCell,.07f,-halfCell),fireCenter+new Vector3(-halfCell,.07f,halfCell),fireCenter+new Vector3(halfCell,.07f,halfCell),fireCenter+new Vector3(halfCell,.07f,-halfCell)});
             CameraPose(true);
             Subscribe();
         }
@@ -423,6 +427,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(view==null||tacticalCamera==null)return;
             var s=view.Snapshot;if(s==null)return;
+            if(fireOutline!=null)fireOutline.enabled=CampfireHazardProfile.IsSelected(s);
             if(s.Revision!=revision||selection!=view.SelectedActor)Synchronize(s);
             foreach(var body in bodies.Values)
             {
@@ -470,7 +475,7 @@ namespace Decennium.Foundation.Laboratory
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
-            if(overUi){hoverActor=null;view.HoverTarget(null);view.ClearAbilityAim();if(aimOutline!=null)aimOutline.enabled=false;return;}
+            if(overUi){hoverActor=null;view.HoverTarget(null);view.ClearAbilityAim();view.ShowFireWarning(false);if(aimOutline!=null)aimOutline.enabled=false;return;}
             if(mouse.middleButton.isPressed){var drag=mouse.delta.ReadValue();focus-=Quaternion.Euler(0,yaw,0)*new Vector3(drag.x,0,drag.y)*(.0025f*zoom);focus.x=Mathf.Clamp(focus.x,-6,6);focus.z=Mathf.Clamp(focus.z,-6,6);}
             zoom=Mathf.Clamp(zoom-mouse.scroll.ReadValue().y*.009f,5.5f,13);
             Ray ray=tacticalCamera.ScreenPointToRay(point);
@@ -481,6 +486,7 @@ namespace Decennium.Foundation.Laboratory
             bool onGround=ground.Raycast(ray,out float enter);
             Vector3 groundPoint=onGround?ray.GetPoint(enter):Vector3.zero;
             int x=Mathf.RoundToInt(groundPoint.x/Cell+2),y=Mathf.RoundToInt(groundPoint.z/Cell+2);
+            view.ShowFireWarning(onGround&&CampfireHazardProfile.IsCell(x,y)||navigation.PlannedCells.Any(p=>CampfireHazardProfile.IsCell(p.x,p.y)));
             if(view.IsTargeting){
                 if(onGround){view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);}
                 else {view.ClearAbilityAim();aimOutline.enabled=false;}

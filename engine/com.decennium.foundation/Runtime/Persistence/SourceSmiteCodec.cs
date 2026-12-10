@@ -60,14 +60,14 @@ namespace Decennium.Foundation
             return new SourceSmiteDamageRecord(paid,critical,dice,before,after,words,weapon,radiant,
                 r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64());
         }
-        private static void Typed(BinaryWriter w,TypedDamageRecord x)
+        internal static void Typed(BinaryWriter w,TypedDamageRecord x)
         {
             Text(w,x.EventId);w.Write(x.Revision);Time(w,x.At);Text(w,x.TargetId);Text(w,x.DamageType);w.Write(x.Raw);w.Write(x.AfterFlatReduction);
             w.Write(x.SuccessfulSaveHalf);Text(w,x.InnateResistanceSource);Text(w,x.ImmunitySource);w.Write(x.Petrified);w.Write(x.ConditionOperationCount);
             w.Write(x.PetrifiedApplicationIds.Count);foreach(string id in x.PetrifiedApplicationIds)Text(w,id);
             Text(w,x.ConditionPolicyId);Stamp(w,x.ConditionOrigin);Stamp(w,x.ConditionEvaluation);
         }
-        private static TypedDamageRecord Typed(BinaryReader r)
+        internal static TypedDamageRecord Typed(BinaryReader r)
         {
             string id=Text(r);long revision=r.ReadInt64();var at=Time(r);string target=Text(r),type=Text(r);
             long raw=r.ReadInt64(),flat=r.ReadInt64();bool half=Bool(r);string resistance=Text(r),immunity=Text(r);bool petrified=Bool(r);int count=r.ReadInt32();

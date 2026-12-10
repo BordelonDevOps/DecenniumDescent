@@ -200,6 +200,8 @@ namespace Decennium.Foundation
         public const int CampfireOverwatchSchema = 126;
         public const int CampfireTechniquesSchema = 127;
         public const int CampfireRepositionSchema = 128;
+        // 129 and 130 are reserved for separately preserved work.
+        public const int CampfireHazardSchema = 131;
         public const int MaxActors = 64;
         public const int MaxCropBatches = 8;
         public const int MaxCropWorkRecords = 128;
@@ -379,6 +381,7 @@ namespace Decennium.Foundation
         public SourceSmiteRecord SourceSmite;
         public SourceBlessingRecord SourceBlessing;
         public SourcePoisonRecord SourcePoison;
+        public SourceCampfireHazardRecord SourceHazard;
         public MercyStartOfferRecord MercyPending;
         public SourceMercySelectionRecord[] MercySelections = Array.Empty<SourceMercySelectionRecord>();
         public SourceMercyHealingRecord[] MercyHealing = Array.Empty<SourceMercyHealingRecord>();
@@ -411,7 +414,7 @@ namespace Decennium.Foundation
         public ClericClassEntryRecord ClericEntry;
         public ResonancePoolRecord[] ResonancePools = Array.Empty<ResonancePoolRecord>();
         public HealingRiteRecord[] HealingRites = Array.Empty<HealingRiteRecord>();
-        public int WireSchemaVersion => CampfireRepositionProfile.IsSelected(this) ? CampfireRepositionSchema : CampfireTechniquesProfile.IsSelected(this) ? CampfireTechniquesSchema : CampfireOverwatchProfile.IsSelected(this) ? CampfireOverwatchSchema : CampfirePoisonProfile.IsSelected(this) ? CampfirePoisonSchema : CampfireBlessingProfile.IsSelected(this) ? CampfireBlessingSchema : CampfireSmiteProfile.IsSelected(this) ? CampfireSmiteSchema : CampfireLayOnHandsProfile.IsSelected(this) ? CampfireLayOnHandsSchema : CampfireInvocationProfile.IsSelected(this) ? CampfireInvocationSchema : CampfireConsecrationProfile.IsSelected(this) ? CampfireConsecrationSchema : CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
+        public int WireSchemaVersion => CampfireHazardProfile.IsSelected(this) ? CampfireHazardSchema : CampfireRepositionProfile.IsSelected(this) ? CampfireRepositionSchema : CampfireTechniquesProfile.IsSelected(this) ? CampfireTechniquesSchema : CampfireOverwatchProfile.IsSelected(this) ? CampfireOverwatchSchema : CampfirePoisonProfile.IsSelected(this) ? CampfirePoisonSchema : CampfireBlessingProfile.IsSelected(this) ? CampfireBlessingSchema : CampfireSmiteProfile.IsSelected(this) ? CampfireSmiteSchema : CampfireLayOnHandsProfile.IsSelected(this) ? CampfireLayOnHandsSchema : CampfireInvocationProfile.IsSelected(this) ? CampfireInvocationSchema : CampfireConsecrationProfile.IsSelected(this) ? CampfireConsecrationSchema : CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
             : OrdinaryMagic != null ? OrdinaryMagicSchema
             : Consecration != null ? ConsecrationSchema
             : FerryWraith != null ? FerryWraithSchema
@@ -572,7 +575,7 @@ namespace Decennium.Foundation
             ConnectedClericLongRest = ConnectedClericLongRest, ClericLongRests = ClericLongRests.ToArray(),
             PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(), MeleeWeaponReadiness = MeleeWeaponReadiness.ToArray(), SourceAuraSaves = SourceAuraSaves.ToArray(),
             SourceRadianceUses = SourceRadianceUses.ToArray(), SourceAuraHealing = SourceAuraHealing.ToArray(), MercyPending = MercyPending,
-            SourceConsecration = SourceConsecration, SourceInvocation = SourceInvocation, SourceLayOnHands = SourceLayOnHands, SourceSmite = SourceSmite, SourceBlessing = SourceBlessing, SourcePoison = SourcePoison,
+            SourceConsecration = SourceConsecration, SourceInvocation = SourceInvocation, SourceLayOnHands = SourceLayOnHands, SourceSmite = SourceSmite, SourceBlessing = SourceBlessing, SourcePoison = SourcePoison, SourceHazard = SourceHazard,
             MercySelections = MercySelections.ToArray(), MercyHealing = MercyHealing.ToArray(), MercyNecrotic = MercyNecrotic.ToArray(),
             ClericLongRestSettlements = ClericLongRestSettlements.ToArray(), ConvictionBalance = ConvictionBalance,
             CastingActivities = CastingActivities.ToArray(), CastingTurnEnds = CastingTurnEnds.ToArray(), SpellEffects = SpellEffects.ToArray(),
@@ -1232,6 +1235,7 @@ namespace Decennium.Foundation
             SoldierTacticalFeatureValidation.Validate(s);
             CampfireTechniquesProfile.Validate(s);
             CampfireRepositionProfile.Validate(s);
+            CampfireHazardProfile.Validate(s);
             DefensiveFormationValidation.Validate(s);
             FishingTrapValidation.Validate(s);
             HarvestValidation.Validate(s);

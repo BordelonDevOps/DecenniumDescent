@@ -48,7 +48,7 @@ namespace Decennium.Foundation.Laboratory
         {
             Cancel();
             var s=view?.Snapshot;
-            if(s==null||s.WireSchemaVersion!=128||s.Encounter==null){Hint("Routing is unavailable for this encounter.");return false;}
+            if(s==null||(s.WireSchemaVersion!=128&&s.WireSchemaVersion!=Snapshot.CampfireHazardSchema)||s.Encounter==null){Hint("Routing is unavailable for this encounter.");return false;}
             string selected=view.SelectedActor;
             if(!CampfireSourceScenario.Party.Contains(selected)||s.Encounter.CurrentActor!=selected){Hint("Select the companion whose turn it is.");return false;}
             var life=s.Lives.Single(x=>x.ActorId==selected);

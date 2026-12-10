@@ -380,11 +380,16 @@ namespace Decennium.Foundation.Laboratory
         {
                 if(c.Inventory!=null||c.Combat!=null||c.X!=0||c.Y!=0||c.Actor!=s.Encounter.CurrentActor||c.Target!=s.Encounter.CurrentTurnId)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 385);
                 if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 386);
+                var hazardFailure=SourceCampfireHazardRules.NextStartCapacity(s);if(hazardFailure!=null)return hazardFailure;
                 bool exit=c.Kind==CommandKind.EndFixedEncounter;
                 if(exit&&!ResolvedConflict(s))return new NativeCommandConstraintV1("ConflictNotResolved", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 388);
                 if(TestOnlyClubAttackPolicy.Aware(s,c.Actor)&&!TestOnlyClubAttackPolicy.HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 389);
                 var schedule = WorldTiming.ForEncounter(s);
                 if(schedule.ProcessedSlot>=int.MaxValue-1)return new NativeCommandConstraintV1("CombatCalendarCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 391);
+                // Ordinary exits retain the observed next start. Later encounter exits
+                // archive the outgoing start instead (see ObserveCalendar).
+                bool recordsStart = !exit || !(WorldTiming.IsLaterActive(s) || PostRecoveryProfile.Active(s) || FerryWraithProfile.Active(s));
+                if(recordsStart && s.Encounter.StartRevisions.Count>=128)return new NativeCommandConstraintV1("EncounterHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 392);
             return null;
         }
         private static NativeCommandConstraintV1 CalendarMobileConstraintV1(Command c)
@@ -623,6 +628,7 @@ namespace Decennium.Foundation.Laboratory
                 if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(s.ManufacturingAdvance!=null || s.Encounter==null)return null;
                 s.InventoryInteractions=Interval(s,s.Encounter.CurrentActor).Interactions;
+                SourceCampfireHazardRules.OwnStart(s);
                 ProduceSourceMercyStart(s,c);
                 // Time and consequences are committed even if the exit predicate no longer holds.
                 if(exit&&ResolvedConflict(s)&&!PendingCalendarChoice(s)){

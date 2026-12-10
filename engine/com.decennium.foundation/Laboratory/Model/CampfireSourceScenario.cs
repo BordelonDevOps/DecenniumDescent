@@ -38,6 +38,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateOverwatchPolicy(seed).EnableSourceCampfireTechniques();
         public static TestOnlySharedWorldPolicy CreateRepositionPolicy(uint seed=1)
             =>CreateTechniquesPolicy(seed).EnableSourceCampfireReposition();
+        public static TestOnlySharedWorldPolicy CreateHazardPolicy(uint seed=1)
+            =>CreateRepositionPolicy(seed).EnableSourceCampfireHazard();
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
@@ -101,6 +103,7 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfirePoison)s.SourcePoison=new SourcePoisonRecord(CampfireSourceRosterContent.Thief,
                 "thief",s.CampfireGenesis.Sources.Single(x=>x.Id=="thief").Revision);
             if(sourceCampfireOverwatch)InitializeSourceOverwatch(s);
+            if(sourceCampfireHazard)s.SourceHazard=new SourceCampfireHazardRecord();
             return s;
         }
 

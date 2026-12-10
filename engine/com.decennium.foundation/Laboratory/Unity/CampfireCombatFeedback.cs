@@ -78,6 +78,16 @@ namespace Decennium.Foundation.Laboratory
             foreach(var now in after.Lives) {
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==now.ActorId);if(old==null)continue;
                 long hp=now.Hp-old.Hp,temp=now.TemporaryHp-old.TemporaryHp;
+                var fires=after.SourceHazard?.Occurrences.Where(x=>x.Revision==after.Revision&&x.ActorId==now.ActorId
+                    &&!(before.SourceHazard?.Occurrences.Any(y=>y.Id==x.Id)??false)).ToArray()??Array.Empty<SourceCampfireHazardOccurrence>();
+                // Attribute the actual retained fire life deltas separately when another
+                // native Start effect shares this commit. No cosmetic damage calculation.
+                foreach(var exposure in fires){
+                    long fireHp=exposure.After.Hp-exposure.Before.Hp,fireTemp=exposure.After.TemporaryHp-exposure.Before.TemporaryHp;
+                    if(fireHp!=0)Emit(after,now.ActorId,fireHp,"HP","FIRE",Color.red,false,0);
+                    if(fireTemp!=0)Emit(after,now.ActorId,fireTemp,"TEMP","FIRE ABSORBED",Color.red,false,fireHp==0?0:.62f);
+                    hp-=fireHp;temp-=fireTemp;
+                }
                 var m=melee.Where(x=>x.TargetId==now.ActorId&&x.Attack.Hit).ToArray();
                 var r=ranged.Where(x=>x.TargetId==now.ActorId&&x.Attack.Hit).ToArray();
                 var t=typed.Where(x=>x.TargetId==now.ActorId).ToArray();

@@ -51,6 +51,7 @@ namespace Decennium.Foundation.Laboratory
             var body=s.Actors.Single(a=>a.Id==actor);
             if(body.X!=fromX||body.Y!=fromY)return new NativeCommandConstraintV1("MovementOriginChanged", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 46);
             if(HuntingTrapValidation.BlocksGridMove(s,actor,x,y))return new NativeCommandConstraintV1("HuntingTrapTetherPreventsMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 47);
+            var hazardFailure=SourceCampfireHazardRules.EntryCapacity(s,actor,x,y);if(hazardFailure!=null)return hazardFailure;
             var pressureFailure=pressureMovementAssessment?.Invoke(s,actor,fromX,fromY,x,y,true);
             if(pressureFailure!=null)return pressureFailure;
             var spatial=WorldSpatialQueries.Step(s,actor,fromX,fromY,x,y,true,true,
@@ -307,7 +308,9 @@ namespace Decennium.Foundation.Laboratory
                             ?new RepeatingCrossbowRecord(w.Id,w.ProfileId,w.OwnerId,w.CustodianId,w.HeldBy,w.GripHands,actor.X,actor.Y,w.LoadedBoltLots.ToArray()):w).ToArray();
                     var resources=TacticalActor(s,actor.Id);
                     if(ActiveStance(s,actor.Id)?.Kind==CombatStance.Mobile)SetTactical(s,new ActorTacticalRecord(actor.Id,resources.LastRegularStart,resources.ReactionAvailable,5,resources.PressConsumed,resources.DisengageTurn));
-                    move=move.Progress(index,TacticalMoveStatus.Completed,s.Revision+1,cost);SetMove(s,move);QueuePress(s,move);continue;
+                    move=move.Progress(index,TacticalMoveStatus.Completed,s.Revision+1,cost);SetMove(s,move);
+                    if(!CampfireHazardProfile.IsCell(move.FromX,move.FromY))SourceCampfireHazardRules.Apply(s,move.ActorId,SourceCampfireHazardTrigger.Movement,move.Id);
+                    QueuePress(s,move);continue;
                 }
                 var offer=CurrentPressOffer(s);
                 if(offer!=null) {

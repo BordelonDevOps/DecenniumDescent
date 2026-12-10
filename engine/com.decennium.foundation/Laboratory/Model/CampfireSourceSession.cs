@@ -19,12 +19,14 @@ namespace Decennium.Foundation.Laboratory
         private readonly Dictionary<string,IReadOnlyList<CampfireActionCard>> cachedCards=new Dictionary<string,IReadOnlyList<CampfireActionCard>>(StringComparer.Ordinal);
         private long optionsRevision=-1;
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false)
         {
-            // Deliberately use accepted128. The unrelated frozen129 candidate is not
-            // promoted or required to put the accepted Campfire characters on screen.
-            policy=CampfireSourceScenario.CreateRepositionPolicy(seed);
-            var initial=saved==null?policy.Initial():new SnapshotCodec().Decode(saved);
+            // Existing callers and128 saves retain their exact profile. The scene opts
+            // into the separately bound fire scenario only for a genuinely new encounter.
+            var restored=saved==null?null:new SnapshotCodec().Decode(saved);
+            bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
+            policy=withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
+            var initial=restored??policy.Initial();
             simulation=new Simulation(policy,initial,ExecutionProfile.Laboratory);
             if(saved==null) {
                 var command=new Command("camp.scene.begin",CampfireSourceRosterContent.Paladin,initial.Revision,CommandKind.BeginFixedEncounter);
