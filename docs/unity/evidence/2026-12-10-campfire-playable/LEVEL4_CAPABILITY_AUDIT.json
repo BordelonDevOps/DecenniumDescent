@@ -1,0 +1,1913 @@
+{
+  "schemaVersion": 1,
+  "audit": "Actual level4 Campfire class capability coverage",
+  "observedAtUtc": "2026-12-10T18:35:05.990795+00:00",
+  "inspectionOnly": true,
+  "testsRun": false,
+  "engineChanged": false,
+  "selectedProfile": 128,
+  "selectedFactory": "CampfireSourceScenario.CreateRepositionPolicy",
+  "acceptedPublication": "39c5d457604c96494e3d7969c554c3c0c8b3e7b1",
+  "local129Disposition": "Present/compiled work does not imply accepted or selected. This report does not promote it.",
+  "paladinUsableClassSystemsCount": 4,
+  "paladinCountNames": [
+    "Lay on Hands",
+    "Merciful Smite (includes base Divine Strike/Smite)",
+    "Aura of Mercy",
+    "Blessing of the Meek"
+  ],
+  "countExclusions": [
+    "Ordinary weapons, movement, stances, inventory and generic combat actions",
+    "Passive training/Defense and bookkeeping grants",
+    "Separate response/allocation commands belonging to one class ability"
+  ],
+  "classes": [
+    {
+      "role": "Paladin",
+      "level": 4,
+      "chronology": [
+        {
+          "level": 1,
+          "rosterLine": 68,
+          "grantIds": [
+            "paladin.base.lay-on-hands",
+            "paladin.base.divine-sense",
+            "paladin.base.martial-proficiency",
+            "paladin.base.divine-strike",
+            "paladin.base.protective-stance",
+            "paladin.base.sacred-touch"
+          ]
+        },
+        {
+          "level": 2,
+          "rosterLine": 69,
+          "grantIds": [
+            "paladin.base.righteous-challenge",
+            "paladin.base.bolstering-presence",
+            "paladin.supplement.fighting-style"
+          ]
+        },
+        {
+          "level": 3,
+          "rosterLine": 70,
+          "grantIds": [
+            "paladin.supplement.oath-of-mercy.merciful-smite",
+            "paladin.supplement.oath-of-mercy.aura-of-mercy",
+            "paladin.supplement.oath-of-mercy.blessing-of-the-meek",
+            "paladin.supplement.divine-health",
+            "paladin.arch.aura-scaling"
+          ]
+        },
+        {
+          "level": 4,
+          "rosterLine": 71,
+          "grantIds": []
+        }
+      ],
+      "grantCount": 14,
+      "normalizedClassSource": {
+        "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+        "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+        "sha256": "f028a253a1a08dd17e42a2abbcd3d7f7a484ea9d8255c934339bdf1739ae8e09"
+      },
+      "capabilities": [
+        {
+          "grantIds": [
+            "paladin.base.lay-on-hands"
+          ],
+          "name": "Lay on Hands",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "UseLayOnHands; actual Action and pool points; heal 1–4 or cure Poisoned5.",
+          "limitation": "Real usable free hand and living touch target; initial sword+shield must be handled. Disease-save mode remains unsupported.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.lay-on-hands",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/0",
+              "name": "Lay on Hands",
+              "activation": "Action",
+              "cost": "Choose 1 or more Lay on Hands points, maximum L per Action",
+              "frequency": "While pool remains",
+              "effect": "Restore 1 HP per point spent, maximum class level per activation. Alternatively spend 5 points to end Poisoned or allow one immediate save against an existing disease that permits saves; cannot erase special-quest diseases, Wounds or death. This is finite pool healing, no RP conversion.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3643,
+                "originalText": "Lay on Hands: Healing pool equal to 5 × your Paladin level; can heal or remove conditions."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.base.divine-strike",
+            "paladin.supplement.oath-of-mercy.merciful-smite"
+          ],
+          "name": "Divine Strike / Mercy-modified Smite",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "ResolveMercifulSmite after a qualifying actual melee hit; AllocateMercifulSmiteHealing for a positive allocatable pool.",
+          "limitation": "One ability system, not two damage packets. Actual RP 4 is shared with Blessing. Pending reaction/KO/allocation choices must complete.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.divine-strike",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/3",
+              "name": "Divine Strike",
+              "activation": "Triggered after melee hit",
+              "cost": "1 RP; upgraded option 2 RP from 2",
+              "frequency": "Once/own turn",
+              "effect": "Use engine Divine Strike/Smite dice and later Oath modification. Declare after hit, then pay; normal critical dice rules. Not a spell and produces no Dissonance. Cannot trigger from reflected/copy/companion damage.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3648,
+                "originalText": "Divine Strike: Channel divine energy into your weapon attacks, dealing additional damage."
+              }
+            },
+            {
+              "grantId": "paladin.supplement.oath-of-mercy.merciful-smite",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/23",
+              "name": "Merciful Smite",
+              "activation": "Triggered",
+              "cost": "Use normal Divine Smite cost: 1 RP for S d6 or 2 RP for (S+1)d8",
+              "frequency": "One paid Smite total per round, shared with all normal and reactive Smite uses; any redirection uses its shared allowance",
+              "effect": "Your Oath Smite deals radiant damage instead of adding a second Smite packet. After the Smite damage resolves, create a healing pool equal to half the actual radiant Smite damage dealt, rounded down, maximum S+M. Divide that pool among up to 3 living allies within 10 feet. Healing cannot exceed maximum HP, remove Wounds or trigger additional Smite or healing-copy effects.",
+              "originalSource": {
+                "line": null,
+                "reference": "SACRED_OATHS[0].smiteType",
+                "originalText": "",
+                "status": "source-derived",
+                "originalObjects": [
+                  {
+                    "reference": "SACRED_OATHS[0].smiteType",
+                    "value": "Radiant — bonus radiant damage; heals nearby allies for a portion dealt"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.supplement.oath-of-mercy.aura-of-mercy",
+            "paladin.arch.aura-scaling"
+          ],
+          "name": "Aura of Mercy and level-4 aura radius",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "SelectMercyBeneficiaries at conscious Paladin starts; selected allies receive source-qualified healing/necrotic benefits.",
+          "limitation": "0–3 actual eligible allies within 10 ft, current consciousness/range and once-per-round ledgers; not a universally active heal button.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.supplement.oath-of-mercy.aura-of-mercy",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/24",
+              "name": "Aura of Mercy",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Choose targets at start of each turn",
+              "effect": "The first time each round a selected ally receives HP healing from a finite or paid effect, add S HP. Each selected ally also reduces the first necrotic damage it takes each round by S. These benefits do not stack with another Aura of Mercy from the same source.",
+              "originalSource": {
+                "line": null,
+                "reference": "SACRED_OATHS[0].auraEffect",
+                "originalText": "",
+                "status": "source-derived",
+                "originalObjects": [
+                  {
+                    "reference": "SACRED_OATHS[0].auraEffect",
+                    "value": "Aura of Mercy — allies gain increased healing received and resistance to necrotic damage"
+                  }
+                ]
+              }
+            },
+            {
+              "grantId": "paladin.arch.aura-scaling",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/8",
+              "name": "Aura Scaling",
+              "activation": "Passive and selected trigger",
+              "cost": "Costs as engine",
+              "frequency": "Automatic at 3; scales 6/7/10/15/17/20",
+              "effect": "Use exact radius, target cap, secondary benefit, reactive Smite, Aura Surge and Manifestation engine rules. Only chosen Oath aura applies; inverted aura replaces it. Multiple Paladin auras of same name do not stack numeric benefits.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3675,
+                "originalText": "Aura Scaling\nLevel 3: 10 ft radius, base aura effect active while conscious\nLevel 6: 15 ft radius, gains secondary benefit (e.g., DR, saves)\nLevel 7: 15 ft radius, gain reactive Smite or spell trigger\nLevel 10: 20 ft radius, aura persists for 1 round if incapacitated\nLevel 15: 30 ft radius, aura debuffs enemies or buffs allies\nLevel 17: 30 ft radius, Aura Surge (1/rest) - double aura power or trigger burst effect\nLevel 20: 30+ ft radius, Divine Manifestation - aura auto-activates on initiative, cannot be suppressed"
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.supplement.oath-of-mercy.blessing-of-the-meek"
+          ],
+          "name": "Blessing of the Meek",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "CastKnownSpell with the exact selected Oath spell; Action 2 RP, actual components and strain.",
+          "limitation": "Initial weapon+shield can prevent gesture; actual issued amulet and free usable hand or qualifying held focus required. Other known spells are not admitted.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.supplement.oath-of-mercy.blessing-of-the-meek",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/26",
+              "name": "Blessing of the Meek",
+              "activation": "Action",
+              "cost": "2 RP",
+              "frequency": "At will while RP remains",
+              "effect": "The target regains 2d6+M HP. If it was below half maximum HP before this healing, it also gains +2 AC until the start of your next regular turn. This spell cannot resurrect, remove Wounds or generate additional healing triggers beyond ordinary once-per-effect rules.",
+              "originalSource": {
+                "line": null,
+                "reference": "SACRED_OATHS[0].revelationSpells[0]",
+                "originalText": "",
+                "status": "source-derived",
+                "originalObjects": [
+                  {
+                    "reference": "SACRED_OATHS[0].revelationSpells[0]",
+                    "value": {
+                      "level": 3,
+                      "spell": "Blessing of the Meek — heal + AC if HP < 50%"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.base.martial-proficiency",
+            "paladin.supplement.fighting-style"
+          ],
+          "name": "Martial Proficiency; Fighting Style: Defense",
+          "status": "PASSIVE_CONNECTED",
+          "nativeOrUiAccess": "Native source weapon proficiency and authored armored AC include Defense+1.",
+          "limitation": "Not additional buttons. Dueling and Protection were not chosen; arbitrary body-armor replacement is not generally implemented.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.martial-proficiency",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/2",
+              "name": "Martial Proficiency",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Automatic",
+              "effect": "Proficient with all simple/martial weapons, all armor and shields. Does not grant a second fighting style, extra attack, proficiency in every tool or double armor/shield bonuses.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3645,
+                "originalText": "Martial Proficiency: Proficiency with all armor types, shields, and weapons."
+              }
+            },
+            {
+              "grantId": "paladin.supplement.fighting-style",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/14",
+              "name": "Fighting Style",
+              "activation": "Passive or Reaction, according to choice",
+              "cost": "0",
+              "frequency": "One style chosen at 2",
+              "effect": "Choose Defense, Dueling or Protection using the exact engine profiles. Do not choose another style when entering the Oath or Hero stage.",
+              "originalSource": {
+                "line": null,
+                "reference": "mainRegistry.levels[1].features[0]",
+                "originalText": "",
+                "status": "source-derived",
+                "originalObjects": [
+                  {
+                    "reference": "mainRegistry.levels[1].features[0]",
+                    "value": {
+                      "text": "Fighting Style",
+                      "draft": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.base.divine-sense"
+          ],
+          "name": "Divine Sense",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command/producer.",
+          "limitation": "Owning grant and any declared initial use capacity are not executable support.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.divine-sense",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/1",
+              "name": "Divine Sense",
+              "activation": "Action",
+              "cost": "One long-rest use",
+              "frequency": "M/long rest",
+              "effect": "Know presence, number and direction of celestials, fiends and undead not behind total cover. Does not reveal identity, thoughts, moral alignment or ordinary hidden humanoids. At 18 reveals eligible disguised outsiders through mundane/magical disguises, still no total cover penetration.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3644,
+                "originalText": "Divine Sense: Detect the presence of celestial, fiendish, or undead entities within 60 feet."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.base.protective-stance"
+          ],
+          "name": "Protective Stance",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command/producer.",
+          "limitation": "Owning grant and any declared initial use capacity are not executable support.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.protective-stance",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/4",
+              "name": "Protective Stance",
+              "activation": "Bonus Action",
+              "cost": "One short-rest use",
+              "frequency": "1/short rest",
+              "effect": "Gain+1 AC. Once before end, Reaction interpose for adjacent ally hit by weapon: reduce its damage by S+M and take that much unpreventable damage yourself. Cannot redirect again or create resource/damage triggers. You must remain conscious.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3649,
+                "originalText": "Protective Stance: Enter a defensive posture that increases your AC and allows you to intercept attacks meant for nearby allies."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.base.sacred-touch"
+          ],
+          "name": "Sacred Touch",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command/producer.",
+          "limitation": "Owning grant and any declared initial use capacity are not executable support; do not replace Sacred Touch with a paid Lay on Hands action.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.sacred-touch",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/7",
+              "name": "Sacred Touch",
+              "activation": "Action",
+              "cost": "0 for stabilize; 1 RP for inspection",
+              "frequency": "At will with resources",
+              "effect": "Stabilize a living Downed creature at 0 HP without healing; damage/ordinary rules can end stability. Alternatively pay 1 RP and examine 1 minute to learn whether one curse/disease affects it, without revealing origin or cure. No resurrection or free healing.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3652,
+                "originalText": "Sacred Touch: Channel divine energy to stabilize a dying creature or detect the presence of curses and diseases."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.base.righteous-challenge"
+          ],
+          "name": "Righteous Challenge",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command/producer.",
+          "limitation": "Owning grant and any declared initial use capacity are not executable support.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.righteous-challenge",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/5",
+              "name": "Righteous Challenge",
+              "activation": "Bonus Action",
+              "cost": "One encounter use",
+              "frequency": "1/encounter",
+              "effect": "WIS save; failure disadvantage on attacks against other creatures while it can perceive you. It may move, use nonattack actions or decline attacks; no compelled suicide, belief change or full turn loss.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3650,
+                "originalText": "Righteous Challenge: Mark an enemy, forcing them to focus on you or suffer penalties."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.base.bolstering-presence"
+          ],
+          "name": "Bolstering Presence",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command/producer.",
+          "limitation": "Owning grant and any declared initial use capacity are not executable support.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.base.bolstering-presence",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/6",
+              "name": "Bolstering Presence",
+              "activation": "Bonus Action",
+              "cost": "One short-rest use",
+              "frequency": "1/short rest",
+              "effect": "Each gains+2 on its next save against Charmed or Frightened and M temporary HP. Use strongest save bonus from same class; does not end existing conditions automatically.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 3651,
+                "originalText": "Bolstering Presence: Inspire nearby allies, granting them temporary bonuses to saves against fear and charm effects."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "paladin.supplement.divine-health"
+          ],
+          "name": "Divine Health",
+          "status": "NO_CURRENT_PRODUCER_CONTEXT",
+          "nativeOrUiAccess": "Declared advantage on disease saves.",
+          "limitation": "No source 128 disease/save producer; do not claim universal immunity or an independently qualified working disease feature.",
+          "sourceCards": [
+            {
+              "grantId": "paladin.supplement.divine-health",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/15",
+              "name": "Divine Health",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Automatic",
+              "effect": "Advantage on saving throws against disease; no automatic immunity or cure of existing disease.",
+              "originalSource": {
+                "line": null,
+                "reference": "mainRegistry.levels[2].features[1]",
+                "originalText": "",
+                "status": "source-derived",
+                "originalObjects": [
+                  {
+                    "reference": "mainRegistry.levels[2].features[1]",
+                    "value": {
+                      "text": "Divine Health",
+                      "draft": false
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "knownSpells": [
+        {
+          "id": "arcane-ward",
+          "rank": 0,
+          "rosterLine": 227,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "guidance",
+          "rank": 0,
+          "rosterLine": 228,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "sanctuary",
+          "rank": 1,
+          "rosterLine": 229,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "detect-magic",
+          "rank": 1,
+          "rosterLine": 230,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "paladin.supplement.oath-of-mercy.blessing-of-the-meek",
+          "rank": 1,
+          "rosterLine": 231,
+          "status": "CONNECTED_CONTEXTUAL"
+        },
+        {
+          "id": "purify-food-and-drink",
+          "rank": 1,
+          "rosterLine": 232,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        }
+      ]
+    },
+    {
+      "role": "Cleric",
+      "level": 4,
+      "chronology": [
+        {
+          "level": 1,
+          "rosterLine": 74,
+          "grantIds": [
+            "cleric.base.consecrate",
+            "cleric.base.healing-rite",
+            "cleric.base.divine-smite",
+            "cleric.base.conviction-pool",
+            "cleric.engine.divine-favor"
+          ]
+        },
+        {
+          "level": 2,
+          "rosterLine": 75,
+          "grantIds": [
+            "cleric.base.consecrated-ground",
+            "cleric.base.sacred-chant",
+            "cleric.base.invocation-attunement",
+            "cleric.base.radiance.radiance"
+          ]
+        },
+        {
+          "level": 3,
+          "rosterLine": 76,
+          "grantIds": [
+            "cleric.arch.divine-invocation",
+            "cleric.arch.aura-of-faith"
+          ]
+        },
+        {
+          "level": 4,
+          "rosterLine": 77,
+          "grantIds": [
+            "cleric.arch.sermon-of-purpose"
+          ]
+        }
+      ],
+      "grantCount": 12,
+      "normalizedClassSource": {
+        "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+        "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+        "sha256": "25387b0dcfae0d53d689486d4b05d8ef5b24bed1b70f0baab970a82dbd370f89"
+      },
+      "capabilities": [
+        {
+          "grantIds": [
+            "cleric.engine.divine-favor",
+            "cleric.base.conviction-pool"
+          ],
+          "name": "Divine Favor engine; Conviction Pool",
+          "status": "RESOURCE_ENGINE_PARTIAL",
+          "nativeOrUiAccess": "Actual RP 9 and Conviction 5; native costs persist and spend.",
+          "limitation": "Resource ownership and funded genesis do not imply all class techniques, refill or ordinary spells are executable.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.engine.divine-favor",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/engine",
+              "note": "Automatic engine grant; chronological identity is explicit in CampfireSourceRosterContent."
+            },
+            {
+              "grantId": "cleric.base.conviction-pool",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/0",
+              "name": "Conviction Pool",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Always",
+              "effect": "Conviction Pool. Tags: conviction, passive. Increase your Conviction maximum by 2. This changes only the maximum; it does not immediately restore spent Conviction when acquired during play. A long rest restores Conviction to the new maximum.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1967,
+                "originalText": "Conviction Pool: +2 max Conviction cap."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "cleric.base.healing-rite"
+          ],
+          "name": "Healing Rite",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "UseHealingRite; Action 2 RP; actual eligible living ally.",
+          "limitation": "Positive, capped and cure outcomes use shared native life/conditions; insufficient resources and turn/target rules suppress options.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.base.healing-rite",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/12",
+              "name": "Healing Rite",
+              "activation": "Action",
+              "cost": "2 RP",
+              "frequency": "At will while RP remains",
+              "effect": "Healing Rite. Tags: rite, healing. One living ally regains S d8 + M HP. It cannot restore a dead creature or remove Wounds. Consecrated Ground and appropriate Invocation Path bonuses may modify this healing.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1983,
+                "originalText": "Healing Rite: A channeled ability that restores health to an ally, with increased effectiveness on consecrated ground."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "cleric.base.consecrate",
+            "cleric.base.consecrated-ground"
+          ],
+          "name": "Consecrate; Consecrated Ground",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "UseConsecrate; Action 2 RP/Recharge 3; fixed native zone; Ground modifies qualifying Healing Rite.",
+          "limitation": "Six actual Deep Dwarves are humanoids, not Undead; no invented Undead attack penalty.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.base.consecrate",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/14",
+              "name": "Consecrate",
+              "activation": "Action",
+              "cost": "2 RP",
+              "frequency": "Recharge 3 rounds",
+              "effect": "Consecrate. Tags: rite, zone. Create sanctified terrain. Your Consecrated Ground feature recognizes this zone. Undead creatures in the zone have -1 on attack rolls. A creature leaving the zone loses that penalty immediately. Only one Consecrate zone created by you may exist at a time; creating another ends the first.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1985,
+                "originalText": "Consecrate: Sanctify the ground in a 15-foot radius, creating consecrated terrain that enhances your healing abilities and weakens undead enemies."
+              }
+            },
+            {
+              "grantId": "cleric.base.consecrated-ground",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/1",
+              "name": "Consecrated Ground",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Always",
+              "effect": "Consecrated Ground. Tags: rite, healing, passive. Whenever one of your healing Rites restores HP to a living creature standing in terrain created by your Consecrate feature, that creature regains S additional HP. Apply this once per creature per Rite pulse; it is flat healing and is not itself another healing trigger.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1968,
+                "originalText": "Consecrated Ground: Healing allies on terrain you sanctify (via Rite) heals for +10%."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "cleric.base.invocation-attunement",
+            "cleric.base.radiance.radiance"
+          ],
+          "name": "Invocation Attunement: Radiance",
+          "status": "PASSIVE_CONNECTED",
+          "nativeOrUiAccess": "Selected Radiance modifies Healing Rite and determines Divine Invocation mode.",
+          "limitation": "Other paths are not granted. Radiance Rite riders are not applied to every healing producer.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.base.invocation-attunement",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/4",
+              "name": "Invocation Attunement",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Automatic at Cleric 2",
+              "effect": "Invocation Attunement. Tags: invocation, core. At Cleric level 2 choose exactly one Invocation Path: Radiance, Judgment, Renewal, Flame, Veil or Echoes. You automatically gain that path's listed bonus. Divine Invocation thereafter uses that path's mode unless another feature explicitly overrides it.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1971,
+                "originalText": "Invocation Attunement: Choose one Invocation Path (see below); gain a permanent passive tied to it."
+              }
+            },
+            {
+              "grantId": "cleric.base.radiance.radiance",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/5",
+              "name": "Radiance",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Automatic only if Radiance was selected",
+              "effect": "Invocation Path — Radiance. Tags: invocation, radiance, healing. Once on each of your turns when one of your Rites restores HP to at least one living creature, choose one creature healed by that Rite. It regains S additional HP and may immediately end either Frightened or Poisoned on itself.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1974,
+                "originalText": "Radiance: +10% healing power and heals cleanse minor conditions."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "cleric.arch.aura-of-faith"
+          ],
+          "name": "Aura of Faith",
+          "status": "PASSIVE_CONNECTED",
+          "nativeOrUiAccess": "Source-owned allied saving-throw and Healing Rite bonuses with actual event-time qualification.",
+          "limitation": "Consciousness, perception and15 ft scope matter; not a separate activation.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.arch.aura-of-faith",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/16",
+              "name": "Aura of Faith",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Always",
+              "effect": "Aura of Faith. Tags: aura, bishop. Allies in the aura gain +1 on saving throws. Whenever your Rite restores HP to an ally in the aura, that ally also regains 1 additional HP. Multiple Aura of Faith bonuses do not stack.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1992,
+                "originalText": "Aura of Faith: Allies in range gain +5% healing received and +1 to saves."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "cleric.arch.divine-invocation"
+          ],
+          "name": "Divine Invocation: Radiance",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "UseDivineInvocation; Action 3 RP+2 Conviction/Recharge 3,1–3 legal recipients.",
+          "limitation": "Shared1d8+4 and optional supported cure; no copied Rite-only Ground/Radiance/Faith healing.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.arch.divine-invocation",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/23",
+              "name": "Divine Invocation",
+              "activation": "Action",
+              "cost": "2 Conviction + 3 RP",
+              "frequency": "Recharge 3 rounds",
+              "effect": "Divine Invocation. Tags: invocation, bishop. Use only your selected Invocation Path. Radiance: up to 3 allies within 30 feet each regain S d8+M HP; one may end Frightened or Poisoned. Judgment: one enemy within 60 feet makes a Wisdom save, taking (S+1)d8 radiant on failure or half on success; failure also applies Judged for 2 rounds. Renewal: up to 2 allies within 30 feet each regain S d8+M HP and 5 Stamina. Flame: creatures in a 15-foot cone make Dexterity saves, taking (S+1)d8 fire on failure or half on success; failed targets also take 1d6 fire at the start of their next turn. Veil: up to 3 allies within 30 feet can see invisible/ethereal creatures within 30 feet and gain advantage on saves against illusions for 3 rounds. Echoes: choose one eligible Smite or Rite you resolved this turn or previous regular turn and one original target within 30 feet; repeat 50% of its immediate unmodified rolled damage or healing dice, rounded down once, minimum 1 for a positive source, with no copied conditions, resources or triggers.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 2001,
+                "originalText": "Divine Invocation: Channel a powerful prayer based on your chosen Invocation Path, with effects ranging from mass healing to divine fire or protective barriers."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "cleric.base.divine-smite"
+          ],
+          "name": "Divine Smite",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command.",
+          "limitation": "This is a separate Cleric technique: Action 1 Conviction, technique attack within 60 ft, S d8+M radiant; Paladin Smite does not implement it.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.base.divine-smite",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/11",
+              "name": "Divine Smite",
+              "activation": "Action",
+              "cost": "1 Conviction",
+              "frequency": "At will",
+              "effect": "Divine Smite. Tags: smite, divine. Make a Cleric technique attack against one enemy. On a hit, deal S d8 + M radiant damage. This is one damage event. Invocation Path bonuses and features explicitly referring to Smite may modify it.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1982,
+                "originalText": "Divine Smite: Channel divine energy into a powerful strike against a single enemy, dealing damage based on your Wisdom and consuming 1 Conviction."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "cleric.base.sacred-chant",
+            "cleric.arch.sermon-of-purpose"
+          ],
+          "name": "Sacred Chant; Sermon of Purpose",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected sustained Chant/maintenance/Conviction-generation producer.",
+          "limitation": "Selected Sermon moves the one generated Conviction to pulse 2; it cannot generate free Conviction without actual Chant.",
+          "sourceCards": [
+            {
+              "grantId": "cleric.base.sacred-chant",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/13",
+              "name": "Sacred Chant",
+              "activation": "Action",
+              "cost": "1 RP to start; 0 RP maintenance",
+              "frequency": "At will while RP remains",
+              "effect": "Sacred Chant. Tags: chant, sustained, conviction. Pulse on start and once when maintained on each later regular turn with a Bonus Action. Under the base feature, the third pulse generates 1 Conviction. Only a real encounter can generate Conviction this way. Maintenance itself does not otherwise heal, damage or grant Conviction.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1984,
+                "originalText": "Sacred Chant: A sustained prayer that generates 1 Conviction every 3 turns while maintained."
+              }
+            },
+            {
+              "grantId": "cleric.arch.sermon-of-purpose",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/17",
+              "name": "Sermon of Purpose",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Always",
+              "effect": "Sermon of Purpose. Tags: chant, conviction, bishop. Sacred Chant generates its 1 Conviction on its second pulse instead of its third. A normal three-pulse Sacred Chant still generates only 1 Conviction total unless another feature explicitly extends it or grants an additional generation event.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 1993,
+                "originalText": "Sermon of Purpose: Chants now generate 1 Conviction every 2 turns."
+              }
+            }
+          ]
+        }
+      ],
+      "knownSpells": [
+        {
+          "id": "arcane-ward",
+          "rank": 0,
+          "rosterLine": 260,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "guidance",
+          "rank": 0,
+          "rosterLine": 261,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "spare-the-dying",
+          "rank": 0,
+          "rosterLine": 262,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "sanctuary",
+          "rank": 1,
+          "rosterLine": 263,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "purify-food-and-drink",
+          "rank": 1,
+          "rosterLine": 264,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "detect-magic",
+          "rank": 1,
+          "rosterLine": 265,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "dispel-magic-lesser",
+          "rank": 2,
+          "rosterLine": 266,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "sense-magic",
+          "rank": 0,
+          "rosterLine": 267,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "shield",
+          "rank": 1,
+          "rosterLine": 268,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        }
+      ]
+    },
+    {
+      "role": "Soldier",
+      "level": 4,
+      "chronology": [
+        {
+          "level": 1,
+          "rosterLine": 80,
+          "grantIds": [
+            "soldier.base.covering-fire",
+            "soldier.base.warning-shot",
+            "soldier.base.shield-trained",
+            "soldier.base.tactical-awareness",
+            "soldier.base.sniper-shot",
+            "soldier.engine.overwatch"
+          ]
+        },
+        {
+          "level": 2,
+          "rosterLine": 81,
+          "grantIds": [
+            "soldier.base.tactical-reposition",
+            "soldier.base.steady-aim"
+          ]
+        },
+        {
+          "level": 3,
+          "rosterLine": 82,
+          "grantIds": [
+            "soldier.arch.tactical-assessment",
+            "soldier.arch.suppression-fire"
+          ]
+        },
+        {
+          "level": 4,
+          "rosterLine": 83,
+          "grantIds": [
+            "soldier.arch.command-step"
+          ]
+        }
+      ],
+      "grantCount": 11,
+      "normalizedClassSource": {
+        "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+        "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+        "sha256": "b8a5125290d7bfa59a9e9f3bb4953b08aa953ba67f9bb5f271c5b3cd566461a0"
+      },
+      "capabilities": [
+        {
+          "grantIds": [
+            "soldier.engine.overwatch"
+          ],
+          "name": "Overwatch",
+          "status": "CONNECTED_PARTIAL",
+          "nativeOrUiAccess": "DesignateOverwatch; RespondOverwatch; rider selection through actual source movement-triggered offers.",
+          "limitation": "Real loaded bolt/Reaction, zone, perception, hands and expiry. Attack-from-zone/reveal triggers are not generally implemented; unsupported live triggers are guarded.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.engine.overwatch",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/engine",
+              "note": "Automatic engine grant; chronological identity is explicit in CampfireSourceRosterContent."
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.base.sniper-shot"
+          ],
+          "name": "Sniper Shot",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "SniperShot; Action+Bonus Action+one actual compatible loaded bolt.",
+          "limitation": "Owner amendment uses 1d12 base, actual ammunition modifier and source concealment test; no free extra shot or automatic concealment.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.base.sniper-shot",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/49",
+              "name": "Sniper Shot",
+              "activation": "Action and Bonus Action",
+              "cost": "One Action, one Bonus Action and one actual compatible arrow or bolt; a repeating crossbow spends its next loaded bolt",
+              "frequency": "Actual Action, Bonus Action and ammunition availability; no added recharge",
+              "effect": "Take a deliberate ranged shot. Make **one ranged weapon attack** using Dexterity and your applicable proficiency and attack modifiers. On a hit, replace the weapon's ordinary base damage die with **1d12**, then add your Dexterity modifier once, the fired ammunition's applicable damage modifier, and other damage bonuses that legally apply to this attack.\n\nIf you are concealed from this target under the game's actual pre-attack perception rules, increase the attack's total initial damage by **15%, rounded down, before damage reduction, resistance or immunity**. Determine concealment before the shot reveals your position. Cover by itself does not grant this bonus. Later bleeding ticks and other separately resolved damage are not increased.\n\nA critical hit doubles eligible attack damage dice: the Sniper Shot base becomes **2d12**. Dexterity and flat ammunition/other bonuses are still added once. Apply the concealment increase afterward. The shot does not also make an ordinary Attack, spend extra ammunition for imaginary shots, or become an Overwatch/Ready/opportunity attack.\n\nYou retain Sniper Shot through Commander and all subsequent Soldier paths. It consumes no selected class card, replaces no existing selection, and changes no ASI/feat entitlement. Other classes do not acquire Sniper Shot merely by holding a crossbow.",
+              "originalSource": {
+                "line": null,
+                "reference": "docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md",
+                "originalText": "",
+                "status": "explicit-owner-amendment",
+                "amendmentId": "SOLDIER_SNIPER_SHOT_V1",
+                "amendmentMemberSha256": "cb4af0a8b99540d7ddb646a76c29e3bd344dfc36431d5fb945eea83ed1ef106f"
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.base.covering-fire",
+            "soldier.base.warning-shot"
+          ],
+          "name": "Covering Fire; Warning Shot",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "CoveringFire / WarningShot; Action+one actual loaded bolt; independent Recharge 2.",
+          "limitation": "Real target, hands, reload and live Overwatch restrictions; consumer effects belong to actual attack attempts.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.base.covering-fire",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/5",
+              "name": "Covering Fire",
+              "activation": "Action",
+              "cost": "One ammunition",
+              "frequency": "Recharge 2",
+              "effect": "Make one ranged weapon attack. On hit normal damage and target has-2 on its next attack against an ally other than you. Further Covering Fire replaces rather than stacks this penalty.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4198,
+                "originalText": "Covering Fire: Fire a volley that forces enemies in a line to take cover or suffer damage."
+              }
+            },
+            {
+              "grantId": "soldier.base.warning-shot",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/7",
+              "name": "Warning Shot",
+              "activation": "Action",
+              "cost": "One ammunition",
+              "frequency": "Recharge 2",
+              "effect": "Make a ranged attack; on hit deal weapon die only and impose disadvantage on its next attack. Does not force it to attack or expend an action.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4200,
+                "originalText": "Warning Shot: Fire a deterrent shot that imposes disadvantage on an enemy's next attack."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.base.tactical-reposition"
+          ],
+          "name": "Tactical Reposition",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "ActivateTacticalReposition; TacticalRepositionStep; Bonus Action/Recharge 2 and separate half-Speed movement budget.",
+          "limitation": "Actual burdened Soldier Speed15 yields 7; Guarded Speed10 yields 5. No free ordinary movement or ignored terrain/occupancy.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.base.tactical-reposition",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/8",
+              "name": "Tactical Reposition",
+              "activation": "Bonus Action",
+              "cost": "0",
+              "frequency": "Recharge 2",
+              "effect": "Move up to half Speed without opportunity attacks. Requires an open route; no teleporting, escaping restraints or attacks.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4201,
+                "originalText": "Tactical Reposition: Move half your speed without provoking opportunity attacks."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.arch.command-step"
+          ],
+          "name": "Command Step",
+          "status": "CONNECTED_CONTEXTUAL",
+          "nativeOrUiAccess": "OfferCommandStep after an eligible actual own Action; explicit willing-ally response.",
+          "limitation": "Optional offer, not a forced prompt after every Action; adjacent ally, independent 5 ft, once/round acceptance.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.arch.command-step",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/10",
+              "name": "Command Step",
+              "activation": "Triggered",
+              "cost": "0",
+              "frequency": "Once/round on your turn",
+              "effect": "After you take an Action, ally may move 5 ft without opportunity attacks. No extra action, attack, teleport or movement through blocked spaces.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4208,
+                "originalText": "Command Step: Once per round, shift one adjacent ally 1 tile in any direction."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.base.shield-trained"
+          ],
+          "name": "Shield Trained",
+          "status": "PASSIVE_CONNECTED",
+          "nativeOrUiAccess": "Actual shield/crossbow handling exception and stationary flatDR through native movement/start hooks.",
+          "limitation": "Strapped shield does not make reloading free or supply a missing hand; movement ends stationarity.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.base.shield-trained",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/1",
+              "name": "Shield Trained",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Continuous",
+              "effect": "Wield a repeating crossbow with a strapped shield; reloading still needs an available hand or the repeating mechanism. If you have moved 0 ft since start last turn gain 1 flat DR. Forced movement ends the benefit.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4192,
+                "originalText": "Shield Trained: Wield a shield alongside your crossbow and gain +1 Damage Reduction when stationary."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.base.tactical-awareness"
+          ],
+          "name": "Tactical Awareness",
+          "status": "DECLARED_WITH_CONTEXT_LIMIT",
+          "nativeOrUiAccess": "Source initiative includes+2; fixed encounter order is authored.",
+          "limitation": "No actual initiative-roll producer here; independent +2Perception producer not established by this audit. No automatic hidden-enemy reveal.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.base.tactical-awareness",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/2",
+              "name": "Tactical Awareness",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Continuous",
+              "effect": "Gain+2 Perception and initiative. Does not reveal unseen creatures automatically or allow attacks without line of fire.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4193,
+                "originalText": "Tactical Awareness: Gain advantage on perception checks related to battlefield threats."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.base.steady-aim"
+          ],
+          "name": "Steady Aim",
+          "status": "NO_CURRENT_PRODUCER_CONTEXT",
+          "nativeOrUiAccess": "Source grant says ignore half cover.",
+          "limitation": "Source 128 uses exposed no-cover geometry; no positive half-cover campaign consumer is claimed. Decorative trees do not create native cover.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.base.steady-aim",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/4",
+              "name": "Steady Aim",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Continuous",
+              "effect": "Ignore the AC bonus from half cover. Three-quarter and full cover still apply; this is not permission to shoot through allies or walls.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4195,
+                "originalText": "Steady Aim: Ignore partial cover when making ranged attacks."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.arch.tactical-assessment"
+          ],
+          "name": "Tactical Assessment",
+          "status": "LOCAL129_NOT_ACCEPTED_OR_SELECTED",
+          "nativeOrUiAccess": "Local source 129 implementation and paid-result adapter exist.",
+          "limitation": "Playable host selects accepted128; local compilation is not acceptance or promotion. It is absent from this scenario until the review gate is completed.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.arch.tactical-assessment",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/16",
+              "name": "Tactical Assessment",
+              "activation": "Bonus Action",
+              "cost": "0",
+              "frequency": "Recharge 3",
+              "effect": "Learn its current armor category and whether it has cover. Choose one ally: their next attack against it gains+1 to hit. No hidden statistics, mind-reading or vulnerability invention.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4216,
+                "originalText": "Tactical Assessment: Analyze the battlefield to gain information about enemy weaknesses."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "soldier.arch.suppression-fire"
+          ],
+          "name": "Suppression Fire",
+          "status": "SOURCE_CONFLICT_AND_NOT_ADMITTED",
+          "nativeOrUiAccess": "No source 128 producer.",
+          "limitation": "Common S tier/packet implies 1d6 at 4; accepted older policy uses Soldier level, old3d6 at 3 and proposed4d6 at 4. No new lane settled. Area, multi-target and ammunition effect bindings also remain.",
+          "sourceCards": [
+            {
+              "grantId": "soldier.arch.suppression-fire",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/18",
+              "name": "Suppression Fire",
+              "activation": "Action",
+              "cost": "Three ammunition",
+              "frequency": "Recharge 3",
+              "effect": "Up to 3 perceived enemies in zone make DEX save. Failure: S d6 piercing and Speed-10 ft through end next turn; success half damage, no slow. Cannot shoot through full cover. No attack rolls or on-hit procs.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4218,
+                "originalText": "Suppression Fire: Create a zone that enemies must save against or take damage when entering."
+              }
+            }
+          ]
+        }
+      ],
+      "knownSpells": []
+    },
+    {
+      "role": "Thief",
+      "level": 4,
+      "chronology": [
+        {
+          "level": 1,
+          "rosterLine": 86,
+          "grantIds": [
+            "thief.base.disable-device",
+            "thief.base.feint",
+            "thief.base.lockpick-mastery",
+            "thief.base.apply-poison",
+            "thief.engine.sneak-attack",
+            "thief.engine.poisoncraft"
+          ]
+        },
+        {
+          "level": 2,
+          "rosterLine": 87,
+          "grantIds": [
+            "thief.base.trap-intuition",
+            "thief.base.sneak-attack"
+          ]
+        },
+        {
+          "level": 3,
+          "rosterLine": 88,
+          "grantIds": [
+            "thief.arch.vanish",
+            "thief.arch.combat-opener"
+          ]
+        },
+        {
+          "level": 4,
+          "rosterLine": 89,
+          "grantIds": [
+            "thief.base.cunning-movement"
+          ]
+        }
+      ],
+      "grantCount": 11,
+      "normalizedClassSource": {
+        "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+        "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+        "sha256": "9c2896fbf19bd3f1138707db2545b19156341c0a6e9be6a15192b19582068400"
+      },
+      "capabilities": [
+        {
+          "grantIds": [
+            "thief.engine.sneak-attack",
+            "thief.base.sneak-attack"
+          ],
+          "name": "Sneak Attack; selected ignore1flatDR upgrade",
+          "status": "PASSIVE_CONNECTED",
+          "nativeOrUiAccess": "Source melee qualifying own-turn hit adds 2d6 and ignores 1 flatDR.",
+          "limitation": "Actual advantage/ally threat/own qualifying condition and no raw disadvantage; no universal every-hit bonus or enemy-turn OA Sneak.",
+          "sourceCards": [
+            {
+              "grantId": "thief.engine.sneak-attack",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/engine",
+              "note": "Automatic engine grant; chronological identity is explicit in CampfireSourceRosterContent."
+            },
+            {
+              "grantId": "thief.base.sneak-attack",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/0",
+              "name": "Sneak Attack",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Once/own turn",
+              "effect": "Upgrade automatic Sneak Attack: ignore 1 flat DR on the qualifying hit. Does not add another Sneak Attack or change its dice progression.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4371,
+                "originalText": "Sneak Attack: Deal 1d6 extra damage when attacking from stealth, against flanked targets, or targets suffering from Bleed, Poison, or Disable."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "thief.engine.poisoncraft",
+            "thief.base.apply-poison"
+          ],
+          "name": "Poisoncraft; Apply Poison",
+          "status": "NATIVE_CONNECTED_SCENE_ENTRY_BLOCKED",
+          "nativeOrUiAccess": "Source 125 accepts genuine eight-hour initial preparation and Bonus Action coating with actual prepared dose.",
+          "limitation": "Fresh Unity host immediately begins encounter with zero doses, closing preparation window. Bloodleech/Crippler/Venombite are native; fourth known TierI Mindburn is not in the bounded batch.",
+          "sourceCards": [
+            {
+              "grantId": "thief.engine.poisoncraft",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/engine",
+              "note": "Automatic engine grant; chronological identity is explicit in CampfireSourceRosterContent."
+            },
+            {
+              "grantId": "thief.base.apply-poison",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/5",
+              "name": "Apply Poison",
+              "activation": "Bonus Action",
+              "cost": "One prepared dose",
+              "frequency": "At will while doses remain",
+              "effect": "Coat using engine rules. Replaces ordinary Action coating. Damage or critical riders use the dose profile and required save; it is not a free weapon attack.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4378,
+                "originalText": "Apply Poison: Use a bonus action to apply poison to your weapon, lasting for 2 attacks."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "thief.base.feint"
+          ],
+          "name": "Feint",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command.",
+          "limitation": "Cannot substitute Soldier movement or invent advantage/action economy.",
+          "sourceCards": [
+            {
+              "grantId": "thief.base.feint",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/8",
+              "name": "Feint",
+              "activation": "Bonus Action",
+              "cost": "0",
+              "frequency": "Recharge 2",
+              "effect": "CHA or DEX+PB deception check against target passive Insight. Success grants advantage on your next weapon attack against it. Failure gives no bonus; no mind-control or guaranteed critical.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4381,
+                "originalText": "Feint: Distract an opponent, giving you advantage on your next attack against them."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "thief.base.cunning-movement"
+          ],
+          "name": "Cunning Movement",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command.",
+          "limitation": "Cannot substitute Soldier movement or invent advantage/action economy.",
+          "sourceCards": [
+            {
+              "grantId": "thief.base.cunning-movement",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/6",
+              "name": "Cunning Movement",
+              "activation": "Bonus Action",
+              "cost": "0",
+              "frequency": "Recharge 2",
+              "effect": "Move up to half Speed without opportunity attacks; may pass through hostile occupied squares but not end there. Cannot cross impassable terrain or escape restraints.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4379,
+                "originalText": "Cunning Movement: Move through hostile-occupied tiles without provoking opportunity attacks."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "thief.arch.vanish"
+          ],
+          "name": "Vanish",
+          "status": "NOT_ADMITTED_IN_SOURCE128",
+          "nativeOrUiAccess": "No connected source 128 command.",
+          "limitation": "Selected once/short-rest invisibility is not supplied by crouch, a visual animation or ordinary movement.",
+          "sourceCards": [
+            {
+              "grantId": "thief.arch.vanish",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/16",
+              "name": "Vanish",
+              "activation": "Bonus Action",
+              "cost": "1 short-rest use",
+              "frequency": "1/short rest",
+              "effect": "Become Invisible even while observed. Ends immediately after you attack, deal damage or force a save. Does not erase sound/tracks, allow passage through walls or grant full untargetability.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4396,
+                "originalText": "Vanish: Become hidden even when observed, lasting until you attack or end your next turn."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "thief.base.disable-device",
+            "thief.base.lockpick-mastery",
+            "thief.base.trap-intuition"
+          ],
+          "name": "Disable Device; Lockpick Mastery; Trap Intuition",
+          "status": "NO_SCENARIO_OBJECT_AND_UNCONNECTED",
+          "nativeOrUiAccess": "Declared tool/check features; no admitted native lock/trap/device gameplay in this encounter.",
+          "limitation": "Decorative chest/scenery is not a source-owned device. Absent targets explain no current use but do not establish completed producers.",
+          "sourceCards": [
+            {
+              "grantId": "thief.base.disable-device",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/7",
+              "name": "Disable Device",
+              "activation": "Action",
+              "cost": "Thieves tools",
+              "frequency": "At will; retries need changed approach",
+              "effect": "Make DEX+PB against its stated disarm DC; unknown DC defaults 15 for ordinary trap, 20 complex. Success disarms one accessible mechanism, failure by 5 triggers it. Does not automatically dispel magic.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4380,
+                "originalText": "Disable Device: Disarm non-magical traps, pressure plates, or poison glyphs."
+              }
+            },
+            {
+              "grantId": "thief.base.lockpick-mastery",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/1",
+              "name": "Lockpick Mastery",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Continuous",
+              "effect": "Gain+5 on checks to pick nonmagical locks. Requires tools, access and ordinary time; success does not disable associated traps. Magic locks need their own permission.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4372,
+                "originalText": "Lockpick Mastery: Gain +5 to open non-magical locks."
+              }
+            },
+            {
+              "grantId": "thief.base.trap-intuition",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/4",
+              "name": "Trap Intuition",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Continuous",
+              "effect": "Advantage on Perception/Investigation to notice physical traps and their triggers. Does not reveal every trap automatically or defeat concealed magic.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4375,
+                "originalText": "Trap Intuition: Gain advantage on checks to spot hidden traps and mechanisms."
+              }
+            }
+          ]
+        },
+        {
+          "grantIds": [
+            "thief.arch.combat-opener"
+          ],
+          "name": "Combat Opener",
+          "status": "DECLARED_WITH_CONTEXT_LIMIT",
+          "nativeOrUiAccess": "Authored source initiative includes+5.",
+          "limitation": "Fixed initiative order supplies no genuine roll consumer; does not grant a surprise turn, extra Action or free attack.",
+          "sourceCards": [
+            {
+              "grantId": "thief.arch.combat-opener",
+              "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+              "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+              "pointer": "/cards/10",
+              "name": "Combat Opener",
+              "activation": "Passive",
+              "cost": "0",
+              "frequency": "Continuous",
+              "effect": "Gain+5 initiative. Does not grant a surprise round, extra Action or automatic advantage against later actors.",
+              "originalSource": {
+                "extract": "docs/reference/Player_Rulebook_v6_source_text.txt",
+                "line": 4388,
+                "originalText": "Combat Opener: Gain +5 to initiative rolls."
+              }
+            }
+          ]
+        }
+      ],
+      "knownSpells": [
+        {
+          "id": "minor-illusion",
+          "rank": 0,
+          "rosterLine": 324,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "spare-the-dying",
+          "rank": 0,
+          "rosterLine": 325,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "disguise-self",
+          "rank": 1,
+          "rosterLine": 326,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "mirror-image",
+          "rank": 1,
+          "rosterLine": 327,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        },
+        {
+          "id": "silent-image",
+          "rank": 1,
+          "rosterLine": 328,
+          "status": "NOT_ADMITTED_IN_SOURCE128"
+        }
+      ]
+    }
+  ],
+  "verifiedPinnedSources": [
+    {
+      "id": "class-rules",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/CLASS_PLAYTEST_RULES.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 17321,
+      "sha256": "adb2f4752b45dc70ce792a675bb30dda362aab5056588061bcde3ba31c4c8a81",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "paladin",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/classes/paladin.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 186007,
+      "sha256": "8a38c2bcbf982575ea7e7464794b7fcd8be5caa3b732f56d7cda4b8b2ed3825c",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "paladin-oaths",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/PALADIN_OATHS_AND_OATHBREAKERS.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 28452,
+      "sha256": "9fcb83a9d7845ca8e6baddde03a82bdf0584a1493c6fb1434a1922a7e254b65a",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "cleric",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/classes/cleric.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 60904,
+      "sha256": "c64b2ca4db24a79d4f6e65f131cd99f8fb33a69d7b3e4008c51e32b014b249d9",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "soldier",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/classes/soldier.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 38635,
+      "sha256": "d9790b1d7a60afd9aca16dad0408b73e7e053a7f40492a73b5c314ef0d1fa91d",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "thief",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/classes/thief.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 40850,
+      "sha256": "e5e6d7ee2f3daf7219365aad56f4c824fcfed8f35344d6f9f290df3f7b459d35",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "spell-catalog",
+      "path": "DescentReviewChanges/ReviewBible/data/public/spell_playtests/catalog.json",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 4945319,
+      "sha256": "f52cf6a4a4673897615a74c7c67dcba798c431362d4357e71ee552cc7c5d31f8",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "input-0",
+      "path": "docs/unity/evidence/2026-12-03-campfire-content-handoff/packet/Campfire_Build_Manifest.json",
+      "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+      "bytes": 21226,
+      "sha256": "a5f58ef774330d83eacafcf5bc7399004182bf2303b134ef3e1d6f9273e0a1c6",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "input-1",
+      "path": "docs/unity/evidence/2026-12-03-campfire-content-handoff/packet/Decennium_Descent_Campfire_Character_and_Enemy_Builds.md",
+      "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+      "bytes": 40953,
+      "sha256": "4bf42dd703098c4586a8c7a98f669d992152c1b42f0bb33b4af830fb843e194f",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "input-3",
+      "path": "docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md",
+      "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+      "bytes": 22584,
+      "sha256": "347fd25579c40b792cb18e32314f13c1225158f2fa0d7f22c349bbeebf2b000d",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "input-7",
+      "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json",
+      "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+      "bytes": 267843,
+      "sha256": "f028a253a1a08dd17e42a2abbcd3d7f7a484ea9d8255c934339bdf1739ae8e09",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "input-8",
+      "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json",
+      "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+      "bytes": 81863,
+      "sha256": "25387b0dcfae0d53d689486d4b05d8ef5b24bed1b70f0baab970a82dbd370f89",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "input-9",
+      "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json",
+      "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+      "bytes": 65369,
+      "sha256": "b8a5125290d7bfa59a9e9f3bb4953b08aa953ba67f9bb5f271c5b3cd566461a0",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "input-10",
+      "path": "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json",
+      "revision": "1cf42894bb48cf39acaf8a6553c6ca612b65387e",
+      "bytes": 59012,
+      "sha256": "9c2896fbf19bd3f1138707db2545b19156341c0a6e9be6a15192b19582068400",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "genesis-concurrence",
+      "path": "docs/unity/evidence/2026-12-03-campfire-source-roster/GPT_GENESIS_CONCURRENCE.json",
+      "revision": "3d340e792492b8d4963215f0798e877d4c8dbddf",
+      "bytes": 11695,
+      "sha256": "efee696081b1b485304e6a7b55d01b217220c0a6b8ff913e3b5430a8c4ffc7b5",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "ancestry-background",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/ANCESTRY_BACKGROUND_PLAYTEST.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 34771,
+      "sha256": "2bb46707d22caee6e669f6d5978db0ef30211d61049c7a88818f92cf7461e384",
+      "verifiedAgainstGitBlob": true
+    },
+    {
+      "id": "ancestry-source-bindings",
+      "path": "DescentReviewChanges/ReviewBible/docs/mechanics/ANCESTRY_BACKGROUND_SOURCE_BINDINGS.md",
+      "revision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "bytes": 72353,
+      "sha256": "6ddd6127c67ff3b4e98dfefbb54858ddacd2c49be78d1b50e36e444e93684bc0",
+      "verifiedAgainstGitBlob": true
+    }
+  ],
+  "observedSourceFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceRosterContent.cs",
+      "bytes": 85727,
+      "sha256": "d530d07ed0f132ec7f9fc38637990b765329cff40af67706196fbd63e08a6b52"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceSession.cs",
+      "bytes": 9175,
+      "sha256": "998d9afda5f11484a4998c7060e6a520880e98f4cb9c5aa09258056772be759e"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "bytes": 23418,
+      "sha256": "74e71f40c9baaf73c6f64989ccee0936256df595a0873917f3a675fb1353770f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfirePoison.cs",
+      "bytes": 17828,
+      "sha256": "c99a1aacd8fc118d71a80eca3c6930e0a53a289273d53b1a2f25a69bd482eb64"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireBlessing.cs",
+      "bytes": 15962,
+      "sha256": "4307bb56d7f01e1b5620968448ab1e023957a150207760ad08f1c735bb6cacae"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireLayOnHands.cs",
+      "bytes": 10355,
+      "sha256": "511470d3b9ae3f6163cee63ae46ec3d21da5c85b43d0a86cd531811b110607bf"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireSmite.cs",
+      "bytes": 12707,
+      "sha256": "3da906d4375a8f66e5dda959bfa4616c4e57a90c6236f71f80e68e2f86b11910"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMeleeClassRules.cs",
+      "bytes": 10973,
+      "sha256": "914f45483b086bf973d1834a779cdd109d5d80d71dcecf848e64d80f954dd224"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceHealingClassRules.cs",
+      "bytes": 9873,
+      "sha256": "cac52e781bb1e736269137d02847c5149353f7d03db67aac1417f1aef112ee65"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceMercyRules.cs",
+      "bytes": 10714,
+      "sha256": "7be20cc56484a2e372d8fde13939caf97f749c20adfa1205b5a3c2dfb0cb7269"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireInvocation.cs",
+      "bytes": 12262,
+      "sha256": "f06d56a3c8ecf7538a037fef40359f2f720ae3e16201f05c285f4ce91caa3e77"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireConsecration.cs",
+      "bytes": 7308,
+      "sha256": "def01ee97aaf95b8b412e5aa7314edebb43bd8b685d98ad06930bab435c70231"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+      "bytes": 15210,
+      "sha256": "80733987f3961e0278b3d9aec5ef61146cd2f45d2711e300e485ef12c22b2e0d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireTechniques.cs",
+      "bytes": 1414,
+      "sha256": "289c709197b5dbc90ab549ee4bb8b58de715ad0b886b072eff932bba6d24da5c"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireReposition.cs",
+      "bytes": 1441,
+      "sha256": "b156925c2b1e11418fdfa8276d9d23922e8377970029a22ee7e060cf972c88a9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireAssessment.cs",
+      "bytes": 6516,
+      "sha256": "ebb39092cc5c2cb29fb91621106581f09a98e59f54e1e752cb4e84579972a0de"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalAssessmentResultsV1.cs",
+      "bytes": 6342,
+      "sha256": "0f8d1bfc4610d08605a3615626e19638ed3ebcef23c531d0d18ee92417b47ed6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs",
+      "bytes": 12580,
+      "sha256": "3eb8e1b43b689f255239bd6ab9c9d8b21f31755f02c793eacbb25163a089f228"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "bytes": 93845,
+      "sha256": "a8c59963e90a926367d7de57f456bd75fc12cf120b59938d87ccd8edd408c3cd"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs",
+      "bytes": 37426,
+      "sha256": "8fbdc564e5bce4362e1c7a601ef3b2fa2084925e51c0d00fac3eb8a188963d97"
+    },
+    {
+      "path": "docs/unity/SOLDIER_LEVEL3_RULE_DECISIONS.md",
+      "bytes": 10987,
+      "sha256": "c1b8cf2b4fb6f2bcd8014e22edec2d4e83b71c0cc9216aa59c51874ac6f8b3e3"
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-10-campfire-reposition/gpt-final-review/NEXT_NATIVE_SCOPE.md",
+      "bytes": 11164,
+      "sha256": "db7beea3cba04228abc895821d8be30c6801f110b1380f1526cdd936b715db2d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",
+      "bytes": 62042,
+      "sha256": "08fecdfd1493d2de1e39ade7cc6f126a73b4d310672e9218a8c9ebadf8ca5528"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "bytes": 36389,
+      "sha256": "c6e62e590f9c2c3be3cc88b94ea0355ff6a7e66c190c2ffe787786e37941845f"
+    }
+  ],
+  "immediateSceneGap": "Fresh CampfireSourceSession begins encounter before actual initial eight-hour preparation, leaving Thief zero doses and closing its admitted preparation window.",
+  "limits": [
+    "Read-only source/authority audit, not a new runtime or gameplay qualification.",
+    "Exact authored four class builds plus four specifically checked background/ancestry obligations; no exhaustive ancestry/background or whole-engine completion claim.",
+    "No generalized device/cover/disease contexts are inferred from scenery or missing targets.",
+    "Runtime files may receive coordinated presentation changes after these recorded hashes; this audit describes the hashes listed."
+  ],
+  "additionalOwnedBackgroundAndAncestryCoverage": [
+    {
+      "actor": "Cleric",
+      "name": "Battlefield Medic: stabilization and Trauma Response",
+      "origin": "Background",
+      "rosterAllocation": "camp.party.cleric.allocation.32",
+      "rosterLines": [
+        129,
+        274,
+        487
+      ],
+      "status": "NOT_ADMITTED_IN_SOURCE128",
+      "source": "ANCESTRY_BACKGROUND_SOURCE_BINDINGS.md:917–925; ANCESTRY_BACKGROUND_PLAYTEST.md:119,162",
+      "sourceRevision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "requiredBehavior": "Actually spend a healer-kit charge and successfully stabilize a dying living creature; then1 HP direct-state recovery, respecting broad HP-gain prohibitions. No dead revival or Wound cure. Actual declared kit has10 charges.",
+      "gap": "Campfire command admission does not include existing generic StabilizeCompanion, nor a source-owned Trauma Response consumer. Kit ownership/capacity does not supply this operation."
+    },
+    {
+      "actor": "Thief",
+      "name": "Nimble Escape",
+      "origin": "Goblin ancestry",
+      "rosterAllocation": "camp.party.thief.allocation.24",
+      "rosterLines": [
+        329
+      ],
+      "status": "NOT_ADMITTED_IN_SOURCE128",
+      "source": "ANCESTRY_BACKGROUND_SOURCE_BINDINGS.md:432",
+      "sourceRevision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "requiredBehavior": "May use Hide or Disengage as a Bonus Action on each own turn, sharing the actual Bonus Action allowance.",
+      "gap": "Current generic Disengage uses its ordinary Action route; it is not proof of the ancestral Bonus Action variant. Source128 admits no Hide producer."
+    },
+    {
+      "actor": "Thief",
+      "name": "Fury of the Small",
+      "origin": "Goblin ancestry",
+      "rosterAllocation": "camp.party.thief.allocation.25",
+      "rosterLines": [
+        330,
+        426
+      ],
+      "status": "NOT_ADMITTED_IN_SOURCE128",
+      "source": "ANCESTRY_BACKGROUND_SOURCE_BINDINGS.md:434; ANCESTRY_BACKGROUND_PLAYTEST.md:85",
+      "sourceRevision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "requiredBehavior": "After an actual positive raw attack/spell packet against a larger creature, before defenses, choose an existing packet damage type and add character level4 once. Spend the real SR/LR use even if defenses reduce final damage to0.",
+      "gap": "Actual1/1 initial use is recorded, but no source128 election/consumer executes it. Small Thief versus Medium Deep Dwarves supplies genuine size eligibility; it cannot be called context-inapplicable."
+    },
+    {
+      "actor": "Thief",
+      "name": "Shadow Blend",
+      "origin": "Shadow Goblin ancestry",
+      "rosterAllocation": "camp.party.thief.allocation.28",
+      "rosterLines": [
+        333,
+        427
+      ],
+      "status": "NOT_ADMITTED_AND_LIGHT_CONTEXT_UNBOUND",
+      "source": "ANCESTRY_BACKGROUND_SOURCE_BINDINGS.md:475; ANCESTRY_BACKGROUND_PLAYTEST.md:91",
+      "sourceRevision": "46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4",
+      "requiredBehavior": "Action plus actual SR/LR use in real dim light/darkness. Its activation does not end it; later actual movement, Action or Reaction does. An otherwise inert Bonus Action alone does not end it; no invented continuing dim-light requirement.",
+      "gap": "Actual1/1 use is recorded. No source128 activation/termination consumer or genuine native dim-light/darkness qualification is supplied by the Unity night look/fire lighting. Presentation light is not rules state."
+    }
+  ],
+  "coverageGuidance": {
+    "status": "SCOPE_GUIDANCE_NOT_IMPLEMENTATION_ACCEPTANCE",
+    "conversationUrl": "https://chatgpt.com/g/g-p-67f17555a8dc8191a2b5b81e6d8adc12-dungeon-crawler/c/6afc835f-7e18-83e9-abab-c586b2dcc107",
+    "observationTimeApproximateUtc": "2026-12-10T18:36:00Z",
+    "observedBy": "Coordinator in the requested browser; relayed for this source audit",
+    "responseUiLabel": "Worked 9m40s",
+    "messageId": null,
+    "attachmentMentioned": "Decennium_Campfire_Level4_Playable_Coverage_2026-12-10.md",
+    "attachmentDisposition": "Not downloaded or inspected for this audit update",
+    "disposition": "Target the complete actually owned level4 loadout while continuing Unity work. Do not reset development to an engine-first prerequisite campaign. Current source/runtime acceptance gates and truthful unsupported states remain.",
+    "scopeExtensions": [
+      "Battlefield Medic stabilization and Trauma Response",
+      "Nimble Escape, Fury of the Small and Shadow Blend with native light qualification",
+      "Actual attack-from-zone Overwatch interruption rather than silently bypassing its guard",
+      "Correct Protective Stance, Shield and Sanctuary interruption/retarget timing",
+      "Exact already-declared spell lists, including Paladin Purify Food and Drink"
+    ]
+  },
+  "interruptionCoverage": [
+    {
+      "feature": "Overwatch attack from zone",
+      "status": "GUARDED_UNSUPPORTED",
+      "evidence": "SourceCampfireOverwatch.cs:58–90; TacticalMovementPolicy.cs:345",
+      "behavior": "An actual live, eligible unspent Overwatch opportunity can refuse an attack against a Soldier ally from inside the zone. The native attack trigger is not implemented. Do not silently forfeit/decline the designation or bypass the guard to let AI proceed."
+    },
+    {
+      "feature": "Protective Stance",
+      "status": "NOT_ADMITTED_IN_SOURCE128",
+      "evidence": "Pinned paladin.json card paladin.base.protective-stance; classes/paladin.md:170–179",
+      "behavior": "Actual Bonus Action activation, finite use and +1AC; optional Reaction on an adjacent ally weapon hit, source S+M redirection with unpreventable transferred damage and no new generated triggers. Ordinary stance selection is not this feature."
+    },
+    {
+      "feature": "Shield",
+      "status": "KNOWN_CLERIC_SPELL_NOT_ADMITTED",
+      "evidence": "Pinned spell catalog /spells/16/operational; roster:268",
+      "behavior": "Reaction before triggering attack/damage resolves, perceived willing target within30ft; re-evaluate attack versus +5AC until caster next regular Start. Cannot retroactively undo resolved damage."
+    },
+    {
+      "feature": "Sanctuary",
+      "status": "KNOWN_PALADIN_CLERIC_SPELL_NOT_ADMITTED",
+      "evidence": "Pinned spell catalog /spells/21/operational; roster:229,263",
+      "behavior": "Actual first direct attack per attacker turn requires WIS save; failure produces lawful retarget/forgo handling, not an invented unavoidable full-Action loss. Concentration, offensive break and current spell costs/components still apply."
+    }
+  ],
+  "coverageUpdatedAtUtc": "2026-12-10T18:40:48.266271+00:00"
+}

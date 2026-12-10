@@ -13,122 +13,458 @@ namespace Decennium.Foundation.Laboratory
     {
         [SerializeField] private StyleSheet style;
         [SerializeField] private Font font;
-        private CampfireAmbushSession session;
-        private string selected;
-        private Label heading, feedback, status;
-        private VisualElement panel, party;
+        private CampfireSourceSession session;
+        private Snapshot presentation;
+        private Command committed;
+        private string selected, previousTurn, responseActor;
+        private VisualElement panel, party, resourceRow, endTurn, responseBanner, abilityTooltip, contextPanel, targetPanel;
+        private Label contextTitle, targetTitle, targetState;
+        private ProgressBar selectedHealth, targetHealth;
+        private string hoveredTarget;
+        private ScrollView abilityBar;
+        private Label abilityTitle, tooltipTitle, tooltipBody, tooltipChoices, resourceDetails;
+        private readonly Dictionary<CommandKind,Button> abilityButtons = new Dictionary<CommandKind,Button>();
+        private Label turn, selectedTitle, selectionHint, feedback, outcome, journal;
         private ScrollView actions;
-        private Sprite square;
-        private GameObject world;
-        private readonly Dictionary<string, SpriteRenderer> actors = new Dictionary<string, SpriteRenderer>();
+        private Toggle automaticEnemies;
+        private readonly Queue<string> history = new Queue<string>();
+        private IReadOnlyList<Command> options = Array.Empty<Command>();
         private float nextEnemy;
         private bool started;
-        public string SavePath => Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-v1.ddsave");
-        public long Revision => session?.Capture().Revision ?? -1;
-        public int ActorCount => session?.Capture().Actors.Length ?? 0;
+        public event Action Changed;
+        public event Action<Command> CommandCommitted;
+        public event Action<Snapshot,Snapshot> StateCommitted;
+        public event Action NavigationCancelled;
+        public Snapshot Snapshot => presentation;
+        public IReadOnlyList<Command> AvailableOptions => options;
+        public string SelectedActor => selected;
+        public string SavePath => Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-source-v1.ddsave");
+        public long Revision => presentation?.Revision ?? -1;
+        public int ActorCount => presentation?.Actors.Length ?? 0;
         public void Configure(StyleSheet stylesheet, Font textFont) { style=stylesheet; font=textFont; }
         private void OnEnable() { if(started) Initialize(); }
         private void Start() { started=true; Initialize(); }
         private void Initialize()
         {
             if(panel!=null)return;
-            if(session==null)session=new CampfireAmbushSession();
-            selected=selected??CampfireAmbushScenario.Party[0];
-            square=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),Vector2.one*.5f,Texture2D.whiteTexture.width);
-            world=new GameObject("TEST_ONLY_CampfireViews");world.transform.SetParent(transform,false);
-            for(int x=0;x<5;x++)for(int y=0;y<5;y++)
-                Tile("Floor",x,y,2,TestOnlyPolicy.Walkable(x,y)?new Color(.14f,.21f,.18f):new Color(.32f,.34f,.35f),.94f);
-            Tile("Campfire stones",3,3,1,new Color(.37f,.31f,.24f),.72f);
-            Tile("Campfire embers",3,3,.5f,new Color(1f,.32f,.07f),.42f);
-            Tile("Campfire core",3,3,.3f,new Color(1f,.76f,.25f),.22f);
-            foreach(var actor in session.Capture().Actors)
-                actors.Add(actor.Id,Tile(Name(actor.Id),actor.X,actor.Y,-.2f,Color.white,.56f));
+            session=session??new CampfireSourceSession();
+            selected=selected??CampfireSourceScenario.Party[0];
             var root=GetComponent<UIDocument>().rootVisualElement;
-            panel=new VisualElement {name="campfire-panel"};root.Add(panel);
+            root.pickingMode=PickingMode.Ignore;
+            panel=new VisualElement {name="campfire-hud",pickingMode=PickingMode.Ignore};
             if(style!=null)panel.styleSheets.Add(style);
             if(font!=null)panel.style.unityFont=font;
-            heading=new Label("CAMPFIRE AMBUSH");heading.AddToClassList("title");panel.Add(heading);
-            panel.Add(new Label("Melee prototype • 4 party / 6 enemies"));
-            status=new Label();panel.Add(status);
-            party=new VisualElement();party.AddToClassList("party");panel.Add(party);
-            feedback=new Label("Choose a stance, move, then attack. Enemy turns run automatically.");feedback.AddToClassList("feedback");panel.Add(feedback);
-            actions=new ScrollView();actions.AddToClassList("actions");panel.Add(actions);
-            var files=new VisualElement();files.AddToClassList("files");panel.Add(files);
-            Button(files,"Save",()=>Attempt(()=>{Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
-                new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));},"Saved encounter"));
-            Button(files,"Load",()=>Attempt(()=>session=new CampfireAmbushSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(SavePath))),"Restored encounter"));
-            Button(files,"Restart",()=>Attempt(()=>session=new CampfireAmbushSession(),"New encounter; disk save retained"));
-            panel.Add(new Label("TEST_ONLY • numerical melee profiles\nCampfire is visual. Ambush, scouting and co-op follow."));
+            root.Add(panel);
+            panel.RegisterCallback<GeometryChangedEvent>(e=>panel.EnableInClassList("compact-hud",e.newRect.width<1150));
+            var header=Box(panel,"campfire-header","hud-surface");
+            Text(header,"CAMPFIRE","scene-title");turn=Text(header,"","turn-label");outcome=Text(header,"","outcome");
+            Text(panel,"Click a destination or enemy · Esc / right-click cancel · 1–4 select · WASD pan · Q/E rotate · wheel zoom · F focus", "control-hint");
+            var utility=Box(panel,"campfire-utility","utility-panel");
+            var files=Box(utility,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",LoadEncounter);AddButton(files,"Restart",RestartEncounter);
+            automaticEnemies=new Toggle("Auto enemy turns") {value=true};automaticEnemies.AddToClassList("enemy-toggle");utility.Add(automaticEnemies);
+            Text(utility,"Prototype · exposed encounter","prototype-note").tooltip="Ambush setup is not yet modeled.";
+            targetPanel=Box(panel,"campfire-target","target-panel");targetPanel.pickingMode=PickingMode.Ignore;
+            targetTitle=Text(targetPanel,"","target-title");targetTitle.pickingMode=PickingMode.Ignore;
+            targetHealth=new ProgressBar {lowValue=0,highValue=100};targetHealth.AddToClassList("target-health");targetHealth.pickingMode=PickingMode.Ignore;targetPanel.Add(targetHealth);
+            targetState=Text(targetPanel,"","target-state");targetState.pickingMode=PickingMode.Ignore;
+            targetPanel.style.display=DisplayStyle.None;
+            var dock=Box(panel,"campfire-bottom-dock","bottom-dock");dock.pickingMode=PickingMode.Ignore;
+            party=Box(dock,"campfire-party","party-row");
+            var abilityShell=Box(dock,"campfire-abilities","hud-surface");
+            var selectedSummary=Box(abilityShell,"selected-summary","selected-summary");
+            var identity=Box(selectedSummary,"selected-identity","selected-identity");selectedTitle=Text(identity,"","selected-title");
+            selectedHealth=new ProgressBar {lowValue=0,highValue=100};selectedHealth.AddToClassList("selected-health");identity.Add(selectedHealth);
+            var currentResources=Box(selectedSummary,"current-resources","current-resources");resourceRow=Box(currentResources,"resources","resource-row");resourceDetails=Text(currentResources,"","resource-details");
+            selectionHint=Text(selectedSummary,"","selection-hint");
+            abilityTitle=Text(abilityShell,"AVAILABLE ACTIONS","ability-bar-title");
+            abilityBar=new ScrollView(ScrollViewMode.Horizontal) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Auto,verticalScrollerVisibility=ScrollerVisibility.Hidden};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
+            endTurn=Box(dock,"turn-controls","turn-controls");
+            var log=Box(panel,"campfire-journal","journal-panel");var logFold=new Foldout {text="Combat log",value=false};log.Add(logFold);journal=Text(logFold,"","journal-lines");
+            feedback=Text(panel,"Choose the highlighted companion to begin.","feedback");feedback.pickingMode=PickingMode.Ignore;
+            contextPanel=Box(panel,"campfire-actions","hud-surface");
+            var contextHeader=Box(contextPanel,"context-header","context-header");contextTitle=Text(contextHeader,"Choose an action","context-title");AddButton(contextHeader,"×",HideContext,"close-context");
+            responseBanner=Box(contextPanel,"response-banner","response-banner");
+            actions=new ScrollView(ScrollViewMode.Vertical) {name="available-actions",horizontalScrollerVisibility=ScrollerVisibility.Hidden};actions.AddToClassList("actions");contextPanel.Add(actions);
+            contextPanel.style.display=DisplayStyle.None;
+            abilityTooltip=Box(panel,"ability-tooltip","hud-surface");abilityTooltip.pickingMode=PickingMode.Ignore;
+            tooltipTitle=Text(abilityTooltip,"","tooltip-title");tooltipBody=Text(abilityTooltip,"","tooltip-body");tooltipChoices=Text(abilityTooltip,"","tooltip-choices");tooltipTitle.pickingMode=PickingMode.Ignore;tooltipBody.pickingMode=PickingMode.Ignore;tooltipChoices.pickingMode=PickingMode.Ignore;HideAbilityTooltip();
+            Log("Four companions. Six Deep Dwarves. Hold the camp.");
             Refresh();
         }
-        private static void Button(VisualElement parent,string text,Action action)
-        {parent.Add(new Button(action){text=text});}
-        private SpriteRenderer Tile(string name,float x,float y,float z,Color color,float size)
-        {
-            var go=new GameObject(name);go.transform.SetParent(world.transform,false);go.transform.position=new Vector3(x,y,z);
-            go.transform.localScale=Vector3.one*size;var view=go.AddComponent<SpriteRenderer>();view.sprite=square;view.color=color;return view;
-        }
+        private static VisualElement Box(VisualElement parent,string name,string css)
+        {var value=new VisualElement {name=name};value.AddToClassList(css);parent.Add(value);return value;}
+        private static Label Text(VisualElement parent,string text,string css)
+        {var value=new Label(text);value.AddToClassList(css);parent.Add(value);return value;}
+        private static Button AddButton(VisualElement parent,string text,Action action,string css=null)
+        {var value=new Button(action){text=text};if(css!=null)value.AddToClassList(css);parent.Add(value);return value;}
+        public void SaveEncounter(){CancelNavigation();Attempt(()=>{
+            Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
+            new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));
+        },"Encounter saved.");}
+        public void LoadEncounter(){CancelNavigation();Attempt(()=>{
+            session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(SavePath)));
+            previousTurn=null;
+        },"Saved encounter restored.");}
+        public void RestartEncounter(){CancelNavigation();Attempt(()=>{
+            session=new CampfireSourceSession();selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
+        },"A new encounter begins.");}
         public void SelectParty(int index)
-        {if(index<0||index>=4)throw new ArgumentOutOfRangeException(nameof(index));selected=CampfireAmbushScenario.Party[index];Refresh();}
-        public void SubmitOption(int index)
+        {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
+        public void SelectActor(string actor)
         {
-            var options=session.Options(selected);if(index<0||index>=options.Count)throw new ArgumentOutOfRangeException(nameof(index));
-            Submit(options[index]);
+            if(!CampfireSourceScenario.Party.Contains(actor))return;
+            CancelNavigation();selected=actor;Refresh(false);
         }
-        private void Submit(Command command)=>Attempt(()=>{
-            var result=session.SubmitPlayer(command);feedback.text=result.Outcome==Outcome.Committed?Label(command)+" completed.":"Unable to act: "+result.Code;
-        },null);
+        public void ShowTargetActions(string target)
+        {
+            if(panel==null||presentation==null||!CampfireSourceScenario.Enemies.Contains(target))return;
+            if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
+            var attacks=options.Where(c=>c.Target==target&&Group(c)=="Attacks").ToArray();
+            feedback.text=attacks.Length>0?"Choose an attack against "+Name(target)+".":"No attack is currently available against "+Name(target)+".";
+            ShowContext("Attack · "+Name(target));HoverTarget(target);
+            actions.Clear();
+            AddButton(actions,"All actions",ShowAllActions,"back-actions");
+            var fold=new Foldout {text="Attacks · "+Name(target),value=true};
+            fold.AddToClassList("action-group");actions.Add(fold);
+            foreach(var command in attacks){var captured=command;AddButton(fold,CommandLabel(command,presentation),()=>Execute(captured),"command-action");}
+            if(attacks.Length==0)Text(fold,"Select another target or return to all actions.","empty-state");
+            actions.scrollOffset=Vector2.zero;
+        }
+        public void ShowAbilityActions(CommandKind kind)
+        {
+            if(panel==null||presentation==null)return;
+            if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
+            var choices=options.Where(c=>c.Kind==kind).ToArray();
+            if(choices.Length==0){feedback.text="No choice for this ability is currently available.";return;}
+            ShowContext(AbilityTitle(kind));
+            actions.Clear();AddButton(actions,"All actions",ShowAllActions,"back-actions");
+            var fold=new Foldout {text=AbilityTitle(kind),value=true};fold.AddToClassList("action-group");actions.Add(fold);
+            foreach(var command in choices){var captured=command;AddButton(fold,CommandLabel(command,presentation),()=>Execute(captured),"command-action");}
+            foreach(var button in abilityButtons)button.Value.EnableInClassList("ability-selected",button.Key==kind);
+            actions.scrollOffset=Vector2.zero;feedback.text="Choose a "+AbilityTitle(kind).ToLowerInvariant()+" option.";
+            HideAbilityTooltip();
+        }
+        private void ShowContext(string title){contextTitle.text=title;contextPanel.style.display=DisplayStyle.Flex;}
+        private void HideContext()
+        {
+            if(responseActor!=null||options.Any(c=>c.Kind==CommandKind.SelectCombatStance))return;
+            contextPanel.style.display=DisplayStyle.None;HideAbilityTooltip();
+        }
+        private void ShowAllActions(){Refresh(false);ShowContext(responseActor!=null?"Response required":"Available actions");}
+        public void HoverTarget(string actor)
+        {
+            hoveredTarget=actor;if(targetPanel==null||presentation==null)return;
+            var life=presentation.Lives.SingleOrDefault(x=>x.ActorId==actor);
+            if(life==null){targetPanel.style.display=DisplayStyle.None;return;}
+            targetPanel.style.display=DisplayStyle.Flex;targetTitle.text=Name(actor);
+            targetHealth.value=(float)life.Hp/life.MaximumHp*100;targetHealth.title=life.Hp+" / "+life.MaximumHp+" HP";
+            targetState.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):life.Prone?"Prone":"";
+        }
+        private static string AbilitySection(Command command)
+        {
+            if(command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.AttackRepeatingCrossbow||command.Kind==CommandKind.ReloadRepeatingCrossbow||command.Kind==CommandKind.ReleaseMeleeGrip)return "WEAPONS";
+            if(Group(command)=="Movement"||Group(command)=="Equipment"||command.Kind==CommandKind.SelectCombatStance||command.Kind==CommandKind.StandFromProne||command.Kind==CommandKind.Disengage)return "COMMON";
+            return "CLASS";
+        }
+        private void RebuildAbilityBar()
+        {
+            abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
+            var kinds=options.Where(c=>c.Kind!=CommandKind.EndRegularTurn).GroupBy(c=>c.Kind).ToArray();
+            foreach(var section in new[]{"WEAPONS","COMMON","CLASS"}){
+                var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");Text(column,section,"ability-section-title");
+                var row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
+                var sectionKinds=kinds.Where(g=>AbilitySection(g.First())==section).ToArray();
+                foreach(var group in sectionKinds){
+                    var kind=group.Key;int count=group.Count();
+                    var button=new Button(()=>ShowAbilityActions(kind)) {name="ability-"+kind,userData=kind};button.AddToClassList("ability-button");
+                    button.Add(new CampfireAbilityIcon(kind,selected));Text(button,ShortAbilityTitle(kind),"ability-caption");
+                    button.RegisterCallback<PointerEnterEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<PointerLeaveEvent>(_=>HideAbilityTooltip());
+                    button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
+                    row.Add(button);abilityButtons.Add(kind,button);
+                }
+                if(sectionKinds.Length==0)Text(row,"—","ability-empty");
+            }
+        }
+        private void ShowAbilityTooltip(CommandKind kind,int count)
+        {
+            tooltipTitle.text=AbilityTitle(kind);tooltipBody.text=AbilityDescription(kind);
+            tooltipChoices.text=count+" available "+(count==1?"choice":"choices")+" · Choose an option before acting.";
+            abilityTooltip.style.display=DisplayStyle.Flex;
+        }
+        private void HideAbilityTooltip(){if(abilityTooltip!=null)abilityTooltip.style.display=DisplayStyle.None;}
+        private static string AbilityTitle(CommandKind kind)
+        {
+            switch(kind){
+                case CommandKind.AttackMeleeWeapon:return "Weapon attack";
+                case CommandKind.AttackRepeatingCrossbow:return "Crossbow attack";
+                case CommandKind.SelectCombatStance:return "Combat stance";
+                case CommandKind.SelectMercyBeneficiaries:return "Mercy";
+                case CommandKind.UseHealingRite:return "Healing Rite";
+                case CommandKind.UseLayOnHands:return "Lay on Hands";
+                case CommandKind.UseDivineInvocation:return "Divine Invocation";
+                case CommandKind.ResolveMercifulSmite:return "Merciful Smite";
+                case CommandKind.AllocateMercifulSmiteHealing:return "Smite healing";
+                case CommandKind.CastKnownSpell:return "Blessing of the Meek";
+                case CommandKind.UseConsecrate:return "Consecrate";
+                case CommandKind.HandleMeleeWeapon:return "Weapon handling";
+                case CommandKind.HandlePortableEquipment:return "Equipment handling";
+                case CommandKind.EquipPortableItem:return "Equip shield";
+                case CommandKind.DoffPortableShield:return "Remove shield";
+                case CommandKind.TacticalStep:return "Move";
+                case CommandKind.TacticalRepositionStep:return "Reposition step";
+                case CommandKind.ActivateTacticalReposition:return "Tactical Reposition";
+                default:return Readable(kind.ToString());
+            }
+        }
+        private static string ShortAbilityTitle(CommandKind kind)
+        {
+            switch(kind){
+                case CommandKind.AttackMeleeWeapon:return "Weapon";
+                case CommandKind.AttackRepeatingCrossbow:return "Crossbow";
+                case CommandKind.SelectCombatStance:return "Stance";
+                case CommandKind.UseHealingRite:return "Rite";
+                case CommandKind.UseLayOnHands:return "Hands";
+                case CommandKind.UseDivineInvocation:return "Invoke";
+                case CommandKind.ResolveMercifulSmite:return "Smite";
+                case CommandKind.AllocateMercifulSmiteHealing:return "Restore";
+                case CommandKind.SelectMercyBeneficiaries:return "Mercy";
+                case CommandKind.CastKnownSpell:return "Blessing";
+                case CommandKind.HandleMeleeWeapon:return "Weaponry";
+                case CommandKind.HandlePortableEquipment:return "Gear";
+                case CommandKind.EquipPortableItem:case CommandKind.DoffPortableShield:return "Shield";
+                case CommandKind.ActivateTacticalReposition:case CommandKind.TacticalRepositionStep:return "Reposition";
+                case CommandKind.ReloadRepeatingCrossbow:return "Reload";
+                case CommandKind.DesignateOverwatch:return "Overwatch";
+                case CommandKind.CoveringFire:return "Covering";
+                case CommandKind.WarningShot:return "Warning";
+                case CommandKind.SniperShot:return "Sniper";
+                case CommandKind.ApplyPreparedPoison:return "Poison";
+                case CommandKind.ReleaseMeleeGrip:return "Grip";
+                default:return AbilityTitle(kind);
+            }
+        }
+        private static string AbilityDescription(CommandKind kind)
+        {
+            if(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.RespondOpportunityAttack)return "Choose a target, held weapon, ability, grip, knockout preference and Press instruction from the available options.";
+            if(kind==CommandKind.UseHealingRite||kind==CommandKind.UseDivineInvocation)return "Choose the recipients and any available cure. Each option shows its actual recipient choices.";
+            if(kind==CommandKind.UseLayOnHands)return "Choose a recipient and healing points, or an available Poisoned cure.";
+            if(kind==CommandKind.ResolveMercifulSmite)return "Choose ordinary damage or an offered radiant Smite. Any subsequent healing is a separate choice.";
+            if(kind==CommandKind.SelectMercyBeneficiaries)return "Choose the available companions who will receive Mercy this round. Resolve this response before other actions.";
+            if(kind==CommandKind.SelectCombatStance)return "Choose an available combat stance for this turn.";
+            if(kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep)return "Choose a listed destination, or use a highlighted ground tile.";
+            if(kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem)return "Choose an available handling option for the actual carried or nearby item.";
+            return "Open the currently available options. Selecting this icon does not spend a resource or perform the ability.";
+        }
+        public void SubmitOption(int index)
+        {if(index<0||index>=options.Count)throw new ArgumentOutOfRangeException(nameof(index));Execute(options[index]);}
+        public void SetPresentationHint(string message){if(feedback!=null)feedback.text=message??"";}
+        public void CancelNavigation()=>NavigationCancelled?.Invoke();
+        public void Execute(Command command)
+        {
+            if(command!=null&&!IsResponse(command))CancelNavigation();
+            ExecuteCurrentOption(command);
+        }
+        public void ExecuteRouteStep(Command command)
+        {
+            if(command==null||command.Kind!=CommandKind.TacticalStep)return;
+            ExecuteCurrentOption(command);
+        }
+        private void ExecuteCurrentOption(Command command)
+        {
+            if(session==null||command==null)return;
+            if(!options.Contains(command)){feedback.text="That choice is no longer available.";Refresh();return;}
+            Attempt(()=>{
+                var before=session.Capture();var result=session.SubmitPlayer(command);
+                if(result.Outcome==Outcome.Committed){
+                    feedback.text=CommandLabel(command,before)+" completed.";
+                    Log(Name(command.Actor)+": "+CommandLabel(command,before));
+                    RecordChanges(before,session.Capture());
+                    committed=command;
+                }else{
+                    feedback.text="Cannot act: "+Readable(result.Code);
+                    Log(feedback.text);
+                }
+            },null);
+        }
         private void Attempt(Action action,string success)
         {
-            try {action();if(success!=null)feedback.text=success;Refresh();}
-            catch(Exception error){feedback.text=error.Message;Debug.LogWarning(error.ToString());}
+            try {action();if(success!=null){feedback.text=success;Log(success);}Refresh();}
+            catch(Exception error){feedback.text=error.Message;Log(error.Message);Debug.LogWarning(error.ToString());}
         }
         private void Update()
         {
-            if(session==null||panel==null||Time.unscaledTime<nextEnemy||session.BattleOutcome!="In progress")return;
-            nextEnemy=Time.unscaledTime+.45f;
-            try {var result=session.StepEnemy();if(result!=null){feedback.text="Enemy: "+result.Outcome+" / "+result.Code;Refresh();}}
-            catch(Exception error){feedback.text=error.Message;enabled=false;Debug.LogException(error);}
+            if(session==null||panel==null||!automaticEnemies.value||Time.unscaledTime<nextEnemy||session.BattleOutcome!="In progress")return;
+            nextEnemy=Time.unscaledTime+.65f;
+            try {
+                var before=session.Capture();var result=session.StepEnemy();
+                if(result!=null){
+                    if(result.Outcome==Outcome.Committed){
+                        var after=session.Capture();RecordChanges(before,after);
+                        var receipt=after.Receipts.LastOrDefault(x=>x.Revision>before.Revision);
+                        if(receipt!=null)committed=CommandHistory.Read(receipt);
+                    }
+                    else Log("Enemy action: "+Readable(result.Code));
+                    Refresh();
+                }
+            }catch(Exception error){feedback.text=error.Message;automaticEnemies.value=false;Log(error.Message);Debug.LogException(error);}
         }
-        private void Refresh()
+        private void Refresh(bool autoSelect=true)
         {
-            if(panel==null)return;
-            var s=session.Capture();
-            status.text=session.BattleOutcome+" • Round "+s.Encounter?.Round+"\nActive: "+Name(s.Encounter?.CurrentActor)+" • Selected: "+Name(selected);
-            party.Clear();
-            for(int i=0;i<4;i++) {int index=i;string id=CampfireAmbushScenario.Party[i];var life=s.Lives.Single(x=>x.ActorId==id);
-                Button(party,(id==selected?"▶ ":"")+Name(id)+"  "+life.Hp+"/"+life.MaximumHp,()=>SelectParty(index));}
-            foreach(var actor in s.Actors)
-            {
-                var life=s.Lives.Single(x=>x.ActorId==actor.Id);var view=actors[actor.Id];
-                view.transform.position=new Vector3(actor.X,actor.Y,-.2f);
-                view.color=life.Dead?new Color(.23f,.24f,.24f):life.Hp==0?new Color(.51f,.43f,.37f)
-                    :actor.Id==selected?new Color(.54f,.90f,1f):CampfireAmbushScenario.Party.Contains(actor.Id)?new Color(.22f,.58f,.83f):new Color(.84f,.32f,.22f);
-                view.transform.localScale=Vector3.one*(actor.Id==s.Encounter?.CurrentActor ? .68f:.56f);
+            if(panel==null||session==null)return;
+            var s=session.Capture();presentation=s;string active=s.Encounter?.CurrentActor;
+            if(autoSelect&&active!=previousTurn&&CampfireSourceScenario.Party.Contains(active))selected=active;
+            previousTurn=active;
+            options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
+            if(responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
+            if(autoSelect&&options.Count==0&&responseActor!=null){selected=responseActor;options=session.Options(selected);}
+            responseBanner.Clear();responseBanner.style.display=responseActor==null?DisplayStyle.None:DisplayStyle.Flex;
+            if(responseActor!=null){
+                Text(responseBanner,"Response required · "+Name(responseActor),"response-title");
+                if(responseActor!=selected){string responder=responseActor;AddButton(responseBanner,"Show "+Name(responder)+" response",()=>SelectActor(responder),"response-action");}
             }
-            actions.Clear();var options=session.Options(selected);
-            foreach(var command in options){var captured=command;Button(actions,Label(command),()=>Submit(captured));}
-            if(options.Count==0)actions.Add(new Label("No available action for this selection. Select the active party member or the party member asked to respond."));
+            turn.text="ROUND "+(s.Encounter?.Round??0)+"  /  "+Name(active)+"'s turn";
+            outcome.text=session.BattleOutcome=="In progress"?"":"Encounter: "+session.BattleOutcome;
+            selectedTitle.text=Name(selected);
+            var life=s.Lives.Single(x=>x.ActorId==selected);
+            selectedHealth.value=(float)life.Hp/life.MaximumHp*100;selectedHealth.title=life.Hp+" / "+life.MaximumHp+" HP";HoverTarget(hoveredTarget);
+            var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==selected);
+            var bonus=s.BonusActions.SingleOrDefault(x=>x.ActorId==selected);
+            resourceRow.Clear();
+            Badge("Action",interval!=null&&!interval.ActionSpent);
+            Badge("Bonus",bonus!=null&&bonus.Available);
+            Badge("Reaction",interval!=null&&interval.ReactionAvailable);
+            var resonance=s.ResonancePools.SingleOrDefault(x=>x.ActorId==selected);resourceDetails.text=resonance==null?"":"Resonance: "+resonance.Current+" RP";
+            selectionHint.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):
+                options.Any(IsResponse)?"Response required":active==selected?"Click to move or target":"Inspecting · not their turn";
+            party.Clear();
+            for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
+                string id=CampfireSourceScenario.Party[i];var member=s.Lives.Single(x=>x.ActorId==id);
+                var card=new Button(()=>SelectActor(id));card.AddToClassList("party-card");
+                card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
+                Text(card,(i+1).ToString(),"party-key");
+                var crestKind=id==CampfireSourceRosterContent.Paladin?CommandKind.CastKnownSpell:id==CampfireSourceRosterContent.Cleric?CommandKind.UseDivineInvocation:id==CampfireSourceRosterContent.Soldier?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;
+                var crest=new CampfireAbilityIcon(crestKind,id);crest.AddToClassList("party-crest");card.Add(crest);
+                Text(card,Name(id),"party-name");
+                Text(card,member.Hp+"/"+member.MaximumHp,"party-hp");
+                var health=new ProgressBar {lowValue=0,highValue=100,value=(float)member.Hp/member.MaximumHp*100,title=""};
+                health.AddToClassList("health");card.Add(health);
+                string condition=member.Dead?"Fallen":member.Hp==0?(member.Stable?"Stable":"Dying"):member.Prone?"Prone":id==active?"Turn":"Ready";
+                card.tooltip=Name(id)+" · "+member.Hp+"/"+member.MaximumHp+" HP · "+condition+(member.LinkedInjuries.Count>0?" · "+member.LinkedInjuries.Count+" wound"+(member.LinkedInjuries.Count==1?"":"s"):"");
+                Text(card,condition,"party-state");party.Add(card);
+            }
+            var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
+            var shown=responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn);
+            foreach(var group in shown.GroupBy(Group).OrderBy(g=>GroupOrder(g.Key))){
+                var fold=new Foldout {text=group.Key+"  "+group.Count(),value=group.Key!="Movement"&&group.Key!="Equipment"};
+                fold.AddToClassList("action-group");actions.Add(fold);
+                foreach(var command in group){var captured=command;AddButton(fold,CommandLabel(command,s),()=>Execute(captured),IsResponse(command)?"response-action":"command-action");}
+            }
+            if(options.Count==0&&responseActor==null)Text(actions,life.Hp==0?"This companion cannot act right now.":"No available actions. Select another companion or wait for the enemy turn.","empty-state");
+            var ending=options.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);
+            if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
+            else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN":"WAITING","turn-waiting");
+            if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
+            else if(options.Any(c=>c.Kind==CommandKind.SelectCombatStance))ShowContext("Choose a stance");
+            else contextPanel.style.display=DisplayStyle.None;
+            actions.scrollOffset=scroll;
+            RebuildAbilityBar();
+            Changed?.Invoke();
+            var notification=committed;committed=null;if(notification!=null)CommandCommitted?.Invoke(notification);
         }
-        private static string Label(Command c)
+        private void Badge(string text,bool available)
+        {var badge=Text(resourceRow,text+(available?"  ●":"  —"),"resource");badge.EnableInClassList("spent",!available);}
+        private void Log(string text)
         {
-            if(c.Kind==CommandKind.SelectCombatStance)return "Stance: "+(CombatStance)c.Combat.Stance;
-            if(c.Kind==CommandKind.TacticalStep)return "Move to "+c.X+", "+c.Y;
-            if(c.Kind==CommandKind.AttackClub)return "Attack "+Name(c.Target);
+            if(string.IsNullOrWhiteSpace(text))return;
+            history.Enqueue(text);while(history.Count>5)history.Dequeue();
+            if(journal!=null)journal.text=string.Join("\n",history);
+        }
+        private void RecordChanges(Snapshot before,Snapshot after)
+        {
+            foreach(var attack in after.MeleeAttacks.Where(x=>!before.MeleeAttacks.Any(y=>y.Id==x.Id)))
+                Log(Name(attack.AttackerId)+" strikes "+Name(attack.TargetId)+(attack.Attack.Hit?": hit.":": miss."));
+            foreach(var life in after.Lives){
+                var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null)continue;
+                if(old.Hp!=life.Hp)Log(Name(life.ActorId)+(life.Hp<old.Hp?" loses ":" recovers ")+Math.Abs(life.Hp-old.Hp)+" HP.");
+                if(!old.Dead&&life.Dead)Log(Name(life.ActorId)+" falls.");
+            }
+            foreach(var body in after.Actors){var old=before.Actors.SingleOrDefault(x=>x.Id==body.Id);
+                if(old!=null&&(old.X!=body.X||old.Y!=body.Y)&&CampfireSourceScenario.Enemies.Contains(body.Id))Log(Name(body.Id)+" moves to "+body.X+", "+body.Y+".");}
+            if(before.Encounter?.CurrentActor!=after.Encounter?.CurrentActor)Log(Name(after.Encounter?.CurrentActor)+" begins their turn.");
+            StateCommitted?.Invoke(before,after);
+        }
+        private static bool IsResponse(Command c)
+            =>c.Kind.ToString().StartsWith("Respond",StringComparison.Ordinal)||c.Kind==CommandKind.ResolveKnockout
+                ||c.Kind==CommandKind.ResolveMercifulSmite||c.Kind==CommandKind.AllocateMercifulSmiteHealing
+                ||c.Kind==CommandKind.SelectMercyBeneficiaries||c.Kind==CommandKind.ResolveOverwatchRider;
+        private static string Group(Command c)
+        {
+            if(IsResponse(c))return "Response required";
+            if(c.Kind==CommandKind.SelectCombatStance)return "Choose a stance";
+            if(c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep)return "Movement";
+            if(c.Kind.ToString().StartsWith("Attack",StringComparison.Ordinal)||c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)return "Attacks";
+            if(c.Kind==CommandKind.HandleMeleeWeapon||c.Kind==CommandKind.HandlePortableEquipment||c.Kind==CommandKind.DoffPortableShield||c.Kind==CommandKind.EquipPortableItem||c.Kind==CommandKind.ReloadRepeatingCrossbow||c.Kind==CommandKind.ReleaseMeleeGrip)return "Equipment";
+            return "Abilities";
+        }
+        private static int GroupOrder(string group)
+            =>group=="Response required"?0:group=="Choose a stance"?1:group=="Attacks"?2:group=="Abilities"?3:group=="Movement"?4:5;
+        private static string CommandLabel(Command c,Snapshot s)
+        {
+            if(c.Kind==CommandKind.SelectCombatStance)return ((CombatStance)c.Combat.Stance).ToString();
+            if(c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep)return (c.Kind==CommandKind.TacticalRepositionStep?"Reposition":"Move")+" → "+c.X+", "+c.Y;
             if(c.Kind==CommandKind.EndRegularTurn)return "End turn";
-            return c.Kind+" "+(c.Combat?.Choice==true?"Accept":"Decline / ordinary outcome");
+            if(c.Kind==CommandKind.HandleMeleeWeapon||c.Kind==CommandKind.HandlePortableEquipment)return c.Inventory.Handling+" "+ItemName(s,c.Target);
+            if(c.Kind==CommandKind.DoffPortableShield)return "Remove shield";
+            if(c.Kind==CommandKind.EquipPortableItem)return "Equip "+ItemName(s,c.Target);
+            if(c.Kind==CommandKind.ReleaseMeleeGrip)return "Release one hand · "+ItemName(s,c.Target);
+            if(c.Kind==CommandKind.ReloadRepeatingCrossbow)return "Reload crossbow";
+            if(c.Kind==CommandKind.DesignateOverwatch)return "Watch area · "+c.X+", "+c.Y;
+            if(c.Kind==CommandKind.ResolveOverwatchRider)return c.OverwatchRider==OverwatchRider.None?"No shot rider":"Apply "+c.OverwatchRider+(c.OverwatchRider==OverwatchRider.Push?" · "+c.X+", "+c.Y:"");
+            if(c.Kind==CommandKind.ResolveKnockout)return c.Combat.Choice?"Knock out target":"Resolve ordinary damage";
+            if(c.Kind==CommandKind.RespondOpportunityAttack)return c.Combat.Choice?"Opportunity attack · "+MeleeChoices(c,s):"Let them pass";
+            if(c.Kind==CommandKind.RespondPress)return c.Combat.Choice?"Follow the retreat":"Hold position";
+            if(c.Kind==CommandKind.RespondOverwatch)return c.Combat.Choice?"Fire Overwatch shot":"Hold fire";
+            if(c.Kind==CommandKind.AttackMeleeWeapon)return "Strike "+Name(c.Target)+" · "+MeleeChoices(c,s);
+            if(c.Kind==CommandKind.AttackRepeatingCrossbow)return "Shoot "+Name(c.Target);
+            if(c.Kind==CommandKind.SelectMercyBeneficiaries)return c.MercySelection.BeneficiaryIds.Count==0?"Skip Mercy selection":"Mercy · "+string.Join(", ",c.MercySelection.BeneficiaryIds.Select(Name));
+            if(c.Kind==CommandKind.ResolveMercifulSmite)return c.MercifulSmite.Declined?"Ordinary weapon damage":"Merciful Smite · "+c.MercifulSmite.RpPaid+" RP";
+            if(c.Kind==CommandKind.AllocateMercifulSmiteHealing)return "Heal · "+string.Join(", ",c.SmiteHealing.Allocations.Select(x=>Name(x.TargetId)+" +"+x.Points));
+            if(c.Kind==CommandKind.UseLayOnHands)return (c.LayOnHands.Mode==LayOnHandsMode.Heal?"Lay on Hands +"+c.LayOnHands.Points:"Cure Poisoned (5 points)")+" · "+Name(c.Target);
+            if(c.Kind==CommandKind.UseHealingRite)return "Healing Rite · "+Name(c.Target)+(c.HealingRite!=null&&c.HealingRite.CurePreference!=RadianceCurePreference.None?" · cure "+c.HealingRite.CurePreference:"");
+            if(c.Kind==CommandKind.UseDivineInvocation)return "Invocation · "+string.Join(", ",c.DivineInvocation.TargetIds.Select(Name))+(c.DivineInvocation.CurePreference!=RadianceCurePreference.None?" · cure "+c.DivineInvocation.CurePreference+" on "+Name(c.DivineInvocation.CureTargetId):"");
+            if(c.Kind==CommandKind.CastKnownSpell)return "Blessing of the Meek · "+Name(c.Target);
+            if(c.Kind==CommandKind.UseConsecrate)return "Consecrate ground · "+c.GetConsecrateRequest().X+", "+c.GetConsecrateRequest().Y;
+            string target=(CampfireSourceScenario.Party.Contains(c.Target)||CampfireSourceScenario.Enemies.Contains(c.Target))?" · "+Name(c.Target):"";
+            return Readable(c.Kind.ToString())+target;
+        }
+        private static string MeleeChoices(Command command,Snapshot s)
+        {
+            var request=command.Combat;
+            string weapon=request.WeaponId!=""?ItemName(s,request.WeaponId):Readable(request.FeatureId.Split('.').Last());
+            string grip=request.WeaponGripHands>0?" ("+request.WeaponGripHands+"h"+(request.WeaponAbility.HasValue?", "+(request.WeaponAbility==CharacterAbility.Dexterity?"DEX":"STR"):"")+")":"";
+            string knockout=request.Knockout==AttackKnockoutMode.KnockOutIfEligible?"Knock out if eligible"
+                :request.Knockout==AttackKnockoutMode.AskIfEligible?"Ask if knockout eligible":"Ordinary outcome";
+            string press=request.PressInstruction==PressHitInstruction.ArmOrReplace?"Set Press if eligible":"Keep current Press";
+            return weapon+grip+"\n"+knockout+" · "+press;
+        }
+        private static string ItemName(Snapshot s,string id)
+        {var item=s.PortableEquipment.SingleOrDefault(x=>x.Id==id);return item==null?"equipment":Readable(item.ProfileId.Split('.').Last().Replace('-',' '));}
+        private static string Readable(string value)
+        {
+            if(string.IsNullOrEmpty(value))return "Unavailable";
+            return System.Text.RegularExpressions.Regex.Replace(value,"([a-z])([A-Z])","$1 $2");
         }
         public static string Name(string id)
         {
-            for(int i=0;i<4;i++)if(CampfireAmbushScenario.Party[i]==id)return new[]{"Aster","Bryn","Cora","Dain"}[i];
-            for(int i=0;i<6;i++)if(CampfireAmbushScenario.Enemies[i]==id)return "Raider "+(i+1);
-            return id??"—";
+            if(id==CampfireSourceRosterContent.Paladin)return "Paladin";
+            if(id==CampfireSourceRosterContent.Cleric)return "Cleric";
+            if(id==CampfireSourceRosterContent.Soldier)return "Soldier";
+            if(id==CampfireSourceRosterContent.Thief)return "Thief";
+            for(int i=0;i<CampfireSourceScenario.Enemies.Count;i++)if(CampfireSourceScenario.Enemies[i]==id)return "Deep Dwarf "+(i+1);
+            return "—";
         }
         private void OnDisable()
-        {
-            panel?.RemoveFromHierarchy();panel=null;actors.Clear();
-            if(world!=null)Destroy(world);if(square!=null)Destroy(square);world=null;square=null;
-        }
+        {panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();}
     }
 }
 #endif

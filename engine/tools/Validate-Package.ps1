@@ -67,17 +67,73 @@ try {
         $assemblies[$definition.name] = $definition
     }
     Check ($assemblies.Count -eq 7) 'Seven distinct assembly definitions parse'
+    # Only the Unity presentation and Editor builder may reference these installed
+    # packages. Native assemblies must still resolve entirely within this package.
+    $externalBoundaries = @{
+        'Decennium.Foundation.UnityLaboratory' = @('Unity.InputSystem')
+        'Decennium.Foundation.LabBuilder' = @('Unity.RenderPipelines.Core.Runtime','Unity.RenderPipelines.Universal.Runtime')
+    }
+    $externalPackages = @{
+        'Unity.InputSystem' = @{ package='com.unity.inputsystem'; root='com.unity.inputsystem' }
+        'Unity.RenderPipelines.Universal.Runtime' = @{ package='com.unity.render-pipelines.universal'; root='com.unity.render-pipelines.universal' }
+        'Unity.RenderPipelines.Core.Runtime' = @{ package='com.unity.render-pipelines.core'; root='com.unity.render-pipelines.universal' }
+    }
+    $projectRoot = Join-Path $engineRoot 'UnityLaboratory'
+    $manifestFile = Join-Path $projectRoot 'Packages/manifest.json'
+    $lockFile = Join-Path $projectRoot 'Packages/packages-lock.json'
+    $projectManifest = Get-Content -Raw -LiteralPath $manifestFile | ConvertFrom-Json
+    $projectLock = Get-Content -Raw -LiteralPath $lockFile | ConvertFrom-Json
+    $externalEvidence = [Collections.Generic.List[object]]::new()
+    $report.externalReferences = $externalEvidence
     foreach ($assembly in $assemblies.Values) {
         foreach ($reference in $assembly.references) {
-            if (-not $assemblies.ContainsKey($reference)) { throw ('Unresolved package assembly reference: ' + $reference) }
+            if ($assemblies.ContainsKey($reference)) { continue }
+            if (-not $externalBoundaries.ContainsKey($assembly.name) -or $externalBoundaries[$assembly.name] -cnotcontains $reference) {
+                throw ('Unresolved or forbidden external assembly reference: ' + $assembly.name + ' -> ' + $reference)
+            }
+            $binding = $externalPackages[$reference]
+            $packageName = $binding.package
+            $locked = $projectLock.dependencies.$packageName
+            $rootPackage = $binding.root
+            $rootLock = $projectLock.dependencies.$rootPackage
+            if ($null -eq $locked -or $locked.source -notin @('registry','builtin') -or
+                [string]$locked.version -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$' -or
+                $null -eq $rootLock -or $projectManifest.dependencies.$rootPackage -cne $rootLock.version -or
+                ($packageName -cne $rootPackage -and $rootLock.dependencies.$packageName -cne $locked.version)) {
+                throw ('External assembly lacks a pinned project dependency: ' + $reference)
+            }
+            $packageCandidates = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'Library/PackageCache') -Directory |
+                Where-Object { $_.Name.StartsWith($packageName + '@',[StringComparison]::Ordinal) } | ForEach-Object FullName)
+            $embedded = Join-Path $projectRoot ('Packages/' + $packageName)
+            if (Test-Path -LiteralPath $embedded -PathType Container) { $packageCandidates += $embedded }
+            $matches = @()
+            foreach ($candidate in $packageCandidates) {
+                $metadataFile = Join-Path $candidate 'package.json'
+                if (-not (Test-Path -LiteralPath $metadataFile -PathType Leaf)) { continue }
+                $metadata = Get-Content -Raw -LiteralPath $metadataFile | ConvertFrom-Json
+                if ($metadata.name -cne $packageName -or $metadata.version -cne $locked.version) { continue }
+                foreach ($definitionFile in @(Get-ChildItem -LiteralPath $candidate -Recurse -File -Filter '*.asmdef')) {
+                    $definition = Get-Content -Raw -LiteralPath $definitionFile.FullName | ConvertFrom-Json
+                    if ($definition.name -ceq $reference) { $matches += @{ file=$definitionFile.FullName; metadata=$metadataFile } }
+                }
+            }
+            if ($matches.Count -ne 1) { throw ('Pinned installed assembly must resolve exactly once: ' + $reference) }
+            $externalEvidence.Add(@{ assembly=$assembly.name; reference=$reference; package=$packageName; version=$locked.version;
+                dependencyRoot=$rootPackage; source=$locked.source;
+                files=@($manifestFile,$lockFile,$matches[0].metadata,$matches[0].file | ForEach-Object {
+                    @{ path=[IO.Path]::GetRelativePath($engineRoot,$_); sha256=(Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash.ToLowerInvariant() }
+                }) })
         }
     }
     function Visit([string]$name, [string[]]$ancestors) {
         if ($ancestors -contains $name) { throw ('Assembly cycle: ' + $name) }
-        foreach ($reference in $assemblies[$name].references) { Visit $reference ($ancestors + $name) }
+        foreach ($reference in $assemblies[$name].references) {
+            if ($assemblies.ContainsKey($reference)) { Visit $reference ($ancestors + $name) }
+        }
     }
     foreach ($name in $assemblies.Keys) { Visit $name @() }
     Check $true 'Assembly references resolve without cycles'
+    Check $true 'Explicit Unity boundary references resolve to pinned installed package assemblies; external package graphs are not cycle-audited'
     Check ($assemblies['Decennium.Foundation.Core'].noEngineReferences -and $assemblies['Decennium.Foundation.Core'].references.Count -eq 0 -and
         $assemblies['Decennium.Foundation.Persistence'].noEngineReferences -and
         ($assemblies['Decennium.Foundation.Persistence'].references -join ',') -eq 'Decennium.Foundation.Core') 'Core and persistence enforce engine-free dependency boundaries'

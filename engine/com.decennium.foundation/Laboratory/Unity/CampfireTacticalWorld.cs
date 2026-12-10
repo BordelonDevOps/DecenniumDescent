@@ -1,0 +1,403 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace Decennium.Foundation.Laboratory
+{
+    /// <summary>Presentation only: maps native cells to XZ, animates committed state and submits assessed options.</summary>
+    public sealed class CampfireTacticalWorld : MonoBehaviour
+    {
+        [SerializeField] private CampfireAmbushView view;
+        [SerializeField] private Camera tacticalCamera;
+        [SerializeField] private GameObject[] models = Array.Empty<GameObject>();
+        [SerializeField] private UnityEngine.Rendering.RenderPipelineAsset scenePipeline;
+        private UnityEngine.Rendering.RenderPipelineAsset previousPipeline;
+        private const float Cell = 2.15f;
+        private sealed class Body
+        {
+            public string Id; public Transform Root; public Transform Visual; public Animator Animator; public LineRenderer Ring;
+            public Quaternion VisualRotation; public string Animation;
+            public Vector3 Destination, Velocity; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
+            public string ActionAnimation; public TextMesh Label; public Renderer[] Renderers;
+        }
+        private readonly Dictionary<string, Body> bodies = new Dictionary<string, Body>();
+        private readonly List<Material> materials = new List<Material>();
+        private readonly List<Texture2D> textures = new List<Texture2D>();
+        private readonly List<Mesh> meshes = new List<Mesh>();
+        private readonly List<GameObject> moveMarkers = new List<GameObject>();
+        private long revision = -1;
+        private string selection;
+        private Vector3 focus = new Vector3(.767f, .3f, -4.9f);
+        private float yaw = 35, zoom = 8.2f;
+        private Light fire;
+        private bool subscribed;
+        private CampfireCombatFeedback combatFeedback;
+        private CampfirePointAndClick navigation;
+        private LineRenderer routeLine;
+        public CampfirePointAndClick Navigation=>navigation;
+        public long CombatPopupCount=>combatFeedback?.Count??0;
+        public int ActiveCombatPopupCount=>combatFeedback?.ActiveCount??0;
+        public IReadOnlyList<CampfireCombatPopup> CombatPopupHistory=>combatFeedback==null?Array.Empty<CampfireCombatPopup>():combatFeedback.History;
+        public string LastCombatPopupTarget=>combatFeedback?.Last?.TargetId??"";
+        public long LastCombatPopupAmount=>combatFeedback?.Last?.Amount??0;
+        public string LastCombatPopupLabel=>combatFeedback?.Last?.Label??"";
+        public Color LastCombatPopupColor=>combatFeedback?.Last?.Color??Color.clear;
+        public bool LastCombatPopupCritical=>combatFeedback?.Last?.Critical??false;
+        public void Configure(CampfireAmbushView host, Camera camera, GameObject[] prefabs, UnityEngine.Rendering.RenderPipelineAsset pipeline)
+        { view = host; tacticalCamera = camera; models = prefabs; scenePipeline = pipeline; }
+        private void Awake(){previousPipeline=QualitySettings.renderPipeline;if(scenePipeline!=null)QualitySettings.renderPipeline=scenePipeline;combatFeedback=gameObject.AddComponent<CampfireCombatFeedback>();combatFeedback.Configure(tacticalCamera);navigation=gameObject.AddComponent<CampfirePointAndClick>();navigation.Configure(view,id=>bodies.TryGetValue(id,out var body)&&(body.Root.position-body.Destination).sqrMagnitude<.0025f);}
+        public static Vector3 Position(int x, int y) => new Vector3((x - 2) * Cell, 0, (y - 2) * Cell);
+        private void Start()
+        {
+            if(view == null || tacticalCamera == null || models.Length != 10 || models.Any(x => x == null))
+                throw new InvalidOperationException("Campfire scene needs its source host, camera and all ten supplied model prefabs.");
+            BuildEnvironment();
+            routeLine=Line("Selected movement route",Vector3.zero,Vector3.zero,Material("Route preview",new Color(.4f,.86f,.94f,.8f),true),.045f);routeLine.enabled=false;
+            CameraPose(true);
+            Subscribe();
+        }
+        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;subscribed=true;}}
+        private void OnEnable(){Subscribe();}
+        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;}subscribed=false;}
+        private void ShowState(Snapshot before,Snapshot after){combatFeedback?.Record(before,after);}
+        private void ShowCommand(Command command)
+        {
+            if(view.Snapshot==null)return;
+            Synchronize(view.Snapshot);
+            if(!bodies.TryGetValue(command.Actor,out var body))return;
+            string clip=null;
+            if(command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.RespondOpportunityAttack&&command.Combat.Choice)
+                clip=CampfireSourceScenario.Enemies.Contains(command.Actor)?"HeavyBlow":command.Actor==CampfireSourceRosterContent.Soldier?"PointCommand":"MeleeSlash";
+            if(command.Kind==CommandKind.AttackCreatureFeature)clip="HeavyBlow";
+            if(command.Kind==CommandKind.AttackRepeatingCrossbow||command.Kind==CommandKind.WarningShot||command.Kind==CommandKind.CoveringFire||command.Kind==CommandKind.RespondOverwatch&&command.Combat.Choice)clip="CrossbowFire";
+            if(command.Kind==CommandKind.SniperShot)clip="SniperShot";
+            if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
+            if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
+            if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
+            if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
+            if(command.Kind==CommandKind.CastKnownSpell)clip="Cast";
+            if(command.Kind==CommandKind.UseConsecrate)clip="Consecrate";
+            if(clip==null)return;
+            body.Animation=null;body.ActionAnimation=clip;body.ActionUntil=Time.unscaledTime+.85f;
+            if(bodies.TryGetValue(command.Target,out var target))
+            {Vector3 direction=target.Destination-body.Destination;if(direction.sqrMagnitude>.001f)body.Root.rotation=Quaternion.LookRotation(direction);}
+        }
+        private Material Material(string name, Color color, bool glow = false)
+        {
+            bool urp=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline!=null;
+            var mat = new Material(Shader.Find(glow ? "Sprites/Default" : urp?"Universal Render Pipeline/Lit":"Standard")) { name = name, color = color };
+            if(mat.HasProperty("_BaseColor"))mat.SetColor("_BaseColor",color);
+            if(mat.HasProperty("_Smoothness"))mat.SetFloat("_Smoothness",.1f);
+            if(mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", .1f);
+            materials.Add(mat); return mat;
+        }
+        private GameObject Shape(string name, PrimitiveType type, Vector3 at, Vector3 size, Material mat, bool collider = false)
+        {
+            var item = GameObject.CreatePrimitive(type); item.name = name; item.transform.SetParent(transform, false);
+            item.transform.position = at; item.transform.localScale = size; item.GetComponent<Renderer>().sharedMaterial = mat;
+            if(!collider) Destroy(item.GetComponent<Collider>());
+            return item;
+        }
+        private LineRenderer Ring(string name, Transform parent, float radius, Color color, float width = .045f)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            var line = go.AddComponent<LineRenderer>(); line.useWorldSpace = false; line.loop = true;
+            line.widthMultiplier = width; line.positionCount = 48;
+            line.sharedMaterial = Material(name, color, true);
+            for(int i=0; i<48; i++){float a=i*Mathf.PI*2/48;line.SetPosition(i,new Vector3(Mathf.Cos(a)*radius,.045f,Mathf.Sin(a)*radius));}
+            return line;
+        }
+        private Texture2D GroundTexture()
+        {
+            // Art-only value noise: independent of native RNG, terrain, movement and cover.
+            const int size=512;
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,true){name="Deterministic forest earth",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+            var pixels=new Color[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+            {
+                float wx=(x/(float)(size-1)-.5f)*42,wz=(y/(float)(size-1)-.5f)*42;
+                float angle=Mathf.Atan2(wz,wx),radius=7.35f+.52f*Mathf.Sin(angle*3+.8f)+.34f*Mathf.Sin(angle*5)+.18f*Mathf.Sin(angle*9);
+                float broad=Mathf.PerlinNoise(wx*.33f+37,wz*.33f+61),fine=Mathf.PerlinNoise(wx*3.8f+19,wz*3.8f+83);
+                float grass=Mathf.SmoothStep(0,1,Mathf.Clamp01((Mathf.Sqrt(wx*wx+wz*wz)-radius+(broad-.5f)*1.2f+1)/2));
+                Color dirt=Color.Lerp(new Color(.25f,.215f,.16f),new Color(.36f,.305f,.225f),broad);
+                Color green=Color.Lerp(new Color(.105f,.16f,.12f),new Color(.19f,.245f,.155f),broad);
+                pixels[y*size+x]=Color.Lerp(dirt,green,grass)*( .91f+fine*.18f);
+            }
+            texture.SetPixels(pixels);texture.Apply(true,true);textures.Add(texture);return texture;
+        }
+        private Texture2D FlameTexture()
+        {
+            const int size=64;
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,false){name="Soft flame silhouette",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+            var pixels=new Color[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+            {
+                float u=(x+.5f)/size*2-1,v=(y+.5f)/size*2-1;
+                float width=.78f-.22f*Mathf.Max(0,v),distance=Mathf.Sqrt(u*u/(width*width)+v*v);
+                float alpha=Mathf.Pow(Mathf.Clamp01(1-distance),1.45f);
+                pixels[y*size+x]=new Color(1,1,1,alpha);
+            }
+            texture.SetPixels(pixels);texture.Apply(false,true);textures.Add(texture);return texture;
+        }
+        private void PineTier(Vector3 at,float radius,float height,float turn,Material material)
+        {
+            const int sides=9;
+            var vertices=new Vector3[sides*6];var triangles=new int[vertices.Length];
+            for(int i=0;i<sides;i++)
+            {
+                float a=turn+i*Mathf.PI*2/sides,b=turn+(i+1)*Mathf.PI*2/sides;
+                float ra=radius*(1+.08f*Mathf.Sin(i*2.7f+turn)),rb=radius*(1+.08f*Mathf.Sin(((i+1)%sides)*2.7f+turn));
+                Vector3 left=new Vector3(Mathf.Cos(a)*ra,0,Mathf.Sin(a)*ra),right=new Vector3(Mathf.Cos(b)*rb,0,Mathf.Sin(b)*rb);
+                int k=i*6;vertices[k]=Vector3.up*height;vertices[k+1]=right;vertices[k+2]=left;
+                vertices[k+3]=Vector3.zero;vertices[k+4]=left;vertices[k+5]=right;
+                for(int j=0;j<6;j++)triangles[k+j]=k+j;
+            }
+            var mesh=new Mesh{name="Faceted pine branches"};mesh.vertices=vertices;mesh.triangles=triangles;mesh.RecalculateNormals();mesh.RecalculateBounds();meshes.Add(mesh);
+            var go=new GameObject("Pine branch tier");go.transform.SetParent(transform,false);go.transform.position=at;
+            go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;
+        }
+        private void BuildEnvironment()
+        {
+            var earth=Material("Mottled forest and trampled clearing",Color.white);
+            var groundTexture=GroundTexture();earth.mainTexture=groundTexture;
+            if(earth.HasProperty("_BaseMap"))earth.SetTexture("_BaseMap",groundTexture);
+            var stone=Material("Weathered slate",new Color(.27f,.31f,.32f));
+            var wood=Material("Dark pine bark",new Color(.16f,.12f,.09f));
+            var foliage=Material("Pine shadow needles",new Color(.075f,.16f,.125f));
+            var foliageLight=Material("Pine upper needles",new Color(.12f,.22f,.16f));
+            var cloth=Material("Weathered bedroll",new Color(.34f,.31f,.24f));
+            Shape("Flat forest floor with irregular clearing",PrimitiveType.Cube,new Vector3(0,-.25f,0),new Vector3(42,.4f,42),earth,true);
+            // The source's existing blocked cell is a rock. Scenery outside the 5x5 board supplies no cover rules.
+            for(int x=0;x<5;x++)for(int y=0;y<5;y++)
+            {
+                if(!TestOnlyPolicy.Walkable(x,y))
+                    Shape("Native blocked cell",PrimitiveType.Sphere,Position(x,y)+Vector3.up*.45f,new Vector3(1.6f,1.2f,1.65f),stone);
+            }
+            var gridMat=Material("Subtle tactical grid",new Color(.50f,.59f,.53f,.22f),true);
+            for(int i=0;i<6;i++)
+            {
+                float edge=(i-2.5f)*Cell;
+                Line("Grid",new Vector3(edge,.018f,-2.5f*Cell),new Vector3(edge,.018f,2.5f*Cell),gridMat,.015f);
+                Line("Grid",new Vector3(-2.5f*Cell,.018f,edge),new Vector3(2.5f*Cell,.018f,edge),gridMat,.015f);
+            }
+            Vector3 center=Position(3,3);
+            for(int i=0;i<12;i++)
+            {
+                float a=i*Mathf.PI/6;Shape("Fire ring stone",PrimitiveType.Sphere,center+new Vector3(Mathf.Cos(a)*.73f,.10f,Mathf.Sin(a)*.73f),new Vector3(.38f,.24f,.3f),stone);
+            }
+            for(int i=0;i<3;i++)
+            {var log=Shape("Campfire log",PrimitiveType.Cylinder,center+Vector3.up*.18f,new Vector3(.19f,.58f,.19f),wood);log.transform.rotation=Quaternion.Euler(90,i*60,0);}
+            var ember=Material("Hot embers",new Color(1,.31f,.05f),true);
+            Shape("Ember bed",PrimitiveType.Sphere,center+Vector3.up*.12f,new Vector3(.88f,.16f,.88f),ember);
+            var flameGo=new GameObject("Campfire flame");flameGo.transform.SetParent(transform,false);flameGo.transform.position=center+Vector3.up*.24f;
+            var flames=flameGo.AddComponent<ParticleSystem>();flames.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);var main=flames.main;
+            main.startLifetime=new ParticleSystem.MinMaxCurve(.5f,.85f);main.startSpeed=new ParticleSystem.MinMaxCurve(.75f,1.25f);main.startSize=new ParticleSystem.MinMaxCurve(.35f,.65f);main.startColor=Color.white;main.maxParticles=70;
+            flames.useAutoRandomSeed=false;flames.randomSeed=1407;
+            var emission=flames.emission;emission.rateOverTime=35;var shape=flames.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=.30f;shape.angle=8;
+            flameGo.transform.rotation=Quaternion.Euler(-90,0,0);
+            var size=flames.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.Linear(0,1,1,0));
+            var flameMaterial=Material("Soft amber flame",Color.white,true);flameMaterial.mainTexture=FlameTexture();
+            flames.GetComponent<ParticleSystemRenderer>().sharedMaterial=flameMaterial;
+            var colors=flames.colorOverLifetime;colors.enabled=true;
+            var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(new Color(1,.88f,.43f),0),new GradientColorKey(new Color(1,.38f,.065f),.5f),new GradientColorKey(new Color(.45f,.09f,.025f),1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(.9f,.12f),new GradientAlphaKey(.55f,.6f),new GradientAlphaKey(0,1)});colors.color=new ParticleSystem.MinMaxGradient(gradient);
+            flames.Play();
+            var lightGo=new GameObject("Warm campfire light");lightGo.transform.SetParent(transform,false);lightGo.transform.position=center+Vector3.up*1.6f;
+            fire=lightGo.AddComponent<Light>();fire.type=LightType.Point;fire.range=11;fire.intensity=3;fire.color=new Color(1,.55f,.25f);fire.shadows=LightShadows.Soft;
+            // Deterministic cosmetic placement does not use the simulation's RNG.
+            var random=new System.Random(1407);
+            for(int i=0;i<36;i++)
+            {
+                float a=(float)random.NextDouble()*Mathf.PI*2;float r=8.5f+(float)random.NextDouble()*9;
+                Vector3 p=new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r);
+                float height=3+(float)random.NextDouble()*3;
+                Shape("Pine trunk",PrimitiveType.Cylinder,p+Vector3.up*(height*.45f),new Vector3(.3f,height*.45f,.3f),wood);
+                for(int tier=0;tier<4;tier++)
+                    PineTier(p+Vector3.up*(height*(.25f+tier*.16f)),height*(.29f-tier*.045f),height*(.46f-tier*.055f),a+tier*.37f,tier%2==0?foliage:foliageLight);
+            }
+            for(int i=0;i<22;i++)
+            {float a=i*2.4f;float r=6.4f+(i%3)*.55f;Shape("Clearing rock",PrimitiveType.Sphere,new Vector3(Mathf.Cos(a)*r,.12f,Mathf.Sin(a)*r),new Vector3(.7f,.5f,.55f),stone);}
+            for(int i=0;i<3;i++)
+            {var roll=Shape("Bedroll",PrimitiveType.Cube,new Vector3(6.3f,.08f,1+i*1.4f),new Vector3(.9f,.16f,1.7f),cloth);roll.transform.rotation=Quaternion.Euler(0,-18,0);}
+            Shape("Camp supply chest",PrimitiveType.Cube,new Vector3(5.9f,.35f,-1),new Vector3(1.2f,.7f,.8f),wood);
+            Debug.Log("Campfire 3D presentation initialized; scenery does not grant cover or alter native rules.");
+        }
+        private LineRenderer Line(string name,Vector3 start,Vector3 end,Material material,float width)
+        {var go=new GameObject(name);go.transform.SetParent(transform,false);var l=go.AddComponent<LineRenderer>();l.positionCount=2;l.SetPosition(0,start);l.SetPosition(1,end);l.widthMultiplier=width;l.sharedMaterial=material;return l;}
+        private void Synchronize(Snapshot s)
+        {
+            for(int i=0;i<10;i++)
+            {
+                string id=i<4?CampfireSourceScenario.Party[i]:CampfireSourceScenario.Enemies[i-4];
+                var actor=s.Actors.Single(a=>a.Id==id);var life=s.Lives.Single(a=>a.ActorId==id);
+                if(!bodies.TryGetValue(id,out var body))
+                {
+                    var root=new GameObject(CampfireAmbushView.Name(id));root.transform.SetParent(transform,false);root.transform.position=Position(actor.X,actor.Y);
+                    var model=Instantiate(models[i],root.transform);model.name="Supplied rigged model";
+                    foreach(var c in model.GetComponentsInChildren<Collider>())Destroy(c);
+                    var capsule=root.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.8f;capsule.height=1.6f;capsule.radius=.55f;
+                    body=new Body{Id=id,Root=root.transform,Visual=model.transform,VisualRotation=model.transform.localRotation,
+                        Animator=model.GetComponentInChildren<Animator>(),Renderers=model.GetComponentsInChildren<Renderer>(true),Hp=life.Hp,Dead=life.Dead};
+                    if(body.Animator!=null){body.Animator.applyRootMotion=false;body.Animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
+                    body.Ring=Ring("Allegiance",root.transform,.67f,i<4?new Color(.25f,.69f,.78f):new Color(.85f,.28f,.20f));
+                    var label=new GameObject("Name and native HP");label.transform.SetParent(root.transform,false);label.transform.localPosition=Vector3.up*2.15f;
+                    body.Label=label.AddComponent<TextMesh>();body.Label.anchor=TextAnchor.MiddleCenter;body.Label.alignment=TextAlignment.Center;
+                    body.Label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");body.Label.GetComponent<MeshRenderer>().sharedMaterial=body.Label.font.material;
+                    body.Label.fontSize=32;body.Label.characterSize=.055f;body.Label.color=i<4?new Color(.81f,.93f,.93f):new Color(1,.78f,.65f);
+                    bodies.Add(id,body);
+                }
+                body.Destination=Position(actor.X,actor.Y);
+                if(life.Hp<body.Hp){body.HitUntil=Time.unscaledTime+.6f;body.Animation=null;}
+                body.Hp=life.Hp;body.Dead=life.Dead;
+                SynchronizeEquipment(s,body,life);
+                body.Label.text=CampfireAmbushView.Name(id)+"\n"+life.Hp+" / "+life.MaximumHp;
+                body.Ring.startColor=body.Ring.endColor=id==view.SelectedActor?new Color(1,.83f,.40f):Color.white;
+                body.Ring.widthMultiplier=id==view.SelectedActor?.085f:.035f;
+                // No supplied unconscious clip exists. Keep the existing zero-HP pose fallback on
+                // the visual child only; Death is reserved for actual Dead and uses its authored clip.
+                body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
+            }
+            if(moveMarkers.Count==0)for(int x=0;x<5;x++)for(int y=0;y<5;y++)
+            {
+                var marker=new GameObject("Available native move "+x+","+y);marker.transform.SetParent(transform,false);marker.transform.position=Position(x,y);
+                Ring("Legal step",marker.transform,.78f,new Color(.37f,.78f,.88f,.65f),.025f);moveMarkers.Add(marker);
+            }
+            foreach(var marker in moveMarkers)marker.SetActive(false);
+            foreach(var command in view.AvailableOptions.Where(c=>c.Kind==CommandKind.TacticalStep))
+            {
+                if(command.X>=0&&command.X<5&&command.Y>=0&&command.Y<5)moveMarkers[command.X*5+command.Y].SetActive(true);
+            }
+            revision=s.Revision;selection=view.SelectedActor;
+        }
+        private static bool HeldMelee(Snapshot s,string actor,string itemId,ActorLifeRecord life)
+        {
+            var item=s.PortableEquipment.SingleOrDefault(x=>x.Id==itemId);
+            var ready=s.MeleeWeaponReadiness.SingleOrDefault(x=>x.ItemId==itemId);
+            return item!=null&&item.CustodianId==actor&&item.ParentId==""&&item.Placement==PortablePlacement.Carried
+                &&ready!=null&&ready.Kind==WeaponReadinessKind.Held&&life.HeldItems.Contains(itemId);
+        }
+        private static bool StowedMelee(Snapshot s,string actor,string itemId,ActorLifeRecord life)
+        {
+            var item=s.PortableEquipment.SingleOrDefault(x=>x.Id==itemId);
+            var ready=s.MeleeWeaponReadiness.SingleOrDefault(x=>x.ItemId==itemId);
+            return item!=null&&item.CustodianId==actor&&item.ParentId==""&&item.Placement==PortablePlacement.Carried
+                &&ready!=null&&ready.Kind==WeaponReadinessKind.BodyStowed&&!life.HeldItems.Contains(itemId);
+        }
+        private static void SynchronizeEquipment(Snapshot s,Body body,ActorLifeRecord life)
+        {
+            string actor=body.Id;bool held=false,stowed=false,alternate=false;
+            if(actor==CampfireSourceRosterContent.Soldier)
+            {
+                var crossbow=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==CampfireSourceRosterContent.SoldierWeaponId);
+                held=crossbow!=null&&crossbow.HeldBy==actor&&crossbow.CustodianId==actor&&life.HeldItems.Contains(crossbow.Id);
+                stowed=StowedMelee(s,actor,actor+".dagger.1",life);
+                // The supplied crossbow mesh never stands in for the unavailable held-dagger mesh.
+            }
+            else
+            {
+                string item=actor==CampfireSourceRosterContent.Paladin?actor+".longsword.1":
+                    actor==CampfireSourceRosterContent.Cleric?actor+".mace.1":
+                    actor==CampfireSourceRosterContent.Thief?actor+".shortsword.1":actor+".warhammer";
+                held=HeldMelee(s,actor,item,life);
+                if(actor==CampfireSourceRosterContent.Cleric)stowed=StowedMelee(s,actor,item,life);
+                if(actor==CampfireSourceRosterContent.Paladin||actor==CampfireSourceRosterContent.Thief)
+                    alternate=StowedMelee(s,actor,item,life);
+                // The delivered two-dagger prop is one renderer. Show it only when both real
+                // daggers are stowed; there is no separate single/held dagger representation.
+                if(actor==CampfireSourceRosterContent.Thief)
+                    stowed=StowedMelee(s,actor,actor+".dagger.1",life)&&StowedMelee(s,actor,actor+".dagger.2",life);
+            }
+            bool shield=s.PortableEquipment.Any(x=>x.OwnerId==actor&&x.CustodianId==actor&&x.ParentId==""
+                &&x.ProfileId=="armor-and-shields.shield"&&(x.Placement==PortablePlacement.Worn
+                    ||x.Placement==PortablePlacement.Carried&&x.HeldHands==1&&life.HeldItems.Contains(x.Id)));
+            foreach(var renderer in body.Renderers)
+            {
+                if(renderer==null)continue;
+                string name=renderer.gameObject.name;
+                if(name.EndsWith("_HeldWeapon",StringComparison.Ordinal))renderer.enabled=held;
+                else if(name.EndsWith("_AlternateStowedWeapon",StringComparison.Ordinal))renderer.enabled=alternate;
+                else if(name.EndsWith("_StowedWeapon",StringComparison.Ordinal))renderer.enabled=stowed;
+                else if(name.EndsWith("_Shield",StringComparison.Ordinal))renderer.enabled=shield;
+            }
+        }
+        private void Update()
+        {
+            if(view==null||tacticalCamera==null)return;
+            var s=view.Snapshot;if(s==null)return;
+            if(s.Revision!=revision||selection!=view.SelectedActor)Synchronize(s);
+            foreach(var body in bodies.Values)
+            {
+                Vector3 delta=body.Destination-body.Root.position;bool moving=delta.sqrMagnitude>.002f;
+                if(moving){body.Root.position=Vector3.SmoothDamp(body.Root.position,body.Destination,ref body.Velocity,.075f,5.8f,Time.unscaledDeltaTime);body.Root.rotation=Quaternion.Slerp(body.Root.rotation,Quaternion.LookRotation(delta.normalized),Time.unscaledDeltaTime*14);}
+                else {body.Root.position=body.Destination;body.Velocity=Vector3.zero;}
+                Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":Time.unscaledTime<body.HitUntil?"HitReact":Time.unscaledTime<body.ActionUntil?body.ActionAnimation:"Idle");
+                body.Label.transform.rotation=tacticalCamera.transform.rotation;
+            }
+            if(fire!=null)fire.intensity=2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
+            if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
+            HandleInput();CameraPose(false);
+        }
+        private static void Animate(Body body,string wanted)
+        {
+            if(body.Animator==null||body.Animator.runtimeAnimatorController==null)return;
+            if(body.Animation==wanted)return;
+            int hash=Animator.StringToHash("Base Layer."+wanted);
+            if(!body.Animator.HasState(0,hash))return;
+            body.Animator.CrossFadeInFixedTime(hash,.08f,0,0f);
+            body.Animation=wanted;
+        }
+        private void HandleInput()
+        {
+            var keyboard=Keyboard.current;var mouse=Mouse.current;
+            if(keyboard!=null)
+            {
+                var keys=new[]{keyboard.digit1Key,keyboard.digit2Key,keyboard.digit3Key,keyboard.digit4Key};
+                for(int i=0;i<4;i++)if(keys[i].wasPressedThisFrame)view.SelectActor(CampfireSourceScenario.Party[i]);
+                float horizontal=(keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0);
+                float vertical=(keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0);
+                focus+=Quaternion.Euler(0,yaw,0)*new Vector3(horizontal,0,vertical)*Time.unscaledDeltaTime*7;
+                focus.x=Mathf.Clamp(focus.x,-6,6);focus.z=Mathf.Clamp(focus.z,-6,6);
+                if(keyboard.qKey.isPressed)yaw-=Time.unscaledDeltaTime*65;if(keyboard.eKey.isPressed)yaw+=Time.unscaledDeltaTime*65;
+                if(keyboard.fKey.wasPressedThisFrame&&bodies.TryGetValue(view.SelectedActor,out var chosen))focus=chosen.Destination;
+                if(keyboard.escapeKey.wasPressedThisFrame)view.CancelNavigation();
+                if(keyboard.spaceKey.wasPressedThisFrame){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null)view.Execute(end);}
+            }
+            if(mouse==null)return;
+            if(mouse.rightButton.wasPressedThisFrame){view.CancelNavigation();return;}
+            Vector2 point=mouse.position.ReadValue();
+            var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
+            var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
+            var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
+            if(overUi){view.HoverTarget(null);return;}
+            if(mouse.middleButton.isPressed){var drag=mouse.delta.ReadValue();focus-=Quaternion.Euler(0,yaw,0)*new Vector3(drag.x,0,drag.y)*(.0025f*zoom);focus.x=Mathf.Clamp(focus.x,-6,6);focus.z=Mathf.Clamp(focus.z,-6,6);}
+            zoom=Mathf.Clamp(zoom-mouse.scroll.ReadValue().y*.009f,5.5f,13);
+            Ray ray=tacticalCamera.ScreenPointToRay(point);
+            Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>hit.transform==b.Root);
+            view.HoverTarget(pointed?.Id);
+            if(!mouse.leftButton.wasPressedThisFrame)return;
+            if(pointed!=null)
+            {
+                if(CampfireSourceScenario.Party.Contains(pointed.Id)){view.SelectActor(pointed.Id);return;}
+                navigation.ApproachTarget(pointed.Id);return;
+            }
+            var ground=new Plane(Vector3.up,Vector3.zero);
+            if(ground.Raycast(ray,out float enter))
+            {
+                Vector3 p=ray.GetPoint(enter);int x=Mathf.RoundToInt(p.x/Cell+2),y=Mathf.RoundToInt(p.z/Cell+2);
+                navigation.MoveToCell(x,y);
+            }
+        }
+        private void CameraPose(bool instant)
+        {
+            var rotation=Quaternion.Euler(52,yaw,0);Vector3 destination=focus-rotation*Vector3.forward*19;
+            tacticalCamera.orthographic=true;tacticalCamera.orthographicSize=Mathf.Lerp(tacticalCamera.orthographicSize,zoom,instant?1:Time.unscaledDeltaTime*8);
+            tacticalCamera.transform.position=instant?destination:Vector3.Lerp(tacticalCamera.transform.position,destination,Time.unscaledDeltaTime*9);
+            tacticalCamera.transform.rotation=rotation;
+        }
+        private void OnDestroy(){foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);foreach(var texture in textures)if(texture!=null)Destroy(texture);foreach(var material in materials)if(material!=null)Destroy(material);if(scenePipeline!=null&&QualitySettings.renderPipeline==scenePipeline)QualitySettings.renderPipeline=previousPipeline;}
+    }
+}
+#endif

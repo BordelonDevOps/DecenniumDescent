@@ -1,0 +1,105 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Decennium.Foundation.Laboratory
+{
+    /// <summary>Original presentation pictograms; never a source of ability access.</summary>
+    public sealed class CampfireAbilityIcon : VisualElement
+    {
+        private readonly CommandKind kind;
+        private readonly bool thief;
+        public CampfireAbilityIcon(CommandKind kind,string actor)
+        {
+            this.kind=kind;thief=actor==CampfireSourceRosterContent.Thief;
+            pickingMode=PickingMode.Ignore;AddToClassList("ability-glyph");
+            generateVisualContent+=Draw;
+        }
+        private void Draw(MeshGenerationContext context)
+        {
+            float scale=Mathf.Min(contentRect.width,contentRect.height)/40f;
+            if(scale<=0)return;
+            var p=context.painter2D;
+            p.strokeColor=Tint(kind);p.fillColor=Tint(kind);p.lineWidth=2.2f*scale;
+            p.lineCap=LineCap.Round;p.lineJoin=LineJoin.Round;
+            Vector2 V(float x,float y)=>new Vector2(x*scale,y*scale);
+            void Path(bool fill,params float[] xy){
+                p.BeginPath();p.MoveTo(V(xy[0],xy[1]));
+                for(int i=2;i<xy.Length;i+=2)p.LineTo(V(xy[i],xy[i+1]));
+                if(fill){p.ClosePath();p.Fill();}else p.Stroke();
+            }
+            void Circle(float x,float y,float radius){
+                p.BeginPath();p.Arc(V(x,y),radius*scale,Angle.Degrees(0),Angle.Degrees(360));p.Stroke();
+            }
+            void Blade(){
+                Path(false,10,31,30,11);Path(false,12,23,20,31);
+                Path(true,18,22,29,7,33,7,33,11,22,26);Path(false,7,30,11,34);
+            }
+            void Rays(){
+                for(int i=0;i<8;i++){float a=i*Mathf.PI/4;Path(false,20+Mathf.Cos(a)*12,20+Mathf.Sin(a)*12,20+Mathf.Cos(a)*17,20+Mathf.Sin(a)*17);}
+            }
+            switch(kind){
+                case CommandKind.AttackMeleeWeapon:
+                    if(thief){Path(true,21,5,27,23,20,26,15,21);Path(false,12,24,27,29);Path(false,19,27,16,35);}
+                    else Blade();break;
+                case CommandKind.ResolveMercifulSmite:
+                    Blade();Path(false,8,5,8,14);Path(false,4,9,12,9);Path(false,32,25,32,34);Path(false,28,29,36,29);break;
+                case CommandKind.AttackRepeatingCrossbow:
+                case CommandKind.SniperShot:
+                case CommandKind.CoveringFire:
+                case CommandKind.WarningShot:
+                case CommandKind.ReloadRepeatingCrossbow:
+                case CommandKind.DesignateOverwatch:
+                    Path(false,20,5,20,34);Path(false,6,14,10,10,20,8,30,10,34,14);Path(false,6,14,20,21,34,14);Path(false,16,32,24,32);
+                    if(kind==CommandKind.SniperShot||kind==CommandKind.DesignateOverwatch)Circle(20,14,7);
+                    if(kind==CommandKind.WarningShot){Path(false,33,25,33,31);Circle(33,35,1);}
+                    if(kind==CommandKind.CoveringFire){Path(false,6,25,6,34);Path(false,10,27,10,36);}
+                    if(kind==CommandKind.ReloadRepeatingCrossbow)Path(false,31,26,35,30,31,34);
+                    break;
+                case CommandKind.UseHealingRite:
+                case CommandKind.UseLayOnHands:
+                case CommandKind.AllocateMercifulSmiteHealing:
+                    Path(true,16,5,24,5,24,14,33,14,33,22,24,22,24,31,16,31,16,22,7,22,7,14,16,14);
+                    Path(false,7,30,12,35,28,35,33,30);break;
+                case CommandKind.UseDivineInvocation:
+                    Rays();Path(true,20,10,28,20,20,30,12,20);break;
+                case CommandKind.SelectMercyBeneficiaries:
+                case CommandKind.CastKnownSpell:
+                case CommandKind.UseConsecrate:
+                    Circle(20,20,11);Path(false,20,7,20,32);Path(false,12,17,28,17);
+                    if(kind==CommandKind.UseConsecrate)Path(false,5,35,35,35);else Rays();
+                    break;
+                case CommandKind.ActivateTacticalReposition:
+                case CommandKind.RespondCommandStep:
+                    Path(false,10,5,10,35);Path(true,12,7,33,7,27,14,33,21,12,21);Path(false,18,30,31,30,27,26);break;
+                case CommandKind.TacticalStep:
+                case CommandKind.TacticalRepositionStep:
+                case CommandKind.StandFromProne:
+                case CommandKind.Disengage:
+                    Path(true,7,30,12,19,18,22,16,34,9,35);Path(true,23,18,26,6,32,8,33,21,26,23);Path(false,7,13,16,6,18,12);break;
+                case CommandKind.EquipPortableItem:
+                case CommandKind.DoffPortableShield:
+                case CommandKind.SelectCombatStance:
+                    Path(false,20,5,33,10,31,24,26,31,20,35,14,31,9,24,7,10,20,5);Path(false,20,10,20,29);
+                    if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);break;
+                case CommandKind.ApplyPreparedPoison:
+                    Path(false,15,5,25,5,25,13,32,25,30,33,10,33,8,25,15,13,15,5);Path(false,11,24,29,24);Circle(21,28,2);break;
+                case CommandKind.HandleMeleeWeapon:
+                case CommandKind.HandlePortableEquipment:
+                case CommandKind.ReleaseMeleeGrip:
+                    Path(false,9,14,31,14,34,34,6,34,9,14);Path(false,14,14,14,8,26,8,26,14);Path(false,7,22,33,22);Path(false,18,20,22,20,22,26,18,26,18,20);break;
+                default:
+                    Path(false,8,20,30,20,23,12);Path(false,30,20,23,28);Circle(20,20,16);break;
+            }
+        }
+        private static Color Tint(CommandKind kind)
+        {
+            if(kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands||kind==CommandKind.AllocateMercifulSmiteHealing)return new Color(.49f,.88f,.70f);
+            if(kind==CommandKind.ApplyPreparedPoison)return new Color(.68f,.86f,.36f);
+            if(kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.ActivateTacticalReposition)return new Color(.49f,.78f,.91f);
+            if(kind==CommandKind.ResolveMercifulSmite||kind==CommandKind.UseDivineInvocation||kind==CommandKind.CastKnownSpell||kind==CommandKind.UseConsecrate||kind==CommandKind.SelectMercyBeneficiaries)return new Color(1f,.80f,.42f);
+            return new Color(.88f,.85f,.74f);
+        }
+    }
+}
+#endif
