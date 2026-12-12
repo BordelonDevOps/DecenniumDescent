@@ -1,6 +1,6 @@
 #campfire-hud { position: absolute; left: 0; right: 0; top: 0; bottom: 0; color: rgb(235, 230, 212); font-size: 12px; }
 #campfire-hud Label { white-space: normal; }
-#campfire-hud .hud-surface { background-color: rgba(17, 19, 22, 0.96); border-width: 1px; border-color: rgb(128, 105, 65); border-radius: 4px; padding: 10px; }
+#campfire-hud .hud-surface { background-color: rgba(15, 18, 21, 0.94); border-width: 1px; border-color: rgb(128, 105, 65); border-radius: 4px; padding: 10px; }
 #campfire-hud Button { min-height: 28px; padding: 6px 9px; margin: 0 0 5px 0; background-color: rgb(31, 34, 37); border-width: 1px; border-color: rgb(91, 80, 58); border-radius: 3px; color: rgb(239, 232, 216); white-space: normal; -unity-text-align: middle-left; }
 #campfire-hud Button:hover { background-color: rgb(55, 56, 48); border-color: rgb(209, 176, 107); }
 #campfire-hud Button:active { background-color: rgb(72, 64, 44); }
@@ -9,8 +9,8 @@
 #campfire-hud .scene-title { font-size: 11px; color: rgb(204, 174, 117); letter-spacing: 2px; margin-right: 14px; }
 #campfire-hud .turn-label { font-size: 12px; color: rgb(222, 226, 214); }
 #campfire-hud .outcome { font-size: 12px; -unity-font-style: bold; color: rgb(247, 191, 100); margin-left: 10px; }
-#campfire-hud .control-hint { position: absolute; left: 18px; top: 51px; width: 340px; font-size: 9px; color: rgb(183, 192, 179); }
-#campfire-utility { position: absolute; right: 16px; top: 14px; width: 207px; align-items: flex-end; }
+#campfire-hud .control-hint { margin: 10px 0 0 0; font-size: 10px; color: rgb(183, 192, 179); }
+#campfire-utility { position: absolute; right: 16px; top: 14px; align-items: flex-end; }
 #campfire-hud .save-controls { flex-direction: row; }
 #campfire-hud .save-controls Button { min-height: 24px; padding: 4px 10px; margin-right: 4px; font-size: 10px; white-space: nowrap; -unity-text-align: middle-center; background-color: rgba(18, 22, 24, 0.88); }
 #campfire-hud .enemy-toggle { margin: 3px 4px 3px 0; font-size: 10px; color: rgb(203, 211, 196); }
@@ -22,54 +22,54 @@
 #campfire-hud .target-health .unity-progress-bar__progress { background-color: rgb(139, 38, 39); }
 #campfire-hud .target-health .unity-progress-bar__title { font-size: 11px; color: rgb(255, 243, 218); }
 #campfire-hud .target-state { font-size: 10px; -unity-text-align: middle-center; color: rgb(219, 208, 180); margin-top: 3px; }
-#campfire-bottom-dock { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 176px; flex-direction: row; align-items: stretch; }
-#campfire-party { position: absolute; left: 0; bottom: 186px; width: 176px; flex-direction: column; align-items: stretch; margin: 0; }
-#campfire-hud .party-card { width: 176px; height: 64px; min-height: 64px; flex-shrink: 0; padding: 0; margin: 0 0 5px 0; overflow: hidden; background-color: rgba(17, 19, 22, 0.96); border-width: 1px; border-color: rgb(108, 91, 60); border-radius: 4px; }
+#campfire-bottom-dock { position: absolute; left: 16px; right: 16px; bottom: 12px; height: 150px; max-width: 1280px; flex-direction: row; align-items: stretch; }
+#campfire-party { width: 284px; flex-direction: row; align-items: flex-end; flex-shrink: 0; margin-right: 8px; }
+#campfire-hud .party-card { width: 68px; height: 100px; min-height: 100px; flex-shrink: 0; padding: 0; margin: 0 3px 0 0; overflow: hidden; background-color: rgba(17, 19, 22, 0.96); border-width: 1px; border-color: rgb(108, 91, 60); border-radius: 4px; }
 #campfire-hud .party-card.selected { border-color: rgb(239, 194, 103); background-color: rgb(43, 37, 27); }
-#campfire-hud .party-card.active-turn { border-left-width: 3px; border-left-color: rgb(121, 209, 179); }
+#campfire-hud .party-card.active-turn { border-top-width: 3px; border-top-color: rgb(121, 209, 179); }
 #campfire-hud .party-key { position: absolute; left: 4px; top: 3px; font-size: 9px; color: rgb(220, 198, 152); }
-#campfire-hud .party-card .party-crest { position: absolute; left: 8px; top: 11px; width: 39px; height: 39px; margin: 0; }
-#campfire-hud .party-name { position: absolute; left: 57px; right: 6px; top: 7px; height: 17px; margin: 0; font-size: 13px; white-space: nowrap; -unity-font-style: bold; -unity-text-align: middle-left; }
-#campfire-hud .health { position: absolute; left: 57px; right: 8px; bottom: 8px; height: 5px; min-height: 0; margin: 0; padding: 0; }
+#campfire-hud .party-card .party-crest { position: absolute; left: 15px; top: 7px; width: 36px; height: 36px; margin: 0; }
+#campfire-hud .party-name { position: absolute; left: 2px; right: 2px; top: 45px; height: 15px; margin: 0; font-size: 11px; white-space: nowrap; -unity-font-style: bold; -unity-text-align: middle-center; }
+#campfire-hud .health { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 5px; min-height: 0; margin: 0; padding: 0; }
 #campfire-hud .health .unity-progress-bar__background, #campfire-hud .selected-health .unity-progress-bar__background { background-color: rgb(33, 43, 36); border-radius: 2px; }
 #campfire-hud .health .unity-progress-bar__progress, #campfire-hud .selected-health .unity-progress-bar__progress { background-color: rgb(90, 132, 82); border-radius: 2px; }
 #campfire-hud .health .unity-progress-bar__title { display: none; }
-#campfire-hud .party-state { position: absolute; right: 8px; top: 30px; height: 14px; margin: 0; font-size: 10px; white-space: nowrap; color: rgb(189, 207, 183); -unity-text-align: middle-right; }
-#campfire-abilities { flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 8px 12px; }
-#campfire-hud .selected-summary { height: 37px; min-height: 37px; flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 6px; padding-bottom: 5px; border-bottom-width: 1px; border-bottom-color: rgb(83, 71, 48); }
-#campfire-hud .selected-identity { width: 138px; flex-shrink: 0; margin-right: 14px; }
-#campfire-hud .selected-title { height: 17px; flex-shrink: 0; font-size: 14px; white-space: nowrap; -unity-font-style: bold; color: rgb(242, 218, 168); margin: 0 0 2px 0; }
-#campfire-hud .selected-health { height: 12px; min-height: 0; flex-shrink: 0; margin: 0; padding: 0; }
-#campfire-hud .selected-health .unity-progress-bar__title { font-size: 9px; white-space: nowrap; margin: 0; }
+#campfire-hud .party-state { position: absolute; left: 2px; right: 2px; top: 60px; height: 12px; margin: 0; font-size: 9px; white-space: nowrap; color: rgb(189, 207, 183); -unity-text-align: middle-center; }
+#campfire-hud #campfire-abilities { flex-grow: 1; flex-shrink: 1; min-width: 0; max-width: 800px; padding: 5px 8px; }
+#campfire-hud .selected-summary { height: 32px; min-height: 32px; flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 2px; padding-bottom: 2px; border-bottom-width: 1px; border-bottom-color: rgb(83, 71, 48); }
+#campfire-hud .selected-identity { width: 116px; flex-shrink: 0; margin-right: 10px; }
+#campfire-hud .selected-title { height: 16px; flex-shrink: 0; font-size: 13px; white-space: nowrap; -unity-font-style: bold; color: rgb(242, 218, 168); margin: 0 0 1px 0; }
+#campfire-hud .selected-health { height: 11px; min-height: 0; flex-shrink: 0; margin: 0; padding: 0; }
+#campfire-hud .selected-health .unity-progress-bar__title { height: 11px; font-size: 10px; white-space: nowrap; margin: 0; padding: 0; -unity-text-align: middle-center; }
 #campfire-hud .current-resources { flex-shrink: 0; }
 #campfire-hud .resource-row { flex-direction: row; }
-#campfire-hud .resource { padding: 2px 6px; margin-right: 4px; border-radius: 2px; background-color: rgb(35, 52, 42); color: rgb(196, 232, 187); font-size: 10px; }
+#campfire-hud .resource { height: 16px; padding: 0 5px; margin-right: 4px; border-radius: 2px; background-color: rgb(35, 52, 42); color: rgb(196, 232, 187); font-size: 10px; }
 #campfire-hud .spent { color: rgb(130, 135, 128); background-color: rgb(31, 35, 33); }
-#campfire-hud .resource-details { font-size: 10px; height: 13px; flex-shrink: 0; white-space: nowrap; color: rgb(185, 206, 199); margin: 2px 0 0 0; }
+#campfire-hud .resource-details { font-size: 10px; height: 12px; flex-shrink: 0; white-space: nowrap; color: rgb(185, 206, 199); margin: 0; }
 #campfire-hud .selection-hint { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 12px; font-size: 10px; color: rgb(183, 190, 170); -unity-text-align: middle-right; }
 #campfire-hud .ability-bar-title { display: none; }
-#campfire-hud .ability-strip { height: 116px; min-height: 0; flex-grow: 1; flex-shrink: 1; }
-#campfire-hud .ability-strip .unity-scroll-view__content-container { width: 100%; min-width: 0; flex-direction: row; align-items: flex-start; }
-#campfire-hud .ability-section { flex-basis: 0; flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 10px; padding-right: 8px; border-right-width: 1px; border-right-color: rgb(79, 67, 44); }
-#campfire-hud .ability-section-title { height: 12px; flex-shrink: 0; font-size: 9px; letter-spacing: 1px; white-space: nowrap; color: rgb(200, 173, 118); margin: 0 0 4px 0; }
+#campfire-hud .ability-strip { min-height: 0; flex-grow: 1; flex-shrink: 1; }
+#campfire-hud .ability-strip .unity-scroll-view__content-container { min-width: 100%; flex-direction: row; align-items: flex-start; }
+#campfire-hud .ability-section { flex-shrink: 0; margin-right: 6px; padding-right: 5px; border-right-width: 1px; border-right-color: rgb(79, 67, 44); }
+#campfire-hud .ability-section-title { height: 11px; flex-shrink: 0; font-size: 10px; letter-spacing: 0; white-space: nowrap; color: rgb(200, 173, 118); margin: 0 0 3px 0; }
 #campfire-hud .ability-row { flex-direction: row; flex-wrap: wrap; align-items: flex-start; min-width: 0; }
-#campfire-hud .ability-button { width: 55px; height: 48px; min-height: 48px; flex-shrink: 0; margin: 0 4px 4px 0; padding: 3px; align-items: center; justify-content: center; background-color: rgb(26, 30, 35); border-color: rgb(121, 101, 67); border-radius: 3px; }
+#campfire-hud .ability-button { width: 42px; height: 42px; min-height: 42px; flex-shrink: 0; margin: 0 2px 2px 0; padding: 3px; align-items: center; justify-content: center; background-color: rgb(26, 30, 35); border-color: rgb(121, 101, 67); border-radius: 3px; }
 #campfire-hud .ability-button:hover { background-color: rgb(57, 56, 43); border-color: rgb(244, 203, 123); }
 #campfire-hud .ability-button.ability-selected { background-color: rgb(72, 57, 31); border-width: 2px; border-color: rgb(251, 210, 126); opacity: 1; }
-#campfire-hud .ability-glyph { width: 26px; height: 26px; flex-shrink: 0; }
-#campfire-hud .ability-caption { height: 11px; flex-shrink: 0; font-size: 9px; margin: 2px 0 0 0; color: rgb(235, 225, 202); -unity-text-align: middle-center; white-space: nowrap; }
+#campfire-hud .ability-glyph { width: 31px; height: 31px; flex-shrink: 0; }
+#campfire-hud .ability-caption { display: none; }
 #campfire-hud .ability-empty { height: 46px; width: 58px; color: rgb(117, 123, 112); -unity-text-align: middle-center; }
-#campfire-hud .turn-controls { width: 80px; flex-shrink: 0; margin-left: 9px; justify-content: center; }
-#campfire-hud .primary-action { height: 74px; padding: 7px; background-color: rgb(99, 72, 31); border-color: rgb(207, 164, 84); border-radius: 36px; color: rgb(255, 239, 204); -unity-text-align: middle-center; -unity-font-style: bold; }
+#campfire-hud .turn-controls { width: 72px; flex-shrink: 0; margin-left: 8px; justify-content: flex-end; }
+#campfire-hud .primary-action { height: 72px; padding: 7px; margin: 0 0 4px 0; background-color: rgb(83, 62, 29); border-color: rgb(207, 164, 84); border-radius: 36px; color: rgb(255, 239, 204); -unity-text-align: middle-center; -unity-font-style: bold; }
 #campfire-hud .turn-waiting { padding: 12px 4px; color: rgb(212, 184, 130); font-size: 10px; -unity-text-align: middle-center; }
-#campfire-journal { position: absolute; left: 207px; bottom: 199px; width: 260px; background-color: rgba(17, 19, 22, 0.82); border-radius: 3px; padding: 4px 8px; }
+#campfire-journal { position: absolute; left: 16px; bottom: 172px; width: 220px; background-color: rgba(17, 19, 22, 0.82); border-radius: 3px; padding: 4px 8px; }
 #campfire-hud .journal-lines { font-size: 10px; color: rgb(195, 203, 186); margin-top: 4px; }
 #campfire-hud .journal-panel > .unity-foldout > .unity-foldout__toggle { font-size: 10px; color: rgb(193, 170, 126); }
-#campfire-hud .feedback { position: absolute; left: 482px; right: 328px; bottom: 199px; max-height: 58px; overflow: hidden; font-size: 11px; color: rgb(242, 216, 161); }
-#campfire-actions { position: absolute; right: 16px; top: 96px; bottom: 199px; width: 292px; padding: 10px; }
+#campfire-hud .feedback { position: absolute; left: 50%; translate: -50% 0; width: 500px; max-width: 50%; bottom: 172px; max-height: 48px; overflow: hidden; font-size: 11px; color: rgb(242, 216, 161); -unity-text-align: middle-center; }
+#campfire-actions { position: absolute; right: 16px; bottom: 172px; width: 276px; height: 300px; max-height: 48%; padding: 9px; }
 #campfire-actions > * { flex-shrink: 0; }
 #campfire-hud .context-header { flex-direction: row; align-items: center; margin-bottom: 6px; }
-#campfire-hud .context-title { flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 15px; -unity-font-style: bold; color: rgb(239, 215, 169); }
+#campfire-hud .context-title { flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 14px; -unity-font-style: bold; color: rgb(239, 215, 169); }
 #campfire-hud .close-context { width: 27px; min-height: 25px; padding: 2px; margin: 0; font-size: 17px; -unity-text-align: middle-center; }
 #campfire-hud .actions { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 #campfire-hud .action-group { margin-bottom: 8px; }
@@ -80,68 +80,71 @@
 #campfire-hud .empty-state { color: rgb(169, 181, 160); padding: 9px 0; }
 #campfire-hud .response-banner { background-color: rgb(55, 43, 27); border-left-width: 2px; border-left-color: rgb(234, 184, 97); padding: 7px; margin-bottom: 8px; }
 #campfire-hud .response-title { color: rgb(242, 206, 143); font-size: 11px; -unity-font-style: bold; }
-#ability-tooltip { position: absolute; left: 211px; bottom: 199px; width: 324px; border-color: rgb(181, 143, 80); background-color: rgba(17, 19, 22, 0.98); }
-#campfire-hud .tooltip-title { font-size: 16px; -unity-font-style: bold; color: rgb(247, 212, 151); margin-bottom: 7px; }
+#ability-tooltip { position: absolute; left: 308px; bottom: 172px; width: 310px; border-color: rgb(181, 143, 80); background-color: rgba(17, 19, 22, 0.98); }
+#campfire-hud .tooltip-title { font-size: 15px; -unity-font-style: bold; color: rgb(247, 212, 151); margin-bottom: 6px; }
 #campfire-hud .tooltip-body { font-size: 11px; color: rgb(218, 222, 207); margin-bottom: 7px; }
 #campfire-hud .tooltip-choices { font-size: 10px; color: rgb(152, 202, 178); }
-#campfire-hud .party-hp { position: absolute; left: 57px; top: 29px; height: 16px; margin: 0; font-size: 12px; white-space: nowrap; -unity-text-align: middle-left; color: rgb(251, 239, 204); }
+#campfire-hud .party-hp { position: absolute; left: 2px; right: 2px; top: 73px; height: 15px; margin: 0; font-size: 11px; white-space: nowrap; -unity-text-align: middle-center; color: rgb(251, 239, 204); }
 #campfire-hud .health .unity-progress-bar__container, #campfire-hud .health .unity-progress-bar__background { height: 5px; min-height: 0; margin: 0; padding: 0; }
-#campfire-hud .selected-health .unity-progress-bar__container, #campfire-hud .selected-health .unity-progress-bar__background { height: 12px; min-height: 0; margin: 0; padding: 0; }
+#campfire-hud .selected-health .unity-progress-bar__container, #campfire-hud .selected-health .unity-progress-bar__background { height: 11px; min-height: 0; margin: 0; padding: 0; }
 #campfire-hud.compact-hud .selection-hint { display: none; }
 
-#campfire-hud #ability-section-weapons { flex-grow: 2; }
-#campfire-hud #ability-section-common { flex-grow: 3; }
-#campfire-hud #ability-section-class { flex-grow: 4; margin-right: 0; padding-right: 0; border-right-width: 0; }
+#campfire-hud #ability-section-weapons { width: 96px; }
+#campfire-hud #ability-section-common { width: 186px; }
+#campfire-hud #ability-section-class { min-width: 144px; max-width: 260px; flex-grow: 1; flex-shrink: 1; }
 #ability-section-weapons .ability-button { background-color: rgb(40, 32, 28); border-bottom-color: rgb(178, 130, 85); }
 #ability-section-common .ability-button { background-color: rgb(29, 36, 33); border-bottom-color: rgb(119, 151, 123); }
 #ability-section-class .ability-button { background-color: rgb(29, 32, 44); border-bottom-color: rgb(150, 142, 180); }
 #campfire-hud .ability-button.ability-unavailable { opacity: 0.58; border-color: rgb(86, 81, 72); }
 #campfire-hud .ability-button.ability-unavailable:hover { opacity: 0.9; border-color: rgb(204, 170, 109); }
 #campfire-actions .actions { flex-grow: 1; flex-shrink: 1; min-height: 0; }
-#campfire-hud .targeting-panel { position: absolute; left: 50%; translate: -50% 0; bottom: 199px; width: 520px; max-width: 60%; max-height: 205px; padding: 10px 12px; border-color: rgb(206, 167, 95); background-color: rgba(17, 19, 22, 0.97); }
-#campfire-hud .targeting-title { font-size: 16px; -unity-font-style: bold; color: rgb(247, 218, 165); margin-bottom: 4px; }
-#campfire-hud .targeting-hint { font-size: 12px; white-space: normal; color: rgb(223, 221, 206); margin-bottom: 6px; }
-#campfire-hud .targeting-variant { min-height: 28px; margin: 0 0 5px 0; }
+#campfire-hud .targeting-panel { position: absolute; left: 50%; translate: -50% 0; bottom: 172px; width: 470px; max-width: 52%; max-height: 154px; padding: 7px 10px; border-color: rgb(206, 167, 95); background-color: rgba(17, 19, 22, 0.95); }
+#campfire-hud .targeting-title { flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 13px; -unity-font-style: bold; color: rgb(247, 218, 165); margin: 0 8px 0 0; }
+#campfire-hud .targeting-hint { font-size: 11px; white-space: normal; color: rgb(223, 221, 206); margin: 3px 0 0 0; }
+#campfire-hud .targeting-variant { min-height: 25px; margin: 5px 0 0 0; }
 #campfire-hud .targeting-variant > .unity-base-field__label { min-width: 44px; width: 44px; color: rgb(197, 176, 135); font-size: 11px; }
-#campfire-hud .targeting-variant .unity-base-field__input { min-height: 27px; background-color: rgb(35, 38, 42); border-width: 1px; border-color: rgb(112, 96, 68); color: rgb(241, 230, 209); }
-#campfire-hud .targeting-cancel { align-self: flex-end; min-width: 116px; margin: 0; padding: 4px 9px; font-size: 11px; -unity-text-align: middle-center; }
+#campfire-hud .targeting-variant .unity-base-field__input { min-height: 24px; background-color: rgb(35, 38, 42); border-width: 1px; border-color: rgb(112, 96, 68); color: rgb(241, 230, 209); }
+#campfire-hud .targeting-cancel { min-width: 68px; min-height: 24px; margin: 0; padding: 3px 7px; font-size: 10px; -unity-text-align: middle-center; }
 #campfire-hud .target-confirm { background-color: rgb(57, 79, 53); border-color: rgb(151, 176, 113); -unity-text-align: middle-center; }
 #campfire-hud .target-valid { color: rgb(172, 224, 159); border-color: rgb(160, 194, 117); }
 #campfire-hud .target-invalid { color: rgb(240, 163, 139); border-color: rgb(185, 101, 76); }
-#campfire-hud.compact-hud #campfire-bottom-dock { left: 10px; right: 10px; bottom: 8px; height: 156px; }
-#campfire-hud.compact-hud #campfire-party { width: 162px; bottom: 166px; }
-#campfire-hud.compact-hud .party-card { width: 162px; height: 55px; min-height: 55px; margin-bottom: 4px; }
-#campfire-hud.compact-hud .party-card .party-crest { left: 7px; top: 8px; width: 35px; height: 35px; }
-#campfire-hud.compact-hud .party-name { left: 49px; top: 4px; font-size: 12px; }
-#campfire-hud.compact-hud .party-hp { left: 49px; top: 22px; font-size: 11px; }
-#campfire-hud.compact-hud .party-state { top: 23px; font-size: 10px; }
-#campfire-hud.compact-hud .health { left: 49px; bottom: 6px; }
-#campfire-hud.compact-hud #campfire-abilities { padding: 6px 9px; }
-#campfire-hud.compact-hud .selected-summary { height: 32px; min-height: 32px; margin-bottom: 4px; padding-bottom: 3px; }
-#campfire-hud.compact-hud .selected-identity { width: 128px; margin-right: 10px; }
-#campfire-hud.compact-hud .selected-title { font-size: 13px; height: 15px; }
-#campfire-hud.compact-hud .ability-strip { height: 105px; }
-#campfire-hud.compact-hud .ability-section { margin-right: 7px; padding-right: 5px; }
-#campfire-hud.compact-hud .ability-button { width: 52px; height: 43px; min-height: 43px; margin-right: 3px; margin-bottom: 3px; padding: 2px; }
-#campfire-hud.compact-hud .ability-glyph { width: 23px; height: 23px; }
-#campfire-hud.compact-hud .ability-caption { height: 10px; font-size: 8px; }
-#campfire-hud.compact-hud .turn-controls { width: 72px; margin-left: 7px; }
-#campfire-hud.compact-hud .primary-action { height: 68px; }
-#campfire-hud.compact-hud #campfire-actions { right: 10px; top: 88px; bottom: 175px; width: 272px; padding: 9px; }
-#campfire-hud.compact-hud .targeting-panel { bottom: 175px; width: 460px; max-width: 56%; max-height: 172px; padding: 8px 10px; }
-#campfire-hud.compact-hud .targeting-title { font-size: 14px; }
-#campfire-hud.compact-hud .targeting-hint { font-size: 11px; }
-#campfire-hud.compact-hud #ability-tooltip { left: 185px; bottom: 175px; width: 306px; }
-#campfire-hud.compact-hud #campfire-journal { left: 185px; bottom: 175px; width: 220px; }
-#campfire-hud.compact-hud .feedback { left: 418px; right: 298px; bottom: 175px; font-size: 10px; }
+#campfire-hud #ability-section-equipment { width: 138px; margin-right: 0; padding-right: 0; border-right-width: 0; }
+#ability-section-equipment .ability-button { background-color: rgb(34, 34, 30); border-bottom-color: rgb(149, 142, 112); }
+#campfire-hud .targeting-header { flex-direction: row; align-items: center; }
+#campfire-menu-button { width: 64px; min-height: 27px; margin: 0; font-size: 11px; -unity-text-align: middle-center; background-color: rgba(17, 19, 22, 0.94); }
+#campfire-menu { width: 230px; margin-top: 6px; }
+#campfire-hud.compact-hud #campfire-bottom-dock { left: 10px; right: 10px; bottom: 8px; height: 146px; }
+#campfire-hud.compact-hud #campfire-party { width: 248px; margin-right: 6px; }
+#campfire-hud.compact-hud .party-card { width: 59px; height: 96px; min-height: 96px; }
+#campfire-hud.compact-hud .party-card .party-crest { left: 12px; top: 6px; width: 32px; height: 32px; }
+#campfire-hud.compact-hud .party-name { top: 41px; font-size: 10px; }
+#campfire-hud.compact-hud .party-state { top: 56px; }
+#campfire-hud.compact-hud .party-hp { top: 69px; }
+#campfire-hud.compact-hud #campfire-abilities { padding: 5px 6px; }
+#campfire-hud.compact-hud .selected-identity { width: 104px; margin-right: 7px; }
+#campfire-hud.compact-hud .ability-section { margin-right: 4px; padding-right: 3px; }
+#campfire-hud.compact-hud #ability-section-weapons { width: 88px; }
+#campfire-hud.compact-hud #ability-section-class { min-width: 130px; max-width: 238px; }
+#campfire-hud.compact-hud #ability-section-common { width: 168px; }
+#campfire-hud.compact-hud #ability-section-equipment { width: 126px; }
+#campfire-hud.compact-hud .ability-button { width: 40px; height: 40px; min-height: 40px; }
+#campfire-hud.compact-hud .ability-glyph { width: 29px; height: 29px; }
+#campfire-hud.compact-hud .turn-controls { width: 64px; margin-left: 6px; }
+#campfire-hud.compact-hud .primary-action { height: 64px; font-size: 11px; }
+#campfire-hud.compact-hud #campfire-actions { right: 10px; bottom: 164px; width: 260px; height: 280px; padding: 8px; }
+#campfire-hud.compact-hud .targeting-panel { bottom: 164px; width: 430px; max-width: 56%; }
+#campfire-hud.compact-hud #ability-tooltip { left: 264px; bottom: 164px; width: 290px; }
+#campfire-hud.compact-hud #campfire-journal { left: 10px; bottom: 164px; width: 208px; }
+#campfire-hud.compact-hud .feedback { bottom: 164px; font-size: 10px; }
 
 /* Keep scroll furniture subordinate to the game controls. */
-#campfire-hud .unity-scroller { width: 8px; min-width: 8px; margin-left: 3px; background-color: rgba(12, 16, 19, 0.85); }
+#campfire-hud .unity-scroller { width: 7px; min-width: 7px; margin-left: 2px; background-color: rgba(12, 16, 19, 0.85); }
 #campfire-hud .unity-scroller__low-button, #campfire-hud .unity-scroller__high-button { display: none; }
 #campfire-hud .unity-base-slider__tracker { background-color: rgb(27, 31, 33); border-width: 0; }
 #campfire-hud .unity-base-slider__dragger { min-width: 6px; background-color: rgb(126, 106, 69); border-width: 0; border-radius: 3px; }
 #campfire-hud .recipient-choice { font-size: 13px; padding: 6px 3px; margin-bottom: 5px; color: rgb(237, 220, 184); }
 #campfire-hud .recipient-choice .unity-toggle__input { background-color: rgb(30, 35, 37); }
-#campfire-hud .control-hint { top: 66px; width: 340px; }
-#campfire-hud .selected-health .unity-progress-bar__title { height: 12px; margin: 0; padding: 0; -unity-text-align: middle-center; }
 #campfire-hud .hazard-hint { position: absolute; left: 38%; right: 38%; top: 90px; background-color: rgba(52, 19, 12, 0.92); border-width: 1px; border-color: rgb(222, 84, 48); border-radius: 4px; color: rgb(255, 200, 166); font-size: 12px; padding: 7px 10px; -unity-text-align: middle-center; }
+#campfire-hud .ability-strip .unity-scroller--horizontal { width: auto; min-width: 0; height: 7px; min-height: 7px; margin: 2px 0 0 0; }
+
+#campfire-hud.is-targeting .feedback { display: none; }

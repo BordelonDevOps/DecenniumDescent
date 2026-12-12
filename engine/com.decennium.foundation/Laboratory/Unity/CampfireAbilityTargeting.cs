@@ -29,12 +29,13 @@ namespace Decennium.Foundation.Laboratory
         private void BuildTargetingPanel()
         {
             targetingPanel=Box(panel,"campfire-targeting","targeting-panel");targetingPanel.AddToClassList("hud-surface");
-            targetingTitle=Text(targetingPanel,"","targeting-title");
+            var header=Box(targetingPanel,"targeting-header","targeting-header");
+            targetingTitle=Text(header,"","targeting-title");
+            AddButton(header,"Cancel · Esc",CancelNavigation,"targeting-cancel");
             targetingHint=Text(targetingPanel,"","targeting-hint");
             targetingVariant=new DropdownField("Mode");targetingVariant.AddToClassList("targeting-variant");
             targetingVariant.RegisterValueChangedCallback(e=>{targetVariant=e.newValue;RefreshAimHint();});
             targetingPanel.Add(targetingVariant);
-            AddButton(targetingPanel,"Cancel · Esc",CancelNavigation,"targeting-cancel");
             targetingPanel.style.display=DisplayStyle.None;
         }
         private void BuildMercyPicker(Command[] commands)
@@ -57,8 +58,8 @@ namespace Decennium.Foundation.Laboratory
         private static string CardSection(CommandKind kind)
         {
             if(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow||kind==CommandKind.ReleaseMeleeGrip)return "WEAPONS";
-            if(kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.SelectCombatStance||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage
-                ||kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.DoffPortableShield)return "COMMON";
+            if(kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.DoffPortableShield)return "EQUIPMENT";
+            if(kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.SelectCombatStance||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage||kind==CommandKind.DropProne)return "COMMON";
             return "CLASS";
         }
         private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch
@@ -83,6 +84,7 @@ namespace Decennium.Foundation.Laboratory
                     &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(x.ItemId));
             if(!card.Available&&!canApproach){ShowUnavailableAbility(kind);return true;}
             NavigationCancelled?.Invoke();CancelAbilityTargeting();
+            panel.AddToClassList("is-targeting");
             targetingKind=kind;targetingTitle.text=AbilityTitle(kind);
             targetingPanel.style.display=DisplayStyle.Flex;contextPanel.style.display=DisplayStyle.None;
             HideAbilityTooltip();RefreshTargeting();
@@ -176,6 +178,7 @@ namespace Decennium.Foundation.Laboratory
         private void CancelAbilityTargeting()
         {
             targetingKind=null;targetVariant="";hasAim=false;aimActor=null;approachTarget=null;approachVariant=null;approaching=false;
+            panel?.RemoveFromClassList("is-targeting");
             if(targetingPanel!=null)targetingPanel.style.display=DisplayStyle.None;
             foreach(var button in abilityButtons)button.Value.RemoveFromClassList("ability-selected");
         }

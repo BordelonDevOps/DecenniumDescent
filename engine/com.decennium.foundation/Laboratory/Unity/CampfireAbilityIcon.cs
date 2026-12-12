@@ -77,17 +77,24 @@ namespace Decennium.Foundation.Laboratory
                     Path(false,10,5,10,35);Path(true,12,7,33,7,27,14,33,21,12,21);Path(false,18,30,31,30,27,26);break;
                 case CommandKind.TacticalStep:
                 case CommandKind.TacticalRepositionStep:
-                case CommandKind.StandFromProne:
-                case CommandKind.Disengage:
                     Path(true,7,30,12,19,18,22,16,34,9,35);Path(true,23,18,26,6,32,8,33,21,26,23);Path(false,7,13,16,6,18,12);break;
+                case CommandKind.StandFromProne:
+                    Circle(20,8,4);Path(false,20,12,20,24,12,35);Path(false,20,24,28,35);Path(false,10,20,20,15,30,20);Path(false,33,18,33,5,28,10);break;
+                case CommandKind.Disengage:
+                    Path(false,8,20,30,20,23,12);Path(false,30,20,23,28);Path(false,6,7,6,33);break;
+                case CommandKind.DropProne:
+                    Path(false,6,32,34,32);Circle(9,24,4);Path(false,13,25,30,25);Path(false,25,5,25,19,20,14);break;
                 case CommandKind.EquipPortableItem:
                 case CommandKind.DoffPortableShield:
                 case CommandKind.SelectCombatStance:
                     Path(false,20,5,33,10,31,24,26,31,20,35,14,31,9,24,7,10,20,5);Path(false,20,10,20,29);
-                    if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);break;
+                    if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);
+                    else {Path(false,24,30,38,30);if(kind==CommandKind.EquipPortableItem)Path(false,29,25,24,30,29,35);else Path(false,33,25,38,30,33,35);}
+                    break;
                 case CommandKind.ApplyPreparedPoison:
                     Path(false,15,5,25,5,25,13,32,25,30,33,10,33,8,25,15,13,15,5);Path(false,11,24,29,24);Circle(21,28,2);break;
                 case CommandKind.HandleMeleeWeapon:
+                    Blade();Circle(9,30,5);break;
                 case CommandKind.HandlePortableEquipment:
                 case CommandKind.ReleaseMeleeGrip:
                     Path(false,9,14,31,14,34,34,6,34,9,14);Path(false,14,14,14,8,26,8,26,14);Path(false,7,22,33,22);Path(false,18,20,22,20,22,26,18,26,18,20);break;

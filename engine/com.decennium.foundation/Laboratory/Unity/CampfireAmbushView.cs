@@ -71,12 +71,14 @@ namespace Decennium.Foundation.Laboratory
             panel.RegisterCallback<GeometryChangedEvent>(e=>panel.EnableInClassList("compact-hud",e.newRect.width<1150));
             var header=Box(panel,"campfire-header","hud-surface");
             Text(header,"CAMPFIRE","scene-title");turn=Text(header,"","turn-label");outcome=Text(header,"","outcome");
-            Text(panel,"Click a destination or enemy · Esc / right-click cancel · 1–4 select · WASD pan · Q/E rotate · wheel zoom · F focus", "control-hint");
             hazardHint=Text(panel,"Campfire · 1d4 fire on contact or turn start","hazard-hint");hazardHint.pickingMode=PickingMode.Ignore;hazardHint.style.display=DisplayStyle.None;
             var utility=Box(panel,"campfire-utility","utility-panel");
-            var files=Box(utility,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",LoadEncounter);AddButton(files,"Restart",RestartEncounter);
-            automaticEnemies=new Toggle("Auto enemy turns") {value=true};automaticEnemies.AddToClassList("enemy-toggle");utility.Add(automaticEnemies);
-            Text(utility,"Prototype · exposed encounter","prototype-note").tooltip="Ambush setup is not yet modeled.";
+            var menuButton=AddButton(utility,"Menu",()=>ToggleMenu());menuButton.name="campfire-menu-button";
+            var menu=Box(utility,"campfire-menu","hud-surface");menu.style.display=DisplayStyle.None;
+            var files=Box(menu,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",LoadEncounter);AddButton(files,"Restart",RestartEncounter);
+            automaticEnemies=new Toggle("Auto enemy turns") {value=true};automaticEnemies.AddToClassList("enemy-toggle");menu.Add(automaticEnemies);
+            Text(menu,"Prototype · exposed encounter","prototype-note").tooltip="Ambush setup is not yet modeled.";
+            Text(menu,"Click to move / target\nEsc or right-click · cancel\n1–4 · select companion\nWASD · pan   Q/E · rotate\nWheel · zoom   F · focus", "control-hint");
             targetPanel=Box(panel,"campfire-target","target-panel");targetPanel.pickingMode=PickingMode.Ignore;
             targetTitle=Text(targetPanel,"","target-title");targetTitle.pickingMode=PickingMode.Ignore;
             targetHealth=new ProgressBar {lowValue=0,highValue=100};targetHealth.AddToClassList("target-health");targetHealth.pickingMode=PickingMode.Ignore;targetPanel.Add(targetHealth);
@@ -91,7 +93,7 @@ namespace Decennium.Foundation.Laboratory
             var currentResources=Box(selectedSummary,"current-resources","current-resources");resourceRow=Box(currentResources,"resources","resource-row");resourceDetails=Text(currentResources,"","resource-details");
             selectionHint=Text(selectedSummary,"","selection-hint");
             abilityTitle=Text(abilityShell,"AVAILABLE ACTIONS","ability-bar-title");
-            abilityBar=new ScrollView(ScrollViewMode.Vertical) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Hidden,verticalScrollerVisibility=ScrollerVisibility.Auto};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
+            abilityBar=new ScrollView(ScrollViewMode.VerticalAndHorizontal) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Auto,verticalScrollerVisibility=ScrollerVisibility.Auto};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
             endTurn=Box(dock,"turn-controls","turn-controls");
             var log=Box(panel,"campfire-journal","journal-panel");var logFold=new Foldout {text="Combat log",value=false};log.Add(logFold);journal=Text(logFold,"","journal-lines");
             feedback=Text(panel,"Choose the highlighted companion to begin.","feedback");feedback.pickingMode=PickingMode.Ignore;
@@ -129,7 +131,7 @@ namespace Decennium.Foundation.Laboratory
         public void SelectActor(string actor)
         {
             if(!CampfireSourceScenario.Party.Contains(actor))return;
-            CancelNavigation();selected=actor;Refresh(false);
+            CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
         }
         public void ShowTargetActions(string target)
         {
@@ -153,6 +155,7 @@ namespace Decennium.Foundation.Laboratory
             // Every new action intent replaces the prior aim and route, including
             // menu-based actions and temporarily unavailable cards.
             CancelNavigation();
+            SetMenuVisible(false);
             if(BeginAbilityTargeting(kind))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var choices=options.Where(c=>c.Kind==kind).ToArray();
@@ -181,23 +184,32 @@ namespace Decennium.Foundation.Laboratory
             targetHealth.value=(float)life.Hp/life.MaximumHp*100;targetHealth.title=life.Hp+" / "+life.MaximumHp+" HP";
             targetState.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):life.Prone?"Prone":"";
         }
-        private static string AbilitySection(Command command)
+        private void ToggleMenu()
         {
-            if(command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.AttackRepeatingCrossbow||command.Kind==CommandKind.ReloadRepeatingCrossbow||command.Kind==CommandKind.ReleaseMeleeGrip)return "WEAPONS";
-            if(Group(command)=="Movement"||Group(command)=="Equipment"||command.Kind==CommandKind.SelectCombatStance||command.Kind==CommandKind.StandFromProne||command.Kind==CommandKind.Disengage)return "COMMON";
-            return "CLASS";
+            CancelNavigation();HideAbilityTooltip();
+            var menu=panel.Q<VisualElement>("campfire-menu");
+            bool opening=menu.resolvedStyle.display==DisplayStyle.None;
+            SetMenuVisible(opening);if(opening)feedback.text="";
+        }
+        private void SetMenuVisible(bool visible)
+        {
+            if(panel==null)return;
+            panel.Q<VisualElement>("campfire-menu").style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
+            panel.EnableInClassList("menu-open",visible);
         }
         private void RebuildAbilityBar()
         {
             abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
             var cards=session.ActionCards(selected).Where(c=>c.Kind!=CommandKind.EndRegularTurn).ToArray();
-            foreach(var section in new[]{"WEAPONS","COMMON","CLASS"}){
+            foreach(var section in new[]{"WEAPONS","CLASS","COMMON","EQUIPMENT"}){
+                var sectionKinds=cards.Where(c=>CardSection(c.Kind)==section).ToArray();
+                if(sectionKinds.Length==0)continue;
                 var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");Text(column,section,"ability-section-title");
                 var row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
-                var sectionKinds=cards.Where(c=>CardSection(c.Kind)==section).ToArray();
                 foreach(var card in sectionKinds){
                     var kind=card.Kind;int count=card.AvailableCommands.Count;
                     var button=new Button(()=>ShowAbilityActions(kind)) {name="ability-"+kind,userData=kind};button.AddToClassList("ability-button");
+                    button.tooltip=AbilityTitle(kind);
                     button.EnableInClassList("ability-unavailable",!card.Available);
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,ShortAbilityTitle(kind),"ability-caption");
@@ -205,7 +217,6 @@ namespace Decennium.Foundation.Laboratory
                     button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
                     row.Add(button);abilityButtons.Add(kind,button);
                 }
-                if(sectionKinds.Length==0)Text(row,"—","ability-empty");
             }
         }
         private void ShowAbilityTooltip(CommandKind kind,int count)
