@@ -36,6 +36,9 @@ namespace Decennium.Foundation.Laboratory
             targetingVariant=new DropdownField("Mode");targetingVariant.AddToClassList("targeting-variant");
             targetingVariant.RegisterValueChangedCallback(e=>{targetVariant=e.newValue;RefreshAimHint();});
             targetingPanel.Add(targetingVariant);
+            targetingPanel.RegisterCallback<GeometryChangedEvent>(_=>{
+                if(IsTargeting&&feedback!=null)feedback.style.bottom=panel.layout.height-targetingPanel.layout.y+6;
+            });
             targetingPanel.style.display=DisplayStyle.None;
         }
         private void BuildMercyPicker(Command[] commands)
@@ -89,7 +92,7 @@ namespace Decennium.Foundation.Laboratory
             targetingPanel.style.display=DisplayStyle.Flex;contextPanel.style.display=DisplayStyle.None;
             HideAbilityTooltip();RefreshTargeting();
             foreach(var button in abilityButtons)button.Value.EnableInClassList("ability-selected",button.Key==kind);
-            feedback.text=GroundTargeted(kind)?"Aim at the ground, then click to use "+AbilityTitle(kind)+".":"Click a target in the scene. Escape cancels.";
+            feedback.text="";
             return true;
         }
         private void ShowUnavailableAbility(CommandKind kind)
@@ -175,10 +178,15 @@ namespace Decennium.Foundation.Laboratory
             else feedback.text="In range. Check the weapon mode, then click the target to attack.";
             approachVariant=null;return true;
         }
+        internal void StopTargetedApproach()
+        {
+            if(approaching)CancelAbilityTargeting();
+        }
         private void CancelAbilityTargeting()
         {
             targetingKind=null;targetVariant="";hasAim=false;aimActor=null;approachTarget=null;approachVariant=null;approaching=false;
             panel?.RemoveFromClassList("is-targeting");
+            if(feedback!=null)feedback.style.bottom=StyleKeyword.Null;
             if(targetingPanel!=null)targetingPanel.style.display=DisplayStyle.None;
             foreach(var button in abilityButtons)button.Value.RemoveFromClassList("ability-selected");
         }

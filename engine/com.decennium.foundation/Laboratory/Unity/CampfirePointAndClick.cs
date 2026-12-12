@@ -37,23 +37,22 @@ namespace Decennium.Foundation.Laboratory
         public void Cancel(string reason="")
         {
             Active=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
-            if(!string.IsNullOrEmpty(reason))Hint(reason);
+            if(!string.IsNullOrEmpty(reason)){view?.StopTargetedApproach();Hint(reason);}
         }
         private void Hint(string message)
         {
-            if(Status==message)return;
             Status=message;if(view!=null)view.SetPresentationHint(message);
         }
         private bool Begin()
         {
             Cancel();
             var s=view?.Snapshot;
-            if(s==null||(s.WireSchemaVersion!=128&&s.WireSchemaVersion!=Snapshot.CampfireHazardSchema&&!CampfireDivineSmiteProfile.IsSelected(s))||s.Encounter==null){Hint("Routing is unavailable for this encounter.");return false;}
+            if(s==null||(s.WireSchemaVersion!=128&&s.WireSchemaVersion!=Snapshot.CampfireHazardSchema&&!CampfireDivineSmiteProfile.IsSelected(s))||s.Encounter==null){Cancel("Routing is unavailable for this encounter.");return false;}
             string selected=view.SelectedActor;
-            if(!CampfireSourceScenario.Party.Contains(selected)||s.Encounter.CurrentActor!=selected){Hint("Select the companion whose turn it is.");return false;}
+            if(!CampfireSourceScenario.Party.Contains(selected)||s.Encounter.CurrentActor!=selected){Cancel("Select the companion whose turn it is.");return false;}
             var life=s.Lives.Single(x=>x.ActorId==selected);
-            if(life.Dead||life.Hp==0){Hint("This companion cannot move right now.");return false;}
-            if(HasResponse(s)){Hint("Finish the pending response before choosing a route.");return false;}
+            if(life.Dead||life.Hp==0){Cancel("This companion cannot move right now.");return false;}
+            if(HasResponse(s)){Cancel("Finish the pending response before choosing a route.");return false;}
             actor=selected;turnId=s.Encounter.CurrentTurnId;earliestStep=Time.unscaledTime;
             return true;
         }
