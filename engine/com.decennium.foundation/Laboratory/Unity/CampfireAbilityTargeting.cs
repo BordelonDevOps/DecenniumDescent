@@ -17,6 +17,7 @@ namespace Decennium.Foundation.Laboratory
         private string targetVariant="",aimActor,approachTarget,approachVariant;
         private int aimX,aimY;
         private bool hasAim,approaching;
+        private long aimRevision=-1;
         public CommandKind? TargetingKind=>targetingKind;
         public bool IsTargeting=>targetingKind.HasValue;
         public bool IsGroundTargeting=>targetingKind.HasValue&&GroundTargeted(targetingKind.Value);
@@ -25,6 +26,16 @@ namespace Decennium.Foundation.Laboratory
         public int AimedX=>aimX;
         public int AimedY=>aimY;
         public bool HasAim=>hasAim;
+        internal string HoveredActor=>hoveredTarget;
+        public bool AimCanAttemptApproach
+        {
+            get {
+                if(targetingKind!=CommandKind.AttackMeleeWeapon||!hasAim||!CampfireSourceScenario.Enemies.Contains(aimActor)
+                    ||!HasMeleeApproachReadiness()||presentation.Lives.Single(x=>x.ActorId==aimActor).Dead)return false;
+                var actor=presentation.Actors.Single(x=>x.Id==selected);var target=presentation.Actors.Single(x=>x.Id==aimActor);
+                return WorldSpatialQueries.DistanceInCells(actor.X,actor.Y,target.X,target.Y)>1;
+            }
+        }
 
         private void BuildTargetingPanel()
         {
@@ -78,13 +89,7 @@ namespace Decennium.Foundation.Laboratory
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
             if(card==null)return false;
             // Melee can be aimed before range is reached; no attack is promised or submitted yet.
-            bool canApproach=kind==CommandKind.AttackMeleeWeapon&&presentation.Encounter?.CurrentActor==selected
-                &&options.Any(c=>c.Kind==CommandKind.TacticalStep)
-                &&presentation.WorldIntervals.Any(x=>x.ActorId==selected&&!x.ActionSpent)
-                &&presentation.MeleeWeaponReadiness.Any(x=>x.Kind==WeaponReadinessKind.Held
-                    &&presentation.PortableEquipment.Any(item=>item.Id==x.ItemId&&item.CustodianId==selected
-                        &&item.ParentId==""&&item.Placement==PortablePlacement.Carried)
-                    &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(x.ItemId));
+            bool canApproach=kind==CommandKind.AttackMeleeWeapon&&HasMeleeApproachReadiness();
             if(!card.Available&&!canApproach){ShowUnavailableAbility(kind);return true;}
             NavigationCancelled?.Invoke();CancelAbilityTargeting();
             panel.AddToClassList("is-targeting");
@@ -95,6 +100,13 @@ namespace Decennium.Foundation.Laboratory
             feedback.text="";
             return true;
         }
+        private bool HasMeleeApproachReadiness()=>presentation?.Encounter?.CurrentActor==selected
+            &&options.Any(c=>c.Kind==CommandKind.TacticalStep)
+            &&presentation.WorldIntervals.Any(x=>x.ActorId==selected&&!x.ActionSpent)
+            &&presentation.MeleeWeaponReadiness.Any(x=>x.Kind==WeaponReadinessKind.Held
+                &&presentation.PortableEquipment.Any(item=>item.Id==x.ItemId&&item.CustodianId==selected
+                    &&item.ParentId==""&&item.Placement==PortablePlacement.Carried)
+                &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(x.ItemId));
         private void ShowUnavailableAbility(CommandKind kind)
         {
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
@@ -135,8 +147,11 @@ namespace Decennium.Foundation.Laboratory
             RefreshAimHint();
         }
         public void PreviewAbilityTarget(string actor,int x,int y)
-        {if(!IsTargeting)return;aimActor=actor;aimX=x;aimY=y;hasAim=true;RefreshAimHint();}
-        public void ClearAbilityAim(){hasAim=false;aimActor=null;if(IsTargeting)RefreshAimHint();}
+        {
+            if(!IsTargeting||hasAim&&aimActor==actor&&aimX==x&&aimY==y&&aimRevision==Revision)return;
+            aimActor=actor;aimX=x;aimY=y;hasAim=true;aimRevision=Revision;RefreshAimHint();
+        }
+        public void ClearAbilityAim(){if(!hasAim&&aimActor==null)return;hasAim=false;aimActor=null;aimRevision=-1;if(IsTargeting)RefreshAimHint();}
         private Command AimCommand()
         {
             if(!targetingKind.HasValue||!hasAim)return null;
@@ -148,14 +163,17 @@ namespace Decennium.Foundation.Laboratory
         private void RefreshAimHint()
         {
             if(targetingHint==null||!targetingKind.HasValue)return;
-            bool valid=AimIsValid;
+            bool valid=AimIsValid,canApproach=!valid&&AimCanAttemptApproach;
             string subject=GroundTargeted(targetingKind.Value)?"ground ("+aimX+", "+aimY+")":Name(aimActor);
-            targetingHint.text=approaching?"Approaching "+Name(approachTarget)+". The selected attack is checked again in range."
+            string hint=approaching?"Approaching "+Name(approachTarget)+" · attack checked again in range · Esc cancels"
                 :!hasAim?GroundTargeted(targetingKind.Value)?"Aim at the ground · click to confirm":"Aim at a character · click to confirm"
-                :valid?subject+" · click to use"
-                :targetingKind==CommandKind.AttackMeleeWeapon&&CampfireSourceScenario.Enemies.Contains(aimActor)?subject+" · click to approach; attack only if legal in range"
-                :subject+" · no legal option for this target";
-            targetingPanel.EnableInClassList("target-valid",valid);targetingPanel.EnableInClassList("target-invalid",hasAim&&!valid);
+                :valid?subject+" · click to use "+AbilityTitle(targetingKind.Value)
+                :canApproach?subject+" · click to approach · attack only if legal in range"
+                :subject+" · unavailable for this target";
+            if(targetingHint.text!=hint)targetingHint.text=hint;
+            targetingPanel.EnableInClassList("target-valid",valid);
+            targetingPanel.EnableInClassList("target-approach",canApproach||approaching);
+            targetingPanel.EnableInClassList("target-invalid",hasAim&&!valid&&!canApproach&&!approaching);
         }
         public bool ConfirmAbilityTarget()
         {
@@ -184,7 +202,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void CancelAbilityTargeting()
         {
-            targetingKind=null;targetVariant="";hasAim=false;aimActor=null;approachTarget=null;approachVariant=null;approaching=false;
+            targetingKind=null;targetVariant="";hasAim=false;aimActor=null;aimRevision=-1;approachTarget=null;approachVariant=null;approaching=false;
             panel?.RemoveFromClassList("is-targeting");
             if(feedback!=null)feedback.style.bottom=StyleKeyword.Null;
             if(targetingPanel!=null)targetingPanel.style.display=DisplayStyle.None;

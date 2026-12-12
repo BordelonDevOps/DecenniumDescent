@@ -21,6 +21,8 @@ namespace Decennium.Foundation.Laboratory
         private VisualElement panel, party, resourceRow, endTurn, responseBanner, abilityTooltip, contextPanel, targetPanel;
         private Label contextTitle, targetTitle, targetState;
         private ProgressBar selectedHealth, targetHealth;
+        private Image selectedPortrait;
+        private Label selectedPortraitName, selectedPortraitHp;
         private string hoveredTarget;
         private ScrollView abilityBar;
         private Label abilityTitle, tooltipTitle, tooltipBody, tooltipChoices, resourceDetails;
@@ -86,6 +88,10 @@ namespace Decennium.Foundation.Laboratory
             targetPanel.style.display=DisplayStyle.None;
             var dock=Box(panel,"campfire-bottom-dock","bottom-dock");dock.pickingMode=PickingMode.Ignore;
             party=Box(dock,"campfire-party","party-row");
+            var portraitFrame=Box(dock,"campfire-selected-portrait","selected-portrait-frame");
+            selectedPortrait=Portrait(portraitFrame,selected,"selected-portrait","selected-portrait");
+            selectedPortraitName=Text(portraitFrame,"","selected-portrait-name");selectedPortraitName.pickingMode=PickingMode.Ignore;
+            selectedPortraitHp=Text(portraitFrame,"","selected-portrait-hp");selectedPortraitHp.pickingMode=PickingMode.Ignore;
             var abilityShell=Box(dock,"campfire-abilities","hud-surface");
             var selectedSummary=Box(abilityShell,"selected-summary","selected-summary");
             var identity=Box(selectedSummary,"selected-identity","selected-identity");selectedTitle=Text(identity,"","selected-title");
@@ -110,6 +116,11 @@ namespace Decennium.Foundation.Laboratory
         }
         private static VisualElement Box(VisualElement parent,string name,string css)
         {var value=new VisualElement {name=name};value.AddToClassList(css);parent.Add(value);return value;}
+        private static Image Portrait(VisualElement parent,string actor,string name,string css)
+        {
+            var value=new Image {name=name,image=CampfireHudArt.Portrait(actor),scaleMode=ScaleMode.ScaleAndCrop,pickingMode=PickingMode.Ignore,userData=actor};
+            value.AddToClassList(css);parent.Add(value);return value;
+        }
         private static Label Text(VisualElement parent,string text,string css)
         {var value=new Label(text);value.AddToClassList(css);parent.Add(value);return value;}
         private static Button AddButton(VisualElement parent,string text,Action action,string css=null)
@@ -367,6 +378,9 @@ namespace Decennium.Foundation.Laboratory
             outcome.text=session.BattleOutcome=="In progress"?"":"Encounter: "+session.BattleOutcome;
             selectedTitle.text=Name(selected);
             var life=s.Lives.Single(x=>x.ActorId==selected);
+            selectedPortrait.image=CampfireHudArt.Portrait(selected);selectedPortrait.userData=selected;
+            selectedPortrait.tintColor=life.Dead?new Color(.45f,.45f,.45f,1):Color.white;
+            selectedPortraitName.text=Name(selected);selectedPortraitHp.text=life.Hp+" / "+life.MaximumHp+" HP";
             selectedHealth.value=(float)life.Hp/life.MaximumHp*100;selectedHealth.title=life.Hp+" / "+life.MaximumHp+" HP";HoverTarget(hoveredTarget);
             var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==selected);
             var bonus=s.BonusActions.SingleOrDefault(x=>x.ActorId==selected);
@@ -384,6 +398,8 @@ namespace Decennium.Foundation.Laboratory
                 string id=CampfireSourceScenario.Party[i];var member=s.Lives.Single(x=>x.ActorId==id);
                 var card=new Button(()=>SelectActor(id));card.AddToClassList("party-card");
                 card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
+                var portrait=Portrait(card,id,"party-portrait-"+i,"party-portrait");
+                portrait.tintColor=member.Dead?new Color(.45f,.45f,.45f,1):Color.white;
                 Text(card,(i+1).ToString(),"party-key");
                 var crestKind=id==CampfireSourceRosterContent.Paladin?CommandKind.CastKnownSpell:id==CampfireSourceRosterContent.Cleric?CommandKind.UseDivineInvocation:id==CampfireSourceRosterContent.Soldier?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;
                 var crest=new CampfireAbilityIcon(crestKind,id);crest.AddToClassList("party-crest");card.Add(crest);

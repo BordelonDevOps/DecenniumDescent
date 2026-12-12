@@ -1,6 +1,6 @@
-# Source132 â€” Cleric Divine Smite review candidate
+# Source132 — Cleric Divine Smite review candidate
 
-Status: implemented and qualified in native C# and the actual Unity Editor. The Windows Development Player built successfully and visibly launched. Its interactive smoke is pending dismissal of a Windows firewall prompt by the owner. Actual GPT bounded code/evidence review is complete with no additional blocker; final module acceptance remains pending the standalone interaction. No successor has started.
+Status: implemented and qualified in native C# and the actual Unity Editor. The original Windows build and bounded GPT code/evidence review remain retained below. A newer HUD/art Windows build has now completed actual mouse-driven Smite, exact save/load and connected continuation; independent player-checkpoint analysis passed 214 checks. Final source132 acceptance is pending GPT review of this new standalone evidence. No successor has started. See the [current HUD/player evidence](../2026-12-12-campfire-hud-art/README.md).
 
 ## Delivered behavior
 
@@ -25,9 +25,9 @@ The UI shows current/max Conviction, cancels stale aim and navigation, and submi
 | Actual inherited fire View | 101 checks PASS on source132, including movement-fire damage, red popup, strict restore and retry |
 | Existing target-intent View | 19 checks PASS across 27 actual frames using the retained source128 checkpoint |
 | Actual Editor mouse | Physically clicked Smite then Deep Dwarf 1: exactly one native UseDivineSmite, hit 5 HP, Conviction 5â†’4; readback equals independent same-command execution |
-| Windows Development build | Succeeded; 0 errors, 0 warnings; 191,948,099 reported bytes; exact binary inventory retained |
-| Standalone interactive smoke | OPEN: launched game displays the roster/scene; Windows security prompt requires owner dismissal before clicking through |
-| Actual GPT review | Bounded code/evidence review complete: no additional blocker (message f94b4595-aa69-55e0-b337-ea6bfefcee5b). Final acceptance remains OPEN solely for the standalone smoke |
+| Original Windows Development build | Succeeded; 0 errors, 0 warnings; 191,948,099 reported bytes; original binary inventory retained. This remains evidence for the earlier build, not the newer HUD/art player |
+| New standalone interactive smoke | Completed in the newer HUD/art player: actual mouse-driven Smite, one Conviction cost, exact save/load and continued round-2 Invocation/Soldier play. Independent checkpoint analysis PASS 214; 40 actual receipts replayed twice to exact native bytes/RNG. [New player evidence](../2026-12-12-campfire-hud-art/README.md) |
+| Actual GPT review | Original bounded code/evidence review complete: no additional blocker (message f94b4595-aa69-55e0-b337-ea6bfefcee5b). UI-FEEDBACK-01 was subsequently closed at accepted predecessor 7adc2f899. Final source132/current HUD-player acceptance remains OPEN pending GPT review of the completed standalone evidence |
 
 NATIVE_EVIDENCE.zip retains initial and final frozen inputs, compiled binaries, reports, saves, helper scripts, independent reviews and all failures/corrections. UNITY_EVIDENCE.zip retains public-View reports, snapshots, screenshots, owner-state preservation and the separate actual-mouse witness. CHANGED_AND_PRESENTATION_SOURCE.zip supplies changed source plus presentation context. Direct JSON copies make the main results inspectable without extracting the archives. PLAYER_BINARY_INVENTORY.json identifies the local build; the large player/cache is not committed.
 
@@ -48,4 +48,4 @@ The pre-update source131 scene at revision 7, selected Soldier, was preserved un
 
 ## Actual GPT disposition retained
 
-[GPT bounded review](GPT_BOUNDED_REVIEW.md), its exact [downloaded packet](GPT_BOUNDED_REVIEW.zip), [message identity](GPT_BOUNDED_REVIEW_MESSAGE.json), and [verdict](GPT_BOUNDED_VERDICT.json) are retained. All four packet payload hashes were verified. Codex concurs with the bounded disposition. The native and Editor gates need no broad rerun while their reviewed bytes remain unchanged. The next action is the exact inventoried player’s Cleric → Smite → enemy interaction, followed by save/load and continuation after the owner dismisses the prompt. This does not require granting network permissions.
+[GPT bounded review](GPT_BOUNDED_REVIEW.md), its exact [downloaded packet](GPT_BOUNDED_REVIEW.zip), [message identity](GPT_BOUNDED_REVIEW_MESSAGE.json), and [verdict](GPT_BOUNDED_VERDICT.json) are retained. All four packet payload hashes were verified. Codex concurs with the bounded disposition. The native and earlier Editor reports retain their original source/build attribution. The newer HUD/art player has now completed the requested standalone interaction and continuation; its separate [214-check checkpoint report and mouse witness](../2026-12-12-campfire-hud-art/README.md) are retained for current GPT review; final acceptance remains pending. The Smite transient popup was not captured in the standalone run: observed target HP, pool and outcome text plus retained native checkpoints support that claim. Conversation captures separately show floating enemy damage, MISS and green Invocation healing. Owner final visual acceptance, full-fight qualification and unfinished capabilities remain open; Thief Feint remains held.

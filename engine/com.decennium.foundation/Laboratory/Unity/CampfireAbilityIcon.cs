@@ -13,7 +13,8 @@ namespace Decennium.Foundation.Laboratory
         {
             this.kind=kind;thief=actor==CampfireSourceRosterContent.Thief;
             pickingMode=PickingMode.Ignore;AddToClassList("ability-glyph");
-            generateVisualContent+=Draw;
+            var art=CampfireHudArt.Ability(kind,actor);
+            if(art!=null)Add(art);else generateVisualContent+=Draw;
         }
         private void Draw(MeshGenerationContext context)
         {

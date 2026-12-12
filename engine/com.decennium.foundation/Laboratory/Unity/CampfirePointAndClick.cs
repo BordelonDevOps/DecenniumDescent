@@ -33,7 +33,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void OnDestroy(){if(view!=null)view.NavigationCancelled-=OnNavigationCancelled;}
         private void OnDisable(){Cancel();}
-        private void OnNavigationCancelled()=>Cancel("Movement cancelled.");
+        private void OnNavigationCancelled()=>Cancel(Active?"Movement cancelled.":"");
         public void Cancel(string reason="")
         {
             Active=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();

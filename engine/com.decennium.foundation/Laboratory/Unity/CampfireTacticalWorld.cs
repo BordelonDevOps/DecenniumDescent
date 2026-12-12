@@ -41,6 +41,8 @@ namespace Decennium.Foundation.Laboratory
         private LineRenderer aimOutline;
         private LineRenderer fireOutline;
         private string hoverActor;
+        private long hoverRevision=-1;
+        private bool hoverInitialized;
         public CampfirePointAndClick Navigation=>navigation;
         public long CombatPopupCount=>combatFeedback?.Count??0;
         public int ActiveCombatPopupCount=>combatFeedback?.ActiveCount??0;
@@ -74,7 +76,7 @@ namespace Decennium.Foundation.Laboratory
         private void ShowReplacement(Snapshot restored)
         {
             // Revision identifies a commit within one history, not a different loaded history.
-            revision=-1;selection=null;
+            revision=-1;selection=null;hoverInitialized=false;
             combatFeedback?.ClearVisible();
             if(routeLine!=null)routeLine.enabled=false;
             Synchronize(restored,true);
@@ -246,7 +248,7 @@ namespace Decennium.Foundation.Laboratory
                     var root=new GameObject(CampfireAmbushView.Name(id));root.transform.SetParent(transform,false);root.transform.position=Position(actor.X,actor.Y);
                     var model=Instantiate(models[i],root.transform);model.name="Supplied rigged model";
                     foreach(var c in model.GetComponentsInChildren<Collider>())Destroy(c);
-                    var capsule=root.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.8f;capsule.height=1.6f;capsule.radius=.55f;
+                    var capsule=root.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.8f;capsule.height=1.6f;capsule.radius=.68f;
                     body=new Body{Id=id,Root=root.transform,Visual=model.transform,VisualRotation=model.transform.localRotation,
                         Animator=model.GetComponentInChildren<Animator>(),Renderers=model.GetComponentsInChildren<Renderer>(true),Hp=life.Hp,Dead=life.Dead};
                     if(body.Animator!=null){body.Animator.applyRootMotion=false;body.Animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
@@ -475,13 +477,12 @@ namespace Decennium.Foundation.Laboratory
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
-            if(overUi){hoverActor=null;view.HoverTarget(null);view.ClearAbilityAim();view.ShowFireWarning(false);if(aimOutline!=null)aimOutline.enabled=false;return;}
+            if(overUi){UpdateHoverTarget(null);view.ClearAbilityAim();view.ShowFireWarning(false);if(aimOutline!=null)aimOutline.enabled=false;return;}
             if(mouse.middleButton.isPressed){var drag=mouse.delta.ReadValue();focus-=Quaternion.Euler(0,yaw,0)*new Vector3(drag.x,0,drag.y)*(.0025f*zoom);focus.x=Mathf.Clamp(focus.x,-6,6);focus.z=Mathf.Clamp(focus.z,-6,6);}
             zoom=Mathf.Clamp(zoom-mouse.scroll.ReadValue().y*.009f,5.5f,13);
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>hit.transform==b.Root);
-            hoverActor=pointed?.Id;
-            view.HoverTarget(pointed?.Id);
+            UpdateHoverTarget(pointed?.Id);
             var ground=new Plane(Vector3.up,Vector3.zero);
             bool onGround=ground.Raycast(ray,out float enter);
             Vector3 groundPoint=onGround?ray.GetPoint(enter):Vector3.zero;
@@ -506,11 +507,16 @@ namespace Decennium.Foundation.Laboratory
             }
             if(onGround)navigation.MoveToCell(x,y);
         }
+        private void UpdateHoverTarget(string actor)
+        {
+            if(hoverInitialized&&hoverActor==actor&&hoverRevision==view.Revision&&view.HoveredActor==actor)return;
+            hoverActor=actor;hoverRevision=view.Revision;hoverInitialized=true;view.HoverTarget(actor);
+        }
         private void ShowAimPreview(Body pointed,int x,int y)
         {
             bool ground=view.IsGroundTargeting;
             aimOutline.enabled=ground||pointed!=null;if(!aimOutline.enabled)return;
-            var color=view.AimIsValid?new Color(.48f,.9f,.77f,.9f):new Color(1,.3f,.23f,.8f);
+            var color=view.AimIsValid?new Color(.48f,.9f,.77f,.9f):view.AimCanAttemptApproach?new Color(1,.72f,.25f,.95f):new Color(1,.3f,.23f,.8f);
             if(view.TargetingKind==CommandKind.UseConsecrate&&view.AimIsValid)color=new Color(1,.83f,.35f,.95f);
             aimOutline.startColor=aimOutline.endColor=color;
             Vector3 center=ground?Position(x,y):pointed.Root.position;
