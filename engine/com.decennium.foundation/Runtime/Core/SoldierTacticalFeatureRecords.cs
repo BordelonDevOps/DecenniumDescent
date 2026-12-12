@@ -291,7 +291,9 @@ namespace Decennium.Foundation
             }
             var audits=s.TacticalAttackAudits.ToDictionary(x=>x.AttackId,StringComparer.Ordinal);
             var attacks=s.RangedAttacks.Select(x=>new {x.Id,x.Revision,x.AttackerId,x.TargetId,x.Attack.Hit,x.At})
-                .Concat(s.MeleeAttacks.Select(x=>new {x.Id,x.Revision,x.AttackerId,x.TargetId,x.Attack.Hit,x.At})).ToArray();
+                .Concat(s.MeleeAttacks.Select(x=>new {x.Id,x.Revision,x.AttackerId,x.TargetId,x.Attack.Hit,x.At}))
+                .Concat((CampfireDivineSmiteProfile.IsSelected(s)?s.SourceDivineSmite?.Uses??Array.Empty<SourceDivineSmiteUse>():Array.Empty<SourceDivineSmiteUse>())
+                    .Select(x=>new {Id=x.AttackId,x.Revision,AttackerId=x.ActorId,x.TargetId,x.Attack.Hit,x.At})).ToArray();
             bool ValidTechniqueAudit(TacticalAttackAuditRecord audit)
             {
                 if(audit.TechniqueFeatureId=="")return true;

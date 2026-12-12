@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "createdAtUtc": "2026-12-12T17:43:06.105401+00:00",
+  "scope": "Two test-only corrections after first frozen qualification; no runtime change or execution by test author.",
+  "retainedFailureDirectory": "engine/artifacts/campfire-divine-smite/run-20261212T173433769Z-beea0c66/focused-20261212T173731558Z",
+  "corrections": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireDivineSmiteCases.cs",
+      "beforeSha256": "f4a19e67d9da5af2a4760053436a2474199ec41cedf1727c091ababcef4b5a86",
+      "afterSha256": "a134a7e46110b789b5025b23e86048639820e827c943e3c8e99856dc374419d8",
+      "cause": "The test incorrectly applied adjacent melee Prone advantage to a ranged nonweapon attack. Existing PlaytestConditions.Attack gives ranged attacks disadvantage against Prone at any distance.",
+      "correction": "Renamed the focused case to genuine_close_hostile_and_prone_disadvantage. Both real routes require two dice and the retained disadvantage result; no mechanics or target condition were changed."
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireDivineSmiteIntegrityCases.cs",
+      "beforeSha256": "09dbfda7ea3568c39bb698ae2bcc1df18a27c4ac86098cf0edb86990623ff784",
+      "afterSha256": "527e8223e8aa167fb8e8a9cd06181e79f5ac3c0587375ac568e1e2d21677d1cd",
+      "cause": "The generic detached condition setup omitted the separate Prone consequence identity required by an Unconscious application.",
+      "correction": "A local explicitly detached helper calls existing ConditionOperation.Apply with the separate stable proneId. No native campaign is rewritten or restored from this mechanical control."
+    }
+  ],
+  "execution": "Final corrected candidate not executed by this reviewer; coordinator runs frozen qualification."
+}

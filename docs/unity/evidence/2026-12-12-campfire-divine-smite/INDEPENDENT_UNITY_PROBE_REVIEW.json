@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "campfire_packet_review",
+  "reviewedAtUtc": "2026-12-12T17:37:14.748301+00:00",
+  "status": "NO_REMAINING_CONFIRMED_BLOCKER_IN_REVIEWED_SCRIPTS",
+  "scope": "Independent read-only source review of the external Unity presentation probe and build wrapper; no native implementation acceptance.",
+  "executedTests": false,
+  "executedUnity": false,
+  "executedBuild": false,
+  "reviewedFiles": [
+    {
+      "path": "engine/UnityLaboratory/AgentScripts/CampfireDivineSmitePresentationProbe.cs",
+      "bytes": 15404,
+      "sha256": "724d99599c26ce36499d82515ea109bdfa32b0bbfab3dc3cb98e48de2529510f"
+    },
+    {
+      "path": "engine/UnityLaboratory/AgentScripts/CampfireDivineSmiteBuild.cs",
+      "bytes": 2407,
+      "sha256": "a5389eb47b620e3a99eabbc34616a6e1adc96e2a79cb6c90c2008e1b9b87a3f4"
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "PROBE-SEED-01",
+      "originalFinding": "The original probe prepared nondefault seeded encounters but reconstructed CampfireSourceSession and the exhaustion Simulation with default seed1. Canonical history starts from the policy seed, so these are incompatible replay inputs.",
+      "resolution": "Commit/Ready/AtCleric and PrepareSeed propagate the actual seed; nondefault installed and expected sessions, and their explicit strict restores, pass that seed. Actual View SaveEncounter/LoadEncounter is qualified separately on PrepareSeed(1), and exhaustion also starts from PrepareSeed(1).",
+      "observedInCurrentSource": true,
+      "runtimeVerification": "NOT_RUN_BY_REVIEWER"
+    }
+  ],
+  "observations": [
+    "The probe uses genuine commands for entry, mandatory Mercy/stance decisions, actual Cleric turns, attacks and finite five-use exhaustion; it does not edit native HP/resources/clock.",
+    "Actual public View targeting, invalid/self/ground rejection, stale aim cancellation, exactly one commit, and native snapshot equality are asserted. Native exact retry and stale View option are distinct controls.",
+    "Feedback assertions use actual paid attack hit/critical, target life delta and retained type color. Critical rendered orange/size requires visual inspection; the script does not independently assert renderer typography.",
+    "Nondefault-seed sessions are explicitly reconstructed with their seed, not presented as a new UI seed selection or nondefault View-load capability.",
+    "The original session, selected actor, previous-turn field, enemy scheduling field and automation toggle are restored. All three relevant saved encounter families and their backups are byte-preserved/restored in finally. Cancelled transient navigation and cleared cosmetic objects are not claimed to be restored.",
+    "The build wrapper uses the existing scene and URP asset, records actual BuildReport fields, restores product/render-pipeline settings in finally, and writes into a timestamped Development Player directory."
+  ],
+  "limitations": [
+    "No compilation, Play Mode execution, frame pumping, screenshot inspection, mouse input or build was performed by this reviewer.",
+    "API/setup references were compared with current source; actual Editor compilation and execution remain the coordinator proof.",
+    "This does not establish complete class coverage, encounter completion, source132 acceptance or publication.",
+    "This is not an exhaustive preservation, concurrency or filesystem-failure audit. No injected failures were executed."
+  ]
+}

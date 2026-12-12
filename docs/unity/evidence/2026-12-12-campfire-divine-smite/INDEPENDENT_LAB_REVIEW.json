@@ -1,0 +1,68 @@
+{
+  "base": "e030dec0b7420ecf466b188316df7b035de5aca0",
+  "reviewer": "campfire_roster_audit",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "method": "Read-only static source/diff and referenced API inspection; no compilation, tests, decoder execution or Editor operation by this reviewer.",
+  "authorshipDisclosure": "Reviewer authored this increment Core/Persistence. The verdict below excludes those authored files. Existing presentation and source helper work from prior accepted increments is context only; current reviewed delta was authored by other agents.",
+  "limits": [
+    "Static review is not runtime qualification or acceptance.",
+    "Actual displayed layout, mouse behavior, target feedback and strict replay require parent-owned execution.",
+    "No broad review of unrelated engine or parked source129/130."
+  ],
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireDivineSmite.cs",
+      "bytes": 13843,
+      "rawSha256": "a6fd593550c98f5892786327dbfb5a681125f6a7a6421938301a774362af2493"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireDivineSmite.cs.meta",
+      "bytes": 62,
+      "rawSha256": "fa4b020804be2924c6bb6e23f3109018abe2a55afe4f0cee67cc9b0d78524a49"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",
+      "bytes": 23772,
+      "rawSha256": "42810fa460a6278d5b4be70ae22c3ce861b975b01cc361248f62c224b7c9dcea"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs",
+      "bytes": 58045,
+      "rawSha256": "918cd7efe286d29d9713685b5c59e0e5295ec514a277e7ea67cf3bd917528145"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs",
+      "bytes": 93676,
+      "rawSha256": "a722ad116a6cd352e3a3afbcca97dca78f770dbe9b0ced62b4479e045f626df2"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "bytes": 145498,
+      "rawSha256": "9781e384e9cb1e6792abecfa0a442e4aa972f3818f1fd52d357135495f260b09"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedTypedDamage.cs",
+      "bytes": 7869,
+      "rawSha256": "955c662fb5f38b680765be7184ec9c990b289e932bf7056f20af140020d9e0e4"
+    }
+  ],
+  "correctedFindings": [
+    {
+      "id": "DIVINE-LAB-01",
+      "severity": "compile-blocker",
+      "file": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireDivineSmite.cs",
+      "line": 31,
+      "original": "out RangedAttackRequest initialized with null, while RangedAttackResolution.cs declares a readonly struct.",
+      "correction": "Owning agent changed initialization to default before compilation; final bound bytes inspected.",
+      "status": "CORRECTED_BEFORE_FIRST_BUILD"
+    }
+  ],
+  "observations": [
+    "Selected132 source-only admission/resolution/factory and source query cost branch; actual Action plus one Conviction including miss.",
+    "Admission constructs request and calls pure CheckLegality; random draws occur only in resolver after successful admission.",
+    "Actual PB/WIS and existing ranged conditions, Dodge, close hostile that can see the Cleric, target locality/perception/LOE, 60ft inclusive; no invented weapon, hand or spell gates.",
+    "One actual radiant defense/life/Wound settlement on hit, null damage on miss, exact paid magical activity row; tactical audit/Crippler capture once per attempt.",
+    "Embedded typed defense preserves actual condition prefix and source defense; no global fake weapon/ammunition rows.",
+    "Inherited exposed calibration declares no cover contributors; no claim of new cover-map authoring."
+  ]
+}

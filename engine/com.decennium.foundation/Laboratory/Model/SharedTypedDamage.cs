@@ -57,6 +57,26 @@ namespace Decennium.Foundation.Laboratory
                 view.Sources(ConditionKind.Petrified).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
                 journal.PolicyId,journal.Origin,ConditionHistory.Stamp(ledger.Now));
         }
+        // Radiant remains unavailable through Resolve. Only this selected, paid
+        // nonweapon producer can create its one embedded radiant defense record.
+        internal static TypedDamageRecord ResolveDivineSmite(Snapshot s,Command command,string attackId,string target,long raw)
+        {
+            if(!CampfireDivineSmiteProfile.IsSelected(s)||command.Kind!=CommandKind.UseDivineSmite
+                ||!CampfireDivineSmiteProfile.Owns(s,command.Actor)||command.Target!=target||raw<0
+                ||!s.WorldIntervals.Any(x=>x.ActorId==command.Actor&&x.ActionSpent)
+                ||!s.Lives.Any(x=>x.ActorId==target))
+                throw new ArgumentException("Divine Smite requires its selected paid source.");
+            var creature=s.Creatures.SingleOrDefault(x=>x.ActorId==target);
+            string resistance=creature!=null&&creature.DamageResistances.Contains("radiant")?creature.SourceId:"";
+            string immunity=creature!=null&&creature.DamageImmunities.Contains("radiant")?creature.SourceId:"";
+            var ledger=TestOnlyClubAttackPolicy.ConditionsFor(s,target);var view=ledger.View();
+            var journal=s.Conditions.Single(x=>x.Target==target);
+            return new TypedDamageRecord(attackId,s.Revision+1,s.RuleClock,target,"radiant",raw,
+                CharacterAdvancementRules.ReduceIncomingDamage(s,target,raw),false,resistance,immunity,
+                view.Has(ConditionKind.Petrified),journal.Operations.Count,
+                view.Sources(ConditionKind.Petrified).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
+                journal.PolicyId,journal.Origin,ConditionHistory.Stamp(ledger.Now));
+        }
         public static void ValidateConditionHistory(Snapshot s)
         {
             foreach(var damage in s.TypedDamage) {

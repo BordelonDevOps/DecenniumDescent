@@ -63,6 +63,9 @@ namespace Decennium.Foundation.Laboratory
                     Path(false,7,30,12,35,28,35,33,30);break;
                 case CommandKind.UseDivineInvocation:
                     Rays();Path(true,20,10,28,20,20,30,12,20);break;
+                case CommandKind.UseDivineSmite:
+                    Path(true,8,6,18,18,12,19,26,34,22,23,29,24,17,9,18,16);
+                    Circle(29,10,5);Path(false,29,2,29,4);Path(false,35,10,38,10);Path(false,34,4,36,2);break;
                 case CommandKind.SelectMercyBeneficiaries:
                 case CommandKind.CastKnownSpell:
                 case CommandKind.UseConsecrate:
@@ -96,6 +99,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands||kind==CommandKind.AllocateMercifulSmiteHealing)return new Color(.49f,.88f,.70f);
             if(kind==CommandKind.ApplyPreparedPoison)return new Color(.68f,.86f,.36f);
+            if(kind==CommandKind.UseDivineSmite)return new Color(1f,.93f,.40f);
             if(kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.ActivateTacticalReposition)return new Color(.49f,.78f,.91f);
             if(kind==CommandKind.ResolveMercifulSmite||kind==CommandKind.UseDivineInvocation||kind==CommandKind.CastKnownSpell||kind==CommandKind.UseConsecrate||kind==CommandKind.SelectMercyBeneficiaries)return new Color(1f,.80f,.42f);
             return new Color(.88f,.85f,.74f);

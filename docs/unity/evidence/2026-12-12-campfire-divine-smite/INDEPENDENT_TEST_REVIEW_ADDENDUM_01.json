@@ -1,0 +1,48 @@
+{
+  "status": "NO_CONFIRMED_BLOCKER_IN_NARROW_CORRECTED_SCOPE",
+  "parentReview": "INDEPENDENT_TEST_REVIEW.json",
+  "parentRawSha256": "ff57606c9694d7817002ef2bd5cbf98ba1840843bf49222a171e17fb82bd41cc",
+  "reviewer": "campfire_roster_audit",
+  "scope": "Independent static reinspection of two test-only corrections, preserving original review and first execution failures. No source edit, compile, tests, decoder run or Editor operation by this reviewer.",
+  "reviewedFilesAndEvidence": [
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireDivineSmiteCases.cs",
+      "rawSha256": "a134a7e46110b789b5025b23e86048639820e827c943e3c8e99856dc374419d8",
+      "bytes": 14509
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireDivineSmiteIntegrityCases.cs",
+      "rawSha256": "527e8223e8aa167fb8e8a9cd06181e79f5ac3c0587375ac568e1e2d21677d1cd",
+      "bytes": 12815
+    },
+    {
+      "path": "engine/artifacts/campfire-divine-smite/TEST_CORRECTIONS.json",
+      "rawSha256": "afcdcc5e851211c72f6934c88d18758da02c0f31411f1397965b43d4da293426",
+      "bytes": 1841
+    },
+    {
+      "path": "engine/artifacts/campfire-divine-smite/run-20261212T173433769Z-beea0c66/focused-20261212T173731558Z/results.json",
+      "rawSha256": "36ff7ff28070f2fe520b660e42ddb66165e9ce8ef626584b73d9d11c47539da6",
+      "bytes": 5669
+    }
+  ],
+  "acknowledgedMisses": [
+    {
+      "id": "TEST-PRONE-01",
+      "miss": "Earlier static review incorrectly accepted the test assumption that an adjacent Prone target grants ranged advantage. I read the attack request but did not follow its condition-kind branch to the owning Prone rule.",
+      "owningApi": "PlaytestConditions.cs108: adjacent Prone advantage is Melee-only; ranged Prone supplies disadvantage at every range.",
+      "correction": "Actual DropProne/close-hostile route unchanged. Case renamed, expectations now retain two dice and disadvantage for both routes. No native rule changes."
+    },
+    {
+      "id": "TEST-UNCONSCIOUS-02",
+      "miss": "Earlier static review did not follow the generic mechanical condition helper into ConditionLedger.Apply and missed the required separate Prone onset identity. Runtime qualification exposed this setup error before the intended assertions.",
+      "owningApi": "ConditionLedger.cs145-149 requires separate stable proneConsequenceId for Unconscious; ConditionOperation.Apply exposes proneId.",
+      "correction": "New local explicitly detached helper supplies id+.prone to actual Apply. It remains an unearned control, never strict-restored as campaign history."
+    }
+  ],
+  "limitations": [
+    "Reviewed final corrected source only; this addendum does not assert corrected execution success.",
+    "Original focused report is FAIL with two retained failures and four passes; original review remains unchanged.",
+    "No runtime source or prior profile changes were requested or made by this reviewer."
+  ]
+}

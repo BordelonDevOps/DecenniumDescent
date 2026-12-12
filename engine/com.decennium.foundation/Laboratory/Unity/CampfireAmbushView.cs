@@ -42,8 +42,10 @@ namespace Decennium.Foundation.Laboratory
         public IReadOnlyList<Command> AvailableOptions => options;
         public string SelectedActor => selected;
         private string LegacySavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-source-v1.ddsave");
-        public string SavePath => CampfireHazardProfile.IsSelected(presentation)
-            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-fire-v1.ddsave"):LegacySavePath;
+        private string FireSavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-fire-v1.ddsave");
+        public string SavePath => CampfireDivineSmiteProfile.IsSelected(presentation)
+            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-divine-smite-v1.ddsave")
+            :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         public long Revision => presentation?.Revision ?? -1;
         public int ActorCount => presentation?.Actors.Length ?? 0;
         public void Configure(StyleSheet stylesheet, Font textFont) { style=stylesheet; font=textFont; }
@@ -52,7 +54,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(fireHazard:true);
+            session=session??new CampfireSourceSession(divineSmite:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -115,12 +117,12 @@ namespace Decennium.Foundation.Laboratory
             new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));
         },"Encounter saved.");}
         public void LoadEncounter(){CancelNavigation();Attempt(()=>{
-            string path=File.Exists(SavePath)?SavePath:LegacySavePath;
+            string path=File.Exists(SavePath)?SavePath:CampfireDivineSmiteProfile.IsSelected(presentation)&&File.Exists(FireSavePath)?FireSavePath:LegacySavePath;
             session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(path)));
             previousTurn=null;
         },"Saved encounter restored.",()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){CancelNavigation();Attempt(()=>{
-            session=new CampfireSourceSession(fireHazard:true);selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
+            session=new CampfireSourceSession(divineSmite:true);selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -224,6 +226,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseHealingRite:return "Healing Rite";
                 case CommandKind.UseLayOnHands:return "Lay on Hands";
                 case CommandKind.UseDivineInvocation:return "Divine Invocation";
+                case CommandKind.UseDivineSmite:return "Divine Smite";
                 case CommandKind.ResolveMercifulSmite:return "Merciful Smite";
                 case CommandKind.AllocateMercifulSmiteHealing:return "Smite healing";
                 case CommandKind.CastKnownSpell:return "Blessing of the Meek";
@@ -247,6 +250,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseHealingRite:return "Rite";
                 case CommandKind.UseLayOnHands:return "Hands";
                 case CommandKind.UseDivineInvocation:return "Invoke";
+                case CommandKind.UseDivineSmite:return "Smite";
                 case CommandKind.ResolveMercifulSmite:return "Smite";
                 case CommandKind.AllocateMercifulSmiteHealing:return "Restore";
                 case CommandKind.SelectMercyBeneficiaries:return "Mercy";
@@ -270,6 +274,7 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.RespondOpportunityAttack)return "Choose a target, held weapon, ability, grip, knockout preference and Press instruction from the available options.";
             if(kind==CommandKind.UseHealingRite||kind==CommandKind.UseDivineInvocation)return "Choose the recipients and any available cure. Each option shows its actual recipient choices.";
             if(kind==CommandKind.UseLayOnHands)return "Choose a recipient and healing points, or an available Poisoned cure.";
+            if(kind==CommandKind.UseDivineSmite)return "Action · 1 Conviction · 60 ft. Aim at an enemy to make a radiant technique attack.";
             if(kind==CommandKind.ResolveMercifulSmite)return "Choose ordinary damage or an offered radiant Smite. Any subsequent healing is a separate choice.";
             if(kind==CommandKind.SelectMercyBeneficiaries)return "Choose the available companions who will receive Mercy this round. Resolve this response before other actions.";
             if(kind==CommandKind.SelectCombatStance)return "Choose an available combat stance for this turn.";
@@ -359,6 +364,8 @@ namespace Decennium.Foundation.Laboratory
             Badge("Bonus",bonus!=null&&bonus.Available);
             Badge("Reaction",interval!=null&&interval.ReactionAvailable);
             var resonance=s.ResonancePools.SingleOrDefault(x=>x.ActorId==selected);resourceDetails.text=resonance==null?"":"Resonance: "+resonance.Current+" RP";
+            var conviction=s.CampfireResources.SingleOrDefault(x=>x.ActorId==selected&&x.ResourceId=="cleric.conviction");
+            if(conviction!=null)resourceDetails.text+=(resourceDetails.text.Length==0?"":"   ·   ")+"Conviction: "+conviction.Current+" / "+conviction.Maximum;
             selectionHint.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):
                 options.Any(IsResponse)?"Response required":active==selected?"Click to move or target":"Inspecting · not their turn";
             party.Clear();
@@ -460,6 +467,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.AllocateMercifulSmiteHealing)return "Heal · "+string.Join(", ",c.SmiteHealing.Allocations.Select(x=>Name(x.TargetId)+" +"+x.Points));
             if(c.Kind==CommandKind.UseLayOnHands)return (c.LayOnHands.Mode==LayOnHandsMode.Heal?"Lay on Hands +"+c.LayOnHands.Points:"Cure Poisoned (5 points)")+" · "+Name(c.Target);
             if(c.Kind==CommandKind.UseHealingRite)return "Healing Rite · "+Name(c.Target)+(c.HealingRite!=null&&c.HealingRite.CurePreference!=RadianceCurePreference.None?" · cure "+c.HealingRite.CurePreference:"");
+            if(c.Kind==CommandKind.UseDivineSmite)return "Divine Smite → "+Name(c.Target)+" · 1 Conviction";
             if(c.Kind==CommandKind.UseDivineInvocation)return "Invocation · "+string.Join(", ",c.DivineInvocation.TargetIds.Select(Name))+(c.DivineInvocation.CurePreference!=RadianceCurePreference.None?" · cure "+c.DivineInvocation.CurePreference+" on "+Name(c.DivineInvocation.CureTargetId):"");
             if(c.Kind==CommandKind.CastKnownSpell)return "Blessing of the Meek · "+Name(c.Target);
             if(c.Kind==CommandKind.UseConsecrate)return "Consecrate ground · "+c.GetConsecrateRequest().X+", "+c.GetConsecrateRequest().Y;

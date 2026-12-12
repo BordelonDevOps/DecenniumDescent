@@ -19,13 +19,15 @@ namespace Decennium.Foundation.Laboratory
         private readonly Dictionary<string,IReadOnlyList<CampfireActionCard>> cachedCards=new Dictionary<string,IReadOnlyList<CampfireActionCard>>(StringComparer.Ordinal);
         private long optionsRevision=-1;
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false)
         {
-            // Existing callers and128 saves retain their exact profile. The scene opts
-            // into the separately bound fire scenario only for a genuinely new encounter.
+            // Existing callers and saved encounters retain their exact profile. The
+            // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
+            bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
+            policy=withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
+                :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
             var initial=restored??policy.Initial();
             simulation=new Simulation(policy,initial,ExecutionProfile.Laboratory);
             if(saved==null) {

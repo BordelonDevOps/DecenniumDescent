@@ -333,6 +333,10 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("rp",c.Actor,3));
                         sourceCosts.Add(new CommandCost("conviction",c.Actor,2));
                     }
+                    if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite) {
+                        sourceCosts.Add(new CommandCost("action","",1));
+                        sourceCosts.Add(new CommandCost("conviction",c.Actor,1));
+                    }
                     if(CampfireLayOnHandsProfile.IsSelected(s)&&c.Kind==CommandKind.UseLayOnHands) {
                         sourceCosts.Add(new CommandCost("action","",1));
                         sourceCosts.Add(new CommandCost("lay-on-hands",c.Actor,c.LayOnHands.Points));

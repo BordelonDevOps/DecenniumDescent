@@ -52,7 +52,7 @@ namespace Decennium.Foundation
         public const byte Marker=0xD5;
         public const string HazardId="campfire.native-fire.3.3";
         public const int CellX=3,CellY=3,MaxOccurrences=128;
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireDivineSmiteProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCell(int x,int y)=>x==CellX&&y==CellY;
         public static bool ValidAuraCause(Snapshot s,SourceAuraOfFaithSaveRecord save)=>IsSelected(s)&&save.Consumer==AuraSaveConsumer.Wound

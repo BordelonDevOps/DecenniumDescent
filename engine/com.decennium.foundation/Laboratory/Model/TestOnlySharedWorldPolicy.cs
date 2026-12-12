@@ -938,6 +938,7 @@ namespace Decennium.Foundation.Laboratory
             if (classRecoveryFailure != null) return classRecoveryFailure;
             if (c.Kind == CommandKind.UseConsecrate) return ResolveConsecrateFailureV1(s,c);
             if (c.Kind == CommandKind.UseDivineInvocation) return ResolveDivineInvocationFailureV1(s,c);
+            if(c.Kind==CommandKind.UseDivineSmite)return ResolveSourceDivineSmiteFailureV1(s,c);
             if (c.Kind == CommandKind.UseLayOnHands) return ResolveSourceLayOnHandsFailureV1(s,c);
             if (c.Kind == CommandKind.ResolveMercifulSmite) return ResolveSourceSmiteElectionFailureV1(s,c);
             if (c.Kind == CommandKind.AllocateMercifulSmiteHealing) return ResolveSourceSmiteHealingFailureV1(s,c);

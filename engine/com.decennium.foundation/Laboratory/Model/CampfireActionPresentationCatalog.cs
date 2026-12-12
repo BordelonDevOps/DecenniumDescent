@@ -80,6 +80,7 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireHealingProfile.Owns(s,actor,ClericRpProfile.HealingRite))yield return CommandKind.UseHealingRite;
             if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
             if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
+            if(CampfireDivineSmiteProfile.Owns(s,actor))yield return CommandKind.UseDivineSmite;
             if(CampfireLayOnHandsProfile.Owns(s,actor))yield return CommandKind.UseLayOnHands;
             if(CampfireBlessingProfile.Owns(s,actor))yield return CommandKind.CastKnownSpell;
             if(CampfireSmiteProfile.Owns(s,actor))yield return CommandKind.ResolveMercifulSmite;
@@ -139,14 +140,15 @@ namespace Decennium.Foundation.Laboratory
             var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==actor);
             if(interval!=null&&interval.ActionSpent&&new[]{CommandKind.AttackMeleeWeapon,CommandKind.AttackRepeatingCrossbow,
                 CommandKind.ReloadRepeatingCrossbow,CommandKind.SniperShot,CommandKind.WarningShot,CommandKind.CoveringFire,
-                CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseLayOnHands,
+                CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseDivineSmite,CommandKind.UseLayOnHands,
                 CommandKind.CastKnownSpell,CommandKind.Disengage,CommandKind.DoffPortableShield,CommandKind.EquipPortableItem}.Contains(kind))
                 return "Action already spent this turn.";
             int requiredRp=kind==CommandKind.UseDivineInvocation?3:
                 kind==CommandKind.UseHealingRite||kind==CommandKind.UseConsecrate?2:0;
             if(requiredRp>0&&(s.ResonancePools.SingleOrDefault(x=>x.ActorId==actor)?.Current??0)<requiredRp)
                 return "Not enough RP.";
-            if(kind==CommandKind.UseDivineInvocation&&(s.CampfireResources.SingleOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction")?.Current??0)<2)
+            int requiredConviction=kind==CommandKind.UseDivineInvocation?2:kind==CommandKind.UseDivineSmite?1:0;
+            if(requiredConviction>0&&(s.CampfireResources.SingleOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction")?.Current??0)<requiredConviction)
                 return "Not enough Conviction.";
             if(kind==CommandKind.UseLayOnHands&&(s.CampfireResources.SingleOrDefault(x=>x.ActorId==actor&&x.ResourceId==CampfireLayOnHandsProfile.PoolId)?.Current??0)==0)
                 return "No Lay on Hands points remain.";
@@ -192,6 +194,11 @@ namespace Decennium.Foundation.Laboratory
         }
         private static string Describe(Snapshot s,string actor,CommandKind kind)
         {
+            if(kind==CommandKind.UseDivineSmite) {
+                var facts=CharacterRuleFacts.ForActor(s,actor);int wisdom=facts.AbilityModifier(CharacterAbility.Wisdom);
+                return "Action · 1 Conviction · 60 ft\n+"+(facts.ProficiencyBonus+wisdom)+" to hit · 1d8+"+Math.Max(1,wisdom)
+                    +" radiant damage. Choose one enemy. A committed miss still spends the Action and Conviction.";
+            }
             if(kind==CommandKind.AttackMeleeWeapon)
                 return Owns(s,actor,SourceMeleeClassRules.SneakFeatureId)
                     ?"Attack with an actual held weapon. Sneak Attack applies automatically to an eligible own-turn finesse hit; it is not a separate attack action."

@@ -106,7 +106,9 @@ namespace Decennium.Foundation
                 if(consumption.Component==SourcePoisonComponentKind.Normal)Check(application.RecipeId=="poison.crippler"&&application.NormalComponentId!=""&&consumption.At<application.NormalExpiresAt
                     &&s.MeleeAttacks.Any(x=>x.Id==consumption.CauseId&&x.AttackerId==application.TargetId&&x.Revision==consumption.Revision)
                         ||application.RecipeId=="poison.crippler"&&application.NormalComponentId!=""&&consumption.At<application.NormalExpiresAt
-                        &&s.RangedAttacks.Any(x=>x.Id==consumption.CauseId&&x.AttackerId==application.TargetId&&x.Revision==consumption.Revision),"Crippler consumption lacks actual attack.");
+                        &&s.RangedAttacks.Any(x=>x.Id==consumption.CauseId&&x.AttackerId==application.TargetId&&x.Revision==consumption.Revision)
+                        ||application.RecipeId=="poison.crippler"&&application.NormalComponentId!=""&&consumption.At<application.NormalExpiresAt
+                        &&CampfireDivineSmiteProfile.IsSelected(s)&&(s.SourceDivineSmite?.Uses.Any(x=>x.AttackId==consumption.CauseId&&x.ActorId==application.TargetId&&x.Revision==consumption.Revision)??false),"Crippler consumption lacks actual attack.");
                 else Check(application.RecipeId=="poison.venombite"&&application.CriticalComponentId!=""&&consumption.At<application.CriticalExpiresAt
                     &&s.SourceAuraSaves.Any(x=>x.CauseId==consumption.CauseId&&x.Qualification.TargetId==application.TargetId&&x.Revision==consumption.Revision
                         &&(x.Consumer==AuraSaveConsumer.Wound||x.Consumer==AuraSaveConsumer.Poison||x.Consumer==AuraSaveConsumer.Push&&CampfireOverwatchProfile.ValidAuraCause(s,x))),"Venombite consumption lacks actual eligible save.");

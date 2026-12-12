@@ -15,6 +15,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.GroundCastingStrain || kind == CommandKind.FocusDetectedAura || kind == CommandKind.RespondSanctuary)
                 || ClericLongRestProfile.IsCommand(kind) || kind == CommandKind.UseHealingRite
                 || kind == CommandKind.UseDivineInvocation || kind == CommandKind.UseConsecrate || kind == CommandKind.UseLayOnHands
+                || kind == CommandKind.UseDivineSmite
                 || kind == CommandKind.ResolveMercifulSmite || kind == CommandKind.AllocateMercifulSmiteHealing
                 || ShortRestBerth.IsCommand(kind) || kind == CommandKind.ConsumeDecay
                 || WoundTreatmentStation.IsCommand(kind) || kind == CommandKind.StabilizeCompanion
@@ -308,6 +309,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseIntimidatingPresence: return IntimidatingPresenceConstraintV1(current, command);
                 case CommandKind.UseConsecrate: return ConsecrateConstraintV1(current, command);
                 case CommandKind.UseDivineInvocation: return DivineInvocationConstraintV1(current, command);
+                case CommandKind.UseDivineSmite: return SourceDivineSmiteConstraintV1(current,command);
                 case CommandKind.UseLayOnHands: return SourceLayOnHandsConstraintV1(current,command);
                 case CommandKind.ResolveMercifulSmite:
                 case CommandKind.AllocateMercifulSmiteHealing: return SourceSmiteConstraintV1(current,command);

@@ -75,6 +75,8 @@ namespace Decennium.Foundation.Laboratory
             var ranged=after.RangedAttacks.Where(x=>x.Revision==after.Revision&&!before.RangedAttacks.Any(y=>y.Id==x.Id)).ToArray();
             var typed=after.TypedDamage.Where(x=>x.Revision==after.Revision
                 &&!before.TypedDamage.Any(y=>y.EventId==x.EventId&&y.TargetId==x.TargetId)).ToArray();
+            var divine=after.SourceDivineSmite?.Uses.Where(x=>x.Revision==after.Revision
+                &&!(before.SourceDivineSmite?.Uses.Any(y=>y.CommandId==x.CommandId)??false)).ToArray()??Array.Empty<SourceDivineSmiteUse>();
             foreach(var now in after.Lives) {
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==now.ActorId);if(old==null)continue;
                 long hp=now.Hp-old.Hp,temp=now.TemporaryHp-old.TemporaryHp;
@@ -87,6 +89,14 @@ namespace Decennium.Foundation.Laboratory
                     if(fireHp!=0)Emit(after,now.ActorId,fireHp,"HP","FIRE",Color.red,false,0);
                     if(fireTemp!=0)Emit(after,now.ActorId,fireTemp,"TEMP","FIRE ABSORBED",Color.red,false,fireHp==0?0:.62f);
                     hp-=fireHp;temp-=fireTemp;
+                }
+                // A dedicated nonweapon attack owns its exact retained life deltas,
+                // including TEMP absorption and subsequent native life consequences.
+                foreach(var smite in divine.Where(x=>x.TargetId==now.ActorId&&x.Attack.Hit)) {
+                    long divineHp=smite.After.Hp-smite.Before.Hp,divineTemp=smite.After.TemporaryHp-smite.Before.TemporaryHp;
+                    if(divineHp!=0)Emit(after,now.ActorId,divineHp,"HP","RADIANT",Tint("radiant"),smite.Attack.Critical,0);
+                    if(divineTemp!=0)Emit(after,now.ActorId,divineTemp,"TEMP","RADIANT ABSORBED",Tint("radiant"),smite.Attack.Critical,divineHp==0?0:.62f);
+                    hp-=divineHp;temp-=divineTemp;
                 }
                 var m=melee.Where(x=>x.TargetId==now.ActorId&&x.Attack.Hit).ToArray();
                 var r=ranged.Where(x=>x.TargetId==now.ActorId&&x.Attack.Hit).ToArray();
@@ -128,6 +138,8 @@ namespace Decennium.Foundation.Laboratory
             foreach(var attack in melee.Where(x=>!x.Attack.Hit))
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
             foreach(var attack in ranged.Where(x=>!x.Attack.Hit))
+                Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
+            foreach(var attack in divine.Where(x=>!x.Attack.Hit))
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
         }
         private void Emit(Snapshot snapshot,string target,long amount,string metric,string label,Color color,bool critical,float offset)

@@ -66,7 +66,7 @@ namespace Decennium.Foundation.Laboratory
         private static bool IsWorldTargeted(CommandKind kind)=>GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
-            ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep;
+            ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite;
         private bool BeginAbilityTargeting(CommandKind kind)
         {
             if(!IsWorldTargeted(kind))return false;

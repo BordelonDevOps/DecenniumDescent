@@ -40,6 +40,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateTechniquesPolicy(seed).EnableSourceCampfireReposition();
         public static TestOnlySharedWorldPolicy CreateHazardPolicy(uint seed=1)
             =>CreateRepositionPolicy(seed).EnableSourceCampfireHazard();
+        public static TestOnlySharedWorldPolicy CreateDivineSmitePolicy(uint seed=1)
+            =>CreateHazardPolicy(seed).EnableSourceCampfireDivineSmite();
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
@@ -104,6 +106,8 @@ namespace Decennium.Foundation.Laboratory
                 "thief",s.CampfireGenesis.Sources.Single(x=>x.Id=="thief").Revision);
             if(sourceCampfireOverwatch)InitializeSourceOverwatch(s);
             if(sourceCampfireHazard)s.SourceHazard=new SourceCampfireHazardRecord();
+            if(sourceCampfireDivineSmite)s.SourceDivineSmite=new SourceDivineSmiteRecord(CampfireSourceRosterContent.Cleric,
+                "cleric",SourceHealingClassRules.ClericSourceRevision(s));
             return s;
         }
 
@@ -115,6 +119,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireHealing&&(kind==CommandKind.UseHealingRite||kind==CommandKind.SelectMercyBeneficiaries)
             ||sourceCampfireConsecration&&kind==CommandKind.UseConsecrate
             ||sourceCampfireInvocation&&kind==CommandKind.UseDivineInvocation
+            ||sourceCampfireDivineSmite&&kind==CommandKind.UseDivineSmite
             ||sourceCampfireLayOnHands&&kind==CommandKind.UseLayOnHands
             ||sourceCampfireSmite&&(kind==CommandKind.ResolveMercifulSmite||kind==CommandKind.AllocateMercifulSmiteHealing)
             ||sourceCampfireBlessing&&kind==CommandKind.CastKnownSpell
@@ -131,6 +136,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SourceCampfireQueryConstraint(Snapshot s,Command c)
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
+            if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite)return SourceDivineSmiteConstraintV1(s,c);
             if(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchCommand(c.Kind))return SourceOverwatchCommandConstraintV1(s,c);
             if(CampfirePoisonProfile.IsSelected(s)) {
                 if(SourcePoisonCommand(c.Kind))return SourcePoisonCommandConstraintV1(s,c);
@@ -233,6 +239,8 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceConsecration(s,actor))yield return command;
             if(sourceCampfireInvocation)
                 foreach(var command in DiscoverSourceInvocation(s,actor))yield return command;
+            if(sourceCampfireDivineSmite)
+                foreach(var command in DiscoverSourceDivineSmite(s,actor))yield return command;
             if(sourceCampfireLayOnHands)
                 foreach(var command in DiscoverSourceLayOnHands(s,authority,actor))yield return command;
             if(sourceCampfireBlessing)
