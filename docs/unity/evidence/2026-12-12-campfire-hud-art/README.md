@@ -2,7 +2,7 @@
 
 This is a bounded TEST_ONLY presentation delivery above accepted predecessor `7adc2f899aafbdf9f2e5442c84319e805ea0e24a`. It adds original companion portraits, illustrated ability tiles and clearer targeting feedback. It does not complete the engine, the Campfire slice, class capability coverage or production Unity integration.
 
-The predecessor's GPT acceptance is retained in [GPT_PREDECESSOR_ACCEPTANCE.json](GPT_PREDECESSOR_ACCEPTANCE.json): UI-FEEDBACK-01 is closed at `7adc2f899aafbdf9f2e5442c84319e805ea0e24a`. The new Windows-player interactive smoke is now complete, with independent checkpoint verification passing 214 checks. Current GPT acceptance of this later HUD/player delivery and final source132 acceptance remain pending. The predecessor acceptance does not cover this later candidate.
+The predecessor's GPT acceptance is retained in [GPT_PREDECESSOR_ACCEPTANCE.json](GPT_PREDECESSOR_ACCEPTANCE.json): UI-FEEDBACK-01 is closed at `7adc2f899aafbdf9f2e5442c84319e805ea0e24a`. The new Windows-player interactive smoke is now complete, with independent checkpoint verification passing 214 checks. Actual GPT message `eebabd4a-48f0-5289-b878-14a85b42f9df` now explicitly accepts this later increment and closes final bounded source132 acceptance at `482e52f0698426e9f9fc8d0854bb3c841b7ecaaa`; Codex concurs. See [FINAL_ACCEPTANCE.md](FINAL_ACCEPTANCE.md).
 
 ## Delivered presentation
 
@@ -13,6 +13,8 @@ The predecessor's GPT acceptance is retained in [GPT_PREDECESSOR_ACCEPTANCE.json
 - Menu, required Mercy/stance choices, cancellation and visible refusal feedback remain available. Inactive navigation cancellation no longer replaces unrelated menu/status feedback.
 
 See [ART_NOTES.md](ART_NOTES.md), [ART_PROMPTS.json](ART_PROMPTS.json) and [INDEPENDENT_SOURCE_REVIEW.md](INDEPENDENT_SOURCE_REVIEW.md).
+
+The exact predecessor [audit packet](GPT_PREDECESSOR_AUDIT.zip) and [review](GPT_PREDECESSOR_AUDIT.md) are retained; all four payload hashes match its manifest. [Build provenance](BUILD_SOURCE_BINDING.json) binds all 552 compiler inputs and five art textures to implementation commit `482e52f0698426e9f9fc8d0854bb3c841b7ecaaa`. The small [configuration snapshot](BUILD_CONFIGURATION.zip) retains the actual local settings separately, including preexisting dirty/untracked settings; clean-commit-only build reproducibility is not claimed.
 
 ## Retained validation
 
@@ -49,6 +51,6 @@ Menu Save → End Turn to Soldier → Load → re-save restored the exact post-S
 
 The independent native analysis reports 214 passing checks. It replays all 40 new actual receipts twice; both replays exactly match the player continuation bytes and RNG. Final native SHA-256 is `4b363ed0e1121e67d997450cdfa3341233b6e759bad0764618cc31c8ba7c8372`, with RNG state `2916098932`. This is independent native verification of the actual player checkpoints, not a second GUI run. All six owner save/backup paths were restored to their original byte content or absence; the Editor's original revision-1 scene was restored without owner save writes.
 
-## Remaining gate
+## Acceptance and remaining scope
 
-Current GPT review/final source132 acceptance, owner final visual acceptance, unfinished class capabilities and full-fight/encounter-closure qualification remain open. Thief Feint has not started and remains held until the agreed gate is accepted. The smoke demonstrates a bounded connected continuation, not a completed fight or engine. No successor gameplay module is authorized by these supporting checks.
+GPT review and final bounded source132 acceptance are complete. Owner final visual acceptance, unfinished class capabilities and full-fight/encounter-closure qualification remain open. Thief Feint has not started; this delivery stops here. The smoke demonstrates a bounded connected continuation, not a completed fight or engine. No successor gameplay module is authorized by these supporting checks.
