@@ -57,16 +57,17 @@ namespace Decennium.Foundation.Laboratory
             if(soldierReloadButton==null)return;
             var weapon=SelectedCrossbow();bool visible=selected==CampfireSourceRosterContent.Soldier&&weapon!=null;
             panel.EnableInClassList("soldier-selected",visible);
+            resourceDetails.style.display=string.IsNullOrEmpty(resourceDetails.text)?DisplayStyle.None:DisplayStyle.Flex;
             soldierReloadButton.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
             soldierReadinessHint.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
             if(!visible)return;
             string ammunition="Crossbow "+weapon.LoadedBoltLots.Count+" / 5 · "+SoldierReserveBolts()+" reserve";
-            resourceDetails.text+=(resourceDetails.text.Length==0?"":" · ")+ammunition;
-            var card=SoldierReloadCard();soldierReadinessHint.text=SoldierReloadStatus(weapon,card);
-            soldierReadinessHint.tooltip=soldierReadinessHint.text+"\n"+SoldierReloadGuidance();
-            soldierReadinessHint.style.display=DisplayStyle.None;
+            soldierReloadButton.text="Reload \u00b7 "+weapon.LoadedBoltLots.Count+"/5";
+            var card=SoldierReloadCard();string status=SoldierReloadStatus(weapon,card);
+            soldierReadinessHint.text=SoldierReserveBolts()+" reserve";
+            soldierReadinessHint.tooltip=ammunition+"\n"+status+"\n"+SoldierReloadGuidance();
             soldierReloadButton.EnableInClassList("reload-ready",card?.Available==true);
-            soldierReloadButton.tooltip=ammunition+"\n"+soldierReadinessHint.text+"\nInspect reload and equipment choices.";
+            soldierReloadButton.tooltip=ammunition+"\n"+status+"\n"+SoldierReloadGuidance();
         }
 
         private string SoldierSetupCost(Command command)

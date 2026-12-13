@@ -83,8 +83,10 @@ namespace Decennium.Foundation.Laboratory
             environmentMaterials.AddRange(materials.Skip(materialStart));environmentTextures.AddRange(textures.Skip(textureStart));environmentMeshes.AddRange(meshes.Skip(meshStart));
             environmentApproach=approach;
             if(approach){
-                focus=new Vector3((5.7f-2)*Cell,.3f,(4.7f-2)*Cell);
-                yaw=-30;zoom=9.7f;
+                // Frame the party and hearth together at a readable, closer scale.
+                // This is only the initial composition; manual pan/zoom stays owned by the player.
+                focus=new Vector3((5.3f-2)*Cell,.3f,(4.4f-2)*Cell);
+                yaw=-30;zoom=8.5f;
             }else {focus=new Vector3(.767f,.3f,-4.9f);yaw=35;zoom=8.2f;}
             if(routeLine!=null)routeLine.enabled=false;if(aimOutline!=null)aimOutline.enabled=false;
             UpdateFireOutline(snapshot);CameraPose(true);
@@ -135,9 +137,19 @@ namespace Decennium.Foundation.Laboratory
             {
                 if(!CampfireApproachProfile.Opaque(x,y))continue;
                 var p=Position(x,y);float h=1.24f+((x*11+y*7)%7)*.145f;
-                WeatheredBank("Native opaque ruin bank "+x+","+y,p,Cell,h,Cell,rock[(x+y)%3],x*23+y*41,true);
+                int seed=x*23+y*41;
+                WeatheredBank("Native opaque ruin bank "+x+","+y,p,Cell,h,Cell,rock[(x*7+y*11)%3],seed,true);
                 GroundDisc("Rock bank contact",p+Vector3.up*.009f,new Vector2(Cell*1.22f,Cell*1.15f),contact);
-                var patch=Shape("Moss at stone bank foot",PrimitiveType.Sphere,p+new Vector3(-.53f,.035f,-.66f),new Vector3(.72f,.065f,.47f),moss);
+                // Small shelves break repeated single-peak silhouettes. All their vertices
+                // stay inside this already-opaque footprint; they add no collider or gap.
+                bool alongX=CampfireApproachProfile.Opaque(x-1,y)||CampfireApproachProfile.Opaque(x+1,y);
+                for(int shelf=0;shelf<2;shelf++){
+                    float side=shelf==0?-1:1;
+                    var offset=alongX?new Vector3(side*.43f,h*(.40f+shelf*.16f),.14f*Mathf.Sin(seed))
+                        :new Vector3(.14f*Mathf.Sin(seed),h*(.40f+shelf*.16f),side*.43f);
+                    WeatheredBank("Weathered inset rock shelf",p+offset,alongX?.68f:1.02f,.24f+shelf*.11f,alongX?1.02f:.68f,rock[(seed+shelf)%3],seed+19+shelf*13,false);
+                }
+                var patch=Shape("Moss at stone bank foot",PrimitiveType.Sphere,p+new Vector3(Mathf.Sin(seed)*.51f,.035f,Mathf.Cos(seed)*.62f),new Vector3(.58f+(seed%3)*.09f,.065f,.43f),moss);
                 patch.transform.rotation=Quaternion.Euler(0,(x*31+y*17)%180,0);
             }
             var hearth=Position(CampfireApproachProfile.FireX(snapshot),CampfireApproachProfile.FireY(snapshot));
@@ -146,20 +158,27 @@ namespace Decennium.Foundation.Laboratory
             GroundDisc("Camp hearth contact",hearth+Vector3.up*.006f,new Vector2(2.3f,2.3f),contact);
             // Low bedrolls and supplies sit between cell centers. They are traversable
             // dressing, with no colliders, inventory claims, hidden cover or light rules.
-            CampBedroll(Position(11,8)+new Vector3(.55f,0,.72f),-28,cloth,darkCloth);
-            CampBedroll(Position(9,10)+new Vector3(.58f,0,.50f),24,darkCloth,cloth);
-            CampBedroll(Position(6,9)+new Vector3(-.58f,0,.68f),-12,cloth,darkCloth);
+            CampBedroll(Position(10,8)+new Vector3(.65f,0,.76f),-38,cloth,darkCloth);
+            CampBedroll(Position(9,10)+new Vector3(.58f,0,-.55f),19,darkCloth,cloth);
+            CampBedroll(Position(6,9)+new Vector3(.62f,0,.68f),-67,cloth,darkCloth);
             for(int i=0;i<4;i++){
-                var log=Shape("Split camp firewood",PrimitiveType.Cylinder,hearth+new Vector3(1.52f,.15f,-.48f+i*.17f),new Vector3(.16f,.45f,.16f),wood);
-                log.transform.rotation=Quaternion.Euler(0,0,90);
+                var log=Shape("Split camp firewood",PrimitiveType.Cylinder,hearth+new Vector3(1.43f+(i%2)*.10f,.12f+(i/3)*.10f,-.47f+i*.14f),new Vector3(.13f+(i%2)*.02f,.32f+i*.035f,.13f),wood);
+                log.transform.rotation=Quaternion.Euler(i*4,0,81+i*6);
             }
             var pot=Shape("Small blackened camp pot",PrimitiveType.Sphere,hearth+new Vector3(-1.12f,.19f,.86f),new Vector3(.43f,.35f,.43f),iron);
             Shape("Pot rim",PrimitiveType.Cylinder,pot.transform.position+Vector3.up*.13f,new Vector3(.45f,.025f,.45f),iron);
-            var supplies=Position(11,10)+new Vector3(.55f,0,.56f);
+            var supplies=Position(10,9)+new Vector3(.59f,0,.69f);
             for(int i=0;i<3;i++){
                 var sack=Shape("Low canvas provision sack",PrimitiveType.Sphere,supplies+new Vector3((i-1)*.38f,.19f,(i%2)*.28f),new Vector3(.42f,.38f,.51f),i%2==0?cloth:darkCloth);
                 sack.transform.rotation=Quaternion.Euler(0,17+i*39,8-i*6);
+                Shape("Tied canvas sack neck",PrimitiveType.Sphere,sack.transform.position+new Vector3(.04f,.19f,-.03f),new Vector3(.12f,.08f,.13f),darkCloth);
             }
+            // A pair of flattened cloths and small bowls makes a recognizable resting camp,
+            // not extra inventory or obstacles. No loose prop covers an actor anchor.
+            var clothAt=hearth+new Vector3(1.5f,.015f,1.65f);
+            var clothRoot=Shape("Folded camp eating cloth",PrimitiveType.Cube,clothAt,new Vector3(.63f,.025f,.46f),darkCloth);
+            clothRoot.transform.rotation=Quaternion.Euler(0,-19,0);
+            for(int i=0;i<2;i++)Shape("Low wooden camp bowl",PrimitiveType.Sphere,clothAt+new Vector3(i*.25f-.13f,.055f,i*.12f-.06f),new Vector3(.19f,.07f,.19f),wood);
             // Forest silhouettes live beyond the supported map. Interior grass stays
             // ankle-high and sparse, so every playable passage remains readable.
             var random=new System.Random(1331407);
@@ -223,7 +242,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var snapshot=view?.Snapshot;
             if(snapshot==null||string.IsNullOrEmpty(actor)||!CanDisplayActor(snapshot,actor)||!TryPresentedPosition(snapshot,actor,out var point))return;
-            focus=point+Vector3.up*.3f;ClampFocus();
+            focus=point+Vector3.up*.3f;focusVelocity=Vector3.zero;manualPan=wasManualPan=false;ClampFocus();
             // CameraPose eases to the HUD-safe composition; no selection or native write.
         }
         private Texture2D WaystationStoneTexture()
@@ -332,11 +351,15 @@ namespace Decennium.Foundation.Laboratory
             var points=new Vector3[25];
             for(int layer=0;layer<3;layer++)for(int corner=0;corner<8;corner++){
                 float variation=.5f+.5f*Mathf.Sin(seed*.39f+corner*2.13f);
-                float inset=layer==0?1:layer==1?.88f+variation*.12f:.58f+variation*.26f;
-                float h=layer==0?-.04f:layer==1?height*(.37f+variation*.23f):height*(.68f+variation*.28f);
+                int profile=seed%3;
+                float inset=layer==0?1:layer==1?.94f+variation*.06f:.67f+variation*.27f;
+                float ridge=profile==0?outline[corner].x:profile==1?outline[corner].y:-Mathf.Abs(outline[corner].x);
+                float h=layer==0?-.04f:layer==1?height*(.29f+variation*.13f):height*(.77f+ridge*.24f+variation*.10f);
+                // Broad tilted strata, a split crown or a steeper shoulder replace the
+                // identical conical apex. Lowest ring and original collider are unchanged.
                 points[layer*8+corner]=new Vector3(outline[corner].x*width*inset,h,outline[corner].y*depth*inset);
             }
-            points[24]=new Vector3(Mathf.Sin(seed)*width*.12f,height,Mathf.Cos(seed)*depth*.12f);
+            points[24]=new Vector3(Mathf.Sin(seed)*width*.10f,height*(seed%3==2?.64f:.84f),Mathf.Cos(seed)*depth*.10f);
             var vertices=new List<Vector3>();var triangles=new List<int>();
             for(int layer=0;layer<2;layer++)for(int c=0;c<8;c++){
                 int n=(c+1)%8,a=layer*8+c,b=layer*8+n,d=(layer+1)*8+c,e=(layer+1)*8+n;
@@ -371,8 +394,14 @@ namespace Decennium.Foundation.Laboratory
         private void CampBedroll(Vector3 p,float angle,Material blanket,Material trim)
         {
             var root=new GameObject("Low camp bedroll").transform;root.SetParent(environmentRoot,false);root.position=p;root.rotation=Quaternion.Euler(0,angle,0);
-            var mat=Shape("Worn sleeping mat",PrimitiveType.Cube,p+Vector3.up*.055f,new Vector3(.77f,.11f,1.38f),blanket);
-            mat.transform.SetParent(root,true);mat.transform.localPosition=Vector3.up*.055f;mat.transform.localRotation=Quaternion.identity;
+            var mat=Shape("Worn sleeping mat",PrimitiveType.Cube,p+Vector3.up*.045f,new Vector3(.73f,.09f,1.32f),blanket);
+            mat.transform.SetParent(root,true);mat.transform.localPosition=Vector3.up*.045f;mat.transform.localRotation=Quaternion.identity;
+            for(int i=0;i<2;i++){
+                var seam=Shape("Bedroll woven edge",PrimitiveType.Cube,p,new Vector3(.022f,.014f,1.23f),trim);
+                seam.transform.SetParent(root,true);seam.transform.localPosition=new Vector3(i==0?-.32f:.32f,.097f,-.01f);seam.transform.localRotation=Quaternion.identity;
+            }
+            var pillow=Shape("Small flattened camp pillow",PrimitiveType.Sphere,p,new Vector3(.46f,.12f,.24f),trim);
+            pillow.transform.SetParent(root,true);pillow.transform.localPosition=new Vector3(.03f,.13f,-.45f);pillow.transform.localRotation=Quaternion.Euler(0,-8,0);
             var roll=Shape("Rolled wool blanket",PrimitiveType.Cylinder,p+new Vector3(0,.15f,.48f),new Vector3(.27f,.38f,.27f),trim);
             roll.transform.SetParent(root,true);roll.transform.localPosition=new Vector3(0,.15f,.48f);roll.transform.localRotation=Quaternion.Euler(0,0,90);
         }

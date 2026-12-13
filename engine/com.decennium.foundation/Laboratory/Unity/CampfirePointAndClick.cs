@@ -87,7 +87,9 @@ namespace Decennium.Foundation.Laboratory
             ?"No route to that destination is currently available."
             :view.MovementBudgetHint();
         private static bool Floor(Snapshot s,int x,int y)=>CampfireApproachProfile.IsSelected(s)
-            ?CampfireApproachProfile.SupportsAnchor(s,x,y):x>=0&&x<5&&y>=0&&y<5&&SharedDeclaredGeometry.SupportsAnchorAt(s,x,y);
+            ?CampfireApproachProfile.SupportsAnchor(s,x,y)
+                &&(s.SourceApproach.Phase!=CampfireApproachPhase.SecuredPreparation||x<=5&&y<=3)
+            :x>=0&&x<5&&y>=0&&y<5&&SharedDeclaredGeometry.SupportsAnchorAt(s,x,y);
         // Future route hints use observed occupancy only. Every actual step is still
         // selected from the current native admissible commands at submission time.
         private static bool PreviewOccupied(Snapshot s,string mover,int x,int y)
@@ -121,32 +123,64 @@ namespace Decennium.Foundation.Laboratory
             ||s.CommandStepOffers.Any(x=>x.Pending)||s.SourceSmite?.PendingHit!=null;
 
         private bool Plan(Snapshot s)
+            =>FindPath(s,actor,target,destination,ordinary,view.AvailableOptions,planned);
+
+        public bool TryPreviewRoute(int x,int y,string targetId,List<Vector2Int> path,out string hint)
         {
-            planned.Clear();
-            var body=s.Actors.Single(a=>a.Id==actor);
-            bool fractional=!ordinary&&s.WorldTraversals.Any(e=>e.ActorId==actor&&e.DistanceFeet>default(RuleQuantity)&&e.DistanceFeet<new RuleQuantity(5));
+            if(path==null)throw new ArgumentNullException(nameof(path));
+            path.Clear();hint="";
+            var s=view?.Snapshot;string mover=view?.SelectedActor;
+            if(s==null||!CampfireSourceScenario.Party.Contains(mover))return false;
+            bool outside=CampfireApproachProfile.IsSelected(s)&&s.Encounter==null;
+            if(!outside&&s.Encounter?.CurrentActor!=mover){hint="Select the companion whose turn it is.";return false;}
+            if(HasResponse(s)){hint="Finish the pending response first.";return false;}
+            var life=s.Lives.Single(a=>a.ActorId==mover);
+            if(life.Dead||life.Hp==0){hint="This companion cannot move right now.";return false;}
+            if(outside&&s.WorldTraversals.Any(a=>a.ActorId==mover))return false;
+            if(targetId!=null){
+                if(!CampfireSourceScenario.Enemies.Contains(targetId)||!CampfireTacticalWorld.CanDisplayActor(s,targetId)
+                    ||s.Lives.Single(a=>a.ActorId==targetId).Dead)return false;
+            }else{
+                if(AtAnchor(s,mover,x,y))return false;
+                if(outside&&s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation&&(x>5||y>3)){
+                    hint="Leave safety to approach the campsite";return false;
+                }
+                if(!Floor(s,x,y)||PreviewOccupied(s,mover,x,y)){hint="Destination blocked or occupied";return false;}
+            }
+            bool found=FindPath(s,mover,targetId,new Vector2Int(x,y),outside,view.AvailableOptions,path);
+            hint=found?(targetId==null?"Move to position":"Approach target")+" · "+path.Count+" steps\nClick to move · stops at movement limit"
+                :view.AvailableOptions.Any(c=>c.Kind==(outside?CommandKind.BeginWorldStep:CommandKind.TacticalStep))
+                    ?"No route to this position":view.MovementBudgetHint();
+            return found;
+        }
+
+        private static bool FindPath(Snapshot s,string mover,string targetId,Vector2Int goal,bool outside,IReadOnlyList<Command> available,List<Vector2Int> path)
+        {
+            path.Clear();
+            var body=s.Actors.Single(a=>a.Id==mover);
+            bool fractional=!outside&&s.WorldTraversals.Any(e=>e.ActorId==mover&&e.DistanceFeet>default(RuleQuantity)&&e.DistanceFeet<new RuleQuantity(5));
             var start=fractional?new Vector2Int(-1,-1):new Vector2Int(body.X,body.Y);
-            var foe=target==null?null:s.Actors.SingleOrDefault(a=>a.Id==target);
-            if(target!=null&&foe==null)return false;
-            bool Goal(Vector2Int cell)=>foe==null?cell==destination:WorldSpatialQueries.DistanceInCells(cell.x,cell.y,foe.X,foe.Y)==1;
-            var first=view.AvailableOptions.Where(c=>c.Actor==actor&&MovementCommand(c))
-                .Select(c=>CommandCell(c,body)).ToArray();
+            var foe=targetId==null?null:s.Actors.SingleOrDefault(a=>a.Id==targetId);
+            if(targetId!=null&&foe==null)return false;
+            bool Goal(Vector2Int cell)=>foe==null?cell==goal:WorldSpatialQueries.DistanceInCells(cell.x,cell.y,foe.X,foe.Y)==1;
+            var first=available.Where(c=>c.Actor==mover&&c.Kind==(outside?CommandKind.BeginWorldStep:CommandKind.TacticalStep))
+                .Select(c=>outside?new Vector2Int(body.X+c.X,body.Y+c.Y):new Vector2Int(c.X,c.Y)).ToArray();
             var queue=new Queue<Vector2Int>();var previous=new Dictionary<Vector2Int,Vector2Int>();
             queue.Enqueue(start);previous.Add(start,start);
             while(queue.Count>0){
                 var here=queue.Dequeue();
                 if(here!=start&&Goal(here)){
-                    for(var step=here;step!=start;step=previous[step])planned.Add(step);
-                    planned.Reverse();return true;
+                    for(var step=here;step!=start;step=previous[step])path.Add(step);
+                    path.Reverse();return true;
                 }
                 var neighbors=new List<Vector2Int>();
                 if(fractional&&here==start)neighbors.AddRange(first);
-                else for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)if((dx!=0||dy!=0)&&(!ordinary||Math.Abs(dx)+Math.Abs(dy)==1))neighbors.Add(new Vector2Int(here.x+dx,here.y+dy));
-                int goalX=foe==null?destination.x:foe.X,goalY=foe==null?destination.y:foe.Y;
+                else for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++)if((dx!=0||dy!=0)&&(!outside||Math.Abs(dx)+Math.Abs(dy)==1))neighbors.Add(new Vector2Int(here.x+dx,here.y+dy));
+                int goalX=foe==null?goal.x:foe.X,goalY=foe==null?goal.y:foe.Y;
                 foreach(var next in neighbors.OrderBy(p=>WorldSpatialQueries.CardinalDistance(p.x,p.y,goalX,goalY)).ThenBy(p=>p.x).ThenBy(p=>p.y)){
                     if(previous.ContainsKey(next)||here==start&&!first.Contains(next))continue;
-                    if(!Floor(s,next.x,next.y)||PreviewOccupied(s,actor,next.x,next.y))continue;
-                    if(!ordinary&&!(fractional&&here==start)&&!PlanarCombatGeometry.NeighborPassesCornerRule(new CombatCell(here.x,here.y),new CombatCell(next.x,next.y),!Floor(s,next.x,here.y),!Floor(s,here.x,next.y)))continue;
+                    if(!Floor(s,next.x,next.y)||PreviewOccupied(s,mover,next.x,next.y))continue;
+                    if(!outside&&!(fractional&&here==start)&&!PlanarCombatGeometry.NeighborPassesCornerRule(new CombatCell(here.x,here.y),new CombatCell(next.x,next.y),!Floor(s,next.x,here.y),!Floor(s,here.x,next.y)))continue;
                     previous.Add(next,here);queue.Enqueue(next);
                 }
             }

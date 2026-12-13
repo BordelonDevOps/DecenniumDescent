@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
 
         private void BuildApproachControls()
         {
-            approachPanel=Box(panel,"campfire-approach","approach-panel");approachPanel.AddToClassList("hud-surface");
+            approachPanel=Box(panel.Q<VisualElement>("campfire-header"),"campfire-approach","approach-panel");
             var phase=Box(approachPanel,"approach-phase","approach-phase");
             approachTitle=Text(phase,"PREPARATION","approach-title");
             approachHint=Text(approachPanel,"","approach-hint");
@@ -56,7 +56,7 @@ namespace Decennium.Foundation.Laboratory
                 turn.text=choosing?"INITIATIVE":secured?"SECURED PREPARATION":"APPROACH";
                 selectionHint.text="Select 1–4 · click to position";
                 abilityTitle.text=choosing?"RESOLVE INITIATIVE":"PREPARATION & ABILITIES";
-                approachTitle.text=choosing?"INITIATIVE":secured?"PREPARATION":"APPROACH";
+                approachTitle.text=choosing?"INITIATIVE ORDER":secured?"SECURED PREPARATION":"APPROACH";
                 approachHint.text=choosing?"Choose the order of tied companions. Initiative rolls are already recorded."
                     :secured?"Equip and reload before leaving safety. Select each companion to prepare them."
                     :"Position companions individually. Use stone walls for concealment, then Hide. Detection starts combat.";
@@ -107,7 +107,7 @@ namespace Decennium.Foundation.Laboratory
         private void ShowPreparationChoices()
         {
             CancelNavigation();RememberHudAnchor(approachPanel);ShowContext("Equipment & preparation");actions.Clear();
-            
+
             var choices=options.Where(c=>Group(c)=="Equipment"||c.Kind==CommandKind.BeginPoisonPreparation||c.Kind==CommandKind.ApplyPreparedPoison).ToArray();
             foreach(var command in choices){var current=command;AddButton(actions,CommandLabel(command,presentation),()=>Execute(current),"command-action");}
             if(choices.Length==0)Text(actions,"No equipment change is currently available. Finish or cancel pending work first.","empty-state");

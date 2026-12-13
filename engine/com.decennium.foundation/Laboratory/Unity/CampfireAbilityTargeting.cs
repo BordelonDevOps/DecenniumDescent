@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Decennium.Foundation.Laboratory
@@ -11,7 +12,7 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class CampfireAmbushView
     {
         private VisualElement targetingPanel;
-        private Label targetingTitle,targetingHint;
+        private Label targetingTitle,targetingHint,targetingCost,worldPointerHint;
         private DropdownField targetingVariant;
         private CommandKind? targetingKind;
         private string targetVariant="",aimActor,approachTarget,approachVariant;
@@ -26,6 +27,16 @@ namespace Decennium.Foundation.Laboratory
         public int AimedX=>aimX;
         public int AimedY=>aimY;
         public bool HasAim=>hasAim;
+        public string TargetingPointerHint
+        {
+            get {
+                if(!IsTargeting||!hasAim)return "";
+                string subject=IsGroundTargeting?"Selected ground":string.IsNullOrEmpty(aimActor)?"Choose a character":Name(aimActor);
+                string status=AimIsValid?(IsPreparing&&AimCommand()?.Kind==CommandKind.DeclareCampfireOpening?"Click to declare opening":"Click to confirm")
+                    :AimCanAttemptApproach?"Click to approach · attack checked in range":TargetBlockedHint();
+                return AbilityTitle(targetingKind.Value)+" · "+subject+"\n"+status;
+            }
+        }
         internal string HoveredActor=>hoveredTarget;
         public bool AimCanAttemptApproach
         {
@@ -43,6 +54,7 @@ namespace Decennium.Foundation.Laboratory
             var header=Box(targetingPanel,"targeting-header","targeting-header");
             targetingTitle=Text(header,"","targeting-title");
             AddButton(header,"Cancel · Esc",CancelNavigation,"targeting-cancel");
+            targetingCost=Text(targetingPanel,"","targeting-cost");
             targetingHint=Text(targetingPanel,"","targeting-hint");
             targetingVariant=new DropdownField("Mode");targetingVariant.AddToClassList("targeting-variant");
             targetingVariant.RegisterValueChangedCallback(e=>{targetVariant=e.newValue;RefreshAimHint();});
@@ -51,7 +63,23 @@ namespace Decennium.Foundation.Laboratory
                 if(IsTargeting&&feedback!=null)feedback.style.bottom=panel.layout.height-targetingPanel.layout.y+6;
             });
             targetingPanel.style.display=DisplayStyle.None;
+            worldPointerHint=Text(panel,"","world-pointer-hint");worldPointerHint.name="world-pointer-hint";
+            worldPointerHint.pickingMode=PickingMode.Ignore;worldPointerHint.style.display=DisplayStyle.None;
         }
+        public void SetWorldPointerHint(string message,Vector2 screenPosition)
+        {
+            if(worldPointerHint==null||panel?.panel==null||string.IsNullOrEmpty(message)){ClearWorldPointerHint();return;}
+            var point=panel.WorldToLocal(RuntimePanelUtils.ScreenToPanel(panel.panel,new Vector2(screenPosition.x,Screen.height-screenPosition.y)));
+            float width=Mathf.Min(260,Mathf.Max(120,panel.layout.width-24));
+            float x=point.x+22;if(x+width>panel.layout.width-12)x=point.x-width-22;
+            float height=float.IsNaN(worldPointerHint.layout.height)?72:Mathf.Max(48,worldPointerHint.layout.height);
+            worldPointerHint.text=message;worldPointerHint.style.width=width;
+            worldPointerHint.style.left=Mathf.Clamp(x,12,Mathf.Max(12,panel.layout.width-width-12));
+            worldPointerHint.style.top=Mathf.Clamp(point.y+24,12,Mathf.Max(12,panel.layout.height-height-12));
+            worldPointerHint.style.display=DisplayStyle.Flex;
+            worldPointerHint.EnableInClassList("pointer-invalid",IsTargeting&&hasAim&&!AimIsValid&&!AimCanAttemptApproach);
+        }
+        public void ClearWorldPointerHint(){if(worldPointerHint!=null)worldPointerHint.style.display=DisplayStyle.None;}
         private void BuildMercyPicker(Command[] commands)
         {
             Text(actions,"Choose companions for Mercy this round.","empty-state");
@@ -168,6 +196,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public void PreviewAbilityTarget(string actor,int x,int y)
         {
+            if(actor!=null&&CampfireSourceScenario.Enemies.Contains(actor)&&!PartyCanObserve(actor))actor=null;
             if(!IsTargeting||hasAim&&aimActor==actor&&aimX==x&&aimY==y&&aimRevision==Revision)return;
             aimActor=actor;aimX=x;aimY=y;hasAim=true;aimRevision=Revision;RefreshAimHint();
         }
@@ -186,23 +215,48 @@ namespace Decennium.Foundation.Laboratory
         private void RefreshAimHint()
         {
             if(targetingHint==null||!targetingKind.HasValue)return;
+            targetingCost.text=TargetingDetails();
             bool valid=AimIsValid,canApproach=!valid&&AimCanAttemptApproach;
             string subject=GroundTargeted(targetingKind.Value)?"ground ("+aimX+", "+aimY+")":Name(aimActor);
             string hint=approaching?"Approaching "+Name(approachTarget)+" · attack checked again in range · Esc cancels"
                 :!hasAim?GroundTargeted(targetingKind.Value)?"Aim at the ground · click to confirm":"Aim at a character · click to confirm"
                 :valid?subject+(IsPreparing&&AimCommand()?.Kind==CommandKind.DeclareCampfireOpening?" · declare opening · initiative comes first":" · click to use "+AbilityTitle(targetingKind.Value))
                 :canApproach?subject+" · click to approach · attack only if legal in range"
-                :subject+" · unavailable for this target";
+                :subject+" · "+TargetBlockedHint();
             if(targetingHint.text!=hint)targetingHint.text=hint;
             targetingPanel.EnableInClassList("target-valid",valid);
             targetingPanel.EnableInClassList("target-approach",canApproach||approaching);
             targetingPanel.EnableInClassList("target-invalid",hasAim&&!valid&&!canApproach&&!approaching);
         }
+        private string TargetingDetails()
+        {
+            // Descriptive costs from the existing native query/handlers. Current admitted
+            // commands alone authorize payment; an opening declaration is not an attack.
+            string details;
+            switch(targetingKind.Value){
+                case CommandKind.AttackMeleeWeapon:details="Action · 5 ft reach · held weapon";break;
+                case CommandKind.AttackRepeatingCrossbow:details="Action · 1 loaded bolt · range 80 / 320 ft";break;
+                case CommandKind.UseConsecrate:details="Action · 2 RP · point within 30 ft · Recharge 3";break;
+                case CommandKind.UseHealingRite:details="Action · 2 RP · living ally within 30 ft";break;
+                case CommandKind.UseLayOnHands:
+                    var intent=CampfireActionPresentationCatalog.Intent(AimCommand()??options.FirstOrDefault(c=>CampfireActionPresentationCatalog.Intent(c).Kind==CommandKind.UseLayOnHands&&Variant(c)==targetVariant));
+                    details="Action · "+(intent?.LayOnHands==null?"selected pool points":intent.LayOnHands.Mode==LayOnHandsMode.Heal?intent.LayOnHands.Points+" pool points":"5 pool points · cure Poisoned")+" · touch 5 ft";break;
+                case CommandKind.UseDivineSmite:details="Action · 1 Conviction · perceived enemy within 60 ft";break;
+                default:details=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value)?.Description??AbilityDescription(targetingKind.Value);break;
+            }
+            return IsPreparing&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value)
+                ?"Declare now; attack and pay on your turn\n"+details:details;
+        }
+        private string TargetBlockedHint()
+        {
+            var card=targetingKind.HasValue?session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value):null;
+            return card!=null&&!card.Available?card.BlockedReason:"Unavailable for this target";
+        }
         public bool ConfirmAbilityTarget()
         {
             if(!IsTargeting)return false;
             var command=AimCommand();
-            if(command==null){feedback.text="That target is not currently valid for "+AbilityTitle(targetingKind.Value)+".";return false;}
+            if(command==null){feedback.text=AbilityTitle(targetingKind.Value)+" · "+TargetBlockedHint();return false;}
             Execute(command);return true;
         }
         public bool PrepareTargetedApproach(string target)
@@ -225,6 +279,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void CancelAbilityTargeting()
         {
+            ClearWorldPointerHint();
             targetingKind=null;targetVariant="";hasAim=false;aimActor=null;aimRevision=-1;approachTarget=null;approachVariant=null;approaching=false;
             panel?.RemoveFromClassList("is-targeting");
             if(feedback!=null)feedback.style.bottom=StyleKeyword.Null;

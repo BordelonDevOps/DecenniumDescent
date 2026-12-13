@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
         private Label selectedPortraitName, selectedPortraitHp;
         private string hoveredTarget;
         private ScrollView abilityBar;
-        private Label abilityTitle, tooltipTitle, tooltipBody, tooltipChoices, resourceDetails;
+        private Label abilityTitle, tooltipTitle, tooltipBody, tooltipTarget, tooltipChoices, resourceDetails;
         private readonly Dictionary<CommandKind,Button> abilityButtons = new Dictionary<CommandKind,Button>();
         private Label turn, selectedTitle, selectionHint, feedback, outcome, journal;
         private Label hazardHint;
@@ -76,7 +76,8 @@ namespace Decennium.Foundation.Laboratory
             root.Add(panel);
             panel.RegisterCallback<GeometryChangedEvent>(e=>{panel.EnableInClassList("compact-hud",e.newRect.width<1150);if(contextPanel!=null)contextPanel.schedule.Execute(LayoutActionPopover);});
             var header=Box(panel,"campfire-header","hud-surface");
-            Text(header,"CAMPFIRE AMBUSH","scene-title");turn=Text(header,"","turn-label");outcome=Text(header,"","outcome");
+            var heading=Box(header,"campfire-heading","campfire-heading");
+            Text(heading,"CAMPFIRE AMBUSH","scene-title");turn=Text(heading,"","turn-label");outcome=Text(heading,"","outcome");
             hazardHint=Text(panel,"Campfire · 1d4 fire on contact or turn start","hazard-hint");hazardHint.pickingMode=PickingMode.Ignore;hazardHint.style.display=DisplayStyle.None;
             var utility=Box(panel,"campfire-utility","utility-panel");
             var menuButton=AddButton(utility,"☰",()=>ToggleMenu());menuButton.name="campfire-menu-button";menuButton.tooltip="Menu · saves and controls";
@@ -102,10 +103,11 @@ namespace Decennium.Foundation.Laboratory
             var selectedSummary=Box(abilityShell,"selected-summary","selected-summary");
             var identity=Box(selectedSummary,"selected-identity","selected-identity");selectedTitle=Text(identity,"","selected-title");
             selectedHealth=new ProgressBar {lowValue=0,highValue=100};selectedHealth.AddToClassList("selected-health");portraitFrame.Add(selectedHealth);selectedHealth.pickingMode=PickingMode.Ignore;
-            var currentResources=Box(selectedSummary,"current-resources","current-resources");resourceRow=Box(currentResources,"resources","resource-row");resourceDetails=Text(currentResources,"","resource-details");
+            var currentResources=Box(selectedSummary,"current-resources","current-resources");resourceRow=Box(currentResources,"resources","resource-row");
+            var classResources=Box(selectedSummary,"class-resources","class-resources");resourceDetails=Text(classResources,"","resource-details");
             selectionHint=Text(selectedSummary,"","selection-hint");
-            BuildSoldierReadiness(selectedSummary,currentResources);
-            BuildMovementReadout(selectedSummary);
+            BuildSoldierReadiness(classResources,classResources);
+            BuildMovementReadout(currentResources);
             abilityTitle=Text(abilityShell,"AVAILABLE ACTIONS","ability-bar-title");
             abilityBar=new ScrollView(ScrollViewMode.Horizontal) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Auto,verticalScrollerVisibility=ScrollerVisibility.Hidden};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
             abilityBar.contentContainer.RegisterCallback<GeometryChangedEvent>(_=>FitHudActionTray());
@@ -119,7 +121,7 @@ namespace Decennium.Foundation.Laboratory
             contextPanel.style.display=DisplayStyle.None;
             contextPanel.RegisterCallback<GeometryChangedEvent>(_=>{if(contextPanel.style.display!=DisplayStyle.None)PositionHudPopover(contextPanel,hudChoiceAnchor);});
             abilityTooltip=Box(panel,"ability-tooltip","hud-surface");abilityTooltip.pickingMode=PickingMode.Ignore;
-            tooltipTitle=Text(abilityTooltip,"","tooltip-title");tooltipBody=Text(abilityTooltip,"","tooltip-body");tooltipChoices=Text(abilityTooltip,"","tooltip-choices");tooltipTitle.pickingMode=PickingMode.Ignore;tooltipBody.pickingMode=PickingMode.Ignore;tooltipChoices.pickingMode=PickingMode.Ignore;HideAbilityTooltip();
+            tooltipTitle=Text(abilityTooltip,"","tooltip-title");tooltipBody=Text(abilityTooltip,"","tooltip-body");tooltipTarget=Text(abilityTooltip,"","tooltip-target");tooltipTarget.pickingMode=PickingMode.Ignore;tooltipChoices=Text(abilityTooltip,"","tooltip-choices");tooltipTitle.pickingMode=PickingMode.Ignore;tooltipBody.pickingMode=PickingMode.Ignore;tooltipChoices.pickingMode=PickingMode.Ignore;HideAbilityTooltip();
             BuildTargetingPanel();
             BuildApproachControls();
             Log("Prepare your companions, then approach the camp.");
@@ -260,10 +262,17 @@ namespace Decennium.Foundation.Laboratory
         private void ShowAbilityTooltip(CommandKind kind,int count)
         {
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
-            tooltipTitle.text=AbilityTitle(kind);tooltipBody.text=card?.Description??AbilityDescription(kind);
-            tooltipChoices.text=card!=null&&!card.Available?card.BlockedReason+"\n"+card.EquipmentGuidance:IsWorldTargeted(kind)?"Select, aim in the scene, then click to use.":"Choose an available option.";
+            tooltipTitle.text=AbilityTitle(kind);
+            string description=card?.Description;
+            tooltipBody.text=string.IsNullOrEmpty(description)||description.StartsWith("Choose an available native option.",StringComparison.Ordinal)
+                ?AbilityDescription(kind):description;
+            tooltipTarget.text=GroundTargeted(kind)?"TARGET  Ground position":IsWorldTargeted(kind)?"TARGET  Choose a visible character":"USE  Choose an available option";
+            tooltipChoices.text=card!=null&&!card.Available?card.BlockedReason
+                +(string.IsNullOrWhiteSpace(card.EquipmentGuidance)?"":"\n"+card.EquipmentGuidance)
+                :IsWorldTargeted(kind)?"Select an ability, aim, then click to confirm.":"Available now";
+            abilityTooltip.EnableInClassList("tooltip-blocked",card!=null&&!card.Available);
             if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null){
-                tooltipBody.text=SoldierReloadGuidance();tooltipChoices.text=SoldierReloadStatus(SelectedCrossbow(),card);
+                tooltipBody.text=SoldierReloadGuidance();tooltipTarget.text="MAGAZINE  "+SelectedCrossbow().LoadedBoltLots.Count+" / 5 loaded \u00b7 "+SoldierReserveBolts()+" reserve";tooltipChoices.text=SoldierReloadStatus(SelectedCrossbow(),card);
             }
             abilityTooltip.style.display=DisplayStyle.Flex;
             if(abilityButtons.TryGetValue(kind,out var anchor))PositionHudPopover(abilityTooltip,anchor);
@@ -333,10 +342,12 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.ResolveMercifulSmite)return "Choose ordinary damage or an offered radiant Smite. Any subsequent healing is a separate choice.";
             if(kind==CommandKind.SelectMercyBeneficiaries)return "Choose the available companions who will receive Mercy this round. Resolve this response before other actions.";
             if(kind==CommandKind.SelectCombatStance)return "Choose an available combat stance for this turn.";
+            if(kind==CommandKind.Hide)return "Start the available Hide preparation. Completion and any benefit follow the current preparation rules.";
+            if(kind==CommandKind.Search)return "Begin an available Search. Results follow the selected command and what the companion can discover.";
             if(kind==CommandKind.TacticalStep)return "Choose a listed destination or click reachable ground. Ground clicks use ordinary movement.";
             if(kind==CommandKind.TacticalRepositionStep)return "Choose an available Reposition destination here. Ground clicks use ordinary movement.";
             if(kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.DoffPortableShield||kind==CommandKind.EquipPortableItem)return "Choose an available handling option for the actual carried or nearby item.";
-            return "Open the currently available options. Selecting this icon does not spend a resource or perform the ability.";
+            return "Inspect the currently available options and their requirements.";
         }
         public void SubmitOption(int index)
         {if(index<0||index>=options.Count)throw new ArgumentOutOfRangeException(nameof(index));Execute(options[index]);}
@@ -383,7 +394,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Update()
         {
-            TickPreparationPlayback();
+            TickPreparationPlayback();PositionPreparationBelowHeader();
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
             if(session==null||panel==null||!automaticEnemies.value||Time.unscaledTime<nextEnemy)return;
             nextEnemy=Time.unscaledTime+.65f;
@@ -425,7 +436,7 @@ namespace Decennium.Foundation.Laboratory
             }
             turn.text="ROUND "+(s.Encounter?.Round??0)+"  /  "+DisplayTurnActor(s,active)+"'s turn";
             outcome.text=session.BattleOutcome=="In progress"?"":"Encounter: "+session.BattleOutcome;
-            selectedTitle.text=Name(selected);
+            selectedTitle.text=Name(selected)+" \u00b7 Lv4";
             var life=s.Lives.Single(x=>x.ActorId==selected);
             selectedPortrait.image=CampfireHudArt.Portrait(selected);selectedPortrait.userData=selected;
             selectedPortrait.tintColor=life.Dead?new Color(.45f,.45f,.45f,1):Color.white;
@@ -449,6 +460,7 @@ namespace Decennium.Foundation.Laboratory
                 string id=CampfireSourceScenario.Party[i];var member=s.Lives.Single(x=>x.ActorId==id);
                 var card=new Button(()=>SelectPortraitActor(id));card.AddToClassList("party-card");
                 card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
+                card.EnableInClassList("required-responder",id==responseActor);
                 card.EnableInClassList("party-wounded",member.Hp>0&&member.Hp*4<=member.MaximumHp);
                 var portrait=Portrait(card,id,"party-portrait-"+i,"party-portrait");
                 portrait.tintColor=member.Dead?new Color(.45f,.45f,.45f,1):Color.white;
@@ -461,7 +473,9 @@ namespace Decennium.Foundation.Laboratory
                 health.AddToClassList("health");card.Add(health);
                 string condition=member.Dead?"Fallen":member.Hp==0?(member.Stable?"Stable":"Dying"):member.Prone?"Prone":id==active?"Turn":"Ready";
                 card.tooltip=Name(id)+" · "+member.Hp+"/"+member.MaximumHp+" HP · "+condition+(member.LinkedInjuries.Count>0?" · "+member.LinkedInjuries.Count+" wound"+(member.LinkedInjuries.Count==1?"":"s"):"")+"\nClick to select · double-click to focus";
-                var stateLabel=Text(card,condition=="Turn"?"ACTING":condition,"party-state");stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active);party.Add(card);
+                string role=id==responseActor?"RESPOND":id==active?"ACTING":id==selected?"SELECTED":condition;
+                var stateLabel=Text(card,member.Dead||member.Hp==0||member.Prone?condition:role,"party-state");
+                stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);party.Add(card);
             }
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
             var shown=responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn);

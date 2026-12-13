@@ -36,12 +36,13 @@ namespace Decennium.Foundation.Laboratory
 
         private void RefreshPortraitFocus(string active,long hp,long maximum,bool dead)
         {
-            bool acting=active==selected;
+            bool acting=active==selected;bool responding=responseActor==selected;
             selectedPortraitFrame.EnableInClassList("is-active-turn",acting);
+            selectedPortraitFrame.EnableInClassList("is-required-responder",responding);
             selectedPortraitFrame.EnableInClassList("portrait-wounded",hp>0&&hp*4<=maximum);
-            selectedTurnStatus.text=dead?"FALLEN":hp==0?"DOWNED":responseActor==selected?"RESPONSE":acting?"YOUR TURN":"SELECTED";
+            selectedTurnStatus.text=dead?"FALLEN":hp==0?"DOWNED":responding?"RESPOND":acting?"ACTING":"SELECTED";
             selectedPortraitFrame.tooltip=Name(selected)+" · Level 4 · "+hp+" / "+maximum+" HP\n"
-                +(acting?"Currently acting. ":responseActor==selected?"Response required. ":"")+"Click to focus camera.";
+                +(responding?"Response required. ":acting?"Currently acting. ":"Selected for inspection. ")+"Click to focus camera.";
         }
 
         private static bool AbilityWasSpent(CampfireActionCard card)
@@ -56,7 +57,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(panel==null||popover==null)return;
             var dock=panel.Q<VisualElement>("campfire-bottom-dock");
-            float width=popover==abilityTooltip?310:344;
+            float width=popover==abilityTooltip?330:344;
             width=Mathf.Min(width,Mathf.Max(220,panel.layout.width-24));
             float center=anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
                 :panel.layout.width*.6f;
@@ -64,6 +65,7 @@ namespace Decennium.Foundation.Laboratory
             popover.style.right=StyleKeyword.Auto;
             popover.style.width=width;
             popover.style.bottom=dock!=null?Mathf.Max(140,panel.layout.height-dock.layout.y+8):160;
+            if(popover==abilityTooltip)popover.style.maxHeight=Mathf.Max(160,panel.layout.height-popover.style.bottom.value.value-14);
         }
 
         private void LayoutActionPopover()
@@ -87,6 +89,15 @@ namespace Decennium.Foundation.Laboratory
                 content+=child.layout.width+child.resolvedStyle.marginLeft+child.resolvedStyle.marginRight;
             float available=panel.layout.width-party.layout.width-endTurn.layout.width-58;
             if(content>0&&available>0)shell.style.width=Mathf.Min(content+4,available);
+        }
+
+        private void PositionPreparationBelowHeader()
+        {
+            if(preparationPlaybackPanel==null||panel==null)return;
+            var header=panel.Q<VisualElement>("campfire-header");
+            if(header==null||header.layout.height<=0)return;
+            float top=Mathf.Max(86,header.layout.yMax+10);
+            if(Mathf.Abs(preparationPlaybackPanel.style.top.value.value-top)>.5f)preparationPlaybackPanel.style.top=top;
         }
 
         private void BuildMovementReadout(VisualElement parent)
