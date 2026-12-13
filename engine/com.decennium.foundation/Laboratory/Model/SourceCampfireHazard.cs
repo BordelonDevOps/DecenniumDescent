@@ -12,7 +12,9 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!CampfireHazardProfile.IsSelected(s))return null;
             var target=s.Actors.Single(x=>x.Id==pending.TargetId);var owner=s.Actors.Single(x=>x.Id==pending.OwnerId);
-            int dx=Math.Sign(target.X-owner.X),dy=Math.Sign(target.Y-owner.Y);
+            var direction=CampfireApproachProfile.IsSelected(s)?SourceApproachSpatial.DirectionAway(s,owner.Id,target.Id)
+                :(Math.Sign(target.X-owner.X),Math.Sign(target.Y-owner.Y));
+            int dx=direction.Item1,dy=direction.Item2;
             if(!SourceOverwatchPushDestinationClear(s,target.Id,target.X,target.Y,dx,dy))return null;
             return SourceCampfireHazardRules.EntryCapacity(s,target.Id,target.X+dx,target.Y+dy,1);
         }
@@ -42,12 +44,12 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
         internal static NativeCommandConstraintV1 EntryCapacity(Snapshot s,string actor,int x,int y,int priorSaveAllowance=0)
-            =>CampfireHazardProfile.IsSelected(s)&&s.Encounter!=null&&CampfireHazardProfile.IsCell(x,y)?Capacity(s,actor,s.Encounter.TurnOrdinal,priorSaveAllowance):null;
+            =>CampfireHazardProfile.IsSelected(s)&&s.Encounter!=null&&CampfireHazardProfile.IsCell(s,x,y)?Capacity(s,actor,s.Encounter.TurnOrdinal,priorSaveAllowance):null;
         internal static NativeCommandConstraintV1 NextStartCapacity(Snapshot s)
         {
             if(!CampfireHazardProfile.IsSelected(s)||s.Encounter==null)return null;
             int turn=checked(s.Encounter.TurnOrdinal+1);string id=s.Encounter.Order[turn%s.Encounter.Order.Count];var actor=s.Actors.Single(x=>x.Id==id);
-            return CampfireHazardProfile.IsCell(actor.X,actor.Y)?Capacity(s,id,turn,1):null;
+            return CampfireHazardProfile.IsCell(s,actor.X,actor.Y)?Capacity(s,id,turn,1):null;
         }
         internal static void OwnStart(Snapshot s)
         {
@@ -59,7 +61,7 @@ namespace Decennium.Foundation.Laboratory
             if(!CampfireHazardProfile.IsSelected(s)||!s.InventoryCombat||s.Encounter==null)return;
             var position=s.Actors.Single(x=>x.Id==actor);var before=s.Lives.Single(x=>x.ActorId==actor);
             int turn=s.Encounter.TurnOrdinal;
-            if(!CampfireHazardProfile.IsCell(position.X,position.Y)||before.Dead
+            if(!CampfireHazardProfile.IsCell(s,position.X,position.Y)||before.Dead
                 ||s.SourceHazard.Occurrences.Any(x=>x.ActorId==actor&&x.CalendarId==s.WorldSchedule.Id&&x.TurnOrdinal==turn))return;
             var unavailable=Capacity(s,actor,turn);if(unavailable!=null)throw new InvalidOperationException(unavailable.NativeCode);
             string id="campfire.fire."+(s.Revision+1).ToString(CultureInfo.InvariantCulture)+"."+s.SourceHazard.Occurrences.Count.ToString(CultureInfo.InvariantCulture);

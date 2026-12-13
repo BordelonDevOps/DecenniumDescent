@@ -8,7 +8,8 @@ namespace Decennium.Foundation.Laboratory
     public static class SharedDeclaredGeometry
     {
         public static bool SupportsAnchorAt(Snapshot state, int x, int y, bool legacyObservation = false)
-            => DeclaredGeometryProfile.Selected(state) ? DeclaredGeometryProfile.SupportsAnchorAt(state, x, y)
+            => CampfireApproachProfile.IsSelected(state) ? CampfireApproachProfile.SupportsAnchor(x,y)
+                : DeclaredGeometryProfile.Selected(state) ? DeclaredGeometryProfile.SupportsAnchorAt(state, x, y)
                 : TestOnlyPolicy.Walkable(x, y) && (!legacyObservation || ObservationGeometry.SupportsAnchorAt(state, x, y));
         internal static TerrainCost TerrainAt(Snapshot state, TacticalCombatFixture legacy, int x, int y)
             => DeclaredGeometryProfile.Selected(state) ? (TerrainCost)DeclaredGeometryProfile.TerrainCostAt(state, x, y) : legacy.At(x, y);

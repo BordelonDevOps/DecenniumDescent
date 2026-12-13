@@ -19,18 +19,19 @@ namespace Decennium.Foundation.Laboratory
         private readonly Dictionary<string,IReadOnlyList<CampfireActionCard>> cachedCards=new Dictionary<string,IReadOnlyList<CampfireActionCard>>(StringComparer.Ordinal);
         private long optionsRevision=-1;
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
+            bool withApproach=restored==null?approach:CampfireApproachProfile.IsSelected(restored);
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
+            policy=withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
                 :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
             var initial=restored??policy.Initial();
             simulation=new Simulation(policy,initial,ExecutionProfile.Laboratory);
-            if(saved==null) {
+            if(saved==null&&!withApproach) {
                 var command=new Command("camp.scene.begin",CampfireSourceRosterContent.Paladin,initial.Revision,CommandKind.BeginFixedEncounter);
                 var result=simulation.Execute(player,command);
                 if(result.Outcome!=Outcome.Committed)throw new InvalidOperationException("Campfire entry: "+result.Code);
@@ -85,14 +86,18 @@ namespace Decennium.Foundation.Laboratory
                     using var scope=ConditionResolutionScope.EnterRead(context,s);
                     var available=new List<Command>();
                     var refusals=new Dictionary<CommandKind,string>();
-                    foreach(var command in policy.DiscoverCommands(s,grant,actor)) {
-                        var admission=assess(grant,command);
+                    var candidates=policy.DiscoverCommands(s,grant,actor);
+                    if(CampfireApproachProfile.IsSelected(s)&&player.Controls(actor))
+                        candidates=candidates.Concat(policy.DiscoverCommands(s,CampfireSourceScenario.ApproachClockAuthority(),actor).Where(c=>c.Kind==CommandKind.AdvanceClock));
+                    foreach(var command in candidates) {
+                        var authority=command.Kind==CommandKind.AdvanceClock&&CampfireApproachProfile.IsSelected(s)?CampfireSourceScenario.ApproachClockAuthority():grant;
+                        var admission=assess(authority,command);
                         if(admission.Status==NativeAssessmentStatusV1.ProjectionUnavailable
                             ||admission.Status==NativeAssessmentStatusV1.VerificationUnavailable)
                             throw new InvalidOperationException("Campfire command assessment unavailable.");
                         if(admission.Status==NativeAssessmentStatusV1.Available)available.Add(command);
-                        else if(admission.Constraint!=null&&!refusals.ContainsKey(command.Kind))
-                            refusals.Add(command.Kind,admission.Constraint.NativeCode);
+                        else if(admission.Constraint!=null&&!refusals.ContainsKey(CampfireActionPresentationCatalog.Intent(command).Kind))
+                            refusals.Add(CampfireActionPresentationCatalog.Intent(command).Kind,admission.Constraint.NativeCode);
                     }
                     var commands=available.ToArray();
                     return new CampfireActionPresentationCatalog.Projection(commands,
@@ -119,7 +124,9 @@ namespace Decennium.Foundation.Laboratory
             lock(gate) {
                 if(!player.Controls(command.Actor)||!policy.SupportsCommand(command.Kind))
                     throw new ArgumentException("Command is outside the party controls.",nameof(command));
-                return simulation.Execute(player,command);
+                var authority=command.Kind==CommandKind.AdvanceClock&&CampfireApproachProfile.IsSelected(simulation.Capture())
+                    ?CampfireSourceScenario.ApproachClockAuthority():player;
+                return simulation.Execute(authority,command);
             }
         }
 
@@ -170,7 +177,8 @@ namespace Decennium.Foundation.Laboratory
             }
             var body=s.Actors.Single(x=>x.Id==actor);
             var targets=s.Actors.Where(x=>!SoldierTacticalFeatures.IsAlly(s,actor,x.Id)
-                &&s.Lives.Any(l=>l.ActorId==x.Id&&!l.Dead&&l.Hp>0)).ToArray();
+                &&s.Lives.Any(l=>l.ActorId==x.Id&&!l.Dead&&l.Hp>0)
+                &&(!CampfireApproachProfile.IsSelected(s)||ObservationRules.LocationKnown(s,actor,x.Id))).ToArray();
             long Distance(int x,int y)=>targets.Length==0?0:targets.Min(t=>WorldSpatialQueries.DistanceInCells(x,y,t.X,t.Y));
             long TieDistance(int x,int y)=>targets.Length==0?0:targets.Min(t=>Math.Abs((long)x-t.X)+Math.Abs((long)y-t.Y));
             var move=options.Where(x=>x.Kind==CommandKind.TacticalStep&&(Distance(x.X,x.Y)<Distance(body.X,body.Y)

@@ -37,14 +37,16 @@ namespace Decennium.Foundation.Laboratory
             {Commands=commands;Cards=cards;}
         }
 
+        public static Command Intent(Command command)=>command?.Kind==CommandKind.DeclareCampfireOpening?command.CampfireOpening.Intent:command;
+
         internal static IReadOnlyList<CampfireActionCard> Build(Snapshot s,string actor,
             IReadOnlyList<Command> available,IReadOnlyDictionary<CommandKind,string> refusals)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!CampfireSourceScenario.Party.Contains(actor))
                 return Array.Empty<CampfireActionCard>();
-            var kinds=SupportedKinds(s,actor).Concat(available.Select(x=>x.Kind)).Distinct().ToArray();
+            var kinds=SupportedKinds(s,actor).Concat(available.Select(x=>Intent(x).Kind)).Distinct().ToArray();
             return Array.AsReadOnly(kinds.Select(kind=> {
-                var commands=available.Where(x=>x.Kind==kind).ToArray();
+                var commands=available.Where(x=>Intent(x).Kind==kind).ToArray();
                 string native=refusals.TryGetValue(kind,out var code)&&SafeReason(code)?code:"";
                 return new CampfireActionCard(kind,commands,native,commands.Length==0?Blocked(s,actor,kind,native):"",
                     Describe(s,actor,kind),Equipment(s,actor,kind));
@@ -101,7 +103,7 @@ namespace Decennium.Foundation.Laboratory
                 "InteractionBudgetUnavailable","ShieldMustBeDoffedToDrop","ShieldMustBeHeldToDon",
                 "ShieldNotWorn","SourceWeaponNotBodyStowed","SourceWeaponNotGrounded",
                 "LayOnHandsFreeHandRequired","SpellSomaticHandUnavailable","SpellVerbalComponentUnavailable",
-                "RankedCastingBlockedByDissonance"}.Contains(code,StringComparer.Ordinal);
+                "RankedCastingBlockedByDissonance","ActivityMustBeginAtOwnStart","OrdinaryActivityAlreadyPending","ActionUnavailable","ActivityRequiresStationaryActor"}.Contains(code,StringComparer.Ordinal);
 
         private static string Blocked(Snapshot s,string actor,CommandKind kind,string native)
         {
@@ -109,7 +111,12 @@ namespace Decennium.Foundation.Laboratory
             if(life.Dead)return "This character is dead.";
             if(!ActorLifeRules.CanAct(s,actor))return "This character cannot currently act.";
             if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return "Resolve the pending response first.";
-            if(s.Encounter==null||s.Encounter.CurrentActor!=actor)return "Wait for this character's turn.";
+            if(s.Encounter==null&&CampfireApproachProfile.IsSelected(s)){
+                if(kind==CommandKind.DesignateOverwatch)return "Available on your combat turn. Prepare and load your crossbow before combat.";
+                if(s.SourceApproach.PendingActivity!=null)return "Finish or cancel the current preparation first.";
+                if(native=="ActivityMustBeginAtOwnStart")return "Continue time to this companion’s next Start before beginning this activity.";
+                if(native=="ActivityRequiresStationaryActor")return "Finish the current movement step before preparing.";
+            } else if(s.Encounter==null||s.Encounter.CurrentActor!=actor)return "Wait for this character's turn.";
             switch(native) {
                 case "ActionAlreadySpent":return "Action already spent this turn.";
                 case "BonusActionAlreadySpent":case "BonusActionUnavailable":return "Bonus Action is unavailable this turn.";

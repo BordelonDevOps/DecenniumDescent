@@ -42,6 +42,9 @@ namespace Decennium.Foundation.Laboratory
             =>CreateRepositionPolicy(seed).EnableSourceCampfireHazard();
         public static TestOnlySharedWorldPolicy CreateDivineSmitePolicy(uint seed=1)
             =>CreateHazardPolicy(seed).EnableSourceCampfireDivineSmite();
+        public static TestOnlySharedWorldPolicy CreateApproachPolicy(uint seed=1)
+            =>CreateDivineSmitePolicy(seed).EnableSourceCampfireApproach();
+        public static Authority ApproachClockAuthority()=>new Authority("camp.approach-clock",Party,true);
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
         public static Authority EnemyAuthority()=>new Authority("camp.enemies",Enemies,false,true,Enemies,Enemies);
@@ -108,10 +111,13 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfireHazard)s.SourceHazard=new SourceCampfireHazardRecord();
             if(sourceCampfireDivineSmite)s.SourceDivineSmite=new SourceDivineSmiteRecord(CampfireSourceRosterContent.Cleric,
                 "cleric",SourceHealingClassRules.ClericSourceRevision(s));
+            InitializeSourceApproach(s);
             return s;
         }
 
-        private bool SourceCampfireCommand(CommandKind kind)=>kind==CommandKind.BeginFixedEncounter
+        private bool SourceCampfireCommand(CommandKind kind)=>sourceCampfireApproach&&(CampfireApproachProfile.IsCommand(kind)
+            ||kind==CommandKind.BeginWorldStep||kind==CommandKind.SuspendWorldStep||kind==CommandKind.ResumeWorldStep||kind==CommandKind.Hide||kind==CommandKind.Search)
+            ||kind==CommandKind.BeginFixedEncounter
             ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TacticalStep
             ||kind==CommandKind.SelectCombatStance||kind==CommandKind.ReloadRepeatingCrossbow
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot
@@ -136,6 +142,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SourceCampfireQueryConstraint(Snapshot s,Command c)
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
+            if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
             if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite)return SourceDivineSmiteConstraintV1(s,c);
             if(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchCommand(c.Kind))return SourceOverwatchCommandConstraintV1(s,c);
             if(CampfirePoisonProfile.IsSelected(s)) {
@@ -209,6 +216,12 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            if(sourceCampfireApproach&&!s.InventoryCombat) {
+                foreach(var command in DiscoverSourceApproach(s,authority,actor))yield return command;
+                yield break;
+            }
+            if(sourceCampfireApproach)
+                foreach(var command in DiscoverSourceApproachOpeningExecution(s,actor))yield return command;
             if(sourceCampfirePoison) {
                 if(!CampfirePoisonProfile.IsLocal(s,actor))yield break;
                 foreach(var command in DiscoverSourcePoison(s,authority,actor))yield return command;
@@ -262,6 +275,14 @@ namespace Decennium.Foundation.Laboratory
             var body=s.Actors.Single(x=>x.Id==actor);
             for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)if(x!=0||y!=0)
                 yield return Make(CommandKind.TacticalStep,turn,body.X+x,body.Y+y);
+            // A retained source133 position lies between anchors. Returning to its
+            // From endpoint is real paid movement even though the integer anchor is
+            // unchanged; the ordinary eight-neighbor loop cannot discover that choice.
+            if(CampfireApproachProfile.IsSelected(s)) {
+                var edge=s.WorldTraversals.SingleOrDefault(x=>x.ActorId==actor&&SourceApproachSpatial.RetainedEntryPose(s,x));
+                if(edge!=null&&edge.DistanceFeet>default(RuleQuantity))
+                    yield return Make(CommandKind.TacticalStep,turn,edge.FromX,edge.FromY);
+            }
             if(actor!=CampfireSourceRosterContent.Soldier)yield break;
             if(sourceCampfireReposition&&CampfireRepositionProfile.Owns(s,actor)) {
                 yield return Make(CommandKind.ActivateTacticalReposition,turn);
@@ -294,13 +315,14 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!CampfireGenesisProfile.IsSelected(s)||s.SchemaVersion!=Snapshot.SharedCharacterAdvancementSchema
                 ||s.ContentFingerprint!=ContentFingerprint||s.Receipts.Length!=s.Revision||s.Clubs.Length!=0
-                ||s.WorldSchedule==null||!s.WorldSchedule.Order.SequenceEqual(CampfireSourceScenario.Order,StringComparer.Ordinal)
+                ||s.WorldSchedule==null||!sourceCampfireApproach&&!s.WorldSchedule.Order.SequenceEqual(CampfireSourceScenario.Order,StringComparer.Ordinal)
                 ||s.ConnectedClericRp||s.FerryWraith!=null)return "InvalidSourceCampfireState";
             foreach(var receipt in s.Receipts) {
                 var c=CommandHistory.Read(receipt);
                 var grant=receipt.Principal=="camp.player"?CampfireSourceScenario.PlayerAuthority()
                     :receipt.Principal=="camp.enemies"?CampfireSourceScenario.EnemyAuthority()
-                    :sourceCampfirePoison&&receipt.Principal=="camp.preparation-clock"&&c.Kind==CommandKind.AdvanceClock?CampfireSourceScenario.PreparationClockAuthority():null;
+                    :sourceCampfirePoison&&receipt.Principal=="camp.preparation-clock"&&c.Kind==CommandKind.AdvanceClock?CampfireSourceScenario.PreparationClockAuthority()
+                    :sourceCampfireApproach&&receipt.Principal=="camp.approach-clock"&&c.Kind==CommandKind.AdvanceClock?CampfireSourceScenario.ApproachClockAuthority():null;
                 if(grant==null||!grant.Controls(c.Actor)||!SourceCampfireCommand(c.Kind))return "InvalidSourceCampfireAuthorityHistory";
             }
             return verifyHistory();

@@ -9,7 +9,7 @@ namespace Decennium.Foundation
         public const string Prefix="TEST_ONLY.campfire-divine-v1-",FeatureId="cleric.base.divine-smite",OwnerId="camp.party.cleric";
         public const byte Marker=0xD6;
         public const int MaxUses=128;
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireApproachProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind kind)=>kind==CommandKind.UseDivineSmite;
         public static bool Owns(Snapshot s,string actor)=>IsSelected(s)&&actor==OwnerId&&s.CharacterFeatureGrants.Any(g=>g.ActorId==actor

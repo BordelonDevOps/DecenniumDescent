@@ -43,7 +43,7 @@ namespace Decennium.Foundation.Laboratory
             if(rawAdvantage)return true;
             var targetBody=s.Actors.Single(x=>x.Id==target);
             if(s.Actors.Any(ally=>ally.Id!=actor&&ally.Id!=target&&SoldierTacticalFeatures.IsAlly(s,actor,ally.Id)
-                &&PlanarCombatGeometry.DistanceFeet(new CombatCell(ally.X,ally.Y),new CombatCell(targetBody.X,targetBody.Y))<=5
+                &&SourceApproachSpatial.Within(s,ally,targetBody,5)
                 &&SourceMeleeWeaponRules.CanThreaten(s,ally.Id,target)))return true;
             var ledger=TestOnlyClubAttackPolicy.ConditionsFor(s,target);
             var poisoned=ledger.View().Sources(ConditionKind.Poisoned);

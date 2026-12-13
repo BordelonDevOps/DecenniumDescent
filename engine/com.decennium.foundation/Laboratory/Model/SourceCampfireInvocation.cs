@@ -48,7 +48,7 @@ namespace Decennium.Foundation.Laboratory
                 return SourceInvocationConstraint("ConditionPreventsAction");
             if(Interval(s,c.Actor).ActionSpent)return SourceInvocationConstraint("ActionAlreadySpent");
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor)
-                ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor))
+                ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor&&!SourceApproachSpatial.RetainedEntryPose(s,x)))
                 return SourceInvocationConstraint("InvocationRequiresStationaryAccess");
             var pool=s.ResonancePools.SingleOrDefault(x=>x.ActorId==c.Actor);
             if(pool==null||pool.Maximum!=DeriveResonanceMaximum(character))
@@ -70,9 +70,9 @@ namespace Decennium.Foundation.Laboratory
                     ||!SoldierTacticalFeatures.IsAlly(s,c.Actor,id)
                     ||s.Creatures.Any(x=>x.ActorId==id&&x.LivingRecipient!=LivingRecipientQualification.Living))
                     return SourceInvocationConstraint("InvocationTargetUnavailable");
-                if(s.WorldTraversals.Any(x=>x.ActorId==id))return SourceInvocationConstraint("InvocationRequiresStationaryAccess");
+                if(s.WorldTraversals.Any(x=>x.ActorId==id&&!SourceApproachSpatial.RetainedEntryPose(s,x)))return SourceInvocationConstraint("InvocationRequiresStationaryAccess");
                 var actor=s.Actors.Single(x=>x.Id==c.Actor);
-                if(PlanarCombatGeometry.DistanceFeet(new CombatCell(actor.X,actor.Y),new CombatCell(target.X,target.Y))>30
+                if(!SourceApproachSpatial.Within(s,actor,target,30)
                     ||ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,id)
                     ||id!=c.Actor&&!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,id))
                     return SourceInvocationConstraint("InvocationTargetUnavailable");

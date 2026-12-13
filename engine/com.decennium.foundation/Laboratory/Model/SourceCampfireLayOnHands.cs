@@ -50,7 +50,7 @@ namespace Decennium.Foundation.Laboratory
             // Bounded physical-touch completion: actual free hand, not a spell component.
             if(SourceMeleeFreeHands(s,c.Actor)<1)return SourceLayOnHandsConstraint("LayOnHandsFreeHandRequired");
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor)
-                ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor||x.ActorId==c.Target))
+                ||s.WorldTraversals.Any(x=>(x.ActorId==c.Actor||x.ActorId==c.Target)&&!SourceApproachSpatial.RetainedEntryPose(s,x)))
                 return SourceLayOnHandsConstraint("LayOnHandsRequiresStationaryAccess");
             var pool=s.CampfireResources.SingleOrDefault(x=>x.ActorId==c.Actor&&x.ResourceId==CampfireLayOnHandsProfile.PoolId);
             if(pool==null)return SourceLayOnHandsConstraint("LayOnHandsPoolUnavailable");
@@ -64,7 +64,7 @@ namespace Decennium.Foundation.Laboratory
             if(target==null||life==null||life.Dead||!s.Encounter.Order.Contains(c.Target)
                 ||creature!=null&&creature.LivingRecipient!=LivingRecipientQualification.Living)
                 return SourceLayOnHandsConstraint("LayOnHandsTargetUnavailable");
-            if(PlanarCombatGeometry.DistanceFeet(new CombatCell(actor.X,actor.Y),new CombatCell(target.X,target.Y))>5
+            if(!SourceApproachSpatial.Within(s,actor,target,5)
                 ||ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target)
                 ||c.Target!=c.Actor&&!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target))
                 return SourceLayOnHandsConstraint("LayOnHandsTouchUnavailable");

@@ -8,7 +8,7 @@ namespace Decennium.Foundation.Laboratory
     {
         // Incremental implementation inventory, not the final INT-05 operation catalog.
         bool ICommandAssessmentFactsPolicyV1.SupportsAssessment(CommandKind kind)
-            => sourceCampfirePoison&&SourcePoisonCommand(kind) || kind == CommandKind.CastKnownSpell || kind == CommandKind.AcquireEarnedSpell
+            => sourceCampfireApproach&&CampfireApproachProfile.IsCommand(kind) || sourceCampfirePoison&&SourcePoisonCommand(kind) || kind == CommandKind.CastKnownSpell || kind == CommandKind.AcquireEarnedSpell
                 || kind == CommandKind.AdvanceClock || kind == CommandKind.TearExposedSeal
                 || kind == CommandKind.UseIntimidatingPresence
                 || connectedClericCasting && (kind == CommandKind.EndSpellConcentration
@@ -288,6 +288,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
+            if(SourceApproachOwnCommand(current,command))return SourceApproachCommandConstraintV1(current,command);
             if(CampfireOverwatchProfile.IsSelected(current)&&SourceOverwatchCommand(command.Kind))return SourceOverwatchCommandConstraintV1(current,command);
             switch (command.Kind) {
                 case CommandKind.BeginPoisonPreparation:

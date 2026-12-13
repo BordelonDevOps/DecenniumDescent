@@ -44,6 +44,7 @@ namespace Decennium.Foundation
         public IReadOnlyList<string> Reactors { get; }
         public int ResponseIndex { get; }
         public long CostPaid { get; }
+        public SourceApproachMoveContext SourceApproachContext { get; }
         public string ParentPressOffer { get; }
         public string ParentCommandStepOffer { get; }
         public string ParentDefensiveFormationId { get; }
@@ -68,12 +69,21 @@ namespace Decennium.Foundation
             Kind=kind;Status=status;Reactors=Array.AsReadOnly(ids);ResponseIndex=responseIndex;CostPaid=costPaid;ParentPressOffer=parentPressOffer;
             ParentCommandStepOffer=parentCommandStepOffer;ParentDefensiveFormationId=parentDefensiveFormationId;
         }
-        public TacticalMoveRecord Progress(int index,TacticalMoveStatus status,long resolved=0,long cost=0)=>new TacticalMoveRecord(Id,Revision,resolved,TurnOrdinal,ActorId,
-            FromX,FromY,ToX,ToY,Kind,status,Reactors,index,cost,ParentPressOffer,ParentCommandStepOffer,ParentDefensiveFormationId);
+        private TacticalMoveRecord(TacticalMoveRecord source,SourceApproachMoveContext context)
+            :this(source.Id,source.Revision,source.ResolvedRevision,source.TurnOrdinal,source.ActorId,source.FromX,source.FromY,source.ToX,source.ToY,
+                source.Kind,source.Status,source.Reactors,source.ResponseIndex,source.CostPaid,source.ParentPressOffer,source.ParentCommandStepOffer,source.ParentDefensiveFormationId)
+        {SourceApproachContext=context;}
+        public TacticalMoveRecord WithSourceApproachContext(SourceApproachMoveContext context)=>new TacticalMoveRecord(this,context??throw new ArgumentNullException(nameof(context)));
+        public TacticalMoveRecord Progress(int index,TacticalMoveStatus status,long resolved=0,long cost=0)
+        {
+            var result=new TacticalMoveRecord(Id,Revision,resolved,TurnOrdinal,ActorId,FromX,FromY,ToX,ToY,Kind,status,Reactors,index,cost,ParentPressOffer,ParentCommandStepOffer,ParentDefensiveFormationId);
+            return SourceApproachContext==null?result:result.WithSourceApproachContext(SourceApproachContext);
+        }
         public bool SameAs(TacticalMoveRecord x)=>x!=null&&Id==x.Id&&Revision==x.Revision&&ResolvedRevision==x.ResolvedRevision&&TurnOrdinal==x.TurnOrdinal&&ActorId==x.ActorId
             &&FromX==x.FromX&&FromY==x.FromY&&ToX==x.ToX&&ToY==x.ToY&&Kind==x.Kind&&Status==x.Status&&Reactors.SequenceEqual(x.Reactors)
             &&ResponseIndex==x.ResponseIndex&&CostPaid==x.CostPaid&&ParentPressOffer==x.ParentPressOffer&&ParentCommandStepOffer==x.ParentCommandStepOffer
-            &&ParentDefensiveFormationId==x.ParentDefensiveFormationId;
+            &&ParentDefensiveFormationId==x.ParentDefensiveFormationId
+            &&(SourceApproachContext==null?x.SourceApproachContext==null:SourceApproachContext.SameAs(x.SourceApproachContext));
     }
     /// <summary>One source-action-linked Command Step offer and the ally's persisted response.</summary>
     public sealed class CommandStepOfferRecord

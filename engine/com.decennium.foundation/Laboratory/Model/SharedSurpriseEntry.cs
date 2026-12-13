@@ -77,6 +77,13 @@ namespace Decennium.Foundation.Laboratory
     {
         public static ConditionPermissions Restrict(Snapshot state, string actor, ConditionPermissions permissions)
         {
+            var sourceCarry=CampfireApproachProfile.IsSelected(state)?state.SourceApproach?.Entry?.Actors.SingleOrDefault(x=>x.ActorId==actor):null;
+            if(sourceCarry?.Surprised==true&&sourceCarry.FirstEndRevision==0) {
+                bool ownFirst=state.Encounter?.TurnOrdinal==sourceCarry.FirstTurnOrdinal;
+                return new ConditionPermissions(permissions.Action&&!ownFirst,permissions.BonusAction&&!ownFirst,false,
+                    permissions.VoluntarySpeed&&!ownFirst,permissions.Dash&&!ownFirst,
+                    permissions.ConcentrationMayContinue,permissions.MustChooseActionOrMovement);
+            }
             var record = state.SurpriseEntry;
             if (record?.SurprisePending != true || record.Binding.ParticipantId != actor
                 || record.Binding.EncounterId != state.Encounter?.Id)

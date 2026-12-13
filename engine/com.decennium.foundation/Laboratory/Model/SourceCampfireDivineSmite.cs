@@ -49,7 +49,7 @@ namespace Decennium.Foundation.Laboratory
             if(Interval(s,c.Actor).ActionSpent)return DivineSmiteConstraint("ActionAlreadySpent");
             if(!TestOnlyClubAttackPolicy.HasStance(s))return DivineSmiteConstraint("StanceRequired");
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor)
-                ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor||x.ActorId==c.Target))
+                ||s.WorldTraversals.Any(x=>(x.ActorId==c.Actor||x.ActorId==c.Target)&&!SourceApproachSpatial.RetainedEntryPose(s,x)))
                 return DivineSmiteConstraint("DivineSmiteRequiresStationaryAccess");
             var pool=s.CampfireResources.SingleOrDefault(x=>x.ActorId==c.Actor&&x.ResourceId=="cleric.conviction");
             if(pool==null)return DivineSmiteConstraint("ConvictionBalanceUnavailable");
@@ -62,7 +62,7 @@ namespace Decennium.Foundation.Laboratory
             if(target==null||life==null||life.Dead||!s.Encounter.Order.Contains(c.Target)
                 ||SoldierTacticalFeatures.IsAlly(s,c.Actor,c.Target)||c.Actor==c.Target
                 ||!CampfirePoisonProfile.IsLocal(s,c.Target))return DivineSmiteConstraint("DivineSmiteTargetUnavailable");
-            long distance=PlanarCombatGeometry.DistanceFeet(new CombatCell(caster.X,caster.Y),new CombatCell(target.X,target.Y));
+            long distance=SourceApproachSpatial.RequestDistanceFeet(s,caster,target);
             bool visible=TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target);
             bool known=!ObservationRules.Enabled(s)||ObservationRules.LocationKnown(s,c.Actor,c.Target);
             bool clear=!ObservationRules.Enabled(s)||ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target);
@@ -80,8 +80,7 @@ namespace Decennium.Foundation.Laboratory
                 &&CampfirePoisonProfile.IsLocal(s,id)).Any(id=>{
                     var body=s.Actors.Single(x=>x.Id==id);var other=s.Lives.Single(x=>x.ActorId==id);
                     bool incapacitated=other.Dead||other.Hp==0||TestOnlyClubAttackPolicy.ConditionsFor(s,id).View().Clauses.Incapacitated;
-                    return PlanarCombatGeometry.CloseHostileDisadvantage(PlanarCombatGeometry.DistanceFeet(
-                        new CombatCell(caster.X,caster.Y),new CombatCell(body.X,body.Y)),true,incapacitated,
+                    return PlanarCombatGeometry.CloseHostileDisadvantage(SourceApproachSpatial.RequestDistanceFeet(s,caster,body),true,incapacitated,
                         TestOnlyClubAttackPolicy.CanSee(s,id,c.Actor));
                 });
             var facts=CharacterRuleFacts.ForActor(s,c.Actor);var incoming=SoldierTacticalFeatures.ForAttack(s,c.Actor,c.Target);

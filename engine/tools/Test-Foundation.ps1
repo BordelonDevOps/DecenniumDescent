@@ -26,6 +26,9 @@ try {
     )
     foreach ($group in $groups) {
         $files = @(Get-ChildItem -Path (Join-Path $packageRoot $group.Pattern) -File | ForEach-Object FullName)
+        if ($group.Name -eq 'Decennium.Foundation.HeadlessTests') {
+            $files += (Get-Item -LiteralPath (Join-Path $packageRoot 'Tests/EditMode/CampfireApproachTests.cs')).FullName
+        }
         if ($files.Count -eq 0) { throw ('No sources for ' + $group.Name) }
         $sources += $files
         $assembly = Join-Path $runDirectory ($group.Name + '.dll')

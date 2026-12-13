@@ -55,6 +55,7 @@ namespace Decennium.Foundation
         public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireDivineSmiteProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCell(int x,int y)=>x==CellX&&y==CellY;
+        public static bool IsCell(Snapshot s,int x,int y)=>x==CampfireApproachProfile.FireX(s)&&y==CampfireApproachProfile.FireY(s);
         public static bool ValidAuraCause(Snapshot s,SourceAuraOfFaithSaveRecord save)=>IsSelected(s)&&save.Consumer==AuraSaveConsumer.Wound
             &&s.SourceHazard!=null&&s.SourceHazard.Occurrences.Any(x=>x.Id==save.CauseId&&x.Revision==save.Revision&&x.At==save.At
                 &&x.ActorId==save.Qualification.TargetId&&x.Damage.WoundNatural==save.Natural);
@@ -71,9 +72,9 @@ namespace Decennium.Foundation
                     ||x.At<s.WorldSchedule.Start(x.TurnOrdinal)||x.At>=s.WorldSchedule.Start(x.TurnOrdinal+1))
                     throw new ArgumentException("Campfire occurrence lost its actual encounter turn.");
                 bool cause=x.Trigger==SourceCampfireHazardTrigger.Movement
-                    ?s.TacticalMoves.Any(m=>m.Id==x.CauseId&&m.ActorId==x.ActorId&&m.Status==TacticalMoveStatus.Completed&&m.ResolvedRevision==x.Revision&&IsCell(m.ToX,m.ToY)&&!IsCell(m.FromX,m.FromY))
+                    ?s.TacticalMoves.Any(m=>m.Id==x.CauseId&&m.ActorId==x.ActorId&&m.Status==TacticalMoveStatus.Completed&&m.ResolvedRevision==x.Revision&&IsCell(s,m.ToX,m.ToY)&&!IsCell(s,m.FromX,m.FromY))
                     :x.Trigger==SourceCampfireHazardTrigger.ForcedMovement
-                        ?s.OverwatchRiderChoices.Any(r=>r.Id==x.CauseId&&r.TargetId==x.ActorId&&r.ResolvedRevision==x.Revision&&r.Choice==OverwatchRider.Push&&IsCell(r.ToX,r.ToY)&&!IsCell(r.FromX,r.FromY))
+                        ?s.OverwatchRiderChoices.Any(r=>r.Id==x.CauseId&&r.TargetId==x.ActorId&&r.ResolvedRevision==x.Revision&&r.Choice==OverwatchRider.Push&&IsCell(s,r.ToX,r.ToY)&&!IsCell(s,r.FromX,r.FromY))
                         :x.CauseId==e.Id+".turn."+x.TurnOrdinal&&EncounterHistory.MatchesTurn(e,x.TurnOrdinal,x.ActorId)
                             &&e.ObservedOrdinals.Where((n,i)=>e.StartRevisions[i]==x.Revision).Contains(x.TurnOrdinal);
                 if(!cause)throw new ArgumentException("Campfire occurrence lacks its actual arrival or own Start.");

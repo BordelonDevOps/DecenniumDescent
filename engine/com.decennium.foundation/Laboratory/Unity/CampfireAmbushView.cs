@@ -22,6 +22,7 @@ namespace Decennium.Foundation.Laboratory
         private Label contextTitle, targetTitle, targetState;
         private ProgressBar selectedHealth, targetHealth;
         private Image selectedPortrait;
+        private VisualElement selectedPortraitFrame;
         private Label selectedPortraitName, selectedPortraitHp;
         private string hoveredTarget;
         private ScrollView abilityBar;
@@ -40,12 +41,15 @@ namespace Decennium.Foundation.Laboratory
         public event Action<Snapshot,Snapshot> StateCommitted;
         public event Action<Snapshot> StateReplaced;
         public event Action NavigationCancelled;
+        public event Action<string> ActorFocusRequested;
         public Snapshot Snapshot => presentation;
         public IReadOnlyList<Command> AvailableOptions => options;
         public string SelectedActor => selected;
         private string LegacySavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-source-v1.ddsave");
         private string FireSavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-fire-v1.ddsave");
-        public string SavePath => CampfireDivineSmiteProfile.IsSelected(presentation)
+        public string SavePath => CampfireApproachProfile.IsSelected(presentation)
+            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-approach-v1.ddsave")
+            :CampfireDivineSmiteProfile.IsSelected(presentation)
             ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         public long Revision => presentation?.Revision ?? -1;
@@ -56,7 +60,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(divineSmite:true);
+            session=session??new CampfireSourceSession(approach:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -70,16 +74,17 @@ namespace Decennium.Foundation.Laboratory
             if(style!=null)panel.styleSheets.Add(style);
             if(font!=null)panel.style.unityFont=font;
             root.Add(panel);
-            panel.RegisterCallback<GeometryChangedEvent>(e=>panel.EnableInClassList("compact-hud",e.newRect.width<1150));
+            panel.RegisterCallback<GeometryChangedEvent>(e=>{panel.EnableInClassList("compact-hud",e.newRect.width<1150);if(contextPanel!=null)contextPanel.schedule.Execute(LayoutActionPopover);});
             var header=Box(panel,"campfire-header","hud-surface");
-            Text(header,"CAMPFIRE","scene-title");turn=Text(header,"","turn-label");outcome=Text(header,"","outcome");
+            Text(header,"CAMPFIRE AMBUSH","scene-title");turn=Text(header,"","turn-label");outcome=Text(header,"","outcome");
             hazardHint=Text(panel,"Campfire · 1d4 fire on contact or turn start","hazard-hint");hazardHint.pickingMode=PickingMode.Ignore;hazardHint.style.display=DisplayStyle.None;
             var utility=Box(panel,"campfire-utility","utility-panel");
-            var menuButton=AddButton(utility,"Menu",()=>ToggleMenu());menuButton.name="campfire-menu-button";
+            var menuButton=AddButton(utility,"☰",()=>ToggleMenu());menuButton.name="campfire-menu-button";menuButton.tooltip="Menu · saves and controls";
             var menu=Box(utility,"campfire-menu","hud-surface");menu.style.display=DisplayStyle.None;
             var files=Box(menu,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",LoadEncounter);AddButton(files,"Restart",RestartEncounter);
+            AddButton(menu,"All actions",()=>{SetMenuVisible(false);ShowAllActions();},"menu-actions");
             automaticEnemies=new Toggle("Auto enemy turns") {value=true};automaticEnemies.AddToClassList("enemy-toggle");menu.Add(automaticEnemies);
-            Text(menu,"Prototype · exposed encounter","prototype-note").tooltip="Ambush setup is not yet modeled.";
+            Text(menu,"Campfire ambush · development build","prototype-note");
             Text(menu,"Click to move / target\nEsc or right-click · cancel\n1–4 · select companion\nWASD · pan   Q/E · rotate\nWheel · zoom   F · focus", "control-hint");
             targetPanel=Box(panel,"campfire-target","target-panel");targetPanel.pickingMode=PickingMode.Ignore;
             targetTitle=Text(targetPanel,"","target-title");targetTitle.pickingMode=PickingMode.Ignore;
@@ -88,30 +93,36 @@ namespace Decennium.Foundation.Laboratory
             targetPanel.style.display=DisplayStyle.None;
             var dock=Box(panel,"campfire-bottom-dock","bottom-dock");dock.pickingMode=PickingMode.Ignore;
             party=Box(dock,"campfire-party","party-row");
-            var portraitFrame=Box(dock,"campfire-selected-portrait","selected-portrait-frame");
+            var portraitFrame=Box(dock,"campfire-selected-portrait","selected-portrait-frame");selectedPortraitFrame=portraitFrame;
             selectedPortrait=Portrait(portraitFrame,selected,"selected-portrait","selected-portrait");
             selectedPortraitName=Text(portraitFrame,"","selected-portrait-name");selectedPortraitName.pickingMode=PickingMode.Ignore;
             selectedPortraitHp=Text(portraitFrame,"","selected-portrait-hp");selectedPortraitHp.pickingMode=PickingMode.Ignore;
+            BuildPortraitFocus(portraitFrame);
             var abilityShell=Box(dock,"campfire-abilities","hud-surface");
             var selectedSummary=Box(abilityShell,"selected-summary","selected-summary");
             var identity=Box(selectedSummary,"selected-identity","selected-identity");selectedTitle=Text(identity,"","selected-title");
-            selectedHealth=new ProgressBar {lowValue=0,highValue=100};selectedHealth.AddToClassList("selected-health");identity.Add(selectedHealth);
+            selectedHealth=new ProgressBar {lowValue=0,highValue=100};selectedHealth.AddToClassList("selected-health");portraitFrame.Add(selectedHealth);selectedHealth.pickingMode=PickingMode.Ignore;
             var currentResources=Box(selectedSummary,"current-resources","current-resources");resourceRow=Box(currentResources,"resources","resource-row");resourceDetails=Text(currentResources,"","resource-details");
             selectionHint=Text(selectedSummary,"","selection-hint");
+            BuildSoldierReadiness(selectedSummary,currentResources);
+            BuildMovementReadout(selectedSummary);
             abilityTitle=Text(abilityShell,"AVAILABLE ACTIONS","ability-bar-title");
-            abilityBar=new ScrollView(ScrollViewMode.VerticalAndHorizontal) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Auto,verticalScrollerVisibility=ScrollerVisibility.Auto};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
+            abilityBar=new ScrollView(ScrollViewMode.Horizontal) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Auto,verticalScrollerVisibility=ScrollerVisibility.Hidden};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
+            abilityBar.contentContainer.RegisterCallback<GeometryChangedEvent>(_=>FitHudActionTray());
             endTurn=Box(dock,"turn-controls","turn-controls");
-            var log=Box(panel,"campfire-journal","journal-panel");var logFold=new Foldout {text="Combat log",value=false};log.Add(logFold);journal=Text(logFold,"","journal-lines");
-            feedback=Text(panel,"Choose the highlighted companion to begin.","feedback");feedback.pickingMode=PickingMode.Ignore;
+            var log=Box(menu,"campfire-journal","journal-panel");var logFold=new Foldout {text="Combat log",value=false};log.Add(logFold);journal=Text(logFold,"","journal-lines");
+            feedback=Text(panel,"Prepare your party, then leave safety.","feedback");feedback.pickingMode=PickingMode.Ignore;
             contextPanel=Box(panel,"campfire-actions","hud-surface");
             var contextHeader=Box(contextPanel,"context-header","context-header");contextTitle=Text(contextHeader,"Choose an action","context-title");AddButton(contextHeader,"×",HideContext,"close-context");
             responseBanner=Box(contextPanel,"response-banner","response-banner");
             actions=new ScrollView(ScrollViewMode.Vertical) {name="available-actions",horizontalScrollerVisibility=ScrollerVisibility.Hidden};actions.AddToClassList("actions");contextPanel.Add(actions);
             contextPanel.style.display=DisplayStyle.None;
+            contextPanel.RegisterCallback<GeometryChangedEvent>(_=>{if(contextPanel.style.display!=DisplayStyle.None)PositionHudPopover(contextPanel,hudChoiceAnchor);});
             abilityTooltip=Box(panel,"ability-tooltip","hud-surface");abilityTooltip.pickingMode=PickingMode.Ignore;
             tooltipTitle=Text(abilityTooltip,"","tooltip-title");tooltipBody=Text(abilityTooltip,"","tooltip-body");tooltipChoices=Text(abilityTooltip,"","tooltip-choices");tooltipTitle.pickingMode=PickingMode.Ignore;tooltipBody.pickingMode=PickingMode.Ignore;tooltipChoices.pickingMode=PickingMode.Ignore;HideAbilityTooltip();
             BuildTargetingPanel();
-            Log("Four companions. Six Deep Dwarves. Hold the camp.");
+            BuildApproachControls();
+            Log("Prepare your companions, then approach the camp.");
             Refresh();
         }
         private static VisualElement Box(VisualElement parent,string name,string css)
@@ -125,31 +136,31 @@ namespace Decennium.Foundation.Laboratory
         {var value=new Label(text);value.AddToClassList(css);parent.Add(value);return value;}
         private static Button AddButton(VisualElement parent,string text,Action action,string css=null)
         {var value=new Button(action){text=text};if(css!=null)value.AddToClassList(css);parent.Add(value);return value;}
-        public void SaveEncounter(){CancelNavigation();Attempt(()=>{
+        public void SaveEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
             Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
             new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));
         },"Encounter saved.");}
-        public void LoadEncounter(){CancelNavigation();Attempt(()=>{
+        public void LoadEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
             string path=File.Exists(SavePath)?SavePath:CampfireDivineSmiteProfile.IsSelected(presentation)&&File.Exists(FireSavePath)?FireSavePath:LegacySavePath;
             session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(path)));
             previousTurn=null;
         },"Saved encounter restored.",()=>StateReplaced?.Invoke(presentation));}
-        public void RestartEncounter(){CancelNavigation();Attempt(()=>{
-            session=new CampfireSourceSession(divineSmite:true);selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
+        public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
+            session=new CampfireSourceSession(approach:true);selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
         public void SelectActor(string actor)
         {
             if(!CampfireSourceScenario.Party.Contains(actor))return;
-            CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
+            ClearPreparationPlayback();CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
         }
         public void ShowTargetActions(string target)
         {
             if(TryFinishTargetedApproach(target))return;
             if(panel==null||presentation==null||!CampfireSourceScenario.Enemies.Contains(target))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
-            var attacks=options.Where(c=>c.Target==target&&Group(c)=="Attacks").ToArray();
+            var attacks=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Target==target&&Group(c)=="Attacks").ToArray();
             feedback.text=attacks.Length>0?"Choose an attack against "+Name(target)+".":"No attack is currently available against "+Name(target)+".";
             ShowContext("Attack · "+Name(target));HoverTarget(target);
             actions.Clear();
@@ -163,10 +174,14 @@ namespace Decennium.Foundation.Laboratory
         public void ShowAbilityActions(CommandKind kind)
         {
             if(panel==null||presentation==null)return;
+            RememberAbilityAnchor(kind);
+            if(kind==CommandKind.ReloadRepeatingCrossbow){ActivateSoldierReload();return;}
+            if(IsPreparing&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Kind==kind&&c.CampfireOpening.Intent.Target=="")){ShowAmbushIntentChoices(kind);return;}
             // Every new action intent replaces the prior aim and route, including
             // menu-based actions and temporarily unavailable cards.
             CancelNavigation();
             SetMenuVisible(false);
+            if(kind==CommandKind.Hide){var hides=options.Where(c=>c.Kind==kind).ToArray();if(hides.Length==1){Execute(hides[0]);return;}}
             if(BeginAbilityTargeting(kind))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var choices=options.Where(c=>c.Kind==kind).ToArray();
@@ -179,7 +194,8 @@ namespace Decennium.Foundation.Laboratory
             actions.scrollOffset=Vector2.zero;feedback.text="Choose a "+AbilityTitle(kind).ToLowerInvariant()+" option.";
             HideAbilityTooltip();
         }
-        private void ShowContext(string title){contextTitle.text=title;contextPanel.style.display=DisplayStyle.Flex;}
+        private void ShowContext(string title)
+        {contextTitle.text=title;contextPanel.style.display=DisplayStyle.Flex;HideAbilityTooltip();contextPanel.schedule.Execute(LayoutActionPopover);}
         private void HideContext()
         {
             if(responseActor!=null||options.Any(c=>c.Kind==CommandKind.SelectCombatStance))return;
@@ -188,6 +204,7 @@ namespace Decennium.Foundation.Laboratory
         private void ShowAllActions(){Refresh(false);ShowContext(responseActor!=null?"Response required":"Available actions");}
         public void HoverTarget(string actor)
         {
+            if(presentation!=null&&actor!=null&&!PartyCanObserve(actor))actor=null;
             hoveredTarget=actor;if(targetPanel==null||presentation==null)return;
             var life=presentation.Lives.SingleOrDefault(x=>x.ActorId==actor);
             if(life==null){targetPanel.style.display=DisplayStyle.None;return;}
@@ -210,20 +227,30 @@ namespace Decennium.Foundation.Laboratory
         }
         private void RebuildAbilityBar()
         {
-            abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
-            var cards=session.ActionCards(selected).Where(c=>c.Kind!=CommandKind.EndRegularTurn).ToArray();
+            selectedPortraitFrame.RemoveFromHierarchy();abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
+            var controls=new[]{CommandKind.EndRegularTurn,CommandKind.AdvanceClock,CommandKind.BeginWorldStep,CommandKind.SuspendWorldStep,CommandKind.ResumeWorldStep,CommandKind.BeginCampfireApproach,CommandKind.ResolveCampfireInitiativeTie,CommandKind.CancelCampfireActivity,CommandKind.DiscardCampfireOpening};
+            var cards=session.ActionCards(selected).Where(c=>!controls.Contains(c.Kind)).ToArray();
             foreach(var section in new[]{"WEAPONS","CLASS","COMMON","EQUIPMENT"}){
                 var sectionKinds=cards.Where(c=>CardSection(c.Kind)==section).ToArray();
+                if(section=="CLASS")abilityBar.Add(selectedPortraitFrame);
                 if(sectionKinds.Length==0)continue;
                 var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");Text(column,section,"ability-section-title");
                 var row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
+                row.AddToClassList("slots-"+Mathf.Clamp(Mathf.CeilToInt(sectionKinds.Length/2f),1,8));
                 foreach(var card in sectionKinds){
                     var kind=card.Kind;int count=card.AvailableCommands.Count;
                     var button=new Button(()=>ShowAbilityActions(kind)) {name="ability-"+kind,userData=kind};button.AddToClassList("ability-button");
                     button.tooltip=AbilityTitle(kind);
+                    button.RegisterCallback<PointerDownEvent>(_=>RememberHudAnchor(button));
                     button.EnableInClassList("ability-unavailable",!card.Available);
+                    button.EnableInClassList("ability-ready",card.Available);
+                    bool spent=AbilityWasSpent(card);bool cooling=!card.Available&&card.NativeReason.EndsWith("Recharging",StringComparison.Ordinal);
+                    button.EnableInClassList("ability-spent",spent);button.EnableInClassList("ability-cooling",cooling);
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,ShortAbilityTitle(kind),"ability-caption");
+                    if(spent||cooling){var state=Text(button,spent?"USED":"WAIT","ability-state");state.pickingMode=PickingMode.Ignore;}
+                    if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)Text(button,SelectedCrossbow().LoadedBoltLots.Count+"/5","ability-ammo");
+                    button.EnableInClassList("reload-action",kind==CommandKind.ReloadRepeatingCrossbow);
                     button.RegisterCallback<PointerEnterEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<PointerLeaveEvent>(_=>HideAbilityTooltip());
                     button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
                     row.Add(button);abilityButtons.Add(kind,button);
@@ -235,7 +262,11 @@ namespace Decennium.Foundation.Laboratory
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
             tooltipTitle.text=AbilityTitle(kind);tooltipBody.text=card?.Description??AbilityDescription(kind);
             tooltipChoices.text=card!=null&&!card.Available?card.BlockedReason+"\n"+card.EquipmentGuidance:IsWorldTargeted(kind)?"Select, aim in the scene, then click to use.":"Choose an available option.";
+            if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null){
+                tooltipBody.text=SoldierReloadGuidance();tooltipChoices.text=SoldierReloadStatus(SelectedCrossbow(),card);
+            }
             abilityTooltip.style.display=DisplayStyle.Flex;
+            if(abilityButtons.TryGetValue(kind,out var anchor))PositionHudPopover(abilityTooltip,anchor);
         }
         private void HideAbilityTooltip(){if(abilityTooltip!=null)abilityTooltip.style.display=DisplayStyle.None;}
         private static string AbilityTitle(CommandKind kind)
@@ -243,6 +274,8 @@ namespace Decennium.Foundation.Laboratory
             switch(kind){
                 case CommandKind.AttackMeleeWeapon:return "Weapon attack";
                 case CommandKind.AttackRepeatingCrossbow:return "Crossbow attack";
+                case CommandKind.ReloadRepeatingCrossbow:return "Reload";
+                case CommandKind.CancelCampfireActivity:return "Cancel preparation";
                 case CommandKind.SelectCombatStance:return "Combat stance";
                 case CommandKind.SelectMercyBeneficiaries:return "Mercy";
                 case CommandKind.UseHealingRite:return "Healing Rite";
@@ -317,7 +350,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public void ExecuteRouteStep(Command command)
         {
-            if(command==null||command.Kind!=CommandKind.TacticalStep)return;
+            if(command==null||(command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.BeginWorldStep&&command.Kind!=CommandKind.AdvanceClock&&command.Kind!=CommandKind.ResumeWorldStep))return;
             ExecuteCurrentOption(command);
         }
         private void ExecuteCurrentOption(Command command)
@@ -327,7 +360,13 @@ namespace Decennium.Foundation.Laboratory
             Attempt(()=>{
                 var before=session.Capture();var result=session.SubmitPlayer(command);
                 if(result.Outcome==Outcome.Committed){
-                    feedback.text=CommandLabel(command,before)+" completed.";
+                    var after=session.Capture();
+                    NotifyPreparationCommand(command,before,after);
+                    feedback.text=after.SourceApproach?.PendingActivity?.Command.Id==command.Id
+                        ?AbilityTitle(command.Kind)+" in progress. You can pause or cancel."
+                        :command.Kind==CommandKind.DeclareCampfireOpening?"Opening declared. Act in the rolled initiative order."
+                        :before.SourceApproach?.Phase==CampfireApproachPhase.Approach&&after.SourceApproach?.Initiative!=null?"Detected! Combat begins in the rolled initiative order."
+                        :CommandLabel(command,before)+" completed.";
                     Log(Name(command.Actor)+": "+CommandLabel(command,before));
                     RecordChanges(before,session.Capture());
                     committed=command;
@@ -344,6 +383,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Update()
         {
+            TickPreparationPlayback();
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
             if(session==null||panel==null||!automaticEnemies.value||Time.unscaledTime<nextEnemy)return;
             nextEnemy=Time.unscaledTime+.65f;
@@ -364,6 +404,8 @@ namespace Decennium.Foundation.Laboratory
         {
             if(panel==null||session==null)return;
             var s=session.Capture();presentation=s;string active=s.Encounter?.CurrentActor;
+            panel.EnableInClassList("is-preparing",s.Encounter==null);
+            panel.EnableInClassList("enemy-turn",CampfireSourceScenario.Enemies.Contains(active));
             if(autoSelect&&active!=previousTurn&&CampfireSourceScenario.Party.Contains(active)){CancelAbilityTargeting();selected=active;}
             previousTurn=active;
             options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
@@ -381,6 +423,7 @@ namespace Decennium.Foundation.Laboratory
             selectedPortrait.image=CampfireHudArt.Portrait(selected);selectedPortrait.userData=selected;
             selectedPortrait.tintColor=life.Dead?new Color(.45f,.45f,.45f,1):Color.white;
             selectedPortraitName.text=Name(selected);selectedPortraitHp.text=life.Hp+" / "+life.MaximumHp+" HP";
+            RefreshPortraitFocus(active,life.Hp,life.MaximumHp,life.Dead);
             selectedHealth.value=(float)life.Hp/life.MaximumHp*100;selectedHealth.title=life.Hp+" / "+life.MaximumHp+" HP";HoverTarget(hoveredTarget);
             var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==selected);
             var bonus=s.BonusActions.SingleOrDefault(x=>x.ActorId==selected);
@@ -393,11 +436,13 @@ namespace Decennium.Foundation.Laboratory
             if(conviction!=null)resourceDetails.text+=(resourceDetails.text.Length==0?"":"   ·   ")+"Conviction: "+conviction.Current+" / "+conviction.Maximum;
             selectionHint.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):
                 options.Any(IsResponse)?"Response required":active==selected?"Click to move or target":"Inspecting · not their turn";
+            RefreshMovementReadout();
             party.Clear();
             for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
                 string id=CampfireSourceScenario.Party[i];var member=s.Lives.Single(x=>x.ActorId==id);
-                var card=new Button(()=>SelectActor(id));card.AddToClassList("party-card");
+                var card=new Button(()=>SelectPortraitActor(id));card.AddToClassList("party-card");
                 card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
+                card.EnableInClassList("party-wounded",member.Hp>0&&member.Hp*4<=member.MaximumHp);
                 var portrait=Portrait(card,id,"party-portrait-"+i,"party-portrait");
                 portrait.tintColor=member.Dead?new Color(.45f,.45f,.45f,1):Color.white;
                 Text(card,(i+1).ToString(),"party-key");
@@ -408,11 +453,12 @@ namespace Decennium.Foundation.Laboratory
                 var health=new ProgressBar {lowValue=0,highValue=100,value=(float)member.Hp/member.MaximumHp*100,title=""};
                 health.AddToClassList("health");card.Add(health);
                 string condition=member.Dead?"Fallen":member.Hp==0?(member.Stable?"Stable":"Dying"):member.Prone?"Prone":id==active?"Turn":"Ready";
-                card.tooltip=Name(id)+" · "+member.Hp+"/"+member.MaximumHp+" HP · "+condition+(member.LinkedInjuries.Count>0?" · "+member.LinkedInjuries.Count+" wound"+(member.LinkedInjuries.Count==1?"":"s"):"");
-                Text(card,condition,"party-state");party.Add(card);
+                card.tooltip=Name(id)+" · "+member.Hp+"/"+member.MaximumHp+" HP · "+condition+(member.LinkedInjuries.Count>0?" · "+member.LinkedInjuries.Count+" wound"+(member.LinkedInjuries.Count==1?"":"s"):"")+"\nClick to select · double-click to focus";
+                var stateLabel=Text(card,condition=="Turn"?"ACTING":condition,"party-state");stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active);party.Add(card);
             }
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
             var shown=responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn);
+            if(responseActor==null&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance))shown=options.Where(c=>c.Kind==CommandKind.SelectCombatStance);
             bool mercyPicker=shown.Any(c=>c.Kind==CommandKind.SelectMercyBeneficiaries)&&shown.All(c=>c.Kind==CommandKind.SelectMercyBeneficiaries);
             if(mercyPicker)BuildMercyPicker(shown.ToArray());
             foreach(var group in (mercyPicker?Enumerable.Empty<Command>():shown).GroupBy(Group).OrderBy(g=>GroupOrder(g.Key))){
@@ -425,16 +471,18 @@ namespace Decennium.Foundation.Laboratory
             if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN":"WAITING","turn-waiting");
             if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
-            else if(options.Any(c=>c.Kind==CommandKind.SelectCombatStance))ShowContext("Choose a stance");
+            else if(options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
             else contextPanel.style.display=DisplayStyle.None;
             actions.scrollOffset=scroll;
             RebuildAbilityBar();
+            RefreshSoldierReadiness();
+            RefreshApproachControls();
             RefreshTargeting();
             Changed?.Invoke();
             var notification=committed;committed=null;if(notification!=null)CommandCommitted?.Invoke(notification);
         }
         private void Badge(string text,bool available)
-        {var badge=Text(resourceRow,text+(available?"  ●":"  —"),"resource");badge.EnableInClassList("spent",!available);}
+        {var badge=Text(resourceRow,(available?"◆ ":"◇ ")+text,"resource");badge.EnableInClassList("spent",!available);badge.tooltip=text+(available?" available":" spent or unavailable");}
         private void Log(string text)
         {
             if(string.IsNullOrWhiteSpace(text))return;
@@ -443,15 +491,26 @@ namespace Decennium.Foundation.Laboratory
         }
         private void RecordChanges(Snapshot before,Snapshot after)
         {
-            foreach(var attack in after.MeleeAttacks.Where(x=>!before.MeleeAttacks.Any(y=>y.Id==x.Id)))
+            var pending=before.SourceApproach?.PendingActivity;
+            if(pending!=null){
+                var ended=after.SourceApproach?.Activities.SingleOrDefault(x=>x.Command.Id==pending.Command.Id);
+                if(ended!=null&&ended.Status!=SourceApproachActivityStatus.Pending){
+                    string result=ended.Status==SourceApproachActivityStatus.Completed?" finished.":" cancelled.";
+                    feedback.text=Name(pending.Command.Actor)+": "+AbilityTitle(pending.Command.Kind)+result;Log(feedback.text);
+                }
+            }
+            if(before.Encounter==null&&after.Encounter!=null){feedback.text="Contact — initiative begins.";Log(feedback.text);}
+
+            foreach(var attack in after.MeleeAttacks.Where(x=>!before.MeleeAttacks.Any(y=>y.Id==x.Id)
+                &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
                 Log(Name(attack.AttackerId)+" strikes "+Name(attack.TargetId)+(attack.Attack.Hit?": hit.":": miss."));
             foreach(var life in after.Lives){
-                var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null)continue;
+                var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId))continue;
                 if(old.Hp!=life.Hp)Log(Name(life.ActorId)+(life.Hp<old.Hp?" loses ":" recovers ")+Math.Abs(life.Hp-old.Hp)+" HP.");
                 if(!old.Dead&&life.Dead)Log(Name(life.ActorId)+" falls.");
             }
             foreach(var body in after.Actors){var old=before.Actors.SingleOrDefault(x=>x.Id==body.Id);
-                if(old!=null&&(old.X!=body.X||old.Y!=body.Y)&&CampfireSourceScenario.Enemies.Contains(body.Id))Log(Name(body.Id)+" moves to "+body.X+", "+body.Y+".");}
+                if(old!=null&&(old.X!=body.X||old.Y!=body.Y)&&CampfireSourceScenario.Enemies.Contains(body.Id)&&CampfireTacticalWorld.CanDisplayActor(after,body.Id))Log(Name(body.Id)+" moves to "+body.X+", "+body.Y+".");}
             if(before.Encounter?.CurrentActor!=after.Encounter?.CurrentActor)Log(Name(after.Encounter?.CurrentActor)+" begins their turn.");
             StateCommitted?.Invoke(before,after);
         }
@@ -461,10 +520,11 @@ namespace Decennium.Foundation.Laboratory
                 ||c.Kind==CommandKind.SelectMercyBeneficiaries||c.Kind==CommandKind.ResolveOverwatchRider;
         private static string Group(Command c)
         {
+            if(c.Kind==CommandKind.DeclareCampfireOpening)return Group(c.CampfireOpening.Intent);
             if(IsResponse(c))return "Response required";
             if(c.Kind==CommandKind.SelectCombatStance)return "Choose a stance";
             if(c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep)return "Movement";
-            if(c.Kind.ToString().StartsWith("Attack",StringComparison.Ordinal)||c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)return "Attacks";
+            if(c.Kind.ToString().StartsWith("Attack",StringComparison.Ordinal)||c.Kind==CommandKind.UseDivineSmite||c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.CoveringFire)return "Attacks";
             if(c.Kind==CommandKind.HandleMeleeWeapon||c.Kind==CommandKind.HandlePortableEquipment||c.Kind==CommandKind.DoffPortableShield||c.Kind==CommandKind.EquipPortableItem||c.Kind==CommandKind.ReloadRepeatingCrossbow||c.Kind==CommandKind.ReleaseMeleeGrip)return "Equipment";
             return "Abilities";
         }
@@ -472,6 +532,13 @@ namespace Decennium.Foundation.Laboratory
             =>group=="Response required"?0:group=="Choose a stance"?1:group=="Attacks"?2:group=="Abilities"?3:group=="Movement"?4:5;
         private static string CommandLabel(Command c,Snapshot s)
         {
+            if(c.Kind==CommandKind.DeclareCampfireOpening)return "Opening: "+CommandLabel(c.CampfireOpening.Intent,s)+" · roll initiative first";
+            if(c.Kind==CommandKind.ResolveCampfireInitiativeTie)return string.Join(" → ",c.CampfireInitiativeTie.ActorOrder.Select(Name));
+            if(c.Kind==CommandKind.DiscardCampfireOpening)return "Discard opening intent · choose another action";
+            if(c.Kind==CommandKind.BeginCampfireApproach)return "Leave safety and approach the camp";
+            if(c.Kind==CommandKind.CancelCampfireActivity)return "Cancel preparation";
+            if(c.Kind==CommandKind.AdvanceClock)return "Continue time";
+            if(c.Kind==CommandKind.BeginWorldStep)return "Walk "+c.X+", "+c.Y;
             if(c.Kind==CommandKind.SelectCombatStance)return ((CombatStance)c.Combat.Stance).ToString();
             if(c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep)return (c.Kind==CommandKind.TacticalRepositionStep?"Reposition":"Move")+" → "+c.X+", "+c.Y;
             if(c.Kind==CommandKind.EndRegularTurn)return "End turn";
@@ -528,7 +595,7 @@ namespace Decennium.Foundation.Laboratory
             return "—";
         }
         private void OnDisable()
-        {panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();CancelAbilityTargeting();
+        {ClearPreparationPlayback();panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();CancelAbilityTargeting();
             if(runtimePanelSettings!=null){GetComponent<UIDocument>().panelSettings=originalPanelSettings;Destroy(runtimePanelSettings);runtimePanelSettings=null;}}
     }
 }

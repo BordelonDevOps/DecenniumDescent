@@ -88,16 +88,19 @@ namespace Decennium.Foundation.Laboratory
                 var item=s.PortableEquipment.Single(x=>x.Id==ready.ItemId);
                 if(item.CustodianId!=actor.Id)continue;
                 SetPortable(s,item.With(placement:PortablePlacement.Ground,groundX:actor.X,groundY:actor.Y));
+                SourceApproachGroundEquipment.Drop(s,actor.Id,item.Id);
                 SetSourceMeleeReadiness(s,new SourceWeaponReadinessRecord(item.Id,WeaponReadinessKind.Ground,0));
                 SetSourceMeleeLifeHeld(s,actor.Id,item.Id,false);
             }
             foreach(var item in s.PortableEquipment.Where(x=>x.CustodianId==actor.Id&&x.ParentId==""
                 &&x.Placement==PortablePlacement.Carried&&x.HeldHands>0).ToArray()) {
                 SetPortable(s,item.With(placement:PortablePlacement.Ground,groundX:actor.X,groundY:actor.Y,heldHands:0));
+                SourceApproachGroundEquipment.Drop(s,actor.Id,item.Id);
                 SetSourceMeleeLifeHeld(s,actor.Id,item.Id,false);
             }
             foreach(var crossbow in s.RepeatingCrossbows.Where(x=>x.HeldBy==actor.Id).ToArray()) {
                 s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==crossbow.Id?x.DropAt(actor.X,actor.Y):x).ToArray();
+                SourceApproachGroundEquipment.Drop(s,actor.Id,crossbow.Id);
                 SetSourceMeleeLifeHeld(s,actor.Id,crossbow.Id,false);
             }
             // Worn shields/armor are not automatically doffed by an onset consequence.
@@ -119,7 +122,7 @@ namespace Decennium.Foundation.Laboratory
             =>item!=null&&item.ProfileId=="armor-and-shields.shield"&&item.Wearable&&s.CampfireGenesis.Allocations.Any(x=>x.Kind=="PhysicalItem"
                 &&x.ActorId==item.OwnerId&&x.ParentId==item.Id&&x.ProfileId==item.ProfileId&&x.Quantity==new RuleQuantity(1)&&x.Placement=="Worn");
 
-        internal NativeCommandConstraintV1 AssessSourceMeleeHandlingConstraintV1(Snapshot s,Command c)
+        internal NativeCommandConstraintV1 AssessSourceMeleeHandlingConstraintV1(Snapshot s,Command c,bool ordinary=false)
         {
             if(!CampfireMeleeProfile.IsSelected(s)||!SourceMeleeHandlingCommand(c.Kind))return SourceMeleeHandlingConstraint("SourceMeleeHandlingUnavailable");
             bool transfer=c.Kind==CommandKind.HandleMeleeWeapon||c.Kind==CommandKind.HandlePortableEquipment;
@@ -127,21 +130,21 @@ namespace Decennium.Foundation.Laboratory
                 ||transfer&&(c.Inventory.Amount!=new RuleQuantity(1)||c.Inventory.Destination!=""))
                 return SourceMeleeHandlingConstraint("InvalidSourceMeleeHandlingRequest");
             if(!s.Actors.Any(x=>x.Id==c.Actor))return SourceMeleeHandlingConstraint("UnknownWorldActor");
-            if(!s.InventoryCombat||s.Encounter==null)return SourceMeleeHandlingConstraint("SourceMeleeHandlingRequiresEncounter");
+            if(!ordinary&&(!s.InventoryCombat||s.Encounter==null))return SourceMeleeHandlingConstraint("SourceMeleeHandlingRequiresEncounter");
             if(PendingCalendarChoice(s))return SourceMeleeHandlingConstraint("TacticalChoicePending");
-            if(s.Encounter.CurrentActor!=c.Actor)return SourceMeleeHandlingConstraint("WrongRegularTurn");
+            if(!ordinary&&s.Encounter.CurrentActor!=c.Actor)return SourceMeleeHandlingConstraint("WrongRegularTurn");
             if(OrdinaryInventory.Busy(s,c.Actor))return SourceMeleeHandlingConstraint("WorkerBusy");
             if(!CapableWorker(s,c.Actor))return SourceMeleeHandlingConstraint("WorkerCannotPerformTask");
-            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return SourceMeleeHandlingConstraint("TraversalRequiresStationaryInteraction");
+            if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor&&!SourceApproachSpatial.RetainedEntryPose(s,x)))return SourceMeleeHandlingConstraint("TraversalRequiresStationaryInteraction");
 
             var interval=Interval(s,c.Actor);
-            if(interval.Interactions!=s.InventoryInteractions)return SourceMeleeHandlingConstraint("TacticalInteractionLedgerMismatch");
+            if(!ordinary&&interval.Interactions!=s.InventoryInteractions)return SourceMeleeHandlingConstraint("TacticalInteractionLedgerMismatch");
             bool action=c.Kind==CommandKind.DoffPortableShield||c.Kind==CommandKind.EquipPortableItem;
-            if(action||transfer&&interval.Interactions==1) {
+            if(!ordinary&&(action||transfer&&interval.Interactions==1)) {
                 if(interval.ActionSpent)return SourceMeleeHandlingConstraint("ActionAlreadySpent");
                 if(!Permissions(s,c.Actor).Action)return SourceMeleeHandlingConstraint("ConditionPreventsAction");
             }
-            if(transfer&&interval.Interactions>=2)return SourceMeleeHandlingConstraint("InteractionBudgetUnavailable");
+            if(!ordinary&&transfer&&interval.Interactions>=2)return SourceMeleeHandlingConstraint("InteractionBudgetUnavailable");
 
             var item=s.PortableEquipment.SingleOrDefault(x=>x.Id==c.Target);
             var ready=s.MeleeWeaponReadiness.SingleOrDefault(x=>x.ItemId==c.Target);
@@ -158,7 +161,8 @@ namespace Decennium.Foundation.Laboratory
                 } else if(c.Inventory.Handling==HandlingKind.Pickup) {
                     if(crossbow.HeldBy!="")return SourceMeleeHandlingConstraint("SourceWeaponNotGrounded");
                     var body=s.Actors.Single(x=>x.Id==c.Actor);
-                    if(Math.Abs((long)body.X-crossbow.CellX)+Math.Abs((long)body.Y-crossbow.CellY)>1)
+                    if(CampfireApproachProfile.IsSelected(s)?!SourceApproachGroundEquipment.WithinReach(s,c.Actor,crossbow.Id,crossbow.CellX,crossbow.CellY)
+                        :Math.Abs((long)body.X-crossbow.CellX)+Math.Abs((long)body.Y-crossbow.CellY)>1)
                         return SourceMeleeHandlingConstraint("PortableItemOutOfReach");
                     if(SourceMeleeFreeHands(s,c.Actor)<1)return SourceMeleeHandlingConstraint("HandlingHandRequired");
                 } else return SourceMeleeHandlingConstraint("CrossbowBodyStorageUnavailable");
@@ -236,6 +240,7 @@ namespace Decennium.Foundation.Laboratory
                 var changed=pickup?new RepeatingCrossbowRecord(crossbow.Id,crossbow.ProfileId,crossbow.OwnerId,crossbow.CustodianId,
                     c.Actor,1,body.X,body.Y,crossbow.LoadedBoltLots.ToArray()):crossbow.DropAt(body.X,body.Y);
                 s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==changed.Id?changed:x).ToArray();
+                if(pickup)SourceApproachGroundEquipment.PickUp(s,changed.Id);else SourceApproachGroundEquipment.Drop(s,c.Actor,changed.Id);
                 SetSourceMeleeLifeHeld(s,c.Actor,changed.Id,pickup);return;
             }
             var item=s.PortableEquipment.Single(x=>x.Id==c.Target);
@@ -245,6 +250,7 @@ namespace Decennium.Foundation.Laboratory
                 bool ground=kind==WeaponReadinessKind.Ground,held=kind==WeaponReadinessKind.Held;
                 SetPortable(s,item.With(placement:ground?PortablePlacement.Ground:PortablePlacement.Carried,
                     groundX:ground?body.X:0,groundY:ground?body.Y:0));
+                if(ground)SourceApproachGroundEquipment.Drop(s,c.Actor,item.Id);else SourceApproachGroundEquipment.PickUp(s,item.Id);
                 SetSourceMeleeReadiness(s,new SourceWeaponReadinessRecord(item.Id,kind,held?1:0));
                 SetSourceMeleeLifeHeld(s,c.Actor,item.Id,held);return;
             }
@@ -252,6 +258,7 @@ namespace Decennium.Foundation.Laboratory
             bool drop=c.Kind==CommandKind.HandlePortableEquipment&&c.Inventory.Handling==HandlingKind.Drop;
             SetPortable(s,item.With(placement:worn?PortablePlacement.Worn:drop?PortablePlacement.Ground:PortablePlacement.Carried,
                 groundX:drop?body.X:0,groundY:drop?body.Y:0,heldHands:worn||drop?0:1));
+            if(drop)SourceApproachGroundEquipment.Drop(s,c.Actor,item.Id);else SourceApproachGroundEquipment.PickUp(s,item.Id);
             SetSourceMeleeLifeHeld(s,c.Actor,item.Id,!drop);
             if(c.Kind==CommandKind.DoffPortableShield) {
                 // Preserve the existing Soldier completion: releasing the support grip is

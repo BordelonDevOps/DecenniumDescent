@@ -77,16 +77,18 @@ namespace Decennium.Foundation
             }
             foreach(var application in p.Applications) {
                 var save=p.Saves.SingleOrDefault(x=>x.Id==application.SaveId);var attempt=save==null?null:p.AttackAttempts.Single(x=>x.AttackId==save.AttackId);
-                long slot=s.WorldSchedule.SlotAt(application.At);int index=s.WorldSchedule.Order.ToList().IndexOf(application.TargetId);
-                long next=checked(slot+1+(index-(slot+1)%s.WorldSchedule.Order.Count+s.WorldSchedule.Order.Count)%s.WorldSchedule.Order.Count);
-                var endpoint=s.WorldSchedule.Start(checked(next+(application.RecipeId=="poison.bloodleech"?s.WorldSchedule.Order.Count:1)));
+                var epoch=CampfireApproachProfile.IsSelected(s)?WorldTiming.FindEpoch(s,application.CalendarId):s.WorldSchedule;
+                Check(epoch!=null,"Poison application lost its historical calendar.");
+                long slot=epoch.SlotAt(application.At);int index=epoch.Order.ToList().IndexOf(application.TargetId);
+                long next=checked(slot+1+(index-(slot+1)%epoch.Order.Count+epoch.Order.Count)%epoch.Order.Count);
+                var endpoint=epoch.Start(checked(next+(application.RecipeId=="poison.bloodleech"?epoch.Order.Count:1)));
                 var greatest=p.Applications.Where(x=>x.Revision<application.Revision&&x.OwnerId==application.OwnerId&&x.TargetId==application.TargetId&&x.RecipeId==application.RecipeId)
                     .Select(x=>x.NormalExpiresAt).Append(endpoint).Max();
                 Check(save!=null&&!save.Success&&application.Revision==save.Revision&&application.At==save.At&&application.OwnerId==save.OwnerId
-                    &&application.TargetId==save.TargetId&&application.RecipeId==save.RecipeId&&application.CalendarId==s.WorldSchedule.Id&&application.NextTargetTurn==next
+                    &&application.TargetId==save.TargetId&&application.RecipeId==save.RecipeId&&application.CalendarId==epoch.Id&&application.NextTargetTurn==next
                     &&application.NormalExpiresAt>=endpoint&&application.NormalExpiresAt<=greatest,"Poison component lost failed-save cause or next-future-turn expiry.");
                 if(application.CriticalExpiresAt.HasValue) {
-                    var criticalEndpoint=s.WorldSchedule.Start(checked(next+1));
+                    var criticalEndpoint=epoch.Start(checked(next+1));
                     var greatestCritical=p.Applications.Where(x=>x.Revision<application.Revision&&x.OwnerId==application.OwnerId&&x.TargetId==application.TargetId&&x.RecipeId==application.RecipeId&&x.CriticalExpiresAt.HasValue)
                         .Select(x=>x.CriticalExpiresAt.Value).Append(criticalEndpoint).Max();
                     Check(attempt.Critical&&application.RecipeId!="poison.bloodleech"&&application.CriticalExpiresAt>=criticalEndpoint&&application.CriticalExpiresAt<=greatestCritical,"Critical poison rider lost critical hit or legal expiry.");

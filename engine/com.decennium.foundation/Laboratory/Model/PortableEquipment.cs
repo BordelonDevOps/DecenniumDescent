@@ -182,6 +182,7 @@ namespace Decennium.Foundation.Laboratory
             var current=item;var seen=new HashSet<string>(StringComparer.Ordinal);
             while(true) {
                 if(current.Placement==PortablePlacement.Ground) {
+                    if(CampfireApproachProfile.IsSelected(s))return SourceApproachGroundEquipment.WithinReach(s,actor,current.Id,current.GroundX,current.GroundY);
                     var a=s.Actors.Single(x=>x.Id==actor);
                     return Math.Abs((long)a.X-current.GroundX)+Math.Abs((long)a.Y-current.GroundY)<=1;
                 }

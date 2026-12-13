@@ -9,7 +9,7 @@ using UnityEngine.UIElements;
 namespace Decennium.Foundation.Laboratory
 {
     /// <summary>Presentation only: maps native cells to XZ, animates committed state and submits assessed options.</summary>
-    public sealed class CampfireTacticalWorld : MonoBehaviour
+    public sealed partial class CampfireTacticalWorld : MonoBehaviour
     {
         [SerializeField] private CampfireAmbushView view;
         [SerializeField] private Camera tacticalCamera;
@@ -60,18 +60,17 @@ namespace Decennium.Foundation.Laboratory
         {
             if(view == null || tacticalCamera == null || models.Length != 10 || models.Any(x => x == null))
                 throw new InvalidOperationException("Campfire scene needs its source host, camera and all ten supplied model prefabs.");
-            BuildEnvironment();
+            EnsureEnvironment(view.Snapshot);
             routeLine=Line("Selected movement route",Vector3.zero,Vector3.zero,Material("Route preview",new Color(.4f,.86f,.94f,.8f),true),.045f);routeLine.enabled=false;
             aimOutline=Line("Ability target preview",Vector3.zero,Vector3.zero,Material("Target preview",Color.white,true),.065f);aimOutline.loop=true;aimOutline.enabled=false;
             fireOutline=Line("Native campfire danger",Vector3.zero,Vector3.zero,Material("Fire danger",new Color(1,.18f,.08f,.85f),true),.07f);fireOutline.loop=true;fireOutline.positionCount=4;
-            var fireCenter=Position(CampfireHazardProfile.CellX,CampfireHazardProfile.CellY);float halfCell=Cell*.5f;
-            fireOutline.SetPositions(new[]{fireCenter+new Vector3(-halfCell,.07f,-halfCell),fireCenter+new Vector3(-halfCell,.07f,halfCell),fireCenter+new Vector3(halfCell,.07f,halfCell),fireCenter+new Vector3(halfCell,.07f,-halfCell)});
+            UpdateFireOutline(view.Snapshot);
             CameraPose(true);
             Subscribe();
         }
-        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;subscribed=true;}}
+        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;}subscribed=false;}
+        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;}subscribed=false;}
         private void ShowState(Snapshot before,Snapshot after){combatFeedback?.Record(before,after);}
         private void ShowReplacement(Snapshot restored)
         {
@@ -114,7 +113,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private GameObject Shape(string name, PrimitiveType type, Vector3 at, Vector3 size, Material mat, bool collider = false)
         {
-            var item = GameObject.CreatePrimitive(type); item.name = name; item.transform.SetParent(transform, false);
+            var item = GameObject.CreatePrimitive(type); item.name = name; item.transform.SetParent(environmentRoot!=null?environmentRoot:transform, false);
             item.transform.position = at; item.transform.localScale = size; item.GetComponent<Renderer>().sharedMaterial = mat;
             if(!collider) Destroy(item.GetComponent<Collider>());
             return item;
@@ -174,10 +173,10 @@ namespace Decennium.Foundation.Laboratory
                 for(int j=0;j<6;j++)triangles[k+j]=k+j;
             }
             var mesh=new Mesh{name="Faceted pine branches"};mesh.vertices=vertices;mesh.triangles=triangles;mesh.RecalculateNormals();mesh.RecalculateBounds();meshes.Add(mesh);
-            var go=new GameObject("Pine branch tier");go.transform.SetParent(transform,false);go.transform.position=at;
+            var go=new GameObject("Pine branch tier");go.transform.SetParent(environmentRoot!=null?environmentRoot:transform,false);go.transform.position=at;
             go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;
         }
-        private void BuildEnvironment()
+        private void BuildLegacyEnvironment()
         {
             var earth=Material("Mottled forest and trampled clearing",Color.white);
             var groundTexture=GroundTexture();earth.mainTexture=groundTexture;
@@ -194,29 +193,7 @@ namespace Decennium.Foundation.Laboratory
                 if(!TestOnlyPolicy.Walkable(x,y))
                     Shape("Native blocked cell",PrimitiveType.Sphere,Position(x,y)+Vector3.up*.45f,new Vector3(1.6f,1.2f,1.65f),stone);
             }
-            Vector3 center=Position(3,3);
-            for(int i=0;i<12;i++)
-            {
-                float a=i*Mathf.PI/6;Shape("Fire ring stone",PrimitiveType.Sphere,center+new Vector3(Mathf.Cos(a)*.73f,.10f,Mathf.Sin(a)*.73f),new Vector3(.38f,.24f,.3f),stone);
-            }
-            for(int i=0;i<3;i++)
-            {var log=Shape("Campfire log",PrimitiveType.Cylinder,center+Vector3.up*.18f,new Vector3(.19f,.58f,.19f),wood);log.transform.rotation=Quaternion.Euler(90,i*60,0);}
-            var ember=Material("Hot embers",new Color(1,.31f,.05f),true);
-            Shape("Ember bed",PrimitiveType.Sphere,center+Vector3.up*.12f,new Vector3(.88f,.16f,.88f),ember);
-            var flameGo=new GameObject("Campfire flame");flameGo.transform.SetParent(transform,false);flameGo.transform.position=center+Vector3.up*.24f;
-            var flames=flameGo.AddComponent<ParticleSystem>();flames.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);var main=flames.main;
-            main.startLifetime=new ParticleSystem.MinMaxCurve(.5f,.85f);main.startSpeed=new ParticleSystem.MinMaxCurve(.75f,1.25f);main.startSize=new ParticleSystem.MinMaxCurve(.35f,.65f);main.startColor=Color.white;main.maxParticles=70;
-            flames.useAutoRandomSeed=false;flames.randomSeed=1407;
-            var emission=flames.emission;emission.rateOverTime=35;var shape=flames.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=.30f;shape.angle=8;
-            flameGo.transform.rotation=Quaternion.Euler(-90,0,0);
-            var size=flames.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.Linear(0,1,1,0));
-            var flameMaterial=Material("Soft amber flame",Color.white,true);flameMaterial.mainTexture=FlameTexture();
-            flames.GetComponent<ParticleSystemRenderer>().sharedMaterial=flameMaterial;
-            var colors=flames.colorOverLifetime;colors.enabled=true;
-            var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(new Color(1,.88f,.43f),0),new GradientColorKey(new Color(1,.38f,.065f),.5f),new GradientColorKey(new Color(.45f,.09f,.025f),1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(.9f,.12f),new GradientAlphaKey(.55f,.6f),new GradientAlphaKey(0,1)});colors.color=new ParticleSystem.MinMaxGradient(gradient);
-            flames.Play();
-            var lightGo=new GameObject("Warm campfire light");lightGo.transform.SetParent(transform,false);lightGo.transform.position=center+Vector3.up*1.6f;
-            fire=lightGo.AddComponent<Light>();fire.type=LightType.Point;fire.range=11;fire.intensity=3;fire.color=new Color(1,.55f,.25f);fire.shadows=LightShadows.Soft;
+            BuildFire(Position(3,3),stone,wood);
             // Deterministic cosmetic placement does not use the simulation's RNG.
             var random=new System.Random(1407);
             for(int i=0;i<36;i++)
@@ -235,17 +212,44 @@ namespace Decennium.Foundation.Laboratory
             Shape("Camp supply chest",PrimitiveType.Cube,new Vector3(5.9f,.35f,-1),new Vector3(1.2f,.7f,.8f),wood);
             Debug.Log("Campfire 3D presentation initialized; scenery does not grant cover or alter native rules.");
         }
+        private void BuildFire(Vector3 center,Material stone,Material wood)
+        {
+            for(int i=0;i<12;i++)
+            {
+                float a=i*Mathf.PI/6;Shape("Fire ring stone",PrimitiveType.Sphere,center+new Vector3(Mathf.Cos(a)*.73f,.10f,Mathf.Sin(a)*.73f),new Vector3(.38f,.24f,.3f),stone);
+            }
+            for(int i=0;i<3;i++)
+            {var log=Shape("Campfire log",PrimitiveType.Cylinder,center+Vector3.up*.18f,new Vector3(.19f,.58f,.19f),wood);log.transform.rotation=Quaternion.Euler(90,i*60,0);}
+            var ember=Material("Hot embers",new Color(1,.31f,.05f),true);
+            Shape("Ember bed",PrimitiveType.Sphere,center+Vector3.up*.12f,new Vector3(.88f,.16f,.88f),ember);
+            var flameGo=new GameObject("Campfire flame");flameGo.transform.SetParent(environmentRoot,false);flameGo.transform.position=center+Vector3.up*.24f;
+            var flames=flameGo.AddComponent<ParticleSystem>();flames.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);var main=flames.main;
+            main.startLifetime=new ParticleSystem.MinMaxCurve(.5f,.85f);main.startSpeed=new ParticleSystem.MinMaxCurve(.75f,1.25f);main.startSize=new ParticleSystem.MinMaxCurve(.35f,.65f);main.startColor=Color.white;main.maxParticles=70;
+            flames.useAutoRandomSeed=false;flames.randomSeed=1407;
+            var emission=flames.emission;emission.rateOverTime=35;var shape=flames.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=.30f;shape.angle=8;
+            flameGo.transform.rotation=Quaternion.Euler(-90,0,0);
+            var size=flames.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.Linear(0,1,1,0));
+            var flameMaterial=Material("Soft amber flame",Color.white,true);flameMaterial.mainTexture=FlameTexture();
+            flames.GetComponent<ParticleSystemRenderer>().sharedMaterial=flameMaterial;
+            var colors=flames.colorOverLifetime;colors.enabled=true;
+            var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(new Color(1,.88f,.43f),0),new GradientColorKey(new Color(1,.38f,.065f),.5f),new GradientColorKey(new Color(.45f,.09f,.025f),1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(.9f,.12f),new GradientAlphaKey(.55f,.6f),new GradientAlphaKey(0,1)});colors.color=new ParticleSystem.MinMaxGradient(gradient);
+            flames.Play();
+            var lightGo=new GameObject("Warm campfire light");lightGo.transform.SetParent(environmentRoot,false);lightGo.transform.position=center+Vector3.up*1.6f;
+            fire=lightGo.AddComponent<Light>();fire.type=LightType.Point;fire.range=11;fire.intensity=3;fire.color=new Color(1,.55f,.25f);fire.shadows=LightShadows.Soft;
+        }
         private LineRenderer Line(string name,Vector3 start,Vector3 end,Material material,float width)
         {var go=new GameObject(name);go.transform.SetParent(transform,false);var l=go.AddComponent<LineRenderer>();l.positionCount=2;l.SetPosition(0,start);l.SetPosition(1,end);l.widthMultiplier=width;l.sharedMaterial=material;return l;}
         private void Synchronize(Snapshot s,bool replacement=false)
         {
+            EnsureEnvironment(s);UpdateFireOutline(s);
             for(int i=0;i<10;i++)
             {
                 string id=i<4?CampfireSourceScenario.Party[i]:CampfireSourceScenario.Enemies[i-4];
                 var actor=s.Actors.Single(a=>a.Id==id);var life=s.Lives.Single(a=>a.ActorId==id);
+                bool presented=TryPresentedPosition(s,id,out Vector3 presentedPosition);
                 if(!bodies.TryGetValue(id,out var body))
                 {
-                    var root=new GameObject(CampfireAmbushView.Name(id));root.transform.SetParent(transform,false);root.transform.position=Position(actor.X,actor.Y);
+                    var root=new GameObject(CampfireAmbushView.Name(id));root.transform.SetParent(transform,false);root.transform.position=presentedPosition;
                     var model=Instantiate(models[i],root.transform);model.name="Supplied rigged model";
                     foreach(var c in model.GetComponentsInChildren<Collider>())Destroy(c);
                     var capsule=root.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.8f;capsule.height=1.6f;capsule.radius=.68f;
@@ -259,8 +263,10 @@ namespace Decennium.Foundation.Laboratory
                     body.Label.fontSize=32;body.Label.characterSize=.055f;body.Label.color=i<4?new Color(.81f,.93f,.93f):new Color(1,.78f,.65f);
                     bodies.Add(id,body);
                 }
-                body.Destination=Position(actor.X,actor.Y);
-                if(replacement)
+                bool wasVisible=body.Root.gameObject.activeSelf;body.Root.gameObject.SetActive(presented);
+                if(!presented)continue;
+                body.Destination=presentedPosition;
+                if(replacement||!wasVisible)
                 {
                     body.Root.position=body.Destination;body.Root.rotation=Quaternion.identity;body.Velocity=Vector3.zero;
                     body.HitUntil=0;body.ActionUntil=0;body.ActionAnimation=null;body.Animation=null;
@@ -276,7 +282,8 @@ namespace Decennium.Foundation.Laboratory
                 // the visual child only; Death is reserved for actual Dead and uses its authored clip.
                 body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
             }
-            if(moveMarkers.Count==0)for(int x=0;x<5;x++)for(int y=0;y<5;y++)
+            if(hoverActor!=null&&bodies.TryGetValue(hoverActor,out var hovered)&&!hovered.Root.gameObject.activeSelf)UpdateHoverTarget(null);
+            if(moveMarkers.Count==0&&!CampfireApproachProfile.IsSelected(s))for(int x=0;x<5;x++)for(int y=0;y<5;y++)
             {
                 var marker=new GameObject("Available native move "+x+","+y);marker.transform.SetParent(transform,false);marker.transform.position=Position(x,y);
                 Ring("Legal step",marker.transform,.78f,new Color(.37f,.78f,.88f,.65f),.025f);moveMarkers.Add(marker);
@@ -433,6 +440,7 @@ namespace Decennium.Foundation.Laboratory
             if(s.Revision!=revision||selection!=view.SelectedActor)Synchronize(s);
             foreach(var body in bodies.Values)
             {
+                if(!body.Root.gameObject.activeInHierarchy)continue;
                 Vector3 delta=body.Destination-body.Root.position;bool moving=delta.sqrMagnitude>.002f;
                 if(moving){body.Root.position=Vector3.SmoothDamp(body.Root.position,body.Destination,ref body.Velocity,.075f,5.8f,Time.unscaledDeltaTime);body.Root.rotation=Quaternion.Slerp(body.Root.rotation,Quaternion.LookRotation(delta.normalized),Time.unscaledDeltaTime*14);}
                 else {body.Root.position=body.Destination;body.Velocity=Vector3.zero;}
@@ -441,7 +449,8 @@ namespace Decennium.Foundation.Laboratory
                 body.Label.gameObject.SetActive(body.Id==hoverActor||body.Id==view.SelectedActor);
                 body.Ring.enabled=!body.Dead&&(body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
             }
-            if(fire!=null)fire.intensity=2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
+            UpdateWaystationContacts(s);
+            if(fire!=null)fire.intensity=(IsWaystation?5.2f:2.6f)+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
             HandleInput();CameraPose(false);
         }
@@ -465,29 +474,30 @@ namespace Decennium.Foundation.Laboratory
                 float horizontal=(keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0);
                 float vertical=(keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0);
                 focus+=Quaternion.Euler(0,yaw,0)*new Vector3(horizontal,0,vertical)*Time.unscaledDeltaTime*7;
-                focus.x=Mathf.Clamp(focus.x,-6,6);focus.z=Mathf.Clamp(focus.z,-6,6);
+                ClampFocus();
                 if(keyboard.qKey.isPressed)yaw-=Time.unscaledDeltaTime*65;if(keyboard.eKey.isPressed)yaw+=Time.unscaledDeltaTime*65;
-                if(keyboard.fKey.wasPressedThisFrame&&bodies.TryGetValue(view.SelectedActor,out var chosen))focus=chosen.Destination;
-                if(keyboard.escapeKey.wasPressedThisFrame)view.CancelNavigation();
+                if(keyboard.fKey.wasPressedThisFrame)FocusSelectedActor();
+                if(keyboard.escapeKey.wasPressedThisFrame)view.CancelPlayerIntent();
                 if(keyboard.spaceKey.wasPressedThisFrame){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null)view.Execute(end);}
             }
             if(mouse==null)return;
-            if(mouse.rightButton.wasPressedThisFrame){view.CancelNavigation();return;}
+            if(mouse.rightButton.wasPressedThisFrame){view.CancelPlayerIntent();return;}
             Vector2 point=mouse.position.ReadValue();
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
             if(overUi){UpdateHoverTarget(null);view.ClearAbilityAim();view.ShowFireWarning(false);if(aimOutline!=null)aimOutline.enabled=false;return;}
-            if(mouse.middleButton.isPressed){var drag=mouse.delta.ReadValue();focus-=Quaternion.Euler(0,yaw,0)*new Vector3(drag.x,0,drag.y)*(.0025f*zoom);focus.x=Mathf.Clamp(focus.x,-6,6);focus.z=Mathf.Clamp(focus.z,-6,6);}
-            zoom=Mathf.Clamp(zoom-mouse.scroll.ReadValue().y*.009f,5.5f,13);
+            if(mouse.middleButton.isPressed){var drag=mouse.delta.ReadValue();focus-=Quaternion.Euler(0,yaw,0)*new Vector3(drag.x,0,drag.y)*(.0025f*zoom);ClampFocus();}
+            zoom=Mathf.Clamp(zoom-mouse.scroll.ReadValue().y*.009f,IsWaystation?6.5f:5.5f,IsWaystation?25:13);
             Ray ray=tacticalCamera.ScreenPointToRay(point);
-            Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>hit.transform==b.Root);
+            Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
             UpdateHoverTarget(pointed?.Id);
             var ground=new Plane(Vector3.up,Vector3.zero);
             bool onGround=ground.Raycast(ray,out float enter);
             Vector3 groundPoint=onGround?ray.GetPoint(enter):Vector3.zero;
             int x=Mathf.RoundToInt(groundPoint.x/Cell+2),y=Mathf.RoundToInt(groundPoint.z/Cell+2);
-            view.ShowFireWarning(onGround&&CampfireHazardProfile.IsCell(x,y)||navigation.PlannedCells.Any(p=>CampfireHazardProfile.IsCell(p.x,p.y)));
+            onGround=onGround&&MapCell(view.Snapshot,x,y);
+            view.ShowFireWarning(onGround&&FireCell(view.Snapshot,x,y)||navigation.PlannedCells.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
             if(view.IsTargeting){
                 if(onGround){view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);}
                 else {view.ClearAbilityAim();aimOutline.enabled=false;}
@@ -503,12 +513,13 @@ namespace Decennium.Foundation.Laboratory
             if(pointed!=null)
             {
                 if(CampfireSourceScenario.Party.Contains(pointed.Id)){view.SelectActor(pointed.Id);return;}
-                navigation.ApproachTarget(pointed.Id);return;
+                if(view.BeginPrimaryAttackTarget(pointed.Id)){if(view.AimIsValid)view.ConfirmAbilityTarget();else if(view.AimCanAttemptApproach&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);else view.ConfirmAbilityTarget();}return;
             }
             if(onGround)navigation.MoveToCell(x,y);
         }
         private void UpdateHoverTarget(string actor)
         {
+            if(actor!=null&&!CanDisplayActor(view.Snapshot,actor))actor=null;
             if(hoverInitialized&&hoverActor==actor&&hoverRevision==view.Revision&&view.HoveredActor==actor)return;
             hoverActor=actor;hoverRevision=view.Revision;hoverInitialized=true;view.HoverTarget(actor);
         }
@@ -534,12 +545,16 @@ namespace Decennium.Foundation.Laboratory
         }
         private void CameraPose(bool instant)
         {
-            var rotation=Quaternion.Euler(52,yaw,0);Vector3 destination=focus-rotation*Vector3.forward*19;
+            var rotation=Quaternion.Euler(52,yaw,0);
+            // Keep the looked-at point above the bottom dock; legacy framing is unchanged.
+            Vector3 framedFocus=IsWaystation?focus-rotation*Vector3.up*(zoom*.22f):focus;
+            Vector3 destination=framedFocus-rotation*Vector3.forward*(IsWaystation?Mathf.Max(35,zoom*2.2f):19);
+            if(IsWaystation)tacticalCamera.farClipPlane=Mathf.Max(tacticalCamera.farClipPlane,160);
             tacticalCamera.orthographic=true;tacticalCamera.orthographicSize=Mathf.Lerp(tacticalCamera.orthographicSize,zoom,instant?1:Time.unscaledDeltaTime*8);
             tacticalCamera.transform.position=instant?destination:Vector3.Lerp(tacticalCamera.transform.position,destination,Time.unscaledDeltaTime*9);
             tacticalCamera.transform.rotation=rotation;
         }
-        private void OnDestroy(){foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);foreach(var texture in textures)if(texture!=null)Destroy(texture);foreach(var material in materials)if(material!=null)Destroy(material);if(scenePipeline!=null&&QualitySettings.renderPipeline==scenePipeline)QualitySettings.renderPipeline=previousPipeline;}
+        private void OnDestroy(){RestoreWaystationLighting();if(originalSceneFog.HasValue)RenderSettings.fog=originalSceneFog.Value;foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);foreach(var texture in textures)if(texture!=null)Destroy(texture);foreach(var material in materials)if(material!=null)Destroy(material);if(scenePipeline!=null&&QualitySettings.renderPipeline==scenePipeline)QualitySettings.renderPipeline=previousPipeline;}
     }
 }
 #endif

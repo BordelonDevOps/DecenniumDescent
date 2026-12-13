@@ -50,13 +50,13 @@ namespace Decennium.Foundation.Laboratory
                 return SourceConsecrateConstraint("ConditionPreventsAction");
             if(Interval(s,c.Actor).ActionSpent)return SourceConsecrateConstraint("ActionAlreadySpent");
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor)
-                ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor))
+                ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor&&!SourceApproachSpatial.RetainedEntryPose(s,x)))
                 return SourceConsecrateConstraint("ConsecrateRequiresStationaryAccess");
             if(s.AbilityRecharges.Any(x=>x.ActorId==c.Actor&&x.AbilityId==ConsecrationProfile.Consecrate&&x.Remaining>0))
                 return SourceConsecrateConstraint("ConsecrateRecharging");
             var request=c.GetConsecrateRequest();var actor=s.Actors.Single(x=>x.Id==c.Actor);
             if(!SourceConsecrationRules.PerceivesCenter(s,c.Actor,request.X,request.Y)
-                ||Math.Max(Math.Abs((long)actor.X-request.X),Math.Abs((long)actor.Y-request.Y))>6
+                ||!SourceApproachSpatial.WithinCell(s,actor,request.X,request.Y,30)
                 ||ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClearToCell(s,c.Actor,request.X,request.Y))
                 return SourceConsecrateConstraint("ConsecratePointUnavailable");
             var pool=s.ResonancePools.SingleOrDefault(x=>x.ActorId==c.Actor);

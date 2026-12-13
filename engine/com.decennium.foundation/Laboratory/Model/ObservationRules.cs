@@ -191,6 +191,7 @@ namespace Decennium.Foundation.Laboratory
         internal static bool DirectSightAt(Snapshot s, string observerId, string targetId,
             ObservationPoint observerPosition, ObservationPoint targetPosition)
         {
+            if(CampfireApproachProfile.IsSelected(s)&&(!CampfireApproachProfile.IsLocal(s,observerId)||!CampfireApproachProfile.IsLocal(s,targetId)))return false;
             if (s.SchemaVersion < Snapshot.ConditionSchema || !s.Actors.Any(x => x.Id == observerId)
                 || !s.Actors.Any(x => x.Id == targetId) || !ActorLifeRules.CanAct(s, observerId)) return false;
             var observer = TestOnlyClubAttackPolicy.ConditionsFor(s, observerId).View();

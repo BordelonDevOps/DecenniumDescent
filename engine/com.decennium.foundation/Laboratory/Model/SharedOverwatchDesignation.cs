@@ -101,8 +101,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var body=s.Actors.Single(x=>x.Id==actor);
             for(int x=0;x<3;x++)for(int y=0;y<3;y++)
-                if(PlanarCombatGeometry.DistanceFeet(new CombatCell(body.X,body.Y),new CombatCell(checked(x0+x),checked(y0+y)))
-                    >RepeatingCrossbowShotRules.NormalRangeFeet)return false;
+                if(!SourceApproachSpatial.WithinCell(s,body,checked(x0+x),checked(y0+y),RepeatingCrossbowShotRules.NormalRangeFeet))return false;
             return true;
         }
 

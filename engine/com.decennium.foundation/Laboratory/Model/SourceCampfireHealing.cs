@@ -41,7 +41,7 @@ namespace Decennium.Foundation.Laboratory
             if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)
                 return SourceHealingConstraint("ConditionPreventsAction");
             if(Interval(s,c.Actor).ActionSpent)return SourceHealingConstraint("ActionAlreadySpent");
-            if(OrdinaryInventory.Busy(s,c.Actor)||s.WorldTraversals.Any(x=>x.ActorId==c.Actor||x.ActorId==c.Target))
+            if(OrdinaryInventory.Busy(s,c.Actor)||s.WorldTraversals.Any(x=>(x.ActorId==c.Actor||x.ActorId==c.Target)&&!SourceApproachSpatial.RetainedEntryPose(s,x)))
                 return SourceHealingConstraint("HealingRiteRequiresStationaryAccess");
             var target=s.Actors.SingleOrDefault(x=>x.Id==c.Target);
             var life=s.Lives.SingleOrDefault(x=>x.ActorId==c.Target);
@@ -50,7 +50,7 @@ namespace Decennium.Foundation.Laboratory
                 ||s.Creatures.Any(x=>x.ActorId==c.Target&&x.LivingRecipient!=LivingRecipientQualification.Living))
                 return SourceHealingConstraint("HealingRiteTargetUnavailable");
             var actor=s.Actors.Single(x=>x.Id==c.Actor);
-            if(PlanarCombatGeometry.DistanceFeet(new CombatCell(actor.X,actor.Y),new CombatCell(target.X,target.Y))>30
+            if(!SourceApproachSpatial.Within(s,actor,target,30)
                 ||ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target)
                 ||c.Actor!=c.Target&&!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target))
                 return SourceHealingConstraint("HealingRiteTargetUnavailable");

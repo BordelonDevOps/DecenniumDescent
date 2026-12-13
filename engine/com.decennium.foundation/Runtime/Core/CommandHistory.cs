@@ -43,6 +43,17 @@ namespace Decennium.Foundation
             DivineInvocationRequest divineInvocation=null;
             LayOnHandsRequest layOnHands=null;
             SourcePoisonApplyRequest poisonApply=null;
+            CampfireOpeningRequest campfireOpening=null;CampfireInitiativeTieRequest campfireInitiativeTie=null;
+            if(p.Length==8&&p[6]=="campfire-opening-v1") {
+                if(kind!=CommandKind.DeclareCampfireOpening)throw new ArgumentException("Invalid opening receipt.");
+                campfireOpening=CampfireOpeningRequest.Parse(p[7]);
+            }
+            if(p.Length==8&&p[6]=="campfire-tie-v1") {
+                if(kind!=CommandKind.ResolveCampfireInitiativeTie)throw new ArgumentException("Invalid initiative tie receipt.");
+                campfireInitiativeTie=new CampfireInitiativeTieRequest(p[7].Split(','));
+            }
+            if((kind==CommandKind.DeclareCampfireOpening)!=(campfireOpening!=null)||(kind==CommandKind.ResolveCampfireInitiativeTie)!=(campfireInitiativeTie!=null))
+                throw new ArgumentException("Missing approach choice payload.");
             if(p.Length==8&&p[6]=="poison-apply-v1") {
                 if(kind!=CommandKind.ApplyPreparedPoison)throw new ArgumentException("Invalid poison application receipt.");
                 poisonApply=new SourcePoisonApplyRequest(p[7]);
@@ -209,7 +220,7 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Intimidating Presence requires its immutable target selection.");
             if (kind == CommandKind.RespondSanctuary && sanctuaryResponse == null)
                 throw new ArgumentException("Sanctuary response requires its immutable selection.");
-            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection,layOnHands,mercifulSmite,smiteHealing,poisonApply);
+            var command = new Command(receipt.Id, p[1], receipt.Revision - 1, kind, p[2], Int(p[4]), Int(p[5]), inventory, combat,advancement,ranged,rider,suppression,defensiveFormation,expeditionAssignment,harvestSelection,miningSelection,prospectingExposure,routeMappingWork,intimidatingPresence,healingRite,spellCast,guidance,sanctuaryResponse,divineInvocation,consecrate,mercySelection,layOnHands,mercifulSmite,smiteHealing,poisonApply,campfireOpening,campfireInitiativeTie);
             // Includes expected revision and exact canonical numeric representation, versions and fields.
             if (!command.MatchesReceipt(receipt)) throw new ArgumentException("Noncanonical or inconsistent command receipt.");
             return command;

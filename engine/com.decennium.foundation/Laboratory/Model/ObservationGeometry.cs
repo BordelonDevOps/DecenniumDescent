@@ -312,10 +312,12 @@ namespace Decennium.Foundation.Laboratory
 
         private static IReadOnlyList<RuleQuantity> VisibilityBreakpointsCore(IEnumerable<(int X, int Y)> blockers,
             ObservationPoint fixedPosition, int fromX, int fromY, int toX, int toY, long rangeFeet)
+            => VisibilityBreakpointsCore(blockers,Point.From(fixedPosition),Point.Cell(fromX,fromY),Point.Cell(toX,toY),rangeFeet);
+
+        private static IReadOnlyList<RuleQuantity> VisibilityBreakpointsCore(IEnumerable<(int X,int Y)> blockers,
+            Point fixedPoint,Point start,Point end,long rangeFeet)
         {
             var values = new List<Fraction> { new Fraction(0), new Fraction(1) };
-            Point fixedPoint = Point.From(fixedPosition);
-            Point start = Point.Cell(fromX, fromY), end = Point.Cell(toX, toY);
             Fraction dx = end.X - start.X, dy = end.Y - start.Y;
             Fraction range = new Fraction(rangeFeet, 5);
             if (dx.N != 0)
@@ -351,6 +353,33 @@ namespace Decennium.Foundation.Laboratory
             var unique = new List<Fraction>();
             foreach (var value in values) if (unique.Count == 0 || !unique[unique.Count - 1].Equals(value)) unique.Add(value);
             return Array.AsReadOnly(unique.Select(x => x.NonnegativeQuantity()).ToArray());
+        }
+
+        // Source133's three-by-three zone comprises complete closed five-foot cells.
+        // Every supported zone is blocker-free internally. For a convex rectangle,
+        // any occluded interior ray extends to an occluded boundary point. Exact
+        // edge breakpoints and interval samples therefore establish the whole area;
+        // corner-only or center-only samples do not.
+        internal static bool EntireThreeCellFootprintVisible(Snapshot s,string observer,int x0,int y0)
+        {
+            if(!CampfireApproachProfile.IsSelected(s)||x0<0||y0<0||x0+3>CampfireApproachProfile.Width||y0+3>CampfireApproachProfile.Height)return false;
+            for(int x=0;x<3;x++)for(int y=0;y<3;y++)if(!CampfireApproachProfile.SupportsAnchor(x0+x,y0+y))return false;
+            var profile=s.ObservationProfiles.SingleOrDefault(x=>x.ActorId==observer);if(profile==null)return false;
+            var origin=Point.From(Position(s,observer));var range=new Fraction(profile.SightRangeFeet,5);
+            var left=new Fraction(2L*x0-1,2);var right=new Fraction(2L*x0+5,2);
+            var bottom=new Fraction(2L*y0-1,2);var top=new Fraction(2L*y0+5,2);
+            var corners=new[]{new Point(left,bottom),new Point(right,bottom),new Point(right,top),new Point(left,top)};
+            var blockers=s.ObservationCells.Where(x=>x.BlocksSight).Select(x=>(X:x.X,Y:x.Y)).ToArray();
+            for(int edge=0;edge<4;edge++) {
+                var from=corners[edge];var to=corners[(edge+1)%4];
+                var parameters=ObservationSamples(VisibilityBreakpointsCore(blockers,origin,from,to,profile.SightRangeFeet));
+                foreach(var parameter in parameters) {
+                    var target=Point.Lerp(from,to,Fraction.From(parameter));
+                    if(Fraction.Abs(target.X-origin.X)>range||Fraction.Abs(target.Y-origin.Y)>range
+                        ||!ClearLine(s,origin,target,ObservationChannel.Sight))return false;
+                }
+            }
+            return true;
         }
 
         private static void AddParameter(List<Fraction> values, Fraction value)

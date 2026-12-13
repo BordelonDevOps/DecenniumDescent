@@ -376,7 +376,7 @@ namespace Decennium.Foundation.Laboratory
             var a=s.Actors.Single(x=>x.Id==c.Actor);var t=s.Actors.Single(x=>x.Id==c.Target);
             if(ObservationRules.Enabled(s)&&!ObservationRules.LocationKnown(s,c.Actor,c.Target))return new NativeCommandConstraintV1("TargetLocationUnknown", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 258);
             if(ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target))return new NativeCommandConstraintV1("BlockedLineOfEffect", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 259);
-            if(PlanarCombatGeometry.DistanceFeet(new CombatCell(a.X,a.Y),new CombatCell(t.X,t.Y))>5)return new NativeCommandConstraintV1("TargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 260);
+            if(!SourceApproachSpatial.Within(s,a,t,5))return new NativeCommandConstraintV1("TargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 260);
             var spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityConstraintV1(s,c.Target);
             if(spellCapacity!=null)return spellCapacity;
             var smiteCapacity=smiteContinuation?null:TestOnlySharedWorldPolicy.SourceSmiteAttackCapacity(s,c,false);if(smiteCapacity!=null)return smiteCapacity;

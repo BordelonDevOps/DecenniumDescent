@@ -33,7 +33,7 @@ namespace Decennium.Foundation.Laboratory
                 if(targetingKind!=CommandKind.AttackMeleeWeapon||!hasAim||!CampfireSourceScenario.Enemies.Contains(aimActor)
                     ||!HasMeleeApproachReadiness()||presentation.Lives.Single(x=>x.ActorId==aimActor).Dead)return false;
                 var actor=presentation.Actors.Single(x=>x.Id==selected);var target=presentation.Actors.Single(x=>x.Id==aimActor);
-                return WorldSpatialQueries.DistanceInCells(actor.X,actor.Y,target.X,target.Y)>1;
+                return !CampfirePointAndClick.WithinMeleeHint(presentation,selected,aimActor);
             }
         }
 
@@ -77,7 +77,7 @@ namespace Decennium.Foundation.Laboratory
             return "CLASS";
         }
         private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch
-            ||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep;
+            ||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.Search;
         private static bool IsWorldTargeted(CommandKind kind)=>GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
@@ -100,8 +100,26 @@ namespace Decennium.Foundation.Laboratory
             feedback.text="";
             return true;
         }
-        private bool HasMeleeApproachReadiness()=>presentation?.Encounter?.CurrentActor==selected
-            &&options.Any(c=>c.Kind==CommandKind.TacticalStep)
+        public bool BeginPrimaryAttackTarget(string target)
+        {
+            if(presentation==null||!CampfireSourceScenario.Enemies.Contains(target)||!PartyCanObserve(target))return false;
+            var body=presentation.Actors.Single(x=>x.Id==target);
+            bool heldCrossbow=presentation.RepeatingCrossbows.Any(w=>w.HeldBy==selected&&w.CustodianId==selected
+                &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(w.Id));
+            var kind=heldCrossbow
+                ?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;
+            if(!BeginAbilityTargeting(kind)||targetingKind!=kind)return false;
+            PreviewAbilityTarget(target,body.X,body.Y);
+            return true;
+        }
+        internal bool HasSelectedTargetAttack(string target)
+            =>targetingKind.HasValue&&options.Any(command=>{
+                var c=CampfireActionPresentationCatalog.Intent(command);
+                return c.Actor==selected&&c.Target==target&&c.Kind==targetingKind.Value
+                    &&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant);
+            });
+        private bool HasMeleeApproachReadiness()=>(presentation?.Encounter?.CurrentActor==selected||IsPreparing)
+            &&options.Any(c=>c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.BeginWorldStep)
             &&presentation.WorldIntervals.Any(x=>x.ActorId==selected&&!x.ActionSpent)
             &&presentation.MeleeWeaponReadiness.Any(x=>x.Kind==WeaponReadinessKind.Held
                 &&presentation.PortableEquipment.Any(item=>item.Id==x.ItemId&&item.CustodianId==selected
@@ -121,6 +139,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private string Variant(Command c)
         {
+            c=CampfireActionPresentationCatalog.Intent(c);
             if(c.Kind==CommandKind.AttackMeleeWeapon)return MeleeChoices(c,presentation).Replace('\n',' ');
             if(c.Kind==CommandKind.UseLayOnHands)return c.LayOnHands.Mode==LayOnHandsMode.Heal?"Heal "+c.LayOnHands.Points+" HP":"Cure Poisoned · 5 points";
             if(c.Kind==CommandKind.UseHealingRite){var cure=c.HealingRite?.CurePreference??RadianceCurePreference.None;return cure==RadianceCurePreference.None?"Heal":"Heal + cure "+cure;}
@@ -128,6 +147,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private int VariantOrder(Command c)
         {
+            c=CampfireActionPresentationCatalog.Intent(c);
             if(c.Kind!=CommandKind.AttackMeleeWeapon)return 0;
             var request=c.Combat;
             return (request.Knockout==AttackKnockoutMode.OrdinaryOutcome?0:100)
@@ -138,7 +158,7 @@ namespace Decennium.Foundation.Laboratory
         private void RefreshTargeting()
         {
             if(!targetingKind.HasValue||targetingPanel==null)return;
-            var choices=options.Where(c=>c.Kind==targetingKind.Value).OrderBy(VariantOrder).Select(Variant).Distinct().ToList();
+            var choices=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value).OrderBy(VariantOrder).Select(Variant).Distinct().ToList();
             if(choices.Count>0&&string.IsNullOrEmpty(targetVariant))targetVariant=choices[0];
             if(!string.IsNullOrEmpty(targetVariant)&&!choices.Contains(targetVariant))choices.Insert(0,targetVariant);
             targetingVariant.choices=choices;targetingVariant.SetValueWithoutNotify(targetVariant);
@@ -156,9 +176,12 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!targetingKind.HasValue||!hasAim)return null;
             var kind=targetingKind.Value;
-            return options.FirstOrDefault(c=>c.Kind==kind&&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant)
-                &&(kind==CommandKind.UseConsecrate?c.GetConsecrateRequest().X==aimX&&c.GetConsecrateRequest().Y==aimY
-                   :GroundTargeted(kind)?c.X==aimX&&c.Y==aimY:c.Target==aimActor));
+            return options.FirstOrDefault(command=>{
+                var c=CampfireActionPresentationCatalog.Intent(command);
+                return c.Kind==kind&&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant)
+                    &&(kind==CommandKind.UseConsecrate?c.GetConsecrateRequest().X==aimX&&c.GetConsecrateRequest().Y==aimY
+                       :GroundTargeted(kind)?c.X==aimX&&c.Y==aimY:c.Target==aimActor);
+            });
         }
         private void RefreshAimHint()
         {
@@ -167,7 +190,7 @@ namespace Decennium.Foundation.Laboratory
             string subject=GroundTargeted(targetingKind.Value)?"ground ("+aimX+", "+aimY+")":Name(aimActor);
             string hint=approaching?"Approaching "+Name(approachTarget)+" · attack checked again in range · Esc cancels"
                 :!hasAim?GroundTargeted(targetingKind.Value)?"Aim at the ground · click to confirm":"Aim at a character · click to confirm"
-                :valid?subject+" · click to use "+AbilityTitle(targetingKind.Value)
+                :valid?subject+(IsPreparing&&AimCommand()?.Kind==CommandKind.DeclareCampfireOpening?" · declare opening · initiative comes first":" · click to use "+AbilityTitle(targetingKind.Value))
                 :canApproach?subject+" · click to approach · attack only if legal in range"
                 :subject+" · unavailable for this target";
             if(targetingHint.text!=hint)targetingHint.text=hint;
@@ -192,8 +215,8 @@ namespace Decennium.Foundation.Laboratory
             if(!approaching||approachTarget!=target||targetingKind!=CommandKind.AttackMeleeWeapon)return false;
             approaching=false;approachTarget=null;RefreshTargeting();
             var body=presentation.Actors.Single(x=>x.Id==target);PreviewAbilityTarget(target,body.X,body.Y);
-            if(!string.IsNullOrEmpty(approachVariant)&&approachVariant==targetVariant)ConfirmAbilityTarget();
-            else feedback.text="In range. Check the weapon mode, then click the target to attack.";
+            if(AimIsValid&&(string.IsNullOrEmpty(approachVariant)||approachVariant==targetVariant))ConfirmAbilityTarget();
+            else feedback.text=AimIsValid?"Check the weapon mode, then click the target to attack.":"Movement stopped. The selected attack is unavailable from here.";
             approachVariant=null;return true;
         }
         internal void StopTargetedApproach()

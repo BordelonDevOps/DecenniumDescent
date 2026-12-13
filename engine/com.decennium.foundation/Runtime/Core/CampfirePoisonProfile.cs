@@ -25,7 +25,7 @@ namespace Decennium.Foundation
         public static bool HasPendingClaim(Snapshot s,string itemId)=>ClaimsItem(s,itemId);
         public static RuleQuantity ContentMass(Snapshot s,string vialId)=>IsSelected(s)&&s.SourcePoison!=null
             ?RuleQuantity.Sum(s.SourcePoison.Doses.Where(x=>x.VialId==vialId&&!s.SourcePoison.Coatings.Any(c=>c.DoseId==x.Id)).Select(x=>x.MassPounds)):default;
-        public static bool IsLocal(Snapshot s,string actorId)=>!IsSelected(s)||s.SourcePoison?.EnemiesLocal==true||CampfireGenesisProfile.Character(s,actorId)!=null;
+        public static bool IsLocal(Snapshot s,string actorId)=>CampfireApproachProfile.IsSelected(s)?CampfireApproachProfile.IsLocal(s,actorId):!IsSelected(s)||s.SourcePoison?.EnemiesLocal==true||CampfireGenesisProfile.Character(s,actorId)!=null;
         public static bool RestOccupancy(Snapshot s,WorkerInterval interval)=>IsSelected(s)&&s.SourcePoison!=null
             &&s.SourcePoison.Attempts.Any(x=>x.WorkerIntervalId==interval.Id&&x.Id==interval.JobId&&x.ActorId==interval.WorkerId);
         public static NativeCommandConstraintV1 PayloadConstraintV1(Snapshot s,Command c)
@@ -50,12 +50,13 @@ namespace Decennium.Foundation
             bool selected=IsSelected(s);
             Check((s.SourcePoison!=null)==selected&&(!SelectedFingerprint(s.ContentFingerprint)||selected),"Source poison envelope mismatch.");
             if(!selected)return;
+            bool approach=CampfireApproachProfile.IsSelected(s);
             var record=s.SourcePoison;var source=s.CampfireGenesis.Sources.SingleOrDefault(x=>x.Id==record.SourceBindingId);
             var character=s.Characters.SingleOrDefault(x=>x.ActorId==record.OwnerId);
             Check(s.TestOnly&&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema&&Owns(s,record.OwnerId)
                 &&record.OwnerId==OwnerId&&record.SourceBindingId=="thief"&&source?.Revision==record.SourceRevision
                 &&character!=null&&character.Levels.Count(x=>x.ClassName=="Thief")==4&&character.Abilities[(int)CharacterAbility.Dexterity]==18
-                &&s.WorldSchedule!=null&&s.WorldSchedule.Origin==default(RuleTime)&&s.WorldSchedule.Order.Count==10,
+                &&s.WorldSchedule!=null&&(s.WorldSchedule.Origin==default(RuleTime)||approach&&s.SourceApproach?.Entry?.PriorEpoch.Origin==default(RuleTime))&&s.WorldSchedule.Order.Count==10,
                 "Source poison requires actual Thief4 source genesis and unchanged calendar.");
             Check(Recipes.All(recipe=>s.CampfireGenesis.Allocations.Any(x=>x.ActorId==OwnerId&&x.Kind=="KnownPoisonFormula"&&x.ProfileId==recipe&&x.Quantity==new RuleQuantity(1)))
                 &&s.CampfireGenesis.Allocations.Any(x=>x.ActorId==OwnerId&&x.Kind=="PreparationCapacity"&&x.ProfileId=="prepared-poison-doses"&&x.Quantity==new RuleQuantity(3)),
@@ -63,13 +64,13 @@ namespace Decennium.Foundation
             long previousEnd=0;bool closed=false;
             foreach(var attempt in record.Attempts) {
                 var begin=Receipt(s,attempt.Id,attempt.Revision);var occupancy=s.Work.WorkerIntervals.SingleOrDefault(x=>x.Id==attempt.WorkerIntervalId);
-                Check(!closed&&attempt.Revision>previousEnd&&attempt.Revision<=s.Revision&&attempt.ActorId==OwnerId&&attempt.SiteId==SiteId&&attempt.KitId==KitId
+                Check(!closed&&(!approach||s.SourceApproach.BeginRevision==0||attempt.Revision<s.SourceApproach.BeginRevision)&&attempt.Revision>previousEnd&&attempt.Revision<=s.Revision&&attempt.ActorId==OwnerId&&attempt.SiteId==SiteId&&attempt.KitId==KitId
                     &&attempt.VialIds.SequenceEqual(VialIds)&&attempt.SuppliesFactId==SuppliesFactId&&attempt.FoodLotId==OwnerId+".rations-1-day.1.food"
                     &&attempt.WaterLotId==OwnerId+".waterskin.1.water"&&attempt.FoodAvailable==new RuleQuantity(10)&&attempt.WaterAvailable==new RuleQuantity(4)
                     &&begin?.Kind==CommandKind.BeginPoisonPreparation&&begin.Actor==OwnerId&&begin.Target==SiteId&&PayloadConstraintV1(s,begin)==null,
                     "Rest preparation lost its actual initial Watch, assets or request.");
                 if(attempt.Status==RestIntervalStatus.Active) {
-                    Check(s.RuleClock<attempt.ScheduledEnd&&record.EntryCommandId==""&&occupancy!=null&&occupancy.Start==default(RuleTime)&&occupancy.End==attempt.ScheduledEnd,
+                    Check(s.RuleClock<attempt.ScheduledEnd&&record.EntryCommandId==""&&(!approach||s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation)&&occupancy!=null&&occupancy.Start==default(RuleTime)&&occupancy.End==attempt.ScheduledEnd,
                         "Active preparation lost actual full worker occupation.");closed=true;
                 } else {
                     var end=Receipt(s,attempt.EndCommandId,attempt.EndRevision);
@@ -93,11 +94,13 @@ namespace Decennium.Foundation
                 &&dose.VialId==VialIds[Recipes.ToList().IndexOf(dose.RecipeId)],"Poison contents lost actual completed-rest provenance.");
             if(record.EnemiesLocal) {
                 var entry=Receipt(s,record.EntryCommandId,record.EntryRevision);
-                Check(entry?.Kind==CommandKind.BeginFixedEncounter&&record.EntryRevision<=s.Revision&&record.EntryAt<=s.RuleClock&&record.Active==null
+                Check((approach?entry!=null&&s.SourceApproach.Entry!=null&&record.EntryCommandId==s.SourceApproach.Entry.CommandId&&record.EntryRevision==s.SourceApproach.Entry.Revision&&record.EntryAt==s.SourceApproach.Entry.At:entry?.Kind==CommandKind.BeginFixedEncounter)&&record.EntryRevision<=s.Revision&&record.EntryAt<=s.RuleClock&&record.Active==null
                     &&s.Encounter!=null&&s.Encounter.StartRevisions[0]==record.EntryRevision&&s.WorldSchedule.Start(s.Encounter.ObservedOrdinals[0])==record.EntryAt,
                     "Encounter presence lost its authored transition.");
-            } else Check(s.Encounter==null&&!s.InventoryCombat&&record.Coatings.Count==0&&s.RuleClock<=new RuleTime(WatchSeconds),"Preparation phase escaped bounded clock or local presence.");
+            } else Check(s.Encounter==null&&!s.InventoryCombat&&(approach||record.Coatings.Count==0&&s.RuleClock<=new RuleTime(WatchSeconds)),"Preparation phase escaped bounded clock or local presence.");
             foreach(var coating in record.Coatings) {
+                var ordinary=approach?s.SourceApproach.Activities.SingleOrDefault(x=>x.Command.Id==coating.CommandId):null;
+                if(ordinary!=null){ValidateOrdinaryCoating(s,coating,ordinary);continue;}
                 var request=Receipt(s,coating.CommandId,coating.Revision);var dose=record.Doses.SingleOrDefault(x=>x.Id==coating.DoseId);
                 var encounter=EncounterHistory.AtRevision(s,coating.Revision);
                 Check(record.EnemiesLocal&&coating.Revision>record.EntryRevision&&coating.Revision<=s.Revision&&dose!=null&&dose.Revision<coating.Revision
@@ -116,10 +119,33 @@ namespace Decennium.Foundation
                 var command=CommandHistory.Read(receipt);
                 if(command.Kind==CommandKind.BeginPoisonPreparation)Check(record.Attempts.Any(x=>x.Id==command.Id&&x.Revision==receipt.Revision),"Unaccounted preparation receipt.");
                 if(command.Kind==CommandKind.InterruptPoisonPreparation)Check(record.Attempts.Any(x=>x.EndCommandId==command.Id&&x.EndRevision==receipt.Revision&&x.Status==RestIntervalStatus.Interrupted),"Unaccounted interruption receipt.");
-                if(command.Kind==CommandKind.ApplyPreparedPoison)Check(record.Coatings.Any(x=>x.CommandId==command.Id&&x.Revision==receipt.Revision),"Unaccounted coating receipt.");
-                if(command.Kind==CommandKind.AdvanceClock)Check(receipt.Principal==ClockPrincipal&&command.Actor==OwnerId&&(!record.EnemiesLocal||receipt.Revision<record.EntryRevision),"Preparation clock lost actual narrow authority.");
+                if(command.Kind==CommandKind.ApplyPreparedPoison)Check(record.Coatings.Any(x=>x.CommandId==command.Id&&x.Revision==receipt.Revision)
+                    ||approach&&s.SourceApproach.Activities.Any(x=>x.Command.Id==command.Id&&x.Revision==receipt.Revision
+                        &&(x.Status!=SourceApproachActivityStatus.Completed||record.Coatings.Any(c=>c.CommandId==command.Id&&c.Revision==x.EndRevision))),"Unaccounted coating receipt.");
+                if(command.Kind==CommandKind.AdvanceClock)Check(approach&&receipt.Principal==CampfireApproachProfile.ClockPrincipal
+                    &&CampfireApproachProfile.Party.Contains(command.Actor)&&(!record.EnemiesLocal||receipt.Revision<=record.EntryRevision)
+                    ||receipt.Principal==ClockPrincipal&&command.Actor==OwnerId&&(!record.EnemiesLocal||receipt.Revision<record.EntryRevision),"Preparation clock lost actual narrow authority.");
             }
             ValidateEffects(s);
+        }
+        private static void ValidateOrdinaryCoating(Snapshot s,SourcePoisonCoatingRecord coating,SourceApproachActivityRecord activity)
+        {
+            var request=Receipt(s,activity.Command.Id,activity.Revision);
+            var completion=Receipt(s,activity.EndCommandId,activity.EndRevision);
+            var dose=s.SourcePoison.Doses.SingleOrDefault(x=>x.Id==coating.DoseId);
+            var epoch=WorldTiming.FindEpoch(s,coating.CalendarId);
+            Check(activity.Status==SourceApproachActivityStatus.Completed&&activity.Command.Kind==CommandKind.ApplyPreparedPoison
+                &&activity.BonusActionPaid&&!activity.ActionPaid&&activity.EndRevision==coating.Revision&&activity.EndedAt==coating.At
+                &&activity.DueAt==coating.At&&coating.Revision<=s.Revision&&coating.At<=s.RuleClock
+                &&request!=null&&request.Fingerprint==activity.Command.Fingerprint&&request.Actor==coating.ActorId&&request.Target==coating.WeaponId
+                &&request.PoisonApply?.DoseId==coating.DoseId&&PayloadConstraintV1(s,request)==null
+                &&completion?.Kind==CommandKind.AdvanceClock&&dose!=null&&dose.Revision<activity.Revision
+                &&epoch!=null&&epoch.Id==activity.CalendarId&&epoch.LatestStart(coating.ActorId,epoch.SlotAt(coating.At))==coating.TurnOrdinal
+                &&s.CampfireGenesis.Allocations.Any(x=>x.Kind=="PhysicalItem"&&x.ActorId==OwnerId&&x.ParentId==coating.WeaponId
+                    &&(x.ProfileId=="simple-melee-weapons.dagger"||x.ProfileId=="martial-melee-weapons.shortsword")),
+                "Ordinary coating lost its paid pending activity, actual completion, dose or physical weapon.");
+            Check(coating.Present?s.RuleClock<coating.ExpiresAt:coating.EndRevision<=s.Revision&&coating.EndedAt<=s.RuleClock
+                &&Receipt(s,coating.EndCauseId,coating.EndRevision)!=null,"Ordinary coating expiry lost its actual cause.");
         }
     }
 }

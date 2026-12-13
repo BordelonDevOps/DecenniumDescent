@@ -42,18 +42,22 @@ namespace Decennium.Foundation.Laboratory
                 &&!SoldierTacticalFeatures.IsAlly(s,owner,target);
         private static bool SourceOverwatchZoneSupported(Snapshot s,int x0,int y0)
         {
-            if(x0<0||y0<0||x0>2||y0>2)return false;
+            if(x0<0||y0<0||x0>(CampfireApproachProfile.IsSelected(s)?CampfireApproachProfile.Width-3:2)
+                ||y0>(CampfireApproachProfile.IsSelected(s)?CampfireApproachProfile.Height-3:2))return false;
             for(int x=0;x<3;x++)for(int y=0;y<3;y++)
                 if(!SharedDeclaredGeometry.SupportsAnchorAt(s,x0+x,y0+y,ObservationRules.Enabled(s)))return false;
             return true;
         }
         private static bool SourceOverwatchZoneVisible(Snapshot s,string actor,int x0,int y0)
         {
-            // The selected profile retains the authored exposed calibration arena, not a
-            // default sight radius or an invented observation-map initialization.
             if(!CampfirePoisonProfile.IsLocal(s,actor)||!TestOnlyClubAttackPolicy.Aware(s,actor)
-                ||TestOnlyClubAttackPolicy.ConditionsFor(s,actor).View().BlocksSight)return false;
-            return SourceOverwatchZoneSupported(s,x0,y0)&&ZoneWithinWeaponRange(s,actor,x0,y0);
+                ||TestOnlyClubAttackPolicy.ConditionsFor(s,actor).View().BlocksSight
+                ||!SourceOverwatchZoneSupported(s,x0,y0)||!ZoneWithinWeaponRange(s,actor,x0,y0))return false;
+            // Older profiles retain the exposed calibration arena. Source133 binds
+            // every footprint cell to the actual normal-light sight geometry.
+            if(CampfireApproachProfile.IsSelected(s)
+                &&!ObservationGeometry.EntireThreeCellFootprintVisible(s,actor,x0,y0))return false;
+            return true;
         }
         internal static bool SourceOverwatchAttackTriggerUnavailable(Snapshot s,string attacker,string victim)
         {
@@ -62,7 +66,7 @@ namespace Decennium.Foundation.Laboratory
             return s.OverwatchDesignations.Any(z=>z.Status==OverwatchDesignationStatus.Active
                 &&CurrentOverwatchInterval(s,z.OwnerId)?.LastRegularStart==z.LastRegularStart
                 &&SourceOverwatchShotSubject(s,z.OwnerId,attacker)&&SoldierTacticalFeatures.IsAlly(s,z.OwnerId,victim)
-                &&z.Contains(body.X,body.Y)&&SourceOverwatchPotentialShot(s,z,attacker));
+                &&SourceApproachSpatial.Contains(s,z,attacker)&&SourceOverwatchPotentialShot(s,z,attacker));
         }
         private static bool SourceOverwatchShotCapacity(Snapshot s,string owner,string target)
             =>s.RangedAttacks.Length<128
@@ -92,7 +96,7 @@ namespace Decennium.Foundation.Laboratory
                 ||lot.OwnerId!=owner||lot.CustodianId!=owner||!s.RangedCombatants.Any(x=>x.ActorId==owner)
                 ||!SourceOverwatchShotCapacity(s,owner,target))return false;
             var a=s.Actors.Single(x=>x.Id==owner);var b=s.Actors.Single(x=>x.Id==target);
-            return PlanarCombatGeometry.DistanceFeet(new CombatCell(a.X,a.Y),new CombatCell(b.X,b.Y))<=RepeatingCrossbowShotRules.MaximumRangeFeet
+            return SourceApproachSpatial.Within(s,a,b,RepeatingCrossbowShotRules.MaximumRangeFeet)
                 &&(!ObservationRules.Enabled(s)||ObservationRules.LocationKnown(s,owner,target)&&ObservationGeometry.LineOfEffectClear(s,owner,target));
         }
         private static bool SourceOverwatchPushDestinationClear(Snapshot s,string target,int x,int y,int dx,int dy)
@@ -187,7 +191,9 @@ namespace Decennium.Foundation.Laboratory
                 return result;
             }
             if(s.Encounter.CurrentActor==actor&&!PendingCalendarChoice(s))
-                for(int x=0;x<=2;x++)for(int y=0;y<=2;y++)Add(CommandKind.DesignateOverwatch,s.Encounter.CurrentTurnId,x,y);
+                for(int x=0;x<=(CampfireApproachProfile.IsSelected(s)?CampfireApproachProfile.Width-3:2);x++)
+                    for(int y=0;y<=(CampfireApproachProfile.IsSelected(s)?CampfireApproachProfile.Height-3:2);y++)
+                        Add(CommandKind.DesignateOverwatch,s.Encounter.CurrentTurnId,x,y);
             return result;
         }
     }

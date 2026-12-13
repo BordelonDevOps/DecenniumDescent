@@ -94,7 +94,11 @@ namespace Decennium.Foundation.Laboratory
                     detachesRoute = true;
                 }
             }
-            var spatial = WorldSpatialQueries.Step(s, actor.Id, actor.X, actor.Y, toX, toY, false, false, (x, y) => WorldWalkable(s, x, y));
+            // Secured participants cannot collide with nonlocal encounter placements.
+            // The source phase gate separately confines this movement to the authored safe site.
+            var spatial = CampfireApproachProfile.IsSelected(s)
+                ? SourceApproachWorldStep(s,actor.Id,toX,toY)
+                : WorldSpatialQueries.Step(s, actor.Id, actor.X, actor.Y, toX, toY, false, false, (x, y) => WorldWalkable(s, x, y));
             if (spatial == SpatialStepFailure.Blocked) return new NativeCommandConstraintV1("Blocked", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 92);
             if (spatial == SpatialStepFailure.Occupied) return new NativeCommandConstraintV1("Occupied", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCommandQueries.cs", 93);
             var fearFailure = FrightenedRules.WillingStepFailureConstraintV1(s, actor.Id, (new RuleQuantity(toX), new RuleQuantity(toY)));
@@ -155,7 +159,8 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private bool WorldStepWouldStartEncounter(Snapshot s, string actor, int fromX, int fromY, int toX, int toY)
-            => (s.LaterEncounter == null || s.LaterEncounter.FirstExit == null && s.WorldSchedule.Order.Contains(actor))
+            => !CampfireApproachProfile.IsSelected(s)
+                && (s.LaterEncounter == null || s.LaterEncounter.FirstExit == null && s.WorldSchedule.Order.Contains(actor))
                 && s.WorldSchedule.Order.Where(id => id != actor && !SoldierTacticalFeatures.IsAlly(s, actor, id)
                 && (connectedCombat == null || !s.Lives.Single(l => l.ActorId == id).Dead)).Any(id => {
                     var enemy = s.Actors.Single(a => a.Id == id);

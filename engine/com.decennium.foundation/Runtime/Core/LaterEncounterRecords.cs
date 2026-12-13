@@ -185,6 +185,7 @@ namespace Decennium.Foundation
             if (state.FerryWraith?.Admission?.Epoch.Id == id && id != null) return state.FerryWraith.Admission.Epoch;
             if (state.PostRecoveryEncounter?.Admission?.Epoch.Id == id && id != null) return state.PostRecoveryEncounter.Admission.Epoch;
             if (state.WorldSchedule?.Id == id) return state.WorldSchedule;
+            if (CampfireApproachProfile.IsSelected(state) && state.SourceApproach?.Entry?.PriorEpoch.Id == id && id != null) return state.SourceApproach.Entry.PriorEpoch;
             var later = state.LaterEncounter?.Entry?.Epoch;
             if (later?.Id == id) return later;
             var phase = state.Reinforcement?.Admission?.Phase;

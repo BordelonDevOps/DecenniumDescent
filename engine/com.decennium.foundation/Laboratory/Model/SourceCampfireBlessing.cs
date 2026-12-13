@@ -47,7 +47,7 @@ namespace Decennium.Foundation.Laboratory
                 return SourceBlessingConstraint("ConditionPreventsAction");
             if(Interval(s,c.Actor).ActionSpent)return SourceBlessingConstraint("ActionAlreadySpent");
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor)
-                ||s.WorldTraversals.Any(x=>x.ActorId==c.Actor||x.ActorId==c.Target))
+                ||s.WorldTraversals.Any(x=>(x.ActorId==c.Actor||x.ActorId==c.Target)&&!SourceApproachSpatial.RetainedEntryPose(s,x)))
                 return SourceBlessingConstraint("BlessingRequiresStationaryAccess");
             if(!TestOnlyClubAttackPolicy.HasStance(s))return SourceBlessingConstraint("StanceRequired");
             // Explicit V/S/F completion for this card, using the actual issued symbol.
@@ -69,7 +69,7 @@ namespace Decennium.Foundation.Laboratory
                 ||!SoldierTacticalFeatures.IsAlly(s,c.Actor,c.Target)
                 ||creature!=null&&creature.LivingRecipient!=LivingRecipientQualification.Living)
                 return SourceBlessingConstraint("BlessingTargetUnavailable");
-            if(PlanarCombatGeometry.DistanceFeet(new CombatCell(actor.X,actor.Y),new CombatCell(target.X,target.Y))>30
+            if(!SourceApproachSpatial.Within(s,actor,target,30)
                 ||ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target)
                 ||c.Actor!=c.Target&&!TestOnlyClubAttackPolicy.CanSee(s,c.Actor,c.Target))
                 return SourceBlessingConstraint("BlessingTargetUnavailable");

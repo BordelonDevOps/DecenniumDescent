@@ -35,6 +35,7 @@ namespace Decennium.Foundation.Laboratory
         // safety-acquisition, general provisioning or enemy-awareness procedure.
         private static NativeCommandConstraintV1 SourcePoisonPhaseConstraint(Snapshot s,Command c)
         {
+            if(CampfireApproachProfile.IsSelected(s))return SourceApproachPhaseConstraint(s,c);
             if(!CampfirePoisonProfile.IsSelected(s))return null;
             if(!CampfirePoisonProfile.IsLocal(s,c.Actor))return SourcePoisonConstraint("ActorNotPresentAtPreparationSite");
             if(s.SourcePoison.EnemiesLocal)return c.Kind==CommandKind.AdvanceClock
@@ -114,17 +115,18 @@ namespace Decennium.Foundation.Laboratory
             if(endpoint>new RuleTime(CampfirePoisonProfile.WatchSeconds))return SourcePoisonConstraint("PreparationClockBeyondInitialWatch");
             return SourcePoisonRestAccess(s,s.SourcePoison.Active);
         }
-        private NativeCommandConstraintV1 SourcePoisonCoatingConstraintV1(Snapshot s,Command c)
+        private NativeCommandConstraintV1 SourcePoisonCoatingConstraintV1(Snapshot s,Command c,bool ordinary=false)
         {
-            if(!s.InventoryCombat||s.Encounter==null||!s.SourcePoison.EnemiesLocal)return SourcePoisonConstraint("PoisonCoatingRequiresEncounter");
+            if(ordinary&&(!CampfireApproachProfile.IsSelected(s)||s.Encounter!=null))return SourcePoisonConstraint("OrdinaryPoisonCoatingUnavailable");
+            if(!ordinary&&(!s.InventoryCombat||s.Encounter==null||!s.SourcePoison.EnemiesLocal))return SourcePoisonConstraint("PoisonCoatingRequiresEncounter");
             if(PendingCalendarChoice(s)||ManufacturingChoicePending(s)||HasPendingRecoveryOffer(s))return SourcePoisonConstraint("TacticalChoicePending");
-            if(s.Encounter.CurrentActor!=c.Actor||s.InventoryTurnActor!=c.Actor
+            if(!ordinary&&(s.Encounter.CurrentActor!=c.Actor||s.InventoryTurnActor!=c.Actor
                 ||s.WorldSchedule.ProcessedSlot!=s.WorldSchedule.SlotAt(s.RuleClock)
                 ||s.WorldSchedule.LatestStart(c.Actor,s.WorldSchedule.ProcessedSlot)!=s.Encounter.TurnOrdinal
-                ||Interval(s,c.Actor).LastStart!=s.Encounter.TurnOrdinal)return SourcePoisonConstraint("WrongRegularTurn");
+                ||Interval(s,c.Actor).LastStart!=s.Encounter.TurnOrdinal))return SourcePoisonConstraint("WrongRegularTurn");
             if(TestOnlyClubAttackPolicy.HasUnprocessedConditionDeadline(s))return SourcePoisonConstraint("ConditionBoundaryPending");
             if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).BonusAction)return SourcePoisonConstraint("ConditionPreventsBonusAction");
-            if(!CharacterAdvancementRules.BonusActionAvailable(s,c.Actor))return SourcePoisonConstraint("BonusActionUnavailable");
+            if(!ordinary&&!CharacterAdvancementRules.BonusActionAvailable(s,c.Actor))return SourcePoisonConstraint("BonusActionUnavailable");
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor))return SourcePoisonConstraint("PoisonCoatingWorkerOccupied");
             var dose=s.SourcePoison.Doses.SingleOrDefault(x=>x.Id==c.PoisonApply.DoseId&&x.ActorId==c.Actor);
             if(dose==null||s.SourcePoison.Coatings.Any(x=>x.DoseId==dose.Id))return SourcePoisonConstraint("PreparedPoisonDoseUnavailable");

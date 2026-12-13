@@ -230,7 +230,16 @@ namespace Decennium.Foundation.Laboratory
             foreach(var interval in s.WorldIntervals) {
                 if (WorldTiming.ForActor(s, interval.ActorId).Id != s.WorldSchedule.Id) continue;
                 int start=checked((int)interval.LastStart);var before=s.TacticalActors.Single(x=>x.ActorId==interval.ActorId);
-                if(before.LastRegularStart!=start){SoldierTacticalFeatures.ExpireStartMarker(s,interval.ActorId,start,s.Revision+1);s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==interval.ActorId?new ActorTacticalRecord(x.ActorId,start,interval.ReactionAvailable):x).ToArray();CharacterAdvancementRules.RegularStart(s,interval.ActorId,start);TestOnlySharedWorldPolicy.OverwatchRegularStart(s,interval.ActorId,start,s.Revision+1);}
+                if(before.LastRegularStart!=start){
+                    var carry=CampfireApproachProfile.IsSelected(s)?s.SourceApproach?.Entry?.Actors.SingleOrDefault(x=>x.ActorId==interval.ActorId):null;
+                    bool first=carry!=null&&before.LastRegularStart<0&&start==carry.FirstTurnOrdinal;
+                    SoldierTacticalFeatures.ExpireStartMarker(s,interval.ActorId,start,s.Revision+1);
+                    s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==interval.ActorId?new ActorTacticalRecord(x.ActorId,start,interval.ReactionAvailable):x).ToArray();
+                    if(first)StartSourceApproachCarriedFeatures(s,interval.ActorId,start);
+                    else CharacterAdvancementRules.RegularStart(s,interval.ActorId,start);
+                    if(first)s.BonusActions=s.BonusActions.Select(x=>x.ActorId==interval.ActorId?new ActorBonusActionRecord(x.ActorId,start,carry.BonusActionAvailable):x).ToArray();
+                    TestOnlySharedWorldPolicy.OverwatchRegularStart(s,interval.ActorId,start,s.Revision+1);
+                }
                 s.ActorMovement=s.ActorMovement.Select(x=>x.ActorId==interval.ActorId?new ActorMovementRecord(x.ActorId,x.BaseWalkingSpeed,start):x).ToArray();
             }
         }
@@ -627,6 +636,7 @@ namespace Decennium.Foundation.Laboratory
                 NativeResolutionFailureV1 timeFailure=AdvanceToFailureV1(s,schedule.Start(schedule.ProcessedSlot+1),exit,c);
                 if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(s.ManufacturingAdvance!=null || s.Encounter==null)return null;
+                CompleteSourceApproachFirstEnd(s,c,outgoing.TurnOrdinal);
                 s.InventoryInteractions=Interval(s,s.Encounter.CurrentActor).Interactions;
                 SourceCampfireHazardRules.OwnStart(s);
                 ProduceSourceMercyStart(s,c);

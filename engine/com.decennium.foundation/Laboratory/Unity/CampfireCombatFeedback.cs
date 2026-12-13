@@ -144,13 +144,13 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Emit(Snapshot snapshot,string target,long amount,string metric,string label,Color color,bool critical,float offset)
         {
-            var actor=snapshot.Actors.SingleOrDefault(x=>x.Id==target);if(actor==null)return;
+            var actor=snapshot.Actors.SingleOrDefault(x=>x.Id==target);if(actor==null||!CampfireTacticalWorld.CanDisplayActor(snapshot,target))return;
             var observed=new CampfireCombatPopup(target,snapshot.Revision,amount,metric,label,color,critical);
             Count++;history.Add(observed);if(history.Count>96)history.RemoveAt(0);
             var bubble=pool.FirstOrDefault(x=>!x.Root.gameObject.activeSelf);
             if(bubble==null&&pool.Count<24){bubble=CreateBubble();pool.Add(bubble);}
             if(bubble==null)bubble=pool.OrderBy(x=>x.Born).First();
-            bubble.Origin=CampfireTacticalWorld.Position(actor.X,actor.Y)+Vector3.up*(2.35f+offset);
+            bubble.Origin=CampfireTacticalWorld.Position(snapshot,target)+Vector3.up*(2.35f+offset);
             bubble.Born=Time.unscaledTime;bubble.Color=color;
             // Alternate only presentation direction; never read or advance simulation RNG.
             bubble.ArcDirection=(Count&1)==0?1f:-1f;bubble.Root.gameObject.SetActive(true);

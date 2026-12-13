@@ -92,6 +92,13 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);
                     else {Path(false,24,30,38,30);if(kind==CommandKind.EquipPortableItem)Path(false,29,25,24,30,29,35);else Path(false,33,25,38,30,33,35);}
                     break;
+                case CommandKind.Hide:
+                    Path(false,7,34,9,19,14,8,20,4,26,8,31,19,33,34,7,34);
+                    Path(false,12,23,16,20,20,19,24,20,28,23,24,26,20,27,16,26,12,23);Circle(20,23,2);
+                    Path(false,12,32,15,29);Path(false,28,32,25,29);break;
+                case CommandKind.Search:
+                    Circle(16,16,10);Path(false,10,16,12,12,16,10);
+                    Path(true,22,25,25,22,36,33,33,36);break;
                 case CommandKind.ApplyPreparedPoison:
                     Path(false,15,5,25,5,25,13,32,25,30,33,10,33,8,25,15,13,15,5);Path(false,11,24,29,24);Circle(21,28,2);break;
                 case CommandKind.HandleMeleeWeapon:

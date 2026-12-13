@@ -410,7 +410,7 @@ namespace Decennium.Foundation.Laboratory
             s.WorldIntervals = s.WorldIntervals.Select(a => {
                 if (a.ActorId == deferredActor || WorldTiming.ForActor(s, a.ActorId).Id != schedule.Id) return a;
                 long start = schedule.LatestStart(a.ActorId, slot);
-                return start == a.LastStart ? a : new WorldIntervalRecord(a.ActorId, start);
+                return start == a.LastStart ? a : SourceApproachRefreshInterval(s,a,start);
             }).ToArray();
             s.WorldSchedule = schedule.At(slot);
             if(s.SchemaVersion>=Snapshot.CalendarCombatSchema)SyncCalendarBodies(s);
@@ -637,6 +637,12 @@ namespace Decennium.Foundation.Laboratory
                     var end = CampGreens.Add(s.RuleClock, new RuleTime(duration.Numerator, duration.Denominator)); if (end < next) next = end;
                 }
                 next = BoundFrightenedTraversal(s, next, out var fearSuspensions);
+                var beforeSightBoundary=next;
+                next=BoundSourceApproachSight(s,next,out var approachSightDue);
+                if(next==s.RuleClock&&approachSightDue.Length>0) {
+                    if(ProcessSourceApproachSightBoundary(s,initiating,approachSightDue))return null;
+                    next=beforeSightBoundary;
+                }
                 if (next == s.RuleClock) {
                     foreach (string actor in fearSuspensions) {
                         var edge = s.WorldTraversals.Single(x => x.ActorId == actor);
@@ -871,6 +877,7 @@ namespace Decennium.Foundation.Laboratory
                 }
                 SourcePoisonRules.Expire(s,initiating);
                 SettleSourcePoisonRest(s,initiating);
+                if(ProcessSourceApproachSightBoundary(s,initiating,approachSightDue))return null;
                 ReconcileShortRest(s, initiating);
                 NativeResolutionFailureV1 longRestFailure=ProcessClericLongRestBoundaryFailureV1(s,initiating);
                 if(longRestFailure!=null)return (longRestFailure)?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
@@ -916,12 +923,17 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
             var tail=ResolveAfterSanctuaryFailureV1(s,c,assessFormula,assessTactical,passage,assessFilling);
+            if(tail==null&&!assessFormula&&!assessTactical&&!assessFilling) {
+                CompleteSourceApproachOpening(s,c);
+                ProcessSourceApproachImmediateSight(s,c);
+            }
             return resolvedSanctuarySave?tail?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):tail;
         }
 
         private NativeResolutionFailureV1 ResolveAfterSanctuaryFailureV1(Snapshot s,Command c,bool assessFormula,
             bool assessTactical,PlanningPassage? passage,bool assessFilling)
         {
+            if(SourceApproachOwnCommand(s,c))return assessTactical?SourceApproachCommandConstraintV1(s,c):ResolveSourceApproachFailureV1(s,c);
             NativeResolutionFailureV1 guidanceFailure=GuidanceChoiceFailureFailureV1(s,c);if(guidanceFailure!=null)return guidanceFailure;
             NativeResolutionFailureV1 contaminationFailure=SpellCastingProfile.PhysicalConstraintV1(s,c);
             if(contaminationFailure!=null)return contaminationFailure;

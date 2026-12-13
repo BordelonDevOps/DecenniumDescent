@@ -54,8 +54,17 @@ namespace Decennium.Foundation.Laboratory
             var hazardFailure=SourceCampfireHazardRules.EntryCapacity(s,actor,x,y);if(hazardFailure!=null)return hazardFailure;
             var pressureFailure=pressureMovementAssessment?.Invoke(s,actor,fromX,fromY,x,y,true);
             if(pressureFailure!=null)return pressureFailure;
-            var spatial=WorldSpatialQueries.Step(s,actor,fromX,fromY,x,y,true,true,
-                (px,py)=>SharedDeclaredGeometry.SupportsAnchorAt(s,px,py,ObservationRules.Enabled(s)));
+            var entryEdge=SourceApproachEntryEdge(s,actor);
+            if(entryEdge!=null&&(kind!=TacticalMoveKind.Ordinary
+                ||!((x==entryEdge.FromX&&y==entryEdge.FromY)||(x==entryEdge.ToX&&y==entryEdge.ToY))))
+                return new NativeCommandConstraintV1("CompleteExactEntryEdgeBeforeOtherMovement","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",52);
+            if(entryEdge!=null&&x==entryEdge.FromX&&y==entryEdge.FromY&&entryEdge.DistanceFeet==default(RuleQuantity))
+                return new NativeCommandConstraintV1("NoMovementToCurrentExactPosition","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",52);
+            var spatial=entryEdge!=null
+                ?!SharedDeclaredGeometry.SupportsAnchorAt(s,x,y,ObservationRules.Enabled(s))?SpatialStepFailure.Blocked
+                    :s.Actors.Any(a=>a.Id!=actor&&a.X==x&&a.Y==y)?SpatialStepFailure.Occupied:SpatialStepFailure.None
+                :WorldSpatialQueries.Step(s,actor,fromX,fromY,x,y,true,true,
+                    (px,py)=>SharedDeclaredGeometry.SupportsAnchorAt(s,px,py,ObservationRules.Enabled(s)));
             if(spatial==SpatialStepFailure.NotNeighbor)return new NativeCommandConstraintV1("InvalidTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 52);
             if(spatial==SpatialStepFailure.Blocked)return new NativeCommandConstraintV1("BlockedTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 53);
             if(spatial==SpatialStepFailure.Occupied)return new NativeCommandConstraintV1("OccupiedTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 54);
@@ -79,7 +88,8 @@ namespace Decennium.Foundation.Laboratory
             }
             if(s.Encounter.CurrentActor!=actor)return new NativeCommandConstraintV1("WrongRegularTurn", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 73);
             if(kind==TacticalMoveKind.TacticalReposition)return cost>CharacterAdvancementRules.RepositionBudget(s,actor,s.Encounter.TurnOrdinal)?new NativeCommandConstraintV1("InsufficientRepositionMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 74):null;
-            return new RuleQuantity(cost)>RemainingMovement(s,actor)?new NativeCommandConstraintV1("InsufficientMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 75):null;
+            var exactCost=entryEdge==null?new RuleQuantity(cost):SourceApproachStepContext(s,actor,x,y).CostFeet;
+            return exactCost>RemainingMovement(s,actor)?new NativeCommandConstraintV1("InsufficientMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 75):null;
         }
         internal static bool EligibleOpportunity(Snapshot s,string reactor,TacticalMoveRecord move)
         {
@@ -90,7 +100,10 @@ namespace Decennium.Foundation.Laboratory
             // This admitted fixture supplies hostility and sight for legal adjacent melee attacks.
             // A creature must own an available source; suppression cannot fall back to unarmed.
             return TestOnlySharedWorldPolicy.HasOrdinaryMeleeSource(s,reactor)
-                &&Adjacent(body.X,body.Y,move.FromX,move.FromY)&&!Adjacent(body.X,body.Y,move.ToX,move.ToY);
+                &&(CampfireApproachProfile.IsSelected(s)
+                    ?SourceApproachSpatial.Within(s,body,s.Actors.Single(x=>x.Id==move.ActorId),5)
+                        &&!SourceApproachSpatial.WithinCell(s,body,move.ToX,move.ToY,5)
+                    :Adjacent(body.X,body.Y,move.FromX,move.FromY)&&!Adjacent(body.X,body.Y,move.ToX,move.ToY));
         }
         private static bool CanReactToOrdinaryDeparture(Snapshot state, string reactor, string traveler)
         {
@@ -250,25 +263,29 @@ namespace Decennium.Foundation.Laboratory
         {
             return StepConstraintV1(s,actor,fromX,fromY,x,y,TacticalMoveKind.DefensiveFormationShift,defensiveFormationId:activationId);
         }
-        private static TacticalMoveRecord NewStep(Snapshot s,string actor,int x,int y,TacticalMoveKind kind,string parent="",string parentCommandStep="",string parentDefensiveFormation="")
+        private TacticalMoveRecord NewStep(Snapshot s,string actor,int x,int y,TacticalMoveKind kind,string parent="",string parentCommandStep="",string parentDefensiveFormation="")
         {
-            var body=s.Actors.Single(a=>a.Id==actor);return new TacticalMoveRecord("move."+N(s.Revision+1),s.Revision+1,0,s.Encounter.TurnOrdinal,
+            var body=s.Actors.Single(a=>a.Id==actor);var move=new TacticalMoveRecord("move."+N(s.Revision+1),s.Revision+1,0,s.Encounter.TurnOrdinal,
                 actor,body.X,body.Y,x,y,kind,TacticalMoveStatus.AwaitingReactions,Array.Empty<string>(),parentPressOffer:parent,
                 parentCommandStepOffer:parentCommandStep,parentDefensiveFormationId:parentDefensiveFormation);
+            var context=SourceApproachStepContext(s,actor,x,y);
+            return context==null?move:move.WithSourceApproachContext(context);
         }
-        private static void BeginStep(Snapshot s,string actor,int x,int y,TacticalMoveKind kind,string parent="",string parentCommandStep="",string parentDefensiveFormation="")
+        private void BeginStep(Snapshot s,string actor,int x,int y,TacticalMoveKind kind,string parent="",string parentCommandStep="",string parentDefensiveFormation="")
         {
             var step=NewStep(s,actor,x,y,kind,parent,parentCommandStep,parentDefensiveFormation);
             var reactors=s.Encounter.Order.Where(id=>EligibleOpportunity(s,id,step)).ToArray();
+            var context=step.SourceApproachContext;
             step=new TacticalMoveRecord(step.Id,step.Revision,0,step.TurnOrdinal,actor,step.FromX,step.FromY,x,y,kind,step.Status,reactors,
                 parentPressOffer:parent,parentCommandStepOffer:parentCommandStep,parentDefensiveFormationId:parentDefensiveFormation);
+            if(context!=null)step=step.WithSourceApproachContext(context);
             s.TacticalMoves=s.TacticalMoves.Concat(new[]{step}).ToArray();
         }
         private bool PressLegal(Snapshot s,PressOfferRecord offer)
         {
             var source=ActivePress(s,offer.ActorId);if(source==null||source.ArmedRevision!=offer.ArmedRevision||source.TargetId!=offer.TargetId||TacticalActor(s,offer.ActorId).PressConsumed)return false;
             var moved=s.TacticalMoves.Single(m=>m.Id==offer.MoveId);var holder=s.Actors.Single(a=>a.Id==offer.ActorId);
-            return moved.Status==TacticalMoveStatus.Completed&&moved.ActorId==offer.TargetId
+            return moved.SourceApproachContext==null&&moved.Status==TacticalMoveStatus.Completed&&moved.ActorId==offer.TargetId
                 &&Adjacent(holder.X,holder.Y,moved.FromX,moved.FromY)&&!Adjacent(holder.X,holder.Y,moved.ToX,moved.ToY)
                 &&StepFailure(s,offer.ActorId,holder.X,holder.Y,moved.FromX,moved.FromY,TacticalMoveKind.Press)==null;
         }
@@ -294,10 +311,12 @@ namespace Decennium.Foundation.Laboratory
                     if(index<move.Reactors.Count)return;
                     long cost=StepCost(s,move.ActorId,move.ToX,move.ToY);
                     if(move.Kind==TacticalMoveKind.Ordinary) {
-                        SpendMovement(s,move.ActorId,cost);
+                        if(move.SourceApproachContext==null)SpendMovement(s,move.ActorId,cost);
+                        else SpendExactApproachMovement(s,move.ActorId,move.SourceApproachContext.CostFeet);
                     }
                     else if(move.Kind==TacticalMoveKind.TacticalReposition)CharacterAdvancementRules.SpendReposition(s,move.ActorId,cost);
                     var actor=s.Actors.Single(a=>a.Id==move.ActorId);actor.X=move.ToX;actor.Y=move.ToY;
+                    if(move.SourceApproachContext!=null)s.WorldTraversals=s.WorldTraversals.Where(x=>x.ActorId!=move.ActorId).ToArray();
                     if(pressureRetreatDeparture?.Invoke(s,move.ActorId,move.FromX,move.FromY,move.ToX,move.ToY)==true)
                         pressureRetreatCompletion(s,move.ActorId,s.RuleClock,s.Revision+1);
                     if(ObservationRules.Enabled(s))ObservationRules.Refresh(s,s.RuleClock,s.Revision+1);
@@ -309,7 +328,7 @@ namespace Decennium.Foundation.Laboratory
                     var resources=TacticalActor(s,actor.Id);
                     if(ActiveStance(s,actor.Id)?.Kind==CombatStance.Mobile)SetTactical(s,new ActorTacticalRecord(actor.Id,resources.LastRegularStart,resources.ReactionAvailable,5,resources.PressConsumed,resources.DisengageTurn));
                     move=move.Progress(index,TacticalMoveStatus.Completed,s.Revision+1,cost);SetMove(s,move);
-                    if(!CampfireHazardProfile.IsCell(move.FromX,move.FromY))SourceCampfireHazardRules.Apply(s,move.ActorId,SourceCampfireHazardTrigger.Movement,move.Id);
+                    if(!CampfireHazardProfile.IsCell(s,move.FromX,move.FromY))SourceCampfireHazardRules.Apply(s,move.ActorId,SourceCampfireHazardTrigger.Movement,move.Id);
                     QueuePress(s,move);continue;
                 }
                 var offer=CurrentPressOffer(s);
