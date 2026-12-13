@@ -64,6 +64,10 @@ namespace Decennium.Foundation.Laboratory
             yield return CommandKind.SelectCombatStance;
             yield return CommandKind.Disengage;
             yield return CommandKind.StandFromProne;
+            if(CampfireApproachProfile.IsSelected(s)) {
+                yield return CommandKind.Hide;
+                yield return CommandKind.Search;
+            }
             if(s.PortableEquipment.Any(x=>x.OwnerId==actor&&x.ProfileId=="armor-and-shields.shield")) {
                 yield return CommandKind.DoffPortableShield;
                 yield return CommandKind.EquipPortableItem;

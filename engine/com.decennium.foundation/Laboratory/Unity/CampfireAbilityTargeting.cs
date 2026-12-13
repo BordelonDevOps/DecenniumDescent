@@ -73,7 +73,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.ReloadRepeatingCrossbow||kind==CommandKind.ReleaseMeleeGrip)return "WEAPONS";
             if(kind==CommandKind.HandleMeleeWeapon||kind==CommandKind.HandlePortableEquipment||kind==CommandKind.EquipPortableItem||kind==CommandKind.DoffPortableShield)return "EQUIPMENT";
-            if(kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.SelectCombatStance||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage||kind==CommandKind.DropProne)return "COMMON";
+            if(kind==CommandKind.Hide||kind==CommandKind.Search||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.SelectCombatStance||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage||kind==CommandKind.DropProne)return "COMMON";
             return "CLASS";
         }
         private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch
