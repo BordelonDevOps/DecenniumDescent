@@ -34,7 +34,18 @@ namespace Decennium.Foundation.Laboratory
         }
         private void OnDestroy(){if(view!=null)view.NavigationCancelled-=OnNavigationCancelled;}
         private void OnDisable(){Cancel();}
-        private void OnNavigationCancelled()=>Cancel(Active?"Route stopped. Finish the current step before preparing.":"");
+        private void OnNavigationCancelled()
+        {
+            string reason="";
+            if(Active){
+                var s=view?.Snapshot;
+                reason=s!=null&&s.TacticalMoves.Any(x=>x.ActorId==actor&&x.Pending)
+                    ?"Route stopped. Resolve the pending movement response."
+                    :s!=null&&s.WorldTraversals.Any(x=>x.ActorId==actor)
+                        ?"Route stopped. The current step remains unfinished.":"Route canceled.";
+            }
+            Cancel(reason);
+        }
         public void Cancel(string reason="")
         {
             Active=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();

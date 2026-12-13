@@ -1,0 +1,18 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using Newtonsoft.Json;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+var view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+var s=view.Snapshot;var codec=new SnapshotCodec();var before=codec.Encode(s);
+var wanted=new long[]{129,159,186,213,235};
+var rows=s.RangedAttacks.Where(a=>wanted.Contains(a.Revision)).OrderBy(a=>a.Revision).Select(a=>new{record=a,command=CommandHistory.Read(s.Receipts.Single(r=>r.Revision==a.Revision)),receipt=s.Receipts.Single(r=>r.Revision==a.Revision)}).ToArray();
+var after=codec.Encode(view.Snapshot);
+string hash(byte[] bytes){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
+var report=new{scope="Read-only actual final live Snapshot ranged records for five requested Soldier commands; no command submission, snapshot installation, RNG or gameplay mutation.",s.Revision,s.RandomState,requestedRevisions=wanted,unchanged=before.SequenceEqual(after),beforeSHA256=hash(before),afterSHA256=hash(after),rows};
+var path=Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath,"../../artifacts/campfire-fresh-fight/SOLDIER_ATTACK_RECORDS.json"));
+File.WriteAllText(path,JsonConvert.SerializeObject(report,Formatting.Indented));
+if(rows.Length!=5||!report.unchanged)throw new InvalidOperationException("Requested records incomplete or live bytes changed");
+return path;

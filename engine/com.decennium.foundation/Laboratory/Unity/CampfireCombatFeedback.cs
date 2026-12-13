@@ -26,7 +26,7 @@ namespace Decennium.Foundation.Laboratory
         private sealed class Bubble
         {
             public Transform Root; public TextMesh Face; public TextMesh[] Outline;
-            public Vector3 Origin; public float Born; public float ArcDirection; public Color Color;
+            public Vector3 Origin; public float Born, Age; public float ArcDirection; public Color Color;
             public bool Critical; public string Number; public string Label;
         }
         private readonly List<Bubble> pool=new List<Bubble>();
@@ -149,9 +149,9 @@ namespace Decennium.Foundation.Laboratory
             Count++;history.Add(observed);if(history.Count>96)history.RemoveAt(0);
             var bubble=pool.FirstOrDefault(x=>!x.Root.gameObject.activeSelf);
             if(bubble==null&&pool.Count<24){bubble=CreateBubble();pool.Add(bubble);}
-            if(bubble==null)bubble=pool.OrderBy(x=>x.Born).First();
+            if(bubble==null)bubble=pool.OrderByDescending(x=>x.Age).First();
             bubble.Origin=CampfireTacticalWorld.Position(snapshot,target)+Vector3.up*(2.35f+offset);
-            bubble.Born=Time.unscaledTime;bubble.Color=color;
+            bubble.Born=-1;bubble.Age=0;bubble.Color=color;
             // Alternate only presentation direction; never read or advance simulation RNG.
             bubble.ArcDirection=(Count&1)==0?1f:-1f;bubble.Root.gameObject.SetActive(true);
             string number=metric=="MISS"?"MISS":(amount>0?"+":"−")+Math.Abs(amount)+" "+metric;
@@ -204,7 +204,11 @@ namespace Decennium.Foundation.Laboratory
         {
             foreach(var bubble in pool) {
                 if(!bubble.Root.gameObject.activeSelf)continue;
-                float age=Time.unscaledTime-bubble.Born;
+                // Cosmetic age advances only by bounded presentation updates; synchronous
+                // native work cannot consume the rest of a popup between rendered frames.
+                float now=Time.realtimeSinceStartup;
+                if(bubble.Born>=0)bubble.Age+=Mathf.Clamp(now-bubble.Born,0,.05f);
+                bubble.Born=now;float age=bubble.Age;
                 if(age>=1.6f){bubble.Root.gameObject.SetActive(false);continue;}
                 Pose(bubble,age);float alpha=1-Mathf.SmoothStep(0,1,Mathf.Clamp01((age-.85f)/.75f));
                 ApplyFaceColor(bubble,alpha);

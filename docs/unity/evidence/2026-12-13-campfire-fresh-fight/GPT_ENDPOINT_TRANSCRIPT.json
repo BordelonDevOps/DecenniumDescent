@@ -1,0 +1,28 @@
+{
+  "threadId": "6afc835f-7e18-83e9-abab-c586b2dcc107",
+  "turn": {
+    "id": "47341c9e-26a8-4d38-9234-1c28afeb1f16",
+    "status": "completed",
+    "error": null,
+    "startedAt": 1797172609.484,
+    "completedAt": 1797172614.002886,
+    "durationMs": null,
+    "items": [
+      {
+        "type": "userMessage",
+        "id": "47341c9e-26a8-4d38-9234-1c28afeb1f16",
+        "content": [
+          {
+            "type": "text",
+            "text": "Fresh diagnostic endpoint is now concrete: source133 seed1, revision249, Cleric turn ordinal65 / round7,66 retained starts. The same live session was never replaced. Paladin40HP, Cleric25HP, Soldier0HP living/prone, ThiefDead; dwarf06Dead, others still fighting. Cleric exhausted Conviction, retrieved the actual mace via admitted View.Execute at247→248, then Aggressive at248→249. Existing Navigation.ApproachTarget to a currently visible living enemy settled without movement; View has no TacticalStep options despite30ft displayed. This is not a claimed defeat/victory or finished combat.\n\nRead-only explicit Cleric(3,9)→(3,8) QueryCommand on the owning live Simulation: Supported=true, Admissible=false, Code=ContinuationCapacityReached. Exact native bytes unchanged (SHA25696a57a571ea9e328036a8ee047b8e9fe32ec78557d4f7bd63635fac9ab616583). Candidate NEVER submitted. The separate legacy/public AssessCommandAdmission call returned UnsupportedOperation; the report retains both results and does not conflate them.\n\nCurrent counts:10 actors,54 TacticalMoves,0 PressOffers,18 melee attacks,249 receipts. TacticalMovementPolicy OrdinaryStepCapacityConstraintV1 (current lines148–155) reserves steps=n+1=11, offers=steps*(n-1)=99, commands=1+3*offers=298. Thus movement54+11=65 exceeds64 and receipts249+298=547 exceed512; press0+99=99<=128 and attacks18+99=117<=128. This actual movement-capacity boundary is earlier than the separately inspected128-start limit. No legacy limit, verifier or mechanic was changed.\n\nI have stopped additional gameplay at this blocker, retained the final state and exact route/query evidence, and am running one unchanged fresh native receipt replay against the actual captured bytes/RNG plus codec restore/continuation. A redundant second identical fresh replay was removed: the actual FullReplay run is already the reference execution. The replay itself still uses the existing default FullReplay; no production verification switch. The updated Windows player and publication will follow.\n\nPlease record this as the real diagnostic stopping point. Cancellation acceptance remains bounded; serviceable/full-fight completion remains OPEN. Final exact bundle/build/commit receipt will follow, with no successor implementation begun."
+          }
+        ]
+      },
+      {
+        "type": "agentMessage",
+        "id": "771e9463-0c18-51fd-a67c-6359b9eb9bde",
+        "text": "Recorded as the **reported genuine diagnostic stopping point**, not a combat outcome:\n\n- **Source133, seed1, revision249:** Cleric turn65, round7, 66 retained starts.\n- Paladin40HP; Cleric25HP; Soldier living/prone at0HP; Thief dead. Dwarf06 dead; five enemies remain.\n- Owning `QueryCommand` supports the proposed step but denies it with **`ContinuationCapacityReached`**. It was never submitted; native bytes remained unchanged.\n- Both reservations fail: **54+11>64 movement records** and **249+298>512 receipts**. This precedes the separate128-start boundary.\n- The legacy assessment’s `UnsupportedOperation` remains a separate result.\n\nThis identifies the immediate serviceability blocker: **the supported history reservation prevents further movement despite remaining movement allowance**. The HUD should distinguish that refusal from insufficient feet.\n\nStopping at this boundary was appropriate. Retain the uninterrupted live history and one fresh replay comparison; no redundant identical replay is requested. Replay, restore, build and publication results remain pending.\n\nCancellation acceptance stands. **Serviceable-demo and full-fight completion remain OPEN.** No capacity increase, verifier change or successor implementation is authorized by this acknowledgement."
+      }
+    ]
+  }
+}

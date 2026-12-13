@@ -23,7 +23,7 @@ namespace Decennium.Foundation.Laboratory
             public string Id; public Transform Root; public Transform Visual; public Animator Animator; public LineRenderer Ring;
             public Quaternion VisualRotation; public string Animation;
             public Vector3 Destination, Velocity; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
-            public string ActionAnimation; public TextMesh Label; public Renderer[] Renderers;
+            public string ActionAnimation; public bool ActionPending, HitPending; public TextMesh Label; public Renderer[] Renderers;
             public Transform HealthFlag; public LineRenderer HealthFill;
         }
         private readonly Dictionary<string, Body> bodies = new Dictionary<string, Body>();
@@ -31,6 +31,18 @@ namespace Decennium.Foundation.Laboratory
         private readonly List<Texture2D> textures = new List<Texture2D>();
         private readonly List<Mesh> meshes = new List<Mesh>();
         private readonly List<GameObject> moveMarkers = new List<GameObject>();
+        private sealed class BoltVisual
+        {
+            public LineRenderer Line; public Vector3 Start, End; public string Attacker, Target;
+            public float Born, Duration; public bool Pending;
+        }
+        private readonly List<BoltVisual> bolts = new List<BoltVisual>();
+        private Material boltMaterial;
+        private readonly HashSet<string> presentedBolts=new HashSet<string>(StringComparer.Ordinal);
+        private readonly Queue<string> presentedBoltOrder=new Queue<string>();
+        public int VisibleBoltCount=>bolts.Count(x=>x.Line.gameObject.activeSelf&&x.Line.enabled);
+        public long BoltPresentationCount { get; private set; }
+        public string LastBoltOutcome { get; private set; } = "";
         private long revision = -1;
         private string selection;
         private Vector3 focus = new Vector3(.767f, .3f, -4.9f);
@@ -86,13 +98,13 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ClearPointerPreview;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
-        private void ShowState(Snapshot before,Snapshot after){combatFeedback?.Record(before,after);}
+        private void OnDisable(){ClearBolts();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
+        private void ShowState(Snapshot before,Snapshot after){combatFeedback?.Record(before,after);RecordBolts(before,after);}
         private void ShowReplacement(Snapshot restored)
         {
             // Revision identifies a commit within one history, not a different loaded history.
             revision=-1;selection=null;hoverInitialized=false;ClearPointerPreview();
-            combatFeedback?.ClearVisible();
+            combatFeedback?.ClearVisible();ClearBolts();
             if(routeLine!=null)routeLine.enabled=false;
             Synchronize(restored,true);
         }
@@ -114,10 +126,60 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.CastKnownSpell||command.Kind==CommandKind.UseDivineSmite)clip="Cast";
             if(command.Kind==CommandKind.UseConsecrate)clip="Consecrate";
             if(clip==null)return;
-            body.Animation=null;body.ActionAnimation=clip;body.ActionUntil=Time.unscaledTime+.85f;
+            body.Animation=null;body.ActionAnimation=clip;body.ActionPending=true;
             if(bodies.TryGetValue(command.Target,out var target))
             {Vector3 direction=target.Destination-body.Destination;if(direction.sqrMagnitude>.001f)body.Root.rotation=Quaternion.LookRotation(direction);}
         }
+        // Endpoints and HIT/MISS come only from new settled native records. This tracer has
+        // no collider, trajectory query, hit callback, simulation clock or random-number use.
+        private void RecordBolts(Snapshot before,Snapshot after)
+        {
+            if(before==null||after==null||after.Revision<=before.Revision)return;
+            foreach(var shot in after.RangedAttacks.Where(x=>x.Revision==after.Revision
+                &&x.AttackerId==CampfireSourceRosterContent.Soldier&&!before.RangedAttacks.Any(y=>y.Id==x.Id)))
+            {
+                string kind=shot.Damage.Amendment?.AttackKind;
+                if(kind!="ordinary"&&kind!="sniper"||presentedBolts.Contains(shot.Id))continue;
+                if(!TryPresentedPosition(after,shot.AttackerId,out var origin)||!TryPresentedPosition(after,shot.TargetId,out var destination))continue;
+                presentedBolts.Add(shot.Id);presentedBoltOrder.Enqueue(shot.Id);
+                if(presentedBoltOrder.Count>128)presentedBolts.Remove(presentedBoltOrder.Dequeue());
+                var bolt=bolts.FirstOrDefault(x=>!x.Line.gameObject.activeSelf);
+                if(bolt==null&&bolts.Count<4){
+                    if(boltMaterial==null)boltMaterial=Material("Visible crossbow tracer",Color.white,true);
+                    var go=new GameObject("Committed Soldier bolt");go.transform.SetParent(transform,false);
+                    var line=go.AddComponent<LineRenderer>();line.useWorldSpace=true;line.positionCount=3;
+                    line.sharedMaterial=boltMaterial;line.widthMultiplier=.075f;line.numCapVertices=2;
+                    line.startColor=new Color(1,.67f,.22f,0);line.endColor=new Color(1,.96f,.76f,1);
+                    bolt=new BoltVisual{Line=line};bolts.Add(bolt);
+                }
+                if(bolt==null)bolt=bolts.OrderBy(x=>x.Pending?float.MaxValue:x.Born).First();
+                origin+=Vector3.up*1.2f;destination+=Vector3.up*1.2f;
+                Vector3 direction=(destination-origin).normalized;
+                origin+=direction*.45f;
+                // A fixed cosmetic miss offset illustrates the retained miss; it is not a native impact location.
+                if(!shot.Attack.Hit)destination+=Vector3.Cross(Vector3.up,direction)*.85f+direction*.6f;
+                bolt.Start=origin;bolt.End=destination;bolt.Attacker=shot.AttackerId;bolt.Target=shot.TargetId;
+                bolt.Duration=Mathf.Clamp(Vector3.Distance(origin,destination)/30f,.42f,.7f);
+                bolt.Pending=true;bolt.Line.enabled=false;bolt.Line.gameObject.SetActive(true);
+                BoltPresentationCount++;LastBoltOutcome=shot.Attack.Hit?"HIT":"MISS";
+            }
+        }
+        private void UpdateBolts(Snapshot snapshot)
+        {
+            float now=Time.realtimeSinceStartup;
+            foreach(var bolt in bolts){
+                if(!bolt.Line.gameObject.activeSelf)continue;
+                if(!CanDisplayActor(snapshot,bolt.Attacker)||!CanDisplayActor(snapshot,bolt.Target)){bolt.Line.gameObject.SetActive(false);continue;}
+                if(bolt.Pending){bolt.Born=now;bolt.Pending=false;}
+                float t=Mathf.Clamp01((now-bolt.Born)/bolt.Duration);
+                if(t>=1){bolt.Line.gameObject.SetActive(false);continue;}
+                Vector3 direction=(bolt.End-bolt.Start).normalized,head=Vector3.Lerp(bolt.Start,bolt.End,t);
+                float trail=Mathf.Min(1.1f,.4f+Vector3.Distance(bolt.Start,head));
+                bolt.Line.SetPosition(0,head-direction*trail);bolt.Line.SetPosition(1,head-direction*.32f);bolt.Line.SetPosition(2,head);
+                bolt.Line.enabled=true;
+            }
+        }
+        private void ClearBolts(){foreach(var bolt in bolts)if(bolt.Line!=null)bolt.Line.gameObject.SetActive(false);presentedBolts.Clear();presentedBoltOrder.Clear();}
         private Material Material(string name, Color color, bool glow = false)
         {
             bool urp=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline!=null;
@@ -287,9 +349,9 @@ namespace Decennium.Foundation.Laboratory
                 if(replacement||!wasVisible)
                 {
                     body.Root.position=body.Destination;body.Root.rotation=Quaternion.identity;body.Velocity=Vector3.zero;
-                    body.HitUntil=0;body.ActionUntil=0;body.ActionAnimation=null;body.Animation=null;
+                    body.HitUntil=0;body.ActionUntil=0;body.HitPending=false;body.ActionPending=false;body.ActionAnimation=null;body.Animation=null;
                 }
-                else if(life.Hp<body.Hp){body.HitUntil=Time.unscaledTime+.6f;body.Animation=null;}
+                else if(life.Hp<body.Hp){body.HitPending=true;body.Animation=null;}
                 body.Hp=life.Hp;body.Dead=life.Dead;
                 SynchronizeEquipment(s,body,life);
                 body.Label.text=CampfireAmbushView.Name(id)+"\n"+life.Hp+" / "+life.MaximumHp;
@@ -496,7 +558,11 @@ namespace Decennium.Foundation.Laboratory
                 Vector3 delta=body.Destination-body.Root.position;bool moving=delta.sqrMagnitude>.002f;
                 if(moving){body.Root.position=Vector3.SmoothDamp(body.Root.position,body.Destination,ref body.Velocity,.075f,5.8f,Time.unscaledDeltaTime);body.Root.rotation=Quaternion.Slerp(body.Root.rotation,Quaternion.LookRotation(delta.normalized),Time.unscaledDeltaTime*14);}
                 else {body.Root.position=body.Destination;body.Velocity=Vector3.zero;}
-                Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":Time.unscaledTime<body.HitUntil?"HitReact":Time.unscaledTime<body.ActionUntil?body.ActionAnimation:"Idle");
+                // Start cosmetic lifetimes after synchronous command execution, not at its stale frame time.
+                float visualNow=Time.realtimeSinceStartup;
+                if(body.HitPending){body.HitUntil=visualNow+.6f;body.HitPending=false;}
+                if(body.ActionPending){body.ActionUntil=visualNow+.85f;body.ActionPending=false;}
+                Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");
                 body.Label.transform.rotation=tacticalCamera.transform.rotation;
                 body.Label.gameObject.SetActive(body.Id==hoverActor||body.Id==view.SelectedActor);
                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
@@ -507,6 +573,7 @@ namespace Decennium.Foundation.Laboratory
                     body.Ring.widthMultiplier=emphasized?.04f:.025f;
                 }
             }
+            UpdateBolts(s);
             UpdateWaystationContacts(s);
             if(fire!=null)fire.intensity=(IsWaystation?5.2f:2.6f)+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}

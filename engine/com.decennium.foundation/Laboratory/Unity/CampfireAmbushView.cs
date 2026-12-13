@@ -368,9 +368,11 @@ namespace Decennium.Foundation.Laboratory
         {
             if(session==null||command==null)return;
             if(!options.Contains(command)){feedback.text="That choice is no longer available.";Refresh();return;}
+            bool committedPlayer=false;
             Attempt(()=>{
                 var before=session.Capture();var result=session.SubmitPlayer(command);
                 if(result.Outcome==Outcome.Committed){
+                    committedPlayer=true;
                     var after=session.Capture();
                     NotifyPreparationCommand(command,before,after);
                     feedback.text=after.SourceApproach?.PendingActivity?.Command.Id==command.Id
@@ -386,6 +388,9 @@ namespace Decennium.Foundation.Laboratory
                     Log(feedback.text);
                 }
             },null);
+            // Native work is synchronous. Pace only the presentation after all work/Refresh,
+            // giving the committed bolt/action cue rendered frames before automatic enemy work.
+            if(committedPlayer)nextEnemy=Time.realtimeSinceStartup+.9f;
         }
         private void Attempt(Action action,string success,Action afterRefresh=null)
         {
@@ -396,8 +401,7 @@ namespace Decennium.Foundation.Laboratory
         {
             TickPreparationPlayback();PositionPreparationBelowHeader();
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
-            if(session==null||panel==null||!automaticEnemies.value||Time.unscaledTime<nextEnemy)return;
-            nextEnemy=Time.unscaledTime+.65f;
+            if(session==null||panel==null||!automaticEnemies.value||Time.realtimeSinceStartup<nextEnemy)return;
             try {
                 var before=session.Capture();var result=session.StepEnemy();
                 if(result!=null){
@@ -410,6 +414,7 @@ namespace Decennium.Foundation.Laboratory
                     Refresh();
                 }
             }catch(Exception error){feedback.text=error.Message;automaticEnemies.value=false;Log(error.Message);Debug.LogException(error);}
+            finally {nextEnemy=Time.realtimeSinceStartup+.9f;}
         }
         private static string DisplayTurnActor(Snapshot snapshot,string actor)
         {
@@ -526,6 +531,9 @@ namespace Decennium.Foundation.Laboratory
             foreach(var attack in after.MeleeAttacks.Where(x=>!before.MeleeAttacks.Any(y=>y.Id==x.Id)
                 &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
                 Log(Name(attack.AttackerId)+" strikes "+Name(attack.TargetId)+(attack.Attack.Hit?": hit.":": miss."));
+            foreach(var attack in after.RangedAttacks.Where(x=>x.Revision==after.Revision&&!before.RangedAttacks.Any(y=>y.Id==x.Id)
+                &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
+                Log(Name(attack.AttackerId)+" shoots "+Name(attack.TargetId)+(attack.Attack.Hit?": hit.":": miss."));
             foreach(var life in after.Lives){
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId))continue;
                 if(old.Hp!=life.Hp)Log(Name(life.ActorId)+(life.Hp<old.Hp?" loses ":" recovers ")+Math.Abs(life.Hp-old.Hp)+" HP.");
