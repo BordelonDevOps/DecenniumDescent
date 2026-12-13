@@ -400,6 +400,13 @@ namespace Decennium.Foundation.Laboratory
                 }
             }catch(Exception error){feedback.text=error.Message;automaticEnemies.value=false;Log(error.Message);Debug.LogException(error);}
         }
+        private static string DisplayTurnActor(Snapshot snapshot,string actor)
+        {
+            // Turn order is not permission to disclose a concealed creature's identity.
+            // Journal entries use the event's after-state, not a stale presentation view.
+            return CampfireSourceScenario.Enemies.Contains(actor)&&!CampfireTacticalWorld.CanDisplayActor(snapshot,actor)
+                ?"Unseen enemy":Name(actor);
+        }
         private void Refresh(bool autoSelect=true)
         {
             if(panel==null||session==null)return;
@@ -416,7 +423,7 @@ namespace Decennium.Foundation.Laboratory
                 Text(responseBanner,"Response required · "+Name(responseActor),"response-title");
                 if(responseActor!=selected){string responder=responseActor;AddButton(responseBanner,"Show "+Name(responder)+" response",()=>SelectActor(responder),"response-action");}
             }
-            turn.text="ROUND "+(s.Encounter?.Round??0)+"  /  "+Name(active)+"'s turn";
+            turn.text="ROUND "+(s.Encounter?.Round??0)+"  /  "+DisplayTurnActor(s,active)+"'s turn";
             outcome.text=session.BattleOutcome=="In progress"?"":"Encounter: "+session.BattleOutcome;
             selectedTitle.text=Name(selected);
             var life=s.Lives.Single(x=>x.ActorId==selected);
@@ -511,7 +518,7 @@ namespace Decennium.Foundation.Laboratory
             }
             foreach(var body in after.Actors){var old=before.Actors.SingleOrDefault(x=>x.Id==body.Id);
                 if(old!=null&&(old.X!=body.X||old.Y!=body.Y)&&CampfireSourceScenario.Enemies.Contains(body.Id)&&CampfireTacticalWorld.CanDisplayActor(after,body.Id))Log(Name(body.Id)+" moves to "+body.X+", "+body.Y+".");}
-            if(before.Encounter?.CurrentActor!=after.Encounter?.CurrentActor)Log(Name(after.Encounter?.CurrentActor)+" begins their turn.");
+            if(before.Encounter?.CurrentActor!=after.Encounter?.CurrentActor)Log(DisplayTurnActor(after,after.Encounter?.CurrentActor)+" begins their turn.");
             StateCommitted?.Invoke(before,after);
         }
         private static bool IsResponse(Command c)

@@ -21,6 +21,8 @@ Four level-4 companions—Paladin, Cleric, Soldier and Thief—approach a camp o
 
 The gold portrait marks selection; the acting companion has a separate turn cue. Dimmed abilities remain inspectable. `USED` and `WAIT` describe an already-spent allowance or an ability recharging. Target outlines distinguish a current valid choice, a possible melee approach and an unavailable target; a possible approach does not promise enough movement to reach it.
 
+**Hide** and **Search** keep stable slots in **Common**, including while unavailable. Hover for the current reason; starting preparation does not replace their positions with other actions. Mercy responses use compact companion checkboxes followed by explicit confirmation; choose the intended recipients before confirming.
+
 ## Prepare the Soldier
 
 1. Select the Soldier and click **Reload**. Inspect the loaded/reserve count and current equipment blocker.
