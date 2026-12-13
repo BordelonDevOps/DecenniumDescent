@@ -1,6 +1,6 @@
 # Campfire presentation refinement — 2026-12-12
 
-This is a presentation-only refinement of the accepted source133 Campfire demo. **Owner visual acceptance remains OPEN.** These results do not claim final GPT acceptance, a completed battle, or new native rules. Existing source131/132/133 qualification and saved evidence remain intact.
+This is a presentation-only refinement of the accepted source133 Campfire demo. **Owner visual acceptance remains OPEN.** GPT has now accepted this bounded increment; see [FINAL_ACCEPTANCE.md](FINAL_ACCEPTANCE.md). These results do not claim a completed battle or new native rules. Existing source131/132/133 qualification and saved evidence remain intact.
 
 The current change comprises nine files under `engine/com.decennium.foundation/Laboratory/Unity/`: `CampfireAbilityTargeting.cs`, `CampfireAmbush.uss`, `CampfireAmbushView.cs`, `CampfireApproachControls.cs`, `CampfireHudLayout.cs`, `CampfirePointAndClick.cs`, `CampfireSoldierReadiness.cs`, `CampfireTacticalWorld.cs`, and `CampfireWaystationPresentation.cs`. They refine camera framing and manual pan, cursor route/target feedback, action costs, party/resource readability, and preparation controls. Core, Persistence and LabModel gameplay rules are unchanged by this refinement.
 
