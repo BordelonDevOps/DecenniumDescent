@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "scope": "Final static package validation and raw C# native input equivalence only. No new gameplay, Unity, or test execution. No acceptance/publication claim.",
+  "validatorCommand": "pwsh -NoProfile -File engine/tools/Validate-Package.ps1 -ResultsRoot engine/artifacts/campfire-approach/final-static",
+  "validatorScript": {
+    "path": "engine/tools/Validate-Package.ps1",
+    "sha256": "93cf48c95e0905cefac815476699f0ab8bf1c41ba94dc088db5aab70225695fb"
+  },
+  "reports": [
+    {
+      "source": "engine/artifacts/campfire-approach/final-static/static-20261213T001103219Z-0e87710e/results.json",
+      "retained": "docs/unity/evidence/2026-12-12-campfire-approach/PACKAGE_VALIDATION_FINAL.json",
+      "bytes": 317006,
+      "sha256": "4245d9829e341ae9ca83c6edcdf8173fcd377dbc0645cec9020441ed5c473891"
+    },
+    {
+      "source": "engine/artifacts/campfire-approach/final-native-equivalence-20261213T001103055058Z.json",
+      "retained": "docs/unity/evidence/2026-12-12-campfire-approach/NATIVE_INPUT_EQUIVALENCE_FINAL.json",
+      "bytes": 1340,
+      "sha256": "99d73c287a626da6e1bda60d8aca23e5e2b99682885c7a516e218261985730f4"
+    }
+  ],
+  "nativeSources": 547,
+  "nativeInventorySHA256": "4060bd69bef930846cf95e053d445ab3205e13d50702400c4ee17d8ca5812aa0",
+  "nativeComparison": "155 Core + 99 Persistence + 293 LabModel C# files, same path set and exact raw hashes as qualified785-input reverse build.",
+  "previousEvidence": "Existing PACKAGE_VALIDATION.json and NATIVE_INPUT_EQUIVALENCE.json were not modified."
+}

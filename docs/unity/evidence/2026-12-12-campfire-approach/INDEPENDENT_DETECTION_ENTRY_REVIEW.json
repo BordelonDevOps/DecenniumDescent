@@ -1,0 +1,94 @@
+{
+  "reviewKind": "Independent bounded Lab source inspection; this agent authored the new Core DTO/codec and does not independently certify those own changes",
+  "scope": "Source133 current-edge sight-entry-limit, exact clock boundary, threat-only evidence, entry carry and exact endpoint continuation",
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "authority": {
+    "path": "docs/unity/evidence/2026-12-12-campfire-approach/GPT_SIGHT_ENTRY_LIMIT.md",
+    "sha256": "8653fc94a5b12303040c4b3adc0aa61b16805f7cbe87c87dcaa8489753a82567",
+    "response": "a390e4e5-ec52-51f7-965b-c5fb8ca1739c"
+  },
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachDetection.cs",
+      "bytes": 6292,
+      "sha256": "4f585cddf7c0b99fbf1c4b49398d37d2debf1a39bc5b3cedeb1e098140bbefcc"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachEntry.cs",
+      "bytes": 12015,
+      "sha256": "96f2b9204e3a5c7de25289cd0768c4e344dcf6ae35d90593063cb2c4fea778ed"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachOpening.cs",
+      "bytes": 6257,
+      "sha256": "c1342c35ba8a1fc0e8b8cf10263100f1a9171060ed73d74990bcd363e593fa1a"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachPhase.cs",
+      "bytes": 12498,
+      "sha256": "6660584560e90d0c0ba61f7b9d6a854c4394054f941d1810d25ab1735a1835f0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachMovement.cs",
+      "bytes": 1943,
+      "sha256": "7f628ed414158bdafbe1361c53105ffc92ce139c692e6b5f4210db423d16e3cf"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceApproachSpatial.cs",
+      "bytes": 4535,
+      "sha256": "60ceea29322f7461cb6051e3b20ccfe3195f46f7cb307779eb49319e89217ec5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs",
+      "bytes": 146303,
+      "sha256": "469e5e4a8257ca38789e05c9dabdad2e06676df1769bda4f9c1fb0b5680e8247"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",
+      "bytes": 57949,
+      "sha256": "f2e12431241ef449909cacfc9caf322e683d3bf663e327df5e7919e099abb04d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",
+      "bytes": 38613,
+      "sha256": "756f80e961a38d2801941cf638bd861333cdc898feac2ac022080455750ce2c0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationRules.cs",
+      "bytes": 23387,
+      "sha256": "2cb6eb5ddd4257dc865c269794e8e50119702e0a307806b7e5e6dd264d5c6da5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "bytes": 25719,
+      "sha256": "eb2356708d8df3bedf9ee0e20c9f8adbc7d12d974ca46ba1bcce24b585155e74"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs",
+      "bytes": 77859,
+      "sha256": "869d3e88ce7a11eea95cf0791ef4fa6ec25af42a23a21e006f28e2dcb1843e28"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ENTRY-CURSOR-01",
+      "status": "CORRECTED_IN_INSPECTED_SOURCE_RUNTIME_VERIFICATION_PENDING",
+      "description": "Entry originally left CharacterFeatureRuntime and ShieldStationarity LastRegularStart on the prior ordinary epoch. New low encounter ordinals skipped refresh. Reported to native owner; owner confirmed on frozen diagnostic and rebased live cursors while retaining original epoch/carry evidence. Inspected corrected EnterSourceApproachCombat and first-start handling preserve feature counters, bonus availability and moved flags rather than calling ordinary fresh-start recharge on the first carried interval."
+    }
+  ],
+  "conclusion": "No further confirmed defect in the bounded inspected detection/handoff path. This is not runtime acceptance.",
+  "observations": [
+    "Analytical candidates inspect only the currently Moving edge and require parameter<1 with a nonempty immediate-right interval. A blocked terminal endpoint therefore does not qualify.",
+    "The exact event is processed when AdvanceClock ends on its rational boundary; no epsilon movement or synthetic later edge is inserted.",
+    "After conditions/life/traversal reconciliation, the limit rechecks exact edge identity, position, active status, allowance, capability, locality and qualified sight at the immediate interval.",
+    "SightEntryLimit writes only SourceThreatAwarenessRecord. ObservationRules independently owns CanSee, last/current location, Hidden and Invisible facts. The blocked-boundary event itself writes none of them.",
+    "Entry retains original epoch, spent intervals and suspended partial traversals. Exact ordinary continuation resolves forward/reverse endpoint, applies OA at the actual pose and debits RuleQuantity cost only after lawful arrival.",
+    "Current entry tests compare exact stop, draw values, pre-boundary restore and retry. Static inspection alone does not execute those tests."
+  ],
+  "coverageLimits": [
+    "The current inspected hidden_detection_boundary assertions did not explicitly require SightEntryLimit kind, blocked CanSee/LoE or unchanged per-observer Hidden/current-location knowledge; this focused assertion gap was reported to root.",
+    "No blocked-endpoint test was added during the compilation freeze. The analytical breakpoint API is internal; a labeled detached reflection control may supplement the genuine path without pretending to be a supported save.",
+    "No full gameplay, UI, old codec or broad suite execution was performed by this reviewer.",
+    "Original epoch cursor failure and owner diagnostic remain retained separately; a source correction does not transfer earlier results."
+  ]
+}

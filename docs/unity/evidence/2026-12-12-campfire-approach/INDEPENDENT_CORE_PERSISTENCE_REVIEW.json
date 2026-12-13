@@ -1,0 +1,184 @@
+{
+  "reviewer": "campfire_native_map",
+  "classification": "INDEPENDENT_STATIC_CORE_PERSISTENCE_REVIEW",
+  "verdict": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewedFiles": [
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireApproachProfile.cs",
+      "bytes": 21396,
+      "rawSHA256": "150d9d4e46b32dba5367c067292aadb39cfcf2c08ebbc4a1b0902ae7b6a8cf4f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireApproachProfile.cs.meta",
+      "bytes": 62,
+      "rawSHA256": "593d496ae762e749419aba5e09b982eecb28a8596f140aa39ef946d28e1ce46f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceApproachRecords.cs",
+      "bytes": 24623,
+      "rawSHA256": "565f92f8e894bc06d7162a6fd6042c618f30970b9bb38e039d4b92f56443dfbb"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourceApproachRecords.cs.meta",
+      "bytes": 62,
+      "rawSHA256": "81083177667a0185e8706faab02c6ade7ca4975323ebbbc13db516b2816dce47"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/SourceApproachCodec.cs",
+      "bytes": 9929,
+      "rawSHA256": "bb7e60acd86427f7936e6fb95aeae0c1304eaa6e668a96a690d7267336e2abc9"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/SourceApproachCodec.cs.meta",
+      "bytes": 62,
+      "rawSHA256": "151b6283faec980452ddc1e607809321cfccc369772bbe98e929e0c6f463b583"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/Simulation.cs",
+      "bytes": 159891,
+      "rawSHA256": "96d0baefa60de4aae213774ed43c418f613ad4b750be2493e573e3d22b58f3a3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs",
+      "bytes": 18410,
+      "rawSHA256": "637bf39a174fc84d141cbc15f5242f53b76eb1d8a9b07c0d7cf0e9e23c6d06f3"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/TacticalMovementRecords.cs",
+      "bytes": 22497,
+      "rawSHA256": "c5d7e3ea56ee877c1390be5d64a9e72be4d991516bc723ef5d1c5d612f5b4607"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/LaterEncounterRecords.cs",
+      "bytes": 19148,
+      "rawSHA256": "761af73af231b0ebd46deb1d8b234e740271c5761cab0e32643b03e5c8dc65b5"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireDivineSmiteProfile.cs",
+      "bytes": 9875,
+      "rawSHA256": "edfd05f54120386b0002227d5c0ca65eb9526c90db6691011d27817108945f44"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfireHazardProfile.cs",
+      "bytes": 8397,
+      "rawSHA256": "25e6b63129479f61e83bbdf8d9aa4460a4fd65b10c7daee9f7f9d8345e70f8df"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/CampfirePoisonProfile.cs",
+      "bytes": 16754,
+      "rawSHA256": "6757077fd46451806561803d07b802dad4ec518b297847a832e34c14c2b15c3d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Core/SourcePoisonValidation.cs",
+      "bytes": 19021,
+      "rawSHA256": "37e712a6c91dd221364fd0b131ce682654025dca06e746bb6cc2e68303617415"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Runtime/Persistence/SnapshotCodec.cs",
+      "bytes": 62018,
+      "rawSHA256": "1e4bf5d163a6d7e904aee68e487d44c1b4c737ba1f462f5544900d57f2a7f4e2"
+    }
+  ],
+  "scopeReferences": [
+    {
+      "path": "docs/unity/evidence/2026-12-12-campfire-approach/GPT_SUCCESSOR_CONCURRENCE.md",
+      "rawSHA256": "f7da7434cdf77ee47bb048f2b2130526dc332ce686906566474de9db95c2d076"
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-12-campfire-approach/GPT_CONCEALED_ENTRY_COMPLETION.md",
+      "rawSHA256": "2fbbf3a07ec8afd43f3d8bb402567cc5b5944945dbedd30c0e4dcee34b0e2a6d"
+    },
+    {
+      "path": "docs/unity/evidence/2026-12-12-campfire-approach/GPT_SIGHT_ENTRY_LIMIT.md",
+      "rawSHA256": "8653fc94a5b12303040c4b3adc0aa61b16805f7cbe87c87dcaa8489753a82567"
+    }
+  ],
+  "ownershipDisclosure": "Reviewer did not author the reviewed source133 Core/Persistence delta. Reviewer authored Lab approach/detection/entry/movement and geometry integration; those are context only and explicitly excluded from this independent verdict. Other agents authored preparation/ground adapters and focused tests.",
+  "checks": [
+    {
+      "subject": "Version and compatibility",
+      "finding": "Source133 uses marker0xD7 and in-memory61; selector is evaluated before132 and inherits132 through the predecessor chain.129/130 remain reserved. Existing records retain prior serialized layouts; optional exact movement context and current ground poses are attached only in the133 tail. Old null/default command payload fingerprints remain unchanged.",
+      "source": [
+        "Simulation.cs:421",
+        "SnapshotCodec.cs:240",
+        "SnapshotCodec.cs:302",
+        "SnapshotCodec.cs:556"
+      ]
+    },
+    {
+      "subject": "Authority and retry",
+      "finding": "Actual actor authority, specific clock role and nested opening weapon/ammunition/current linked inventory ownership are checked before exact receipt lookup. Duplicate returns occur only after these checks; id conflict and stale revision remain distinct. Trusted host Authority objects remain the existing authorization boundary, not cryptographic credentials.",
+      "source": [
+        "CampfireApproachProfile.cs:61",
+        "Simulation.cs:1411",
+        "Simulation.cs:1755",
+        "Simulation.cs:1793"
+      ]
+    },
+    {
+      "subject": "Immutable choices and event causes",
+      "finding": "Opening request stores the exact immutable native Command. Rebind changes only expected revision, native turn identity and an explicit target when the original target was pending. Fixed targets cannot be changed. Receipt parser requires canonical8-field payload and roundtrip equality; recursive opening payloads are rejected. Activity, entry, awareness and first-End rows bind actual receipt IDs/revisions.",
+      "source": [
+        "SourceApproachRecords.cs:29",
+        "SourceApproachRecords.cs:46",
+        "CommandHistory.cs:46",
+        "CampfireApproachProfile.cs:166"
+      ]
+    },
+    {
+      "subject": "Initiative, epoch and cursors",
+      "finding": "Ten actor draws validate each deterministic d20 selection and adjacent RNG states. Entry stores prior epoch and all actual carried allowances separately from current epoch; exact current order validates totals/NPC tie/explicit PC priorities. WorldTiming can resolve the retained prior epoch. Core does not itself perform Lab cursor rebase; that integration is outside this verdict. Prepared Ground remains unavailable because its complete scene predicate is unbound.",
+      "source": [
+        "SourceApproachRecords.cs:85",
+        "SourceApproachRecords.cs:111",
+        "SourceApproachRecords.cs:140",
+        "CampfireApproachProfile.cs:193",
+        "LaterEncounterRecords.cs:188"
+      ]
+    },
+    {
+      "subject": "Exact movement and ground metadata",
+      "finding": "Optional movement context is immutable and survives Progress/SameAs;133 tail joins by existing move ID and rejects duplicate/unknown IDs. Validator binds exact origin and positive cost to the retained entry edge, restricts continuation to actual endpoints, rejects reuse after completion and retains physical edge while pending/interrupted. Ground rows bind real grounded items, exact retained pose and causal receipt; removal/custody history is additionally established by replay. ExactAmount does not round; old integral Amount access remains exact and fractional access throws explicitly.",
+      "source": [
+        "TacticalMovementRecords.cs:72",
+        "CampfireApproachProfile.cs:75",
+        "CampfireApproachProfile.cs:107",
+        "SourceApproachCodec.cs:70",
+        "Simulation.cs:946"
+      ]
+    },
+    {
+      "subject": "Strict restoration boundary",
+      "finding": "Codec validates bounded counts, enum/DTO constraints, strict bools, marker/schema consistency and trailing data. It provides structural decoding, not authentication. Full Simulation construction invokes selected policy validation, which reconstructs canonical command history and compares all encoded bytes; this rejects historical fact changes beyond local structural joins. Verified-prefix construction also establishes a validated checkpoint before use.",
+      "source": [
+        "SourceApproachCodec.cs:42",
+        "SnapshotCodec.cs:557",
+        "Simulation.cs:1333",
+        "Simulation.cs:1402"
+      ]
+    },
+    {
+      "subject": "Poison/fire inheritance",
+      "finding": "Source133-only poison adapters join ordinary coating completion to its actual pending activity and end clock receipt, retain prior calendar lookup and initial Watch bounds. Profile-aware fire cell is8,8 only for133; previous131/132 coordinates stay3,3. No existing prior wire payload is rewritten.",
+      "source": [
+        "CampfirePoisonProfile.cs:50",
+        "CampfirePoisonProfile.cs:135",
+        "SourcePoisonValidation.cs:80",
+        "CampfireHazardProfile.cs:58"
+      ]
+    }
+  ],
+  "executions": {
+    "builds": 0,
+    "tests": 0,
+    "gameplay": 0,
+    "actions": "Read-only source/diff/hash inspection; this report is the only new review artifact. Parent-reported passing targeted cases are not represented as reviewer executions."
+  },
+  "limits": [
+    "Bounded static review, not exhaustive verification or final GPT acceptance.",
+    "No independent claim for reviewer-authored Lab code or tests.",
+    "SnapshotCodec.Decode alone supplies structural validity; supported restoration requires the owning Simulation/policy replay boundary.",
+    "No cryptographic authenticity claim for receipts or trusted host Authority grants.",
+    "Cursor carry execution, partial-edge combat effects and finite map visibility are integration concerns qualified by separate retained runtime tests/reviews."
+  ]
+}

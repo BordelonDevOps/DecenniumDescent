@@ -1,0 +1,80 @@
+{
+  "createdUtc": "2026-12-13T00:25:43.087818+00:00",
+  "status": "REFINED_CANDIDATE_OWNER_ACCEPTANCE_OPEN",
+  "scope": "Append-only V2 presentation qualification. Historical captures/failures remain unchanged. Owner feedback that the demo is better and needs refinement is not acceptance. Actual Windows QA and final GPT review are ongoing separately.",
+  "copies": [
+    {
+      "path": "V2_EDITOR_REDESIGN_23_CHECKS.json",
+      "source": "engine/artifacts/campfire-approach/redesign-20261213T002004015Z/report.json",
+      "bytes": 1607,
+      "sha256": "d20de54ababc35b62ab5c4d046ce56d9e55d426a2657dec03485dbfeaf73e5b1",
+      "scope": "PASS 23 rendered Editor/view-API checks over genuine saves, owner state restored. No physical pointer or standalone claim. V2 capture distinct from prior redesign reports."
+    },
+    {
+      "path": "V2_EDITOR_PLAYBACK_30_CHECKS.json",
+      "source": "engine/artifacts/campfire-approach/playback-20261213T002337166Z/report.json",
+      "bytes": 2241,
+      "sha256": "19813d4ce4a10b9d3a1d076d37765d61b41effaa5b1894ad566714e1d8978fec",
+      "scope": "PASS 30 checks and 5 view commands: genuine Hide/payment/cancellation, menu pause, selection clearing, session-token invalidation, explicit resume and restoration. Does not qualify action completion or detection, and is not standalone input evidence."
+    },
+    {
+      "path": "V2_PLAYER_BUILD_RESULT.json",
+      "source": "engine/artifacts/campfire-approach/player-20261213T002245Z/BUILD_RESULT.json",
+      "bytes": 383,
+      "sha256": "ef538e4333e2539cc506708dd67153774c26c1f5d9dddb581043ada6bb26c0f7",
+      "scope": "Succeeded Windows Development build; zero errors and warnings. Actual Windows QA and owner acceptance are separate."
+    },
+    {
+      "path": "V2_UNITY_COMPILATION.json",
+      "source": "docs/unity/evidence/2026-12-12-campfire-approach/UNITY_COMPILATION.json",
+      "bytes": 165645,
+      "sha256": "c5634123c803a54e185a300fa7133435ed750fc0881c84b8a7076eb42ccd694d",
+      "scope": "Immutable copy of current Unity compilation capture: compiling false and compilationFailed false; actual assembly outputs and source hashes. Not headless or gameplay acceptance."
+    },
+    {
+      "path": "validation-scripts/CampfirePreparationPlaybackProbe.V2.cs",
+      "source": "engine/UnityLaboratory/AgentScripts/CampfirePreparationPlaybackProbe.cs",
+      "bytes": 9155,
+      "sha256": "ca51c89a08c51fa6bff3767161e5c5ee7abd6ab6ecb0ad829f2c8c7d89fe306d",
+      "scope": "External Editor API probe; no owner SavePath writes. Restores original session, native bytes and presentation state."
+    },
+    {
+      "path": "validation-scripts/CampfireRedesignProbe.V2.cs",
+      "source": "engine/UnityLaboratory/AgentScripts/CampfireRedesignProbe.cs",
+      "bytes": 8152,
+      "sha256": "a074e2b692cbb184437993bc1bfb3a679a506de131465179973d422f8b39656b",
+      "scope": "External rendered Editor/view-API probe. Uses genuine saves and admitted commands; suspends pointer presentation during controlled aim capture. Not Windows input evidence."
+    },
+    {
+      "path": "screenshots/v2-01-preparation.png",
+      "source": "engine/artifacts/campfire-approach/redesign-20261213T002004015Z/01-campfire-preparation.png",
+      "bytes": 1401216,
+      "sha256": "daea4d201bda77ce436e44026cb1ce96934702e5b1b49fe0423d05c879a7bf88",
+      "scope": "Actual V2 Editor Play Mode screenshot, not a mock-up or Windows screenshot. Owner visual acceptance remains open."
+    },
+    {
+      "path": "screenshots/v2-04-feedback.png",
+      "source": "engine/artifacts/campfire-approach/redesign-20261213T002004015Z/04-combat-feedback.png",
+      "bytes": 1421103,
+      "sha256": "35aa115aaaff9575ddf27e8232349c0fd80c84d545754ec1a39986b7ce851b74",
+      "scope": "Actual V2 Editor Play Mode screenshot, not a mock-up or Windows screenshot. Owner visual acceptance remains open."
+    }
+  ],
+  "compilationSummary": {
+    "assemblyCount": 9,
+    "sourceEntries": 570,
+    "compiling": false,
+    "compilationFailed": false
+  },
+  "playbackBindings": {
+    "scriptMatchesRetainedReport": true,
+    "currentAdapterMatchesRetainedReport": true,
+    "adapterPath": "engine/com.decennium.foundation/Laboratory/Unity/CampfirePreparationPlayback.cs",
+    "adapterSHA256": "36d2f113f1fdb5a8b90a66086d9affd1d351fc8cf39bfbf51eae411e534e9258"
+  },
+  "derivedBuildManifest": {
+    "path": "V2_PLAYER_BUILD_MANIFEST.json",
+    "bytes": 60634,
+    "sha256": "6e745b36fdd9f01c5250ffd161bac8f7165216ec756698a23dcedcd134a132c6"
+  }
+}

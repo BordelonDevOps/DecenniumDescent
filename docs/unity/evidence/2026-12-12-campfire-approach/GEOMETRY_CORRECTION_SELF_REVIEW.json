@@ -1,0 +1,97 @@
+{
+  "classification": "AUTHOR_SELF_REVIEW_NOT_INDEPENDENT",
+  "scope": "Bounded source133 full Overwatch footprint correction, threat-limit scene restriction and atomic opening/phase guards; two focused geometry cases plus Ground registration.",
+  "files": [
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/ObservationGeometry.cs",
+      "bytes": 27936,
+      "rawSHA256": "d5fcca0d78dcc4d70d9bbfa7782df5650a7c205bf9187a4e7431bfb8f44c942f"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs",
+      "bytes": 15808,
+      "rawSHA256": "7f862cb46b6515af81b3b80c500a0df00f089d90222ec9b0ba3ffc5baac678b0"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproach.cs",
+      "bytes": 3197,
+      "rawSHA256": "5b777993a1c60ef8f195db4d147456bdedc26b24634fb4a441d9c49d8820c217"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachDetection.cs",
+      "bytes": 6542,
+      "rawSHA256": "3b18b37b1d3f49122e945d3344973f0e0e1ff69ce0a85813bd5d35c959170683"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachPhase.cs",
+      "bytes": 12625,
+      "rawSHA256": "e205ebe4d87f9864dd378f44f94bfd571ed0d2ded43c38658e1d26794892816d"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachEntry.cs",
+      "bytes": 12319,
+      "rawSHA256": "81fb474258ee3c57433c55a382b4c757f370b70e507391e6d272ae79f1834ad6"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachOpening.cs",
+      "bytes": 6383,
+      "rawSHA256": "b62ff04ae5af53d99eef4d52f056ba2bf08ee94e16e36816bf7985b88007e710"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireApproachGeometryCases.cs",
+      "bytes": 6584,
+      "rawSHA256": "e29800d8224197881106c85ebc436c83b913b93e0385b1738324a1886ae35af7"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/CampfireApproachGeometryCases.cs.meta",
+      "bytes": 62,
+      "rawSHA256": "e3ffb4616c56808c8197c99297046262b1f7d6122d2aa1da68eb3c082c3a7356"
+    },
+    {
+      "path": "engine/com.decennium.foundation/Tests/EditMode/FoundationCases.cs",
+      "bytes": 27638,
+      "rawSHA256": "0e0e2b93c81e118f50cf7d12e7d3c030c592e80f16678040339d9124914d68db"
+    }
+  ],
+  "geometryProof": "Supported three-cell square contains no opaque cell internally. For convex rectangle, an obstructed interior ray extends to an obstructed boundary. All four edges are checked at exact angular/range breakpoints and an exact midpoint of every open interval; endpoints and collinear corner transitions are included. This is not center-only or corner-only visibility.",
+  "counterexample": {
+    "observer": [
+      3,
+      2
+    ],
+    "zoneLowerLeft": [
+      11,
+      2
+    ],
+    "visibleCellCenters": 9,
+    "blockedInterior": [
+      "43/4",
+      "17/4"
+    ]
+  },
+  "guardChanges": [
+    "Only actual enemy observers detecting party movement create this scene entry-limit event; party mission briefing is distinct and ordinary visual knowledge still refreshes.",
+    "Ordinary preparation/approach command actor must be an actual party member.",
+    "Opening declaration rejects reused or wrapper-equal intent ID, wrong expected revision and malformed turn identity before mutation.",
+    "Fixed-target opening execution rejects retargeting before calling immutable Rebind."
+  ],
+  "checks": {
+    "staticDiffCheck": "PASS for test registration and new geometry test, terminal133c12 exit0",
+    "integratedCompilation": "Parent reports compiled run-20261212T231935290Z-768382fe; no compilation performed by author in this correction turn",
+    "focusedGeometryExecution": "Pending parent execution at time of this report",
+    "hearthAudit": {
+      "status": "PASS",
+      "terminal": "4d55ee",
+      "exitCode": 0,
+      "report": "hearth-reachability-20261212T232125972Z.json",
+      "reportSHA256": "4dbd5c7570d158fd561cff447848cbee2156f671a07e76a970ef044933ec1845",
+      "classification": "Finite detached geometry overapproximation, not played campaign or supported arranged save"
+    }
+  },
+  "limits": [
+    "Author review does not supply independent approval.",
+    "No global reveal-trigger or ordinary-fire mechanics were introduced.",
+    "The finite hearth proof binds current authored stationary capable NPCs, normal-light map and current admitted approach producers; future invisibility, altered terrain or NPC incapacitation producers require renewed proof or ordinary-fire integration.",
+    "All prior failed candidates and diagnostic reports remain unchanged."
+  ]
+}

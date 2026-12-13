@@ -1,0 +1,1154 @@
+{
+  "status": "PASS",
+  "startedUtc": "2026-12-12T23:34:43.3376803Z",
+  "scope": "Read-only analysis of coordinator-retained actual Windows player saves, with strict restore and genuine native receipt replay against frozen headless assemblies. This harness did not operate or observe the Windows UI.",
+  "inputDirectory": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\windows-20261212T232619Z",
+  "pattern": "0[1-9]-*.ddsave",
+  "seed": 1,
+  "compiledRun": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\focused\\run-20261212T231935290Z-768382fe",
+  "compiledReport": {
+    "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\focused\\run-20261212T231935290Z-768382fe\\results.json",
+    "bytes": 147511,
+    "sha256": "01e8f20852f3a41408dc3ad732062aa8cf449a10ea6c2d268a2bf19ab9ac6f6c"
+  },
+  "script": {
+    "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\Review-WindowsCheckpoints.ps1",
+    "bytes": 10653,
+    "sha256": "ad0972217a6dd56e1f45a934f850a873c4596b7210f359ff4a024d4f9ef467b1"
+  },
+  "assemblies": [
+    {
+      "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\focused\\run-20261212T231935290Z-768382fe\\Decennium.Foundation.Core.dll",
+      "bytes": 2102784,
+      "sha256": "5a11068d24bf7201ca4f138d1a9a3b74306cd911968dd6f656a582ca7bd950e9"
+    },
+    {
+      "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\focused\\run-20261212T231935290Z-768382fe\\Decennium.Foundation.Persistence.dll",
+      "bytes": 381952,
+      "sha256": "42e4edb4ee861142b7c5f0c00ddb4e76b8a7dbf5be8742baa3f70c8258e78b8c"
+    },
+    {
+      "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\focused\\run-20261212T231935290Z-768382fe\\Decennium.Foundation.LabModel.dll",
+      "bytes": 4581888,
+      "sha256": "b08542540704867ebd098fbedda6a7273d88cfcef13f10126a1ad5f86123a8a3"
+    }
+  ],
+  "checkpoints": [
+    {
+      "input": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\windows-20261212T232619Z\\01-prepared-soldier.ddsave",
+        "bytes": 118588,
+        "sha256": "ffdf71c99c9e1036d97520168d3c875a5260a006662b07e057603cc38c5632bc"
+      },
+      "status": "PASS",
+      "checks": [
+        "selected-source133",
+        "codec-byte-equal",
+        "strict-restore-byte-equal",
+        "five-loaded-25-reserve-before-any-shot",
+        "full-genesis-receipt-replay-byte-equal",
+        "original-input-unchanged"
+      ],
+      "replay": [
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 1,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.0.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 2,
+          "actor": "camp.party.soldier",
+          "kind": "DoffPortableShield",
+          "id": "camp.activity.1.4"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 3,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.2.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 4,
+          "actor": "camp.party.soldier",
+          "kind": "HandlePortableEquipment",
+          "id": "camp.activity.3.6"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 5,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.4.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 6,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.5.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 7,
+          "actor": "camp.party.soldier",
+          "kind": "ReloadRepeatingCrossbow",
+          "id": "camp.activity.6.10"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 8,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.7.camp.party.soldier.clock"
+        }
+      ],
+      "revision": 8,
+      "clock": {
+        "denominator": 5,
+        "numerator": 96,
+        "text": "96/5"
+      },
+      "randomState": 1,
+      "contentFingerprint": "TEST_ONLY.campfire-approach-v1-fb588d16d49577e446de227310e7a330c132e521742c848046574b52203d4998",
+      "phase": "SecuredPreparation",
+      "receipts": 8,
+      "soldier": {
+        "gripHands": 1,
+        "heldBy": "camp.party.soldier",
+        "weaponId": "camp.party.soldier.crossbow",
+        "loaded": 5,
+        "original": 30,
+        "reserve": 25,
+        "ammoLotId": "camp.party.soldier.standard-bolts",
+        "expended": 0
+      },
+      "activities": [
+        {
+          "startedAt": {
+            "denominator": 5,
+            "numerator": 6,
+            "text": "6/5"
+          },
+          "dueAt": {
+            "denominator": 5,
+            "numerator": 36,
+            "text": "36/5"
+          },
+          "actor": "camp.party.soldier",
+          "revision": 2,
+          "bonusActionPaid": false,
+          "endedAt": {
+            "denominator": 5,
+            "numerator": 36,
+            "text": "36/5"
+          },
+          "endRevision": 3,
+          "kind": "DoffPortableShield",
+          "actionPaid": true,
+          "status": "Completed",
+          "commandId": "camp.activity.1.4"
+        },
+        {
+          "startedAt": {
+            "denominator": 5,
+            "numerator": 36,
+            "text": "36/5"
+          },
+          "dueAt": {
+            "denominator": 5,
+            "numerator": 41,
+            "text": "41/5"
+          },
+          "actor": "camp.party.soldier",
+          "revision": 4,
+          "bonusActionPaid": false,
+          "endedAt": {
+            "denominator": 5,
+            "numerator": 41,
+            "text": "41/5"
+          },
+          "endRevision": 5,
+          "kind": "HandlePortableEquipment",
+          "actionPaid": false,
+          "status": "Completed",
+          "commandId": "camp.activity.3.6"
+        },
+        {
+          "startedAt": {
+            "denominator": 5,
+            "numerator": 66,
+            "text": "66/5"
+          },
+          "dueAt": {
+            "denominator": 5,
+            "numerator": 96,
+            "text": "96/5"
+          },
+          "actor": "camp.party.soldier",
+          "revision": 7,
+          "bonusActionPaid": false,
+          "endedAt": {
+            "denominator": 5,
+            "numerator": 96,
+            "text": "96/5"
+          },
+          "endRevision": 8,
+          "kind": "ReloadRepeatingCrossbow",
+          "actionPaid": true,
+          "status": "Completed",
+          "commandId": "camp.activity.6.10"
+        }
+      ],
+      "commandKinds": [
+        {
+          "kind": "AdvanceClock",
+          "count": 5
+        },
+        {
+          "kind": "DoffPortableShield",
+          "count": 1
+        },
+        {
+          "kind": "HandlePortableEquipment",
+          "count": 1
+        },
+        {
+          "kind": "ReloadRepeatingCrossbow",
+          "count": 1
+        }
+      ],
+      "positions": [
+        {
+          "anchorY": 7,
+          "actor": "camp.deep-dwarf.01",
+          "exactY": null,
+          "anchorX": 8,
+          "exactX": null
+        },
+        {
+          "anchorY": 7,
+          "actor": "camp.deep-dwarf.02",
+          "exactY": null,
+          "anchorX": 10,
+          "exactX": null
+        },
+        {
+          "anchorY": 8,
+          "actor": "camp.deep-dwarf.03",
+          "exactY": null,
+          "anchorX": 6,
+          "exactX": null
+        },
+        {
+          "anchorY": 9,
+          "actor": "camp.deep-dwarf.04",
+          "exactY": null,
+          "anchorX": 7,
+          "exactX": null
+        },
+        {
+          "anchorY": 9,
+          "actor": "camp.deep-dwarf.05",
+          "exactY": null,
+          "anchorX": 9,
+          "exactX": null
+        },
+        {
+          "anchorY": 9,
+          "actor": "camp.deep-dwarf.06",
+          "exactY": null,
+          "anchorX": 10,
+          "exactX": null
+        },
+        {
+          "anchorY": 1,
+          "actor": "camp.party.cleric",
+          "exactY": null,
+          "anchorX": 4,
+          "exactX": null
+        },
+        {
+          "anchorY": 1,
+          "actor": "camp.party.paladin",
+          "exactY": null,
+          "anchorX": 3,
+          "exactX": null
+        },
+        {
+          "anchorY": 2,
+          "actor": "camp.party.soldier",
+          "exactY": null,
+          "anchorX": 3,
+          "exactX": null
+        },
+        {
+          "anchorY": 2,
+          "actor": "camp.party.thief",
+          "exactY": null,
+          "anchorX": 4,
+          "exactX": null
+        }
+      ],
+      "traversals": [],
+      "awareness": [],
+      "replaySha256": "ffdf71c99c9e1036d97520168d3c875a5260a006662b07e057603cc38c5632bc"
+    },
+    {
+      "input": {
+        "path": "C:\\Users\\cbord\\Documents\\ChatGPT\\Decennium Descent\\github-delivery\\engine\\artifacts\\campfire-approach\\windows-20261212T232619Z\\02-detected.ddsave",
+        "bytes": 128077,
+        "sha256": "a9086773613a86c352b5ad6da15c58640b8211fce6b262c283cc377d525cddfb"
+      },
+      "status": "PASS",
+      "checks": [
+        "selected-source133",
+        "codec-byte-equal",
+        "strict-restore-byte-equal",
+        "five-loaded-25-reserve-before-any-shot",
+        "ten-retained-initiative-draws",
+        "completed-Hide-paid-path-exact-entry-limit",
+        "first-interval-expenditure-not-refunded",
+        "full-genesis-receipt-replay-byte-equal",
+        "original-input-unchanged"
+      ],
+      "replay": [
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 1,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.0.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 2,
+          "actor": "camp.party.soldier",
+          "kind": "DoffPortableShield",
+          "id": "camp.activity.1.4"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 3,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.2.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 4,
+          "actor": "camp.party.soldier",
+          "kind": "HandlePortableEquipment",
+          "id": "camp.activity.3.6"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 5,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.4.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 6,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.5.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 7,
+          "actor": "camp.party.soldier",
+          "kind": "ReloadRepeatingCrossbow",
+          "id": "camp.activity.6.10"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 8,
+          "actor": "camp.party.soldier",
+          "kind": "AdvanceClock",
+          "id": "approach.7.camp.party.soldier.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 9,
+          "actor": "camp.party.thief",
+          "kind": "BeginCampfireApproach",
+          "id": "approach.8.camp.party.thief.begin"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 10,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.9.camp.party.thief.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 11,
+          "actor": "camp.party.thief",
+          "kind": "Hide",
+          "id": "approach.option.10.camp.party.thief.hide"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 12,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.11.camp.party.thief.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 13,
+          "actor": "camp.party.thief",
+          "kind": "BeginWorldStep",
+          "id": "approach.12.camp.party.thief.walk.0.1"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 14,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.13.camp.party.thief.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 15,
+          "actor": "camp.party.thief",
+          "kind": "BeginWorldStep",
+          "id": "approach.14.camp.party.thief.walk.-1.0"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 16,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.15.camp.party.thief.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 17,
+          "actor": "camp.party.thief",
+          "kind": "BeginWorldStep",
+          "id": "approach.16.camp.party.thief.walk.-1.0"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 18,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.17.camp.party.thief.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 19,
+          "actor": "camp.party.thief",
+          "kind": "BeginWorldStep",
+          "id": "approach.18.camp.party.thief.walk.-1.0"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 20,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.19.camp.party.thief.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 21,
+          "actor": "camp.party.thief",
+          "kind": "BeginWorldStep",
+          "id": "approach.20.camp.party.thief.walk.0.1"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 22,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.21.camp.party.thief.clock"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 23,
+          "actor": "camp.party.thief",
+          "kind": "BeginWorldStep",
+          "id": "approach.22.camp.party.thief.walk.0.1"
+        },
+        {
+          "outcome": "Committed",
+          "code": "Committed",
+          "revision": 24,
+          "actor": "camp.party.thief",
+          "kind": "AdvanceClock",
+          "id": "approach.23.camp.party.thief.clock"
+        }
+      ],
+      "revision": 24,
+      "clock": {
+        "denominator": 85,
+        "numerator": 2648,
+        "text": "2648/85"
+      },
+      "randomState": 2657092299,
+      "contentFingerprint": "TEST_ONLY.campfire-approach-v1-fb588d16d49577e446de227310e7a330c132e521742c848046574b52203d4998",
+      "phase": "Combat",
+      "receipts": 24,
+      "soldier": {
+        "gripHands": 1,
+        "heldBy": "camp.party.soldier",
+        "weaponId": "camp.party.soldier.crossbow",
+        "loaded": 5,
+        "original": 30,
+        "reserve": 25,
+        "ammoLotId": "camp.party.soldier.standard-bolts",
+        "expended": 0
+      },
+      "activities": [
+        {
+          "startedAt": {
+            "denominator": 5,
+            "numerator": 6,
+            "text": "6/5"
+          },
+          "dueAt": {
+            "denominator": 5,
+            "numerator": 36,
+            "text": "36/5"
+          },
+          "actor": "camp.party.soldier",
+          "revision": 2,
+          "bonusActionPaid": false,
+          "endedAt": {
+            "denominator": 5,
+            "numerator": 36,
+            "text": "36/5"
+          },
+          "endRevision": 3,
+          "kind": "DoffPortableShield",
+          "actionPaid": true,
+          "status": "Completed",
+          "commandId": "camp.activity.1.4"
+        },
+        {
+          "startedAt": {
+            "denominator": 5,
+            "numerator": 36,
+            "text": "36/5"
+          },
+          "dueAt": {
+            "denominator": 5,
+            "numerator": 41,
+            "text": "41/5"
+          },
+          "actor": "camp.party.soldier",
+          "revision": 4,
+          "bonusActionPaid": false,
+          "endedAt": {
+            "denominator": 5,
+            "numerator": 41,
+            "text": "41/5"
+          },
+          "endRevision": 5,
+          "kind": "HandlePortableEquipment",
+          "actionPaid": false,
+          "status": "Completed",
+          "commandId": "camp.activity.3.6"
+        },
+        {
+          "startedAt": {
+            "denominator": 5,
+            "numerator": 66,
+            "text": "66/5"
+          },
+          "dueAt": {
+            "denominator": 5,
+            "numerator": 96,
+            "text": "96/5"
+          },
+          "actor": "camp.party.soldier",
+          "revision": 7,
+          "bonusActionPaid": false,
+          "endedAt": {
+            "denominator": 5,
+            "numerator": 96,
+            "text": "96/5"
+          },
+          "endRevision": 8,
+          "kind": "ReloadRepeatingCrossbow",
+          "actionPaid": true,
+          "status": "Completed",
+          "commandId": "camp.activity.6.10"
+        },
+        {
+          "startedAt": {
+            "denominator": 5,
+            "numerator": 99,
+            "text": "99/5"
+          },
+          "dueAt": {
+            "denominator": 5,
+            "numerator": 129,
+            "text": "129/5"
+          },
+          "actor": "camp.party.thief",
+          "revision": 11,
+          "bonusActionPaid": false,
+          "endedAt": {
+            "denominator": 5,
+            "numerator": 129,
+            "text": "129/5"
+          },
+          "endRevision": 12,
+          "kind": "Hide",
+          "actionPaid": true,
+          "status": "Completed",
+          "commandId": "approach.option.10.camp.party.thief.hide"
+        }
+      ],
+      "commandKinds": [
+        {
+          "kind": "AdvanceClock",
+          "count": 13
+        },
+        {
+          "kind": "BeginCampfireApproach",
+          "count": 1
+        },
+        {
+          "kind": "BeginWorldStep",
+          "count": 6
+        },
+        {
+          "kind": "DoffPortableShield",
+          "count": 1
+        },
+        {
+          "kind": "HandlePortableEquipment",
+          "count": 1
+        },
+        {
+          "kind": "Hide",
+          "count": 1
+        },
+        {
+          "kind": "ReloadRepeatingCrossbow",
+          "count": 1
+        }
+      ],
+      "positions": [
+        {
+          "anchorY": 7,
+          "actor": "camp.deep-dwarf.01",
+          "exactY": null,
+          "anchorX": 8,
+          "exactX": null
+        },
+        {
+          "anchorY": 7,
+          "actor": "camp.deep-dwarf.02",
+          "exactY": null,
+          "anchorX": 10,
+          "exactX": null
+        },
+        {
+          "anchorY": 8,
+          "actor": "camp.deep-dwarf.03",
+          "exactY": null,
+          "anchorX": 6,
+          "exactX": null
+        },
+        {
+          "anchorY": 9,
+          "actor": "camp.deep-dwarf.04",
+          "exactY": null,
+          "anchorX": 7,
+          "exactX": null
+        },
+        {
+          "anchorY": 9,
+          "actor": "camp.deep-dwarf.05",
+          "exactY": null,
+          "anchorX": 9,
+          "exactX": null
+        },
+        {
+          "anchorY": 9,
+          "actor": "camp.deep-dwarf.06",
+          "exactY": null,
+          "anchorX": 10,
+          "exactX": null
+        },
+        {
+          "anchorY": 1,
+          "actor": "camp.party.cleric",
+          "exactY": null,
+          "anchorX": 4,
+          "exactX": null
+        },
+        {
+          "anchorY": 1,
+          "actor": "camp.party.paladin",
+          "exactY": null,
+          "anchorX": 3,
+          "exactX": null
+        },
+        {
+          "anchorY": 2,
+          "actor": "camp.party.soldier",
+          "exactY": null,
+          "anchorX": 3,
+          "exactX": null
+        },
+        {
+          "anchorY": 4,
+          "actor": "camp.party.thief",
+          "exactY": null,
+          "anchorX": 1,
+          "exactX": null
+        }
+      ],
+      "traversals": [
+        {
+          "startedRevision": 23,
+          "distanceFeet": {
+            "denominator": 17,
+            "numerator": 30,
+            "text": "30/17"
+          },
+          "fromY": 4,
+          "toY": 5,
+          "toX": 1,
+          "status": "Suspended",
+          "actor": "camp.party.thief",
+          "fromX": 1
+        }
+      ],
+      "awareness": [
+        {
+          "threat": "camp.party.thief",
+          "revision": 24,
+          "causeId": "approach.23.camp.party.thief.clock",
+          "at": {
+            "denominator": 85,
+            "numerator": 2648,
+            "text": "2648/85"
+          },
+          "observer": "camp.deep-dwarf.02",
+          "kind": "SightEntryLimit"
+        }
+      ],
+      "initiative": [
+        {
+          "ActorId": "camp.party.paladin",
+          "First": 9,
+          "Second": 0,
+          "Selected": 9,
+          "DexterityModifier": 0,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 9,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 270369,
+          "RandomAfter": 67634689,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.party.cleric",
+          "First": 1,
+          "Second": 0,
+          "Selected": 1,
+          "DexterityModifier": 2,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 3,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 67634689,
+          "RandomAfter": 2647435461,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.party.soldier",
+          "First": 15,
+          "Second": 0,
+          "Selected": 15,
+          "DexterityModifier": 3,
+          "FeatureModifier": 2,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 20,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 2647435461,
+          "RandomAfter": 307599695,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.party.thief",
+          "First": 13,
+          "Second": 0,
+          "Selected": 13,
+          "DexterityModifier": 4,
+          "FeatureModifier": 5,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 22,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 307599695,
+          "RandomAfter": 2398689233,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.deep-dwarf.01",
+          "First": 4,
+          "Second": 0,
+          "Selected": 4,
+          "DexterityModifier": 2,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 6,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 2398689233,
+          "RandomAfter": 745495504,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.deep-dwarf.02",
+          "First": 2,
+          "Second": 0,
+          "Selected": 2,
+          "DexterityModifier": 2,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 4,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 745495504,
+          "RandomAfter": 632435482,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.deep-dwarf.03",
+          "First": 10,
+          "Second": 0,
+          "Selected": 10,
+          "DexterityModifier": 2,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 12,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 632435482,
+          "RandomAfter": 435756210,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.deep-dwarf.04",
+          "First": 9,
+          "Second": 0,
+          "Selected": 9,
+          "DexterityModifier": 2,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 11,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 435756210,
+          "RandomAfter": 2005365029,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.deep-dwarf.05",
+          "First": 12,
+          "Second": 0,
+          "Selected": 12,
+          "DexterityModifier": 2,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 14,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 2005365029,
+          "RandomAfter": 2916098932,
+          "WordsConsumed": 1
+        },
+        {
+          "ActorId": "camp.deep-dwarf.06",
+          "First": 19,
+          "Second": 0,
+          "Selected": 19,
+          "DexterityModifier": 2,
+          "FeatureModifier": 0,
+          "InjuryModifier": 0,
+          "OtherModifier": 0,
+          "Total": 21,
+          "RawAdvantage": false,
+          "RawDisadvantage": false,
+          "RandomBefore": 2916098932,
+          "RandomAfter": 2657092299,
+          "WordsConsumed": 1
+        }
+      ],
+      "surprised": [
+        "camp.deep-dwarf.01",
+        "camp.deep-dwarf.03",
+        "camp.deep-dwarf.04",
+        "camp.deep-dwarf.05",
+        "camp.deep-dwarf.06"
+      ],
+      "completedHideCount": 1,
+      "worldStepReceiptCount": 6,
+      "fractionalEntryPoseCount": 1,
+      "entry": {
+        "revision": 24,
+        "commandId": "approach.23.camp.party.thief.clock",
+        "carried": [
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 17,
+              "numerator": 455,
+              "text": "455/17"
+            },
+            "actor": "camp.party.thief",
+            "firstTurnOrdinal": 0,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": false,
+            "priorLastStart": 43,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.deep-dwarf.06",
+            "firstTurnOrdinal": 1,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": true,
+            "priorLastStart": 49,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.party.soldier",
+            "firstTurnOrdinal": 2,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": false,
+            "priorLastStart": 42,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.deep-dwarf.05",
+            "firstTurnOrdinal": 3,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": true,
+            "priorLastStart": 48,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.deep-dwarf.03",
+            "firstTurnOrdinal": 4,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": true,
+            "priorLastStart": 46,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.deep-dwarf.04",
+            "firstTurnOrdinal": 5,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": true,
+            "priorLastStart": 47,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.party.paladin",
+            "firstTurnOrdinal": 6,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": false,
+            "priorLastStart": 50,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.deep-dwarf.01",
+            "firstTurnOrdinal": 7,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": true,
+            "priorLastStart": 44,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.deep-dwarf.02",
+            "firstTurnOrdinal": 8,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": false,
+            "priorLastStart": 45,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          },
+          {
+            "dashPaid": false,
+            "movementSpent": {
+              "denominator": 1,
+              "numerator": 0,
+              "text": "0/1"
+            },
+            "actor": "camp.party.cleric",
+            "firstTurnOrdinal": 9,
+            "firstEndRevision": 0,
+            "reactionAvailable": true,
+            "surprised": false,
+            "priorLastStart": 51,
+            "interactions": 0,
+            "actionSpent": false,
+            "bonusActionAvailable": true
+          }
+        ],
+        "order": [
+          "camp.party.thief",
+          "camp.deep-dwarf.06",
+          "camp.party.soldier",
+          "camp.deep-dwarf.05",
+          "camp.deep-dwarf.03",
+          "camp.deep-dwarf.04",
+          "camp.party.paladin",
+          "camp.deep-dwarf.01",
+          "camp.deep-dwarf.02",
+          "camp.party.cleric"
+        ],
+        "encounterCalendarId": "camp.approach.combat",
+        "at": {
+          "denominator": 85,
+          "numerator": 2648,
+          "text": "2648/85"
+        },
+        "priorEpochId": "camp.source-calendar"
+      },
+      "replaySha256": "a9086773613a86c352b5ad6da15c58640b8211fce6b262c283cc377d525cddfb"
+    }
+  ],
+  "failures": [],
+  "uiAutomation": "NOT_RUN",
+  "runtimeOrInputWrites": "NONE",
+  "limits": [
+    "Input provenance as Windows player saves comes from the coordinator; this tool independently checks their bytes and native histories.",
+    "No full-fight, all-class-loadout or general native source133 acceptance is inferred.",
+    "Later runs write a new report folder; prior inputs and reports are never replaced."
+  ],
+  "finishedUtc": "2026-12-12T23:35:03.8580688Z"
+}

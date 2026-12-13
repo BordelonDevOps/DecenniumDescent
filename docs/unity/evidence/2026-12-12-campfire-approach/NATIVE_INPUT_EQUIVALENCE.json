@@ -1,0 +1,62 @@
+{
+  "status": "PASS_NATIVE_INPUT_EQUIVALENCE",
+  "createdUtc": "2026-12-12T23:39:00.242641+00:00",
+  "scope": "Exact normalized path/SHA256 comparison of retained headless Core, Persistence and LabModel compiler input inventories. No Unity/UI source, build configuration, assembly-binary or full-game equivalence claim.",
+  "reports": [
+    {
+      "path": "HEADLESS_OPENING.json",
+      "sha256": "01e8f20852f3a41408dc3ad732062aa8cf449a10ea6c2d268a2bf19ab9ac6f6c"
+    },
+    {
+      "path": "HEADLESS_POISON_CORRECTED.json",
+      "sha256": "be046b65792b259ea5661e6ad3e3e4f40196b1c0670b02a50c67b5fb8d050bce"
+    }
+  ],
+  "comparisonMethod": "Normalize path separators; require identical unique path sets and SHA256 per path. Group digest is UTF-8 sorted path + TAB + lowercase SHA256 + LF.",
+  "allCompilerInputCounts": {
+    "opening": 784,
+    "correctedPoison": 784
+  },
+  "nativeInputCount": 547,
+  "groups": {
+    "Core": {
+      "openingInputs": 155,
+      "correctedInputs": 155,
+      "samePathSet": true,
+      "samePathHashes": true,
+      "openingCanonicalInventorySha256": "8451f0365fbaa6c6dae950431e115fc7fcdd1cc91c8aacb75b4b8ced12a458bd",
+      "correctedCanonicalInventorySha256": "8451f0365fbaa6c6dae950431e115fc7fcdd1cc91c8aacb75b4b8ced12a458bd"
+    },
+    "Persistence": {
+      "openingInputs": 99,
+      "correctedInputs": 99,
+      "samePathSet": true,
+      "samePathHashes": true,
+      "openingCanonicalInventorySha256": "c3b0a0905d7619ff1888aff2bae63bd9f5572469990cc36da548a89073be7530",
+      "correctedCanonicalInventorySha256": "c3b0a0905d7619ff1888aff2bae63bd9f5572469990cc36da548a89073be7530"
+    },
+    "LabModel": {
+      "openingInputs": 293,
+      "correctedInputs": 293,
+      "samePathSet": true,
+      "samePathHashes": true,
+      "openingCanonicalInventorySha256": "d75e83fd3de2b7cc5141a250212265dc8f44e8ebdb837602f9e1cf997dbb63cb",
+      "correctedCanonicalInventorySha256": "d75e83fd3de2b7cc5141a250212265dc8f44e8ebdb837602f9e1cf997dbb63cb"
+    }
+  },
+  "nativeDifferences": [],
+  "allCompilerInputDifferences": [
+    {
+      "path": "com.decennium.foundation/Tests/EditMode/CampfireApproachPoisonCases.cs",
+      "openingSha256": "11fd2d7eb6d647724448d32f4078d6b7291b565488a70f676e621fcf90b6d7e3",
+      "correctedPoisonSha256": "da9ca891e910a4c5fd0c53bb8b93545531d1b6f4d9bf65cb13c86d69b1049e70"
+    }
+  ],
+  "currentNativeWorkingTreeCrossCheck": {
+    "checkedAtUtc": "2026-12-12T23:39:00.246482+00:00",
+    "files": 547,
+    "matchesRetainedNativeInputs": true,
+    "differences": []
+  },
+  "qualification": "15 distinct targeted cases pass across opening1 + original additional13 passes + corrected poison1. The original additional13/14 FAIL remains unchanged. UI source changed separately and is explicitly excluded."
+}
