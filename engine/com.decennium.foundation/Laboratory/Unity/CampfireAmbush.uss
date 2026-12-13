@@ -11,7 +11,7 @@
 #campfire-hud Button:hover { background-color: rgb(57, 51, 39); border-color: var(--bright); }
 #campfire-hud Button:active { background-color: rgb(82, 65, 36); }
 #campfire-hud Button:focus { border-color: var(--bright); }
-#campfire-hud #campfire-header { position: absolute; left: 16px; top: 14px; max-width: 76%; padding: 9px 12px; background-color: rgba(13, 16, 19, 0.94); border-color: rgb(139, 115, 74); border-left-width: 3px; border-left-color: var(--bright); }
+#campfire-hud #campfire-header { position: absolute; left: 16px; top: 14px; max-width: 39%; padding: 7px 10px; background-color: rgba(13, 16, 19, 0.94); border-color: rgb(139, 115, 74); border-left-width: 3px; border-left-color: var(--bright); }
 #campfire-hud .scene-title { font-size: 12px; -unity-font-style: bold; letter-spacing: 1px; color: var(--bright); margin: 0 14px 0 0; }
 #campfire-hud .turn-label { font-size: 14px; -unity-font-style: bold; color: rgb(191, 234, 212); margin: 0; }
 #campfire-hud .outcome { font-size: 12px; -unity-font-style: bold; color: var(--bright); margin-left: 10px; }
@@ -24,7 +24,7 @@
 #campfire-hud .enemy-toggle { margin: 4px 0; font-size: 12px; color: var(--muted); }
 #campfire-hud .prototype-note { margin-top: 6px; font-size: 10px; color: var(--muted); }
 #campfire-hud .control-hint { margin: 8px 0; font-size: 11px; color: var(--muted); }
-#campfire-target { position: absolute; left: 36%; right: 36%; top: 70px; align-items: stretch; }
+#campfire-target { position: absolute; left: 42%; right: 30%; top: 14px; align-items: stretch; }
 #campfire-hud .target-title { -unity-text-align: middle-center; font-size: 20px; -unity-font-style: bold; margin-bottom: 4px; color: rgb(255, 239, 206); -unity-text-outline-width: 1px; -unity-text-outline-color: rgb(12, 12, 12); }
 #campfire-hud .target-health { height: 19px; }
 #campfire-hud .target-health .unity-progress-bar__background { background-color: rgb(38, 20, 21); border-width: 1px; border-color: var(--gold); border-radius: 2px; }
@@ -139,13 +139,13 @@
 #campfire-hud .soldier-setup-guidance { font-size: 11px; margin: 0 0 8px 0; color: var(--muted); }
 
 /* One slim phase strip replaces the permanent preparation instructions. */
-#campfire-hud .approach-panel { margin-top: 7px; padding-top: 7px; border-top-width: 1px; border-top-color: rgb(66, 61, 49); flex-direction: row; align-items: center; }
-#campfire-hud .approach-phase { min-width: 165px; margin-right: 12px; flex-shrink: 0; }
-#campfire-hud .approach-title { font-size: 12px; -unity-font-style: bold; letter-spacing: 0; color: var(--text); margin: 0; }
-#campfire-hud .approach-hint { display: none; }
+#campfire-hud .approach-panel { margin-top: 4px; padding-top: 4px; border-top-width: 1px; border-top-color: rgb(66, 61, 49); flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; }
+#campfire-hud .approach-phase { min-width: 0; flex-basis: 138px; margin-right: 8px; flex-shrink: 1; }
+#campfire-hud .approach-title { font-size: 11px; -unity-font-style: bold; letter-spacing: 0; color: var(--text); margin: 0; }
+#campfire-hud .approach-hint { min-width: 0; max-width: 100%; font-size: 11px; color: rgb(208, 215, 202); white-space: normal; margin: 4px 0 0 0; }
 #campfire-hud .approach-status { font-size: 11px; color: rgb(182, 205, 193); margin: 2px 0 0 0; }
-#campfire-hud .approach-controls { flex-direction: row; flex-wrap: wrap; flex-shrink: 1; }
-#campfire-hud .approach-button { font-size: 12px; min-height: 28px; margin: 0 4px 2px 0; padding: 4px 9px; white-space: nowrap; }
+#campfire-hud .approach-controls { flex-direction: row; flex-wrap: wrap; flex-basis: 190px; flex-grow: 1; flex-shrink: 1; min-width: 0; max-width: 100%; }
+#campfire-hud .approach-button { font-size: 11px; min-height: 26px; margin: 0 4px 2px 0; padding: 3px 7px; white-space: nowrap; max-width: 100%; }
 
 /* The same controls remain usable at 1024px without shrinking their hit areas below 40px. */
 #campfire-hud.compact-hud #campfire-bottom-dock { left: 10px; right: 10px; bottom: 8px; height: 159px; }
@@ -177,11 +177,12 @@
 #campfire-hud.compact-hud .selected-portrait-name { font-size: 11px; }
 #campfire-hud.compact-hud .selected-portrait-hp { font-size: 10px; }
 #campfire-hud.compact-hud .turn-controls { width: 64px; margin-left: 6px; }
-#campfire-hud.compact-hud .primary-action { height: 64px; font-size: 11px; }
+#campfire-hud.compact-hud .primary-action { height: 64px; font-size: 11px; padding: 3px; }
 #campfire-hud.compact-hud .soldier-reload-button { width: 91px; font-size: 11px; }
 #campfire-hud.compact-hud .targeting-panel, #campfire-hud.compact-hud .feedback { bottom: 171px; }
-#campfire-hud.compact-hud .approach-panel { margin-top: 5px; padding-top: 5px; }
-#campfire-hud.compact-hud .approach-phase { min-width: 145px; margin-right: 7px; }
+#campfire-hud.compact-hud .approach-panel { margin-top: 3px; padding-top: 3px; }
+#campfire-hud.compact-hud .approach-phase { min-width: 0; flex-basis: 128px; margin-right: 6px; }
+#campfire-hud.compact-hud .approach-controls { flex-basis: 170px; }
 
 #campfire-hud.is-preparing #campfire-header .turn-label { display: none; }
 
@@ -228,3 +229,32 @@
 
 /* Compact ability glyphs must not enlarge the small portrait crest. */
 #campfire-hud.compact-hud .party-card .party-crest { width: 15px; height: 15px; }
+
+/* Camera controls move the view without changing selection or enemy knowledge. */
+#campfire-camera-controls { position: absolute; right: 60px; top: 14px; flex-direction: row; }
+#campfire-hud .camera-button { min-width: 58px; height: 30px; padding: 4px 8px; margin: 0 5px 0 0; -unity-text-align: middle-center; background-color: rgba(17, 20, 23, .96); }
+
+/* A compact, source-backed equipment window above the left edge of the hotbar. */
+#campfire-hud .preparation-window Label { margin: 0; padding: 0; min-height: 0; }
+#campfire-hud .preparation-window .context-title { font-size: 14px; }
+#campfire-hud .preparation-identity { flex-direction: row; align-items: center; margin-bottom: 5px; padding-bottom: 5px; border-bottom-width: 1px; border-bottom-color: rgb(83, 71, 49); }
+#campfire-hud .preparation-portrait { width: 48px; height: 56px; flex-shrink: 0; margin-right: 10px; border-width: 1px; border-color: rgb(164, 132, 77); border-radius: 3px; }
+#campfire-hud .preparation-identity-text { flex-grow: 1; min-width: 0; }
+#campfire-hud .preparation-character-name { font-size: 18px; -unity-font-style: bold; color: var(--bright); margin-bottom: 3px; }
+#campfire-hud .preparation-character-detail { font-size: 12px; color: rgb(221, 214, 194); }
+#campfire-hud .preparation-character-state { font-size: 11px; color: rgb(181, 205, 170); margin-top: 4px; white-space: normal; }
+#campfire-hud .preparation-equipment { background-color: rgba(10, 14, 17, 0.56); border-radius: 3px; padding: 4px 6px; margin-bottom: 4px; }
+#campfire-hud .preparation-equipment-row { flex-direction: row; padding: 2px 0; }
+#campfire-hud .preparation-equipment-label { width: 67px; flex-shrink: 0; font-size: 11px; color: rgb(184, 163, 126); }
+#campfire-hud .preparation-equipment-value { flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 12px; white-space: normal; color: rgb(235, 231, 218); }
+#campfire-hud .preparation-readiness { font-size: 11px; color: rgb(226, 198, 151); white-space: normal; margin: 3px 0; }
+#campfire-hud .preparation-section-title { font-size: 10px; -unity-font-style: bold; color: rgb(206, 174, 112); margin: 5px 0 3px 0; }
+#campfire-hud .preparation-action { flex-direction: row; align-items: center; min-height: 38px; padding: 4px 7px; margin: 2px 0; border-color: rgb(105, 90, 63); background-color: rgb(32, 34, 32); }
+#campfire-hud .preparation-action:hover { background-color: rgb(57, 53, 41); border-color: rgb(204, 166, 92); }
+#campfire-hud .preparation-window .preparation-action-icon { width: 26px; height: 26px; flex-shrink: 0; margin-right: 8px; }
+#campfire-hud .preparation-action-label { font-size: 12px; color: var(--bright); flex-grow: 1; flex-shrink: 1; min-width: 0; white-space: normal; }
+#campfire-hud .preparation-blocked-options { margin: 7px 0 2px 0; }
+#campfire-hud .preparation-blocked-options > .unity-foldout__toggle { color: var(--muted); font-size: 11px; }
+#campfire-hud .preparation-blocked-reason { white-space: normal; font-size: 11px; color: var(--muted); margin: 4px 0; }
+#campfire-hud .preparation-window-footer { flex-shrink: 0; margin-top: 7px; padding-top: 6px; border-top-width: 1px; border-top-color: rgb(92, 77, 51); }
+#campfire-hud .preparation-progress { min-height: 32px; font-size: 12px; -unity-font-style: bold; margin: 2px 0; color: rgb(251, 229, 184); border-color: rgb(157, 128, 75); background-color: rgb(57, 47, 31); }

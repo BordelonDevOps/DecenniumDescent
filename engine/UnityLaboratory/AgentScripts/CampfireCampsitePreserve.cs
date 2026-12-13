@@ -1,0 +1,17 @@
+using System;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Newtonsoft.Json;
+var view=Object.FindFirstObjectByType<CampfireAmbushView>();
+if(view==null)throw new Exception("Live Campfire view missing");
+var snapshot=view.Snapshot;
+var folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/campfire-campsite/preserved-"+DateTime.UtcNow.ToString("yyyyMMddTHHmmssZ")));
+Directory.CreateDirectory(folder);
+File.WriteAllBytes(Path.Combine(folder,"snapshot.ddsave"),new SnapshotCodec().Encode(snapshot));
+var info=new {folder,view.SelectedActor,view.Revision,phase=snapshot.SourceApproach?.Phase.ToString(),frame=Time.frameCount,runInBackground=Application.runInBackground,pipeline=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline?.name,autoEnemy=view.GetComponent<UIDocument>().rootVisualElement.Q<Toggle>(className:"enemy-toggle").value,enemies=snapshot.Actors.Where(x=>CampfireSourceScenario.Enemies.Contains(x.Id)).Select(x=>new{x.Id,x.X,x.Y,visible=CampfireTacticalWorld.CanDisplayActor(snapshot,x.Id)}).ToArray()};
+File.WriteAllText(Path.Combine(folder,"state.json"),JsonConvert.SerializeObject(info,Formatting.Indented));
+return info;

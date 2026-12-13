@@ -8,7 +8,8 @@ namespace Decennium.Foundation.Laboratory
     // Player intent and observed state only. All work, detection and entry are native commands.
     public sealed partial class CampfireAmbushView
     {
-        private VisualElement approachPanel,approachButtons;
+        private VisualElement approachPanel,approachButtons,cameraControls;
+        public event Action CampsiteFocusRequested;
         private Label approachTitle,approachHint,approachStatus;
         public bool IsPreparing=>CampfireApproachProfile.IsSelected(presentation)&&presentation.Encounter==null;
 
@@ -17,9 +18,12 @@ namespace Decennium.Foundation.Laboratory
             approachPanel=Box(panel.Q<VisualElement>("campfire-header"),"campfire-approach","approach-panel");
             var phase=Box(approachPanel,"approach-phase","approach-phase");
             approachTitle=Text(phase,"PREPARATION","approach-title");
-            approachHint=Text(approachPanel,"","approach-hint");
+            approachHint=Text(panel.Q<VisualElement>("campfire-header"),"","approach-hint");
             approachStatus=Text(phase,"","approach-status");
             approachButtons=Box(approachPanel,"approach-controls","approach-controls");
+            cameraControls=Box(panel,"campfire-camera-controls","camera-controls");
+            AddButton(cameraControls,"Focus",()=>RequestActorFocus(selected),"camera-button").tooltip="Focus selected companion · F or double-click a portrait";
+            AddButton(cameraControls,"Camp",()=>CampsiteFocusRequested?.Invoke(),"camera-button").tooltip="Focus the campsite terrain. Occupants appear only when a companion can see them.";
         }
 
         private void RefreshApproachControls()
@@ -29,6 +33,8 @@ namespace Decennium.Foundation.Laboratory
             bool pendingOpening=s.SourceApproach?.Opening?.Status==SourceOpeningIntentStatus.Pending;
             bool phaseVisible=selectedProfile&&(s.Encounter==null||pendingOpening);
             approachPanel.style.display=phaseVisible?DisplayStyle.Flex:DisplayStyle.None;
+            approachHint.style.display=phaseVisible?DisplayStyle.Flex:DisplayStyle.None;
+            cameraControls.style.display=selectedProfile?DisplayStyle.Flex:DisplayStyle.None;
             panel.EnableInClassList("has-phase-strip",phaseVisible);
             panel.EnableInClassList("has-combat-opening",phaseVisible&&s.Encounter!=null);
             if(!selectedProfile)return;
@@ -36,7 +42,7 @@ namespace Decennium.Foundation.Laboratory
                 if(!pendingOpening)return;
                 var opening=s.SourceApproach.Opening;
                 approachTitle.text="OPENING";
-                approachHint.text=Name(opening.Intent.Actor)+" → "+(opening.Intent.Target==""?"choose a target on your turn":Name(opening.Intent.Target))+" · "+AbilityTitle(opening.Intent.Kind);
+                approachHint.text=Name(opening.Intent.Actor)+" · "+AbilityTitle(opening.Intent.Kind)+" · "+(opening.Intent.Target==""?"Target pending":Name(opening.Intent.Target));
                 approachButtons.Clear();
                 bool ownTurn=s.Encounter.CurrentActor==opening.Intent.Actor;
                 approachStatus.text=ownTurn?"Choose your target":Name(opening.Intent.Actor)+" · awaiting turn";
@@ -56,19 +62,19 @@ namespace Decennium.Foundation.Laboratory
                 turn.text=choosing?"INITIATIVE":secured?"SECURED PREPARATION":"APPROACH";
                 selectionHint.text="Select 1–4 · click to position";
                 abilityTitle.text=choosing?"RESOLVE INITIATIVE":"PREPARATION & ABILITIES";
-                approachTitle.text=choosing?"INITIATIVE ORDER":secured?"SECURED PREPARATION":"APPROACH";
-                approachHint.text=choosing?"Choose the order of tied companions. Initiative rolls are already recorded."
-                    :secured?"Equip and reload before leaving safety. Select each companion to prepare them."
-                    :"Position companions individually. Use stone walls for concealment, then Hide. Detection starts combat.";
+                approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":"APPROACH";
+                approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
+                    :secured?"Equip and reload, then enter the campsite. Party sight reveals occupants."
+                    :"Position around outcrops. Detection starts initiative; party sight reveals enemies.";
                 var pending=s.SourceApproach.PendingActivity;
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
                     ?Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" in progress"
                     :s.WorldTraversals.Length>0?"Current step unfinished"
-                    :"Elapsed: "+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
+                    :(secured?"Outside the camp · ":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
                 approachPanel.tooltip=approachHint.text+"\n"+(s.WorldTraversals.Length>0?"Finish the current step before stationary preparation.":approachStatus.text);
                 endTurn.Clear();
                 var depart=options.FirstOrDefault(c=>c.Kind==CommandKind.BeginCampfireApproach);
-                if(depart!=null)AddButton(endTurn,"Leave\nsafety",()=>Execute(depart),"primary-action");
+                if(depart!=null)AddButton(endTurn,"Enter\ncampsite",()=>Execute(depart),"primary-action").tooltip="Leave secured preparation and begin approaching the campsite. This does not move the party.";
                 else Text(endTurn,choosing?"INITIATIVE\nCHOICE":"POSITION\n& PREPARE","turn-waiting");
             }
             approachButtons.Clear();
@@ -106,11 +112,8 @@ namespace Decennium.Foundation.Laboratory
 
         private void ShowPreparationChoices()
         {
-            CancelNavigation();RememberHudAnchor(approachPanel);ShowContext("Equipment & preparation");actions.Clear();
-
-            var choices=options.Where(c=>Group(c)=="Equipment"||c.Kind==CommandKind.BeginPoisonPreparation||c.Kind==CommandKind.ApplyPreparedPoison).ToArray();
-            foreach(var command in choices){var current=command;AddButton(actions,CommandLabel(command,presentation),()=>Execute(current),"command-action");}
-            if(choices.Length==0)Text(actions,"No equipment change is currently available. Finish or cancel pending work first.","empty-state");
+            CancelNavigation();RememberHudAnchor(approachPanel);ShowContext("Equipment & preparation");
+            actions.scrollOffset=UnityEngine.Vector2.zero;preparationWindowRequested=true;BuildPreparationWindow();
         }
 
         private bool PartyCanObserve(string actor)=>!CampfireApproachProfile.IsSelected(presentation)

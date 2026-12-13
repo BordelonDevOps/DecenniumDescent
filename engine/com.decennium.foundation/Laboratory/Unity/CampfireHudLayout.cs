@@ -61,7 +61,8 @@ namespace Decennium.Foundation.Laboratory
             width=Mathf.Min(width,Mathf.Max(220,panel.layout.width-24));
             float center=anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
                 :panel.layout.width*.6f;
-            popover.style.left=Mathf.Clamp(center-width*.5f,12,Mathf.Max(12,panel.layout.width-width-12));
+            popover.style.left=popover==contextPanel&&popover.ClassListContains("preparation-window")?12
+                :Mathf.Clamp(center-width*.5f,12,Mathf.Max(12,panel.layout.width-width-12));
             popover.style.right=StyleKeyword.Auto;
             popover.style.width=width;
             popover.style.bottom=dock!=null?Mathf.Max(140,panel.layout.height-dock.layout.y+8):160;
@@ -72,6 +73,12 @@ namespace Decennium.Foundation.Laboratory
         {
             if(contextPanel==null||contextPanel.style.display==DisplayStyle.None)return;
             PositionHudPopover(contextPanel,hudChoiceAnchor);
+            if(contextPanel.ClassListContains("preparation-window")){
+                contextPanel.style.left=12;
+                float usable=panel.layout.height-contextPanel.style.bottom.value.value-16;
+                contextPanel.style.height=Mathf.Min(382,Mathf.Max(180,usable));
+                return;
+            }
             int buttonCount=actions.Query<Button>().ToList().Count;
             int toggleCount=actions.Query<Toggle>().ToList().Count;
             int textLines=actions.Query<Label>().ToList().Where(x=>!(x.parent is Button))

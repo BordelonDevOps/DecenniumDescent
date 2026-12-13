@@ -17,12 +17,14 @@ namespace Decennium.Foundation.Laboratory
         [SerializeField] private UnityEngine.Rendering.RenderPipelineAsset scenePipeline;
         private UnityEngine.Rendering.RenderPipelineAsset previousPipeline;
         private const float Cell = 2.15f;
+        private const float ApproachCameraPitch = 45f, ApproachMinimumZoom = 3.4f;
         private sealed class Body
         {
             public string Id; public Transform Root; public Transform Visual; public Animator Animator; public LineRenderer Ring;
             public Quaternion VisualRotation; public string Animation;
             public Vector3 Destination, Velocity; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
             public string ActionAnimation; public TextMesh Label; public Renderer[] Renderers;
+            public Transform HealthFlag; public LineRenderer HealthFill;
         }
         private readonly Dictionary<string, Body> bodies = new Dictionary<string, Body>();
         private readonly List<Material> materials = new List<Material>();
@@ -50,10 +52,13 @@ namespace Decennium.Foundation.Laboratory
         private int pointerRouteX,pointerRouteY;
         private bool pointerRouteValid;
         private LineRenderer fireOutline;
+        private Material enemyHealthTrack, enemyHealthFill;
         private string hoverActor;
         private long hoverRevision=-1;
         private bool hoverInitialized;
         public CampfirePointAndClick Navigation=>navigation;
+        public int VisibleEnemyHealthFlagCount=>bodies.Values.Count(b=>b.HealthFlag!=null&&b.HealthFlag.gameObject.activeInHierarchy);
+        public string[] VisibleEnemyHealthFlagActors=>bodies.Values.Where(b=>b.HealthFlag!=null&&b.HealthFlag.gameObject.activeInHierarchy).Select(b=>b.Id).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
         public long CombatPopupCount=>combatFeedback?.Count??0;
         public int ActiveCombatPopupCount=>combatFeedback?.ActiveCount??0;
         public IReadOnlyList<CampfireCombatPopup> CombatPopupHistory=>combatFeedback==null?Array.Empty<CampfireCombatPopup>():combatFeedback.History;
@@ -79,9 +84,9 @@ namespace Decennium.Foundation.Laboratory
             CameraPose(true);
             Subscribe();
         }
-        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.NavigationCancelled+=ClearPointerPreview;subscribed=true;}}
+        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ClearPointerPreview;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
+        private void OnDisable(){if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
         private void ShowState(Snapshot before,Snapshot after){combatFeedback?.Record(before,after);}
         private void ShowReplacement(Snapshot restored)
         {
@@ -276,6 +281,7 @@ namespace Decennium.Foundation.Laboratory
                     bodies.Add(id,body);
                 }
                 bool wasVisible=body.Root.gameObject.activeSelf;body.Root.gameObject.SetActive(presented);
+                SynchronizeEnemyHealthFlag(s,body,life,presented);
                 if(!presented)continue;
                 body.Destination=presentedPosition;
                 if(replacement||!wasVisible)
@@ -302,6 +308,40 @@ namespace Decennium.Foundation.Laboratory
             }
             foreach(var marker in moveMarkers)marker.SetActive(false);
             revision=s.Revision;selection=view.SelectedActor;
+        }
+        private void SynchronizeEnemyHealthFlag(Snapshot s,Body body,ActorLifeRecord life,bool presented)
+        {
+            // Presentation only: do not project an undisclosed enemy's location or health.
+            bool visible=CampfireApproachProfile.IsSelected(s)&&presented&&!life.Dead
+                &&CampfireSourceScenario.Enemies.Contains(body.Id)&&CanDisplayActor(s,body.Id);
+            if(!visible){if(body.HealthFlag!=null)body.HealthFlag.gameObject.SetActive(false);body.Label.transform.localPosition=Vector3.up*2.15f;return;}
+            if(body.HealthFlag==null)
+            {
+                if(enemyHealthTrack==null){
+                    enemyHealthTrack=Material("Enemy health charcoal frame",new Color(.055f,.025f,.025f,.95f),true);
+                    enemyHealthFill=Material("Enemy health red",new Color(.86f,.20f,.16f,1),true);
+                }
+                body.HealthFlag=new GameObject("Disclosed enemy health flag").transform;
+                body.HealthFlag.SetParent(body.Root,false);body.HealthFlag.localPosition=Vector3.up*1.98f;
+                HealthFlagLine("Native HP track",body.HealthFlag,enemyHealthTrack,.125f,-.46f,.46f,0);
+                body.HealthFill=HealthFlagLine("Native HP fill",body.HealthFlag,enemyHealthFill,.073f,-.43f,.43f,-.012f);
+            }
+            body.HealthFlag.gameObject.SetActive(true);
+            // A living zero-HP body retains an empty track; this never implies native death.
+            float fraction=life.MaximumHp>0?Mathf.Clamp01((float)life.Hp/life.MaximumHp):0;
+            body.HealthFill.enabled=fraction>0;
+            body.HealthFill.SetPosition(1,new Vector3(-.43f+.86f*fraction,0,-.012f));
+            body.Label.transform.localPosition=Vector3.up*2.42f;
+            body.HealthFlag.rotation=tacticalCamera.transform.rotation;
+        }
+        private static LineRenderer HealthFlagLine(string name,Transform parent,Material material,float width,float from,float to,float depth)
+        {
+            var go=new GameObject(name);go.transform.SetParent(parent,false);
+            var line=go.AddComponent<LineRenderer>();line.sharedMaterial=material;line.useWorldSpace=false;
+            line.alignment=LineAlignment.TransformZ;line.positionCount=2;line.widthMultiplier=width;
+            line.SetPosition(0,new Vector3(from,0,depth));line.SetPosition(1,new Vector3(to,0,depth));
+            line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;
+            return line;
         }
         private static bool HeldMelee(Snapshot s,string actor,string itemId,ActorLifeRecord life)
         {
@@ -459,12 +499,20 @@ namespace Decennium.Foundation.Laboratory
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":Time.unscaledTime<body.HitUntil?"HitReact":Time.unscaledTime<body.ActionUntil?body.ActionAnimation:"Idle");
                 body.Label.transform.rotation=tacticalCamera.transform.rotation;
                 body.Label.gameObject.SetActive(body.Id==hoverActor||body.Id==view.SelectedActor);
-                body.Ring.enabled=!body.Dead&&(body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
+                bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
+                body.Ring.enabled=!body.Dead&&(enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
+                if(enemyFlag){
+                    bool emphasized=body.Id==hoverActor||s.Encounter?.CurrentActor==body.Id;
+                    body.Ring.startColor=body.Ring.endColor=emphasized?Color.white:new Color(1,.72f,.65f,.52f);
+                    body.Ring.widthMultiplier=emphasized?.04f:.025f;
+                }
             }
             UpdateWaystationContacts(s);
             if(fire!=null)fire.intensity=(IsWaystation?5.2f:2.6f)+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
             HandleInput();CameraPose(false);
+            foreach(var body in bodies.Values)
+                if(body.HealthFlag!=null&&body.HealthFlag.gameObject.activeInHierarchy)body.HealthFlag.rotation=tacticalCamera.transform.rotation;
         }
         private static void Animate(Body body,string wanted,bool immediate=false)
         {
@@ -486,7 +534,7 @@ namespace Decennium.Foundation.Laboratory
                 for(int i=0;i<4;i++)if(keys[i].wasPressedThisFrame)view.SelectActor(CampfireSourceScenario.Party[i]);
                 float horizontal=(keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0);
                 float vertical=(keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0);
-                if(horizontal!=0||vertical!=0)PanCamera(new Vector3(horizontal,0,vertical)*Time.unscaledDeltaTime*(IsWaystation?Mathf.Clamp(displayedZoom*.78f,5,15):7));
+                if(horizontal!=0||vertical!=0)PanCamera(new Vector3(horizontal,0,vertical)*Time.unscaledDeltaTime*(IsWaystation?Mathf.Clamp(displayedZoom*.78f,2.6f,15):7));
                 if(keyboard.qKey.isPressed)yaw-=Time.unscaledDeltaTime*65;if(keyboard.eKey.isPressed)yaw+=Time.unscaledDeltaTime*65;
                 if(keyboard.fKey.wasPressedThisFrame)FocusSelectedActor();
                 if(keyboard.escapeKey.wasPressedThisFrame){view.CancelPlayerIntent();ClearPointerPreview();return;}
@@ -499,12 +547,23 @@ namespace Decennium.Foundation.Laboratory
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
             if(overUi){ClearPointerPreview();UpdateHoverTarget(null);view.ClearAbilityAim();view.ShowFireWarning(false);if(aimOutline!=null)aimOutline.enabled=false;return;}
-            if(mouse.middleButton.isPressed){var drag=mouse.delta.ReadValue();if(drag.sqrMagnitude>0)PanCamera(-new Vector3(drag.x,0,drag.y)*(.0025f*zoom));}
+            if(mouse.middleButton.isPressed){
+                var drag=mouse.delta.ReadValue();
+                if(drag.sqrMagnitude>0){
+                    if(IsWaystation){
+                        // Convert screen pixels to the displayed ground plane so close zoom
+                        // and different window heights do not make drag speed jump.
+                        float worldPerPixel=2*displayedZoom/Mathf.Max(1,tacticalCamera.pixelHeight);
+                        float groundY=drag.y/Mathf.Sin(ApproachCameraPitch*Mathf.Deg2Rad);
+                        PanCamera(-new Vector3(drag.x,0,groundY)*worldPerPixel);
+                    }else PanCamera(-new Vector3(drag.x,0,drag.y)*(.0025f*zoom));
+                }
+            }
             // Input System 1.20 defaults to one unit per wheel notch, not the old Windows 120.
             float wheel=mouse.scroll.ReadValue().y;
             if(InputSystem.settings.scrollDeltaBehavior==InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange
                 &&(Application.platform==RuntimePlatform.WindowsEditor||Application.platform==RuntimePlatform.WindowsPlayer))wheel/=120f;
-            zoom=Mathf.Clamp(zoom-wheel*.8f,IsWaystation?6.5f:5.5f,IsWaystation?25:13);
+            zoom=Mathf.Clamp(zoom-wheel*.8f,IsWaystation?ApproachMinimumZoom:5.5f,IsWaystation?25:13);
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
             UpdateHoverTarget(pointed?.Id);
@@ -619,7 +678,9 @@ namespace Decennium.Foundation.Laboratory
                 displayedYaw=Mathf.SmoothDampAngle(displayedYaw,yaw,ref yawVelocity,.12f,Mathf.Infinity,dt);
                 displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,.16f,Mathf.Infinity,dt);
             }
-            var rotation=Quaternion.Euler(52,displayedYaw,0);
+            // A shallower view keeps the existing character silhouettes readable without
+            // enlarging bodies, colliders, footprints or authoritative actor positions.
+            var rotation=Quaternion.Euler(ApproachCameraPitch,displayedYaw,0);
             // Focus sits at 62–66% of viewport height: the compact HUD needs more room.
             float dockOffset=Mathf.Lerp(.32f,.24f,Mathf.InverseLerp(540,900,tacticalCamera.pixelHeight));
             Vector3 framedFocus=displayedFocus-rotation*Vector3.up*(displayedZoom*dockOffset);

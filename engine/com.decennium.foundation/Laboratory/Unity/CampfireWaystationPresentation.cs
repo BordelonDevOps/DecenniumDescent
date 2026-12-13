@@ -83,10 +83,12 @@ namespace Decennium.Foundation.Laboratory
             environmentMaterials.AddRange(materials.Skip(materialStart));environmentTextures.AddRange(textures.Skip(textureStart));environmentMeshes.AddRange(meshes.Skip(meshStart));
             environmentApproach=approach;
             if(approach){
-                // Frame the party and hearth together at a readable, closer scale.
-                // This is only the initial composition; manual pan/zoom stays owned by the player.
-                focus=new Vector3((5.3f-2)*Cell,.3f,(4.4f-2)*Cell);
-                yaw=-30;zoom=8.5f;
+                // Start close enough to read the supplied character silhouettes. Frame only
+                // the actual party; distant/concealed enemies never influence the camera.
+                focus=Vector3.zero;
+                foreach(string actor in CampfireSourceScenario.Party)focus+=Position(snapshot,actor);
+                focus/=CampfireSourceScenario.Party.Count;focus+=Vector3.up*.3f;
+                yaw=-30;zoom=4.8f;
             }else {focus=new Vector3(.767f,.3f,-4.9f);yaw=35;zoom=8.2f;}
             if(routeLine!=null)routeLine.enabled=false;if(aimOutline!=null)aimOutline.enabled=false;
             UpdateFireOutline(snapshot);CameraPose(true);
@@ -131,27 +133,7 @@ namespace Decennium.Foundation.Laboratory
                 var shadow=GroundDisc("Visible actor ground contact",Vector3.zero,new Vector2(1.05f,.8f),contact);
                 shadow.gameObject.SetActive(false);waystationContacts.Add(id,shadow);
             }
-            // Every native opaque cell has a solid, full-width stone bank. Broken upper
-            // silhouettes are cosmetic; they do not advertise a gap or a new cover rule.
-            for(int x=0;x<CampfireApproachProfile.Width;x++)for(int y=0;y<CampfireApproachProfile.Height;y++)
-            {
-                if(!CampfireApproachProfile.Opaque(x,y))continue;
-                var p=Position(x,y);float h=1.24f+((x*11+y*7)%7)*.145f;
-                int seed=x*23+y*41;
-                WeatheredBank("Native opaque ruin bank "+x+","+y,p,Cell,h,Cell,rock[(x*7+y*11)%3],seed,true);
-                GroundDisc("Rock bank contact",p+Vector3.up*.009f,new Vector2(Cell*1.22f,Cell*1.15f),contact);
-                // Small shelves break repeated single-peak silhouettes. All their vertices
-                // stay inside this already-opaque footprint; they add no collider or gap.
-                bool alongX=CampfireApproachProfile.Opaque(x-1,y)||CampfireApproachProfile.Opaque(x+1,y);
-                for(int shelf=0;shelf<2;shelf++){
-                    float side=shelf==0?-1:1;
-                    var offset=alongX?new Vector3(side*.43f,h*(.40f+shelf*.16f),.14f*Mathf.Sin(seed))
-                        :new Vector3(.14f*Mathf.Sin(seed),h*(.40f+shelf*.16f),side*.43f);
-                    WeatheredBank("Weathered inset rock shelf",p+offset,alongX?.68f:1.02f,.24f+shelf*.11f,alongX?1.02f:.68f,rock[(seed+shelf)%3],seed+19+shelf*13,false);
-                }
-                var patch=Shape("Moss at stone bank foot",PrimitiveType.Sphere,p+new Vector3(Mathf.Sin(seed)*.51f,.035f,Mathf.Cos(seed)*.62f),new Vector3(.58f+(seed%3)*.09f,.065f,.43f),moss);
-                patch.transform.rotation=Quaternion.Euler(0,(x*31+y*17)%180,0);
-            }
+            BuildNaturalOutcrops(rock,moss,contact);
             var hearth=Position(CampfireApproachProfile.FireX(snapshot),CampfireApproachProfile.FireY(snapshot));
             BuildFire(hearth,rock[1],wood);
             EnhanceWaystationFire(hearth,contactTexture);
@@ -161,6 +143,12 @@ namespace Decennium.Foundation.Laboratory
             CampBedroll(Position(10,8)+new Vector3(.65f,0,.76f),-38,cloth,darkCloth);
             CampBedroll(Position(9,10)+new Vector3(.58f,0,-.55f),19,darkCloth,cloth);
             CampBedroll(Position(6,9)+new Vector3(.62f,0,.68f),-67,cloth,darkCloth);
+            CampBedroll(Position(6,10)+new Vector3(.60f,0,.50f),-51,darkCloth,cloth);
+            CampBedroll(Position(10,10)+new Vector3(.56f,0,-.59f),37,cloth,darkCloth);
+            CampBedroll(Position(11,8)+new Vector3(.56f,0,.65f),-24,darkCloth,cloth);
+            CampSeatLog(Position(7,7)+new Vector3(-.62f,0,.65f),-34,wood,cloth);
+            CampSeatLog(Position(9,8)+new Vector3(.67f,0,-.64f),28,wood,cloth);
+            CampSeatLog(Position(8,9)+new Vector3(.67f,0,.64f),84,wood,cloth);
             for(int i=0;i<4;i++){
                 var log=Shape("Split camp firewood",PrimitiveType.Cylinder,hearth+new Vector3(1.43f+(i%2)*.10f,.12f+(i/3)*.10f,-.47f+i*.14f),new Vector3(.13f+(i%2)*.02f,.32f+i*.035f,.13f),wood);
                 log.transform.rotation=Quaternion.Euler(i*4,0,81+i*6);
@@ -172,6 +160,14 @@ namespace Decennium.Foundation.Laboratory
                 var sack=Shape("Low canvas provision sack",PrimitiveType.Sphere,supplies+new Vector3((i-1)*.38f,.19f,(i%2)*.28f),new Vector3(.42f,.38f,.51f),i%2==0?cloth:darkCloth);
                 sack.transform.rotation=Quaternion.Euler(0,17+i*39,8-i*6);
                 Shape("Tied canvas sack neck",PrimitiveType.Sphere,sack.transform.position+new Vector3(.04f,.19f,-.03f),new Vector3(.12f,.08f,.13f),darkCloth);
+            }
+            // These are cosmetic travel supplies for an occupied waypoint, not new items,
+            // fortifications or Prepared Ground facts. Lore describes ordered expedition
+            // signs; no faction insignia, trap, weapon stock or magical fixture is invented.
+            for(int i=0;i<2;i++){
+                var pack=Shape("Worn travel pack",PrimitiveType.Cube,supplies+new Vector3(-.68f+i*.32f,.22f,.61f),new Vector3(.28f,.40f,.22f),darkCloth);
+                pack.transform.rotation=Quaternion.Euler(7,23+i*31,-9+i*14);
+                var strap=Shape("Travel pack binding",PrimitiveType.Cube,pack.transform.position,new Vector3(.06f,.42f,.235f),cloth);strap.transform.rotation=pack.transform.rotation;
             }
             // A pair of flattened cloths and small bowls makes a recognizable resting camp,
             // not extra inventory or obstacles. No loose prop covers an actor anchor.
@@ -238,6 +234,14 @@ namespace Decennium.Foundation.Laboratory
             }
         }
         public void FocusSelectedActor()=>FocusActor(view?.SelectedActor);
+        public void FocusCampsite()
+        {
+            if(!IsWaystation)return;
+            // The already-rendered authored hearth is the destination, not an unseen
+            // actor query. This camera control does not disclose or select any creature.
+            focus=Position(CampfireApproachProfile.FireX(view.Snapshot),CampfireApproachProfile.FireY(view.Snapshot))+new Vector3(-Cell*.35f,.3f,Cell*.8f);
+            zoom=5.1f;focusVelocity=Vector3.zero;manualPan=wasManualPan=false;ClampFocus();
+        }
         private void FocusActor(string actor)
         {
             var snapshot=view?.Snapshot;
@@ -307,14 +311,19 @@ namespace Decennium.Foundation.Laboratory
                 float gx=-18+50*x/(float)(size-1),gy=-19+50*y/(float)(size-1);
                 float broad=Mathf.PerlinNoise(gx*.44f+73,gy*.44f+29),fine=Mathf.PerlinNoise(gx*8.5f+17,gy*8.5f+61);
                 float angle=Mathf.Atan2(gy-8,gx-8),r=4.2f+.45f*Mathf.Sin(angle*3)+.25f*Mathf.Cos(angle*7);
-                float camp=1-GroundBlend(r-.6f,r+.7f,new Vector2((gx-8)*.96f,gy-8).magnitude+(broad-.5f)*.7f);
+                float camp=(1-GroundBlend(r-.7f,r+.5f,new Vector2((gx-8)*.96f,gy-8).magnitude+(broad-.5f)*.8f))*(.64f+broad*.24f);
                 float prep=1-GroundBlend(2.3f,3.2f,new Vector2((gx-3.8f)*.8f,gy-1.4f).magnitude);
                 float path=Mathf.Min(SegmentDistance(gx,gy,3.8f,1.4f,1,3.3f),SegmentDistance(gx,gy,1,3.3f,1.2f,8.7f));
                 path=Mathf.Min(path,SegmentDistance(gx,gy,1.2f,8.7f,7.3f,9.1f));
                 path=Mathf.Min(path,SegmentDistance(gx,gy,9.8f,7.5f,13,2.2f));
-                float worn=Mathf.Max(Mathf.Max(camp,prep),1-GroundBlend(.42f,1.18f,path+(broad-.5f)*.55f));
-                Color grass=Color.Lerp(new Color(.115f,.18f,.10f),new Color(.245f,.29f,.145f),broad);
-                Color dirt=Color.Lerp(new Color(.25f,.205f,.135f),new Color(.43f,.355f,.235f),broad);
+                // Worn approach lanes wrap the real rock barriers, and short camp paths
+                // converge on the hearth. They are painted wear, never new movement data.
+                float campPath=Mathf.Min(SegmentDistance(gx,gy,6.1f,9.5f,8,8),SegmentDistance(gx,gy,8,8,10.8f,8.4f));
+                campPath=Mathf.Min(campPath,SegmentDistance(gx,gy,8,8,9.7f,10.1f));
+                float worn=Mathf.Max(Mathf.Max(camp,prep*.85f),1-GroundBlend(.30f,.93f,path+(broad-.5f)*.42f));
+                worn=Mathf.Max(worn,1-GroundBlend(.18f,.62f,campPath+(broad-.5f)*.25f));
+                Color grass=Color.Lerp(new Color(.105f,.175f,.085f),new Color(.26f,.31f,.145f),broad);
+                Color dirt=Color.Lerp(new Color(.235f,.18f,.105f),new Color(.48f,.375f,.23f),broad);
                 Color c=Color.Lerp(grass,dirt,worn)*(.85f+fine*.27f);
                 float grain=Mathf.PerlinNoise(gx*31.7f+29,gy*31.7f+81);
                 float leaf=Mathf.PerlinNoise(gx*14.4f+12,gy*9.1f+23);
@@ -341,38 +350,107 @@ namespace Decennium.Foundation.Laboratory
             var go=new GameObject("Continuous dirt and grass clearing");go.transform.SetParent(environmentRoot,false);
             go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;
         }
-        private void WeatheredBank(string name,Vector3 at,float width,float height,float depth,Material material,int seed,bool blocking)
+        private void BuildNaturalOutcrops(Material[] stone,Material moss,Material contact)
         {
-            // Solid square footprint matches the owning opaque cell; inset, uneven upper
-            // rings replace the old uniform wall silhouette without inventing passage.
-            // Eight uneven shoulders and an off-center crown read as fractured rock,
-            // not repeated masonry battlements. The lowest ring still fills the cell.
-            var outline=new[]{new Vector2(-.5f,-.5f),new Vector2(0,-.5f),new Vector2(.5f,-.5f),new Vector2(.5f,0),new Vector2(.5f,.5f),new Vector2(0,.5f),new Vector2(-.5f,.5f),new Vector2(-.5f,0)};
-            var points=new Vector3[25];
-            for(int layer=0;layer<3;layer++)for(int corner=0;corner<8;corner++){
-                float variation=.5f+.5f*Mathf.Sin(seed*.39f+corner*2.13f);
-                int profile=seed%3;
-                float inset=layer==0?1:layer==1?.94f+variation*.06f:.67f+variation*.27f;
-                float ridge=profile==0?outline[corner].x:profile==1?outline[corner].y:-Mathf.Abs(outline[corner].x);
-                float h=layer==0?-.04f:layer==1?height*(.29f+variation*.13f):height*(.77f+ridge*.24f+variation*.10f);
-                // Broad tilted strata, a split crown or a steeper shoulder replace the
-                // identical conical apex. Lowest ring and original collider are unchanged.
-                points[layer*8+corner]=new Vector3(outline[corner].x*width*inset,h,outline[corner].y*depth*inset);
+            var remaining=new List<Vector2Int>();
+            for(int x=0;x<CampfireApproachProfile.Width;x++)for(int y=0;y<CampfireApproachProfile.Height;y++){
+                if(!CampfireApproachProfile.Opaque(x,y))continue;
+                remaining.Add(new Vector2Int(x,y));
+                // Exactly the original 14 boxes, with original centers and heights.
+                // Render meshes are separate so the native cell pattern is not a visual tile.
+                float h=1.24f+((x*11+y*7)%7)*.145f;
+                var solid=new GameObject("Native opaque footprint "+x+","+y);solid.transform.SetParent(environmentRoot,false);solid.transform.position=Position(x,y);
+                var box=solid.AddComponent<BoxCollider>();box.center=new Vector3(0,h*.5f,0);box.size=new Vector3(Cell,h,Cell);
             }
-            points[24]=new Vector3(Mathf.Sin(seed)*width*.10f,height*(seed%3==2?.64f:.84f),Mathf.Cos(seed)*depth*.10f);
-            var vertices=new List<Vector3>();var triangles=new List<int>();
-            for(int layer=0;layer<2;layer++)for(int c=0;c<8;c++){
-                int n=(c+1)%8,a=layer*8+c,b=layer*8+n,d=(layer+1)*8+c,e=(layer+1)*8+n;
-                BankTriangle(vertices,triangles,points[a],points[d],points[e]);BankTriangle(vertices,triangles,points[a],points[e],points[b]);
+            var neighbors=new[]{Vector2Int.left,Vector2Int.right,Vector2Int.up,Vector2Int.down};
+            while(remaining.Count>0){
+                var group=new List<Vector2Int>{remaining[0]};remaining.RemoveAt(0);
+                for(int i=0;i<group.Count;i++)foreach(var direction in neighbors){var next=group[i]+direction;if(remaining.Remove(next))group.Add(next);}
+                int x0=group.Min(c=>c.x),x1=group.Max(c=>c.x),y0=group.Min(c=>c.y),y1=group.Max(c=>c.y);
+                // All four accepted components are rectangles. Keep a future irregular
+                // component safe rather than drawing rock over an unsupported open cell.
+                if(group.Count!=(x1-x0+1)*(y1-y0+1))foreach(var cell in group)NaturalRockGroup(cell.x,cell.y,cell.x,cell.y,stone,moss,contact);
+                else NaturalRockGroup(x0,y0,x1,y1,stone,moss,contact);
             }
-            for(int c=0;c<8;c++)BankTriangle(vertices,triangles,points[24],points[16+(c+1)%8],points[16+c]);
-            var mesh=new Mesh{name=name};mesh.SetVertices(vertices);mesh.SetUVs(0,vertices.Select(v=>new Vector2(v.x+v.z*.43f+seed*.19f,v.y+v.z*.67f)).ToList());mesh.SetTriangles(triangles,0);mesh.RecalculateNormals();mesh.RecalculateBounds();meshes.Add(mesh);
+        }
+        private void NaturalRockGroup(int x0,int y0,int x1,int y1,Material[] stone,Material moss,Material contact)
+        {
+            Vector3 a=Position(x0,y0),b=Position(x1,y1),center=(a+b)*.5f;
+            float width=(x1-x0+1)*Cell,depth=(y1-y0+1)*Cell;
+            var footprint=new Rect(a.x-Cell*.5f,a.z-Cell*.5f,width,depth);
+            bool horizontal=width>=depth;float length=horizontal?width:depth;
+            int seed=x0*53+y0*97,large=Mathf.Max(3,Mathf.CeilToInt(length/2.6f));
+            RockScree(footprint,horizontal,stone[2],seed);
+            GroundDisc("Connected outcrop contact",center+Vector3.up*.008f,new Vector2(width*1.05f,depth*1.05f),contact);
+            // Overlapping masses cross former cell seams. Each is rotated, asymmetric,
+            // smoothly shaded and clipped to this complete native opaque component.
+            for(int i=0;i<large;i++){
+                float t=(i+.48f)/large,along=(t-.5f)*length,across=Mathf.Sin(seed+i*2.17f)*.23f;
+                var at=center+(horizontal?new Vector3(along,-.025f,across):new Vector3(across,-.025f,along));
+                float span=length/large*(1.22f+.23f*Mathf.Sin(seed+i*1.31f));
+                var size=horizontal?new Vector3(span,1.37f+(i%3)*.24f,1.78f+(i%2)*.24f):new Vector3(1.78f+(i%2)*.24f,1.37f+(i%3)*.24f,span);
+                OrganicRock("Overlapping natural outcrop",at,size,Mathf.Sin(seed+i)*18,seed+i*29,stone[(i+seed)%3],footprint);
+            }
+            for(int i=0;i<large+2;i++){
+                float along=((i+.34f)/(large+2)-.5f)*length,across=(i%2==0?-.72f:.70f);
+                var at=center+(horizontal?new Vector3(along,-.025f,across):new Vector3(across,-.025f,along));
+                OrganicRock("Inset broken scree boulder",at,new Vector3(.58f+(i%3)*.19f,.31f+(i%2)*.16f,.60f+(i%2)*.20f),i*37,seed+200+i,stone[(i+1)%3],footprint);
+                if(i%2==0){
+                    var patch=Shape("Outcrop low moss",PrimitiveType.Sphere,at+Vector3.up*.03f,new Vector3(.36f,.06f,.29f),moss);
+                    patch.transform.rotation=Quaternion.Euler(0,seed+i*23,0);
+                }
+            }
+        }
+        private void RockScree(Rect footprint,bool horizontal,Material material,int seed)
+        {
+            float length=horizontal?footprint.width:footprint.height;int rows=Mathf.CeilToInt(length/.55f)+1;
+            var vertices=new Vector3[rows*5];var uv=new Vector2[vertices.Length];var indices=new List<int>();
+            for(int i=0;i<rows;i++)for(int j=0;j<5;j++){
+                float t=i/(float)(rows-1),v=j*.25f;
+                float x=footprint.xMin+footprint.width*(horizontal?t:v),z=footprint.yMin+footprint.height*(horizontal?v:t);
+                float ridge=Mathf.Sin(v*Mathf.PI)*Mathf.Sin(t*Mathf.PI);
+                int k=i*5+j;vertices[k]=new Vector3(x,-.07f+ridge*(.29f+.09f*Mathf.Sin(seed+i*1.71f+j)),z);uv[k]=new Vector2(x*.57f,z*.57f);
+                if(i<rows-1&&j<4){int q=k+5;if(horizontal){indices.AddRange(new[]{k,k+1,q,q,k+1,q+1});}else{indices.AddRange(new[]{k,q,k+1,q,k+6,k+1});}}
+            }
+            RenderOutcropMesh("Continuous irregular scree bed",Vector3.zero,vertices,uv,indices,material);
+        }
+        private void OrganicRock(string name,Vector3 at,Vector3 size,float turn,int seed,Material material,Rect footprint)
+        {
+            const int sides=12,rings=5;
+            var vertices=new Vector3[sides*rings+2];var uv=new Vector2[vertices.Length];var indices=new List<int>();
+            var radius=new[]{.68f,.94f,1f,.77f,.20f};var heights=new[]{-.035f,.12f,.48f,.82f,.98f};
+            float angle=turn*Mathf.Deg2Rad,co=Mathf.Cos(angle),si=Mathf.Sin(angle);
+            for(int r=0;r<rings;r++)for(int i=0;i<sides;i++){
+                float phi=i*Mathf.PI*2/sides;
+                float grain=.94f+.08f*Mathf.Sin(seed*.31f+i*2.13f)+.035f*Mathf.Cos(i*3.7f+r);
+                float dx=Mathf.Cos(phi)*size.x*.5f*radius[r]*grain,dz=Mathf.Sin(phi)*size.z*.5f*radius[r]*grain;
+                float wx=Mathf.Clamp(at.x+co*dx-si*dz,footprint.xMin,footprint.xMax),wz=Mathf.Clamp(at.z+si*dx+co*dz,footprint.yMin,footprint.yMax);
+                int k=r*sides+i;vertices[k]=new Vector3(wx-at.x,size.y*heights[r]*(.96f+.045f*Mathf.Sin(seed+i*1.13f)),wz-at.z);uv[k]=new Vector2(wx*.64f+vertices[k].y*.17f,wz*.64f+vertices[k].y*.39f);
+                if(r<rings-1){int n=r*sides+(i+1)%sides,u=k+sides,un=n+sides;indices.AddRange(new[]{k,u,un,k,un,n});}
+            }
+            int top=sides*rings,bottom=top+1;vertices[top]=new Vector3(0,size.y,0);vertices[bottom]=new Vector3(0,-.05f,0);
+            uv[top]=new Vector2(at.x*.64f,at.z*.64f);uv[bottom]=uv[top];
+            for(int i=0;i<sides;i++){int next=(i+1)%sides;indices.AddRange(new[]{top,(rings-1)*sides+next,(rings-1)*sides+i,bottom,i,next});}
+            RenderOutcropMesh(name,at,vertices,uv,indices,material);
+        }
+        private void RenderOutcropMesh(string name,Vector3 at,Vector3[] vertices,Vector2[] uv,List<int> triangles,Material material)
+        {
+            var mesh=new Mesh{name=name};mesh.vertices=vertices;mesh.uv=uv;mesh.SetTriangles(triangles,0);mesh.RecalculateNormals();mesh.RecalculateBounds();meshes.Add(mesh);
             var go=new GameObject(name);go.transform.SetParent(environmentRoot,false);go.transform.position=at;
             go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;
-            if(blocking){var box=go.AddComponent<BoxCollider>();box.center=new Vector3(0,height*.5f,0);box.size=new Vector3(width,height,depth);}
+            // Never a mesh collider: the original authoritative cell boxes above are retained.
         }
-        private static void BankTriangle(List<Vector3> vertices,List<int> triangles,Vector3 a,Vector3 b,Vector3 c)
-        {int i=vertices.Count;vertices.Add(a);vertices.Add(b);vertices.Add(c);triangles.Add(i);triangles.Add(i+1);triangles.Add(i+2);}
+        private void CampSeatLog(Vector3 p,float turn,Material bark,Material endGrain)
+        {
+            var seat=Shape("Low camp resting log",PrimitiveType.Cylinder,p+Vector3.up*.17f,new Vector3(.30f,.56f,.30f),bark);
+            seat.transform.rotation=Quaternion.Euler(0,turn,90);
+            var axis=seat.transform.up;
+            for(int side=-1;side<=1;side+=2){
+                var end=Shape("Weathered cut log end",PrimitiveType.Cylinder,seat.transform.position+axis*(.55f*side),new Vector3(.275f,.008f,.275f),endGrain);
+                end.transform.rotation=seat.transform.rotation;
+            }
+            // Low, traversable dressing between anchors; no extra cover or collision.
+        }
         private void ForestPine(Vector3 p,float height,float turn,Material wood,Material shade,Material tips)
         {
             var trunk=Shape("Forest pine trunk",PrimitiveType.Cylinder,p+Vector3.up*height*.43f,new Vector3(height*.065f,height*.43f,height*.065f),wood);

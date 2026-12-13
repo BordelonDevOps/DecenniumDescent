@@ -197,11 +197,11 @@ namespace Decennium.Foundation.Laboratory
             HideAbilityTooltip();
         }
         private void ShowContext(string title)
-        {contextTitle.text=title;contextPanel.style.display=DisplayStyle.Flex;HideAbilityTooltip();contextPanel.schedule.Execute(LayoutActionPopover);}
+        {ClearPreparationWindow();contextTitle.text=title;contextPanel.style.display=DisplayStyle.Flex;HideAbilityTooltip();contextPanel.schedule.Execute(LayoutActionPopover);}
         private void HideContext()
         {
             if(responseActor!=null||options.Any(c=>c.Kind==CommandKind.SelectCombatStance))return;
-            contextPanel.style.display=DisplayStyle.None;HideAbilityTooltip();
+            ClearPreparationWindow();contextPanel.style.display=DisplayStyle.None;HideAbilityTooltip();
         }
         private void ShowAllActions(){Refresh(false);ShowContext(responseActor!=null?"Response required":"Available actions");}
         public void HoverTarget(string actor)
@@ -498,6 +498,7 @@ namespace Decennium.Foundation.Laboratory
             RebuildAbilityBar();
             RefreshSoldierReadiness();
             RefreshApproachControls();
+            RefreshPreparationWindow();
             RefreshTargeting();
             Changed?.Invoke();
             var notification=committed;committed=null;if(notification!=null)CommandCommitted?.Invoke(notification);

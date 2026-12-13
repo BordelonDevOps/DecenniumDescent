@@ -145,6 +145,7 @@ namespace Decennium.Placeholders.Editor
                 animator.runtimeAnimatorController = BuildController(name, animationClips);
                 if (instance.GetComponent<PlaceholderActorVisual>() == null) instance.AddComponent<PlaceholderActorVisual>();
                 // This is a visual prefab: no game authority, navigation, physics or hit detection is added.
+                if (string.Equals(name, "Cleric", StringComparison.Ordinal)) ClericShoulderMeshRepair.Apply(instance);
                 PrefabUtility.SaveAsPrefabAsset(instance, Generated + "/Prefabs/" + name + ".prefab");
             }
             finally { UnityEngine.Object.DestroyImmediate(instance); }

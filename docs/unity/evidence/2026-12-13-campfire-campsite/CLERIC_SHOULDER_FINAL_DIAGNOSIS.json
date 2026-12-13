@@ -1,0 +1,162 @@
+{
+  "status": "PASS",
+  "scope": "Cleric shoulder-cap mesh repair and actual idle Play Mode readback. No native gameplay change, no combat qualification claim, no owner visual acceptance claim.",
+  "cause": "Supplied cloth and steel sleeve caps share one plane and one rigid UpperArm bone. Their overlapping triangles caused depth-buffer flicker, while sampled animation remained a single steady Idle state.",
+  "change": "Editor-only reproducible mesh clone removes the eight completely covered cloth cap triangles on each shoulder. Original FBX/controllers remain unchanged. Cleric prefab changes only its body mesh reference. Explicit placeholder regeneration reapplies the same repair.",
+  "checks": {
+    "repairPassed": true,
+    "exactlyEightClothCapTrianglesRemovedPerShoulder": true,
+    "allVertexAttributesAndBindposesPreserved": true,
+    "sourceFbxAndControllerUnchanged": true,
+    "postRepairSixtyOneFrameCapture": true,
+    "nativeSnapshotUnchanged": true,
+    "actualRuntimeClothIndicesExactlyMatchTargetedRemoval": true,
+    "actualRuntimeOtherSubmeshesUnchanged": true,
+    "actualRuntimeVertexCountUnchanged": true,
+    "actualRuntimeBoneWeightsUnchanged": true,
+    "actualRuntimeMaterialsAndBonePathsUnchanged": true,
+    "singleIdleAnimatorWithoutTransitions": true,
+    "shoulderLocalRotationsStable": true,
+    "repairedMeshActuallyInstantiated": true
+  },
+  "passingChecks": 14,
+  "totalChecks": 14,
+  "vertexCount": 18674,
+  "trianglesBefore": 8664,
+  "trianglesAfter": 8648,
+  "clothTrianglesBefore": 1656,
+  "clothTrianglesAfter": 1640,
+  "removedClothTriangleOrdinals": [
+    820,
+    821,
+    822,
+    823,
+    824,
+    825,
+    826,
+    827,
+    1324,
+    1325,
+    1326,
+    1327,
+    1328,
+    1329,
+    1330,
+    1331
+  ],
+  "postRepairMaximumLocalDegreesBetweenSampledFrames": {
+    "Spine": 0.0,
+    "Chest": 0.3758571338670378,
+    "Shoulder.L": 0.0,
+    "UpperArm.L": 0.37585944602276655,
+    "Shoulder.R": 0.0,
+    "UpperArm.R": 0.37586318909792304
+  },
+  "postRepairNativeSnapshotSHA256": "c4d7255c82d95a4e68003b7958fc006de39d0c6c0612a2c818a99ac7b65e168b",
+  "reports": [
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T070310753Z/report.json",
+      "sha256": "4897c8bda7a3f6161d45539bff520f35588f835128971dbf18c929cf499050f0",
+      "bytes": 328393
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T070310753Z/body-geometry.json",
+      "sha256": "0d575e6fd0729249aac1f8c60da0faa8027bf32102098aec8a086f0d7bdd52e5",
+      "bytes": 1851193
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T070310753Z/diagnosis.json",
+      "sha256": "ffce572d8699768aa2fd228edfcad3a538ea9b92746b044236e45ad9a3ceaf8b",
+      "bytes": 2374
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulder-import-20261213T070907689Z.json",
+      "sha256": "85773a510946701d7cd43d4c200a208769766b92d40c496946e0828dc77b40e5",
+      "bytes": 1250733
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulder-repair-20261213T071020493Z/report.json",
+      "sha256": "6d1af607db0d9dcc7f509ae669e2b2a58481f484519bb462344af53931cae62f",
+      "bytes": 1171
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T071053190Z/report.json",
+      "sha256": "f52b5d45053c176b8364c4b7929c217d55d81e6d11d41a2d9aad0b4dd025c814",
+      "bytes": 320949
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T071053190Z/body-geometry.json",
+      "sha256": "dae043a03dbe950972301666f109ec057644439861c2d8b37e73197ace85cc2e",
+      "bytes": 1850630
+    }
+  ],
+  "actualPostRepairImages": [
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T071053190Z/frame-00.png",
+      "sha256": "04ca19c15e2e31c9ede6b6f4c18e1bd71d6ad40c957b31a2b762f9e81fa9aae4",
+      "bytes": 800384
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T071053190Z/frame-30.png",
+      "sha256": "8c1e939e28b3e6daf7a2227c67a098dc6155f7517b3dd1bd135b6effc41f7232",
+      "bytes": 800050
+    },
+    {
+      "path": "engine/artifacts/campfire-close-camera/shoulders-20261213T071053190Z/frame-60.png",
+      "sha256": "41896178ed8835c1e3c2e0241a8c496fc36010bdfade55392be72aa28959354b",
+      "bytes": 800308
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "engine/UnityLaboratory/Assets/DecenniumCampfireModels/Editor/DecenniumPlaceholderImporter.cs",
+      "sha256": "004853e5269142326dc8a54dc3182f3b967b95be6dbf64a29fe459ef140c8838",
+      "bytes": 20228
+    },
+    {
+      "path": "engine/UnityLaboratory/Assets/DecenniumCampfireModels/Editor/ClericShoulderMeshRepair.cs",
+      "sha256": "d0d99f0ee12c321471360dc4a4fd290232893f9863fcaedf9f67757758caf041",
+      "bytes": 13298
+    },
+    {
+      "path": "engine/UnityLaboratory/Assets/DecenniumCampfireModels/Editor/ClericShoulderMeshRepair.cs.meta",
+      "sha256": "648d48f59f1dd36524dd1c6a09844d23c7b91102a062fff81ea23e59cb218958",
+      "bytes": 60
+    },
+    {
+      "path": "engine/UnityLaboratory/Assets/DecenniumCampfireModels/Generated/Prefabs/Cleric.prefab",
+      "sha256": "8abb88380d2c49af4d89b1b7a662c8937bbc872a588b5ced225df36c4a7f9856",
+      "bytes": 42492
+    },
+    {
+      "path": "engine/UnityLaboratory/Assets/DecenniumCampfireModels/Generated/Meshes.meta",
+      "sha256": "541462fe8512cc8e845fa4d5164c866eae953b6255b6830be41b76a57df002e2",
+      "bytes": 172
+    },
+    {
+      "path": "engine/UnityLaboratory/Assets/DecenniumCampfireModels/Generated/Meshes/ClericBody.asset",
+      "sha256": "2d874d583dbe912ae01e47939e77e0eba8c4d36199027e54bd297830ed90f7bd",
+      "bytes": 2062032
+    },
+    {
+      "path": "engine/UnityLaboratory/Assets/DecenniumCampfireModels/Generated/Meshes/ClericBody.asset.meta",
+      "sha256": "2b9f84ca522baa9a0cf87d788e46aae7649d9d5db7e83b8a463ee603cdf6fb07",
+      "bytes": 188
+    }
+  ],
+  "diagnosticHelpers": [
+    {
+      "path": "engine/UnityLaboratory/AgentScripts/CampfireShoulderProbe.cs",
+      "sha256": "109cc0986a23f4a8d920e855ca1cd7d56498428e0e9407b332d02978fd4ad5ba",
+      "bytes": 9248
+    },
+    {
+      "path": "engine/UnityLaboratory/AgentScripts/CampfireShoulderAssetDiagnosis.cs",
+      "sha256": "dd53183b530536bfc465edbadc715eb608c501db799f2850e372aa18e60b80dc",
+      "bytes": 1223
+    }
+  ],
+  "limits": "Runtime readback samples sixty-one idle frames. It verifies the exact targeted mesh replacement and stable idle animator, not all animation clips. Raw sampled geometry and reports remain local; their hashes are retained here. Initial metadata-only capture and first guarded refusal remain retained in diagnosis; neither changed gameplay/assets.",
+  "observedSavedMeshName": "ClericBody",
+  "analysisCorrection": "Initial name assertion expected the transient clone name. Unity saved the asset as ClericBody, matching its filename; the corrected assertion reads the saved asset name. Exact runtime triangle equality already passed in both analyses. Initial analysis retained separately."
+}
