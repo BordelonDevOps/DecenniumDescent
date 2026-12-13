@@ -1,0 +1,45 @@
+{
+  "status": "PASS_BOUNDED_WINDOWS_SMOKE",
+  "sourceCommit": "aa55c133219a75cede82884c5289deeb277ba7d9",
+  "player": "engine/artifacts/campfire-approach/player-20261213T004432Z/CampfireAmbush.exe",
+  "buildManifest": {
+    "path": "docs\\unity\\evidence\\2026-12-12-campfire-approach\\RELEASE_CANDIDATE_BUILD_MANIFEST.json",
+    "bytes": 60884,
+    "sha256": "9b9c6daa1e528479b4309189f1696eb03a63748d8b7588385005a5fbbc391342"
+  },
+  "observations": [
+    "Actual Windows pointer input selected Thief, advanced to readiness and started Hide. Hide/Search stayed in their Common slots while unavailable, ready, pending and completed.",
+    "The six-second world-time Hide used the short preparation animation; Pause/Cancel were horizontal. One automatic completion was observed.",
+    "The final-player saved result is byte-identical to previously strictly restored/replayed Windows checkpoint01.",
+    "Actual Load restored retained Windows Smite checkpoint03. End turn reached the Paladin Mercy response. All three eligible recipient rows and the confirmation fit without scrolling at1600x900 client resolution.",
+    "Restart returned the final player to fresh preparation; the menu is closed and the demo remains open."
+  ],
+  "finalPreparationSave": {
+    "path": "docs\\unity\\evidence\\2026-12-12-campfire-approach\\windows-v2-checkpoints\\06-final-player-auto-hide.ddsave",
+    "bytes": 117465,
+    "sha256": "71fc0cd696c10b1564f29392585be971655b7ab64a60851f0d6c8ec70210f59c"
+  },
+  "previousExactReplayWitness": {
+    "path": "docs\\unity\\evidence\\2026-12-12-campfire-approach\\windows-v2-checkpoints\\01-auto-hide.ddsave",
+    "bytes": 117465,
+    "sha256": "71fc0cd696c10b1564f29392585be971655b7ab64a60851f0d6c8ec70210f59c"
+  },
+  "screenshots": [
+    {
+      "path": "docs\\unity\\evidence\\2026-12-12-campfire-approach\\screenshots\\final-windows-mercy.png",
+      "bytes": 160978,
+      "sha256": "d57728bceafb4572964a0cc166ae9ccf9064029cf7b5ee397f0427330991bc97"
+    },
+    {
+      "path": "docs\\unity\\evidence\\2026-12-12-campfire-approach\\screenshots\\final-windows-preparation.png",
+      "bytes": 146930,
+      "sha256": "03965048a44300da49fddfde33b979b44214f4bd9f58df1502ce4160dd2d355e"
+    }
+  ],
+  "originalApproachSaveRestoredSha256": "a9086773613a86c352b5ad6da15c58640b8211fce6b262c283cc377d525cddfb",
+  "limits": [
+    "This is the coordinator-observed actual Windows smoke, not an independently repeated input run.",
+    "The final artifact smoke repeats preparation and restored turn/response presentation. The larger Smite/paid movement/save-load sequence ran on V2, as documented separately.",
+    "No full-fight, complete class coverage, production authority, whole-engine completion or owner visual approval is claimed."
+  ]
+}

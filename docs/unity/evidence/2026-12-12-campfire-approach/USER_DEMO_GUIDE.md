@@ -50,4 +50,4 @@ Use **Menu → Save**, then **Load** to restore the saved encounter. Saving does
 
 ## Current limits
 
-This is the bounded TEST_ONLY Campfire development demo. The supported action cards reflect connected capabilities, not complete class progression. Hide/Search during tactical combat, fractional special movement/Press destinations, and a distinct nonmovement Overwatch reveal trigger remain unsupported. Feint has not started. Full-fight, production and whole-engine completion are not claimed; owner visual approval and final GPT acceptance remain open.
+This is the bounded TEST_ONLY Campfire development demo. The supported action cards reflect connected capabilities, not complete class progression. Hide/Search during tactical combat, fractional special movement/Press destinations, and a distinct nonmovement Overwatch reveal trigger remain unsupported. Feint has not started. Full-fight, production and whole-engine completion are not claimed; GPT accepted this bounded source133 demo; owner visual approval remains open.

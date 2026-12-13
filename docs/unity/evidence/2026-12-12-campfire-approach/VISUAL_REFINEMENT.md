@@ -21,4 +21,4 @@ The rejected gray-board baseline was below this floor for environment, lighting 
 
 Workflow references: `craft-game-floors` art-direction, scene-lighting, game-feel and visual-scorecard; `ui`/`ui-uitk`; `unity-cli`/`unity-pipeline`. Unity6000.3 references consulted include [event callbacks](https://docs.unity3d.com/6000.3/Documentation/Manual/UIE-Events-Handling.html) and [background execution](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Application-runInBackground.html); the environment worker also checked the installed URP lighting documentation.
 
-Actual Windows continuation remains a separate gate. A Windows firewall prompt interrupted testing and requires the owner to dismiss it; neither compilation nor these scores replace that test or final GPT review.
+Actual Windows continuation and the final corrected-player smoke are now retained in WINDOWS_V2_REPLAY_FINAL.json and FINAL_WINDOWS_SMOKE.json. The firewall prompts were dismissed manually. The final player is left open at fresh preparation. These observations and scores remain distinct from owner visual approval and GPT review.
