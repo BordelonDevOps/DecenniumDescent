@@ -53,7 +53,7 @@ namespace Decennium.Foundation.Laboratory
                     return new NativeCommandConstraintV1("RecipientOutOfRange", "engine/com.decennium.foundation/Laboratory/Model/SharedDefensiveFormation.cs", 47);
             }
             if(s.DefensiveFormations.Length>=DefensiveFormationValidation.MaxActivations)return new NativeCommandConstraintV1("DefensiveFormationHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedDefensiveFormation.cs", 49);
-            if(s.Receipts.Length>=512)return new NativeCommandConstraintV1("CommandHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedDefensiveFormation.cs", 50);
+            if(s.Receipts.Length>=CombatHistoryCapacity.For(s).ReceiptsBeforeExit)return new NativeCommandConstraintV1("CommandHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedDefensiveFormation.cs", 50);
             facts=new DefensiveFormationAssessment{Recipients=request.RecipientIds.ToArray()};
             return null;
         }

@@ -103,7 +103,7 @@ namespace Decennium.Foundation
                     ||s.InventoryTurnActor!=""||s.InventoryInteractions!=0)throw new ArgumentException("Inventory requires its explicit schema.");
                 return;
             }
-            if(s.Receipts.Length>512||s.InventoryLots.Length!=s.Work.Lots.Count
+            if(s.Receipts.Length>CombatHistoryCapacity.For(s).Receipts||s.InventoryLots.Length!=s.Work.Lots.Count
                 ||s.InventoryLots.Any(x=>!s.Work.Lots.Any(l=>l.Id==x.LotId))
                 ||s.InventoryLots.Select(x=>x.LotId).Distinct(StringComparer.Ordinal).Count()!=s.InventoryLots.Length
                 ||s.Intakes.Select(x=>x.Id).Concat(s.Handling.Select(x=>x.Id)).Concat(s.PortableHandling.Select(x=>x.Id)).Concat(s.Crops.SelectMany(x=>x.Tasks).Select(x=>x.Id))

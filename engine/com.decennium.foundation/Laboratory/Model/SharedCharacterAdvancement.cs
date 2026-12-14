@@ -384,7 +384,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(!BonusActionAvailable(s,c.Actor))return new NativeCommandConstraintV1("BonusActionUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 364);
             if(runtime.RepositionRechargeRemaining>0)return new NativeCommandConstraintV1("TacticalRepositionRecharging", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 365);
-            if(s.TacticalMoves.Length>=64)return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 366);
+            if(s.TacticalMoves.Length>=CombatHistoryCapacity.For(s).Moves)return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedCharacterAdvancement.cs", 366);
             return null;
         }
 

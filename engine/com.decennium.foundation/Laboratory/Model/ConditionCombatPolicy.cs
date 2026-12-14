@@ -139,7 +139,7 @@ namespace Decennium.Foundation.Laboratory
             if (c.X != 0 || c.Y != 0 || c.Inventory != null || c.Combat != null) return NativeResolutionFailureV1.AtOrigin("InvalidConditionEvent","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",132);
             int actors = s.Actors.Length;
             if ((PendingMove(s) != null || CurrentPressOffer(s) != null)
-                && s.Receipts.Length + 1 + 3 * (actors + 1) * (actors - 1) > 512)
+                && s.Receipts.Length + 1 + 3 * (actors + 1) * (actors - 1) > CombatHistoryCapacity.For(s).ReceiptsBeforeExit)
                 return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",136);
             var fact = conditions.Events.SingleOrDefault(x => x.Operation.Id == c.Target && x.Target == c.Actor);
             if (fact == null) return NativeResolutionFailureV1.AtOrigin("UnknownConditionEvent","engine/com.decennium.foundation/Laboratory/Model/ConditionCombatPolicy.cs",138);

@@ -100,7 +100,7 @@ namespace Decennium.Foundation.Laboratory
             if(!ActorLifeRules.CanAct(s,c.Actor))return new NativeCommandConstraintV1("ActorCannotAct", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 97);
             var restriction=ConditionActionConstraintV1(s,c.Kind,c.Actor);if(restriction!=null)return restriction;
             if(ActionSpent(s))return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 99);
-            if(s.Dodges.Length==128)return new NativeCommandConstraintV1("DodgeHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 100);
+            if(s.Dodges.Length>=CombatHistoryCapacity.For(s).Turns)return new NativeCommandConstraintV1("DodgeHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 100);
             return null;
         }
         private bool Admitted(CommandKind k)=>k==CommandKind.AdvanceClock||k==CommandKind.BeginFixedEncounter||k==CommandKind.EndRegularTurn
@@ -290,7 +290,7 @@ namespace Decennium.Foundation.Laboratory
                 if(c.Target!=""||c.Combat.WeaponId!=""||c.Combat.Stance==0||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome||c.Combat.Choice||c.Combat.PressInstruction!=PressHitInstruction.ArmOrReplace)return new NativeCommandConstraintV1("InvalidStanceRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 205);
                 if(HasStance(s))return new NativeCommandConstraintV1("StanceAlreadySelected", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 206);
                 if((CombatStance)c.Combat.Stance==CombatStance.Carrying)return new NativeCommandConstraintV1("NoApplicableCargoPenalty", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 207);
-                if(s.Stances.Length==128)return new NativeCommandConstraintV1("StanceHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 208);
+                if(s.Stances.Length>=CombatHistoryCapacity.For(s).Turns)return new NativeCommandConstraintV1("StanceHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 208);
             return null;
         }
         private static NativeCommandConstraintV1 BodyDisengageConstraintV1(Snapshot s,Command c)
@@ -349,7 +349,7 @@ namespace Decennium.Foundation.Laboratory
             var physical=PhysicalAttackConstraintV1(s,c.Actor);if(physical!=null)return physical;
             var request=c.Combat;
             if(request.Stance!=0||request.Choice||s.SchemaVersion<Snapshot.TacticalMovementSchema&&request.PressInstruction!=PressHitInstruction.ArmOrReplace)return new NativeCommandConstraintV1("InvalidAttackRequest", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 241);
-            if(s.MeleeAttacks.Length==128)return new NativeCommandConstraintV1("AttackHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 242);
+            if(s.MeleeAttacks.Length>=CombatHistoryCapacity.For(s).MeleeAttacks)return new NativeCommandConstraintV1("AttackHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 242);
             if(s.FerryWraith!=null&&s.TypedDamage.Length>=TypedDamageRecord.MaxRecords)return new NativeCommandConstraintV1("TypedDamageHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 243);
             bool unarmed=c.Kind==CommandKind.AttackUnarmed,creatureAttack=c.Kind==CommandKind.AttackCreatureFeature;
             SourceMeleeWeaponRules.Facts sourceWeapon=null;
@@ -495,7 +495,7 @@ namespace Decennium.Foundation.Laboratory
                     critical:critical,melee:true,knockout:(KnockoutInstruction)request.Knockout);
                 if(smite!=null&&result.Pending==null)smite=SourceSmiteDamageRules.Complete(smite,result.Outcome);
                 damage=DamageRecord(dice,total,words,next,result,provenance,smite);next=result.NextRandomState;pending=result.Pending!=null;
-                if(pending&&s.Receipts.Length>=511)return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",299,NativeAssessmentEnforcementStageV1.NativeContinuation);
+                if(pending&&s.Receipts.Length>=CombatHistoryCapacity.For(s).ReceiptsBeforeExit-1)return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",299,NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(!pending)ApplyLife(s,target,result.Outcome.State);
                 if(!(sourceWeapon!=null&&creatureAttack)&&request.PressInstruction==PressHitInstruction.ArmOrReplace&&(s.SchemaVersion<Snapshot.TacticalMovementSchema||s.Encounter.CurrentActor==c.Actor&&!TacticalActor(s,c.Actor).PressConsumed)) {
                     var press=new PressRecord(c.Actor,c.Target,attackRevision,s.Encounter.NextOwnStart(s.Encounter.TurnOrdinal));

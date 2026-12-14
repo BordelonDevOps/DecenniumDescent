@@ -30,6 +30,9 @@ namespace Decennium.Foundation.Laboratory
         private readonly Dictionary<CommandKind,Button> abilityButtons = new Dictionary<CommandKind,Button>();
         private Label turn, selectedTitle, selectionHint, feedback, outcome, journal;
         private Label hazardHint;
+        private VisualElement resultPanel;
+        private Label resultMessage;
+        public bool BattleFinished => presentation!=null&&CampfireSourceSession.IsBattleFinished(presentation);
         private ScrollView actions;
         private Toggle automaticEnemies;
         private readonly Queue<string> history = new Queue<string>();
@@ -47,11 +50,16 @@ namespace Decennium.Foundation.Laboratory
         public string SelectedActor => selected;
         private string LegacySavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-source-v1.ddsave");
         private string FireSavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-fire-v1.ddsave");
-        public string SavePath => CampfireApproachProfile.IsSelected(presentation)
-            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-approach-v1.ddsave")
+        private string ApproachSavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-approach-v1.ddsave");
+        public string SavePath => CampfireCompletionProfile.IsSelected(presentation)
+            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-finish-v1.ddsave")
+            :CampfireApproachProfile.IsSelected(presentation)?ApproachSavePath
             :CampfireDivineSmiteProfile.IsSelected(presentation)
             ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
+        private string LoadPath => File.Exists(SavePath)?SavePath
+            :CampfireCompletionProfile.IsSelected(presentation)&&File.Exists(ApproachSavePath)?ApproachSavePath
+            :CampfireDivineSmiteProfile.IsSelected(presentation)&&File.Exists(FireSavePath)?FireSavePath:LegacySavePath;
         public long Revision => presentation?.Revision ?? -1;
         public int ActorCount => presentation?.Actors.Length ?? 0;
         public void Configure(StyleSheet stylesheet, Font textFont) { style=stylesheet; font=textFont; }
@@ -60,7 +68,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(approach:true);
+            session=session??new CampfireSourceSession(approach:true,finish:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -143,18 +151,20 @@ namespace Decennium.Foundation.Laboratory
             new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));
         },"Encounter saved.");}
         public void LoadEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            string path=File.Exists(SavePath)?SavePath:CampfireDivineSmiteProfile.IsSelected(presentation)&&File.Exists(FireSavePath)?FireSavePath:LegacySavePath;
-            session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(path)));
-            previousTurn=null;
-        },"Saved encounter restored.",()=>StateReplaced?.Invoke(presentation));}
+            session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(LoadPath)));
+            previousTurn=null;SetMenuVisible(false);
+            feedback.text=CampfireCompletionProfile.IsSelected(session.Capture())?"Saved encounter restored.":
+                "Earlier rules restored. Restart for the new fight ending.";
+            Log(feedback.text);
+        },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            session=new CampfireSourceSession(approach:true);selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();
+            session=new CampfireSourceSession(approach:true,finish:true);selected=CampfireSourceScenario.Party[0];previousTurn=null;history.Clear();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
         public void SelectActor(string actor)
         {
-            if(!CampfireSourceScenario.Party.Contains(actor))return;
+            if(BattleFinished||!CampfireSourceScenario.Party.Contains(actor))return;
             ClearPreparationPlayback();CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
         }
         public void ShowTargetActions(string target)
@@ -230,7 +240,7 @@ namespace Decennium.Foundation.Laboratory
         private void RebuildAbilityBar()
         {
             selectedPortraitFrame.RemoveFromHierarchy();abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
-            var controls=new[]{CommandKind.EndRegularTurn,CommandKind.AdvanceClock,CommandKind.BeginWorldStep,CommandKind.SuspendWorldStep,CommandKind.ResumeWorldStep,CommandKind.BeginCampfireApproach,CommandKind.ResolveCampfireInitiativeTie,CommandKind.CancelCampfireActivity,CommandKind.DiscardCampfireOpening};
+            var controls=new[]{CommandKind.EndRegularTurn,CommandKind.EndFixedEncounter,CommandKind.AdvanceClock,CommandKind.BeginWorldStep,CommandKind.SuspendWorldStep,CommandKind.ResumeWorldStep,CommandKind.BeginCampfireApproach,CommandKind.ResolveCampfireInitiativeTie,CommandKind.CancelCampfireActivity,CommandKind.DiscardCampfireOpening};
             var cards=session.ActionCards(selected).Where(c=>!controls.Contains(c.Kind)).ToArray();
             foreach(var section in new[]{"WEAPONS","CLASS","COMMON","EQUIPMENT"}){
                 var sectionKinds=cards.Where(c=>CardSection(c.Kind)==section).ToArray();
@@ -366,7 +376,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ExecuteCurrentOption(Command command)
         {
-            if(session==null||command==null)return;
+            if(session==null||command==null||BattleFinished)return;
             if(!options.Contains(command)){feedback.text="That choice is no longer available.";Refresh();return;}
             bool committedPlayer=false;
             Attempt(()=>{
@@ -395,12 +405,17 @@ namespace Decennium.Foundation.Laboratory
         private void Attempt(Action action,string success,Action afterRefresh=null)
         {
             try {action();if(success!=null){feedback.text=success;Log(success);}Refresh();afterRefresh?.Invoke();}
-            catch(Exception error){feedback.text=error.Message;Log(error.Message);Debug.LogWarning(error.ToString());}
+            catch(Exception error){
+                feedback.text=error.Message;Log(error.Message);
+                if(BattleFinished&&resultMessage!=null)resultMessage.text=error.Message;
+                Debug.LogWarning(error.ToString());
+            }
         }
         private void Update()
         {
-            TickPreparationPlayback();PositionPreparationBelowHeader();
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
+            if(BattleFinished)return;
+            TickPreparationPlayback();PositionPreparationBelowHeader();
             if(session==null||panel==null||!automaticEnemies.value||Time.realtimeSinceStartup<nextEnemy)return;
             try {
                 var before=session.Capture();var result=session.StepEnemy();
@@ -427,10 +442,20 @@ namespace Decennium.Foundation.Laboratory
         {
             if(panel==null||session==null)return;
             var s=session.Capture();presentation=s;string active=s.Encounter?.CurrentActor;
+            if(BattleFinished){
+                ShowBattleResult(s);
+                NotifyViewChanged();
+                return;
+            }
+            if(resultPanel!=null){resultPanel.RemoveFromHierarchy();resultPanel=null;resultMessage=null;}
+            panel.style.display=DisplayStyle.Flex;
             panel.EnableInClassList("is-preparing",s.Encounter==null);
             panel.EnableInClassList("enemy-turn",CampfireSourceScenario.Enemies.Contains(active));
             if(autoSelect&&active!=previousTurn&&CampfireSourceScenario.Party.Contains(active)){CancelAbilityTargeting();selected=active;}
             previousTurn=active;
+            if(CampfireSourceSession.NeedsOpeningDiscard(s))selected=s.SourceApproach.Opening.Intent.Actor;
+            else if(autoSelect&&CampfireSourceScenario.Party.Contains(active)&&selected!=active
+                &&session.Options(active).Any(c=>c.Kind==CommandKind.EndFixedEncounter))selected=active;
             options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
             if(responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
             if(autoSelect&&options.Count==0&&responseActor!=null){selected=responseActor;options=session.Options(selected);}
@@ -483,7 +508,7 @@ namespace Decennium.Foundation.Laboratory
                 stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);party.Add(card);
             }
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
-            var shown=responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn);
+            var shown=responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn&&c.Kind!=CommandKind.EndFixedEncounter);
             if(responseActor==null&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance))shown=options.Where(c=>c.Kind==CommandKind.SelectCombatStance);
             bool mercyPicker=shown.Any(c=>c.Kind==CommandKind.SelectMercyBeneficiaries)&&shown.All(c=>c.Kind==CommandKind.SelectMercyBeneficiaries);
             if(mercyPicker)BuildMercyPicker(shown.ToArray());
@@ -494,7 +519,9 @@ namespace Decennium.Foundation.Laboratory
             }
             if(options.Count==0&&responseActor==null)Text(actions,life.Hp==0?"This companion cannot act right now.":"No available actions. Select another companion or wait for the enemy turn.","empty-state");
             var ending=options.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);
-            if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
+            var finish=options.FirstOrDefault(c=>c.Kind==CommandKind.EndFixedEncounter);
+            if(finish!=null)AddButton(endTurn,"Finish fight",()=>Execute(finish),"primary-action").name="finish-fight";
+            else if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN":"WAITING","turn-waiting");
             if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
             else if(options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
@@ -505,8 +532,42 @@ namespace Decennium.Foundation.Laboratory
             RefreshApproachControls();
             RefreshPreparationWindow();
             RefreshTargeting();
+            NotifyViewChanged();
+        }
+        private void NotifyViewChanged()
+        {
             Changed?.Invoke();
             var notification=committed;committed=null;if(notification!=null)CommandCommitted?.Invoke(notification);
+        }
+        // Only a settled native exit opens this screen. Zero HP alone never ends a fight.
+        private void ShowBattleResult(Snapshot s)
+        {
+            options=Array.Empty<Command>();responseActor=null;
+            ClearPreparationPlayback();CancelNavigation();HoverTarget(null);HideAbilityTooltip();
+            SetMenuVisible(false);contextPanel.style.display=DisplayStyle.None;
+            panel.style.display=DisplayStyle.None;
+            resultPanel?.RemoveFromHierarchy();
+            resultPanel=Box(panel.parent,"campfire-result","battle-result");
+            if(style!=null)resultPanel.styleSheets.Add(style);
+            if(font!=null)resultPanel.style.unityFont=font;
+            var card=Box(resultPanel,"result-card","result-card");
+            Text(card,"CAMPFIRE AMBUSH    /    ROUND "+s.Encounter.Round,"result-kicker");
+            Text(card,session.BattleOutcome,"result-title");
+            var roster=Box(card,"result-roster","result-roster");
+            foreach(var id in CampfireSourceScenario.Party){
+                var life=s.Lives.Single(x=>x.ActorId==id);
+                var member=Box(roster,"result-"+id,"result-member");
+                var portrait=Portrait(member,id,"result-portrait-"+id,"result-portrait");
+                if(life.Dead)portrait.tintColor=new Color(.45f,.45f,.45f,1);
+                Text(member,Name(id),"result-name");
+                Text(member,life.Dead?"Fallen":life.Hp>0?life.Hp+" / "+life.MaximumHp+" HP":
+                    life.Stable?"Stable":"Dying",life.Hp>0?"result-health":"result-fallen");
+            }
+            resultMessage=Text(card,"Starting a new ambush leaves your last save intact.","result-note");
+            var buttons=Box(card,"result-buttons","result-buttons");
+            var load=AddButton(buttons,"Load save",LoadEncounter);
+            load.name="result-load";load.SetEnabled(File.Exists(LoadPath));
+            AddButton(buttons,"New ambush",RestartEncounter,"result-restart").name="result-restart";
         }
         private void Badge(string text,bool available)
         {var badge=Text(resourceRow,(available?"◆ ":"◇ ")+text,"resource");badge.EnableInClassList("spent",!available);badge.tooltip=text+(available?" available":" spent or unavailable");}
@@ -625,7 +686,7 @@ namespace Decennium.Foundation.Laboratory
             return "—";
         }
         private void OnDisable()
-        {ClearPreparationPlayback();panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();CancelAbilityTargeting();
+        {ClearPreparationPlayback();resultPanel?.RemoveFromHierarchy();resultPanel=null;resultMessage=null;panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();CancelAbilityTargeting();
             if(runtimePanelSettings!=null){GetComponent<UIDocument>().panelSettings=originalPanelSettings;Destroy(runtimePanelSettings);runtimePanelSettings=null;}}
     }
 }

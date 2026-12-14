@@ -125,7 +125,7 @@ namespace Decennium.Foundation
                 var command=Receipt(s,end.CauseId,end.Revision);
                 if(end.Revision>s.Revision||end.Turn.IsCarried||end.Turn.EpochId!=calendar.Id||end.Turn.LocalStart!=end.Turn.GlobalStart
                     ||calendar.LatestStart(record.OwnerId,end.Turn.LocalStart)!=end.Turn.LocalStart||end.At!=calendar.Start(checked(end.Turn.LocalStart+1))
-                    ||end.At>s.RuleClock||command?.Kind!=CommandKind.EndRegularTurn||command.Actor!=record.OwnerId
+                    ||end.At>s.RuleClock||!CampfireApproachProfile.IsRegularEnd(s,command)||command.Actor!=record.OwnerId
                     ||end.MagicalActivity!=record.Activities.Any(x=>x.Turn.SameAs(end.Turn))||end.Grounding||end.Proficiency!=2)
                     throw new ArgumentException("Source casting regular-End settlement lost its actual cause or activity.");
             }

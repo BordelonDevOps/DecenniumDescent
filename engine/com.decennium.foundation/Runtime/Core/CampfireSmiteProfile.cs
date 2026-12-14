@@ -75,7 +75,7 @@ namespace Decennium.Foundation
                 ||record.SourceBindingId!="paladin-oaths"||source==null||source.Revision!=record.SourceRevision||build==null
                 ||!build.SourceBindingIds.Contains(record.SourceBindingId)||!Owns(s,record.OwnerId)||character==null
                 ||character.Levels.Count(x=>x.ClassName=="Paladin")!=4||pool==null||pool.InitialFunding.Amount!=4
-                ||s.MeleeAttacks.Length+(record.PendingHit==null?0:1)>128)
+                ||s.MeleeAttacks.Length+(record.PendingHit==null?0:1)>CombatHistoryCapacity.For(s).MeleeAttacks)
                 throw new ArgumentException("Smite requires its actual source Paladin4 and finite RP4 funding.");
             foreach(var offer in record.Offers) {
                 var command=Receipt(s,offer.CommandId,offer.Revision);var encounter=EncounterHistory.AtRevision(s,offer.Revision);

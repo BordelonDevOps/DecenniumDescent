@@ -39,13 +39,13 @@ namespace Decennium.Foundation
                 foreach(var d in s.Dodges.OrderBy(x=>x.Revision)) {Text(w,d.ActorId);w.Write(d.Revision);w.Write(d.TurnOrdinal);Time(w,d.ExpiresAt);}
             }
         }
-        public static void Read(BinaryReader r,Snapshot s)
+        public static void Read(BinaryReader r,Snapshot s,CombatHistoryCapacity capacity)
         {
             s.Clubs=new ClubInstance[Count(r,64)];
             for(int i=0;i<s.Clubs.Length;i++)s.Clubs[i]=new ClubInstance(Text(r),Text(r),Text(r),Text(r),Text(r),r.ReadInt32(),r.ReadInt32());
-            s.Stances=new StanceSelectionRecord[Count(r,128)];
+            s.Stances=new StanceSelectionRecord[Count(r,capacity.Turns)];
             for(int i=0;i<s.Stances.Length;i++)s.Stances[i]=new StanceSelectionRecord(Text(r),r.ReadInt64(),r.ReadInt32(),(CombatStance)r.ReadInt32(),Time(r));
-            s.MeleeAttacks=new MeleeAttackRecord[Count(r,128)];
+            s.MeleeAttacks=new MeleeAttackRecord[Count(r,capacity.MeleeAttacks)];
             for(int i=0;i<s.MeleeAttacks.Length;i++) {
                 string id=Text(r);long revision=r.ReadInt64(),resolved=r.ReadInt64();int ordinal=r.ReadInt32();string actor=Text(r),target=Text(r),weapon=Text(r);
                 var at=Time(r);var instruction=(AttackKnockoutMode)r.ReadInt32();
@@ -64,7 +64,7 @@ namespace Decennium.Foundation
             s.Presses=new PressRecord[Count(r,64)];
             for(int i=0;i<s.Presses.Length;i++)s.Presses[i]=new PressRecord(Text(r),Text(r),r.ReadInt64(),Time(r));
             if(s.SchemaVersion>=Snapshot.DodgeSchema) {
-                s.Dodges=new DodgeRecord[Count(r,128)];
+                s.Dodges=new DodgeRecord[Count(r,capacity.Turns)];
                 for(int i=0;i<s.Dodges.Length;i++)s.Dodges[i]=new DodgeRecord(Text(r),r.ReadInt64(),r.ReadInt32(),Time(r));
             } else s.Dodges=Array.Empty<DodgeRecord>();
         }

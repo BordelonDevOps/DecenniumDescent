@@ -19,6 +19,11 @@ namespace Decennium.Foundation.Laboratory
             if(s.SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice)
                 return c.Kind==CommandKind.ResolveCampfireInitiativeTie?null:ApproachConstraint("InitiativeOrderChoicePending");
             if(s.SourceApproach.Phase==CampfireApproachPhase.Combat) {
+                if(CampfireCompletionProfile.IsSelected(s)) {
+                    if(!s.InventoryCombat)return ApproachConstraint("CampfireEncounterClosed");
+                    if(c.Kind==CommandKind.EndFixedEncounter&&s.SourceApproach.Opening?.Status==SourceOpeningIntentStatus.Pending)
+                        return ApproachConstraint("OpeningIntentMustExecuteOrBeDiscarded");
+                }
                 if(c.Kind==CommandKind.BeginCampfireApproach||c.Kind==CommandKind.DeclareCampfireOpening||c.Kind==CommandKind.BeginFixedEncounter
                     ||c.Kind==CommandKind.BeginPoisonPreparation||c.Kind==CommandKind.AdvanceClock
                     ||c.Kind==CommandKind.BeginWorldStep||c.Kind==CommandKind.SuspendWorldStep||c.Kind==CommandKind.ResumeWorldStep

@@ -70,6 +70,150 @@ namespace Decennium.Foundation.Tests
         }
         private static void AddCampfireApproachEntryCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("campfire_completion_exit_authority_and_active_roster",()=>{
+                var p=CampfireSourceScenario.CreateCompletionPolicy();var sim=World(p);
+                string cleric=CampfireSourceRosterContent.Cleric;
+                EntryBegin(p,sim,cleric);
+                var declaration=EntryOptions(p,sim,cleric).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+                    &&c.CampfireOpening.Intent.Kind==CommandKind.UseDivineSmite&&c.CampfireOpening.Intent.Target=="");
+                EntryCommit(sim,declaration);
+                if(sim.Capture().SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice)
+                    EntryCommit(sim,EntryOptions(p,sim,cleric).First(c=>c.Kind==CommandKind.ResolveCampfireInitiativeTie));
+                Command Exit() {
+                    var current=sim.Capture();
+                    return new Command("camp.test.finish",current.Encounter.CurrentActor,current.Revision,
+                        CommandKind.EndFixedEncounter,current.Encounter.CurrentTurnId);
+                }
+                var pending=Exit();
+                RejectUnchanged(sim,EntryGrant(pending),pending,"OpeningIntentMustExecuteOrBeDiscarded");
+                EntryCommit(sim,EntryOptions(p,sim,cleric).Single(c=>c.Kind==CommandKind.DiscardCampfireOpening));
+                EntryReady(p,sim);
+                var close=Exit();var actor=close.Actor;var grant=EntryGrant(close);var s=sim.Capture();
+                Require(CampfireCompletionProfile.IsSelected(s)&&!CampfireSourceSession.IsBattleFinished(s)
+                    &&!p.DiscoverCommands(s,grant,actor).Any(c=>c.Kind==CommandKind.EndFixedEncounter),
+                    "Active completion encounter offered an exit with all actors alive.");
+                RejectUnchanged(sim,new Authority(grant.Principal,new[]{actor}),close,"NotAuthorized");
+                RejectUnchanged(sim,grant,new Command("camp.test.wrong-turn",actor,s.Revision,CommandKind.EndFixedEncounter,
+                    s.Encounter.Id+".turn.99"),"WrongRegularTurn");
+                RejectUnchanged(sim,grant,close,"ConflictNotResolved");
+                var restored=new CampfireSourceSession(saved:Bytes(sim));
+                Require(!restored.BattleFinished&&restored.BattleOutcome=="In progress"&&Bytes(sim).SequenceEqual(restored.Save())
+                    &&!restored.Options(actor).Any(c=>c.Kind==CommandKind.EndFixedEncounter),
+                    "Restore changed the active roster, phase or exit options.");
+                var legacy=new CampfireSourceSession(approach:true);
+                var oldSave=legacy.Save();
+                Require(!CampfireSourceScenario.CreateApproachPolicy().SupportsCommand(CommandKind.EndFixedEncounter)
+                    &&oldSave.SequenceEqual(new CampfireSourceSession(saved:oldSave,finish:true).Save()),
+                    "A source133 save was implicitly promoted into the completion successor.");
+
+                // Isolate the admission predicate on copies. These are mechanical
+                // controls only, never saves, played fights or accepted commands.
+                foreach(var side in new[]{CampfireSourceScenario.Party,CampfireSourceScenario.Enemies})
+                foreach(bool dead in new[]{false,true}) {
+                    var copy=s.Copy();
+                    copy.Lives=copy.Lives.Select(x=>!side.Contains(x.ActorId)?x:
+                        new ActorLifeRecord(x.ActorId,x.MaximumHp,0,0,x.LinkedInjuries,!dead,dead,x.UsesDeathSaves,0,0,
+                            dead?(RuleTime?)null:copy.RuleClock.AddSeconds(3600),x.LastDeathTurn,true,Array.Empty<string>())).ToArray();
+                    var exit=p.DiscoverCommands(copy,grant,actor).SingleOrDefault(c=>c.Kind==CommandKind.EndFixedEncounter);
+                    Require((exit!=null)==dead&&p.QueryCommand(copy,grant,close).Admissible==dead
+                        &&!CampfireSourceSession.IsBattleFinished(copy),
+                        "Downed survivors were treated as dead, or eliminating a side fabricated a committed exit.");
+                    if(dead)Require(!p.DiscoverCommands(copy,new Authority(grant.Principal,new[]{actor}),actor)
+                        .Any(c=>c.Kind==CommandKind.EndFixedEncounter),"A seat without world authority discovered closure.");
+                }
+                Require(Bytes(sim).SequenceEqual(restored.Save()),"Mechanical admission controls mutated their genuine source.");
+
+                // Reach a real pre-Paladin turn, then exercise the final Start
+                // on detached copies only. No copied life or receipt is admitted.
+                string paladin=CampfireSourceRosterContent.Paladin;
+                for(int i=0;sim.Capture().Encounter.ActorAt(sim.Capture().Encounter.TurnOrdinal+1)!=paladin;i++) {
+                    Require(i<10,"Missing Paladin in rolled calendar.");
+                    EntryAdvanceTurn(p,sim);
+                }
+                EntryReady(p,sim);
+                var before=Bytes(sim);var last=Exit();var settled=sim.Capture();
+                settled.Lives=settled.Lives.Select(x=>!CampfireSourceScenario.Enemies.Contains(x.ActorId)?x:
+                    new ActorLifeRecord(x.ActorId,x.MaximumHp,0,0,x.LinkedInjuries,false,true,x.UsesDeathSaves,0,0,
+                        null,x.LastDeathTurn,true,Array.Empty<string>())).ToArray();
+                var full=settled.Copy();var at=settled.RuleClock;
+                Require(p.Resolve(settled,last)==null&&settled.RuleClock>at&&settled.InventoryCombat
+                    &&settled.MercyPending?.StartCommandId==last.Id&&!CampfireSourceSession.IsBattleFinished(settled),
+                    "Exit skipped a newly owed Mercy selection or reported victory while the choice was pending.");
+                int extra=CombatHistoryCapacity.For(full).Receipts-3-full.Receipts.Length;
+                full.Receipts=full.Receipts.Concat(Enumerable.Range(1,extra).Select(i=>new CommandReceipt{
+                    Revision=full.Revision+i,Principal="camp.player",Id="test.capacity."+i,Fingerprint=full.Receipts[0].Fingerprint})).ToArray();
+                Require(p.Resolve(full,last)=="ContinuationCapacityReached"&&Bytes(sim).SequenceEqual(before),
+                    "An unsettled exit exhausted its last history slot or the control changed the actual encounter.");
+            });
+            cases.Add("campfire_completion_reserved_mercy_and_final_start",()=>{
+                // Seed 19 rolls the Paladin into ordinal 4, hence the 255th Start.
+                var p=CampfireSourceScenario.CreateCompletionPolicy(19);var sim=World(p);
+                string cleric=CampfireSourceRosterContent.Cleric;
+                EntryBegin(p,sim,cleric);
+                EntryCommit(sim,EntryOptions(p,sim,cleric).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+                    &&c.CampfireOpening.Intent.Kind==CommandKind.UseDivineSmite&&c.CampfireOpening.Intent.Target==""));
+                if(sim.Capture().SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice)
+                    EntryCommit(sim,EntryOptions(p,sim,cleric).First(c=>c.Kind==CommandKind.ResolveCampfireInitiativeTie));
+                EntryCommit(sim,EntryOptions(p,sim,cleric).Single(c=>c.Kind==CommandKind.DiscardCampfireOpening));
+                var staged=sim.Capture();var cap=CombatHistoryCapacity.For(staged);
+                Require(cap.TurnsBeforeExit==254&&cap.ReceiptsBeforeExit==1017
+                    &&staged.Encounter.ActorAt(254)==CampfireSourceRosterContent.Paladin,"Wrong closure bounds or initiative.");
+                Command Next(CommandKind kind) {
+                    string id="camp.exit.boundary."+staged.Revision,actor=staged.Encounter.CurrentActor;
+                    string turn=staged.Encounter.CurrentTurnId;
+                    if(kind==CommandKind.SelectMercyBeneficiaries)return new Command(id,actor,staged.Revision,kind,
+                        staged.MercyPending.OfferId,mercySelection:new MercySelectionRequest(Array.Empty<string>()));
+                    if(kind==CommandKind.SelectCombatStance)return new Command(id,actor,staged.Revision,kind,
+                        combat:new CombatRequest(turn,stance:(int)CombatStance.Guarded));
+                    return new Command(id,actor,staged.Revision,kind,turn);
+                }
+                var fingerprint=typeof(Command).GetProperty("Fingerprint",
+                    System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                void Apply(Command command) {
+                    var grant=EntryGrant(command);var q=p.QueryCommand(staged,grant,command);
+                    Require(q.Admissible&&staged.Receipts.Length<cap.ReceiptLimit(staged,command.Kind),
+                        "Reserved transition refused "+command.Kind+" at "+staged.Revision+": "+q.Code);
+                    var error=p.Resolve(staged,command);
+                    Require(error==null,"Staged command failed "+command.Kind+" at "+staged.Revision+": "+error);
+                    staged.Revision++;
+                    staged.Receipts=staged.Receipts.Append(new CommandReceipt{Revision=staged.Revision,
+                        Id=command.Id,Fingerprint=(string)fingerprint.GetValue(command),Principal=grant.Principal}).ToArray();
+                }
+                // Produce the waiting prefix without quadratic repeated construction.
+                // The normal simulation must replay and accept this entire prefix.
+                for(int n=1;n<=cap.TurnsBeforeExit;n++) {
+                    if(staged.MercyPending!=null)Apply(Next(CommandKind.SelectMercyBeneficiaries));
+                    var stance=Next(CommandKind.SelectCombatStance);
+                    if(p.QueryCommand(staged,EntryGrant(stance),stance).Admissible)Apply(stance);
+                    if(n<cap.TurnsBeforeExit)Apply(Next(CommandKind.EndRegularTurn));
+                }
+                var verified=new Simulation(CampfireSourceScenario.CreateCompletionPolicy(19),staged,ExecutionProfile.Laboratory);
+                var ordinary=Next(CommandKind.EndRegularTurn);
+                RejectUnchanged(verified,EntryGrant(ordinary),ordinary,"EncounterHistoryCapacityReached");
+                var original=Bytes(verified);
+                // Detached capacity control only. The arranged casualties and extra
+                // rows below are never presented as a played fight or restored save.
+                staged=verified.Capture();
+                staged.Lives=staged.Lives.Select(x=>!CampfireSourceScenario.Enemies.Contains(x.ActorId)?x:
+                    new ActorLifeRecord(x.ActorId,x.MaximumHp,0,0,x.LinkedInjuries,false,true,x.UsesDeathSaves,0,0,
+                        null,x.LastDeathTurn,true,Array.Empty<string>())).ToArray();
+                int padding=cap.Receipts-4-staged.Receipts.Length;
+                staged.Receipts=staged.Receipts.Concat(Enumerable.Range(1,padding).Select(i=>new CommandReceipt{
+                    Revision=staged.Revision+i,Principal="camp.player",Id="camp.exit.pad."+i,Fingerprint=staged.Receipts[0].Fingerprint})).ToArray();
+                staged.Revision=staged.Receipts.Length;
+                Require(staged.Receipts.Length==1020&&cap.ReceiptLimit(staged,CommandKind.TacticalStep)<=staged.Receipts.Length,
+                    "Optional movement could consume the closure reserve.");
+                var attempt=Next(CommandKind.EndFixedEncounter);Apply(attempt);
+                Require(staged.InventoryCombat&&staged.Encounter.StartRevisions.Count==255
+                    &&staged.MercyPending?.StartCommandId==attempt.Id&&!CampfireSourceSession.IsBattleFinished(staged)
+                    &&!p.QueryCommand(staged,CampfireSourceScenario.PlayerAuthority(),Next(CommandKind.EndFixedEncounter)).Admissible,
+                    "The first End bypassed its newly owed Mercy selection.");
+                Apply(Next(CommandKind.SelectMercyBeneficiaries));Apply(Next(CommandKind.SelectCombatStance));
+                Apply(Next(CommandKind.EndFixedEncounter));
+                Require(staged.Encounter.StartRevisions.Count==256&&staged.Receipts.Length==1024&&!staged.InventoryCombat
+                    &&CampfireSourceSession.IsBattleFinished(staged)&&Bytes(verified).SequenceEqual(original),
+                    "The last legal settlement did not fit or changed the genuine prefix.");
+            });
             cases.Add("campfire_approach_hidden_detection_boundary",()=>{
                 var p=CampfireSourceScenario.CreateApproachPolicy();var sim=World(p);string actor=CampfireSourceRosterContent.Thief;
                 var initial=sim.Capture();Require(!initial.ObserverKnowledge.Any(x=>CampfireSourceScenario.Enemies.Contains(x.ObserverId)||CampfireSourceScenario.Enemies.Contains(x.TargetId)),"Nonlocal enemies received observation knowledge.");

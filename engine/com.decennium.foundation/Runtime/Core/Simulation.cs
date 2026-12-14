@@ -204,6 +204,7 @@ namespace Decennium.Foundation
         public const int CampfireHazardSchema = 131;
         public const int CampfireDivineSmiteSchema = 132;
         public const int CampfireApproachSchema = 133;
+        public const int CampfireCompletionSchema = 134;
         public const int MaxActors = 64;
         public const int MaxCropBatches = 8;
         public const int MaxCropWorkRecords = 128;
@@ -418,7 +419,7 @@ namespace Decennium.Foundation
         public ClericClassEntryRecord ClericEntry;
         public ResonancePoolRecord[] ResonancePools = Array.Empty<ResonancePoolRecord>();
         public HealingRiteRecord[] HealingRites = Array.Empty<HealingRiteRecord>();
-        public int WireSchemaVersion => CampfireApproachProfile.IsSelected(this) ? CampfireApproachSchema : CampfireDivineSmiteProfile.IsSelected(this) ? CampfireDivineSmiteSchema : CampfireHazardProfile.IsSelected(this) ? CampfireHazardSchema : CampfireRepositionProfile.IsSelected(this) ? CampfireRepositionSchema : CampfireTechniquesProfile.IsSelected(this) ? CampfireTechniquesSchema : CampfireOverwatchProfile.IsSelected(this) ? CampfireOverwatchSchema : CampfirePoisonProfile.IsSelected(this) ? CampfirePoisonSchema : CampfireBlessingProfile.IsSelected(this) ? CampfireBlessingSchema : CampfireSmiteProfile.IsSelected(this) ? CampfireSmiteSchema : CampfireLayOnHandsProfile.IsSelected(this) ? CampfireLayOnHandsSchema : CampfireInvocationProfile.IsSelected(this) ? CampfireInvocationSchema : CampfireConsecrationProfile.IsSelected(this) ? CampfireConsecrationSchema : CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
+        public int WireSchemaVersion => CampfireCompletionProfile.IsSelected(this) ? CampfireCompletionSchema : CampfireApproachProfile.IsSelected(this) ? CampfireApproachSchema : CampfireDivineSmiteProfile.IsSelected(this) ? CampfireDivineSmiteSchema : CampfireHazardProfile.IsSelected(this) ? CampfireHazardSchema : CampfireRepositionProfile.IsSelected(this) ? CampfireRepositionSchema : CampfireTechniquesProfile.IsSelected(this) ? CampfireTechniquesSchema : CampfireOverwatchProfile.IsSelected(this) ? CampfireOverwatchSchema : CampfirePoisonProfile.IsSelected(this) ? CampfirePoisonSchema : CampfireBlessingProfile.IsSelected(this) ? CampfireBlessingSchema : CampfireSmiteProfile.IsSelected(this) ? CampfireSmiteSchema : CampfireLayOnHandsProfile.IsSelected(this) ? CampfireLayOnHandsSchema : CampfireInvocationProfile.IsSelected(this) ? CampfireInvocationSchema : CampfireConsecrationProfile.IsSelected(this) ? CampfireConsecrationSchema : CampfireHealingProfile.IsSelected(this) ? CampfireHealingSchema : CampfireMeleeProfile.IsSelected(this) ? CampfireMeleeSchema : CampfireGenesis != null ? CampfireGenesisSchema
             : OrdinaryMagic != null ? OrdinaryMagicSchema
             : Consecration != null ? ConsecrationSchema
             : FerryWraith != null ? FerryWraithSchema
@@ -1759,7 +1760,10 @@ namespace Decennium.Foundation
             if (previous != null) return previous.Fingerprint == command.Fingerprint ? null : new NativeCommandConstraintV1("CommandIdConflict", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1563);
             if (command.ExpectedRevision != state.Revision) return new NativeCommandConstraintV1("StaleRevision", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1564);
             if (!state.Actors.Any(a => a.Id == command.Actor)) return new NativeCommandConstraintV1("UnknownActor", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1565);
-            if (state.Revision == long.MaxValue || state.Receipts.Length == (state.SchemaVersion >= Snapshot.InventorySchema ? 512 : Validation.MaxReceipts))
+            var capacity = CombatHistoryCapacity.For(state);
+            int limit = state.SchemaVersion < Snapshot.InventorySchema ? Validation.MaxReceipts
+                : capacity.ReceiptLimit(state, command.Kind);
+            if (state.Revision == long.MaxValue || state.Receipts.Length >= limit)
                 return new NativeCommandConstraintV1("SessionCapacityReached", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1567);
             return null;
         }

@@ -19,15 +19,16 @@ namespace Decennium.Foundation.Laboratory
         private readonly Dictionary<string,IReadOnlyList<CampfireActionCard>> cachedCards=new Dictionary<string,IReadOnlyList<CampfireActionCard>>(StringComparer.Ordinal);
         private long optionsRevision=-1;
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withApproach=restored==null?approach:CampfireApproachProfile.IsSelected(restored);
+            bool withFinish=restored==null?finish:CampfireCompletionProfile.IsSelected(restored);
+            bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
+            policy=withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed):withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
                 :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
             var initial=restored??policy.Initial();
             simulation=new Simulation(policy,initial,ExecutionProfile.Laboratory);
@@ -40,12 +41,26 @@ namespace Decennium.Foundation.Laboratory
 
         public Snapshot Capture(){lock(gate)return simulation.Capture();}
         public byte[] Save(){lock(gate)return new SnapshotCodec().Encode(simulation.Capture());}
+        public bool BattleFinished { get { lock(gate)return IsBattleFinished(simulation.Capture()); } }
+
+        public static bool IsBattleFinished(Snapshot s)=>CampfireApproachProfile.HasClosedEncounter(s)
+            &&!TestOnlySharedWorldPolicy.PendingCalendarChoice(s);
+
+        public static bool NeedsOpeningDiscard(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&s.InventoryCombat
+            &&s.SourceApproach?.Opening?.Status==SourceOpeningIntentStatus.Pending
+            &&CampfireApproachProfile.SideEliminated(s)&&!TestOnlySharedWorldPolicy.PendingCalendarChoice(s);
+
         public string BattleOutcome
         {
             get {
                 lock(gate) {
                     var s=simulation.Capture();
                     if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return "In progress";
+                    if(CampfireApproachProfile.HasClosedEncounter(s)) {
+                        bool alliesDead=CampfireSourceScenario.Party.All(id=>s.Lives.Single(x=>x.ActorId==id).Dead);
+                        bool foesDead=CampfireSourceScenario.Enemies.All(id=>s.Lives.Single(x=>x.ActorId==id).Dead);
+                        return alliesDead&&foesDead?"Mutual destruction":foesDead?"Victory":"Defeat";
+                    }
                     return DescribeBattleState(
                         s.Lives.Where(x=>CampfireSourceScenario.Party.Contains(x.ActorId)),
                         s.Lives.Where(x=>CampfireSourceScenario.Enemies.Contains(x.ActorId)));
@@ -133,7 +148,7 @@ namespace Decennium.Foundation.Laboratory
         public CommandResult StepEnemy()
         {
             lock(gate) {
-                // A presentation label cannot stop native calendar/life continuation.
+                // Only the actual exit or an outstanding player decision stops automatic turns.
                 var s=simulation.Capture();string actor=DecisionActor(s);
                 if(actor==null||!enemies.Controls(actor))return null;
                 var command=Choose(s,actor,Options(actor));
@@ -153,7 +168,7 @@ namespace Decennium.Foundation.Laboratory
             var press=TestOnlyClubAttackPolicy.CurrentPressOffer(s);if(press!=null)return press.ActorId;
             // Remaining mandatory source choices belong to a player character. The UI
             // must resolve them explicitly before any autonomous enemy command.
-            if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return null;
+            if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s)||NeedsOpeningDiscard(s)||IsBattleFinished(s))return null;
             return s.Encounter?.CurrentActor;
         }
 
@@ -166,6 +181,8 @@ namespace Decennium.Foundation.Laboratory
                 if(kind==CommandKind.RespondOpportunityAttack)responses=responses.OrderByDescending(x=>x.Combat?.Choice==true);
                 var response=responses.FirstOrDefault();if(response!=null)return response;
             }
+            var close=options.FirstOrDefault(x=>x.Kind==CommandKind.EndFixedEncounter);
+            if(close!=null)return close;
             var stance=options.FirstOrDefault(x=>x.Kind==CommandKind.SelectCombatStance&&x.Combat.Stance==(int)CombatStance.Aggressive);
             if(stance!=null)return stance;
             var stand=options.FirstOrDefault(x=>x.Kind==CommandKind.StandFromProne);if(stand!=null)return stand;
@@ -179,6 +196,11 @@ namespace Decennium.Foundation.Laboratory
             var targets=s.Actors.Where(x=>!SoldierTacticalFeatures.IsAlly(s,actor,x.Id)
                 &&s.Lives.Any(l=>l.ActorId==x.Id&&!l.Dead&&l.Hp>0)
                 &&(!CampfireApproachProfile.IsSelected(s)||ObservationRules.LocationKnown(s,actor,x.Id))).ToArray();
+            // Adjacent attacks already allow known living, downed opponents. Once
+            // no upright foe is known, approach only directly visible survivors.
+            if(targets.Length==0&&CampfireCompletionProfile.IsSelected(s)&&CampfireSourceScenario.Enemies.Contains(actor))
+                targets=s.Actors.Where(x=>!SoldierTacticalFeatures.IsAlly(s,actor,x.Id)
+                    &&ObservationRules.CanSee(s,actor,x.Id)&&s.Lives.Any(l=>l.ActorId==x.Id&&!l.Dead&&l.Hp==0)).ToArray();
             long Distance(int x,int y)=>targets.Length==0?0:targets.Min(t=>WorldSpatialQueries.DistanceInCells(x,y,t.X,t.Y));
             long TieDistance(int x,int y)=>targets.Length==0?0:targets.Min(t=>Math.Abs((long)x-t.X)+Math.Abs((long)y-t.Y));
             var move=options.Where(x=>x.Kind==CommandKind.TacticalStep&&(Distance(x.X,x.Y)<Distance(body.X,body.Y)

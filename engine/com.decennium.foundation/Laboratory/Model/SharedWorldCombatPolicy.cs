@@ -248,7 +248,7 @@ namespace Decennium.Foundation.Laboratory
             var e=s.Encounter;if(e==null)return;
             if (completingExit && (WorldTiming.IsLaterActive(s) || PostRecoveryProfile.Active(s) || FerryWraithProfile.Active(s)) && ResolvedConflict(s) && !PendingCalendarChoice(s)) return;
             int slot=WorldTiming.EncounterOrdinal(s);
-            if(slot!=e.TurnOrdinal)s.Encounter=e.Observe(s.Revision+1,slot);
+            if(slot!=e.TurnOrdinal)s.Encounter=e.ObserveIn(s,s.Revision+1,slot);
             if(s.InventoryCombat)s.InventoryTurnActor=s.Encounter.CurrentActor;
         }
         private static void PauseParticipantWork(Snapshot s,string actor)
@@ -318,6 +318,7 @@ namespace Decennium.Foundation.Laboratory
                 ||y.Status==DefensiveFormationShiftStatus.Moving));
         private static bool ResolvedConflict(Snapshot s)
         {
+            if (CampfireCompletionProfile.IsSelected(s)) return CampfireApproachProfile.SideEliminated(s);
             if (s.ContentFingerprint.StartsWith("TEST_ONLY.campfire-v1-", StringComparison.Ordinal))
                 return CampfireAmbushScenario.Enemies.All(id => s.Lives.Single(x => x.ActorId == id).Dead)
                     || CampfireAmbushScenario.Party.All(id => s.Lives.Single(x => x.ActorId == id).Dead);
@@ -398,7 +399,8 @@ namespace Decennium.Foundation.Laboratory
                 // Ordinary exits retain the observed next start. Later encounter exits
                 // archive the outgoing start instead (see ObserveCalendar).
                 bool recordsStart = !exit || !(WorldTiming.IsLaterActive(s) || PostRecoveryProfile.Active(s) || FerryWraithProfile.Active(s));
-                if(recordsStart && s.Encounter.StartRevisions.Count>=128)return new NativeCommandConstraintV1("EncounterHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 392);
+                var capacity=CombatHistoryCapacity.For(s);
+                if(recordsStart && s.Encounter.StartRevisions.Count>=(exit?capacity.Turns:capacity.TurnsBeforeExit))return new NativeCommandConstraintV1("EncounterHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs", 392);
             return null;
         }
         private static NativeCommandConstraintV1 CalendarMobileConstraintV1(Command c)
@@ -644,6 +646,18 @@ namespace Decennium.Foundation.Laboratory
                 if(exit&&ResolvedConflict(s)&&!PendingCalendarChoice(s)){
                     s.InventoryCombat=false;s.InventoryTurnActor="";s.InventoryInteractions=0;CharacterAdvancementRules.TacticalExit(s);
                     RecordActualCombatExit(s, outgoing, c);
+                } else if(exit&&CampfireCompletionProfile.IsSelected(s)) {
+                    // A settled Start can create a mandatory response. Preserve
+                    // its receipt, any required stance, and the actual exit. A
+                    // rejected candidate leaves the pre-command clock/RNG intact.
+                    var capacity=CombatHistoryCapacity.For(s);
+                    int followUp=PendingCalendarChoice(s)?1:0;
+                    if(TestOnlyClubAttackPolicy.Aware(s,s.Encounter.CurrentActor)&&!TestOnlyClubAttackPolicy.HasStance(s))followUp++;
+                    if(s.Encounter.StartRevisions.Count>=capacity.Turns
+                        ||s.Receipts.Length+1+followUp>=capacity.Receipts)
+                        return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached",
+                            "engine/com.decennium.foundation/Laboratory/Model/SharedWorldCombatPolicy.cs",656)
+                            .AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 }
                 return null;
             }

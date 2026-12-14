@@ -183,7 +183,8 @@ namespace Decennium.Foundation
     {
         public static void Validate(Snapshot s)
         {
-            if(s.Clubs==null||s.Stances==null||s.Dodges==null||s.MeleeAttacks==null||s.Presses==null||s.Clubs.Length>64||s.Stances.Length>128||s.Dodges.Length>128||s.MeleeAttacks.Length>128||s.Presses.Length>64
+            var capacity=CombatHistoryCapacity.For(s);
+            if(s.Clubs==null||s.Stances==null||s.Dodges==null||s.MeleeAttacks==null||s.Presses==null||s.Clubs.Length>64||s.Stances.Length>capacity.Turns||s.Dodges.Length>capacity.Turns||s.MeleeAttacks.Length>capacity.MeleeAttacks||s.Presses.Length>64
                 ||s.Clubs.Any(x=>x==null)||s.Stances.Any(x=>x==null)||s.Dodges.Any(x=>x==null)||s.MeleeAttacks.Any(x=>x==null)||s.Presses.Any(x=>x==null))throw new ArgumentException("Invalid combat collections.");
             if(s.SchemaVersion<Snapshot.ClubAttackSchema) {
                 if(s.Clubs.Length+s.Stances.Length+s.Dodges.Length+s.MeleeAttacks.Length+s.Presses.Length!=0)throw new ArgumentException("Club combat requires schema9.");return;

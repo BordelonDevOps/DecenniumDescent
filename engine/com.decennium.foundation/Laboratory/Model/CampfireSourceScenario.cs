@@ -44,6 +44,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateHazardPolicy(seed).EnableSourceCampfireDivineSmite();
         public static TestOnlySharedWorldPolicy CreateApproachPolicy(uint seed=1)
             =>CreateDivineSmitePolicy(seed).EnableSourceCampfireApproach();
+        public static TestOnlySharedWorldPolicy CreateCompletionPolicy(uint seed=1)
+            =>CreateApproachPolicy(seed).EnableSourceCampfireCompletion();
         public static Authority ApproachClockAuthority()=>new Authority("camp.approach-clock",Party,true);
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
@@ -115,7 +117,8 @@ namespace Decennium.Foundation.Laboratory
             return s;
         }
 
-        private bool SourceCampfireCommand(CommandKind kind)=>sourceCampfireApproach&&(CampfireApproachProfile.IsCommand(kind)
+        private bool SourceCampfireCommand(CommandKind kind)=>sourceCampfireCompletion&&kind==CommandKind.EndFixedEncounter
+            ||sourceCampfireApproach&&(CampfireApproachProfile.IsCommand(kind)
             ||kind==CommandKind.BeginWorldStep||kind==CommandKind.SuspendWorldStep||kind==CommandKind.ResumeWorldStep||kind==CommandKind.Hide||kind==CommandKind.Search)
             ||kind==CommandKind.BeginFixedEncounter
             ||kind==CommandKind.EndRegularTurn||kind==CommandKind.TacticalStep
@@ -217,6 +220,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
             if(sourceCampfireApproach&&!s.InventoryCombat) {
+                if(sourceCampfireCompletion&&s.SourceApproach.Entry!=null)yield break;
                 foreach(var command in DiscoverSourceApproach(s,authority,actor))yield return command;
                 yield break;
             }
@@ -269,6 +273,10 @@ namespace Decennium.Foundation.Laboratory
             if(!s.InventoryCombat) {yield return Make(CommandKind.BeginFixedEncounter);yield break;}
             if(s.Encounter==null||s.Encounter.CurrentActor!=actor||PendingCalendarChoice(s))yield break;
             string turn=s.Encounter.CurrentTurnId;
+            // Keep every pre-existing option identity stable for replay and exact retries.
+            if(sourceCampfireCompletion&&authority.CanModifyWorld&&ResolvedConflict(s)
+                &&s.SourceApproach.Opening?.Status!=SourceOpeningIntentStatus.Pending)
+                yield return new Command("camp.finish."+s.Revision.ToString(CultureInfo.InvariantCulture),actor,s.Revision,CommandKind.EndFixedEncounter,turn);
             yield return Make(CommandKind.EndRegularTurn,turn);
             foreach(CombatStance stance in Enum.GetValues(typeof(CombatStance)))
                 yield return Make(CommandKind.SelectCombatStance,combat:new CombatRequest(turn,stance:(int)stance));

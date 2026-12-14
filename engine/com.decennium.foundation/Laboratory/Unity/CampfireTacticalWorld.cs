@@ -107,6 +107,7 @@ namespace Decennium.Foundation.Laboratory
             combatFeedback?.ClearVisible();ClearBolts();
             if(routeLine!=null)routeLine.enabled=false;
             Synchronize(restored,true);
+            if(IsWaystation){FrameRestoredParty(restored);CameraPose(true);}
         }
         private void ShowCommand(Command command)
         {
@@ -594,6 +595,7 @@ namespace Decennium.Foundation.Laboratory
         private void HandleInput()
         {
             manualPan=false;
+            if(view.BattleFinished){ClearPointerPreview();return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
             if(keyboard!=null)
             {
@@ -605,7 +607,7 @@ namespace Decennium.Foundation.Laboratory
                 if(keyboard.qKey.isPressed)yaw-=Time.unscaledDeltaTime*65;if(keyboard.eKey.isPressed)yaw+=Time.unscaledDeltaTime*65;
                 if(keyboard.fKey.wasPressedThisFrame)FocusSelectedActor();
                 if(keyboard.escapeKey.wasPressedThisFrame){view.CancelPlayerIntent();ClearPointerPreview();return;}
-                if(keyboard.spaceKey.wasPressedThisFrame){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null)view.Execute(end);}
+                if(keyboard.spaceKey.wasPressedThisFrame&&!view.AvailableOptions.Any(c=>c.Kind==CommandKind.EndFixedEncounter)){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null)view.Execute(end);}
             }
             if(mouse==null)return;
             if(mouse.rightButton.wasPressedThisFrame){view.CancelPlayerIntent();ClearPointerPreview();return;}

@@ -75,7 +75,7 @@ namespace Decennium.Foundation.Laboratory
                 ||!TestOnlyClubAttackPolicy.CanSee(s,action.ActorId,action.TargetId))return false;
             var owner=s.Actors.Single(x=>x.Id==action.ActorId);var target=s.Actors.Single(x=>x.Id==action.TargetId);
             if(PlanarCombatGeometry.DistanceFeet(new CombatCell(owner.X,owner.Y),new CombatCell(target.X,target.Y))>action.TriggerDistanceFeet
-                ||s.MeleeAttacks.Length>=128||!TestOnlyClubAttackPolicy.DamageConditionCapacity(s,action.TargetId))return false;
+                ||s.MeleeAttacks.Length>=CombatHistoryCapacity.For(s).MeleeAttacks||!TestOnlyClubAttackPolicy.DamageConditionCapacity(s,action.TargetId))return false;
             var probe=s.Copy();
             attackFailure=TestOnlyClubAttackPolicy.ResolveReadyAttack(probe,"ready-probe",action.ActorId,action.TargetId,
                 action.WeaponId,action.Knockout);

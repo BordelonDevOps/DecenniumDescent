@@ -82,16 +82,28 @@ namespace Decennium.Foundation.Laboratory
             if(approach)BuildWaystation(snapshot);else BuildLegacyEnvironment();
             environmentMaterials.AddRange(materials.Skip(materialStart));environmentTextures.AddRange(textures.Skip(textureStart));environmentMeshes.AddRange(meshes.Skip(meshStart));
             environmentApproach=approach;
-            if(approach){
-                // Start close enough to read the supplied character silhouettes. Frame only
-                // the actual party; distant/concealed enemies never influence the camera.
+            if(approach)FrameRestoredParty(snapshot);
+            else {focus=new Vector3(.767f,.3f,-4.9f);yaw=35;zoom=8.2f;}
+            if(routeLine!=null)routeLine.enabled=false;if(aimOutline!=null)aimOutline.enabled=false;
+            UpdateFireOutline(snapshot);CameraPose(true);
+        }
+        private void FrameRestoredParty(Snapshot snapshot)
+        {
+            // Replacing a history on the same terrain can move the entire party off camera.
+            // Only party positions may influence this framing, never concealed opponents.
+            manualPan=wasManualPan=false;
+            if(snapshot.Revision==0){
                 focus=Vector3.zero;
                 foreach(string actor in CampfireSourceScenario.Party)focus+=Position(snapshot,actor);
                 focus/=CampfireSourceScenario.Party.Count;focus+=Vector3.up*.3f;
                 yaw=-30;zoom=4.8f;
-            }else {focus=new Vector3(.767f,.3f,-4.9f);yaw=35;zoom=8.2f;}
-            if(routeLine!=null)routeLine.enabled=false;if(aimOutline!=null)aimOutline.enabled=false;
-            UpdateFireOutline(snapshot);CameraPose(true);
+            }else{
+                var party=CampfireSourceScenario.Party;
+                var target=party.OrderByDescending(id=>snapshot.Lives.Any(l=>l.ActorId==id&&l.Hp>0))
+                    .ThenByDescending(id=>id==view.SelectedActor).First();
+                focus=Position(snapshot,target)+Vector3.up*.3f;
+                zoom=5.3f;
+            }
         }
         private void UpdateFireOutline(Snapshot snapshot)
         {

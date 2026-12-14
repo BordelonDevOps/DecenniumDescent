@@ -95,7 +95,7 @@ namespace Decennium.Foundation
                     var ended=Receipt(s,s.Receipts.SingleOrDefault(x=>x.Revision==zone.EndRevision)?.Id,zone.EndRevision);
                     var endedEncounter=EncounterHistory.AtRevision(s,zone.EndRevision);
                     int endedTurn=endedEncounter==null?-1:endedEncounter.ObservedOrdinals.Where((x,i)=>endedEncounter.StartRevisions[i]<=zone.EndRevision).DefaultIfEmpty(-1).Last();
-                    if(ended.Kind!=CommandKind.EndRegularTurn||endedEncounter==null||endedTurn!=deadlineStart
+                    if(!CampfireApproachProfile.IsRegularEnd(s,ended)||endedEncounter==null||endedTurn!=deadlineStart
                         ||!EncounterHistory.MatchesTurn(endedEncounter,endedTurn,zone.OwnerId)||endedEncounter.StartAt(endedTurn)!=zone.EndAt)
                         throw new ArgumentException("Source zone expiry lacks its third actual future owner start.");
                 }

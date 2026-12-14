@@ -66,7 +66,7 @@ namespace Decennium.Foundation
             for(int n=0;n<activities.Length;n++){var command=Command(r);long revision=r.ReadInt64();var started=Time(r);var due=Time(r);string calendar=Text(r);long interval=r.ReadInt64();bool action=Bool(r),bonus=Bool(r);
                 var status=(SourceApproachActivityStatus)r.ReadInt32();string end=Text(r);long endedRevision=r.ReadInt64();RuleTime? ended=Bool(r)?Time(r):(RuleTime?)null;
                 activities[n]=new SourceApproachActivityRecord(command,revision,started,due,calendar,interval,action,bonus,status,end,endedRevision,ended);}
-            int contextCount=SnapshotCodec.ReadCount(r,64);var contextIds=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+            int contextCount=SnapshotCodec.ReadCount(r,CombatHistoryCapacity.For(s).Moves);var contextIds=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
             for(int n=0;n<contextCount;n++){
                 string id=Text(r);var context=new SourceApproachMoveContext(Quantity(r),Quantity(r),Quantity(r));
                 int index=Array.FindIndex(s.TacticalMoves,m=>m.Id==id);

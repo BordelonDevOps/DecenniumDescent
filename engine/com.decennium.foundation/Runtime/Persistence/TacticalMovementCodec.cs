@@ -21,10 +21,10 @@ namespace Decennium.Foundation
             w.Write(s.PressOffers.Length);foreach(var p in s.PressOffers.OrderBy(x=>x.CreatedRevision).ThenBy(x=>x.ArmedRevision).ThenBy(x=>x.Id,StringComparer.Ordinal)) {
                 Text(w,p.Id);Text(w,p.MoveId);Text(w,p.ActorId);Text(w,p.TargetId);w.Write(p.CreatedRevision);w.Write(p.ArmedRevision);w.Write((int)p.Status);w.Write(p.ResolvedRevision); }
         }
-        public static void Read(BinaryReader r,Snapshot s)
+        public static void Read(BinaryReader r,Snapshot s,CombatHistoryCapacity capacity)
         {
             s.TacticalActors=new ActorTacticalRecord[Count(r,64)];for(int i=0;i<s.TacticalActors.Length;i++)s.TacticalActors[i]=new ActorTacticalRecord(Text(r),r.ReadInt32(),Bool(r),r.ReadInt32(),Bool(r),r.ReadInt32());
-            s.TacticalMoves=new TacticalMoveRecord[Count(r,64)];for(int i=0;i<s.TacticalMoves.Length;i++) {
+            s.TacticalMoves=new TacticalMoveRecord[Count(r,capacity.Moves)];for(int i=0;i<s.TacticalMoves.Length;i++) {
                 string id=Text(r);long revision=r.ReadInt64(),resolved=r.ReadInt64();int ordinal=r.ReadInt32();string actor=Text(r);
                 int fromX=r.ReadInt32(),fromY=r.ReadInt32(),toX=r.ReadInt32(),toY=r.ReadInt32();var kind=(TacticalMoveKind)r.ReadInt32();var status=(TacticalMoveStatus)r.ReadInt32();
                 var reactors=new string[Count(r,64)];for(int j=0;j<reactors.Length;j++)reactors[j]=Text(r);
@@ -32,7 +32,7 @@ namespace Decennium.Foundation
                 string parentCommandStep=s.SchemaVersion>=Snapshot.CommandStepSchema?Text(r):"";
                 string parentDefensiveFormation=s.SchemaVersion>=Snapshot.DefensiveFormationSchema?Text(r):"";
                 s.TacticalMoves[i]=new TacticalMoveRecord(id,revision,resolved,ordinal,actor,fromX,fromY,toX,toY,kind,status,reactors,response,cost,parentPress,parentCommandStep,parentDefensiveFormation); }
-            s.PressOffers=new PressOfferRecord[Count(r,128)];for(int i=0;i<s.PressOffers.Length;i++)s.PressOffers[i]=new PressOfferRecord(Text(r),Text(r),Text(r),Text(r),r.ReadInt64(),r.ReadInt64(),(PressOfferStatus)r.ReadInt32(),r.ReadInt64());
+            s.PressOffers=new PressOfferRecord[Count(r,capacity.PressOffers)];for(int i=0;i<s.PressOffers.Length;i++)s.PressOffers[i]=new PressOfferRecord(Text(r),Text(r),Text(r),Text(r),r.ReadInt64(),r.ReadInt64(),(PressOfferStatus)r.ReadInt32(),r.ReadInt64());
         }
         private static bool Bool(BinaryReader r){byte b=r.ReadByte();if(b>1)throw new InvalidDataException("Invalid tactical flag.");return b==1;}
         private static int Count(BinaryReader r,int max){int n=r.ReadInt32();if(n<0||n>max)throw new InvalidDataException("Invalid tactical count.");return n;}

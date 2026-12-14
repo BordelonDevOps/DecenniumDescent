@@ -4,6 +4,17 @@ using System.Linq;
 
 namespace Decennium.Foundation
 {
+    /// <summary>Explicit TEST_ONLY successor. No implicit upgrade of an existing approach save.</summary>
+    public static class CampfireCompletionProfile
+    {
+        public const string Prefix="TEST_ONLY.campfire-finish-v1-";
+        public const byte Marker=0xD8;
+        public const string ContentBinding="wire134|turns=256|moves=512|melee=256|press=256|receipts=1024|reserve-exit-start-and-receipt|native-end-fixed-encounter";
+        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&s.TestOnly
+            &&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema&&SelectedFingerprint(s.ContentFingerprint);
+    }
+
     /// <summary>Versioned authored scene facts and structural joins. Admission and historical
     /// predicates are replayed by the selected native policy, never inferred from artwork.</summary>
     public static class CampfireApproachProfile
@@ -17,8 +28,33 @@ namespace Decennium.Foundation
         public static readonly IReadOnlyList<string> Party=Array.AsReadOnly(new[]{"camp.party.paladin","camp.party.cleric","camp.party.soldier","camp.party.thief"});
         public static readonly IReadOnlyList<string> Enemies=Array.AsReadOnly(Enumerable.Range(1,6).Select(i=>"camp.deep-dwarf."+i.ToString("00",System.Globalization.CultureInfo.InvariantCulture)).ToArray());
         public static readonly IReadOnlyList<string> Actors=Array.AsReadOnly(Party.Concat(Enemies).ToArray());
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireCompletionProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
+        // This encounter uses the ordinary fixed-calendar exit. Zero HP can mean
+        // unconscious or stable, and neither outcome is a death.
+        internal static bool SideEliminated(Snapshot s)
+            =>Enemies.All(id=>s.Lives.Any(x=>x.ActorId==id&&x.Dead))
+                ||Party.All(id=>s.Lives.Any(x=>x.ActorId==id&&x.Dead));
+
+        internal static bool IsRegularEnd(Snapshot s,Command command)
+            =>command?.Kind==CommandKind.EndRegularTurn||command?.Kind==CommandKind.EndFixedEncounter&&CampfireCompletionProfile.IsSelected(s);
+
+        // EndFixedEncounter observes the next start. If that start produces a
+        // mandatory choice the encounter is still active despite the exit receipt.
+        internal static bool HasClosedEncounter(Snapshot s)
+        {
+            if(!CampfireCompletionProfile.IsSelected(s)||s.SourceApproach?.Entry==null||s.InventoryCombat||s.Encounter==null
+                ||s.InventoryTurnActor!=""||s.InventoryInteractions!=0||s.Encounter.StartRevisions.Last()!=s.Revision
+                ||s.RuleClock!=s.Encounter.StartAt(s.Encounter.TurnOrdinal)||s.WorldSchedule.ProcessedSlot!=s.Encounter.TurnOrdinal
+                ||s.SourceApproach.Opening?.Status==SourceOpeningIntentStatus.Pending||!SideEliminated(s))return false;
+            int turn=s.Encounter.TurnOrdinal-1;
+            var receipt=s.Receipts.LastOrDefault();
+            if(turn<0||receipt==null||receipt.Revision!=s.Revision)return false;
+            var command=CommandHistory.Read(receipt);
+            return command.Kind==CommandKind.EndFixedEncounter&&EncounterHistory.MatchesTurn(s.Encounter,turn,command.Actor)
+                &&receipt.Principal==(Party.Contains(command.Actor)?"camp.player":"camp.enemies")
+                &&command.Target==s.Encounter.Id+".turn."+turn.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
         public static bool Opaque(int x,int y)=>y==4&&x>=2&&x<=8||x==4&&y>=6&&y<=8||y==11&&(x==6||x==7||x==9||x==10);
         public static bool SupportsAnchor(int x,int y)=>x>=0&&x<Width&&y>=0&&y<Height&&!Opaque(x,y);
         public static bool SupportsAnchor(Snapshot s,int x,int y)=>IsSelected(s)&&SupportsAnchor(x,y);
@@ -156,6 +192,14 @@ namespace Decennium.Foundation
             if(a.BeginRevision!=0){var c=Receipt(a.BeginCommandId,a.BeginRevision);Check(c.Kind==CommandKind.BeginCampfireApproach&&c.Target==SceneId,"Invalid actual approach begin.");At(a.BeganAt.Value);}
             Check((a.Initiative!=null)==(a.Phase==CampfireApproachPhase.InitiativeChoice||a.Phase==CampfireApproachPhase.Combat),"Initiative phase mismatch.");
             Check((a.Entry!=null)==(a.Phase==CampfireApproachPhase.Combat),"Combat entry phase mismatch.");
+            if(CampfireCompletionProfile.IsSelected(s)){
+                if(a.Entry!=null&&!s.InventoryCombat)Check(HasClosedEncounter(s),"Missing actual source encounter exit.");
+                else {
+                    var capacity=CombatHistoryCapacity.For(s);
+                    Check(capacity.WithinActiveBudget(s),
+                        "Unsettled Campfire state spent the reserved exit history.");
+                }
+            }
             Check(a.Awareness.GroupBy(x=>x.ObserverId+"|"+x.ThreatId).All(g=>g.Count()==1),"Duplicate persistent threat awareness.");
             foreach(var x in a.Awareness){Receipt(x.CauseId,x.Revision);At(x.At);Check(x.Revision>=a.BeginRevision,"Awareness precedes locality.");}
             if(a.Initiative!=null){var i=a.Initiative;Receipt(i.CommandId,i.Revision);At(i.At);Check(i.Revision>=a.BeginRevision,"Initiative precedes approach.");}
@@ -181,7 +225,7 @@ namespace Decennium.Foundation
                     var priority=choice.CampfireInitiativeTie.ActorOrder.ToList();
                     foreach(var tied in a.Draws.Where(x=>Party.Contains(x.ActorId)).GroupBy(x=>x.Total).Where(g=>g.Count()>1))
                         Check(e.Order.Where(id=>tied.Any(x=>x.ActorId==id)).SequenceEqual(tied.OrderBy(x=>priority.IndexOf(x.ActorId)).Select(x=>x.ActorId)),"PC tie differs from its priority choice.");}
-                foreach(var x in e.Actors)if(x.FirstEndRevision!=0){var c=Receipt(x.FirstEndCommandId,x.FirstEndRevision);Check(c.Kind==CommandKind.EndRegularTurn&&c.Actor==x.ActorId&&x.FirstEndRevision>=e.Revision,"Invalid first-turn End.");}
+                foreach(var x in e.Actors)if(x.FirstEndRevision!=0){var c=Receipt(x.FirstEndCommandId,x.FirstEndRevision);Check(IsRegularEnd(s,c)&&c.Actor==x.ActorId&&x.FirstEndRevision>=e.Revision,"Invalid first-turn End.");}
             }
             if(a.Opening!=null){var o=a.Opening;var c=Receipt(o.CommandId,o.Revision);At(o.At);
                 Check(c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening!=null&&c.CampfireOpening.Intent.Fingerprint==o.Intent.Fingerprint

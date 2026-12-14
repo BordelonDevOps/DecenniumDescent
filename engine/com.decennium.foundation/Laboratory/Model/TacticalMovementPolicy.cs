@@ -150,8 +150,8 @@ namespace Decennium.Foundation.Laboratory
             // Reserve room for the entire bounded chain before any reaction can be paid. Every
             // accepted follow consumes one interval entitlement, with no clock/start inside it.
             if(s.Actors.Any(a=>!DamageConditionCapacity(s,a.Id)))return new NativeCommandConstraintV1("ConditionContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 123);
-            int n=s.Actors.Length,steps=n+1,offers=steps*(n-1),commands=1+3*offers;
-            if(s.TacticalMoves.Length+steps>64||s.PressOffers.Length+offers>128||s.MeleeAttacks.Length+offers>128||s.Receipts.Length+commands>512)return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 125);
+            int n=s.Actors.Length,steps=n+1,offers=steps*(n-1);
+            if(!CombatHistoryCapacity.For(s).CanReserveStep(s,steps,offers))return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 125);
             return null;
         }
         private NativeCommandConstraintV1 AssessRepositionStepConstraintV1(Snapshot s,Command c)
@@ -178,8 +178,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 TacticalRepositionCapacityConstraintV1(Snapshot s,string actor)
         {
             int pendingPress=s.Presses.Count(x=>x.TargetId==actor&&s.RuleClock<x.ExpiresAt);
-            if(s.TacticalMoves.Length>=64||s.PressOffers.Length+pendingPress>128||s.MeleeAttacks.Length+pendingPress>128
-                ||s.Receipts.Length+pendingPress*3+1>512)return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 138);
+            if(!CombatHistoryCapacity.For(s).CanReserveStep(s,1,pendingPress))return new NativeCommandConstraintV1("ContinuationCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 138);
             return null;
         }
         internal string AssessTacticalMovementCommand(Snapshot s,Command c,out long movementCost)
@@ -218,8 +217,7 @@ namespace Decennium.Foundation.Laboratory
             NativeResolutionFailureV1 error=StepFailureFailureV1(s,offer.AllyActorId,body.X,body.Y,x,y,TacticalMoveKind.CommandStep,offer.Id);if(error!=null)return error;
             int pressCount=s.Presses.Count(p=>p.TargetId==offer.AllyActorId&&s.RuleClock<p.ExpiresAt);
             int movementOverwatchCount=s.OverwatchDesignations.Count(z=>z.Status==OverwatchDesignationStatus.Active&&z.OwnerId!=offer.AllyActorId);
-            if(s.TacticalMoves.Length+1+pressCount>64||s.PressOffers.Length+pressCount>128||s.MeleeAttacks.Length+pressCount>128
-                ||s.Receipts.Length+pressCount*3+1>512||s.OverwatchOffers.Length+movementOverwatchCount>OverwatchExecutionValidation.MaxOffers)
+            if(!CombatHistoryCapacity.For(s).CanReserveStep(s,1+pressCount,pressCount)||s.OverwatchOffers.Length+movementOverwatchCount>OverwatchExecutionValidation.MaxOffers)
                 return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",170);
             BeginStep(s,offer.AllyActorId,x,y,TacticalMoveKind.CommandStep,parentCommandStep:offer.Id);AdvanceTacticalFlow(s);return null;
         }
@@ -247,8 +245,7 @@ namespace Decennium.Foundation.Laboratory
                 defensiveFormationId:activationId);if(error!=null)return error;
             int pressCount=s.Presses.Count(p=>p.TargetId==actor&&s.RuleClock<p.ExpiresAt);
             int movementOverwatchCount=s.OverwatchDesignations.Count(z=>z.Status==OverwatchDesignationStatus.Active&&z.OwnerId!=actor);
-            if(s.TacticalMoves.Length+1+pressCount>64||s.PressOffers.Length+pressCount>128||s.MeleeAttacks.Length+pressCount>128
-                ||s.Receipts.Length+pressCount*3+1>512||s.OverwatchOffers.Length+movementOverwatchCount>OverwatchExecutionValidation.MaxOffers)
+            if(!CombatHistoryCapacity.For(s).CanReserveStep(s,1+pressCount,pressCount)||s.OverwatchOffers.Length+movementOverwatchCount>OverwatchExecutionValidation.MaxOffers)
                 return NativeResolutionFailureV1.AtOrigin("ContinuationCapacityReached","engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs",190);
             BeginStep(s,actor,x,y,TacticalMoveKind.DefensiveFormationShift,parentDefensiveFormation:activationId);
             AdvanceTacticalFlow(s);return null;

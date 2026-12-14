@@ -44,6 +44,14 @@ namespace Decennium.Foundation.Laboratory
                 approachTitle.text="OPENING";
                 approachHint.text=Name(opening.Intent.Actor)+" · "+AbilityTitle(opening.Intent.Kind)+" · "+(opening.Intent.Target==""?"Target pending":Name(opening.Intent.Target));
                 approachButtons.Clear();
+                if(CampfireSourceSession.NeedsOpeningDiscard(s)){
+                    approachHint.text="Discard the unused opening to finish the fight.";
+                    approachPanel.tooltip=approachHint.text;
+                    approachStatus.text=Name(opening.Intent.Actor);
+                    var unused=options.FirstOrDefault(c=>c.Kind==CommandKind.DiscardCampfireOpening);
+                    if(unused!=null)AddButton(approachButtons,"Discard opening",()=>Execute(unused),"approach-button");
+                    return;
+                }
                 bool ownTurn=s.Encounter.CurrentActor==opening.Intent.Actor;
                 approachStatus.text=ownTurn?"Choose your target":Name(opening.Intent.Actor)+" · awaiting turn";
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";

@@ -58,7 +58,7 @@ namespace Decennium.Foundation
             var e=Turn(s,offer.StartRevision,offer.TurnOrdinal,offer.SourceActorId,offer.At,offer.CalendarId);
             int index=e.ObservedOrdinals.ToList().IndexOf(offer.TurnOrdinal);
             if(index<0||e.StartRevisions[index]!=offer.StartRevision||e.StartAt(offer.TurnOrdinal)!=offer.At||e.RoundAt(offer.TurnOrdinal)!=offer.Round
-                ||c.Kind!=CommandKind.BeginFixedEncounter&&c.Kind!=CommandKind.EndRegularTurn)
+                ||c.Kind!=CommandKind.BeginFixedEncounter&&!CampfireApproachProfile.IsRegularEnd(s,c))
                 throw new ArgumentException("Mercy offer was not produced by its actual regular start.");
         }
         private static void Mercy(Snapshot s,SourceMercyQualification q,long revision,RuleTime at)

@@ -8,6 +8,18 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private bool sourceCampfireApproach;
+        private bool sourceCampfireCompletion;
+
+        internal TestOnlySharedWorldPolicy EnableSourceCampfireCompletion()
+        {
+            if(initializationStarted||!sourceCampfireApproach||sourceCampfireCompletion)
+                throw new InvalidOperationException("Campfire completion requires its fresh source133 predecessor.");
+            sourceCampfireCompletion=true;
+            ContentFingerprint=CampfireCompletionProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint
+                +"|source134-completion|predecessor133|"+CampfireCompletionProfile.ContentBinding
+                +"|fixed-roster-all-dead|settled-exit-receipt|retained-calendar|wire134");
+            return this;
+        }
 
         internal TestOnlySharedWorldPolicy EnableSourceCampfireApproach()
         {

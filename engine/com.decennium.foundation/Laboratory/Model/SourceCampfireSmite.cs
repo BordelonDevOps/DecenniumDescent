@@ -39,7 +39,7 @@ namespace Decennium.Foundation.Laboratory
             if(!SourceSmiteCanOffer(s,c,opportunity))return null;
             if(s.SourceSmite.PendingHit!=null||CampfireSmiteProfile.PendingAllocation(s)!=null)
                 return SourceSmiteConstraint("SmiteChoicePending");
-            if(s.SourceSmite.Offers.Count>=CampfireSmiteProfile.MaxOffers||s.Receipts.Length>=508)
+            if(s.SourceSmite.Offers.Count>=CampfireSmiteProfile.MaxOffers||s.Receipts.Length>=CombatHistoryCapacity.For(s).ReceiptsBeforeExit-4)
                 return SourceSmiteConstraint("SmiteContinuationCapacityReached");
             return null;
         }

@@ -1,0 +1,61 @@
+{
+  "status": "PASS",
+  "scope": "TEST_ONLY source134 terminal snapshot restoration controls",
+  "validatedUtc": "2026-12-14T23:33:01.6681209Z",
+  "assemblies": {
+    "Core": "f26ec1ac9825bc937a8cb87afc7f4305247fb05d6494dd2524c8a9223866270d",
+    "Persistence": "65f034549aff84120cb368fb55e3cdb77507b021c4223f368c35dea5d95bb2d1",
+    "LabModel": "735828404ed181aa2415ee7187804ef13395a37d1ee8c99c9e97eb0af3a99a30"
+  },
+  "seed": 1,
+  "inputSha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410",
+  "wire": 134,
+  "fingerprint": "TEST_ONLY.campfire-finish-v1-194ebd6000332632573a6a62f3a883a6f23cb12b8ef474ce8dbf67c1c1e6ddc8",
+  "revision": 564,
+  "command": "EndFixedEncounter",
+  "actor": "camp.deep-dwarf.03",
+  "turn": "camp.approach.encounter.turn.199",
+  "principal": "camp.enemies",
+  "clock": "13418/85",
+  "fullControlRestoreByteIdentical": true,
+  "originalUnchanged": true,
+  "exactRetry": "Duplicate",
+  "negativeControls": [
+    {
+      "control": "other seat",
+      "rejected": true,
+      "reason": "Missing actual source encounter exit."
+    },
+    {
+      "control": "regular end in place of closing command",
+      "rejected": true,
+      "reason": "Missing actual source encounter exit."
+    },
+    {
+      "control": "different actor from same seat",
+      "rejected": true,
+      "reason": "Missing actual source encounter exit."
+    },
+    {
+      "control": "next turn instead of outgoing turn",
+      "rejected": true,
+      "reason": "Missing actual source encounter exit."
+    },
+    {
+      "control": "clock beyond settled start",
+      "rejected": true,
+      "reason": "World calendar or interval mismatch."
+    },
+    {
+      "control": "reopen settled calendar without a command",
+      "rejected": true,
+      "reason": "InvalidSharedWorldReplay"
+    },
+    {
+      "control": "living zero HP survivor on every eliminated side",
+      "rejected": true,
+      "reason": "Missing actual source encounter exit."
+    }
+  ],
+  "scriptSha256": "fa72f7339ae91658d09f73a18662ed745547d964a0d07668a2d30c7b0f48adf1"
+}

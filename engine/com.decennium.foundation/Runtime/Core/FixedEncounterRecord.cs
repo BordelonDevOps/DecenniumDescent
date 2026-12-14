@@ -5,6 +5,74 @@ using System.Numerics;
 
 namespace Decennium.Foundation
 {
+    /// <summary>Bounded history, not an actor or action budget. Wire 134 retains
+    /// the global receipt and byte ceilings. The earlier small fixture limits would
+    /// reject even an empty destination once ten actors reserve a full reaction chain.</summary>
+    public readonly struct CombatHistoryCapacity
+    {
+        private readonly bool completion;
+        private CombatHistoryCapacity(bool completion) { this.completion = completion; }
+        public int Receipts => completion ? Validation.MaxReceipts : 512;
+        public int Moves => completion ? 512 : 64;
+        public int PressOffers => completion ? 256 : 128;
+        public int MeleeAttacks => completion ? 256 : 128;
+        public int Turns => completion ? 256 : 128;
+
+        // A normal command may leave an opening to discard, a Mercy choice and a
+        // stance to select. The first End may itself start the Paladin's turn.
+        // That requires Mercy, stance and a second End. The ten distinct actors
+        // cannot have consecutive Paladin starts. Nothing optional may use this tail.
+        public int ReceiptsBeforeExit => completion ? Receipts - 7 : Receipts;
+        public int TurnsBeforeExit => completion ? Turns - 2 : Turns;
+
+        private static bool ContinuingExit(Snapshot s)
+        {
+            if (!s.InventoryCombat || s.Encounter == null) return false;
+            long start = s.Encounter.StartRevisions.Last();
+            var cause = s.Receipts.LastOrDefault(r => r.Revision == start);
+            return cause != null && CommandHistory.Read(cause).Kind == CommandKind.EndFixedEncounter;
+        }
+
+        public int ReceiptLimit(Snapshot s, CommandKind kind)
+        {
+            if (!completion) return Receipts;
+            if (kind != CommandKind.EndFixedEncounter && kind != CommandKind.DiscardCampfireOpening
+                && kind != CommandKind.SelectMercyBeneficiaries && kind != CommandKind.SelectCombatStance)
+                return ReceiptsBeforeExit;
+            if (!s.InventoryCombat || !CampfireApproachProfile.SideEliminated(s)) return ReceiptsBeforeExit;
+            // Each of the three prerequisites can be paid only once for this start.
+            // The first exit leaves three slots for a response, stance and actual close.
+            int endLimit = ContinuingExit(s) ? Receipts : Receipts - 3;
+            return kind == CommandKind.EndFixedEncounter ? endLimit : endLimit - 1;
+        }
+
+        internal bool WithinActiveBudget(Snapshot s)
+        {
+            int starts = s.Encounter?.StartRevisions.Count ?? 0;
+            if (s.Receipts.Length <= ReceiptsBeforeExit && starts <= TurnsBeforeExit) return true;
+            if (!completion || !s.InventoryCombat || !CampfireApproachProfile.SideEliminated(s)) return false;
+            return ContinuingExit(s)
+                ? starts < Turns && s.Receipts.Length < Receipts
+                : starts <= TurnsBeforeExit && s.Receipts.Length <= Receipts - 4;
+        }
+
+        public static CombatHistoryCapacity For(Snapshot s)
+            => new CombatHistoryCapacity(CampfireCompletionProfile.IsSelected(s));
+
+        // The Campfire extension follows the common ledgers on disk. Bound allocations
+        // using the actual envelope first, then validate the decoded profile via For.
+        public static CombatHistoryCapacity ForRead(int wireSchema, Snapshot header)
+            => new CombatHistoryCapacity(wireSchema == Snapshot.CampfireCompletionSchema && header.TestOnly
+                && header.SchemaVersion == Snapshot.SharedCharacterAdvancementSchema
+                && CampfireCompletionProfile.SelectedFingerprint(header.ContentFingerprint));
+
+        public bool CanReserveStep(Snapshot s, int steps, int offers)
+            => s.TacticalMoves.Length + steps <= Moves && s.PressOffers.Length + offers <= PressOffers
+                && s.MeleeAttacks.Length + offers <= MeleeAttacks && s.Receipts.Length + 1 + 3 * offers <= ReceiptsBeforeExit
+                // Ranged attacks and Divine Smite share this ledger with melee.
+                && (!completion || s.TacticalAttackAudits.Length + offers <= SoldierTacticalFeatureValidation.MaxAttackAudits);
+    }
+
     public sealed class EncounterRosterPhase
     {
         public WorldScheduleRecord Epoch { get; }
@@ -71,12 +139,17 @@ namespace Decennium.Foundation
 
         public FixedEncounterRecord(string id, RuleTime origin, IEnumerable<string> order, IEnumerable<long> starts,
             IEnumerable<int> observedOrdinals, EncounterRosterPhase rosterPhase, EncounterRosterPhase inheritedPhase)
+            : this(id, origin, order, starts, observedOrdinals, rosterPhase, inheritedPhase, default) { }
+
+        public FixedEncounterRecord(string id, RuleTime origin, IEnumerable<string> order, IEnumerable<long> starts,
+            IEnumerable<int> observedOrdinals, EncounterRosterPhase rosterPhase, EncounterRosterPhase inheritedPhase,
+            CombatHistoryCapacity capacity)
         {
             if(!Validation.ValidId(id)||order==null||starts==null)throw new ArgumentException("Invalid encounter header.");
             var ids=order.ToArray();var revisions=starts.ToArray();
             var ordinals=observedOrdinals==null?Enumerable.Range(0,revisions.Length).ToArray():observedOrdinals.ToArray();
             if(ids.Length<1||ids.Length>64||ids.Any(x=>!Validation.ValidId(x))||ids.Distinct(StringComparer.Ordinal).Count()!=ids.Length
-                ||revisions.Length<1||revisions.Length>128||revisions.Any(x=>x<1)
+                ||revisions.Length<1||revisions.Length>capacity.Turns||revisions.Any(x=>x<1)
                 ||revisions.Where((x,i)=>i>0&&x<=revisions[i-1]).Any()||ordinals.Length!=revisions.Length||ordinals.Any(x=>x<0)
                 ||ordinals.Where((x,i)=>i>0&&x<=ordinals[i-1]).Any())throw new ArgumentException("Invalid fixed roster or regular-start history.");
             if(!Validation.ValidId(id+".turn."+Math.Max(127,ordinals.Last()).ToString(System.Globalization.CultureInfo.InvariantCulture)))throw new ArgumentException("Encounter turn identity exceeds bounds.");
@@ -103,6 +176,10 @@ namespace Decennium.Foundation
             => new FixedEncounterRecord(Id, Origin, InitialOrder, StartRevisions.Append(revision),
                 ObservedOrdinals.Append(ordinal), phase ?? RosterPhase, InheritedPhase);
 
+        public FixedEncounterRecord ObserveIn(Snapshot s, long revision, int ordinal)
+            => new FixedEncounterRecord(Id, Origin, InitialOrder, StartRevisions.Append(revision),
+                ObservedOrdinals.Append(ordinal), RosterPhase, InheritedPhase, CombatHistoryCapacity.For(s));
+
         public FixedEncounterRecord BindRosterPhase(EncounterRosterPhase phase)
             => new FixedEncounterRecord(Id, Origin, InitialOrder, StartRevisions, ObservedOrdinals, phase);
         public FixedEncounterRecord BindInheritedPhase(EncounterRosterPhase phase)
@@ -120,7 +197,9 @@ namespace Decennium.Foundation
     {
         public static void Validate(Snapshot s)
         {
-            if(s.EncounterDashes==null||s.EncounterDashes.Length>128||s.EncounterDashes.Any(x=>x==null))throw new ArgumentException("Invalid encounter action collection.");
+            int turns=CombatHistoryCapacity.For(s).Turns;
+            if(EncounterHistory.All(s).Any(e=>e.StartRevisions.Count>turns))throw new ArgumentException("Invalid encounter history length.");
+            if(s.EncounterDashes==null||s.EncounterDashes.Length>turns||s.EncounterDashes.Any(x=>x==null))throw new ArgumentException("Invalid encounter action collection.");
             if(s.SchemaVersion<Snapshot.EncounterSchema) {
                 if(s.Encounter!=null||s.EncounterDashes.Length!=0)throw new ArgumentException("Fixed encounter requires schema7.");return;
             }

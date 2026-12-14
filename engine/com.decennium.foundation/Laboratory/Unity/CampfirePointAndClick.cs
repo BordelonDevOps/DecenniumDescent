@@ -59,7 +59,7 @@ namespace Decennium.Foundation.Laboratory
         {
             Cancel();
             var s=view?.Snapshot;
-            if(s==null||(s.WireSchemaVersion!=128&&s.WireSchemaVersion!=Snapshot.CampfireHazardSchema&&!CampfireDivineSmiteProfile.IsSelected(s)&&!CampfireApproachProfile.IsSelected(s))||s.Encounter==null&&!CampfireApproachProfile.IsSelected(s)){Cancel("Routing is unavailable for this encounter.");return false;}
+            if(s==null||view.BattleFinished||(s.WireSchemaVersion!=128&&s.WireSchemaVersion!=Snapshot.CampfireHazardSchema&&!CampfireDivineSmiteProfile.IsSelected(s)&&!CampfireApproachProfile.IsSelected(s))||s.Encounter==null&&!CampfireApproachProfile.IsSelected(s)){Cancel("Routing is unavailable for this encounter.");return false;}
             ordinary=CampfireApproachProfile.IsSelected(s)&&s.Encounter==null;
             string selected=view.SelectedActor;
             if(!CampfireSourceScenario.Party.Contains(selected)||!ordinary&&s.Encounter.CurrentActor!=selected){Cancel("Select the companion whose turn it is.");return false;}
@@ -141,7 +141,7 @@ namespace Decennium.Foundation.Laboratory
             if(path==null)throw new ArgumentNullException(nameof(path));
             path.Clear();hint="";
             var s=view?.Snapshot;string mover=view?.SelectedActor;
-            if(s==null||!CampfireSourceScenario.Party.Contains(mover))return false;
+            if(s==null||view.BattleFinished||!CampfireSourceScenario.Party.Contains(mover))return false;
             bool outside=CampfireApproachProfile.IsSelected(s)&&s.Encounter==null;
             if(!outside&&s.Encounter?.CurrentActor!=mover){hint="Select the companion whose turn it is.";return false;}
             if(HasResponse(s)){hint="Finish the pending response first.";return false;}
