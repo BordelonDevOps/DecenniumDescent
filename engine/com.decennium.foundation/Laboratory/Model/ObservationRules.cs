@@ -326,6 +326,13 @@ namespace Decennium.Foundation.Laboratory
                         lastParameter = sample;
                     }
             }
+            else if (CampfireCompletionProfile.IsSelected(s) && VisibleAt(maximum))
+            {
+                // Only the last sighting is recorded here. A visible endpoint always
+                // wins over earlier intervals. Entry detection has its own sweep.
+                found = true;
+                lastParameter = maximum;
+            }
             else
             {
                 var boundaries = ObservationGeometry.VisibilityBreakpoints(s, fixedPoint, segment.Edge.FromX,

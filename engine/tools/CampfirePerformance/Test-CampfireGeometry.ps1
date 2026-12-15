@@ -25,6 +25,9 @@ public static class CampfireGeometryComparison
     static readonly Func<Snapshot,string,int,int,bool> VisibleZone = typeof(ObservationGeometry)
         .GetMethod("EntireThreeCellFootprintVisible",BindingFlags.Static|BindingFlags.NonPublic)
         .CreateDelegate<Func<Snapshot,string,int,int,bool>>();
+    static readonly Func<Snapshot,string,int,int,bool> InReach = typeof(TestOnlySharedWorldPolicy)
+        .GetMethod("ZoneWithinWeaponRange",BindingFlags.Static|BindingFlags.NonPublic)
+        .CreateDelegate<Func<Snapshot,string,int,int,bool>>();
 
     public static string Run()
     {
@@ -40,6 +43,14 @@ public static class CampfireGeometryComparison
             throw new Exception("Expected source133 and source134 with the same authored geometry");
         var pair=new[]{old,current};
         int rays=0,clear=0,zones=0,visible=0,fractionalRays=0,fractionalZones=0;
+        int reachQueries=0;
+        void Reach(int x,int y,bool? expected=null)
+        {
+            var a=InReach(old,Observer,x,y);
+            var b=InReach(current,Observer,x,y);
+            if(a!=b || (expected.HasValue && expected.Value!=b))throw new Exception("Reach mismatch at "+reachQueries+" ("+x+","+y+")");
+            reachQueries++;
+        }
         void Place(string actor,int x,int y)
         {
             foreach(var s in pair){var a=s.Actors.Single(z=>z.Id==actor);a.X=x;a.Y=y;}
@@ -58,6 +69,7 @@ public static class CampfireGeometryComparison
         }
         void Zone(int x,int y,bool? expected=null)
         {
+            Reach(x,y);
             var a=VisibleZone(old,Observer,x,y);
             var b=VisibleZone(current,Observer,x,y);
             if(a!=b || (expected.HasValue && expected.Value!=b))throw new Exception("Footprint mismatch at "+zones+" ("+x+","+y+")");
@@ -100,7 +112,14 @@ public static class CampfireGeometryComparison
         Place(Observer,11,3);
         foreach(var s in pair)s.WorldTraversals=new[]{new WorldTraversalRecord(Observer,1,11,3,11,4,new RuleQuantity(5,2))};
         Zone(10,5,false);Ray(false);
-        return JsonSerializer.Serialize(new{interiorBlocker=true,boundaryObserver=true,authored,fractionalRays,fractionalZones,cornerTouch=true,
+        // The map is narrower than the 80-foot limit. Exercise the independent
+        // distance predicate at and beyond that boundary on detached inputs.
+        foreach(var s in pair)s.WorldTraversals=Array.Empty<WorldTraversalRecord>();
+        Place(Observer,0,0);Reach(14,0,true);Reach(15,0,false);Reach(0,14,true);Reach(0,15,false);
+        Place(Observer,16,16);Reach(0,0,true);
+        foreach(var s in pair)s.WorldTraversals=new[]{new WorldTraversalRecord(Observer,1,16,16,17,16,new RuleQuantity(1,3))};
+        Reach(0,0,false);Reach(1,0,true);
+        return JsonSerializer.Serialize(new{reachQueries,interiorBlocker=true,boundaryObserver=true,authored,fractionalRays,fractionalZones,cornerTouch=true,
             movementOnly=true,rangeBoundaries=true,totalRays=rays,totalFootprints=zones});
     }
 }

@@ -332,15 +332,21 @@ namespace Decennium.Foundation.Laboratory
 
         internal static IReadOnlyList<RuleQuantity> VisibilityBreakpoints(Snapshot s, ObservationPoint fixedPosition,
             int fromX, int fromY, int toX, int toY, long rangeFeet)
-            => VisibilityBreakpointsCore(s.ObservationCells.Where(x => x.BlocksSight).Select(x => (X: x.X, Y: x.Y)),
-                fixedPosition, fromX, fromY, toX, toY, rangeFeet);
+        {
+            bool InCamp(int x, int y) => x >= 0 && x < CampfireApproachProfile.Width
+                && y >= 0 && y < CampfireApproachProfile.Height;
+            bool anchors = CampfireCompletionProfile.IsSelected(s) && IsCampAnchor(fixedPosition)
+                && InCamp(fromX, fromY) && InCamp(toX, toY);
+            return VisibilityBreakpointsCore(s.ObservationCells.Where(x => x.BlocksSight).Select(x => (X: x.X, Y: x.Y)),
+                Point.From(fixedPosition), Point.Cell(fromX, fromY), Point.Cell(toX, toY), rangeFeet, anchors);
+        }
 
         private static IReadOnlyList<RuleQuantity> VisibilityBreakpointsCore(IEnumerable<(int X, int Y)> blockers,
             ObservationPoint fixedPosition, int fromX, int fromY, int toX, int toY, long rangeFeet)
             => VisibilityBreakpointsCore(blockers,Point.From(fixedPosition),Point.Cell(fromX,fromY),Point.Cell(toX,toY),rangeFeet);
 
         private static IReadOnlyList<RuleQuantity> VisibilityBreakpointsCore(IEnumerable<(int X,int Y)> blockers,
-            Point fixedPoint,Point start,Point end,long rangeFeet)
+            Point fixedPoint,Point start,Point end,long rangeFeet,bool campAnchors = false)
         {
             var values = new List<Fraction> { new Fraction(0), new Fraction(1) };
             Fraction dx = end.X - start.X, dy = end.Y - start.Y;
@@ -355,7 +361,10 @@ namespace Decennium.Foundation.Laboratory
                 AddParameter(values, (fixedPoint.Y - range - start.Y) / dy);
                 AddParameter(values, (fixedPoint.Y + range - start.Y) / dy);
             }
-            foreach (var cell in blockers)
+            if (campAnchors)
+                AddCampCorners(values, blockers, (long)fixedPoint.X.N, (long)fixedPoint.Y.N,
+                    (long)start.X.N, (long)start.Y.N, (long)dx.N, (long)dy.N);
+            else foreach (var cell in blockers)
             {
                 for (int sx = -1; sx <= 1; sx += 2)
                     for (int sy = -1; sy <= 1; sy += 2)
@@ -378,6 +387,32 @@ namespace Decennium.Foundation.Laboratory
             var unique = new List<Fraction>();
             foreach (var value in values) if (unique.Count == 0 || !unique[unique.Count - 1].Equals(value)) unique.Add(value);
             return Array.AsReadOnly(unique.Select(x => x.NonnegativeQuantity()).ToArray());
+        }
+
+        // Same line/corner intersections as above. Coordinates in the 15 x 13 camp
+        // are integral here. Double the corner vector so the cross products need no
+        // fraction reduction until an intersection actually lies on the edge.
+        private static void AddCampCorners(List<Fraction> values, IEnumerable<(int X, int Y)> blockers,
+            long fx, long fy, long x, long y, long dx, long dy)
+        {
+            long wx = x - fx, wy = y - fy, lengthSquared = dx * dx + dy * dy;
+            if (lengthSquared == 0) return;
+            foreach (var cell in blockers)
+                for (int sx = -1; sx <= 1; sx += 2)
+                    for (int sy = -1; sy <= 1; sy += 2)
+                    {
+                        long vx = 2L * (cell.X - fx) + sx, vy = 2L * (cell.Y - fy) + sy;
+                        long denominator = dx * vy - dy * vx, numerator = wy * vx - wx * vy;
+                        if (denominator == 0)
+                        {
+                            if (numerator != 0) continue;
+                            numerator = (vx - 2 * wx) * dx + (vy - 2 * wy) * dy;
+                            denominator = 2 * lengthSquared;
+                        }
+                        if (denominator < 0) { numerator = -numerator; denominator = -denominator; }
+                        if (numerator > 0 && numerator < denominator)
+                            values.Add(new Fraction(numerator, denominator)); // 0 and 1 are already present.
+                    }
         }
 
         // Source133's three-by-three zone comprises complete closed five-foot cells.

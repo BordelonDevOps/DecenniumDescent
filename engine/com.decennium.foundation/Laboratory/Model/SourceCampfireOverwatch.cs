@@ -52,7 +52,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!CampfirePoisonProfile.IsLocal(s,actor)||!TestOnlyClubAttackPolicy.Aware(s,actor)
                 ||TestOnlyClubAttackPolicy.ConditionsFor(s,actor).View().BlocksSight
-                ||!SourceOverwatchZoneSupported(s,x0,y0)||!ZoneWithinWeaponRange(s,actor,x0,y0))return false;
+                ||!CampfireCompletionProfile.IsSelected(s)&&(!SourceOverwatchZoneSupported(s,x0,y0)||!ZoneWithinWeaponRange(s,actor,x0,y0)))return false;
             // Older profiles retain the exposed calibration arena. Source133 binds
             // every footprint cell to the actual normal-light sight geometry.
             if(CampfireApproachProfile.IsSelected(s)
@@ -190,7 +190,10 @@ namespace Decennium.Foundation.Laboratory
                 foreach(bool choice in new[]{false,true})Add(CommandKind.RespondOverwatch,offer.Id,combat:new CombatRequest(s.Encounter.CurrentTurnId,choice:choice));
                 return result;
             }
-            if(s.Encounter.CurrentActor==actor&&!PendingCalendarChoice(s))
+            // Every designation fails the same native bonus-action check when spent.
+            // Responses and riders above remain discoverable independently.
+            if(s.Encounter.CurrentActor==actor&&!PendingCalendarChoice(s)
+                &&(!CampfireCompletionProfile.IsSelected(s)||CharacterAdvancementRules.BonusActionAvailable(s,actor)))
                 for(int x=0;x<=(CampfireApproachProfile.IsSelected(s)?CampfireApproachProfile.Width-3:2);x++)
                     for(int y=0;y<=(CampfireApproachProfile.IsSelected(s)?CampfireApproachProfile.Height-3:2);y++)
                         Add(CommandKind.DesignateOverwatch,s.Encounter.CurrentTurnId,x,y);

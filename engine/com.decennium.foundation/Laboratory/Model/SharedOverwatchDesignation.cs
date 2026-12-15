@@ -100,6 +100,11 @@ namespace Decennium.Foundation.Laboratory
         private static bool ZoneWithinWeaponRange(Snapshot s,string actor,int x0,int y0)
         {
             var body=s.Actors.Single(x=>x.Id==actor);
+            // Chebyshev reach bounds each coordinate independently. These two cell
+            // centres include both extrema on both axes, even for fractional poses.
+            if(CampfireCompletionProfile.IsSelected(s))
+                return SourceApproachSpatial.WithinCell(s,body,x0,y0,RepeatingCrossbowShotRules.NormalRangeFeet)
+                    &&SourceApproachSpatial.WithinCell(s,body,checked(x0+2),checked(y0+2),RepeatingCrossbowShotRules.NormalRangeFeet);
             for(int x=0;x<3;x++)for(int y=0;y<3;y++)
                 if(!SourceApproachSpatial.WithinCell(s,body,checked(x0+x),checked(y0+y),RepeatingCrossbowShotRules.NormalRangeFeet))return false;
             return true;
@@ -151,6 +156,7 @@ namespace Decennium.Foundation.Laboratory
             if(interval==null||interval.LastRegularStart!=s.Encounter.TurnOrdinal)return new NativeCommandConstraintV1("OverwatchIntervalUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 146);
             if(source?!SourceOverwatchZoneSupported(s,c.X,c.Y):c.X!=overwatchRuntime.X0||c.Y!=overwatchRuntime.Y0)return new NativeCommandConstraintV1("UnsupportedOverwatchPlacement", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 147);
             if(!ZoneWithinWeaponRange(s,c.Actor,c.X,c.Y))return new NativeCommandConstraintV1("OverwatchZoneOutOfRange", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 148);
+            // The private source134 visibility query relies on both preceding checks.
             if(source?!SourceOverwatchZoneVisible(s,c.Actor,c.X,c.Y):!overwatchRuntime.EntireZoneVisible)return new NativeCommandConstraintV1("OverwatchZoneNotVisible", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 149);
             var weapon=source?SourceOverwatchWeapon(s,c.Actor):s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==RepeatingCrossbowFixture.WeaponId);
             if(weapon==null||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor)return new NativeCommandConstraintV1("OverwatchWeaponUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchDesignation.cs", 151);
