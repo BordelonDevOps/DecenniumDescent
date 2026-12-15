@@ -44,6 +44,8 @@ public static class CampfireStageProbe
         Check(fitted==10&&poses==10,"Character visual fallback");
         async Task Depart()
         {
+            // This retained route deliberately enters without preparing poisons.
+            typeof(CampfireAmbushView).GetMethod("DismissPoisonChoice",F).Invoke(v,null);
             v.SelectParty(3);
             var command=v.AvailableOptions.Single(x=>x.Kind==CommandKind.BeginCampfireApproach);
             var expected=await Task.Run(()=>{

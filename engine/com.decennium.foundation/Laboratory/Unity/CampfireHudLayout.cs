@@ -151,6 +151,52 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        private Label[] fieldEntries;
+        private Label fieldJournalTitle;
+
+        private void BuildFieldJournal(VisualElement dock)
+        {
+            var sheet=Box(dock,"field-journal","field-journal");
+            sheet.pickingMode=PickingMode.Ignore;
+            fieldJournalTitle=Text(sheet,"","field-journal-title");
+            fieldJournalTitle.pickingMode=PickingMode.Ignore;
+            fieldEntries=new Label[4];
+            for(int i=0;i<fieldEntries.Length;i++){
+                var entry=Text(sheet,"","field-entry");
+                entry.pickingMode=PickingMode.Ignore;
+                fieldEntries[i]=entry;
+            }
+        }
+
+        private void RefreshFieldJournal()
+        {
+            if(fieldEntries==null)return;
+            fieldJournalTitle.text=presentation?.Encounter==null?"FIELD JOURNAL":"COMBAT   /   ROUND "+presentation.Encounter.Round;
+            int skip=Math.Max(0,history.Count-fieldEntries.Length);
+            int i=0;
+            foreach(string item in history){
+                if(skip-->0)continue;
+                var entry=fieldEntries[i++];
+                entry.text=item;
+                entry.EnableInClassList("recent",i==Math.Min(history.Count,fieldEntries.Length));
+            }
+            while(i<fieldEntries.Length)fieldEntries[i++].text="";
+        }
+
+        private void LayoutFieldDock(float width,float height)
+        {
+            bool wide=width>=1080&&height>=610;
+            panel.EnableInClassList("compact-hud",!wide);
+            panel.EnableInClassList("tight",width<750);
+            if(panel.ClassListContains("field-dock")==wide)return;
+            panel.EnableInClassList("field-dock",wide);
+            if(selectedPortraitFrame==null||abilityBar==null)return;
+            selectedPortraitFrame.RemoveFromHierarchy();
+            if(wide)party.parent.Add(selectedPortraitFrame);
+            else abilityBar.contentContainer.Insert(Math.Min(1,abilityBar.contentContainer.childCount),selectedPortraitFrame);
+            abilityBar.schedule.Execute(FitHudActionTray);
+        }
+
         private void FitHudActionTray()
         {
             if (panel == null || abilityBar == null) return;
@@ -160,8 +206,15 @@ namespace Decennium.Foundation.Laboratory
             // A fixed command position prevents a different hotbar from moving
             // the button under the cursor. Only the icons scroll on narrow panels.
             float available = abilityBar.parent?.contentRect.width ?? 0;
-            if (content > 0 && available > 0)
-                abilityBar.style.width = Mathf.Min(content + 2, available);
+            // At fractional display scales a width change can shift the snapped
+            // position of every child. Sum only stable widths on the single-row bar.
+            if (content > 0 && available > 0){
+                float target=Mathf.Min(Mathf.Ceil(content/8)*8+6,available);
+                if (abilityBar.style.width.keyword!=StyleKeyword.Undefined
+                    ||Mathf.Abs(abilityBar.style.width.value.value-target)>8
+                    ||abilityBar.style.width.value.value>available+.5f)
+                    abilityBar.style.width=target;
+            }
         }
 
         private void PositionPreparationBelowHeader()

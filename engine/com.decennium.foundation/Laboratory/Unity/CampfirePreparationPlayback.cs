@@ -75,6 +75,9 @@ namespace Decennium.Foundation.Laboratory
                 return;
             }
             if(InputBusy)return;
+            if(ChoosingDoses&&poisonTray?.style.display==DisplayStyle.Flex){
+                showDoses=false;RefreshPoisonTray();return;
+            }
             if(panel!=null&&panel.ClassListContains("menu-open")){SetMenuVisible(false);return;}
             var pending=presentation?.SourceApproach?.PendingActivity;
             var cancel=pending!=null&&pending.Command.Actor==selected
@@ -134,7 +137,9 @@ namespace Decennium.Foundation.Laboratory
             ExecuteFromHud(advance,()=>{
                 var result=presentation.SourceApproach.Activities.SingleOrDefault(a=>a.Command.Id==completedId);
                 SetPresentationHint(result?.Status==SourceApproachActivityStatus.Completed?
-                    (result.Command.Kind==CommandKind.Hide?"Hide attempt complete. Stay behind cover.":AbilityTitle(result.Command.Kind)+" complete.")
+                    (result.Command.Kind==CommandKind.Hide?"Hide attempt complete. Stay behind cover."
+                        :result.Command.Kind==CommandKind.ApplyPreparedPoison?CoatLabel(result.Command,presentation)+" coated."
+                        :AbilityTitle(result.Command.Kind)+" complete.")
                     :result?.Status==SourceApproachActivityStatus.Cancelled?"Preparation interrupted. Already paid costs remain spent."
                     :"Preparation is still pending.");
             });

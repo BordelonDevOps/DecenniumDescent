@@ -93,7 +93,6 @@ namespace Decennium.Foundation.Laboratory
         {
             if(guideRenderer!=null)guideRenderer.enabled=false;
             if(aimOutline!=null)aimOutline.enabled=false;
-            if(routeEndpoint!=null)routeEndpoint.enabled=false;
             if(routeLine!=null)routeLine.enabled=false;
             guideState=null;guideOptions=null;primaryState=null;primaryOptions=null;
         }
@@ -229,49 +228,33 @@ namespace Decennium.Foundation.Laboratory
         }
         private void DrawRouteGuides(float width)
         {
-            // Follow the same live line during playback. No second pathfinder or
-            // extrapolated command selection is involved.
-            float pulse=Mathf.Repeat(Time.unscaledTime*1.15f,1);
-            var tint=pointerRouteTarget!=null?GuideGold:GuideTeal;
-            for(int i=1;i<routeLine.positionCount;i++){
-                var from=routeLine.GetPosition(i-1);var to=routeLine.GetPosition(i);
-                var step=to-from;
-                if(step.sqrMagnitude<.1f)continue;
-                // Only paint the hovered route. The leading tile is the currently
-                // admitted step. Later tiles are faint geometry hints, never promises.
-                if(!navigation.Active){
-                    var center=to+Vector3.up*.009f;
-                    var dx=Vector3.right*(Cell*.46f);var dz=Vector3.forward*(Cell*.46f);
-                    bool endpoint=i==routeLine.positionCount-1;
-                    GuideQuad(center-dx-dz,center-dx+dz,center+dx+dz,center+dx-dz,
-                        FadeGuide(tint,i==1?.16f:.065f));
-                    var edge=FadeGuide(tint,endpoint?.85f:i==1?.65f:.28f);
-                    for(int corner=0;corner<4;corner++){
-                        var p=center+dx+dz;
-                        GuideBar(p,p-dx*.46f,width,edge);
-                        GuideBar(p,p-dz*.46f,width,edge);
-                        var old=dx;dx=dz;dz=-old;
-                    }
-                }
-                GuideBar(from,to,width*4,FadeGuide(tint,.17f));
-                GuideBar(from,to,width*.8f,FadeGuide(tint,.88f));
-                if(i<routeLine.positionCount-1)GuideDiamond(to,width*2.2f,GuidePearl);
-                var tip=from+step*(.32f+.43f*pulse);
-                var forward=step.normalized;
-                var back=tip-forward*.19f;
-                var right=Vector3.Cross(Vector3.up,forward)*.14f;
-                var chevron=FadeGuide(GuidePearl,Mathf.Sin(pulse*Mathf.PI));
-                GuideBar(back-right,tip,width*1.12f,chevron);
-                GuideBar(back+right,tip,width*1.12f,chevron);
+            // The native-aware planner supplies the line. Keep its centre clear
+            // and use the same points for a faint halo while moving or previewing.
+            int count=routeLine.positionCount;
+            if(count<2)return;
+            routeLine.widthMultiplier=width*1.15f;
+            var halo=FadeGuide(GuideTeal,.14f);
+            var end=routeLine.GetPosition(0);
+            for(int i=1;i<count;i++){
+                var start=end;end=routeLine.GetPosition(i);
+                if((end-start).sqrMagnitude>.01f)GuideBar(start,end,width*3.4f,halo);
             }
-            if(routeLine.positionCount<2)return;
-            var end=routeLine.GetPosition(routeLine.positionCount-1);
-            var marker=pointerCrossesFire?GuideHostile:tint;
-            GuideDiamond(end,.15f,GuidePearl);
+            // On hover the terminal step may be an approach cell next to the
+            // pointed actor. Never draw a destination from the raw cursor.
+            if(navigation.Active||!pointerRouteValid||pointerRoute.Count!=count-1
+                ||pointerRouteRevision!=view.Revision||pointerRouteActor!=view.SelectedActor
+                ||pointerRouteKind!=view.TargetingKind)return;
+            var tint=pointerCrossesFire?GuideHostile:GuideTeal;
+            var x=Vector3.right*(Cell*.5f);var z=Vector3.forward*(Cell*.5f);
+            var center=end+Vector3.up*.009f;
+            GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,.095f));
             for(int i=0;i<4;i++){
-                var dir=Polar(i*Mathf.PI*.5f);
-                GuideBar(end+dir*.39f,end+dir*.63f,width*1.64f,marker);
+                var p=center+x+z;
+                GuideBar(p,p-x*.45f,width*1.7f,tint);
+                GuideBar(p,p-z*.45f,width*1.7f,tint);
+                var old=x;x=z;z=-old;
             }
+            GuideDiamond(center,width*2.35f,GuidePearl);
         }
         private void GuideDiamond(Vector3 center,float size,Color tint)
         {

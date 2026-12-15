@@ -88,6 +88,9 @@ namespace Decennium.Foundation.Laboratory
                     &&a.Command.Actor==selected&&a.Command.Kind==CommandKind.Hide&&a.Status==SourceApproachActivityStatus.Completed);
                 approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
                     :pending!=null?"Finish or cancel preparation before advancing."
+                    :WatchDecision?"Choose Poisoncraft or Skip before advancing time."
+                    :s.SourcePoison.Active!=null?"Finish the Watch to prepare the Thief’s three doses."
+                    :secured&&UnusedFirstBatch?"Choose a coating or keep the doses before entering."
                     :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
                     :secured?"Enter the campsite, then click open ground to approach."
                     :attempted?"Hide attempted. Keep to cover. Leaving it can start combat before you see an enemy."
@@ -106,6 +109,7 @@ namespace Decennium.Foundation.Laboratory
             }
             approachButtons.Clear();
             AddButton(approachButtons,"Prepare",()=>ShowPreparationChoices(),"approach-button").tooltip="Equipment, poison and preparation choices";
+            if(!choosing&&s.SourceApproach.PendingActivity==null&&s.WorldTraversals.Length==0)AddPoisonAccess();
             if(options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Target==""))
                 AddButton(approachButtons,"Begin ambush…",()=>ShowAmbushIntentChoices(),"approach-button");
             if(phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief
@@ -113,7 +117,7 @@ namespace Decennium.Foundation.Laboratory
                 AddButton(approachButtons,"Hide",()=>OpenAbilityActions(CommandKind.Hide,CommandSource.Hud),"approach-button")
                     .tooltip="Action · 6 seconds. Stay behind cover and move before combat.";
             var progress=options.FirstOrDefault(c=>c.Kind==CommandKind.AdvanceClock);
-            if(progress!=null){
+            if(progress!=null&&s.SourcePoison.Active==null){
                 if(s.SourceApproach.PendingActivity!=null){
                     if(!PreparationPlaybackActive)AddButton(approachButtons,"Resume preparation",ResumePreparationPlayback,"approach-button");
                 }else AddButton(approachButtons,s.SourcePoison.Active!=null?"Finish preparation Watch":s.WorldTraversals.Any(e=>e.Status==WorldTraversalStatus.Moving)?"Finish current step":"Wait for next action",()=>ExecuteFromHud(progress),"approach-button");

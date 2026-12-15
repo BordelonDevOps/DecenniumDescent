@@ -30,7 +30,7 @@ namespace Decennium.Foundation.Laboratory
             partyNote.style.display=DisplayStyle.None;
             partySetup=Box(panel,"party-setup","hud-surface");
             Text(partySetup,"READY THE PARTY","party-setup-title");
-            Text(partySetup,"The Soldier needs a free hand to reload. Setting the shield down leaves it here. Preparing equipment advances time and closes the opening poison preparation window.","party-setup-copy");
+            Text(partySetup,"The Soldier needs a free hand to reload. Setting the shield down leaves it here. Prepare equipment before coating the Thief’s weapon.","party-setup-copy");
             AddButton(partySetup,"Set down shield & load",()=>BeginParty(true),"command-action");
             AddButton(partySetup,"Keep gear · Skip equipment prep",()=>BeginParty(false,true),"command-action");
             AddButton(partySetup,"Cancel",()=>StopParty(),"back-actions");
@@ -50,6 +50,9 @@ namespace Decennium.Foundation.Laboratory
             }
             SetMenuVisible(false);
             HideContext();
+            if(WatchDecision){OpenPoisonTray();return;}
+            showDoses=false;
+            RefreshPoisonTray();
             if(CampfirePartyGuide.NeedsShieldSetDown(presentation)){
                 partySetup.style.display=DisplayStyle.Flex;partySetup.BringToFront();return;
             }
@@ -59,6 +62,7 @@ namespace Decennium.Foundation.Laboratory
         private void BeginParty(bool allowShield,bool skipGear=false)
         {
             if(InputBusy||BattleFinished)return;
+            if(WatchDecision){OpenPoisonTray();return;}
             partySetup.style.display=DisplayStyle.None;
             partyAuto=true;partySetupAllowed=allowShield;partySkipGear=skipGear;partyLastDispatch=-1;
             partyActions=partyQuietTurns=0;partyReady=Time.realtimeSinceStartup+.45f;
@@ -102,10 +106,11 @@ namespace Decennium.Foundation.Laboratory
                 if(s.SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice){
                     ShowPartyNote("Choose initiative order");return;
                 }
-                if(contextPanel.style.display==DisplayStyle.Flex)return;
+                if(contextPanel.style.display==DisplayStyle.Flex||WatchDecision||ChoosingDoses)return;
                 actor=partySkipGear&&s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation
                     ?null:CampfirePartyGuide.PreparationActor(s,partySetupAllowed);
                 if(actor==null){
+                    if(UnusedFirstBatch){ShowPartyNote("Your move  ·  Choose a coating");OpenPoisonTray();return;}
                     ShowPartyNote(s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation
                         ?"Your move  ·  Enter campsite":"Your move  ·  Position the party");
                     return;

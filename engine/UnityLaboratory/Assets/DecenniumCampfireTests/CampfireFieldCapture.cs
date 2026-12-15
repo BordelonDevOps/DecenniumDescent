@@ -1,0 +1,117 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+// Batch Editor only. Run with -executeMethod CampfireFieldCapture.Start (omit -quit and -nographics).
+// Only a brand new scene/session. No save or load, no external player input.
+using System;
+using System.Linq;
+using System.Reflection;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+public static class CampfireFieldCapture
+{
+    const string Key="Decennium.Campfire.FieldCapture";
+    static int last=-1;
+    static double since;
+    static bool busy;
+    static RenderTexture scene;
+    static Camera cam;
+    public static void Start()
+    {
+        if(!Application.isBatchMode||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        SessionState.SetBool(Key,true);
+        SessionState.SetFloat(Key+".start",(float)EditorApplication.timeSinceStartup);
+        Bind();
+        EditorApplication.EnterPlaymode();
+    }
+
+    [InitializeOnLoadMethod]
+    static void Bind()
+    {
+        if(Application.isBatchMode&&SessionState.GetBool(Key,false)){
+            EditorApplication.update-=Capture;
+            EditorApplication.update+=Capture;
+        }
+    }
+
+    static void Finish(int code)
+    {
+        EditorApplication.update-=Capture;
+        SessionState.EraseBool(Key);
+        if(cam)cam.targetTexture=null;
+        if(scene)scene.Release();
+        EditorApplication.Exit(code);
+    }
+
+    static void Capture()
+    {
+        if(busy)return;
+        busy=true;
+        try{
+            double now=EditorApplication.timeSinceStartup;
+            if(now-SessionState.GetFloat(Key+".start",0)>100)throw new TimeoutException("capture timed out");
+            if(!EditorApplication.isPlaying||!Application.isPlaying)return;
+            AudioListener.pause=true;
+            var view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+            if(view==null||view.Snapshot==null||view.InputBusy)return;
+            if(cam==null){
+                cam=Camera.main??UnityEngine.Object.FindFirstObjectByType<Camera>();
+                if(!cam)return;
+                scene=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+                scene.Create();
+                cam.targetTexture=scene;
+            }
+            int revision=(int)view.Revision;
+            if(last!=revision){
+                Debug.Log("Field r"+revision+" "+view.SelectedActor+" at frame "+Time.frameCount);
+                last=revision;
+                since=now;return;
+            }
+            if(now-since<(revision==0?2.0:revision==4||revision==7?2.5:0.9))return;
+            var doc=view.GetComponent<UIDocument>();
+            const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
+            void Shot(string name){
+                cam.Render();
+                CampfireOffscreen.Capture(doc,"../artifacts/campfire-poison-ui/Field"+name+".png",1280,720,scene);
+            }
+            void Press(string id){
+                var button=doc.rootVisualElement.Q<Button>(id)??doc.rootVisualElement.Query<Button>().ToList().First(b=>b.text==id);
+                if(!button.enabledInHierarchy||button.resolvedStyle.display==DisplayStyle.None)throw new Exception("unavailable "+id);
+                using(var evt=NavigationSubmitEvent.GetPooled()){
+                    evt.target=button;
+                    typeof(Clickable).GetMethod("Invoke",flags|BindingFlags.Public,null,new[]{typeof(EventBase)},null)
+                        .Invoke(button.clickable,new object[]{evt});
+                }
+            }
+            void Order(CommandKind kind){
+                var command=view.AvailableOptions.First(c=>c.Kind==kind);
+                typeof(CampfireAmbushView).GetMethod("ExecuteFromHud",flags).Invoke(view,new object[]{command,null});
+            }
+            since=now;
+            switch(revision){
+                case 0:Shot("First");Press("poison-begin");break;
+                case 1:Press("poison-finish");break;
+                case 2:Shot("Wait");Press("poison-wait");break;
+                case 3:Shot("Picker");Press("coat-poison.bloodleech-"+CampfireSourceRosterContent.Thief+".shortsword.1");break;
+                case 4:case 7:Order(CommandKind.AdvanceClock);break;
+                case 5:Shot("Coated");Press("Enter\ncampsite");break;
+                case 6:Press("Hide");break;
+                case 8:
+                    Shot("Sneak");
+                    // Ask the existing preview for a visible route to a ground cell, without committing movement.
+                    var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+                    typeof(CampfireTacticalWorld).GetMethod("ShowPointerRoute",flags)
+                        .Invoke(world,new object[]{8,2,null,Vector2.zero,false});
+                    typeof(CampfireTacticalWorld).GetMethod("LateUpdate",flags).Invoke(world,null);
+                    Shot("Route");Finish(0);break;
+                default:throw new InvalidOperationException("unexpected command");
+            }
+        }catch(Exception ex){Debug.LogException(ex);Finish(1);}
+        finally{busy=false;}
+    }
+}
+#endif

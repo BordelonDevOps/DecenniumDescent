@@ -18,7 +18,7 @@ public static class CampfirePartyHudProbe
     public static string Run()
     {
         if(Application.isPlaying)throw new InvalidOperationException("Edit Mode only.");
-        var output=Path.GetFullPath("../artifacts/campfire-party/HUD_CHECK.txt");
+        var output=Path.GetFullPath("../artifacts/campfire-poison-ui/HUD_CHECK.txt");
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         var lines=new List<string>();
         void Require(bool ok,string check){
@@ -44,6 +44,11 @@ public static class CampfirePartyHudProbe
             var enemy=Value<Toggle>("automaticEnemies");
             var setup=Value<VisualElement>("partySetup");
             Require(v.Revision==0&&!v.AutoPartyEnabled&&enemy.value,"fresh start, Auto Party off and Auto enemies on");
+            Require(Value<VisualElement>("poisonTray").Q<Button>("poison-skip")!=null,"opening Watch choice available before gear");
+            Call("ToggleParty");
+            Require(!v.AutoPartyEnabled&&setup.style.display==DisplayStyle.None&&v.Revision==0,"Auto Party cannot bypass poison setup");
+            Call("DismissPoisonChoice");
+            Require(!v.InputBusy&&v.Revision==0,"explicit skip consumes no time");
             enemy.SetValueWithoutNotify(false);
             Call("ToggleParty");
             Require(!v.AutoPartyEnabled&&setup.style.display==DisplayStyle.Flex,"equipment consent prompt before dispatch");

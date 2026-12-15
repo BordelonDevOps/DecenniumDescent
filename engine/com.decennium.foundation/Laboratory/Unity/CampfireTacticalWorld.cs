@@ -24,7 +24,9 @@ namespace Decennium.Foundation.Laboratory
             public Quaternion VisualRotation; public string Animation;
             public Vector3 Destination, Velocity; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
             public string ActionAnimation; public bool ActionPending, HitPending; public TextMesh Label; public Renderer[] Renderers;
-            public Transform HealthFlag; public LineRenderer HealthFill;
+            public Transform HealthFlag, SelectionFlag;
+            public LineRenderer HealthTrack, HealthFill, Chevron;
+            public float FlagFraction, FlagUnit;
         }
         private readonly Dictionary<string, Body> bodies = new Dictionary<string, Body>();
         private readonly List<Material> materials = new List<Material>();
@@ -56,7 +58,6 @@ namespace Decennium.Foundation.Laboratory
         private CampfirePointAndClick navigation;
         private LineRenderer routeLine;
         private LineRenderer aimOutline;
-        private LineRenderer routeEndpoint;
         private readonly List<Vector2Int> pointerRoute=new List<Vector2Int>();
         private long pointerRouteRevision=-1;
         private string pointerRouteActor,pointerRouteTarget,pointerRouteHint;
@@ -64,7 +65,7 @@ namespace Decennium.Foundation.Laboratory
         private int pointerRouteX,pointerRouteY;
         private bool pointerRouteValid;
         private LineRenderer fireOutline;
-        private Material enemyHealthTrack, enemyHealthFill;
+        private Material healthTrack, healthFill, selectionAccent;
         private string hoverActor;
         private long hoverRevision=-1;
         private bool hoverInitialized;
@@ -99,8 +100,9 @@ namespace Decennium.Foundation.Laboratory
             }
             if(measureFrames)Debug.Log($"CampfireGraphics compact={compactGraphics} memoryMB={SystemInfo.graphicsMemorySize} resolution={Screen.width}x{Screen.height}");
             EnsureEnvironment(view.Snapshot);
-            routeLine=Line("Selected movement route",Vector3.zero,Vector3.zero,Material("Route preview",new Color(.4f,.86f,.94f,.8f),true),.045f);routeLine.enabled=false;
-            routeEndpoint=Line("Movement destination preview",Vector3.zero,Vector3.zero,routeLine.sharedMaterial,.045f);routeEndpoint.loop=true;routeEndpoint.positionCount=32;routeEndpoint.enabled=false;
+            routeLine=Line("Selected movement route",Vector3.zero,Vector3.zero,Material("Route preview",Color.white,true),.045f);
+            routeLine.startColor=new Color(.29f,.86f,1,.92f);routeLine.endColor=GuideTeal;
+            routeLine.numCornerVertices=4;routeLine.enabled=false;
             aimOutline=Line("Ability target preview",Vector3.zero,Vector3.zero,Material("Target preview",Color.white,true),.065f);aimOutline.loop=true;aimOutline.enabled=false;
             fireOutline=Line("Native campfire danger",Vector3.zero,Vector3.zero,Material("Fire danger",new Color(1,.18f,.08f,.85f),true),.07f);fireOutline.loop=true;fireOutline.positionCount=4;
             UpdateFireOutline(view.Snapshot);
@@ -381,9 +383,10 @@ namespace Decennium.Foundation.Laboratory
                 bool wasVisible=body.Root.gameObject.activeSelf;body.Root.gameObject.SetActive(presented);
                 if(!replacement&&impactActor==id&&presented){
                     // Authority changes immediately, the HP flag and pose wait for contact.
+                    if(body.SelectionFlag!=null&&id!=view.SelectedActor)body.SelectionFlag.gameObject.SetActive(false);
                     body.PickCollider.enabled=!life.Dead;continue;
                 }
-                SynchronizeEnemyHealthFlag(s,body,life,presented);
+                SynchronizeHealthFlag(s,body,life,presented,i<4);
                 if(!presented)continue;
                 // A prone corpse must not intercept clicks with a standing capsule.
                 // Downed, living characters remain pickable. The simulation owns occupancy.
@@ -413,39 +416,89 @@ namespace Decennium.Foundation.Laboratory
             foreach(var marker in moveMarkers)marker.SetActive(false);
             revision=s.Revision;selection=view.SelectedActor;
         }
-        private void SynchronizeEnemyHealthFlag(Snapshot s,Body body,ActorLifeRecord life,bool presented)
+        // Keep hostile flags independent of selection. A bar uses the presented actor's
+        // life only after the existing contact gate in Synchronize has released it.
+        private void SynchronizeHealthFlag(Snapshot s,Body body,ActorLifeRecord life,bool presented,bool companion)
         {
-            // Presentation only: do not project an undisclosed enemy's location or health.
+            var flag=companion?body.SelectionFlag:body.HealthFlag;
             bool visible=CampfireApproachProfile.IsSelected(s)&&presented&&!life.Dead
-                &&CampfireSourceScenario.Enemies.Contains(body.Id)&&CanDisplayActor(s,body.Id);
-            if(!visible){if(body.HealthFlag!=null)body.HealthFlag.gameObject.SetActive(false);body.Label.transform.localPosition=Vector3.up*2.15f;return;}
-            if(body.HealthFlag==null)
-            {
-                if(enemyHealthTrack==null){
-                    enemyHealthTrack=Material("Enemy health charcoal frame",new Color(.055f,.025f,.025f,.95f),true);
-                    enemyHealthFill=Material("Enemy health red",new Color(.86f,.20f,.16f,1),true);
-                }
-                body.HealthFlag=new GameObject("Disclosed enemy health flag").transform;
-                body.HealthFlag.SetParent(body.Root,false);body.HealthFlag.localPosition=Vector3.up*2.18f;
-                HealthFlagLine("Native HP track",body.HealthFlag,enemyHealthTrack,.125f,-.46f,.46f,0);
-                body.HealthFill=HealthFlagLine("Native HP fill",body.HealthFlag,enemyHealthFill,.073f,-.43f,.43f,-.012f);
+                &&(companion?body.Id==view.SelectedActor:CanDisplayActor(s,body.Id));
+            if(!visible){
+                if(flag!=null)flag.gameObject.SetActive(false);
+                body.Label.transform.localPosition=Vector3.up*2.15f;
+                return;
             }
-            body.HealthFlag.gameObject.SetActive(true);
-            // A living zero-HP body retains an empty track; this never implies native death.
+            if(flag==null){
+                EnsureHealthMaterials();
+                flag=new GameObject(companion?"Selected companion health":"Disclosed enemy health flag").transform;
+                flag.SetParent(body.Root,false);
+                flag.localPosition=Vector3.up*(companion?2.39f:2.18f);
+                if(companion){
+                    body.SelectionFlag=flag;
+                    body.Chevron=HealthFlagLine("Selection chevron",flag,selectionAccent,4);
+                    body.Chevron.positionCount=3;
+                }else body.HealthFlag=flag;
+                body.HealthTrack=HealthFlagLine("Native HP track",flag,healthTrack,3);
+                body.HealthFill=HealthFlagLine("Native HP fill",flag,healthFill,4);
+                body.HealthFill.startColor=body.HealthFill.endColor=companion
+                    ?new Color(.56f,.97f,.84f):new Color(.95f,.24f,.21f);
+            }
+            flag.gameObject.SetActive(true);
+            body.Label.transform.localPosition=Vector3.up*(companion?2.86f:2.64f);
+            // Living zero-HP actors retain the empty track. Crop the patterned strip
+            // at the true HP fraction so the ten divisions never move as HP changes.
             float fraction=life.MaximumHp>0?Mathf.Clamp01((float)life.Hp/life.MaximumHp):0;
             body.HealthFill.enabled=fraction>0;
-            body.HealthFill.SetPosition(1,new Vector3(-.43f+.86f*fraction,0,-.012f));
-            body.Label.transform.localPosition=Vector3.up*2.64f;
-            body.HealthFlag.rotation=tacticalCamera.transform.rotation;
+            if(body.FlagFraction!=fraction){
+                body.FlagFraction=fraction;
+                body.HealthFill.textureScale=new Vector2(fraction,1);
+                body.FlagUnit=0;
+            }
+            FaceHealthFlag(body,flag,tacticalCamera.transform.rotation,HealthPixel);
         }
-        private static LineRenderer HealthFlagLine(string name,Transform parent,Material material,float width,float from,float to,float depth)
+        private void EnsureHealthMaterials()
+        {
+            if(healthTrack!=null)return;
+            healthTrack=Material("Health ink",new Color(.03f,.045f,.06f,.96f),true);
+            selectionAccent=Material("Selection jade",new Color(.65f,1,.88f),true);
+            healthFill=Material("Segmented health",Color.white,true);
+            var mask=new Texture2D(80,1,TextureFormat.RGBA32,false){
+                name="Health divisions",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear
+            };
+            for(int i=0;i<mask.width;i++){
+                bool separator=i>0&&i<mask.width-1&&(i%8==7||i%8==0);
+                mask.SetPixel(i,0,separator?new Color(1,1,1,.08f):Color.white);
+            }
+            mask.Apply(false,true);textures.Add(mask);healthFill.mainTexture=mask;
+        }
+        private static LineRenderer HealthFlagLine(string name,Transform parent,Material material,int order)
         {
             var go=new GameObject(name);go.transform.SetParent(parent,false);
             var line=go.AddComponent<LineRenderer>();line.sharedMaterial=material;line.useWorldSpace=false;
-            line.alignment=LineAlignment.TransformZ;line.positionCount=2;line.widthMultiplier=width;
-            line.SetPosition(0,new Vector3(from,0,depth));line.SetPosition(1,new Vector3(to,0,depth));
+            line.alignment=LineAlignment.TransformZ;line.positionCount=2;line.sortingOrder=order;
+            line.textureMode=LineTextureMode.Stretch;
             line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;
             return line;
+        }
+        // One screen-space unit at ordinary HUD sizes. Cap the footprint below
+        // a cell at the widest zoom. Refit only on zoom, resize or a health change.
+        private float HealthPixel=>Mathf.Min(.031f,2*tacticalCamera.orthographicSize/Mathf.Clamp(tacticalCamera.pixelHeight,1,900));
+        private static void FaceHealthFlag(Body body,Transform flag,Quaternion rotation,float unit)
+        {
+            flag.rotation=rotation;
+            if(Mathf.Approximately(body.FlagUnit,unit))return;
+            body.FlagUnit=unit;
+            body.HealthTrack.widthMultiplier=7*unit;
+            body.HealthTrack.SetPosition(0,Vector3.left*(30*unit));
+            body.HealthTrack.SetPosition(1,Vector3.right*(30*unit));
+            body.HealthFill.widthMultiplier=4*unit;
+            body.HealthFill.SetPosition(0,Vector3.left*(28*unit));
+            body.HealthFill.SetPosition(1,Vector3.right*((56*body.FlagFraction-28)*unit));
+            if(body.Chevron==null)return;
+            body.Chevron.widthMultiplier=2*unit;
+            body.Chevron.SetPosition(0,new Vector3(-5,-6,0)*unit);
+            body.Chevron.SetPosition(1,new Vector3(0,-10,0)*unit);
+            body.Chevron.SetPosition(2,new Vector3(5,-6,0)*unit);
         }
         private static bool HeldMelee(Snapshot s,string actor,string itemId,ActorLifeRecord life)
         {
@@ -628,8 +681,12 @@ namespace Decennium.Foundation.Laboratory
             if(fire!=null)fire.intensity=IsWaystation?HearthIntensity():2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
             HandleInput();CameraPose(false);
-            foreach(var body in bodies.Values)
-                if(body.HealthFlag!=null&&body.HealthFlag.gameObject.activeInHierarchy)body.HealthFlag.rotation=tacticalCamera.transform.rotation;
+            var rotation=tacticalCamera.transform.rotation;
+            float unit=HealthPixel;
+            foreach(var body in bodies.Values){
+                var flag=body.HealthFlag??body.SelectionFlag;
+                if(flag!=null&&flag.gameObject.activeInHierarchy)FaceHealthFlag(body,flag,rotation,unit);
+            }
         }
         private static void Animate(Body body,string wanted,bool immediate=false)
         {
@@ -772,7 +829,6 @@ namespace Decennium.Foundation.Laboratory
         {
             pointerRouteRevision=-1;pointerRouteValid=false;pointerRoute.Clear();
             pointerCrossesFire=false;
-            if(routeEndpoint!=null)routeEndpoint.enabled=false;
             if(routeLine!=null&&(navigation==null||!navigation.Active))routeLine.enabled=false;
             view?.ClearWorldPointerHint();
         }
@@ -780,7 +836,7 @@ namespace Decennium.Foundation.Laboratory
         {
             // This is a cached read of the same native-aware planner, never a queued intent.
             // A committed/queued route always owns the line until it finishes or is cancelled.
-            if(navigation.Active){if(routeEndpoint!=null)routeEndpoint.enabled=false;if(showHint)view.ClearWorldPointerHint();return;}
+            if(navigation.Active){if(showHint)view.ClearWorldPointerHint();return;}
             if(pointerRouteRevision!=view.Revision||pointerRouteActor!=view.SelectedActor||pointerRouteX!=x||pointerRouteY!=y||pointerRouteTarget!=target||pointerRouteKind!=view.TargetingKind){
                 pointerRoute.Clear();pointerRouteRevision=view.Revision;pointerRouteActor=view.SelectedActor;
                 pointerRouteX=x;pointerRouteY=y;pointerRouteTarget=target;pointerRouteKind=view.TargetingKind;
@@ -789,15 +845,10 @@ namespace Decennium.Foundation.Laboratory
                 if(pointerCrossesFire)pointerRouteHint+="\nCrosses fire";
             }
             bool visible=pointerRouteValid&&pointerRoute.Count>0&&bodies.TryGetValue(view.SelectedActor,out _);
-            routeLine.enabled=visible;routeEndpoint.enabled=visible;
+            routeLine.enabled=visible;
             if(visible){
-                routeLine.widthMultiplier=GuideStroke*1.12f;
-                routeLine.numCornerVertices=4;
-                routeEndpoint.widthMultiplier=GuideStroke;
                 routeLine.positionCount=pointerRoute.Count+1;routeLine.SetPosition(0,bodies[view.SelectedActor].Root.position+Vector3.up*.06f);
                 for(int i=0;i<pointerRoute.Count;i++)routeLine.SetPosition(i+1,Position(pointerRoute[i].x,pointerRoute[i].y)+Vector3.up*.06f);
-                var last=pointerRoute[pointerRoute.Count-1];var end=Position(last.x,last.y);
-                for(int i=0;i<32;i++){float angle=i*Mathf.PI*2/32;routeEndpoint.SetPosition(i,end+new Vector3(Mathf.Cos(angle)*.44f,.065f,Mathf.Sin(angle)*.44f));}
                 view.ShowFireWarning(FireCell(view.Snapshot,x,y)||pointerCrossesFire);
             }
             if(showHint)view.SetWorldPointerHint(pointerRouteHint??"",screenPosition);
