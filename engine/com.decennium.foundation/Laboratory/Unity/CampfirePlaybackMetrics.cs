@@ -5,7 +5,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using System.Collections.Generic;
 using UnityEngine.Rendering;
 
 namespace Decennium.Foundation.Laboratory
@@ -15,7 +15,24 @@ namespace Decennium.Foundation.Laboratory
         // Optional development-player evidence. Record intervals between rendered
         // frames, not simulation ticks. Never poll a snapshot from the worker.
         private static readonly bool measureFrames=Array.IndexOf(Environment.GetCommandLineArgs(),"-campfireTiming")>=0;
-        private static readonly bool captureFrames=Array.IndexOf(Environment.GetCommandLineArgs(),"-campfireCapture")>=0;
+        private readonly HashSet<long> clips=new HashSet<long>(),stills=new HashSet<long>();
+        private long observed=-1;
+        private double settled;
+        private bool collect;
+
+        private void ConfigurePlayback()
+        {
+            if(Application.isEditor||!measureFrames)return;
+            foreach(var arg in Environment.GetCommandLineArgs()){
+                var parts=arg.Split('=');
+                if(parts.Length!=2)continue;
+                var target=parts[0]=="-campfireClips"?clips:parts[0]=="-campfireStills"?stills:null;
+                if(target==null)continue;
+                foreach(var value in parts[1].Split(','))
+                    if(long.TryParse(value,out var number)&&number>=0)target.Add(number);
+            }
+            collect=clips.Count+stills.Count>0;
+        }
         private readonly int[] intervalsUs=new int[120];
         private int samples,firstFrame,outstanding;
         private double lastFrame;
@@ -32,14 +49,22 @@ namespace Decennium.Foundation.Laboratory
                 }
                 lastFrame=now;
             }
-            if(!captureFrames||Application.isEditor||Keyboard.current==null)return;
-            var keys=Keyboard.current;
-            if(keys.f9Key.wasPressedThisFrame||keys.f10Key.wasPressedThisFrame){
-                string path=Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","captures",DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"));
-                Directory.CreateDirectory(path);
-                if(keys.f9Key.wasPressedThisFrame)ScreenCapture.CaptureScreenshot(Path.Combine(path,"screen.png"));
-                else if(!recording)StartCoroutine(RecordClip(path));
+            if(!collect||view==null||view.Revision<0)return;
+            long revision=view.Revision;
+            if(revision!=observed){
+                observed=revision;
+                settled=lastFrame;
+                if(!recording&&clips.Remove(revision))StartCoroutine(RecordClip(CaptureDirectory(revision)));
             }
+            if(lastFrame-settled>1.35&&stills.Remove(revision))
+                ScreenCapture.CaptureScreenshot(Path.Combine(CaptureDirectory(revision),"screen.png"));
+        }
+
+        private static string CaptureDirectory(long revision)
+        {
+            string path=Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","captures",
+                DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ")+"-r"+revision);
+            return Directory.CreateDirectory(path).FullName;
         }
 
         private void FlushFrames()
@@ -49,14 +74,14 @@ namespace Decennium.Foundation.Laboratory
             samples=0;
         }
 
-        // A six-second opt-in clip for visual review, separate from benchmarks.
+        // A four-second opt-in clip for visual review, separate from benchmarks.
         // Keep the queue bounded and retain real capture times when frames drop.
         private IEnumerator RecordClip(string folder)
         {
             recording=true;
             double start=Time.realtimeSinceStartupAsDouble,next=start;
             var end=new WaitForEndOfFrame();
-            while(Time.realtimeSinceStartupAsDouble-start<6){
+            while(Time.realtimeSinceStartupAsDouble-start<4){
                 yield return end;
                 double now=Time.realtimeSinceStartupAsDouble;
                 if(now<next||Volatile.Read(ref outstanding)>=4)continue;

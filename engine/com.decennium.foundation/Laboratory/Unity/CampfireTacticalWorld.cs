@@ -83,10 +83,21 @@ namespace Decennium.Foundation.Laboratory
         { view = host; tacticalCamera = camera; models = prefabs; scenePipeline = pipeline; }
         private void Awake(){previousPipeline=QualitySettings.renderPipeline;if(scenePipeline!=null)QualitySettings.renderPipeline=scenePipeline;combatFeedback=gameObject.AddComponent<CampfireCombatFeedback>();combatFeedback.Configure(tacticalCamera);navigation=gameObject.AddComponent<CampfirePointAndClick>();navigation.Configure(view,id=>bodies.TryGetValue(id,out var body)&&(body.Root.position-body.Destination).sqrMagnitude<.0025f);}
         public static Vector3 Position(int x, int y) => new Vector3((x - 2) * Cell, 0, (y - 2) * Cell);
+        // Keep native pixel resolution, the character shadows and the directional key.
+        // Avoid four coverage samples and six extra point-light shadow passes on
+        // the 2 GB integrated reference GPU. This camera belongs to the demo.
+        private bool compactGraphics,previousMsaa,previousHdr;
         private void Start()
         {
             if(view == null || tacticalCamera == null || models.Length != 10 || models.Any(x => x == null))
                 throw new InvalidOperationException("Campfire scene needs its source host, camera and all ten supplied model prefabs.");
+            ConfigurePlayback();
+            compactGraphics=SystemInfo.graphicsMemorySize>0&&SystemInfo.graphicsMemorySize<=2048;
+            if(compactGraphics){
+                previousMsaa=tacticalCamera.allowMSAA;previousHdr=tacticalCamera.allowHDR;
+                tacticalCamera.allowMSAA=false;tacticalCamera.allowHDR=false;
+            }
+            if(measureFrames)Debug.Log($"CampfireGraphics compact={compactGraphics} memoryMB={SystemInfo.graphicsMemorySize} resolution={Screen.width}x{Screen.height}");
             EnsureEnvironment(view.Snapshot);
             routeLine=Line("Selected movement route",Vector3.zero,Vector3.zero,Material("Route preview",new Color(.4f,.86f,.94f,.8f),true),.045f);routeLine.enabled=false;
             routeEndpoint=Line("Movement destination preview",Vector3.zero,Vector3.zero,routeLine.sharedMaterial,.045f);routeEndpoint.loop=true;routeEndpoint.positionCount=32;routeEndpoint.enabled=false;
@@ -335,7 +346,7 @@ namespace Decennium.Foundation.Laboratory
             var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(new Color(1,.88f,.43f),0),new GradientColorKey(new Color(1,.38f,.065f),.5f),new GradientColorKey(new Color(.45f,.09f,.025f),1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(.9f,.12f),new GradientAlphaKey(.55f,.6f),new GradientAlphaKey(0,1)});colors.color=new ParticleSystem.MinMaxGradient(gradient);
             flames.Play();
             var lightGo=new GameObject("Warm campfire light");lightGo.transform.SetParent(environmentRoot,false);lightGo.transform.position=center+Vector3.up*1.6f;
-            fire=lightGo.AddComponent<Light>();fire.type=LightType.Point;fire.range=11;fire.intensity=3;fire.color=new Color(1,.55f,.25f);fire.shadows=LightShadows.Soft;
+            fire=lightGo.AddComponent<Light>();fire.type=LightType.Point;fire.range=11;fire.intensity=3;fire.color=new Color(1,.55f,.25f);fire.shadows=compactGraphics?LightShadows.None:LightShadows.Soft;
         }
         private LineRenderer Line(string name,Vector3 start,Vector3 end,Material material,float width)
         {var go=new GameObject(name);go.transform.SetParent(transform,false);var l=go.AddComponent<LineRenderer>();l.positionCount=2;l.SetPosition(0,start);l.SetPosition(1,end);l.widthMultiplier=width;l.sharedMaterial=material;return l;}
@@ -826,7 +837,7 @@ namespace Decennium.Foundation.Laboratory
             tacticalCamera.transform.SetPositionAndRotation(framedFocus-rotation*Vector3.forward*Mathf.Max(35,displayedZoom*2.2f),rotation);
             wasManualPan=manualPan;
         }
-        private void OnDestroy(){DisposeCampAudio();RestoreWaystationLighting();if(originalSceneFog.HasValue)RenderSettings.fog=originalSceneFog.Value;foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);foreach(var texture in textures)if(texture!=null)Destroy(texture);foreach(var material in materials)if(material!=null)Destroy(material);if(scenePipeline!=null&&QualitySettings.renderPipeline==scenePipeline)QualitySettings.renderPipeline=previousPipeline;}
+        private void OnDestroy(){if(compactGraphics&&tacticalCamera){tacticalCamera.allowMSAA=previousMsaa;tacticalCamera.allowHDR=previousHdr;}DisposeCampAudio();RestoreWaystationLighting();if(originalSceneFog.HasValue)RenderSettings.fog=originalSceneFog.Value;foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);foreach(var texture in textures)if(texture!=null)Destroy(texture);foreach(var material in materials)if(material!=null)Destroy(material);if(scenePipeline!=null&&QualitySettings.renderPipeline==scenePipeline)QualitySettings.renderPipeline=previousPipeline;}
     }
 }
 #endif
