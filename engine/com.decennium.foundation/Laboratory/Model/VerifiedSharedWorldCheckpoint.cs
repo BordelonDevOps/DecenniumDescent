@@ -18,6 +18,10 @@ namespace Decennium.Foundation.Laboratory
 
         bool IVerifiedSimulationConstruction.SupportsVerifiedConstruction => verifiedPlanningPassage;
 
+        // Only the explicitly selected TEST_ONLY completion fixture shares the
+        // existing checkpoint verifier. No expedition resolution shortcut applies.
+        private int CheckpointSchema => sourceCampfireCompletion ? Snapshot.CampfireCompletionSchema : VerifiedExpeditionWireSchema;
+
         private int VerifiedExpeditionWireSchema => ordinaryMagicDeclaration != null ? Snapshot.OrdinaryMagicSchema
             : consecrationDeclaration != null ? Snapshot.ConsecrationSchema
             : ferryDeclaration != null ? Snapshot.FerryWraithSchema
@@ -63,8 +67,9 @@ namespace Decennium.Foundation.Laboratory
         IVerifiedCommandCheckpoint IVerifiedCommandPolicy.Seal(VerifiedSimulationOrigin origin)
         {
             var state = origin?.Capture();
-            if (!connectedRecipe4Batch || !initializationStarted || state?.TestOnly != true
-                || state.ContentFingerprint != ContentFingerprint || state.WireSchemaVersion != VerifiedExpeditionWireSchema)
+            if ((!connectedRecipe4Batch && !sourceCampfireCompletion) || !initializationStarted || state?.TestOnly != true
+                || state.ContentFingerprint != ContentFingerprint || state.WireSchemaVersion != CheckpointSchema
+                || (sourceCampfireCompletion && !CampfireCompletionProfile.IsSelected(state)))
                 return null;
             var codec = new SnapshotCodec();
             byte[] canonical = codec.Encode(state);
@@ -184,7 +189,7 @@ namespace Decennium.Foundation.Laboratory
             private string VerifyOwner(VerifiedSimulationOrigin origin, Snapshot predecessor)
                 => !ReferenceEquals(owner, origin) || policy.ContentFingerprint != fingerprint
                     || predecessor.Revision != revision || predecessor.ContentFingerprint != fingerprint
-                    || !predecessor.TestOnly || predecessor.WireSchemaVersion != policy.VerifiedExpeditionWireSchema
+                    || !predecessor.TestOnly || predecessor.WireSchemaVersion != policy.CheckpointSchema
                     || passage.HasValue && !passage.Value.Covers(predecessor, policy.nextCharterPlanProfile.Terms, revision)
                     ? "InvalidVerifiedPrefixOwner" : null;
 
@@ -217,15 +222,20 @@ namespace Decennium.Foundation.Laboratory
                 nextBytes = null;
                 nextPassage = null;
                 var codec = new SnapshotCodec();
-                if (!codec.Encode(predecessor).SequenceEqual(canonicalPredecessor)) return "InvalidVerifiedPrefixBytes";
+                // Core already validated both detached inputs. Only the private source134
+                // checkpoint may skip repeating that pass on the two byte comparisons.
+                bool Matches(Snapshot validated, byte[] expected) => policy.sourceCampfireCompletion
+                    ? codec.MatchesValidatedPredecessor(validated, expected)
+                    : codec.Encode(validated).SequenceEqual(expected);
+                if (!Matches(predecessor, canonicalPredecessor)) return "InvalidVerifiedPrefixBytes";
 
                 // Independently decode the sealed bytes. No references from the tentative
                 // resolver result participate in reconstructing the next rule state.
                 var replay = codec.Decode(canonicalPredecessor);
                 var traversal = passage?.PendingCrossing(replay, policy.nextCharterPlanProfile.Terms);
-                if (!policy.ReplayReceipt(replay, submittedReceipt, passage, verifiedExecution: true)) return "InvalidSharedWorldHistory";
+                if (!policy.ReplayReceipt(replay, submittedReceipt, passage, verifiedExecution: !policy.sourceCampfireCompletion)) return "InvalidSharedWorldHistory";
                 var reconstructed = codec.Encode(replay);
-                if (!codec.Encode(candidate).SequenceEqual(reconstructed)) return "InvalidSharedWorldReplay";
+                if (!Matches(candidate, reconstructed)) return "InvalidSharedWorldReplay";
                 nextPassage = passage?.Advance(replay, traversal, submittedReceipt);
                 nextBytes = reconstructed;
                 return null;

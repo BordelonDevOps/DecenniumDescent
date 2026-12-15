@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -32,6 +33,8 @@ namespace Decennium.Foundation.Laboratory
         private Label hazardHint;
         private VisualElement resultPanel;
         private Label resultMessage;
+        private bool worldIntentEnabled;
+        public bool CanIssueWorldIntent=>worldIntentEnabled&&!InputBusy;
         public bool BattleFinished => presentation!=null&&CampfireSourceSession.IsBattleFinished(presentation);
         private ScrollView actions;
         private Toggle automaticEnemies;
@@ -39,6 +42,14 @@ namespace Decennium.Foundation.Laboratory
         private IReadOnlyList<Command> options = Array.Empty<Command>();
         private float nextEnemy;
         private bool started;
+        private Task<CampfireSourceSession> pendingLoad;
+        private VisualElement loadShade;
+        public bool LoadingEncounter=>pendingLoad!=null;
+        // Development timing runs use a separate save slot. Never overwrite the player's save.
+        private static readonly bool measure=Array.IndexOf(Environment.GetCommandLineArgs(),"-campfireTiming")>=0;
+        private double loadStart,frameStart;
+        private int loadFrame;
+        private string SaveDirectory=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly",measure?"timing":"");
         public event Action Changed;
         public event Action<Command> CommandCommitted;
         public event Action<Snapshot,Snapshot> StateCommitted;
@@ -48,14 +59,14 @@ namespace Decennium.Foundation.Laboratory
         public Snapshot Snapshot => presentation;
         public IReadOnlyList<Command> AvailableOptions => options;
         public string SelectedActor => selected;
-        private string LegacySavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-source-v1.ddsave");
-        private string FireSavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-fire-v1.ddsave");
-        private string ApproachSavePath=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-approach-v1.ddsave");
+        private string LegacySavePath=>Path.Combine(SaveDirectory,"campfire-source-v1.ddsave");
+        private string FireSavePath=>Path.Combine(SaveDirectory,"campfire-fire-v1.ddsave");
+        private string ApproachSavePath=>Path.Combine(SaveDirectory,"campfire-approach-v1.ddsave");
         public string SavePath => CampfireCompletionProfile.IsSelected(presentation)
-            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-finish-v1.ddsave")
+            ?Path.Combine(SaveDirectory,"campfire-finish-v1.ddsave")
             :CampfireApproachProfile.IsSelected(presentation)?ApproachSavePath
             :CampfireDivineSmiteProfile.IsSelected(presentation)
-            ?Path.Combine(Application.persistentDataPath,"DecenniumTestOnly","campfire-divine-smite-v1.ddsave")
+            ?Path.Combine(SaveDirectory,"campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         private string LoadPath => File.Exists(SavePath)?SavePath
             :CampfireCompletionProfile.IsSelected(presentation)&&File.Exists(ApproachSavePath)?ApproachSavePath
@@ -63,7 +74,9 @@ namespace Decennium.Foundation.Laboratory
         public long Revision => presentation?.Revision ?? -1;
         public int ActorCount => presentation?.Actors.Length ?? 0;
         public void Configure(StyleSheet stylesheet, Font textFont) { style=stylesheet; font=textFont; }
-        private void OnEnable() { if(started) Initialize(); }
+        // A hidden HUD still owns its in-flight submission. Rebuild the controls
+        // only after it settles, then publish once from Update before accepting input.
+        private void OnEnable() { if(started&&pendingCommand==null) Initialize(); }
         private void Start() { started=true; Initialize(); }
         private void Initialize()
         {
@@ -90,9 +103,9 @@ namespace Decennium.Foundation.Laboratory
             var utility=Box(panel,"campfire-utility","utility-panel");
             var menuButton=AddButton(utility,"☰",()=>ToggleMenu());menuButton.name="campfire-menu-button";menuButton.tooltip="Menu · saves and controls";
             var menu=Box(utility,"campfire-menu","hud-surface");menu.style.display=DisplayStyle.None;
-            var files=Box(menu,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",LoadEncounter);AddButton(files,"Restart",RestartEncounter);
+            var files=Box(menu,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",BeginLoadEncounter);AddButton(files,"Restart",RestartEncounter);
             AddButton(menu,"All actions",()=>{SetMenuVisible(false);ShowAllActions();},"menu-actions");
-            automaticEnemies=new Toggle("Auto enemy turns") {value=true};automaticEnemies.AddToClassList("enemy-toggle");menu.Add(automaticEnemies);
+            automaticEnemies=new Toggle("Auto enemy turns") {value=automaticEnemies?.value??true};automaticEnemies.AddToClassList("enemy-toggle");menu.Add(automaticEnemies);
             Text(menu,"Campfire ambush · development build","prototype-note");
             Text(menu,"Click to move / target\nEsc or right-click · cancel\n1–4 · select companion\nWASD · pan   Q/E · rotate\nWheel · zoom   F · focus", "control-hint");
             targetPanel=Box(panel,"campfire-target","target-panel");targetPanel.pickingMode=PickingMode.Ignore;
@@ -132,8 +145,10 @@ namespace Decennium.Foundation.Laboratory
             tooltipTitle=Text(abilityTooltip,"","tooltip-title");tooltipBody=Text(abilityTooltip,"","tooltip-body");tooltipTarget=Text(abilityTooltip,"","tooltip-target");tooltipTarget.pickingMode=PickingMode.Ignore;tooltipChoices=Text(abilityTooltip,"","tooltip-choices");tooltipTitle.pickingMode=PickingMode.Ignore;tooltipBody.pickingMode=PickingMode.Ignore;tooltipChoices.pickingMode=PickingMode.Ignore;HideAbilityTooltip();
             BuildTargetingPanel();
             BuildApproachControls();
-            Log("Prepare your companions, then approach the camp.");
-            Refresh();
+            if(pendingCommand==null){
+                if(presentation==null)Log("Prepare your companions, then approach the camp.");
+                Refresh();
+            }
         }
         private static VisualElement Box(VisualElement parent,string name,string css)
         {var value=new VisualElement {name=name};value.AddToClassList(css);parent.Add(value);return value;}
@@ -150,9 +165,45 @@ namespace Decennium.Foundation.Laboratory
             Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
             new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));
         },"Encounter saved.");}
-        public void LoadEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            session=new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(LoadPath)));
-            previousTurn=null;SetMenuVisible(false);
+        private static CampfireSourceSession ReadEncounter(string path)
+            =>new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(path)));
+
+        // Scripted probes can still restore synchronously. Interactive loads reconstruct a
+        // completely separate owner on a worker and publish only after strict replay succeeds.
+        public void LoadEncounter(){ClearPreparationPlayback();CancelNavigation();Restore(()=>ReadEncounter(LoadPath));}
+        private void BeginLoadEncounter()
+        {
+            if(InputBusy)return;
+            ClearPreparationPlayback();CancelNavigation();CancelAbilityTargeting();
+            var path=LoadPath;
+            loadFrame=Time.frameCount;loadStart=Time.realtimeSinceStartupAsDouble;
+            panel.SetEnabled(false);resultPanel?.SetEnabled(false);
+            loadShade=Box(panel.parent,"campfire-loading","battle-result");
+            if(style!=null)loadShade.styleSheets.Add(style);
+            if(font!=null)loadShade.style.unityFont=font;
+            var card=Box(loadShade,"loading-card","result-card");
+            Text(card,"CAMPFIRE AMBUSH","result-kicker");
+            Text(card,"Restoring encounter","result-title");
+            Text(card,"Checking saved actions and combat history…","loading-progress");
+            string selection=selected;
+            pendingLoad=Task.Run(()=>{
+                var restored=ReadEncounter(path);
+                WarmChoices(restored,selection);
+                return restored;
+            });
+        }
+        private void PollLoad()
+        {
+            if(!pendingLoad.IsCompleted)return;
+            var task=pendingLoad;pendingLoad=null;
+            loadShade.RemoveFromHierarchy();loadShade=null;
+            panel.SetEnabled(true);resultPanel?.SetEnabled(true);
+            Restore(()=>task.GetAwaiter().GetResult());
+            if(measure)Debug.Log($"CampfireLoad ms={(Time.realtimeSinceStartupAsDouble-loadStart)*1000:F1} frames={Time.frameCount-loadFrame} revision={presentation.Revision}");
+        }
+        private void Restore(Func<CampfireSourceSession> read){Attempt(()=>{
+            session=read();
+            previousTurn=null;history.Clear();SetMenuVisible(false);nextEnemy=Time.realtimeSinceStartup+.9f;
             feedback.text=CampfireCompletionProfile.IsSelected(session.Capture())?"Saved encounter restored.":
                 "Earlier rules restored. Restart for the new fight ending.";
             Log(feedback.text);
@@ -164,14 +215,16 @@ namespace Decennium.Foundation.Laboratory
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
         public void SelectActor(string actor)
         {
-            if(BattleFinished||!CampfireSourceScenario.Party.Contains(actor))return;
+            if(InputBusy||BattleFinished||!CampfireSourceScenario.Party.Contains(actor))return;
             ClearPreparationPlayback();CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
         }
         public void ShowTargetActions(string target)
         {
+            if(!CanIssueWorldIntent||!CampfireSourceScenario.Enemies.Contains(target)||!PartyCanObserve(target)
+                ||presentation.Lives.Single(x=>x.ActorId==target).Dead){
+                StopTargetedApproach();return;
+            }
             if(TryFinishTargetedApproach(target))return;
-            if(panel==null||presentation==null||!CampfireSourceScenario.Enemies.Contains(target))return;
-            if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var attacks=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Target==target&&Group(c)=="Attacks").ToArray();
             feedback.text=attacks.Length>0?"Choose an attack against "+Name(target)+".":"No attack is currently available against "+Name(target)+".";
             ShowContext("Attack · "+Name(target));HoverTarget(target);
@@ -185,7 +238,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public void ShowAbilityActions(CommandKind kind)
         {
-            if(panel==null||presentation==null)return;
+            if(InputBusy||BattleFinished||panel==null||presentation==null)return;
             RememberAbilityAnchor(kind);
             if(kind==CommandKind.ReloadRepeatingCrossbow){ActivateSoldierReload();return;}
             if(IsPreparing&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Kind==kind&&c.CampfireOpening.Intent.Target=="")){ShowAmbushIntentChoices(kind);return;}
@@ -271,6 +324,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ShowAbilityTooltip(CommandKind kind,int count)
         {
+            if(InputBusy)return;
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
             tooltipTitle.text=AbilityTitle(kind);
             string description=card?.Description;
@@ -366,44 +420,137 @@ namespace Decennium.Foundation.Laboratory
         public void CancelNavigation(){CancelAbilityTargeting();NavigationCancelled?.Invoke();}
         public void Execute(Command command)
         {
+            if(InputBusy)return;
             if(command!=null&&!IsResponse(command))CancelNavigation();
             ExecuteCurrentOption(command);
         }
-        public void ExecuteRouteStep(Command command)
+        public void ExecuteRouteStep(Command command,Action completed=null)
         {
             if(command==null||(command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.BeginWorldStep&&command.Kind!=CommandKind.AdvanceClock&&command.Kind!=CommandKind.ResumeWorldStep))return;
-            ExecuteCurrentOption(command);
+            ExecuteCurrentOption(command,completed);
         }
-        private void ExecuteCurrentOption(Command command)
+        private void ExecuteCurrentOption(Command command,Action completed=null)
         {
-            if(session==null||command==null||BattleFinished)return;
+            if(InputBusy||session==null||command==null||BattleFinished)return;
             if(!options.Contains(command)){feedback.text="That choice is no longer available.";Refresh();return;}
-            bool committedPlayer=false;
-            Attempt(()=>{
-                var before=session.Capture();var result=session.SubmitPlayer(command);
-                if(result.Outcome==Outcome.Committed){
-                    committedPlayer=true;
-                    var after=session.Capture();
-                    NotifyPreparationCommand(command,before,after);
-                    feedback.text=after.SourceApproach?.PendingActivity?.Command.Id==command.Id
-                        ?AbilityTitle(command.Kind)+" in progress. You can pause or cancel."
-                        :command.Kind==CommandKind.DeclareCampfireOpening?"Opening declared. Act in the rolled initiative order."
-                        :before.SourceApproach?.Phase==CampfireApproachPhase.Approach&&after.SourceApproach?.Initiative!=null?"Detected! Combat begins in the rolled initiative order."
-                        :CommandLabel(command,before)+" completed.";
-                    Log(Name(command.Actor)+": "+CommandLabel(command,before));
-                    RecordChanges(before,session.Capture());
-                    committed=command;
-                }else{
-                    feedback.text="Cannot act: "+Readable(result.Code);
-                    Log(feedback.text);
+            RunCommand(command,completed);
+        }
+
+        // Exactly one submission may own the session. World and UI input remain gated
+        // until we have published its result. No Unity object is touched on the worker.
+        private static void WarmChoices(CampfireSourceSession owner,string selection)
+        {
+            var state=owner.Capture();
+            if(!CampfireCompletionProfile.IsSelected(state)||state.Encounter==null||CampfireSourceSession.IsBattleFinished(state))return;
+            // Prime the same revision-bound, read-only projection Refresh requests. All
+            // command decisions, target filtering and submission checks remain unchanged.
+            string active=state.Encounter.CurrentActor;
+            if(CampfireSourceSession.HasPendingResponse(state)){
+                foreach(var ally in CampfireSourceScenario.Party)owner.Options(ally);
+                return;
+            }
+            if(CampfireSourceScenario.Party.Contains(active))owner.Options(active);
+            if(selection!=active)owner.Options(selection);
+        }
+
+        private Task<CommandResult> pendingCommand;
+        private Action publishCommand;
+        public bool InputBusy=>!isActiveAndEnabled||LoadingEncounter||pendingCommand!=null;
+        private void RunCommand(Command command,Action completed=null)
+        {
+            bool enemy=command==null;
+            var owner=session;
+            double start=Stamp();
+            int requestFrame=Time.frameCount;
+            var before=owner.Capture();
+            double copied=Stamp();
+            CommandResult Resolve()=>enemy?owner.StepEnemy():owner.SubmitPlayer(command);
+            string selection=selected;
+            double commandMs=0,optionsMs=0;
+            Exception projectionError=null;
+            CommandResult ResolveAndPrepare()
+            {
+                var watch=measure?System.Diagnostics.Stopwatch.StartNew():null;
+                var result=Resolve();
+                if(measure){commandMs=watch.Elapsed.TotalMilliseconds;watch.Restart();}
+                if(result?.Outcome==Outcome.Committed){
+                    // A read failure cannot undo or hide an already committed result.
+                    // Publish normally and let Refresh retry the same read on the main thread.
+                    try{WarmChoices(owner,selection);}
+                    catch(Exception error){projectionError=error;}
                 }
-            },null);
-            // Native work is synchronous. Pace only the presentation after all work/Refresh,
-            // giving the committed bolt/action cue rendered frames before automatic enemy work.
-            if(committedPlayer)nextEnemy=Time.realtimeSinceStartup+.9f;
+                if(measure)optionsMs=watch.Elapsed.TotalMilliseconds;
+                return result;
+            }
+            void Publish(Func<CommandResult> read)
+            {
+                double resolved=Stamp();
+                try {
+                    var result=read();
+                    if(requestFrame==Time.frameCount)resolved=Stamp();
+                    if(projectionError!=null)Debug.LogWarning(projectionError.ToString());
+                    if(result==null)return;
+                    if(result.Outcome==Outcome.Committed){
+                        var after=owner.Capture();
+                        if(enemy){
+                            var receipt=after.Receipts.LastOrDefault(x=>x.Revision>before.Revision);
+                            if(receipt!=null)committed=CommandHistory.Read(receipt);
+                        }else{
+                            NotifyPreparationCommand(command,before,after);
+                            feedback.text=after.SourceApproach?.PendingActivity?.Command.Id==command.Id
+                                ?AbilityTitle(command.Kind)+" in progress. You can pause or cancel."
+                                :command.Kind==CommandKind.DeclareCampfireOpening?"Opening declared. Act in the rolled initiative order."
+                                :before.SourceApproach?.Phase==CampfireApproachPhase.Approach&&after.SourceApproach?.Initiative!=null?"Detected! Combat begins in the rolled initiative order."
+                                :CommandLabel(command,before)+" completed.";
+                            Log(Name(command.Actor)+": "+CommandLabel(command,before));
+                            committed=command;
+                        }
+                        RecordChanges(before,after);
+                    }else{
+                        feedback.text=(enemy?"Enemy action: ":"Cannot act: ")+Readable(result.Code);
+                        Log(feedback.text);
+                    }
+                    Refresh();
+                    if(measure&&result.Outcome==Outcome.Committed){
+                        double end=Stamp();
+                        Debug.Log($"CampfireCommit side={(enemy?"enemy":"player")} frame={Time.frameCount} from={before.Revision} to={presentation.Revision} workerFrames={Time.frameCount-requestFrame} captureMs={copied-start:F1} commandMs={commandMs:F1} optionsMs={optionsMs:F1} hostWaitMs={resolved-copied:F1} uiMs={end-resolved:F1} totalMs={end-start:F1}");
+                    }
+                }catch(Exception error){
+                    if(enemy)automaticEnemies.value=false;
+                    feedback.text=error.Message;Log(error.Message);Debug.LogException(error);
+                }finally{
+                    // Leave rendered frames for the bolt, hit and popup before the next enemy.
+                    nextEnemy=Time.realtimeSinceStartup+.9f;
+                    completed?.Invoke();
+                }
+            }
+            if(!CampfireCompletionProfile.IsSelected(before)||before.Encounter==null){
+                Publish(Resolve);return;
+            }
+            HideAbilityTooltip();
+            if(!enemy)feedback.text=AbilityTitle(command.Kind)+"…";
+            panel.SetEnabled(false);
+            var job=Task.Run(ResolveAndPrepare);
+            pendingCommand=job;
+            publishCommand=()=>Publish(()=>job.GetAwaiter().GetResult());
+            if(measure){
+                Debug.Log($"CampfireDispatch frame={requestFrame} revision={before.Revision} ackQueuedMs={Stamp()-start:F1}");
+                StartCoroutine(MeasureRenderedFrame(requestFrame,start));
+            }
+        }
+        private System.Collections.IEnumerator MeasureRenderedFrame(int frame,double start)
+        {
+            yield return new WaitForEndOfFrame();
+            Debug.Log($"CampfireRendered request={frame} frame={Time.frameCount} ms={Stamp()-start:F1}");
+        }
+        private static double Stamp()=>measure?Time.realtimeSinceStartupAsDouble*1000:0;
+        private static void ObserveDetached(Task task)
+        {
+            task?.ContinueWith(t=>{_ = t.Exception;},TaskContinuationOptions.OnlyOnFaulted);
         }
         private void Attempt(Action action,string success,Action afterRefresh=null)
         {
+            if(InputBusy)return;
             try {action();if(success!=null){feedback.text=success;Log(success);}Refresh();afterRefresh?.Invoke();}
             catch(Exception error){
                 feedback.text=error.Message;Log(error.Message);
@@ -413,23 +560,23 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Update()
         {
+            if(measure){
+                double now=Time.realtimeSinceStartupAsDouble;
+                if(frameStart>0&&(now-frameStart)>.1)Debug.Log($"CampfireFrame frame={Time.frameCount} gapMs={(now-frameStart)*1000:F1}");
+                frameStart=now;
+            }
+            if(pendingCommand!=null){
+                if(!pendingCommand.IsCompleted)return;
+                if(panel==null)Initialize();
+                var publish=publishCommand;publishCommand=null;pendingCommand=null;
+                panel.SetEnabled(true);publish();return;
+            }
+            if(LoadingEncounter){PollLoad();return;}
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
             if(BattleFinished)return;
             TickPreparationPlayback();PositionPreparationBelowHeader();
             if(session==null||panel==null||!automaticEnemies.value||Time.realtimeSinceStartup<nextEnemy)return;
-            try {
-                var before=session.Capture();var result=session.StepEnemy();
-                if(result!=null){
-                    if(result.Outcome==Outcome.Committed){
-                        var after=session.Capture();RecordChanges(before,after);
-                        var receipt=after.Receipts.LastOrDefault(x=>x.Revision>before.Revision);
-                        if(receipt!=null)committed=CommandHistory.Read(receipt);
-                    }
-                    else Log("Enemy action: "+Readable(result.Code));
-                    Refresh();
-                }
-            }catch(Exception error){feedback.text=error.Message;automaticEnemies.value=false;Log(error.Message);Debug.LogException(error);}
-            finally {nextEnemy=Time.realtimeSinceStartup+.9f;}
+            if(CampfireSourceSession.HasAutomaticDecision(presentation))RunCommand(null);
         }
         private static string DisplayTurnActor(Snapshot snapshot,string actor)
         {
@@ -442,6 +589,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(panel==null||session==null)return;
             var s=session.Capture();presentation=s;string active=s.Encounter?.CurrentActor;
+            worldIntentEnabled=false;ClearWorldPointerHint();
             if(BattleFinished){
                 ShowBattleResult(s);
                 NotifyViewChanged();
@@ -451,13 +599,16 @@ namespace Decennium.Foundation.Laboratory
             panel.style.display=DisplayStyle.Flex;
             panel.EnableInClassList("is-preparing",s.Encounter==null);
             panel.EnableInClassList("enemy-turn",CampfireSourceScenario.Enemies.Contains(active));
-            if(autoSelect&&active!=previousTurn&&CampfireSourceScenario.Party.Contains(active)){CancelAbilityTargeting();selected=active;}
+            bool pending=CampfireSourceSession.HasPendingResponse(s);
+            bool returningFromResponse=responseActor!=null&&!pending;
+            if(autoSelect&&(active!=previousTurn||returningFromResponse)&&CampfireSourceScenario.Party.Contains(active)){CancelAbilityTargeting();selected=active;}
             previousTurn=active;
-            if(CampfireSourceSession.NeedsOpeningDiscard(s))selected=s.SourceApproach.Opening.Intent.Actor;
+            bool discard=CampfireSourceSession.NeedsOpeningDiscard(s);
+            if(discard)selected=s.SourceApproach.Opening.Intent.Actor;
             else if(autoSelect&&CampfireSourceScenario.Party.Contains(active)&&selected!=active
                 &&session.Options(active).Any(c=>c.Kind==CommandKind.EndFixedEncounter))selected=active;
             options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
-            if(responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
+            if(pending&&responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
             if(autoSelect&&options.Count==0&&responseActor!=null){selected=responseActor;options=session.Options(selected);}
             responseBanner.Clear();responseBanner.style.display=responseActor==null?DisplayStyle.None:DisplayStyle.Flex;
             if(responseActor!=null){
@@ -468,6 +619,13 @@ namespace Decennium.Foundation.Laboratory
             outcome.text=session.BattleOutcome=="In progress"?"":"Encounter: "+session.BattleOutcome;
             selectedTitle.text=Name(selected)+" \u00b7 Lv4";
             var life=s.Lives.Single(x=>x.ActorId==selected);
+            // Selecting a portrait for inspection never transfers the turn. Mandatory choices
+            // remain available in their own controls, including responses by other companions.
+            worldIntentEnabled=!pending&&responseActor==null&&!discard&&!life.Dead&&life.Hp>0
+                &&(IsPreparing?s.SourceApproach.Phase!=CampfireApproachPhase.InitiativeChoice&&s.SourceApproach.PendingActivity==null
+                    :s.InventoryCombat&&active==selected)
+                &&!options.Any(c=>c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.EndFixedEncounter);
+            if(!worldIntentEnabled&&!approaching)CancelAbilityTargeting();
             selectedPortrait.image=CampfireHudArt.Portrait(selected);selectedPortrait.userData=selected;
             selectedPortrait.tintColor=life.Dead?new Color(.45f,.45f,.45f,1):Color.white;
             selectedPortraitName.text=Name(selected);selectedPortraitHp.text=life.Hp+" / "+life.MaximumHp+" HP";
@@ -483,7 +641,8 @@ namespace Decennium.Foundation.Laboratory
             var conviction=s.CampfireResources.SingleOrDefault(x=>x.ActorId==selected&&x.ResourceId=="cleric.conviction");
             if(conviction!=null)resourceDetails.text+=(resourceDetails.text.Length==0?"":"   ·   ")+"Conviction: "+conviction.Current+" / "+conviction.Maximum;
             selectionHint.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):
-                options.Any(IsResponse)?"Response required":active==selected?"Click to move or target":"Inspecting · not their turn";
+                pending?"Response required":CanIssueWorldIntent?"Click to move or target":
+                active==selected?"Choose an action":"Inspecting · not their turn";
             RefreshMovementReadout();
             party.Clear();
             for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
@@ -565,7 +724,7 @@ namespace Decennium.Foundation.Laboratory
             }
             resultMessage=Text(card,"Starting a new ambush leaves your last save intact.","result-note");
             var buttons=Box(card,"result-buttons","result-buttons");
-            var load=AddButton(buttons,"Load save",LoadEncounter);
+            var load=AddButton(buttons,"Load save",BeginLoadEncounter);
             load.name="result-load";load.SetEnabled(File.Exists(LoadPath));
             AddButton(buttons,"New ambush",RestartEncounter,"result-restart").name="result-restart";
         }
@@ -685,8 +844,16 @@ namespace Decennium.Foundation.Laboratory
             for(int i=0;i<CampfireSourceScenario.Enemies.Count;i++)if(CampfireSourceScenario.Enemies[i]==id)return "Deep Dwarf "+(i+1);
             return "—";
         }
+        private void OnDestroy()
+        {
+            ObserveDetached(pendingCommand);pendingCommand=null;publishCommand=null;
+        }
         private void OnDisable()
-        {ClearPreparationPlayback();resultPanel?.RemoveFromHierarchy();resultPanel=null;resultMessage=null;panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();CancelAbilityTargeting();
+        {
+            // Loads build a separate owner that is safe to abandon. Commands instead
+            // keep the session busy across disable/enable, including completed jobs.
+            ObserveDetached(pendingLoad);pendingLoad=null;loadShade?.RemoveFromHierarchy();loadShade=null;
+            ClearPreparationPlayback();resultPanel?.RemoveFromHierarchy();resultPanel=null;resultMessage=null;panel?.RemoveFromHierarchy();panel=null;options=Array.Empty<Command>();CancelAbilityTargeting();
             if(runtimePanelSettings!=null){GetComponent<UIDocument>().panelSettings=originalPanelSettings;Destroy(runtimePanelSettings);runtimePanelSettings=null;}}
     }
 }

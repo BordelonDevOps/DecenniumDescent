@@ -142,7 +142,9 @@
 #campfire-hud .approach-panel { margin-top: 4px; padding-top: 4px; border-top-width: 1px; border-top-color: rgb(66, 61, 49); flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; }
 #campfire-hud .approach-phase { min-width: 0; flex-basis: 138px; margin-right: 8px; flex-shrink: 1; }
 #campfire-hud .approach-title { font-size: 11px; -unity-font-style: bold; letter-spacing: 0; color: var(--text); margin: 0; }
-#campfire-hud .approach-hint { min-width: 0; max-width: 100%; font-size: 11px; color: rgb(208, 215, 202); white-space: normal; margin: 4px 0 0 0; }
+#campfire-hud .party-sight { font-size: 12px; -unity-font-style: bold; letter-spacing: 0.6px; color: rgb(193, 216, 229); margin: 4px 0 0 0; }
+#campfire-hud .party-sight.has-hostiles { color: rgb(255, 175, 139); }
+#campfire-hud .approach-hint { min-width: 0; max-width: 100%; font-size: 12px; color: rgb(232, 225, 202); white-space: normal; margin: 4px 0 0 0; }
 #campfire-hud .approach-status { font-size: 11px; color: rgb(182, 205, 193); margin: 2px 0 0 0; }
 #campfire-hud .approach-controls { flex-direction: row; flex-wrap: wrap; flex-basis: 190px; flex-grow: 1; flex-shrink: 1; min-width: 0; max-width: 100%; }
 #campfire-hud .approach-button { font-size: 11px; min-height: 26px; margin: 0 4px 2px 0; padding: 3px 7px; white-space: nowrap; max-width: 100%; }
@@ -260,19 +262,19 @@
 #campfire-hud .preparation-progress { min-height: 32px; font-size: 12px; -unity-font-style: bold; margin: 2px 0; color: rgb(251, 229, 184); border-color: rgb(157, 128, 75); background-color: rgb(57, 47, 31); }
 
 /* Keep the four companions and their final condition visible after native settlement. */
-#campfire-result {
+#campfire-loading, #campfire-result {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
     justify-content: center; align-items: center; background-color: rgba(6, 9, 12, 0.55);
     color: rgb(242, 231, 212); font-size: 14px;
 }
-#campfire-result Label { -unity-text-align: middle-center; margin: 0; }
-#campfire-result .result-card {
+#campfire-loading Label, #campfire-result Label { -unity-text-align: middle-center; margin: 0; }
+#campfire-loading .result-card, #campfire-result .result-card {
     width: 510px; max-width: 96%; padding: 22px 20px 20px;
     border-width: 1px; border-top-width: 3px; border-color: rgb(175, 138, 80); border-radius: 6px;
     background-color: rgba(17, 21, 24, 0.97);
 }
-#campfire-result .result-kicker { letter-spacing: 2px; font-size: 12px; color: rgb(207, 178, 127); }
-#campfire-result .result-title { font-size: 34px; -unity-font-style: bold; margin: 3px 0 14px; color: rgb(255, 225, 163); }
+#campfire-loading .result-kicker, #campfire-result .result-kicker { letter-spacing: 2px; font-size: 12px; color: rgb(207, 178, 127); }
+#campfire-loading .result-title, #campfire-result .result-title { font-size: 34px; -unity-font-style: bold; margin: 3px 0 14px; color: rgb(255, 225, 163); }
 #campfire-result .result-roster {
     flex-direction: row; justify-content: space-around; padding: 16px 0;
     border-top-width: 1px; border-bottom-width: 1px; border-color: rgb(90, 75, 52);

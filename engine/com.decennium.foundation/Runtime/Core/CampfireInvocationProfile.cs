@@ -48,7 +48,7 @@ namespace Decennium.Foundation
                 ||heal.HpBefore!=recipient.HpAfter)
                 throw new ArgumentException("Invocation Mercy lost its actual paid recipient and base recovery.");
         }
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             if((s.SourceInvocation!=null)!=selected||SelectedFingerprint(s.ContentFingerprint)&&!selected)
@@ -105,7 +105,7 @@ namespace Decennium.Foundation
                 dissonance=use.DissonanceAfter;previous=use;
             }
             if(conviction.Current!=conviction.InitialAmount-(CampfireDivineSmiteProfile.IsSelected(s)?CampfireDivineSmiteProfile.ConvictionPaidBefore(s,record.OwnerId,long.MaxValue):2*record.Uses.Count)
-                ||s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.UseDivineInvocation)!=record.Uses.Count)
+                ||s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.UseDivineInvocation)!=record.Uses.Count)
                 throw new ArgumentException("Source Invocation receipt or finite Conviction balance mismatch.");
             var recharges=s.AbilityRecharges.Where(x=>x.AbilityId==BishopProfile.Invocation).ToArray();
             if(recharges.Length!=(record.Uses.Count==0?0:1))throw new ArgumentException("Invocation recharge lacks its actual paid cause.");

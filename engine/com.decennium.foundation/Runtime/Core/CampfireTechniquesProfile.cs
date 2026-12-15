@@ -57,14 +57,14 @@ namespace Decennium.Foundation
             return null;
         }
         private static void Check(bool valid,string message){if(!valid)throw new ArgumentException(message);}
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             Check(!SelectedFingerprint(s.ContentFingerprint)||selected,"Source techniques require source genesis.");
             if(!selected)return;
             Check(s.TestOnly&&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema&&s.WorldSchedule!=null
                 &&Owns(s,OwnerId,CommandKind.WarningShot)&&Owns(s,OwnerId,CommandKind.CoveringFire),"Source techniques lost actual selected grants.");
-            var commands=s.Receipts.Select(x=>new {Row=x,Command=CommandHistory.Read(x)}).ToArray();
+            var commands=s.Receipts.Select(x=>new {Row=x,Command=reader.Read(x)}).ToArray();
             var uses=commands.Where(x=>IsCommand(x.Command.Kind)).OrderBy(x=>x.Row.Revision).ToArray();
             var attacks=new List<RangedAttackRecord>();
             foreach(var use in uses) {

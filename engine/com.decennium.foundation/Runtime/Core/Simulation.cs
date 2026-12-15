@@ -1117,6 +1117,36 @@ namespace Decennium.Foundation
             return value.All(c => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
                 || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.');
         }
+        // Created inside one Snapshot validation only. The slot is a lookup hint, never
+        // authority. A changed field, including on the very same mutable receipt, forces
+        // a strict reparse. No state, decisions or commands are shared across validations.
+        internal readonly struct ReceiptReader
+        {
+            private readonly (CommandReceipt Row, Command Parsed)[] slots;
+
+            internal ReceiptReader(Snapshot s)
+            {
+                slots = CampfireCompletionProfile.IsSelected(s)
+                    ? new (CommandReceipt, Command)[s.Receipts.Length] : null;
+            }
+
+            internal Command Read(CommandReceipt row)
+            {
+                if (slots == null || row == null || row.Revision < 1 || row.Revision > slots.Length)
+                    return CommandHistory.Read(row);
+                int index = (int)row.Revision - 1;
+                var prior = slots[index];
+                if (prior.Row != null && prior.Row.Revision == row.Revision && prior.Row.Id == row.Id
+                    && prior.Row.Principal == row.Principal && prior.Row.Fingerprint == row.Fingerprint)
+                    return prior.Parsed;
+
+                var copy = row.Copy();
+                var parsed = CommandHistory.Read(copy);
+                slots[index] = (copy, parsed);
+                return parsed;
+            }
+        }
+
         public static void Snapshot(Snapshot s)
         {
             NativeReadInspectionV1.RequireExecution(NativeReadOperationV1.SnapshotValidation);
@@ -1237,24 +1267,25 @@ namespace Decennium.Foundation
             SupplyCacheValidation.Validate(s);
             PortableEquipmentValidation.Validate(s);
             CampfireMeleeProfile.Validate(s);
-            CampfireHealingProfile.Validate(s);
-            CampfireConsecrationProfile.Validate(s);
-            CampfireInvocationProfile.Validate(s);
-            CampfireLayOnHandsProfile.Validate(s);
-            CampfireSmiteProfile.Validate(s);
-            CampfireBlessingProfile.Validate(s);
-            CampfirePoisonProfile.Validate(s);
+            var reader = new ReceiptReader(s);
+            CampfireHealingProfile.Validate(s, reader);
+            CampfireConsecrationProfile.Validate(s, reader);
+            CampfireInvocationProfile.Validate(s, reader);
+            CampfireLayOnHandsProfile.Validate(s, reader);
+            CampfireSmiteProfile.Validate(s, reader);
+            CampfireBlessingProfile.Validate(s, reader);
+            CampfirePoisonProfile.Validate(s, reader);
             CharacterAdvancementValidation.Validate(s);
             RangedCombatValidation.Validate(s);
             PeriodicRiderValidation.Validate(s);
             OverwatchValidation.Validate(s);
-            CampfireOverwatchProfile.Validate(s);
+            CampfireOverwatchProfile.Validate(s, reader);
             ReadyActionValidation.Validate(s);
             SoldierTacticalFeatureValidation.Validate(s);
-            CampfireTechniquesProfile.Validate(s);
-            CampfireRepositionProfile.Validate(s);
+            CampfireTechniquesProfile.Validate(s, reader);
+            CampfireRepositionProfile.Validate(s, reader);
             CampfireHazardProfile.Validate(s);
-            CampfireDivineSmiteProfile.Validate(s);
+            CampfireDivineSmiteProfile.Validate(s, reader);
             CampfireApproachProfile.Validate(s);
             DefensiveFormationValidation.Validate(s);
             FishingTrapValidation.Validate(s);

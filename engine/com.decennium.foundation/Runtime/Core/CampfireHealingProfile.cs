@@ -74,7 +74,7 @@ namespace Decennium.Foundation
                 ||at<e.StartAt(turn)||at>=e.StartAt(checked(turn+1)))
                 throw new ArgumentException("Mercy consumption lost its actual selection or ordinary round.");
         }
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             Rows(s.SourceRadianceUses,MaxHealing,x=>x.RiteCommandId,x=>x.Revision);
             Rows(s.SourceAuraHealing,MaxHealing,x=>x.RiteCommandId,x=>x.Revision);
@@ -120,7 +120,7 @@ namespace Decennium.Foundation
                 if(pool.Current!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==pool.ActorId).Sum(x=>x.RpPaid)
                     -CampfireConsecrationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireInvocationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireSmiteProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireBlessingProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue))
                     throw new ArgumentException("Source RP balance differs from its paid Rite history.");
-            if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.UseHealingRite)!=s.HealingRites.Length)
+            if(s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.UseHealingRite)!=s.HealingRites.Length)
                 throw new ArgumentException("Source Rite receipt coverage mismatch.");
             foreach(var use in s.SourceRadianceUses) {
                 Source(s,use.ActorId,use.TargetId,use.SourceBindingId,ClericSettlementProfile.Radiance);
@@ -163,7 +163,7 @@ namespace Decennium.Foundation
                     throw new ArgumentException("Mercy selection lost its actual choice receipt.");
                 foreach(var q in selection.Qualifications)Source(s,q.OwnerId,q.TargetId,q.SourceBindingId,MercyFeature);
             }
-            if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.SelectMercyBeneficiaries)!=s.MercySelections.Length)
+            if(s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.SelectMercyBeneficiaries)!=s.MercySelections.Length)
                 throw new ArgumentException("Mercy selection receipt coverage mismatch.");
             if(s.MercyPending!=null) {
                 var offer=s.MercyPending;Offer(s,offer);

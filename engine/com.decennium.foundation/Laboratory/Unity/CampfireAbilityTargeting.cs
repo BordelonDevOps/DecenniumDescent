@@ -41,9 +41,9 @@ namespace Decennium.Foundation.Laboratory
         public bool AimCanAttemptApproach
         {
             get {
-                if(targetingKind!=CommandKind.AttackMeleeWeapon||!hasAim||!CampfireSourceScenario.Enemies.Contains(aimActor)
+                if(!CanIssueWorldIntent||aimRevision!=Revision||targetingKind!=CommandKind.AttackMeleeWeapon
+                    ||!hasAim||!CampfireSourceScenario.Enemies.Contains(aimActor)
                     ||!HasMeleeApproachReadiness()||presentation.Lives.Single(x=>x.ActorId==aimActor).Dead)return false;
-                var actor=presentation.Actors.Single(x=>x.Id==selected);var target=presentation.Actors.Single(x=>x.Id==aimActor);
                 return !CampfirePointAndClick.WithinMeleeHint(presentation,selected,aimActor);
             }
         }
@@ -115,6 +115,9 @@ namespace Decennium.Foundation.Laboratory
             if(!IsWorldTargeted(kind))return false;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return true;}
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
+            if(!CanIssueWorldIntent){
+                feedback.text=card?.BlockedReason??"Finish the current choice before targeting.";return true;
+            }
             if(card==null)return false;
             // Melee can be aimed before range is reached; no attack is promised or submitted yet.
             bool canApproach=kind==CommandKind.AttackMeleeWeapon&&HasMeleeApproachReadiness();
@@ -130,7 +133,8 @@ namespace Decennium.Foundation.Laboratory
         }
         public bool BeginPrimaryAttackTarget(string target)
         {
-            if(presentation==null||!CampfireSourceScenario.Enemies.Contains(target)||!PartyCanObserve(target))return false;
+            if(!CanIssueWorldIntent||!CampfireSourceScenario.Enemies.Contains(target)||!PartyCanObserve(target)
+                ||presentation.Lives.Single(x=>x.ActorId==target).Dead)return false;
             var body=presentation.Actors.Single(x=>x.Id==target);
             bool heldCrossbow=presentation.RepeatingCrossbows.Any(w=>w.HeldBy==selected&&w.CustodianId==selected
                 &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(w.Id));
@@ -141,7 +145,7 @@ namespace Decennium.Foundation.Laboratory
             return true;
         }
         internal bool HasSelectedTargetAttack(string target)
-            =>targetingKind.HasValue&&options.Any(command=>{
+            =>CanIssueWorldIntent&&targetingKind.HasValue&&PartyCanObserve(target)&&options.Any(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
                 return c.Actor==selected&&c.Target==target&&c.Kind==targetingKind.Value
                     &&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant);
@@ -186,6 +190,8 @@ namespace Decennium.Foundation.Laboratory
         private void RefreshTargeting()
         {
             if(!targetingKind.HasValue||targetingPanel==null)return;
+            if(approaching&&!PartyCanObserve(approachTarget)){CancelAbilityTargeting();return;}
+            if(aimRevision!=Revision){hasAim=false;aimActor=null;aimRevision=-1;}
             var choices=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value).OrderBy(VariantOrder).Select(Variant).Distinct().ToList();
             if(choices.Count>0&&string.IsNullOrEmpty(targetVariant))targetVariant=choices[0];
             if(!string.IsNullOrEmpty(targetVariant)&&!choices.Contains(targetVariant))choices.Insert(0,targetVariant);
@@ -196,18 +202,22 @@ namespace Decennium.Foundation.Laboratory
         }
         public void PreviewAbilityTarget(string actor,int x,int y)
         {
-            if(actor!=null&&CampfireSourceScenario.Enemies.Contains(actor)&&!PartyCanObserve(actor))actor=null;
-            if(!IsTargeting||hasAim&&aimActor==actor&&aimX==x&&aimY==y&&aimRevision==Revision)return;
+            if(!CanIssueWorldIntent||!IsTargeting)return;
+            if(hasAim&&aimActor==actor&&aimX==x&&aimY==y&&aimRevision==Revision)return;
+            if(actor!=null&&!CampfireSourceScenario.Party.Contains(actor)
+                &&(!CampfireSourceScenario.Enemies.Contains(actor)||!PartyCanObserve(actor)))actor=null;
+            if(actor!=null&&presentation.Lives.Single(x=>x.ActorId==actor).Dead)actor=null;
             aimActor=actor;aimX=x;aimY=y;hasAim=true;aimRevision=Revision;RefreshAimHint();
         }
         public void ClearAbilityAim(){if(!hasAim&&aimActor==null)return;hasAim=false;aimActor=null;aimRevision=-1;if(IsTargeting)RefreshAimHint();}
         private Command AimCommand()
         {
-            if(!targetingKind.HasValue||!hasAim)return null;
+            if(!CanIssueWorldIntent||!targetingKind.HasValue||!hasAim||aimRevision!=Revision)return null;
+            if(!IsGroundTargeting&&string.IsNullOrEmpty(aimActor))return null;
             var kind=targetingKind.Value;
             return options.FirstOrDefault(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
-                return c.Kind==kind&&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant)
+                return c.Actor==selected&&c.Kind==kind&&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant)
                     &&(kind==CommandKind.UseConsecrate?c.GetConsecrateRequest().X==aimX&&c.GetConsecrateRequest().Y==aimY
                        :GroundTargeted(kind)?c.X==aimX&&c.Y==aimY:c.Target==aimActor);
             });
@@ -261,7 +271,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public bool PrepareTargetedApproach(string target)
         {
-            if(targetingKind!=CommandKind.AttackMeleeWeapon||!CampfireSourceScenario.Enemies.Contains(target))return false;
+            if(target!=aimActor||!AimCanAttemptApproach)return false;
             approachTarget=target;approachVariant=targetVariant;approaching=true;RefreshAimHint();return true;
         }
         private bool TryFinishTargetedApproach(string target)

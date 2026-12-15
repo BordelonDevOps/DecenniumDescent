@@ -38,7 +38,7 @@ namespace Decennium.Foundation
                 ||use.ActualGain!=heal.BaseGain||use.ActualGain<=0||heal.HpBefore!=use.HpAfter)
                 throw new ArgumentException("Lay on Hands Mercy lost its actual paid positive recovery.");
         }
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             if((s.SourceLayOnHands!=null)!=selected||SelectedFingerprint(s.ContentFingerprint)&&!selected)
@@ -83,7 +83,7 @@ namespace Decennium.Foundation
                 }
             }
             if(pool.Current!=pool.InitialAmount-record.Uses.Sum(x=>x.PointsPaid)
-                ||s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.UseLayOnHands)!=record.Uses.Count)
+                ||s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.UseLayOnHands)!=record.Uses.Count)
                 throw new ArgumentException("Lay on Hands receipt coverage or finite pool balance differs.");
             // Strict selected-policy replay owns historical touch, visibility, life and current authority; the codec supplies no authority.
         }

@@ -45,7 +45,7 @@ namespace Decennium.Foundation
         private static Command Receipt(Snapshot s,string id,long revision)
         {var row=s.Receipts.SingleOrDefault(x=>x.Id==id&&x.Revision==revision);return row==null?null:CommandHistory.Read(row);}
         private static void Check(bool valid,string message){if(!valid)throw new ArgumentException(message);}
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             Check((s.SourcePoison!=null)==selected&&(!SelectedFingerprint(s.ContentFingerprint)||selected),"Source poison envelope mismatch.");
@@ -116,7 +116,7 @@ namespace Decennium.Foundation
                     &&Receipt(s,coating.EndCauseId,coating.EndRevision)!=null,"Coating expiry lost its actual cause.");
             }
             foreach(var receipt in s.Receipts) {
-                var command=CommandHistory.Read(receipt);
+                var command=reader.Read(receipt);
                 if(command.Kind==CommandKind.BeginPoisonPreparation)Check(record.Attempts.Any(x=>x.Id==command.Id&&x.Revision==receipt.Revision),"Unaccounted preparation receipt.");
                 if(command.Kind==CommandKind.InterruptPoisonPreparation)Check(record.Attempts.Any(x=>x.EndCommandId==command.Id&&x.EndRevision==receipt.Revision&&x.Status==RestIntervalStatus.Interrupted),"Unaccounted interruption receipt.");
                 if(command.Kind==CommandKind.ApplyPreparedPoison)Check(record.Coatings.Any(x=>x.CommandId==command.Id&&x.Revision==receipt.Revision)

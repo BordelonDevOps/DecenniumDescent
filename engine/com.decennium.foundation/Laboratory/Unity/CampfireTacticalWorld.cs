@@ -20,7 +20,7 @@ namespace Decennium.Foundation.Laboratory
         private const float ApproachCameraPitch = 45f, ApproachMinimumZoom = 3.4f;
         private sealed class Body
         {
-            public string Id; public Transform Root; public Transform Visual; public Animator Animator; public LineRenderer Ring;
+            public string Id; public Transform Root; public CapsuleCollider PickCollider; public Transform Visual; public Animator Animator; public LineRenderer Ring;
             public Quaternion VisualRotation; public string Animation;
             public Vector3 Destination, Velocity; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
             public string ActionAnimation; public bool ActionPending, HitPending; public TextMesh Label; public Renderer[] Renderers;
@@ -333,7 +333,7 @@ namespace Decennium.Foundation.Laboratory
                     var model=Instantiate(models[i],root.transform);model.name="Supplied rigged model";
                     foreach(var c in model.GetComponentsInChildren<Collider>())Destroy(c);
                     var capsule=root.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.8f;capsule.height=1.6f;capsule.radius=.68f;
-                    body=new Body{Id=id,Root=root.transform,Visual=model.transform,VisualRotation=model.transform.localRotation,
+                    body=new Body{Id=id,Root=root.transform,PickCollider=capsule,Visual=model.transform,VisualRotation=model.transform.localRotation,
                         Animator=model.GetComponentInChildren<Animator>(),Renderers=model.GetComponentsInChildren<Renderer>(true),Hp=life.Hp,Dead=life.Dead};
                     if(body.Animator!=null){body.Animator.applyRootMotion=false;body.Animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
                     body.Ring=Ring("Allegiance",root.transform,.67f,i<4?new Color(.25f,.69f,.78f):new Color(.85f,.28f,.20f));
@@ -346,6 +346,9 @@ namespace Decennium.Foundation.Laboratory
                 bool wasVisible=body.Root.gameObject.activeSelf;body.Root.gameObject.SetActive(presented);
                 SynchronizeEnemyHealthFlag(s,body,life,presented);
                 if(!presented)continue;
+                // A prone corpse must not intercept clicks with a standing capsule.
+                // Downed, living characters remain pickable. The simulation owns occupancy.
+                body.PickCollider.enabled=!life.Dead;
                 body.Destination=presentedPosition;
                 if(replacement||!wasVisible)
                 {
@@ -595,27 +598,27 @@ namespace Decennium.Foundation.Laboratory
         private void HandleInput()
         {
             manualPan=false;
-            if(view.BattleFinished){ClearPointerPreview();return;}
+            if(view.InputBusy||view.BattleFinished){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
             if(keyboard!=null)
             {
                 var keys=new[]{keyboard.digit1Key,keyboard.digit2Key,keyboard.digit3Key,keyboard.digit4Key};
-                for(int i=0;i<4;i++)if(keys[i].wasPressedThisFrame)view.SelectActor(CampfireSourceScenario.Party[i]);
+                for(int i=0;i<4;i++)if(keys[i].wasPressedThisFrame){view.SelectActor(CampfireSourceScenario.Party[i]);ClearWorldAim();return;}
                 float horizontal=(keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0);
                 float vertical=(keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0);
                 if(horizontal!=0||vertical!=0)PanCamera(new Vector3(horizontal,0,vertical)*Time.unscaledDeltaTime*(IsWaystation?Mathf.Clamp(displayedZoom*.78f,2.6f,15):7));
                 if(keyboard.qKey.isPressed)yaw-=Time.unscaledDeltaTime*65;if(keyboard.eKey.isPressed)yaw+=Time.unscaledDeltaTime*65;
                 if(keyboard.fKey.wasPressedThisFrame)FocusSelectedActor();
-                if(keyboard.escapeKey.wasPressedThisFrame){view.CancelPlayerIntent();ClearPointerPreview();return;}
-                if(keyboard.spaceKey.wasPressedThisFrame&&!view.AvailableOptions.Any(c=>c.Kind==CommandKind.EndFixedEncounter)){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null)view.Execute(end);}
+                if(keyboard.escapeKey.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
+                if(keyboard.spaceKey.wasPressedThisFrame&&!view.AvailableOptions.Any(c=>c.Kind==CommandKind.EndFixedEncounter)){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null){view.Execute(end);ClearWorldAim();return;}}
             }
             if(mouse==null)return;
-            if(mouse.rightButton.wasPressedThisFrame){view.CancelPlayerIntent();ClearPointerPreview();return;}
+            if(mouse.rightButton.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
             Vector2 point=mouse.position.ReadValue();
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
-            if(overUi){ClearPointerPreview();UpdateHoverTarget(null);view.ClearAbilityAim();view.ShowFireWarning(false);if(aimOutline!=null)aimOutline.enabled=false;return;}
+            if(overUi){ClearWorldAim();UpdateHoverTarget(null);return;}
             if(mouse.middleButton.isPressed){
                 var drag=mouse.delta.ReadValue();
                 if(drag.sqrMagnitude>0){
@@ -635,7 +638,14 @@ namespace Decennium.Foundation.Laboratory
             zoom=Mathf.Clamp(zoom-wheel*.8f,IsWaystation?ApproachMinimumZoom:5.5f,IsWaystation?25:13);
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
+            if(pointed!=null&&!CanDisplayActor(view.Snapshot,pointed.Id))pointed=null;
             UpdateHoverTarget(pointed?.Id);
+            if(!view.CanIssueWorldIntent){
+                ClearWorldAim();
+                if(mouse.leftButton.wasPressedThisFrame&&pointed!=null&&CampfireSourceScenario.Party.Contains(pointed.Id))
+                    view.SelectActor(pointed.Id);
+                return;
+            }
             var ground=new Plane(Vector3.up,Vector3.zero);
             bool onGround=ground.Raycast(ray,out float enter);
             Vector3 groundPoint=onGround?ray.GetPoint(enter):Vector3.zero;
@@ -643,13 +653,16 @@ namespace Decennium.Foundation.Laboratory
             onGround=onGround&&MapCell(view.Snapshot,x,y);
             view.ShowFireWarning(onGround&&FireCell(view.Snapshot,x,y)||navigation.PlannedCells.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
             if(view.IsTargeting){
-                if(onGround){
-                    view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);
-                    if(pointed!=null&&view.AimCanAttemptApproach)ShowPointerRoute(x,y,pointed.Id,point,false);
-                    else ClearPointerPreview();
-                    view.SetWorldPointerHint(view.TargetingPointerHint,point);
-                }
-                else {ClearPointerPreview();view.ClearAbilityAim();aimOutline.enabled=false;}
+                // A character at the edge of the map can be hit above the last walkable cell.
+                // Only a ground-targeted ability needs the ray's floor intersection on the map.
+                if(!onGround&&(view.IsGroundTargeting||pointed==null)){ClearWorldAim();return;}
+                view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);
+                bool previewApproach=pointed!=null&&view.AimCanAttemptApproach&&!navigation.Active;
+                if(previewApproach)ShowPointerRoute(x,y,pointed.Id,point,false);
+                else ClearPointerPreview();
+                bool blocked=previewApproach&&!pointerRouteValid;
+                if(blocked)aimOutline.startColor=aimOutline.endColor=new Color(1,.3f,.23f,.8f);
+                view.SetWorldPointerHint(blocked?pointerRouteHint:view.TargetingPointerHint,point);
                 if(mouse.leftButton.wasPressedThisFrame){
                     if(view.AimIsValid)view.ConfirmAbilityTarget();
                     else if(pointed!=null&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
@@ -667,9 +680,13 @@ namespace Decennium.Foundation.Laboratory
             }
             if(onGround)navigation.MoveToCell(x,y);
         }
+        private void ClearWorldAim()
+        {
+            ClearPointerPreview();view.ClearAbilityAim();view.ShowFireWarning(false);
+            if(aimOutline!=null)aimOutline.enabled=false;
+        }
         private void UpdateHoverTarget(string actor)
         {
-            if(actor!=null&&!CanDisplayActor(view.Snapshot,actor))actor=null;
             if(hoverInitialized&&hoverActor==actor&&hoverRevision==view.Revision&&view.HoveredActor==actor)return;
             hoverActor=actor;hoverRevision=view.Revision;hoverInitialized=true;view.HoverTarget(actor);
         }

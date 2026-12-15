@@ -93,9 +93,13 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceConsecration(Snapshot s,string actor)
         {
             if(!SourceConsecrationRules.Owns(s,actor,ConsecrationProfile.Consecrate))yield break;
-            // This profile declares the existing five-by-five floor, not the legacy
-            // Ferry geometry and not an expanded combat area.
-            for(int y=0;y<5;y++)for(int x=0;x<5;x++) {
+            // Source134 already admits points on the authored campsite. Enumerate its
+            // full floor here; the native constraint below still decides each point.
+            // Preserve the five-by-five discovery surface for predecessor sessions.
+            bool campsite=CampfireCompletionProfile.IsSelected(s);
+            if(campsite&&(!s.InventoryCombat||s.Encounter?.CurrentActor!=actor||Interval(s,actor).ActionSpent))yield break;
+            int width=campsite?CampfireApproachProfile.Width:5,height=campsite?CampfireApproachProfile.Height:5;
+            for(int y=0;y<height;y++)for(int x=0;x<width;x++) {
                 var command=new Command("camp.option.consecrate."+s.Revision.ToString(CultureInfo.InvariantCulture)
                     +"."+x.ToString(CultureInfo.InvariantCulture)+"."+y.ToString(CultureInfo.InvariantCulture),
                     actor,s.Revision,CommandKind.UseConsecrate,consecrate:new ConsecrateRequest(x,y));

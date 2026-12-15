@@ -33,14 +33,14 @@ namespace Decennium.Foundation
             return null;
         }
         private static void Check(bool valid,string message){if(!valid)throw new ArgumentException(message);}
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             Check(!SelectedFingerprint(s.ContentFingerprint)||selected,"Source Reposition requires source genesis.");
             if(!selected)return;
             Check(s.TestOnly&&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema&&s.WorldSchedule!=null&&Owns(s,OwnerId),
                 "Source Reposition lost its actual level2 selection.");
-            var commands=s.Receipts.Select(x=>new {Row=x,Command=CommandHistory.Read(x)}).ToArray();
+            var commands=s.Receipts.Select(x=>new {Row=x,Command=reader.Read(x)}).ToArray();
             int TurnAt(long revision) {
                 var encounter=EncounterHistory.AtRevision(s,revision);
                 Check(encounter!=null,"Source Reposition has no actual encounter.");

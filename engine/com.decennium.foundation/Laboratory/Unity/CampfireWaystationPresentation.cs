@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Decennium.Foundation.Laboratory
 {
@@ -249,10 +250,52 @@ namespace Decennium.Foundation.Laboratory
         public void FocusCampsite()
         {
             if(!IsWaystation)return;
-            // The already-rendered authored hearth is the destination, not an unseen
-            // actor query. This camera control does not disclose or select any creature.
-            focus=Position(CampfireApproachProfile.FireX(view.Snapshot),CampfireApproachProfile.FireY(view.Snapshot))+new Vector3(-Cell*.35f,.3f,Cell*.8f);
-            zoom=5.1f;focusVelocity=Vector3.zero;manualPan=wasManualPan=false;ClampFocus();
+            var s=view.Snapshot;
+            var firePoint=Position(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s));
+            // Fit once on request, using the same sight projection as the displayed models.
+            // CameraPose eases to this destination and still permits free rotation and pan.
+            var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
+            var inverse=Quaternion.Inverse(rotation);
+            var bounds=new Bounds(inverse*firePoint,Vector3.zero);
+            bool contact=false;
+            foreach(string enemy in CampfireSourceScenario.Enemies){
+                if(!TryPresentedPosition(s,enemy,out var point)||s.Lives.Single(x=>x.ActorId==enemy).Dead)continue;
+                bounds.Encapsulate(inverse*point);contact=true;
+            }
+            if(!contact){
+                focus=firePoint+new Vector3(-Cell*.35f,.3f,Cell*.8f);
+                zoom=5.1f;
+            }else{
+                foreach(string actor in CampfireSourceScenario.Party)
+                    if(TryPresentedPosition(s,actor,out var point))bounds.Encapsulate(inverse*point);
+                // Reserve the ground rings and the space above each actor for its name and HP.
+                bounds.SetMinMax(bounds.min-new Vector3(1.3f,.8f,0),bounds.max+new Vector3(1.3f,2.2f,0));
+                CampsiteViewport(out float bottom,out float top);
+                zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.9f*tacticalCamera.aspect),bounds.size.y/(2*(top-bottom))),5.1f,25f);
+                // Invert CameraPose's dock shift, putting the projected mid-point in the
+                // usable vertical interval. Keep focus on the normal pan plane.
+                float dockOffset=Mathf.Lerp(.32f,.24f,Mathf.InverseLerp(540,900,tacticalCamera.pixelHeight));
+                var center=rotation*(bounds.center+Vector3.up*(zoom*(1+dockOffset-top-bottom)));
+                var forward=rotation*Vector3.forward;
+                focus=center+forward*((.3f-center.y)/forward.y);
+            }
+            focusVelocity=Vector3.zero;zoomVelocity=0;manualPan=wasManualPan=false;ClampFocus();
+        }
+        private void CampsiteViewport(out float bottom,out float top)
+        {
+            bottom=.28f;top=.84f;
+            var hud=view.GetComponent<UIDocument>()?.rootVisualElement.Q<VisualElement>("campfire-hud");
+            if(hud==null||!(hud.worldBound.height>0))return;
+            var header=hud.Q<VisualElement>("campfire-header");
+            var dock=hud.Q<VisualElement>("campfire-bottom-dock");
+            if(header==null||dock==null)return;
+            var feedback=hud.Q<Label>(className:"feedback");
+            float lower=dock.worldBound.yMin;
+            if(feedback!=null&&feedback.worldBound.height>0)lower=Mathf.Min(lower,feedback.worldBound.yMin);
+            var frame=hud.worldBound;
+            float high=(frame.yMax-header.worldBound.yMax)/frame.height-.02f;
+            float low=(frame.yMax-lower)/frame.height+.02f;
+            if(high-low>.2f){bottom=low;top=high;}
         }
         private void FocusActor(string actor)
         {

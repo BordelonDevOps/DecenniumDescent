@@ -62,7 +62,7 @@ namespace Decennium.Foundation
         }
         private static Command Receipt(Snapshot s,string id,long revision)
         {var receipt=s.Receipts.SingleOrDefault(x=>x.Id==id&&x.Revision==revision);return receipt==null?null:CommandHistory.Read(receipt);}
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             if((s.SourceSmite!=null)!=selected||SelectedFingerprint(s.ContentFingerprint)&&!selected
@@ -124,7 +124,7 @@ namespace Decennium.Foundation
                 }
             }
             if(record.Elections.Where(x=>!x.Declined).GroupBy(x=>{var offer=record.Offers.Single(o=>o.AttackId==x.AttackId);return offer.CalendarId+"|"+offer.Round;}).Any(x=>x.Count()>1)
-                ||s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.ResolveMercifulSmite)!=record.Elections.Count
+                ||s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.ResolveMercifulSmite)!=record.Elections.Count
                 ||s.MeleeAttacks.Any(x=>x.Damage.Smite!=null&&!record.Elections.Any(e=>e.AttackId==x.Id&&!e.Declined)))
                 throw new ArgumentException("Smite violates once-per-round or actual receipt coverage.");
             foreach(var healing in record.Healing) {
@@ -144,7 +144,7 @@ namespace Decennium.Foundation
                     if(!s.Lives.Any(x=>x.ActorId==recipient.TargetId&&recipient.HpAfter<=x.MaximumHp))
                         throw new ArgumentException("Smite recipient recovery exceeds its life bound.");
             }
-            if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.AllocateMercifulSmiteHealing)!=record.Healing.Count(x=>!x.NoLegalRecipients))
+            if(s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.AllocateMercifulSmiteHealing)!=record.Healing.Count(x=>!x.NoLegalRecipients))
                 throw new ArgumentException("Smite healing receipt coverage differs.");
             var pendingAllocations=record.Elections.Where(x=>!x.Declined&&!record.Healing.Any(h=>h.AttackId==x.AttackId)
                 &&s.MeleeAttacks.Any(a=>a.Id==x.AttackId&&!a.Pending&&a.Damage.Smite?.HealingBudget>0)).ToArray();

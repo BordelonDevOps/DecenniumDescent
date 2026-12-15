@@ -67,7 +67,7 @@ namespace Decennium.Foundation
                 ||calendar.LatestStart(turn.ActorId,actual)!=actual||at<calendar.Start(actual)||at>=calendar.Start(checked(actual+1))||at>s.RuleClock)
                 throw new ArgumentException("Source casting lost its actual regular-turn identity.");
         }
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             if((s.SourceBlessing!=null)!=selected||SelectedFingerprint(s.ContentFingerprint)&&!selected)throw new ArgumentException("Source Blessing envelope mismatch.");
@@ -105,7 +105,7 @@ namespace Decennium.Foundation
                         throw new ArgumentException("Blessing armor lost its actual next-Start expiry.");
                 }
             }
-            if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.CastKnownSpell)!=record.Uses.Count)
+            if(s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.CastKnownSpell)!=record.Uses.Count)
                 throw new ArgumentException("Blessing cast receipt coverage differs.");
             foreach(var activity in record.Activities) {
                 if(activity.Revision>s.Revision||Receipt(s,activity.CommandId,activity.Revision)==null)throw new ArgumentException("Source casting activity lost its receipt.");

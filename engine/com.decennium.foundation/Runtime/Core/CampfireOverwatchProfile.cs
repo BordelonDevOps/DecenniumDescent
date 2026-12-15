@@ -81,7 +81,7 @@ namespace Decennium.Foundation
             return tick!=null&&tick.SourceId==BleedSourceId&&s.PeriodicRiders.Any(x=>x.Id==tick.RiderId&&x.ProfileId==BleedProfileId
                 &&x.SourceId==BleedSourceId&&x.OwnerId==OwnerId&&x.TargetId==tick.TargetId);
         }
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             Check(!SelectedFingerprint(s.ContentFingerprint)||selected,"Source Overwatch requires source genesis.");
@@ -124,14 +124,14 @@ namespace Decennium.Foundation
                 Check(choice.OwnerId==OwnerId&&IsTarget(s,choice.TargetId)&&s.RangedAttacks.Any(x=>x.Id==choice.AttackId&&x.Attack.Hit
                     &&x.TargetId==choice.TargetId&&x.Damage.Amendment?.AttackKind=="overwatch"),"Source Overwatch rider lost its actual hit.");
                 if(choice.Status!=OverwatchRiderChoiceStatus.Pending) {
-                    var election=s.Receipts.Select(x=>new { Row=x,Command=CommandHistory.Read(x) }).SingleOrDefault(x=>x.Command.Kind==CommandKind.ResolveOverwatchRider&&x.Command.Target==choice.Id);
+                    var election=s.Receipts.Select(x=>new { Row=x,Command=reader.Read(x) }).SingleOrDefault(x=>x.Command.Kind==CommandKind.ResolveOverwatchRider&&x.Command.Target==choice.Id);
                     Check(election!=null&&election.Command.Actor==OwnerId&&election.Command.OverwatchRider==choice.Choice
                         &&(choice.Status==OverwatchRiderChoiceStatus.Expired?election.Row.Revision<=choice.ResolvedRevision:election.Row.Revision==choice.ResolvedRevision),
                         "Source Overwatch rider lost its actual election.");
                 }
             }
             foreach(var row in s.Receipts) {
-                var command=CommandHistory.Read(row);
+                var command=reader.Read(row);
                 if(!IsCommand(command.Kind))continue;
                 Check(PayloadConstraintV1(s,command)==null,"Source Overwatch history has an invalid payload.");
                 if(command.Kind==CommandKind.ResolveOverwatchRider) {

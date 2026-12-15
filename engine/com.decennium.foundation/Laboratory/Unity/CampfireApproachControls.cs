@@ -10,20 +10,22 @@ namespace Decennium.Foundation.Laboratory
     {
         private VisualElement approachPanel,approachButtons,cameraControls;
         public event Action CampsiteFocusRequested;
-        private Label approachTitle,approachHint,approachStatus;
+        private Label approachTitle,approachHint,approachStatus,partySight;
         public bool IsPreparing=>CampfireApproachProfile.IsSelected(presentation)&&presentation.Encounter==null;
 
         private void BuildApproachControls()
         {
-            approachPanel=Box(panel.Q<VisualElement>("campfire-header"),"campfire-approach","approach-panel");
+            var header=panel.Q<VisualElement>("campfire-header");
+            partySight=Text(header,"","party-sight");partySight.name="campfire-party-sight";
+            approachPanel=Box(header,"campfire-approach","approach-panel");
             var phase=Box(approachPanel,"approach-phase","approach-phase");
             approachTitle=Text(phase,"PREPARATION","approach-title");
-            approachHint=Text(panel.Q<VisualElement>("campfire-header"),"","approach-hint");
+            approachHint=Text(header,"","approach-hint");
             approachStatus=Text(phase,"","approach-status");
             approachButtons=Box(approachPanel,"approach-controls","approach-controls");
             cameraControls=Box(panel,"campfire-camera-controls","camera-controls");
             AddButton(cameraControls,"Focus",()=>RequestActorFocus(selected),"camera-button").tooltip="Focus selected companion · F or double-click a portrait";
-            AddButton(cameraControls,"Camp",()=>CampsiteFocusRequested?.Invoke(),"camera-button").tooltip="Focus the campsite terrain. Occupants appear only when a companion can see them.";
+            AddButton(cameraControls,"Camp",()=>CampsiteFocusRequested?.Invoke(),"camera-button").tooltip="Frame the party and visible hostiles. With no hostiles in sight, center the camera on the fire.";
         }
 
         private void RefreshApproachControls()
@@ -37,12 +39,21 @@ namespace Decennium.Foundation.Laboratory
             cameraControls.style.display=selectedProfile?DisplayStyle.Flex:DisplayStyle.None;
             panel.EnableInClassList("has-phase-strip",phaseVisible);
             panel.EnableInClassList("has-combat-opening",phaseVisible&&s.Encounter!=null);
+            partySight.style.display=selectedProfile?DisplayStyle.Flex:DisplayStyle.None;
             if(!selectedProfile)return;
+            // Camera focus never grants sight. Count only observable, living opponents.
+            int visible=CampfireSourceScenario.Enemies.Count(id=>PartyCanObserve(id)&&!s.Lives.Single(x=>x.ActorId==id).Dead);
+            bool secured=s.Encounter==null&&s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation;
+            partySight.text=secured?"CAMP BEYOND PARTY SIGHT":visible==0?"NO HOSTILES IN SIGHT"
+                :visible==1?"1 HOSTILE IN SIGHT":visible+" HOSTILES IN SIGHT";
+            partySight.EnableInClassList("has-hostiles",visible>0);
             if(s.Encounter!=null){
                 if(!pendingOpening)return;
                 var opening=s.SourceApproach.Opening;
                 approachTitle.text="OPENING";
-                approachHint.text=Name(opening.Intent.Actor)+" · "+AbilityTitle(opening.Intent.Kind)+" · "+(opening.Intent.Target==""?"Target pending":Name(opening.Intent.Target));
+                var target=opening.Intent.Target;
+                string subject=target==""?"Target pending":CampfireSourceScenario.Enemies.Contains(target)&&!PartyCanObserve(target)?"Target out of sight":Name(target);
+                approachHint.text=Name(opening.Intent.Actor)+" · "+AbilityTitle(opening.Intent.Kind)+" · "+subject;
                 approachButtons.Clear();
                 if(CampfireSourceSession.NeedsOpeningDiscard(s)){
                     approachHint.text="Discard the unused opening to finish the fight.";
@@ -64,24 +75,26 @@ namespace Decennium.Foundation.Laboratory
                 return;
             }
             var phase=s.SourceApproach.Phase;
-            bool secured=phase==CampfireApproachPhase.SecuredPreparation;
             bool choosing=phase==CampfireApproachPhase.InitiativeChoice;
             if(s.Encounter==null){
                 turn.text=choosing?"INITIATIVE":secured?"SECURED PREPARATION":"APPROACH";
-                selectionHint.text="Select 1–4 · click to position";
+                selectionHint.text=choosing?"Resolve initiative":CanIssueWorldIntent?"Select 1–4 · click to position":"Preparation in progress";
                 abilityTitle.text=choosing?"RESOLVE INITIATIVE":"PREPARATION & ABILITIES";
                 approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":"APPROACH";
-                approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
-                    :secured?"Equip and reload, then enter the campsite. Party sight reveals occupants."
-                    :"Position around outcrops. Detection starts initiative; party sight reveals enemies.";
                 var pending=s.SourceApproach.PendingActivity;
+                var depart=options.FirstOrDefault(c=>c.Kind==CommandKind.BeginCampfireApproach);
+                approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
+                    :pending!=null?"Finish or cancel preparation before advancing."
+                    :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
+                    :secured?"Click Enter campsite at bottom right. Then click open ground toward the fire to advance."
+                    :visible==0?"Select a companion (1–4) and click open ground toward the fire. Detection starts initiative."
+                    :"Position your companions or choose an opening. Detection starts initiative.";
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
                     ?Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" in progress"
                     :s.WorldTraversals.Length>0?"Current step unfinished"
                     :(secured?"Outside the camp · ":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
                 approachPanel.tooltip=approachHint.text+"\n"+(s.WorldTraversals.Length>0?"Finish the current step before stationary preparation.":approachStatus.text);
                 endTurn.Clear();
-                var depart=options.FirstOrDefault(c=>c.Kind==CommandKind.BeginCampfireApproach);
                 if(depart!=null)AddButton(endTurn,"Enter\ncampsite",()=>Execute(depart),"primary-action").tooltip="Leave secured preparation and begin approaching the campsite. This does not move the party.";
                 else Text(endTurn,choosing?"INITIATIVE\nCHOICE":"POSITION\n& PREPARE","turn-waiting");
             }
@@ -124,9 +137,8 @@ namespace Decennium.Foundation.Laboratory
             actions.scrollOffset=UnityEngine.Vector2.zero;preparationWindowRequested=true;BuildPreparationWindow();
         }
 
-        private bool PartyCanObserve(string actor)=>!CampfireApproachProfile.IsSelected(presentation)
-            ||CampfireSourceScenario.Party.Contains(actor)
-            ||CampfireSourceScenario.Party.Any(observer=>ObservationRules.CanSee(presentation,observer,actor));
+        private bool PartyCanObserve(string actor)=>CampfireSourceScenario.Party.Contains(actor)
+            ||CampfireTacticalWorld.CanDisplayActor(presentation,actor);
     }
 }
 #endif

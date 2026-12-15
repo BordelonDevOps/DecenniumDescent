@@ -17,9 +17,16 @@ namespace Decennium.Foundation.Laboratory
         private readonly object gate=new object();
         private readonly Dictionary<string,IReadOnlyList<Command>> cachedOptions=new Dictionary<string,IReadOnlyList<Command>>(StringComparer.Ordinal);
         private readonly Dictionary<string,IReadOnlyList<CampfireActionCard>> cachedCards=new Dictionary<string,IReadOnlyList<CampfireActionCard>>(StringComparer.Ordinal);
-        private long optionsRevision=-1;
+        // Only the two submission paths below can advance this private simulation.
+        // Discard projections on commit without deep-copying history for each cache hit.
+        private CommandResult Submit(Authority authority, Command command)
+        {
+            var result=simulation.Execute(authority,command);
+            if(result.Outcome==Outcome.Committed){cachedOptions.Clear();cachedCards.Clear();}
+            return result;
+        }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
@@ -31,7 +38,10 @@ namespace Decennium.Foundation.Laboratory
             policy=withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed):withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
                 :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
             var initial=restored??policy.Initial();
-            simulation=new Simulation(policy,initial,ExecutionProfile.Laboratory);
+            // Both modes fully validate and reconstruct an external save. Source134
+            // subsequently verifies each append from its own sealed predecessor.
+            simulation=new Simulation(policy,initial,ExecutionProfile.Laboratory,
+                withFinish&&!fullReplay?CommandVerification.VerifiedPrefix:CommandVerification.FullReplay);
             if(saved==null&&!withApproach) {
                 var command=new Command("camp.scene.begin",CampfireSourceRosterContent.Paladin,initial.Revision,CommandKind.BeginFixedEncounter);
                 var result=simulation.Execute(player,command);
@@ -41,6 +51,7 @@ namespace Decennium.Foundation.Laboratory
 
         public Snapshot Capture(){lock(gate)return simulation.Capture();}
         public byte[] Save(){lock(gate)return new SnapshotCodec().Encode(simulation.Capture());}
+        public static bool HasPendingResponse(Snapshot s)=>s!=null&&TestOnlySharedWorldPolicy.PendingCalendarChoice(s);
         public bool BattleFinished { get { lock(gate)return IsBattleFinished(simulation.Capture()); } }
 
         public static bool IsBattleFinished(Snapshot s)=>CampfireApproachProfile.HasClosedEncounter(s)
@@ -93,8 +104,6 @@ namespace Decennium.Foundation.Laboratory
                 if(actor==null)return Array.Empty<Command>();
                 Authority grant=CampfireSourceScenario.Party.Contains(actor)?player:enemies;
                 if(!grant.Controls(actor))return Array.Empty<Command>();
-                long revision=simulation.Capture().Revision;
-                if(optionsRevision!=revision){cachedOptions.Clear();cachedCards.Clear();optionsRevision=revision;}
                 if(cachedOptions.TryGetValue(actor,out var known))return known;
                 bool read=simulation.TryReadCurrentV1((Snapshot s,NativeReadContextV1 context,
                     Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
@@ -141,7 +150,7 @@ namespace Decennium.Foundation.Laboratory
                     throw new ArgumentException("Command is outside the party controls.",nameof(command));
                 var authority=command.Kind==CommandKind.AdvanceClock&&CampfireApproachProfile.IsSelected(simulation.Capture())
                     ?CampfireSourceScenario.ApproachClockAuthority():player;
-                return simulation.Execute(authority,command);
+                return Submit(authority,command);
             }
         }
 
@@ -152,12 +161,15 @@ namespace Decennium.Foundation.Laboratory
                 var s=simulation.Capture();string actor=DecisionActor(s);
                 if(actor==null||!enemies.Controls(actor))return null;
                 var command=Choose(s,actor,Options(actor));
-                return command==null?null:simulation.Execute(enemies,command);
+                return command==null?null:Submit(enemies,command);
             }
         }
 
         public Command SuggestPlayer(string actor)
         {lock(gate)return player.Controls(actor)?Choose(simulation.Capture(),actor,Options(actor)):null;}
+
+        public static bool HasAutomaticDecision(Snapshot s)
+            =>s!=null&&CampfireSourceScenario.Enemies.Contains(DecisionActor(s));
 
         private static string DecisionActor(Snapshot s)
         {

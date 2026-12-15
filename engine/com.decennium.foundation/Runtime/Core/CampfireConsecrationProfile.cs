@@ -46,7 +46,7 @@ namespace Decennium.Foundation
             if(row==null||revision<1||revision>s.Revision)throw new ArgumentException("Source Consecration lacks its actual receipt.");
             return CommandHistory.Read(row);
         }
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             if((s.SourceConsecration!=null)!=selected||SelectedFingerprint(s.ContentFingerprint)&&!selected)
@@ -100,7 +100,7 @@ namespace Decennium.Foundation
                         throw new ArgumentException("Source zone expiry lacks its third actual future owner start.");
                 }
             }
-            if(s.Receipts.Count(x=>CommandHistory.Read(x).Kind==CommandKind.UseConsecrate)!=record.Zones.Count)
+            if(s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.UseConsecrate)!=record.Zones.Count)
                 throw new ArgumentException("Source Consecrate receipt coverage mismatch.");
             foreach(var ground in record.Healing) {
                 var rite=s.HealingRites.SingleOrDefault(x=>x.CommandId==ground.RiteCommandId);

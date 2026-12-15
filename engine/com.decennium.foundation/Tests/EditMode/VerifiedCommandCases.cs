@@ -19,6 +19,60 @@ namespace Decennium.Foundation.Tests
 
         private static void AddVerifiedCommandCases(Dictionary<string, Action> cases)
         {
+            cases.Add("campfire_verified_prefix_ownership_retries_and_strict_restore", () =>
+            {
+                var host = new CampfireSourceSession(finish:true);
+                var bytes = host.Save();
+                var opening = host.Options(CampfireSourceRosterContent.Cleric).Single(c => c.Kind == CommandKind.BeginCampfireApproach);
+                host.ActionCards(opening.Actor);
+                Require(bytes.SequenceEqual(host.Save()), "Projection changed Campfire state.");
+                var grant = CampfireSourceScenario.PlayerAuthority();
+                var revoked = new Authority("camp.player", Array.Empty<string>());
+                var policy = CampfireSourceScenario.CreateCompletionPolicy();
+                var codec = new SnapshotCodec();
+                var initial = codec.Decode(bytes);
+                var fast = new Simulation(policy, initial, ExecutionProfile.Laboratory, CommandVerification.VerifiedPrefix);
+                var peer = new Simulation(policy, initial, ExecutionProfile.Laboratory, CommandVerification.VerifiedPrefix);
+                var strict = new Simulation(CampfireSourceScenario.CreateCompletionPolicy(), initial, ExecutionProfile.Laboratory);
+                initial.RandomState++;
+                var cp = typeof(Simulation).GetField("checkpoint", BindingFlags.Instance | BindingFlags.NonPublic);
+                var owner = (VerifiedSimulationOrigin)typeof(Simulation).GetField("verificationOrigin",
+                    BindingFlags.Instance | BindingFlags.NonPublic).GetValue(fast);
+                var root = (IVerifiedCommandCheckpoint)cp.GetValue(fast);
+                RequireSameCommandResult(strict.Execute(revoked,opening), fast.Execute(revoked,opening));
+                Require(bytes.SequenceEqual(Bytes(fast)) && ReferenceEquals(root,cp.GetValue(fast)), "Unowned opening advanced.");
+                cp.SetValue(fast,cp.GetValue(peer));
+                Require(fast.Execute(grant,opening).Code == "InvalidResult" && bytes.SequenceEqual(Bytes(fast)), "Accepted foreign seal.");
+                cp.SetValue(fast,root);
+
+                var committed = strict.Execute(grant,opening);
+                Require(committed.Outcome == Outcome.Committed, "Reference opening failed.");
+                var forged = strict.Capture();
+                var receipt = forged.Receipts.Single();
+                forged.RandomState++;
+                Require(root.VerifyNext(owner,fast.Capture(),forged,receipt,out var successor) != null && successor == null,
+                    "False Campfire successor resealed.");
+                Require(root.VerifyNext(owner,initial,strict.Capture(),receipt,out successor) != null && successor == null,
+                    "Different predecessor resealed.");
+                var bad = codec.Encode(forged);
+                Throws<ArgumentException>(() => new CampfireSourceSession(saved:bad));
+                var older = CampfireSourceScenario.CreateApproachPolicy();
+                Throws<ArgumentException>(() => new Simulation(older,older.Initial(),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix));
+                RequireSameCommandResult(committed, fast.Execute(grant,opening));
+                RequireSameCommandResult(committed, host.SubmitPlayer(opening));
+                var sealedNext = cp.GetValue(fast);
+                var restored = new CampfireSourceSession(saved:host.Save());
+                var retry = strict.Execute(grant,opening);
+                RequireSameCommandResult(retry,fast.Execute(grant,opening));
+                RequireSameCommandResult(retry,restored.SubmitPlayer(opening));
+                RequireSameCommandResult(strict.Execute(revoked,opening),fast.Execute(revoked,opening));
+                var stale = new Command("camp.stale",opening.Actor,0,opening.Kind);
+                RequireSameCommandResult(strict.Execute(grant,stale),fast.Execute(grant,stale));
+                Require(ReferenceEquals(sealedNext,cp.GetValue(fast)) && Bytes(strict).SequenceEqual(Bytes(fast))
+                    && Bytes(fast).SequenceEqual(restored.Save()) && host.Save().SequenceEqual(restored.Save()),
+                    "Retry, stale command, restore or rejection changed the sealed state.");
+            });
+
             cases.Add("int03_verified_prefix_owned_atomic_and_corrupt_restore_rejected", () =>
             {
                 var policy = BatchPolicy();

@@ -36,7 +36,7 @@ namespace Decennium.Foundation
             return null;
         }
         private static void Check(bool valid,string message){if(!valid)throw new ArgumentException(message);}
-        internal static void Validate(Snapshot s)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
             Check((s.SourceDivineSmite!=null)==selected&&(!SelectedFingerprint(s.ContentFingerprint)||selected),"Divine Smite profile/envelope mismatch.");
@@ -47,7 +47,7 @@ namespace Decennium.Foundation
                 &&record.OwnerId==OwnerId&&record.SourceBindingId=="cleric"&&source!=null&&source.Revision==record.SourceRevision&&Owns(s,record.OwnerId)
                 &&character!=null&&character.Levels.Count(x=>x.ClassName=="Cleric")==4&&character.Abilities[(int)CharacterAbility.Wisdom]==18,
                 "Divine Smite lost its actual source-built Cleric grant.");
-            var receipts=s.Receipts.Select(x=>new {Receipt=x,Command=CommandHistory.Read(x)}).ToArray();
+            var receipts=s.Receipts.Select(x=>new {Receipt=x,Command=reader.Read(x)}).ToArray();
             Check(receipts.Count(x=>IsCommand(x.Command.Kind))==record.Uses.Count,"Divine Smite receipt/history count differs.");
             foreach(var use in record.Uses) {
                 var received=receipts.SingleOrDefault(x=>x.Receipt.Id==use.CommandId&&x.Receipt.Revision==use.Revision);var command=received?.Command;
