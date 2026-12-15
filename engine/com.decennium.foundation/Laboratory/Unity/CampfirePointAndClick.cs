@@ -21,7 +21,8 @@ namespace Decennium.Foundation.Laboratory
         public string Status { get; private set; }="";
         public string MovingActor=>actor??"";
         public string TargetActor=>target??"";
-        public IReadOnlyList<Vector2Int> PlannedCells=>planned.AsReadOnly();
+        private IReadOnlyList<Vector2Int> plannedView;
+        public IReadOnlyList<Vector2Int> PlannedCells=>plannedView??(plannedView=planned.AsReadOnly());
         public long SubmittedSteps { get; private set; }
 
         public void Configure(CampfireAmbushView source,Func<string,bool> isVisuallySettled)
@@ -94,7 +95,7 @@ namespace Decennium.Foundation.Laboratory
         private void StartRoute(Snapshot s)
         {
             if(!(ordinary&&s.WorldTraversals.Any(x=>x.ActorId==actor))&&!Plan(s)){Cancel(NoRouteMessage());return;}
-            Active=true;Hint(target==null?"Moving to the selected location. Escape cancels.":"Approaching the target. Choose an attack when in range.");
+            Active=true;Hint(target==null?"Moving · Esc to stop":view.IsTargeting?"Approaching · attack checked in reach · Esc to stop":"Approaching · choose an attack in reach");
         }
         private string NoRouteMessage()=>view.AvailableOptions.Any(MovementCommand)
             ?"No route to that destination is currently available."
@@ -151,10 +152,28 @@ namespace Decennium.Foundation.Laboratory
                 if(!Floor(s,x,y)||PreviewOccupied(s,mover,x,y)){hint="Destination blocked or occupied";return false;}
             }
             bool found=FindPath(s,mover,targetId,new Vector2Int(x,y),outside,view.AvailableOptions,path);
-            hint=found?(targetId==null?"Move to position":"Approach target")+" · "+path.Count+" steps\nClick to move · stops at movement limit"
+            hint=found?RouteHint(s,mover,path,outside,targetId!=null)
                 :view.AvailableOptions.Any(c=>c.Kind==(outside?CommandKind.BeginWorldStep:CommandKind.TacticalStep))
                     ?"No route to this position":view.MovementBudgetHint();
             return found;
+        }
+
+        // A prospective path length, never a promise that every future step will be admitted.
+        // The first combat step may complete or reverse a partially traversed approach edge.
+        private static string RouteHint(Snapshot s,string actor,List<Vector2Int> path,bool outside,bool approach)
+        {
+            string Feet(RuleQuantity q)=>((double)q.Numerator/q.Denominator).ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+" ft";
+            var first=path[0];
+            var point=WorldPositionResolver.Position(s,actor);
+            var x=new RuleQuantity(first.x);var y=new RuleQuantity(first.y);
+            var dx=point.X>=x?point.X-x:x-point.X;var dy=point.Y>=y?point.Y-y:y-point.Y;
+            var length=(dx>dy?dx:dy).Scale(5)+new RuleQuantity(5L*(path.Count-1));
+            string title=(approach?"Approach":"Move")+" · "+Feet(length);
+            var interval=s.WorldIntervals.SingleOrDefault(a=>a.ActorId==actor);
+            if(outside||interval==null)return title;
+            var limit=new RuleQuantity(TestOnlyClubAttackPolicy.WalkingSpeed(s,actor)).Scale(interval.DashPaid?2:1);
+            var left=limit>interval.MovementSpent?limit-interval.MovementSpent:default;
+            return title+"\n"+(length>left?"Stops short · ":"")+Feet(left)+" available";
         }
 
         private static bool FindPath(Snapshot s,string mover,string targetId,Vector2Int goal,bool outside,IReadOnlyList<Command> available,List<Vector2Int> path)

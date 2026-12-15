@@ -27,16 +27,12 @@ namespace Decennium.Foundation.Laboratory
         public int AimedX=>aimX;
         public int AimedY=>aimY;
         public bool HasAim=>hasAim;
-        public string TargetingPointerHint
-        {
-            get {
-                if(!IsTargeting||!hasAim)return "";
-                string subject=IsGroundTargeting?"Selected ground":string.IsNullOrEmpty(aimActor)?"Choose a character":Name(aimActor);
-                string status=AimIsValid?(IsPreparing&&AimCommand()?.Kind==CommandKind.DeclareCampfireOpening?"Click to declare opening":"Click to confirm")
-                    :AimCanAttemptApproach?"Click to approach · attack checked in range":TargetBlockedHint();
-                return AbilityTitle(targetingKind.Value)+" · "+subject+"\n"+status;
-            }
-        }
+        // Only the presentation is cached. Confirmation always looks up the authoritative option again.
+        private string pointerCaption;
+        internal string TargetMode=>targetVariant;
+        internal bool HighlightAim {get;private set;}
+        internal bool HighlightApproach {get;private set;}
+        public string TargetingPointerHint=>IsTargeting&&hasAim&&CanIssueWorldIntent&&aimRevision==Revision?pointerCaption:"";
         internal string HoveredActor=>hoveredTarget;
         public bool AimCanAttemptApproach
         {
@@ -70,14 +66,17 @@ namespace Decennium.Foundation.Laboratory
         {
             if(worldPointerHint==null||panel?.panel==null||string.IsNullOrEmpty(message)){ClearWorldPointerHint();return;}
             var point=panel.WorldToLocal(RuntimePanelUtils.ScreenToPanel(panel.panel,new Vector2(screenPosition.x,Screen.height-screenPosition.y)));
-            float width=Mathf.Min(260,Mathf.Max(120,panel.layout.width-24));
+            float width=Mathf.Min(message.Length>42?260:182,Mathf.Max(120,panel.layout.width-24));
             float x=point.x+22;if(x+width>panel.layout.width-12)x=point.x-width-22;
             float height=float.IsNaN(worldPointerHint.layout.height)?72:Mathf.Max(48,worldPointerHint.layout.height);
-            worldPointerHint.text=message;worldPointerHint.style.width=width;
+            if(worldPointerHint.text!=message)worldPointerHint.text=message;
+            worldPointerHint.style.width=width;
             worldPointerHint.style.left=Mathf.Clamp(x,12,Mathf.Max(12,panel.layout.width-width-12));
-            worldPointerHint.style.top=Mathf.Clamp(point.y+24,12,Mathf.Max(12,panel.layout.height-height-12));
+            // Keep the reticle legible at the lower screen edge without covering the action tray.
+            float top=point.y+height+24>panel.layout.height-168?point.y-height-22:point.y+24;
+            worldPointerHint.style.top=Mathf.Clamp(top,12,Mathf.Max(12,panel.layout.height-height-12));
             worldPointerHint.style.display=DisplayStyle.Flex;
-            worldPointerHint.EnableInClassList("pointer-invalid",IsTargeting&&hasAim&&!AimIsValid&&!AimCanAttemptApproach);
+            worldPointerHint.EnableInClassList("pointer-invalid",IsTargeting&&hasAim&&!HighlightAim&&!HighlightApproach);
         }
         public void ClearWorldPointerHint(){if(worldPointerHint!=null)worldPointerHint.style.display=DisplayStyle.None;}
         private void BuildMercyPicker(Command[] commands)
@@ -136,13 +135,37 @@ namespace Decennium.Foundation.Laboratory
             if(!CanIssueWorldIntent||!CampfireSourceScenario.Enemies.Contains(target)||!PartyCanObserve(target)
                 ||presentation.Lives.Single(x=>x.ActorId==target).Dead)return false;
             var body=presentation.Actors.Single(x=>x.Id==target);
-            bool heldCrossbow=presentation.RepeatingCrossbows.Any(w=>w.HeldBy==selected&&w.CustodianId==selected
-                &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(w.Id));
-            var kind=heldCrossbow
-                ?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;
+            var kind=PrimaryWeaponAction();
             if(!BeginAbilityTargeting(kind)||targetingKind!=kind)return false;
             PreviewAbilityTarget(target,body.X,body.Y);
             return true;
+        }
+        private CommandKind PrimaryWeaponAction()
+            =>presentation.RepeatingCrossbows.Any(w=>w.HeldBy==selected&&w.CustodianId==selected
+                &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(w.Id))
+                ?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;
+
+        // Mirror the default mode used by BeginPrimaryAttackTarget, without arming it,
+        // generating commands, or retaining a command for the eventual click.
+        internal bool PreviewPrimaryWeapon(string target,out bool approach,out string caption)
+        {
+            approach=false;caption="";
+            if(!CanIssueWorldIntent||IsTargeting||!CampfireSourceScenario.Enemies.Contains(target)||!PartyCanObserve(target)
+                ||presentation.Lives.Single(x=>x.ActorId==target).Dead)return false;
+            var kind=PrimaryWeaponAction();
+            var first=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Kind==kind).OrderBy(VariantOrder).FirstOrDefault();
+            if(first!=null){
+                string mode=Variant(first);
+                foreach(var command in options){
+                    var intent=CampfireActionPresentationCatalog.Intent(command);
+                    if(intent.Kind!=kind||intent.Actor!=selected||intent.Target!=target||Variant(command)!=mode)continue;
+                    caption=(command.Kind==CommandKind.DeclareCampfireOpening?"Declare opening":"Click to "+(kind==CommandKind.AttackMeleeWeapon?"strike":"shoot"))+" · "+Name(target);
+                    return true;
+                }
+            }
+            approach=kind==CommandKind.AttackMeleeWeapon&&HasMeleeApproachReadiness()
+                &&!CampfirePointAndClick.WithinMeleeHint(presentation,selected,target);
+            return approach;
         }
         internal bool HasSelectedTargetAttack(string target)
             =>CanIssueWorldIntent&&targetingKind.HasValue&&PartyCanObserve(target)&&options.Any(command=>{
@@ -197,7 +220,8 @@ namespace Decennium.Foundation.Laboratory
             if(!string.IsNullOrEmpty(targetVariant)&&!choices.Contains(targetVariant))choices.Insert(0,targetVariant);
             targetingVariant.choices=choices;targetingVariant.SetValueWithoutNotify(targetVariant);
             targetingVariant.style.display=choices.Count>1?DisplayStyle.Flex:DisplayStyle.None;
-            if(choices.Count==1)targetingTitle.text=AbilityTitle(targetingKind.Value)+" · "+(targetVariant==AbilityTitle(targetingKind.Value)?"Choose a target":targetVariant);
+            targetingTitle.text=AbilityTitle(targetingKind.Value);
+            if(choices.Count==1&&targetVariant!=targetingTitle.text)targetingTitle.text+=" · "+targetVariant;
             RefreshAimHint();
         }
         public void PreviewAbilityTarget(string actor,int x,int y)
@@ -226,13 +250,20 @@ namespace Decennium.Foundation.Laboratory
         {
             if(targetingHint==null||!targetingKind.HasValue)return;
             targetingCost.text=TargetingDetails();
-            bool valid=AimIsValid,canApproach=!valid&&AimCanAttemptApproach;
-            string subject=GroundTargeted(targetingKind.Value)?"ground ("+aimX+", "+aimY+")":Name(aimActor);
-            string hint=approaching?"Approaching "+Name(approachTarget)+" · attack checked again in range · Esc cancels"
-                :!hasAim?GroundTargeted(targetingKind.Value)?"Aim at the ground · click to confirm":"Aim at a character · click to confirm"
-                :valid?subject+(IsPreparing&&AimCommand()?.Kind==CommandKind.DeclareCampfireOpening?" · declare opening · initiative comes first":" · click to use "+AbilityTitle(targetingKind.Value))
-                :canApproach?subject+" · click to approach · attack only if legal in range"
-                :subject+" · "+TargetBlockedHint();
+            var option=AimCommand();
+            bool valid=option!=null,canApproach=!valid&&AimCanAttemptApproach;
+            HighlightAim=valid;HighlightApproach=canApproach;
+            bool ground=IsGroundTargeting,pointed=hasAim&&(ground||!string.IsNullOrEmpty(aimActor));
+            bool opening=IsPreparing&&option?.Kind==CommandKind.DeclareCampfireOpening;
+            string subject=ground?AbilityTitle(targetingKind.Value):Name(aimActor);
+            pointerCaption=!pointed?"":valid?(opening?"Declare opening":ground?"Place "+subject:AbilityTitle(targetingKind.Value)+" · "+subject)
+                :canApproach?"Approach "+subject:TargetBlockedHint();
+            string hint=approaching?"Approaching "+Name(approachTarget)+" · Esc stops the route"
+                :!pointed?ground?"Choose a marked point":targetingKind==CommandKind.AttackMeleeWeapon
+                    ?"Choose a target · approach if out of reach":"Choose a marked character"
+                :valid?opening?"Click to declare · initiative comes first":"Click to confirm"
+                :canApproach?"Click to approach · attack checked in reach"
+                :ground?"Choose a marked point":"Choose a marked character";
             if(targetingHint.text!=hint)targetingHint.text=hint;
             targetingPanel.EnableInClassList("target-valid",valid);
             targetingPanel.EnableInClassList("target-approach",canApproach||approaching);
@@ -246,6 +277,8 @@ namespace Decennium.Foundation.Laboratory
             switch(targetingKind.Value){
                 case CommandKind.AttackMeleeWeapon:details="Action · 5 ft reach · held weapon";break;
                 case CommandKind.AttackRepeatingCrossbow:details="Action · 1 loaded bolt · range 80 / 320 ft";break;
+                case CommandKind.SniperShot:details="Action + Bonus Action · 1 loaded bolt";break;
+                case CommandKind.DesignateOverwatch:details="Bonus Action · 3 × 3 zone · Reaction to fire";break;
                 case CommandKind.UseConsecrate:details="Action · 2 RP · point within 30 ft · Recharge 3";break;
                 case CommandKind.UseHealingRite:details="Action · 2 RP · living ally within 30 ft";break;
                 case CommandKind.UseLayOnHands:
@@ -255,7 +288,7 @@ namespace Decennium.Foundation.Laboratory
                 default:details=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value)?.Description??AbilityDescription(targetingKind.Value);break;
             }
             return IsPreparing&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value)
-                ?"Declare now; attack and pay on your turn\n"+details:details;
+                ?"Declare now · pay on your turn\n"+details:details;
         }
         private string TargetBlockedHint()
         {

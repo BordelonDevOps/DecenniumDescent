@@ -87,15 +87,77 @@ namespace Decennium.Foundation.Laboratory
             contextPanel.style.height=Mathf.Clamp(74+buttonCount*42+toggleCount*28+textLines*18,118,Mathf.Max(118,Mathf.Min(360,available)));
         }
 
+        private void InstallCampfireTrim()
+        {
+            void Decorate(VisualElement element, CampfireHudArt.Finish finish)
+                => element.Insert(0, new CampfireHudArt.Engraving(finish));
+            Decorate(panel.Q("campfire-header"), CampfireHudArt.Finish.Ledger);
+            Decorate(panel.Q("campfire-menu"), CampfireHudArt.Finish.Panel);
+            Decorate(contextPanel, CampfireHudArt.Finish.Panel);
+            Decorate(abilityTooltip, CampfireHudArt.Finish.Panel);
+            Decorate(targetPanel, CampfireHudArt.Finish.Panel);
+            // Keep title, cost and target guidance together. Leave the cancel
+            // control at the same edge when a choice of modes is present.
+            var cancel = targetingPanel.Q<Button>(className: "targeting-cancel");
+            cancel.RemoveFromHierarchy();
+            targetingPanel.Add(cancel);
+            var shell = panel.Q("campfire-abilities");
+            Decorate(shell, CampfireHudArt.Finish.Tray);
+            shell.RegisterCallback<GeometryChangedEvent>(_ => FitHudActionTray());
+            selectedPortraitFrame.Add(new CampfireHudArt.Engraving(CampfireHudArt.Finish.Focus, true));
+
+            // Dismiss only routine confirmations. Errors and pending prompts
+            // stay visible until the controller replaces them.
+            var message = feedback;
+            string prior = null;
+            float dismissAt = float.PositiveInfinity;
+            void UpdateMessage()
+            {
+                string current = message.text ?? "";
+                if (current != prior)
+                {
+                    prior = current;
+                    bool temporary = current.EndsWith(" completed.", StringComparison.Ordinal)
+                        || current.EndsWith(" finished.", StringComparison.Ordinal)
+                        || current == "Prepare your party, then leave safety."
+                        || current == "Encounter saved." || current == "Saved encounter restored.";
+                    dismissAt = temporary ? Time.unscaledTime + 3f : float.PositiveInfinity;
+                }
+                float opacity = current.Length == 0 ? 0 : Mathf.Clamp01((dismissAt - Time.unscaledTime) * 3);
+                if (message.style.opacity.keyword != StyleKeyword.Undefined || message.style.opacity.value != opacity)
+                    message.style.opacity = opacity;
+            }
+            message.RegisterCallback<ChangeEvent<string>>(_ => UpdateMessage());
+            message.schedule.Execute(UpdateMessage).Every(16);
+        }
+
+        private void RefreshCampfireTrim()
+        {
+            foreach (var portrait in party.Children())
+                portrait.Add(new CampfireHudArt.Engraving(CampfireHudArt.Finish.Portrait, portrait.ClassListContains("selected")));
+            outcome.EnableInClassList("empty-outcome", string.IsNullOrEmpty(outcome.text));
+            var primary = endTurn.Q<Button>();
+            endTurn.Insert(0, new CampfireHudArt.Engraving(CampfireHudArt.Finish.Command, primary != null));
+            if (primary != null && primary.text == "End turn\nSPACE")
+            {
+                primary.text = "End Turn";
+                primary.AddToClassList("turn-ending");
+                var shortcut = Text(primary, "SPACE", "turn-shortcut");
+                shortcut.pickingMode = PickingMode.Ignore;
+            }
+        }
+
         private void FitHudActionTray()
         {
-            if(panel==null||abilityBar==null||party==null||endTurn==null)return;
-            var shell=panel.Q<VisualElement>("campfire-abilities");
-            float content=0;
-            foreach(var child in abilityBar.contentContainer.Children())
-                content+=child.layout.width+child.resolvedStyle.marginLeft+child.resolvedStyle.marginRight;
-            float available=panel.layout.width-party.layout.width-endTurn.layout.width-58;
-            if(content>0&&available>0)shell.style.width=Mathf.Min(content+4,available);
+            if (panel == null || abilityBar == null) return;
+            float content = 0;
+            foreach (var child in abilityBar.contentContainer.Children())
+                content += child.layout.width + child.resolvedStyle.marginLeft + child.resolvedStyle.marginRight;
+            // A fixed command position prevents a different hotbar from moving
+            // the button under the cursor. Only the icons scroll on narrow panels.
+            float available = abilityBar.parent?.contentRect.width ?? 0;
+            if (content > 0 && available > 0)
+                abilityBar.style.width = Mathf.Min(content + 2, available);
         }
 
         private void PositionPreparationBelowHeader()

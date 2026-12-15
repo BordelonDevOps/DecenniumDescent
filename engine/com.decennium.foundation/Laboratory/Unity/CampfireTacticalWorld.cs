@@ -17,7 +17,7 @@ namespace Decennium.Foundation.Laboratory
         [SerializeField] private UnityEngine.Rendering.RenderPipelineAsset scenePipeline;
         private UnityEngine.Rendering.RenderPipelineAsset previousPipeline;
         private const float Cell = 2.15f;
-        private const float ApproachCameraPitch = 45f, ApproachMinimumZoom = 3.4f;
+        private const float ApproachCameraPitch = 40f, ApproachMinimumZoom = 3.4f;
         private sealed class Body
         {
             public string Id; public Transform Root; public CapsuleCollider PickCollider; public Transform Visual; public Animator Animator; public LineRenderer Ring;
@@ -34,7 +34,7 @@ namespace Decennium.Foundation.Laboratory
         private sealed class BoltVisual
         {
             public LineRenderer Line; public Vector3 Start, End; public string Attacker, Target;
-            public float Born, Duration; public bool Pending;
+            public float Born, Duration; public bool Pending, Released;
         }
         private readonly List<BoltVisual> bolts = new List<BoltVisual>();
         private Material boltMaterial;
@@ -94,12 +94,13 @@ namespace Decennium.Foundation.Laboratory
             fireOutline=Line("Native campfire danger",Vector3.zero,Vector3.zero,Material("Fire danger",new Color(1,.18f,.08f,.85f),true),.07f);fireOutline.loop=true;fireOutline.positionCount=4;
             UpdateFireOutline(view.Snapshot);
             CameraPose(true);
+            BuildCampAudio();
             Subscribe();
         }
         private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ClearPointerPreview;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){ClearBolts();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
-        private void ShowState(Snapshot before,Snapshot after){combatFeedback?.Record(before,after);RecordBolts(before,after);}
+        private void OnDisable(){HideTacticalGuides();ClearBolts();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
+        private void ShowState(Snapshot before,Snapshot after)=>PresentCommit(before,after);
         private void ShowReplacement(Snapshot restored)
         {
             // Revision identifies a commit within one history, not a different loaded history.
@@ -107,7 +108,11 @@ namespace Decennium.Foundation.Laboratory
             combatFeedback?.ClearVisible();ClearBolts();
             if(routeLine!=null)routeLine.enabled=false;
             Synchronize(restored,true);
-            if(IsWaystation){FrameRestoredParty(restored);CameraPose(true);}
+            if(IsWaystation){
+                manualUntil=0;FrameRestoredParty(restored);
+                if(restored.Encounter!=null&&view.FollowAction)FrameVisibleField(restored);
+                CameraPose(true);
+            }
         }
         private void ShowCommand(Command command)
         {
@@ -161,7 +166,7 @@ namespace Decennium.Foundation.Laboratory
                 if(!shot.Attack.Hit)destination+=Vector3.Cross(Vector3.up,direction)*.85f+direction*.6f;
                 bolt.Start=origin;bolt.End=destination;bolt.Attacker=shot.AttackerId;bolt.Target=shot.TargetId;
                 bolt.Duration=Mathf.Clamp(Vector3.Distance(origin,destination)/30f,.42f,.7f);
-                bolt.Pending=true;bolt.Line.enabled=false;bolt.Line.gameObject.SetActive(true);
+                bolt.Pending=true;bolt.Released=false;bolt.Line.enabled=false;bolt.Line.gameObject.SetActive(true);
                 BoltPresentationCount++;LastBoltOutcome=shot.Attack.Hit?"HIT":"MISS";
             }
         }
@@ -170,17 +175,30 @@ namespace Decennium.Foundation.Laboratory
             float now=Time.realtimeSinceStartup;
             foreach(var bolt in bolts){
                 if(!bolt.Line.gameObject.activeSelf)continue;
-                if(!CanDisplayActor(snapshot,bolt.Attacker)||!CanDisplayActor(snapshot,bolt.Target)){bolt.Line.gameObject.SetActive(false);continue;}
-                if(bolt.Pending){bolt.Born=now;bolt.Pending=false;}
+                if(!CanDisplayActor(snapshot,bolt.Attacker)||!CanDisplayActor(snapshot,bolt.Target)){
+                    bolt.Line.gameObject.SetActive(false);
+                    if(shotInFlight&&bolt.Target==impactActor)ForgetStrike();
+                    continue;
+                }
+                if(bolt.Pending){bolt.Born=now+(shotInFlight?.19f:0f);bolt.Pending=false;}
+                if(now<bolt.Born)continue;
+                if(!bolt.Released){
+                    bolt.Released=true;bolt.Start=BoltOrigin(bolt);
+                    PlayCue(releaseSound,.36f);
+                }
                 float t=Mathf.Clamp01((now-bolt.Born)/bolt.Duration);
-                if(t>=1){bolt.Line.gameObject.SetActive(false);continue;}
+                if(t>=1){
+                    bolt.Line.gameObject.SetActive(false);
+                    if(shotInFlight&&bolt.Target==impactActor)ReleaseStrike();
+                    continue;
+                }
                 Vector3 direction=(bolt.End-bolt.Start).normalized,head=Vector3.Lerp(bolt.Start,bolt.End,t);
                 float trail=Mathf.Min(1.1f,.4f+Vector3.Distance(bolt.Start,head));
                 bolt.Line.SetPosition(0,head-direction*trail);bolt.Line.SetPosition(1,head-direction*.32f);bolt.Line.SetPosition(2,head);
                 bolt.Line.enabled=true;
             }
         }
-        private void ClearBolts(){foreach(var bolt in bolts)if(bolt.Line!=null)bolt.Line.gameObject.SetActive(false);presentedBolts.Clear();presentedBoltOrder.Clear();}
+        private void ClearBolts(){ForgetStrike();contactStart=-1;if(contactRays!=null)foreach(var ray in contactRays)if(ray!=null)ray.enabled=false;foreach(var bolt in bolts)if(bolt.Line!=null)bolt.Line.gameObject.SetActive(false);presentedBolts.Clear();presentedBoltOrder.Clear();}
         private Material Material(string name, Color color, bool glow = false)
         {
             bool urp=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline!=null;
@@ -327,16 +345,18 @@ namespace Decennium.Foundation.Laboratory
                 string id=i<4?CampfireSourceScenario.Party[i]:CampfireSourceScenario.Enemies[i-4];
                 var actor=s.Actors.Single(a=>a.Id==id);var life=s.Lives.Single(a=>a.ActorId==id);
                 bool presented=TryPresentedPosition(s,id,out Vector3 presentedPosition);
+                bool created=false;
                 if(!bodies.TryGetValue(id,out var body))
                 {
+                    created=true;
                     var root=new GameObject(CampfireAmbushView.Name(id));root.transform.SetParent(transform,false);root.transform.position=presentedPosition;
-                    var model=Instantiate(models[i],root.transform);model.name="Supplied rigged model";
+                    var model=Instantiate(models[i],root.transform);model.name="Supplied rigged model";model.transform.localScale*=1.16f;
                     foreach(var c in model.GetComponentsInChildren<Collider>())Destroy(c);
-                    var capsule=root.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.8f;capsule.height=1.6f;capsule.radius=.68f;
+                    var capsule=root.AddComponent<CapsuleCollider>();capsule.center=Vector3.up*.91f;capsule.height=1.82f;capsule.radius=.68f;
                     body=new Body{Id=id,Root=root.transform,PickCollider=capsule,Visual=model.transform,VisualRotation=model.transform.localRotation,
                         Animator=model.GetComponentInChildren<Animator>(),Renderers=model.GetComponentsInChildren<Renderer>(true),Hp=life.Hp,Dead=life.Dead};
                     if(body.Animator!=null){body.Animator.applyRootMotion=false;body.Animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
-                    body.Ring=Ring("Allegiance",root.transform,.67f,i<4?new Color(.25f,.69f,.78f):new Color(.85f,.28f,.20f));
+                    body.Ring=Ring("Allegiance",root.transform,.67f,i<4?Color.white:new Color(.94f,.30f,.18f));
                     var label=new GameObject("Name and native HP");label.transform.SetParent(root.transform,false);label.transform.localPosition=Vector3.up*2.15f;
                     body.Label=label.AddComponent<TextMesh>();body.Label.anchor=TextAnchor.MiddleCenter;body.Label.alignment=TextAlignment.Center;
                     body.Label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");body.Label.GetComponent<MeshRenderer>().sharedMaterial=body.Label.font.material;
@@ -344,23 +364,27 @@ namespace Decennium.Foundation.Laboratory
                     bodies.Add(id,body);
                 }
                 bool wasVisible=body.Root.gameObject.activeSelf;body.Root.gameObject.SetActive(presented);
+                if(!replacement&&impactActor==id&&presented){
+                    // Authority changes immediately, the HP flag and pose wait for contact.
+                    body.PickCollider.enabled=!life.Dead;continue;
+                }
                 SynchronizeEnemyHealthFlag(s,body,life,presented);
                 if(!presented)continue;
                 // A prone corpse must not intercept clicks with a standing capsule.
                 // Downed, living characters remain pickable. The simulation owns occupancy.
                 body.PickCollider.enabled=!life.Dead;
                 body.Destination=presentedPosition;
-                if(replacement||!wasVisible)
+                if(replacement||!wasVisible||created)
                 {
-                    body.Root.position=body.Destination;body.Root.rotation=Quaternion.identity;body.Velocity=Vector3.zero;
+                    body.Root.position=body.Destination;body.Root.rotation=InitialBearing(s,id,presentedPosition,i);body.Velocity=Vector3.zero;
                     body.HitUntil=0;body.ActionUntil=0;body.HitPending=false;body.ActionPending=false;body.ActionAnimation=null;body.Animation=null;
                 }
                 else if(life.Hp<body.Hp){body.HitPending=true;body.Animation=null;}
                 body.Hp=life.Hp;body.Dead=life.Dead;
                 SynchronizeEquipment(s,body,life);
                 body.Label.text=CampfireAmbushView.Name(id)+"\n"+life.Hp+" / "+life.MaximumHp;
-                body.Ring.startColor=body.Ring.endColor=id==view.SelectedActor?new Color(1,.83f,.40f):Color.white;
-                body.Ring.widthMultiplier=id==view.SelectedActor?.085f:.035f;
+                body.Ring.startColor=body.Ring.endColor=id==view.SelectedActor?new Color(1,.82f,.43f,.96f):new Color(.36f,.87f,.80f,.85f);
+                body.Ring.widthMultiplier=id==view.SelectedActor?.047f:.033f;
                 if(replacement)Animate(body,life.Dead?"Death":"Idle",true);
                 // No supplied unconscious clip exists. Keep the existing zero-HP pose fallback on
                 // the visual child only; Death is reserved for actual Dead and uses its authored clip.
@@ -388,7 +412,7 @@ namespace Decennium.Foundation.Laboratory
                     enemyHealthFill=Material("Enemy health red",new Color(.86f,.20f,.16f,1),true);
                 }
                 body.HealthFlag=new GameObject("Disclosed enemy health flag").transform;
-                body.HealthFlag.SetParent(body.Root,false);body.HealthFlag.localPosition=Vector3.up*1.98f;
+                body.HealthFlag.SetParent(body.Root,false);body.HealthFlag.localPosition=Vector3.up*2.18f;
                 HealthFlagLine("Native HP track",body.HealthFlag,enemyHealthTrack,.125f,-.46f,.46f,0);
                 body.HealthFill=HealthFlagLine("Native HP fill",body.HealthFlag,enemyHealthFill,.073f,-.43f,.43f,-.012f);
             }
@@ -397,7 +421,7 @@ namespace Decennium.Foundation.Laboratory
             float fraction=life.MaximumHp>0?Mathf.Clamp01((float)life.Hp/life.MaximumHp):0;
             body.HealthFill.enabled=fraction>0;
             body.HealthFill.SetPosition(1,new Vector3(-.43f+.86f*fraction,0,-.012f));
-            body.Label.transform.localPosition=Vector3.up*2.42f;
+            body.Label.transform.localPosition=Vector3.up*2.64f;
             body.HealthFlag.rotation=tacticalCamera.transform.rotation;
         }
         private static LineRenderer HealthFlagLine(string name,Transform parent,Material material,float width,float from,float to,float depth)
@@ -554,7 +578,11 @@ namespace Decennium.Foundation.Laboratory
         {
             if(view==null||tacticalCamera==null)return;
             var s=view.Snapshot;if(s==null)return;
-            if(fireOutline!=null)fireOutline.enabled=CampfireHazardProfile.IsSelected(s);
+            if(fireOutline!=null){
+                fireOutline.enabled=CampfireHazardProfile.IsSelected(s);
+                fireOutline.widthMultiplier=.034f;
+                fireOutline.startColor=fireOutline.endColor=new Color(1,.76f,.55f,.55f);
+            }
             if(s.Revision!=revision||selection!=view.SelectedActor)Synchronize(s);
             foreach(var body in bodies.Values)
             {
@@ -568,7 +596,9 @@ namespace Decennium.Foundation.Laboratory
                 if(body.ActionPending){body.ActionUntil=visualNow+.85f;body.ActionPending=false;}
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");
                 body.Label.transform.rotation=tacticalCamera.transform.rotation;
-                body.Label.gameObject.SetActive(body.Id==hoverActor||body.Id==view.SelectedActor);
+                body.Label.gameObject.SetActive(!IsFollowingAttack&&visualNow>=body.HitUntil&&
+                    (body.Id==hoverActor||body.Id==view.SelectedActor&&displayedZoom<6.3f));
+                body.Label.transform.localScale=Vector3.one*Mathf.Clamp(displayedZoom/5.25f,.8f,1.95f);
                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
                 body.Ring.enabled=!body.Dead&&(enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
                 if(enemyFlag){
@@ -577,9 +607,9 @@ namespace Decennium.Foundation.Laboratory
                     body.Ring.widthMultiplier=emphasized?.04f:.025f;
                 }
             }
-            UpdateBolts(s);
+            UpdateBolts(s);TickImpact();
             UpdateWaystationContacts(s);
-            if(fire!=null)fire.intensity=(IsWaystation?5.2f:2.6f)+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
+            if(fire!=null)fire.intensity=IsWaystation?HearthIntensity():2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
             HandleInput();CameraPose(false);
             foreach(var body in bodies.Values)
@@ -598,22 +628,26 @@ namespace Decennium.Foundation.Laboratory
         private void HandleInput()
         {
             manualPan=false;
-            if(view.InputBusy||view.BattleFinished){ClearWorldAim();UpdateHoverTarget(null);return;}
+            if(view.BattleFinished){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
             if(keyboard!=null)
             {
-                var keys=new[]{keyboard.digit1Key,keyboard.digit2Key,keyboard.digit3Key,keyboard.digit4Key};
-                for(int i=0;i<4;i++)if(keys[i].wasPressedThisFrame){view.SelectActor(CampfireSourceScenario.Party[i]);ClearWorldAim();return;}
+
                 float horizontal=(keyboard.dKey.isPressed?1:0)-(keyboard.aKey.isPressed?1:0);
                 float vertical=(keyboard.wKey.isPressed?1:0)-(keyboard.sKey.isPressed?1:0);
                 if(horizontal!=0||vertical!=0)PanCamera(new Vector3(horizontal,0,vertical)*Time.unscaledDeltaTime*(IsWaystation?Mathf.Clamp(displayedZoom*.78f,2.6f,15):7));
+                if(keyboard.qKey.isPressed||keyboard.eKey.isPressed)ManualCamera();
                 if(keyboard.qKey.isPressed)yaw-=Time.unscaledDeltaTime*65;if(keyboard.eKey.isPressed)yaw+=Time.unscaledDeltaTime*65;
                 if(keyboard.fKey.wasPressedThisFrame)FocusSelectedActor();
-                if(keyboard.escapeKey.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
-                if(keyboard.spaceKey.wasPressedThisFrame&&!view.AvailableOptions.Any(c=>c.Kind==CommandKind.EndFixedEncounter)){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null){view.Execute(end);ClearWorldAim();return;}}
+                if(!view.InputBusy){
+                    int index=keyboard.digit1Key.wasPressedThisFrame?0:keyboard.digit2Key.wasPressedThisFrame?1:keyboard.digit3Key.wasPressedThisFrame?2:keyboard.digit4Key.wasPressedThisFrame?3:-1;
+                    if(index>=0){view.SelectActor(CampfireSourceScenario.Party[index]);ClearWorldAim();return;}
+                }
+                if(!view.InputBusy&&keyboard.escapeKey.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
+                if(!view.InputBusy&&keyboard.spaceKey.wasPressedThisFrame&&!view.AvailableOptions.Any(c=>c.Kind==CommandKind.EndFixedEncounter)){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null){view.Execute(end);ClearWorldAim();return;}}
             }
             if(mouse==null)return;
-            if(mouse.rightButton.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
+            if(!view.InputBusy&&mouse.rightButton.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
             Vector2 point=mouse.position.ReadValue();
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
@@ -635,7 +669,9 @@ namespace Decennium.Foundation.Laboratory
             float wheel=mouse.scroll.ReadValue().y;
             if(InputSystem.settings.scrollDeltaBehavior==InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange
                 &&(Application.platform==RuntimePlatform.WindowsEditor||Application.platform==RuntimePlatform.WindowsPlayer))wheel/=120f;
+            if(Mathf.Abs(wheel)>.01f)ManualCamera();
             zoom=Mathf.Clamp(zoom-wheel*.8f,IsWaystation?ApproachMinimumZoom:5.5f,IsWaystation?25:13);
+            if(view.InputBusy){ClearWorldAim();UpdateHoverTarget(null);return;}
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
             if(pointed!=null&&!CanDisplayActor(view.Snapshot,pointed.Id))pointed=null;
@@ -656,13 +692,14 @@ namespace Decennium.Foundation.Laboratory
                 // A character at the edge of the map can be hit above the last walkable cell.
                 // Only a ground-targeted ability needs the ray's floor intersection on the map.
                 if(!onGround&&(view.IsGroundTargeting||pointed==null)){ClearWorldAim();return;}
+                if(view.TargetingKind==CommandKind.DesignateOverwatch){x--;y--;}
                 view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);
-                bool previewApproach=pointed!=null&&view.AimCanAttemptApproach&&!navigation.Active;
+                bool previewApproach=pointed!=null&&view.HighlightApproach&&!navigation.Active;
                 if(previewApproach)ShowPointerRoute(x,y,pointed.Id,point,false);
                 else ClearPointerPreview();
                 bool blocked=previewApproach&&!pointerRouteValid;
                 if(blocked)aimOutline.startColor=aimOutline.endColor=new Color(1,.3f,.23f,.8f);
-                view.SetWorldPointerHint(blocked?pointerRouteHint:view.TargetingPointerHint,point);
+                view.SetWorldPointerHint(previewApproach?pointerRouteHint:view.TargetingPointerHint,point);
                 if(mouse.leftButton.wasPressedThisFrame){
                     if(view.AimIsValid)view.ConfirmAbilityTarget();
                     else if(pointed!=null&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
@@ -671,7 +708,9 @@ namespace Decennium.Foundation.Laboratory
                 return;
             }
             if(aimOutline!=null)aimOutline.enabled=false;
-            if(onGround&&pointed==null)ShowPointerRoute(x,y,null,point,true);else ClearPointerPreview();
+            if(onGround&&pointed==null)ShowPointerRoute(x,y,null,point,true);
+            else if(pointed!=null&&!navigation.Active)ShowPrimaryGuide(pointed,point);
+            else ClearPointerPreview();
             if(!mouse.leftButton.wasPressedThisFrame)return;
             if(pointed!=null)
             {
@@ -694,25 +733,25 @@ namespace Decennium.Foundation.Laboratory
         {
             bool ground=view.IsGroundTargeting;
             aimOutline.enabled=ground||pointed!=null;if(!aimOutline.enabled)return;
-            var color=view.AimIsValid?new Color(.48f,.9f,.77f,.9f):view.AimCanAttemptApproach?new Color(1,.72f,.25f,.95f):new Color(1,.3f,.23f,.8f);
-            if(view.TargetingKind==CommandKind.UseConsecrate&&view.AimIsValid)color=new Color(1,.83f,.35f,.95f);
+            var color=view.HighlightAim?GuideColor(view.TargetingKind,pointed):view.HighlightApproach?GuideGold:GuideBlocked;
             aimOutline.startColor=aimOutline.endColor=color;
-            Vector3 center=ground?Position(x,y):pointed.Root.position;
+            aimOutline.widthMultiplier=GuideStroke;
+            Vector3 center=ground?AimCenter(view.TargetingKind,x,y):pointed.Root.position;
             if(ground){
-                // Consecration's owning projection uses Chebyshev distance <=3 cells.
-                float extent=(view.TargetingKind==CommandKind.UseConsecrate?3.5f:.5f)*Cell;
+                float extent=AimExtent(view.TargetingKind);
                 aimOutline.positionCount=4;
                 aimOutline.SetPosition(0,center+new Vector3(-extent,.08f,-extent));
                 aimOutline.SetPosition(1,center+new Vector3(-extent,.08f,extent));
                 aimOutline.SetPosition(2,center+new Vector3(extent,.08f,extent));
                 aimOutline.SetPosition(3,center+new Vector3(extent,.08f,-extent));
             }else{
-                aimOutline.positionCount=48;for(int i=0;i<48;i++){float angle=i*Mathf.PI*2/48;aimOutline.SetPosition(i,center+new Vector3(Mathf.Cos(angle)*.72f,.08f,Mathf.Sin(angle)*.72f));}
+                aimOutline.positionCount=48;for(int i=0;i<48;i++){float angle=i*Mathf.PI*2/48;aimOutline.SetPosition(i,center+new Vector3(Mathf.Cos(angle)*.84f,.08f,Mathf.Sin(angle)*.84f));}
             }
         }
         private void ClearPointerPreview()
         {
             pointerRouteRevision=-1;pointerRouteValid=false;pointerRoute.Clear();
+            pointerCrossesFire=false;
             if(routeEndpoint!=null)routeEndpoint.enabled=false;
             if(routeLine!=null&&(navigation==null||!navigation.Active))routeLine.enabled=false;
             view?.ClearWorldPointerHint();
@@ -726,15 +765,20 @@ namespace Decennium.Foundation.Laboratory
                 pointerRoute.Clear();pointerRouteRevision=view.Revision;pointerRouteActor=view.SelectedActor;
                 pointerRouteX=x;pointerRouteY=y;pointerRouteTarget=target;pointerRouteKind=view.TargetingKind;
                 pointerRouteValid=navigation.TryPreviewRoute(x,y,target,pointerRoute,out pointerRouteHint);
+                pointerCrossesFire=pointerRouteValid&&pointerRoute.Any(p=>FireCell(view.Snapshot,p.x,p.y));
+                if(pointerCrossesFire)pointerRouteHint+="\nCrosses fire";
             }
             bool visible=pointerRouteValid&&pointerRoute.Count>0&&bodies.TryGetValue(view.SelectedActor,out _);
             routeLine.enabled=visible;routeEndpoint.enabled=visible;
             if(visible){
+                routeLine.widthMultiplier=GuideStroke*1.12f;
+                routeLine.numCornerVertices=4;
+                routeEndpoint.widthMultiplier=GuideStroke;
                 routeLine.positionCount=pointerRoute.Count+1;routeLine.SetPosition(0,bodies[view.SelectedActor].Root.position+Vector3.up*.06f);
                 for(int i=0;i<pointerRoute.Count;i++)routeLine.SetPosition(i+1,Position(pointerRoute[i].x,pointerRoute[i].y)+Vector3.up*.06f);
                 var last=pointerRoute[pointerRoute.Count-1];var end=Position(last.x,last.y);
-                for(int i=0;i<32;i++){float angle=i*Mathf.PI*2/32;routeEndpoint.SetPosition(i,end+new Vector3(Mathf.Cos(angle)*.28f,.065f,Mathf.Sin(angle)*.28f));}
-                view.ShowFireWarning(FireCell(view.Snapshot,x,y)||pointerRoute.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
+                for(int i=0;i<32;i++){float angle=i*Mathf.PI*2/32;routeEndpoint.SetPosition(i,end+new Vector3(Mathf.Cos(angle)*.44f,.065f,Mathf.Sin(angle)*.44f));}
+                view.ShowFireWarning(FireCell(view.Snapshot,x,y)||pointerCrossesFire);
             }
             if(showHint)view.SetWorldPointerHint(pointerRouteHint??"",screenPosition);
         }
@@ -744,7 +788,7 @@ namespace Decennium.Foundation.Laboratory
                 // A manual pan takes over from an unfinished F/portrait focus immediately.
                 // There is no auto-follow or selection-driven recenter to pull it back.
                 if(!manualPan&&!wasManualPan){focus=displayedFocus;focusVelocity=Vector3.zero;}
-                manualPan=true;
+                ManualCamera();manualPan=true;
             }
             focus+=Quaternion.Euler(0,IsWaystation?displayedYaw:yaw,0)*localDelta;ClampFocus();
         }
@@ -760,9 +804,9 @@ namespace Decennium.Foundation.Laboratory
             if(instant){displayedFocus=focus;displayedYaw=yaw;displayedZoom=zoom;focusVelocity=Vector3.zero;yawVelocity=zoomVelocity=0;wasManualPan=false;}
             else {
                 float dt=Mathf.Max(.0001f,Time.unscaledDeltaTime);
-                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.10f:.26f,Mathf.Infinity,dt);
+                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.10f:IsFollowingAttack?.103f:.19f,Mathf.Infinity,dt);
                 displayedYaw=Mathf.SmoothDampAngle(displayedYaw,yaw,ref yawVelocity,.12f,Mathf.Infinity,dt);
-                displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,.16f,Mathf.Infinity,dt);
+                displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,IsFollowingAttack?.105f:.16f,Mathf.Infinity,dt);
             }
             // A shallower view keeps the existing character silhouettes readable without
             // enlarging bodies, colliders, footprints or authoritative actor positions.
@@ -775,7 +819,7 @@ namespace Decennium.Foundation.Laboratory
             tacticalCamera.transform.SetPositionAndRotation(framedFocus-rotation*Vector3.forward*Mathf.Max(35,displayedZoom*2.2f),rotation);
             wasManualPan=manualPan;
         }
-        private void OnDestroy(){RestoreWaystationLighting();if(originalSceneFog.HasValue)RenderSettings.fog=originalSceneFog.Value;foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);foreach(var texture in textures)if(texture!=null)Destroy(texture);foreach(var material in materials)if(material!=null)Destroy(material);if(scenePipeline!=null&&QualitySettings.renderPipeline==scenePipeline)QualitySettings.renderPipeline=previousPipeline;}
+        private void OnDestroy(){DisposeCampAudio();RestoreWaystationLighting();if(originalSceneFog.HasValue)RenderSettings.fog=originalSceneFog.Value;foreach(var mesh in meshes)if(mesh!=null)Destroy(mesh);foreach(var texture in textures)if(texture!=null)Destroy(texture);foreach(var material in materials)if(material!=null)Destroy(material);if(scenePipeline!=null&&QualitySettings.renderPipeline==scenePipeline)QualitySettings.renderPipeline=previousPipeline;}
     }
 }
 #endif

@@ -1,0 +1,311 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireTacticalWorld
+    {
+        // Cosmetic geometry only. All samples use a separate local seed. A batch
+        // shares one material and one draw for the whole stand of plants.
+        private sealed class ForestBatch
+        {
+            private readonly List<Vector3> vertices = new List<Vector3>();
+            private readonly List<int> indices = new List<int>();
+            private readonly Material surface;
+            public ForestBatch(Material surface) { this.surface = surface; }
+
+            public void Face(Vector3 a, Vector3 b, Vector3 c)
+            {
+                int n = vertices.Count;
+                vertices.Add(a); vertices.Add(b); vertices.Add(c);
+                indices.Add(n); indices.Add(n+1); indices.Add(n+2);
+            }
+            public void Sheet(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                Face(a,b,c); Face(a,c,d);
+                Face(c,b,a); Face(d,c,a);
+            }
+            public void Pole(Vector3 a, Vector3 b, float width, float tipWidth)
+            {
+                Vector3 dir = (b-a).normalized;
+                Vector3 right = Vector3.Cross(dir, Mathf.Abs(dir.y)>.95f ? Vector3.right : Vector3.up).normalized;
+                Vector3 forward = Vector3.Cross(dir,right);
+                Vector3 Offset(int i)
+                {
+                    float angle = i*(Mathf.PI/3);
+                    return right*Mathf.Cos(angle) + forward*Mathf.Sin(angle);
+                }
+                for(int i=0;i<6;i++){
+                    Vector3 edge = Offset(i), next = Offset(i+1);
+                    var p = a+edge*width; var q = a+next*width;
+                    var r = b+next*tipWidth; var s = b+edge*tipWidth;
+                    Face(p,q,r); Face(p,r,s); Face(s,r,b); Face(q,p,a);
+                }
+            }
+            public void Finish(CampfireTacticalWorld owner, string name, bool castShadows = false)
+            {
+                if(vertices.Count==0)return;
+                var mesh = new Mesh { name = name };
+                if(vertices.Count>65534)mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.SetVertices(vertices);
+                mesh.SetTriangles(indices,0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                owner.meshes.Add(mesh);
+                var go = new GameObject(name);
+                go.transform.SetParent(owner.environmentRoot,false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = surface;
+                if(!castShadows)renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        private static float Range(System.Random rng,float min,float max)
+            => min+(float)rng.NextDouble()*(max-min);
+
+        private static Vector3 Radial(float angle)
+            => new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
+
+        private static float HearthIntensity()
+        {
+            float t=Time.unscaledTime;
+            return 26.4f + 1.14f*Mathf.Sin(t*8.4f)+.64f*Mathf.Sin(t*12.3f)+.38f*Mathf.Sin(t*23.2f);
+        }
+
+        private void DressForestEdge(Material wood, Material needles, Material tips, Material moss, Material slate,
+            Material contact, Material cloth, Material rust)
+        {
+            var rng = new System.Random(1331407);
+            var bark = new ForestBatch(wood);
+            var dark = new ForestBatch(needles);
+            var pine = new ForestBatch(tips);
+            var grass = new ForestBatch(moss);
+            var fern = new ForestBatch(Material("Blue fern",new Color(.094f,.204f,.151f)));
+            var straw = new ForestBatch(Material("Dry seed heads",new Color(.36f,.27f,.143f)));
+            var leaves = new ForestBatch(Material("Burnished fallen leaves",new Color(.26f,.143f,.072f)));
+            var edge = new ForestBatch(Material("Sage grass tips",new Color(.247f,.324f,.156f)));
+            var flint = new ForestBatch(slate);
+
+            // The tall silhouettes stay outside all traversable cells. Lower trees
+            // on the near lip preserve a clear view onto the staging area.
+            for(int i=0;i<166;i++){
+                float x, y;
+                int side=i%4;
+                if(side<2){
+                    x=side==0 ? -Range(rng,1.28f,5.55f) : 14+Range(rng,1.28f,5.55f);
+                    y=Range(rng,-3f,17f);
+                }else{
+                    x=Range(rng,-3f,17f);
+                    y=side==2 ? 12+Range(rng,1.28f,5.55f) : -Range(rng,1.55f,5.9f);
+                }
+                float margin=Mathf.Max(Mathf.Max(-x,x-14),Mathf.Max(-y,y-12));
+                float h=Mathf.Min((margin-.51f)*1.72f,Range(rng,3.65f,8.4f));
+                var tree=new Vector3((x-2)*Cell,-.04f,(y-2)*Cell);
+                ForestFir(tree,h,rng,bark,dark,pine);
+            }
+            // Scatter plant islands along the same noise field used to paint
+            // the footpaths. Keep prostrate leaves on bare earth and all over
+            // the turf. Nothing here participates in picking or pathfinding.
+            for(int i=0;i<3600;i++){
+                float x=Range(rng,-2.7f,16.7f),y=Range(rng,-2.7f,14.7f);
+                float broad=Mathf.PerlinNoise(x*.55f+73,y*.55f+29);
+                float fine=Mathf.PerlinNoise(x*6.5f+17,y*6.5f+61);
+                float wear=ClearingWear(x,y,broad,fine);
+                float patch=Mathf.PerlinNoise(x*1.78f+57,y*1.78f+8);
+                var p=new Vector3((x-2)*Cell,-.024f,(y-2)*Cell);
+                bool outside=x<-.65f||x>14.65f||y<-.65f||y>12.65f;
+                float spin=Range(rng,0,6.28f);
+                if(wear<.60f&&patch>.47f&&rng.Next(8)==0){
+                    for(int j=0;j<3;j++){
+                        var mid=p+Radial(spin+j*2.39f)*Range(rng,.06f,.47f);
+                        var axis=Radial(spin+j*.83f)*Range(rng,.040f,.104f);
+                        var cross=Vector3.Cross(axis,Vector3.up)*.48f;
+                        var tip=mid+axis+Vector3.up*.025f;
+                        var leaf=j==0 ? straw : leaves;
+                        leaf.Face(mid-axis,mid+cross,tip);
+                        leaf.Face(mid-axis,tip,mid-cross);
+                    }
+                }
+                if(wear>.34f&&wear<.73f&&i%9==0){
+                    var axis=Radial(spin)*Range(rng,.037f,.106f);
+                    var offset=Vector3.Cross(axis,Vector3.up)*.58f;
+                    var ridge=p+Vector3.up*Range(rng,.020f,.061f);
+                    flint.Face(p+axis,ridge,p+offset);flint.Face(p+offset,ridge,p-axis);
+                    flint.Face(p-axis,ridge,p-offset);flint.Face(p-offset,ridge,p+axis);
+                }
+                if(wear>.83f||patch<.23f+wear*.60f)continue;
+                float height=outside ? Range(rng,.26f,.81f) : Range(rng,.084f,.31f)*(1-.6f*wear);
+                // Shorten plants around each actor anchor. This samples the
+                // fixed lattice only and never depends on an actual occupant.
+                if(!outside&&new Vector2(x-Mathf.Round(x),y-Mathf.Round(y)).sqrMagnitude<.093f)height*=.43f;
+                if(patch>.56f&&i%3==0)ForestFronds(p,spin,height,rng,fern,edge);
+                else{
+                    var clump=patch>.58f ? grass : fern;
+                    for(int j=0;j<6;j++){
+                        var dir=Radial(spin+j*2.39f);
+                        var root=p+dir*Range(rng,.03f,.15f);
+                        var across=Vector3.Cross(dir,Vector3.up)*Range(rng,.014f,.034f);
+                        var tip=root+(Vector3.up*Range(rng,.58f,1.04f)+dir*Range(rng,.22f,.81f))*height;
+                        var blade=j==0 ? (i%13==0 ? straw : edge) : clump;
+                        blade.Face(root-across,tip,root+across);
+                        blade.Face(root+across,tip,root-across);
+                    }
+                }
+            }
+            // Drape clusters of fern and bramble against the feet of the two
+            // outcrops to soften the straight native collision boundary. Keep
+            // the approaches at the tips of both spurs clear for silhouettes.
+            for(int i=0;i<97;i++){
+                bool spur=i%3==0;
+                float side=i%2==0?1:-1;
+                float offset=Range(rng,.35f,.55f)*side;
+                float along=spur?Range(rng,6.15f,8.09f):Range(rng,2.00f,7.65f);
+                var at=spur?new Vector3(2+offset,0,along-2)*Cell:new Vector3(along-2,0,2+offset)*Cell;
+                float scale=.25f+.19f*Mathf.Sin(along*.95f+side*2.1f);
+                if(scale>.12f)ForestFronds(at-Vector3.up*.028f,along,scale,rng,fern,grass);
+            }
+            var canvas = new ForestBatch(cloth);
+            var seam = new ForestBatch(rust);
+            var shadow = new ForestBatch(Material("Inside the canvas",new Color(.056f,.034f,.032f)));
+            var thread = new ForestBatch(Material("Twisted guy ropes",new Color(.74f,.60f,.41f)));
+            foreach(int x in new[]{6,9}){
+                if(!CampfireApproachProfile.Opaque(x,11)||!CampfireApproachProfile.Opaque(x+1,11))continue;
+                var center=(Position(x,11)+Position(x+1,11))*.5f;
+                PitchCanvas(center,x==6?1:-1,bark,canvas,seam,thread,shadow);
+                GroundDisc("Packed earth under canvas",center,new Vector2(6.4f,4.3f),contact);
+            }
+            bark.Finish(this,"Pine and shelter timbers",true);
+            dark.Finish(this,"Pine boughs",true);
+            pine.Finish(this,"Silver branch tips",true);
+            grass.Finish(this,"Clearings and tussocks");
+            fern.Finish(this,"Fern beds");
+            edge.Finish(this,"Sage grass");
+            straw.Finish(this,"Dry grass");
+            leaves.Finish(this,"Fallen leaves");
+            flint.Finish(this,"Gravel in the tracks");
+            canvas.Finish(this,"Waxed shelter canvas",true);
+            seam.Finish(this,"Dyed canvas hems",true);
+            shadow.Finish(this,"Recessed shelter entrances");
+            thread.Finish(this,"Shelter lashings");
+        }
+
+        private static void ForestFir(Vector3 p,float height,System.Random rng,ForestBatch bark,ForestBatch dark,ForestBatch tips)
+        {
+            Vector3 lean=Radial(Range(rng,0,6.28f))*.056f;
+            Vector3 axis=(Vector3.up+lean)*height;
+            bark.Pole(p,p+axis,height*.045f,.016f);
+            float width=Range(rng,.246f,.335f);
+            for(int tier=0;tier<7;tier++){
+                var level=.21f+.117f*tier;
+                var center=p+axis*level;
+                float span=height*width*(1.04f-tier*.132f);
+                for(int j=0;j<9;j++){
+                    var dir=Radial(j*.698f+tier*.89f+Range(rng,-.10f,.10f));
+                    var flank=Vector3.Cross(dir,Vector3.up)*span*.36f;
+                    var tip=center+dir*(span*Range(rng,.72f,1.20f))-Vector3.up*span*Range(rng,.15f,.48f);
+                    var ridge=center+axis*.14f;
+                    var side=center+dir*span*.47f-Vector3.up*span*.18f;
+                    var surface=(j+tier)%6==0?tips:dark;
+                    surface.Face(ridge,side+flank,tip);surface.Face(ridge,tip,side-flank);
+                    surface.Face(center,tip,side+flank);surface.Face(center,side-flank,tip);
+                }
+            }
+        }
+
+        private static void ForestFronds(Vector3 p,float spin,float height,System.Random rng,ForestBatch fern,ForestBatch edge)
+        {
+            for(int i=0;i<7;i++){
+                var dir=Radial(spin+i*2.4f);
+                var cross=Vector3.Cross(dir,Vector3.up);
+                float size=Range(rng,.72f,1.30f)*height;
+                var end=p+(dir*1.33f+Vector3.up*.63f)*size;
+                var crest=p+(dir*.54f+Vector3.up)*size;
+                var body=cross*(size*.19f);
+                var leaf=i%3==0?edge:fern;
+                leaf.Face(p,crest+body,crest);leaf.Face(p,crest,crest-body);
+                leaf.Face(crest,crest+body,end);leaf.Face(crest,end,crest-body);
+            }
+        }
+
+        // A freestanding canvas fly, stretched above the solid ledge. The
+        // ridge, angled ropes and stakes all fit in the 2 x 1 opaque strip.
+        private static void PitchCanvas(Vector3 center,int side,ForestBatch poles,ForestBatch canvas,
+            ForestBatch trim,ForestBatch rope,ForestBatch shadow)
+        {
+            float height=side==1?1.84f:1.62f;
+            float ridge=.19f*side;
+            var front=center+Vector3.back*.94f;
+            var back=center+Vector3.forward*.86f;
+            var peak=front+new Vector3(ridge,height,0);
+            var rear=back+new Vector3(ridge-.14f*side,height-.17f,0);
+            poles.Pole(peak+Vector3.back*.076f,rear+Vector3.forward*.09f,.061f,.048f);
+            for(int s=-1;s<=1;s+=2){
+                Vector3 Point(float width,float depth)
+                {
+                    var apex=Vector3.Lerp(peak,rear,depth);
+                    var foot=Vector3.Lerp(front,back,depth)+new Vector3(s*(1.77f-.19f*depth),-.034f,0);
+                    var slack=Mathf.Sin(width*Mathf.PI)*(.119f+.15f*Mathf.Sin(depth*Mathf.PI))+.047f*Mathf.Cos(depth*17f)*width;
+                    return Vector3.Lerp(apex,foot,width)-Vector3.up*slack;
+                }
+                for(int j=0;j<5;j++){
+                    float z=j*.2f;
+                    for(int i=0;i<6;i++){
+                        float w=i/6f;
+                        var panel=i==5||j==0||i==0&&side<0?trim:canvas;
+                        panel.Sheet(Point(w,z),Point(w,z+.2f),Point(w+1/6f,z+.2f),Point(w+1/6f,z));
+                    }
+                    // The mouth is inset behind the turned-back flaps.
+                    var near=Point(z,0);var far=Point(z+.2f,0);
+                    canvas.Face(Point(z,1),Point(z+.2f,1),back);
+                    canvas.Face(Point(z+.2f,1),Point(z,1),back);
+                    var reach=front+Vector3.right*s*.65f;
+                    var fold=Vector3.Lerp(peak,reach,z);
+                    var next=Vector3.Lerp(peak,reach,z+.2f);
+                    canvas.Sheet(near,far,next,fold);
+                    rope.Pole(fold,next,.024f,.024f);
+                    shadow.Face(near+Vector3.forward*.065f,far+Vector3.forward*.065f,front+Vector3.forward*.065f);
+                    shadow.Face(far+Vector3.forward*.065f,near+Vector3.forward*.065f,front+Vector3.forward*.065f);
+                }
+                var peg=front+Vector3.right*s*1.99f;
+                poles.Pole(peg,peg+Vector3.up*.33f,.066f,.046f);
+                rope.Pole(peg+Vector3.up*.22f,Point(.52f,.14f),.021f,.021f);
+                poles.Pole(front+Vector3.right*s*.57f,peak+new Vector3(-s*.06f,.16f,0),.043f,.052f);
+                // Rope follows the sag of the sheet along its full length.
+                for(int k=0;k<5;k++){
+                    var lift=Vector3.up*.009f;
+                    rope.Pole(Point(.18f,k*.2f)+lift,Point(.18f,(k+1)*.2f)+lift,.014f,.014f);
+                    rope.Pole(Point(.82f,k*.2f)+lift,Point(.82f,(k+1)*.2f)+lift,.013f,.013f);
+                }
+            }
+        }
+
+        private void DressHearth(Vector3 hearth,Material wood,Material iron,Material contact)
+        {
+            var blacksmith=new ForestBatch(iron);
+            var logs=new ForestBatch(wood);
+            var coals=new ForestBatch(Material("Glowing coals",new Color(3.8f,.43f,.04f),true));
+            var rng=new System.Random(138008);
+            for(int i=0;i<32;i++){
+                var at=hearth+Radial(i*2.39f)*Range(rng,.19f,.52f)+Vector3.up*Range(rng,.16f,.23f);
+                coals.Pole(at,at+Vector3.up*.042f,.071f,.035f);
+            }
+            // A low cooking frame beside the hearth, away from cell centres.
+            var pot=hearth+new Vector3(-1.12f,0,.86f);
+            var apex=pot+Vector3.up*1.07f;
+            for(int i=0;i<3;i++){
+                var offset=Radial(i*2.0944f+.24f);
+                logs.Pole(pot+offset*.43f,apex+Vector3.up*.12f-offset*.06f,.047f,.036f);
+            }
+            blacksmith.Pole(apex,pot+Vector3.up*.50f,.019f,.019f);
+            for(int side=-1;side<=1;side+=2)
+                blacksmith.Pole(pot+Vector3.up*.50f,pot+new Vector3(side*.19f,.30f,0),.016f,.016f);
+            blacksmith.Finish(this,"Kettle handle and hook");
+            logs.Finish(this,"Cook pot tripod",true);
+            coals.Finish(this,"Campfire coal fragments");
+            GroundDisc("Kettle contact",pot,new Vector2(1.28f,1.19f),contact);
+        }
+    }
+}
+#endif

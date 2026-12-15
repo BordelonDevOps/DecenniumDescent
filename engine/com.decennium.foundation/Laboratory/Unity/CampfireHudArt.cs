@@ -38,6 +38,168 @@ namespace Decennium.Foundation.Laboratory
             image.style.right=0;image.style.bottom=0;
             return image;
         }
+        // All engraving is panel-local. Its geometry is redrawn by UI Toolkit
+        // with the element, without adding picking targets or per-frame jobs.
+        internal enum Finish { Panel, Ledger, Tray, Command, Portrait, Focus }
+
+        internal sealed class Engraving : VisualElement
+        {
+            private static readonly Color Ink = new Color32(5, 13, 16, 249);
+            private static readonly Color Slate = new Color32(24, 44, 47, 247);
+            private static readonly Color Bright = new Color32(246, 211, 139, 255);
+            private static readonly Color Brass = new Color32(170, 122, 67, 255);
+            private static readonly Color Shadow = new Color32(76, 55, 36, 255);
+            private static readonly Color Jade = new Color32(110, 212, 185, 255);
+
+            private readonly Finish finish;
+            private readonly bool highlighted;
+
+            internal Engraving(Finish finish, bool highlighted = false)
+            {
+                this.finish = finish;
+                this.highlighted = highlighted;
+                pickingMode = PickingMode.Ignore;
+                AddToClassList("engraving");
+                generateVisualContent += Draw;
+            }
+
+            private static void Line(Painter2D p, Color color, float weight, Vector2 a, Vector2 b)
+            {
+                p.BeginPath();
+                p.strokeColor = color;
+                p.lineWidth = weight;
+                p.MoveTo(a);
+                p.LineTo(b);
+                p.Stroke();
+            }
+
+            private static void Inlay(Painter2D p, Vector2 c, float x, float y, Color color)
+            {
+                p.BeginPath();
+                p.MoveTo(c + Vector2.left * x);
+                p.LineTo(c + Vector2.up * y);
+                p.LineTo(c + Vector2.right * x);
+                p.LineTo(c + Vector2.down * y);
+                p.ClosePath();
+                p.fillColor = color;
+                p.Fill();
+            }
+
+            private static void Ring(Painter2D p, Vector2 c, float radius, float weight, Color color)
+            {
+                p.BeginPath();
+                p.Arc(c, radius, Angle.Degrees(0f), Angle.Degrees(360f));
+                p.strokeColor = color;
+                p.lineWidth = weight;
+                p.Stroke();
+            }
+
+            private void Seal(Painter2D p, Vector2 c, float r)
+            {
+                p.BeginPath();
+                p.Arc(c, r, Angle.Degrees(0f), Angle.Degrees(360f));
+                p.fillGradient = FillGradient.MakeRadialGradient(
+                    highlighted ? new Color32(107, 70, 35, 255) : Slate,
+                    Ink, c, r, c + new Vector2(0f, -r * .46f), AddressMode.Clamp);
+                p.Fill();
+                Ring(p, c, r, 2f, Shadow);
+                Ring(p, c, r - 1.5f, 1f, Brass);
+                Ring(p, c, r - 7.5f, 1f, highlighted ? Bright : Brass);
+                Ring(p, c, r - 10f, 1f, Shadow);
+                for (int i = 0; i < 48; i++)
+                {
+                    float a = i * Mathf.PI / 24;
+                    var v = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    Line(p, i % 3 == 0 ? Bright : Brass, 1, c + v * (r - 6), c + v * (r - (i % 3 == 0 ? 2 : 4)));
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    bool side = i % 2 == 0;
+                    var c2 = c + (side ? Vector2.right : Vector2.up) * ((i < 2 ? 1 : -1) * (r - 4));
+                    Inlay(p, c2, side ? 7 : 5, side ? 5 : 7, Bright);
+                    Inlay(p, c2, 3, 3, Ink);
+                    Inlay(p, c2, 2, 2, highlighted ? Jade : Brass);
+                }
+            }
+
+            private void Draw(MeshGenerationContext context)
+            {
+                float w = contentRect.width, h = contentRect.height;
+                if (w < 30 || h < 30) return;
+                var p = context.painter2D;
+                var c = new Vector2(w * .5f, h * .5f);
+                if (finish == Finish.Command)
+                {
+                    Seal(p, c, Mathf.Min(c.x, c.y) - 4f);
+                    return;
+                }
+                if (finish == Finish.Portrait || finish == Finish.Focus)
+                {
+                    var edge = highlighted ? Bright : Brass;
+                    if (finish == Finish.Focus)
+                    {
+                        float radius = Mathf.Min(w, h - 38) * .5f - 2;
+                        var center = new Vector2(w * .5f, radius + 2);
+                        Ring(p, center, radius - 3f, 1f, Shadow);
+                        Ring(p, center, radius, 1.5f, edge);
+                        Inlay(p, new Vector2(c.x, 4), 8, 4, Bright);
+                        Inlay(p, new Vector2(c.x, 4), 4, 2, Ink);
+                        return;
+                    }
+                    for (int i = 0; i < 2; i++)
+                    {
+                        float d = i == 0 ? 1 : -1, x = i == 0 ? 2 : w - 2;
+                        Line(p, edge, 1f, new Vector2(x + d * 14, 2), new Vector2(x + d * 27, 2));
+                        Line(p, edge, 1f, new Vector2(x, 14), new Vector2(x, 29));
+                        Line(p, edge, 1f, new Vector2(x, h - 41), new Vector2(x + d * 8, h - 33));
+                    }
+                    if (highlighted)
+                    {
+                        Inlay(p, new Vector2(c.x, 3), 14, 5, Bright);
+                        Inlay(p, new Vector2(c.x, 3), 6, 3, Ink);
+                    }
+                    return;
+                }
+
+                // A bevelled slate slab and gilded corners share one silhouette at any DPI.
+                float b = finish == Finish.Tray ? 11 : 7;
+                p.BeginPath();
+                p.MoveTo(new Vector2(b, 1));
+                p.LineTo(new Vector2(w - b, 1));
+                p.LineTo(new Vector2(w - 1, b));
+                p.LineTo(new Vector2(w - 1, h - b));
+                p.LineTo(new Vector2(w - b, h - 1));
+                p.LineTo(new Vector2(b, h - 1));
+                p.LineTo(new Vector2(1, h - b));
+                p.LineTo(new Vector2(1, b));
+                p.ClosePath();
+                p.fillGradient = FillGradient.MakeLinearGradient(Slate, Ink, Vector2.zero, Vector2.up * h, AddressMode.Clamp);
+                p.Fill();
+                p.lineWidth = 1f;
+                p.strokeColor = Brass;
+                p.Stroke();
+                for (int i = 0; i < 4; i++)
+                {
+                    float dx = i % 2 == 0 ? 1 : -1, dy = i < 2 ? 1 : -1;
+                    var v = new Vector2(dx > 0 ? 0 : w, dy > 0 ? 0 : h);
+                    var x = Vector2.right * dx;
+                    var y = Vector2.up * dy;
+                    Line(p, Bright, 1f, v + x * b + y, v + x * Mathf.Min(46, w * .25f) + y);
+                    Line(p, Brass, 1f, v + x * b + y * 4f, v + x * 4f + y * b);
+                    Inlay(p, v + x * (b + 1) + y * 4, 2, 2, Bright);
+                }
+                if (finish == Finish.Ledger)
+                {
+                    var star = new Vector2(23, 24);
+                    Ring(p, star, 10, 1, Brass);
+                    Inlay(p, star, 13, 4, Brass);
+                    Inlay(p, star, 5, 15, Bright);
+                    Inlay(p, star, 4, 6, Ink);
+                    Inlay(p, star, 2, 3, Jade);
+                }
+            }
+        }
+
         private static int Cell(CommandKind kind,string actor)
         {
             switch(kind){

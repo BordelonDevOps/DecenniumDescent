@@ -1,0 +1,236 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD)
+using System.Linq;
+using UnityEngine;
+
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireTacticalWorld
+    {
+        // These two read-only snapshots belong to one already committed visual.
+        // Never enqueue a gameplay command or feed a displayed value to the engine.
+        private Snapshot impactBefore,impactAfter;
+        private string impactActor;
+        private float impactAt,manualUntil;
+        private bool shotInFlight;
+        private bool IsFollowingAttack=>impactAfter!=null;
+        private bool AutoCamera=>IsWaystation&&view.FollowAction&&Time.unscaledTime>=manualUntil;
+        private void ManualCamera(){manualUntil=Time.unscaledTime+2.5f;}
+        private void ForgetStrike()
+        {
+            impactBefore=null;impactAfter=null;impactActor=null;shotInFlight=false;
+            if(view!=null){view.FrontlineImpactTarget=null;view.PendingVitals=null;}
+        }
+        private void ReleaseStrike()
+        {
+            if(!IsFollowingAttack)return;
+            var before=impactBefore;var after=impactAfter;var target=impactActor;
+            ForgetStrike();
+            if(view.Snapshot!=null&&view.Snapshot.Revision>=after.Revision){
+                Synchronize(view.Snapshot);
+                view.RevealImpact(target);
+            }
+            combatFeedback?.Record(before,after);
+            if(bodies.TryGetValue(target,out var body)&&body.Root.gameObject.activeInHierarchy){
+                var life=after.Lives.Single(x=>x.ActorId==target);
+                var previous=before.Lives.Single(x=>x.ActorId==target);
+                bool struck=life.Hp<previous.Hp||life.TemporaryHp<previous.TemporaryHp;
+                if(struck)StartImpact(body.Root.position+Vector3.up*1.15f);
+                PlayCue(struck?impactSound:swishSound,struck?.38f:.18f);
+            }
+        }
+        private void PresentCommit(Snapshot before,Snapshot after)
+        {
+            RecordBolts(before,after);
+            if(before==null||after==null||!CampfireCompletionProfile.IsSelected(after)){
+                combatFeedback?.Record(before,after);return;
+            }
+            var shot=bolts.FirstOrDefault(b=>b.Pending&&b.Line.gameObject.activeSelf);
+            var swing=after.MeleeAttacks.FirstOrDefault(a=>!a.Pending&&a.ResolvedRevision==after.Revision
+                &&!before.MeleeAttacks.Any(old=>old.Id==a.Id&&!old.Pending));
+            string target=shot?.Target??swing?.TargetId;
+            string actor=shot?.Attacker??swing?.AttackerId;
+            // A fast End Turn is independent of the preceding visual. Keep the
+            // outstanding flight alive, never reveal an endpoint that left sight.
+            if(IsFollowingAttack&&!CanDisplayActor(after,impactActor))ForgetStrike();
+            if(target!=null&&actor!=null&&TryPresentedPosition(after,target,out var b)&&TryPresentedPosition(after,actor,out var a)){
+                if(IsFollowingAttack){
+                    foreach(var old in bolts)if(!old.Pending&&old.Target==impactActor)old.Line.gameObject.SetActive(false);
+                    ReleaseStrike();
+                }
+                impactBefore=before;impactAfter=after;impactActor=target;shotInFlight=shot!=null;
+                view.FrontlineImpactTarget=target;view.PendingVitals=before;
+                impactAt=Time.realtimeSinceStartup+.245f;
+                if(!shotInFlight)PlayCue(swishSound,.18f);
+                if(AutoCamera)FrameExchange(a,b,shotInFlight);
+            }else{
+                combatFeedback?.Record(before,after);
+                string next=after.Encounter?.CurrentActor;
+                bool stepping=next!=null&&before.Encounter?.CurrentActor==next&&
+                    after.Actors.Any(x=>x.Id==next&&before.Actors.Any(y=>y.Id==next&&(x.X!=y.X||x.Y!=y.Y)));
+                if(!IsFollowingAttack&&next!=null&&AutoCamera&&(before.Encounter?.CurrentActor!=next||stepping)&&
+                    TryPresentedPosition(after,next,out var point)&&after.Lives.Any(l=>l.ActorId==next&&l.Hp>0&&!l.Dead)){
+                    if(before.Encounter==null)FrameVisibleField(after);
+                    else if(!OnStage(point))FrameActive(after,next,point);
+                }
+            }
+        }
+        // Establish a clear visual route from the staging area to the known
+        // landmark. This composition has no dependency on enemy positions.
+        private void FrameApproach(Snapshot s)
+        {
+            yaw=-38;
+            var turn=Quaternion.Euler(ApproachCameraPitch,yaw,0);
+            var inverse=Quaternion.Inverse(turn);
+            var point=Position(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s));
+            var bounds=new Bounds(inverse*point,Vector3.zero);
+            foreach(string id in CampfireSourceScenario.Party)bounds.Encapsulate(inverse*Position(s,id));
+            bounds.Expand(new Vector3(4.9f,3.5f,0));
+            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.94f*tacticalCamera.aspect),bounds.size.y/1.22f),6.3f,16f);
+            var center=turn*(bounds.center+Vector3.up*.35f);
+            var forward=turn*Vector3.forward;
+            focus=center+forward*((.3f-center.y)/forward.y);
+            ClampFocus();
+        }
+
+        private Quaternion InitialBearing(Snapshot s,string actor,Vector3 origin,int index)
+        {
+            if(!CampfireCompletionProfile.IsSelected(s))return Quaternion.identity;
+            var look=Position(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s));
+            bool friend=CampfireSourceScenario.Party.Contains(actor);
+            if(s.Encounter!=null){
+                float nearest=float.MaxValue;
+                foreach(string other in friend?CampfireSourceScenario.Enemies:CampfireSourceScenario.Party){
+                    if(!s.Lives.Any(l=>l.ActorId==other&&l.Hp>0&&!l.Dead)||!TryPresentedPosition(s,other,out var pos))continue;
+                    if((pos-origin).sqrMagnitude<nearest){nearest=(pos-origin).sqrMagnitude;look=pos;}
+                }
+            }
+            var d=look-origin;
+            return d.sqrMagnitude<.001f?Quaternion.identity:Quaternion.LookRotation(d)*Quaternion.Euler(0,(index%3-1)*9,0);
+        }
+        private bool OnStage(Vector3 point)
+        {
+            var v=tacticalCamera.WorldToViewportPoint(point+Vector3.up*.8f);
+            return v.x>.12f&&v.x<.88f&&v.y>.36f&&v.y<.76f;
+        }
+
+        private void FrameVisibleField(Snapshot s)
+        {
+            if(!CampfireSourceScenario.Enemies.Any(enemy=>CanDisplayActor(s,enemy)&&s.Lives.Any(l=>l.ActorId==enemy&&!l.Dead)))return;
+            FitCampsite(s);
+        }
+        private void FrameActive(Snapshot s,string actor,Vector3 point)
+        {
+            bool hero=CampfireSourceScenario.Party.Contains(actor);
+            float best=float.MaxValue;Vector3 nearest=point;
+            foreach(string id in hero?CampfireSourceScenario.Enemies:CampfireSourceScenario.Party){
+                if(!TryPresentedPosition(s,id,out var pos)||!s.Lives.Any(l=>l.ActorId==id&&l.Hp>0&&!l.Dead))continue;
+                float distance=(pos-point).sqrMagnitude;
+                if(distance<best){best=distance;nearest=pos;}
+            }
+            if(best<float.MaxValue)FrameExchange(point,nearest,true);
+            else {focus=point+Vector3.up*.3f;ClampFocus();}
+        }
+        private void FrameExchange(Vector3 from,Vector3 to,bool ranged)
+        {
+            var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
+            var inverse=Quaternion.Inverse(rotation);
+            var bounds=new Bounds(inverse*from,Vector3.zero);
+            bounds.Encapsulate(inverse*to);
+            bounds.SetMinMax(bounds.min-new Vector3(1.35f,.74f,0),bounds.max+new Vector3(1.35f,2.58f,0));
+            float bottom=.29f,top=.86f;
+            // Keep both the launch and the contact above the action bar.
+            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.8f*tacticalCamera.aspect),bounds.size.y/(2*(top-bottom))),ranged?4.5f:3.9f,25f);
+            float dock=Mathf.Lerp(.32f,.24f,Mathf.InverseLerp(540,900,tacticalCamera.pixelHeight));
+            var center=rotation*(bounds.center+Vector3.up*(zoom*(1+dock-top-bottom)));
+            var forward=rotation*Vector3.forward;
+            focus=center+forward*((.3f-center.y)/forward.y);
+            ClampFocus();
+        }
+
+        private Vector3 BoltOrigin(BoltVisual bolt)
+        {
+            if(bodies.TryGetValue(bolt.Attacker,out var body)){
+                var prop=body.Renderers.FirstOrDefault(r=>r!=null&&r.enabled&&r.name.EndsWith("_HeldWeapon",System.StringComparison.Ordinal));
+                if(prop!=null){
+                    Vector3 center=prop.bounds.center;
+                    if((center-body.Root.position).sqrMagnitude<6.25f&&center.y>.42f)
+                        return center+(bolt.End-center).normalized*.28f;
+                }
+                var hand=body.Visual.GetComponentsInChildren<Transform>().FirstOrDefault(p=>p.name=="Hand.R");
+                if(hand!=null)return hand.position+(bolt.End-hand.position).normalized*.38f;
+            }
+            return bolt.Start;
+        }
+
+        // Short procedural cues. Fixed private noise, no draws on the gameplay stream.
+        private AudioSource effects;
+        private AudioClip releaseSound,impactSound,swishSound;
+        private void BuildCampAudio()
+        {
+            effects=gameObject.AddComponent<AudioSource>();
+            effects.playOnAwake=false;effects.spatialBlend=0;
+            releaseSound=MakeCue("Release",0,.245f);
+            impactSound=MakeCue("Impact",1,.34f);
+            swishSound=MakeCue("Swing",2,.22f);
+        }
+        private static AudioClip MakeCue(string name,int mode,float length)
+        {
+            const int hz=24000;
+            float[] data=new float[(int)(hz*length)];
+            var noise=new System.Random(811+mode);
+            float bass=0,air=0;
+            for(int i=0;i<data.Length;i++){
+                float t=i/(float)hz;
+                float n=(float)noise.NextDouble()*2-1;
+                bass+=(n-bass)*.092f;air+=(n-air)*.53f;
+                float tone=mode==0?
+                    .57f*Mathf.Sin(6.283185f*t*(410-645*t))*Mathf.Exp(-32*t)+air*Mathf.Exp(-44*t):
+                    mode==1?.55f*Mathf.Sin(6.283185f*t*(114-128*t))*Mathf.Exp(-19*t)+
+                    (bass+air*.54f)*Mathf.Exp(-19*t)+.19f*Mathf.Sin(10631*t)*Mathf.Exp(-30*t):
+                    (air-bass)*Mathf.Pow(Mathf.Sin(Mathf.PI*t/length),3);
+                data[i]=Mathf.Clamp(tone,-.97f,.97f)*Mathf.Min(1,t*1800)*Mathf.Min(1,(length-t)*48);
+            }
+            var clip=AudioClip.Create(name,data.Length,1,hz,false);clip.SetData(data,0);return clip;
+        }
+        private void PlayCue(AudioClip clip,float level){if(effects!=null&&clip!=null&&effects.isActiveAndEnabled)effects.PlayOneShot(clip,level);}
+        private void DisposeCampAudio()
+        {
+            if(releaseSound!=null)Destroy(releaseSound);
+            if(impactSound!=null)Destroy(impactSound);
+            if(swishSound!=null)Destroy(swishSound);
+        }
+
+        private LineRenderer[] contactRays;
+        private Vector3 contactPoint;
+        private float contactStart;
+        private void StartImpact(Vector3 point)
+        {
+            if(contactRays==null){
+                contactRays=new LineRenderer[9];
+                var mat=Material("Strike flecks",Color.white,true);
+                for(int i=0;i<contactRays.Length;i++){
+                    var ray=Line("Impact spark",Vector3.zero,Vector3.zero,mat,.04f);
+                    ray.startWidth=.043f;ray.endWidth=.006f;ray.numCapVertices=2;
+                    contactRays[i]=ray;
+                }
+            }
+            contactPoint=point;contactStart=Time.unscaledTime;
+        }
+        private void TickImpact()
+        {
+            if(IsFollowingAttack&&!shotInFlight&&Time.realtimeSinceStartup>=impactAt)ReleaseStrike();
+            if(contactRays==null||contactStart<0)return;
+            float t=Mathf.Clamp01((Time.unscaledTime-contactStart)/.23f);
+            for(int i=0;i<contactRays.Length;i++){
+                var l=contactRays[i];l.enabled=t<1;
+                float angle=i*2.4f;
+                Vector3 dir=(tacticalCamera.transform.right*Mathf.Cos(angle)+tacticalCamera.transform.up*Mathf.Sin(angle))*(.41f+i*.058f);
+                Vector3 origin=contactPoint-Vector3.up*(t*t*.23f)-tacticalCamera.transform.forward*.34f;
+                l.SetPosition(0,origin+dir*t*(.52f+.42f*t));l.SetPosition(1,origin+dir*t);
+                l.startColor=new Color(1,.97f,.71f,1-t);l.endColor=new Color(1,.48f,.1f,1-t);
+            }
+            if(t>=1)contactStart=-1;
+        }
+    }
+}
+#endif

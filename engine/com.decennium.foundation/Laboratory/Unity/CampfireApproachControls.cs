@@ -86,13 +86,13 @@ namespace Decennium.Foundation.Laboratory
                 approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
                     :pending!=null?"Finish or cancel preparation before advancing."
                     :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
-                    :secured?"Click Enter campsite at bottom right. Then click open ground toward the fire to advance."
-                    :visible==0?"Select a companion (1–4) and click open ground toward the fire. Detection starts initiative."
+                    :secured?"Enter the campsite, then click open ground to approach."
+                    :visible==0?"Move companions with a click. Detection starts initiative."
                     :"Position your companions or choose an opening. Detection starts initiative.";
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
                     ?Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" in progress"
                     :s.WorldTraversals.Length>0?"Current step unfinished"
-                    :(secured?"Outside the camp · ":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
+                    :(secured?"":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
                 approachPanel.tooltip=approachHint.text+"\n"+(s.WorldTraversals.Length>0?"Finish the current step before stationary preparation.":approachStatus.text);
                 endTurn.Clear();
                 if(depart!=null)AddButton(endTurn,"Enter\ncampsite",()=>Execute(depart),"primary-action").tooltip="Leave secured preparation and begin approaching the campsite. This does not move the party.";

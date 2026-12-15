@@ -197,8 +197,18 @@ namespace Decennium.Foundation.Laboratory
             Vector3 screenUp=feedbackCamera!=null?feedbackCamera.transform.up:Vector3.up;
             float lateral=bubble.ArcDirection*.85f*t;
             float rise=t*(2.5f-1.8f*t);
-            bubble.Root.position=bubble.Origin+screenRight*lateral+screenUp*rise;
-            if(feedbackCamera!=null){bubble.Root.rotation=feedbackCamera.transform.rotation;bubble.Root.localScale=Vector3.one*Mathf.Clamp(feedbackCamera.orthographicSize/7.2f,.8f,1.6f);}
+            // Lift the number clear of the unit's flag, including on a wide shot.
+            float unit=feedbackCamera!=null?Mathf.Clamp(feedbackCamera.orthographicSize/5.7f,.8f,2.6f):1;
+            bubble.Root.position=bubble.Origin+screenRight*((bubble.ArcDirection*.32f+lateral)*unit)+screenUp*((.32f+rise)*unit);
+            if(feedbackCamera!=null){
+                bubble.Root.rotation=feedbackCamera.transform.rotation;
+                float punch=1f+.25f*Mathf.Sin(Mathf.PI*Mathf.Clamp01(age/.19f));
+                bubble.Root.localScale=Vector3.one*(unit*.88f*punch);
+                var v=feedbackCamera.WorldToViewportPoint(bubble.Root.position);
+                if(v.z>0&&v.y>.83f&&v.y<1.02f){
+                    v.y=.83f;bubble.Root.position=feedbackCamera.ViewportToWorldPoint(v);
+                }
+            }
         }
         private void Update()
         {
