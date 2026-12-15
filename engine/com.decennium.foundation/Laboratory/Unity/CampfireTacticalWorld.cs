@@ -630,6 +630,8 @@ namespace Decennium.Foundation.Laboratory
             manualPan=false;
             if(view.BattleFinished){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
+            if(view.InputBusy&&navigation.Active&&((keyboard!=null&&keyboard.escapeKey.wasPressedThisFrame)
+                ||(mouse!=null&&mouse.rightButton.wasPressedThisFrame)))navigation.StopAfterCurrentStep();
             if(keyboard!=null)
             {
 

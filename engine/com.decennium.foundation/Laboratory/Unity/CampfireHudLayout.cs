@@ -119,11 +119,15 @@ namespace Decennium.Foundation.Laboratory
                     prior = current;
                     bool temporary = current.EndsWith(" completed.", StringComparison.Ordinal)
                         || current.EndsWith(" finished.", StringComparison.Ordinal)
+                        || current == "Destination reached." || current.StartsWith("Contact!", StringComparison.Ordinal)
+                        || current.EndsWith("Turn ended automatically.", StringComparison.Ordinal)
                         || current == "Prepare your party, then leave safety."
                         || current == "Encounter saved." || current == "Saved encounter restored.";
                     dismissAt = temporary ? Time.unscaledTime + 3f : float.PositiveInfinity;
                 }
-                float opacity = current.Length == 0 ? 0 : Mathf.Clamp01((dismissAt - Time.unscaledTime) * 3);
+                bool atPointer = worldPointerHint != null && worldPointerHint.style.display.value == DisplayStyle.Flex
+                    && current == worldPointerHint.text;
+                float opacity = current.Length == 0 || atPointer ? 0 : Mathf.Clamp01((dismissAt - Time.unscaledTime) * 3);
                 if (message.style.opacity.keyword != StyleKeyword.Undefined || message.style.opacity.value != opacity)
                     message.style.opacity = opacity;
             }

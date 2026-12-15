@@ -37,6 +37,25 @@ public static class CampfireStageProbe
         var output=Directory.CreateDirectory(Path.Combine(root,"unity-"+DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"))).FullName;
         Debug.Log("Staging output "+output);
         await Capture(output,"preparation");
+        var navigation=UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();
+        void Depart()
+        {
+            v.SelectParty(3);
+            v.Execute(v.AvailableOptions.Single(x=>x.Kind==CommandKind.BeginCampfireApproach));
+            Check(v.Revision==1&&v.SelectedActor==CampfireSourceScenario.Party[3],"Unexpected approach start");
+            navigation.MoveToCell(6,2);
+        }
+        Depart();
+        await Until(()=>v.InputBusy,"Missing approach dispatch");
+        Check(!v.CanIssueWorldIntent,"Route admits concurrent input");
+        typeof(CampfirePointAndClick).GetMethod("StopAfterCurrentStep",F).Invoke(navigation,null);
+        await Until(()=>!v.InputBusy&&!navigation.Active,"Route cancellation");
+        Check(v.Revision==2&&v.Snapshot.WorldTraversals.Any(t=>t.ActorId==v.SelectedActor),"Canceled a committed step or continued the route");
+        v.RestartEncounter();
+        Depart();
+        await Until(()=>!v.InputBusy&&!navigation.Active,"Two tile approach");
+        Check(!v.Snapshot.WorldTraversals.Any()&&v.Snapshot.Actors.Any(a=>a.Id==v.SelectedActor&&a.X==6&&a.Y==2),"Route endpoint");
+        long approachRevision=v.Revision;
         var terminal=File.ReadAllBytes(Path.Combine(source,"r568.ddsave"));
         var history=new SnapshotCodec().Decode(terminal).Receipts;
         var records=new List<object>();
@@ -105,7 +124,7 @@ public static class CampfireStageProbe
             Check(hud.Q<Label>(className:"result-title").text=="Victory","Missing victory result");
             await Task.Delay(700);await Capture(output,"victory");
             File.WriteAllText(Path.Combine(output,"report.json"),JsonConvert.SerializeObject(new{
-                utc=DateTime.UtcNow,source,unity=Application.unityVersion,scope="Arranged checkpoint installs and HUD command calls, automatic enemies and eligible incapacitated turns. AI intervals include deliberate pacing.",visibleAt79=6,records,exactVictory=true
+                utc=DateTime.UtcNow,source,unity=Application.unityVersion,scope="Arranged checkpoint installs and HUD command calls, automatic enemies and eligible incapacitated turns. AI intervals include deliberate pacing.",canceledAfter=2,partialTraversalKept=true,approachRevision,visibleAt79=6,records,exactVictory=true
             },Formatting.Indented));
             return output;
         }finally{if(!v.InputBusy)v.RestartEncounter();}

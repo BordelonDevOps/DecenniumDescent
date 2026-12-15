@@ -15,7 +15,13 @@ namespace Decennium.Foundation.Laboratory
         private string actor,turnId,target,waitingMove;
         private Vector2Int destination;
         private float earliestStep;
-        private bool ordinary;
+        private bool ordinary,stopAfterCommit;
+        internal void StopAfterCurrentStep()
+        {
+            // Never cancel the worker, submit a second input or undo elapsed time.
+            // Use the published snapshot to describe a partial traversal or reaction.
+            if(Active&&view!=null&&view.InputBusy)stopAfterCommit=true;
+        }
         private readonly List<Vector2Int> planned=new List<Vector2Int>();
         public bool Active { get; private set; }
         public string Status { get; private set; }="";
@@ -49,7 +55,7 @@ namespace Decennium.Foundation.Laboratory
         }
         public void Cancel(string reason="")
         {
-            Active=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
+            Active=false;stopAfterCommit=false;actor=null;turnId=null;target=null;waitingMove=null;planned.Clear();
             if(!string.IsNullOrEmpty(reason)){view?.StopTargetedApproach();Hint(reason);}
         }
         private void Hint(string message)
@@ -211,6 +217,7 @@ namespace Decennium.Foundation.Laboratory
         private void Update()
         {
             if(!Active||view==null||view.InputBusy)return;
+            if(stopAfterCommit){view.CancelNavigation();return;}
             var s=view.Snapshot;
             if(s==null||ordinary&&s.Encounter!=null||!ordinary&&(s.Encounter==null||s.Encounter.CurrentTurnId!=turnId||s.Encounter.CurrentActor!=actor)){Cancel(ordinary?"Contact! Movement stopped for initiative.":"Movement stopped: the turn changed.");return;}
             var life=s.Lives.Single(x=>x.ActorId==actor);
@@ -232,9 +239,13 @@ namespace Decennium.Foundation.Laboratory
                 var progress=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.ResumeWorldStep)
                     ??view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.AdvanceClock);
                 if(progress==null){Cancel("Movement paused. Resolve the current preparation or initiative choice.");return;}
-                long prior=s.Revision;view.ExecuteRouteStep(progress);
-                if(view.Revision!=prior+1){Cancel("Movement stopped: time advancement did not commit.");return;}
-                earliestStep=Time.unscaledTime+.12f;return;
+                long prior=s.Revision;
+                view.ExecuteRouteStep(progress,()=>{
+                    if(!Active)return;
+                    if(view.Revision!=prior+1){Cancel("Movement stopped: time advancement did not commit.");return;}
+                    earliestStep=Time.unscaledTime+.045f;
+                });
+                return;
             }
             if(target!=null){
                 if(s.Lives.Single(x=>x.ActorId==target).Dead){Cancel("That creature has fallen.");return;}
@@ -256,7 +267,7 @@ namespace Decennium.Foundation.Laboratory
             if(after.Revision!=revision+1){Cancel("Movement stopped: the native step did not commit.");return;}
             if(ordinary){
                 if(!after.WorldTraversals.Any(x=>x.ActorId==actor)&&after.Encounter==null){Cancel("Movement stopped: no native traversal was produced.");return;}
-                SubmittedSteps++;earliestStep=Time.unscaledTime+.12f;return;
+                SubmittedSteps++;earliestStep=Time.unscaledTime+.045f;return;
             }
             var submitted=after.TacticalMoves.SingleOrDefault(x=>x.ActorId==actor&&x.Revision==after.Revision&&x.Kind==TacticalMoveKind.Ordinary);
             if(submitted==null){Cancel("Movement stopped: no native movement receipt was produced.");return;}

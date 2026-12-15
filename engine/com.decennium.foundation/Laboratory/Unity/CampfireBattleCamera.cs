@@ -69,7 +69,9 @@ namespace Decennium.Foundation.Laboratory
                     after.Actors.Any(x=>x.Id==next&&before.Actors.Any(y=>y.Id==next&&(x.X!=y.X||x.Y!=y.Y)));
                 if(!IsFollowingAttack&&next!=null&&AutoCamera&&(before.Encounter?.CurrentActor!=next||stepping)&&
                     TryPresentedPosition(after,next,out var point)&&after.Lives.Any(l=>l.ActorId==next&&l.Hp>0&&!l.Dead)){
-                    if(before.Encounter==null)FrameVisibleField(after);
+                    // Detection can precede party sight by a step. Introduce the
+                    // field when opponents actually enter view, even mid-turn.
+                    if(before.Encounter==null||(!HasVisibleEnemy(before)&&HasVisibleEnemy(after)))FrameVisibleField(after);
                     else if(!OnStage(point))FrameActive(after,next,point);
                 }
             }
@@ -113,10 +115,11 @@ namespace Decennium.Foundation.Laboratory
             return v.x>.12f&&v.x<.88f&&v.y>.36f&&v.y<.76f;
         }
 
+        private static bool HasVisibleEnemy(Snapshot s)
+            =>CampfireSourceScenario.Enemies.Any(enemy=>CanDisplayActor(s,enemy)&&s.Lives.Any(l=>l.ActorId==enemy&&!l.Dead));
         private void FrameVisibleField(Snapshot s)
         {
-            if(!CampfireSourceScenario.Enemies.Any(enemy=>CanDisplayActor(s,enemy)&&s.Lives.Any(l=>l.ActorId==enemy&&!l.Dead)))return;
-            FitCampsite(s);
+            if(HasVisibleEnemy(s))FitCampsite(s);
         }
         private void FrameActive(Snapshot s,string actor,Vector3 point)
         {

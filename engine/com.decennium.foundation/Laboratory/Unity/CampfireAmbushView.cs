@@ -429,13 +429,13 @@ namespace Decennium.Foundation.Laboratory
         public void ExecuteRouteStep(Command command,Action completed=null)
         {
             if(command==null||(command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.BeginWorldStep&&command.Kind!=CommandKind.AdvanceClock&&command.Kind!=CommandKind.ResumeWorldStep))return;
-            ExecuteCurrentOption(command,completed);
+            ExecuteCurrentOption(command,completed,route:true);
         }
-        private void ExecuteCurrentOption(Command command,Action completed=null,bool autoEnd=false)
+        private void ExecuteCurrentOption(Command command,Action completed=null,bool autoEnd=false,bool route=false)
         {
             if(InputBusy||session==null||command==null||BattleFinished)return;
             if(!options.Contains(command)){feedback.text="That choice is no longer available.";Refresh();return;}
-            RunCommand(command,completed,autoEnd);
+            RunCommand(command,completed,autoEnd,route);
         }
 
         // Exactly one submission may own the session. World and UI input remain gated
@@ -443,7 +443,8 @@ namespace Decennium.Foundation.Laboratory
         private static void WarmChoices(CampfireSourceSession owner,string selection)
         {
             var state=owner.Capture();
-            if(!CampfireCompletionProfile.IsSelected(state)||state.Encounter==null||CampfireSourceSession.IsBattleFinished(state))return;
+            if(!CampfireCompletionProfile.IsSelected(state)||CampfireSourceSession.IsBattleFinished(state))return;
+            if(state.Encounter==null){owner.Options(selection);return;}
             // Prime the same revision-bound, read-only projection Refresh requests. All
             // command decisions, target filtering and submission checks remain unchanged.
             string active=state.Encounter.CurrentActor;
@@ -458,7 +459,7 @@ namespace Decennium.Foundation.Laboratory
         private Task<CommandResult> pendingCommand;
         private Action publishCommand;
         public bool InputBusy=>!isActiveAndEnabled||LoadingEncounter||pendingCommand!=null;
-        private void RunCommand(Command command,Action completed=null,bool autoEnd=false)
+        private void RunCommand(Command command,Action completed=null,bool autoEnd=false,bool route=false)
         {
             bool enemy=command==null;
             var owner=session;
@@ -504,6 +505,7 @@ namespace Decennium.Foundation.Laboratory
                                 ?AbilityTitle(command.Kind)+" in progress. You can pause or cancel."
                                 :command.Kind==CommandKind.DeclareCampfireOpening?"Opening declared. Act in the rolled initiative order."
                                 :before.SourceApproach?.Phase==CampfireApproachPhase.Approach&&after.SourceApproach?.Initiative!=null?"Detected! Combat begins in the rolled initiative order."
+                                :route||command.Kind==CommandKind.SelectCombatStance||command.Kind==CommandKind.EndRegularTurn?""
                                 :CommandLabel(command,before)+" completed.";
                             Log(Name(command.Actor)+": "+CommandLabel(command,before));
                             committed=command;
@@ -533,11 +535,13 @@ namespace Decennium.Foundation.Laboratory
                     completed?.Invoke();
                 }
             }
-            if(!CampfireCompletionProfile.IsSelected(before)||before.Encounter==null){
+            // A route continuation awaits publication just like a combat step.
+            // Direct preparation controls retain their synchronous contract.
+            if(!CampfireCompletionProfile.IsSelected(before)||(before.Encounter==null&&(!route||completed==null))){
                 Publish(Resolve);return;
             }
             HideAbilityTooltip();
-            if(!enemy)feedback.text=AbilityTitle(command.Kind)+"…";
+            if(!enemy)feedback.text=route?"":AbilityTitle(command.Kind)+"…";
             panel.SetEnabled(false);
             var job=Task.Run(ResolveAndPrepare);
             pendingCommand=job;
@@ -695,7 +699,8 @@ namespace Decennium.Foundation.Laboratory
             var finish=options.FirstOrDefault(c=>c.Kind==CommandKind.EndFixedEncounter);
             if(finish!=null)AddButton(endTurn,"Finish fight",()=>Execute(finish),"primary-action").name="finish-fight";
             else if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
-            else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN":"WAITING","turn-waiting");
+            else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
+                :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?"CHOOSE\nSTANCE":"WAITING","turn-waiting");
             if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
             else if(!CampfireCompletionProfile.IsSelected(s)&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
             else contextPanel.style.display=DisplayStyle.None;
