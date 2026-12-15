@@ -1,0 +1,223 @@
+{
+  "role": "TEST_ONLY headless Campfire performance and equivalence. Timing is not a player or frame-rate measurement.",
+  "baseCommit": "3efb1ede8698ecc3afa925111a5aa08330077557",
+  "build": {
+    "compiler": "engine/tools/Compile-Foundation.ps1",
+    "runtime": ".NET 10.0.14",
+    "powershell": "7.6.9",
+    "compilation": {
+      "core": "PASS",
+      "persistence": "PASS",
+      "labModel": "PASS"
+    },
+    "sourceInventoryCount": 547,
+    "changedPathsRelativeToEngine": {
+      "com.decennium.foundation/Runtime/Core/PortableEquipmentRecords.cs": {
+        "before": "c9cc4c15042ee2e2e0e59a6904f70568d3832aa00dfd3bdb376e545f2edda305",
+        "after": "b139145ff0251e5e2272c67487a4be3359338414de18057480202614251377b3"
+      },
+      "com.decennium.foundation/Runtime/Core/Simulation.cs": {
+        "before": "77c830cf9383a323a7d3d86be2d17ace0eec11a070e43aa4ad1c0feb8b2cd0f8",
+        "after": "a046a8ccb478012a062cc892abfe615b0d2ba75076a09393625050795ab2ed13"
+      }
+    },
+    "exactBuildSha256": {
+      "Core": "b1eda596703549d2162d396eb68c8d2005a0a892e860beffae268cf1062d1501",
+      "Persistence": "c15f8a01c7d8eeb5dccbe71ab6949ec08264a34ecbc0b8d94646633b73ffc73f",
+      "LabModel": "35c22ef6ad14d9d90fdeaee9a20a25288a4e6da953624e6c64d3b3f0c73cd625"
+    }
+  },
+  "replay": {
+    "tool": "engine/tools/CampfirePerformance/Replay-Victory.ps1",
+    "mode": "VerifiedPrefix",
+    "baselineTranscript": "docs/unity/evidence/2026-12-14-campfire-soldier-and-restore/REPLAY.csv",
+    "receiptAndCanonicalRowsEqual": 568,
+    "transcriptsByteIdentical": true,
+    "transcriptSha256": "d836b75c3332b6743ac32bfd573555998486e68f354ebc0ca9aaf3bb6b0db3bb",
+    "save545Sha256": "3bd771b1ca40afc19db25e4d9c21d3785508ca5f1aa9e5fa291dd6aedf2f361f",
+    "save568Sha256": "4de79deb40863b387b7fb803815d3d6abc4bac224dd204416060be3a63d1a03e",
+    "terminalCanonicalMatch": true
+  },
+  "differential": {
+    "status": "PASS",
+    "basis": "Original LINQ predicates vs direct checks. Every UTF-16 code unit alone and in leading, middle and trailing positions, plus null for IDs, empty and bounds. Fingerprint length and null guards remain outside the character helper.",
+    "idComparisons": 262150,
+    "printableComparisons": 262149,
+    "equipmentBasis": "Every six-item forest with each item unparented, attached to any preceding item, or contained by one. Compare the existing ordered predicate chain against a direct EntirePathContained filter in forward and reverse enumeration order.",
+    "orderedForests": 20790,
+    "childContainerPairs": 748440,
+    "rejectionsConfirmed": [
+      "duplicate item ID",
+      "absent direct parent",
+      "two-item cycle",
+      "self cycle"
+    ]
+  },
+  "options": {
+    "sample": "5 passes over 23 pre-command states at revisions 545 to 567. Compare actor, choice count and SHA-256 of the complete Options result serialized by ConvertTo-Json -Depth 10 -Compress.",
+    "matchingPairs": 115,
+    "distinctProjectionHashes": 23,
+    "matchingTerminalSavesPerBuild": 5
+  },
+  "timing": {
+    "protocol": "Two isolated assembly load contexts, alternating A/B per revision and pass in one pwsh process with tiered compilation disabled. Restore r545, then call validation, portable validation, Options and SubmitPlayer or StepEnemy on each successive state. One warm-up and four measured passes, final save byte comparison on every pass. Combined is Options plus command only. Alloc is bytes allocated on the calling thread. Paired percentages are medians of per-pair reductions.",
+    "baselineSha256": {
+      "Core": "e7657f1985a55d6df559e23b64dbf9308ad9914c9eb61588e061f6ebb2f5ef62",
+      "Persistence": "d519f566984cf623d54d1fd0f543043ddf71768f08b6e2bd30d4a6a4c789a8d9",
+      "LabModel": "7679946bb409146b284d55afc7847beb491e95f0aca3eed7ca3893af3039857a"
+    },
+    "candidateSha256": {
+      "Core": "ac6e8339b0495a8d83674c0c4895a17f1d70c26112a99813cb280439b6919f08",
+      "Persistence": "d519f566984cf623d54d1fd0f543043ddf71768f08b6e2bd30d4a6a4c789a8d9",
+      "LabModel": "7679946bb409146b284d55afc7847beb491e95f0aca3eed7ca3893af3039857a"
+    },
+    "buildNote": "The timing and projection shadow build changes only Core. Its two source files match the final version apart from line endings. Exact-tree compilation, differential and 568-row replay ran separately.",
+    "limitations": "Concurrent host activity. An initial sequential run in separate processes did not show a consistent speedup. Alternating paired measurements reduce timing bias. No frame, end-to-end load or release player timing is inferred.",
+    "results": {
+      "all": {
+        "validateMs": {
+          "n": 92,
+          "baselineMedian": 25.0333,
+          "candidateMedian": 24.4707,
+          "pairedMedianReductionPct": 7.85,
+          "pairedImprovements": 49
+        },
+        "validateAlloc": {
+          "n": 92,
+          "baselineMedian": 2334816.0,
+          "candidateMedian": 2038172.0,
+          "pairedMedianReductionPct": 12.74,
+          "pairedImprovements": 92
+        },
+        "portableMs": {
+          "n": 92,
+          "baselineMedian": 1.7116,
+          "candidateMedian": 0.3049,
+          "pairedMedianReductionPct": 81.87,
+          "pairedImprovements": 92
+        },
+        "portableAlloc": {
+          "n": 92,
+          "baselineMedian": 212064.0,
+          "candidateMedian": 67168.0,
+          "pairedMedianReductionPct": 68.33,
+          "pairedImprovements": 92
+        },
+        "commandMs": {
+          "n": 92,
+          "baselineMedian": 112.4986,
+          "candidateMedian": 98.3528,
+          "pairedMedianReductionPct": 14.71,
+          "pairedImprovements": 79
+        },
+        "commandAlloc": {
+          "n": 92,
+          "baselineMedian": 17766388.0,
+          "candidateMedian": 16314108.0,
+          "pairedMedianReductionPct": 8.16,
+          "pairedImprovements": 92
+        },
+        "optionsMs": {
+          "n": 92,
+          "baselineMedian": 41.2232,
+          "candidateMedian": 39.864,
+          "pairedMedianReductionPct": 13.83,
+          "pairedImprovements": 64
+        },
+        "optionsAlloc": {
+          "n": 92,
+          "baselineMedian": 4037424.0,
+          "candidateMedian": 4028244.0,
+          "pairedMedianReductionPct": 3.74,
+          "pairedImprovements": 90
+        },
+        "combinedMs": {
+          "n": 92,
+          "baselineMedian": 163.8496,
+          "candidateMedian": 145.4117,
+          "pairedMedianReductionPct": 13.41,
+          "pairedImprovements": 77
+        },
+        "combinedAlloc": {
+          "n": 92,
+          "baselineMedian": 22059732.0,
+          "candidateMedian": 20515404.0,
+          "pairedMedianReductionPct": 7.42,
+          "pairedImprovements": 92
+        }
+      },
+      "soldier": {
+        "validateMs": {
+          "n": 12,
+          "baselineMedian": 22.3376,
+          "candidateMedian": 23.9882,
+          "pairedMedianReductionPct": 9.84,
+          "pairedImprovements": 6
+        },
+        "validateAlloc": {
+          "n": 12,
+          "baselineMedian": 2327804.0,
+          "candidateMedian": 2029428.0,
+          "pairedMedianReductionPct": 12.78,
+          "pairedImprovements": 12
+        },
+        "portableMs": {
+          "n": 12,
+          "baselineMedian": 1.7243,
+          "candidateMedian": 0.4477,
+          "pairedMedianReductionPct": 74.65,
+          "pairedImprovements": 12
+        },
+        "portableAlloc": {
+          "n": 12,
+          "baselineMedian": 212064.0,
+          "candidateMedian": 67168.0,
+          "pairedMedianReductionPct": 68.33,
+          "pairedImprovements": 12
+        },
+        "commandMs": {
+          "n": 12,
+          "baselineMedian": 108.5339,
+          "candidateMedian": 93.485,
+          "pairedMedianReductionPct": 19.43,
+          "pairedImprovements": 12
+        },
+        "commandAlloc": {
+          "n": 12,
+          "baselineMedian": 17634824.0,
+          "candidateMedian": 16192312.0,
+          "pairedMedianReductionPct": 8.18,
+          "pairedImprovements": 12
+        },
+        "optionsMs": {
+          "n": 12,
+          "baselineMedian": 71.7388,
+          "candidateMedian": 63.8725,
+          "pairedMedianReductionPct": 15.6,
+          "pairedImprovements": 10
+        },
+        "optionsAlloc": {
+          "n": 12,
+          "baselineMedian": 7487112.0,
+          "candidateMedian": 7226780.0,
+          "pairedMedianReductionPct": 3.48,
+          "pairedImprovements": 12
+        },
+        "combinedMs": {
+          "n": 12,
+          "baselineMedian": 183.0647,
+          "candidateMedian": 153.0756,
+          "pairedMedianReductionPct": 16.8,
+          "pairedImprovements": 12
+        },
+        "combinedAlloc": {
+          "n": 12,
+          "baselineMedian": 24946792.0,
+          "candidateMedian": 23256496.0,
+          "pairedMedianReductionPct": 6.78,
+          "pairedImprovements": 12
+        }
+      }
+    }
+  }
+}

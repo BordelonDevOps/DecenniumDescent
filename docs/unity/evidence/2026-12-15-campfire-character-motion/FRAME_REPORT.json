@@ -1,0 +1,406 @@
+{
+  "scope": "Part 7 Windows player, two retained win.log files only. Relative paths start in engine/artifacts/campfire-finish. One capture per build. No reruns.",
+  "method": "CampfireFrames first and us batches form contiguous unique samples from frame 2. Windows include dispatch frame through one frame after commit, including intervening idle time. Median interval, nearest-rank p95 and arithmetic throughput FPS = frames / elapsed seconds. first4 uses revisions 0 through 4, route10 uses 4 through 14 with ExecuteRouteStep dispatch stacks. beforeInput uses frames 602 to 1701 inclusive.",
+  "limitations": [
+    "Logs omit actor and command identity. They cannot identify a Soldier turn or prove a matched fight. No post-restore command after tuning.",
+    "CampfireRendered measures acknowledgment in the recorded request frame, distinct from commit completion and display latency.",
+    "Assembly load and CampfireLoad are distinct. No launch-to-interactive marker. One gap above six seconds occurred in each capture outside matched actions. Cause unknown.",
+    "Original resolution is unreported. Capture lengths, idle time and workload differ. No controlled late-game or cold-start result."
+  ],
+  "before": {
+    "log": "player-20261215T131042843Z/win.log",
+    "sha256": "0287906c7e4c67dff69d1721e93093ff03c1e1f07741b16d4205eda69be6c0f6",
+    "renderer": "Intel(R) HD Graphics 4600 (ID=0x412)",
+    "graphics": "unreported",
+    "assemblyLoadSeconds": 14.96,
+    "firstFrameGapMs": 881.5,
+    "first600": {
+      "first": 2,
+      "last": 601,
+      "n": 600,
+      "seconds": 21.62,
+      "medianMs": 33.42,
+      "p95Ms": 50.38,
+      "maxMs": 840.3,
+      "over100Ms": 3,
+      "fps": 27.75
+    },
+    "beforeInput": {
+      "first": 602,
+      "last": 1701,
+      "n": 1100,
+      "seconds": 38.617,
+      "medianMs": 33.53,
+      "p95Ms": 50.67,
+      "maxMs": 95.17,
+      "over100Ms": 0,
+      "fps": 28.48
+    },
+    "first4": {
+      "first": 1794,
+      "last": 2317,
+      "n": 524,
+      "seconds": 19.187,
+      "medianMs": 33.45,
+      "p95Ms": 50.8,
+      "maxMs": 97.19,
+      "over100Ms": 0,
+      "fps": 27.31
+    },
+    "first4Details": {
+      "renderedMs": [
+        31.3,
+        22.6,
+        17.8,
+        11.8
+      ],
+      "renderedMedianMs": 20.2,
+      "renderedSameFrame": 4,
+      "commitTotalMs": [
+        478.8,
+        522.2,
+        106.8,
+        299.7
+      ],
+      "commitMedianMs": 389.25,
+      "commandMedianMs": 210.9,
+      "optionsMedianMs": 89.4,
+      "uiMedianMs": 27.95,
+      "commandMs": [
+        285.7,
+        414.5,
+        78.1,
+        136.1
+      ],
+      "optionsMs": [
+        99.3,
+        82.1,
+        1.1,
+        96.7
+      ],
+      "workerFrames": [
+        12,
+        13,
+        3,
+        7
+      ]
+    },
+    "route10": {
+      "first": 2518,
+      "last": 2639,
+      "n": 122,
+      "seconds": 4.962,
+      "medianMs": 33.9,
+      "p95Ms": 65.45,
+      "maxMs": 101.47,
+      "over100Ms": 1,
+      "fps": 24.59
+    },
+    "route10Details": {
+      "renderedMs": [
+        16.4,
+        12.8,
+        14.8,
+        16.8,
+        13.8,
+        15.7,
+        10.3,
+        10.9,
+        13.0,
+        9.2
+      ],
+      "renderedMedianMs": 13.4,
+      "renderedSameFrame": 10,
+      "commitTotalMs": [
+        245.5,
+        390.3,
+        196.7,
+        358.0,
+        179.9,
+        250.3,
+        166.9,
+        314.4,
+        182.5,
+        332.3
+      ],
+      "commitMedianMs": 247.9,
+      "commandMedianMs": 152.1,
+      "optionsMedianMs": 75.25,
+      "uiMedianMs": 15.95
+    },
+    "matched14": {
+      "first": 1794,
+      "last": 2639,
+      "n": 846,
+      "seconds": 32.875,
+      "medianMs": 33.53,
+      "p95Ms": 61.12,
+      "maxMs": 118.04,
+      "over100Ms": 2,
+      "fps": 25.73
+    },
+    "loads": [
+      {
+        "ms": 1832.3,
+        "frames": 44,
+        "revision": 79
+      },
+      {
+        "ms": 2017.3,
+        "frames": 47,
+        "revision": 113
+      }
+    ],
+    "allSampled": {
+      "first": 2,
+      "last": 10665,
+      "n": 10664,
+      "seconds": 392.103,
+      "medianMs": 33.46,
+      "p95Ms": 51.01,
+      "maxMs": 6462.22,
+      "over100Ms": 12,
+      "fps": 27.2
+    },
+    "longGaps": [
+      {
+        "frame": 1789,
+        "gapMs": 6462.2
+      }
+    ],
+    "post79": [
+      {
+        "side": "player",
+        "frame": 3527,
+        "from": 79,
+        "to": 80,
+        "workerFrames": 5,
+        "captureMs": 0.5,
+        "commandMs": 153.5,
+        "optionsMs": 44.2,
+        "hostWaitMs": 212.6,
+        "uiMs": 29.9,
+        "totalMs": 243.1,
+        "renderedMs": 15.3
+      },
+      {
+        "side": "player",
+        "frame": 3631,
+        "from": 80,
+        "to": 81,
+        "workerFrames": 3,
+        "captureMs": 0.2,
+        "commandMs": 90.3,
+        "optionsMs": 1.0,
+        "hostWaitMs": 116.1,
+        "uiMs": 27.2,
+        "totalMs": 143.5,
+        "renderedMs": 12.1
+      },
+      {
+        "side": "player",
+        "frame": 3876,
+        "from": 83,
+        "to": 84,
+        "workerFrames": 7,
+        "captureMs": 0.3,
+        "commandMs": 94.8,
+        "optionsMs": 150.4,
+        "hostWaitMs": 264.4,
+        "uiMs": 27.3,
+        "totalMs": 291.9,
+        "renderedMs": 12.6
+      },
+      {
+        "side": "player",
+        "frame": 4057,
+        "from": 84,
+        "to": 85,
+        "workerFrames": 6,
+        "captureMs": 0.7,
+        "commandMs": 128.8,
+        "optionsMs": 111.0,
+        "hostWaitMs": 271.1,
+        "uiMs": 20.4,
+        "totalMs": 292.2,
+        "renderedMs": 16.3
+      },
+      {
+        "side": "player",
+        "frame": 6495,
+        "from": 113,
+        "to": 114,
+        "workerFrames": 6,
+        "captureMs": 0.2,
+        "commandMs": 170.6,
+        "optionsMs": 58.6,
+        "hostWaitMs": 236.1,
+        "uiMs": 25.0,
+        "totalMs": 261.3,
+        "renderedMs": 14.6
+      }
+    ]
+  },
+  "after": {
+    "log": "player-20261215T132259404Z/win.log",
+    "sha256": "25d25d4638752b10525eb132c30e74b1a27f024aa125431399cfe3782f217914",
+    "renderer": "Intel(R) HD Graphics 4600 (ID=0x412)",
+    "graphics": "CampfireGraphics compact=True memoryMB=2048 resolution=1280x720",
+    "assemblyLoadSeconds": 15.144,
+    "firstFrameGapMs": 1155.2,
+    "first600": {
+      "first": 2,
+      "last": 601,
+      "n": 600,
+      "seconds": 15.025,
+      "medianMs": 16.85,
+      "p95Ms": 50.63,
+      "maxMs": 1097.54,
+      "over100Ms": 9,
+      "fps": 39.93
+    },
+    "beforeInput": {
+      "first": 602,
+      "last": 1701,
+      "n": 1100,
+      "seconds": 19.797,
+      "medianMs": 16.7,
+      "p95Ms": 32.93,
+      "maxMs": 67.81,
+      "over100Ms": 0,
+      "fps": 55.56
+    },
+    "first4": {
+      "first": 6260,
+      "last": 6912,
+      "n": 653,
+      "seconds": 11.824,
+      "medianMs": 16.7,
+      "p95Ms": 33.17,
+      "maxMs": 67.67,
+      "over100Ms": 0,
+      "fps": 55.23
+    },
+    "first4Details": {
+      "renderedMs": [
+        29.0,
+        12.6,
+        34.4,
+        10.1
+      ],
+      "renderedMedianMs": 20.8,
+      "renderedSameFrame": 4,
+      "commitTotalMs": [
+        439.2,
+        587.3,
+        110.5,
+        276.8
+      ],
+      "commitMedianMs": 358.0,
+      "commandMedianMs": 179.95,
+      "optionsMedianMs": 99.15,
+      "uiMedianMs": 24.0,
+      "commandMs": [
+        243.8,
+        463.3,
+        91.6,
+        116.1
+      ],
+      "optionsMs": [
+        122.0,
+        95.2,
+        1.5,
+        103.1
+      ],
+      "workerFrames": [
+        22,
+        31,
+        4,
+        14
+      ]
+    },
+    "route10": {
+      "first": 7077,
+      "last": 7321,
+      "n": 245,
+      "seconds": 4.992,
+      "medianMs": 17.97,
+      "p95Ms": 38.19,
+      "maxMs": 73.47,
+      "over100Ms": 0,
+      "fps": 49.08
+    },
+    "route10Details": {
+      "renderedMs": [
+        16.2,
+        10.8,
+        13.8,
+        12.1,
+        13.2,
+        11.3,
+        9.8,
+        8.0,
+        9.7,
+        11.5
+      ],
+      "renderedMedianMs": 11.4,
+      "renderedSameFrame": 10,
+      "commitTotalMs": [
+        244.6,
+        430.5,
+        213.3,
+        414.4,
+        182.7,
+        379.7,
+        159.7,
+        315.3,
+        144.7,
+        345.4
+      ],
+      "commitMedianMs": 279.95,
+      "commandMedianMs": 172.55,
+      "optionsMedianMs": 76.55,
+      "uiMedianMs": 13.7
+    },
+    "matched14": {
+      "first": 6260,
+      "last": 7321,
+      "n": 1062,
+      "seconds": 19.804,
+      "medianMs": 16.74,
+      "p95Ms": 33.66,
+      "maxMs": 97.8,
+      "over100Ms": 0,
+      "fps": 53.62
+    },
+    "loads": [
+      {
+        "ms": 2293.1,
+        "frames": 120,
+        "revision": 79
+      }
+    ],
+    "allSampled": {
+      "first": 2,
+      "last": 8196,
+      "n": 8195,
+      "seconds": 161.894,
+      "medianMs": 16.73,
+      "p95Ms": 33.64,
+      "maxMs": 6311.82,
+      "over100Ms": 13,
+      "fps": 50.62
+    },
+    "longGaps": [
+      {
+        "frame": 2,
+        "gapMs": 1155.2
+      },
+      {
+        "frame": 8063,
+        "gapMs": 6311.9
+      }
+    ],
+    "post79": []
+  }
+}
