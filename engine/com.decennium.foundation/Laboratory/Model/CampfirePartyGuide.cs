@@ -1,0 +1,114 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Decennium.Foundation.Laboratory
+{
+    // A player-side selector. The only return values are a currently offered
+    // command or null (hand control back). The caller owns pacing and dispatch.
+    public static partial class CampfirePartyGuide
+    {
+        public static bool Response(Command c)
+            =>c.Kind==CommandKind.RespondCommandStep||c.Kind==CommandKind.RespondOpportunityAttack
+            ||c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.ResolveKnockout
+            ||c.Kind==CommandKind.ResolveMercifulSmite||c.Kind==CommandKind.AllocateMercifulSmiteHealing
+            ||c.Kind==CommandKind.SelectMercyBeneficiaries||c.Kind==CommandKind.RespondOverwatch
+            ||c.Kind==CommandKind.ResolveOverwatchRider;
+
+        public static Command CombatAction(Snapshot s,string actor,IReadOnlyList<Command> offered)
+        {
+            if(s?.Encounter==null||!CampfireCompletionProfile.IsSelected(s)
+                ||!CampfireSourceScenario.Party.Contains(actor)||offered==null)return null;
+            var seen=new HashSet<string>(CampfireSourceScenario.Enemies.Where(id=>
+                CampfireApproachProfile.IsLocal(s,id)&&ObservationRules.CanSee(s,actor,id)),StringComparer.Ordinal);
+            var choices=offered.Where(c=>c.Actor==actor&&c.ExpectedRevision==s.Revision
+                &&(!CampfireSourceScenario.Enemies.Contains(c.Target)||seen.Contains(c.Target))).ToArray();
+            if(choices.Length==0)return null;
+            Command First(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);
+            if(choices.Any(Response)){
+                var answers=choices.Where(Response).ToArray();
+                var divine=DivineAction(s,actor,answers);
+                if(divine!=null)return divine;
+                var movement=TestOnlyClubAttackPolicy.PendingMove(s);
+                bool exposed=movement!=null&&seen.Contains(movement.ActorId);
+                var reactions=answers.Where(c=>c.Kind==CommandKind.RespondOpportunityAttack||c.Kind==CommandKind.RespondOverwatch);
+                var reaction=reactions.Where(c=>!c.Combat.Choice
+                    ||(c.Kind==CommandKind.RespondOpportunityAttack?exposed:s.OverwatchOffers.Any(o=>
+                        o.Id==c.Target&&o.OwnerId==actor&&o.Status==OverwatchOfferStatus.Pending&&seen.Contains(o.TargetId))))
+                    .OrderByDescending(c=>c.Combat.Choice)
+                    .ThenByDescending(c=>c.Combat.WeaponAbility==CharacterAbility.Dexterity&&actor==CampfireSourceRosterContent.Thief)
+                    .ThenByDescending(c=>c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome).FirstOrDefault();
+                if(reaction!=null)return reaction;
+                return answers.FirstOrDefault(c=>c.Kind==CommandKind.ResolveOverwatchRider&&c.OverwatchRider==OverwatchRider.Bleed)
+                    ??First(CommandKind.ResolveOverwatchRider)
+                    ??answers.FirstOrDefault(c=>(c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.RespondCommandStep
+                        ||c.Kind==CommandKind.ResolveKnockout)&&!c.Combat.Choice);
+            }
+            var finish=First(CommandKind.EndFixedEncounter);
+            if(finish!=null)return finish;
+            if(actor!=s.Encounter.CurrentActor||CampfireSourceSession.HasPendingResponse(s))return null;
+            var me=s.Lives.Single(l=>l.ActorId==actor);
+            var end=First(CommandKind.EndRegularTurn);
+            if(me.Dead||me.Hp<=0)return end;
+            var stances=choices.Where(c=>c.Kind==CommandKind.SelectCombatStance).ToArray();
+            if(stances.Length>0){
+                var stance=actor==CampfireSourceRosterContent.Thief&&me.Hp*2>me.MaximumHp?CombatStance.Aggressive:CombatStance.Guarded;
+                return stances.FirstOrDefault(c=>c.Combat.Stance==(int)stance)??stances[0];
+            }
+            var stand=First(CommandKind.StandFromProne);
+            if(stand!=null)return stand;
+            var opening=s.SourceApproach.Opening;
+            if(opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Actor==actor)return null;
+            var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
+            if(role!=null)return role;
+            var strike=choices.Where(c=>c.Kind==CommandKind.AttackMeleeWeapon&&seen.Contains(c.Target)
+                    &&c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome)
+                .OrderByDescending(c=>c.Combat.WeaponAbility==CharacterAbility.Dexterity&&actor==CampfireSourceRosterContent.Thief)
+                .ThenBy(c=>s.Lives.Single(l=>l.ActorId==c.Target).Hp==0)
+                .ThenBy(c=>s.Lives.Single(l=>l.ActorId==c.Target).Hp)
+                .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
+            if(strike!=null)return strike;
+            if(actor==CampfireSourceRosterContent.Cleric){
+                var draw=choices.FirstOrDefault(c=>c.Kind==CommandKind.HandleMeleeWeapon&&c.Inventory.Handling==HandlingKind.Retrieve);
+                if(draw!=null)return draw;
+            }
+            return NextStep(s,actor,choices,seen)??end;
+        }
+
+        // Route to an adjacent square using known terrain and visible occupancy.
+        // With no sight, approach the public landmark. Never seek an unseen actor.
+        private static Command NextStep(Snapshot s,string actor,Command[] choices,HashSet<string> seen)
+        {
+            var steps=choices.Where(c=>c.Kind==CommandKind.TacticalStep&&!CampfireHazardProfile.IsCell(s,c.X,c.Y)).ToArray();
+            if(steps.Length==0)return null;
+            var me=s.Actors.Single(a=>a.Id==actor);
+            var known=s.Actors.Where(a=>seen.Contains(a.Id)||CampfireSourceScenario.Party.Contains(a.Id)).ToArray();
+            var occupied=new HashSet<(int,int)>(known.Where(a=>a.Id!=actor).Select(a=>(a.X,a.Y)));
+            var targets=known.Where(a=>seen.Contains(a.Id)&&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead&&l.Hp>0))
+                .Select(a=>(x:a.X,y:a.Y)).ToArray();
+            if(targets.Length==0)targets=new[]{(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s))};
+            bool Adjacent(int x,int y)=>targets.Any(t=>WorldSpatialQueries.DistanceInCells(x,y,t.x,t.y)<=1);
+            if(Adjacent(me.X,me.Y))return null;
+            long Distance(int x,int y)=>targets.Min(t=>WorldSpatialQueries.CardinalDistance(x,y,t.x,t.y));
+            var queue=new Queue<(int x,int y,Command first)>();
+            var reached=new HashSet<(int,int)>{(me.X,me.Y)};
+            foreach(var c in steps.OrderBy(c=>Distance(c.X,c.Y)).ThenBy(c=>c.X).ThenBy(c=>c.Y))
+                if(reached.Add((c.X,c.Y)))queue.Enqueue((c.X,c.Y,c));
+            while(queue.Count>0){
+                var cell=queue.Dequeue();
+                if(Adjacent(cell.x,cell.y))return cell.first;
+                for(int dx=-1;dx<=1;dx++)for(int dy=-1;dy<=1;dy++){
+                    int x=cell.x+dx,y=cell.y+dy;
+                    if(!CampfireApproachProfile.SupportsAnchor(x,y)||CampfireHazardProfile.IsCell(s,x,y)
+                        ||occupied.Contains((x,y))||reached.Contains((x,y)))continue;
+                    if(!PlanarCombatGeometry.NeighborPassesCornerRule(new CombatCell(cell.x,cell.y),new CombatCell(x,y),
+                        !CampfireApproachProfile.SupportsAnchor(x,cell.y),!CampfireApproachProfile.SupportsAnchor(cell.x,y)))continue;
+                    reached.Add((x,y));queue.Enqueue((x,y,cell.first));
+                }
+            }
+            return null;
+        }
+    }
+}
+#endif

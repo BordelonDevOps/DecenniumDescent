@@ -83,10 +83,16 @@ namespace Decennium.Foundation.Laboratory
                 approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":"APPROACH";
                 var pending=s.SourceApproach.PendingActivity;
                 var depart=options.FirstOrDefault(c=>c.Kind==CommandKind.BeginCampfireApproach);
+                bool sneaking=phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief;
+                bool attempted=sneaking&&s.SourceApproach.Activities.Any(a=>a.Revision>s.SourceApproach.BeginRevision
+                    &&a.Command.Actor==selected&&a.Command.Kind==CommandKind.Hide&&a.Status==SourceApproachActivityStatus.Completed);
                 approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
                     :pending!=null?"Finish or cancel preparation before advancing."
                     :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
                     :secured?"Enter the campsite, then click open ground to approach."
+                    :attempted?"Hide attempted. Keep to cover. Leaving it can start combat before you see an enemy."
+                    :sneaking&&options.Any(c=>c.Kind==CommandKind.Hide)?"Hide behind cover, then move or declare your ambush."
+                    :sneaking?"Stay behind cover. Wait for your next action to try Hide."
                     :visible==0?"Move companions with a click. Detection starts initiative."
                     :"Position your companions or choose an opening. Detection starts initiative.";
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
@@ -102,6 +108,10 @@ namespace Decennium.Foundation.Laboratory
             AddButton(approachButtons,"Prepare",()=>ShowPreparationChoices(),"approach-button").tooltip="Equipment, poison and preparation choices";
             if(options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Target==""))
                 AddButton(approachButtons,"Begin ambush…",()=>ShowAmbushIntentChoices(),"approach-button");
+            if(phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief
+                &&options.Any(c=>c.Kind==CommandKind.Hide))
+                AddButton(approachButtons,"Hide",()=>OpenAbilityActions(CommandKind.Hide,CommandSource.Hud),"approach-button")
+                    .tooltip="Action · 6 seconds. Stay behind cover and move before combat.";
             var progress=options.FirstOrDefault(c=>c.Kind==CommandKind.AdvanceClock);
             if(progress!=null){
                 if(s.SourceApproach.PendingActivity!=null){

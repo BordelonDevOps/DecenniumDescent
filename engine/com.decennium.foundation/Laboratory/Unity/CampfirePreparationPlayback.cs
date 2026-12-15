@@ -66,6 +66,14 @@ namespace Decennium.Foundation.Laboratory
 
         public void CancelPlayerIntent()
         {
+            if(partyTakeoverFrame==Time.frameCount)return;
+            if(ChoosingPartySetup||partyAuto){
+                partyTakeoverFrame=Time.frameCount;
+                StopParty(InputBusy?"Manual control after the current action.":"Manual control.");
+                if(InputBusy)partyRoute?.StopAfterCurrentStep();
+                else {CancelNavigation();RefreshApproachControls();}
+                return;
+            }
             if(InputBusy)return;
             if(panel!=null&&panel.ClassListContains("menu-open")){SetMenuVisible(false);return;}
             var pending=presentation?.SourceApproach?.PendingActivity;
@@ -125,7 +133,8 @@ namespace Decennium.Foundation.Laboratory
             if(advance==null){SetPresentationHint("Preparation paused. Resume when the action is available.");return;}
             ExecuteFromHud(advance,()=>{
                 var result=presentation.SourceApproach.Activities.SingleOrDefault(a=>a.Command.Id==completedId);
-                SetPresentationHint(result?.Status==SourceApproachActivityStatus.Completed?AbilityTitle(result.Command.Kind)+" complete."
+                SetPresentationHint(result?.Status==SourceApproachActivityStatus.Completed?
+                    (result.Command.Kind==CommandKind.Hide?"Hide attempt complete. Stay behind cover.":AbilityTitle(result.Command.Kind)+" complete.")
                     :result?.Status==SourceApproachActivityStatus.Cancelled?"Preparation interrupted. Already paid costs remain spent."
                     :"Preparation is still pending.");
             });

@@ -1,0 +1,80 @@
+#if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || DEVELOPMENT_BUILD || HEADLESS_TESTS)
+using System;
+using System.Linq;
+
+namespace Decennium.Foundation.Laboratory
+{
+    public static partial class CampfirePartyGuide
+    {
+        // Only rank options for this turn. Never infer a target from a known
+        // location, an ally's sight, a previous attack or an occupied cell.
+        private static Command MartialAction(Snapshot s,string actor,Command[] choices)
+        {
+            bool thief=actor==CampfireSourceRosterContent.Thief;
+            if(!thief&&actor!=CampfireSourceRosterContent.Soldier)return null;
+            if(s.Encounter?.CurrentActor!=actor||choices.Any(c=>c.Kind==CommandKind.SelectCombatStance
+                ||c.Kind==CommandKind.EndFixedEncounter||c.Kind==CommandKind.StandFromProne))return null;
+            if(thief&&!choices.Any(c=>c.Kind==CommandKind.AttackMeleeWeapon))return null;
+            var visible=CampfireSourceScenario.Enemies.Where(id=>CampfireApproachProfile.IsLocal(s,id)&&ObservationRules.CanSee(s,actor,id))
+                .Select(id=>s.Lives.Single(l=>l.ActorId==id)).Where(l=>!l.Dead)
+                .OrderBy(l=>l.Hp==0).ThenBy(l=>l.Hp).ThenBy(l=>l.ActorId,StringComparer.Ordinal).ToArray();
+
+            if(thief) {
+                // A nearby ally is a preference, not a prediction of Sneak Attack.
+                // Only the native hit resolver evaluates the actual trigger.
+                foreach(var foe in visible.Where(l=>l.Hp>0)) {
+                    var strike=choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.AttackMeleeWeapon
+                        &&c.Target==foe.ActorId&&c.Combat?.WeaponAbility==CharacterAbility.Dexterity
+                        &&c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome);
+                    if(strike==null)continue;
+                    var target=s.Actors.Single(a=>a.Id==foe.ActorId);
+                    if(CampfireSourceScenario.Party.Any(id=>id!=actor&&s.Lives.Any(l=>l.ActorId==id&&!l.Dead&&l.Hp>0)
+                        &&SourceApproachSpatial.Within(s,s.Actors.Single(a=>a.Id==id),target,5)))return strike;
+                }
+                return null;
+            }
+
+            var bow=s.RepeatingCrossbows.SingleOrDefault(w=>w.Id==CampfireSourceRosterContent.SoldierWeaponId
+                &&w.CustodianId==actor&&w.HeldBy==actor);
+            if(bow==null)return null;
+            var interval=s.WorldIntervals.Single(i=>i.ActorId==actor);
+            if(!interval.ActionSpent) {
+                if(bow.LoadedBoltLots.Count==0)
+                    return choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.ReloadRepeatingCrossbow);
+                // A large group warrants suppression. Once the field thins, favour a
+                // direct shot unless this foe threatens a wounded companion in melee.
+                bool grouped=visible.Count(l=>l.Hp>0)>2;
+                var wounded=CampfireSourceScenario.Party.Where(id=>id!=actor&&s.Lives.Any(l=>
+                    l.ActorId==id&&!l.Dead&&l.Hp>0&&l.Hp*2<=l.MaximumHp)).Select(id=>s.Actors.Single(a=>a.Id==id)).ToArray();
+                foreach(var foe in visible) {
+                    Command Shot(CommandKind kind)=>choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==kind&&c.Target==foe.ActorId);
+                    var target=s.Actors.Single(a=>a.Id==foe.ActorId);
+                    bool protect=foe.Hp>0&&(grouped||wounded.Any(ally=>SourceApproachSpatial.Within(s,ally,target,5)))
+                        &&!s.SoldierTacticalEffects.Any(e=>e.SourceActorId==actor&&e.TargetActorId==foe.ActorId
+                            &&e.Status==SoldierTacticalEffectStatus.Active);
+                    var control=Shot(CommandKind.CoveringFire)??Shot(CommandKind.WarningShot);
+                    var sniper=Shot(CommandKind.SniperShot);
+                    var action=(protect?control??sniper:sniper??control)??Shot(CommandKind.AttackRepeatingCrossbow);
+                    if(action!=null)return action;
+                }
+                return null;
+            }
+
+            // After the Action, use only an admitted, visible footprint centred on
+            // an upright enemy. Keep the ranged position instead of closing to melee.
+            if(bow.LoadedBoltLots.Count>0&&interval.ReactionAvailable
+                &&TestOnlyClubAttackPolicy.ActiveStance(s,actor)?.Kind!=CombatStance.Focused
+                &&s.OverwatchIntervals.Any(i=>i.ActorId==actor&&i.LastRegularStart==interval.LastStart
+                    &&i.ShotStatus==OverwatchShotStatus.Available)) {
+                foreach(var foe in visible.Where(l=>l.Hp>0)) {
+                    var target=s.Actors.Single(a=>a.Id==foe.ActorId);
+                    var zone=choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.DesignateOverwatch
+                        &&c.X+1==target.X&&c.Y+1==target.Y);
+                    if(zone!=null)return zone;
+                }
+            }
+            return choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.EndRegularTurn);
+        }
+    }
+}
+#endif
