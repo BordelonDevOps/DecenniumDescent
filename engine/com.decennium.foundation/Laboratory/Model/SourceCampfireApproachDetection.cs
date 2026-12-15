@@ -29,7 +29,9 @@ namespace Decennium.Foundation.Laboratory
             due=Array.Empty<SourceApproachSightBoundary>();
             if(!CampfireApproachProfile.IsSelected(s)||s.SourceApproach.Phase!=CampfireApproachPhase.Approach)return maximum;
             var edge=s.WorldTraversals.SingleOrDefault(x=>x.Status==WorldTraversalStatus.Moving);
-            if(edge==null||!Permissions(s,edge.ActorId).VoluntarySpeed||Speed(s,edge.ActorId)<=0)return maximum;
+            if(edge==null||!Permissions(s,edge.ActorId).VoluntarySpeed)return maximum;
+            long speed=Speed(s,edge.ActorId);
+            if(speed<=0)return maximum;
             var from=edge.DistanceFeet.Scale(1,5);long multiplier=CostPerFoot(s,edge);
             var found=new List<SourceApproachSightBoundary>();
             // The authored party already knows the hostile-camp threat. This bounded
@@ -47,7 +49,7 @@ namespace Decennium.Foundation.Laboratory
                     for(int n=0;n<breaks.Length;n++) {
                         var parameter=breaks[n];
                         var distance=(parameter-from).Scale(5);
-                        var duration=distance.Scale(checked(6*multiplier),checked(Speed(s,edge.ActorId)*(edge.Running?2:1)));
+                        var duration=distance.Scale(checked(6*multiplier),checked((sourceCampfireCompletion?speed:Speed(s,edge.ActorId))*(edge.Running?2:1)));
                         var at=CampGreens.Add(s.RuleClock,new RuleTime(duration.Numerator,duration.Denominator));
                         if(at>maximum)break;
                         bool direct=SourceApproachSightAt(s,edge,observer,target,parameter);

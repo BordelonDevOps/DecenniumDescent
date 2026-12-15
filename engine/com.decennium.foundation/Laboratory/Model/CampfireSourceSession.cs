@@ -111,7 +111,10 @@ namespace Decennium.Foundation.Laboratory
                     var available=new List<Command>();
                     var refusals=new Dictionary<CommandKind,string>();
                     var candidates=policy.DiscoverCommands(s,grant,actor);
-                    if(CampfireApproachProfile.IsSelected(s)&&player.Controls(actor))
+                    // Combat discovery cannot offer an approach-clock step. Poison's
+                    // preparation clock also requires the enemies to be away.
+                    if(CampfireApproachProfile.IsSelected(s)&&player.Controls(actor)
+                        && !(CampfireCompletionProfile.IsSelected(s)&&s.InventoryCombat&&s.SourcePoison.EnemiesLocal))
                         candidates=candidates.Concat(policy.DiscoverCommands(s,CampfireSourceScenario.ApproachClockAuthority(),actor).Where(c=>c.Kind==CommandKind.AdvanceClock));
                     foreach(var command in candidates) {
                         var authority=command.Kind==CommandKind.AdvanceClock&&CampfireApproachProfile.IsSelected(s)?CampfireSourceScenario.ApproachClockAuthority():grant;

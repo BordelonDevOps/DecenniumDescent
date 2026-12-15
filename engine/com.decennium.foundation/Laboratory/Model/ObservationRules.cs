@@ -66,14 +66,25 @@ namespace Decennium.Foundation.Laboratory
         public static void Refresh(Snapshot s, RuleTime at, long revision)
         {
             if (!Enabled(s)) return;
-            foreach (var observer in s.Actors.OrderBy(x => x.Id, StringComparer.Ordinal))
-                foreach (var target in s.Actors.OrderBy(x => x.Id, StringComparer.Ordinal))
+            // Refresh writes knowledge only. On the ten-actor Campfire map, resolve each
+            // endpoint once for this call. No visibility decision survives a rule change.
+            var actors = s.Actors.OrderBy(x => x.Id, StringComparer.Ordinal).ToArray();
+            var endpoints = CampfireCompletionProfile.IsSelected(s)
+                ? actors.Select(actor => new SightEndpoint(s, actor.Id)).ToArray() : null;
+            for (int i = 0; i < actors.Length; i++)
+                for (int j = 0; j < actors.Length; j++)
                 {
+                    var observer = actors[i];
+                    var target = actors[j];
                     if (observer.Id == target.Id) continue;
                     var prior = Knowledge(s, observer.Id, target.Id);
-                    var targetPosition = ObservationGeometry.Position(s, target.Id);
-                    string episode = CurrentInvisibleEpisodeId(s, target.Id);
-                    if (DirectSightAt(s, observer.Id, target.Id, ObservationGeometry.Position(s, observer.Id), targetPosition))
+                    var targetPosition = endpoints == null ? ObservationGeometry.Position(s, target.Id) : endpoints[j].Position;
+                    string episode = endpoints == null ? CurrentInvisibleEpisodeId(s, target.Id) : endpoints[j].Episode;
+                    bool direct = endpoints == null
+                        ? DirectSightAt(s, observer.Id, target.Id, ObservationGeometry.Position(s, observer.Id), targetPosition)
+                        : endpoints[i].CanObserve && endpoints[j].VisibleTarget
+                            && ObservationGeometry.GeometricSight(s, observer.Id, endpoints[i].Position, targetPosition);
+                    if (direct)
                     {
                         if (prior == null || !prior.CurrentLocationKnown || prior.LastKnownX != targetPosition.X
                             || prior.LastKnownY != targetPosition.Y || prior.Evidence != ObservationEvidenceKind.DirectSight
@@ -151,11 +162,36 @@ namespace Decennium.Foundation.Laboratory
             return Knowledge(s, observerId, targetId)?.RevealedInvisibleEpisodeId == episode;
         }
 
+        // The same endpoint predicates as DirectSightAt, for members of s.Actors
+        // under the completion profile. A downed actor can still be observed.
+        private readonly struct SightEndpoint
+        {
+            internal readonly ObservationPoint Position;
+            internal readonly bool CanObserve, VisibleTarget;
+            internal readonly string Episode;
+
+            internal SightEndpoint(Snapshot state, string id)
+            {
+                Position = ObservationGeometry.Position(state, id);
+                var ledger = TestOnlyClubAttackPolicy.ConditionsFor(state, id);
+                var view = ledger.View();
+                bool local = CampfireApproachProfile.IsLocal(state, id);
+                CanObserve = local && ActorLifeRules.CanAct(state, id) && !view.Unaware && !view.BlocksSight;
+                VisibleTarget = local && !view.Has(ConditionKind.Invisible);
+                Episode = InvisibleEpisode(ledger, view);
+            }
+        }
+
         internal static string CurrentInvisibleEpisodeId(Snapshot s, string targetId)
         {
             if (s.SchemaVersion < Snapshot.ConditionSchema || !s.Conditions.Any(x => x.Target == targetId)) return "";
             var ledger = TestOnlyClubAttackPolicy.ConditionsFor(s, targetId);
-            var currentIds = new HashSet<string>(ledger.View().Sources(ConditionKind.Invisible), StringComparer.Ordinal);
+            return InvisibleEpisode(ledger, ledger.View());
+        }
+
+        private static string InvisibleEpisode(ConditionLedger ledger, ConditionView view)
+        {
+            var currentIds = new HashSet<string>(view.Sources(ConditionKind.Invisible), StringComparer.Ordinal);
             if (currentIds.Count == 0) return "";
             var all = ledger.Applications.Where(x => x.Application.Kind == ConditionKind.Invisible).ToArray();
             var connected = new HashSet<string>(currentIds, StringComparer.Ordinal);

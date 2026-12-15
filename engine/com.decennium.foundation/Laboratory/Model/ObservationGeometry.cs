@@ -203,10 +203,35 @@ namespace Decennium.Foundation.Laboratory
         {
             var profile = s.ObservationProfiles.SingleOrDefault(x => x.ActorId == observerId);
             if (profile == null) return false;
+            if (CampfireCompletionProfile.IsSelected(s) && IsCampAnchor(observerPosition) && IsCampAnchor(targetPosition))
+                return AnchorSight(s, observerPosition, targetPosition, profile.SightRangeFeet);
             Point from = Point.From(observerPosition), to = Point.From(targetPosition);
             Fraction range = new Fraction(profile.SightRangeFeet, 5);
             return Fraction.Abs(to.X - from.X) <= range && Fraction.Abs(to.Y - from.Y) <= range
                 && ClearLine(s, from, to, ObservationChannel.Sight);
+        }
+
+        private static bool IsCampAnchor(ObservationPoint p)
+            => p.X.Denominator == 1 && p.Y.Denominator == 1
+                && p.X.Numerator >= 0 && p.X.Numerator < CampfireApproachProfile.Width
+                && p.Y.Numerator >= 0 && p.Y.Numerator < CampfireApproachProfile.Height;
+
+        // Separating axes for a segment and a closed unit square are X, Y and the
+        // segment normal. Integral endpoints and cell centres make the first two
+        // tests exact without rounding. A tie on the normal blocks a corner graze.
+        private static bool AnchorSight(Snapshot s, ObservationPoint from, ObservationPoint to, long rangeFeet)
+        {
+            long x = from.X.Numerator, y = from.Y.Numerator, tx = to.X.Numerator, ty = to.Y.Numerator;
+            long dx = tx - x, dy = ty - y;
+            if (5 * Math.Max(Math.Abs(dx), Math.Abs(dy)) > rangeFeet) return false;
+            long minX = Math.Min(x, tx), maxX = Math.Max(x, tx), minY = Math.Min(y, ty), maxY = Math.Max(y, ty);
+            long span = Math.Abs(dx) + Math.Abs(dy);
+            foreach (var cell in s.ObservationCells)
+            {
+                if (!cell.BlocksSight || cell.X < minX || cell.X > maxX || cell.Y < minY || cell.Y > maxY) continue;
+                if (2 * Math.Abs(dx * (cell.Y - y) - dy * (cell.X - x)) <= span) return false;
+            }
+            return true;
         }
 
         public static bool LineOfEffectClear(Snapshot s, ObservationFixture fixture, string sourceId, string targetId)
@@ -368,6 +393,8 @@ namespace Decennium.Foundation.Laboratory
             var origin=Point.From(Position(s,observer));var range=new Fraction(profile.SightRangeFeet,5);
             var left=new Fraction(2L*x0-1,2);var right=new Fraction(2L*x0+5,2);
             var bottom=new Fraction(2L*y0-1,2);var top=new Fraction(2L*y0+5,2);
+            if (CampfireCompletionProfile.IsSelected(s))
+                return EntireRectangleVisible(s, origin, range, left, right, bottom, top);
             var corners=new[]{new Point(left,bottom),new Point(right,bottom),new Point(right,top),new Point(left,top)};
             var blockers=s.ObservationCells.Where(x=>x.BlocksSight).Select(x=>(X:x.X,Y:x.Y)).ToArray();
             for(int edge=0;edge<4;edge++) {
@@ -380,6 +407,40 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
             return true;
+        }
+
+        // At each t in [0,1] the rays from the observer to *all* points of the zone
+        // fill a rectangle. Its left side, for example, is Ox + t * (left - Ox).
+        // Intersect the four linear constraints for overlap with each sight blocker
+        // in the same t interval. A singleton interval blocks even a corner graze.
+        private static bool EntireRectangleVisible(Snapshot s, Point origin, Fraction range,
+            Fraction left, Fraction right, Fraction bottom, Fraction top)
+        {
+            if (Fraction.Abs(left - origin.X) > range || Fraction.Abs(right - origin.X) > range
+                || Fraction.Abs(bottom - origin.Y) > range || Fraction.Abs(top - origin.Y) > range) return false;
+            foreach (var cell in s.ObservationCells)
+            {
+                if (!cell.BlocksSight) continue;
+                var minX = new Fraction(2L * cell.X - 1, 2); var maxX = new Fraction(2L * cell.X + 1, 2);
+                var minY = new Fraction(2L * cell.Y - 1, 2); var maxY = new Fraction(2L * cell.Y + 1, 2);
+                Fraction enter = new Fraction(0), exit = new Fraction(1);
+                if (ClipNonpositive(origin.X - maxX, left - maxX, ref enter, ref exit)
+                    && ClipNonpositive(minX - origin.X, minX - right, ref enter, ref exit)
+                    && ClipNonpositive(origin.Y - maxY, bottom - maxY, ref enter, ref exit)
+                    && ClipNonpositive(minY - origin.Y, minY - top, ref enter, ref exit)) return false;
+            }
+            return true;
+        }
+
+        // Keep the parameters where (1 - t) * start + t * end <= 0.
+        private static bool ClipNonpositive(Fraction start, Fraction end, ref Fraction enter, ref Fraction exit)
+        {
+            if (start.N <= 0 && end.N <= 0) return true;
+            if (start.N > 0 && end.N > 0) return false;
+            var crossing = start / (start - end);
+            if (start.N > 0) { if (crossing > enter) enter = crossing; }
+            else if (crossing < exit) exit = crossing;
+            return enter <= exit;
         }
 
         private static void AddParameter(List<Fraction> values, Fraction value)
