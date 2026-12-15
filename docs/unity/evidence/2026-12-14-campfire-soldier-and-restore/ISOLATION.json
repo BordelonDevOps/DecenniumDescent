@@ -1,0 +1,263 @@
+{
+  "status": "PASS",
+  "utc": "2026-12-15T01:20:35.9839376Z",
+  "scope": "Headless Core command graph, synthetic parser-only collection probes, and all eleven source134 validators on detached r564. No gameplay admission implied. Checked getter and IList behavior and private validator use only.",
+  "limitation": "ReadOnlyCollection can expose backing arrays via non-generic ICollection.SyncRoot in this runtime. The private reader must remain restricted to read-only consumers. No general deep immutability claim. Direct source term scan is not transitive data flow analysis.",
+  "excludedDirectSourceTerms": "\\b(SyncRoot|ICollection|IList|Unsafe|unsafe|Reflection|Marshal|GetType|GetField|GetMethod)\\b",
+  "validatorSources": [
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireBlessingProfile.cs",
+      "sha256": "37ecc9d04aabaccbbcbb435ef7d9099e70853d74852b0f29c950aa609a6b9346"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireConsecrationProfile.cs",
+      "sha256": "7a3e46dd33531eead8fb4e079eed164ca51af9f26fce660a47fe9d902aed9d7a"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireDivineSmiteProfile.cs",
+      "sha256": "c551490c7e9871aed72d71d8641062e09f2f1c4cc61ab970a441c6edff13cdec"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireHealingProfile.cs",
+      "sha256": "ce3b0d497de2742aa7a6542b6ac6f8942e812599062eb2e927519d4e90dca0e6"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireInvocationProfile.cs",
+      "sha256": "f21a2ec9b8d5f21d0aaf11c287e27e0062bb3b4fbb2d8416957e4274c6726661"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireLayOnHandsProfile.cs",
+      "sha256": "f4655dc47fb5a751630345826f7693481f3a6781d11f0b14d7de9781a48dceb0"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireOverwatchProfile.cs",
+      "sha256": "e99543f3b846bb765fdcaa9a4c1a3181a6b4aefebe6f7bc41481d3331fe1d0d5"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfirePoisonProfile.cs",
+      "sha256": "a700129c9bb6e074166cc689b1ff744279003ff81f9da4bb77986d1424ee87b4"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireRepositionProfile.cs",
+      "sha256": "b50a392664fc10da66a1b30b917879ec3b7178e5357e4d760a1332ad7cc228be"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireSmiteProfile.cs",
+      "sha256": "951f8b2f3282fe248b3b71a51d24cb64cb7d138dae1ea98f86f752ae45a69ea1"
+    },
+    {
+      "path": "com.decennium.foundation/Runtime/Core/CampfireTechniquesProfile.cs",
+      "sha256": "5bc9f1e17394edde9999373825abd409ace4f1dd18aa3467bcb420d4cd8f4391"
+    }
+  ],
+  "runtime": "10.0.14",
+  "scriptSha256": "385f71455ded07773551dddaaf00ff8d9c26d701a15914f7e42936aa9dbf6c89",
+  "assemblies": [
+    {
+      "name": "Core",
+      "sha256": "4ada29386a8644696debc90ccaa5e5ee20459af5e81c0b70912fa689ac0b2ecc"
+    },
+    {
+      "name": "Persistence",
+      "sha256": "c3bb655806989dd530cca4b0a63bc683b3fec750ad1aedbf5f6349dbe822b15c"
+    }
+  ],
+  "saveSha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410",
+  "evidence": {
+    "typeCount": 28,
+    "privateReadonlyFields": 109,
+    "types": {
+      "CampfireInitiativeTieRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 1,
+        "publicMethods": []
+      },
+      "CampfireOpeningRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 2,
+        "publicMethods": [
+          "Rebind"
+        ]
+      },
+      "CharacterAdvancementRequest": {
+        "privateReadonlyFields": 11,
+        "getterOnlyProperties": 9,
+        "publicMethods": []
+      },
+      "CombatRequest": {
+        "privateReadonlyFields": 9,
+        "getterOnlyProperties": 11,
+        "publicMethods": []
+      },
+      "Command": {
+        "privateReadonlyFields": 33,
+        "getterOnlyProperties": 33,
+        "publicMethods": [
+          "GetConsecrateRequest",
+          "MatchesReceipt"
+        ]
+      },
+      "ConsecrateRequest": {
+        "privateReadonlyFields": 2,
+        "getterOnlyProperties": 3,
+        "publicMethods": []
+      },
+      "DefensiveFormationRequest": {
+        "privateReadonlyFields": 2,
+        "getterOnlyProperties": 3,
+        "publicMethods": []
+      },
+      "DivineInvocationRequest": {
+        "privateReadonlyFields": 3,
+        "getterOnlyProperties": 4,
+        "publicMethods": []
+      },
+      "ExpeditionAssignmentRequest": {
+        "privateReadonlyFields": 4,
+        "getterOnlyProperties": 5,
+        "publicMethods": []
+      },
+      "GuidanceChoice": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 1,
+        "publicMethods": []
+      },
+      "HarvestSelectionRequest": {
+        "privateReadonlyFields": 4,
+        "getterOnlyProperties": 5,
+        "publicMethods": []
+      },
+      "HealingRiteRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 1,
+        "publicMethods": []
+      },
+      "IntimidatingPresenceRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 2,
+        "publicMethods": []
+      },
+      "InventoryRequest": {
+        "privateReadonlyFields": 3,
+        "getterOnlyProperties": 4,
+        "publicMethods": []
+      },
+      "LayOnHandsRequest": {
+        "privateReadonlyFields": 2,
+        "getterOnlyProperties": 3,
+        "publicMethods": []
+      },
+      "MercifulSmiteRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 3,
+        "publicMethods": []
+      },
+      "MercySelectionRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 1,
+        "publicMethods": []
+      },
+      "MiningSelectionRequest": {
+        "privateReadonlyFields": 7,
+        "getterOnlyProperties": 9,
+        "publicMethods": []
+      },
+      "ProspectingExposureRequest": {
+        "privateReadonlyFields": 2,
+        "getterOnlyProperties": 3,
+        "publicMethods": []
+      },
+      "RangedRequest": {
+        "privateReadonlyFields": 4,
+        "getterOnlyProperties": 5,
+        "publicMethods": []
+      },
+      "RouteMappingWorkRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 2,
+        "publicMethods": []
+      },
+      "RuleQuantity": {
+        "privateReadonlyFields": 2,
+        "getterOnlyProperties": 2,
+        "publicMethods": [
+          "Scale",
+          "CompareTo",
+          "Equals",
+          "GetHashCode",
+          "ToString"
+        ]
+      },
+      "SanctuaryResponseRequest": {
+        "privateReadonlyFields": 2,
+        "getterOnlyProperties": 3,
+        "publicMethods": []
+      },
+      "SmiteHealingAllocation": {
+        "privateReadonlyFields": 2,
+        "getterOnlyProperties": 2,
+        "publicMethods": []
+      },
+      "SmiteHealingRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 3,
+        "publicMethods": []
+      },
+      "SourcePoisonApplyRequest": {
+        "privateReadonlyFields": 1,
+        "getterOnlyProperties": 2,
+        "publicMethods": []
+      },
+      "SpellCastRequest": {
+        "privateReadonlyFields": 4,
+        "getterOnlyProperties": 5,
+        "publicMethods": []
+      },
+      "SuppressionFireRequest": {
+        "privateReadonlyFields": 3,
+        "getterOnlyProperties": 4,
+        "publicMethods": []
+      }
+    },
+    "probes": {
+      "CampfireInitiativeTieRequest.ActorOrder": "read-only wrapper rejected IList write",
+      "CharacterAdvancementRequest.AsiAbilityIncreases": "read-only wrapper rejected IList write",
+      "CharacterAdvancementRequest.FeatureIds": "read-only wrapper rejected IList write",
+      "DefensiveFormationRequest.RecipientIds": "defensive array copy",
+      "DivineInvocationRequest.TargetIds": "read-only wrapper rejected IList write",
+      "HarvestSelectionRequest.CategoryIds": "defensive array copy",
+      "IntimidatingPresenceRequest.TargetIds": "read-only wrapper rejected IList write",
+      "MercySelectionRequest.BeneficiaryIds": "read-only wrapper rejected IList write",
+      "MiningSelectionRequest.CategoryIds": "defensive array copy",
+      "RouteMappingWorkRequest.AssistantIds": "defensive array copy",
+      "SmiteHealingRequest.Allocations": "read-only wrapper rejected IList write",
+      "SuppressionFireRequest.TargetIds": "defensive array copy"
+    },
+    "syncRoots": {
+      "CampfireInitiativeTieRequest.ActorOrder": "System.String[]",
+      "CharacterAdvancementRequest.AsiAbilityIncreases": "Decennium.Foundation.CharacterAbility[]",
+      "CharacterAdvancementRequest.FeatureIds": "System.String[]",
+      "DivineInvocationRequest.TargetIds": "System.String[]",
+      "IntimidatingPresenceRequest.TargetIds": "System.String[]",
+      "MercySelectionRequest.BeneficiaryIds": "System.String[]",
+      "SmiteHealingRequest.Allocations": "Decennium.Foundation.SmiteHealingAllocation[]"
+    },
+    "nestedOpeningRebind": "separate command, retained intent unchanged",
+    "consumers": [
+      "CampfireBlessingProfile",
+      "CampfireConsecrationProfile",
+      "CampfireDivineSmiteProfile",
+      "CampfireHealingProfile",
+      "CampfireInvocationProfile",
+      "CampfireLayOnHandsProfile",
+      "CampfireOverwatchProfile",
+      "CampfirePoisonProfile",
+      "CampfireRepositionProfile",
+      "CampfireSmiteProfile",
+      "CampfireTechniquesProfile"
+    ],
+    "receipts": 564,
+    "afterEachConsumer": "same parsed references and canonical receipt fingerprints",
+    "finalSave": "byte identical"
+  }
+}

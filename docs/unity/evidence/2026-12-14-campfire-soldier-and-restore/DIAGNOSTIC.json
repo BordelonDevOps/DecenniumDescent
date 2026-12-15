@@ -1,0 +1,403 @@
+{
+  "note": "Headless diagnostic method instrumentation on separate scratch assemblies, warm r545. Inclusive times overlap and include probe costs. Exploratory pass only, before final optimizations. Milliseconds.",
+  "before": [
+    {
+      "method": "CampfireSourceSession.ctor",
+      "calls": 1,
+      "incl": 3975.69,
+      "self": 0.02
+    },
+    {
+      "method": "Simulation.ctor",
+      "calls": 5502,
+      "incl": 3947.5,
+      "self": 2.59
+    },
+    {
+      "method": "Simulation.ValidateCandidate",
+      "calls": 1,
+      "incl": 3914.41,
+      "self": 0.02
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ValidateState",
+      "calls": 1,
+      "incl": 3904.5,
+      "self": 0.0
+    },
+    {
+      "method": "CampfireSourceScenario.ValidateSourceCampfire",
+      "calls": 1,
+      "incl": 3904.5,
+      "self": 0.22
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ReconstructCanonicalHistory",
+      "calls": 1,
+      "incl": 3901.01,
+      "self": 1.07
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ReplayReceipt",
+      "calls": 545,
+      "incl": 3864.11,
+      "self": 1.82
+    },
+    {
+      "method": "SharedObservationActions.ResolveFailureV1",
+      "calls": 545,
+      "incl": 3845.42,
+      "self": 2.38
+    },
+    {
+      "method": "ObservationRules.Refresh",
+      "calls": 870,
+      "incl": 3001.93,
+      "self": 133.72
+    },
+    {
+      "method": "ObservationRules.DirectSightAt",
+      "calls": 83832,
+      "incl": 2498.26,
+      "self": 87.48
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ResolveCoreFailureV1",
+      "calls": 545,
+      "incl": 1999.87,
+      "self": 1.1
+    },
+    {
+      "method": "ObservationGeometry.GeometricSight",
+      "calls": 62640,
+      "incl": 1837.36,
+      "self": 72.9
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ResolveAfterSanctuaryFailureV1",
+      "calls": 545,
+      "incl": 1828.7,
+      "self": 10.27
+    },
+    {
+      "method": "ObservationGeometry.ClearLine",
+      "calls": 62851,
+      "incl": 1724.55,
+      "self": 285.95
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.AdvanceToFailureV1",
+      "calls": 219,
+      "incl": 1388.4,
+      "self": 13.95
+    },
+    {
+      "method": "ObservationGeometry.SegmentIntersects",
+      "calls": 827133,
+      "incl": 1158.42,
+      "self": 265.8
+    },
+    {
+      "method": "SharedWorldCombatPolicy.ResolveCalendarCombatFailureV1",
+      "calls": 469,
+      "incl": 1136.84,
+      "self": 6.92
+    },
+    {
+      "method": "ConditionCombatPolicy.ConditionsFor",
+      "calls": 219124,
+      "incl": 851.14,
+      "self": 80.29
+    },
+    {
+      "method": "ObservationGeometry.ctor",
+      "calls": 10934515,
+      "incl": 847.66,
+      "self": 847.66
+    },
+    {
+      "method": "ConditionHistory.Project",
+      "calls": 219124,
+      "incl": 756.64,
+      "self": 60.86
+    },
+    {
+      "method": "ObservationGeometry.ClipAxis",
+      "calls": 959407,
+      "incl": 750.46,
+      "self": 445.36
+    },
+    {
+      "method": "ObservationRules.CurrentInvisibleEpisodeId",
+      "calls": 78785,
+      "incl": 445.08,
+      "self": 34.84
+    },
+    {
+      "method": "ObservationRules.ProcessWorldTraversalSegments",
+      "calls": 241,
+      "incl": 268.62,
+      "self": 0.64
+    },
+    {
+      "method": "ObservationRules.RecordPathSight",
+      "calls": 666,
+      "incl": 267.57,
+      "self": 4.26
+    },
+    {
+      "method": "ObservationGeometry.VisibilityBreakpointsCore",
+      "calls": 978,
+      "incl": 152.66,
+      "self": 72.79
+    },
+    {
+      "method": "ObservationGeometry.Position",
+      "calls": 160692,
+      "incl": 142.87,
+      "self": 28.26
+    },
+    {
+      "method": "ObservationRules.CanSee",
+      "calls": 564,
+      "incl": 23.09,
+      "self": 0.42
+    },
+    {
+      "method": "ObservationGeometry.AddParameter",
+      "calls": 56724,
+      "incl": 11.78,
+      "self": 8.66
+    },
+    {
+      "method": "ObservationRules.LocationKnown",
+      "calls": 97,
+      "incl": 4.47,
+      "self": 0.09
+    },
+    {
+      "method": "ObservationGeometry.AtEdge",
+      "calls": 4956,
+      "incl": 4.12,
+      "self": 1.86
+    },
+    {
+      "method": "ObservationRules.Set",
+      "calls": 836,
+      "incl": 2.52,
+      "self": 2.52
+    },
+    {
+      "method": "ObservationRules.InvisibleRevealed",
+      "calls": 182,
+      "incl": 1.69,
+      "self": 0.04
+    }
+  ],
+  "firstPass": [
+    {
+      "method": "CampfireSourceSession.ctor",
+      "calls": 1,
+      "incl": 1017.97,
+      "self": 0.02
+    },
+    {
+      "method": "Simulation.ctor",
+      "calls": 5502,
+      "incl": 994.38,
+      "self": 3.27
+    },
+    {
+      "method": "Simulation.ValidateCandidate",
+      "calls": 1,
+      "incl": 950.79,
+      "self": 0.02
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ValidateState",
+      "calls": 1,
+      "incl": 923.51,
+      "self": 0.0
+    },
+    {
+      "method": "CampfireSourceScenario.ValidateSourceCampfire",
+      "calls": 1,
+      "incl": 923.51,
+      "self": 0.21
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ReconstructCanonicalHistory",
+      "calls": 1,
+      "incl": 919.21,
+      "self": 0.37
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ReplayReceipt",
+      "calls": 545,
+      "incl": 875.73,
+      "self": 1.07
+    },
+    {
+      "method": "SharedObservationActions.ResolveFailureV1",
+      "calls": 545,
+      "incl": 867.5,
+      "self": 1.64
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ResolveCoreFailureV1",
+      "calls": 545,
+      "incl": 738.12,
+      "self": 0.69
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.ResolveAfterSanctuaryFailureV1",
+      "calls": 545,
+      "incl": 703.42,
+      "self": 4.37
+    },
+    {
+      "method": "TestOnlySharedWorldPolicy.AdvanceToFailureV1",
+      "calls": 219,
+      "incl": 533.05,
+      "self": 10.48
+    },
+    {
+      "method": "SourceCampfireApproachPhase.ResolveSourceApproachFailureV1",
+      "calls": 29,
+      "incl": 418.92,
+      "self": 0.07
+    },
+    {
+      "method": "SharedWorldCombatPolicy.ResolveCalendarCombatFailureV1",
+      "calls": 469,
+      "incl": 262.61,
+      "self": 3.06
+    },
+    {
+      "method": "ObservationRules.ProcessWorldTraversalSegments",
+      "calls": 241,
+      "incl": 257.29,
+      "self": 0.6
+    },
+    {
+      "method": "ObservationRules.RecordPathSight",
+      "calls": 666,
+      "incl": 256.27,
+      "self": 4.16
+    },
+    {
+      "method": "ObservationRules.Refresh",
+      "calls": 870,
+      "incl": 207.4,
+      "self": 88.58
+    },
+    {
+      "method": "ObservationRules.DirectSightAt",
+      "calls": 5532,
+      "incl": 173.48,
+      "self": 7.0
+    },
+    {
+      "method": "ObservationGeometry.GeometricSight",
+      "calls": 62640,
+      "incl": 161.94,
+      "self": 23.01
+    },
+    {
+      "method": "ObservationGeometry.VisibilityBreakpointsCore",
+      "calls": 978,
+      "incl": 154.87,
+      "self": 72.77
+    },
+    {
+      "method": "ConditionCombatPolicy.ConditionsFor",
+      "calls": 34233,
+      "incl": 133.18,
+      "self": 12.9
+    },
+    {
+      "method": "ObservationGeometry.ctor",
+      "calls": 1637555,
+      "incl": 131.41,
+      "self": 131.4
+    },
+    {
+      "method": "ObservationGeometry.ClearLine",
+      "calls": 4749,
+      "incl": 126.77,
+      "self": 18.22
+    },
+    {
+      "method": "ObservationGeometry.SegmentIntersects",
+      "calls": 52594,
+      "incl": 91.11,
+      "self": 18.65
+    },
+    {
+      "method": "ObservationRules.ctor",
+      "calls": 8737,
+      "incl": 71.74,
+      "self": 8.45
+    },
+    {
+      "method": "ObservationGeometry.ClipAxis",
+      "calls": 67662,
+      "incl": 62.27,
+      "self": 35.39
+    },
+    {
+      "method": "ObservationGeometry.Position",
+      "calls": 12792,
+      "incl": 14.56,
+      "self": 2.37
+    },
+    {
+      "method": "ObservationGeometry.AnchorSight",
+      "calls": 58102,
+      "incl": 13.7,
+      "self": 13.7
+    },
+    {
+      "method": "ObservationGeometry.AddParameter",
+      "calls": 56724,
+      "incl": 12.0,
+      "self": 8.84
+    },
+    {
+      "method": "ObservationRules.CanSee",
+      "calls": 564,
+      "incl": 8.06,
+      "self": 0.38
+    },
+    {
+      "method": "ObservationRules.InvisibleEpisode",
+      "calls": 9185,
+      "incl": 5.58,
+      "self": 1.79
+    },
+    {
+      "method": "ObservationGeometry.AtEdge",
+      "calls": 4956,
+      "incl": 4.05,
+      "self": 1.78
+    },
+    {
+      "method": "ObservationRules.CurrentInvisibleEpisodeId",
+      "calls": 485,
+      "incl": 2.63,
+      "self": 0.25
+    },
+    {
+      "method": "ObservationRules.Set",
+      "calls": 836,
+      "incl": 2.39,
+      "self": 2.39
+    },
+    {
+      "method": "ObservationRules.LocationKnown",
+      "calls": 97,
+      "incl": 2.32,
+      "self": 0.08
+    }
+  ]
+}
