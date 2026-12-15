@@ -38,21 +38,38 @@ public static class CampfireStageProbe
         Debug.Log("Staging output "+output);
         await Capture(output,"preparation");
         var navigation=UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();
-        void Depart()
+        int fitted=world.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+            .Count(s=>s.name.EndsWith("_Body",StringComparison.Ordinal)&&s.sharedMesh.subMeshCount==1&&s.sharedMaterials.Length==1);
+        int poses=((System.Collections.IDictionary)typeof(CampfireTacticalWorld).GetField("characterMotion",F).GetValue(world)).Count;
+        Check(fitted==10&&poses==10,"Character visual fallback");
+        async Task Depart()
         {
             v.SelectParty(3);
-            v.Execute(v.AvailableOptions.Single(x=>x.Kind==CommandKind.BeginCampfireApproach));
+            var command=v.AvailableOptions.Single(x=>x.Kind==CommandKind.BeginCampfireApproach);
+            var expected=await Task.Run(()=>{
+                var reference=new CampfireSourceSession(approach:true,finish:true);
+                reference.SubmitPlayer(command);
+                return reference.Save();
+            });
+            int completed=0;
+            var hud=typeof(CampfireAmbushView).GetMethod("ExecuteFromHud",F);
+            var args=new object[]{command,(Action)(()=>completed++)};
+            hud.Invoke(v,args);
+            Check(v.InputBusy&&!v.CanIssueWorldIntent&&v.Revision==0,"Entry did not acquire UI ownership");
+            hud.Invoke(v,args);
+            await Until(()=>!v.InputBusy,"Campsite entry");
+            Check(completed==1&&new SnapshotCodec().Encode(v.Snapshot).SequenceEqual(expected),"Duplicate or divergent campsite entry");
             Check(v.Revision==1&&v.SelectedActor==CampfireSourceScenario.Party[3],"Unexpected approach start");
             navigation.MoveToCell(6,2);
         }
-        Depart();
+        await Depart();
         await Until(()=>v.InputBusy,"Missing approach dispatch");
         Check(!v.CanIssueWorldIntent,"Route admits concurrent input");
         typeof(CampfirePointAndClick).GetMethod("StopAfterCurrentStep",F).Invoke(navigation,null);
         await Until(()=>!v.InputBusy&&!navigation.Active,"Route cancellation");
         Check(v.Revision==2&&v.Snapshot.WorldTraversals.Any(t=>t.ActorId==v.SelectedActor),"Canceled a committed step or continued the route");
         v.RestartEncounter();
-        Depart();
+        await Depart();
         await Until(()=>!v.InputBusy&&!navigation.Active,"Two tile approach");
         Check(!v.Snapshot.WorldTraversals.Any()&&v.Snapshot.Actors.Any(a=>a.Id==v.SelectedActor&&a.X==6&&a.Y==2),"Route endpoint");
         long approachRevision=v.Revision;
@@ -124,7 +141,7 @@ public static class CampfireStageProbe
             Check(hud.Q<Label>(className:"result-title").text=="Victory","Missing victory result");
             await Task.Delay(700);await Capture(output,"victory");
             File.WriteAllText(Path.Combine(output,"report.json"),JsonConvert.SerializeObject(new{
-                utc=DateTime.UtcNow,source,unity=Application.unityVersion,scope="Arranged checkpoint installs and HUD command calls, automatic enemies and eligible incapacitated turns. AI intervals include deliberate pacing.",canceledAfter=2,partialTraversalKept=true,approachRevision,visibleAt79=6,records,exactVictory=true
+                utc=DateTime.UtcNow,source,unity=Application.unityVersion,scope="Arranged checkpoint installs and HUD command calls, automatic enemies and eligible incapacitated turns. AI intervals include deliberate pacing.",fitted,poses,duplicateEntryBlocked=true,canonicalEntry=true,canceledAfter=2,partialTraversalKept=true,approachRevision,visibleAt79=6,records,exactVictory=true
             },Formatting.Indented));
             return output;
         }finally{if(!v.InputBusy)v.RestartEncounter();}

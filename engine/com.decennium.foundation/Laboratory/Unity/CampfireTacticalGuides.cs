@@ -99,6 +99,8 @@ namespace Decennium.Foundation.Laboratory
         }
         private void LateUpdate()
         {
+            ObservePlayback();
+            PoseCharacters();
             if(view==null||!view.isActiveAndEnabled||tacticalCamera==null||navigation==null||IsFollowingAttack){
                 HideTacticalGuides();return;
             }

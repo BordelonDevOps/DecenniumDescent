@@ -1114,8 +1114,16 @@ namespace Decennium.Foundation
         public static bool ValidId(string value)
         {
             if (string.IsNullOrEmpty(value) || value.Length > 96) return false;
-            return value.All(c => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
-                || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.');
+            foreach (char c in value)
+                if (!(c >= 'a' && c <= 'z') && !(c >= 'A' && c <= 'Z')
+                    && !(c >= '0' && c <= '9') && c != '_' && c != '-' && c != '.') return false;
+            return true;
+        }
+
+        private static bool PrintableFingerprint(string value)
+        {
+            foreach (char c in value) if (c < 32 || c > 126) return false;
+            return true;
         }
         // Created inside one Snapshot validation only. The slot is a lookup hint, never
         // authority. A changed field, including on the very same mutable receipt, forces
@@ -1241,7 +1249,7 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Unknown crop output lot or source batch.");
             if (s.Receipts.Any(r => r == null || !ValidId(r.Principal) || !ValidId(r.Id)
                 || string.IsNullOrEmpty(r.Fingerprint) || r.Fingerprint.Length > 512
-                || r.Fingerprint.Any(c => c < 32 || c > 126) || r.Revision < 1 || r.Revision > s.Revision))
+                || !PrintableFingerprint(r.Fingerprint) || r.Revision < 1 || r.Revision > s.Revision))
                 throw new ArgumentException("Invalid receipt.");
             if (s.Receipts.Select(r => r.Principal + "|" + r.Id).Distinct(StringComparer.Ordinal).Count() != s.Receipts.Length)
                 throw new ArgumentException("Duplicate receipt.");

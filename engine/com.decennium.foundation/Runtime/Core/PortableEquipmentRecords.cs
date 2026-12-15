@@ -370,8 +370,8 @@ namespace Decennium.Foundation
                 }
             }
             foreach(var container in items.Where(x=>x.CapacityPounds.HasValue)) {
-                var contents=Descendants(items,container.Id).Where(x=>Inside(container.Id,x.Id,items)).ToArray();
-                var placed=contents.Where(x=>EntirePathContained(container.Id,x,items)).ToArray();
+                // Each child above was already checked for unique identity, parent links and cycles.
+                var placed=items.Where(x=>EntirePathContained(container.Id,x,items)).ToArray();
                 var storageProfile=PortableStorageProfileValidation.Find(s,container.ProfileId);
                 bool profileContainer=storageProfile!=null&&storageProfile.AllowedContainedProfileIds.Count!=0;
                 if(!profileContainer) {
@@ -444,11 +444,6 @@ namespace Decennium.Foundation
         }
         private static string GroundLocation(int x,int y)=>"ground."+x.ToString(System.Globalization.CultureInfo.InvariantCulture)+"."+y.ToString(System.Globalization.CultureInfo.InvariantCulture);
         public static string GroundLocation(PortableEquipmentRecord item)=>GroundLocation(item.GroundX,item.GroundY);
-        private static PortableEquipmentRecord[] Descendants(PortableEquipmentRecord[] items,string id)=>items.Where(x=>Inside(id,x.Id,items)).ToArray();
-        private static bool Inside(string parent,string child,PortableEquipmentRecord[] items) {
-            var current=items.SingleOrDefault(x=>x.Id==child);var seen=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
-            while(current!=null&&current.ParentId!="") {if(current.ParentId==parent)return true;if(!seen.Add(current.ParentId))return false;current=items.SingleOrDefault(x=>x.Id==current.ParentId);}return false;
-        }
         private static bool EntirePathContained(string parent,PortableEquipmentRecord child,PortableEquipmentRecord[] items) {
             var current=child;bool edge=false;
             while(current.ParentId!="") {var prior=current;current=items.Single(x=>x.Id==prior.ParentId);if(current.Id==parent)return edge||prior.Placement==PortablePlacement.Contained;

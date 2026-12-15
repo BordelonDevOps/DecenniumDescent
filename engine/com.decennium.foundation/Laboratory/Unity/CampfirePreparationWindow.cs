@@ -69,7 +69,7 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in group){
                     var current=command;
                     string label=PreparationCommandLabel(command);
-                    var button=AddButton(actions,"",()=>Execute(current),"preparation-action");
+                    var button=AddButton(actions,"",()=>ExecuteFromHud(current),"preparation-action");
                     button.name="preparation-action-"+command.Kind+"-"+Array.IndexOf(choices,command);
                     button.userData=current;
                     var icon=new CampfireAbilityIcon(command.Kind,selected);icon.AddToClassList("preparation-action-icon");button.Add(icon);
@@ -133,11 +133,11 @@ namespace Decennium.Foundation.Laboratory
                 Text(preparationWindowFooter,Name(pending.Command.Actor)+" \u00b7 "+AbilityTitle(pending.Command.Kind)+" in progress","preparation-readiness");
                 if(!PreparationPlaybackActive)AddButton(preparationWindowFooter,"Resume preparation",ResumePreparationPlayback,"preparation-progress").name="preparation-progress";
                 var cancel=options.FirstOrDefault(c=>c.Kind==CommandKind.CancelCampfireActivity);
-                if(cancel!=null)AddButton(preparationWindowFooter,"Cancel preparation",()=>Execute(cancel),"preparation-progress");
+                if(cancel!=null)AddButton(preparationWindowFooter,"Cancel preparation",()=>ExecuteFromHud(cancel),"preparation-progress");
             }else if(progress!=null){
                 string label=presentation.SourcePoison.Active!=null?"Finish preparation Watch"
                     :presentation.WorldTraversals.Any(e=>e.Status==WorldTraversalStatus.Moving)?"Finish current step":"Wait for next action";
-                AddButton(preparationWindowFooter,label,()=>Execute(progress),"preparation-progress").name="preparation-progress";
+                AddButton(preparationWindowFooter,label,()=>ExecuteFromHud(progress),"preparation-progress").name="preparation-progress";
             }else Text(preparationWindowFooter,"Choose an available action, or close to position your party.","preparation-readiness");
         }
     }

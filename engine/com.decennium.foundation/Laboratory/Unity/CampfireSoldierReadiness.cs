@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
         {
             soldierReadinessHint=Text(resources,"","soldier-readiness-hint");
             soldierReadinessHint.name="soldier-readiness-hint";
-            soldierReloadButton=AddButton(summary,"Reload",ActivateSoldierReload,"soldier-reload-button");
+            soldierReloadButton=AddButton(summary,"Reload",()=>ActivateSoldierReload(CommandSource.Hud),"soldier-reload-button");
             soldierReloadButton.name="soldier-reload-button";
             soldierReloadButton.tooltip="Inspect the magazine and available reload preparation.";
             soldierReadinessHint.style.display=DisplayStyle.None;
@@ -78,12 +78,18 @@ namespace Decennium.Foundation.Laboratory
             return interval!=null&&interval.Interactions>0?"1 interaction + 1 Action":"1 interaction";
         }
 
-        private void ActivateSoldierReload()
+        private void ActivateSoldierReload(CommandSource source)
         {
             RememberAbilityAnchor(CommandKind.ReloadRepeatingCrossbow);
             var reloads=options.Where(c=>c.Kind==CommandKind.ReloadRepeatingCrossbow).ToArray();
-            if(reloads.Length==1){Execute(reloads[0]);return;}
+            if(reloads.Length==1){ExecuteCurrentOption(reloads[0],source);return;}
             ShowSoldierReloadSetup();
+        }
+
+        private void RefreshSoldierSetup()
+        {
+            if(IsPreparing&&responseActor==null&&presentation.SourceApproach.Phase!=CampfireApproachPhase.InitiativeChoice)
+                ShowSoldierReloadSetup();
         }
 
         private void ShowSoldierReloadSetup()
@@ -102,17 +108,14 @@ namespace Decennium.Foundation.Laboratory
             foreach(var command in choices){
                 var current=command;string label=command.Kind==CommandKind.ReloadRepeatingCrossbow?"Reload "+command.Ranged.Amount+" bolts"
                     :command.Kind==CommandKind.DoffPortableShield?"Remove shield":"Drop held shield";
-                var button=AddButton(actions,label+" · "+SoldierSetupCost(command),()=>{
-                    Execute(current);
-                    if(selected==CampfireSourceRosterContent.Soldier)ShowSoldierReloadSetup();
-                },"command-action");
+                var button=AddButton(actions,label+" · "+SoldierSetupCost(command),()=>ExecuteFromHud(current,RefreshSoldierSetup),"command-action");
                 button.name="soldier-setup-"+command.Kind;
             }
             var progress=options.FirstOrDefault(c=>c.Kind==CommandKind.AdvanceClock);
             if(IsPreparing&&progress!=null){
                 if(presentation.SourceApproach.PendingActivity!=null){
                     if(!PreparationPlaybackActive)AddButton(actions,"Resume preparation",()=>{ResumePreparationPlayback();ShowSoldierReloadSetup();},"command-action").name="soldier-setup-progress";
-                }else AddButton(actions,"Wait for next action",()=>{Execute(progress);ShowSoldierReloadSetup();},"command-action").name="soldier-setup-progress";
+                }else AddButton(actions,"Wait for next action",()=>ExecuteFromHud(progress,RefreshSoldierSetup),"command-action").name="soldier-setup-progress";
             }
             foreach(var button in abilityButtons)button.Value.EnableInClassList("ability-selected",button.Key==CommandKind.ReloadRepeatingCrossbow);
             actions.scrollOffset=UnityEngine.Vector2.zero;

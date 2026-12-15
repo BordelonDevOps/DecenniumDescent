@@ -234,21 +234,22 @@ namespace Decennium.Foundation.Laboratory
             AddButton(actions,"All actions",ShowAllActions,"back-actions");
             var fold=new Foldout {text="Attacks · "+Name(target),value=true};
             fold.AddToClassList("action-group");actions.Add(fold);
-            foreach(var command in attacks){var captured=command;AddButton(fold,CommandLabel(command,presentation),()=>Execute(captured),"command-action");}
+            foreach(var command in attacks){var captured=command;AddButton(fold,CommandLabel(command,presentation),()=>ExecuteFromHud(captured),"command-action");}
             if(attacks.Length==0)Text(fold,"Select another target or return to all actions.","empty-state");
             actions.scrollOffset=Vector2.zero;
         }
-        public void ShowAbilityActions(CommandKind kind)
+        public void ShowAbilityActions(CommandKind kind)=>OpenAbilityActions(kind,CommandSource.Direct);
+        private void OpenAbilityActions(CommandKind kind,CommandSource source)
         {
             if(InputBusy||BattleFinished||panel==null||presentation==null)return;
             RememberAbilityAnchor(kind);
-            if(kind==CommandKind.ReloadRepeatingCrossbow){ActivateSoldierReload();return;}
+            if(kind==CommandKind.ReloadRepeatingCrossbow){ActivateSoldierReload(source);return;}
             if(IsPreparing&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Kind==kind&&c.CampfireOpening.Intent.Target=="")){ShowAmbushIntentChoices(kind);return;}
             // Every new action intent replaces the prior aim and route, including
             // menu-based actions and temporarily unavailable cards.
             CancelNavigation();
             SetMenuVisible(false);
-            if(kind==CommandKind.Hide){var hides=options.Where(c=>c.Kind==kind).ToArray();if(hides.Length==1){Execute(hides[0]);return;}}
+            if(kind==CommandKind.Hide){var hides=options.Where(c=>c.Kind==kind).ToArray();if(hides.Length==1){ExecuteCurrentOption(hides[0],source);return;}}
             if(BeginAbilityTargeting(kind))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var choices=options.Where(c=>c.Kind==kind).ToArray();
@@ -256,7 +257,7 @@ namespace Decennium.Foundation.Laboratory
             ShowContext(AbilityTitle(kind));
             actions.Clear();AddButton(actions,"All actions",ShowAllActions,"back-actions");
             var fold=new Foldout {text=AbilityTitle(kind),value=true};fold.AddToClassList("action-group");actions.Add(fold);
-            foreach(var command in choices){var captured=command;AddButton(fold,CommandLabel(command,presentation),()=>Execute(captured),"command-action");}
+            foreach(var command in choices){var captured=command;AddButton(fold,CommandLabel(command,presentation),()=>ExecuteFromHud(captured),"command-action");}
             foreach(var button in abilityButtons)button.Value.EnableInClassList("ability-selected",button.Key==kind);
             actions.scrollOffset=Vector2.zero;feedback.text="Choose a "+AbilityTitle(kind).ToLowerInvariant()+" option.";
             HideAbilityTooltip();
@@ -306,7 +307,7 @@ namespace Decennium.Foundation.Laboratory
                 row.AddToClassList("slots-"+Mathf.Clamp(Mathf.CeilToInt(sectionKinds.Length/2f),1,8));
                 foreach(var card in sectionKinds){
                     var kind=card.Kind;int count=card.AvailableCommands.Count;
-                    var button=new Button(()=>ShowAbilityActions(kind)) {name="ability-"+kind,userData=kind};button.AddToClassList("ability-button");
+                    var button=new Button(()=>OpenAbilityActions(kind,CommandSource.Hud)) {name="ability-"+kind,userData=kind};button.AddToClassList("ability-button");
                     button.tooltip=AbilityTitle(kind);
                     button.RegisterCallback<PointerDownEvent>(_=>RememberHudAnchor(button));
                     button.EnableInClassList("ability-unavailable",!card.Available);
@@ -351,6 +352,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.AttackRepeatingCrossbow:return "Crossbow attack";
                 case CommandKind.ReloadRepeatingCrossbow:return "Reload";
                 case CommandKind.CancelCampfireActivity:return "Cancel preparation";
+                case CommandKind.BeginCampfireApproach:return "Entering campsite";
+                case CommandKind.AdvanceClock:return "Advancing time";
                 case CommandKind.SelectCombatStance:return "Combat stance";
                 case CommandKind.SelectMercyBeneficiaries:return "Mercy";
                 case CommandKind.UseHealingRite:return "Healing Rite";
@@ -420,22 +423,23 @@ namespace Decennium.Foundation.Laboratory
         public void SetPresentationHint(string message){if(feedback!=null)feedback.text=message??"";}
         public void ShowFireWarning(bool visible){if(hazardHint!=null)hazardHint.style.display=visible&&CampfireHazardProfile.IsSelected(presentation)?DisplayStyle.Flex:DisplayStyle.None;}
         public void CancelNavigation(){CancelAbilityTargeting();NavigationCancelled?.Invoke();}
-        public void Execute(Command command)
-        {
-            if(InputBusy)return;
-            if(command!=null&&!IsResponse(command))CancelNavigation();
-            ExecuteCurrentOption(command);
-        }
+        // Script callers may read the new preparation state immediately. HUD actions
+        // instead wait for Update to publish the worker's result before continuing.
+        private enum CommandSource { Direct, Hud, Route, AutoEnd }
+        public void Execute(Command command)=>ExecuteCurrentOption(command,CommandSource.Direct);
+        private void ExecuteFromHud(Command command,Action completed=null)
+            =>ExecuteCurrentOption(command,CommandSource.Hud,completed);
         public void ExecuteRouteStep(Command command,Action completed=null)
         {
             if(command==null||(command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.BeginWorldStep&&command.Kind!=CommandKind.AdvanceClock&&command.Kind!=CommandKind.ResumeWorldStep))return;
-            ExecuteCurrentOption(command,completed,route:true);
+            ExecuteCurrentOption(command,CommandSource.Route,completed);
         }
-        private void ExecuteCurrentOption(Command command,Action completed=null,bool autoEnd=false,bool route=false)
+        private void ExecuteCurrentOption(Command command,CommandSource source,Action completed=null)
         {
             if(InputBusy||session==null||command==null||BattleFinished)return;
+            if((source==CommandSource.Direct||source==CommandSource.Hud)&&!IsResponse(command))CancelNavigation();
             if(!options.Contains(command)){feedback.text="That choice is no longer available.";Refresh();return;}
-            RunCommand(command,completed,autoEnd,route);
+            RunCommand(command,source,completed);
         }
 
         // Exactly one submission may own the session. World and UI input remain gated
@@ -459,9 +463,10 @@ namespace Decennium.Foundation.Laboratory
         private Task<CommandResult> pendingCommand;
         private Action publishCommand;
         public bool InputBusy=>!isActiveAndEnabled||LoadingEncounter||pendingCommand!=null;
-        private void RunCommand(Command command,Action completed=null,bool autoEnd=false,bool route=false)
+        private void RunCommand(Command command,CommandSource source=CommandSource.Direct,Action completed=null)
         {
-            bool enemy=command==null;
+            bool enemy=command==null,route=source==CommandSource.Route;
+            var submittedPanel=panel;
             var owner=session;
             double start=Stamp();
             int requestFrame=Time.frameCount;
@@ -500,7 +505,8 @@ namespace Decennium.Foundation.Laboratory
                             var receipt=after.Receipts.LastOrDefault(x=>x.Revision>before.Revision);
                             if(receipt!=null)committed=CommandHistory.Read(receipt);
                         }else{
-                            NotifyPreparationCommand(command,before,after);
+                            // Disabling the HUD drops presentation intent, never a submitted action.
+                            if(panel==submittedPanel)NotifyPreparationCommand(command,before,after);
                             feedback.text=after.SourceApproach?.PendingActivity?.Command.Id==command.Id
                                 ?AbilityTitle(command.Kind)+" in progress. You can pause or cancel."
                                 :command.Kind==CommandKind.DeclareCampfireOpening?"Opening declared. Act in the rolled initiative order."
@@ -511,7 +517,7 @@ namespace Decennium.Foundation.Laboratory
                             committed=command;
                         }
                         committedForPacing=committed;
-                        if(autoEnd){
+                        if(source==CommandSource.AutoEnd){
                             feedback.text=Name(command.Actor)+" is down. Turn ended automatically.";
                             Log(feedback.text);
                         }
@@ -522,6 +528,8 @@ namespace Decennium.Foundation.Laboratory
                         Log(feedback.text);
                     }
                     Refresh();
+                    if(source==CommandSource.Hud&&panel==submittedPanel&&result.Outcome==Outcome.Committed)
+                        completed?.Invoke();
                     if(measure&&result.Outcome==Outcome.Committed){
                         double end=Stamp();
                         Debug.Log($"CampfireCommit side={(enemy?"enemy":"player")} frame={Time.frameCount} from={before.Revision} to={presentation.Revision} workerFrames={Time.frameCount-requestFrame} captureMs={copied-start:F1} commandMs={commandMs:F1} optionsMs={optionsMs:F1} hostWaitMs={resolved-copied:F1} uiMs={end-resolved:F1} totalMs={end-start:F1}");
@@ -532,12 +540,11 @@ namespace Decennium.Foundation.Laboratory
                 }finally{
                     // A settled action needs time to read. Empty initiative slots do not.
                     nextEnemy=Time.realtimeSinceStartup+DelayForNextActor(committedForPacing);
-                    completed?.Invoke();
+                    if(route)completed?.Invoke();
                 }
             }
-            // A route continuation awaits publication just like a combat step.
-            // Direct preparation controls retain their synchronous contract.
-            if(!CampfireCompletionProfile.IsSelected(before)||(before.Encounter==null&&(!route||completed==null))){
+            bool deferredPreparation=source==CommandSource.Hud||(route&&completed!=null);
+            if(!CampfireCompletionProfile.IsSelected(before)||(before.Encounter==null&&!deferredPreparation)){
                 Publish(Resolve);return;
             }
             HideAbilityTooltip();
@@ -588,12 +595,13 @@ namespace Decennium.Foundation.Laboratory
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
             if(BattleFinished)return;
             TickPreparationPlayback();PositionPreparationBelowHeader();
+            if(InputBusy)return;
             if(session==null||panel==null||!automaticEnemies.value||Time.realtimeSinceStartup<nextEnemy)return;
             if(CampfireSourceSession.HasAutomaticDecision(presentation)){RunCommand(null);return;}
             if(SoleIncapacitatedEnd(out var end)){
                 failedAutoEnd=Revision;
                 CancelNavigation();
-                ExecuteCurrentOption(end,autoEnd:true);
+                ExecuteCurrentOption(end,CommandSource.AutoEnd);
             }
         }
         private static string DisplayTurnActor(Snapshot snapshot,string actor)
@@ -692,7 +700,7 @@ namespace Decennium.Foundation.Laboratory
             foreach(var group in (mercyPicker?Enumerable.Empty<Command>():shown).GroupBy(Group).OrderBy(g=>GroupOrder(g.Key))){
                 var fold=new Foldout {text=group.Key+"  "+group.Count(),value=group.Key!="Movement"&&group.Key!="Equipment"};
                 fold.AddToClassList("action-group");actions.Add(fold);
-                foreach(var command in group){var captured=command;AddButton(fold,CommandLabel(command,s),()=>Execute(captured),IsResponse(command)?"response-action":"command-action");}
+                foreach(var command in group){var captured=command;AddButton(fold,CommandLabel(command,s),()=>ExecuteFromHud(captured),IsResponse(command)?"response-action":"command-action");}
             }
             if(options.Count==0&&responseActor==null)Text(actions,life.Hp==0?"This companion cannot act right now.":"No available actions. Select another companion or wait for the enemy turn.","empty-state");
             var ending=options.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);

@@ -95,7 +95,7 @@ namespace Decennium.Foundation.Laboratory
                     :(secured?"":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
                 approachPanel.tooltip=approachHint.text+"\n"+(s.WorldTraversals.Length>0?"Finish the current step before stationary preparation.":approachStatus.text);
                 endTurn.Clear();
-                if(depart!=null)AddButton(endTurn,"Enter\ncampsite",()=>Execute(depart),"primary-action").tooltip="Leave secured preparation and begin approaching the campsite. This does not move the party.";
+                if(depart!=null)AddButton(endTurn,"Enter\ncampsite",()=>ExecuteFromHud(depart),"primary-action").tooltip="Leave secured preparation and begin approaching the campsite. This does not move the party.";
                 else Text(endTurn,choosing?"INITIATIVE\nCHOICE":"POSITION\n& PREPARE","turn-waiting");
             }
             approachButtons.Clear();
@@ -106,16 +106,16 @@ namespace Decennium.Foundation.Laboratory
             if(progress!=null){
                 if(s.SourceApproach.PendingActivity!=null){
                     if(!PreparationPlaybackActive)AddButton(approachButtons,"Resume preparation",ResumePreparationPlayback,"approach-button");
-                }else AddButton(approachButtons,s.SourcePoison.Active!=null?"Finish preparation Watch":s.WorldTraversals.Any(e=>e.Status==WorldTraversalStatus.Moving)?"Finish current step":"Wait for next action",()=>Execute(progress),"approach-button");
+                }else AddButton(approachButtons,s.SourcePoison.Active!=null?"Finish preparation Watch":s.WorldTraversals.Any(e=>e.Status==WorldTraversalStatus.Moving)?"Finish current step":"Wait for next action",()=>ExecuteFromHud(progress),"approach-button");
             }
             foreach(var command in options.Where(c=>c.Kind.ToString().StartsWith("Cancel",StringComparison.Ordinal)
                 ||c.Kind==CommandKind.ResumeWorldStep||c.Kind==CommandKind.SuspendWorldStep)){
-                var captured=command;AddButton(approachButtons,command.Kind==CommandKind.SuspendWorldStep?"Pause movement":command.Kind==CommandKind.ResumeWorldStep?"Resume current step":AbilityTitle(command.Kind),()=>Execute(captured),"approach-button");
+                var captured=command;AddButton(approachButtons,command.Kind==CommandKind.SuspendWorldStep?"Pause movement":command.Kind==CommandKind.ResumeWorldStep?"Resume current step":AbilityTitle(command.Kind),()=>ExecuteFromHud(captured),"approach-button");
             }
             if(choosing){
                 ShowContext("Choose initiative order");actions.Clear();
                 foreach(var command in options.Where(c=>c.Kind==CommandKind.ResolveCampfireInitiativeTie)){
-                    var captured=command;AddButton(actions,CommandLabel(command,s),()=>Execute(captured),"response-action");
+                    var captured=command;AddButton(actions,CommandLabel(command,s),()=>ExecuteFromHud(captured),"response-action");
                 }
             }
         }
@@ -127,7 +127,7 @@ namespace Decennium.Foundation.Laboratory
             foreach(var c in options.Where(x=>x.Kind==CommandKind.DeclareCampfireOpening&&x.CampfireOpening.Intent.Target==""&&(!kind.HasValue||x.CampfireOpening.Intent.Kind==kind.Value))){
                 var captured=c;var intent=c.CampfireOpening.Intent;
                 string label=AbilityTitle(intent.Kind)+(intent.Kind==CommandKind.AttackMeleeWeapon?" · "+MeleeChoices(intent,presentation).Replace('\n',' '):"");
-                AddButton(actions,label,()=>Execute(captured),"command-action");
+                AddButton(actions,label,()=>ExecuteFromHud(captured),"command-action");
             }
         }
 

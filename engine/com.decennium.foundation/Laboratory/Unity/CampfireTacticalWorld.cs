@@ -99,7 +99,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ClearPointerPreview;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){HideTacticalGuides();ClearBolts();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
+        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
         private void ShowState(Snapshot before,Snapshot after)=>PresentCommit(before,after);
         private void ShowReplacement(Snapshot restored)
         {
@@ -131,9 +131,12 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
             if(command.Kind==CommandKind.CastKnownSpell||command.Kind==CommandKind.UseDivineSmite)clip="Cast";
             if(command.Kind==CommandKind.UseConsecrate)clip="Consecrate";
+            if(command.Kind==CommandKind.BeginPoisonPreparation||command.Kind==CommandKind.ApplyPreparedPoison)clip="ApplyPoison";
+            if(command.Kind==CommandKind.DoffPortableShield||command.Kind==CommandKind.HandlePortableEquipment)clip="Interact";
             if(clip==null)return;
             body.Animation=null;body.ActionAnimation=clip;body.ActionPending=true;
-            if(bodies.TryGetValue(command.Target,out var target))
+            if(!string.IsNullOrEmpty(command.Target)&&bodies.TryGetValue(command.Target,out var target)
+                &&body.Root.gameObject.activeSelf&&target.Root.gameObject.activeSelf)
             {Vector3 direction=target.Destination-body.Destination;if(direction.sqrMagnitude>.001f)body.Root.rotation=Quaternion.LookRotation(direction);}
         }
         // Endpoints and HIT/MISS come only from new settled native records. This tracer has
@@ -356,6 +359,7 @@ namespace Decennium.Foundation.Laboratory
                     body=new Body{Id=id,Root=root.transform,PickCollider=capsule,Visual=model.transform,VisualRotation=model.transform.localRotation,
                         Animator=model.GetComponentInChildren<Animator>(),Renderers=model.GetComponentsInChildren<Renderer>(true),Hp=life.Hp,Dead=life.Dead};
                     if(body.Animator!=null){body.Animator.applyRootMotion=false;body.Animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
+                    FitFigure(body,i);BindCharacterMotion(body,i);
                     body.Ring=Ring("Allegiance",root.transform,.67f,i<4?Color.white:new Color(.94f,.30f,.18f));
                     var label=new GameObject("Name and native HP");label.transform.SetParent(root.transform,false);label.transform.localPosition=Vector3.up*2.15f;
                     body.Label=label.AddComponent<TextMesh>();body.Label.anchor=TextAnchor.MiddleCenter;body.Label.alignment=TextAlignment.Center;
@@ -386,9 +390,8 @@ namespace Decennium.Foundation.Laboratory
                 body.Ring.startColor=body.Ring.endColor=id==view.SelectedActor?new Color(1,.82f,.43f,.96f):new Color(.36f,.87f,.80f,.85f);
                 body.Ring.widthMultiplier=id==view.SelectedActor?.047f:.033f;
                 if(replacement)Animate(body,life.Dead?"Death":"Idle",true);
-                // No supplied unconscious clip exists. Keep the existing zero-HP pose fallback on
-                // the visual child only; Death is reserved for actual Dead and uses its authored clip.
-                body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
+                if(UsesCharacterMotion(body))SyncCharacterMotion(body,life.Prone,replacement||created||!wasVisible);
+                else body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
             }
             if(hoverActor!=null&&bodies.TryGetValue(hoverActor,out var hovered)&&!hovered.Root.gameObject.activeSelf)UpdateHoverTarget(null);
             if(moveMarkers.Count==0&&!CampfireApproachProfile.IsSelected(s))for(int x=0;x<5;x++)for(int y=0;y<5;y++)
@@ -522,7 +525,7 @@ namespace Decennium.Foundation.Laboratory
                 // The supplied downward sword pose puts the Paladin blade below the
                 // ground plane. Rotate around the true grip, retaining its animated bone.
                 if(body.Id==CampfireSourceRosterContent.Paladin||body.Id==CampfireSourceRosterContent.Thief)
-                    rotation=Quaternion.AngleAxis(180,bone.InverseTransformDirection(body.Root.forward));
+                    rotation=UsesCharacterMotion(body)?Quaternion.identity:Quaternion.AngleAxis(180,bone.InverseTransformDirection(body.Root.forward));
                 else scale=body.Id==CampfireSourceRosterContent.Cleric?1.12f:1.06f;
             }
             else
@@ -530,10 +533,11 @@ namespace Decennium.Foundation.Laboratory
                 var bounds=new Bounds(bind.MultiplyPoint3x4(vertices[0]),Vector3.zero);
                 foreach(var v in vertices)bounds.Encapsulate(bind.MultiplyPoint3x4(v));
                 pivot=bounds.center;scale=1.22f;
-                offset=bone.worldToLocalMatrix.MultiplyVector(body.Root.TransformDirection(new Vector3(-.06f,.025f,.07f)));
+                if(!UsesCharacterMotion(body))offset=bone.worldToLocalMatrix.MultiplyVector(body.Root.TransformDirection(new Vector3(-.06f,.025f,.07f)));
             }
             for(int i=0;i<vertices.Length;i++)vertices[i]=inverse.MultiplyPoint3x4(pivot+rotation*((bind.MultiplyPoint3x4(vertices[i])-pivot)*scale)+offset);
             mesh.vertices=vertices;mesh.RecalculateNormals();mesh.RecalculateBounds();skin.sharedMesh=mesh;
+            FinishPartyGear(body,skin,mesh,bind,index,weapon);
             skin.updateWhenOffscreen=true;
         }
         private void SynchronizeDaggerVisual(Snapshot s,Body body,ActorLifeRecord life,string itemId,bool showSingleStowed,int slot)
@@ -563,7 +567,8 @@ namespace Decennium.Foundation.Laboratory
             {
                 existing.SetParent(bone,false);
                 var scale=bone.lossyScale;existing.localScale=new Vector3(1/Mathf.Max(.001f,Mathf.Abs(scale.x)),1/Mathf.Max(.001f,Mathf.Abs(scale.y)),1/Mathf.Max(.001f,Mathf.Abs(scale.z)));
-                existing.rotation=body.Root.rotation*(held?Quaternion.Euler(0,0,otherRight?-12:12):Quaternion.Euler(0,0,180));
+                if(held&&UsesCharacterMotion(body))existing.localRotation=Quaternion.identity;
+                else existing.rotation=body.Root.rotation*(held?Quaternion.Euler(0,0,otherRight?-12:12):Quaternion.Euler(0,0,180));
                 existing.position=bone.position+(stowed?body.Root.TransformDirection(new Vector3(slot==0?-.18f:.18f,-.02f,-.12f)):Vector3.zero);
             }
             existing.gameObject.SetActive(true);
@@ -617,7 +622,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private static void Animate(Body body,string wanted,bool immediate=false)
         {
-            if(body.Animator==null||body.Animator.runtimeAnimatorController==null)return;
+            if(body.Animator==null||!body.Animator.enabled||body.Animator.runtimeAnimatorController==null)return;
             if(!immediate&&body.Animation==wanted)return;
             int hash=Animator.StringToHash("Base Layer."+wanted);
             if(!body.Animator.HasState(0,hash))return;

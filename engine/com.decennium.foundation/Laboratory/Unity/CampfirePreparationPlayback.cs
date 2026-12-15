@@ -49,6 +49,7 @@ namespace Decennium.Foundation.Laboratory
 
         public void ResumePreparationPlayback()
         {
+            if(InputBusy)return;
             var pending=presentation?.SourceApproach?.PendingActivity;
             if(pending==null||presentation.Encounter!=null)return;
             if(selected!=pending.Command.Actor)SelectActor(pending.Command.Actor);
@@ -65,6 +66,7 @@ namespace Decennium.Foundation.Laboratory
 
         public void CancelPlayerIntent()
         {
+            if(InputBusy)return;
             if(panel!=null&&panel.ClassListContains("menu-open")){SetMenuVisible(false);return;}
             var pending=presentation?.SourceApproach?.PendingActivity;
             var cancel=pending!=null&&pending.Command.Actor==selected
@@ -89,7 +91,7 @@ namespace Decennium.Foundation.Laboratory
                 var pending=presentation?.SourceApproach?.PendingActivity;if(pending==null)return;
                 if(selected!=pending.Command.Actor)SelectActor(pending.Command.Actor);
                 var cancel=options.FirstOrDefault(c=>c.Kind==CommandKind.CancelCampfireActivity&&c.Target==pending.Command.Id);
-                ClearPreparationPlayback();if(cancel!=null)Execute(cancel);
+                ClearPreparationPlayback();if(cancel!=null)ExecuteFromHud(cancel);
             });
         }
 
@@ -121,11 +123,12 @@ namespace Decennium.Foundation.Laboratory
                 &&c.X>0&&c.Y>0&&new RuleTime(c.X,c.Y)==remaining);
             string completedId=preparationId;ClearPreparationPlayback();
             if(advance==null){SetPresentationHint("Preparation paused. Resume when the action is available.");return;}
-            Execute(advance);
-            var result=presentation.SourceApproach.Activities.SingleOrDefault(a=>a.Command.Id==completedId);
-            SetPresentationHint(result?.Status==SourceApproachActivityStatus.Completed?AbilityTitle(result.Command.Kind)+" complete."
-                :result?.Status==SourceApproachActivityStatus.Cancelled?"Preparation interrupted. Already paid costs remain spent."
-                :"Preparation is still pending.");
+            ExecuteFromHud(advance,()=>{
+                var result=presentation.SourceApproach.Activities.SingleOrDefault(a=>a.Command.Id==completedId);
+                SetPresentationHint(result?.Status==SourceApproachActivityStatus.Completed?AbilityTitle(result.Command.Kind)+" complete."
+                    :result?.Status==SourceApproachActivityStatus.Cancelled?"Preparation interrupted. Already paid costs remain spent."
+                    :"Preparation is still pending.");
+            });
         }
     }
 }
