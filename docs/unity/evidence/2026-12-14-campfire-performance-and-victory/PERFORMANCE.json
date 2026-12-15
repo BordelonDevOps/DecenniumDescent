@@ -1,0 +1,803 @@
+{
+  "status": "PASS",
+  "utc": "2026-12-15T00:35:30.5197177Z",
+  "scriptSha256": "6cf036e1a6e1b8a3ebc6d45933dfbe1f8a7f4172f69ca1ee6187ce1150552db5",
+  "scope": "Historical source134 r249 to r250 and r554 to r564 loss. Same commands, save bytes and restored saves across all three runs. Both new host modes have identical ordered option IDs and fingerprints. Removing exactly the 51 additional native Cleric Consecrate centers outside the former 5 by 5 picker at r249 reproduces the original ordered option digest. All other option digests match directly. Headless timings include first-use costs and exclude rendering. One run per mode.",
+  "baselineHostMedianMs": 2945.0191,
+  "fullReplayHostMedianMs": 5251.2625,
+  "candidateHostMedianMs": 68.3189,
+  "pickerDelta": {
+    "revisionBefore": 249,
+    "revisionAfter": 250,
+    "inputSha256": "25d8808438c4eda79315828ff7241372abc676e4d60940c86c015775a06b375e",
+    "actor": "camp.party.cleric",
+    "command": "UseConsecrate",
+    "baselineCenters": 3,
+    "candidateCenters": 54,
+    "additionalCentersXY": [
+      "0,5",
+      "1,5",
+      "2,5",
+      "3,5",
+      "0,6",
+      "1,6",
+      "2,6",
+      "3,6",
+      "0,7",
+      "1,7",
+      "2,7",
+      "3,7",
+      "0,8",
+      "1,8",
+      "2,8",
+      "3,8",
+      "7,8",
+      "8,8",
+      "9,8",
+      "0,9",
+      "1,9",
+      "2,9",
+      "3,9",
+      "4,9",
+      "5,9",
+      "6,9",
+      "7,9",
+      "8,9",
+      "9,9",
+      "0,10",
+      "1,10",
+      "2,10",
+      "3,10",
+      "4,10",
+      "5,10",
+      "6,10",
+      "7,10",
+      "8,10",
+      "9,10",
+      "0,11",
+      "1,11",
+      "2,11",
+      "3,11",
+      "4,11",
+      "5,11",
+      "0,12",
+      "1,12",
+      "2,12",
+      "3,12",
+      "4,12",
+      "5,12"
+    ],
+    "reconstructedOffered": 19,
+    "reconstructedOptionsSha256": "9e1f5253b033a29c0d4f53f0db75b2de3b88c4632e92f7a121cacb339086a808",
+    "candidateOffered": 70,
+    "candidateOptionsSha256": "6fa5752142038e8b9804a10a5404eccaf99ba4fec36ae1a219ba8b667f84b57f"
+  },
+  "baseline": {
+    "inputsSha256": "9d50ba8c6d840a5774875f8ba231255940ba02513004eec4beb89e34272877ac",
+    "timingSha256": "b819a66cc5a38f83835c7031d591e9974ce5021dbd3eeee58b472aa9ee1ef83c",
+    "inputs": {
+      "utc": "2026-12-15T00:14:52.0213778Z",
+      "runtime": "10.0.14",
+      "archive": "74995853be3596dd44b0a50a427e916f84261314bb72b0a8253659a180d92478",
+      "build": "run-20261214T233117752Z-ffe8ae47",
+      "assemblies": [
+        {
+          "name": "Core",
+          "sha256": "f26ec1ac9825bc937a8cb87afc7f4305247fb05d6494dd2524c8a9223866270d"
+        },
+        {
+          "name": "Persistence",
+          "sha256": "65f034549aff84120cb368fb55e3cdb77507b021c4223f368c35dea5d95bb2d1"
+        },
+        {
+          "name": "LabModel",
+          "sha256": "735828404ed181aa2415ee7187804ef13395a37d1ee8c99c9e97eb0af3a99a30"
+        }
+      ],
+      "scriptSha256": "97c7e8b4ef18b0e884c1ca0e78a120d9846a47857142e4ceb48bebfc271e6f05",
+      "sourceSha256": "66fbf9f24971417b7b18d02718c7a3bb143f528f245ab44b9a0931447e5d8091",
+      "compilerSha256": "38ee88b34988b597dbe2c1e7be0831d887ab9f2a9ac1000900954955ae629689",
+      "runnerSha256": "d061ea5c4e6bc3fd30aff58ac6edd5039a096224bcdb8fb7f936aaa99f4cf027",
+      "mode": "Baseline"
+    },
+    "timing": {
+      "status": "PASS",
+      "mode": "Baseline",
+      "at": "2026-12-15T00:15:40.7364969Z",
+      "scope": "Headless public host. Sequential stopwatch timings in milliseconds including any first-use costs. Separate Capture, four party Options lookups, SubmitPlayer or StepEnemy, Save. Excludes rendering and external pacing. Percentiles use nearest rank.",
+      "summary": {
+        "capture": {
+          "count": 11,
+          "p50ms": 0.1647,
+          "p95ms": 0.2464,
+          "maximumMs": 0.2464
+        },
+        "fourPartyOptions": {
+          "count": 11,
+          "p50ms": 1.7529,
+          "p95ms": 172.0308,
+          "maximumMs": 172.0308
+        },
+        "hostCommand": {
+          "count": 11,
+          "p50ms": 2945.0191,
+          "p95ms": 5253.6787,
+          "maximumMs": 5253.6787
+        },
+        "player": {
+          "count": 4,
+          "p50ms": 2528.358,
+          "p95ms": 3121.6167,
+          "maximumMs": 3121.6167
+        },
+        "enemy": {
+          "count": 7,
+          "p50ms": 3004.1171,
+          "p95ms": 5253.6787,
+          "maximumMs": 5253.6787
+        }
+      },
+      "restores": [
+        {
+          "label": "cold 134 r249",
+          "restoreMs": 3373.6825,
+          "sha256": "25d8808438c4eda79315828ff7241372abc676e4d60940c86c015775a06b375e"
+        },
+        {
+          "label": "134 r554",
+          "restoreMs": 3323.0379,
+          "sha256": "624a03b912376e696467bdfc2ffb34c71fccab030bcba6e4c9b31d570448a7ad"
+        },
+        {
+          "label": "134 r564",
+          "restoreMs": 3059.8564,
+          "sha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410"
+        },
+        {
+          "label": "133 r249",
+          "restoreMs": 1294.0118,
+          "sha256": "96a57a571ea9e328036a8ee047b8e9fe32ec78557d4f7bd63635fac9ab616583"
+        }
+      ],
+      "rows": [
+        {
+          "revision": 250,
+          "command": "TacticalStep",
+          "actor": "camp.party.cleric",
+          "api": "SubmitPlayer",
+          "captureMs": 0.2464,
+          "fourPartyOptionsMs": 172.0308,
+          "offered": 19,
+          "optionsSha256": "9e1f5253b033a29c0d4f53f0db75b2de3b88c4632e92f7a121cacb339086a808",
+          "callMs": 1460.3053,
+          "saveMs": 15.248,
+          "sha256": "f6fcfccc45076fd23c87d52c86124011c3fcdf2c3f7f6b42f91fd723e1fc36bc"
+        },
+        {
+          "revision": 555,
+          "command": "AttackCreatureFeature",
+          "actor": "camp.deep-dwarf.05",
+          "api": "StepEnemy",
+          "captureMs": 0.2178,
+          "fourPartyOptionsMs": 1.3353,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 3004.1171,
+          "saveMs": 25.6227,
+          "sha256": "9a2ac2a09613a6b31f134a038c0df98ebd20c58ad1660eebbdeafa705cab6990"
+        },
+        {
+          "revision": 556,
+          "command": "EndRegularTurn",
+          "actor": "camp.deep-dwarf.05",
+          "api": "StepEnemy",
+          "captureMs": 0.184,
+          "fourPartyOptionsMs": 1.3632,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 2755.7994,
+          "saveMs": 26.5362,
+          "sha256": "c139ba42bf592292ed249672b9d2e8172b221d3e4b4830a0434f6ac5107e5dd0"
+        },
+        {
+          "revision": 557,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.cleric",
+          "api": "SubmitPlayer",
+          "captureMs": 0.2126,
+          "fourPartyOptionsMs": 13.291,
+          "offered": 1,
+          "optionsSha256": "51f5d2da991e1daa3e81b7ca537a8b079862d97fae1671656e1920c186871753",
+          "callMs": 2741.0677,
+          "saveMs": 28.039,
+          "sha256": "7a3e621df049a8ca5d6912f00818d4c7a4ea693060c942638d61b6abf1e05f5e"
+        },
+        {
+          "revision": 558,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.paladin",
+          "api": "SubmitPlayer",
+          "captureMs": 0.1647,
+          "fourPartyOptionsMs": 14.5165,
+          "offered": 1,
+          "optionsSha256": "4ef5c03185b08407520a130a32b84cd1b5faed1a2d48bbe01e2dda70989fdf95",
+          "callMs": 2528.358,
+          "saveMs": 26.8903,
+          "sha256": "c6521edff78151d18a3e09550eab08d924156d9b9278626c430f6658c706a0ec"
+        },
+        {
+          "revision": 559,
+          "command": "SelectCombatStance",
+          "actor": "camp.deep-dwarf.02",
+          "api": "StepEnemy",
+          "captureMs": 0.1905,
+          "fourPartyOptionsMs": 1.7529,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 2945.0191,
+          "saveMs": 28.4578,
+          "sha256": "dde6bafb39316e56df6fe05a27852211444fe62e6b862957bfcb10fec87c7e72"
+        },
+        {
+          "revision": 560,
+          "command": "EndRegularTurn",
+          "actor": "camp.deep-dwarf.02",
+          "api": "StepEnemy",
+          "captureMs": 0.1309,
+          "fourPartyOptionsMs": 1.1791,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 3100.1096,
+          "saveMs": 47.8673,
+          "sha256": "ffbd18f53d897714097b50f93295ecd35cc9e341b91934bf97928ba8f181f5bd"
+        },
+        {
+          "revision": 561,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.soldier",
+          "api": "SubmitPlayer",
+          "captureMs": 0.1348,
+          "fourPartyOptionsMs": 35.3834,
+          "offered": 1,
+          "optionsSha256": "8144e96e3baf0314dd943f759e140c2d4a9efd711f1f05ae0a514229c3ac8f65",
+          "callMs": 3121.6167,
+          "saveMs": 29.2474,
+          "sha256": "5095e408120e753bc19e6297f54dac290ac86bf3a33866642cee6096277dd627"
+        },
+        {
+          "revision": 562,
+          "command": "SelectCombatStance",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1449,
+          "fourPartyOptionsMs": 1.6301,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 3225.7602,
+          "saveMs": 29.0452,
+          "sha256": "3768d94a1d85aabfceba5b008f3397f2258f676e506f545a3442da934d9308d7"
+        },
+        {
+          "revision": 563,
+          "command": "AttackCreatureFeature",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1337,
+          "fourPartyOptionsMs": 2.3061,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 5253.6787,
+          "saveMs": 62.907,
+          "sha256": "e70109c17ab6a2c5e8b1166de58a04fe98568c85241177b97a4a84225a34d798"
+        },
+        {
+          "revision": 564,
+          "command": "EndFixedEncounter",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1297,
+          "fourPartyOptionsMs": 1.6693,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 2889.9301,
+          "saveMs": 23.6105,
+          "sha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410"
+        }
+      ],
+      "checks": [
+        "r250 duplicate and stale unchanged",
+        "All 11 live host steps match the prior committed checkpoints",
+        "Terminal save, restore and lock",
+        "133 retained limits and bytes",
+        "Valid-checksum altered RNG rejected at construction"
+      ],
+      "restoreRejection": "InvalidSharedWorldReplay"
+    }
+  },
+  "fullReplay": {
+    "inputsSha256": "93b4f109151340d7db47d912f7ae60c26cf2c47369aaad1362551e28c2182062",
+    "timingSha256": "bc6202282975d34c263c285c74cda90ff7bc5b289b17e29b6d502e74626aae50",
+    "inputs": {
+      "utc": "2026-12-15T00:27:46.0022836Z",
+      "runtime": "10.0.14",
+      "archive": "74995853be3596dd44b0a50a427e916f84261314bb72b0a8253659a180d92478",
+      "build": "run-20261215T002413212Z-ec337c6d",
+      "assemblies": [
+        {
+          "name": "Core",
+          "sha256": "9a5779f319fb2453878e2f28c0afac32cbae75ae29951b60fc9893ef7e03d151"
+        },
+        {
+          "name": "Persistence",
+          "sha256": "e7acf51de52ea137d9ce04da980b4c44c9eadffa6e8aa2e7f629a7f9c1d57764"
+        },
+        {
+          "name": "LabModel",
+          "sha256": "3676526dd1a82be65fc86a39e2ddb0983d22c81833c70408ee60b24d2f0e6aee"
+        }
+      ],
+      "scriptSha256": "97c7e8b4ef18b0e884c1ca0e78a120d9846a47857142e4ceb48bebfc271e6f05",
+      "sourceSha256": "66fbf9f24971417b7b18d02718c7a3bb143f528f245ab44b9a0931447e5d8091",
+      "compilerSha256": "38ee88b34988b597dbe2c1e7be0831d887ab9f2a9ac1000900954955ae629689",
+      "runnerSha256": "d190b6eff5db79a4d8900f4fab38f0e3842e571c81e790b23aca38fdecb5853c",
+      "mode": "FullReplay"
+    },
+    "timing": {
+      "status": "PASS",
+      "mode": "FullReplay",
+      "at": "2026-12-15T00:29:04.7702906Z",
+      "scope": "Headless public host. Sequential stopwatch timings in milliseconds including any first-use costs. Separate Capture, four party Options lookups, SubmitPlayer or StepEnemy, Save. Excludes rendering and external pacing. Percentiles use nearest rank.",
+      "summary": {
+        "capture": {
+          "count": 11,
+          "p50ms": 0.321,
+          "p95ms": 8.6832,
+          "maximumMs": 8.6832
+        },
+        "fourPartyOptions": {
+          "count": 11,
+          "p50ms": 7.2803,
+          "p95ms": 433.9466,
+          "maximumMs": 433.9466
+        },
+        "hostCommand": {
+          "count": 11,
+          "p50ms": 5251.2625,
+          "p95ms": 5914.1103,
+          "maximumMs": 5914.1103
+        },
+        "player": {
+          "count": 4,
+          "p50ms": 4732.1033,
+          "p95ms": 5887.6968,
+          "maximumMs": 5887.6968
+        },
+        "enemy": {
+          "count": 7,
+          "p50ms": 5251.2625,
+          "p95ms": 5914.1103,
+          "maximumMs": 5914.1103
+        }
+      },
+      "restores": [
+        {
+          "label": "cold 134 r249",
+          "restoreMs": 7325.2516,
+          "sha256": "25d8808438c4eda79315828ff7241372abc676e4d60940c86c015775a06b375e"
+        },
+        {
+          "label": "134 r554",
+          "restoreMs": 3913.7284,
+          "sha256": "624a03b912376e696467bdfc2ffb34c71fccab030bcba6e4c9b31d570448a7ad"
+        },
+        {
+          "label": "134 r564",
+          "restoreMs": 4615.6797,
+          "sha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410"
+        },
+        {
+          "label": "133 r249",
+          "restoreMs": 2438.1787,
+          "sha256": "96a57a571ea9e328036a8ee047b8e9fe32ec78557d4f7bd63635fac9ab616583"
+        }
+      ],
+      "rows": [
+        {
+          "revision": 250,
+          "command": "TacticalStep",
+          "actor": "camp.party.cleric",
+          "api": "SubmitPlayer",
+          "captureMs": 0.2655,
+          "fourPartyOptionsMs": 433.9466,
+          "offered": 70,
+          "optionsSha256": "6fa5752142038e8b9804a10a5404eccaf99ba4fec36ae1a219ba8b667f84b57f",
+          "callMs": 2819.4073,
+          "saveMs": 23.0704,
+          "sha256": "f6fcfccc45076fd23c87d52c86124011c3fcdf2c3f7f6b42f91fd723e1fc36bc"
+        },
+        {
+          "revision": 555,
+          "command": "AttackCreatureFeature",
+          "actor": "camp.deep-dwarf.05",
+          "api": "StepEnemy",
+          "captureMs": 0.3621,
+          "fourPartyOptionsMs": 2.242,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 5914.1103,
+          "saveMs": 49.302,
+          "sha256": "9a2ac2a09613a6b31f134a038c0df98ebd20c58ad1660eebbdeafa705cab6990"
+        },
+        {
+          "revision": 556,
+          "command": "EndRegularTurn",
+          "actor": "camp.deep-dwarf.05",
+          "api": "StepEnemy",
+          "captureMs": 8.6832,
+          "fourPartyOptionsMs": 2.1517,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 5644.9373,
+          "saveMs": 65.968,
+          "sha256": "c139ba42bf592292ed249672b9d2e8172b221d3e4b4830a0434f6ac5107e5dd0"
+        },
+        {
+          "revision": 557,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.cleric",
+          "api": "SubmitPlayer",
+          "captureMs": 0.321,
+          "fourPartyOptionsMs": 67.3928,
+          "offered": 1,
+          "optionsSha256": "51f5d2da991e1daa3e81b7ca537a8b079862d97fae1671656e1920c186871753",
+          "callMs": 5887.6968,
+          "saveMs": 44.9274,
+          "sha256": "7a3e621df049a8ca5d6912f00818d4c7a4ea693060c942638d61b6abf1e05f5e"
+        },
+        {
+          "revision": 558,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.paladin",
+          "api": "SubmitPlayer",
+          "captureMs": 0.2186,
+          "fourPartyOptionsMs": 28.9416,
+          "offered": 1,
+          "optionsSha256": "4ef5c03185b08407520a130a32b84cd1b5faed1a2d48bbe01e2dda70989fdf95",
+          "callMs": 4732.1033,
+          "saveMs": 11.0069,
+          "sha256": "c6521edff78151d18a3e09550eab08d924156d9b9278626c430f6658c706a0ec"
+        },
+        {
+          "revision": 559,
+          "command": "SelectCombatStance",
+          "actor": "camp.deep-dwarf.02",
+          "api": "StepEnemy",
+          "captureMs": 0.1332,
+          "fourPartyOptionsMs": 0.7454,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 3985.1567,
+          "saveMs": 25.5455,
+          "sha256": "dde6bafb39316e56df6fe05a27852211444fe62e6b862957bfcb10fec87c7e72"
+        },
+        {
+          "revision": 560,
+          "command": "EndRegularTurn",
+          "actor": "camp.deep-dwarf.02",
+          "api": "StepEnemy",
+          "captureMs": 0.4068,
+          "fourPartyOptionsMs": 7.9271,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 4637.674,
+          "saveMs": 26.2256,
+          "sha256": "ffbd18f53d897714097b50f93295ecd35cc9e341b91934bf97928ba8f181f5bd"
+        },
+        {
+          "revision": 561,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.soldier",
+          "api": "SubmitPlayer",
+          "captureMs": 0.3327,
+          "fourPartyOptionsMs": 49.5488,
+          "offered": 1,
+          "optionsSha256": "8144e96e3baf0314dd943f759e140c2d4a9efd711f1f05ae0a514229c3ac8f65",
+          "callMs": 5684.7082,
+          "saveMs": 25.4717,
+          "sha256": "5095e408120e753bc19e6297f54dac290ac86bf3a33866642cee6096277dd627"
+        },
+        {
+          "revision": 562,
+          "command": "SelectCombatStance",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1938,
+          "fourPartyOptionsMs": 1.1721,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 5251.2625,
+          "saveMs": 33.0335,
+          "sha256": "3768d94a1d85aabfceba5b008f3397f2258f676e506f545a3442da934d9308d7"
+        },
+        {
+          "revision": 563,
+          "command": "AttackCreatureFeature",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 2.982,
+          "fourPartyOptionsMs": 7.2803,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 4950.889,
+          "saveMs": 39.2207,
+          "sha256": "e70109c17ab6a2c5e8b1166de58a04fe98568c85241177b97a4a84225a34d798"
+        },
+        {
+          "revision": 564,
+          "command": "EndFixedEncounter",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1993,
+          "fourPartyOptionsMs": 2.6711,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 5381.0456,
+          "saveMs": 24.1784,
+          "sha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410"
+        }
+      ],
+      "checks": [
+        "r250 duplicate and stale unchanged",
+        "All 11 live host steps match the prior committed checkpoints",
+        "Terminal save, restore and lock",
+        "133 retained limits and bytes",
+        "Valid-checksum altered RNG rejected at construction",
+        "Reader scoped to one 134 pass, change each field on copied receipts, strict noncanonical rejection, no sharing on 133"
+      ],
+      "restoreRejection": "InvalidSharedWorldReplay"
+    }
+  },
+  "candidate": {
+    "inputsSha256": "dd53dc06f1a7a72043c90712be43f21d98b26ce42232a7cd7077bd3ed1d0b569",
+    "timingSha256": "87c81bb65d6d7d193bdf857dfdf788d102b68d1b598834fe129e538227b143a7",
+    "inputs": {
+      "utc": "2026-12-15T00:29:07.8875403Z",
+      "runtime": "10.0.14",
+      "archive": "74995853be3596dd44b0a50a427e916f84261314bb72b0a8253659a180d92478",
+      "build": "run-20261215T002413212Z-ec337c6d",
+      "assemblies": [
+        {
+          "name": "Core",
+          "sha256": "9a5779f319fb2453878e2f28c0afac32cbae75ae29951b60fc9893ef7e03d151"
+        },
+        {
+          "name": "Persistence",
+          "sha256": "e7acf51de52ea137d9ce04da980b4c44c9eadffa6e8aa2e7f629a7f9c1d57764"
+        },
+        {
+          "name": "LabModel",
+          "sha256": "3676526dd1a82be65fc86a39e2ddb0983d22c81833c70408ee60b24d2f0e6aee"
+        }
+      ],
+      "scriptSha256": "97c7e8b4ef18b0e884c1ca0e78a120d9846a47857142e4ceb48bebfc271e6f05",
+      "sourceSha256": "66fbf9f24971417b7b18d02718c7a3bb143f528f245ab44b9a0931447e5d8091",
+      "compilerSha256": "38ee88b34988b597dbe2c1e7be0831d887ab9f2a9ac1000900954955ae629689",
+      "runnerSha256": "a1405ac497508a7cbaa44d18a80c7b890a1bc93fee8c42d1dd737c1a95952764",
+      "mode": "Candidate"
+    },
+    "timing": {
+      "status": "PASS",
+      "mode": "Candidate",
+      "at": "2026-12-15T00:29:24.1429326Z",
+      "scope": "Headless public host. Sequential stopwatch timings in milliseconds including any first-use costs. Separate Capture, four party Options lookups, SubmitPlayer or StepEnemy, Save. Excludes rendering and external pacing. Percentiles use nearest rank.",
+      "summary": {
+        "capture": {
+          "count": 11,
+          "p50ms": 0.1285,
+          "p95ms": 0.4113,
+          "maximumMs": 0.4113
+        },
+        "fourPartyOptions": {
+          "count": 11,
+          "p50ms": 0.8711,
+          "p95ms": 191.8423,
+          "maximumMs": 191.8423
+        },
+        "hostCommand": {
+          "count": 11,
+          "p50ms": 68.3189,
+          "p95ms": 88.4751,
+          "maximumMs": 88.4751
+        },
+        "player": {
+          "count": 4,
+          "p50ms": 53.512,
+          "p95ms": 66.24,
+          "maximumMs": 66.24
+        },
+        "enemy": {
+          "count": 7,
+          "p50ms": 76.2567,
+          "p95ms": 88.4751,
+          "maximumMs": 88.4751
+        }
+      },
+      "restores": [
+        {
+          "label": "cold 134 r249",
+          "restoreMs": 2691.9954,
+          "sha256": "25d8808438c4eda79315828ff7241372abc676e4d60940c86c015775a06b375e"
+        },
+        {
+          "label": "134 r554",
+          "restoreMs": 2636.0015,
+          "sha256": "624a03b912376e696467bdfc2ffb34c71fccab030bcba6e4c9b31d570448a7ad"
+        },
+        {
+          "label": "134 r564",
+          "restoreMs": 3290.2429,
+          "sha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410"
+        },
+        {
+          "label": "133 r249",
+          "restoreMs": 1985.757,
+          "sha256": "96a57a571ea9e328036a8ee047b8e9fe32ec78557d4f7bd63635fac9ab616583"
+        }
+      ],
+      "rows": [
+        {
+          "revision": 250,
+          "command": "TacticalStep",
+          "actor": "camp.party.cleric",
+          "api": "SubmitPlayer",
+          "captureMs": 0.2769,
+          "fourPartyOptionsMs": 191.8423,
+          "offered": 70,
+          "optionsSha256": "6fa5752142038e8b9804a10a5404eccaf99ba4fec36ae1a219ba8b667f84b57f",
+          "callMs": 55.4819,
+          "saveMs": 9.5112,
+          "sha256": "f6fcfccc45076fd23c87d52c86124011c3fcdf2c3f7f6b42f91fd723e1fc36bc"
+        },
+        {
+          "revision": 555,
+          "command": "AttackCreatureFeature",
+          "actor": "camp.deep-dwarf.05",
+          "api": "StepEnemy",
+          "captureMs": 0.1889,
+          "fourPartyOptionsMs": 0.7523,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 76.2567,
+          "saveMs": 23.3553,
+          "sha256": "9a2ac2a09613a6b31f134a038c0df98ebd20c58ad1660eebbdeafa705cab6990"
+        },
+        {
+          "revision": 556,
+          "command": "EndRegularTurn",
+          "actor": "camp.deep-dwarf.05",
+          "api": "StepEnemy",
+          "captureMs": 0.1286,
+          "fourPartyOptionsMs": 0.7388,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 79.9674,
+          "saveMs": 28.1518,
+          "sha256": "c139ba42bf592292ed249672b9d2e8172b221d3e4b4830a0434f6ac5107e5dd0"
+        },
+        {
+          "revision": 557,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.cleric",
+          "api": "SubmitPlayer",
+          "captureMs": 0.4113,
+          "fourPartyOptionsMs": 28.0669,
+          "offered": 1,
+          "optionsSha256": "51f5d2da991e1daa3e81b7ca537a8b079862d97fae1671656e1920c186871753",
+          "callMs": 66.24,
+          "saveMs": 12.658,
+          "sha256": "7a3e621df049a8ca5d6912f00818d4c7a4ea693060c942638d61b6abf1e05f5e"
+        },
+        {
+          "revision": 558,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.paladin",
+          "api": "SubmitPlayer",
+          "captureMs": 0.1285,
+          "fourPartyOptionsMs": 18.9341,
+          "offered": 1,
+          "optionsSha256": "4ef5c03185b08407520a130a32b84cd1b5faed1a2d48bbe01e2dda70989fdf95",
+          "callMs": 51.1658,
+          "saveMs": 25.7313,
+          "sha256": "c6521edff78151d18a3e09550eab08d924156d9b9278626c430f6658c706a0ec"
+        },
+        {
+          "revision": 559,
+          "command": "SelectCombatStance",
+          "actor": "camp.deep-dwarf.02",
+          "api": "StepEnemy",
+          "captureMs": 0.1193,
+          "fourPartyOptionsMs": 0.8437,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 71.8465,
+          "saveMs": 20.5012,
+          "sha256": "dde6bafb39316e56df6fe05a27852211444fe62e6b862957bfcb10fec87c7e72"
+        },
+        {
+          "revision": 560,
+          "command": "EndRegularTurn",
+          "actor": "camp.deep-dwarf.02",
+          "api": "StepEnemy",
+          "captureMs": 0.1163,
+          "fourPartyOptionsMs": 0.7402,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 88.4751,
+          "saveMs": 10.7236,
+          "sha256": "ffbd18f53d897714097b50f93295ecd35cc9e341b91934bf97928ba8f181f5bd"
+        },
+        {
+          "revision": 561,
+          "command": "EndRegularTurn",
+          "actor": "camp.party.soldier",
+          "api": "SubmitPlayer",
+          "captureMs": 0.1239,
+          "fourPartyOptionsMs": 22.7182,
+          "offered": 1,
+          "optionsSha256": "8144e96e3baf0314dd943f759e140c2d4a9efd711f1f05ae0a514229c3ac8f65",
+          "callMs": 53.512,
+          "saveMs": 24.394,
+          "sha256": "5095e408120e753bc19e6297f54dac290ac86bf3a33866642cee6096277dd627"
+        },
+        {
+          "revision": 562,
+          "command": "SelectCombatStance",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1683,
+          "fourPartyOptionsMs": 0.8977,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 57.4442,
+          "saveMs": 9.9751,
+          "sha256": "3768d94a1d85aabfceba5b008f3397f2258f676e506f545a3442da934d9308d7"
+        },
+        {
+          "revision": 563,
+          "command": "AttackCreatureFeature",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1267,
+          "fourPartyOptionsMs": 0.8711,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 76.5471,
+          "saveMs": 11.3655,
+          "sha256": "e70109c17ab6a2c5e8b1166de58a04fe98568c85241177b97a4a84225a34d798"
+        },
+        {
+          "revision": 564,
+          "command": "EndFixedEncounter",
+          "actor": "camp.deep-dwarf.03",
+          "api": "StepEnemy",
+          "captureMs": 0.1198,
+          "fourPartyOptionsMs": 0.7915,
+          "offered": 0,
+          "optionsSha256": "210e130878aabaf46f1fe72749a263f9eb71c6a262b80f13882ed08d472c0ecd",
+          "callMs": 68.3189,
+          "saveMs": 27.452,
+          "sha256": "fd7d40c3eec68190ba04e31a7b554cd82ba015a9db455a6d67b08e77daba3410"
+        }
+      ],
+      "checks": [
+        "r250 duplicate and stale unchanged",
+        "All 11 live host steps match the prior committed checkpoints",
+        "Terminal save, restore and lock",
+        "133 retained limits and bytes",
+        "Valid-checksum altered RNG rejected at construction",
+        "Reader scoped to one 134 pass, change each field on copied receipts, strict noncanonical rejection, no sharing on 133"
+      ],
+      "restoreRejection": "InvalidSharedWorldReplay"
+    }
+  }
+}
