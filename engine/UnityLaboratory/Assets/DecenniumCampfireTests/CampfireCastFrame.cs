@@ -2,24 +2,43 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Decennium.Foundation.Laboratory;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Object=UnityEngine.Object;
 
-// Editor proof only. Bake the currently visible party at the opening pose.
+// Editor proof only. Bake visible poses at the opening and during the exchange.
 // No prefabs, controllers, gameplay objects or world-space UI are cloned.
 public static class CampfireCastFrame
 {
     const int Width=1500, Height=750, Layer=30;
 
-    public static void Capture()
+    static bool Finite(Vector3 value)=>Mathf.Abs(value.x)<=float.MaxValue
+        &&Mathf.Abs(value.y)<=float.MaxValue&&Mathf.Abs(value.z)<=float.MaxValue;
+
+    static void CheckBounds(Bounds bounds,string name)
+    {
+        if(!Finite(bounds.min)||!Finite(bounds.max)||!Finite(bounds.size))
+            throw new InvalidOperationException("Non-finite party bounds for "+name);
+    }
+
+    public static void Capture(bool opponents=false,bool prepared=false)
     {
         if(!Application.isBatchMode||!Application.isPlaying)throw new InvalidOperationException("Batch Play Mode only.");
         var world=Object.FindFirstObjectByType<CampfireTacticalWorld>();
         var view=Object.FindFirstObjectByType<CampfireAmbushView>();
-        if(!world||!view||view.Revision!=0)throw new InvalidOperationException("Expected a fresh Campfire scene.");
+        if(!world||!view||(!opponents&&!prepared&&view.Revision!=0))throw new InvalidOperationException("Expected a fresh Campfire scene.");
+        var actors=new List<string>(4);
+        if(opponents){
+            foreach(string id in world.VisibleEnemyHealthFlagActors){
+                if(CampfireTacticalWorld.CanDisplayActor(view.Snapshot,id))actors.Add(id);
+                if(actors.Count==4)break;
+            }
+        }else actors.AddRange(CampfireSourceScenario.Party);
+        if(actors.Count==0)throw new InvalidOperationException("No visible character to study.");
+        var label=opponents?"Observed":prepared?"Prepared":"Party";
 
         var temporary=new List<Object>();
         var stage=new GameObject("Transient party study"){hideFlags=HideFlags.HideAndDontSave};
@@ -55,19 +74,27 @@ public static class CampfireCastFrame
         try {
             ShaderUtil.allowAsyncCompilation=false;
             RenderSettings.fog=false;
-            var cast=new Transform[4];
-            var widths=new float[4];
+            var cast=new Transform[actors.Count];
+            var widths=new float[actors.Count];
             float highest=0,total=0;
             for(int i=0;i<cast.Length;i++){
-                string name=CampfireAmbushView.Name(CampfireSourceScenario.Party[i]);
+                string name=CampfireAmbushView.Name(actors[i]);
                 var visual=world.transform.Find(name+"/Supplied rigged model");
                 if(!visual||!visual.gameObject.activeInHierarchy)throw new InvalidOperationException("Missing party model "+name);
+                if(!opponents&&actors[i]==CampfireSourceRosterContent.Soldier){
+                    var visible=visual.GetComponentsInChildren<Renderer>().Where(r=>r.enabled&&!r.forceRenderingOff).ToArray();
+                    bool shield=visible.Any(r=>r.name.EndsWith("_Shield",StringComparison.Ordinal));
+                    bool held=visible.Any(r=>r.name.EndsWith("_HeldWeapon",StringComparison.Ordinal));
+                    if(shield==prepared||!held)throw new InvalidOperationException("Soldier presentation disagrees with the fresh setup path.");
+                    Debug.Log($"Soldier study PASS prepared={prepared} shieldVisible={shield} heldVisible={held}");
+                }
                 var pivot=cast[i]=Node(name).transform;
                 pivot.localRotation=Quaternion.Euler(0,180+(i-1.5f)*14,0);
                 // Work in world units relative to the visual's origin. Preserve the
                 // relative stature of the party, including smaller rigs.
                 var inverse=Quaternion.Inverse(visual.rotation);
                 Bounds all=default,body=default;
+                int bodyVertices=0,skinnedVertices=0;
                 bool first=true;
                 foreach(var source in visual.GetComponentsInChildren<Renderer>()){
                     if(!source.enabled||source.forceRenderingOff)continue;
@@ -77,6 +104,10 @@ public static class CampfireCastFrame
                         temporary.Add(mesh);
                         // The supplied FBX skins already bake in world units, including their import scale.
                         skin.BakeMesh(mesh,false);
+                        if(!mesh.isReadable||mesh.vertexCount<=0||mesh.vertexCount!=skin.sharedMesh.vertexCount)
+                            throw new InvalidOperationException("Incomplete party skin "+source.name);
+                        skinnedVertices+=mesh.vertexCount;
+                        if(source.name.EndsWith("_Body",StringComparison.Ordinal))bodyVertices=mesh.vertexCount;
                     }else if(source is MeshRenderer&&source.TryGetComponent<MeshFilter>(out var filter)&&filter.sharedMesh)
                         mesh=filter.sharedMesh;
                     else continue;
@@ -95,19 +126,26 @@ public static class CampfireCastFrame
                     var vertices=mesh.vertices;
                     if(vertices.Length==0)continue;
                     var bounds=new Bounds(transform.MultiplyPoint3x4(vertices[0]),Vector3.zero);
-                    foreach(var vertex in vertices)bounds.Encapsulate(transform.MultiplyPoint3x4(vertex));
+                    foreach(var vertex in vertices){
+                        var point=transform.MultiplyPoint3x4(vertex);
+                        if(!Finite(point))throw new InvalidOperationException("Non-finite vertex in "+source.name);
+                        bounds.Encapsulate(point);
+                    }
+                    CheckBounds(bounds,source.name);
                     if(first){all=bounds;first=false;}else all.Encapsulate(bounds);
                     if(source.name.EndsWith("_Body",StringComparison.Ordinal))body=bounds;
                 }
-                if(body.size.y<.1f)throw new InvalidOperationException("No live skinned body for "+name);
+                CheckBounds(all,name);
+                if(bodyVertices==0||body.size.y<.1f)throw new InvalidOperationException("No live skinned body for "+name);
                 highest=Mathf.Max(highest,all.max.y-body.min.y);
                 widths[i]=all.size.x;
                 total+=widths[i];
                 pivot.localPosition=new Vector3(-all.center.x,-body.min.y,0);
                 Debug.Log($"Party study {name} body height {body.size.y:F3} m, {pivot.childCount} visible mesh parts.");
+                Debug.Log($"{label} mesh {name} PASS bodyVertices={bodyVertices} materials={pivot.GetComponentsInChildren<MeshRenderer>().SelectMany(part=>part.sharedMaterials).Distinct().Count()} skinnedVertices={skinnedVertices} finiteBounds={all.min:F3} to {all.max:F3}");
             }
             float gap=highest*.105f;
-            total+=3*gap;
+            total+=(cast.Length-1)*gap;
             float x=-total*.5f;
             for(int i=0;i<cast.Length;i++){
                 cast[i].localPosition+=Vector3.right*(x+widths[i]*.5f);
@@ -155,9 +193,10 @@ public static class CampfireCastFrame
             temporary.Add(readback);
             readback.ReadPixels(new Rect(0,0,Width,Height),0,0);
             readback.Apply(false,false);
-            string path=Path.GetFullPath("../artifacts/campfire-polish/Cast.png");
+            string path=Path.GetFullPath("../artifacts/campfire-polish/"+(opponents?"Dwarves":prepared?"Prepared":"Cast")+".png");
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path,readback.EncodeToPNG());
+            if(prepared)return;
             for(int i=0;i<cast.Length;i++){
                 float top=0;
                 foreach(var r in cast[i].GetComponentsInChildren<MeshRenderer>())
@@ -174,6 +213,52 @@ public static class CampfireCastFrame
                 detail.Apply(false,false);
                 File.WriteAllBytes(Path.Combine(Path.GetDirectoryName(path),cast[i].name+".png"),detail.EncodeToPNG());
             }
+            if(opponents)return;
+            // Turn only the baked replicas. Measure the new silhouettes in the
+            // elevated camera's axes so capes, shields and outstretched hands fit.
+            camera.transform.localRotation=Quaternion.Euler(31,0,0);
+            var toView=Matrix4x4.Rotate(Quaternion.Inverse(camera.transform.localRotation))*stage.transform.worldToLocalMatrix;
+            float low=float.PositiveInfinity,high=float.NegativeInfinity;
+            total=3*gap;
+            for(int i=0;i<cast.Length;i++){
+                var pivot=cast[i];
+                pivot.localRotation=Quaternion.Euler(0,i<2?33:-33,0);
+                var bounds=new Bounds(toView.MultiplyPoint3x4(pivot.position),Vector3.zero);
+                foreach(var part in pivot.GetComponentsInChildren<MeshFilter>()){
+                    var mesh=part.sharedMesh;
+                    var projection=toView*part.transform.localToWorldMatrix;
+                    if(mesh.isReadable){
+                        foreach(var vertex in mesh.vertices)bounds.Encapsulate(projection.MultiplyPoint3x4(vertex));
+                    }else{
+                        var box=mesh.bounds;
+                        for(int corner=0;corner<8;corner++){
+                            var signs=new Vector3((corner&1)==0?-1:1,(corner&2)==0?-1:1,(corner&4)==0?-1:1);
+                            bounds.Encapsulate(projection.MultiplyPoint3x4(box.center+Vector3.Scale(box.extents,signs)));
+                        }
+                    }
+                }
+                CheckBounds(bounds,pivot.name);
+                low=Mathf.Min(low,bounds.min.y);
+                high=Mathf.Max(high,bounds.max.y);
+                widths[i]=bounds.size.x;
+                total+=widths[i];
+                pivot.localPosition-=Vector3.right*bounds.center.x;
+            }
+            x=-total*.5f;
+            for(int i=0;i<cast.Length;i++){
+                cast[i].localPosition+=Vector3.right*(x+widths[i]*.5f);
+                x+=widths[i]+gap;
+            }
+            camera.orthographicSize=Mathf.Max((high-low)*.57f,total*.277f);
+            camera.transform.localPosition=camera.transform.up*((high+low)*.5f)-camera.transform.forward*half*6;
+            camera.Render();
+            Graphics.Blit(large,output);
+            RenderTexture.active=output;
+            readback.ReadPixels(new Rect(0,0,Width,Height),0,0);
+            readback.Apply(false,false);
+            var rear=Path.Combine(Path.GetDirectoryName(path),"Rear.png");
+            File.WriteAllBytes(rear,readback.EncodeToPNG());
+            Debug.Log("Party study "+rear);
             Debug.Log("Party study "+path);
         }finally{
             if(camera)camera.targetTexture=null;

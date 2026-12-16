@@ -12,7 +12,8 @@ namespace Decennium.Foundation.Laboratory
             if(!figureMaterial||!UsesCharacterMotion(body))return;
             int role=body.Id==CampfireSourceRosterContent.Paladin?0:
                 body.Id==CampfireSourceRosterContent.Cleric?1:
-                body.Id==CampfireSourceRosterContent.Thief?3:-1;
+                body.Id==CampfireSourceRosterContent.Thief?3:
+                body.Id==CampfireSourceRosterContent.Soldier&&!weapon?2:-1;
             if(role<0||(weapon&&role==1)||(!weapon&&role==3))return;
             if(skin.bones[index].name!=(weapon?"Hand.R":"LowerArm.L"))return;
             if(new CampfireFigure(role).Finish(mesh,bind,index,weapon))
@@ -83,6 +84,7 @@ namespace Decennium.Foundation.Laboratory
             // The long axis is local Y. The boss points along -X. The two sides
             // share a chased rim with a recessed class-colour field on the front.
             var shape=new[]{P(0,-.15f,-.095f),P(0,-.15f,.095f),P(0,.08f,.13f),P(0,.19f,0),P(0,.08f,-.13f)};
+            Dye field=Soldier?Dye.Wine:Paladin?Dye.Indigo:Dye.Sea;
             int last=-1;
             void Rim(float radius,float depth,Dye dye,float light,bool back=false)
             {
@@ -100,13 +102,33 @@ namespace Decennium.Foundation.Laboratory
             Rim(.89f,.034f,Dye.Gold,1.17f);
             Rim(.84f,.030f,Dye.Walnut,.68f);
             Rim(.81f,.030f,Dye.Gold,1.46f);
-            Rim(.78f,.030f,Paladin?Dye.Indigo:Dye.Sea,1.06f);
-            Rim(0,.034f,Paladin?Dye.Blue:Dye.Jade,1.43f);
+            // Split the paint and gilt at the same seam. Interpolating the
+            // swatch index across that border would introduce unrelated dyes.
+            Rim(.78f,.030f,Dye.Gold,.78f);
+            last=-1;
+            Rim(.78f,.030f,field,1.06f);
+            Rim(0,.034f,field,1.43f);
             last=-1;
             Rim(1,0,Dye.Brass,.88f);
             Rim(.9f,-.004f,Dye.Gold,1.27f,true);
             Rim(.84f,-.004f,Dye.Walnut,.77f,true);
-            Rim(0,-.005f,Paladin?Dye.Blue:Dye.Jade,1.03f,true);
+            last=-1;
+            Rim(.84f,-.004f,field,.77f,true);
+            Rim(0,-.005f,field,1.03f,true);
+            if(Soldier){
+                // Two offset chevrons on the red field.
+                for(int i=0;i<2;i++){
+                    float y=.02f+i*.045f;
+                    for(int sign=-1;sign<=1;sign+=2){
+                        int a=Vertex(P(-.038f,y,0),Dye.Gold,1.32f,link);
+                        int b=Vertex(P(-.038f,y-.037f,sign*.076f),Dye.Gold,1.14f,link);
+                        int c=Vertex(P(-.038f,y-.061f,sign*.076f),Dye.Gold,.87f,link);
+                        int d=Vertex(P(-.038f,y-.024f,0),Dye.Gold,1.15f,link);
+                        if(sign<0)Quad(a,b,c,d);else Quad(d,c,b,a);
+                    }
+                }
+                return;
+            }
 
             // Eight faceted rays for the Paladin, six ivory petals for the Cleric.
             int count=Paladin?8:6;

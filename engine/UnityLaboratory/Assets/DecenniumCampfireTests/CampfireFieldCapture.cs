@@ -15,7 +15,8 @@ public static class CampfireFieldCapture
 {
     const string Key="Decennium.Campfire.FieldCapture";
     static int last=-1,walk;
-    static bool inBattle,framed,following;
+    static bool inBattle,framed,following,gearStarted;
+    static readonly bool GearStudy=Environment.GetCommandLineArgs().Contains("-campfireGearStudy");
     static string target;
     static double since;
     static bool busy;
@@ -47,6 +48,31 @@ public static class CampfireFieldCapture
         if(cam)cam.targetTexture=null;
         if(scene)scene.Release();
         EditorApplication.Exit(code);
+    }
+
+    // Same camera and target on each run. A blocking pixel read waits for the
+    // graphics queue. This measures Editor render + readback, not player FPS.
+    static void MeasureFrame(int revision)
+    {
+        var active=RenderTexture.active;
+        var pixel=new Texture2D(1,1,TextureFormat.RGB24,false);
+        try{
+            var elapsed=new double[21];
+            var watch=new System.Diagnostics.Stopwatch();
+            for(int i=-4;i<elapsed.Length;i++){
+                watch.Restart();
+                cam.Render();
+                RenderTexture.active=scene;
+                pixel.ReadPixels(new Rect(640,360,1,1),0,0,false);
+                watch.Stop();
+                if(i>=0)elapsed[i]=watch.Elapsed.TotalMilliseconds;
+            }
+            Array.Sort(elapsed);
+            Debug.Log(FormattableString.Invariant($"Field render r{revision} 1280x720 n={elapsed.Length} medianMs={elapsed[10]:F3} p95Ms={elapsed[19]:F3}"));
+        }finally{
+            RenderTexture.active=active;
+            UnityEngine.Object.Destroy(pixel);
+        }
     }
 
     static void Capture()
@@ -94,6 +120,25 @@ public static class CampfireFieldCapture
                 typeof(CampfireAmbushView).GetMethod("ExecuteFromHud",flags).Invoke(view,new object[]{command,null});
             }
             var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+            if(GearStudy){
+                if(!gearStarted){
+                    if(revision!=0)throw new InvalidOperationException("Expected fresh equipment study.");
+                    Press("poison-skip");
+                    typeof(CampfireAmbushView).GetMethod("ToggleParty",flags).Invoke(view,null);
+                    var consent=(VisualElement)typeof(CampfireAmbushView).GetField("partySetup",flags).GetValue(view);
+                    if(consent.style.display!=DisplayStyle.Flex)throw new InvalidOperationException("Missing equipment choice.");
+                    typeof(CampfireAmbushView).GetMethod("BeginParty",flags).Invoke(view,new object[]{true,false});
+                    gearStarted=true;
+                }else if(revision==10){
+                    if(now-since<1.1)return;
+                    if(!view.Snapshot.RepeatingCrossbows.Any(b=>b.LoadedBoltLots.Count==5))throw new InvalidOperationException("Gear not prepared.");
+                    CampfireCastFrame.Capture(prepared:true);
+                    Shot("Prepared");
+                    Finish(0);
+                }else if(revision>10)throw new InvalidOperationException("Unexpected automatic entry.");
+                else if(view.Snapshot.SourceApproach?.PendingActivity!=null)Order(CommandKind.AdvanceClock);
+                return;
+            }
             if(revision>8&&view.Snapshot.Encounter!=null){
                 if(following){
                     // Allow the same party guide to continue after the preview. Capture
@@ -101,7 +146,7 @@ public static class CampfireFieldCapture
                     if(view.Snapshot.MeleeAttacks.Any(a=>!a.Pending&&a.ResolvedRevision==revision)
                         &&typeof(CampfireTacticalWorld).GetField("impactActor",flags).GetValue(world)!=null){
                         if(now-since<.145)return;
-                        Shot("Strike");Debug.Log("Visible exchange r"+revision);Finish(0);return;
+                        Shot("Strike");MeasureFrame(revision);CampfireCastFrame.Capture(true);Debug.Log("Visible exchange r"+revision);Finish(0);return;
                     }
                     if(revision>110||view.BattleFinished)throw new Exception("No visible melee exchange");
                     return;
@@ -145,7 +190,7 @@ public static class CampfireFieldCapture
             }
             since=now;
             switch(revision){
-                case 0:CampfireCastFrame.Capture();Shot("First");Press("poison-begin");break;
+                case 0:CampfireCastFrame.Capture();Shot("First");MeasureFrame(revision);Press("poison-begin");break;
                 case 1:Press("poison-finish");break;
                 case 2:Shot("Wait");Press("poison-wait");break;
                 case 3:Shot("Picker");Press("coat-poison.bloodleech-"+CampfireSourceRosterContent.Thief+".shortsword.1");break;
@@ -162,6 +207,7 @@ public static class CampfireFieldCapture
                         .Invoke(world,new object[]{8,2,null,Vector2.zero,false});
                     typeof(CampfireTacticalWorld).GetMethod("LateUpdate",flags).Invoke(world,null);
                     Shot("Route");framed=true;world.FocusSelectedActor();break;
+                case 10:Shot("Step");Walk();break;
                 default:Walk();break;
             }
         }catch(Exception ex){Debug.LogException(ex);Finish(1);}

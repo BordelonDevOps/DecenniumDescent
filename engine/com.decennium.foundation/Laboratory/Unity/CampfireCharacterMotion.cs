@@ -51,7 +51,7 @@ namespace Decennium.Foundation.Laboratory
             private readonly Quaternion[] rest;
             private Vector3 previous;
             private bool down;
-            private float fall,cycle,stride;
+            private float fall,cycle,stride,guardBlend;
 
             // Frame coordinates in fractions of model height. Rest hips are at 51%
             // on every supplied rig, including the smaller Thief and all six dwarves.
@@ -171,8 +171,8 @@ namespace Decennium.Foundation.Laboratory
                 float lift=Mathf.Sin(swing*Mathf.PI);
                 float travel=step<contact?contact*.5f-step:contact*(Ease(swing,0,1)-.5f);
                 float pitch=lift*Mathf.Lerp(28,10,Ease(swing,.35f,.70f))*stride;
-                float width=(dwarf? .146f:thief? .121f:.133f);
-                float lead=thief? .065f:-.056f;
+                float width=dwarf?.127f+.007f*(index%4):thief?.121f:cleric?.109f:.13f;
+                float lead=thief?.065f:dwarf?-.041f-.014f*(index%3):soldier?-.081f:-.056f;
                 var idle=new Vector3(side*width,.06f,side*lead);
                 var run=new Vector3(side*.098f,.06f+lift*.138f,period*travel);
                 var foot=Vector3.Lerp(idle,run,stride);
@@ -273,8 +273,10 @@ namespace Decennium.Foundation.Laboratory
                     offhand=Quaternion.Euler(109,-18,20);
                 }
                 if(dwarf){
-                    rightHand=new Vector3(.038f,.021f*Mathf.Sin(phase)-.128f,.171f-.035f*gait);
-                    shaft=Quaternion.Euler(56+8*Mathf.Cos(phase)+4*breath,-5,-19);
+                    // Stagger resting silhouettes without moving the root or
+                    // changing the shared grip, strike keys or animation clock.
+                    rightHand=new Vector3(.078f,.021f*Mathf.Sin(phase)-.139f,.171f-.035f*gait);
+                    shaft=Quaternion.Euler(57+10*Mathf.Cos(phase)+4*breath,4,-32-5*Mathf.Sin(phase));
                 }
                 if(melee){
                     // Sequential hand blends hold the previous key until the next
@@ -319,12 +321,25 @@ namespace Decennium.Foundation.Laboratory
                 rightHand+=new Vector3(.041f,-.044f,-.099f)*hurt;
                 leftHand+=new Vector3(.018f,.095f,.026f)*hurt;
                 rightHand+=shoulders;leftHand+=shoulders;
+                // The Soldier can start with two visible props. In that idle
+                // pose keep each hand on its own side. Once the shield leaves
+                // the rendered loadout, ease back to the shared grip.
+                float guardGoal=soldier&&guard&&guard.enabled&&carrying?1f:0f;
+                guardBlend=dt<=0?guardGoal:Mathf.MoveTowards(guardBlend,guardGoal,dt*5.5f);
                 if(carrying&&(dwarf||soldier)){
                     var offset=shaft*Vector3.up*(soldier? .117f:.079f);
                     rightHand=SharedGrip(rightHand,frame.InverseTransformPoint(rightArm.Anchor)/unit,
                         frame.InverseTransformPoint(leftArm.Anchor)/unit-offset);
                     leftHand=rightHand+offset;
                     offhand=shaft;
+                    if(soldier&&guardBlend>0){
+                        float spread=Ease(guardBlend,0,1);
+                        rightHand=Vector3.Lerp(rightHand,shoulders+new Vector3(.205f,-.194f+.008f*breath,.176f-.05f*gait),spread);
+                        leftHand=Vector3.Lerp(leftHand,shoulders+new Vector3(-.224f,-.098f,.234f+.04f*gait),spread);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(26+4*stride,20,-13)
+                            *Quaternion.LookRotation(Vector3.up,Vector3.forward),spread);
+                        offhand=Quaternion.Slerp(offhand,Quaternion.Euler(30,0,10),spread);
+                    }
                     if(cue=="Reload")leftHand=Vector3.Lerp(leftHand,shoulders+
                         new Vector3(-.163f,-.266f,-.035f),Pulse(action,.06f,.204f,.31f,.635f));
                 }

@@ -11,7 +11,7 @@ namespace Decennium.Foundation.Laboratory
         private void Drape(bool rear,float width,float bottom,Dye center,Dye binding)
         {
             const int across=12,down=9;
-            float top=rear?.754f:.507f;
+            float top=rear?.757f:.507f;
             float[] levels={0,.135f,.24f,.305f,.4f,.490f,.615f,.826f,.938f,1};
             var lining=Paladin?Dye.Indigo:Cleric?Dye.Sea:Soldier?Dye.Wine:Dye.Plum;
             var accent=Cleric?Dye.Gold:Paladin?Dye.Bone:Thief?Dye.Violet:Dye.Walnut;
@@ -30,7 +30,8 @@ namespace Decennium.Foundation.Laboratory
                     float sweep=Soldier?-.058f-t*.041f:Thief?-.043f*t*t:.013f*t*t;
                     float fold=Mathf.Cos(r*11.4f+.5f*index+.44f*t);
                     float x=sweep+width*r*Mathf.Lerp(rear?.84f:.66f,1,t);
-                    float hem=Thief?.091f*(r+.38f)*(r+.38f):Soldier?.076f*r:Cleric?.046f*side:.093f*side;
+                    float hem=Thief?.083f*(r+.38f)*(r+.38f):Soldier?.07f*r:Cleric?.046f*side:.093f*side;
+                    if(rear)hem+=Thief?.035f*Mathf.Abs(Mathf.Cos(r*7f)):Cleric?.027f*(1-side):.012f*fold;
                     float y=Mathf.Lerp(top,bottom+hem+.008f*fold,t);
                     float depth=rear?Mathf.Lerp(Dwarf?.157f:.139f,Soldier?.198f:.24f,t):Mathf.Lerp(.139f,.19f,Mathf.Sqrt(t));
                     float z=(rear?-1:1)*(depth+(rear?.015f:.012f*t)*fold-(rear?.038f:.017f)*r*r);
@@ -49,8 +50,8 @@ namespace Decennium.Foundation.Laboratory
                     if(j==3||j==8)return 2;
                     return row==2&&j>=4&&j<8?1:0;
                 }
-                if(Thief)return row==2||row==7?3:row==3?1:0;
-                if(Soldier)return row==2||row==7?2:row==3?1:0;
+                if(Thief)return row==2||row==7?3:row==3?1:row<2?2:0;
+                if(Soldier)return row==2||row==5?2:row==3||row==6?1:0;
                 if(row<2)return 2;
                 if(row==2)return 1;
                 if(row==3&&j>=5&&j<=6)return 3;
@@ -76,6 +77,37 @@ namespace Decennium.Foundation.Laboratory
                     if(rear==(face==0))Quad(a,b,e,d);
                     else Quad(a,d,e,b);
                 }
+            }
+            // Sew broad motifs directly onto the folds. Each patch follows the
+            // two original triangles, so a crest never bridges a valley in the cloth.
+            if(!rear||Soldier)return;
+            int row0=Thief?4:3;
+            for(int row=row0;row<7;row++)for(int j=3;j<=8;j++){
+                float u=Mathf.Abs(j-5.5f);
+                bool vertical=u<1;
+                bool wing=row==4&&u>1;
+                if(!vertical&&!wing)continue;
+                if(Thief&&(row==6||wing))continue;
+                if(Cleric&&u>2)continue;
+                var thread=Thief?Dye.Teal:Cleric?Dye.Jade:Dye.Gold;
+                var a=points[row,j];
+                var b=points[row,j+1];
+                var c=points[row+1,j+1];
+                var d=points[row+1,j];
+                float inset=vertical?(row==4?.08f:row==5?.41f:.74f):.04f;
+                float height=wing?.29f:0f;
+                int StitchOn(float x,float y)
+                {
+                    var p=x>=y?a+(b-a)*x+(c-b)*y:a+(d-a)*y+(c-d)*x;
+                    p.z-=.004f;
+                    return Vertex(p,thread,.82f+.27f*(1-y),Back(p.y));
+                }
+                bool left=j<6;
+                int first=StitchOn(left?inset:0,height);
+                int second=StitchOn(left?1:1-inset,height);
+                int third=StitchOn(left?1:1-inset,1-height);
+                int fourth=StitchOn(left?inset:0,1-height);
+                Quad(first,second,third,fourth);
             }
         }
 
@@ -155,6 +187,143 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        // A low, ridged face with a turned rim. The same cut is used on the
+        // clasps and knee pieces. Keep each surface on a single atlas row.
+        private void Facet(string joint,Vector3 center,Vector3 right,Vector3 up,float height,Dye body,Dye rim)
+        {
+            var outwards=Vector3.Cross(right,up).normalized;
+            var link=Weight(joint);
+            int origin=Vertex(center+outwards*height,body,1.17f,link);
+            Vector3 Corner(int i)
+            {
+                // A pointed foot, clipped corners and a shallow peak.
+                switch(i){
+                    case 0:return up;
+                    case 1:return up*.63f+right;
+                    case 2:return right*.85f-up*.46f;
+                    case 3:return -up;
+                    case 4:return -right*.85f-up*.46f;
+                    default:return -right+up*.63f;
+                }
+            }
+            for(int i=0;i<6;i++){
+                var a=Corner(i);
+                var b=Corner((i+1)%6);
+                float light=i==5?1.18f:i==0?.96f:i==1||i==4?.76f:.53f;
+                Vector3 Point(Vector3 p,float r)=>center+p*r+outwards*(height*.44f);
+                int x=Vertex(Point(a,.84f),body,light,link);
+                int y=Vertex(Point(b,.84f),body,light,link);
+                Triangle(origin,y,x);
+                int f=Vertex(Point(a,.84f),rim,light,link);
+                Vertex(Point(b,.84f),rim,light,link);
+                Vertex(Point(b,1),rim,light*1.21f,link);
+                Vertex(Point(a,1),rim,light*1.21f,link);
+                Quad(f,f+1,f+2,f+3);
+                int edgeStart=Vertex(Point(a,1),rim,.81f,link);
+                Vertex(Point(b,1),rim,.81f,link);
+                Vertex(center+b*.88f-outwards*height,rim,.36f,link);
+                Vertex(center+a*.88f-outwards*height,rim,.36f,link);
+                Quad(edgeStart,edgeStart+1,edgeStart+2,edgeStart+3);
+            }
+        }
+
+        // Curved overlapping sections run out from the breast panel. Form each
+        // edge in the surface itself to avoid floating pieces on a twisted spine.
+        private void ChestBands(float width,float depth)
+        {
+            int count=Cleric?5:Paladin?4:3;
+            float step=.158f/count;
+            for(int sign=-1;sign<=1;sign+=2)for(int row=0;row<count;row++){
+                float bottom=.548f+row*step;
+                var metal=Cleric?(row%2==0?Dye.Steel:Dye.Slate):Soldier?Dye.Coal:Dye.Slate;
+                var lip=Paladin&&row==0?Dye.Brass:Cleric?Dye.Silver:Dye.Steel;
+                // Rail angles follow the ribs, rising under the arm. Only the
+                // bright lower bevel should catch the light all the way across.
+                Vector3 Rail(int j,float v,float relief)
+                {
+                    float t=j/8f;
+                    float r=Mathf.Lerp(.32f,.90f,t);
+                    float x=r*width*(.90f+.10f*row/count);
+                    float y=bottom+step*v+.023f*t-.012f*(1-Mathf.Abs(2*t-1));
+                    float bow=.013f+.009f*(1-Mathf.Abs(2*t-1));
+                    float z=depth*Mathf.Sqrt(1-r*r)+bow+relief-(j==0?.009f:0);
+                    return P(sign*x,y,z);
+                }
+                void Strip(Dye dye,float lo,float hi,float outLo,float outHi,float shadeLo,float shadeHi)
+                {
+                    for(int j=0;j<=8;j++){
+                        Vector3 low=Rail(j,lo,outLo),high=Rail(j,hi,outHi);
+                        float light=1-.28f*j/8f;
+                        Vertex(low,dye,shadeLo*light,Back(low.y));
+                        int a=Vertex(high,dye,shadeHi*light,Back(high.y));
+                        if(j==0)continue;
+                        if(sign>0)Quad(a-3,a-1,a,a-2);
+                        else Quad(a-3,a-2,a,a-1);
+                    }
+                }
+                Strip(Dye.Coal,0,.095f,-.004f,.008f,.48f,.73f);
+                Strip(lip,.095f,.22f,.008f,.011f,.83f,1.21f);
+                Strip(metal,.22f,1.28f,.011f,-.005f,1.05f,.52f);
+            }
+        }
+
+        private void Shoulder(string joint,int sign,float scale)
+        {
+            bool guard=Paladin||Soldier&&sign<0||Deep&&(index%2==0)==(sign>0);
+            float size=guard?.109f:Cleric?.091f:Thief?.074f:.086f;
+            float length=guard?.242f:Thief?.224f:.232f;
+            var baseDye=Deep?(guard?Dye.Walnut:cloth):Thief?Dye.Leather:Soldier?Dye.Coal:Cleric?Dye.Sea:Dye.Slate;
+            var trim=Deep?Dye.Tan:Cleric?Dye.Brass:Paladin?Dye.Gold:Soldier?Dye.Brass:Dye.Walnut;
+            var link=Weight(joint);
+            // Each ring describes a cut edge around the arm. The high outer
+            // ridge overhangs the next layer. Undersides hug the sleeve.
+            Vector3 Rim(float distance,float radius,float point,int j)
+            {
+                float angle=j*Mathf.PI/6;
+                float lift=Mathf.Cos(angle);
+                float nose=Mathf.Max(0f,1f-.42f*Mathf.Abs(j));
+                float r=radius*scale;
+                float y=lift<0?lift*.66f:lift*(.96f+.14f*nose);
+                float z=Mathf.Sin(angle)*(lift<0?.84f:1f);
+                return P(sign*(distance+point*nose),.74f+r*y,r*z);
+            }
+            void Band(Dye dye,float from,float to,float r0,float r1,float p0,float p1,float l0,float l1)
+            {
+                for(int j=-6;j<=6;j++){
+                    float tone=Mathf.Abs(j)<=2?1f:Mathf.Abs(j)==3?.81f:.57f;
+                    Vertex(Rim(from,r0,p0,j),dye,tone*l0,link);
+                    int a=Vertex(Rim(to,r1,p1,j),dye,tone*l1,link);
+                    if(j==-6)continue;
+                    if(sign>0)Quad(a-3,a-1,a,a-2);
+                    else Quad(a-3,a-2,a,a-1);
+                }
+            }
+            // Stepped remnant of the lining below the final overlapping fold.
+            Band(cloth,.202f,.316f,.057f,.06f,0,0,.54f,.93f);
+            Band(Deep?Dye.Leather:edge,.308f,.317f,.065f,.064f,0,0,1.03f,.73f);
+            Band(cloth,.317f,.327f,.064f,.048f,0,0,.7f,.45f);
+            int tiers=Thief?2:Deep?1+(index+1)%3:2;
+            for(int i=0;i<tiers;i++){
+                float start=length-.042f+i*.033f;
+                float r=(.068f+.017f*(size/.109f))-.0065f*i;
+                var face=Cleric?Dye.Bone:Thief||Deep?Dye.Walnut:i==0?baseDye:cloth;
+                Band(face,start,start+.059f,r*.8f,r,.004f,.014f,.53f,.95f);
+                Band(i==0?trim:edge,start+.059f,start+.065f,r,r*.98f,.014f,.014f,1.17f,.93f);
+                Band(Dye.Shadow,start+.065f,start+.066f,r*.98f,r*.75f,.014f,.011f,.72f,.42f);
+            }
+            float crest=guard?.026f:.016f;
+            Band(baseDye,.13f,.169f,.05f,size*.94f,0,-.012f,.57f,.94f);
+            Band(guard?trim:edge,.169f,.176f,size*.94f,size,-.012f,-.012f,1.06f,1.26f);
+            Band(baseDye,.176f,length-.014f,size,size*.967f,-.012f,crest,1.13f,.76f);
+            Band(Cleric?cloth:guard?Dye.Steel:cloth,length-.014f,length-.008f,size*.967f,size,crest,crest,.83f,1.11f);
+            Band(trim,length-.008f,length,size,size*.96f,crest,crest,1.09f,.93f);
+            Band(Dye.Shadow,length,length+.002f,size*.96f,size*.69f,crest,crest-.003f,.68f,.43f);
+            if(guard||Cleric||Thief){
+                var fastener=P(sign*.205f,.74f+size*scale*1.018f,0);
+                Facet(joint,fastener,P(.034f,0,0),P(0,0,-.041f),.016f,Deep?cloth:Cleric?Dye.Jade:Thief?Dye.Plum:cloth,trim);
+            }
+        }
+
         private void Torso()
         {
             float w=Dwarf?.213f:Thief?.154f:.167f;
@@ -169,24 +338,11 @@ namespace Decennium.Foundation.Laboratory
                 Row(.729f,w*1.025f,d*.9f),Row(.764f,w*.81f,d*.69f),Row(.777f,w*.43f,d*.62f));
             Loft("Neck",skin,12,Row(.745f,.064f,.057f),Row(.835f,.054f,.056f));
             if(Paladin||Cleric||Thief)Drape(true,Thief?.175f:Cleric?.182f:.225f,Thief?.305f:Cleric?.175f:.209f,cloth,edge);
-            if(Soldier)Drape(true,.128f,.512f,cloth,edge);
+            if(Soldier)Drape(true,.14f,.445f,cloth,edge);
             if(Paladin||Cleric)Drape(false,Cleric?.134f:.103f,Cleric?.18f:.27f,cloth,edge);
 
             if(!Deep&&!Thief){
-                // Staggered mail links on the two dwarves, longer overlapping
-                // scales on the Cleric. Leave the central woven panel clear.
-                for(int row=0;row<4;row++){
-                    float y=.577f+row*.041f;
-                    for(int sign=-1;sign<=1;sign+=2)for(int j=0;j<3;j++){
-                        float x=(.46f+j*.167f+.036f*(row%2))*w;
-                        float z=d*Mathf.Sqrt(1-x*x/(w*w))+.004f;
-                        var color=(row+j)%2==0?Dye.Steel:Dye.Silver;
-                        Loft(row<2?"Spine":"Chest",color,6,
-                            new Section(P(x*sign,y-.024f,z),.009f,.006f,.73f),
-                            new Section(P(x*sign,y-.01f,z+.006f),.023f,.014f,1.15f),
-                            new Section(P(x*sign,y+.022f,z),.022f,.008f,.76f));
-                    }
-                }
+                ChestBands(w,d);
                 BreastPanel(d);
             }
             if(Soldier||Thief||Deep){
@@ -211,15 +367,20 @@ namespace Decennium.Foundation.Laboratory
                 Row(rise,collarWidth,.128f,-.005f),Row(.805f,.103f,.097f));
             Trim("Chest",Deep?cloth:Cleric?Dye.Gold:edge,rise-.004f,collarWidth+.006f,.132f,.013f,-.006f);
             if(Deep){
-                // Asymmetric over-stitching reads across the back when the camp turns.
+                // Tunic cut and binding differ by figure. These are sewn cloth
+                // details on the existing costume, independent of the hand meshes.
+                float cut=.417f+.016f*(index%3);
+                var sash=index%2==0?Dye.Walnut:Dye.Shadow;
+                Loft("Hips",sash,18,Row(cut,w*1.045f,d*1.082f,0,.75f),
+                    Row(cut+.019f,w*1.035f,d*1.08f,0,.93f),Row(.493f,w*.96f,d*1.024f,0,.75f));
+                Trim("Hips",edge,cut+.005f,w*1.052f,d*1.095f,.009f);
                 float side=index%2==0?-1:1;
                 Strand("Chest",Dye.Walnut,P(.155f*side,.75f,-.108f),P(.014f*side,.65f,-.167f),.027f,.019f);
-                Oval("Chest",edge,P(.086f*side,.704f,-.143f),.028f,.029f,.014f,1.17f,7);
-                Oval("Chest",Dye.Leather,P(.086f*side,.704f,-.155f),.013f,.015f,.006f,.91f,6);
+                Facet("Chest",P(.086f*side,.704f,-.154f),P(-.031f,0,0),P(0,.041f,0),.012f,cloth,edge);
             }
             if(!Deep){
-                Oval("Chest",Dye.Gold,P(-w*.56f,.724f,d+.018f),.03f,.033f,.012f);
-                Oval("Chest",Thief?Dye.Jade:cloth,P(-w*.56f,.724f,d+.029f),.018f,.022f,.007f);
+                Facet("Chest",P(-w*.56f,.724f,d+.023f),P(.031f,.004f,.009f),P(0,.037f,0),
+                    .014f,Cleric||Thief?Dye.Jade:cloth,Paladin||Cleric?Dye.Gold:Dye.Brass);
             }
             float waist=w*.94f;
             // Offset the belt forward to cover the tucked front fabric without
@@ -230,8 +391,12 @@ namespace Decennium.Foundation.Laboratory
                 Row(.548f,waist,belt,shift));
             Trim("Hips",Dye.Tan,.537f,waist+.002f,belt+.003f,.009f,shift);
             Trim("Hips",Dye.Leather,.493f,waist+.002f,belt+.003f,.008f,shift);
-            Oval("Hips",Deep?Dye.Brass:Dye.Gold,P(0,.516f,belt+shift+.01f),.032f,.029f,.011f);
-            Oval("Hips",Dye.Walnut,P(0,.516f,belt+shift+.019f),.016f,.015f,.005f);
+            Facet("Hips",P(0,.516f,belt+shift+.008f),P(.04f,0,0),P(0,.029f,0),.014f,
+                Thief||Deep?Dye.Walnut:cloth,Deep?edge:Dye.Brass);
+            for(int side=-1;side<=1;side+=2){
+                float offset=waist*.42f;
+                Strand("Hips",Dye.Leather,P(side*offset,.488f,belt*.895f+shift),P(side*offset,.546f,belt*.895f+shift),.01f,.009f,1,6);
+            }
             if(!Deep){
                 Oval("Hips",Dye.Leather,P(-waist,.478f,.039f),.047f,.055f,.05f);
                 Oval("Hips",Dye.Tan,P(-waist,.502f,.057f),.048f,.022f,.04f);
@@ -251,32 +416,7 @@ namespace Decennium.Foundation.Laboratory
             Vector3 Arm(float v)=>P(v*sign,.74f,0);
             Vector3 Leg(float v)=>P(x,v,0);
             Strand(arm,sleeve,Arm(.167f),Arm(.387f),.054f*girth,.049f*girth,1,12);
-            // One fitted sleeve per arm. The rolled lip and lower seam stay in
-            // this arm's bind space, clear of the independently animated forearm.
-            var axis=Vector3.right*sign;
-            bool high=Paladin||Soldier&&sign<0||Deep&&(index%2==0)==(sign>0);
-            var panel=Paladin?Dye.Steel:Cleric?Dye.Bone:Soldier?Dye.Coal:Thief?Dye.Leather:cloth;
-            // Independent dye strips meet at identical curves, hiding the caps
-            // of the underlayer and preserving the silhouette as the arm bends.
-            float cap=high?.104f:Cleric?.088f:Thief?.080f:.09f;
-            float cuff=high?.278f:Thief?.254f:.266f;
-            Section Seam(float at,float r,float light)
-                =>new Section(Arm(at),r*girth,r*girth*(Thief?.97f:1.05f),light);
-            Loft(arm,panel,14,axis,Seam(.135f,.061f,.63f),Seam(.178f,cap*.95f,1),
-                Seam(.215f,cap,1.19f),Seam(cuff-.019f,cap*.917f,.95f),Seam(cuff-.015f,cap*.89f,.70f));
-            Loft(arm,Deep?edge:binding,14,axis,Seam(cuff-.018f,cap*.927f,.84f),
-                Seam(cuff-.012f,cap*.945f,1.21f),Seam(cuff-.005f,cap*.924f,1));
-            Loft(arm,Thief?Dye.Plum:cloth,14,axis,Seam(cuff-.009f,.071f,.61f),
-                Seam(cuff+.012f,.074f,1.08f),Seam(.31f,.064f,.81f));
-            Strand(arm,binding,Arm(.302f),Arm(.316f),.069f*girth,.065f*girth,1,14);
-            if(high||Cleric){
-                for(int j=-1;j<=1;j++){
-                    float radius=(j==0?.015f:.01f)*girth;
-                    Oval(arm,Deep?Dye.Walnut:Cleric?Dye.Jade:Dye.Gold,
-                        Arm(.211f)+P(0,cap*girth*(j==0?.972f:.876f),j*cap*girth*.42f),
-                        radius,radius*.61f,radius,1.12f,5);
-                }
-            }
+            Shoulder(arm,sign,girth);
             Oval(fore,Deep?skin:Dye.Leather,Arm(.38f),.058f*girth,.061f*girth,.057f*girth);
             Strand(fore,Deep?skin:Dye.Leather,Arm(.375f),Arm(.553f),.058f*girth,.035f*girth,1,10);
             Strand(fore,Deep||Thief?Dye.Walnut:Dye.Slate,Arm(.428f),Arm(.514f),.058f*girth,.041f*girth,1,10);
@@ -284,6 +424,12 @@ namespace Decennium.Foundation.Laboratory
                 float r=(i==0?.061f:.047f)*girth;
                 float at=.428f+i*.079f;
                 Strand(fore,binding,Arm(at),Arm(at+.014f),r,r*.96f,1,10);
+            }
+            for(int j=0;j<3;j++){
+                float at=.44f+j*.022f;
+                float radius=(.058f-.005f*j)*girth;
+                Strand(fore,Thief||Deep?Dye.Leather:Soldier?Dye.Coal:Dye.Slate,
+                    Arm(at),Arm(at+.023f),radius,radius*.96f,.94f,8);
             }
             var glove=Deep?skin:Dye.Walnut;
             var stitch=Deep?skin:Paladin||Cleric?Dye.Steel:Dye.Tan;
@@ -297,6 +443,8 @@ namespace Decennium.Foundation.Laboratory
                 Strand(hand,Deep?skin:Dye.Leather,knuckle,P(u*sign,.708f+curl,-.018f),.012f,.009f,1,6);
                 Oval(hand,stitch,knuckle+Forward*.008f,.0085f,.010f,.006f,1.04f,5);
             }
+            if(!Deep)Facet(hand,Arm(.56f)+Up*.028f,P(.032f,0,0),P(0,0,-.024f),.009f,
+                Thief?Dye.Leather:Dye.Slate,Thief?Dye.Walnut:Dye.Steel);
             Strand(hand,glove,Arm(.536f)+P(0,.018f,.019f),Arm(.569f)+P(0,.005f,.036f),.016f,.011f);
             Strand(fore,Deep?Dye.Walnut:Dye.Leather,Arm(.517f),Arm(.542f),.043f*girth,.046f*girth,1,10);
             Strand(fore,binding,Arm(.533f),Arm(.541f),.048f*girth,.047f*girth,1,10);
@@ -307,7 +455,23 @@ namespace Decennium.Foundation.Laboratory
             Strand(shin,leather,Leg(.065f),Leg(.282f),.046f*girth,.063f*girth,1,11);
             Strand(shin,Dye.Walnut,Leg(.207f),Leg(.259f),.063f*girth,.069f*girth,1,12);
             Strand(shin,Deep?Dye.Leather:binding,Leg(.24f),Leg(.252f),.068f*girth,.071f*girth);
-            Oval(shin,Deep?leather:sleeve,P(x,.285f,.055f*girth),.05f*girth,.052f,.025f);
+            // Link a tapered shin panel to the original lower-leg joint.
+            // The outer leather seam wraps behind the leg at the ankle.
+            var facing=Paladin?Dye.Slate:Cleric?Dye.Sea:Soldier?Dye.Coal:Dye.Walnut;
+            var piping=Paladin?Dye.Brass:Cleric?Dye.Flax:Soldier?Dye.Russet:Dye.Leather;
+            for(int j=-4;j<4;j++){
+                for(int i=0;i<=3;i++)for(int k=j;k<=j+1;k++){
+                    float u=k/4f,t=i/3f;
+                    float y=.124f+t*.119f+.012f*Mathf.Abs(u)*(1-t);
+                    float r=girth*Mathf.Lerp(.059f,.076f,t);
+                    var p=P(x+r*u*.86f,y,r*(1.102f-.57f*u*u));
+                    int a=Vertex(p,j==-4||j==3?piping:facing,
+                        .98f-.24f*Mathf.Abs(u)+.1f*t,Weight(shin));
+                    if(k!=j&&i!=0)Quad(a-3,a-2,a,a-1);
+                }
+            }
+            Facet(shin,P(x,.283f,.069f*girth),P(.056f*girth,0,0),P(0,.06f,0),
+                .018f,Deep||Thief?Dye.Leather:Dye.Slate,Deep||Thief?Dye.Walnut:Dye.Steel);
             float width=.057f*girth;
             var welt=Deep?Dye.Walnut:Dye.Tan;
             var toe=Paladin||Soldier?Dye.Slate:Dye.Walnut;

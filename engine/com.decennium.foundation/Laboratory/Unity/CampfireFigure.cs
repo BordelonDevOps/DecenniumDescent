@@ -59,21 +59,50 @@ namespace Decennium.Foundation.Laboratory
             0x382337,0x704576,0x5e1d2b,0x972833,0x803927,0x769477,0x354537,0x889967,0x87747a,0x615b6c,
             0xb97b64,0xcf976d,0x93583e,0xa15142,0x4a2824,0x783120,0xb65b35,0xb2a797,0x2b2833,0x543e44
         };
+        // One shared atlas. U is the local value painted on the surface, V
+        // follows bind-space grain. The finish map still selects one row per dye.
+        private const int ToneCount=96,GrainCount=96;
         public static Texture2D Palette()
         {
-            const int width=32;
-            var rows=swatches.Length;
-            var tex=new Texture2D(width,rows,TextureFormat.RGBA32,false,false){
-                name="Campfire dye ramps",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp
+            int height=swatches.Length*GrainCount;
+            var tex=new Texture2D(ToneCount,height,TextureFormat.RGBA32,false,false){
+                name="Campfire brushed dye atlas",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp
             };
-            var pixels=new Color32[width*rows];
-            for(int i=0;i<rows;i++){
+            var pixels=new Color32[ToneCount*height];
+            // Keep surface wear deterministic and entirely outside the session RNG.
+            uint state=0xe28743ab;
+            float Grain(){
+                state=unchecked(state*1664525u+1013904223u);
+                return (state>>16)/65535f-.5f;
+            }
+            for(int i=0;i<swatches.Length;i++){
                 int c=swatches[i];
                 var baseColor=(Color)new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,255);
-                for(int x=0;x<width;x++){
-                    float value=x*1.55f/(width-1);
-                    var color=baseColor*value+new Color(.045f,.055f,.10f)*Mathf.Max(0,1-value);
-                    color.a=1;pixels[i*width+x]=color;
+                var dye=(Dye)i;
+                bool metal=dye>=Dye.Brass&&dye<=Dye.Gold||dye>=Dye.Steel&&dye<=Dye.Coal;
+                bool leather=dye>=Dye.Walnut&&dye<=Dye.Honey;
+                bool flesh=dye>=Dye.Olive&&dye<=Dye.Rose;
+                for(int y=0;y<GrainCount;y++){
+                    float yarn=Grain();
+                    float brush=0;
+                    for(int x=0;x<ToneCount;x++){
+                        if((x&7)==0)brush=Grain();
+                        float tooth=Grain();
+                        float wear=metal?.10f*yarn+.085f*brush+.10f*tooth
+                            :leather?.12f*brush+.16f*tooth
+                            :flesh?.038f*tooth+.017f*brush
+                            :.11f*tooth+.08f*brush+.065f*yarn;
+                        float t=x*1.55f/(ToneCount-1);
+                        // A cool shadow and a warmer edge preserve the local
+                        // colour even on a small actor in the blue campsite light.
+                        float shade=Mathf.Max(0,1-t);
+                        float edge=Mathf.Max(0,t-1);
+                        Color color=baseColor*(t*(1+wear)-.055f*shade)
+                            +new Color(.051f,.061f,.104f)*shade
+                            +new Color(.105f,.075f,.044f)*edge;
+                        color.a=1;
+                        pixels[(i*GrainCount+y)*ToneCount+x]=color;
+                    }
                 }
             }
             tex.SetPixels32(pixels);tex.Apply(false,true);return tex;
@@ -88,7 +117,7 @@ namespace Decennium.Foundation.Laboratory
                 var dye=(Dye)i;
                 bool plate=dye==Dye.Silver||dye==Dye.Steel||dye==Dye.Gold||dye==Dye.Brass;
                 bool hide=dye==Dye.Leather||dye==Dye.Walnut||dye==Dye.Tan;
-                map.SetPixel(0,i,new Color(plate?.42f:.015f,0,0,plate?.82f:hide?.43f:.18f));
+                map.SetPixel(0,i,new Color(plate?.49f:.015f,0,0,plate?.76f:hide?.41f:.14f));
             }
             map.Apply(false,true);
             return map;
@@ -149,10 +178,31 @@ namespace Decennium.Foundation.Laboratory
             return new BoneWeight{boneIndex0=joints["Hips"],weight0=1-a,boneIndex1=joints["Spine"],weight1=a-b,
                 boneIndex2=joints["Chest"],weight2=b};
         }
+        // Bake soft contact shadows into bind-space dye values. Each garment
+        // keeps its local gradient as the existing bones turn or bend.
+        private float Contact(Vector3 p,Dye dye)
+        {
+            if(p.y>.825f)return 1;
+            float width=Mathf.Abs(p.x);
+            float underCollar=Mathf.Clamp01(1-Mathf.Abs(p.y-.736f)*19)
+                *Mathf.Clamp01(1.3f-width*3.9f);
+            float belt=Mathf.Clamp01(1-Mathf.Abs(p.y-.458f)*25);
+            float hip=Mathf.Clamp01(1-Mathf.Abs(p.y-.366f)*8)*Mathf.Clamp01(1.8f-width*9);
+            float floor=Mathf.Clamp01(1-p.y*3f);
+            bool trim=dye==Dye.Gold||dye==Dye.Silver||dye==Dye.Brass;
+            return 1-(trim?.5f:1)*(.23f*underCollar+.19f*belt+.16f*hip+.23f*floor);
+        }
+
         private int Vertex(Vector3 v,Dye dye,float light,BoneWeight link)
         {
             vertices.Add(toSkin.MultiplyPoint3x4(v));weights.Add(link);
-            shades.Add(new Vector2((.5f+Mathf.Clamp(light*20,0,31))/32,((int)dye+.5f)/swatches.Length));
+            // Use a mirrored grain coordinate so adjacent sections cannot
+            // bleed across dye rows. The outer texels are reserved as padding.
+            float grain=Mathf.PingPong(4.6f*v.y+2.65f*v.x+1.1f*v.z+index*.507f,1f);
+            float value=light*(joints.Count==0?1:Contact(v,dye));
+            float u=(.5f+Mathf.Clamp01(value/1.55f)*(ToneCount-1))/ToneCount;
+            float row=(1.5f+grain*(GrainCount-3))/GrainCount;
+            shades.Add(new Vector2(u,((int)dye+row)/swatches.Length));
             return vertices.Count-1;
         }
         private void Triangle(int a,int b,int c){triangles.Add(a);triangles.Add(b);triangles.Add(c);}
