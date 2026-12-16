@@ -144,10 +144,28 @@ namespace Decennium.Foundation.Laboratory
             message.schedule.Execute(UpdateMessage).Every(16);
         }
 
+        // Buttons are rebuilt on every revision. Animate the first appearance of
+        // a selection or an already disclosed turn, never an ordinary refresh.
+        private string lastTrimSelection, lastVisibleSlot;
+        private static void MarkArrival(VisualElement element)
+        {
+            element.AddToClassList("focus-arrival");
+            element.schedule.Execute(() => element.RemoveFromClassList("focus-arrival")).StartingIn(32);
+        }
+
         private void RefreshCampfireTrim()
         {
-            foreach (var portrait in party.Children())
-                portrait.Add(new CampfireHudArt.Engraving(CampfireHudArt.Finish.Portrait, portrait.ClassListContains("selected")));
+            foreach (var portrait in party.Children()){
+                var chosen=portrait.ClassListContains("selected");
+                var frame=new CampfireHudArt.Engraving(CampfireHudArt.Finish.Portrait,chosen);
+                frame.Acting=portrait.ClassListContains("active-turn");
+                portrait.Add(frame);
+                if(chosen&&lastTrimSelection!=null&&lastTrimSelection!=selected)MarkArrival(portrait);
+            }
+            lastTrimSelection=selected;
+            var current=timeline?.Q<Button>(className:"current");
+            if(current!=null&&lastVisibleSlot!=current.name)MarkArrival(current);
+            lastVisibleSlot=current?.name;
             outcome.EnableInClassList("empty-outcome", string.IsNullOrEmpty(outcome.text));
             var primary = endTurn.Q<Button>();
             endTurn.Insert(0, new CampfireHudArt.Engraving(CampfireHudArt.Finish.Command, primary != null));

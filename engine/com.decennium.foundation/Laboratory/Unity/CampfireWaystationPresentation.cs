@@ -42,7 +42,7 @@ namespace Decennium.Foundation.Laboratory
             return CampfireSourceScenario.Party.Contains(actorId)||CampfireSourceScenario.Party.Any(observer=>
                 CampfireApproachProfile.IsLocal(snapshot,observer)&&ObservationRules.CanSee(snapshot,observer,actorId));
         }
-        private static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
+        internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
         {
             position=Vector3.zero;
             if(!CanDisplayActor(snapshot,actorId))return false;

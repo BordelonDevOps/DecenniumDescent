@@ -83,6 +83,7 @@ namespace Decennium.Foundation.Laboratory
 
             private readonly Finish finish;
             private readonly bool highlighted;
+            internal bool Acting { get; set; }
 
             internal Engraving(Finish finish, bool highlighted = false)
             {
@@ -167,6 +168,7 @@ namespace Decennium.Foundation.Laboratory
                     Inlay(p,sun,5,12,Ink);Inlay(p,sun,3,7,Jade);
                     Line(p,Brass,1,new Vector2(53,35),new Vector2(Mathf.Min(w-18,225),35));
                     Inlay(p,new Vector2(53,35),4,2,Bright);
+                    Inlay(p,new Vector2(Mathf.Min(w-18,225),35),3,2,Brass);
                     return;
                 }
                 if (finish == Finish.Command)
@@ -194,10 +196,23 @@ namespace Decennium.Foundation.Laboratory
                         Line(p, edge, 1f, new Vector2(x, 14), new Vector2(x, 29));
                         Line(p, edge, 1f, new Vector2(x, h - 41), new Vector2(x + d * 8, h - 33));
                     }
-                    if (highlighted)
+                    if (highlighted || Acting)
                     {
-                        Inlay(p, new Vector2(c.x, 3), 14, 5, Bright);
-                        Inlay(p, new Vector2(c.x, 3), 6, 3, Ink);
+                        var accent=Acting?Jade:Bright;
+                        var anchor=new Vector2(c.x,3);
+                        for(int sign=-1;sign<=1;sign+=2){
+                            var origin=anchor+new Vector2(sign*4,0);
+                            Line(p,accent,1.4f,origin,anchor+new Vector2(sign*18,0));
+                            Line(p,Brass,1,origin,anchor+new Vector2(sign*12,4));
+                        }
+                        Inlay(p,anchor,9,6,Ink);
+                        Inlay(p,anchor,7,5,accent);
+                        Inlay(p,anchor,3,3,Ink);
+                        Inlay(p,anchor,1.5f,2,accent);
+                        if(Acting){
+                            Line(p,Jade,1.5f,new Vector2(c.x-20,h-34),new Vector2(c.x+20,h-34));
+                            Inlay(p,new Vector2(c.x,h-34),5,2.5f,Bright);
+                        }
                     }
                     return;
                 }

@@ -10,6 +10,7 @@ namespace Decennium.Foundation.Laboratory
         // Never enqueue a gameplay command or feed a displayed value to the engine.
         private Snapshot impactBefore,impactAfter;
         private string impactActor;
+        private const float MeleeContact=.245f;
         private float impactAt,manualUntil;
         private bool shotInFlight;
         private bool IsFollowingAttack=>impactAfter!=null;
@@ -59,7 +60,7 @@ namespace Decennium.Foundation.Laboratory
                 }
                 impactBefore=before;impactAfter=after;impactActor=target;shotInFlight=shot!=null;
                 view.FrontlineImpactTarget=target;view.PendingVitals=before;
-                impactAt=Time.realtimeSinceStartup+.245f;
+                impactAt=Time.realtimeSinceStartup+MeleeContact;
                 if(!shotInFlight)PlayCue(swishSound,.18f);
                 if(AutoCamera)FrameExchange(a,b,shotInFlight);
             }else{
@@ -73,6 +74,7 @@ namespace Decennium.Foundation.Laboratory
                     // field when opponents actually enter view, even mid-turn.
                     if(before.Encounter==null||(!HasVisibleEnemy(before)&&HasVisibleEnemy(after)))FrameVisibleField(after);
                     else if(!OnStage(point))FrameActive(after,next,point);
+                    else if(stepping&&zoom>5.5f)FrameActive(after,next,point,true);
                 }
             }
         }
@@ -125,7 +127,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(HasVisibleEnemy(s))FitCampsite(s);
         }
-        private void FrameActive(Snapshot s,string actor,Vector3 point)
+        private void FrameActive(Snapshot s,string actor,Vector3 point,bool approach=false)
         {
             bool hero=CampfireSourceScenario.Party.Contains(actor);
             float best=float.MaxValue;Vector3 nearest=point;
@@ -134,6 +136,9 @@ namespace Decennium.Foundation.Laboratory
                 float distance=(pos-point).sqrMagnitude;
                 if(distance<best){best=distance;nearest=pos;}
             }
+            // Start the move into a close exchange on visible approach. Never
+            // read a queued path, future target, or unobserved opponent.
+            if(approach&&best>Cell*Cell*6.25f)return;
             if(best<float.MaxValue)FrameExchange(point,nearest,true);
             else {focus=point+Vector3.up*.3f;ClampFocus();}
         }
@@ -146,7 +151,7 @@ namespace Decennium.Foundation.Laboratory
             bounds.SetMinMax(bounds.min-new Vector3(1.35f,.74f,0),bounds.max+new Vector3(1.35f,2.58f,0));
             float bottom=.29f,top=.86f;
             // Keep both the launch and the contact above the action bar.
-            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.8f*tacticalCamera.aspect),bounds.size.y/(2*(top-bottom))),ranged?4.5f:3.9f,25f);
+            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.8f*tacticalCamera.aspect),bounds.size.y/(2*(top-bottom))),ranged?4.5f:4.15f,25f);
             float dock=Mathf.Lerp(.32f,.24f,Mathf.InverseLerp(540,900,tacticalCamera.pixelHeight));
             var center=rotation*(bounds.center+Vector3.up*(zoom*(1+dock-top-bottom)));
             var forward=rotation*Vector3.forward;

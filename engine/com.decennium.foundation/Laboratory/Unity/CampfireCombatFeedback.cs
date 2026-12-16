@@ -25,9 +25,13 @@ namespace Decennium.Foundation.Laboratory
     {
         private sealed class Bubble
         {
-            public Transform Root; public TextMesh Face; public TextMesh[] Outline;
-            public Vector3 Origin; public float Born, Age; public float ArcDirection; public Color Color;
-            public bool Critical; public string Number; public string Label;
+            public Transform Root, Actor;
+            public TextMesh Face, Caption;
+            public TextMesh[] Outline, CaptionOutline;
+            public Vector3 Origin;
+            public float Born, Age, Direction, Stack, GroupTop, Lifetime, HalfWidth;
+            public CampfireCombatPopup Fact;
+            public bool Miss=>Fact.Metric=="MISS";
         }
         private readonly List<Bubble> pool=new List<Bubble>();
         private readonly List<CampfireCombatPopup> history=new List<CampfireCombatPopup>();
@@ -146,85 +150,163 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Emit(Snapshot snapshot,string target,long amount,string metric,string label,Color color,bool critical,float offset)
         {
-            var actor=snapshot.Actors.SingleOrDefault(x=>x.Id==target);if(actor==null||!CampfireTacticalWorld.CanDisplayActor(snapshot,target))return;
+            if(!snapshot.Actors.Any(x=>x.Id==target)||!CampfireTacticalWorld.TryPresentedPosition(snapshot,target,out var position))return;
             var observed=new CampfireCombatPopup(target,snapshot.Revision,amount,metric,label,color,critical);
             Count++;history.Add(observed);if(history.Count>96)history.RemoveAt(0);
             var bubble=pool.FirstOrDefault(x=>!x.Root.gameObject.activeSelf);
             if(bubble==null&&pool.Count<24){bubble=CreateBubble();pool.Add(bubble);}
             if(bubble==null)bubble=pool.OrderByDescending(x=>x.Age).First();
-            bubble.Origin=CampfireTacticalWorld.Position(snapshot,target)+Vector3.up*(2.35f+offset);
-            bubble.Born=-1;bubble.Age=0;bubble.Color=color;
-            // Alternate only presentation direction; never read or advance simulation RNG.
-            bubble.ArcDirection=(Count&1)==0?1f:-1f;bubble.Root.gameObject.SetActive(true);
-            string number=metric=="MISS"?"MISS":(amount>0?"+":"−")+Math.Abs(amount)+" "+metric;
-            bubble.Critical=critical;bubble.Number=number;bubble.Label=label;
-            string main=critical?"<size=84>"+number+"</size>":number;
-            string display=(critical?"<size=42>CRITICAL</size>\n":"")+main+(metric=="MISS"?"":"\n<size=30>"+label+"</size>");
-            bubble.Face.text=display;bubble.Face.color=color;
-            foreach(var shadow in bubble.Outline){shadow.text=display;shadow.color=new Color(.02f,.025f,.03f,.95f);}
-            ApplyFaceColor(bubble,1);Pose(bubble,0);
+            bubble.Root.gameObject.SetActive(false);
+            bubble.Fact=observed;
+            bubble.Actor=transform.Find(CampfireAmbushView.Name(target));
+            bubble.Origin=position+Vector3.up*2.4f;
+            bubble.Born=-1;bubble.Age=0;
+            bubble.Lifetime=critical?1.86f:bubble.Miss?1.44f:1.62f;
+            // Keep simultaneous TEMP, fire and normal losses distinct. They share an
+            // arc direction and occupy separate rows, never an invented sum.
+            bubble.Direction=(Count&1)==0?1:-1;
+            if(feedbackCamera){
+                float x=feedbackCamera.WorldToViewportPoint(bubble.Origin).x;
+                if(x<.25f||x>.75f)bubble.Direction=x<.5f?1:-1;
+            }
+            bubble.Stack=offset>0?58:0;
+            foreach(var prior in pool){
+                if(!prior.Root.gameObject.activeSelf||prior.Fact.TargetId!=target)continue;
+                if(prior.Fact.Revision==observed.Revision){
+                    bubble.Direction=prior.Direction;
+                    bubble.Stack=Mathf.Max(bubble.Stack,prior.Stack+(prior.Fact.Critical||critical?88:61));
+                }else if(prior.Age<.6f)bubble.Direction=-prior.Direction;
+            }
+            bubble.GroupTop=bubble.Stack;
+            if(bubble.Stack>0)foreach(var prior in pool)
+                if(prior.Root.gameObject.activeSelf&&prior.Fact.TargetId==target&&prior.Fact.Revision==observed.Revision)
+                    prior.GroupTop=bubble.Stack;
+            // Shape the text once. The fade changes vertex tint, even for criticals.
+            // Label and total remain the exact retained facts, including mixed Smite.
+            string number=bubble.Miss?"MISS":(amount>0?"+":"−")+Math.Abs(amount);
+            string headline=bubble.Miss?"<size=48><i>"+number+"</i></size>"
+                :(critical?"<size=26>CRITICAL</size>\n":"")
+                    +"<size="+(critical?88:66)+">"+number+"</size> <size=28>"+metric+"</size>";
+            SetLine(bubble.Face,bubble.Outline,headline);
+            bubble.Caption.transform.parent.gameObject.SetActive(!bubble.Miss);
+            if(!bubble.Miss){
+                string caption=label.Length>24?label.Replace(" + ","\n+ ").Replace(" · ","\n"):label;
+                SetLine(bubble.Caption,bubble.CaptionOutline,caption);
+                bubble.Caption.transform.parent.localPosition=Vector3.down*((critical?35:23)+(caption.Contains("\n")?7:0));
+            }
+            bubble.HalfWidth=Mathf.Clamp(label.Length*4.4f,critical?66:50,122);
+            bubble.Root.gameObject.SetActive(true);
+            Pose(bubble,0);
         }
+
+        private static void SetLine(TextMesh face,TextMesh[] outline,string text)
+        {
+            face.text=text;
+            foreach(var edge in outline)edge.text=text;
+        }
+
         private Bubble CreateBubble()
         {
-            var go=new GameObject("Native combat feedback");go.transform.SetParent(transform,false);
-            var face=Text(go.transform,"Number",Vector3.zero);
-            var offsets=new[]{new Vector3(-.018f,0,.01f),new Vector3(.018f,0,.01f),new Vector3(0,-.018f,.01f),new Vector3(0,.018f,.01f)};
-            return new Bubble{Root=go.transform,Face=face,Outline=offsets.Select(x=>Text(go.transform,"Outline",x)).ToArray()};
+            var root=new GameObject("Native combat feedback").transform;
+            root.SetParent(transform,false);
+            var caption=new GameObject("Outcome").transform;
+            caption.SetParent(root,false);
+            TextMesh[] Stroke(Transform parent,int size,float radius)=>new[]{
+                Text(parent,"Outline",new Vector3(-radius,0,.1f),size,6),
+                Text(parent,"Outline",new Vector3(radius,0,.1f),size,6),
+                Text(parent,"Outline",new Vector3(0,radius,.1f),size,6),
+                Text(parent,"Shadow",new Vector3(0,-radius*1.65f,.1f),size,6)
+            };
+            return new Bubble{Root=root,Face=Text(root,"Number",Vector3.zero,66,7),Outline=Stroke(root,66,1.45f),
+                Caption=Text(caption,"Damage type",Vector3.zero,26,7),CaptionOutline=Stroke(caption,26,1.05f)};
         }
-        private static TextMesh Text(Transform parent,string name,Vector3 position)
+
+        private static TextMesh Text(Transform parent,string name,Vector3 position,int size,int order)
         {
             var go=new GameObject(name);go.transform.SetParent(parent,false);go.transform.localPosition=position;
             var text=go.AddComponent<TextMesh>();text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            go.GetComponent<MeshRenderer>().sharedMaterial=text.font.material;
-            text.fontSize=64;text.fontStyle=FontStyle.Bold;text.characterSize=.095f;text.anchor=TextAnchor.MiddleCenter;
-            text.alignment=TextAlignment.Center;text.richText=true;text.lineSpacing=.85f;return text;
+            var renderer=go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial=text.font.material;
+            renderer.sortingOrder=order;
+            renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows=false;
+            // Two font texels per reference pixel, then scale the entire anchored
+            // group by camera world units per pixel. No UI hit surfaces.
+            text.fontSize=size;text.fontStyle=FontStyle.Bold;text.characterSize=5f;text.anchor=TextAnchor.MiddleCenter;
+            text.alignment=TextAlignment.Center;text.richText=true;text.lineSpacing=.9f;return text;
         }
-        private static void ApplyFaceColor(Bubble bubble,float alpha)
+
+        private static void TintLine(TextMesh face,TextMesh[] outline,Color tint,float alpha)
         {
-            if(!bubble.Critical) {var ordinary=bubble.Color;ordinary.a=alpha;bubble.Face.color=ordinary;return;}
-            // Actual native criticals enlarge the number/header and use owner-requested
-            // orange #FF9A32; the unchanged damage-type caption retains its element color.
-            var orange=new Color(1,154f/255f,50f/255f,alpha);var element=bubble.Color;element.a=alpha;
-            bubble.Face.color=Color.white;
-            bubble.Face.text="<color=#"+ColorUtility.ToHtmlStringRGBA(orange)+"><size=42>CRITICAL</size>\n<size=84>"
-                +bubble.Number+"</size></color>\n<color=#"+ColorUtility.ToHtmlStringRGBA(element)+"><size=30>"
-                +bubble.Label+"</size></color>";
+            tint.a=alpha;face.color=tint;
+            var dark=new Color(.029f,.022f,.033f,.96f*alpha);
+            foreach(var edge in outline)edge.color=dark;
         }
-        private void Pose(Bubble bubble,float age)
+
+        private void Pose(Bubble b,float age)
         {
-            // A 1.6-second screen-facing arc: 0.85m lateral sweep, a ~0.87m
-            // apex near 70% lifetime, then a small descent while the existing fade finishes.
-            float t=Mathf.Clamp01(age/1.6f);
-            Vector3 screenRight=feedbackCamera!=null?feedbackCamera.transform.right:Vector3.right;
-            Vector3 screenUp=feedbackCamera!=null?feedbackCamera.transform.up:Vector3.up;
-            float lateral=bubble.ArcDirection*.85f*t;
-            float rise=t*(2.5f-1.8f*t);
-            // Lift the number clear of the unit's flag, including on a wide shot.
-            float unit=feedbackCamera!=null?Mathf.Clamp(feedbackCamera.orthographicSize/5.7f,.8f,2.6f):1;
-            bubble.Root.position=bubble.Origin+screenRight*((bubble.ArcDirection*.32f+lateral)*unit)+screenUp*((.32f+rise)*unit);
-            if(feedbackCamera!=null){
-                bubble.Root.rotation=feedbackCamera.transform.rotation;
-                float punch=1f+.25f*Mathf.Sin(Mathf.PI*Mathf.Clamp01(age/.19f));
-                bubble.Root.localScale=Vector3.one*(unit*.88f*punch);
-                var v=feedbackCamera.WorldToViewportPoint(bubble.Root.position);
-                if(v.z>0&&v.y>.83f&&v.y<1.02f){
-                    v.y=.83f;bubble.Root.position=feedbackCamera.ViewportToWorldPoint(v);
+            var camera=feedbackCamera;
+            float t=Mathf.Clamp01(age/b.Lifetime);
+            bool critical=b.Fact.Critical;
+            float alpha=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.66f,1,t));
+            // The number punches outward at impact. Let the smaller source line
+            // follow it in, with its own element color beneath an orange critical.
+            TintLine(b.Face,b.Outline,critical?new Color(1,154f/255f,50f/255f):b.Fact.Color,alpha);
+            if(!b.Miss)TintLine(b.Caption,b.CaptionOutline,b.Fact.Color,
+                alpha*Mathf.SmoothStep(.55f,1,Mathf.Clamp01(age/.105f)));
+            if(!camera){b.Root.position=b.Origin;b.Root.localScale=Vector3.one*.015f;return;}
+            int height=Mathf.Max(1,camera.pixelHeight);
+            float unit=Mathf.Clamp(height/800f,.9f,1.55f);
+            float pixel=2*camera.orthographicSize/height;
+            float impulse=Mathf.Sin(Mathf.PI*Mathf.Clamp01(age/.195f));
+            float scale=1+impulse*(critical?.32f:b.Miss?.1f:.22f);
+            // A fast upward launch, slowing through the apex and dropping as
+            // the text fades. A miss glances farther to the side.
+            float sweep=(12+(b.Miss?79:58)*t)*b.Direction;
+            float lift=(critical?85:b.Miss?41:60)*t*(3f-2.24f*t);
+            float rise=(critical?48:b.Miss?21:34)+lift+b.Stack;
+            var screen=camera.WorldToScreenPoint(b.Origin);
+            if(screen.z>0&&screen.x>=0&&screen.x<=camera.pixelWidth&&screen.y>=0&&screen.y<=height){
+                float margin=Mathf.Min(camera.pixelWidth*.45f,b.HalfWidth*unit*scale);
+                // Reserve the centered target card (265 wide, bottom at ~139)
+                // throughout the sweep, even while it fades in after impact.
+                // Match the HUD scale, independent of camera zoom. Blend at
+                // the outer edge so camera motion cannot snap the arc down.
+                float hudScale=Mathf.Max(1f,height/900f);
+                float edge=133*hudScale+(b.HalfWidth+92)*unit;
+                float distance=Mathf.Abs(screen.x-camera.pixelWidth*.5f);
+                float overlap=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(edge,edge+42*unit,distance));
+                float reserved=Mathf.Lerp(Mathf.Max(69*hudScale,height*.13f),152*hudScale,overlap);
+                float room=(height-reserved-screen.y)/unit-(critical?36:17);
+                float peak=(critical||b.GroupTop>0?134:b.Miss?63:95)+b.GroupTop;
+                float excess=Mathf.Max(0,peak-room);
+                if(excess>0){
+                    float direction=screen.x>camera.pixelWidth*.72f?-1:screen.x<camera.pixelWidth*.28f?1:b.Direction;
+                    float side=Mathf.SmoothStep(0,1,Mathf.Clamp01(excess/46f));
+                    sweep=Mathf.Lerp(sweep,direction*(b.HalfWidth+46+30*t),side);
+                    rise-=excess;
                 }
+                sweep=(Mathf.Clamp(screen.x+sweep*unit,margin,camera.pixelWidth-margin)-screen.x)/unit;
             }
+            var frame=camera.transform;
+            b.Root.SetPositionAndRotation(b.Origin+(frame.right*sweep+frame.up*rise)*(unit*pixel),frame.rotation);
+            b.Root.localScale=Vector3.one*(unit*pixel*scale);
         }
-        private void Update()
+
+        private void LateUpdate()
         {
-            foreach(var bubble in pool) {
+            float now=Time.realtimeSinceStartup;
+            foreach(var bubble in pool){
                 if(!bubble.Root.gameObject.activeSelf)continue;
-                // Cosmetic age advances only by bounded presentation updates; synchronous
-                // native work cannot consume the rest of a popup between rendered frames.
-                float now=Time.realtimeSinceStartup;
+                // Never follow an enemy after contact breaks. Keep the number
+                // anchored to the observed impact, even if its actor moves on.
+                if(bubble.Actor&&!bubble.Actor.gameObject.activeInHierarchy){
+                    bubble.Root.gameObject.SetActive(false);continue;
+                }
                 if(bubble.Born>=0)bubble.Age+=Mathf.Clamp(now-bubble.Born,0,.05f);
-                bubble.Born=now;float age=bubble.Age;
-                if(age>=1.6f){bubble.Root.gameObject.SetActive(false);continue;}
-                Pose(bubble,age);float alpha=1-Mathf.SmoothStep(0,1,Mathf.Clamp01((age-.85f)/.75f));
-                ApplyFaceColor(bubble,alpha);
-                foreach(var shadow in bubble.Outline)shadow.color=new Color(.02f,.025f,.03f,.95f*alpha);
+                bubble.Born=now;
+                if(bubble.Age>=bubble.Lifetime){bubble.Root.gameObject.SetActive(false);continue;}
+                Pose(bubble,bubble.Age);
             }
         }
     }

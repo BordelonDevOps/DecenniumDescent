@@ -22,7 +22,8 @@ namespace Decennium.Foundation.Laboratory
         {
             public string Id; public Transform Root; public CapsuleCollider PickCollider; public Transform Visual; public Animator Animator; public LineRenderer Ring;
             public Quaternion VisualRotation; public string Animation;
-            public Vector3 Destination, Velocity; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
+            public Vector3 Destination, WalkStart; public Quaternion Bearing;
+            public float WalkBegan, WalkDuration; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
             public string ActionAnimation; public bool ActionPending, HitPending; public TextMesh Label; public Renderer[] Renderers;
             public Transform HealthFlag, SelectionFlag;
             public LineRenderer HealthTrack, HealthFill, Chevron;
@@ -148,9 +149,14 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.DoffPortableShield||command.Kind==CommandKind.HandlePortableEquipment)clip="Interact";
             if(clip==null)return;
             body.Animation=null;body.ActionAnimation=clip;body.ActionPending=true;
+            // Contact already has a presentation clock. Keep the wind-up on that
+            // clock even when the command arrives after this frame's Update.
+            if(!shotInFlight&&impactAfter?.Revision==view.Snapshot.Revision&&command.Target==impactActor){
+                body.ActionUntil=impactAt-MeleeContact+.85f;body.ActionPending=false;
+            }
             if(!string.IsNullOrEmpty(command.Target)&&bodies.TryGetValue(command.Target,out var target)
                 &&body.Root.gameObject.activeSelf&&target.Root.gameObject.activeSelf)
-            {Vector3 direction=target.Destination-body.Destination;if(direction.sqrMagnitude>.001f)body.Root.rotation=Quaternion.LookRotation(direction);}
+            {Vector3 direction=target.Destination-body.Destination;if(direction.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(direction);}
         }
         // Endpoints and HIT/MISS come only from new settled native records. This tracer has
         // no collider, trajectory query, hit callback, simulation clock or random-number use.
@@ -391,10 +397,19 @@ namespace Decennium.Foundation.Laboratory
                 // A prone corpse must not intercept clicks with a standing capsule.
                 // Downed, living characters remain pickable. The simulation owns occupancy.
                 body.PickCollider.enabled=!life.Dead;
-                body.Destination=presentedPosition;
-                if(replacement||!wasVisible||created)
+                bool reset=replacement||!wasVisible||created;
+                if(reset||body.Destination!=presentedPosition)
                 {
-                    body.Root.position=body.Destination;body.Root.rotation=InitialBearing(s,id,presentedPosition,i);body.Velocity=Vector3.zero;
+                    body.Destination=presentedPosition;
+                    body.WalkStart=reset?presentedPosition:body.Root.position;
+                    Vector3 step=body.Destination-body.WalkStart;
+                    body.WalkBegan=Time.realtimeSinceStartup;
+                    body.WalkDuration=reset?0:Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
+                    if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
+                }
+                if(reset)
+                {
+                    body.Root.position=body.Destination;body.Root.rotation=body.Bearing=InitialBearing(s,id,presentedPosition,i);
                     body.HitUntil=0;body.ActionUntil=0;body.HitPending=false;body.ActionPending=false;body.ActionAnimation=null;body.Animation=null;
                 }
                 else if(life.Hp<body.Hp){body.HitPending=true;body.Animation=null;}
@@ -643,6 +658,22 @@ namespace Decennium.Foundation.Laboratory
             part.transform.localPosition=position;part.transform.localScale=scale;part.GetComponent<Renderer>().sharedMaterial=material;
             var collider=part.GetComponent<Collider>();if(collider!=null){collider.enabled=false;Destroy(collider);}
         }
+        // Interpolate only as far as the latest visible, committed cell. Retarget
+        // from the current pose on interruption. No replay queue or input barrier.
+        private static bool Travel(Body body,float now)
+        {
+            float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.055f);
+            body.Root.rotation=Quaternion.Slerp(body.Root.rotation,body.Bearing,1-Mathf.Exp(-18*dt));
+            if(body.WalkDuration<=0)return false;
+            float t=Mathf.Clamp01((now-body.WalkBegan)/body.WalkDuration);
+            // Short acceleration and braking ramps leave most of the step at
+            // cruising speed, so the alternating support foot stays readable.
+            const float ramp=.18f;
+            float fraction=t<ramp?t*t/(2*ramp):t>1-ramp?1-ramp-(1-t)*(1-t)/(2*ramp):t-ramp*.5f;
+            body.Root.position=Vector3.Lerp(body.WalkStart,body.Destination,fraction/(1-ramp));
+            if(t>=1)body.WalkDuration=0;
+            return t<1;
+        }
         private void Update()
         {
             if(view==null||tacticalCamera==null)return;
@@ -656,11 +687,8 @@ namespace Decennium.Foundation.Laboratory
             foreach(var body in bodies.Values)
             {
                 if(!body.Root.gameObject.activeInHierarchy)continue;
-                Vector3 delta=body.Destination-body.Root.position;bool moving=delta.sqrMagnitude>.002f;
-                if(moving){body.Root.position=Vector3.SmoothDamp(body.Root.position,body.Destination,ref body.Velocity,.075f,5.8f,Time.unscaledDeltaTime);body.Root.rotation=Quaternion.Slerp(body.Root.rotation,Quaternion.LookRotation(delta.normalized),Time.unscaledDeltaTime*14);}
-                else {body.Root.position=body.Destination;body.Velocity=Vector3.zero;}
-                // Start cosmetic lifetimes after synchronous command execution, not at its stale frame time.
                 float visualNow=Time.realtimeSinceStartup;
+                bool moving=Travel(body,visualNow);
                 if(body.HitPending){body.HitUntil=visualNow+.6f;body.HitPending=false;}
                 if(body.ActionPending){body.ActionUntil=visualNow+.85f;body.ActionPending=false;}
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");
@@ -880,9 +908,11 @@ namespace Decennium.Foundation.Laboratory
             if(instant){displayedFocus=focus;displayedYaw=yaw;displayedZoom=zoom;focusVelocity=Vector3.zero;yawVelocity=zoomVelocity=0;wasManualPan=false;}
             else {
                 float dt=Mathf.Max(.0001f,Time.unscaledDeltaTime);
-                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.10f:IsFollowingAttack?.103f:.19f,Mathf.Infinity,dt);
+                bool follow=AutoCamera&&!manualPan;
+                float tick=follow?Mathf.Min(.06f,dt):dt;
+                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.10f:follow?.225f:.19f,Mathf.Infinity,tick);
                 displayedYaw=Mathf.SmoothDampAngle(displayedYaw,yaw,ref yawVelocity,.12f,Mathf.Infinity,dt);
-                displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,IsFollowingAttack?.105f:.16f,Mathf.Infinity,dt);
+                displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,follow?.225f:.16f,Mathf.Infinity,tick);
             }
             // A shallower view keeps the existing character silhouettes readable without
             // enlarging bodies, colliders, footprints or authoritative actor positions.

@@ -150,7 +150,24 @@
 #campfire-hud .unity-scroller__low-button, #campfire-hud .unity-scroller__high-button { display: none; }
 #campfire-hud .unity-base-slider__tracker { background-color: rgb(27, 31, 33); border-width: 0; }
 #campfire-hud .unity-base-slider__dragger { min-width: 6px; background-color: rgb(126, 106, 69); border-width: 0; border-radius: 3px; }
-#campfire-hud .ability-strip .unity-scroller--horizontal { width: auto; min-width: 0; height: 5px; min-height: 5px; margin: 1px 0 0 0; }
+/* The theme gives the nested slider a larger minimum than its scroller.
+   Keep the whole 9 px rail draggable and inset the visible brass grip. */
+#campfire-hud .ability-strip .unity-scroller--horizontal { width: auto; min-width: 0; flex-shrink: 0; background-color: #101113; }
+#campfire-hud .ability-strip .unity-scroller--horizontal,
+#campfire-hud .ability-strip .unity-base-slider,
+#campfire-hud .ability-strip .unity-base-slider__input,
+#campfire-hud .ability-strip .unity-base-slider__drag-container,
+#campfire-hud .ability-strip .unity-base-slider__tracker,
+#campfire-hud .ability-strip .unity-base-slider__dragger-border,
+#campfire-hud .ability-strip .unity-base-slider__dragger {
+    height: 9px; min-height: 9px; max-height: 9px; margin: 0; padding: 0;
+}
+#campfire-hud .ability-strip .unity-base-slider__tracker { background-color: #101113; }
+#campfire-hud .ability-strip .unity-base-slider__dragger {
+    background-color: #a88a56; border-width: 2px 1px; border-color: #101113;
+    border-radius: 4px; transition-property: background-color; transition-duration: 100ms;
+}
+#campfire-hud .ability-strip .unity-scroller--horizontal:hover .unity-base-slider__dragger { background-color: #ebc782; }
 #campfire-hud .soldier-readiness-hint { font-size: 12px; flex-shrink: 0; white-space: nowrap; color: #f7d48c; margin: 0 4px; padding: 3px 5px; }
 #campfire-hud .soldier-reload-button { width: 102px; min-height: 25px; height: 25px; flex-shrink: 0; margin: 0 0 0 5px; padding: 2px 5px; font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; border-color: rgb(199, 154, 83); background-color: rgb(49, 39, 26); }
 #campfire-hud .soldier-reload-button.reload-ready { border-color: rgb(155, 184, 126); background-color: rgb(42, 55, 36); }
@@ -172,14 +189,14 @@
 #campfire-hud .approach-button { font-size: 11px; min-height: 27px; margin: 1px 4px 1px 0; padding: 3px 8px; white-space: nowrap; max-width: 100%; color: #f7d596; border-radius: 3px; background-color: #162e31; border-bottom-color: var(--gold); }
 
 /* The same controls remain usable at 1024px without shrinking their hit areas below 40px. */
-#campfire-hud.compact-hud #campfire-bottom-dock { height: 142px; }
+#campfire-hud.compact-hud #campfire-bottom-dock { height: 147px; }
 #campfire-hud.compact-hud #campfire-party { margin-right: 4px; }
 #campfire-hud.compact-hud .party-card { width: 58px; height: 92px; min-height: 92px; margin-right: 3px; }
 #campfire-hud.compact-hud .party-card.selected { height: 108px; }
 #campfire-hud.compact-hud .party-name { font-size: 11px; }
 #campfire-hud.compact-hud .party-hp { font-size: 11px; }
 #campfire-hud.compact-hud .party-state { font-size: 9px; letter-spacing: 0; white-space: nowrap; }
-#campfire-hud.compact-hud #campfire-abilities { height: 141px; padding: 4px 6px 2px; }
+#campfire-hud.compact-hud #campfire-abilities { height: 146px; padding: 4px 6px 2px; }
 #campfire-hud.compact-hud .selected-summary { height: 28px; min-height: 28px; }
 #campfire-hud.compact-hud .resource { font-size: 11px; padding: 3px; }
 #campfire-hud.compact-hud .resource-details { font-size: 11px; margin: 0 3px; padding: 3px; }
@@ -400,7 +417,7 @@
 #campfire-hud.field-dock .dusk-top { top: 0; height: 116px; }
 #campfire-hud.field-dock .dusk-bottom { bottom: 0; height: 183px; }
 #campfire-hud.field-dock #campfire-bottom-dock { max-width: 1480px; height: 132px; bottom: 12px; }
-#campfire-hud.field-dock #campfire-abilities { position: absolute; bottom: 0; left: 344px; right: 126px; height: 109px; padding: 5px 10px 4px; }
+#campfire-hud.field-dock #campfire-abilities { position: absolute; bottom: 0; left: 344px; right: 126px; height: 113px; padding: 5px 10px 4px; }
 #campfire-hud.field-dock .selected-summary { height: 25px; min-height: 25px; margin-bottom: 3px; padding-bottom: 2px; }
 #campfire-hud.field-dock .ability-row { width: auto; height: 47px; flex-wrap: nowrap; }
 #campfire-hud.field-dock .ability-section-title { height: 15px; margin: 0 0 3px; color: #d9ba88; }
@@ -456,3 +473,86 @@
 #campfire-hud.field-dock.medium .ability-button { width: 38px; height: 38px; min-height: 38px; }
 #campfire-hud.field-dock.medium .ability-glyph { width: 34px; height: 34px; }
 #campfire-hud.field-dock.medium .ability-section { padding: 0 2px; }
+
+/* The two-line field header keeps the approaching party clear of the old
+   button stack. Commands may wrap on a narrower window or during a pending
+   order. Only preparation uses this strip, leaving the combat order clear. */
+#campfire-hud.field-dock.is-preparing #campfire-header {
+    width: auto; max-width: 950px; right: 323px; min-height: 70px;
+    padding: 8px 10px 7px 52px;
+}
+#campfire-hud.field-dock.is-preparing #campfire-heading {
+    position: absolute; left: 52px; top: 7px; width: 180px;
+}
+#campfire-hud.field-dock.is-preparing .party-sight {
+    position: absolute; left: 52px; top: 36px; right: auto;
+    white-space: nowrap; color: #bdd8d4; letter-spacing: .7px;
+}
+#campfire-hud.field-dock.is-preparing .approach-panel {
+    margin: 0 0 0 183px; min-height: 39px; flex-wrap: nowrap; align-items: flex-start;
+}
+#campfire-hud.field-dock.is-preparing .approach-phase {
+    position: relative; top: auto; left: auto; height: auto; min-height: 36px;
+    flex-basis: 140px; flex-shrink: 0; margin-right: 5px; padding: 0 4px 0 10px;
+    border-left-width: 1px; border-left-color: #8a704a;
+}
+#campfire-hud.field-dock.is-preparing .approach-title { color: #a1e7ce; font-size: 11px; letter-spacing: 1px; }
+#campfire-hud.field-dock.is-preparing .approach-status { max-width: 121px; font-size: 11px; color: #dfd2bb; }
+#campfire-hud.field-dock.is-preparing .approach-controls { flex-basis: 0; flex-grow: 1; flex-shrink: 1; padding-top: 2px; }
+#campfire-hud.field-dock.is-preparing .approach-button {
+    margin: 1px 4px 1px 0; min-height: 30px; padding: 3px 8px;
+    background-color: rgba(11,14,20,.86); border-radius: 4px;
+    border-color: #685337; border-bottom-color: #b39260; color: #f3dcae;
+}
+#campfire-hud.field-dock.is-preparing .approach-hint {
+    margin: 1px 0 0 329px; max-width: 100%; color: #f4ead5; font-size: 12px;
+}
+#campfire-hud.field-dock.is-preparing .poison-status {
+    position: absolute; left: 52px; top: 51px; width: 318px;
+    font-size: 11px; margin-top: 0; color: #a6edbe;
+}
+#campfire-hud.field-dock.medium.is-preparing .approach-button {
+    font-size: 11px; padding: 3px 6px; min-height: 28px;
+}
+#campfire-hud.field-dock.medium.is-preparing .approach-phase { flex-basis: 113px; }
+#campfire-hud.field-dock.medium.is-preparing .approach-hint { margin-left: 302px; }
+#campfire-hud.field-dock.medium.is-preparing .poison-status { width: 291px; }
+#campfire-hud.field-dock.is-preparing .approach-button:hover {
+    background-color: #39453e; border-color: #ffde99; color: #fff3d6;
+}
+#campfire-hud.field-dock.is-preparing #open-poisons { color: #b0edbd; border-bottom-color: #86bf95; }
+#campfire-hud.field-dock.is-preparing .approach-button:active { background-color: #5a422a; color: #ffe7b3; }
+
+/* Only non-picking art changes size. The button footprints, their positions
+   and the hit-tested content stay put during press and focus changes. */
+#campfire-hud Button {
+    transition-property: background-color, color, border-top-color, border-bottom-color, border-left-color, border-right-color;
+    transition-duration: 125ms; transition-timing-function: ease-out;
+}
+#campfire-hud Button:active { transition-duration: 48ms; }
+#campfire-hud .ability-glyph, #turn-order .initiative-face, #turn-order .initiative-helm,
+#campfire-hud .party-portrait, #campfire-hud .party-card .engraving, #turn-controls .engraving {
+    transition-property: scale, translate, opacity;
+    transition-duration: 160ms; transition-timing-function: ease-out;
+    scale: 1 1; translate: 0 0;
+}
+#campfire-hud .ability-button:hover .ability-glyph { scale: 1.075 1.075; translate: 0 -1px; }
+#campfire-hud .ability-button:active .ability-glyph { scale: 0.91 0.91; translate: 0 1px; transition-duration: 50ms; }
+#campfire-hud .ability-button.ability-selected { border-bottom-color: #9cf6da; }
+#campfire-hud .party-name, #campfire-hud .party-sight, #campfire-hud .movement-readout {
+    transition-property: color, background-color; transition-duration: 170ms;
+}
+#campfire-hud .party-card:hover .party-portrait { scale: 1.028 1.028; translate: 0 -1px; }
+#campfire-hud .party-card:hover .party-name { color: #fff0ce; background-color: #33291b; }
+#campfire-hud .party-card:active .party-portrait { scale: 0.964 0.964; translate: 0 1px; transition-duration: 54ms; }
+#campfire-hud.field-dock .party-card.active-turn { border-top-color: #97f0d1; }
+#campfire-hud.field-dock .party-card.active-turn .party-name { color: #abf0d8; background-color: rgba(10,34,33,.95); }
+#turn-order .initiative-slot:hover .initiative-face, #turn-order .initiative-slot:hover .initiative-helm { scale: 1.09 1.09; }
+#turn-order .initiative-slot:active .initiative-face, #turn-order .initiative-slot:active .initiative-helm { scale: 0.93 0.93; transition-duration: 50ms; }
+#campfire-hud .party-card.focus-arrival .party-portrait, #turn-order .initiative-slot.focus-arrival .initiative-face,
+#turn-order .initiative-slot.focus-arrival .initiative-helm {
+    scale: 0.94 0.94; translate: 0 3px; opacity: .72;
+}
+#campfire-hud .party-card.focus-arrival .engraving { opacity: .24; translate: 0 5px; }
+#turn-controls:hover .engraving { scale: 1.025 1.025; }
+#turn-controls:active .engraving { scale: 0.96 0.96; transition-duration: 55ms; }

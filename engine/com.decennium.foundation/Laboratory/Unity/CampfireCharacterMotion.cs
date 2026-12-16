@@ -21,7 +21,9 @@ namespace Decennium.Foundation.Laboratory
 
         private void SyncCharacterMotion(Body body,bool prone,bool replacement)
         {
-            if(characterMotion.TryGetValue(body,out var motion))motion.Sync(prone,replacement);
+            if(!characterMotion.TryGetValue(body,out var motion))return;
+            motion.PreContact=view!=null&&view.Snapshot!=null&&view.Snapshot.Encounter==null;
+            motion.Sync(prone,replacement);
         }
 
         private void PoseCharacters()
@@ -51,7 +53,18 @@ namespace Decennium.Foundation.Laboratory
             private readonly Quaternion[] rest;
             private Vector3 previous;
             private bool down;
-            private float fall,cycle,stride,guardBlend;
+            private float fall,cycle,stride,guardBlend,drive,alert;
+            public bool PreContact;
+            private bool hasPose,lastCarry;
+            private float lastActionEnd,lastHitEnd,blendStart,blendTime;
+            private Targets last,outgoing;
+
+            private struct Targets
+            {
+                public Vector3 pelvis,angles,look,right,left;
+                public Quaternion shaft,offhand;
+                public float lunge;
+            }
 
             // Frame coordinates in fractions of model height. Rest hips are at 51%
             // on every supplied rig, including the smaller Thief and all six dwarves.
@@ -109,7 +122,10 @@ namespace Decennium.Foundation.Laboratory
                 down=body.Dead||body.Hp<=0||prone;
                 if(!replacement)return;
                 previous=body.Root.position;
-                fall=down?1:0;cycle=stride=0;
+                fall=down?1:0;cycle=stride=drive=0;
+                alert=PreContact?0:1;
+                last=outgoing=default;
+                hasPose=false;blendTime=0;
                 Pose(Time.realtimeSinceStartup,0);
             }
 
@@ -162,23 +178,31 @@ namespace Decennium.Foundation.Laboratory
             private static float Pulse(float t,float start,float peak,float hold,float end)
                 =>Ease(t,start,peak)*(1-Ease(t,hold,end));
 
-            // Distance drives the gait. During stance the foot travels backwards
-            // relative to the hips by the exact forward travel of the moving root.
+            // One distance-driven cycle per pair of footfalls. The stance slope
+            // is -1 in root-distance units. Hermite tangents continue it through
+            // toe-off and heel strike, with zero vertical velocity at both ends.
+            private float Period=>thief?.92f:cleric?1.07f:dwarf?.98f:1.035f;
             private Vector3 Step(float side,float step,float lunge,float fallen,out Quaternion ankle)
             {
-                const float contact=.42f,period=1.04f;
+                float contact=thief?.505f:.444f;
                 float swing=Mathf.InverseLerp(contact,1,step);
-                float lift=Mathf.Sin(swing*Mathf.PI);
-                float travel=step<contact?contact*.5f-step:contact*(Ease(swing,0,1)-.5f);
-                float pitch=lift*Mathf.Lerp(28,10,Ease(swing,.35f,.70f))*stride;
-                float width=dwarf?.127f+.007f*(index%4):thief?.121f:cleric?.109f:.13f;
+                float arc=Mathf.Sin(swing*Mathf.PI);
+                float lift=arc*arc;
+                float travel=step<contact?contact*.5f-step:
+                    contact*(swing*swing*(3-2*swing)-.5f)-(1-contact)*swing*(1-swing)*(1-2*swing);
+                float pitch=lift*Mathf.Lerp(27,-15,Ease(swing,.32f,.80f))*stride;
+                float width=dwarf?.125f+.008f*(index%4):thief?.121f:cleric?.109f:.13f;
                 float lead=thief?.065f:dwarf?-.041f-.014f*(index%3):soldier?-.081f:-.056f;
                 var idle=new Vector3(side*width,.06f,side*lead);
-                var run=new Vector3(side*.098f,.06f+lift*.138f,period*travel);
+                var run=new Vector3(side*(.093f+.018f*lift),.06f+lift*(thief?.097f:.127f),Period*travel);
                 var foot=Vector3.Lerp(idle,run,stride);
                 if((side>0)==thief){
-                    foot.z+=.114f*lunge;
-                    foot.y+=.025f*Mathf.Sin(lunge*Mathf.PI);
+                    foot.z+=(thief?.158f:cleric?.084f:.118f)*lunge;
+                    foot.y+=.035f*Mathf.Sin(lunge*Mathf.PI);
+                }else{
+                    // Roll onto the toe of the trailing boot as weight transfers.
+                    foot.y+=.025f*lunge;
+                    pitch+=8*lunge;
                 }
                 float yaw=side*Mathf.Lerp(13,4,stride);
                 ankle=Quaternion.Euler(Mathf.Lerp(pitch,-68,fallen),Mathf.Lerp(yaw,side*29,fallen),0)
@@ -197,59 +221,96 @@ namespace Decennium.Foundation.Laboratory
                 Vector3 position=body.Root.position;
                 float travel=Vector3.Distance(previous,position)/Mathf.Max(.1f,frame.lossyScale.y*unit);
                 previous=position;
+                // Never integrate stalled frame time into the acceleration curve.
+                float tick=Mathf.Clamp(dt,0,.07f);
                 float speed=dt>.0001f?travel/dt:0;
-                cycle=Mathf.Repeat(cycle+travel/1.04f,1);
-                stride=Mathf.MoveTowards(stride,down?0:Mathf.Clamp01(speed/.94f),dt*9);
-                fall=Mathf.MoveTowards(fall,down?1:0,dt*(down?1.68f:1.35f));
+                cycle=Mathf.Repeat(cycle+travel/Period,1);
+                float pace=down?0:Mathf.InverseLerp(.025f,.94f,speed);
+                drive=Mathf.MoveTowards(drive,pace,tick*(pace>drive?9.5f:6.3f));
+                stride=Ease(drive,0,1);
+                alert=Mathf.MoveTowards(alert,PreContact?0:1,tick*2.4f);
+                float ready=Ease(alert,0,1);
+                fall=Mathf.MoveTowards(fall,down?1:0,tick*(down?1.68f:1.35f));
                 float fallen=Ease(fall,.10f,.94f);
-                float breath=Mathf.Sin(now*(2.05f+.08f*(index%5))+phase);
-                // At phase zero the left boot lands opposite the advancing right
-                // arm. Weight passes over that boot at mid-stance (phase .21).
-                float footfall=2*Mathf.PI*(cycle+.04f);
+                float breath=Mathf.Sin(now*(1.86f+.095f*(index%5))+phase);
+                float footfall=2*Mathf.PI*(cycle+.028f);
                 float gait=-Mathf.Cos(footfall)*stride;
                 float support=-Mathf.Sin(footfall)*stride;
                 float action=now-body.ActionUntil+.85f;
                 float hurt=Pulse(now-body.HitUntil+.60f,0,.063f,.095f,.40f)*(1-fallen);
                 var cue=action>=0&&action<.85f?body.ActionAnimation:null;
+                bool carrying=held&&held.enabled;
+                // The previous target pose is retained only for interrupted cues
+                // and prop changes. Blend *before* reach constraints and IK.
+                bool cut=body.ActionUntil!=lastActionEnd&&now<lastActionEnd;
+                bool flinch=body.HitUntil!=lastHitEnd&&now<lastHitEnd;
+                if(hasPose&&(cut||flinch||carrying!=lastCarry)){
+                    outgoing=last;
+                    blendStart=now;
+                    blendTime=flinch?.041f:cut?.075f:.107f;
+                }
+                lastActionEnd=body.ActionUntil;lastHitEnd=body.HitUntil;lastCarry=carrying;
+                float mix=hasPose&&blendTime>0?Ease(now-blendStart,0,blendTime):1;
                 bool melee=cue=="HeavyBlow"||cue=="MeleeSlash"||cue=="Smite"||cue=="PointCommand";
                 bool shot=cue=="CrossbowFire"||cue=="SniperShot";
                 bool magic=cue=="Cast"||cue=="Heal"||cue=="Consecrate"||cue=="Invocation";
                 bool interact=cue=="ApplyPoison"||cue=="Interact";
-                float wind=melee?Pulse(action,0,.115f,.144f,.245f):0;
-                float strike=melee?Pulse(action,.144f,.245f,.273f,.46f):0;
-                float follow=melee?Pulse(action,.266f,.405f,.456f,.81f):0;
-                float lunge=melee?Pulse(action,.124f,.245f,.352f,.74f):0;
-                float aim=shot?Pulse(action,0,.153f,.415f,.763f):0;
-                float recoil=shot?Pulse(action,.19f,.24f,.26f,.438f):0;
-                float cast=magic?Pulse(action,0,.225f,.446f,.805f):0;
+                bool heavy=dwarf||cleric||cue=="Smite";
+                const float contact=.245f,release=.19f;
+                float windEnd=thief?.116f:heavy?.148f:.134f;
+                float arcEnd=thief?.33f:heavy?.438f:.39f;
+                float wind=melee?Pulse(action,0,windEnd*.78f,windEnd*.89f,contact):0;
+                float strike=melee?Pulse(action,windEnd*.86f,contact,contact,arcEnd):0;
+                float follow=melee?Pulse(action,contact,arcEnd,arcEnd+.025f,thief?.648f:.802f):0;
+                float step=melee?Pulse(action,windEnd*.58f,contact,thief?.287f:.383f,thief?.607f:.742f):0;
+                float lunge=Mathf.Lerp(outgoing.lunge,step,mix);
+                float aim=shot?Pulse(action,0,release-.033f,cue=="SniperShot"?.495f:.36f,.758f):0;
+                float recoil=shot?Pulse(action,release,.239f,.252f,.441f):0;
+                float cast=magic?Pulse(action,.108f,.345f,.475f,.811f):0;
+                float gather=magic?Pulse(action,0,.119f,.161f,.337f):0;
                 float work=interact||cue=="Reload"?Pulse(action,0,.207f,.54f,.79f):0;
                 float bob=Mathf.Cos(2*footfall)*stride;
-                float shift=Mathf.Sin(now*1.46f+phase);
+                float shift=Mathf.Sin(now*(.94f+.042f*index)+phase);
+                float quiet=(1-stride)*(1-fallen)*(1-Pulse(action,0,.11f,.48f,.83f));
+                float watch=Mathf.Sin(.72f*now+phase)*(.5f+.5f*Mathf.Sin(1.19f*now+phase));
+                float restWeight=(1-ready)*quiet;
+                float restLean=dwarf?Mathf.Sin(phase)*restWeight:0;
                 Vector3 left=Step(-1,cycle,lunge,fallen,out var ankleL);
                 Vector3 right=Step(1,Mathf.Repeat(cycle+.5f,1),lunge,fallen,out var ankleR);
-                float crouch=thief? .078f:dwarf? .049f:.028f;
-                var pelvis=new Vector3(.011f*shift+.016f*support-.027f*wind,
-                    .51f-crouch+.0045f*breath-.026f*aim-.055f*hurt-.028f*work-.026f*lunge,
-                    -.022f-.037f*wind+.139f*lunge-.046f*hurt);
-                pelvis.y=Mathf.Lerp(pelvis.y,.417f+.019f*bob,stride);
-                float twist=(thief?-17:soldier?16:10)+3*shift+10*gait+35*wind-40*strike-57*follow+14*hurt;
-                var hipTurn=Quaternion.Euler(0,.28f*twist,0);
+                float crouch=thief?.078f:dwarf?.05f:cleric?.02f:soldier?.042f:.03f;
+                var pelvis=new Vector3(.012f*shift*quiet+.019f*support+(thief?.029f:-.033f)*wind
+                        +(thief?-.026f:.031f)*lunge+.026f*restLean,
+                    .51f-crouch+.005f*breath-.025f*aim-.05f*hurt-.027f*work
+                        -(thief?.049f:.021f)*lunge-.017f*wind+.017f*restWeight*(dwarf?1:.32f),
+                    -.018f-.039f*wind+(thief?.163f:.121f)*lunge-.046f*hurt+.012f*cast-.019f*recoil);
+                pelvis.y=Mathf.Lerp(pelvis.y,(thief?.391f:.423f)+(thief?.012f:.021f)*bob,stride);
+                float stance=thief?-18:soldier?15:cleric?5:dwarf?8+7*Mathf.Cos(phase):10;
+                float twist=stance*(1-.65f*stride)+3*shift*quiet+12*gait+(heavy?24:thief?41:32)*wind
+                    -(thief?26:40)*strike-(heavy?34:thief?11:56)*follow+14*hurt+11*gather-9*cast;
+                float lean=(thief?18:dwarf?10:soldier?6:3)+1.45f*breath+8*stride
+                    +(thief?6:-12)*wind+(thief?15:12)*lunge+6*follow
+                    -23*hurt+10*work-9*cast+6*gather+8*aim-7*recoil-4*restWeight;
+                float bank=2*shift*quiet+3*gait-6*wind+(thief?-8:7)*follow+10*hurt+4*restLean;
+                pelvis=Vector3.Lerp(outgoing.pelvis,pelvis,mix);
+                var angles=Vector3.Lerp(outgoing.angles,new Vector3(lean,twist,bank),mix);
+                lean=angles.x;twist=angles.y;bank=angles.z;
+                last.pelvis=pelvis;last.angles=angles;last.lunge=lunge;
+                var hipTurn=Quaternion.Euler(0,.30f*twist,0);
                 var hipWidth=hipTurn*(Vector3.right*.12f);
                 pelvis.y=Mathf.Min(pelvis.y,Mathf.Min(HipLimit(pelvis-hipWidth,left),HipLimit(pelvis+hipWidth,right)));
                 pelvis=Vector3.Lerp(pelvis,new Vector3(0,.107f,-.037f),fallen);
                 float buckle=Pulse(fall,.02f,.31f,.37f,.72f);
                 pelvis.y-=.085f*buckle;
-                float lean=(thief?18:dwarf?10:soldier?6:3)+1.45f*breath+9*stride-14*wind+19*lunge
-                    -23*hurt+9*work-12*cast+8*aim-7*recoil;
-                float bank=2*shift+4*gait-7*wind+9*follow+10*hurt;
                 hips.localPosition=pelvis*unit;
                 hips.localRotation=Quaternion.Slerp(hipTurn,Quaternion.Euler(-90,0,0),fallen);
                 spine.localRotation=Quaternion.Euler(.63f*lean*(1-fallen)+14*buckle,.36f*twist*(1-fallen),.52f*bank*(1-fallen));
                 chest.localRotation=Quaternion.Euler(.37f*lean*(1-fallen)+(body.Dead?2:3+1.1f*breath)*fallen,.36f*twist*(1-fallen),.48f*bank*(1-fallen));
                 neck.localRotation=Quaternion.Euler(-.30f*lean*(1-fallen),-.35f*twist*(1-fallen),0);
-                head.localRotation=Quaternion.Euler(-.33f*lean*(1-fallen)+7*work-12*hurt,
-                    -.51f*twist*(1-fallen)+5*Mathf.Sin(phase+.84f*now)*(1-fallen)+(index%2==0?23:-27)*fallen,
-                    -4*aim-6*hurt);
+                var look=new Vector3(-.33f*lean*(1-fallen)+10*work-12*hurt-6*cast+2*breath*quiet,
+                    -.51f*twist*(1-fallen)+(6+11*restWeight)*watch*quiet+(index%2==0?23:-27)*fallen,
+                    -4*aim-6*hurt+1.7f*shift*quiet);
+                last.look=Vector3.Lerp(outgoing.look,look,mix);
+                head.localRotation=Quaternion.Euler(last.look);
                 var knee=Vector3.Lerp(Vector3.forward,Vector3.up,fallen);
                 leftLeg.Solve(frame,unit,left,knee-Vector3.right*.2f,ankleL,false,Vector3.zero);
                 rightLeg.Solve(frame,unit,right,knee+Vector3.right*.2f,ankleR,false,Vector3.zero);
@@ -258,57 +319,74 @@ namespace Decennium.Foundation.Laboratory
                 // from the ribs. Wrist orientation stays independent of the upper
                 // arm, so e.g. the Cleric's shoulder does not spin with the mace.
                 var shoulders=(frame.InverseTransformPoint(leftArm.Anchor)+frame.InverseTransformPoint(rightArm.Anchor))*(.5f/unit);
-                var rightHand=new Vector3(.228f,-.224f+.009f*breath,.18f-.125f*gait);
+                float breathe=.008f*breath;
+                var rightHand=new Vector3(.228f,-.224f+breathe,.18f-.11f*gait);
                 var leftHand=new Vector3(-.17f,-.113f,.24f+.061f*gait);
-                // Keep the Paladin's high guard clear of the cloak and present
-                // the flat of the blade across the tactical camera's sightline.
                 var shaft=index==0?Quaternion.Euler(8+3*breath,-7,-47+6*stride)
                     :Quaternion.Euler(17,-9,-21);
                 var offhand=Quaternion.Euler(30,0,10);
-                bool carrying=held&&held.enabled;
+                if(index==0){
+                    // Stand tall behind the shield, let its weight drop on the march.
+                    rightHand+=new Vector3(.012f*shift,-.017f*restWeight,.016f*ready);
+                    leftHand+=new Vector3(-.023f,-.045f*restWeight+.009f*breath,.025f*ready);
+                }
+                if(cleric){
+                    rightHand+=new Vector3(.043f,.037f+.012f*shift,-.037f);
+                    leftHand+=new Vector3(-.038f,-.045f+breathe,.01f);
+                    shaft=Quaternion.Euler(12+3*shift,-14,-31+5*breath);
+                }
                 if(thief||soldier&&!carrying){
-                    rightHand+=new Vector3(.013f,-.02f,.01f);
-                    leftHand=new Vector3(-.236f,-.225f,.07f+.172f*gait);
-                    shaft=Quaternion.Euler(83,21,-22);
+                    rightHand+=new Vector3(.024f,-.019f-.012f*shift,.022f-.046f*gait);
+                    leftHand=new Vector3(-.249f,-.212f+breathe,.082f+.155f*gait);
+                    shaft=Quaternion.Euler(81-12*gait,18,-22+5*shift);
                     offhand=Quaternion.Euler(109,-18,20);
                 }
                 if(dwarf){
-                    // Stagger resting silhouettes without moving the root or
-                    // changing the shared grip, strike keys or animation clock.
-                    rightHand=new Vector3(.078f,.021f*Mathf.Sin(phase)-.139f,.171f-.035f*gait);
-                    shaft=Quaternion.Euler(57+10*Mathf.Cos(phase)+4*breath,4,-32-5*Mathf.Sin(phase));
+                    float bias=Mathf.Cos(phase);
+                    rightHand=new Vector3(.071f+.024f*restLean,-.13f+.029f*bias+breathe-.065f*restWeight,
+                        .183f-.053f*gait+.026f*restLean);
+                    shaft=Quaternion.Euler(46+14*bias+5*breath+27*restWeight,6*shift,
+                        -32-11*Mathf.Sin(phase)-14*restLean);
                 }
                 if(melee){
-                    // Sequential hand blends hold the previous key until the next
-                    // is fully weighted. The torso can unwind ahead of the hand.
-                    wind=Pulse(action,0,.115f,.245f,.25f);
-                    strike=Pulse(action,.144f,.245f,.405f,.415f);
-                    bool heavy=dwarf||cleric||cue=="Smite";
-                    // Load the rear hip, extend at the impact beat, travel
-                    // through the strike, then bring the guard back up.
-                    rightHand=Vector3.Lerp(rightHand,heavy?new Vector3(.144f,.155f,.119f):
-                        thief?new Vector3(.255f,-.19f,-.132f):new Vector3(.326f,.026f,-.079f),wind);
-                    rightHand=Vector3.Lerp(rightHand,new Vector3(.039f,thief?-.078f:-.027f,.372f),strike);
-                    rightHand=Vector3.Lerp(rightHand,heavy?new Vector3(.057f,-.215f,.249f):
-                        thief?new Vector3(.192f,-.159f,.142f):new Vector3(-.092f,-.137f,.212f),follow);
-                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.271f,-.19f,-.126f),lunge);
-                    shaft=Quaternion.Slerp(shaft,heavy?Quaternion.Euler(-55,0,-14):thief?
-                        Quaternion.Euler(84,5,-3):Quaternion.Euler(-17,25,-47),wind);
-                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?77:91,0,0),strike);
-                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?124:97,thief?16:-45,0),follow);
+                    // Hold the loaded pose until the arc takes over. At contact
+                    // only the second key contributes. The body leads the wrist.
+                    float load=Pulse(action,0,windEnd,contact,contact+.02f);
+                    float extend=Pulse(action,windEnd,contact,arcEnd,arcEnd+.02f);
+                    float through=Pulse(action,contact,arcEnd,arcEnd+.034f,thief?.701f:.822f);
+                    float cutAngle=dwarf?17*Mathf.Cos(phase):cleric?24:0;
+                    var backswing=heavy?new Vector3(.126f,.162f,.11f):
+                        thief?new Vector3(.237f,-.18f,-.146f):new Vector3(.326f,.044f,-.089f);
+                    var contactHand=new Vector3(thief?.119f:.04f,thief?-.091f:heavy?-.059f:-.031f,.372f);
+                    var finish=heavy?new Vector3(.023f+cutAngle*.003f,-.233f,.208f):
+                        thief?new Vector3(.225f,-.163f,.179f):new Vector3(-.086f,-.138f,.195f);
+                    rightHand=Vector3.Lerp(rightHand,backswing,load);
+                    rightHand=Vector3.Lerp(rightHand,contactHand,extend);
+                    rightHand=Vector3.Lerp(rightHand,finish,through);
+                    var balance=thief?new Vector3(-.334f,-.07f,-.147f):
+                        guard&&guard.enabled?new Vector3(-.294f,-.083f,.113f):new Vector3(-.25f,-.18f,-.135f);
+                    leftHand=Vector3.Lerp(leftHand,balance,lunge);
+                    shaft=Quaternion.Slerp(shaft,heavy?Quaternion.Euler(-55,cutAngle,-14):thief?
+                        Quaternion.Euler(67,-9,4):Quaternion.Euler(-17,25,-47),load);
+                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?77:91,0,0),extend);
+                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?124:97,thief?16:heavy?-18+cutAngle:-45,0),through);
                 }
-                if(cast>0){
+                if(magic){
                     bool high=cue=="Consecrate"||cue=="Invocation";
-                    var reach=high?new Vector3(.266f,.189f,.127f):
-                        new Vector3(.181f,cue=="Heal"?-.144f:.012f,.297f);
+                    var reach=high?new Vector3(.251f,.186f,.137f):
+                        new Vector3(.167f,cue=="Heal"?-.138f:.012f,.308f);
+                    rightHand=Vector3.Lerp(rightHand,new Vector3(.106f,-.084f,.202f),gather);
+                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.131f,-.12f,.208f),gather);
                     rightHand=Vector3.Lerp(rightHand,reach,cast);
-                    leftHand=Vector3.Lerp(leftHand,new Vector3(-reach.x,reach.y,reach.z),cast);
+                    leftHand=Vector3.Lerp(leftHand,new Vector3(-reach.x,reach.y*.69f,reach.z),cast);
                     shaft=Quaternion.Slerp(shaft,Quaternion.Euler(high?-25:19,0,-30),cast);
                     offhand=Quaternion.Slerp(offhand,Quaternion.Euler(high?-15:64,0,30),cast);
                 }
                 if(interact){
-                    rightHand=Vector3.Lerp(rightHand,new Vector3(.046f,-.161f,.141f),work);
-                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.054f,-.14f,.167f+.05f*Mathf.Sin(action*21)),work);
+                    float sweep=Pulse(action,.14f,.35f,.41f,.658f);
+                    rightHand=Vector3.Lerp(rightHand,new Vector3(.055f,-.159f,.185f),work);
+                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.099f+.079f*sweep,-.121f,.192f+.046f*sweep),work);
+                    if(cue=="ApplyPoison")shaft=Quaternion.Slerp(shaft,Quaternion.Euler(28,0,65),work);
                 }
                 if(soldier&&carrying){
                     rightHand=Vector3.Lerp(new Vector3(.067f,-.127f,.132f-.022f*gait),
@@ -320,12 +398,21 @@ namespace Decennium.Foundation.Laboratory
                 else shaft*=Quaternion.LookRotation(Vector3.right,Vector3.up);
                 rightHand+=new Vector3(.041f,-.044f,-.099f)*hurt;
                 leftHand+=new Vector3(.018f,.095f,.026f)*hurt;
+                if(mix<1){
+                    rightHand=Vector3.Lerp(outgoing.right,rightHand,mix);
+                    leftHand=Vector3.Lerp(outgoing.left,leftHand,mix);
+                    shaft=Quaternion.Slerp(outgoing.shaft,shaft,mix);
+                    offhand=Quaternion.Slerp(outgoing.offhand,offhand,mix);
+                }
+                last.right=rightHand;last.left=leftHand;
+                last.shaft=shaft;last.offhand=offhand;
+                hasPose=true;
                 rightHand+=shoulders;leftHand+=shoulders;
                 // The Soldier can start with two visible props. In that idle
                 // pose keep each hand on its own side. Once the shield leaves
                 // the rendered loadout, ease back to the shared grip.
                 float guardGoal=soldier&&guard&&guard.enabled&&carrying?1f:0f;
-                guardBlend=dt<=0?guardGoal:Mathf.MoveTowards(guardBlend,guardGoal,dt*5.5f);
+                guardBlend=dt<=0?guardGoal:Mathf.MoveTowards(guardBlend,guardGoal,tick*5.5f);
                 if(carrying&&(dwarf||soldier)){
                     var offset=shaft*Vector3.up*(soldier? .117f:.079f);
                     rightHand=SharedGrip(rightHand,frame.InverseTransformPoint(rightArm.Anchor)/unit,
@@ -340,15 +427,22 @@ namespace Decennium.Foundation.Laboratory
                             *Quaternion.LookRotation(Vector3.up,Vector3.forward),spread);
                         offhand=Quaternion.Slerp(offhand,Quaternion.Euler(30,0,10),spread);
                     }
-                    if(cue=="Reload")leftHand=Vector3.Lerp(leftHand,shoulders+
-                        new Vector3(-.163f,-.266f,-.035f),Pulse(action,.06f,.204f,.31f,.635f));
+                    if(cue=="Reload"){
+                        float draw=Pulse(action,.055f,.19f,.237f,.446f);
+                        float seat=Pulse(action,.273f,.426f,.47f,.663f);
+                        leftHand=Vector3.Lerp(leftHand,shoulders+new Vector3(-.163f,-.266f,-.035f),draw);
+                        leftHand=Vector3.Lerp(leftHand,shoulders+new Vector3(-.038f,-.101f,.208f),seat);
+                        offhand=Quaternion.Slerp(offhand,Quaternion.Euler(104,-14,6),draw);
+                    }
                 }
                 rightHand=Vector3.Lerp(rightHand,new Vector3(.259f,.075f,.03f),fallen);
                 leftHand=Vector3.Lerp(leftHand,new Vector3(-.264f,.117f,.073f),fallen);
                 shaft=Quaternion.Slerp(shaft,Quaternion.Euler(87,24,0),fallen);
                 offhand=Quaternion.Slerp(offhand,Quaternion.Euler(84,-27,0),fallen);
-                Vector3 elbow=Vector3.Lerp(new Vector3(0,-.77f,-.71f),new Vector3(0,-.14f,-.85f),fallen);
-                var shield=guard&&guard.enabled?Vector3.Lerp(new Vector3(-.53f,.085f,1),Vector3.up,fallen):Vector3.zero;
+                Vector3 elbow=Vector3.Lerp(new Vector3(0,-.77f+.23f*aim+.19f*wind,-.71f),
+                    new Vector3(0,-.14f,-.85f),fallen);
+                var shield=guard&&guard.enabled?Vector3.Lerp(new Vector3(-.53f-.21f*lunge,.085f+.07f*cast,1),
+                    Vector3.up,fallen):Vector3.zero;
                 leftArm.Solve(frame,unit,leftHand,elbow-Vector3.right*.68f,offhand,true,shield);
                 rightArm.Solve(frame,unit,rightHand,elbow+Vector3.right*.68f,shaft,true,Vector3.zero);
             }

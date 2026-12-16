@@ -20,6 +20,8 @@ public static class CampfireFieldCapture
     static string target;
     static double since;
     static bool busy;
+    static readonly bool RecordMotion=Environment.GetCommandLineArgs().Contains("-campfireMotion");
+    static MotionCapture movie;
     static RenderTexture scene;
     static Camera cam;
     public static void Start()
@@ -45,6 +47,7 @@ public static class CampfireFieldCapture
     {
         EditorApplication.update-=Capture;
         SessionState.EraseBool(Key);
+        movie?.Dispose();movie=null;
         if(cam)cam.targetTexture=null;
         if(scene)scene.Release();
         EditorApplication.Exit(code);
@@ -75,6 +78,91 @@ public static class CampfireFieldCapture
         }
     }
 
+    // Optional continuous visual proof. The game still owns real time, poses
+    // and choices. Composite the current UI on the real camera, once per sample.
+    private sealed class MotionCapture : IDisposable
+    {
+        readonly RenderTexture target;
+        readonly Texture2D screen;
+        readonly PanelSettings settings;
+        readonly RenderTexture oldTarget;
+        readonly PanelScaleMode oldMode;
+        readonly float oldScale;
+        readonly VisualElement root;
+        readonly object panel;
+        readonly MethodInfo apply,update,repaint,render;
+        readonly object[] args={new Event{type=EventType.Repaint}};
+        readonly string folder;
+        readonly System.IO.StreamWriter log;
+        double next;
+        int count;
+        Transform subject,hip,foot,hand,other;
+        string actor;
+        static MethodInfo Find(object instance,string method,params Type[] signature){
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.DeclaredOnly;
+            for(var t=instance.GetType();t!=null;t=t.BaseType){
+                var found=t.GetMethod(method,flags,null,signature,null);
+                if(found!=null)return found;
+            }
+            throw new MissingMethodException(method);
+        }
+        public MotionCapture(UIDocument doc){
+            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
+            System.IO.Directory.CreateDirectory(folder);
+            log=new System.IO.StreamWriter(System.IO.Path.Combine(folder,"frames.tsv"));
+            log.WriteLine("index\tseconds\tframe\trevision\tactor\tx\tz\tbearing\thipY\tfootL\tfootR\thandX\thandY\thandZ\tzoom\tcamX\tcamZ\timpact");
+            settings=doc.panelSettings;
+            if(EditorUtility.IsPersistent(settings))throw new InvalidOperationException("Expected a cloned panel.");
+            root=doc.rootVisualElement;panel=root.panel;
+            oldTarget=settings.targetTexture;oldMode=settings.scaleMode;oldScale=settings.scale;
+            target=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+            target.Create();
+            screen=new Texture2D(1280,720,TextureFormat.RGB24,false);
+            apply=Find(settings,"ApplyPanelSettings");update=Find(panel,"Update");
+            repaint=Find(panel,"Repaint",typeof(Event));render=Find(panel,"Render");
+            settings.targetTexture=target;settings.scaleMode=PanelScaleMode.ConstantPixelSize;settings.scale=1;
+            apply.Invoke(settings,null);
+        }
+        public void Sample(CampfireAmbushView view,double now){
+            if(now<next||count>=2000)return;
+            next=now+1.0/35;
+            var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+            if(!world)return;
+            string id=view.Snapshot.Encounter?.CurrentActor??view.SelectedActor;
+            if(id!=actor&&id!=null&&CampfireTacticalWorld.CanDisplayActor(view.Snapshot,id)){
+                actor=id;
+                subject=world.transform.Find(CampfireAmbushView.Name(id));
+                var rig=subject.GetComponentsInChildren<Transform>();
+                hip=rig.First(t=>t.name=="Hips");foot=rig.First(t=>t.name=="Foot.L");
+                other=rig.First(t=>t.name=="Foot.R");hand=rig.First(t=>t.name=="Hand.R");
+            }
+            bool visible=id==actor&&subject&&subject.gameObject.activeInHierarchy&&CampfireTacticalWorld.CanDisplayActor(view.Snapshot,id);
+            var p=visible?subject.position:Vector3.zero;
+            var wrist=visible?subject.InverseTransformPoint(hand.position):Vector3.zero;
+            var c=cam.transform.position;
+            bool resolving=typeof(CampfireTacticalWorld).GetField("impactActor",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(world)!=null;
+            log.WriteLine(FormattableString.Invariant($"{count}\t{now:F6}\t{Time.frameCount}\t{view.Revision}\t{(visible?actor:"")}\t{p.x:F4}\t{p.z:F4}\t{(visible?subject.eulerAngles.y:0):F2}\t{(visible?hip.position.y:0):F4}\t{(visible?foot.position.y:0):F4}\t{(visible?other.position.y:0):F4}\t{wrist.x:F4}\t{wrist.y:F4}\t{wrist.z:F4}\t{cam.orthographicSize:F3}\t{c.x:F3}\t{c.z:F3}\t{resolving}"));
+            var active=RenderTexture.active;
+            try{
+                cam.Render();RenderTexture.active=target;
+                GL.Clear(true,true,Color.black);Graphics.CopyTexture(scene,0,0,target,0,0);
+                root.MarkDirtyRepaint();update.Invoke(panel,null);
+                repaint.Invoke(panel,args);render.Invoke(panel,null);
+                RenderTexture.active=target;
+                screen.ReadPixels(new Rect(0,0,1280,720),0,0,false);
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,count.ToString("D5")+".jpg"),screen.EncodeToJPG(94));
+                count++;
+            }finally{RenderTexture.active=active;}
+        }
+        public void Dispose(){
+            log.Dispose();
+            settings.targetTexture=oldTarget;settings.scaleMode=oldMode;settings.scale=oldScale;
+            apply.Invoke(settings,null);
+            target.Release();UnityEngine.Object.Destroy(target);UnityEngine.Object.Destroy(screen);
+            Debug.Log("Motion frames "+count);
+        }
+    }
+
     static void Capture()
     {
         if(busy)return;
@@ -85,7 +173,7 @@ public static class CampfireFieldCapture
             if(!EditorApplication.isPlaying||!Application.isPlaying)return;
             AudioListener.pause=true;
             var view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
-            if(view==null||view.Snapshot==null||view.InputBusy)return;
+            if(view==null||view.Snapshot==null)return;
             if(cam==null){
                 cam=Camera.main??UnityEngine.Object.FindFirstObjectByType<Camera>();
                 if(!cam)return;
@@ -94,6 +182,12 @@ public static class CampfireFieldCapture
                 cam.targetTexture=scene;
             }
             int revision=(int)view.Revision;
+            if(RecordMotion&&revision>=2){
+                movie??=new MotionCapture(view.GetComponent<UIDocument>());
+                movie.Sample(view,now);
+                if(revision>=76){Finish(0);return;}
+            }
+            if(view.InputBusy)return;
             if(last!=revision){
                 Debug.Log("Field r"+revision+" "+view.SelectedActor+" at frame "+Time.frameCount);
                 last=revision;
@@ -103,6 +197,7 @@ public static class CampfireFieldCapture
             var doc=view.GetComponent<UIDocument>();
             const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
             void Shot(string name){
+                if(RecordMotion)return;
                 cam.Render();
                 CampfireOffscreen.Capture(doc,"../artifacts/campfire-polish/Field"+name+".png",1280,720,scene);
             }
@@ -141,6 +236,7 @@ public static class CampfireFieldCapture
             }
             if(revision>8&&view.Snapshot.Encounter!=null){
                 if(following){
+                    if(RecordMotion)return;
                     // Allow the same party guide to continue after the preview. Capture
                     // a real, observer-visible exchange only after its wind-up.
                     if(view.Snapshot.MeleeAttacks.Any(a=>!a.Pending&&a.ResolvedRevision==revision)
@@ -190,7 +286,7 @@ public static class CampfireFieldCapture
             }
             since=now;
             switch(revision){
-                case 0:CampfireCastFrame.Capture();Shot("First");MeasureFrame(revision);Press("poison-begin");break;
+                case 0:if(!RecordMotion){CampfireCastFrame.Capture();Shot("First");MeasureFrame(revision);}Press("poison-begin");break;
                 case 1:Press("poison-finish");break;
                 case 2:Shot("Wait");Press("poison-wait");break;
                 case 3:Shot("Picker");Press("coat-poison.bloodleech-"+CampfireSourceRosterContent.Thief+".shortsword.1");break;
