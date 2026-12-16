@@ -91,6 +91,8 @@ namespace Decennium.Foundation.Laboratory
         {
             void Decorate(VisualElement element, CampfireHudArt.Finish finish)
                 => element.Insert(0, new CampfireHudArt.Engraving(finish));
+            panel.Insert(0,new CampfireHudArt.Veil(true));
+            panel.Insert(0,new CampfireHudArt.Veil(false));
             Decorate(panel.Q("campfire-header"), CampfireHudArt.Finish.Ledger);
             Decorate(panel.Q("campfire-menu"), CampfireHudArt.Finish.Panel);
             Decorate(contextPanel, CampfireHudArt.Finish.Panel);
@@ -110,6 +112,7 @@ namespace Decennium.Foundation.Laboratory
             // stay visible until the controller replaces them.
             var message = feedback;
             string prior = null;
+            bool completion = false;
             float dismissAt = float.PositiveInfinity;
             void UpdateMessage()
             {
@@ -117,8 +120,8 @@ namespace Decennium.Foundation.Laboratory
                 if (current != prior)
                 {
                     prior = current;
-                    bool temporary = current.EndsWith(" completed.", StringComparison.Ordinal)
-                        || current.EndsWith(" finished.", StringComparison.Ordinal)
+                    completion = current.EndsWith(" finished.", StringComparison.Ordinal);
+                    bool temporary = completion || current.EndsWith(" completed.", StringComparison.Ordinal)
                         || current == "Destination reached." || current.StartsWith("Contact!", StringComparison.Ordinal)
                         || current.EndsWith("Turn ended automatically.", StringComparison.Ordinal)
                         || current == "Prepare your party, then leave safety."
@@ -127,7 +130,13 @@ namespace Decennium.Foundation.Laboratory
                 }
                 bool atPointer = worldPointerHint != null && worldPointerHint.style.display.value == DisplayStyle.Flex
                     && current == worldPointerHint.text;
-                float opacity = current.Length == 0 || atPointer ? 0 : Mathf.Clamp01((dismissAt - Time.unscaledTime) * 3);
+                // The visible journal already carries completion messages. Keep
+                // the endpoint and ground target clear of duplicate confirmations.
+                // Log runs after the label's change event, so check the live
+                // journal here, even when the text has not changed.
+                bool recorded = completion && history.Count > 1 && panel.ClassListContains("field-dock")
+                    && fieldEntries != null && fieldEntries[Math.Min(history.Count, fieldEntries.Length) - 1].text == current;
+                float opacity = current.Length == 0 || atPointer || recorded ? 0 : Mathf.Clamp01((dismissAt - Time.unscaledTime) * 3);
                 if (message.style.opacity.keyword != StyleKeyword.Undefined || message.style.opacity.value != opacity)
                     message.style.opacity = opacity;
             }
@@ -172,20 +181,26 @@ namespace Decennium.Foundation.Laboratory
         {
             if(fieldEntries==null)return;
             fieldJournalTitle.text=presentation?.Encounter==null?"FIELD JOURNAL":"COMBAT   /   ROUND "+presentation.Encounter.Round;
+            fieldJournalTitle.parent.EnableInClassList("quiet",history.Count<=1);
             int skip=Math.Max(0,history.Count-fieldEntries.Length);
             int i=0;
             foreach(string item in history){
                 if(skip-->0)continue;
                 var entry=fieldEntries[i++];
                 entry.text=item;
+                entry.RemoveFromClassList("blank");
                 entry.EnableInClassList("recent",i==Math.Min(history.Count,fieldEntries.Length));
             }
-            while(i<fieldEntries.Length)fieldEntries[i++].text="";
+            while(i<fieldEntries.Length){
+                fieldEntries[i].text="";
+                fieldEntries[i++].AddToClassList("blank");
+            }
         }
 
         private void LayoutFieldDock(float width,float height)
         {
-            bool wide=width>=1080&&height>=610;
+            bool wide=width>=1000&&height>=610;
+            panel.EnableInClassList("medium",width<1210);
             panel.EnableInClassList("compact-hud",!wide);
             panel.EnableInClassList("tight",width<750);
             if(panel.ClassListContains("field-dock")==wide)return;

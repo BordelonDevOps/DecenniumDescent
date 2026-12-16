@@ -277,17 +277,22 @@ namespace Decennium.Foundation.Laboratory
             if(header==null||dock==null)return;
             var feedback=hud.Q<Label>(className:"feedback");
             float lower=dock.worldBound.yMin;
-            if(feedback!=null&&feedback.worldBound.height>0)lower=Mathf.Min(lower,feedback.worldBound.yMin);
+            if(feedback!=null&&feedback.resolvedStyle.opacity>.1f&&feedback.worldBound.height>0)lower=Mathf.Min(lower,feedback.worldBound.yMin);
             var frame=hud.worldBound;
             float high=(frame.yMax-header.worldBound.yMax)/frame.height-.02f;
             float low=(frame.yMax-lower)/frame.height+.02f;
-            if(high-low>.2f){bottom=low;top=high;}
+            // A wrapped corner readout or a transient caption doesn't occlude
+            // the entire playfield. Avoid pulling all the way out to fit it.
+            if(high>low){
+                bottom=Mathf.Clamp(low,.20f,.31f);
+                top=Mathf.Clamp(high,.79f,.88f);
+            }
         }
         private void FocusActor(string actor)
         {
             var snapshot=view?.Snapshot;
             if(snapshot==null||string.IsNullOrEmpty(actor)||!CanDisplayActor(snapshot,actor)||!TryPresentedPosition(snapshot,actor,out var point))return;
-            ManualCamera();zoom=Mathf.Min(zoom,4.8f);focus=point+Vector3.up*.3f;focusVelocity=Vector3.zero;manualPan=wasManualPan=false;ClampFocus();
+            ManualCamera();zoom=Mathf.Min(zoom,IsWaystation?3.55f:4.8f);focus=point+Vector3.up*.3f;focusVelocity=Vector3.zero;manualPan=wasManualPan=false;ClampFocus();
             // CameraPose eases to the HUD-safe composition; no selection or native write.
         }
         private Texture2D WaystationStoneTexture()

@@ -24,7 +24,16 @@ namespace Decennium.Foundation.Laboratory
                     figureMaterial=Material("Campfire dyed wool, skin and metalwork",Color.white);
                     figureMaterial.mainTexture=atlas;
                     if(figureMaterial.HasProperty("_BaseMap"))figureMaterial.SetTexture("_BaseMap",atlas);
-                    if(figureMaterial.HasProperty("_Smoothness"))figureMaterial.SetFloat("_Smoothness",.32f);
+                    if(figureMaterial.HasProperty("_Smoothness"))figureMaterial.SetFloat("_Smoothness",.22f);
+                    // Give the existing swatches different highlights without
+                    // additional renderers, skin partitions, or lights.
+                    if(figureMaterial.HasProperty("_MetallicGlossMap")){
+                        var finish=CampfireFigure.FinishMap();
+                        textures.Add(finish);
+                        figureMaterial.SetTexture("_MetallicGlossMap",finish);
+                        figureMaterial.EnableKeyword("_METALLICSPECGLOSSMAP");
+                        if(figureMaterial.HasProperty("_Smoothness"))figureMaterial.SetFloat("_Smoothness",.66f);
+                    }
                 }
                 skin.sharedMesh=mesh;
                 skin.sharedMaterials=new[]{figureMaterial};
@@ -45,10 +54,10 @@ namespace Decennium.Foundation.Laboratory
             Olive,Ash,Smoke,Clay,Blush,Umber,Rose,Chestnut,Auburn,Copper,Salt,Charcoal,Beard
         }
         private static readonly int[] swatches={
-            0x17131e,0x27212a,0x432521,0x78432c,0xab653d,0xe9ac62,0xc27a35,0xffcf66,0xecd9af,0xfff4d2,
-            0x7188a0,0xcddde5,0x394960,0x202d3d,0x142e64,0x205eae,0x57a5e5,0x103746,0x098486,0x5ad9ba,
-            0x302241,0x734a8d,0x721e36,0xbe3940,0x9b4227,0x789962,0x394e39,0x97a577,0x96848b,0x746472,
-            0xbb8270,0xecaa80,0x955238,0xbe6354,0x512820,0x9a4228,0xe17d43,0xbfb1a7,0x322838,0x594450
+            0x161622,0x211f27,0x321f20,0x573029,0x97603c,0xc3925d,0xa4753c,0xe6ba6b,0xc1a77d,0xe1d4bb,
+            0x647586,0xb1c0c6,0x334456,0x1f2b39,0x152647,0x224480,0x5795b7,0x153344,0x116560,0x489e93,
+            0x382337,0x704576,0x5e1d2b,0x972833,0x803927,0x769477,0x354537,0x889967,0x87747a,0x615b6c,
+            0xb97b64,0xcf976d,0x93583e,0xa15142,0x4a2824,0x783120,0xb65b35,0xb2a797,0x2b2833,0x543e44
         };
         public static Texture2D Palette()
         {
@@ -68,6 +77,21 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
             tex.SetPixels32(pixels);tex.Apply(false,true);return tex;
+        }
+
+        public static Texture2D FinishMap()
+        {
+            var map=new Texture2D(1,swatches.Length,TextureFormat.RGBA32,false,true){
+                name="Campfire metals and roughness",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp
+            };
+            for(int i=0;i<swatches.Length;i++){
+                var dye=(Dye)i;
+                bool plate=dye==Dye.Silver||dye==Dye.Steel||dye==Dye.Gold||dye==Dye.Brass;
+                bool hide=dye==Dye.Leather||dye==Dye.Walnut||dye==Dye.Tan;
+                map.SetPixel(0,i,new Color(plate?.42f:.015f,0,0,plate?.82f:hide?.43f:.18f));
+            }
+            map.Apply(false,true);
+            return map;
         }
 
         private readonly int index;

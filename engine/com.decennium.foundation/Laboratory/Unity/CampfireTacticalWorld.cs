@@ -17,7 +17,7 @@ namespace Decennium.Foundation.Laboratory
         [SerializeField] private UnityEngine.Rendering.RenderPipelineAsset scenePipeline;
         private UnityEngine.Rendering.RenderPipelineAsset previousPipeline;
         private const float Cell = 2.15f;
-        private const float ApproachCameraPitch = 40f, ApproachMinimumZoom = 3.4f;
+        private const float ApproachCameraPitch = 40f, ApproachMinimumZoom = 2.65f;
         private sealed class Body
         {
             public string Id; public Transform Root; public CapsuleCollider PickCollider; public Transform Visual; public Animator Animator; public LineRenderer Ring;
@@ -666,7 +666,7 @@ namespace Decennium.Foundation.Laboratory
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");
                 body.Label.transform.rotation=tacticalCamera.transform.rotation;
                 body.Label.gameObject.SetActive(!IsFollowingAttack&&visualNow>=body.HitUntil&&
-                    (body.Id==hoverActor||body.Id==view.SelectedActor&&displayedZoom<6.3f));
+                    (body.Id==hoverActor||body.Id==view.SelectedActor&&!IsWaystation&&displayedZoom<6.3f));
                 body.Label.transform.localScale=Vector3.one*Mathf.Clamp(displayedZoom/5.25f,.8f,1.95f);
                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
                 body.Ring.enabled=!body.Dead&&(enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
@@ -680,6 +680,11 @@ namespace Decennium.Foundation.Laboratory
             UpdateWaystationContacts(s);
             if(fire!=null)fire.intensity=IsWaystation?HearthIntensity():2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
+            // A resized player or an attached render target can change the opening aspect
+            // after Start. Do not pull the camera away once the player takes control.
+            if(openingAspect>0&&view.Revision==0&&s.Encounter==null&&IsWaystation
+                &&manualUntil==0&&Mathf.Abs(tacticalCamera.aspect-openingAspect)>.01f)
+                FrameApproach(s);
             HandleInput();CameraPose(false);
             var rotation=tacticalCamera.transform.rotation;
             float unit=HealthPixel;

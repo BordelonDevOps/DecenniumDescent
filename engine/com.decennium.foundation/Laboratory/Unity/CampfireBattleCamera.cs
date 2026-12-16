@@ -78,17 +78,21 @@ namespace Decennium.Foundation.Laboratory
         }
         // Establish a clear visual route from the staging area to the known
         // landmark. This composition has no dependency on enemy positions.
+        private float openingAspect;
         private void FrameApproach(Snapshot s)
         {
-            yaw=-38;
+            openingAspect=tacticalCamera.aspect;
+            yaw=-47;
             var turn=Quaternion.Euler(ApproachCameraPitch,yaw,0);
             var inverse=Quaternion.Inverse(turn);
             var point=Position(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s));
             var bounds=new Bounds(inverse*point,Vector3.zero);
             foreach(string id in CampfireSourceScenario.Party)bounds.Encapsulate(inverse*Position(s,id));
-            bounds.Expand(new Vector3(4.9f,3.5f,0));
-            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.94f*tacticalCamera.aspect),bounds.size.y/1.22f),6.3f,16f);
-            var center=turn*(bounds.center+Vector3.up*.35f);
+            // Keep both the known fire and the entire party in view. A more
+            // side-on bearing uses the horizontal space above the command deck.
+            bounds.Expand(new Vector3(3.5f,2.7f,0));
+            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.86f*tacticalCamera.aspect),bounds.size.y/1.40f),4.85f,16f);
+            var center=turn*(bounds.center+Vector3.up*.64f);
             var forward=turn*Vector3.forward;
             focus=center+forward*((.3f-center.y)/forward.y);
             ClampFocus();

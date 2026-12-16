@@ -14,7 +14,9 @@ using UnityEngine.UIElements;
 public static class CampfireFieldCapture
 {
     const string Key="Decennium.Campfire.FieldCapture";
-    static int last=-1;
+    static int last=-1,walk;
+    static bool inBattle,framed,following;
+    static string target;
     static double since;
     static bool busy;
     static RenderTexture scene;
@@ -53,7 +55,7 @@ public static class CampfireFieldCapture
         busy=true;
         try{
             double now=EditorApplication.timeSinceStartup;
-            if(now-SessionState.GetFloat(Key+".start",0)>100)throw new TimeoutException("capture timed out");
+            if(now-SessionState.GetFloat(Key+".start",0)>160)throw new TimeoutException("capture timed out");
             if(!EditorApplication.isPlaying||!Application.isPlaying)return;
             AudioListener.pause=true;
             var view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
@@ -71,12 +73,12 @@ public static class CampfireFieldCapture
                 last=revision;
                 since=now;return;
             }
-            if(now-since<(revision==0?2.0:revision==4||revision==7?2.5:0.9))return;
+            if(now-since<(revision==0?2.0:revision==4||revision==7?2.5:revision>8?.125:1.1))return;
             var doc=view.GetComponent<UIDocument>();
             const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
             void Shot(string name){
                 cam.Render();
-                CampfireOffscreen.Capture(doc,"../artifacts/campfire-poison-ui/Field"+name+".png",1280,720,scene);
+                CampfireOffscreen.Capture(doc,"../artifacts/campfire-polish/Field"+name+".png",1280,720,scene);
             }
             void Press(string id){
                 var button=doc.rootVisualElement.Q<Button>(id)??doc.rootVisualElement.Query<Button>().ToList().First(b=>b.text==id);
@@ -91,9 +93,59 @@ public static class CampfireFieldCapture
                 var command=view.AvailableOptions.First(c=>c.Kind==kind);
                 typeof(CampfireAmbushView).GetMethod("ExecuteFromHud",flags).Invoke(view,new object[]{command,null});
             }
+            var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+            if(revision>8&&view.Snapshot.Encounter!=null){
+                if(following){
+                    // Allow the same party guide to continue after the preview. Capture
+                    // a real, observer-visible exchange only after its wind-up.
+                    if(view.Snapshot.MeleeAttacks.Any(a=>!a.Pending&&a.ResolvedRevision==revision)
+                        &&typeof(CampfireTacticalWorld).GetField("impactActor",flags).GetValue(world)!=null){
+                        if(now-since<.145)return;
+                        Shot("Strike");Debug.Log("Visible exchange r"+revision);Finish(0);return;
+                    }
+                    if(revision>110||view.BattleFinished)throw new Exception("No visible melee exchange");
+                    return;
+                }
+                if(revision>135||view.BattleFinished)throw new InvalidOperationException("No observed attack preview.");
+                if(!inBattle){
+                    inBattle=true;
+                    typeof(CampfireAmbushView).GetMethod("ToggleParty",flags).Invoke(view,null);
+                    return;
+                }
+                if(target!=null){
+                    if(now-since<1.15)return;
+                    var enemy=view.Snapshot.Actors.Single(a=>a.Id==target);
+                    view.PreviewAbilityTarget(target,enemy.X,enemy.Y);
+                    view.HoverTarget(target);
+                    typeof(CampfireTacticalWorld).GetMethod("LateUpdate",flags).Invoke(world,null);
+                    if(!view.AimIsValid&&!view.AimCanAttemptApproach)throw new Exception("Aim lost");
+                    Shot("Target");
+                    Debug.Log("Fresh target r"+revision+" "+view.TargetingKind+" valid="+view.AimIsValid+" approach="+view.AimCanAttemptApproach);
+                    following=true;view.CancelNavigation();return;
+                }
+                if(!view.CanIssueWorldIntent)return;
+                foreach(var id in CampfireSourceScenario.Enemies){
+                    if(!view.BeginPrimaryAttackTarget(id))continue;
+                    if(view.AimIsValid||view.AimCanAttemptApproach){
+                        target=id;since=now;
+                        world.FocusCampsite();
+                        return;
+                    }
+                    view.CancelNavigation();
+                }
+                return;
+            }
+            void Walk(){
+                if(view.Snapshot.WorldTraversals.Length!=0){Order(CommandKind.AdvanceClock);return;}
+                if(walk>=24)throw new InvalidOperationException("No encounter");
+                view.SelectActor(new[]{CampfireSourceRosterContent.Thief,CampfireSourceRosterContent.Cleric,
+                    CampfireSourceRosterContent.Soldier,CampfireSourceRosterContent.Paladin}[walk++%4]);
+                var step=view.AvailableOptions.Single(c=>c.Kind==CommandKind.BeginWorldStep&&c.X==1&&c.Y==0);
+                view.ExecuteRouteStep(step,()=>{});
+            }
             since=now;
             switch(revision){
-                case 0:Shot("First");Press("poison-begin");break;
+                case 0:CampfireCastFrame.Capture();Shot("First");Press("poison-begin");break;
                 case 1:Press("poison-finish");break;
                 case 2:Shot("Wait");Press("poison-wait");break;
                 case 3:Shot("Picker");Press("coat-poison.bloodleech-"+CampfireSourceRosterContent.Thief+".shortsword.1");break;
@@ -101,14 +153,16 @@ public static class CampfireFieldCapture
                 case 5:Shot("Coated");Press("Enter\ncampsite");break;
                 case 6:Press("Hide");break;
                 case 8:
+                    if(framed){
+                        Shot("Focus");Walk();break;
+                    }
                     Shot("Sneak");
                     // Ask the existing preview for a visible route to a ground cell, without committing movement.
-                    var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
                     typeof(CampfireTacticalWorld).GetMethod("ShowPointerRoute",flags)
                         .Invoke(world,new object[]{8,2,null,Vector2.zero,false});
                     typeof(CampfireTacticalWorld).GetMethod("LateUpdate",flags).Invoke(world,null);
-                    Shot("Route");Finish(0);break;
-                default:throw new InvalidOperationException("unexpected command");
+                    Shot("Route");framed=true;world.FocusSelectedActor();break;
+                default:Walk();break;
             }
         }catch(Exception ex){Debug.LogException(ex);Finish(1);}
         finally{busy=false;}

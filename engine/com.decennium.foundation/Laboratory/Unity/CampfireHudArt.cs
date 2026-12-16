@@ -40,12 +40,42 @@ namespace Decennium.Foundation.Laboratory
         }
         // All engraving is panel-local. Its geometry is redrawn by UI Toolkit
         // with the element, without adding picking targets or per-frame jobs.
+        // Translucent UI Toolkit vertices keep the image beneath these margins visible.
+        private static void Fade(MeshGenerationContext context,float w,float h,bool vertical,bool reverse,byte alpha)
+        {
+            var quad=context.Allocate(4,6);
+            void Point(float x,float y)
+            {
+                float t=vertical?y:x;
+                if(reverse)t=1-t;
+                quad.SetNextVertex(new Vertex{
+                    position=new Vector3(x*w,y*h,Vertex.nearZ),
+                    tint=new Color32(8,10,15,(byte)(alpha*(1-t)))
+                });
+            }
+            Point(0,0);Point(1,0);Point(1,1);Point(0,1);
+            quad.SetNextIndex(0);quad.SetNextIndex(1);quad.SetNextIndex(2);
+            quad.SetNextIndex(2);quad.SetNextIndex(3);quad.SetNextIndex(0);
+        }
+        internal sealed class Veil : VisualElement
+        {
+            public Veil(bool above)
+            {
+                pickingMode=PickingMode.Ignore;
+                AddToClassList(above?"dusk-top":"dusk-bottom");
+                generateVisualContent+=ctx=>{
+                    float w=contentRect.width,h=contentRect.height;
+                    if(w>1&&h>1)Fade(ctx,w,h,true,!above,above?(byte)215:(byte)246);
+                };
+            }
+        }
+
         internal enum Finish { Panel, Ledger, Tray, Command, Portrait, Focus }
 
         internal sealed class Engraving : VisualElement
         {
-            private static readonly Color Ink = new Color32(5, 13, 16, 249);
-            private static readonly Color Slate = new Color32(24, 44, 47, 247);
+            private static readonly Color Ink = new Color32(10, 13, 18, 247);
+            private static readonly Color Slate = new Color32(37, 36, 38, 248);
             private static readonly Color Bright = new Color32(246, 211, 139, 255);
             private static readonly Color Brass = new Color32(170, 122, 67, 255);
             private static readonly Color Shadow = new Color32(76, 55, 36, 255);
@@ -128,6 +158,17 @@ namespace Decennium.Foundation.Laboratory
                 if (w < 30 || h < 30) return;
                 var p = context.painter2D;
                 var c = new Vector2(w * .5f, h * .5f);
+                if(finish==Finish.Ledger){
+                    // Open edge and a small sun-and-mountain device for the encounter name.
+                    Fade(context,w,h,false,false,192);
+                    var sun=new Vector2(27,26);
+                    Ring(p,sun,14,1,Shadow);Ring(p,sun,12,1,Brass);
+                    Inlay(p,sun,19,4,Brass);Inlay(p,sun,6,20,Bright);
+                    Inlay(p,sun,5,12,Ink);Inlay(p,sun,3,7,Jade);
+                    Line(p,Brass,1,new Vector2(53,35),new Vector2(Mathf.Min(w-18,225),35));
+                    Inlay(p,new Vector2(53,35),4,2,Bright);
+                    return;
+                }
                 if (finish == Finish.Command)
                 {
                     Seal(p, c, Mathf.Min(c.x, c.y) - 4f);
@@ -188,15 +229,7 @@ namespace Decennium.Foundation.Laboratory
                     Line(p, Brass, 1f, v + x * b + y * 4f, v + x * 4f + y * b);
                     Inlay(p, v + x * (b + 1) + y * 4, 2, 2, Bright);
                 }
-                if (finish == Finish.Ledger)
-                {
-                    var star = new Vector2(23, 24);
-                    Ring(p, star, 10, 1, Brass);
-                    Inlay(p, star, 13, 4, Brass);
-                    Inlay(p, star, 5, 15, Bright);
-                    Inlay(p, star, 4, 6, Ink);
-                    Inlay(p, star, 2, 3, Jade);
-                }
+
             }
         }
 

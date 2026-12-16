@@ -93,12 +93,37 @@ namespace Decennium.Foundation.Laboratory
                     else {Path(false,24,30,38,30);if(kind==CommandKind.EquipPortableItem)Path(false,29,25,24,30,29,35);else Path(false,33,25,38,30,33,35);}
                     break;
                 case CommandKind.Hide:
-                    Path(false,7,34,9,19,14,8,20,4,26,8,31,19,33,34,7,34);
-                    Path(false,12,23,16,20,20,19,24,20,28,23,24,26,20,27,16,26,12,23);Circle(20,23,2);
-                    Path(false,12,32,15,29);Path(false,28,32,25,29);break;
+                    p.fillColor=new Color32(18,17,29,255);
+                    Path(true,1,1,39,1,39,39,1,39);
+                    p.fillColor=new Color32(99,66,117,255);
+                    Path(true,2,34,7,26,10,11,18,4,24,4,31,14,33,26,39,34,20,39);
+                    p.fillColor=new Color32(36,26,53,255);
+                    Path(true,18,5,12,17,14,27,21,35,26,28,23,38,6,34,11,27,10,13);
+                    p.fillColor=new Color32(7,11,22,255);
+                    Path(true,11,23,14,15,20,12,27,16,30,24,21,33,15,29);
+                    p.strokeColor=new Color32(225,166,111,255);p.lineWidth=scale;
+                    Path(false,3,34,8,26,10,13,15,7,21,4,26,6,31,14,33,26,37,32);
+                    p.strokeColor=new Color32(216,179,232,255);
+                    Path(false,11,25,13,16,20,11,27,15,30,23);
+                    Path(false,12,28,21,34,31,26);Path(false,16,10,21,7,24,9);
+                    p.fillColor=new Color32(124,253,220,255);
+                    Path(true,14,19,19,21,17,23);Path(true,27,19,22,21,24,23);
+                    break;
                 case CommandKind.Search:
-                    Circle(16,16,10);Path(false,10,16,12,12,16,10);
-                    Path(true,22,25,25,22,36,33,33,36);break;
+                    p.fillColor=new Color32(17,24,35,255);
+                    Path(true,1,1,39,1,39,39,1,39);
+                    p.fillColor=new Color32(156,88,44,255);
+                    Path(true,20,25,25,20,37,32,33,37);
+                    p.strokeColor=new Color32(255,207,126,255);p.lineWidth=scale*1.3f;
+                    Path(false,22,25,33,36,36,33,25,22);Circle(16,16,12);
+                    p.fillColor=new Color32(50,103,125,255);
+                    Path(true,5,16,8,9,15,5,22,7,27,13,27,18,20,13,8,21);
+                    p.strokeColor=new Color32(186,239,234,255);
+                    Path(false,6,16,10,12,16,10,22,12,26,16,21,20,16,21,11,20,6,16);
+                    Circle(16,16,3);Path(false,11,9,15,7);Path(false,27,28,29,26);
+                    p.fillColor=new Color32(255,236,181,255);
+                    Path(true,29,2,30,7,35,9,30,10,29,15,27,10,23,9,27,7);
+                    break;
                 case CommandKind.ApplyPreparedPoison:
                     Path(false,15,5,25,5,25,13,32,25,30,33,10,33,8,25,15,13,15,5);Path(false,11,24,29,24);Circle(21,28,2);break;
                 case CommandKind.HandleMeleeWeapon:

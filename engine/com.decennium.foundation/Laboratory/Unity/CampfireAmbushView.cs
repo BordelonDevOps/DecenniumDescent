@@ -164,7 +164,20 @@ namespace Decennium.Foundation.Laboratory
             value.AddToClassList(css);parent.Add(value);return value;
         }
         private static Label Text(VisualElement parent,string text,string css)
-        {var value=new Label(text);value.AddToClassList(css);parent.Add(value);return value;}
+        {
+            var value=new Label(text);value.AddToClassList(css);
+            if(css=="party-name"||css=="scene-title"||css=="dose-title"||css=="target-title"){
+                if(!lookedForTitleFace){
+                    lookedForTitleFace=true;
+                    if(Font.GetOSInstalledFontNames().Contains("Georgia"))
+                        titleFace=Font.CreateDynamicFontFromOSFont("Georgia",18);
+                }
+                if(titleFace)value.style.unityFontDefinition=FontDefinition.FromFont(titleFace);
+            }
+            parent.Add(value);return value;
+        }
+        private static bool lookedForTitleFace;
+        private static Font titleFace;
         private static Button AddButton(VisualElement parent,string text,Action action,string css=null)
         {var value=new Button(action){text=text};if(css!=null)value.AddToClassList(css);parent.Add(value);return value;}
         public void SaveEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
@@ -314,7 +327,7 @@ namespace Decennium.Foundation.Laboratory
                     else abilityBar.Add(selectedPortraitFrame);
                 }
                 if(sectionKinds.Length==0)continue;
-                var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");Text(column,section,"ability-section-title");
+                var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");Text(column,section=="WEAPONS"?"ARMS":section=="EQUIPMENT"?"GEAR":section,"ability-section-title");
                 var row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
                 row.AddToClassList("slots-"+Mathf.Clamp(Mathf.CeilToInt(sectionKinds.Length/2f),1,8));
                 foreach(var card in sectionKinds){
@@ -737,6 +750,7 @@ namespace Decennium.Foundation.Laboratory
                 card.tooltip=Name(id)+(identity.Length==0?" · ":identity)+member.Hp+"/"+member.MaximumHp+" HP · "+condition+(member.LinkedInjuries.Count>0?" · "+member.LinkedInjuries.Count+" wound"+(member.LinkedInjuries.Count==1?"":"s"):"")+"\nClick to select · double-click to focus";
                 string role=id==responseActor?"RESPOND":id==active?"ACTING":id==selected?"SELECTED":condition;
                 var stateLabel=Text(card,member.Dead||member.Hp==0||member.Prone?condition:role,"party-state");
+                stateLabel.EnableInClassList("inspection",role=="SELECTED"&&!member.Dead&&member.Hp>0&&!member.Prone);
                 stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);party.Add(card);
             }
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();

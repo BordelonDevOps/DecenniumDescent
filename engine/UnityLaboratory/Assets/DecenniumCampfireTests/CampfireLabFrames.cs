@@ -22,7 +22,7 @@ public static class CampfireLabFrames
         const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
         FieldInfo F(string k)=>typeof(CampfireAmbushView).GetField(k,flags);
         void Call(string k,params object[] args)=>typeof(CampfireAmbushView).GetMethod(k,flags).Invoke(view,args);
-        void Shot(string k,int width=1280,int height=720)=>CampfireOffscreen.Capture(doc,"../artifacts/campfire-poison-ui/"+k+".png",width,height);
+        void Shot(string k,int width=1280,int height=720)=>CampfireOffscreen.Capture(doc,"../artifacts/campfire-polish/"+k+".png",width,height);
         void Order(CommandKind k){
             var c=view.AvailableOptions.First(o=>o.Kind==k);
             var revision=view.Revision;
