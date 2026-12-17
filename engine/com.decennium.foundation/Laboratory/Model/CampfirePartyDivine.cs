@@ -14,10 +14,14 @@ namespace Decennium.Foundation.Laboratory
             if(!paladin&&actor!=CampfireSourceRosterContent.Cleric)return null;
             var party=s.Lives.Where(x=>CampfireSourceScenario.Party.Contains(x.ActorId)&&!x.Dead)
                 .ToDictionary(x=>x.ActorId,StringComparer.Ordinal);
+            bool guardian=CampfireGuardianProfile.IsSelected(s);
             bool DivineDown(string id)=>party.TryGetValue(id,out var life)&&life.Hp==0;
             long DivineMissing(string id)=>party.TryGetValue(id,out var life)?life.MaximumHp-life.Hp:0;
+            // Start tending the armored front line at 20% missing HP. A downed
+            // ally still comes first, and a group heal may cover both patients.
             bool DivineUrgent(string id)=>party.TryGetValue(id,out var life)&&(life.Hp*2<=life.MaximumHp
-                ||CampfireScoutedProfile.IsSelected(s)&&!paladin&&id==CampfireSourceRosterContent.Paladin&&life.Hp*3<=life.MaximumHp*2);
+                ||CampfireScoutedProfile.IsSelected(s)&&!paladin&&id==CampfireSourceRosterContent.Paladin
+                    &&(guardian?life.Hp*5<=life.MaximumHp*4:life.Hp*3<=life.MaximumHp*2));
 
             if(paladin) {
                 // These Target fields name pending decisions. The people are in the payloads.
@@ -42,6 +46,10 @@ namespace Decennium.Foundation.Laboratory
             if(choices.Any(c=>c.Kind==CommandKind.SelectCombatStance||c.Kind==CommandKind.EndFixedEncounter
                 ||c.Kind==CommandKind.StandFromProne))return null;
             if(paladin) {
+                if(guardian) {
+                    var protection=GuardianAction(s,actor,choices);
+                    if(protection!=null)return protection;
+                }
                 // Spend the separate touch pool first when it can bring an ally back up.
                 return choices.Where(c=>(c.Kind==CommandKind.UseLayOnHands&&c.LayOnHands.Mode==LayOnHandsMode.Heal
                         ||c.Kind==CommandKind.CastKnownSpell&&c.SpellCast.SpellId==CampfireBlessingProfile.SpellId)
@@ -79,6 +87,38 @@ namespace Decennium.Foundation.Laboratory
                 .Where(x=>x.Life!=null&&!x.Life.Dead&&x.Life.Hp>0)
                 .OrderBy(x=>x.Life.Hp).ThenBy(x=>x.Command.Target,StringComparer.Ordinal)
                 .Select(x=>x.Command).FirstOrDefault();
+        }
+
+        private static Command GuardianAction(Snapshot s,string actor,Command[] choices)
+        {
+            // Protect the largest exposed group, including the shield bearer.
+            // Spend neither limited use on an empty field or an unseen contact.
+            if(!choices.Any(c=>c.Kind==CommandKind.UseBolsteringPresence||c.Kind==CommandKind.UseRighteousChallenge))return null;
+            var threats=s.Actors.Where(a=>CampfireSourceScenario.Enemies.Contains(a.Id)
+                &&CampfireApproachProfile.IsLocal(s,a.Id)&&ObservationRules.CanSee(s,actor,a.Id)
+                &&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead&&l.Hp>0)).ToArray();
+            if(threats.Length==0)return null;
+            var allies=s.Actors.Where(a=>CampfireSourceScenario.Party.Contains(a.Id)
+                &&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead&&l.Hp>0)).ToArray();
+            var presence=choices.Where(c=>c.Kind==CommandKind.UseBolsteringPresence)
+                .Select(c=>new { Choice=c, Members=CampfireGuardianProfile.Recipients(c.X) })
+                .OrderByDescending(x=>x.Members.Length)
+                .ThenByDescending(x=>x.Members.Contains(actor))
+                .ThenByDescending(x=>allies.Where(a=>x.Members.Contains(a.Id))
+                    .Sum(a=>threats.Count(t=>SourceApproachSpatial.Within(s,a,t,5))))
+                .ThenBy(x=>x.Choice.X).Select(x=>x.Choice).FirstOrDefault();
+            if(presence!=null)return presence;
+
+            // Finish a ready sword attack first. Challenge a surviving enemy
+            // threatening another ally, preferring those still at full strength.
+            if(choices.Any(c=>c.Kind==CommandKind.AttackMeleeWeapon))return null;
+            return choices.Where(c=>c.Kind==CommandKind.UseRighteousChallenge)
+                .Join(threats,c=>c.Target,t=>t.Id,(c,t)=>new { Choice=c,
+                    Exposed=allies.Count(a=>a.Id!=actor&&SourceApproachSpatial.Within(s,a,t,5)) })
+                .Where(x=>x.Exposed>0)
+                .OrderByDescending(x=>x.Exposed)
+                .ThenByDescending(x=>s.Lives.Single(l=>l.ActorId==x.Choice.Target).Hp)
+                .ThenBy(x=>x.Choice.Target,StringComparer.Ordinal).Select(x=>x.Choice).FirstOrDefault();
         }
     }
 }

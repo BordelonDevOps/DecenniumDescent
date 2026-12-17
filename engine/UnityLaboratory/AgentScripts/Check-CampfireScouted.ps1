@@ -5,9 +5,13 @@ param(
     [Parameter(Mandatory)][string]$CompiledRun,
     [Parameter(Mandatory)][string]$OutputDirectory,
     [switch]$Feint,
+    [switch]$Guardian,
+    [switch]$FrontLine,
     [switch]$CheckHistoryLimit
 )
 $ErrorActionPreference='Stop'
+if($FrontLine -and !$Guardian){throw 'Use -FrontLine with -Guardian for the exposed Paladin formation.'}
+if($Guardian -and $CheckHistoryLimit){throw 'The history limit witness belongs to the earlier scouted profile.'}
 $build=(Resolve-Path -LiteralPath $CompiledRun).Path
 $out=[IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($OutputDirectory)).FullName
 if($CheckHistoryLimit){
@@ -34,6 +38,12 @@ function Save-ScoutCheckpoint($g,[string]$phase){
         $g.session=[CampfireSourceSession]::new(1,$bytes)
         if(![Linq.Enumerable]::SequenceEqual[byte]($bytes,$g.session.Save())){throw "$phase restore changed state"}
         $g.s=$g.session.Capture()
+    }elseif($phase -eq 'ready'){
+        # Input for the HUD probe. Never write to a player slot or replace a prior run.
+        $file=Join-Path $out 'ready.bin'
+        $stream=[IO.File]::Open($file,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
+        try{$stream.Write($bytes,0,$bytes.Length)}finally{$stream.Dispose()}
+        if((Get-FileHash -LiteralPath $file).Hash -cne $hash){throw 'HUD fixture hash differs'}
     }
 }
 function Submit-Scout($g,$cmd,[switch]$Enemy){
@@ -79,6 +89,19 @@ function Submit-Scout($g,$cmd,[switch]$Enemy){
             $hit.Damage.Provenance -and $hit.Damage.Provenance.AppliedFeatureIds.Contains('thief.engine.sneak-attack')){
             $g.sneak.Add($after.Revision)
         }
+        if($Guardian -and $hit.Revision -eq $after.Revision -and $foes.Contains($hit.AttackerId)){
+            $target=$hit.TargetId
+            $prior=$s.Lives.Where({$_.ActorId -eq $target},'First')[0]
+            $now=$after.Lives.Where({$_.ActorId -eq $target},'First')[0]
+            $penalty=[SourceGuardianRules]::Disadvantage($s,$hit.AttackerId,$target)
+            $roll=$hit.Attack
+            if($penalty -and ($target -eq $paladin -or ![ObservationRules]::CanSee($s,$hit.AttackerId,$paladin) -or
+                ($roll.Second -and $roll.Selected -ne [Math]::Min($roll.First,$roll.Second)))){throw 'Challenge penalty disagrees with attack'}
+            $g.attacks.Add([ordered]@{revision=$hit.Revision;round=$s.Encounter.Round;attacker=$hit.AttackerId;target=$target
+                opportunity=$hit.Opportunity;challengePenalty=$penalty;first=$roll.First;second=$roll.Second;selected=$roll.Selected
+                modifier=$roll.Modifier;ac=$roll.ArmorClass;hit=$roll.Hit;hpLost=$prior.Hp-$now.Hp
+                temporaryAbsorbed=$prior.TemporaryHp-$now.TemporaryHp})
+        }
     }
     $body=$after.Actors.Where({$_.Id -eq $c.Actor},'First')[0]
     $line=@($after.Revision,$s.Encounter.Round,$c.Actor,$c.Kind,$c.Target,$body.X,$body.Y,($delta -join ', '),
@@ -87,9 +110,37 @@ function Submit-Scout($g,$cmd,[switch]$Enemy){
     if($g.baseline -and $g.baseline.lines[$g.lines.Count] -cne $line){throw "Replay diverged at $($after.Revision)"}
     $g.lines.Add($line)
     $g.s=$after
-    if($Feint -and $c.Kind -eq 'UseFeint' -and $after.SourceFeints.Count -eq 1){
+    if(($Feint -or $Guardian) -and $c.Kind -eq 'UseFeint' -and $after.SourceFeints.Count -eq 1){
         if([SourceFeintRules]::Recharge($after) -ne 2){throw 'Feint recharge was not paid'}
         Save-ScoutCheckpoint $g 'firstFeint'
+    }
+    if($Guardian -and $c.Kind -eq 'SelectCombatStance' -and $c.Actor -eq $paladin -and !$g.saves.Contains('ready')){
+        $offered=$g.session.Options($paladin)
+        if([CampfireSourceSession]::HasPendingResponse($after) -or
+            !$offered.Where({$_.Kind -eq 'UseBolsteringPresence' -and [CampfireGuardianProfile]::Recipients($_.X).Length -eq 3}).Count -or
+            !$offered.Where({$_.Kind -eq 'UseRighteousChallenge'}).Count){throw 'Expected both guardian choices, including a group of three'}
+        Save-ScoutCheckpoint $g 'ready'
+    }
+    if($Guardian -and $c.Kind -eq 'UseBolsteringPresence'){
+        $use=$after.SourceBolstering
+        $members=[CampfireGuardianProfile]::Recipients($c.X)
+        if(!(Test-SwordAndShield $s) -or $c.Actor -ne $paladin -or $use.Revision -ne $after.Revision -or
+            $use.Amount -ne 2 -or $use.Mask -ne $c.X -or $members.Count -notin (1..3)){throw 'Invalid Presence grant'}
+        foreach($id in $members){
+            if($after.Lives.Where({$_.ActorId -eq $id},'First')[0].TemporaryHp -ne 2 -or
+                ![SourceGuardianRules]::Bolstered($after,$id)){throw "Missing Presence benefit for $id"}
+        }
+        $g.presence=[ordered]@{revision=$use.Revision;members=$members;temporaryHpPerMember=$use.Amount}
+        Save-ScoutCheckpoint $g 'presence'
+    }
+    if($Guardian -and $c.Kind -eq 'UseRighteousChallenge'){
+        $use=$after.SourceChallenge
+        if(!(Test-SwordAndShield $s) -or $c.Actor -ne $paladin -or $use.Revision -ne $after.Revision -or $use.TargetId -ne $c.Target -or
+            $use.Dc -ne 12 -or $use.Modifier -ne 1 -or $use.Success -ne ($use.Natural+$use.Modifier -ge $use.Dc) -or
+            [SourceGuardianRules]::Challenged($after,$c.Target) -eq $use.Success){throw 'Invalid Wisdom save or Challenge outcome'}
+        $g.challenge=[ordered]@{revision=$use.Revision;target=$use.TargetId;natural=$use.Natural;modifier=$use.Modifier
+            dc=$use.Dc;saveSucceeded=$use.Success}
+        Save-ScoutCheckpoint $g 'challenge'
     }
 }
 
@@ -128,6 +179,7 @@ function Enter-ScoutCamp($g){
     Move-Scout $g $thief   'NWWWNNEEEENNNN'
     Move-Scout $g $soldier 'EEEEEEEEE'
     Move-Scout $g $paladin 'NWWNNNEEEEENN'
+    if($FrontLine){Move-Scout $g $paladin 'E'}
     if($CheckHistoryLimit){Move-Scout $g $cleric 'NEEEEENNNWWW'}
     else{Move-Scout $g $cleric 'NEEEEENNNW'}
     for($i=0;$i -lt 3;$i++){
@@ -244,9 +296,12 @@ function Assert-ScoutHistoryLimit($session,[byte[]]$bytes){
     }
 }
 function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
-    $session=if($stage){[CampfireSourceSession]::new(1,$stage)}else{[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$Feint.IsPresent)}
+    $session=if($stage){[CampfireSourceSession]::new(1,$stage)}
+        elseif($Guardian){[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$true,$true)}
+        else{[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$Feint.IsPresent)}
     $g=@{session=$session;s=$session.Capture();baseline=$baseline;saves=[ordered]@{}
         lines=[Collections.Generic.List[string]]::new();incoming=[ordered]@{}
+        attacks=[Collections.Generic.List[object]]::new()
         sneak=[Collections.Generic.List[long]]::new();healing=[Collections.Generic.List[object]]::new()
         reloads=[Collections.Generic.List[int]]::new();guarded=0;sword=0;strikes=0;shots=0;walk=0}
     foreach($hero in $party){$g.incoming[$hero]=0}
@@ -277,10 +332,17 @@ function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
             clericHealing=$g.healing;thiefStrikes=$g.strikes;sneakRevisions=$g.sneak;sniperShots=$g.shots;reloads=$g.reloads
             party=@($g.s.Lives|Where-Object {$_.ActorId -in $party}|Select-Object ActorId,Hp,Dead)
             stateSha256=Get-ScoutHash $g.bytes}
-        if($Feint){
+        if($Feint -or $Guardian){
             if(![CampfireFeintProfile]::IsSelected($g.s)){throw 'Unexpected encounter profile'}
             $g.report.feints=@($g.s.SourceFeints|Select-Object Revision,TurnOrdinal,TargetId,Ability,Modifier,Dc,Natural,Success)
             if(!$stage -and !$g.report.feints.Count){throw 'No actual Feint'}
+        }
+        if($Guardian){
+            if(![CampfireGuardianProfile]::IsSelected($g.s)){throw 'Unexpected Guardian profile'}
+            $g.report.frontLine=$FrontLine.IsPresent
+            $g.report.presence=$g.presence
+            $g.report.challenge=$g.challenge
+            $g.report.incomingMelee=$g.attacks
         }
         if($CheckHistoryLimit){
             Assert-ScoutHistoryLimit $g.session $g.bytes
@@ -310,11 +372,30 @@ if($CheckHistoryLimit){
     return
 }
 $primary=Invoke-Scouted 'fresh' $null $null
-if($primary.report.outcome -ne 'Victory'){throw "Actual result $($primary.report.outcome)"}
+# An extra paid step east exposes the Paladin. Retain that defeat and the
+# baseline victory independently. No selection or retry based on RNG.
+$expected=if($FrontLine){'Defeat'}else{'Victory'}
+if($primary.report.outcome -ne $expected){throw "Expected $expected, actual result $($primary.report.outcome)"}
 if(!$primary.report.guardedSwordAndShieldTurns -or !$primary.report.swordAndShieldAttacks -or !$primary.report.enemyAttacks[$paladin] -or
-    !$primary.report.clericHealing.Where({$_.target -eq $paladin -or ($Feint -and $_.target -eq $thief)}).Count -or
+    !$primary.report.clericHealing.Where({$_.target -eq $paladin -or (($Feint -or $Guardian) -and $_.target -eq $thief)}).Count -or
     !$primary.report.sneakRevisions.Count -or
     !$primary.report.sniperShots){throw 'Missing class role evidence'}
+if($Guardian){
+    if(!$primary.presence -or !$primary.challenge -or $primary.challenge.saveSucceeded -or
+        !$primary.attacks.Where({$_.target -eq $thief -and $_.temporaryAbsorbed -eq 2}).Count -or
+        !$primary.attacks.Where({$_.target -eq $thief -and $_.challengePenalty -and $_.second -gt 0 -and !$_.hit}).Count){
+        throw 'Missing protection from Presence or a failed Challenge save'
+    }
+    if($FrontLine){
+        if(!$primary.attacks.Where({$_.target -eq $paladin -and $_.hpLost -gt 0 -and $_.ac -eq 20}).Count -or
+            !$primary.attacks.Where({$_.target -eq $thief -and $_.challengePenalty -and !$_.hit -and
+                $_.first+$_.modifier -ge $_.ac -and $_.second+$_.modifier -lt $_.ac}).Count -or
+            !$primary.healing.Where({$_.target -eq $paladin -and $_.kind -eq 'UseDivineInvocation'}).Count -or
+            !$primary.healing.Where({$_.target -eq $paladin -and $_.kind -eq 'UseHealingRite'}).Count){
+            throw 'Expected actual Paladin damage, an ally protected by disadvantage, and both Cleric heals'
+        }
+    }elseif($primary.report.party.Where({$_.Hp -le 0}).Count){throw 'Expected all four standing in the baseline victory'}
+}
 $branch=Invoke-Scouted 'soldier' $null $primary.stage
 $replay=Invoke-Scouted 'replay' $primary $null
 $primary.report.soldierBranch=$branch.report.setup

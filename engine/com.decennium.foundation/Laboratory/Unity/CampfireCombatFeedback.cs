@@ -81,6 +81,10 @@ namespace Decennium.Foundation.Laboratory
                 &&!before.TypedDamage.Any(y=>y.EventId==x.EventId&&y.TargetId==x.TargetId)).ToArray();
             var divine=after.SourceDivineSmite?.Uses.Where(x=>x.Revision==after.Revision
                 &&!(before.SourceDivineSmite?.Uses.Any(y=>y.CommandId==x.CommandId)??false)).ToArray()??Array.Empty<SourceDivineSmiteUse>();
+            bool guardian=CampfireGuardianProfile.IsSelected(after);
+            var rite=guardian?after.HealingRites.FirstOrDefault(x=>x.Revision==after.Revision):null;
+            var invocation=guardian?after.SourceInvocation?.Uses.FirstOrDefault(x=>x.Revision==after.Revision):null;
+            var presence=guardian&&after.SourceBolstering?.Revision==after.Revision?after.SourceBolstering:null;
             foreach(var now in after.Lives) {
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==now.ActorId);if(old==null)continue;
                 long hp=now.Hp-old.Hp,temp=now.TemporaryHp-old.TemporaryHp;
@@ -137,10 +141,25 @@ namespace Decennium.Foundation.Laboratory
                 }
                 if(hp!=0) {
                     bool gain=hp>0;
-                    Emit(after,now.ActorId,hp,"HP",gain?"RECOVERED":label,gain?new Color(.35f,1,.58f):Tint(type),!gain&&critical,0);
+                    bool riteHeal=gain&&rite?.TargetId==now.ActorId;
+                    bool invoked=gain&&invocation!=null&&invocation.Recipients.Any(x=>x.TargetId==now.ActorId&&x.ActualGain>0);
+                    bool assisted=(riteHeal||invoked)&&after.MercyHealing.Any(x=>x.Revision==after.Revision
+                        &&x.ProducerTargetId==now.ActorId&&x.ActualGain>0);
+                    string recovery=riteHeal?"HEALING RITE":invoked?"DIVINE INVOCATION":"RECOVERED";
+                    if(assisted)recovery=(invoked?"INVOCATION":recovery)+" + MERCY";
+                    Emit(after,now.ActorId,hp,"HP",gain?recovery:label,gain?new Color(.35f,1,.58f):Tint(type),
+                        !gain&&critical,0,(riteHeal||invoked) ? .32f : 0);
                 }
-                if(temp!=0)Emit(after,now.ActorId,temp,"TEMP",temp>0?"TEMP HP GAIN":tempLabel,
-                    temp>0?new Color(.40f,.88f,1):new Color(.56f,.76f,1),hp==0&&temp<0&&critical,hp==0?0:.62f);
+                if(temp!=0){
+                    bool bolstered=temp>0&&presence!=null&&CampfireGuardianProfile.Recipients(presence.Mask).Contains(now.ActorId);
+                    if(guardian&&temp<0&&tempLabel=="TEMP HP LOSS"&&before.SourceBolstering?.OwnedMask>0
+                        &&after.SourceBolstering?.OwnedMask==0&&after.Encounter?.CurrentActor==CampfireSourceRosterContent.Paladin
+                        &&before.Encounter?.TurnOrdinal!=after.Encounter?.TurnOrdinal
+                        &&CampfireGuardianProfile.Recipients(before.SourceBolstering.OwnedMask).Contains(now.ActorId))
+                        tempLabel="BOLSTER EXPIRED";
+                    Emit(after,now.ActorId,temp,"TEMP",bolstered?"BOLSTERED":temp>0?"TEMP HP GAIN":tempLabel,
+                        temp>0?new Color(.40f,.88f,1):new Color(.56f,.76f,1),hp==0&&temp<0&&critical,hp==0?0:.62f,bolstered?.31f:0);
+                }
             }
             foreach(var attack in melee.Where(x=>!x.Attack.Hit))
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
@@ -148,6 +167,10 @@ namespace Decennium.Foundation.Laboratory
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
             foreach(var attack in divine.Where(x=>!x.Attack.Hit))
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
+            var challenge=after.SourceChallenge;
+            if(guardian&&challenge?.Revision==after.Revision)
+                Emit(after,challenge.TargetId,0,"CHALLENGE",challenge.Success?"RESISTED":"WIS SAVE FAILED",
+                    challenge.Success?new Color(.84f,.83f,.79f):new Color(1,.76f,.33f),false,0,.265f);
             if(CampfireFeintProfile.IsSelected(after)){
                 foreach(var use in after.SourceFeints)
                     if(use.Revision==after.Revision)
@@ -155,7 +178,7 @@ namespace Decennium.Foundation.Laboratory
                             use.Success?new Color(.51f,1,.84f):new Color(.88f,.73f,.97f),false,0);
             }
         }
-        private void Emit(Snapshot snapshot,string target,long amount,string metric,string label,Color color,bool critical,float offset)
+        private void Emit(Snapshot snapshot,string target,long amount,string metric,string label,Color color,bool critical,float offset,float delay=0)
         {
             if(!snapshot.Actors.Any(x=>x.Id==target)||!CampfireTacticalWorld.TryPresentedPosition(snapshot,target,out var position))return;
             var observed=new CampfireCombatPopup(target,snapshot.Revision,amount,metric,label,color,critical);
@@ -167,7 +190,8 @@ namespace Decennium.Foundation.Laboratory
             bubble.Fact=observed;
             bubble.Actor=transform.Find(CampfireAmbushView.Name(target));
             bubble.Origin=position+Vector3.up*2.4f;
-            bubble.Born=-1;bubble.Age=0;
+            // Keep the exact fact on commit. Bring up the glyph at gesture contact.
+            bubble.Born=-1;bubble.Age=-delay;
             bubble.Lifetime=critical?1.86f:bubble.Miss?1.44f:1.62f;
             // Keep simultaneous TEMP, fire and normal losses distinct. They share an
             // arc direction and occupy separate rows, never an invented sum.
@@ -192,6 +216,7 @@ namespace Decennium.Foundation.Laboratory
             // Label and total remain the exact retained facts, including mixed Smite.
             string number=bubble.Miss?"MISS":(amount>0?"+":"−")+Math.Abs(amount);
             string headline=metric=="FEINT"?"<size=44><i>FEINT</i></size>"
+                :metric=="CHALLENGE"?"<size=38><i>CHALLENGE</i></size>"
                 :bubble.Miss?"<size=48><i>"+number+"</i></size>"
                 :(critical?"<size=26>CRITICAL</size>\n":"")
                     +"<size="+(critical?88:66)+">"+number+"</size> <size=28>"+metric+"</size>";
@@ -202,9 +227,9 @@ namespace Decennium.Foundation.Laboratory
                 SetLine(bubble.Caption,bubble.CaptionOutline,caption);
                 bubble.Caption.transform.parent.localPosition=Vector3.down*((critical?35:23)+(caption.Contains("\n")?7:0));
             }
-            bubble.HalfWidth=Mathf.Clamp(label.Length*4.4f,critical?66:50,122);
+            bubble.HalfWidth=metric=="CHALLENGE"?80:Mathf.Clamp(label.Length*4.4f,critical?66:50,122);
             bubble.Root.gameObject.SetActive(true);
-            Pose(bubble,0);
+            Pose(bubble,bubble.Age);
         }
 
         private static void SetLine(TextMesh face,TextMesh[] outline,string text)
@@ -256,7 +281,7 @@ namespace Decennium.Foundation.Laboratory
             var camera=feedbackCamera;
             float t=Mathf.Clamp01(age/b.Lifetime);
             bool critical=b.Fact.Critical;
-            float alpha=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.66f,1,t));
+            float alpha=age<0?0:1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.66f,1,t));
             // The number punches outward at impact. Let the smaller source line
             // follow it in, with its own element color beneath an orange critical.
             TintLine(b.Face,b.Outline,critical?new Color(1,154f/255f,50f/255f):b.Fact.Color,alpha);

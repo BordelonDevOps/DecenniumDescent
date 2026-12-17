@@ -15,6 +15,11 @@ namespace Decennium.Foundation.Laboratory
         private Label targetingTitle,targetingHint,targetingCost,worldPointerHint;
         private DropdownField targetingVariant;
         private VisualElement feintModes;
+        private Button bolsterConfirm;
+        private readonly Dictionary<string,string> portraitInfo=new Dictionary<string,string>();
+        private int bolsterMask;
+        private long bolsterRevision=-1;
+        private bool ChoosingBolster=>targetingKind==CommandKind.UseBolsteringPresence;
         private Button feintDex,feintCha;
         private bool FeintNeedsChoice=>targetingKind==CommandKind.UseFeint&&string.IsNullOrEmpty(targetVariant);
         private CommandKind? targetingKind;
@@ -64,6 +69,9 @@ namespace Decennium.Foundation.Laboratory
             feintDex.name="feint-dex";feintDex.tooltip="Dexterity · sell a false strike.";
             feintCha.name="feint-cha";feintCha.tooltip="Charisma · distract your opponent.";
             feintModes.style.display=DisplayStyle.None;
+            bolsterConfirm=AddButton(targetingPanel,"Bolster",ConfirmBolster,"bolster-confirm");
+            bolsterConfirm.name="bolster-confirm";
+            bolsterConfirm.style.display=DisplayStyle.None;
             targetingPanel.RegisterCallback<GeometryChangedEvent>(_=>{
                 if(IsTargeting&&feedback!=null)feedback.style.bottom=panel.layout.height-targetingPanel.layout.y+6;
             });
@@ -118,10 +126,14 @@ namespace Decennium.Foundation.Laboratory
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
             ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite
-            ||kind==CommandKind.UseFeint;
+            ||kind==CommandKind.UseFeint||kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence;
         private bool BeginAbilityTargeting(CommandKind kind)
         {
             if(!IsWorldTargeted(kind))return false;
+            if(CampfireGuardianProfile.IsCommand(kind)
+                &&(IsPreparing||selected!=CampfireSourceRosterContent.Paladin||!CampfireGuardianProfile.IsSelected(presentation))){
+                feedback.text="Available to the Paladin in combat.";return true;
+            }
             if(kind==CommandKind.UseFeint&&(IsPreparing||selected!=CampfireSourceRosterContent.Thief
                 ||!CampfireFeintProfile.IsSelected(presentation))){
                 feedback.text="Feint is available to the Thief in combat.";return true;
@@ -138,6 +150,7 @@ namespace Decennium.Foundation.Laboratory
             NavigationCancelled?.Invoke();CancelAbilityTargeting();
             panel.AddToClassList("is-targeting");
             targetingKind=kind;targetingTitle.text=AbilityTitle(kind);
+            if(ChoosingBolster)bolsterRevision=Revision;
             targetingPanel.style.display=DisplayStyle.Flex;contextPanel.style.display=DisplayStyle.None;
             HideAbilityTooltip();RefreshTargeting();
             foreach(var button in abilityButtons)button.Value.EnableInClassList("ability-selected",button.Key==kind);
@@ -182,7 +195,8 @@ namespace Decennium.Foundation.Laboratory
             return approach;
         }
         internal bool HasSelectedTargetAttack(string target)
-            =>CanIssueWorldIntent&&targetingKind.HasValue&&!FeintNeedsChoice&&PartyCanObserve(target)&&options.Any(command=>{
+            =>ChoosingBolster?BolsterToggle(target)!=null
+                :CanIssueWorldIntent&&targetingKind.HasValue&&!FeintNeedsChoice&&PartyCanObserve(target)&&options.Any(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
                 return c.Actor==selected&&c.Target==target&&c.Kind==targetingKind.Value
                     &&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant);
@@ -241,6 +255,47 @@ namespace Decennium.Foundation.Laboratory
                     AddButton(actions,CommandLabel(c,presentation),()=>Execute(c),"command-action");
             }
         }
+        // Only intent lives in the HUD. Every change, including confirmation, must
+        // map to a current offered set. An empty set can be edited but never submitted.
+        private Command BolsterOption(int mask)
+            =>mask==0||!ChoosingBolster||!CanIssueWorldIntent||Revision!=bolsterRevision?null:
+                options.FirstOrDefault(c=>c.Kind==CommandKind.UseBolsteringPresence&&c.Actor==selected
+                    &&c.ExpectedRevision==Revision&&c.X==mask);
+        internal bool BolsterChosen(string actor)=>ChoosingBolster&&CampfireSourceScenario.Party.Contains(actor)
+            &&(bolsterMask&CampfireGuardianProfile.Mask(actor))!=0;
+        private Command BolsterToggle(string actor)
+        {
+            if(!CampfireSourceScenario.Party.Contains(actor))return null;
+            int next=bolsterMask^CampfireGuardianProfile.Mask(actor);
+            // Deselecting the last recipient is an edit to the existing legal choice.
+            return BolsterOption(next==0?bolsterMask:next);
+        }
+        private void ToggleBolster(string actor)
+        {
+            if(BolsterToggle(actor)==null){feedback.text=TargetBlockedHint();return;}
+            bolsterMask^=CampfireGuardianProfile.Mask(actor);
+            feedback.text="";
+            RefreshTargeting();
+        }
+        private void ConfirmBolster()
+        {
+            var command=BolsterOption(bolsterMask);
+            if(command!=null)ExecuteFromHud(command);
+        }
+        private void MarkBolsterPortraits()
+        {
+            foreach(var card in party.Children()){
+                string id=card.userData as string;
+                if(id==null)continue;
+                bool picked=BolsterChosen(id);
+                bool eligible=ChoosingBolster&&BolsterToggle(id)!=null;
+                card.tooltip=ChoosingBolster?Name(id)+" · Bolster\n"
+                    +(picked?"Click to remove":eligible?"Click to add":"Unavailable for this selection"):portraitInfo[id];
+                card.EnableInClassList("bolster-offered",eligible&&!picked);
+                card.EnableInClassList("bolster-picked",picked);
+                card.EnableInClassList("bolster-blocked",ChoosingBolster&&!eligible);
+            }
+        }
         private static string FeintMode(int ability)=>ability==(int)CharacterAbility.Dexterity?"DEX":
             ability==(int)CharacterAbility.Charisma?"CHA":"";
         private bool FeintOffered(CharacterAbility ability)=>options.Any(c=>c.Actor==selected
@@ -283,8 +338,19 @@ namespace Decennium.Foundation.Laboratory
             if(!targetingKind.HasValue||targetingPanel==null)return;
             if(approaching&&!PartyCanObserve(approachTarget)){CancelAbilityTargeting();return;}
             if(aimRevision!=Revision){hasAim=false;aimActor=null;aimRevision=-1;}
+            if(ChoosingBolster&&bolsterRevision!=Revision){CancelAbilityTargeting();return;}
+            bolsterConfirm.style.display=ChoosingBolster?DisplayStyle.Flex:DisplayStyle.None;
             bool feint=targetingKind==CommandKind.UseFeint;
             feintModes.style.display=feint?DisplayStyle.Flex:DisplayStyle.None;
+            if(ChoosingBolster){
+                targetingVariant.style.display=DisplayStyle.None;
+                targetVariant=bolsterMask.ToString(); // invalidate the tactical guide cache on an edit
+                bolsterConfirm.SetEnabled(BolsterOption(bolsterMask)!=null);
+                bolsterConfirm.text="Bolster  "+(bolsterMask==0?0:CampfireGuardianProfile.Recipients(bolsterMask).Length)+" / 3";
+                MarkBolsterPortraits();
+                RefreshAimHint();
+                return;
+            }
             if(feint){
                 targetingVariant.style.display=DisplayStyle.None;
                 targetingTitle.text=AbilityTitle(CommandKind.UseFeint);
@@ -325,6 +391,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!CanIssueWorldIntent||!targetingKind.HasValue||FeintNeedsChoice||!hasAim||aimRevision!=Revision)return null;
             if(!IsGroundTargeting&&string.IsNullOrEmpty(aimActor))return null;
+            if(ChoosingBolster)return BolsterToggle(aimActor);
             var kind=targetingKind.Value;
             return options.FirstOrDefault(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
@@ -340,13 +407,19 @@ namespace Decennium.Foundation.Laboratory
             var option=AimCommand();
             bool valid=option!=null,canApproach=!valid&&AimCanAttemptApproach;
             HighlightAim=valid;HighlightApproach=canApproach;
+            // A blocked click describes that target only. Never leave it over a new valid aim.
+            if(valid&&CampfireGuardianProfile.IsCommand(targetingKind.Value))feedback.text="";
             bool ground=IsGroundTargeting,pointed=hasAim&&(ground||!string.IsNullOrEmpty(aimActor));
             bool opening=IsPreparing&&option?.Kind==CommandKind.DeclareCampfireOpening;
             string subject=ground?AbilityTitle(targetingKind.Value):Name(aimActor);
             pointerCaption=!pointed?"":valid?(opening?"Declare opening":ground?"Place "+subject:
+                ChoosingBolster?(BolsterChosen(aimActor)?"Remove ":"Add ")+subject:
                 targetingKind==CommandKind.UseFeint?"Feint · "+targetVariant+" → "+subject:AbilityTitle(targetingKind.Value)+" · "+subject)
                 :canApproach?"Approach "+subject:TargetBlockedHint();
             string hint=approaching?"Approaching "+Name(approachTarget)+" · Esc stops the route"
+                :ChoosingBolster?bolsterMask==0?"Pick allies or portraits\nYou can include yourself"
+                    :string.Join(" · ",CampfireGuardianProfile.Recipients(bolsterMask).Select(Name))+"\nClick again to remove"
+                :targetingKind==CommandKind.UseRighteousChallenge?valid?"Challenge "+subject:"Pick a visible enemy"
                 :FeintNeedsChoice?"Choose DEX or CHA"
                 :targetingKind==CommandKind.UseFeint?valid?"Click to feint":"Choose a marked enemy"
                 :!pointed?ground?"Choose a marked point":targetingKind==CommandKind.AttackMeleeWeapon
@@ -375,6 +448,8 @@ namespace Decennium.Foundation.Laboratory
                     var intent=CampfireActionPresentationCatalog.Intent(AimCommand()??options.FirstOrDefault(c=>CampfireActionPresentationCatalog.Intent(c).Kind==CommandKind.UseLayOnHands&&Variant(c)==targetVariant));
                     details="Action · "+(intent?.LayOnHands==null?"selected pool points":intent.LayOnHands.Mode==LayOnHandsMode.Heal?intent.LayOnHands.Points+" pool points":"5 pool points · cure Poisoned")+" · touch 5 ft";break;
                 case CommandKind.UseDivineSmite:details="Action · 1 Conviction · perceived enemy within 60 ft";break;
+                case CommandKind.UseRighteousChallenge:details="Bonus Action · 30 ft · WIS save\nOnce per encounter";break;
+                case CommandKind.UseBolsteringPresence:details="Bonus Action · 15 ft\nOnce per short rest";break;
                 case CommandKind.UseFeint:details="Bonus Action · 0 RP · Recharge 2\n10 ft · mutual sight";break;
                 default:details=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value)?.Description??AbilityDescription(targetingKind.Value);break;
             }
@@ -385,6 +460,9 @@ namespace Decennium.Foundation.Laboratory
         }
         private string TargetBlockedHint()
         {
+            if(ChoosingBolster)return bolsterMask!=0&&CampfireGuardianProfile.Recipients(bolsterMask).Length==3
+                ?"Remove an ally before adding another.":"Choose a marked ally within 15 ft who can see the Paladin.";
+            if(targetingKind==CommandKind.UseRighteousChallenge)return "Choose an enemy the Paladin can see within 30 ft.";
             if(FeintNeedsChoice)return "Choose DEX or CHA first";
             if(targetingKind==CommandKind.UseFeint)return "Choose a marked enemy within 10 ft · mutual sight";
             var card=targetingKind.HasValue?session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value):null;
@@ -395,6 +473,7 @@ namespace Decennium.Foundation.Laboratory
             if(!IsTargeting)return false;
             var command=AimCommand();
             if(command==null){feedback.text=AbilityTitle(targetingKind.Value)+" · "+TargetBlockedHint();return false;}
+            if(ChoosingBolster){ToggleBolster(aimActor);return true;}
             Execute(command);return true;
         }
         public bool PrepareTargetedApproach(string target)
@@ -420,6 +499,12 @@ namespace Decennium.Foundation.Laboratory
         {
             ClearWorldPointerHint();
             if(feintModes!=null)feintModes.style.display=DisplayStyle.None;
+            if(targetingKind.HasValue&&CampfireGuardianProfile.IsCommand(targetingKind.Value)&&feedback!=null)feedback.text="";
+            if(ChoosingBolster){
+                bolsterMask=0;bolsterRevision=-1;targetingKind=null;
+                bolsterConfirm.style.display=DisplayStyle.None;
+                MarkBolsterPortraits();
+            }
             targetingKind=null;targetVariant="";hasAim=false;aimActor=null;aimRevision=-1;approachTarget=null;approachVariant=null;approaching=false;
             panel?.RemoveFromClassList("is-targeting");
             if(feedback!=null)feedback.style.bottom=StyleKeyword.Null;

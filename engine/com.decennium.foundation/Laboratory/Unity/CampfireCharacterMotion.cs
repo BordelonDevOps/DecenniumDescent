@@ -25,6 +25,9 @@ namespace Decennium.Foundation.Laboratory
             var snapshot=view!=null?view.Snapshot:null;
             motion.PreContact=snapshot!=null&&snapshot.Encounter==null;
             motion.ScoutedRig=CampfireScoutedProfile.IsSelected(snapshot);
+            motion.GuardianRig=CampfireGuardianProfile.IsSelected(snapshot);
+            motion.Guarded=motion.GuardianRig&&body.Id==CampfireSourceRosterContent.Paladin
+                &&TestOnlyClubAttackPolicy.ActiveStance(snapshot,body.Id)?.Kind==CombatStance.Guarded;
             // A completed Hide attempt is public to its actor. Both outcomes use
             // this pose, without consulting opponent checks or Hidden status.
             motion.QuietApproach=false;
@@ -67,8 +70,9 @@ namespace Decennium.Foundation.Laboratory
             private Vector3 previous;
             private bool down;
             private float fall,cycle,stride,guardBlend,drive,alert;
-            public bool PreContact,ScoutedRig,QuietApproach;
-            private float settle,sneak;
+            public bool PreContact,ScoutedRig,QuietApproach,GuardianRig,Guarded;
+            public float IncomingAt;
+            private float settle,sneak,shieldReady;
             private bool hasPose,lastCarry;
             private float lastActionEnd,lastHitEnd,blendStart,blendTime;
             private Targets last,outgoing;
@@ -139,6 +143,8 @@ namespace Decennium.Foundation.Laboratory
                 fall=down?1:0;cycle=stride=drive=0;
                 alert=PreContact?0:1;
                 sneak=settle=QuietApproach?1:0;
+                shieldReady=Guarded?1:0;
+                IncomingAt=0;
                 last=outgoing=default;
                 hasPose=false;blendTime=0;
                 Pose(Time.realtimeSinceStartup,0);
@@ -276,18 +282,31 @@ namespace Decennium.Foundation.Laboratory
                 bool interact=cue=="ApplyPoison"||cue=="Interact";
                 bool heavy=dwarf||cleric||cue=="Smite";
                 bool thrust=ScoutedRig&&melee&&(thief||soldier&&!carrying);
+                // The shield comes up on a presented swing, even if it will miss.
+                // Only an actual hit gets the separate compression and recoil.
+                bool shielded=GuardianRig&&index==0&&guard&&guard.enabled&&!down;
+                shieldReady=Mathf.MoveTowards(shieldReady,shielded&&Guarded?1:0,tick*3.8f);
+                float cover=shielded&&IncomingAt>0?Pulse(now-IncomingAt,-MeleeContact,-.047f,.077f,.475f):0;
+                float loadShield=cover*hurt;
+                hurt-=.62f*loadShield;
+                float challenge=cue=="Challenge"?Pulse(action,.104f,.265f,.445f,.81f):0;
+                float rally=cue=="Bolster"?Pulse(action,.092f,.31f,.48f,.825f):0;
+                bool restoring=GuardianRig&&cleric&&(cue=="Heal"||cue=="Invocation");
+                float bless=restoring?Pulse(action,.125f,.32f,.51f,.825f):0;
+                float drawIn=cue=="Challenge"||cue=="Bolster"||restoring?Pulse(action,0,.12f,.153f,.302f):0;
                 const float contact=.245f,release=.19f;
                 float windEnd=thrust?.128f:thief?.116f:heavy?.148f:.134f;
                 float arcEnd=thrust?.372f:thief?.33f:heavy?.438f:.39f;
                 float wind=melee?Pulse(action,0,windEnd*.78f,windEnd*.89f,contact):0;
                 float strike=melee?Pulse(action,windEnd*.86f,contact,contact,arcEnd):0;
                 float follow=melee?Pulse(action,contact,arcEnd,arcEnd+.025f,thief?.648f:.802f):0;
-                float step=melee?Pulse(action,windEnd*.58f,contact,thief?.287f:.383f,thief?.607f:.742f):0;
+                float step=melee?Pulse(action,windEnd*.58f,contact,thief?.287f:.383f,thief?.607f:.742f)
+                    :cue=="Challenge"?Pulse(action,.034f,.226f,.426f,.803f):0;
                 float lunge=Mathf.Lerp(outgoing.lunge,step,mix);
                 float aim=shot?Pulse(action,0,release-.033f,cue=="SniperShot"?.495f:.36f,.758f):0;
                 float recoil=shot?Pulse(action,release,.239f,.252f,.441f):0;
-                float cast=magic?Pulse(action,.108f,.345f,.475f,.811f):0;
-                float gather=magic?Pulse(action,0,.119f,.161f,.337f):0;
+                float cast=magic&&!restoring?Pulse(action,.108f,.345f,.475f,.811f):0;
+                float gather=magic&&!restoring?Pulse(action,0,.119f,.161f,.337f):0;
                 float work=interact||cue=="Reload"?Pulse(action,0,.207f,.54f,.79f):0;
                 bool bait=cue=="FeintBait";
                 float feint=thief&&(bait||cue=="FeintBlade")?Pulse(action,0,.164f,.216f,.476f):0;
@@ -295,6 +314,7 @@ namespace Decennium.Foundation.Laboratory
                 float bob=Mathf.Cos(2*footfall)*stride;
                 float shift=Mathf.Sin(now*(.94f+.042f*index)+phase);
                 float quiet=(1-stride)*(1-fallen)*(1-Pulse(action,0,.11f,.48f,.83f));
+                float hold=Ease(shieldReady,0,1)*quiet*(1-cover);
                 float watch=Mathf.Sin(.72f*now+phase)*(.5f+.5f*Mathf.Sin(1.19f*now+phase));
                 float restWeight=(1-ready)*quiet;
                 float restLean=dwarf?Mathf.Sin(phase)*restWeight:0;
@@ -312,6 +332,12 @@ namespace Decennium.Foundation.Laboratory
                 // distance so stopping and restarting never resets a planted foot.
                 pelvis+=new Vector3(.019f*support,-.064f+.018f*stride-.006f*bob,-.013f)*sneak;
                 pelvis+=new Vector3(-.015f,-.008f,.014f)*brace;
+                // Lead with the shield knee. Absorb through the hips without
+                // moving the feet backwards or moving the authoritative root.
+                pelvis+=new Vector3(-.012f,-.013f,.011f)*hold+new Vector3(-.032f,-.042f,.031f)*cover
+                    +new Vector3(.017f,-.021f,-.057f)*loadShield;
+                pelvis+=new Vector3(.014f,-.032f,-.029f)*drawIn+new Vector3(-.014f,.019f,.008f)*rally
+                    +new Vector3(-.016f,-.009f,.036f)*bless;
                 if(thrust)pelvis+=new Vector3(.012f*lunge,.009f*follow,-.024f*lunge+.013f*follow);
                 if(feint+recover>0)pelvis+=new Vector3((bait?-.042f:.037f)*feint,-.021f*feint,.039f*feint-.017f*recover);
                 float stance=thief?-18:soldier?15:cleric?5:dwarf?8+7*Mathf.Cos(phase):10;
@@ -327,6 +353,9 @@ namespace Decennium.Foundation.Laboratory
                 twist+=(bait?19:-24)*feint+(bait?-9:12)*recover;
                 lean+=6*feint-5*recover;
                 bank+=(bait?9:-7)*feint;
+                twist+=8*hold+17*cover-8*loadShield+13*drawIn-32*challenge-17*rally-23*bless;
+                lean+=4*hold+9*cover-7*loadShield+10*drawIn-5*challenge-13*rally+5*bless;
+                bank+=4*cover-5*loadShield-5*drawIn+6*challenge+7*rally+5*bless;
                 if(thrust){
                     twist+=thief?-14*wind+6*strike+6*follow:-7*wind+14*strike+39*follow;
                     lean-=4*follow;
@@ -350,6 +379,7 @@ namespace Decennium.Foundation.Laboratory
                     -.51f*twist*(1-fallen)+(6+11*restWeight)*watch*quiet+(index%2==0?23:-27)*fallen,
                     -4*aim-6*hurt+1.7f*shift*quiet);
                 look+=new Vector3(-4*sneak,-7*sneak*quiet*watch-3*brace,-2*brace);
+                look.x+=7*drawIn-5*challenge-11*rally-6*bless-4*cover;
                 last.look=Vector3.Lerp(outgoing.look,look,mix);
                 head.localRotation=Quaternion.Euler(last.look);
                 var knee=Vector3.Lerp(Vector3.forward,Vector3.up,fallen);
@@ -370,6 +400,28 @@ namespace Decennium.Foundation.Laboratory
                     // Stand tall behind the shield, let its weight drop on the march.
                     rightHand+=new Vector3(.012f*shift,-.017f*restWeight,.016f*ready);
                     leftHand+=new Vector3(-.023f,-.045f*restWeight+.009f*breath,.025f*ready);
+                    if(hold+cover>0){
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(-.102f,-.045f+breathe,.302f),hold);
+                        rightHand=Vector3.Lerp(rightHand,new Vector3(.243f,-.155f+breathe,.087f),hold);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(35,4,-18),hold);
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(-.064f,.012f,.316f),cover);
+                        leftHand+=new Vector3(.014f,-.028f,-.093f)*loadShield;
+                        rightHand=Vector3.Lerp(rightHand,new Vector3(.272f,-.169f,.024f),cover);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(19,22,-31),cover);
+                    }
+                    if(cue=="Challenge"||cue=="Bolster"){
+                        // Chamber beside the right pauldron. Point straight at a
+                        // challenged foe, or lift the blade high to rally allies.
+                        rightHand=Vector3.Lerp(rightHand,new Vector3(.222f,-.035f,.086f),drawIn);
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(-.11f,-.043f,.228f),drawIn);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(-13,12,-23),drawIn);
+                        rightHand=Vector3.Lerp(rightHand,new Vector3(.103f,.004f,.342f),challenge);
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(-.279f,-.107f,.103f),challenge);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(91,-6,0),challenge);
+                        rightHand=Vector3.Lerp(rightHand,new Vector3(.254f,.267f,.132f),rally);
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(-.256f,-.041f,.247f),rally);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(-10,5,-7),rally);
+                    }
                 }
                 if(cleric){
                     rightHand+=new Vector3(.043f,.037f+.012f*shift,-.037f);
@@ -443,7 +495,18 @@ namespace Decennium.Foundation.Laboratory
                     shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?77:91,0,0),extend);
                     shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?124:97,thief?16:heavy?-18+cutAngle:-45,0),through);
                 }
-                if(magic){
+                if(restoring){
+                    // Lift the mace clear of the hood, then offer it out to the
+                    // patient. Keep the shield low rather than mirroring the cast.
+                    bool group=cue=="Invocation";
+                    rightHand=Vector3.Lerp(rightHand,new Vector3(.176f,.038f,.151f),drawIn);
+                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.173f,-.143f,.204f),drawIn);
+                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(-11,-12,-10),drawIn);
+                    rightHand=Vector3.Lerp(rightHand,group?new Vector3(.208f,.23f,.202f):new Vector3(.121f,.029f,.337f),bless);
+                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.276f,-.181f,.069f),bless);
+                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(group?8:47,-9,-7),bless);
+                }
+                else if(magic){
                     bool high=cue=="Consecrate"||cue=="Invocation";
                     var reach=high?new Vector3(.251f,.186f,.137f):
                         new Vector3(.167f,cue=="Heal"?-.138f:.012f,.308f);
@@ -521,6 +584,7 @@ namespace Decennium.Foundation.Laboratory
                     new Vector3(0,-.14f,-.85f),fallen);
                 var shield=guard&&guard.enabled?Vector3.Lerp(new Vector3(-.53f-.21f*lunge,.085f+.07f*cast,1),
                     Vector3.up,fallen):Vector3.zero;
+                if(shielded)shield+=new Vector3(.214f*hold+.47f*cover,.092f*cover-.123f*loadShield,0);
                 leftArm.Solve(frame,unit,leftHand,elbow-Vector3.right*.68f,offhand,true,shield);
                 rightArm.Solve(frame,unit,rightHand,elbow+Vector3.right*.68f,shaft,true,Vector3.zero);
             }

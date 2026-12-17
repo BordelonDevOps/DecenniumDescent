@@ -64,6 +64,7 @@ namespace Decennium.Foundation.Laboratory
             if(InputBusy||BattleFinished)return;
             if(WatchDecision){OpenPoisonTray();return;}
             partySetup.style.display=DisplayStyle.None;
+            HoverTarget(null); // Release the manual preview when handing control to the party.
             partyAuto=true;partySetupAllowed=allowShield;partySkipGear=skipGear;partyLastDispatch=-1;
             partyActions=partyQuietTurns=0;partyReady=Time.realtimeSinceStartup+.45f;
             partyRoute=UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();

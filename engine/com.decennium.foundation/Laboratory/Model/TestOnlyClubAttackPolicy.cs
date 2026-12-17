@@ -404,6 +404,7 @@ namespace Decennium.Foundation.Laboratory
             bool advantage=modifiers.AdvantagePresent||(!opportunity&&SourceMeleeClassRules.ScoutedBackstab(s,c))
                 ||SourceFeintRules.Advantage(s,c.Actor,c.Target);
             bool disadvantage=modifiers.DisadvantagePresent||incomingEffects.WarningShot
+                ||SourceGuardianRules.Disadvantage(s,c.Actor,c.Target)
                 ||DodgeEffective(s,c.Target)&&CanSee(s,c.Target,c.Actor);
             var attackerFacts=ActorNumericFacts.ForActor(s,c.Actor);
             int strengthModifier=attackerFacts.AbilityModifier(CharacterAbility.Strength);

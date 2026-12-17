@@ -61,7 +61,8 @@ namespace Decennium.Foundation
         private const string Site = "engine/com.decennium.foundation/Runtime/Core/CampfireFeintProfile.cs";
         private static readonly string ReceiptPrefix = ((int)CommandKind.UseFeint).ToString(CultureInfo.InvariantCulture) + "|";
 
-        public static bool SelectedFingerprint(string value) => value != null && value.StartsWith(Prefix, StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value) => value != null && (value.StartsWith(Prefix, StringComparison.Ordinal)
+            || CampfireGuardianProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s) && SelectedFingerprint(s.ContentFingerprint);
         public static bool Owns(Snapshot s, string actor) => IsSelected(s) && actor == OwnerId &&
             s.CharacterFeatureGrants.Any(g => g.ActorId == actor && g.FeatureId == FeatureId && g.ClassName == "Thief"
@@ -71,8 +72,10 @@ namespace Decennium.Foundation
         // The common six-field command already fingerprints X and Y. No auxiliary
         // payload, caller-supplied DC, roll selection or success flag is accepted.
         internal static bool ValidShape(Command c) =>
-            c.Actor == OwnerId && CampfireApproachProfile.Enemies.Contains(c.Target) && IsAbility((CharacterAbility)c.X) && c.Y == 0
-            && c.Inventory == null && c.Combat == null && c.Advancement == null && c.Ranged == null && c.OverwatchRider == OverwatchRider.None
+            c.Actor == OwnerId && CampfireApproachProfile.Enemies.Contains(c.Target) && IsAbility((CharacterAbility)c.X) && c.Y == 0 && NoExtraPayload(c);
+
+        internal static bool NoExtraPayload(Command c) =>
+            c.Inventory == null && c.Combat == null && c.Advancement == null && c.Ranged == null && c.OverwatchRider == OverwatchRider.None
             && c.SuppressionFire == null && c.DefensiveFormation == null && c.ExpeditionAssignment == null && c.HarvestSelection == null
             && c.MiningSelection == null && c.ProspectingExposure == null && c.RouteMappingWork == null && c.IntimidatingPresence == null
             && c.HealingRite == null && c.SpellCast == null && c.Guidance == null && c.SanctuaryResponse == null && c.DivineInvocation == null

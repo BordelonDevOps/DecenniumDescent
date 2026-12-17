@@ -87,6 +87,10 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
             if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
             if(s.InventoryCombat&&CampfireFeintProfile.Owns(s,actor))yield return CommandKind.UseFeint;
+            if(s.InventoryCombat&&CampfireGuardianProfile.Owns(s,actor,CampfireGuardianProfile.Challenge))
+                yield return CommandKind.UseRighteousChallenge;
+            if(s.InventoryCombat&&CampfireGuardianProfile.Owns(s,actor,CampfireGuardianProfile.Bolstering))
+                yield return CommandKind.UseBolsteringPresence;
             if(CampfireDivineSmiteProfile.Owns(s,actor))yield return CommandKind.UseDivineSmite;
             if(CampfireLayOnHandsProfile.Owns(s,actor))yield return CommandKind.UseLayOnHands;
             if(CampfireBlessingProfile.Owns(s,actor))yield return CommandKind.CastKnownSpell;
@@ -122,6 +126,10 @@ namespace Decennium.Foundation.Laboratory
                 if(native=="ActivityMustBeginAtOwnStart")return "Continue time to this companion’s next Start before beginning this activity.";
                 if(native=="ActivityRequiresStationaryActor")return "Finish the current movement step before preparing.";
             } else if(s.Encounter==null||s.Encounter.CurrentActor!=actor)return "Wait for this character's turn.";
+            if(kind==CommandKind.UseRighteousChallenge&&s.SourceChallenge!=null)
+                return "Challenge already used this encounter.";
+            if(kind==CommandKind.UseBolsteringPresence&&s.SourceBolstering!=null)
+                return "Bolstering Presence already used. Recharges on a short rest.";
             switch(native) {
                 case "ActionAlreadySpent":return "Action already spent this turn.";
                 case "BonusActionAlreadySpent":case "BonusActionUnavailable":return "Bonus Action is unavailable this turn.";
@@ -155,6 +163,11 @@ namespace Decennium.Foundation.Laboratory
                 CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseDivineSmite,CommandKind.UseLayOnHands,
                 CommandKind.CastKnownSpell,CommandKind.Disengage,CommandKind.DoffPortableShield,CommandKind.EquipPortableItem}.Contains(kind))
                 return "Action already spent this turn.";
+            if(kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence){
+                if(!CharacterAdvancementRules.BonusActionAvailable(s,actor))return "Bonus Action already spent.";
+                return kind==CommandKind.UseRighteousChallenge?"Requires a visible enemy within 30 ft."
+                    :"Choose up to three allies within 15 ft who can see you. You can include yourself.";
+            }
             if(kind==CommandKind.UseFeint){
                 int remaining=SourceFeintRules.Recharge(s);
                 if(remaining>0)return "Recharging · "+remaining+" of the Thief’s turn starts remaining.";
@@ -220,6 +233,10 @@ namespace Decennium.Foundation.Laboratory
         }
         private static string Describe(Snapshot s,string actor,CommandKind kind)
         {
+            if(kind==CommandKind.UseRighteousChallenge)
+                return "On a failed Wisdom save, the enemy attacks others with disadvantage while it sees you, through the end of its next turn. It can still choose its target.";
+            if(kind==CommandKind.UseBolsteringPresence)
+                return "Give up to three allies who see you 2 temporary HP and +2 on their next save against Charmed or Frightened. Lasts until your next turn starts. Temporary HP never stack.";
             if(kind==CommandKind.UseFeint)
                 return "Bonus Action · 10 ft · Recharge 2\nChoose Dexterity or Charisma for Deception against an enemy who sees you. Success gives advantage on your next weapon attack against that enemy this turn.";
             if(kind==CommandKind.UseDivineSmite) {

@@ -66,6 +66,14 @@ namespace Decennium.Foundation.Laboratory
                 impactBefore=before;impactAfter=after;impactActor=target;shotInFlight=shot!=null;
                 view.FrontlineImpactTarget=target;view.PendingVitals=before;
                 impactAt=Time.realtimeSinceStartup+MeleeContact;
+                // React to a visible swing, before its outcome is presented. The
+                // same wind-up plays for a hit or a miss, regardless of Follow.
+                if(!shotInFlight&&target==CampfireSourceRosterContent.Paladin&&CampfireGuardianProfile.IsSelected(after)
+                    &&bodies.TryGetValue(target,out var defender)&&defender.Hp>0
+                    &&characterMotion.TryGetValue(defender,out var pose)){
+                    pose.IncomingAt=impactAt;
+                    if((a-b).sqrMagnitude>.001f)defender.Bearing=Quaternion.LookRotation(a-b);
+                }
                 if(!shotInFlight)PlayCue(swishSound,.18f);
                 if(AutoCamera)FrameExchange(a,b,shotInFlight);
             }else{
@@ -154,6 +162,37 @@ namespace Decennium.Foundation.Laboratory
             var inverse=Quaternion.Inverse(rotation);
             var bounds=new Bounds(inverse*from,Vector3.zero);
             bounds.Encapsulate(inverse*to);
+            FrameBounds(rotation,bounds,ranged);
+        }
+
+        // A healer and their patient can be separated by most of the viewport.
+        // Fit only the committed, presented recipients. Preserve an already
+        // readable shot so successive abilities don't tug at the camera.
+        private void FrameSupportAction(Command command,Vector3 from)
+        {
+            var kind=command.Kind;
+            if(kind!=CommandKind.UseHealingRite&&kind!=CommandKind.UseRighteousChallenge
+                &&kind!=CommandKind.UseBolsteringPresence&&kind!=CommandKind.UseDivineInvocation)return;
+            var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
+            var inverse=Quaternion.Inverse(rotation);
+            var bounds=new Bounds(inverse*from,Vector3.zero);
+            bool reframe=!OnStage(from)||zoom>5.5f;
+            void Include(string actor)
+            {
+                if(!TryPresentedPosition(view.Snapshot,actor,out var p))return;
+                reframe|=!OnStage(p);
+                bounds.Encapsulate(inverse*p);
+            }
+            if(kind==CommandKind.UseBolsteringPresence){
+                foreach(string id in CampfireGuardianProfile.Recipients(command.X))Include(id);
+            }else if(kind==CommandKind.UseDivineInvocation){
+                foreach(string id in command.DivineInvocation.TargetIds)Include(id);
+            }else Include(command.Target);
+            if(reframe)FrameBounds(rotation,bounds,false);
+        }
+
+        private void FrameBounds(Quaternion rotation,Bounds bounds,bool ranged)
+        {
             bounds.SetMinMax(bounds.min-new Vector3(1.35f,.74f,0),bounds.max+new Vector3(1.35f,2.58f,0));
             float bottom=.29f,top=.86f;
             // Keep both the launch and the contact above the action bar.

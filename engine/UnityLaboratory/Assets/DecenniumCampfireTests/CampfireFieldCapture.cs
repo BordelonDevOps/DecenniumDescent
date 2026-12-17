@@ -16,8 +16,9 @@ public static class CampfireFieldCapture
     const string Key="Decennium.Campfire.FieldCapture";
     static int last=-1,walk;
     static bool inBattle,framed,following,gearStarted;
+    static readonly bool GuardianStudy=Environment.GetCommandLineArgs().Contains("-campfireGuardian");
     static readonly bool FeintStudy=Environment.GetCommandLineArgs().Contains("-campfireFeint");
-    static readonly bool ScoutStudy=FeintStudy||Environment.GetCommandLineArgs().Contains("-campfireScouted");
+    static readonly bool ScoutStudy=GuardianStudy||FeintStudy||Environment.GetCommandLineArgs().Contains("-campfireScouted");
     static readonly bool Pincer=Environment.GetCommandLineArgs().Contains("-campfirePincer");
     static readonly bool GearStudy=Environment.GetCommandLineArgs().Contains("-campfireGearStudy");
     static string target;
@@ -27,6 +28,10 @@ public static class CampfireFieldCapture
     static MotionCapture movie;
     static RenderTexture scene;
     static Camera cam;
+    static CampfireAmbushView guardianView;
+    static int attacksAtPaladin;
+    static long restoredByCleric,restoredToPaladin;
+    static int through;
     public static void Start()
     {
         if(!Application.isBatchMode||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException();
@@ -49,11 +54,43 @@ public static class CampfireFieldCapture
     static void Finish(int code)
     {
         EditorApplication.update-=Capture;
+        if(guardianView)guardianView.StateCommitted-=ObserveGuardian;
         SessionState.EraseBool(Key);
         movie?.Dispose();movie=null;
         if(cam)cam.targetTexture=null;
         if(scene)scene.Release();
         EditorApplication.Exit(code);
+    }
+
+    // Read the receipts and actual life deltas without driving either side.
+    // A missing heal in this window must remain visible in the final counts.
+    static void ObserveGuardian(Snapshot before,Snapshot after)
+    {
+        if(before==null||after.Encounter==null||after.Revision<=before.Revision)return;
+        const string paladin=CampfireSourceRosterContent.Paladin;
+        const string cleric=CampfireSourceRosterContent.Cleric;
+        var command=CommandHistory.Read(after.Receipts.Last(r=>r.Revision==after.Revision));
+        string mark="Guardian: r"+after.Revision+" "+command.Kind+" ";
+        if(command.Kind==CommandKind.UseRighteousChallenge)
+            Debug.Log(mark+command.Target+" saved="+after.SourceChallenge.Success);
+        if(command.Kind==CommandKind.UseBolsteringPresence)
+            Debug.Log(mark+string.Join(", ",CampfireGuardianProfile.Recipients(command.X)));
+        if(command.Kind==CommandKind.AttackCreatureFeature&&command.Target==paladin
+            &&CampfireTacticalWorld.CanDisplayActor(after,command.Actor)){
+            attacksAtPaladin++;
+            var a=before.Lives.Single(x=>x.ActorId==paladin);
+            var b=after.Lives.Single(x=>x.ActorId==paladin);
+            Debug.Log(mark+command.Actor+" vs Paladin HP "+a.Hp+">"+b.Hp+" TEMP "+a.TemporaryHp+">"+b.TemporaryHp);
+        }
+        if(command.Actor==cleric&&(command.Kind==CommandKind.UseHealingRite||command.Kind==CommandKind.UseDivineInvocation)){
+            foreach(string id in CampfireSourceScenario.Party){
+                long hp=after.Lives.Single(x=>x.ActorId==id).Hp-before.Lives.Single(x=>x.ActorId==id).Hp;
+                if(hp<=0)continue;
+                restoredByCleric+=hp;
+                if(id==paladin)restoredToPaladin+=hp;
+                Debug.Log(mark+id+" +"+hp+" HP");
+            }
+        }
     }
 
     // Same camera and target on each run. A blocking pixel read waits for the
@@ -110,7 +147,7 @@ public static class CampfireFieldCapture
             throw new MissingMethodException(method);
         }
         public MotionCapture(UIDocument doc){
-            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(FeintStudy?"feint":ScoutStudy?"scouted":Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
+            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(GuardianStudy?"guardian-final":FeintStudy?"feint":ScoutStudy?"scouted":Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
             System.IO.Directory.CreateDirectory(folder);
             log=new System.IO.StreamWriter(System.IO.Path.Combine(folder,"frames.tsv"));
             log.WriteLine("index\tseconds\tframe\trevision\tactor\tx\tz\tbearing\thipY\tfootL\tfootR\thandX\thandY\thandZ\tzoom\tcamX\tcamZ\timpact");
@@ -127,7 +164,7 @@ public static class CampfireFieldCapture
             apply.Invoke(settings,null);
         }
         public void Sample(CampfireAmbushView view,double now){
-            if(now<next||count>=(ScoutStudy?4500:2000))return;
+            if(now<next||count>=(GuardianStudy?12000:ScoutStudy?4500:2000))return;
             next=now+1.0/35;
             var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
             if(!world)return;
@@ -172,7 +209,7 @@ public static class CampfireFieldCapture
         busy=true;
         try{
             double now=EditorApplication.timeSinceStartup;
-            if(now-SessionState.GetFloat(Key+".start",0)>(ScoutStudy?300:160))throw new TimeoutException("capture timed out");
+            if(now-SessionState.GetFloat(Key+".start",0)>(GuardianStudy?780:ScoutStudy?300:160))throw new TimeoutException("capture timed out");
             if(!EditorApplication.isPlaying||!Application.isPlaying)return;
             AudioListener.pause=true;
             var view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
@@ -185,6 +222,16 @@ public static class CampfireFieldCapture
                 cam.targetTexture=scene;
             }
             int revision=(int)view.Revision;
+            if(GuardianStudy&&guardianView==null){
+                if(revision!=0||!CampfireGuardianProfile.IsSelected(view.Snapshot))throw new Exception("Expected a fresh Guardian session");
+                guardianView=view;
+                view.StateCommitted+=ObserveGuardian;
+                // Optionally specify -campfireThrough N to render to a particular
+                // revision, for example a later heal from the managed trace.
+                var args=Environment.GetCommandLineArgs();
+                int at=Array.IndexOf(args,"-campfireThrough");
+                through=at<0?0:int.Parse(args[at+1],System.Globalization.CultureInfo.InvariantCulture);
+            }
             if(RecordMotion&&(revision>=2||ScoutStudy)){
                 movie??=new MotionCapture(view.GetComponent<UIDocument>());
                 movie.Sample(view,now);
@@ -251,6 +298,12 @@ public static class CampfireFieldCapture
                     (soldier,12,2),(paladin,3,2),(paladin,1,2),(paladin,1,5),(paladin,6,5),(paladin,6,7),
                     (cleric,4,2),(cleric,9,2),(cleric,9,5),(cleric,8,5)
                 };
+                if(GuardianStudy){
+                    // Commit one more paid east step into the exposed front rank.
+                    var path=goals.ToList();
+                    path.Insert(11,(paladin,7,7));
+                    goals=path.ToArray();
+                }
                 if(walk>0){
                     var previous=goals[walk-1];
                     var body=state.Actors.Single(a=>a.Id==previous.id);
@@ -269,7 +322,7 @@ public static class CampfireFieldCapture
                 if(state.Encounter==null){
                     if(!framed){
                         Debug.Log("Scouting: four staged, steps="+route.SubmittedSteps+" direct="+world.VisibleEnemyHealthFlagCount);
-                        if(route.SubmittedSteps!=46||world.VisibleEnemyHealthFlagCount!=6)throw new Exception("Unexpected formation");
+                        if(route.SubmittedSteps!=(GuardianStudy?47:46)||world.VisibleEnemyHealthFlagCount!=6)throw new Exception("Unexpected formation");
                         Shot("Formation");framed=true;
                     }
                     if(!state.SourceApproach.Activities.Any(a=>a.Command.Kind==CommandKind.ApplyPreparedPoison)){
@@ -306,6 +359,16 @@ public static class CampfireFieldCapture
                     if(now-since<.42)return;
                     Shot("Opener");Debug.Log("Scouting: manual targeted Thief opener executed r"+revision);
                     Press("party-switch");following=true;return;
+                }
+                if(GuardianStudy){
+                    bool seen=state.SourceChallenge!=null&&state.SourceBolstering!=null&&attacksAtPaladin>0&&restoredToPaladin>0;
+                    bool end=view.BattleFinished||view.TurnLimitPaused||(through>0?revision>=through:seen||revision>=265);
+                    if(!end||now-since<.36)return;
+                    Debug.Log("Guardian: captured through r"+revision+" Bolster r"+state.SourceBolstering?.Revision
+                        +" Challenge r"+state.SourceChallenge?.Revision+" visible attacks at Paladin="+attacksAtPaladin
+                        +" Cleric HP restored="+restoredByCleric+" of which to Paladin="+restoredToPaladin
+                        +" finished="+view.BattleFinished+" limit="+view.TurnLimitPaused);
+                    Shot("Guardian");Finish(0);return;
                 }
                 if(FeintStudy){
                     if(state.SourceFeints.Length==0){

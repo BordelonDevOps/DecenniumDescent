@@ -65,7 +65,10 @@ namespace Decennium.Foundation.Laboratory
             bool accepted = ReferenceEquals(winner.Grant, offered);
             state.ConsumeDecay = accepted ? offered
                 : new ConsumeDecayRecord(command.Id, state.Revision + 1, state.RuleClock, offer, false);
-            if (accepted) ReplaceTemporaryHp(state, life, winner.Remaining);
+            if (accepted) {
+                SourceGuardianRules.LoseTemporaryHp(state, life.ActorId);
+                ReplaceTemporaryHp(state, life, winner.Remaining);
+            }
             return null;
         }
 
@@ -84,6 +87,7 @@ namespace Decennium.Foundation.Laboratory
 
         internal static void ReconcileTemporaryHpLoss(Snapshot state, ActorLifeRecord before, LifeState after)
         {
+            if (after.TemporaryHp == 0) SourceGuardianRules.LoseTemporaryHp(state, before.ActorId);
             var grant = state.ConsumeDecay;
             if (grant?.Active == true && before.ActorId == ConsumeDecaySite.Actor && before.TemporaryHp > 0 && after.TemporaryHp == 0)
                 EndConsumeDecay(state, grant, TemporaryHpEnd.Depleted);

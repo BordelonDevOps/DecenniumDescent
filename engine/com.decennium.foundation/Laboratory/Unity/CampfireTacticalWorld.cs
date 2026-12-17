@@ -158,6 +158,8 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.AttackRepeatingCrossbow||command.Kind==CommandKind.WarningShot||command.Kind==CommandKind.CoveringFire||command.Kind==CommandKind.RespondOverwatch&&command.Combat.Choice)clip="CrossbowFire";
             if(command.Kind==CommandKind.SniperShot)clip="SniperShot";
             if(command.Kind==CommandKind.UseFeint)clip=command.X==(int)CharacterAbility.Charisma?"FeintBait":"FeintBlade";
+            if(command.Kind==CommandKind.UseRighteousChallenge)clip="Challenge";
+            if(command.Kind==CommandKind.UseBolsteringPresence)clip="Bolster";
             if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
@@ -168,6 +170,8 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.DoffPortableShield||command.Kind==CommandKind.HandlePortableEquipment)clip="Interact";
             if(clip==null)return;
             body.Animation=null;body.ActionAnimation=clip;body.ActionPending=true;
+            if(AutoCamera&&!IsFollowingAttack&&CampfireGuardianProfile.IsSelected(view.Snapshot))
+                FrameSupportAction(command,body.Destination);
             // Contact already has a presentation clock. Keep the wind-up on that
             // clock even when the command arrives after this frame's Update.
             if(!shotInFlight&&impactAfter?.Revision==view.Snapshot.Revision&&command.Target==impactActor){

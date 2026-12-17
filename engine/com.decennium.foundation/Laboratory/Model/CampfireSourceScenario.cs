@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateGuardianPolicy(uint seed=1)
+            =>CreateFeintPolicy(seed).EnableCampfireGuardian();
         public static TestOnlySharedWorldPolicy CreateFeintPolicy(uint seed=1)
             =>CreateScoutedPolicy(seed).EnableCampfireFeint();
         public static Authority ApproachClockAuthority()=>new Authority("camp.approach-clock",Party,true);
@@ -134,6 +136,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireHealing&&(kind==CommandKind.UseHealingRite||kind==CommandKind.SelectMercyBeneficiaries)
             ||sourceCampfireConsecration&&kind==CommandKind.UseConsecrate
             ||sourceCampfireInvocation&&kind==CommandKind.UseDivineInvocation
+            ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
             ||sourceCampfireFeint&&kind==CommandKind.UseFeint
             ||sourceCampfireDivineSmite&&kind==CommandKind.UseDivineSmite
             ||sourceCampfireLayOnHands&&kind==CommandKind.UseLayOnHands
@@ -153,6 +156,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
             if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
+            if(CampfireGuardianProfile.IsCommand(c.Kind))return SourceGuardianConstraintV1(s,c);
             if(c.Kind==CommandKind.UseFeint)return SourceFeintConstraintV1(s,c);
             if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite)return SourceDivineSmiteConstraintV1(s,c);
             if(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchCommand(c.Kind))return SourceOverwatchCommandConstraintV1(s,c);
@@ -264,6 +268,8 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceConsecration(s,actor))yield return command;
             if(sourceCampfireInvocation)
                 foreach(var command in DiscoverSourceInvocation(s,actor))yield return command;
+            if(sourceCampfireGuardian)
+                foreach(var command in DiscoverSourceGuardian(s,actor))yield return command;
             if(sourceCampfireFeint)
                 foreach(var command in DiscoverSourceFeint(s,actor))yield return command;
             if(sourceCampfireDivineSmite)

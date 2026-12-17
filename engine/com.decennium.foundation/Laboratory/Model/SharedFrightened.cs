@@ -136,7 +136,9 @@ namespace Decennium.Foundation.Laboratory
             int modifier = checked(ActorNumericFacts.ForActor(state, target).AbilityModifier(CharacterAbility.Wisdom)
                 + CharacterAdvancementRules.SaveProficiencyBonus(state, target, "WIS")
                 + ExpeditionStrainRules.Current(state, target).SavingThrowModifier);
-            int basis=modifier;var aura=AuraOfFaithRules.Qualify(state,target);modifier=AuraOfFaithRules.Modifier(aura,basis);
+            int basis=modifier;var aura=AuraOfFaithRules.Qualify(state,target);
+            int bolster=SourceGuardianRules.ConsumeSave(state,target,GuardianSavePurpose.Frightened);
+            modifier=AuraOfFaithRules.Modifier(aura,basis,bolster);
             // The admitted WIS save has no automatic failure or advantage/disadvantage source.
             // Fear affects attacks and checks only; the ordinary shared RNG/save rules own this roll.
             uint before = state.RandomState;
@@ -146,7 +148,7 @@ namespace Decennium.Foundation.Laboratory
             if (!repeat) application = success || prevented ? "" : use.Id + "." + target;
             state.RandomState = roll.NextRandomState;
             string saveId=use.Id+".save."+target+(repeat?".repeat":".initial");
-            AuraOfFaithRules.RecordSave(state,aura,AuraSaveConsumer.Frightened,saveId,basis,use.Dc,roll.Natural,false,success,before,roll.NextRandomState,roll.WordsConsumed);
+            AuraOfFaithRules.RecordSave(state,aura,AuraSaveConsumer.Frightened,saveId,basis,use.Dc,roll.Natural,false,success,before,roll.NextRandomState,roll.WordsConsumed,bolster);
             return new FrightenedSaveRecord(saveId, use.Id,
                 target, application, state.Revision + 1, state.RuleClock, repeat, use.Dc, modifier, roll.First,
                 roll.Second ?? 0, roll.Natural, success, prevented, before, roll.NextRandomState, roll.WordsConsumed);

@@ -233,6 +233,7 @@ namespace Decennium.Foundation.Laboratory
                 if(before.LastRegularStart!=start){
                     var carry=CampfireApproachProfile.IsSelected(s)?s.SourceApproach?.Entry?.Actors.SingleOrDefault(x=>x.ActorId==interval.ActorId):null;
                     bool first=carry!=null&&before.LastRegularStart<0&&start==carry.FirstTurnOrdinal;
+                    ExpireSourceBolstering(s,interval.ActorId,start);
                     SoldierTacticalFeatures.ExpireStartMarker(s,interval.ActorId,start,s.Revision+1);
                     s.TacticalActors=s.TacticalActors.Select(x=>x.ActorId==interval.ActorId?new ActorTacticalRecord(x.ActorId,start,interval.ReactionAvailable):x).ToArray();
                     if(first)StartSourceApproachCarriedFeatures(s,interval.ActorId,start);

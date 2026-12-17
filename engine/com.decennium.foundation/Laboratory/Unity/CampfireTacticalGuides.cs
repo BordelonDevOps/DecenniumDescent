@@ -142,7 +142,8 @@ namespace Decennium.Foundation.Laboratory
                     if(!target.Root.gameObject.activeInHierarchy||target.Dead)continue;
                     bool locked=view.HasAim&&view.AimedActor==target.Id;
                     var center=target.Root.position+Vector3.up*.10f;
-                    DrawReticle(center,GuideColor(guideKind,target),locked,width);
+                    bool chosen=view.BolsterChosen(target.Id);
+                    DrawReticle(center,chosen?GuideGold:GuideColor(guideKind,target),locked||chosen,width);
                     if(locked&&target.Id!=guideActor&&bodies.TryGetValue(guideActor,out var caster)&&caster.Root.gameObject.activeInHierarchy)
                         DrawAimLine(caster.Root.position,target.Root.position,width);
                 }

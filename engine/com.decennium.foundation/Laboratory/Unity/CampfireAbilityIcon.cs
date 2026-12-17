@@ -92,6 +92,59 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);
                     else {Path(false,24,30,38,30);if(kind==CommandKind.EquipPortableItem)Path(false,29,25,24,30,29,35);else Path(false,33,25,38,30,33,35);}
                     break;
+                case CommandKind.UseRighteousChallenge:
+                    // A bright, upright blade eclipsing a red sun.
+                    p.fillColor=new Color32(37,12,21,255);
+                    Path(true,0,0,40,0,40,40,0,40);
+                    p.fillColor=new Color32(125,36,33,255);
+                    Path(true,20,3,26,8,37,6,32,17,38,26,28,24,20,32,12,24,2,26,8,17,3,6,14,8);
+                    p.fillColor=new Color32(235,90,37,255);
+                    Path(true,9,15,13,9,20,6,27,9,31,15,30,22,24,26,16,26,10,22);
+                    p.strokeColor=new Color32(255,184,77,255);p.lineWidth=scale*1.4f;
+                    Circle(20,17,11);
+                    Path(false,4,12,9,14);Path(false,36,12,31,14);
+                    Path(false,2,20,6,19);Path(false,38,20,34,19);
+                    p.fillColor=new Color32(81,30,21,255);
+                    Path(true,20,1,25,11,24,23,31,21,32,27,23,29,23,37,17,37,17,29,8,27,9,21,16,23,15,11);
+                    p.fillColor=new Color32(239,247,235,255);
+                    Path(true,20,3,23,11,22,25,18,25,17,11);
+                    p.fillColor=new Color32(115,148,176,255);
+                    Path(true,20,6,23,11,22,25,20,25);
+                    p.strokeColor=new Color32(247,157,53,255);p.lineWidth=scale*2.6f;
+                    Path(false,20,27,20,35);Path(false,10,23,12,26,28,26,30,23);
+                    p.strokeColor=new Color32(255,234,158,255);p.lineWidth=scale*1.5f;
+                    Path(false,10,23,20,25,30,23);Circle(20,35,1.65f);
+                    p.fillColor=new Color32(255,249,196,255);
+                    Path(true,20,21,23,25,20,29,17,25);
+                    break;
+                case CommandKind.UseBolsteringPresence:
+                    // A radiant three-shield formation in blue enamel and gilt.
+                    p.fillColor=new Color32(9,22,35,255);
+                    Path(true,0,0,40,0,40,40,0,40);
+                    p.fillColor=new Color32(32,77,86,255);
+                    Path(true,3,22,6,11,20,4,34,11,37,22,20,38);
+                    p.strokeColor=new Color32(255,191,88,255);p.lineWidth=scale*1.5f;
+                    Path(false,20,2,20,6);Path(false,12,4,14,7);Path(false,28,4,26,7);
+                    Path(false,6,8,10,10);Path(false,34,8,30,10);Circle(20,14,5);
+                    p.fillColor=new Color32(251,245,185,255);
+                    Path(true,20,7,22,12,27,14,22,16,20,21,18,16,13,14,18,12);
+                    p.fillColor=new Color32(95,187,221,255);
+                    Path(true,2,17,9,14,16,17,14,27,10,31,5,27);
+                    Path(true,38,17,31,14,24,17,26,27,30,31,35,27);
+                    p.fillColor=new Color32(28,88,132,255);
+                    Path(true,4,18,9,16,14,18,10,29,6,26);
+                    Path(true,36,18,31,16,26,18,30,29,34,26);
+                    p.fillColor=new Color32(6,23,40,255);
+                    Path(true,8,20,20,15,32,20,30,31,20,39,10,31);
+                    p.fillColor=new Color32(249,181,84,255);
+                    Path(true,10,21,20,17,30,21,28,30,20,37,12,30);
+                    p.fillColor=new Color32(44,121,161,255);
+                    Path(true,12,22,20,19,28,22,26,29,20,35,14,29);
+                    p.fillColor=new Color32(69,200,202,255);
+                    Path(true,12,22,20,19,20,35,14,29);
+                    p.fillColor=new Color32(255,244,198,255);
+                    Path(true,20,20,22,24,26,25,22,26,20,32,18,26,14,25,18,24);
+                    break;
                 case CommandKind.UseFeint:
                     // A single gold hilt, a cold steel edge and its violet afterimage.
                     p.fillColor=new Color32(22,15,36,255);
