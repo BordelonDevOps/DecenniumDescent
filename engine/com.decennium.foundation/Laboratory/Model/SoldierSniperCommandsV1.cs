@@ -57,10 +57,10 @@ namespace Decennium.Foundation.Laboratory
     public sealed class SoldierSniperWeaponV1
     {
         public string WeaponId { get; }
-        public int MagazineCapacity => 5;
+        public int MagazineCapacity { get; }
         public ReadOnlyCollection<SoldierLoadedProjectileV1> Loaded { get; }
-        internal SoldierSniperWeaponV1(string id, IEnumerable<SoldierLoadedProjectileV1> loaded)
-        { WeaponId = id; Loaded = Array.AsReadOnly(loaded.ToArray()); }
+        internal SoldierSniperWeaponV1(string id, int capacity, IEnumerable<SoldierLoadedProjectileV1> loaded)
+        { WeaponId = id; MagazineCapacity = capacity; Loaded = Array.AsReadOnly(loaded.ToArray()); }
     }
     public sealed class SoldierSniperDescriptionV1
     {
@@ -249,7 +249,7 @@ namespace Decennium.Foundation.Laboratory
             var status = Gate(s, grant, actor, revision);
             if (status != SoldierSniperReadStatusV1.Available) return new SoldierSniperDescriptionV1(status, s.Revision);
             var weapons = s.RepeatingCrossbows.Where(w => w.HeldBy == actor && w.CustodianId == actor && OwnWeapon(grant, w))
-                .OrderBy(w => w.Id, StringComparer.Ordinal).Select(w => new SoldierSniperWeaponV1(w.Id,
+                .OrderBy(w => w.Id, StringComparer.Ordinal).Select(w => new SoldierSniperWeaponV1(w.Id, CampfireTenShotProfile.Capacity(s,w),
                     w.LoadedBoltLots.Select((id, index) => {
                         var lot = s.AmmunitionLots.SingleOrDefault(x => x.Id == id);
                         return new SoldierLoadedProjectileV1(index, OwnAmmunition(grant, lot) ? lot : null);

@@ -289,9 +289,12 @@ namespace Decennium.Foundation.Laboratory
             // Armor remains the source-built allocation; the admitted Soldier shield
             // preparation route changes its current bonus using actual worn custody.
             if(CampfireGenesisProfile.IsSelected(s)) {
-                bool initialShield=s.CampfireGenesis.Allocations.Any(x=>x.ActorId==actor&&x.Kind=="PhysicalItem"
-                    &&x.ProfileId=="armor-and-shields.shield"&&x.Placement=="Worn");
-                return CampfireSourceRosterContent.ArmorClass(actor)-(initialShield?2:0)+(ShieldOccupiesHand(s,actor)?2:0);
+                // The reference Soldier's AC 18 includes a shield even when this
+                // encounter issues only chain mail. Add back only a worn bonus.
+                bool templateShield=actor==CampfireSourceRosterContent.Soldier&&CampfireTenShotProfile.IsSelected(s)
+                    ||s.CampfireGenesis.Allocations.Any(x=>x.ActorId==actor&&x.Kind=="PhysicalItem"
+                        &&x.ProfileId=="armor-and-shields.shield"&&x.Placement=="Worn");
+                return CampfireSourceRosterContent.ArmorClass(actor)-(templateShield?2:0)+(ShieldOccupiesHand(s,actor)?2:0);
             }
             int ac=checked((int)PrototypeArmor.UnarmoredBaseAc(dexterity));
             var armor=s.PortableEquipment.SingleOrDefault(x=>x.CustodianId==actor&&x.ParentId==""

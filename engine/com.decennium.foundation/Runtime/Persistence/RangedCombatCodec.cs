@@ -43,7 +43,11 @@ namespace Decennium.Foundation
             s.RepeatingCrossbows=new RepeatingCrossbowRecord[Count(r,64)];
             for(int i=0;i<s.RepeatingCrossbows.Length;i++) {
                 string id=Text(r),profile=Text(r),owner=Text(r),custodian=Text(r),held=Text(r);int hands=r.ReadInt32(),x=r.ReadInt32(),y=r.ReadInt32();
-                var lots=new string[Count(r,5)];for(int j=0;j<lots.Length;j++)lots[j]=Text(r);
+                // Genesis is decoded later. Bound the wire count now using the
+                // content header and item identity, then validate the full join.
+                bool tenShot=s.TestOnly&&CampfireTenShotProfile.SelectedFingerprint(s.ContentFingerprint)
+                    &&profile==CampfireTenShotProfile.WeaponProfileId&&id==CampfireOverwatchProfile.WeaponId;
+                var lots=new string[Count(r,tenShot?10:5)];for(int j=0;j<lots.Length;j++)lots[j]=Text(r);
                 s.RepeatingCrossbows[i]=new RepeatingCrossbowRecord(id,profile,owner,custodian,held,hands,x,y,lots);
             }
             s.AmmunitionLots=new AmmunitionLotRecord[Count(r,128)];

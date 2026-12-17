@@ -43,11 +43,13 @@ namespace Decennium.Foundation.Laboratory
             const string soldier=CampfireSourceRosterContent.Soldier;
             if(ActorLifeRules.CanAct(s,soldier)
                 &&s.RepeatingCrossbows.Any(w=>w.Id==CampfireSourceRosterContent.SoldierWeaponId
-                    &&w.HeldBy==soldier&&w.CustodianId==soldier&&w.LoadedBoltLots.Count==0)
+                    &&w.HeldBy==soldier&&w.CustodianId==soldier&&(w.LoadedBoltLots.Count==0
+                        ||CampfireTenShotProfile.IsSelected(s)&&w.LoadedBoltLots.Count<CampfireTenShotProfile.Capacity(s,w)))
                 &&s.AmmunitionLots.Any(l=>l.Id==CampfireSourceRosterContent.SoldierAmmoLotId
                     &&l.CustodianId==soldier&&l.Accessible&&l.AvailableQuantity>0)){
                 var shield=s.PortableEquipment.FirstOrDefault(x=>x.Id==PrepShield&&x.CustodianId==soldier);
-                if(shield?.Placement==PortablePlacement.Ground)return (soldier,CommandKind.ReloadRepeatingCrossbow);
+                if(shield?.Placement==PortablePlacement.Ground||shield==null&&CampfireTenShotProfile.IsSelected(s))
+                    return (soldier,CommandKind.ReloadRepeatingCrossbow);
                 if(!allowSetDownShield)return default;
                 if(shield?.Placement==PortablePlacement.Worn)return (soldier,CommandKind.DoffPortableShield);
                 if(shield?.Placement==PortablePlacement.Carried&&shield.HeldHands==1)

@@ -16,13 +16,15 @@ using Roster = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
 
 public static class CampfireStanceProbe
 {
-    public static void Verify()
+    public static void Verify() => Run(false);
+    public static void VerifyTen() => Run(true);
+    private static void Run(bool ten)
     {
         if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Use an isolated batch Editor.");
-        var folder = Path.GetFullPath("../artifacts/campfire-stance");
+        var folder = Path.GetFullPath(ten ? "../artifacts/campfire-ten" : "../artifacts/campfire-stance");
         Directory.CreateDirectory(folder);
-        using var log = new StreamWriter(Path.Combine(folder, "HUD_STANCE.txt")) { AutoFlush = true };
+        using var log = new StreamWriter(Path.Combine(folder, ten ? "HUD_TEN.txt" : "HUD_STANCE.txt")) { AutoFlush = true };
         var go = new GameObject("Transient stance HUD") { hideFlags = HideFlags.HideAndDontSave };
         var doc = go.AddComponent<UIDocument>();
         var settings = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/DecenniumTestOnly/Campfire3DPanel.asset"));
@@ -136,6 +138,23 @@ public static class CampfireStanceProbe
             string secondLabel = LabelFor(Mace(HandlingKind.Stow));
             Check(secondLabel.EndsWith(" · Costs Action", StringComparison.Ordinal), "second handling label: " + secondLabel);
         }
+        void CheckTen()
+        {
+            var session = Get<CampfireSourceSession>("session");
+            var bytes = session.Save();
+            var s = view.Snapshot;
+            var weapon = s.RepeatingCrossbows.Single(x => x.OwnerId == Roster.Soldier);
+            Check(CampfireTenShotProfile.IsSelected(s) && weapon.GripHands == 2 && weapon.LoadedBoltLots.Count == 10 &&
+                !s.PortableEquipment.Any(p => p.Id == Roster.Soldier + ".shield.1") &&
+                Get<Button>("soldierReloadButton").text == "Loaded · 10/10" &&
+                Get<Label>("soldierReadinessHint").text == "20 reserve" &&
+                !view.AvailableOptions.Any(c => c.Kind == CommandKind.ReloadRepeatingCrossbow),
+                "two-handed, no shield, ten ready, twenty in reserve, no reload order");
+            Press("soldier-reload-button");
+            Check(Get<ScrollView>("actions").Q<Button>("soldier-setup-ReloadRepeatingCrossbow") == null &&
+                !view.InputBusy && bytes.SequenceEqual(session.Save()), "full magazine inspection spends nothing");
+            Call("HideContext");
+        }
         void FreeLoadingHand()
         {
             Press("soldier-reload-button");
@@ -175,6 +194,8 @@ public static class CampfireStanceProbe
             var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>("Packages/com.decennium.foundation/Laboratory/Unity/CampfireAmbush.uss");
             if (!sheet) throw new InvalidOperationException("Campfire USS missing");
             view.Configure(sheet, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            // This retained regression explicitly exercises the five-shot shield loadout.
+            if (!ten) Field("session").SetValue(view, new CampfireSourceSession(approach:true,finish:true));
             Call("Initialize");
             Check(view.Revision == 0 && !view.AutoPartyEnabled && Roster.Party.All(a => Preference(a) == null),
                 "fresh manual encounter, all four Ask");
@@ -250,7 +271,11 @@ public static class CampfireStanceProbe
                             Prefer(actor, CombatStance.Focused, true);
                         }
                         if (actor == Roster.Cleric) Blocked(CommandKind.UseDivineSmite, "BlockedSmite");
-                        if (actor == Roster.Soldier) FreeLoadingHand();
+                        if (actor == Roster.Soldier)
+                        {
+                            if (ten) { Shot("Ready"); CheckTen(); }
+                            else FreeLoadingHand();
+                        }
                     }
                     else if (remembered.Add(actor))
                     {
@@ -269,7 +294,7 @@ public static class CampfireStanceProbe
                         Choose(actor, actor == Roster.Thief ? CombatStance.Focused : first[actor], true);
                         if (actor == Roster.Thief) Prefer(actor, null);
                         if (actor == Roster.Cleric) CheckEquipment();
-                        if (actor == Roster.Soldier) LoadMagazine();
+                        if (actor == Roster.Soldier && !ten) LoadMagazine();
                     }
                     else if (actor == Roster.Thief)
                     {
@@ -315,6 +340,21 @@ public static class CampfireStanceProbe
                 !Tick() && !Tick() && !view.InputBusy && pending.SequenceEqual(restored.Save()),
                 "in-memory restore retains external preference and waits for a new explicit selection");
             Choose(Roster.Thief, CombatStance.Guarded, false);
+            if (ten)
+            {
+                var legacy = new CampfireSourceSession(approach:true,finish:true).Save();
+                Call("Restore", (Func<CampfireSourceSession>)(() => new CampfireSourceSession(saved:legacy)));
+                Check(!CampfireTenShotProfile.IsSelected(view.Snapshot) &&
+                    legacy.SequenceEqual(Get<CampfireSourceSession>("session").Save()),
+                    "synthetic five-shot save keeps its own profile and exact bytes");
+                view.RestartEncounter();
+                Check(view.Revision == 0 && CampfireTenShotProfile.IsSelected(view.Snapshot) &&
+                    view.Snapshot.SourceApproach.Activities.Count() == 0, "new encounter starts clean with ten-shot profile");
+                Press("poison-skip");
+                view.SelectActor(Roster.Soldier);
+                CheckTen();
+                Shot("Fresh");
+            }
             Debug.Log("Campfire stance regression passed: " + folder);
         }
         catch (Exception e)

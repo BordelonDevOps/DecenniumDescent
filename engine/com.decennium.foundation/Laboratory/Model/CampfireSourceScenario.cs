@@ -46,6 +46,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateDivineSmitePolicy(seed).EnableSourceCampfireApproach();
         public static TestOnlySharedWorldPolicy CreateCompletionPolicy(uint seed=1)
             =>CreateApproachPolicy(seed).EnableSourceCampfireCompletion();
+        public static TestOnlySharedWorldPolicy CreateTenShotPolicy(uint seed=1)
+            =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static Authority ApproachClockAuthority()=>new Authority("camp.approach-clock",Party,true);
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);
@@ -307,7 +309,7 @@ namespace Decennium.Foundation.Laboratory
             var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==CampfireSourceRosterContent.SoldierWeaponId&&x.CustodianId==actor&&x.HeldBy==actor);
             if(weapon==null)yield break;
             foreach(var lot in s.AmmunitionLots.Where(x=>x.OwnerId==actor&&x.CustodianId==actor&&x.Accessible&&x.AvailableQuantity>0)) {
-                int amount=Math.Min(5-weapon.LoadedBoltLots.Count,lot.AvailableQuantity);
+                int amount=RepeatingFiveMagazine.ReloadMaximum(s,weapon,lot);
                 if(amount>0)yield return Make(CommandKind.ReloadRepeatingCrossbow,ranged:new RangedRequest(turn,weapon.Id,lot.Id,amount));
             }
             foreach(string target in CampfireSourceScenario.Enemies) {

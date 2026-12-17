@@ -10,6 +10,15 @@ namespace Decennium.Foundation.Laboratory
         private bool sourceCampfireApproach;
         private bool sourceCampfireCompletion;
 
+        internal TestOnlySharedWorldPolicy EnableSourceCampfireTenShot()
+        {
+            if(initializationStarted||!sourceCampfireCompletion||CampfireTenShotProfile.SelectedFingerprint(ContentFingerprint))
+                throw new InvalidOperationException("Ten-shot Campfire requires a fresh completion policy.");
+            ContentFingerprint=CampfireTenShotProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint
+                +"|"+CampfireTenShotProfile.ContentBinding);
+            return this;
+        }
+
         internal TestOnlySharedWorldPolicy EnableSourceCampfireCompletion()
         {
             if(initializationStarted||!sourceCampfireApproach||sourceCampfireCompletion)

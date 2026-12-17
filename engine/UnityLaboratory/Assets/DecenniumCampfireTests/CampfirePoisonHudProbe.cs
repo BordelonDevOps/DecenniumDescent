@@ -94,6 +94,8 @@ public static class CampfirePoisonHudProbe
                 "activity failed to settle on the native boundary");
         }
         try {
+            // This retained regression explicitly exercises the five-shot shield loadout.
+            Field("session").SetValue(view,new CampfireSourceSession(approach:true,finish:true));
             Call("Initialize");
             var tray=Value<VisualElement>("poisonTray");
             Require(view.Revision==0&&tray.Q<Button>("poison-begin")!=null&&!view.CanIssueWorldIntent,"initial Watch choice");

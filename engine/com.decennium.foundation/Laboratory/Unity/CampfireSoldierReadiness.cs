@@ -22,11 +22,14 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private RepeatingCrossbowRecord SelectedCrossbow()=>presentation?.RepeatingCrossbows.SingleOrDefault(x=>x.OwnerId==selected);
+        private int SoldierCapacity(RepeatingCrossbowRecord weapon)=>CampfireTenShotProfile.Capacity(presentation,weapon);
+        private string SoldierMagazine(RepeatingCrossbowRecord weapon)=>weapon.LoadedBoltLots.Count+"/"+SoldierCapacity(weapon);
+        private bool SoldierFull(RepeatingCrossbowRecord weapon)=>weapon!=null&&weapon.LoadedBoltLots.Count==SoldierCapacity(weapon);
         private int SoldierReserveBolts()=>presentation.AmmunitionLots.Where(x=>x.OwnerId==selected&&x.CustodianId==selected&&x.Accessible).Sum(x=>x.AvailableQuantity);
         private CampfireActionCard SoldierReloadCard()=>session.ActionCards(selected).FirstOrDefault(x=>x.Kind==CommandKind.ReloadRepeatingCrossbow);
         private string SoldierReloadStatus(RepeatingCrossbowRecord weapon,CampfireActionCard card)
         {
-            if(weapon.LoadedBoltLots.Count==5)return "Magazine full · no reload needed.";
+            if(SoldierFull(weapon))return "Magazine full · no reload needed.";
             if(card?.Available==true)return "Ready to reload · "+SoldierSetupCost(card.AvailableCommands[0]);
             string reason=card?.BlockedReason??"No reload option is available.";
             if(IsPreparing&&presentation.SourceApproach.PendingActivity!=null)return PreparationPlaybackActive?"Preparation in progress · you can pause or cancel.":"Preparation paused · resume when ready.";
@@ -46,7 +49,9 @@ namespace Decennium.Foundation.Laboratory
         {
             bool worn=presentation.PortableEquipment.Any(x=>x.CustodianId==selected&&x.ProfileId=="armor-and-shields.shield"&&x.Placement==PortablePlacement.Worn);
             bool held=presentation.PortableEquipment.Any(x=>x.CustodianId==selected&&x.ProfileId=="armor-and-shields.shield"&&x.Placement==PortablePlacement.Carried&&x.HeldHands>0);
-            if(SelectedCrossbow()?.LoadedBoltLots.Count==5)return "Keep your reserve bolts for later reloads.";
+            if(CampfireTenShotProfile.IsSelected(presentation)&&SoldierReserveBolts()==0)return "No accessible reserve bolts.";
+            if(SoldierFull(SelectedCrossbow()))return "Keep your reserve bolts for later reloads.";
+            if(CampfireTenShotProfile.IsSelected(presentation))return "Two-handed crossbow · Reload up to 5 bolts for 1 Action.";
             return worn?"Remove the shield, then drop it to free your loading hand. Reload from your reserve bolts."
                 :held?"Drop the held shield to free your loading hand, then reload from your reserve bolts."
                 :"Reload requires a free loading hand and reserve bolts.";
@@ -61,8 +66,11 @@ namespace Decennium.Foundation.Laboratory
             soldierReloadButton.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
             soldierReadinessHint.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
             if(!visible)return;
-            string ammunition="Crossbow "+weapon.LoadedBoltLots.Count+" / 5 · "+SoldierReserveBolts()+" reserve";
-            soldierReloadButton.text=(weapon.LoadedBoltLots.Count==5?"Loaded":"Reload")+" · "+weapon.LoadedBoltLots.Count+"/5";
+            string ammunition="Crossbow "+SoldierMagazine(weapon)+" · "+SoldierReserveBolts()+" reserve";
+            bool full=SoldierFull(weapon);
+            string state=full?"Loaded":weapon.LoadedBoltLots.Count>0?"Bolts":"Reload";
+            soldierReloadButton.text=state+" · "+SoldierMagazine(weapon);
+            soldierReloadButton.EnableInClassList("magazine-loaded",full);
             var card=SoldierReloadCard();string status=SoldierReloadStatus(weapon,card);
             soldierReadinessHint.text=SoldierReserveBolts()+" reserve";
             soldierReadinessHint.tooltip=ammunition+"\n"+status+"\n"+SoldierReloadGuidance();
@@ -81,11 +89,15 @@ namespace Decennium.Foundation.Laboratory
         private void ActivateSoldierReload(CommandSource source)
         {
             RememberAbilityAnchor(CommandKind.ReloadRepeatingCrossbow);
-            if(SelectedCrossbow()?.LoadedBoltLots.Count==5){
+            if(SoldierFull(SelectedCrossbow())){
                 SetPresentationHint("Magazine full · no reload needed.");return;
             }
             var reloads=options.Where(c=>c.Kind==CommandKind.ReloadRepeatingCrossbow).ToArray();
-            if(reloads.Length==1){ExecuteCurrentOption(reloads[0],source);return;}
+            // A partially loaded counter is also an inspection affordance.
+            // Confirm the price before it can consume the attacker's Action.
+            if(reloads.Length==1&&(!CampfireTenShotProfile.IsSelected(presentation)||SelectedCrossbow()?.LoadedBoltLots.Count==0)){
+                ExecuteCurrentOption(reloads[0],source);return;
+            }
             ShowSoldierReloadSetup();
         }
 
@@ -101,7 +113,7 @@ namespace Decennium.Foundation.Laboratory
             var weapon=SelectedCrossbow();if(weapon==null)return;
             CancelNavigation();SetMenuVisible(false);HideAbilityTooltip();
             RememberHudAnchor(soldierReloadButton);ShowContext("Crossbow · Reload & setup");actions.Clear();
-            Text(actions,weapon.LoadedBoltLots.Count+" / 5 loaded · "+SoldierReserveBolts()+" reserve bolts","soldier-setup-ammo");
+            Text(actions,SoldierMagazine(weapon)+" loaded · "+SoldierReserveBolts()+" reserve bolts","soldier-setup-ammo");
             var card=SoldierReloadCard();Text(actions,SoldierReloadStatus(weapon,card),"soldier-setup-status");
             Text(actions,SoldierReloadGuidance(),"soldier-setup-guidance");
             string[] shields=presentation.PortableEquipment.Where(x=>x.CustodianId==selected&&x.ProfileId=="armor-and-shields.shield").Select(x=>x.Id).ToArray();

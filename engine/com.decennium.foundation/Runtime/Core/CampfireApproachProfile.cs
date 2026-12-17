@@ -15,6 +15,20 @@ namespace Decennium.Foundation
             &&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema&&SelectedFingerprint(s.ContentFingerprint);
     }
 
+    /// <summary>Owner-directed Campfire loadout. The V1 completion fingerprint
+    /// suffix is hexadecimal, so the new non-hex subprefix cannot name a prior run.
+    /// Existing wire 134 already carries the weapon profile, grip and ordered lots.</summary>
+    public static class CampfireTenShotProfile
+    {
+        public const string Prefix=CampfireCompletionProfile.Prefix+"t1-";
+        public const string WeaponProfileId="campfire.repeating-heavy-crossbow-10.v1";
+        public const string ContentBinding="campfire-soldier-v1|"+WeaponProfileId+"|hands=2|capacity=10|initial=10+20|issued-shield=none|reload-at-most=5";
+        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
+        public static int Capacity(Snapshot s,RepeatingCrossbowRecord weapon)
+            =>IsSelected(s)&&weapon?.ProfileId==WeaponProfileId&&weapon.Id==CampfireOverwatchProfile.WeaponId?10:5;
+    }
+
     /// <summary>Versioned authored scene facts and structural joins. Admission and historical
     /// predicates are replayed by the selected native policy, never inferred from artwork.</summary>
     public static class CampfireApproachProfile

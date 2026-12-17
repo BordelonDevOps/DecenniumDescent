@@ -89,7 +89,8 @@ namespace Decennium.Foundation
             Check(s.TestOnly&&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema&&Owns(s,OwnerId)&&s.SourcePoison!=null
                 &&s.CampfireGenesis.Sources.Any(x=>x.Id=="soldier"&&x.Revision=="46a4d52728ee6956f0bebcb5d2103ffd5bc67ba4"
                     &&x.Sha256=="d9790b1d7a60afd9aca16dad0408b73e7e053a7f40492a73b5c314ef0d1fa91d"),"Source Overwatch lost actual Soldier grant or source.");
-            Check(s.RepeatingCrossbows.Count(x=>x.Id==WeaponId&&x.ProfileId=="new.repeating-heavy-crossbow")==1
+            string profile=CampfireTenShotProfile.IsSelected(s)?CampfireTenShotProfile.WeaponProfileId:"new.repeating-heavy-crossbow";
+            Check(s.RepeatingCrossbows.Count(x=>x.Id==WeaponId&&x.ProfileId==profile)==1
                 &&s.AmmunitionLots.Count(x=>x.Id==AmmoLotId&&x.ProfileId=="ammunition.bolt.standard.v1"&&x.OriginalQuantity==30)==1
                 &&s.OverwatchIntervals.All(x=>x.ActorId==OwnerId),"Source Overwatch lost actual weapon, stock or interval owner.");
             foreach(var zone in s.OverwatchDesignations) {

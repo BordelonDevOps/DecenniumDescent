@@ -16,6 +16,7 @@ public static class CampfireFieldCapture
     const string Key="Decennium.Campfire.FieldCapture";
     static int last=-1,walk;
     static bool inBattle,framed,following,gearStarted;
+    static readonly bool Pincer=Environment.GetCommandLineArgs().Contains("-campfirePincer");
     static readonly bool GearStudy=Environment.GetCommandLineArgs().Contains("-campfireGearStudy");
     static string target;
     static double since;
@@ -215,15 +216,91 @@ public static class CampfireFieldCapture
                 typeof(CampfireAmbushView).GetMethod("ExecuteFromHud",flags).Invoke(view,new object[]{command,null});
             }
             var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+            if(Pincer){
+                // Fresh seed 1. Use the ordinary route, opening and targeting controls.
+                // Enemy decisions and the Hide activity clock are still owned by the game.
+                const string thief=CampfireSourceRosterContent.Thief,soldier=CampfireSourceRosterContent.Soldier;
+                var s=view.Snapshot;
+                if(revision==0){
+                    Press("poison-skip");view.SelectActor(thief);Press("Enter\ncampsite");return;
+                }
+                if(revision==1){Order(CommandKind.AdvanceClock);return;}
+                if(revision==2){Press("ability-Hide");return;}
+                if(revision==3){if(now-since>8)Order(CommandKind.AdvanceClock);return;}
+                if(revision<34){
+                    if(s.Encounter!=null)throw new Exception("Early detection");
+                    if(s.WorldTraversals.Length!=0){Order(CommandKind.AdvanceClock);return;}
+                    if(walk>=14)throw new Exception("Unexpected route");
+                    string next=walk<4?thief:walk<8?soldier:walk<11?CampfireSourceRosterContent.Cleric:CampfireSourceRosterContent.Paladin;
+                    if(view.SelectedActor!=next)view.SelectActor(next);
+                    int y=walk==0||walk==8||walk==11?1:0,x=y==1?0:walk<4?-1:1;
+                    view.ExecuteRouteStep(view.AvailableOptions.Single(c=>c.Kind==CommandKind.BeginWorldStep&&c.X==x&&c.Y==y));
+                    walk++;return;
+                }
+                if(revision==34){
+                    if(view.SelectedActor!=soldier){view.SelectActor(soldier);world.FocusCampsite();since=now;return;}
+                    if(now-since<1)return;
+                    if(!framed){Shot("Flanks");Press("Begin ambush…");framed=true;since=now;return;}
+                    Shot("Open");Press("Sniper Shot");return;
+                }
+                if(revision==35){
+                    if(s.SourceApproach.SurprisedActors.Count()!=6||s.SourceApproach.Opening.Intent.Kind!=CommandKind.SniperShot)
+                        throw new Exception("Unexpected opening");
+                    Debug.Log("Pincer: six surprised before the first turn");
+                    Press("stance-"+(int)CombatStance.Guarded);return;
+                }
+                if(revision==36||revision==41){
+                    var step=view.AvailableOptions.Single(c=>c.Kind==CommandKind.TacticalStep&&c.X==(revision==36?1:8)&&c.Y==(revision==36?4:2));
+                    view.ExecuteRouteStep(step);return;
+                }
+                if(revision==37){Order(CommandKind.EndRegularTurn);return;}
+                if(revision<40)return;
+                if(revision==40){Press("stance-"+(int)CombatStance.Focused);return;}
+                if(revision==42){
+                    if(!view.IsTargeting){Press("ability-SniperShot");world.FocusCampsite();since=now;return;}
+                    var dwarf=s.Actors.Single(a=>a.Id=="camp.deep-dwarf.02");
+                    view.PreviewAbilityTarget(dwarf.Id,dwarf.X,dwarf.Y);
+                    view.HoverTarget(dwarf.Id);
+                    if(now-since<1.4)return;
+                    if(!view.AimIsValid)throw new Exception("No shot available");
+                    Shot("Aim");if(!view.ConfirmAbilityTarget())throw new Exception("Shot not confirmed");
+                    return;
+                }
+                if(revision==43){
+                    if(s.RepeatingCrossbows.Single().LoadedBoltLots.Count!=9||
+                        s.SourceApproach.Opening.Status!=SourceOpeningIntentStatus.Executed)throw new Exception("Opening was not fired");
+                    Shot("Fired");
+                    Press("soldier-reload-button");
+                    if(view.InputBusy)throw new Exception("Inspecting partial magazine submitted an order");
+                    Debug.Log("Pincer: confirmed Soldier Sniper Shot r43, nine remaining, inspection is free");
+                    Finish(0);return;
+                }
+                throw new Exception("Unexpected pincer revision "+revision);
+            }
             if(GearStudy){
                 if(!gearStarted){
                     if(revision!=0)throw new InvalidOperationException("Expected fresh equipment study.");
+                    if(CampfireTenShotProfile.IsSelected(view.Snapshot)){
+                        var weapon=view.Snapshot.RepeatingCrossbows.Single();
+                        if(weapon.GripHands!=2||weapon.LoadedBoltLots.Count!=10||
+                            view.Snapshot.AmmunitionLots.Single(a=>a.Id==CampfireSourceRosterContent.SoldierAmmoLotId).AvailableQuantity!=20)
+                            throw new InvalidOperationException("Missing fresh Soldier loadout.");
+                        Press("poison-skip");
+                        view.SelectActor(CampfireSourceRosterContent.Soldier);
+                        world.FocusSelectedActor();
+                        gearStarted=true;since=now;return;
+                    }
                     Press("poison-skip");
                     typeof(CampfireAmbushView).GetMethod("ToggleParty",flags).Invoke(view,null);
                     var consent=(VisualElement)typeof(CampfireAmbushView).GetField("partySetup",flags).GetValue(view);
                     if(consent.style.display!=DisplayStyle.Flex)throw new InvalidOperationException("Missing equipment choice.");
                     typeof(CampfireAmbushView).GetMethod("BeginParty",flags).Invoke(view,new object[]{true,false});
                     gearStarted=true;
+                }else if(revision==0&&CampfireTenShotProfile.IsSelected(view.Snapshot)){
+                    CampfireCastFrame.Capture(prepared:true);
+                    Shot("TenShot");
+                    Debug.Log("Fresh two-handed Soldier r0 with 10 loaded and 20 reserve.");
+                    Finish(0);
                 }else if(revision==10){
                     if(now-since<1.1)return;
                     if(!view.Snapshot.RepeatingCrossbows.Any(b=>b.LoadedBoltLots.Count==5))throw new InvalidOperationException("Gear not prepared.");

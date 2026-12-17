@@ -40,6 +40,8 @@ public static class CampfirePartyHudProbe
             Field("nextEnemy").SetValue(v,0f);
         }
         try {
+            // This retained regression explicitly exercises the five-shot shield loadout.
+            Field("session").SetValue(v,new CampfireSourceSession(approach:true,finish:true));
             Call("Initialize");
             var enemy=Value<Toggle>("automaticEnemies");
             var setup=Value<VisualElement>("partySetup");

@@ -171,6 +171,8 @@ namespace Decennium.Foundation.Laboratory
             var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.OwnerId==actor);
             if(IsCrossbow(kind)&&weapon!=null) {
                 if(weapon.HeldBy!=actor||weapon.CustodianId!=actor)return "The actual crossbow must be held.";
+                if(CampfireTenShotProfile.IsSelected(s)&&(kind==CommandKind.ReloadRepeatingCrossbow||weapon.LoadedBoltLots.Count==0)
+                    &&!HasReserve(s,actor))return "No accessible reserve bolts.";
                 if(kind!=CommandKind.ReloadRepeatingCrossbow&&weapon.LoadedBoltLots.Count==0)return "The crossbow magazine is empty. Reload first.";
             }
             if(kind==CommandKind.OfferCommandStep)return "Requires an eligible completed own Action and a willing adjacent ally.";
@@ -180,6 +182,8 @@ namespace Decennium.Foundation.Laboratory
         private static bool HeldMelee(Snapshot s,string actor)
             =>s.MeleeWeaponReadiness.Any(x=>x.Kind==WeaponReadinessKind.Held&&s.PortableEquipment.Any(p=>
                 p.Id==x.ItemId&&p.CustodianId==actor)&&s.Lives.Single(l=>l.ActorId==actor).HeldItems.Contains(x.ItemId));
+        private static bool HasReserve(Snapshot s,string actor)=>s.AmmunitionLots.Any(x=>
+            x.OwnerId==actor&&x.CustodianId==actor&&x.Accessible&&x.AvailableQuantity>0);
         private static bool IsCrossbow(CommandKind kind)=>kind==CommandKind.AttackRepeatingCrossbow
             ||kind==CommandKind.ReloadRepeatingCrossbow||kind==CommandKind.SniperShot
             ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire||kind==CommandKind.DesignateOverwatch;
@@ -187,7 +191,11 @@ namespace Decennium.Foundation.Laboratory
         {
             if(IsCrossbow(kind)) {
                 var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.OwnerId==actor);if(weapon==null)return "";
-                string stock="Magazine: "+weapon.LoadedBoltLots.Count+" / 5. ";
+                int capacity=CampfireTenShotProfile.Capacity(s,weapon);
+                string stock="Magazine: "+weapon.LoadedBoltLots.Count+" / "+capacity+". ";
+                if(capacity==10&&weapon.HeldBy==actor&&weapon.CustodianId==actor)
+                    return stock+(weapon.LoadedBoltLots.Count==capacity?"Fully loaded."
+                        :HasReserve(s,actor)?"Reload up to 5 bolts per Action.":"No accessible reserve bolts.");
                 if(weapon.HeldBy!=actor||weapon.CustodianId!=actor)return stock+"Use an available weapon-handling option to hold the crossbow.";
                 bool worn=s.PortableEquipment.Any(x=>x.CustodianId==actor&&x.ProfileId=="armor-and-shields.shield"&&x.Placement==PortablePlacement.Worn);
                 bool held=s.PortableEquipment.Any(x=>x.CustodianId==actor&&x.ProfileId=="armor-and-shields.shield"&&x.Placement==PortablePlacement.Carried&&x.HeldHands>0);

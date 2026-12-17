@@ -127,7 +127,8 @@ namespace Decennium.Foundation.Laboratory
                 } else if(m.Length==0&&r.Length==1&&t.Length==1&&t[0].EventId==r[0].Id&&Covers(old,now,r[0].Damage.AfterDefense)) {
                     type=t[0].DamageType;label=TypeLabel(type);tempLabel=label+" ABSORBED";
                 } else if(m.Length==0&&r.Length==1&&t.Length==0&&Covers(old,now,r[0].Damage.AfterDefense)
-                    &&after.RepeatingCrossbows.Any(x=>x.Id==r[0].WeaponId&&x.ProfileId=="new.repeating-heavy-crossbow")) {
+                    &&after.RepeatingCrossbows.Any(x=>x.Id==r[0].WeaponId&&(x.ProfileId=="new.repeating-heavy-crossbow"
+                        ||CampfireTenShotProfile.IsSelected(after)&&x.ProfileId==CampfireTenShotProfile.WeaponProfileId))) {
                     // Exact source weapon binding: SharedWorldRangedCombat and SharedOverwatchExecution
                     // both resolve this physical profile as piercing. No class/animation inference.
                     type="piercing";label="PIERCING";tempLabel="PIERCING ABSORBED";

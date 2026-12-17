@@ -57,7 +57,7 @@ namespace Decennium.Foundation.Laboratory
             PreparationEquipmentRow(equipment,"shield","Shield",shield==null?"None carried":shield.Placement==PortablePlacement.Worn?"Worn"
                 :shield.Placement==PortablePlacement.Ground?"On ground":shield.HeldHands>0?"Held \u00b7 loading hand occupied":"Carried");
             if(crossbow!=null){
-                PreparationEquipmentRow(equipment,"ammo","Ammunition",crossbow.LoadedBoltLots.Count+" / 5 loaded \u00b7 "+SoldierReserveBolts()+" reserve");
+                PreparationEquipmentRow(equipment,"ammo","Ammunition",SoldierMagazine(crossbow)+" loaded \u00b7 "+SoldierReserveBolts()+" reserve");
                 var status=Text(equipment,SoldierReloadStatus(crossbow,SoldierReloadCard()),"preparation-readiness");
                 status.name="preparation-reload-status";status.tooltip=SoldierReloadGuidance();
             }
@@ -99,6 +99,7 @@ namespace Decennium.Foundation.Laboratory
         {
             string profile=presentation.PortableEquipment.FirstOrDefault(x=>x.Id==id)?.ProfileId
                 ??presentation.RepeatingCrossbows.FirstOrDefault(x=>x.Id==id)?.ProfileId;
+            if(profile==CampfireTenShotProfile.WeaponProfileId)return "Repeating heavy crossbow";
             if(string.IsNullOrEmpty(profile))return ItemName(presentation,id);
             string name=Readable(profile.Split('.').Last().Replace('-',' '));
             return char.ToUpperInvariant(name[0])+name.Substring(1);

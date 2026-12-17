@@ -200,7 +200,7 @@ namespace Decennium.Foundation.Laboratory
             new Item("camp.deep-dwarf.06","camp.deep-dwarf.06.warhammer","martial-melee-weapons.warhammer",1,"HeldTwoHands",new RuleQuantity(2,1),new RuleQuantity(2,1)),
             new Item("camp.deep-dwarf.06","camp.deep-dwarf.06.clothes-common","adventuring-gear.clothes-common",1,"Worn",new RuleQuantity(3,1),new RuleQuantity(3,1)),
         };
-        private static List<CampfireInitialAllocation> DeclaredAllocations()
+        private static List<CampfireInitialAllocation> DeclaredAllocations(RepeatingCrossbowRecord weapon,AmmunitionLotRecord ammunition)
         {
             var rows=new List<CampfireInitialAllocation>();
             rows.Add(new CampfireInitialAllocation("camp.party.paladin.allocation.1",Paladin,"CurrentHp","life.hp",new RuleQuantity(40),"hp","genesis-concurrence","",""));
@@ -299,9 +299,15 @@ namespace Decennium.Foundation.Laboratory
             rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.25",Soldier,"AncestryCapability","mountain-born-high-altitude-cold-climate-adaptation-within-source-scope",new RuleQuantity(1),"declaration","ancestry-source-bindings","",""));
             rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.26",Soldier,"AncestryCapability","mountaineer-advantage-on-str-athletics-rocky-terrain-climbing",new RuleQuantity(1),"declaration","ancestry-source-bindings","",""));
             rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.27",Soldier,"BackgroundCapability","watchman-s-eye",new RuleQuantity(1),"declaration","ancestry-source-bindings","",""));
-            rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.28",Soldier,"PhysicalItem","new.repeating-heavy-crossbow",new RuleQuantity(1),"item","input-0","","HeldOneHand"));
-            rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.29",Soldier,"Ammunition","ammunition.bolt.standard.v1",new RuleQuantity(30),"bolt","input-3","","Reserve"));
-            rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.30",Soldier,"Magazine","new.repeating-heavy-crossbow",new RuleQuantity(0),"bolt","genesis-concurrence","",""));
+            // input-0 and input-3 identify the underlying weapon and finite stock.
+            // Only the selected TEST_ONLY profile supplies the alternate issue and split.
+            bool tenShot=weapon.ProfileId==CampfireTenShotProfile.WeaponProfileId;
+            rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.28",Soldier,"PhysicalItem",weapon.ProfileId,
+                new RuleQuantity(1),"item","input-0",tenShot?weapon.Id:"",weapon.GripHands==2?"HeldTwoHands":"HeldOneHand"));
+            rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.29",Soldier,"Ammunition",ammunition.ProfileId,
+                new RuleQuantity(ammunition.AvailableQuantity),"bolt","input-3",tenShot?ammunition.Id:"","Reserve"));
+            rows.Add(new CampfireInitialAllocation("camp.party.soldier.allocation.30",Soldier,"Magazine",weapon.ProfileId,
+                new RuleQuantity(weapon.LoadedBoltLots.Count),"bolt",tenShot?"input-3":"genesis-concurrence",tenShot?ammunition.Id:"",tenShot?"Loaded":""));
             rows.Add(new CampfireInitialAllocation("camp.party.soldier.coins",Soldier,"Coins","coin.gp",new RuleQuantity(9),"coin","input-0","","Ground"));
             rows.Add(new CampfireInitialAllocation("camp.party.thief.allocation.1",Thief,"CurrentHp","life.hp",new RuleQuantity(35),"hp","genesis-concurrence","",""));
             rows.Add(new CampfireInitialAllocation("camp.party.thief.allocation.2",Thief,"AvailableHitDice","hit-dice.d8",new RuleQuantity(4),"die","genesis-concurrence","",""));
@@ -432,7 +438,16 @@ namespace Decennium.Foundation.Laboratory
             if(s==null||s.Revision!=0||s.CampfireGenesis!=null||s.Receipts.Length!=0
                 ||!s.Actors.Select(x=>x.Id).OrderBy(x=>x,StringComparer.Ordinal).SequenceEqual(Party.Concat(Enemies).OrderBy(x=>x,StringComparer.Ordinal)))
                 throw new ArgumentException("Campfire genesis requires the exact fresh ten-actor snapshot.");
-            var allocations=DeclaredAllocations();
+            // Genesis does not exist yet, so select by the policy's fingerprint.
+            // Never remove equipment or transfer ammunition on a restored actor.
+            bool tenShot=CampfireTenShotProfile.SelectedFingerprint(s.ContentFingerprint);
+            var issued=tenShot?Items.Where(x=>x.Id!="camp.party.soldier.shield.1").ToArray():Items;
+            var soldier=s.Actors.Single(x=>x.Id==Soldier);
+            var weapon=new RepeatingCrossbowRecord(SoldierWeaponId,tenShot?CampfireTenShotProfile.WeaponProfileId:"new.repeating-heavy-crossbow",
+                Soldier,Soldier,Soldier,tenShot?2:1,soldier.X,soldier.Y,Enumerable.Repeat(SoldierAmmoLotId,tenShot?10:0).ToArray());
+            var ammunition=new AmmunitionLotRecord(SoldierAmmoLotId,"ammunition.bolt.standard.v1",Soldier,Soldier,
+                30,30-weapon.LoadedBoltLots.Count,true);
+            var allocations=DeclaredAllocations(weapon,ammunition);
             var portable=new List<PortableEquipmentRecord>();var lots=new List<ResourceLot>();
             var inventory=new List<InventoryLotRecord>();var vessels=new List<WaterVesselRecord>();var contents=new List<VesselContentRecord>();
             string ground="ground.0.0";
@@ -441,7 +456,7 @@ namespace Decennium.Foundation.Laboratory
                 lots.Add(new ResourceLot(id,unit,quantity,location,owner));
                 inventory.Add(new InventoryLotRecord(id,"",owner,quantity,s.RuleClock,nutrition,null,access));
             }
-            foreach(var item in Items) {
+            foreach(var item in issued) {
                 bool cached=item.Placement=="Ground",worn=item.Placement=="Worn";
                 var place=cached?PortablePlacement.Ground:worn?PortablePlacement.Worn:PortablePlacement.Carried;
                 string location=cached?ground:item.Owner;
@@ -503,13 +518,12 @@ namespace Decennium.Foundation.Laboratory
                 .Select(x=>new SkillTrainingRecord(b.ActorId,x.Substring(6),1))).ToArray();
             s.Lives=Party.Concat(Enemies).Select(actor=>{
                 int hp=actor==Paladin||actor==Soldier?40:Party.Contains(actor)?35:68;
-                var held=Items.Where(x=>x.Owner==actor&&(x.Placement=="HeldOneHand"||x.Placement=="HeldTwoHands"||x.Profile=="armor-and-shields.shield"&&x.Placement=="Worn")).Select(x=>x.Id);
+                var held=issued.Where(x=>x.Owner==actor&&(x.Placement=="HeldOneHand"||x.Placement=="HeldTwoHands"||x.Profile=="armor-and-shields.shield"&&x.Placement=="Worn")).Select(x=>x.Id);
                 if(actor==Soldier)held=held.Concat(new[]{SoldierWeaponId});
                 return new ActorLifeRecord(actor,hp,hp,0,Array.Empty<int>(),false,false,Party.Contains(actor),0,0,null,0,false,held);
             }).ToArray();
-            var soldier=s.Actors.Single(x=>x.Id==Soldier);
-            s.RepeatingCrossbows=new[]{new RepeatingCrossbowRecord(SoldierWeaponId,"new.repeating-heavy-crossbow",Soldier,Soldier,Soldier,1,soldier.X,soldier.Y)};
-            s.AmmunitionLots=new[]{new AmmunitionLotRecord(SoldierAmmoLotId,"ammunition.bolt.standard.v1",Soldier,Soldier,30,30,true)};
+            s.RepeatingCrossbows=new[]{weapon};
+            s.AmmunitionLots=new[]{ammunition};
             s.RangedCombatants=Party.Select(actor=>new RangedCombatantRecord(actor,
                 s.Characters.Single(x=>x.ActorId==actor).Abilities[1],2,actor==Soldier||actor==Paladin,
                 actor==Soldier?"campfire.soldier.martial-training":actor==Paladin?"campfire.paladin.martial-training":"")).ToArray();

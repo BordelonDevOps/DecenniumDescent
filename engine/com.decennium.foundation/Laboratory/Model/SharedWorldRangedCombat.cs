@@ -275,7 +275,7 @@ namespace Decennium.Foundation.Laboratory
 
             var ammo=s.AmmunitionLots.SingleOrDefault(x=>x.Id==RepeatingCrossbowFixture.AmmunitionId);
             if(ammo!=null&&ammo.CustodianId==actor&&ammo.OwnerId==actor&&ammo.Accessible&&authority.MayUseInventory(ammo.OwnerId)) {
-                int reloadMaximum=Math.Min(5-weapon.LoadedBoltLots.Count,ammo.AvailableQuantity);
+                int reloadMaximum=RepeatingFiveMagazine.ReloadMaximum(s,weapon,ammo);
                 for(int amount=1;amount<=reloadMaximum;amount++) {
                     var request=new RangedRequest(turnId,weapon.Id,ammo.Id,amount);
                     options.Add(new Command("option."+s.Revision.ToString(CultureInfo.InvariantCulture)+".ranged."+(optionIndex++).ToString(CultureInfo.InvariantCulture),
@@ -810,8 +810,10 @@ namespace Decennium.Foundation.Laboratory
                 if(c.Target!=""||request.Amount<1||request.AmmoLotId=="")return new NativeCommandConstraintV1("InvalidReloadRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 704);
                 var lot=s.AmmunitionLots.SingleOrDefault(x=>x.Id==request.AmmoLotId);
                 if(lot==null||lot.CustodianId!=c.Actor||lot.OwnerId!=c.Actor||!lot.Accessible)return new NativeCommandConstraintV1("AmmunitionInaccessible", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 706);
-                if(weapon.LoadedBoltLots.Count==5)return new NativeCommandConstraintV1("MagazineFull", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 707);
-                if(request.Amount>5-weapon.LoadedBoltLots.Count)return new NativeCommandConstraintV1("ReloadExceedsMagazineCapacity", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 708);
+                int space=CampfireTenShotProfile.Capacity(s,weapon)-weapon.LoadedBoltLots.Count;
+                if(space==0)return new NativeCommandConstraintV1("MagazineFull", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 707);
+                if(request.Amount>space)return new NativeCommandConstraintV1("ReloadExceedsMagazineCapacity", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 708);
+                if(request.Amount>RepeatingFiveMagazine.MaxReloadPerAction)return new NativeCommandConstraintV1("ReloadExceedsActionLimit", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 816);
                 if(request.Amount>lot.AvailableQuantity)return new NativeCommandConstraintV1("InsufficientCarriedBolts", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 709);
                 int available=AvailableHands(s,c.Actor)+(weapon.GripHands==2?1:0);
                 if(available<1)return new NativeCommandConstraintV1("LoadingHandRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 711);
@@ -886,7 +888,7 @@ namespace Decennium.Foundation.Laboratory
                     +(TestOnlyClubAttackPolicy.DodgeEffective(s,c.Target)&&TestOnlyClubAttackPolicy.CanSee(s,c.Target,c.Actor)?1:0),
                 targetUnseenDisadvantage:targetUnseenDisadvantage,attackerUnseenAdvantage:attackerUnseenAdvantage);
             int carriedBolts=s.AmmunitionLots.Where(x=>x.CustodianId==c.Actor&&x.Accessible).Sum(x=>x.AvailableQuantity);
-            var shotFailure=RepeatingCrossbowShotRules.CheckLegality(rangedFacts,new RepeatingFiveMagazine(weapon.LoadedBoltLots.Count),carriedBolts);
+            var shotFailure=RepeatingCrossbowShotRules.CheckLegality(rangedFacts,RepeatingFiveMagazine.FromWeapon(s,weapon),carriedBolts);
             if(shotFailure!=RepeatingCrossbowShotFailure.None)return ShotFailureConstraintV1(shotFailure);
             string projectileFailure=ProjectileHitCapacity(s,weapon.LoadedBoltLots[0],c.Target);
             if(projectileFailure!=null)return new NativeCommandConstraintV1(projectileFailure,"engine/com.decennium.foundation/Laboratory/Model/SoldierSniperShot.cs",99);
@@ -911,9 +913,12 @@ namespace Decennium.Foundation.Laboratory
         private static void ApplySourceReloadTransfer(Snapshot s,RepeatingCrossbowAssessment assessment)
         {
             var lot=assessment.AmmoLot;var weapon=assessment.Weapon;
+            // Release one hand to load. The successor restores its existing grip
+            // afterwards. Historical reloads finish holding the weapon one-handed.
+            int grip=CampfireTenShotProfile.IsSelected(s)?weapon.GripHands:1;
             s.AmmunitionLots=s.AmmunitionLots.Select(x=>x.Id==lot.Id?x.WithAvailable(x.AvailableQuantity-assessment.Amount):x).ToArray();
             s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id
-                ?new RepeatingCrossbowRecord(x.Id,x.ProfileId,x.OwnerId,x.CustodianId,x.HeldBy,1,x.CellX,x.CellY,x.LoadedBoltLots.Concat(Enumerable.Repeat(lot.Id,assessment.Amount)).ToArray()):x).ToArray();
+                ?new RepeatingCrossbowRecord(x.Id,x.ProfileId,x.OwnerId,x.CustodianId,x.HeldBy,grip,x.CellX,x.CellY,x.LoadedBoltLots.Concat(Enumerable.Repeat(lot.Id,assessment.Amount)).ToArray()):x).ToArray();
         }
 
         private string ResolveRepeatingAttack(Snapshot s,Command c,RepeatingCrossbowAssessment assessment)
@@ -933,7 +938,7 @@ namespace Decennium.Foundation.Laboratory
             RecordProjectileFiringEvidence(s,c);
             NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(s,attackId,c.Actor,c.Target,technique,out _);
             if(captureFailure!=null)return changedGrip?captureFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):captureFailure;
-            var shot=RepeatingCrossbowShotRules.Resolve(randomBefore,assessment.AttackFacts,new RepeatingFiveMagazine(weapon.LoadedBoltLots.Count),assessment.CarriedBolts,c.Kind==CommandKind.SniperShot?12:10);
+            var shot=RepeatingCrossbowShotRules.Resolve(randomBefore,assessment.AttackFacts,RepeatingFiveMagazine.FromWeapon(s,weapon),assessment.CarriedBolts,c.Kind==CommandKind.SniperShot?12:10);
             if(!shot.Legal) {
                 var shotFailure=ShotFailureCodeFailureV1(shot.Failure);
                 // Defensive return after the same preflight legality checks. Older schemas

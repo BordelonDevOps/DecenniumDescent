@@ -133,7 +133,7 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var handling in new[]{HandlingKind.Drop,HandlingKind.Pickup})yield return Make(CommandKind.HandleMeleeWeapon,crossbow.Id,new InventoryRequest(new RuleQuantity(1),handling:handling));
                 string marker=Interval(s,actor).LastStart<0?s.WorldSchedule.Id+".bootstrap":s.WorldSchedule.MarkerId(Interval(s,actor).LastStart);
                 foreach(var lot in s.AmmunitionLots.Where(x=>x.OwnerId==actor)){
-                    int amount=Math.Min(5-crossbow.LoadedBoltLots.Count,lot.AvailableQuantity);
+                    int amount=RepeatingFiveMagazine.ReloadMaximum(s,crossbow,lot);
                     if(amount>0)yield return Make(CommandKind.ReloadRepeatingCrossbow,ranged:new RangedRequest(marker,crossbow.Id,lot.Id,amount));
                 }
             }

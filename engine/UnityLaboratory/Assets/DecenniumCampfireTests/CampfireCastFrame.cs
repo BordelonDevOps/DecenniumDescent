@@ -85,7 +85,8 @@ public static class CampfireCastFrame
                     var visible=visual.GetComponentsInChildren<Renderer>().Where(r=>r.enabled&&!r.forceRenderingOff).ToArray();
                     bool shield=visible.Any(r=>r.name.EndsWith("_Shield",StringComparison.Ordinal));
                     bool held=visible.Any(r=>r.name.EndsWith("_HeldWeapon",StringComparison.Ordinal));
-                    if(shield==prepared||!held)throw new InvalidOperationException("Soldier presentation disagrees with the fresh setup path.");
+                    bool ten=Decennium.Foundation.CampfireTenShotProfile.IsSelected(view.Snapshot);
+                    if(shield==(prepared||ten)||!held)throw new InvalidOperationException("Soldier presentation disagrees with the fresh setup path.");
                     Debug.Log($"Soldier study PASS prepared={prepared} shieldVisible={shield} heldVisible={held}");
                 }
                 var pivot=cast[i]=Node(name).transform;

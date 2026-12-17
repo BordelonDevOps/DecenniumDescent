@@ -30,9 +30,12 @@ namespace Decennium.Foundation
             int cellX,int cellY,string[] loadedBoltLots=null)
         {
             var loaded=loadedBoltLots??Array.Empty<string>();
+            // Movement, drops and grip changes reconstruct this immutable item before
+            // snapshot validation. Only the explicitly versioned item can hold ten.
+            int capacity=profileId==CampfireTenShotProfile.WeaponProfileId&&id==CampfireOverwatchProfile.WeaponId?10:5;
             if(!Validation.ValidId(id)||!Validation.ValidId(profileId)||!Validation.ValidId(ownerId)||!Validation.ValidId(custodianId)
                 ||heldBy==null||heldBy!=""&&!Validation.ValidId(heldBy)||heldBy==""&&gripHands!=0||heldBy!=""&&(gripHands<1||gripHands>2)
-                ||loaded.Length>5||loaded.Any(x=>!Validation.ValidId(x)))throw new ArgumentException("Invalid repeating crossbow state.");
+                ||loaded.Length>capacity||loaded.Any(x=>!Validation.ValidId(x)))throw new ArgumentException("Invalid repeating crossbow state.");
             Id=id;ProfileId=profileId;OwnerId=ownerId;CustodianId=custodianId;HeldBy=heldBy;GripHands=gripHands;CellX=cellX;CellY=cellY;
             this.loadedBoltLots=loaded.ToArray();LoadedBoltLots=Array.AsReadOnly(this.loadedBoltLots);
         }
@@ -208,12 +211,18 @@ namespace Decennium.Foundation
                 return;
             }
             bool Actor(string id)=>s.Actors.Any(x=>x.Id==id);
+            bool tenShot=CampfireTenShotProfile.IsSelected(s);
+            bool ValidWeapon(RepeatingCrossbowRecord weapon)=>tenShot
+                ?weapon.Id==CampfireOverwatchProfile.WeaponId&&weapon.ProfileId==CampfireTenShotProfile.WeaponProfileId
+                    &&weapon.OwnerId==CampfireOverwatchProfile.OwnerId
+                :weapon.ProfileId=="new.repeating-heavy-crossbow";
             if(s.RepeatingCrossbows.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.RepeatingCrossbows.Length
                 ||s.AmmunitionLots.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.AmmunitionLots.Length
                 ||s.RangedCombatants.Select(x=>x.ActorId).Distinct(StringComparer.Ordinal).Count()!=s.RangedCombatants.Length
                 ||s.RangedAttacks.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.RangedAttacks.Length
                 ||s.RangedAttacks.Select(x=>x.Revision).Distinct().Count()!=s.RangedAttacks.Length
-                ||s.RepeatingCrossbows.Any(x=>x.ProfileId!="new.repeating-heavy-crossbow"||!Actor(x.OwnerId)||!Actor(x.CustodianId)
+                ||s.RepeatingCrossbows.Any(x=>!ValidWeapon(x)||x.LoadedBoltLots.Count>CampfireTenShotProfile.Capacity(s,x)
+                    ||!Actor(x.OwnerId)||!Actor(x.CustodianId)
                     ||x.HeldBy!=""&&(!Actor(x.HeldBy)||x.CustodianId!=x.HeldBy||!s.Lives.Single(l=>l.ActorId==x.HeldBy).HeldItems.Contains(x.Id))
                     ||x.HeldBy==""&&s.Lives.Any(l=>l.HeldItems.Contains(x.Id))
                     ||x.LoadedBoltLots.Any(id=>!s.AmmunitionLots.Any(a=>a.Id==id)))

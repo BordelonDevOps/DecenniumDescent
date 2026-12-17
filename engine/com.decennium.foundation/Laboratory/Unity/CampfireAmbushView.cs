@@ -82,7 +82,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(approach:true,finish:true);
+            session=session??new CampfireSourceSession(approach:true,finish:true,tenShot:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -230,7 +230,7 @@ namespace Decennium.Foundation.Laboratory
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(approach:true,finish:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(approach:true,finish:true,tenShot:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -348,7 +348,7 @@ namespace Decennium.Foundation.Laboratory
                         Text(button,DosesLeft.ToString(),"ability-ammo");
                         button.EnableInClassList("ability-unavailable",!card.Available&&!watchOffered&&DosesLeft==0);
                     }
-                    if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)Text(button,SelectedCrossbow().LoadedBoltLots.Count+"/5","ability-ammo");
+                    if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)Text(button,SoldierMagazine(SelectedCrossbow()),"ability-ammo");
                     button.EnableInClassList("reload-action",kind==CommandKind.ReloadRepeatingCrossbow);
                     button.RegisterCallback<PointerEnterEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<PointerLeaveEvent>(_=>HideAbilityTooltip());
                     button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
@@ -370,7 +370,7 @@ namespace Decennium.Foundation.Laboratory
                 :IsWorldTargeted(kind)?"Select an ability, aim, then click to confirm.":"Available now";
             abilityTooltip.EnableInClassList("tooltip-blocked",card!=null&&!card.Available);
             if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null){
-                tooltipBody.text=SoldierReloadGuidance();tooltipTarget.text="MAGAZINE  "+SelectedCrossbow().LoadedBoltLots.Count+" / 5 loaded \u00b7 "+SoldierReserveBolts()+" reserve";tooltipChoices.text=SoldierReloadStatus(SelectedCrossbow(),card);
+                tooltipBody.text=SoldierReloadGuidance();tooltipTarget.text="MAGAZINE  "+SoldierMagazine(SelectedCrossbow())+" loaded \u00b7 "+SoldierReserveBolts()+" reserve";tooltipChoices.text=SoldierReloadStatus(SelectedCrossbow(),card);
             }
             if(kind==CommandKind.ApplyPreparedPoison&&CampfireCompletionProfile.IsSelected(presentation))PoisonTooltip(card);
             abilityTooltip.style.display=DisplayStyle.Flex;
