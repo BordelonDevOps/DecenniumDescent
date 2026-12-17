@@ -289,6 +289,9 @@ namespace Decennium.Foundation.Laboratory
                 float cast=magic?Pulse(action,.108f,.345f,.475f,.811f):0;
                 float gather=magic?Pulse(action,0,.119f,.161f,.337f):0;
                 float work=interact||cue=="Reload"?Pulse(action,0,.207f,.54f,.79f):0;
+                bool bait=cue=="FeintBait";
+                float feint=thief&&(bait||cue=="FeintBlade")?Pulse(action,0,.164f,.216f,.476f):0;
+                float recover=feint>0||bait||cue=="FeintBlade"?Pulse(action,.18f,.358f,.406f,.676f):0;
                 float bob=Mathf.Cos(2*footfall)*stride;
                 float shift=Mathf.Sin(now*(.94f+.042f*index)+phase);
                 float quiet=(1-stride)*(1-fallen)*(1-Pulse(action,0,.11f,.48f,.83f));
@@ -310,6 +313,7 @@ namespace Decennium.Foundation.Laboratory
                 pelvis+=new Vector3(.019f*support,-.064f+.018f*stride-.006f*bob,-.013f)*sneak;
                 pelvis+=new Vector3(-.015f,-.008f,.014f)*brace;
                 if(thrust)pelvis+=new Vector3(.012f*lunge,.009f*follow,-.024f*lunge+.013f*follow);
+                if(feint+recover>0)pelvis+=new Vector3((bait?-.042f:.037f)*feint,-.021f*feint,.039f*feint-.017f*recover);
                 float stance=thief?-18:soldier?15:cleric?5:dwarf?8+7*Mathf.Cos(phase):10;
                 float twist=stance*(1-.65f*stride)+3*shift*quiet+12*gait+(heavy?24:thief?41:32)*wind
                     -(thief?26:40)*strike-(heavy?34:thief?11:56)*follow+14*hurt+11*gather-9*cast;
@@ -320,6 +324,9 @@ namespace Decennium.Foundation.Laboratory
                 lean+=sneak*(9-4*stride)-brace*3;
                 bank+=sneak*(3*support-2*gait)-brace*3;
                 twist+=sneak*(-6-5*gait)+brace*8;
+                twist+=(bait?19:-24)*feint+(bait?-9:12)*recover;
+                lean+=6*feint-5*recover;
+                bank+=(bait?9:-7)*feint;
                 if(thrust){
                     twist+=thief?-14*wind+6*strike+6*follow:-7*wind+14*strike+39*follow;
                     lean-=4*follow;
@@ -387,7 +394,18 @@ namespace Decennium.Foundation.Laboratory
                     shaft=Quaternion.Euler(46+14*bias+5*breath+27*restWeight,6*shift,
                         -32-11*Mathf.Sin(phase)-14*restLean);
                 }
-                if(thrust){
+                if(feint+recover>0){
+                    // Break the line with the wrist or invite a guard with the open hand.
+                    // Both draw back on planted feet, without a strike or impact pose.
+                    rightHand=Vector3.Lerp(rightHand,bait?new Vector3(.244f,-.178f,.02f):new Vector3(.132f,-.095f,.258f),feint);
+                    rightHand=Vector3.Lerp(rightHand,new Vector3(.266f,-.146f,.051f),recover);
+                    leftHand=Vector3.Lerp(leftHand,bait?new Vector3(-.176f,.046f,.245f):new Vector3(-.272f,-.132f,-.056f),feint);
+                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.217f,-.067f,.151f),recover);
+                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(59,bait?34:-23,11),feint);
+                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(85,29,-12),recover);
+                    offhand=Quaternion.Slerp(offhand,Quaternion.Euler(40,13,33),feint);
+                }
+                else if(thrust){
                     // Withdraw beside the ribs, drive on the shoulder line, then
                     // pull straight back before lowering the blade into guard.
                     float load=Pulse(action,0,windEnd,contact,contact+.04f);

@@ -14,6 +14,9 @@ namespace Decennium.Foundation.Laboratory
         private VisualElement targetingPanel;
         private Label targetingTitle,targetingHint,targetingCost,worldPointerHint;
         private DropdownField targetingVariant;
+        private VisualElement feintModes;
+        private Button feintDex,feintCha;
+        private bool FeintNeedsChoice=>targetingKind==CommandKind.UseFeint&&string.IsNullOrEmpty(targetVariant);
         private CommandKind? targetingKind;
         private string targetVariant="",aimActor,approachTarget,approachVariant;
         private int aimX,aimY;
@@ -55,6 +58,12 @@ namespace Decennium.Foundation.Laboratory
             targetingVariant=new DropdownField("Mode");targetingVariant.AddToClassList("targeting-variant");
             targetingVariant.RegisterValueChangedCallback(e=>{targetVariant=e.newValue;RefreshAimHint();});
             targetingPanel.Add(targetingVariant);
+            feintModes=Box(targetingPanel,"feint-modes","feint-modes");
+            feintDex=AddButton(feintModes,"DEX",()=>ChooseFeintMode(CharacterAbility.Dexterity),"feint-mode");
+            feintCha=AddButton(feintModes,"CHA",()=>ChooseFeintMode(CharacterAbility.Charisma),"feint-mode");
+            feintDex.name="feint-dex";feintDex.tooltip="Dexterity · sell a false strike.";
+            feintCha.name="feint-cha";feintCha.tooltip="Charisma · distract your opponent.";
+            feintModes.style.display=DisplayStyle.None;
             targetingPanel.RegisterCallback<GeometryChangedEvent>(_=>{
                 if(IsTargeting&&feedback!=null)feedback.style.bottom=panel.layout.height-targetingPanel.layout.y+6;
             });
@@ -108,10 +117,15 @@ namespace Decennium.Foundation.Laboratory
         private static bool IsWorldTargeted(CommandKind kind)=>GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
-            ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite;
+            ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite
+            ||kind==CommandKind.UseFeint;
         private bool BeginAbilityTargeting(CommandKind kind)
         {
             if(!IsWorldTargeted(kind))return false;
+            if(kind==CommandKind.UseFeint&&(IsPreparing||selected!=CampfireSourceRosterContent.Thief
+                ||!CampfireFeintProfile.IsSelected(presentation))){
+                feedback.text="Feint is available to the Thief in combat.";return true;
+            }
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return true;}
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
             if(!CanIssueWorldIntent){
@@ -168,7 +182,7 @@ namespace Decennium.Foundation.Laboratory
             return approach;
         }
         internal bool HasSelectedTargetAttack(string target)
-            =>CanIssueWorldIntent&&targetingKind.HasValue&&PartyCanObserve(target)&&options.Any(command=>{
+            =>CanIssueWorldIntent&&targetingKind.HasValue&&!FeintNeedsChoice&&PartyCanObserve(target)&&options.Any(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
                 return c.Actor==selected&&c.Target==target&&c.Kind==targetingKind.Value
                     &&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant);
@@ -185,11 +199,16 @@ namespace Decennium.Foundation.Laboratory
 
         private string UnavailableReason(CommandKind kind,CampfireActionCard card)
         {
+            if(kind==CommandKind.UseFeint&&CampfireFeintProfile.IsSelected(presentation)){
+                int ticks=SourceFeintRules.Recharge(presentation);
+                if(ticks>0)return "Recharging · "+ticks+" Thief turn"+(ticks==1?"":"s")+" remaining.";
+            }
             if(kind==CommandKind.Hide&&presentation.Encounter!=null)
                 return "Hide is available before initiative, during preparation and approach.";
             string reason=card?.BlockedReason;
             if(string.IsNullOrEmpty(reason)||reason.StartsWith("No legal option",StringComparison.Ordinal))
-                reason=kind==CommandKind.Hide?"Cannot hide here. Try cover when your Action is ready."
+                reason=kind==CommandKind.UseFeint?"Needs a Bonus Action and an enemy within 10 ft. Both must see each other."
+                    :kind==CommandKind.Hide?"Cannot hide here. Try cover when your Action is ready."
                     :IsWorldTargeted(kind)?"No valid target for this ability right now.":"This ability is unavailable right now.";
             if(IsShot(kind)&&SelectedCrossbow()?.LoadedBoltLots.Count>0
                 &&presentation.Encounter?.CurrentActor==selected&&presentation.WorldIntervals.Any(x=>x.ActorId==selected&&x.ActionSpent))
@@ -222,9 +241,21 @@ namespace Decennium.Foundation.Laboratory
                     AddButton(actions,CommandLabel(c,presentation),()=>Execute(c),"command-action");
             }
         }
+        private static string FeintMode(int ability)=>ability==(int)CharacterAbility.Dexterity?"DEX":
+            ability==(int)CharacterAbility.Charisma?"CHA":"";
+        private bool FeintOffered(CharacterAbility ability)=>options.Any(c=>c.Actor==selected
+            &&c.Kind==CommandKind.UseFeint&&c.X==(int)ability&&c.ExpectedRevision==Revision);
+        private void ChooseFeintMode(CharacterAbility ability)
+        {
+            if(targetingKind!=CommandKind.UseFeint||!CanIssueWorldIntent||!FeintOffered(ability))return;
+            targetVariant=FeintMode((int)ability);
+            feedback.text="";
+            RefreshTargeting();
+        }
         private string Variant(Command c)
         {
             c=CampfireActionPresentationCatalog.Intent(c);
+            if(c.Kind==CommandKind.UseFeint)return FeintMode(c.X);
             if(c.Kind==CommandKind.AttackMeleeWeapon&&CampfireScoutedProfile.IsSelected(presentation)){
                 var request=c.Combat;
                 string ability=request.WeaponAbility==CharacterAbility.Dexterity?"DEX":"STR";
@@ -252,6 +283,20 @@ namespace Decennium.Foundation.Laboratory
             if(!targetingKind.HasValue||targetingPanel==null)return;
             if(approaching&&!PartyCanObserve(approachTarget)){CancelAbilityTargeting();return;}
             if(aimRevision!=Revision){hasAim=false;aimActor=null;aimRevision=-1;}
+            bool feint=targetingKind==CommandKind.UseFeint;
+            feintModes.style.display=feint?DisplayStyle.Flex:DisplayStyle.None;
+            if(feint){
+                targetingVariant.style.display=DisplayStyle.None;
+                targetingTitle.text=AbilityTitle(CommandKind.UseFeint);
+                feintDex.text="DEX "+SourceFeintRules.Modifier(presentation,CharacterAbility.Dexterity).ToString("+0;-0;0");
+                feintCha.text="CHA "+SourceFeintRules.Modifier(presentation,CharacterAbility.Charisma).ToString("+0;-0;0");
+                feintDex.SetEnabled(FeintOffered(CharacterAbility.Dexterity));
+                feintCha.SetEnabled(FeintOffered(CharacterAbility.Charisma));
+                feintDex.EnableInClassList("chosen",targetVariant=="DEX");
+                feintCha.EnableInClassList("chosen",targetVariant=="CHA");
+                RefreshAimHint();
+                return;
+            }
             var choices=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value).OrderBy(VariantOrder).Select(Variant).Distinct().ToList();
             if(choices.Count>0&&string.IsNullOrEmpty(targetVariant))targetVariant=choices[0];
             if(!string.IsNullOrEmpty(targetVariant)&&!choices.Contains(targetVariant))choices.Insert(0,targetVariant);
@@ -278,7 +323,7 @@ namespace Decennium.Foundation.Laboratory
         public void ClearAbilityAim(){if(!hasAim&&aimActor==null)return;hasAim=false;aimActor=null;aimRevision=-1;if(IsTargeting)RefreshAimHint();}
         private Command AimCommand()
         {
-            if(!CanIssueWorldIntent||!targetingKind.HasValue||!hasAim||aimRevision!=Revision)return null;
+            if(!CanIssueWorldIntent||!targetingKind.HasValue||FeintNeedsChoice||!hasAim||aimRevision!=Revision)return null;
             if(!IsGroundTargeting&&string.IsNullOrEmpty(aimActor))return null;
             var kind=targetingKind.Value;
             return options.FirstOrDefault(command=>{
@@ -298,9 +343,12 @@ namespace Decennium.Foundation.Laboratory
             bool ground=IsGroundTargeting,pointed=hasAim&&(ground||!string.IsNullOrEmpty(aimActor));
             bool opening=IsPreparing&&option?.Kind==CommandKind.DeclareCampfireOpening;
             string subject=ground?AbilityTitle(targetingKind.Value):Name(aimActor);
-            pointerCaption=!pointed?"":valid?(opening?"Declare opening":ground?"Place "+subject:AbilityTitle(targetingKind.Value)+" · "+subject)
+            pointerCaption=!pointed?"":valid?(opening?"Declare opening":ground?"Place "+subject:
+                targetingKind==CommandKind.UseFeint?"Feint · "+targetVariant+" → "+subject:AbilityTitle(targetingKind.Value)+" · "+subject)
                 :canApproach?"Approach "+subject:TargetBlockedHint();
             string hint=approaching?"Approaching "+Name(approachTarget)+" · Esc stops the route"
+                :FeintNeedsChoice?"Choose DEX or CHA"
+                :targetingKind==CommandKind.UseFeint?valid?"Click to feint":"Choose a marked enemy"
                 :!pointed?ground?"Choose a marked point":targetingKind==CommandKind.AttackMeleeWeapon
                     ?"Choose a target · approach if out of reach":"Choose a marked character"
                 :valid?opening?"Click to declare · initiative comes first":"Click to confirm"
@@ -327,6 +375,7 @@ namespace Decennium.Foundation.Laboratory
                     var intent=CampfireActionPresentationCatalog.Intent(AimCommand()??options.FirstOrDefault(c=>CampfireActionPresentationCatalog.Intent(c).Kind==CommandKind.UseLayOnHands&&Variant(c)==targetVariant));
                     details="Action · "+(intent?.LayOnHands==null?"selected pool points":intent.LayOnHands.Mode==LayOnHandsMode.Heal?intent.LayOnHands.Points+" pool points":"5 pool points · cure Poisoned")+" · touch 5 ft";break;
                 case CommandKind.UseDivineSmite:details="Action · 1 Conviction · perceived enemy within 60 ft";break;
+                case CommandKind.UseFeint:details="Bonus Action · 0 RP · Recharge 2\n10 ft · mutual sight";break;
                 default:details=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value)?.Description??AbilityDescription(targetingKind.Value);break;
             }
             if(CampfireScoutedProfile.Staging(presentation)&&targetingKind==CommandKind.AttackMeleeWeapon)
@@ -336,6 +385,8 @@ namespace Decennium.Foundation.Laboratory
         }
         private string TargetBlockedHint()
         {
+            if(FeintNeedsChoice)return "Choose DEX or CHA first";
+            if(targetingKind==CommandKind.UseFeint)return "Choose a marked enemy within 10 ft · mutual sight";
             var card=targetingKind.HasValue?session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value):null;
             return card!=null&&!card.Available?card.BlockedReason:"Unavailable for this target";
         }
@@ -368,6 +419,7 @@ namespace Decennium.Foundation.Laboratory
         private void CancelAbilityTargeting()
         {
             ClearWorldPointerHint();
+            if(feintModes!=null)feintModes.style.display=DisplayStyle.None;
             targetingKind=null;targetVariant="";hasAim=false;aimActor=null;aimRevision=-1;approachTarget=null;approachVariant=null;approaching=false;
             panel?.RemoveFromClassList("is-targeting");
             if(feedback!=null)feedback.style.bottom=StyleKeyword.Null;

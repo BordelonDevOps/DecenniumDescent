@@ -92,6 +92,34 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);
                     else {Path(false,24,30,38,30);if(kind==CommandKind.EquipPortableItem)Path(false,29,25,24,30,29,35);else Path(false,33,25,38,30,33,35);}
                     break;
+                case CommandKind.UseFeint:
+                    // A single gold hilt, a cold steel edge and its violet afterimage.
+                    p.fillColor=new Color32(22,15,36,255);
+                    Path(true,0,0,40,0,40,40,0,40);
+                    p.fillColor=new Color32(59,33,78,255);
+                    Path(true,2,16,5,8,17,4,34,6,27,20,14,33,7,29);
+                    p.fillColor=new Color32(138,81,176,255);
+                    Path(true,12,27,6,15,7,3,15,11,18,23);
+                    p.fillColor=new Color32(227,177,247,255);
+                    Path(true,7,3,15,11,18,23,13,13);
+                    p.strokeColor=new Color32(192,135,225,255);p.lineWidth=scale*1.2f;
+                    Path(false,4,24,3,20,5,24,14,21);
+                    Path(false,12,5,17,7,20,11);Path(false,16,3,21,5,24,8);
+                    p.fillColor=new Color32(9,18,30,255);
+                    Path(true,9,23,22,9,37,4,31,19,18,30);
+                    p.fillColor=new Color32(90,194,188,255);
+                    Path(true,11,23,23,10,36,5,30,18,17,28);
+                    p.fillColor=new Color32(205,255,235,255);
+                    Path(true,11,23,23,10,36,5,24,14,14,25);
+                    p.fillColor=new Color32(37,101,114,255);
+                    Path(true,15,25,30,12,24,20,17,27);
+                    p.strokeColor=new Color32(153,91,50,255);p.lineWidth=4*scale;
+                    Path(false,6,35,15,25);
+                    p.strokeColor=new Color32(255,218,145,255);p.lineWidth=1.8f*scale;
+                    Path(false,8,19,8,22,18,31,22,31);Path(false,7,32,11,34);Circle(6,35,2);
+                    p.fillColor=new Color32(252,235,193,255);
+                    Path(true,30,20,31,25,36,27,31,28,29,34,28,28,23,27,28,25);
+                    break;
                 case CommandKind.Hide:
                     p.fillColor=new Color32(18,17,29,255);
                     Path(true,1,1,39,1,39,39,1,39);

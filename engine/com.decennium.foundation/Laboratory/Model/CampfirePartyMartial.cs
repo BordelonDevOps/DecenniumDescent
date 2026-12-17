@@ -20,6 +20,21 @@ namespace Decennium.Foundation.Laboratory
                 .OrderBy(l=>l.Hp==0).ThenBy(l=>l.Hp).ThenBy(l=>l.ActorId,StringComparer.Ordinal).ToArray();
 
             if(thief) {
+                // Feint only when a legal, matching strike is already in hand.
+                // Pick the same visible foe after the check, regardless of its roll.
+                if(CampfireFeintProfile.IsSelected(s)){
+                    var latest=s.SourceFeints.LastOrDefault(x=>x.TurnOrdinal==s.Encounter.TurnOrdinal);
+                    foreach(var foe in visible.Where(l=>l.Hp>0)){
+                        var ready=choices.FirstOrDefault(c=>c.Kind==CommandKind.AttackMeleeWeapon&&c.Actor==actor
+                            &&c.Target==foe.ActorId&&c.Combat?.WeaponAbility==CharacterAbility.Dexterity
+                            &&c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome);
+                        if(ready==null)continue;
+                        if(latest?.TargetId==foe.ActorId)return ready;
+                        var feint=choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.UseFeint
+                            &&c.Target==foe.ActorId&&c.X==(int)CharacterAbility.Dexterity);
+                        if(feint!=null)return feint;
+                    }
+                }
                 // A nearby ally is a preference, not a prediction of Sneak Attack.
                 // Only the native hit resolver evaluates the actual trigger.
                 foreach(var foe in visible.Where(l=>l.Hp>0)) {

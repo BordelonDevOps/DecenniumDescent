@@ -339,6 +339,7 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("rp",c.Actor,3));
                         sourceCosts.Add(new CommandCost("conviction",c.Actor,2));
                     }
+                    if(c.Kind==CommandKind.UseFeint)sourceCosts.Add(new CommandCost("bonus-action","",1));
                     if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite) {
                         sourceCosts.Add(new CommandCost("action","",1));
                         sourceCosts.Add(new CommandCost("conviction",c.Actor,1));

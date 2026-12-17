@@ -148,6 +148,12 @@ namespace Decennium.Foundation.Laboratory
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
             foreach(var attack in divine.Where(x=>!x.Attack.Hit))
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
+            if(CampfireFeintProfile.IsSelected(after)){
+                foreach(var use in after.SourceFeints)
+                    if(use.Revision==after.Revision)
+                        Emit(after,use.TargetId,0,"FEINT",use.Success?"SUCCESS":"FAILED",
+                            use.Success?new Color(.51f,1,.84f):new Color(.88f,.73f,.97f),false,0);
+            }
         }
         private void Emit(Snapshot snapshot,string target,long amount,string metric,string label,Color color,bool critical,float offset)
         {
@@ -185,7 +191,8 @@ namespace Decennium.Foundation.Laboratory
             // Shape the text once. The fade changes vertex tint, even for criticals.
             // Label and total remain the exact retained facts, including mixed Smite.
             string number=bubble.Miss?"MISS":(amount>0?"+":"−")+Math.Abs(amount);
-            string headline=bubble.Miss?"<size=48><i>"+number+"</i></size>"
+            string headline=metric=="FEINT"?"<size=44><i>FEINT</i></size>"
+                :bubble.Miss?"<size=48><i>"+number+"</i></size>"
                 :(critical?"<size=26>CRITICAL</size>\n":"")
                     +"<size="+(critical?88:66)+">"+number+"</size> <size=28>"+metric+"</size>";
             SetLine(bubble.Face,bubble.Outline,headline);

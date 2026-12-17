@@ -86,6 +86,7 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireHealingProfile.Owns(s,actor,ClericRpProfile.HealingRite))yield return CommandKind.UseHealingRite;
             if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
             if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
+            if(s.InventoryCombat&&CampfireFeintProfile.Owns(s,actor))yield return CommandKind.UseFeint;
             if(CampfireDivineSmiteProfile.Owns(s,actor))yield return CommandKind.UseDivineSmite;
             if(CampfireLayOnHandsProfile.Owns(s,actor))yield return CommandKind.UseLayOnHands;
             if(CampfireBlessingProfile.Owns(s,actor))yield return CommandKind.CastKnownSpell;
@@ -154,6 +155,12 @@ namespace Decennium.Foundation.Laboratory
                 CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseDivineSmite,CommandKind.UseLayOnHands,
                 CommandKind.CastKnownSpell,CommandKind.Disengage,CommandKind.DoffPortableShield,CommandKind.EquipPortableItem}.Contains(kind))
                 return "Action already spent this turn.";
+            if(kind==CommandKind.UseFeint){
+                int remaining=SourceFeintRules.Recharge(s);
+                if(remaining>0)return "Recharging · "+remaining+" of the Thief’s turn starts remaining.";
+                if(!CharacterAdvancementRules.BonusActionAvailable(s,actor))return "Bonus Action already spent.";
+                return "Choose an enemy within 10 ft who can see you and whom you can see.";
+            }
             int requiredRp=kind==CommandKind.UseDivineInvocation?3:
                 kind==CommandKind.UseHealingRite||kind==CommandKind.UseConsecrate?2:0;
             if(requiredRp>0&&(s.ResonancePools.SingleOrDefault(x=>x.ActorId==actor)?.Current??0)<requiredRp)
@@ -213,6 +220,8 @@ namespace Decennium.Foundation.Laboratory
         }
         private static string Describe(Snapshot s,string actor,CommandKind kind)
         {
+            if(kind==CommandKind.UseFeint)
+                return "Bonus Action · 10 ft · Recharge 2\nChoose Dexterity or Charisma for Deception against an enemy who sees you. Success gives advantage on your next weapon attack against that enemy this turn.";
             if(kind==CommandKind.UseDivineSmite) {
                 var facts=CharacterRuleFacts.ForActor(s,actor);int wisdom=facts.AbilityModifier(CharacterAbility.Wisdom);
                 return "Action · 1 Conviction · 60 ft\n+"+(facts.ProficiencyBonus+wisdom)+" to hit · 1d8+"+Math.Max(1,wisdom)

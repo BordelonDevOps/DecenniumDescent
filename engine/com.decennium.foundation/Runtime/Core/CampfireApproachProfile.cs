@@ -35,7 +35,8 @@ namespace Decennium.Foundation
     {
         public const string Prefix=CampfireCompletionProfile.Prefix+"s1-";
         public const string ContentBinding="scouted-camp-v1|stationary-six-known|occupied-until-declaration|paid-movement|no-fire-staging|direct-targets|earned-ambush-opener-v1";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)
+            ||CampfireFeintProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
         public static bool Staging(Snapshot s)=>IsSelected(s)&&s.SourceApproach!=null&&s.SourceApproach.Initiative==null
             &&(s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation||s.SourceApproach.Phase==CampfireApproachPhase.Approach);

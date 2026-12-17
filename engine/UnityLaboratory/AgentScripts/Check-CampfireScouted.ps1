@@ -4,6 +4,7 @@ using namespace Decennium.Foundation.Laboratory
 param(
     [Parameter(Mandatory)][string]$CompiledRun,
     [Parameter(Mandatory)][string]$OutputDirectory,
+    [switch]$Feint,
     [switch]$CheckHistoryLimit
 )
 $ErrorActionPreference='Stop'
@@ -86,6 +87,10 @@ function Submit-Scout($g,$cmd,[switch]$Enemy){
     if($g.baseline -and $g.baseline.lines[$g.lines.Count] -cne $line){throw "Replay diverged at $($after.Revision)"}
     $g.lines.Add($line)
     $g.s=$after
+    if($Feint -and $c.Kind -eq 'UseFeint' -and $after.SourceFeints.Count -eq 1){
+        if([SourceFeintRules]::Recharge($after) -ne 2){throw 'Feint recharge was not paid'}
+        Save-ScoutCheckpoint $g 'firstFeint'
+    }
 }
 
 function Complete-ScoutMove($g,$actor){
@@ -239,7 +244,7 @@ function Assert-ScoutHistoryLimit($session,[byte[]]$bytes){
     }
 }
 function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
-    $session=if($stage){[CampfireSourceSession]::new(1,$stage)}else{[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true)}
+    $session=if($stage){[CampfireSourceSession]::new(1,$stage)}else{[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$Feint.IsPresent)}
     $g=@{session=$session;s=$session.Capture();baseline=$baseline;saves=[ordered]@{}
         lines=[Collections.Generic.List[string]]::new();incoming=[ordered]@{}
         sneak=[Collections.Generic.List[long]]::new();healing=[Collections.Generic.List[object]]::new()
@@ -272,6 +277,11 @@ function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
             clericHealing=$g.healing;thiefStrikes=$g.strikes;sneakRevisions=$g.sneak;sniperShots=$g.shots;reloads=$g.reloads
             party=@($g.s.Lives|Where-Object {$_.ActorId -in $party}|Select-Object ActorId,Hp,Dead)
             stateSha256=Get-ScoutHash $g.bytes}
+        if($Feint){
+            if(![CampfireFeintProfile]::IsSelected($g.s)){throw 'Unexpected encounter profile'}
+            $g.report.feints=@($g.s.SourceFeints|Select-Object Revision,TurnOrdinal,TargetId,Ability,Modifier,Dc,Natural,Success)
+            if(!$stage -and !$g.report.feints.Count){throw 'No actual Feint'}
+        }
         if($CheckHistoryLimit){
             Assert-ScoutHistoryLimit $g.session $g.bytes
             $restored=[CampfireSourceSession]::new(1,$g.bytes)
@@ -302,7 +312,8 @@ if($CheckHistoryLimit){
 $primary=Invoke-Scouted 'fresh' $null $null
 if($primary.report.outcome -ne 'Victory'){throw "Actual result $($primary.report.outcome)"}
 if(!$primary.report.guardedSwordAndShieldTurns -or !$primary.report.swordAndShieldAttacks -or !$primary.report.enemyAttacks[$paladin] -or
-    !$primary.report.clericHealing.Where({$_.target -eq $paladin}).Count -or !$primary.report.sneakRevisions.Count -or
+    !$primary.report.clericHealing.Where({$_.target -eq $paladin -or ($Feint -and $_.target -eq $thief)}).Count -or
+    !$primary.report.sneakRevisions.Count -or
     !$primary.report.sniperShots){throw 'Missing class role evidence'}
 $branch=Invoke-Scouted 'soldier' $null $primary.stage
 $replay=Invoke-Scouted 'replay' $primary $null

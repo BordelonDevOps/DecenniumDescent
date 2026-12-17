@@ -16,7 +16,8 @@ public static class CampfireFieldCapture
     const string Key="Decennium.Campfire.FieldCapture";
     static int last=-1,walk;
     static bool inBattle,framed,following,gearStarted;
-    static readonly bool ScoutStudy=Environment.GetCommandLineArgs().Contains("-campfireScouted");
+    static readonly bool FeintStudy=Environment.GetCommandLineArgs().Contains("-campfireFeint");
+    static readonly bool ScoutStudy=FeintStudy||Environment.GetCommandLineArgs().Contains("-campfireScouted");
     static readonly bool Pincer=Environment.GetCommandLineArgs().Contains("-campfirePincer");
     static readonly bool GearStudy=Environment.GetCommandLineArgs().Contains("-campfireGearStudy");
     static string target;
@@ -109,7 +110,7 @@ public static class CampfireFieldCapture
             throw new MissingMethodException(method);
         }
         public MotionCapture(UIDocument doc){
-            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(ScoutStudy?"scouted":Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
+            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(FeintStudy?"feint":ScoutStudy?"scouted":Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
             System.IO.Directory.CreateDirectory(folder);
             log=new System.IO.StreamWriter(System.IO.Path.Combine(folder,"frames.tsv"));
             log.WriteLine("index\tseconds\tframe\trevision\tactor\tx\tz\tbearing\thipY\tfootL\tfootR\thandX\thandY\thandZ\tzoom\tcamX\tcamZ\timpact");
@@ -305,6 +306,23 @@ public static class CampfireFieldCapture
                     if(now-since<.42)return;
                     Shot("Opener");Debug.Log("Scouting: manual targeted Thief opener executed r"+revision);
                     Press("party-switch");following=true;return;
+                }
+                if(FeintStudy){
+                    if(state.SourceFeints.Length==0){
+                        if(revision>160)throw new Exception("No Feint observed in the second round");
+                        return;
+                    }
+                    var use=state.SourceFeints[0];
+                    var follow=state.MeleeAttacks.FirstOrDefault(x=>x.AttackerId==thief&&x.Revision>use.Revision);
+                    if(follow==null){
+                        if(revision>use.Revision+2)throw new Exception("Thief failed to follow through");
+                        return;
+                    }
+                    if(!use.Success||follow.TargetId!=use.TargetId||follow.Attack.Second==0||
+                        !state.RangedAttacks.Any(x=>x.AttackerId==soldier))throw new Exception("Missing coordinated Feint strike");
+                    if(now-since<.36)return;
+                    Debug.Log("Scouting: Feint r"+use.Revision+" followed by strike r"+follow.Revision+" on "+use.TargetId);
+                    Shot("FeintStrike");Finish(0);return;
                 }
                 if(state.RangedAttacks.Any(x=>x.AttackerId==soldier)){
                     if(RecordMotion&&now-since<.48)return;

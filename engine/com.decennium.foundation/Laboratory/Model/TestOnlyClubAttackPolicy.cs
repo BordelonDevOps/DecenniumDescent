@@ -401,7 +401,8 @@ namespace Decennium.Foundation.Laboratory
                 attackerInvisibleLocationKnown:attackerInvisibleKnown,targetInvisibleLocationKnown:targetInvisibleKnown,
                 frightenedSourceVisible:FrightenedRules.VisibleSource(s,c.Actor));
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,c.Actor,c.Target);
-            bool advantage=modifiers.AdvantagePresent||(!opportunity&&SourceMeleeClassRules.ScoutedBackstab(s,c));
+            bool advantage=modifiers.AdvantagePresent||(!opportunity&&SourceMeleeClassRules.ScoutedBackstab(s,c))
+                ||SourceFeintRules.Advantage(s,c.Actor,c.Target);
             bool disadvantage=modifiers.DisadvantagePresent||incomingEffects.WarningShot
                 ||DodgeEffective(s,c.Target)&&CanSee(s,c.Target,c.Actor);
             var attackerFacts=ActorNumericFacts.ForActor(s,c.Actor);

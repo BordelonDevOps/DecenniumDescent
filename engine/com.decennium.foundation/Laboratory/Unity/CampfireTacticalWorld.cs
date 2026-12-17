@@ -157,6 +157,7 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.AttackCreatureFeature)clip="HeavyBlow";
             if(command.Kind==CommandKind.AttackRepeatingCrossbow||command.Kind==CommandKind.WarningShot||command.Kind==CommandKind.CoveringFire||command.Kind==CommandKind.RespondOverwatch&&command.Combat.Choice)clip="CrossbowFire";
             if(command.Kind==CommandKind.SniperShot)clip="SniperShot";
+            if(command.Kind==CommandKind.UseFeint)clip=command.X==(int)CharacterAbility.Charisma?"FeintBait":"FeintBlade";
             if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
