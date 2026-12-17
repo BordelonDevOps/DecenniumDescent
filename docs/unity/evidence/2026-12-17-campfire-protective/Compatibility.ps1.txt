@@ -1,0 +1,23 @@
+param([string]$Native,[string]$Dest)
+$ErrorActionPreference='Stop'
+[System.Diagnostics.Process]::GetCurrentProcess().PriorityClass='BelowNormal'
+$run=(Get-ChildItem -Directory $Native -Filter run-* |Sort-Object Name | Select-Object -Last 1).FullName
+$report=Get-Content "$run/results.json" -Raw|ConvertFrom-Json
+if($report.status -ne 'PASS'){throw 'native test was not successful'}
+$legacy=(Get-Content artifacts/campfire-feint/qualified-compat/legacy.json -Raw|ConvertFrom-Json).cases.Name
+$legacy+=@('campfire_feint_native','tac05_frightened_connected_activation_restore_and_recharge','tac06_connected_consume_decay_depletion_healing_and_expiry','campfire_melee_canceled_disadvantage_still_prevents_sneak','campfire_verified_prefix_ownership_retries_and_strict_restore')
+$legacy+=@('campfire_protective_opportunity','campfire_guardian_native')
+$bin=@{}
+foreach($id in 'Core','Persistence','LabModel','HeadlessTests'){$file="$run/Decennium.Foundation.$id.dll";$bin[$id]=(Get-FileHash $file).Hash;Add-Type -Path $file}
+$out=(New-Item -ItemType Directory -Path $Dest).FullName
+$cases=@()
+foreach($case in $legacy){
+    $cases+=[Decennium.Foundation.Tests.FoundationCases]::Run($case,(Join-Path $out $case))
+    $cases[-1] | ConvertTo-Json -Compress | Add-Content "$out/check.log"
+}
+$drift=@(foreach($src in $report.sourceHashes){if((Get-FileHash $src.path).Hash -ne $src.sha256){$src.path}})
+$binDrift=@(foreach($id in $bin.Keys){if((Get-FileHash "$run/Decennium.Foundation.$id.dll").Hash -ne $bin[$id]){$id}})
+[ordered]@{run=$run;runner='FoundationCases.Run on the same headless binaries';cases=$cases;sourceCount=$report.sourceHashes.Count;sourceDrift=$drift;binaryDrift=$binDrift;binarySHA256=$bin;nativeReportSHA256=(Get-FileHash "$run/results.json").Hash}|ConvertTo-Json -Depth 6|Set-Content "$out/legacy.json"
+$cases.Where({!$_.Passed})|Format-List
+"Passed "+$cases.Where({$_.Passed}).Count+"/"+$cases.Count+" drift "+$drift.Count
+if($cases.Where({!$_.Passed}).Count -or $binDrift.Count -or $drift.Count){exit 1}
