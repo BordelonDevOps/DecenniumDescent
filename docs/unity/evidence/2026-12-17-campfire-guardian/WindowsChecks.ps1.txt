@@ -1,0 +1,31 @@
+param([string]$Managed,[string]$Destination)
+$ErrorActionPreference='Stop'
+$dir=Join-Path $PWD $Destination
+if(Test-Path -LiteralPath $dir){throw 'Use an empty directory'}
+New-Item -ItemType Directory $dir|Out-Null
+$old=(Resolve-Path 'artifacts/campfire-feint').Path
+$cases=@(
+    @{name='baseline';probe='Scouted';args=@('-Guardian');base='artifacts/campfire-guardian/party/baseline'},
+    @{name='frontline';probe='Scouted';args=@('-Guardian','-FrontLine');base='artifacts/campfire-guardian/party/frontline'},
+    @{name='feint';probe='Scouted';args=@('-Feint');base="$old/release"},
+    @{name='scouted';probe='Scouted';args=@();base="$old/scouted"},
+    @{name='pincer';probe='Pincer';args=@();base="$old/previous"},
+    @{name='party';probe='Party';args=@('-Replay','-BaselineDirectory',"$old/party");base="$old/party"},
+    @{name='poisons';probe='Poisons';args=@()}
+)
+$reports=$cases|ForEach-Object -Parallel {
+    $dest=Join-Path $using:dir $_.name
+    $task=$_
+    $probe="UnityLaboratory/AgentScripts/Check-Campfire$($task.probe).ps1"
+    $a=$task.args
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    & pwsh -NoProfile -File $probe -CompiledRun $using:Managed -OutputDirectory $dest @a *> "$dest.log"
+    $exitCode=$LASTEXITCODE
+    $match=$null
+    if($task.base -and $exitCode -eq 0){
+        $match=(Get-FileHash "$($task.base)/fresh.tsv").Hash -eq (Get-FileHash "$dest/fresh.tsv").Hash
+    }
+    [ordered]@{case=$task.name;exit=$exitCode;matched=$match;time=[int]$watch.Elapsed.TotalSeconds}
+} -ThrottleLimit 2
+$reports|ConvertTo-Json -Depth 4 |Tee-Object -FilePath "$dir/comparison.json"
+if(@($reports|Where-Object {$_.exit -ne 0 -or $_.matched -eq $false}).Count){throw 'Audit failure'}
