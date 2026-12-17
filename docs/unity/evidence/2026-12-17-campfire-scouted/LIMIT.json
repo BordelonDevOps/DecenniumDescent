@@ -1,0 +1,202 @@
+{
+  "seed": 1,
+  "content": "TEST_ONLY.campfire-finish-v1-s1-c0a7fb6f3f810c64667a168660e1383d868e28850228f6a763f7a0492d3d7ff7",
+  "setup": {
+    "places": [
+      {
+        "actor": "camp.party.paladin",
+        "x": 6,
+        "y": 7,
+        "directSight": 6
+      },
+      {
+        "actor": "camp.party.cleric",
+        "x": 6,
+        "y": 5,
+        "directSight": 6
+      },
+      {
+        "actor": "camp.party.soldier",
+        "x": 12,
+        "y": 2,
+        "directSight": 6
+      },
+      {
+        "actor": "camp.party.thief",
+        "x": 5,
+        "y": 9,
+        "directSight": 6
+      }
+    ],
+    "observers": [
+      {
+        "ObserverId": "camp.deep-dwarf.01",
+        "HiddenEstablished": true
+      },
+      {
+        "ObserverId": "camp.deep-dwarf.02",
+        "HiddenEstablished": true
+      },
+      {
+        "ObserverId": "camp.deep-dwarf.03",
+        "HiddenEstablished": true
+      },
+      {
+        "ObserverId": "camp.deep-dwarf.04",
+        "HiddenEstablished": true
+      },
+      {
+        "ObserverId": "camp.deep-dwarf.05",
+        "HiddenEstablished": true
+      },
+      {
+        "ObserverId": "camp.deep-dwarf.06",
+        "HiddenEstablished": true
+      }
+    ],
+    "hideRevision": 6,
+    "attempts": 6,
+    "hidden": 6,
+    "walkSteps": 48,
+    "dwarfAwarenessBefore": 0,
+    "declaration": 116,
+    "target": "camp.deep-dwarf.03",
+    "actor": "camp.party.thief",
+    "kind": "AttackMeleeWeapon",
+    "surprised": [
+      "camp.deep-dwarf.01",
+      "camp.deep-dwarf.02",
+      "camp.deep-dwarf.03",
+      "camp.deep-dwarf.04",
+      "camp.deep-dwarf.05",
+      "camp.deep-dwarf.06"
+    ],
+    "backstab": false,
+    "roll": {
+      "First": 3,
+      "Second": 2,
+      "Selected": 3,
+      "Modifier": 6,
+      "ArmorClass": 13,
+      "Hit": false
+    },
+    "execution": 118,
+    "order": [
+      "camp.party.thief",
+      "camp.deep-dwarf.06",
+      "camp.party.soldier",
+      "camp.deep-dwarf.05",
+      "camp.deep-dwarf.03",
+      "camp.deep-dwarf.04",
+      "camp.party.paladin",
+      "camp.deep-dwarf.01",
+      "camp.deep-dwarf.02",
+      "camp.party.cleric"
+    ],
+    "remainingBolts": 10
+  },
+  "checkpoints": {
+    "staged": {
+      "revision": 115,
+      "sha256": "77BA72DCB077F42264B467BA0E0EB431E2E46329F0FCA9D66A231EF4222D8E15"
+    },
+    "pending": {
+      "revision": 116,
+      "sha256": "7E97E235F93F2587A378EE0E61AC483B5ADA6339AC4DE8BB07EE1B87179EC41E"
+    },
+    "executed": {
+      "revision": 118,
+      "sha256": "678282FE52FF2BB9DD95C78A79CFF9E5A2AB3A98D0244F3564ED5B202B04E737"
+    }
+  },
+  "outcome": "Party downed · encounter active",
+  "revisions": 697,
+  "round": 26,
+  "guardedSwordAndShieldTurns": 13,
+  "swordAndShieldAttacks": 13,
+  "enemyAttacks": {
+    "camp.party.paladin": 30,
+    "camp.party.cleric": 18,
+    "camp.party.soldier": 12,
+    "camp.party.thief": 11
+  },
+  "clericHealing": [
+    {
+      "revision": 191,
+      "kind": "UseDivineInvocation",
+      "target": "camp.party.paladin",
+      "hp": 9
+    },
+    {
+      "revision": 191,
+      "kind": "UseDivineInvocation",
+      "target": "camp.party.thief",
+      "hp": 4
+    },
+    {
+      "revision": 249,
+      "kind": "UseHealingRite",
+      "target": "camp.party.thief",
+      "hp": 10
+    },
+    {
+      "revision": 278,
+      "kind": "UseDivineInvocation",
+      "target": "camp.party.paladin",
+      "hp": 13
+    },
+    {
+      "revision": 278,
+      "kind": "UseDivineInvocation",
+      "target": "camp.party.thief",
+      "hp": 13
+    }
+  ],
+  "thiefStrikes": 9,
+  "sneakRevisions": [
+    145,
+    194
+  ],
+  "sniperShots": 11,
+  "reloads": [
+    5,
+    5,
+    5
+  ],
+  "party": [
+    {
+      "ActorId": "camp.party.paladin",
+      "Hp": 0,
+      "Dead": false
+    },
+    {
+      "ActorId": "camp.party.cleric",
+      "Hp": 0,
+      "Dead": true
+    },
+    {
+      "ActorId": "camp.party.soldier",
+      "Hp": 0,
+      "Dead": false
+    },
+    {
+      "ActorId": "camp.party.thief",
+      "Hp": 0,
+      "Dead": false
+    }
+  ],
+  "stateSha256": "8293A4DC078EAEFA3B4E5972F65EDC000F944BFC029F1A5AFDD0A1C57E3E1B61",
+  "historyLimit": {
+    "reached": true,
+    "actor": "camp.deep-dwarf.05",
+    "turnOrdinal": 253,
+    "starts": 254,
+    "finished": false,
+    "options": 0,
+    "stepChangedState": false,
+    "restoredRevision": 697,
+    "restoredLimitReached": true,
+    "restoredSha256": "8293A4DC078EAEFA3B4E5972F65EDC000F944BFC029F1A5AFDD0A1C57E3E1B61",
+    "save": "capacity.ddsave"
+  }
+}
