@@ -92,6 +92,31 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);
                     else {Path(false,24,30,38,30);if(kind==CommandKind.EquipPortableItem)Path(false,29,25,24,30,29,35);else Path(false,33,25,38,30,33,35);}
                     break;
+                case CommandKind.UseProtectiveStance:
+                    // A steel heater shield caught beneath a falling blade.
+                    p.fillColor=new Color32(12,21,31,255);
+                    Path(true,0,0,40,0,40,40,0,40);
+                    p.fillColor=new Color32(62,79,101,255);
+                    Path(true,4,10,14,4,24,5,35,14,35,25,21,38,7,30);
+                    p.fillColor=new Color32(238,125,61,255);
+                    Path(true,35,2,39,6,24,19,20,20,21,16);
+                    p.fillColor=new Color32(255,222,153,255);
+                    Path(true,35,2,37,3,20,20,21,16);
+                    p.strokeColor=new Color32(255,212,110,255);p.lineWidth=scale*1.4f;
+                    Path(false,21,4,20,11);Path(false,28,14,36,12);Path(false,30,18,36,19);
+                    p.fillColor=new Color32(6,23,39,255);
+                    Path(true,3,12,11,5,30,24,28,30,18,37,6,33,3,23);
+                    p.fillColor=new Color32(242,181,96,255);
+                    Path(true,5,13,11,7,28,24,26,30,17,35,7,32,5,23);
+                    p.fillColor=new Color32(32,83,111,255);
+                    Path(true,7,14,11,10,26,25,24,29,17,33,9,30,7,23);
+                    p.fillColor=new Color32(72,170,191,255);
+                    Path(true,7,14,11,10,18,17,9,30,7,23);
+                    p.strokeColor=new Color32(186,233,237,255);p.lineWidth=scale*1.4f;
+                    Path(false,7,14,11,10,26,25);Path(false,9,30,17,18);
+                    p.fillColor=new Color32(255,243,185,255);
+                    Path(true,22,8,23,14,29,16,23,17,22,23,20,17,15,16,20,14);
+                    break;
                 case CommandKind.UseRighteousChallenge:
                     // A bright, upright blade eclipsing a red sun.
                     p.fillColor=new Color32(37,12,21,255);

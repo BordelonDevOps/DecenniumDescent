@@ -28,6 +28,9 @@ namespace Decennium.Foundation.Laboratory
             motion.GuardianRig=CampfireGuardianProfile.IsSelected(snapshot);
             motion.Guarded=motion.GuardianRig&&body.Id==CampfireSourceRosterContent.Paladin
                 &&TestOnlyClubAttackPolicy.ActiveStance(snapshot,body.Id)?.Kind==CombatStance.Guarded;
+            motion.Protecting=body.Id==CampfireSourceRosterContent.Paladin&&CampfireProtectiveProfile.IsSelected(snapshot)
+                &&SourceProtectiveRules.Active(snapshot);
+            motion.HoldStrike=!body.Scouted&&snapshot?.SourceProtective?.Pending?.AttackerId==body.Id;
             // A completed Hide attempt is public to its actor. Both outcomes use
             // this pose, without consulting opponent checks or Hidden status.
             motion.QuietApproach=false;
@@ -70,9 +73,9 @@ namespace Decennium.Foundation.Laboratory
             private Vector3 previous;
             private bool down;
             private float fall,cycle,stride,guardBlend,drive,alert;
-            public bool PreContact,ScoutedRig,QuietApproach,GuardianRig,Guarded;
+            public bool PreContact,ScoutedRig,QuietApproach,GuardianRig,Guarded,Protecting,HoldStrike;
             public float IncomingAt;
-            private float settle,sneak,shieldReady;
+            private float settle,sneak,shieldReady,protectReady,heldWindup;
             private bool hasPose,lastCarry;
             private float lastActionEnd,lastHitEnd,blendStart,blendTime;
             private Targets last,outgoing;
@@ -133,6 +136,12 @@ namespace Decennium.Foundation.Laboratory
                 if(animatorEnabled&&body.Animator)body.Animator.enabled=true;
             }
 
+            public bool TryShieldPoint(out Vector3 point)
+            {
+                point=leftArm.Forearm;
+                return guard&&guard.enabled;
+            }
+
             public void Sync(bool prone,bool replacement)
             {
                 if(animatorEnabled&&body.Animator&&body.Animator.enabled)body.Animator.enabled=false;
@@ -144,6 +153,8 @@ namespace Decennium.Foundation.Laboratory
                 alert=PreContact?0:1;
                 sneak=settle=QuietApproach?1:0;
                 shieldReady=Guarded?1:0;
+                protectReady=Protecting?1:0;
+                heldWindup=HoldStrike?.118f:0;
                 IncomingAt=0;
                 last=outgoing=default;
                 hasPose=false;blendTime=0;
@@ -156,6 +167,7 @@ namespace Decennium.Foundation.Laboratory
             {
                 private readonly Transform upper,lower,end;
                 public Vector3 Anchor=>upper.position;
+                public Vector3 Forearm=>Vector3.Lerp(lower.position,end.position,.53f);
                 private readonly float a,b,side;
                 private readonly Quaternion restRotation;
                 public Limb(Transform[] bones,int start,float unit,int side)
@@ -264,6 +276,18 @@ namespace Decennium.Foundation.Laboratory
                 float action=now-body.ActionUntil+.85f;
                 float hurt=Pulse(now-body.HitUntil+.60f,0,.063f,.095f,.40f)*(1-fallen);
                 var cue=action>=0&&action<.85f?body.ActionAnimation:null;
+                // Hold the raised hammer indefinitely on an unresolved offer.
+                // The decision releases this same wind-up exactly once. Reloading
+                // an offer reconstructs the pose without simulating a first swing.
+                if(HoldStrike){
+                    heldWindup=Mathf.Min(.118f,heldWindup+tick*.42f);
+                    cue="HeavyBlow";action=heldWindup;
+                }else{
+                    heldWindup=0;
+                    if(body.ActionAnimation=="ReleaseBlow"&&action<.85f){
+                        cue="HeavyBlow";action=Mathf.Max(.118f,action);
+                    }
+                }
                 bool carrying=held&&held.enabled;
                 // The previous target pose is retained only for interrupted cues
                 // and prop changes. Blend *before* reach constraints and IK.
@@ -289,6 +313,13 @@ namespace Decennium.Foundation.Laboratory
                 float cover=shielded&&IncomingAt>0?Pulse(now-IncomingAt,-MeleeContact,-.047f,.077f,.475f):0;
                 float loadShield=cover*hurt;
                 hurt-=.62f*loadShield;
+                float protect=cue=="Protect"?Pulse(action,.085f,.297f,.476f,.790f):0;
+                float sink=cue=="Protect"?Pulse(action,0,.132f,.172f,.347f):0;
+                float plant=cue=="Interpose"?Pulse(action,.018f,.264f,.505f,.835f):0;
+                float interpose=cue=="Interpose"?Pulse(action,.051f,InterposeContact-.039f,.435f,.762f):0;
+                float recoilShield=cue=="Interpose"?Pulse(action,InterposeContact,.43f,.45f,.642f):0;
+                // The shield recoil already carries this hit through the torso.
+                hurt*=1-.84f*interpose;
                 float challenge=cue=="Challenge"?Pulse(action,.104f,.265f,.445f,.81f):0;
                 float rally=cue=="Bolster"?Pulse(action,.092f,.31f,.48f,.825f):0;
                 bool restoring=GuardianRig&&cleric&&(cue=="Heal"||cue=="Invocation");
@@ -301,7 +332,7 @@ namespace Decennium.Foundation.Laboratory
                 float strike=melee?Pulse(action,windEnd*.86f,contact,contact,arcEnd):0;
                 float follow=melee?Pulse(action,contact,arcEnd,arcEnd+.025f,thief?.648f:.802f):0;
                 float step=melee?Pulse(action,windEnd*.58f,contact,thief?.287f:.383f,thief?.607f:.742f)
-                    :cue=="Challenge"?Pulse(action,.034f,.226f,.426f,.803f):0;
+                    :cue=="Challenge"?Pulse(action,.034f,.226f,.426f,.803f):plant;
                 float lunge=Mathf.Lerp(outgoing.lunge,step,mix);
                 float aim=shot?Pulse(action,0,release-.033f,cue=="SniperShot"?.495f:.36f,.758f):0;
                 float recoil=shot?Pulse(action,release,.239f,.252f,.441f):0;
@@ -314,12 +345,17 @@ namespace Decennium.Foundation.Laboratory
                 float bob=Mathf.Cos(2*footfall)*stride;
                 float shift=Mathf.Sin(now*(.94f+.042f*index)+phase);
                 float quiet=(1-stride)*(1-fallen)*(1-Pulse(action,0,.11f,.48f,.83f));
-                float hold=Ease(shieldReady,0,1)*quiet*(1-cover);
+                protectReady=Mathf.MoveTowards(protectReady,Protecting&&!down?1:0,tick*3.8f);
+                float vigilance=Ease(protectReady,0,1)*quiet*(1-cover);
+                float hold=Mathf.Max(Ease(shieldReady,0,1)*quiet*(1-cover),vigilance);
                 float watch=Mathf.Sin(.72f*now+phase)*(.5f+.5f*Mathf.Sin(1.19f*now+phase));
                 float restWeight=(1-ready)*quiet;
                 float restLean=dwarf?Mathf.Sin(phase)*restWeight:0;
                 Vector3 left=Step(-1,cycle,lunge,fallen,out var ankleL);
                 Vector3 right=Step(1,Mathf.Repeat(cycle+.5f,1),lunge,fallen,out var ankleR);
+                // Longer lead step, rear toe still on the ground. The feet
+                // settle before contact and stay planted through compression.
+                left+=new Vector3(-.016f,0,.162f)*plant*(1-fallen);
                 float crouch=thief?.078f:dwarf?.05f:cleric?.02f:soldier?.042f:.03f;
                 float brace=ScoutedRig&&soldier&&carrying?aim:0;
                 var pelvis=new Vector3(.012f*shift*quiet+.019f*support+(thief?.029f:-.033f)*wind
@@ -338,6 +374,9 @@ namespace Decennium.Foundation.Laboratory
                     +new Vector3(.017f,-.021f,-.057f)*loadShield;
                 pelvis+=new Vector3(.014f,-.032f,-.029f)*drawIn+new Vector3(-.014f,.019f,.008f)*rally
                     +new Vector3(-.016f,-.009f,.036f)*bless;
+                pelvis+=new Vector3(.019f,-.039f,-.035f)*sink+new Vector3(-.024f,-.031f,.041f)*protect
+                    +new Vector3(-.012f,-.017f,.017f)*vigilance;
+                pelvis+=new Vector3(-.083f,-.038f,.124f)*plant+new Vector3(.023f,-.019f,-.056f)*recoilShield;
                 if(thrust)pelvis+=new Vector3(.012f*lunge,.009f*follow,-.024f*lunge+.013f*follow);
                 if(feint+recover>0)pelvis+=new Vector3((bait?-.042f:.037f)*feint,-.021f*feint,.039f*feint-.017f*recover);
                 float stance=thief?-18:soldier?15:cleric?5:dwarf?8+7*Mathf.Cos(phase):10;
@@ -356,6 +395,9 @@ namespace Decennium.Foundation.Laboratory
                 twist+=8*hold+17*cover-8*loadShield+13*drawIn-32*challenge-17*rally-23*bless;
                 lean+=4*hold+9*cover-7*loadShield+10*drawIn-5*challenge-13*rally+5*bless;
                 bank+=4*cover-5*loadShield-5*drawIn+6*challenge+7*rally+5*bless;
+                twist+=8*vigilance-12*sink+22*protect+23*interpose-14*recoilShield;
+                lean+=4*vigilance+8*sink+7*protect+11*interpose-15*recoilShield;
+                bank+=5*protect+7*interpose-6*recoilShield;
                 if(thrust){
                     twist+=thief?-14*wind+6*strike+6*follow:-7*wind+14*strike+39*follow;
                     lean-=4*follow;
@@ -380,6 +422,7 @@ namespace Decennium.Foundation.Laboratory
                     -4*aim-6*hurt+1.7f*shift*quiet);
                 look+=new Vector3(-4*sneak,-7*sneak*quiet*watch-3*brace,-2*brace);
                 look.x+=7*drawIn-5*challenge-11*rally-6*bless-4*cover;
+                look+=new Vector3(-3*protect-4*interpose,-8*interpose,-5*recoilShield);
                 last.look=Vector3.Lerp(outgoing.look,look,mix);
                 head.localRotation=Quaternion.Euler(last.look);
                 var knee=Vector3.Lerp(Vector3.forward,Vector3.up,fallen);
@@ -408,6 +451,19 @@ namespace Decennium.Foundation.Laboratory
                         leftHand+=new Vector3(.014f,-.028f,-.093f)*loadShield;
                         rightHand=Vector3.Lerp(rightHand,new Vector3(.272f,-.169f,.024f),cover);
                         shaft=Quaternion.Slerp(shaft,Quaternion.Euler(19,22,-31),cover);
+                    }
+                    if(vigilance+sink+protect+interpose>0){
+                        // Raise the boss to shoulder height, tuck the sword arm
+                        // out of the lane, then drive the shield across the ally.
+                        leftHand+=new Vector3(.02f,.041f,.009f)*vigilance;
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(-.181f,-.138f,.149f),sink);
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(-.031f,.063f,.291f),protect);
+                        rightHand=Vector3.Lerp(rightHand,new Vector3(.253f,-.188f,.087f),protect);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(46,13,-7),protect);
+                        leftHand=Vector3.Lerp(leftHand,new Vector3(.009f,.024f,.374f),interpose);
+                        leftHand+=new Vector3(.007f,-.043f,-.072f)*recoilShield;
+                        rightHand=Vector3.Lerp(rightHand,new Vector3(.259f,-.132f,-.196f),interpose);
+                        shaft=Quaternion.Slerp(shaft,Quaternion.Euler(33,35,-43),interpose);
                     }
                     if(cue=="Challenge"||cue=="Bolster"){
                         // Chamber beside the right pauldron. Point straight at a
@@ -585,6 +641,10 @@ namespace Decennium.Foundation.Laboratory
                 var shield=guard&&guard.enabled?Vector3.Lerp(new Vector3(-.53f-.21f*lunge,.085f+.07f*cast,1),
                     Vector3.up,fallen):Vector3.zero;
                 if(shielded)shield+=new Vector3(.214f*hold+.47f*cover,.092f*cover-.123f*loadShield,0);
+                if(shielded){
+                    shield=Vector3.Lerp(shield,new Vector3(-.102f,.137f,1),protect);
+                    shield=Vector3.Lerp(shield,new Vector3(-.126f,.114f-.16f*recoilShield,1),interpose);
+                }
                 leftArm.Solve(frame,unit,leftHand,elbow-Vector3.right*.68f,offhand,true,shield);
                 rightArm.Solve(frame,unit,rightHand,elbow+Vector3.right*.68f,shaft,true,Vector3.zero);
             }

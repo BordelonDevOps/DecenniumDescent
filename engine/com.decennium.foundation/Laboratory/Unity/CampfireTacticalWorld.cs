@@ -142,7 +142,7 @@ namespace Decennium.Foundation.Laboratory
             Synchronize(restored,true);
             if(IsWaystation){
                 manualUntil=0;FrameRestoredParty(restored);
-                if(restored.Encounter!=null&&view.FollowAction)FrameVisibleField(restored);
+                if(!PresentOffer(restored,true)&&restored.Encounter!=null&&view.FollowAction)FrameVisibleField(restored);
                 CameraPose(true);
             }
         }
@@ -151,6 +151,9 @@ namespace Decennium.Foundation.Laboratory
             if(view.Snapshot==null)return;
             Synchronize(view.Snapshot);
             if(!bodies.TryGetValue(command.Actor,out var body))return;
+            // A protective decision holds the weapon over the attacker's
+            // shoulder. PresentCommit releases that same swing after the choice.
+            if(view.Snapshot.SourceProtective?.Pending?.AttackerId==command.Actor)return;
             string clip=null;
             if(command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.RespondOpportunityAttack&&command.Combat.Choice)
                 clip=CampfireSourceScenario.Enemies.Contains(command.Actor)?"HeavyBlow":command.Actor==CampfireSourceRosterContent.Soldier?"PointCommand":"MeleeSlash";
@@ -160,6 +163,7 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.UseFeint)clip=command.X==(int)CharacterAbility.Charisma?"FeintBait":"FeintBlade";
             if(command.Kind==CommandKind.UseRighteousChallenge)clip="Challenge";
             if(command.Kind==CommandKind.UseBolsteringPresence)clip="Bolster";
+            if(command.Kind==CommandKind.UseProtectiveStance)clip="Protect";
             if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
@@ -417,7 +421,7 @@ namespace Decennium.Foundation.Laboratory
                     body.Ring.sharedMaterial.color=scouted?new Color(1,.70f,.28f,.94f):new Color(.94f,.30f,.18f);
                     body.Ring.widthCurve=scouted?ScoutedRingProfile():AnimationCurve.Linear(0,1,1,1);
                 }
-                if(!replacement&&impactActor==id&&presented){
+                if(!replacement&&(impactActor==id||view.InterposingActor==id)&&presented){
                     // Authority changes immediately, the HP flag and pose wait for contact.
                     if(body.SelectionFlag!=null&&id!=view.SelectedActor)body.SelectionFlag.gameObject.SetActive(false);
                     body.PickCollider.enabled=!life.Dead;continue;

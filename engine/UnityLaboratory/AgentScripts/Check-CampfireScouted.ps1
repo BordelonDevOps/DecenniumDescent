@@ -6,10 +6,13 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [switch]$Feint,
     [switch]$Guardian,
+    [switch]$Protective,
     [switch]$FrontLine,
     [switch]$CheckHistoryLimit
 )
 $ErrorActionPreference='Stop'
+if($Protective -and $FrontLine){throw 'Protective Stance uses the adjacent Thief route.'}
+if($Protective){$Guardian=$true}
 if($FrontLine -and !$Guardian){throw 'Use -FrontLine with -Guardian for the exposed Paladin formation.'}
 if($Guardian -and $CheckHistoryLimit){throw 'The history limit witness belongs to the earlier scouted profile.'}
 $build=(Resolve-Path -LiteralPath $CompiledRun).Path
@@ -38,12 +41,79 @@ function Save-ScoutCheckpoint($g,[string]$phase){
         $g.session=[CampfireSourceSession]::new(1,$bytes)
         if(![Linq.Enumerable]::SequenceEqual[byte]($bytes,$g.session.Save())){throw "$phase restore changed state"}
         $g.s=$g.session.Capture()
-    }elseif($phase -eq 'ready'){
+    }elseif($phase -in 'ready','interposePending'){
         # Input for the HUD probe. Never write to a player slot or replace a prior run.
-        $file=Join-Path $out 'ready.bin'
+        $file=Join-Path $out $(if($phase -eq 'ready'){'ready.bin'}else{'pending.bin'})
         $stream=[IO.File]::Open($file,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
         try{$stream.Write($bytes,0,$bytes.Length)}finally{$stream.Dispose()}
         if((Get-FileHash -LiteralPath $file).Hash -cne $hash){throw 'HUD fixture hash differs'}
+    }
+}
+function Test-ScoutReaction($s){$s.WorldIntervals.Where({$_.ActorId -eq $paladin},'First')[0].ReactionAvailable}
+function Get-ScoutHp($s,$actor){$s.Lives.Where({$_.ActorId -eq $actor},'First')[0].Hp}
+function Test-ScoutProtection($g,$s,$c){
+    $after=$g.s
+    if($c.Kind -eq 'UseProtectiveStance'){
+        if(!(Test-SwordAndShield $s) -or $c.Actor -ne $paladin -or $after.SourceProtective.Revision -ne $after.Revision -or
+            [SourceProtectiveRules]::ArmorClass($s) -ne 20 -or [SourceProtectiveRules]::ArmorClass($after) -ne 21 -or
+            !$s.BonusActions.Where({$_.ActorId -eq $paladin},'First')[0].Available -or
+            $after.BonusActions.Where({$_.ActorId -eq $paladin},'First')[0].Available -or
+            ![SourceProtectiveRules]::Active($after) -or ![SourceProtectiveRules]::Available($after)){
+            throw 'Expected the separate Bonus Action payment with Reaction still available'
+        }
+        $g.protection=[ordered]@{activation=$after.Revision;bonusPaid=$true;reactionReady=$true;acBefore=20;acDuring=21}
+        Save-ScoutCheckpoint $g 'protective'
+    }
+    $offer=$after.SourceProtective.Pending
+    if($offer){
+        if($c.Actor -ne $offer.AttackerId -or $offer.Revision -ne $after.Revision -or
+            $after.MeleeAttacks.Where({$_.Id -eq $offer.AttackId -and $_.Pending}).Count -ne 1 -or
+            ![CampfireSourceSession]::HasPendingResponse($after) -or [CampfireSourceSession]::HasAutomaticDecision($after) -or
+            !(Test-ScoutReaction $after) -or (Get-ScoutHp $after $offer.TargetId) -ne (Get-ScoutHp $s $offer.TargetId) -or
+            (Get-ScoutHp $after $paladin) -ne (Get-ScoutHp $s $paladin)){throw 'Interpose hit did not pause before damage'}
+        foreach($id in @($party)+@($foes)){
+            $current=$g.session.Options($id)
+            if($id -eq $paladin){
+                if($current.Count -ne 2 -or $current.Where({$_.Kind -ne 'RespondInterpose' -or $_.Target -ne $offer.AttackId}).Count){
+                    throw 'Expected only Interpose and Decline'
+                }
+            }elseif($current.Count){throw 'A second actor could act during the decision'}
+        }
+        Save-ScoutCheckpoint $g 'interposePending'
+        # Branch from the actual frozen hit. Declining settles full damage and
+        # leaves the owner's Reaction available. The main fight stays untouched.
+        $other=[CampfireSourceSession]::new(1,$g.session.Save())
+        $decline=$other.Options($paladin).Where({$_.Kind -eq 'RespondInterpose' -and $_.X -eq 0},'First')[0]
+        if(!$decline -or $other.SubmitPlayer($decline).Outcome -ne 'Committed'){throw 'Decline did not commit'}
+        $branch=$other.Capture()
+        if($branch.SourceProtective.Pending -or $branch.SourceProtective.Last.Accepted -or
+            $branch.MeleeAttacks.Where({$_.Id -eq $offer.AttackId -and !$_.Pending -and $_.Damage.Total -eq $offer.Damage}).Count -ne 1 -or
+            $branch.SourceProtective.Last.Transferred -ne 0 -or !(Test-ScoutReaction $branch) -or
+            (Get-ScoutHp $branch $paladin) -ne (Get-ScoutHp $after $paladin) -or
+            (Get-ScoutHp $after $offer.TargetId)-(Get-ScoutHp $branch $offer.TargetId) -ne $offer.Damage){throw 'Decline changed the hit or spent a Reaction'}
+        $declined=$other.Save()
+        $restored=[CampfireSourceSession]::new(1,$declined)
+        if(![Linq.Enumerable]::SequenceEqual[byte]($declined,$restored.Save())){throw 'Decline save did not round trip'}
+        $g.protection.declined=[ordered]@{targetHp=Get-ScoutHp $branch $offer.TargetId;reactionReady=$true;sha256=Get-ScoutHash $declined}
+        if($g.baseline -and $g.protection.declined.sha256 -cne $g.baseline.protection.declined.sha256){throw 'Decline branch diverged'}
+    }
+    if($c.Kind -eq 'RespondInterpose'){
+        $offer=$s.SourceProtective.Pending
+        $answer=$after.SourceProtective.Last
+        $hit=$after.MeleeAttacks.Where({$_.Id -eq $offer.AttackId},'First')[0]
+        $paladinLoss=(Get-ScoutHp $s $paladin)-(Get-ScoutHp $after $paladin)
+        $allyLoss=(Get-ScoutHp $s $offer.TargetId)-(Get-ScoutHp $after $offer.TargetId)
+        if(!$answer.Accepted -or $answer.Transferred -ne 3 -or $answer.Transferred -ne $offer.Amount -or
+            $hit.Pending -or $hit.Revision -ne $offer.Revision -or $hit.ResolvedRevision -ne $after.Revision -or $hit.Damage.Total -ne $allyLoss -or
+            $answer.Revision -ne $after.Revision -or $answer.Offer.AttackId -ne $offer.AttackId -or $after.SourceProtective.Pending -or
+            (Test-ScoutReaction $after) -or $paladinLoss -ne $answer.Transferred -or $allyLoss+$paladinLoss -ne $offer.Damage -or
+            (Get-ScoutHp $after $offer.TargetId)-$g.protection.declined.targetHp -ne $paladinLoss){
+            throw 'Interpose did not protect the actual hit and charge the Paladin'
+        }
+        $g.protection.accepted=[ordered]@{revision=$answer.Revision;attack=$offer.AttackId;attacker=$offer.AttackerId
+            target=$offer.TargetId;critical=$offer.Critical;incoming=$offer.Damage;targetLoss=$allyLoss;paladinLoss=$paladinLoss
+            reactionReady=$false;targetHp=Get-ScoutHp $after $offer.TargetId;paladinHp=Get-ScoutHp $after $paladin}
+        Save-ScoutCheckpoint $g 'interposed'
     }
 }
 function Submit-Scout($g,$cmd,[switch]$Enemy){
@@ -89,7 +159,8 @@ function Submit-Scout($g,$cmd,[switch]$Enemy){
             $hit.Damage.Provenance -and $hit.Damage.Provenance.AppliedFeatureIds.Contains('thief.engine.sneak-attack')){
             $g.sneak.Add($after.Revision)
         }
-        if($Guardian -and $hit.Revision -eq $after.Revision -and $foes.Contains($hit.AttackerId)){
+        if($Guardian -and $foes.Contains($hit.AttackerId) -and
+            (($Protective -and $hit.ResolvedRevision -eq $after.Revision) -or (!$Protective -and $hit.Revision -eq $after.Revision))){
             $target=$hit.TargetId
             $prior=$s.Lives.Where({$_.ActorId -eq $target},'First')[0]
             $now=$after.Lives.Where({$_.ActorId -eq $target},'First')[0]
@@ -110,12 +181,14 @@ function Submit-Scout($g,$cmd,[switch]$Enemy){
     if($g.baseline -and $g.baseline.lines[$g.lines.Count] -cne $line){throw "Replay diverged at $($after.Revision)"}
     $g.lines.Add($line)
     $g.s=$after
+    if($Protective){Test-ScoutProtection $g $s $c}
     if(($Feint -or $Guardian) -and $c.Kind -eq 'UseFeint' -and $after.SourceFeints.Count -eq 1){
         if([SourceFeintRules]::Recharge($after) -ne 2){throw 'Feint recharge was not paid'}
         Save-ScoutCheckpoint $g 'firstFeint'
     }
     if($Guardian -and $c.Kind -eq 'SelectCombatStance' -and $c.Actor -eq $paladin -and !$g.saves.Contains('ready')){
         $offered=$g.session.Options($paladin)
+        if($Protective -and !$offered.Where({$_.Kind -eq 'UseProtectiveStance'}).Count){throw 'Missing Protective Stance option'}
         if([CampfireSourceSession]::HasPendingResponse($after) -or
             !$offered.Where({$_.Kind -eq 'UseBolsteringPresence' -and [CampfireGuardianProfile]::Recipients($_.X).Length -eq 3}).Count -or
             !$offered.Where({$_.Kind -eq 'UseRighteousChallenge'}).Count){throw 'Expected both guardian choices, including a group of three'}
@@ -176,7 +249,8 @@ function Enter-ScoutCamp($g){
     }
     if(!$hide){throw 'No post-entry Hide'}
     # Walk around the opaque wall by its two ends. No crossing the fire, tunnelling or teleports.
-    Move-Scout $g $thief   'NWWWNNEEEENNNN'
+    if($Protective){Move-Scout $g $thief 'NWWWNNEEEENNN'}
+    else{Move-Scout $g $thief 'NWWWNNEEEENNNN'}
     Move-Scout $g $soldier 'EEEEEEEEE'
     Move-Scout $g $paladin 'NWWNNNEEEEENN'
     if($FrontLine){Move-Scout $g $paladin 'E'}
@@ -297,6 +371,7 @@ function Assert-ScoutHistoryLimit($session,[byte[]]$bytes){
 }
 function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
     $session=if($stage){[CampfireSourceSession]::new(1,$stage)}
+        elseif($Protective){[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$true,$true,$true)}
         elseif($Guardian){[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$true,$true)}
         else{[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$Feint.IsPresent)}
     $g=@{session=$session;s=$session.Capture();baseline=$baseline;saves=[ordered]@{}
@@ -343,6 +418,10 @@ function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
             $g.report.presence=$g.presence
             $g.report.challenge=$g.challenge
             $g.report.incomingMelee=$g.attacks
+            if($Protective){
+                if(![CampfireProtectiveProfile]::IsSelected($g.s)){throw 'Unexpected Protective profile'}
+                $g.report.protection=$g.protection
+            }
         }
         if($CheckHistoryLimit){
             Assert-ScoutHistoryLimit $g.session $g.bytes
@@ -372,15 +451,24 @@ if($CheckHistoryLimit){
     return
 }
 $primary=Invoke-Scouted 'fresh' $null $null
-# An extra paid step east exposes the Paladin. Retain that defeat and the
-# baseline victory independently. No selection or retry based on RNG.
-$expected=if($FrontLine){'Defeat'}else{'Victory'}
+# Retain the exposed Guardian and adjacent Protective defeats independently
+# from the earlier baseline victory. No selection or retry based on RNG.
+$expected=if($FrontLine -or $Protective){'Defeat'}else{'Victory'}
 if($primary.report.outcome -ne $expected){throw "Expected $expected, actual result $($primary.report.outcome)"}
 if(!$primary.report.guardedSwordAndShieldTurns -or !$primary.report.swordAndShieldAttacks -or !$primary.report.enemyAttacks[$paladin] -or
     !$primary.report.clericHealing.Where({$_.target -eq $paladin -or (($Feint -or $Guardian) -and $_.target -eq $thief)}).Count -or
     !$primary.report.sneakRevisions.Count -or
     !$primary.report.sniperShots){throw 'Missing class role evidence'}
-if($Guardian){
+if($Protective){
+    if(!$primary.protection.accepted -or !$primary.protection.declined -or
+        !$primary.protection.accepted.critical -or $primary.protection.accepted.incoming -ne 24 -or
+        $primary.protection.accepted.target -ne $thief -or !$primary.presence -or !$primary.challenge -or
+        !$primary.attacks.Where({$_.target -eq $paladin -and $_.ac -eq 21}).Count -or
+        !$primary.healing.Where({$_.target -eq $paladin -and $_.kind -eq 'UseDivineInvocation' -and $_.hp -eq 3}).Count -or
+        !$primary.healing.Where({$_.target -eq $paladin -and $_.kind -eq 'UseHealingRite'}).Count){
+        throw 'Missing AC, critical Interpose or Cleric support evidence'
+    }
+}elseif($Guardian){
     if(!$primary.presence -or !$primary.challenge -or $primary.challenge.saveSucceeded -or
         !$primary.attacks.Where({$_.target -eq $thief -and $_.temporaryAbsorbed -eq 2}).Count -or
         !$primary.attacks.Where({$_.target -eq $thief -and $_.challengePenalty -and $_.second -gt 0 -and !$_.hit}).Count){

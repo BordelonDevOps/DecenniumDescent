@@ -47,7 +47,7 @@ namespace Decennium.Foundation
         StartCharterAttempt, ObserveCharterApproach, AbortCharterAttempt, InspectCharterAttempt,
         BeginReinforcementApproach, CancelReinforcementApproach,
         DeclareRetreat, AttemptRetreatEscape, AbandonRetreat, CancelExplorationSearch, CancelExplorationHide, StabilizeCompanion, StartWoundTreatment, InterruptWoundTreatment, ConsumeDecay, BeginShortRest, InterruptShortRest, BeginMutationShortRest, UseHealingRite, CastKnownSpell, AcquireEarnedSpell, UseIntimidatingPresence,
-        GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip, SelectMercyBeneficiaries, UseLayOnHands, ResolveMercifulSmite, AllocateMercifulSmiteHealing, BeginPoisonPreparation, InterruptPoisonPreparation, ApplyPreparedPoison, UseDivineSmite, BeginCampfireApproach, DeclareCampfireOpening, ResolveCampfireInitiativeTie, CancelCampfireActivity, DiscardCampfireOpening, UseFeint, UseRighteousChallenge, UseBolsteringPresence }
+        GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip, SelectMercyBeneficiaries, UseLayOnHands, ResolveMercifulSmite, AllocateMercifulSmiteHealing, BeginPoisonPreparation, InterruptPoisonPreparation, ApplyPreparedPoison, UseDivineSmite, BeginCampfireApproach, DeclareCampfireOpening, ResolveCampfireInitiativeTie, CancelCampfireActivity, DiscardCampfireOpening, UseFeint, UseRighteousChallenge, UseBolsteringPresence, UseProtectiveStance, RespondInterpose }
     public enum Outcome { Rejected, Committed, Duplicate }
 
     // DTOs are detached copies. No caller ever receives the owned simulation state.
@@ -387,6 +387,7 @@ namespace Decennium.Foundation
         public SourceCampfireHazardRecord SourceHazard;
         public SourceDivineSmiteRecord SourceDivineSmite;
         public SourceApproachRecord SourceApproach;
+        public SourceProtectiveUse SourceProtective;
         public SourceChallengeUse SourceChallenge;
         public SourceBolsteringUse SourceBolstering;
         public SourceFeintUse[] SourceFeints = Array.Empty<SourceFeintUse>();
@@ -584,6 +585,7 @@ namespace Decennium.Foundation
             PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(), MeleeWeaponReadiness = MeleeWeaponReadiness.ToArray(), SourceAuraSaves = SourceAuraSaves.ToArray(),
             SourceRadianceUses = SourceRadianceUses.ToArray(), SourceAuraHealing = SourceAuraHealing.ToArray(), MercyPending = MercyPending,
             SourceConsecration = SourceConsecration, SourceInvocation = SourceInvocation, SourceLayOnHands = SourceLayOnHands, SourceSmite = SourceSmite, SourceBlessing = SourceBlessing, SourcePoison = SourcePoison, SourceHazard = SourceHazard, SourceDivineSmite = SourceDivineSmite, SourceApproach = SourceApproach,
+            SourceProtective = SourceProtective,
             SourceChallenge = SourceChallenge, SourceBolstering = SourceBolstering,
             SourceFeints = SourceFeints.ToArray(),
             MercySelections = MercySelections.ToArray(), MercyHealing = MercyHealing.ToArray(), MercyNecrotic = MercyNecrotic.ToArray(),
@@ -1302,6 +1304,7 @@ namespace Decennium.Foundation
             CampfireApproachProfile.Validate(s);
             CampfireFeintProfile.Validate(s, reader);
             CampfireGuardianProfile.Validate(s, reader);
+            CampfireProtectiveProfile.Validate(s, reader);
             DefensiveFormationValidation.Validate(s);
             FishingTrapValidation.Validate(s);
             HarvestValidation.Validate(s);
@@ -1461,11 +1464,14 @@ namespace Decennium.Foundation
                 || !Validation.ValidId(command.Actor) || command.Target == null || command.Target.Length > 96
                 || (command.Target.Length != 0 && !Validation.ValidId(command.Target)) || command.ExpectedRevision < 0
                 || !Enum.IsDefined(typeof(CommandKind), command.Kind)) return new NativeCommandConstraintV1("InvalidCommand", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1313);
+            var protectiveShape = CampfireProtectiveProfile.PayloadConstraintV1(state, command);
+            if (protectiveShape != null) return protectiveShape;
             var guardianShape = CampfireGuardianProfile.PayloadConstraintV1(state, command);
             if (guardianShape != null) return guardianShape;
             var feintShape = CampfireFeintProfile.PayloadConstraintV1(state, command);
             if (feintShape != null) return feintShape;
-            if ((command.Kind == CommandKind.UseFeint || CampfireGuardianProfile.IsCommand(command.Kind)) && authority.Principal != "camp.player")
+            if ((command.Kind == CommandKind.UseFeint || CampfireGuardianProfile.IsCommand(command.Kind)
+                || CampfireProtectiveProfile.IsCommand(command.Kind)) && authority.Principal != "camp.player")
                 return new NativeCommandConstraintV1("NotAuthorized", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1463);
             var approachShape=CampfireApproachProfile.PayloadConstraintV1(state,command);
             if(approachShape!=null)return approachShape;

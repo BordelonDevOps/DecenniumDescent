@@ -87,6 +87,7 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
             if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
             if(s.InventoryCombat&&CampfireFeintProfile.Owns(s,actor))yield return CommandKind.UseFeint;
+            if(s.InventoryCombat&&CampfireProtectiveProfile.Owns(s,actor))yield return CommandKind.UseProtectiveStance;
             if(s.InventoryCombat&&CampfireGuardianProfile.Owns(s,actor,CampfireGuardianProfile.Challenge))
                 yield return CommandKind.UseRighteousChallenge;
             if(s.InventoryCombat&&CampfireGuardianProfile.Owns(s,actor,CampfireGuardianProfile.Bolstering))
@@ -126,6 +127,11 @@ namespace Decennium.Foundation.Laboratory
                 if(native=="ActivityMustBeginAtOwnStart")return "Continue time to this companion’s next Start before beginning this activity.";
                 if(native=="ActivityRequiresStationaryActor")return "Finish the current movement step before preparing.";
             } else if(s.Encounter==null||s.Encounter.CurrentActor!=actor)return "Wait for this character's turn.";
+            if(kind==CommandKind.UseProtectiveStance&&s.SourceProtective!=null)
+                return SourceProtectiveRules.Active(s)
+                    ?SourceProtectiveRules.Available(s)?"Already active. Interpose when an adjacent ally takes a weapon hit."
+                        :"Already active. Interpose is unavailable."
+                    :"Protective Stance already used. Recharges on a short rest.";
             if(kind==CommandKind.UseRighteousChallenge&&s.SourceChallenge!=null)
                 return "Challenge already used this encounter.";
             if(kind==CommandKind.UseBolsteringPresence&&s.SourceBolstering!=null)
@@ -163,6 +169,8 @@ namespace Decennium.Foundation.Laboratory
                 CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseDivineSmite,CommandKind.UseLayOnHands,
                 CommandKind.CastKnownSpell,CommandKind.Disengage,CommandKind.DoffPortableShield,CommandKind.EquipPortableItem}.Contains(kind))
                 return "Action already spent this turn.";
+            if(kind==CommandKind.UseProtectiveStance)
+                return CharacterAdvancementRules.BonusActionAvailable(s,actor)?"Protective Stance is unavailable now.":"Bonus Action already spent.";
             if(kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence){
                 if(!CharacterAdvancementRules.BonusActionAvailable(s,actor))return "Bonus Action already spent.";
                 return kind==CommandKind.UseRighteousChallenge?"Requires a visible enemy within 30 ft."
@@ -233,6 +241,8 @@ namespace Decennium.Foundation.Laboratory
         }
         private static string Describe(Snapshot s,string actor,CommandKind kind)
         {
+            if(kind==CommandKind.UseProtectiveStance)
+                return "+1 AC until your next turn starts or you lose consciousness. Does not stack with Blessing. Spend your Reaction once to take up to 3 damage directly to HP for an adjacent ally hit by a weapon.";
             if(kind==CommandKind.UseRighteousChallenge)
                 return "On a failed Wisdom save, the enemy attacks others with disadvantage while it sees you, through the end of its next turn. It can still choose its target.";
             if(kind==CommandKind.UseBolsteringPresence)

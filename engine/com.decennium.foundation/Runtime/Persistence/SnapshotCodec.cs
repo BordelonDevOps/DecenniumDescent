@@ -241,6 +241,7 @@ namespace Decennium.Foundation
                 if(CampfireCompletionProfile.IsSelected(state))writer.Write(CampfireCompletionProfile.Marker);
                 if (CampfireFeintProfile.IsSelected(state)) SourceFeintCodec.Write(writer, state);
                 if (CampfireGuardianProfile.IsSelected(state)) SourceGuardianCodec.Write(writer, state);
+                if (CampfireProtectiveProfile.IsSelected(state)) SourceProtectiveCodec.Write(writer, state);
                 writer.Flush(); payload = stream.ToArray();
             }
             if (payload.Length + 32 > Limit(state.WireSchemaVersion)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -566,6 +567,7 @@ namespace Decennium.Foundation
                         throw new InvalidDataException("Invalid Campfire completion marker.");
                     if (CampfireFeintProfile.IsSelected(s)) SourceFeintCodec.Read(reader, s);
                     if (CampfireGuardianProfile.IsSelected(s)) SourceGuardianCodec.Read(reader, s);
+                    if (CampfireProtectiveProfile.IsSelected(s)) SourceProtectiveCodec.Read(reader, s);
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);
                     if (s.WireSchemaVersion != wireSchema) throw new InvalidDataException("Save envelope does not match its validated layout.");

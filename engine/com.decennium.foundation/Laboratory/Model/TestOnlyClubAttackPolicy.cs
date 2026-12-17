@@ -491,6 +491,12 @@ namespace Decennium.Foundation.Laboratory
                     smite=SourceSmiteDamageRules.RollAndResolve(s,smiteOffer,smiteRp,total,next);
                     next=smite.RandomAfter;words=checked(words+smite.WordsConsumed);total=smite.CombinedEffective;
                 } else total=SharedTypedDamage.Resolve(s,attackId,c.Target,sourceWeapon?.DamageType??(creatureAttack?"fire":"bludgeoning"),total,ignoredFlatReduction:ignored).Effective;
+                if(creatureAttack && sourceWeapon!=null && request.FeatureId==CampfireMeleeProfile.HeavyBlowFeature
+                    && total>0 && SourceProtectiveRules.CanProtect(s,c.Actor,c.Target)) {
+                    var held=new CombatDamageRoll(dice,total,words,next,next,0,0,0,0,provenance);
+                    return HoldInterpose(s,new MeleeAttackRecord(attackId,attackRevision,0,s.Encounter.TurnOrdinal,
+                        c.Actor,c.Target,request.FeatureId,s.RuleClock,request.Knockout,attack,held,opportunity,request.PressInstruction));
+                }
                 int constitutionSave=checked(ActorNumericFacts.ForActor(s,c.Target).AbilityModifier(CharacterAbility.Constitution)
                     +CharacterAdvancementRules.SaveProficiencyBonus(s,c.Target,"CON")
                     +ExpeditionStrainRules.Current(s,c.Target).SavingThrowModifier);
@@ -587,6 +593,8 @@ namespace Decennium.Foundation.Laboratory
             s.MeleeAttacks=s.MeleeAttacks.Select(a=>a.Id==pending.Id?resolved:a).ToArray();
             TestOnlySharedWorldPolicy.SettleSpellDamage(s,pending.TargetId,pending.AttackerId,c.Id,d.Total);
             SourcePoisonRules.ResolveAfterMelee(s,c,resolved);
+            if(s.SourceProtective?.Last?.Offer.AttackId==pending.Id)
+                ApplyInterposeTransfer(s,c.Id,s.SourceProtective.Last.Transferred);
             TestOnlySharedWorldPolicy.FinishSourceSmiteWithoutRecipients(s,c);return null;
         }
         internal static void ApplyLife(Snapshot s,ActorLifeRecord before,LifeState after)
@@ -600,6 +608,7 @@ namespace Decennium.Foundation.Laboratory
             TestOnlySharedWorldPolicy.ReconcileTemporaryHpLoss(s, before, after);
             ExpeditionStrainRules.ClampLife(s, before.ActorId, s.RuleClock, s.Revision + 1);
             TestOnlySharedWorldPolicy.EndCastingForLife(s,before,after);
+            if(before.ActorId==CampfireProtectiveProfile.OwnerId && (after.Dead||after.Hp==0)) SourceProtectiveRules.CheckEnd(s);
             if(newlyUnconscious) {
                 if(WithConditions(s))AddPhysicalProne(s,before.ActorId,"zero-hp");
             }

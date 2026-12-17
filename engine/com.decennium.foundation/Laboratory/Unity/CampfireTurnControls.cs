@@ -15,6 +15,11 @@ namespace Decennium.Foundation.Laboratory
         internal void RevealImpact(string actor)
         {
             if(panel==null||BattleFinished)return;
+            if(interposeVitalsHeld&&!InputBusy){
+                interposeVitalsHeld=false;
+                Refresh(false);
+                return;
+            }
             if(hoveredTarget==actor)HoverTarget(actor);
             if(initiativePending!=null){UpdateTurnControls(presentation);initiativePending=null;}
         }
@@ -175,7 +180,7 @@ namespace Decennium.Foundation.Laboratory
             for(int i=0;i<order.Count;i++){
                 var actor=order[(start+i)%order.Count];
                 if(!CampfireTacticalWorld.CanDisplayActor(s,actor))continue;
-                var life=(actor==FrontlineImpactTarget?PendingVitals??s:s).Lives.Single(x=>x.ActorId==actor);
+                var life=(actor==FrontlineImpactTarget||actor==InterposingActor?PendingVitals??s:s).Lives.Single(x=>x.ActorId==actor);
                 bool enemy=CampfireSourceScenario.Enemies.Contains(actor);
                 var slot=AddButton(timeline,"",()=>{
                     if(InputBusy||presentation!=s||!CampfireTacticalWorld.CanDisplayActor(s,actor))return;

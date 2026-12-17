@@ -926,6 +926,7 @@ namespace Decennium.Foundation.Laboratory
             if(tail==null&&!assessFormula&&!assessTactical&&!assessFilling) {
                 CompleteSourceApproachOpening(s,c);
                 ProcessSourceApproachImmediateSight(s,c);
+                SourceProtectiveRules.CheckEnd(s);
             }
             return resolvedSanctuarySave?tail?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):tail;
         }
@@ -950,6 +951,7 @@ namespace Decennium.Foundation.Laboratory
             if (classRecoveryFailure != null) return classRecoveryFailure;
             if (c.Kind == CommandKind.UseConsecrate) return ResolveConsecrateFailureV1(s,c);
             if (c.Kind == CommandKind.UseDivineInvocation) return ResolveDivineInvocationFailureV1(s,c);
+            if(CampfireProtectiveProfile.IsCommand(c.Kind))return ResolveSourceProtectiveFailureV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return ResolveSourceGuardianFailureV1(s,c);
             if(c.Kind==CommandKind.UseFeint)return ResolveSourceFeintFailureV1(s,c);
             if(c.Kind==CommandKind.UseDivineSmite)return ResolveSourceDivineSmiteFailureV1(s,c);

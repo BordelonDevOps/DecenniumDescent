@@ -66,7 +66,8 @@ namespace Decennium.Foundation
         private static readonly string ChallengePrefix = ((int)CommandKind.UseRighteousChallenge).ToString(CultureInfo.InvariantCulture) + "|";
         private static readonly string BolsterPrefix = ((int)CommandKind.UseBolsteringPresence).ToString(CultureInfo.InvariantCulture) + "|";
 
-        public static bool SelectedFingerprint(string value) => value != null && value.StartsWith(Prefix, StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value) => value != null && (value.StartsWith(Prefix, StringComparison.Ordinal)
+            || CampfireProtectiveProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s) && SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind k) => k == CommandKind.UseRighteousChallenge || k == CommandKind.UseBolsteringPresence;
         public static bool Owns(Snapshot s, string actor, string feature) => IsSelected(s) && actor == OwnerId &&

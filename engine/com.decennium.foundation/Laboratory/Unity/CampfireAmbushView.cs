@@ -83,7 +83,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(guardian:true);
+            session=session??new CampfireSourceSession(protective:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -225,19 +225,19 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Restore(Func<CampfireSourceSession> read){StopParty();Attempt(()=>{
             session=read();stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
-            FrontlineImpactTarget=null;PendingVitals=null;failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);nextEnemy=Time.realtimeSinceStartup+.9f;
+            FrontlineImpactTarget=null;InterposingActor=null;PendingVitals=null;interposeVitalsHeld=false;failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);nextEnemy=Time.realtimeSinceStartup+.9f;
             feedback.text=CampfireCompletionProfile.IsSelected(session.Capture())?"Saved encounter restored.":
                 "Earlier rules restored. Restart for the new fight ending.";
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(guardian:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(protective:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
         public void SelectActor(string actor)
         {
-            if(InputBusy||BattleFinished||TurnLimitPaused||!CampfireSourceScenario.Party.Contains(actor))return;
+            if(InputBusy||BattleFinished||TurnLimitPaused||AwaitingInterpose||!CampfireSourceScenario.Party.Contains(actor))return;
             if(partyAuto&&!IsPreparing||ChoosingPartySetup)StopParty("Manual control.");
             ClearPreparationPlayback();CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
         }
@@ -262,7 +262,7 @@ namespace Decennium.Foundation.Laboratory
         public void ShowAbilityActions(CommandKind kind)=>OpenAbilityActions(kind,CommandSource.Direct);
         private void OpenAbilityActions(CommandKind kind,CommandSource source)
         {
-            if(InputBusy||BattleFinished||panel==null||presentation==null)return;
+            if(InputBusy||BattleFinished||panel==null||presentation==null||AwaitingInterpose)return;
             if(partyAuto&&!IsPreparing||ChoosingPartySetup)StopParty("Manual control.");
             RememberAbilityAnchor(kind);
             if(IsPreparing&&CampfireCompletionProfile.IsSelected(presentation)&&(kind==CommandKind.ApplyPreparedPoison
@@ -275,6 +275,7 @@ namespace Decennium.Foundation.Laboratory
             CancelNavigation();
             SetMenuVisible(false);
             if(kind==CommandKind.Hide){var hides=options.Where(c=>c.Kind==kind).ToArray();if(hides.Length==1){ExecuteCurrentOption(hides[0],source);return;}}
+            if(kind==CommandKind.UseProtectiveStance&&responseActor==null){OpenProtection();return;}
             if(BeginAbilityTargeting(kind))return;
             if(responseActor!=null){feedback.text=Name(responseActor)+" must finish the pending response first.";return;}
             var choices=options.Where(c=>c.Kind==kind).ToArray();
@@ -294,13 +295,13 @@ namespace Decennium.Foundation.Laboratory
             if(responseActor!=null||options.Any(c=>c.Kind==CommandKind.SelectCombatStance))return;
             ClearPreparationWindow();contextPanel.style.display=DisplayStyle.None;HideAbilityTooltip();RefreshPoisonTray();
         }
-        private void ShowAllActions(){Refresh(false);ShowContext(responseActor!=null?"Response required":"Available actions");}
+        private void ShowAllActions(){if(AwaitingInterpose)return;Refresh(false);ShowContext(responseActor!=null?"Response required":"Available actions");}
         public void HoverTarget(string actor)
         {
             if(presentation!=null&&actor!=null&&!PartyCanObserve(actor))actor=null;
             hoveredTarget=actor;if(targetPanel==null||presentation==null)return;
             var life=presentation.Lives.SingleOrDefault(x=>x.ActorId==actor);
-            if(life==null||actor==FrontlineImpactTarget){targetPanel.style.display=DisplayStyle.None;return;}
+            if(life==null||actor==FrontlineImpactTarget||actor==InterposingActor){targetPanel.style.display=DisplayStyle.None;return;}
             targetPanel.style.display=DisplayStyle.Flex;targetTitle.text=Name(actor);
             targetHealth.value=(float)life.Hp/life.MaximumHp*100;targetHealth.title=life.Hp+" / "+life.MaximumHp+" HP";
             targetState.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):life.Prone?"Prone":"";
@@ -310,6 +311,8 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireGuardianProfile.IsSelected(presentation)){
                 if(CampfireSourceScenario.Enemies.Contains(actor)&&SourceGuardianRules.Challenged(presentation,actor))
                     targetState.text+=(targetState.text.Length==0?"":" · ")+"Challenged";
+                if(actor==CampfireSourceRosterContent.Paladin&&SourceProtectiveRules.Active(presentation))
+                    targetState.text+=(targetState.text.Length==0?"":" · ")+"Protective Stance · AC "+SourceProtectiveRules.ArmorClass(presentation);
                 if(CampfireSourceScenario.Party.Contains(actor)&&SourceGuardianRules.Bolstered(presentation,actor))
                     targetState.text+=(targetState.text.Length==0?"":" · ")+"Bolstered";
                 if(life.TemporaryHp>0)targetHealth.title+="  +"+life.TemporaryHp+" temp";
@@ -334,6 +337,8 @@ namespace Decennium.Foundation.Laboratory
             selectedPortraitFrame.RemoveFromHierarchy();abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
             var controls=new[]{CommandKind.EndRegularTurn,CommandKind.EndFixedEncounter,CommandKind.AdvanceClock,CommandKind.BeginWorldStep,CommandKind.SuspendWorldStep,CommandKind.ResumeWorldStep,CommandKind.BeginCampfireApproach,CommandKind.ResolveCampfireInitiativeTie,CommandKind.CancelCampfireActivity,CommandKind.DiscardCampfireOpening};
             var cards=session.ActionCards(selected).Where(c=>!controls.Contains(c.Kind)
+                &&c.Kind!=CommandKind.RespondInterpose
+                &&(c.Kind!=CommandKind.UseProtectiveStance||!IsPreparing&&CampfireProtectiveProfile.IsSelected(presentation))
                 &&(!CampfireGuardianProfile.IsCommand(c.Kind)||!IsPreparing&&CampfireGuardianProfile.IsSelected(presentation))
                 &&(c.Kind!=CommandKind.UseFeint||!IsPreparing&&CampfireFeintProfile.IsSelected(presentation))).ToArray();
             foreach(var section in new[]{"WEAPONS","CLASS","COMMON","EQUIPMENT"}){
@@ -354,13 +359,16 @@ namespace Decennium.Foundation.Laboratory
                     button.EnableInClassList("ability-unavailable",!card.Available);
                     button.EnableInClassList("ability-ready",card.Available);
                     int recharge=kind==CommandKind.UseFeint?SourceFeintRules.Recharge(presentation):0;
-                    bool spent=AbilityWasSpent(card)||kind==CommandKind.UseRighteousChallenge&&presentation.SourceChallenge!=null
+                    bool protecting=kind==CommandKind.UseProtectiveStance&&SourceProtectiveRules.Active(presentation);
+                    button.EnableInClassList("protection-active",protecting);
+                    bool spent=AbilityWasSpent(card)||kind==CommandKind.UseProtectiveStance&&presentation.SourceProtective!=null
+                        ||kind==CommandKind.UseRighteousChallenge&&presentation.SourceChallenge!=null
                         ||kind==CommandKind.UseBolsteringPresence&&presentation.SourceBolstering!=null;
                     bool cooling=!card.Available&&(recharge>0||card.NativeReason.EndsWith("Recharging",StringComparison.Ordinal));
                     button.EnableInClassList("ability-spent",spent);button.EnableInClassList("ability-cooling",cooling);
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,ShortAbilityTitle(kind),"ability-caption");
-                    if(spent||cooling){var state=Text(button,recharge>0?"WAIT "+recharge:spent?"USED":"WAIT","ability-state");state.pickingMode=PickingMode.Ignore;}
+                    if(spent||cooling){var state=Text(button,protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation):recharge>0?"WAIT "+recharge:spent?"USED":"WAIT","ability-state");state.pickingMode=PickingMode.Ignore;}
                     if(kind==CommandKind.ApplyPreparedPoison&&CampfireCompletionProfile.IsSelected(presentation)){
                         Text(button,DosesLeft.ToString(),"ability-ammo");
                         button.EnableInClassList("ability-unavailable",!card.Available&&!watchOffered&&DosesLeft==0);
@@ -375,7 +383,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void ShowAbilityTooltip(CommandKind kind,int count)
         {
-            if(InputBusy)return;
+            if(InputBusy||AwaitingInterpose)return;
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
             tooltipTitle.text=AbilityTitle(kind);
             string description=card?.Description;
@@ -386,6 +394,10 @@ namespace Decennium.Foundation.Laboratory
                 +(!NeedsWeaponHelp(kind,card)||string.IsNullOrWhiteSpace(card.EquipmentGuidance)?"":"\n"+card.EquipmentGuidance)
                 :IsWorldTargeted(kind)?"Select an ability, aim, then click to confirm.":"Available now";
             abilityTooltip.EnableInClassList("tooltip-blocked",card!=null&&!card.Available);
+            if(kind==CommandKind.UseProtectiveStance){
+                tooltipTarget.text="Bonus Action · Self · Once per short rest";
+                if(card?.Available==true)tooltipChoices.text="Choose Enter stance to confirm. Interpose costs a Reaction.";
+            }
             if(kind==CommandKind.UseRighteousChallenge){
                 tooltipTarget.text="Bonus Action · 30 ft · Once per encounter";
                 if(card?.Available==true)tooltipChoices.text="Click one visible enemy. A successful save still spends the use.";
@@ -425,6 +437,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseLayOnHands:return "Lay on Hands";
                 case CommandKind.UseDivineInvocation:return "Divine Invocation";
                 case CommandKind.UseDivineSmite:return "Divine Smite";
+                case CommandKind.UseProtectiveStance:return "Protective Stance";
+                case CommandKind.RespondInterpose:return "Interpose";
                 case CommandKind.UseRighteousChallenge:return "Righteous Challenge";
                 case CommandKind.UseBolsteringPresence:return "Bolstering Presence";
                 case CommandKind.UseFeint:return "Feint";
@@ -448,6 +462,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.AttackMeleeWeapon:return "Weapon";
                 case CommandKind.AttackRepeatingCrossbow:return "Crossbow";
                 case CommandKind.SelectCombatStance:return "Stance";
+                case CommandKind.UseProtectiveStance:return "Protect";
                 case CommandKind.UseRighteousChallenge:return "Challenge";
                 case CommandKind.UseBolsteringPresence:return "Bolster";
                 case CommandKind.UseHealingRite:return "Rite";
@@ -597,6 +612,7 @@ namespace Decennium.Foundation.Laboratory
                             else if(command.Kind!=CommandKind.AdvanceClock&&command.Kind!=CommandKind.BeginWorldStep
                                 &&command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.SelectCombatStance
                                 &&command.Kind!=CommandKind.EndRegularTurn&&command.Kind!=CommandKind.ApplyPreparedPoison
+                                &&command.Kind!=CommandKind.RespondInterpose&&command.Kind!=CommandKind.UseProtectiveStance
                                 &&!CampfireGuardianProfile.IsCommand(command.Kind)
                                 &&command.Kind!=CommandKind.UseFeint)
                                 Log(Name(command.Actor)+" · "+CommandLabel(command,before));
@@ -736,6 +752,8 @@ namespace Decennium.Foundation.Laboratory
             if(discard)selected=s.SourceApproach.Opening.Intent.Actor;
             else if(autoSelect&&CampfireSourceScenario.Party.Contains(active)&&selected!=active
                 &&session.Options(active).Any(c=>c.Kind==CommandKind.EndFixedEncounter))selected=active;
+            if(AwaitingInterpose)selected=CampfireSourceRosterContent.Paladin;
+            interposeVitalsHeld=PendingVitals!=null&&FrontlineImpactTarget!=null&&s.SourceProtective?.Last?.Revision==s.Revision;
             options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
             if(pending&&responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
             if(autoSelect&&options.Count==0&&responseActor!=null){selected=responseActor;options=session.Options(selected);}
@@ -747,7 +765,7 @@ namespace Decennium.Foundation.Laboratory
             turn.text="ROUND "+(s.Encounter?.Round??0)+"  /  "+DisplayTurnActor(s,active)+"'s turn";
             outcome.text=session.BattleOutcome=="In progress"?"":"Encounter: "+session.BattleOutcome;
             selectedTitle.text=Name(selected)+" \u00b7 Lv4";
-            var life=s.Lives.Single(x=>x.ActorId==selected);
+            var life=VitalsFor(s,selected).Lives.Single(x=>x.ActorId==selected);
             // Selecting a portrait for inspection never transfers the turn. Mandatory choices
             // remain available in their own controls, including responses by other companions.
             worldIntentEnabled=!pending&&responseActor==null&&!discard&&!life.Dead&&life.Hp>0
@@ -776,7 +794,7 @@ namespace Decennium.Foundation.Laboratory
             RefreshMovementReadout();
             party.Clear();
             for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
-                string id=CampfireSourceScenario.Party[i];var member=s.Lives.Single(x=>x.ActorId==id);
+                string id=CampfireSourceScenario.Party[i];var member=VitalsFor(s,id).Lives.Single(x=>x.ActorId==id);
                 var card=new Button(()=>{if(ChoosingBolster)ToggleBolster(id);else SelectPortraitActor(id);}){userData=id};
                 card.AddToClassList("party-card");
                 card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
@@ -805,7 +823,7 @@ namespace Decennium.Foundation.Laboratory
                 stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);party.Add(card);
             }
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
-            var shown=responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn&&c.Kind!=CommandKind.EndFixedEncounter);
+            var shown=AwaitingInterpose?Enumerable.Empty<Command>():responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn&&c.Kind!=CommandKind.EndFixedEncounter);
             if(responseActor==null&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance))shown=options.Where(c=>c.Kind==CommandKind.SelectCombatStance);
             bool mercyPicker=shown.Any(c=>c.Kind==CommandKind.SelectMercyBeneficiaries)&&shown.All(c=>c.Kind==CommandKind.SelectMercyBeneficiaries);
             if(mercyPicker)BuildMercyPicker(shown.ToArray());
@@ -821,7 +839,8 @@ namespace Decennium.Foundation.Laboratory
             else if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
                 :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING","turn-waiting");
-            if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
+            if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
+            else if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
             else if(!CampfireCompletionProfile.IsSelected(s)&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
             else contextPanel.style.display=DisplayStyle.None;
             actions.scrollOffset=scroll;
@@ -834,6 +853,7 @@ namespace Decennium.Foundation.Laboratory
             RefreshCampfireTrim();
             RefreshPoisonTray();
             RefreshFieldJournal();
+            RefreshInterpose();
             NotifyViewChanged();
         }
         private void NotifyViewChanged()
@@ -908,6 +928,21 @@ namespace Decennium.Foundation.Laboratory
                 Log(feedback.text);
             }
 
+            if(after.SourceProtective?.Revision==after.Revision){
+                string stance="Protective Stance · AC "+SourceProtectiveRules.ArmorClass(after);
+                feedback.text=stance+" until your next turn starts or you lose consciousness.";
+                Log("Paladin · "+stance);
+            }
+            if(after.SourceProtective?.Pending?.Revision==after.Revision)
+                Log("Reaction · Protect the "+Name(after.SourceProtective.Pending.TargetId)+"?");
+            var interpose=after.SourceProtective?.Last;
+            bool answered=interpose?.Revision==after.Revision;
+            if(answered){
+                string ally=Name(interpose.Offer.TargetId);
+                feedback.text=interpose.Accepted?"Paladin intercepts "+interpose.Transferred+" damage for the "+ally+"."
+                    :"Interpose declined · Reaction kept.";
+                Log(interpose.Accepted?"Interpose · "+interpose.Transferred+" redirected":"Interpose declined");
+            }
             if(CampfireGuardianProfile.IsSelected(after)){
                 var challenge=after.SourceChallenge;
                 if(challenge?.Revision==after.Revision&&CampfireTacticalWorld.CanDisplayActor(after,challenge.TargetId)){
@@ -933,7 +968,8 @@ namespace Decennium.Foundation.Laboratory
                         +(use.Success?"\nAdvantage on your next weapon attack against this enemy this turn.":"");
                 }
             }
-            foreach(var attack in after.MeleeAttacks.Where(x=>!before.MeleeAttacks.Any(y=>y.Id==x.Id)
+            foreach(var attack in after.MeleeAttacks.Where(x=>x.Id!=after.SourceProtective?.Pending?.AttackId
+                &&!before.MeleeAttacks.Any(y=>y.Id==x.Id)
                 &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
                 Log(SourceMeleeClassRules.ResolvedBackstab(before,after)?"Backstab · Sneak Attack on "+Name(attack.TargetId)
                     :Name(attack.AttackerId)+" strikes "+Name(attack.TargetId)+(attack.Attack.Hit?": hit.":": miss."));
@@ -943,6 +979,8 @@ namespace Decennium.Foundation.Laboratory
             foreach(var life in after.Lives){
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId))continue;
                 if(old.Hp!=life.Hp)Log(Name(life.ActorId)+(life.Hp<old.Hp?" loses ":" recovers ")+Math.Abs(life.Hp-old.Hp)+" HP.");
+                if(answered&&old.TemporaryHp>life.TemporaryHp)
+                    Log(Name(life.ActorId)+" loses "+(old.TemporaryHp-life.TemporaryHp)+" temp HP.");
                 if(!old.Dead&&life.Dead)Log(Name(life.ActorId)+" falls.");
             }
             foreach(var body in after.Actors){var old=before.Actors.SingleOrDefault(x=>x.Id==body.Id);
@@ -971,6 +1009,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.BeginPoisonPreparation)return "Prepare three doses · 8h Watch";
             if(c.Kind==CommandKind.InterruptPoisonPreparation)return "Interrupt poison Watch";
             if(c.Kind==CommandKind.ApplyPreparedPoison)return "Apply "+CoatLabel(c,s)+" · Bonus Action";
+            if(c.Kind==CommandKind.UseProtectiveStance)return "Protective Stance · Bonus Action";
+            if(c.Kind==CommandKind.RespondInterpose)return c.X==1?"Interpose · Reaction":"Decline";
             if(c.Kind==CommandKind.UseRighteousChallenge)return "Challenge → "+Name(c.Target)+" · Bonus Action";
             if(c.Kind==CommandKind.UseBolsteringPresence)
                 return "Bolster → "+string.Join(", ",CampfireGuardianProfile.Recipients(c.X).Select(Name))+" · Bonus Action";

@@ -15,7 +15,8 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.GroundCastingStrain || kind == CommandKind.FocusDetectedAura || kind == CommandKind.RespondSanctuary)
                 || ClericLongRestProfile.IsCommand(kind) || kind == CommandKind.UseHealingRite
                 || kind == CommandKind.UseDivineInvocation || kind == CommandKind.UseConsecrate || kind == CommandKind.UseLayOnHands
-                || kind == CommandKind.UseDivineSmite || sourceCampfireGuardian && CampfireGuardianProfile.IsCommand(kind)
+                || kind == CommandKind.UseDivineSmite || sourceCampfireProtective && CampfireProtectiveProfile.IsCommand(kind)
+                || sourceCampfireGuardian && CampfireGuardianProfile.IsCommand(kind)
                 || sourceCampfireFeint && kind == CommandKind.UseFeint
                 || kind == CommandKind.ResolveMercifulSmite || kind == CommandKind.AllocateMercifulSmiteHealing
                 || ShortRestBerth.IsCommand(kind) || kind == CommandKind.ConsumeDecay
@@ -311,6 +312,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseIntimidatingPresence: return IntimidatingPresenceConstraintV1(current, command);
                 case CommandKind.UseConsecrate: return ConsecrateConstraintV1(current, command);
                 case CommandKind.UseDivineInvocation: return DivineInvocationConstraintV1(current, command);
+                case CommandKind.UseProtectiveStance:
+                case CommandKind.RespondInterpose: return SourceProtectiveConstraintV1(current,command);
                 case CommandKind.UseRighteousChallenge:
                 case CommandKind.UseBolsteringPresence: return SourceGuardianConstraintV1(current,command);
                 case CommandKind.UseFeint: return SourceFeintConstraintV1(current,command);
@@ -733,6 +736,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 WorldOpeningConstraintV1(Snapshot s, Command c)
         {
             const string source = "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs";
+            if(s.SourceProtective?.Pending!=null&&c.Kind!=CommandKind.RespondInterpose)return ProtectiveFailure("InterposePending");
             if(sourceCampfire&&!SourceCampfireCommand(c.Kind))return new NativeCommandConstraintV1("SourceCampfireCapabilityUnavailable",
                 "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",59);
             if(sourceCampfire) {var sourceMovement=SourceCampfireMovementConstraint(s,c);if(sourceMovement!=null)return sourceMovement;}

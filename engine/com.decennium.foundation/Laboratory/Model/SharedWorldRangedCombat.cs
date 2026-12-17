@@ -339,6 +339,11 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("rp",c.Actor,3));
                         sourceCosts.Add(new CommandCost("conviction",c.Actor,2));
                     }
+                    if(c.Kind==CommandKind.UseProtectiveStance) {
+                        sourceCosts.Add(new CommandCost("bonus-action","",1));
+                        sourceCosts.Add(new CommandCost("short-rest-use",CampfireProtectiveProfile.FeatureId,1));
+                    }
+                    if(c.Kind==CommandKind.RespondInterpose&&c.X==1)sourceCosts.Add(new CommandCost("reaction","",1));
                     if(c.Kind==CommandKind.UseFeint||CampfireGuardianProfile.IsCommand(c.Kind))
                         sourceCosts.Add(new CommandCost("bonus-action","",1));
                     if(c.Kind==CommandKind.UseRighteousChallenge)sourceCosts.Add(new CommandCost("encounter-use",CampfireGuardianProfile.Challenge,1));

@@ -16,7 +16,8 @@ public static class CampfireFieldCapture
     const string Key="Decennium.Campfire.FieldCapture";
     static int last=-1,walk;
     static bool inBattle,framed,following,gearStarted;
-    static readonly bool GuardianStudy=Environment.GetCommandLineArgs().Contains("-campfireGuardian");
+    static readonly bool ProtectiveStudy=Environment.GetCommandLineArgs().Contains("-campfireProtective");
+    static readonly bool GuardianStudy=ProtectiveStudy||Environment.GetCommandLineArgs().Contains("-campfireGuardian");
     static readonly bool FeintStudy=Environment.GetCommandLineArgs().Contains("-campfireFeint");
     static readonly bool ScoutStudy=GuardianStudy||FeintStudy||Environment.GetCommandLineArgs().Contains("-campfireScouted");
     static readonly bool Pincer=Environment.GetCommandLineArgs().Contains("-campfirePincer");
@@ -71,6 +72,25 @@ public static class CampfireFieldCapture
         const string cleric=CampfireSourceRosterContent.Cleric;
         var command=CommandHistory.Read(after.Receipts.Last(r=>r.Revision==after.Revision));
         string mark="Guardian: r"+after.Revision+" "+command.Kind+" ";
+        if(ProtectiveStudy){
+            if(command.Kind==CommandKind.UseProtectiveStance)
+                Debug.Log(mark+"active="+SourceProtectiveRules.Active(after));
+            var pending=after.SourceProtective?.Pending;
+            var result=after.SourceProtective?.Last;
+            if(pending?.Revision==after.Revision||result?.Revision==after.Revision){
+                string Vitals(string id){
+                    var old=before.Lives.Single(x=>x.ActorId==id);
+                    var now=after.Lives.Single(x=>x.ActorId==id);
+                    if(pending!=null&&(old.Hp!=now.Hp||old.TemporaryHp!=now.TemporaryHp))
+                        throw new Exception("Premature life application on protective offer");
+                    return id+" HP "+old.Hp+">"+now.Hp+" TEMP "+old.TemporaryHp+">"+now.TemporaryHp;
+                }
+                var offer=pending??result.Offer;
+                Debug.Log(mark+"damage="+offer.Damage+" critical="+offer.Critical+" "
+                    +(pending!=null?"awaiting response":"accepted="+result.Accepted+" transfer="+result.Transferred)
+                    +" "+Vitals(offer.TargetId)+" "+Vitals(paladin));
+            }
+        }
         if(command.Kind==CommandKind.UseRighteousChallenge)
             Debug.Log(mark+command.Target+" saved="+after.SourceChallenge.Success);
         if(command.Kind==CommandKind.UseBolsteringPresence)
@@ -147,7 +167,7 @@ public static class CampfireFieldCapture
             throw new MissingMethodException(method);
         }
         public MotionCapture(UIDocument doc){
-            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(GuardianStudy?"guardian-final":FeintStudy?"feint":ScoutStudy?"scouted":Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
+            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(ProtectiveStudy?"protective":GuardianStudy?"guardian-final":FeintStudy?"feint":ScoutStudy?"scouted":Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
             System.IO.Directory.CreateDirectory(folder);
             log=new System.IO.StreamWriter(System.IO.Path.Combine(folder,"frames.tsv"));
             log.WriteLine("index\tseconds\tframe\trevision\tactor\tx\tz\tbearing\thipY\tfootL\tfootR\thandX\thandY\thandZ\tzoom\tcamX\tcamZ\timpact");
@@ -224,6 +244,7 @@ public static class CampfireFieldCapture
             int revision=(int)view.Revision;
             if(GuardianStudy&&guardianView==null){
                 if(revision!=0||!CampfireGuardianProfile.IsSelected(view.Snapshot))throw new Exception("Expected a fresh Guardian session");
+                if(ProtectiveStudy&&!CampfireProtectiveProfile.IsSelected(view.Snapshot))throw new Exception("Expected a fresh Protective Stance session");
                 guardianView=view;
                 view.StateCommitted+=ObserveGuardian;
                 // Optionally specify -campfireThrough N to render to a particular
@@ -298,7 +319,10 @@ public static class CampfireFieldCapture
                     (soldier,12,2),(paladin,3,2),(paladin,1,2),(paladin,1,5),(paladin,6,5),(paladin,6,7),
                     (cleric,4,2),(cleric,9,2),(cleric,9,5),(cleric,8,5)
                 };
-                if(GuardianStudy){
+                if(ProtectiveStudy){
+                    // End the Thief's last paid leg beside the shield bearer.
+                    goals[4]=(thief,5,8);
+                }else if(GuardianStudy){
                     // Commit one more paid east step into the exposed front rank.
                     var path=goals.ToList();
                     path.Insert(11,(paladin,7,7));
@@ -322,7 +346,7 @@ public static class CampfireFieldCapture
                 if(state.Encounter==null){
                     if(!framed){
                         Debug.Log("Scouting: four staged, steps="+route.SubmittedSteps+" direct="+world.VisibleEnemyHealthFlagCount);
-                        if(route.SubmittedSteps!=(GuardianStudy?47:46)||world.VisibleEnemyHealthFlagCount!=6)throw new Exception("Unexpected formation");
+                        if(route.SubmittedSteps!=(ProtectiveStudy?45:GuardianStudy?47:46)||world.VisibleEnemyHealthFlagCount!=6)throw new Exception("Unexpected formation");
                         Shot("Formation");framed=true;
                     }
                     if(!state.SourceApproach.Activities.Any(a=>a.Command.Kind==CommandKind.ApplyPreparedPoison)){
@@ -362,13 +386,17 @@ public static class CampfireFieldCapture
                 }
                 if(GuardianStudy){
                     bool seen=state.SourceChallenge!=null&&state.SourceBolstering!=null&&attacksAtPaladin>0&&restoredToPaladin>0;
+                    if(ProtectiveStudy)seen=state.SourceProtective?.Last?.Accepted==true&&restoredByCleric>0
+                        &&revision>state.SourceProtective.Last.Revision+1;
                     bool end=view.BattleFinished||view.TurnLimitPaused||(through>0?revision>=through:seen||revision>=265);
                     if(!end||now-since<.36)return;
+                    if(ProtectiveStudy)Debug.Log("Protection: captured through r"+revision+" stance r"+state.SourceProtective?.Revision
+                        +" answer r"+state.SourceProtective?.Last?.Revision+" transferred="+state.SourceProtective?.Last?.Transferred);
                     Debug.Log("Guardian: captured through r"+revision+" Bolster r"+state.SourceBolstering?.Revision
                         +" Challenge r"+state.SourceChallenge?.Revision+" visible attacks at Paladin="+attacksAtPaladin
                         +" Cleric HP restored="+restoredByCleric+" of which to Paladin="+restoredToPaladin
                         +" finished="+view.BattleFinished+" limit="+view.TurnLimitPaused);
-                    Shot("Guardian");Finish(0);return;
+                    Shot(ProtectiveStudy?"Protective":"Guardian");Finish(0);return;
                 }
                 if(FeintStudy){
                     if(state.SourceFeints.Length==0){

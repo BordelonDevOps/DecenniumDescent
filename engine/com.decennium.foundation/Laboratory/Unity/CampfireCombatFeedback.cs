@@ -31,6 +31,7 @@ namespace Decennium.Foundation.Laboratory
             public Vector3 Origin;
             public float Born, Age, Direction, Stack, GroupTop, Lifetime, HalfWidth;
             public CampfireCombatPopup Fact;
+            public bool Linked;
             public bool Miss=>Fact.Metric=="MISS";
         }
         private readonly List<Bubble> pool=new List<Bubble>();
@@ -81,6 +82,8 @@ namespace Decennium.Foundation.Laboratory
                 &&!before.TypedDamage.Any(y=>y.EventId==x.EventId&&y.TargetId==x.TargetId)).ToArray();
             var divine=after.SourceDivineSmite?.Uses.Where(x=>x.Revision==after.Revision
                 &&!(before.SourceDivineSmite?.Uses.Any(y=>y.CommandId==x.CommandId)??false)).ToArray()??Array.Empty<SourceDivineSmiteUse>();
+            var response=after.SourceProtective?.Last;
+            bool interposed=response?.Revision==after.Revision&&response.Accepted;
             bool guardian=CampfireGuardianProfile.IsSelected(after);
             var rite=guardian?after.HealingRites.FirstOrDefault(x=>x.Revision==after.Revision):null;
             var invocation=guardian?after.SourceInvocation?.Uses.FirstOrDefault(x=>x.Revision==after.Revision):null;
@@ -123,7 +126,8 @@ namespace Decennium.Foundation.Laboratory
                         if(smite.WeaponTemporaryHpAbsorbed>0&&smite.RadiantTemporaryHpAbsorbed>0)
                             tempLabel=TypeLabel(weapon)+" "+smite.WeaponTemporaryHpAbsorbed+" + RADIANT "+smite.RadiantTemporaryHpAbsorbed;
                         else tempLabel=TypeLabel(smite.RadiantTemporaryHpAbsorbed>0?"radiant":weapon)+" ABSORBED";
-                    } else if(damage.Smite==null&&damage.Provenance!=null&&Covers(old,now,damage.Total)) {
+                    } else if(damage.Smite==null&&damage.Provenance!=null&&(Covers(old,now,damage.Total)
+                        ||interposed&&response.Offer.AttackId==m[0].Id&&Covers(old,now,response.Offer.Damage-response.Transferred))) {
                         type=damage.Provenance.Source.DamageType;
                         bool sneak=damage.Provenance.AppliedFeatureIds.Contains("thief.engine.sneak-attack");
                         label=(sneak?SourceMeleeClassRules.ResolvedBackstab(before,after)?"BACKSTAB · ":"SNEAK ATTACK · ":"")+TypeLabel(type);tempLabel=label+" ABSORBED";
@@ -139,6 +143,15 @@ namespace Decennium.Foundation.Laboratory
                 } else if(m.Length+r.Length==0&&t.Length==1&&Covers(old,now,t[0].Effective)) {
                     type=t[0].DamageType;label=TypeLabel(type);tempLabel=label+" ABSORBED";
                 }
+                // The transferred amount is not a second weapon hit or a critical.
+                // Only the actual post-settlement HP / temporary HP deltas become numbers.
+                if(interposed&&now.ActorId==CampfireSourceRosterContent.Paladin){
+                    critical=false;label="INTERPOSED";tempLabel="INTERPOSED";type="";
+                }else if(interposed&&now.ActorId==response.Offer.TargetId){
+                    if(hp==0&&temp==0&&response.Transferred==response.Offer.Damage)
+                        Emit(after,now.ActorId,0,"PROTECTED","INTERPOSE",new Color(.56f,.91f,1),false,0);
+                    else if(label=="HP LOSS")label="AFTER INTERPOSE";
+                }
                 if(hp!=0) {
                     bool gain=hp>0;
                     bool riteHeal=gain&&rite?.TargetId==now.ActorId;
@@ -147,7 +160,8 @@ namespace Decennium.Foundation.Laboratory
                         &&x.ProducerTargetId==now.ActorId&&x.ActualGain>0);
                     string recovery=riteHeal?"HEALING RITE":invoked?"DIVINE INVOCATION":"RECOVERED";
                     if(assisted)recovery=(invoked?"INVOCATION":recovery)+" + MERCY";
-                    Emit(after,now.ActorId,hp,"HP",gain?recovery:label,gain?new Color(.35f,1,.58f):Tint(type),
+                    Emit(after,now.ActorId,hp,"HP",gain?recovery:label,
+                        gain?new Color(.35f,1,.58f):label=="INTERPOSED"?new Color(.56f,.88f,1):Tint(type),
                         !gain&&critical,0,(riteHeal||invoked) ? .32f : 0);
                 }
                 if(temp!=0){
@@ -196,9 +210,19 @@ namespace Decennium.Foundation.Laboratory
             // Keep simultaneous TEMP, fire and normal losses distinct. They share an
             // arc direction and occupy separate rows, never an invented sum.
             bubble.Direction=(Count&1)==0?1:-1;
+            var response=snapshot.SourceProtective?.Last;
+            bool transfer=response?.Revision==snapshot.Revision&&response.Accepted;
+            bubble.Linked=CampfireProtectiveProfile.IsSelected(snapshot)&&CampfireSourceScenario.Party.Contains(target)
+                &&(transfer||snapshot.SourceBolstering?.Revision==snapshot.Revision
+                    ||snapshot.SourceInvocation?.Uses.Any(u=>u.Revision==snapshot.Revision)==true);
             if(feedbackCamera){
                 float x=feedbackCamera.WorldToViewportPoint(bubble.Origin).x;
                 if(x<.25f||x>.75f)bubble.Direction=x<.5f?1:-1;
+                else if(bubble.Linked){
+                    bubble.Direction=x<.58f?-1:1;
+                    if(transfer&&CampfireTacticalWorld.TryPresentedPosition(snapshot,response.Offer.AttackerId,out var attacker))
+                        bubble.Direction=x<feedbackCamera.WorldToViewportPoint(attacker).x?-1:1;
+                }
             }
             bubble.Stack=offset>0?58:0;
             foreach(var prior in pool){
@@ -216,6 +240,7 @@ namespace Decennium.Foundation.Laboratory
             // Label and total remain the exact retained facts, including mixed Smite.
             string number=bubble.Miss?"MISS":(amount>0?"+":"−")+Math.Abs(amount);
             string headline=metric=="FEINT"?"<size=44><i>FEINT</i></size>"
+                :metric=="PROTECTED"?"<size=36><i>PROTECTED</i></size>"
                 :metric=="CHALLENGE"?"<size=38><i>CHALLENGE</i></size>"
                 :bubble.Miss?"<size=48><i>"+number+"</i></size>"
                 :(critical?"<size=26>CRITICAL</size>\n":"")
@@ -224,10 +249,11 @@ namespace Decennium.Foundation.Laboratory
             bubble.Caption.transform.parent.gameObject.SetActive(!bubble.Miss);
             if(!bubble.Miss){
                 string caption=label.Length>24?label.Replace(" + ","\n+ ").Replace(" · ","\n"):label;
+                if(bubble.Linked)caption=CampfireAmbushView.Name(target).ToUpperInvariant()+" · "+caption;
                 SetLine(bubble.Caption,bubble.CaptionOutline,caption);
                 bubble.Caption.transform.parent.localPosition=Vector3.down*((critical?35:23)+(caption.Contains("\n")?7:0));
             }
-            bubble.HalfWidth=metric=="CHALLENGE"?80:Mathf.Clamp(label.Length*4.4f,critical?66:50,122);
+            bubble.HalfWidth=bubble.Linked?89:metric=="CHALLENGE"||metric=="PROTECTED"?80:Mathf.Clamp(label.Length*4.4f,critical?66:50,122);
             bubble.Root.gameObject.SetActive(true);
             Pose(bubble,bubble.Age);
         }
@@ -318,6 +344,26 @@ namespace Decennium.Foundation.Laboratory
                     float side=Mathf.SmoothStep(0,1,Mathf.Clamp01(excess/46f));
                     sweep=Mathf.Lerp(sweep,direction*(b.HalfWidth+46+30*t),side);
                     rise-=excess;
+                }
+                if(b.Linked){
+                    // Adjacent party members often stand in a column. Keep labels at
+                    // shoulder height on one open flank, spaced below the target card
+                    // by projected depth rather than folding every arc to the same Y.
+                    var shoulder=camera.WorldToScreenPoint(b.Origin-Vector3.up*1.3f);
+                    sweep=b.Direction*(110+34*t);
+                    float top=height-reserved-42*unit;
+                    foreach(var other in pool){
+                        if(other==b||!other.Linked||!other.Root.gameObject.activeSelf
+                            ||other.Fact.Revision!=b.Fact.Revision||other.Direction!=b.Direction
+                            ||other.Fact.TargetId==b.Fact.TargetId||other.Stack>0)continue;
+                        var neighbor=camera.WorldToScreenPoint(other.Origin-Vector3.up*1.3f);
+                        if(Mathf.Abs(neighbor.x-shoulder.x)>175*unit)continue;
+                        if(neighbor.y>shoulder.y||neighbor.y==shoulder.y&&neighbor.x<shoulder.x)
+                            top-=(78+other.GroupTop)*unit;
+                    }
+                    float lane=Mathf.Min(top-(32+b.GroupTop)*unit,shoulder.y);
+                    float y=lane+(.37f*lift+b.Stack)*unit;
+                    rise=(Mathf.Max(183*hudScale,Mathf.Min(y,top))-screen.y)/unit;
                 }
                 sweep=(Mathf.Clamp(screen.x+sweep*unit,margin,camera.pixelWidth-margin)-screen.x)/unit;
             }

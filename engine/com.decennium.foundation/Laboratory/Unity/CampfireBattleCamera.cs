@@ -10,7 +10,7 @@ namespace Decennium.Foundation.Laboratory
         // Never enqueue a gameplay command or feed a displayed value to the engine.
         private Snapshot impactBefore,impactAfter;
         private string impactActor;
-        private const float MeleeContact=.245f;
+        private const float MeleeContact=.245f,InterposeContact=.36f;
         private float impactAt,manualUntil;
         private bool shotInFlight;
         private bool IsFollowingAttack=>impactAfter!=null;
@@ -19,18 +19,25 @@ namespace Decennium.Foundation.Laboratory
         private void ForgetStrike()
         {
             impactBefore=null;impactAfter=null;impactActor=null;shotInFlight=false;
-            if(view!=null){view.FrontlineImpactTarget=null;view.PendingVitals=null;}
+            if(view!=null){view.FrontlineImpactTarget=null;view.InterposingActor=null;view.PendingVitals=null;}
         }
         private void ReleaseStrike()
         {
             if(!IsFollowingAttack)return;
             var before=impactBefore;var after=impactAfter;var target=impactActor;
+            string protector=view.InterposingActor;
             ForgetStrike();
             if(view.Snapshot!=null&&view.Snapshot.Revision>=after.Revision){
                 Synchronize(view.Snapshot);
                 view.RevealImpact(target);
             }
             combatFeedback?.Record(before,after);
+            if(protector!=null&&bodies.TryGetValue(protector,out var guard)&&guard.Root.gameObject.activeInHierarchy
+                &&characterMotion.TryGetValue(guard,out var motion)&&motion.TryShieldPoint(out var contact)){
+                StartImpact(contact);
+                PlayCue(shieldSound,.42f);
+                return;
+            }
             if(bodies.TryGetValue(target,out var body)&&body.Root.gameObject.activeInHierarchy){
                 var life=after.Lives.Single(x=>x.ActorId==target);
                 var previous=before.Lives.Single(x=>x.ActorId==target);
@@ -58,6 +65,7 @@ namespace Decennium.Foundation.Laboratory
             // A fast End Turn is independent of the preceding visual. Keep the
             // outstanding flight alive, never reveal an endpoint that left sight.
             if(IsFollowingAttack&&!CanDisplayActor(after,impactActor))ForgetStrike();
+            if(PresentOffer(after,false))return;
             if(target!=null&&actor!=null&&TryPresentedPosition(after,target,out var b)&&TryPresentedPosition(after,actor,out var a)){
                 if(IsFollowingAttack){
                     foreach(var old in bolts)if(!old.Pending&&old.Target==impactActor)old.Line.gameObject.SetActive(false);
@@ -66,6 +74,11 @@ namespace Decennium.Foundation.Laboratory
                 impactBefore=before;impactAfter=after;impactActor=target;shotInFlight=shot!=null;
                 view.FrontlineImpactTarget=target;view.PendingVitals=before;
                 impactAt=Time.realtimeSinceStartup+MeleeContact;
+                var answer=after.SourceProtective?.Last;
+                if(swing!=null&&answer?.Revision==after.Revision&&answer.Offer.AttackId==swing.Id){
+                    PlayInterpose(after,answer.Accepted&&answer.Transferred>0,actor,a,b);
+                    return;
+                }
                 // React to a visible swing, before its outcome is presented. The
                 // same wind-up plays for a hit or a miss, regardless of Follow.
                 if(!shotInFlight&&target==CampfireSourceRosterContent.Paladin&&CampfireGuardianProfile.IsSelected(after)
@@ -90,6 +103,58 @@ namespace Decennium.Foundation.Laboratory
                     else if(stepping&&zoom>5.5f)FrameActive(after,next,point,true);
                 }
             }
+        }
+
+        private bool PresentOffer(Snapshot s,bool replacement)
+        {
+            // A choice has been offered, with no decision or contact yet.
+            var pending=s.SourceProtective?.Pending;
+            if(pending==null||!TryPresentedPosition(s,pending.AttackerId,out var foe)
+                ||!TryPresentedPosition(s,pending.TargetId,out var ally))return false;
+            if(bodies.TryGetValue(pending.AttackerId,out var attacker)&&(ally-foe).sqrMagnitude>.001f){
+                attacker.Bearing=Quaternion.LookRotation(ally-foe);
+                if(replacement)attacker.Root.rotation=attacker.Bearing;
+            }
+            if(AutoCamera)FrameProtection(s,foe,ally);
+            return true;
+        }
+
+        private void FrameProtection(Snapshot s,Vector3 foe,Vector3 ally)
+        {
+            var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
+            var inverse=Quaternion.Inverse(rotation);
+            var bounds=new Bounds(inverse*ally,Vector3.zero);
+            bounds.Encapsulate(inverse*foe);
+            if(TryPresentedPosition(s,CampfireSourceRosterContent.Paladin,out var p))bounds.Encapsulate(inverse*p);
+            FrameBounds(rotation,bounds,false,true);
+        }
+
+        // The resolved blow and its protection share one contact time, including
+        // after loading a pending choice. The root positions stay on their cells.
+        private void PlayInterpose(Snapshot s,bool paid,string attacker,Vector3 foe,Vector3 ally)
+        {
+            const string paladin=CampfireSourceRosterContent.Paladin;
+            Vector3 toward=ally;
+            if(paid&&TryPresentedPosition(s,paladin,out var p)&&bodies.TryGetValue(paladin,out var defender)){
+                view.InterposingActor=paladin;
+                impactAt=Time.realtimeSinceStartup+InterposeContact;
+                // Put the left shoulder in the lane between hammer and ally.
+                var lane=Vector3.Lerp(foe,ally,.38f)-p;
+                if(lane.sqrMagnitude<.001f)lane=ally-p;
+                if(lane.sqrMagnitude>.001f){
+                    defender.Bearing=Quaternion.LookRotation(lane)*Quaternion.Euler(0,22,0);
+                    toward=p+lane.normalized*1.08f;
+                }
+                defender.ActionAnimation="Interpose";defender.ActionPending=false;
+                defender.ActionUntil=impactAt-InterposeContact+.85f;
+            }
+            if(bodies.TryGetValue(attacker,out var striker)){
+                if((toward-foe).sqrMagnitude>.001f)striker.Bearing=Quaternion.LookRotation(toward-foe);
+                striker.ActionAnimation="ReleaseBlow";striker.ActionPending=false;
+                striker.ActionUntil=impactAt-MeleeContact+.85f;
+            }
+            PlayCue(swishSound,.18f);
+            if(AutoCamera)FrameProtection(s,foe,ally);
         }
         // Frame the briefing positions only for the selected scouted setup.
         // Other approaches still frame the party and the fire alone.
@@ -171,6 +236,10 @@ namespace Decennium.Foundation.Laboratory
         private void FrameSupportAction(Command command,Vector3 from)
         {
             var kind=command.Kind;
+            if(kind==CommandKind.UseProtectiveStance){
+                FrameActive(view.Snapshot,command.Actor,from);
+                return;
+            }
             if(kind!=CommandKind.UseHealingRite&&kind!=CommandKind.UseRighteousChallenge
                 &&kind!=CommandKind.UseBolsteringPresence&&kind!=CommandKind.UseDivineInvocation)return;
             var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
@@ -191,12 +260,12 @@ namespace Decennium.Foundation.Laboratory
             if(reframe)FrameBounds(rotation,bounds,false);
         }
 
-        private void FrameBounds(Quaternion rotation,Bounds bounds,bool ranged)
+        private void FrameBounds(Quaternion rotation,Bounds bounds,bool ranged,bool protection=false)
         {
-            bounds.SetMinMax(bounds.min-new Vector3(1.35f,.74f,0),bounds.max+new Vector3(1.35f,2.58f,0));
+            bounds.SetMinMax(bounds.min-new Vector3(1.35f,protection?.46f:.74f,0),bounds.max+new Vector3(1.35f,protection?2.04f:2.58f,0));
             float bottom=.29f,top=.86f;
             // Keep both the launch and the contact above the action bar.
-            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.8f*tacticalCamera.aspect),bounds.size.y/(2*(top-bottom))),ranged?4.5f:4.15f,25f);
+            zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.8f*tacticalCamera.aspect),bounds.size.y/(2*(top-bottom))),protection?3.35f:ranged?4.5f:4.15f,25f);
             float dock=Mathf.Lerp(.32f,.24f,Mathf.InverseLerp(540,900,tacticalCamera.pixelHeight));
             var center=rotation*(bounds.center+Vector3.up*(zoom*(1+dock-top-bottom)));
             var forward=rotation*Vector3.forward;
@@ -221,7 +290,7 @@ namespace Decennium.Foundation.Laboratory
 
         // Short procedural cues. Fixed private noise, no draws on the gameplay stream.
         private AudioSource effects;
-        private AudioClip releaseSound,impactSound,swishSound;
+        private AudioClip releaseSound,impactSound,swishSound,shieldSound;
         private void BuildCampAudio()
         {
             effects=gameObject.AddComponent<AudioSource>();
@@ -229,6 +298,7 @@ namespace Decennium.Foundation.Laboratory
             releaseSound=MakeCue("Release",0,.245f);
             impactSound=MakeCue("Impact",1,.34f);
             swishSound=MakeCue("Swing",2,.22f);
+            shieldSound=MakeCue("Shield",3,.38f);
         }
         private static AudioClip MakeCue(string name,int mode,float length)
         {
@@ -244,7 +314,9 @@ namespace Decennium.Foundation.Laboratory
                     .57f*Mathf.Sin(6.283185f*t*(410-645*t))*Mathf.Exp(-32*t)+air*Mathf.Exp(-44*t):
                     mode==1?.55f*Mathf.Sin(6.283185f*t*(114-128*t))*Mathf.Exp(-19*t)+
                     (bass+air*.54f)*Mathf.Exp(-19*t)+.19f*Mathf.Sin(10631*t)*Mathf.Exp(-30*t):
-                    (air-bass)*Mathf.Pow(Mathf.Sin(Mathf.PI*t/length),3);
+                    mode==2?(air-bass)*Mathf.Pow(Mathf.Sin(Mathf.PI*t/length),3):
+                    (.71f*air+.52f*Mathf.Sin(967*t))*Mathf.Exp(-31*t)
+                        +(.29f*Mathf.Sin(3642*t)+.17f*Mathf.Sin(5894*t)+.13f*Mathf.Sin(12091*t))*Mathf.Exp(-12*t);
                 data[i]=Mathf.Clamp(tone,-.97f,.97f)*Mathf.Min(1,t*1800)*Mathf.Min(1,(length-t)*48);
             }
             var clip=AudioClip.Create(name,data.Length,1,hz,false);clip.SetData(data,0);return clip;
@@ -255,6 +327,7 @@ namespace Decennium.Foundation.Laboratory
             if(releaseSound!=null)Destroy(releaseSound);
             if(impactSound!=null)Destroy(impactSound);
             if(swishSound!=null)Destroy(swishSound);
+            if(shieldSound!=null)Destroy(shieldSound);
         }
 
         private LineRenderer[] contactRays;

@@ -44,6 +44,11 @@ namespace Decennium.Foundation.Laboratory
             if(InputBusy||BattleFinished)return;
             if(partyAuto||ChoosingPartySetup){StopParty("Manual control.");return;}
             if(!CampfireCompletionProfile.IsSelected(presentation))return;
+            if(AwaitingInterpose){
+                SetMenuVisible(false);
+                BeginParty(false);
+                return;
+            }
             if(IsTargeting||PreparationPlaybackActive||presentation.SourceApproach.PendingActivity!=null
                 ||presentation.SourcePoison.Active!=null||presentation.WorldTraversals.Any(t=>t.Status==WorldTraversalStatus.Moving)){
                 SetPresentationHint("Finish your current action before enabling Auto Party.");return;
@@ -69,6 +74,7 @@ namespace Decennium.Foundation.Laboratory
             partyActions=partyQuietTurns=0;partyReady=Time.realtimeSinceStartup+.45f;
             partyRoute=UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();
             partySwitch.text="Auto Party · On";partySwitch.AddToClassList("party-on");
+            UpdateInterposeControl();
             ShowPartyNote("Party ready  ·  Esc to take over");
         }
 
@@ -86,6 +92,7 @@ namespace Decennium.Foundation.Laboratory
             partySkipGear=partyAuto=partySetupAllowed=false;
             partyLastDispatch=-1;
             if(partySwitch!=null){partySwitch.text="Auto Party · Off";partySwitch.RemoveFromClassList("party-on");}
+            UpdateInterposeControl();
             if(partySetup!=null)partySetup.style.display=DisplayStyle.None;
             if(partyNote!=null)partyNote.style.display=DisplayStyle.None;
             if(message!=null)SetPresentationHint(message);

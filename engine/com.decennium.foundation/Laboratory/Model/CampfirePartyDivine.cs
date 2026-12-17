@@ -93,13 +93,20 @@ namespace Decennium.Foundation.Laboratory
         {
             // Protect the largest exposed group, including the shield bearer.
             // Spend neither limited use on an empty field or an unseen contact.
-            if(!choices.Any(c=>c.Kind==CommandKind.UseBolsteringPresence||c.Kind==CommandKind.UseRighteousChallenge))return null;
+            if(!choices.Any(c=>c.Kind==CommandKind.UseBolsteringPresence||c.Kind==CommandKind.UseRighteousChallenge
+                ||c.Kind==CommandKind.UseProtectiveStance))return null;
             var threats=s.Actors.Where(a=>CampfireSourceScenario.Enemies.Contains(a.Id)
                 &&CampfireApproachProfile.IsLocal(s,a.Id)&&ObservationRules.CanSee(s,actor,a.Id)
                 &&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead&&l.Hp>0)).ToArray();
             if(threats.Length==0)return null;
             var allies=s.Actors.Where(a=>CampfireSourceScenario.Party.Contains(a.Id)
                 &&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead&&l.Hp>0)).ToArray();
+            // Prefer a short defensive window when a companion in reach is
+            // already engaged. Save it when the Paladin cannot react.
+            var stance=choices.FirstOrDefault(c=>c.Kind==CommandKind.UseProtectiveStance);
+            if(stance!=null&&CampfireProtectiveProfile.IsSelected(s)&&TestOnlySharedWorldPolicy.CanSpendInterpose(s)
+                &&allies.Any(a=>a.Id!=actor&&SourceApproachSpatial.DistanceFeet(s,actor,a.Id)<=new RuleQuantity(5)
+                    &&threats.Any(t=>SourceApproachSpatial.Within(s,a,t,5))))return stance;
             var presence=choices.Where(c=>c.Kind==CommandKind.UseBolsteringPresence)
                 .Select(c=>new { Choice=c, Members=CampfireGuardianProfile.Recipients(c.X) })
                 .OrderByDescending(x=>x.Members.Length)

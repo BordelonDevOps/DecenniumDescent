@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateProtectivePolicy(uint seed=1)
+            =>CreateGuardianPolicy(seed).EnableCampfireProtective();
         public static TestOnlySharedWorldPolicy CreateGuardianPolicy(uint seed=1)
             =>CreateFeintPolicy(seed).EnableCampfireGuardian();
         public static TestOnlySharedWorldPolicy CreateFeintPolicy(uint seed=1)
@@ -136,6 +138,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireHealing&&(kind==CommandKind.UseHealingRite||kind==CommandKind.SelectMercyBeneficiaries)
             ||sourceCampfireConsecration&&kind==CommandKind.UseConsecrate
             ||sourceCampfireInvocation&&kind==CommandKind.UseDivineInvocation
+            ||sourceCampfireProtective&&CampfireProtectiveProfile.IsCommand(kind)
             ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
             ||sourceCampfireFeint&&kind==CommandKind.UseFeint
             ||sourceCampfireDivineSmite&&kind==CommandKind.UseDivineSmite
@@ -156,6 +159,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
             if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
+            if(CampfireProtectiveProfile.IsCommand(c.Kind))return SourceProtectiveConstraintV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return SourceGuardianConstraintV1(s,c);
             if(c.Kind==CommandKind.UseFeint)return SourceFeintConstraintV1(s,c);
             if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite)return SourceDivineSmiteConstraintV1(s,c);
@@ -231,6 +235,10 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            if(sourceCampfireProtective) {
+                foreach(var command in DiscoverSourceProtective(s,actor))yield return command;
+                if(s.SourceProtective?.Pending!=null)yield break;
+            }
             if(sourceCampfireApproach&&!s.InventoryCombat) {
                 if(sourceCampfireCompletion&&s.SourceApproach.Entry!=null)yield break;
                 foreach(var command in DiscoverSourceApproach(s,authority,actor))yield return command;

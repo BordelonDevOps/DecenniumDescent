@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
             ||c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.ResolveKnockout
             ||c.Kind==CommandKind.ResolveMercifulSmite||c.Kind==CommandKind.AllocateMercifulSmiteHealing
             ||c.Kind==CommandKind.SelectMercyBeneficiaries||c.Kind==CommandKind.RespondOverwatch
-            ||c.Kind==CommandKind.ResolveOverwatchRider;
+            ||c.Kind==CommandKind.ResolveOverwatchRider||c.Kind==CommandKind.RespondInterpose;
 
         public static Command CombatAction(Snapshot s,string actor,IReadOnlyList<Command> offered)
         {
@@ -28,6 +28,20 @@ namespace Decennium.Foundation.Laboratory
             Command First(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);
             if(choices.Any(Response)){
                 var answers=choices.Where(Response).ToArray();
+                if(CampfireProtectiveProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Paladin){
+                    var offer=s.SourceProtective?.Pending;
+                    if(offer!=null){
+                        // Interpose once while the transfer leaves the Paladin standing.
+                        var protect=s.Lives.Single(l=>l.ActorId==actor).Hp>offer.Amount;
+                        return answers.FirstOrDefault(c=>c.Kind==CommandKind.RespondInterpose
+                            &&c.Target==offer.AttackId&&c.X==(protect?1:0));
+                    }
+                    // Reserve this Reaction for a hit on an adjacent companion.
+                    if(SourceProtectiveRules.Available(s)){
+                        var reserve=answers.FirstOrDefault(c=>c.Kind==CommandKind.RespondOpportunityAttack&&!c.Combat.Choice);
+                        if(reserve!=null)return reserve;
+                    }
+                }
                 var divine=DivineAction(s,actor,answers);
                 if(divine!=null)return divine;
                 var movement=TestOnlyClubAttackPolicy.PendingMove(s);
