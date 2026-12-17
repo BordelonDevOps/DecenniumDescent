@@ -75,6 +75,7 @@ namespace Decennium.Foundation.Laboratory
                 return;
             }
             if(InputBusy)return;
+            if(editingStance){editingStance=false;RefreshStanceControls(presentation);return;}
             if(ChoosingDoses&&poisonTray?.style.display==DisplayStyle.Flex){
                 showDoses=false;RefreshPoisonTray();return;
             }

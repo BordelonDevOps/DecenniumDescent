@@ -359,11 +359,20 @@
     flex-direction: row; align-items: center; background-color: rgba(8,19,23,0.97);
     border-color: #967045; border-width: 1px; border-radius: 3px; padding: 4px 6px;
 }
-.compact-hud #stance-tray { bottom: 154px; }
+.compact-hud #stance-tray { bottom: 154px; left: 43%; }
 #stance-tray .stance-caption { font-size: 11px; letter-spacing: 1px; color: #f2c984; padding: 0 10px; }
 #stance-tray .stance-option {
     min-width: 94px; height: 30px; padding: 0 9px; margin: 0 2px; border-radius: 2px;
     font-size: 13px; color: #f6eeda; background-color: #12282d; border-width: 1px; border-color: #506467;
+}
+#campfire-hud .stance-default {
+    height: 21px; flex-shrink: 0; padding: 0 5px; margin: 0 3px; border-radius: 3px;
+    background-color: #11282a; color: #a6dfce; border-width: 0 0 1px; border-bottom-color: #528779;
+    font-size: 12px; white-space: nowrap;
+}
+#campfire-hud.compact-hud .stance-default { margin: 0 1px; padding: 0 3px; font-size: 11px; }
+#campfire-hud .stance-default:hover, #stance-tray .stance-option.preferred {
+    background-color: #21423f; color: #ffebba; border-color: #cda55d;
 }
 #stance-tray .stance-option:hover { background-color: #354744; color: #ffeaa3; border-color: #F2C984; }
 

@@ -31,20 +31,134 @@ namespace Decennium.Foundation.Laboratory
             stanceTray=Box(panel,"stance-tray","stance-tray");
         }
 
-        private void UpdateTurnControls(Snapshot s)
+        // A preference is a player instruction. Every actual stance still goes
+        // through the newly offered command and its ordinary receipt.
+        private readonly System.Collections.Generic.Dictionary<string,CombatStance?> stanceDefaults =
+            new System.Collections.Generic.Dictionary<string,CombatStance?>();
+        private Button stanceDefault;
+        private string stanceAttemptTurn;
+        private bool editingStance;
+        private static bool PersistStances=>!Application.isEditor&&!Application.isBatchMode&&!measure;
+        private static string StanceKey(string actor)=>"Decennium.TestOnly.Campfire.Stance.v1."+actor;
+
+        private CombatStance? PreferredStance(string actor)
+        {
+            if(!CampfireSourceScenario.Party.Contains(actor))return null;
+            if(stanceDefaults.TryGetValue(actor,out var preferred))return preferred;
+            int raw=PersistStances?PlayerPrefs.GetInt(StanceKey(actor),0):0;
+            if(raw==(int)CombatStance.Aggressive||raw==(int)CombatStance.Guarded||raw==(int)CombatStance.Focused)
+                preferred=(CombatStance)raw;
+            stanceDefaults[actor]=preferred;
+            return preferred;
+        }
+
+        private void SetPreferredStance(string actor,CombatStance? value)
+        {
+            if(!CampfireSourceScenario.Party.Contains(actor)||PreferredStance(actor)==value)return;
+            stanceDefaults[actor]=value;
+            if(!PersistStances)return;
+            try{
+                if(value.HasValue)PlayerPrefs.SetInt(StanceKey(actor),(int)value.Value);
+                else PlayerPrefs.DeleteKey(StanceKey(actor));
+                PlayerPrefs.Save();
+            }catch(PlayerPrefsException){
+                Log("Could not save the stance preference. It still applies this session.");
+            }
+        }
+
+        private Command RememberedOption()
+        {
+            var encounter=presentation?.Encounter;
+            if(encounter==null||selected!=encounter.CurrentActor||stanceAttemptTurn==encounter.CurrentTurnId
+                ||responseActor!=null||!CampfireCompletionProfile.IsSelected(presentation))return null;
+            var preferred=PreferredStance(selected);
+            if(!preferred.HasValue)return null;
+            foreach(var c in options)
+                if(c.Kind==CommandKind.SelectCombatStance&&c.Actor==selected&&c.ExpectedRevision==presentation.Revision
+                    &&c.Combat?.TurnId==encounter.CurrentTurnId&&c.Combat.Stance==(int)preferred.Value)return c;
+            return null;
+        }
+
+        private bool awaitingStance;
+        private bool TickRememberedStance()
+        {
+            if(!awaitingStance||InputBusy||partyAuto||ChoosingPartySetup||panel==null||session==null
+                ||FrontlineImpactTarget!=null||editingStance||IsTargeting||panel.ClassListContains("menu-open")
+                ||presentation?.Encounter==null||presentation.Encounter.CurrentActor!=selected||responseActor!=null
+                ||stanceAttemptTurn==presentation.Encounter.CurrentTurnId||!CampfireCompletionProfile.IsSelected(presentation)
+                ||CampfireSourceSession.HasPendingResponse(presentation)||CampfireSourceSession.NeedsOpeningDiscard(presentation))return false;
+            var command=RememberedOption();
+            if(command==null){
+                if(PreferredStance(selected).HasValue)stanceAttemptTurn=presentation.Encounter.CurrentTurnId;
+                return false;
+            }
+            // Set before dispatch, including synchronous failures. Only a new
+            // regular turn may try again, and restore never resumes an intent.
+            stanceAttemptTurn=presentation.Encounter.CurrentTurnId;
+            ExecuteCurrentOption(command,CommandSource.RememberedStance);
+            return true;
+        }
+
+        private void TogglePreferredStance()
+        {
+            if(InputBusy||partyAuto||BattleFinished||presentation?.Encounter==null||awaitingStance
+                ||responseActor!=null||!CampfireSourceScenario.Party.Contains(selected))return;
+            if(!editingStance){CancelNavigation();SetMenuVisible(false);HideContext();}
+            editingStance=!editingStance;
+            RefreshStanceControls(presentation);
+        }
+
+        private void RefreshStanceControls(Snapshot s)
         {
             stanceTray.Clear();
-            bool modern=CampfireCompletionProfile.IsSelected(s);
-            bool choose=modern&&responseActor==null&&options.Any(x=>x.Kind==CommandKind.SelectCombatStance);
-            stanceTray.style.display=choose?DisplayStyle.Flex:DisplayStyle.None;
-            panel.EnableInClassList("has-stance",choose);
-            if(choose){
-                Text(stanceTray,"STANCE","stance-caption");
+            bool supported=CampfireCompletionProfile.IsSelected(s);
+            awaitingStance=supported&&responseActor==null&&options.Any(x=>x.Kind==CommandKind.SelectCombatStance);
+            bool canEdit=supported&&s.Encounter!=null&&!awaitingStance&&responseActor==null
+                &&CampfireSourceScenario.Party.Contains(selected)&&!CampfireSourceSession.HasPendingResponse(s);
+            editingStance&=canEdit&&!partyAuto;
+            stanceDefault.style.display=canEdit?DisplayStyle.Flex:DisplayStyle.None;
+            if(canEdit){
+                string choice=PreferredStance(selected)?.ToString()??"Ask";
+                stanceDefault.text="Next · "+choice+" ▾";
+                stanceDefault.tooltip="Change "+Name(selected)+"’s default for future manual turns. The current stance stays in effect.";
+            }
+            bool prompt=awaitingStance&&(partyAuto||RememberedOption()==null);
+            bool show=prompt||editingStance;
+            stanceTray.style.display=show?DisplayStyle.Flex:DisplayStyle.None;
+            panel.EnableInClassList("has-stance",show);
+            if(!show)return;
+            if(prompt){
+                Text(stanceTray,"STANCE · REMEMBER","stance-caption");
                 foreach(var option in options.Where(x=>x.Kind==CommandKind.SelectCombatStance)){
                     var button=AddButton(stanceTray,CommandLabel(option,s),()=>Execute(option),"stance-option");
                     button.name="stance-"+option.Combat.Stance;
+                    button.tooltip="Use for "+Name(selected)+" now and on future manual turns.";
                 }
+                return;
             }
+            string actor=selected;
+            Text(stanceTray,Name(actor).ToUpperInvariant()+" · NEXT TURN","stance-caption");
+            void Preference(CombatStance? choice)
+            {
+                var button=AddButton(stanceTray,choice?.ToString()??"Ask next",()=>{
+                    if(!editingStance||InputBusy||partyAuto||actor!=selected||presentation!=s)return;
+                    SetPreferredStance(actor,choice);
+                    editingStance=false;
+                    RefreshStanceControls(s);
+                },"stance-option");
+                button.name="prefer-"+(choice?.ToString()??"Ask");
+                button.EnableInClassList("preferred",PreferredStance(actor)==choice);
+            }
+            Preference(CombatStance.Aggressive);
+            Preference(CombatStance.Guarded);
+            Preference(CombatStance.Focused);
+            Preference(null);
+        }
+
+        private void UpdateTurnControls(Snapshot s)
+        {
+            RefreshStanceControls(s);
+            bool modern=CampfireCompletionProfile.IsSelected(s);
             var encounter=s.Encounter;
             if(FrontlineImpactTarget!=null){
                 initiativePending=FrontlineImpactTarget;

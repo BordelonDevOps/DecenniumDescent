@@ -180,17 +180,47 @@ namespace Decennium.Foundation.Laboratory
                 &&presentation.PortableEquipment.Any(item=>item.Id==x.ItemId&&item.CustodianId==selected
                     &&item.ParentId==""&&item.Placement==PortablePlacement.Carried)
                 &&presentation.Lives.Single(x=>x.ActorId==selected).HeldItems.Contains(x.ItemId));
+        private static bool IsShot(CommandKind kind)=>kind==CommandKind.AttackRepeatingCrossbow
+            ||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire;
+
+        private string UnavailableReason(CommandKind kind,CampfireActionCard card)
+        {
+            if(kind==CommandKind.Hide&&presentation.Encounter!=null)
+                return "Hide is available before initiative, during preparation and approach.";
+            string reason=card?.BlockedReason;
+            if(string.IsNullOrEmpty(reason)||reason.StartsWith("No legal option",StringComparison.Ordinal))
+                reason=kind==CommandKind.Hide?"Cannot hide here. Try cover when your Action is ready."
+                    :IsWorldTargeted(kind)?"No valid target for this ability right now.":"This ability is unavailable right now.";
+            if(IsShot(kind)&&SelectedCrossbow()?.LoadedBoltLots.Count>0
+                &&presentation.Encounter?.CurrentActor==selected&&presentation.WorldIntervals.Any(x=>x.ActorId==selected&&x.ActionSpent))
+                return "Crossbow loaded. Your Action is spent. Shoot on a later turn.";
+            return reason;
+        }
+
+        private bool NeedsWeaponHelp(CommandKind kind,CampfireActionCard card)
+        {
+            if(kind==CommandKind.AttackMeleeWeapon)
+                return card?.NativeReason=="SourceWeaponNotHeld"||!presentation.MeleeWeaponReadiness.Any(x=>
+                    x.Kind==WeaponReadinessKind.Held&&presentation.PortableEquipment.Any(p=>p.Id==x.ItemId&&p.CustodianId==selected));
+            return IsShot(kind)&&SelectedCrossbow()?.LoadedBoltLots.Count==0;
+        }
+
         private void ShowUnavailableAbility(CommandKind kind)
         {
             var card=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==kind);
             CancelNavigation();ShowContext(AbilityTitle(kind));actions.Clear();
-            Text(actions,card?.BlockedReason??"No legal option in the current state.","empty-state");
+            string reason=UnavailableReason(kind,card);
+            Text(actions,reason,"empty-state");
+            feedback.text="";
+            // A blocked ability must never turn into an unrelated paid item action.
+            if(!NeedsWeaponHelp(kind,card))return;
             if(!string.IsNullOrEmpty(card?.EquipmentGuidance))Text(actions,card.EquipmentGuidance,"empty-state");
-            // Readiness actions remain explicit paid native choices, never a free auto-equip.
-            var readiness=options.Where(c=>c.Kind==CommandKind.HandleMeleeWeapon||c.Kind==CommandKind.HandlePortableEquipment
-                ||c.Kind==CommandKind.DoffPortableShield||c.Kind==CommandKind.ReloadRepeatingCrossbow||c.Kind==CommandKind.SelectCombatStance);
-            foreach(var c in readiness){var command=c;AddButton(actions,CommandLabel(command,presentation),()=>Execute(command),"command-action");}
-            feedback.text=card?.BlockedReason??"Unavailable.";
+            foreach(var c in options){
+                bool draw=kind==CommandKind.AttackMeleeWeapon&&c.Kind==CommandKind.HandleMeleeWeapon
+                    &&(c.Inventory?.Handling==HandlingKind.Retrieve||c.Inventory?.Handling==HandlingKind.Pickup);
+                if(draw||IsShot(kind)&&c.Kind==CommandKind.ReloadRepeatingCrossbow)
+                    AddButton(actions,CommandLabel(c,presentation),()=>Execute(c),"command-action");
+            }
         }
         private string Variant(Command c)
         {

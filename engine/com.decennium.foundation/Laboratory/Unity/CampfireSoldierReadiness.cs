@@ -62,7 +62,7 @@ namespace Decennium.Foundation.Laboratory
             soldierReadinessHint.style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
             if(!visible)return;
             string ammunition="Crossbow "+weapon.LoadedBoltLots.Count+" / 5 · "+SoldierReserveBolts()+" reserve";
-            soldierReloadButton.text="Reload \u00b7 "+weapon.LoadedBoltLots.Count+"/5";
+            soldierReloadButton.text=(weapon.LoadedBoltLots.Count==5?"Loaded":"Reload")+" · "+weapon.LoadedBoltLots.Count+"/5";
             var card=SoldierReloadCard();string status=SoldierReloadStatus(weapon,card);
             soldierReadinessHint.text=SoldierReserveBolts()+" reserve";
             soldierReadinessHint.tooltip=ammunition+"\n"+status+"\n"+SoldierReloadGuidance();
@@ -81,6 +81,9 @@ namespace Decennium.Foundation.Laboratory
         private void ActivateSoldierReload(CommandSource source)
         {
             RememberAbilityAnchor(CommandKind.ReloadRepeatingCrossbow);
+            if(SelectedCrossbow()?.LoadedBoltLots.Count==5){
+                SetPresentationHint("Magazine full · no reload needed.");return;
+            }
             var reloads=options.Where(c=>c.Kind==CommandKind.ReloadRepeatingCrossbow).ToArray();
             if(reloads.Length==1){ExecuteCurrentOption(reloads[0],source);return;}
             ShowSoldierReloadSetup();

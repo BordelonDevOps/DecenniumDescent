@@ -130,6 +130,8 @@ namespace Decennium.Foundation.Laboratory
             selectionHint=Text(selectedSummary,"","selection-hint");
             BuildSoldierReadiness(classResources,classResources);
             BuildMovementReadout(currentResources);
+            stanceDefault=AddButton(currentResources,"",TogglePreferredStance,"stance-default");
+            stanceDefault.name="stance-default";
             abilityTitle=Text(abilityShell,"AVAILABLE ACTIONS","ability-bar-title");
             abilityBar=new ScrollView(ScrollViewMode.Horizontal) {name="ability-bar",horizontalScrollerVisibility=ScrollerVisibility.Auto,verticalScrollerVisibility=ScrollerVisibility.Hidden};abilityBar.AddToClassList("ability-strip");abilityShell.Add(abilityBar);
             abilityBar.contentContainer.RegisterCallback<GeometryChangedEvent>(_=>FitHudActionTray());
@@ -221,14 +223,14 @@ namespace Decennium.Foundation.Laboratory
             if(measure)Debug.Log($"CampfireLoad ms={(Time.realtimeSinceStartupAsDouble-loadStart)*1000:F1} frames={Time.frameCount-loadFrame} revision={presentation.Revision}");
         }
         private void Restore(Func<CampfireSourceSession> read){StopParty();Attempt(()=>{
-            session=read();
+            session=read();stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
             FrontlineImpactTarget=null;PendingVitals=null;failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);nextEnemy=Time.realtimeSinceStartup+.9f;
             feedback.text=CampfireCompletionProfile.IsSelected(session.Capture())?"Saved encounter restored.":
                 "Earlier rules restored. Restart for the new fight ending.";
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(approach:true,finish:true);selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(approach:true,finish:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;history.Clear();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -363,8 +365,8 @@ namespace Decennium.Foundation.Laboratory
             tooltipBody.text=string.IsNullOrEmpty(description)||description.StartsWith("Choose an available native option.",StringComparison.Ordinal)
                 ?AbilityDescription(kind):description;
             tooltipTarget.text=kind==CommandKind.Hide?"COST  Action · 6 seconds":GroundTargeted(kind)?"TARGET  Ground position":IsWorldTargeted(kind)?"TARGET  Choose a visible character":"USE  Choose an available option";
-            tooltipChoices.text=card!=null&&!card.Available?card.BlockedReason
-                +(string.IsNullOrWhiteSpace(card.EquipmentGuidance)?"":"\n"+card.EquipmentGuidance)
+            tooltipChoices.text=card!=null&&!card.Available?UnavailableReason(kind,card)
+                +(!NeedsWeaponHelp(kind,card)||string.IsNullOrWhiteSpace(card.EquipmentGuidance)?"":"\n"+card.EquipmentGuidance)
                 :IsWorldTargeted(kind)?"Select an ability, aim, then click to confirm.":"Available now";
             abilityTooltip.EnableInClassList("tooltip-blocked",card!=null&&!card.Available);
             if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null){
@@ -458,7 +460,7 @@ namespace Decennium.Foundation.Laboratory
         public void CancelNavigation(){CancelAbilityTargeting();NavigationCancelled?.Invoke();}
         // Script callers may read the new preparation state immediately. HUD actions
         // instead wait for Update to publish the worker's result before continuing.
-        private enum CommandSource { Direct, Hud, Route, AutoEnd, Party }
+        private enum CommandSource { Direct, Hud, Route, AutoEnd, Party, RememberedStance }
         public void Execute(Command command)=>ExecuteCurrentOption(command,CommandSource.Direct);
         private void ExecuteFromHud(Command command,Action completed=null)
             =>ExecuteCurrentOption(command,CommandSource.Hud,completed);
@@ -547,6 +549,9 @@ namespace Decennium.Foundation.Laboratory
                         }else{
                             // Disabling the HUD drops presentation intent, never a submitted action.
                             if(panel==submittedPanel&&(source!=CommandSource.Party||partyAuto))NotifyPreparationCommand(command,before,after);
+                            if(panel==submittedPanel&&command.Kind==CommandKind.SelectCombatStance
+                                &&(source==CommandSource.Direct||source==CommandSource.Hud)&&CampfireCompletionProfile.IsSelected(before))
+                                SetPreferredStance(command.Actor,(CombatStance)command.Combat.Stance);
                             feedback.text=after.SourceApproach?.PendingActivity?.Command.Id==command.Id
                                 ?AbilityTitle(command.Kind)+" in progress. You can pause or cancel."
                                 :command.Kind==CommandKind.DeclareCampfireOpening?"Opening declared. Act in the rolled initiative order."
@@ -584,6 +589,7 @@ namespace Decennium.Foundation.Laboratory
                 }catch(Exception error){
                     if(enemy)automaticEnemies.value=false;
                     StopParty();feedback.text=error.Message;Log(error.Message);Debug.LogException(error);
+                    if(source==CommandSource.RememberedStance&&panel!=null)Refresh();
                 }finally{
                     // A settled action needs time to read. Empty initiative slots do not.
                     nextEnemy=Time.realtimeSinceStartup+DelayForNextActor(committedForPacing);
@@ -651,6 +657,7 @@ namespace Decennium.Foundation.Laboratory
                 catch(Exception error){StopParty("Auto Party paused. Choose your next action.");Debug.LogException(error);}
                 if(InputBusy)return;
             }
+            if(TickRememberedStance())return;
             if(session==null||panel==null||!automaticEnemies.value||Time.realtimeSinceStartup<nextEnemy)return;
             if(CampfireSourceSession.HasAutomaticDecision(presentation)){RunCommand(null);return;}
             if(!partyAuto&&SoleIncapacitatedEnd(out var end)){
@@ -669,6 +676,7 @@ namespace Decennium.Foundation.Laboratory
         private void Refresh(bool autoSelect=true)
         {
             if(panel==null||session==null)return;
+            editingStance=false;
             var s=session.Capture();presentation=s;string active=s.Encounter?.CurrentActor;
             RefreshPoisonState();
             worldIntentEnabled=false;ClearWorldPointerHint();
@@ -719,9 +727,10 @@ namespace Decennium.Foundation.Laboratory
             Badge("Action",interval!=null&&!interval.ActionSpent);
             Badge("Bonus",bonus!=null&&bonus.Available);
             Badge("Reaction",interval!=null&&interval.ReactionAvailable);
-            var resonance=s.ResonancePools.SingleOrDefault(x=>x.ActorId==selected);resourceDetails.text=resonance==null?"":"Resonance: "+resonance.Current+" RP";
+            var resonance=s.ResonancePools.SingleOrDefault(x=>x.ActorId==selected);resourceDetails.text=resonance==null?"":resonance.Current+" RP";
+            resourceDetails.tooltip="Resonance points";
             var conviction=s.CampfireResources.SingleOrDefault(x=>x.ActorId==selected&&x.ResourceId=="cleric.conviction");
-            if(conviction!=null)resourceDetails.text+=(resourceDetails.text.Length==0?"":"   ·   ")+"Conviction: "+conviction.Current+" / "+conviction.Maximum;
+            if(conviction!=null)resourceDetails.text+=(resourceDetails.text.Length==0?"":"   ·   ")+"Conviction "+conviction.Current+"/"+conviction.Maximum;
             selectionHint.text=life.Dead?"Fallen":life.Hp==0?(life.Stable?"Unconscious · stable":"Unconscious · dying"):
                 pending?"Response required":CanIssueWorldIntent?"Click to move or target":
                 active==selected?"Choose an action":"Inspecting · not their turn";
@@ -769,7 +778,7 @@ namespace Decennium.Foundation.Laboratory
             if(finish!=null)AddButton(endTurn,"Finish fight",()=>Execute(finish),"primary-action").name="finish-fight";
             else if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
-                :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?"CHOOSE\nSTANCE":"WAITING","turn-waiting");
+                :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING","turn-waiting");
             if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
             else if(!CampfireCompletionProfile.IsSelected(s)&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
             else contextPanel.style.display=DisplayStyle.None;
@@ -895,9 +904,13 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.SelectCombatStance)return ((CombatStance)c.Combat.Stance).ToString();
             if(c.Kind==CommandKind.TacticalStep||c.Kind==CommandKind.TacticalRepositionStep)return (c.Kind==CommandKind.TacticalRepositionStep?"Reposition":"Move")+" → "+c.X+", "+c.Y;
             if(c.Kind==CommandKind.EndRegularTurn)return "End turn";
-            if(c.Kind==CommandKind.HandleMeleeWeapon||c.Kind==CommandKind.HandlePortableEquipment)return c.Inventory.Handling+" "+ItemName(s,c.Target);
-            if(c.Kind==CommandKind.DoffPortableShield)return "Remove shield";
-            if(c.Kind==CommandKind.EquipPortableItem)return "Equip "+ItemName(s,c.Target);
+            if(c.Kind==CommandKind.HandleMeleeWeapon||c.Kind==CommandKind.HandlePortableEquipment){
+                var interval=s.WorldIntervals.FirstOrDefault(x=>x.ActorId==c.Actor);
+                string cost=s.Encounter==null?"":interval?.Interactions==1?" · Costs Action":" · Interaction";
+                return c.Inventory.Handling+" "+ItemName(s,c.Target)+cost;
+            }
+            if(c.Kind==CommandKind.DoffPortableShield)return "Remove shield"+(s.Encounter==null?"":" · Costs Action");
+            if(c.Kind==CommandKind.EquipPortableItem)return "Equip "+ItemName(s,c.Target)+(s.Encounter==null?"":" · Costs Action");
             if(c.Kind==CommandKind.ReleaseMeleeGrip)return "Release one hand · "+ItemName(s,c.Target);
             if(c.Kind==CommandKind.ReloadRepeatingCrossbow)return "Reload crossbow";
             if(c.Kind==CommandKind.DesignateOverwatch)return "Watch area · "+c.X+", "+c.Y;
