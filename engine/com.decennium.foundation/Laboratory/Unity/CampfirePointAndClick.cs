@@ -107,13 +107,13 @@ namespace Decennium.Foundation.Laboratory
             ?"No route to that destination is currently available."
             :view.MovementBudgetHint();
         private static bool Floor(Snapshot s,int x,int y)=>CampfireApproachProfile.IsSelected(s)
-            ?CampfireApproachProfile.SupportsAnchor(s,x,y)
+            ?CampfireApproachProfile.SupportsAnchor(s,x,y)&&!(CampfireScoutedProfile.Staging(s)&&CampfireHazardProfile.IsCell(s,x,y))
                 &&(s.SourceApproach.Phase!=CampfireApproachPhase.SecuredPreparation||x<=5&&y<=3)
             :x>=0&&x<5&&y>=0&&y<5&&SharedDeclaredGeometry.SupportsAnchorAt(s,x,y);
         // Future route hints use observed occupancy only. Every actual step is still
         // selected from the current native admissible commands at submission time.
         private static bool PreviewOccupied(Snapshot s,string mover,int x,int y)
-            =>s.Actors.Any(a=>a.Id!=mover&&a.X==x&&a.Y==y&&CampfireTacticalWorld.CanDisplayActor(s,a.Id))
+            =>s.Actors.Any(a=>a.Id!=mover&&a.X==x&&a.Y==y&&(CampfireTacticalWorld.CanDisplayActor(s,a.Id)||CampfireScoutedProfile.Scouted(s,a.Id)))
                 ||s.WorldTraversals.Any(e=>e.ActorId!=mover&&e.ToX==x&&e.ToY==y&&CampfireTacticalWorld.CanDisplayActor(s,e.ActorId));
         private static bool AtAnchor(Snapshot s,string actor,int x,int y)
         {
@@ -243,7 +243,7 @@ namespace Decennium.Foundation.Laboratory
                 view.ExecuteRouteStep(progress,()=>{
                     if(!Active)return;
                     if(view.Revision!=prior+1){Cancel("Movement stopped: time advancement did not commit.");return;}
-                    earliestStep=Time.unscaledTime+.045f;
+                    earliestStep=Time.unscaledTime+(CampfireScoutedProfile.IsSelected(view.Snapshot)?0:.045f);
                 });
                 return;
             }
@@ -267,11 +267,11 @@ namespace Decennium.Foundation.Laboratory
             if(after.Revision!=revision+1){Cancel("Movement stopped: the native step did not commit.");return;}
             if(ordinary){
                 if(!after.WorldTraversals.Any(x=>x.ActorId==actor)&&after.Encounter==null){Cancel("Movement stopped: no native traversal was produced.");return;}
-                SubmittedSteps++;earliestStep=Time.unscaledTime+.045f;return;
+                SubmittedSteps++;earliestStep=Time.unscaledTime+(CampfireScoutedProfile.IsSelected(after)?0:.045f);return;
             }
             var submitted=after.TacticalMoves.SingleOrDefault(x=>x.ActorId==actor&&x.Revision==after.Revision&&x.Kind==TacticalMoveKind.Ordinary);
             if(submitted==null){Cancel("Movement stopped: no native movement receipt was produced.");return;}
-            waitingMove=submitted.Id;SubmittedSteps++;earliestStep=Time.unscaledTime+.25f;
+            waitingMove=submitted.Id;SubmittedSteps++;earliestStep=Time.unscaledTime+(CampfireScoutedProfile.IsSelected(after)?.08f:.25f);
         }
     }
 }

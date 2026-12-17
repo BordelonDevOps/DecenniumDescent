@@ -10,6 +10,15 @@ namespace Decennium.Foundation.Laboratory
         private bool sourceCampfireApproach;
         private bool sourceCampfireCompletion;
 
+        internal TestOnlySharedWorldPolicy EnableScoutedCampfire()
+        {
+            if(initializationStarted||!sourceCampfireCompletion||!ContentFingerprint.StartsWith(CampfireTenShotProfile.Prefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Scouting requires fresh ten-shot Campfire content.");
+            ContentFingerprint=CampfireScoutedProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint
+                +"|"+CampfireScoutedProfile.ContentBinding);
+            return this;
+        }
+
         internal TestOnlySharedWorldPolicy EnableSourceCampfireTenShot()
         {
             if(initializationStarted||!sourceCampfireCompletion||CampfireTenShotProfile.SelectedFingerprint(ContentFingerprint))

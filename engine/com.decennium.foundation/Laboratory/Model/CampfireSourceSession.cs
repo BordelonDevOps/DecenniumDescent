@@ -26,17 +26,19 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withTenShot=restored==null?tenShot:CampfireTenShotProfile.IsSelected(restored);
+            bool withScouting=restored==null?scouted:CampfireScoutedProfile.IsSelected(restored);
+            bool withTenShot=restored==null?scouted||tenShot:CampfireTenShotProfile.IsSelected(restored);
             bool withFinish=withTenShot||(restored==null?finish:CampfireCompletionProfile.IsSelected(restored));
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withTenShot?CampfireSourceScenario.CreateTenShotPolicy(seed):withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed)
+            policy=withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
+                :withTenShot?CampfireSourceScenario.CreateTenShotPolicy(seed):withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed)
                 :withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
                 :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
             var initial=restored??policy.Initial();
@@ -55,6 +57,21 @@ namespace Decennium.Foundation.Laboratory
         public byte[] Save(){lock(gate)return new SnapshotCodec().Encode(simulation.Capture());}
         public static bool HasPendingResponse(Snapshot s)=>s!=null&&TestOnlySharedWorldPolicy.PendingCalendarChoice(s);
         public bool BattleFinished { get { lock(gate)return IsBattleFinished(simulation.Capture()); } }
+
+        // The final ordinary start still permits actions and may open a lawful exit.
+        // Pause only after the active actor has exhausted those choices.
+        public bool HistoryLimitReached
+        {
+            get {
+                lock(gate) {
+                    var s=simulation.Capture();
+                    return CampfireScoutedProfile.IsSelected(s)&&s.InventoryCombat&&s.Encounter!=null
+                        &&s.Encounter.StartRevisions.Count==CombatHistoryCapacity.For(s).TurnsBeforeExit
+                        &&!HasPendingResponse(s)&&!NeedsOpeningDiscard(s)&&!CampfireApproachProfile.SideEliminated(s)
+                        &&Options(s.Encounter.CurrentActor).Count==0;
+                }
+            }
+        }
 
         public static bool IsBattleFinished(Snapshot s)=>CampfireApproachProfile.HasClosedEncounter(s)
             &&!TestOnlySharedWorldPolicy.PendingCalendarChoice(s);

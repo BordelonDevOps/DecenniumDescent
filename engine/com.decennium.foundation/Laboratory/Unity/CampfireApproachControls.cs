@@ -44,7 +44,8 @@ namespace Decennium.Foundation.Laboratory
             // Camera focus never grants sight. Count only observable, living opponents.
             int visible=CampfireSourceScenario.Enemies.Count(id=>PartyCanObserve(id)&&!s.Lives.Single(x=>x.ActorId==id).Dead);
             bool secured=s.Encounter==null&&s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation;
-            partySight.text=secured?"CAMP BEYOND PARTY SIGHT":visible==0?"NO HOSTILES IN SIGHT"
+            bool scouted=CampfireScoutedProfile.Staging(s);
+            partySight.text=scouted?"6 SCOUTED  ·  "+visible+" IN SIGHT":secured?"CAMP BEYOND PARTY SIGHT":visible==0?"NO HOSTILES IN SIGHT"
                 :visible==1?"1 HOSTILE IN SIGHT":visible+" HOSTILES IN SIGHT";
             partySight.EnableInClassList("has-hostiles",visible>0);
             if(s.Encounter!=null){
@@ -64,7 +65,7 @@ namespace Decennium.Foundation.Laboratory
                     return;
                 }
                 bool ownTurn=s.Encounter.CurrentActor==opening.Intent.Actor;
-                approachStatus.text=ownTurn?"Choose your target":Name(opening.Intent.Actor)+" · awaiting turn";
+                approachStatus.text=ownTurn?(target==""?"Choose your target":"Target selected"):Name(opening.Intent.Actor)+" · awaiting turn";
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";
                 if(selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
                 var execute=options.FirstOrDefault(c=>c.Id==opening.Intent.Id&&c.Kind==opening.Intent.Kind);
@@ -80,7 +81,7 @@ namespace Decennium.Foundation.Laboratory
                 turn.text=choosing?"INITIATIVE":secured?"SECURED PREPARATION":"APPROACH";
                 selectionHint.text=choosing?"Resolve initiative":CanIssueWorldIntent?"Select 1–4 · click to position":"Preparation in progress";
                 abilityTitle.text=choosing?"RESOLVE INITIATIVE":"PREPARATION & ABILITIES";
-                approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":"APPROACH";
+                approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":scouted?"STAGING":"APPROACH";
                 var pending=s.SourceApproach.PendingActivity;
                 var depart=options.FirstOrDefault(c=>c.Kind==CommandKind.BeginCampfireApproach);
                 bool sneaking=phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief;
@@ -92,7 +93,11 @@ namespace Decennium.Foundation.Laboratory
                     :s.SourcePoison.Active!=null?"Finish the Watch to prepare the Thief’s three doses."
                     :secured&&UnusedFirstBatch?"Choose a coating or keep the doses before entering."
                     :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
+                    :secured&&scouted?"Enter to position your party. Amber rings mark scouted enemies."
                     :secured?"Enter the campsite, then click open ground to approach."
+                    :scouted&&attempted?"Hide attempted. Move into reach, then choose your opening attack."
+                    :scouted&&sneaking?"Hide for a stealth check, then move into striking distance."
+                    :scouted?"Position all four freely. Choose an opening to roll initiative."
                     :attempted?"Hide attempted. Leaving cover can start combat before you see an enemy."
                     :sneaking&&options.Any(c=>c.Kind==CommandKind.Hide)?"Hide behind cover, then move or declare your ambush."
                     :sneaking?"Stay behind cover. Wait for your next action to try Hide."
@@ -137,7 +142,8 @@ namespace Decennium.Foundation.Laboratory
         private void ShowAmbushIntentChoices(CommandKind? kind=null)
         {
             CancelNavigation();RememberHudAnchor(approachPanel);ShowContext("Begin ambush");actions.Clear();
-            Text(actions,"Choose your opening action. Initiative rolls now; movement and target selection happen on your turn. No attack is granted before initiative.","empty-state");
+            Text(actions,CampfireScoutedProfile.Staging(presentation)?"Choose an opening to roll initiative now. Pick a target on your turn, or close this window and aim with a weapon icon first."
+                :"Choose your opening action. Initiative rolls now. Movement and target selection happen on your turn.","empty-state");
             foreach(var c in options.Where(x=>x.Kind==CommandKind.DeclareCampfireOpening&&x.CampfireOpening.Intent.Target==""&&(!kind.HasValue||x.CampfireOpening.Intent.Kind==kind.Value))){
                 var captured=c;var intent=c.CampfireOpening.Intent;
                 string label=AbilityTitle(intent.Kind)+(intent.Kind==CommandKind.AttackMeleeWeapon?" · "+MeleeChoices(intent,presentation).Replace('\n',' '):"");

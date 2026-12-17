@@ -56,7 +56,8 @@ namespace Decennium.Foundation.Laboratory
 
         private static SpatialStepFailure SourceApproachWorldStep(Snapshot s,string actor,int x,int y)
         {
-            if(!CampfireApproachProfile.SupportsAnchor(x,y))return SpatialStepFailure.Blocked;
+            if(!CampfireApproachProfile.SupportsAnchor(x,y)
+                ||CampfireScoutedProfile.Staging(s)&&CampfireHazardProfile.IsCell(s,x,y))return SpatialStepFailure.Blocked;
             if(s.Actors.Any(a=>a.Id!=actor&&CampfireApproachProfile.IsLocal(s,a.Id)&&a.X==x&&a.Y==y)
                 ||s.WorldTraversals.Any(e=>e.ActorId!=actor&&CampfireApproachProfile.IsLocal(s,e.ActorId)&&e.ToX==x&&e.ToY==y))
                 return SpatialStepFailure.Occupied;

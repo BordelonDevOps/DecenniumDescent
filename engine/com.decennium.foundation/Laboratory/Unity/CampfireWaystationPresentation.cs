@@ -42,6 +42,15 @@ namespace Decennium.Foundation.Laboratory
             return CampfireSourceScenario.Party.Contains(actorId)||CampfireSourceScenario.Party.Any(observer=>
                 CampfireApproachProfile.IsLocal(snapshot,observer)&&ObservationRules.CanSee(snapshot,observer,actorId));
         }
+        // The scouting overlay is a fixed briefing, separate from party vision.
+        // Never use these positions for targeting, AI, route finding or combat FX.
+        private static bool TryScoutedPosition(Snapshot snapshot,string actorId,out Vector3 position)
+        {
+            position=Vector3.zero;
+            if(!CampfireScoutedProfile.Staging(snapshot)||!CampfireSourceScenario.Enemies.Contains(actorId))return false;
+            position=Position(CampfireApproachProfile.StartX(actorId),CampfireApproachProfile.StartY(actorId));
+            return true;
+        }
         internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
         {
             position=Vector3.zero;
@@ -91,9 +100,9 @@ namespace Decennium.Foundation.Laboratory
         private void FrameRestoredParty(Snapshot snapshot)
         {
             // Replacing a history on the same terrain can move the entire party off camera.
-            // Only party positions may influence this framing, never concealed opponents.
+            // Only the scouted setup also frames the authored camp positions.
             manualPan=wasManualPan=false;
-            if(snapshot.Revision==0){
+            if(snapshot.Revision==0||CampfireScoutedProfile.Staging(snapshot)){
                 FrameApproach(snapshot);
             }else{
                 var party=CampfireSourceScenario.Party;
@@ -224,7 +233,8 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!IsWaystation)return;
             foreach(var pair in waystationContacts){
-                bool visible=bodies.TryGetValue(pair.Key,out var body)&&body.Root.gameObject.activeInHierarchy&&CanDisplayActor(snapshot,pair.Key);
+                bool visible=bodies.TryGetValue(pair.Key,out var body)&&body.Root.gameObject.activeInHierarchy
+                    &&(body.Scouted||CanDisplayActor(snapshot,pair.Key));
                 pair.Value.gameObject.SetActive(visible);
                 if(visible)pair.Value.position=new Vector3(body.Root.position.x,.008f,body.Root.position.z);
             }
@@ -238,14 +248,16 @@ namespace Decennium.Foundation.Laboratory
         private void FitCampsite(Snapshot s)
         {
             var firePoint=Position(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s));
-            // Fit once on request, using the same sight projection as the displayed models.
+            // Use the same observed or fixed scouted positions as the displayed models.
             // CameraPose eases to this destination and still permits free rotation and pan.
             var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
             var inverse=Quaternion.Inverse(rotation);
             var bounds=new Bounds(inverse*firePoint,Vector3.zero);
             bool contact=false;
             foreach(string enemy in CampfireSourceScenario.Enemies){
-                if(!TryPresentedPosition(s,enemy,out var point)||s.Lives.Single(x=>x.ActorId==enemy).Dead)continue;
+                if(TryPresentedPosition(s,enemy,out var point)){
+                    if(s.Lives.Single(x=>x.ActorId==enemy).Dead)continue;
+                }else if(!TryScoutedPosition(s,enemy,out point))continue;
                 bounds.Encapsulate(inverse*point);contact=true;
             }
             if(!contact){

@@ -16,6 +16,7 @@ public static class CampfireFieldCapture
     const string Key="Decennium.Campfire.FieldCapture";
     static int last=-1,walk;
     static bool inBattle,framed,following,gearStarted;
+    static readonly bool ScoutStudy=Environment.GetCommandLineArgs().Contains("-campfireScouted");
     static readonly bool Pincer=Environment.GetCommandLineArgs().Contains("-campfirePincer");
     static readonly bool GearStudy=Environment.GetCommandLineArgs().Contains("-campfireGearStudy");
     static string target;
@@ -108,7 +109,7 @@ public static class CampfireFieldCapture
             throw new MissingMethodException(method);
         }
         public MotionCapture(UIDocument doc){
-            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
+            folder=System.IO.Path.GetFullPath("../artifacts/campfire-motion-study/"+(ScoutStudy?"scouted":Environment.GetCommandLineArgs().Contains("-campfireBaseline")?"baseline":"current"));
             System.IO.Directory.CreateDirectory(folder);
             log=new System.IO.StreamWriter(System.IO.Path.Combine(folder,"frames.tsv"));
             log.WriteLine("index\tseconds\tframe\trevision\tactor\tx\tz\tbearing\thipY\tfootL\tfootR\thandX\thandY\thandZ\tzoom\tcamX\tcamZ\timpact");
@@ -125,7 +126,7 @@ public static class CampfireFieldCapture
             apply.Invoke(settings,null);
         }
         public void Sample(CampfireAmbushView view,double now){
-            if(now<next||count>=2000)return;
+            if(now<next||count>=(ScoutStudy?4500:2000))return;
             next=now+1.0/35;
             var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
             if(!world)return;
@@ -170,7 +171,7 @@ public static class CampfireFieldCapture
         busy=true;
         try{
             double now=EditorApplication.timeSinceStartup;
-            if(now-SessionState.GetFloat(Key+".start",0)>160)throw new TimeoutException("capture timed out");
+            if(now-SessionState.GetFloat(Key+".start",0)>(ScoutStudy?300:160))throw new TimeoutException("capture timed out");
             if(!EditorApplication.isPlaying||!Application.isPlaying)return;
             AudioListener.pause=true;
             var view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
@@ -183,10 +184,10 @@ public static class CampfireFieldCapture
                 cam.targetTexture=scene;
             }
             int revision=(int)view.Revision;
-            if(RecordMotion&&revision>=2){
+            if(RecordMotion&&(revision>=2||ScoutStudy)){
                 movie??=new MotionCapture(view.GetComponent<UIDocument>());
                 movie.Sample(view,now);
-                if(revision>=76){Finish(0);return;}
+                if(!ScoutStudy&&revision>=76){Finish(0);return;}
             }
             if(view.InputBusy)return;
             if(last!=revision){
@@ -216,6 +217,103 @@ public static class CampfireFieldCapture
                 typeof(CampfireAmbushView).GetMethod("ExecuteFromHud",flags).Invoke(view,new object[]{command,null});
             }
             var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+            if(ScoutStudy){
+                var state=view.Snapshot;
+                var route=world.Navigation;
+                const string thief=CampfireSourceRosterContent.Thief,soldier=CampfireSourceRosterContent.Soldier;
+                const string cleric=CampfireSourceRosterContent.Cleric,paladin=CampfireSourceRosterContent.Paladin;
+                if(route.Active)return;
+                if(!CampfireScoutedProfile.IsSelected(state))throw new InvalidOperationException("Expected a fresh scouted session");
+                if(revision==0){
+                    if(world.ScoutedEnemyCount!=6||world.VisibleEnemyHealthFlagCount!=0)
+                        throw new Exception("Expected six scouts and no exposed health");
+                    Debug.Log("Scouting: six authored contacts, none in sight, no health disclosure");
+                    Shot("Scout");Press("poison-begin");return;
+                }
+                if(revision==1){Press("poison-finish");return;}
+                if(revision==2){
+                    if(doc.rootVisualElement.Q<Button>("poison-keep") is Button b&&b.resolvedStyle.display!=DisplayStyle.None)Press("poison-keep");
+                    view.SelectActor(thief);Press("Enter\ncampsite");return;
+                }
+                if(revision==3){Order(CommandKind.AdvanceClock);return;}
+                if(revision==4){
+                    if(view.AvailableOptions.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.Target!=""))
+                        throw new Exception("Blind opening target");
+                    Press("ability-Hide");return;
+                }
+                if(state.SourceApproach.PendingActivity!=null){
+                    if(now-since>8)Order(CommandKind.AdvanceClock);
+                    return;
+                }
+                var goals=new (string id,int x,int y)[]{
+                    (thief,4,3),(thief,1,3),(thief,1,5),(thief,5,5),(thief,5,9),
+                    (soldier,12,2),(paladin,3,2),(paladin,1,2),(paladin,1,5),(paladin,6,5),(paladin,6,7),
+                    (cleric,4,2),(cleric,9,2),(cleric,9,5),(cleric,8,5)
+                };
+                if(walk>0){
+                    var previous=goals[walk-1];
+                    var body=state.Actors.Single(a=>a.Id==previous.id);
+                    if(state.Encounter==null&&(body.X!=previous.x||body.Y!=previous.y))
+                        throw new Exception("Stopped at "+body.X+","+body.Y+" on leg "+walk+": "+route.Status);
+                }
+                if(walk<goals.Length){
+                    if(!CampfireScoutedProfile.Staging(state)||state.SourceApproach.Awareness.Any(e=>CampfireSourceScenario.Enemies.Contains(e.ObserverId)))
+                        throw new Exception("Premature contact");
+                    var g=goals[walk++];
+                    if(view.SelectedActor!=g.id)view.SelectActor(g.id);
+                    route.MoveToCell(g.x,g.y);
+                    if(!route.Active)throw new Exception("Blocked leg "+walk+": "+route.Status);
+                    return;
+                }
+                if(state.Encounter==null){
+                    if(!framed){
+                        Debug.Log("Scouting: four staged, steps="+route.SubmittedSteps+" direct="+world.VisibleEnemyHealthFlagCount);
+                        if(route.SubmittedSteps!=46||world.VisibleEnemyHealthFlagCount!=6)throw new Exception("Unexpected formation");
+                        Shot("Formation");framed=true;
+                    }
+                    if(!state.SourceApproach.Activities.Any(a=>a.Command.Kind==CommandKind.ApplyPreparedPoison)){
+                        if(view.SelectedActor!=thief)view.SelectActor(thief);
+                        if(!view.AvailableOptions.Any(c=>c.Kind==CommandKind.ApplyPreparedPoison)){Order(CommandKind.AdvanceClock);return;}
+                        typeof(CampfireAmbushView).GetMethod("OpenPoisonTray",flags).Invoke(view,null);
+                        Press("coat-poison.bloodleech-"+thief+".shortsword.1");return;
+                    }
+                    if(!state.SourceApproach.Activities.Any(a=>a.Command.Kind==CommandKind.HandleMeleeWeapon&&a.Command.Actor==cleric)){
+                        view.SelectActor(cleric);
+                        var draw=view.AvailableOptions.Single(c=>c.Kind==CommandKind.HandleMeleeWeapon&&c.Target==cleric+".mace.1"&&c.Inventory.Handling==HandlingKind.Retrieve);
+                        view.Execute(draw);return;
+                    }
+                    if(!view.IsTargeting){
+                        view.SelectActor(thief);Press("ability-AttackMeleeWeapon");
+                        if(!view.IsTargeting)throw new Exception("Failed to arm a direct melee opener");
+                        world.FocusSelectedActor();since=now;return;
+                    }
+                    var foe=state.Actors.Single(a=>a.Id=="camp.deep-dwarf.03");
+                    view.PreviewAbilityTarget(foe.Id,foe.X,foe.Y);
+                    view.HoverTarget(foe.Id);
+                    if(now-since<1.2)return;
+                    if(!view.AimIsValid)throw new Exception("Adjacent Thief cannot target visible dwarf");
+                    Shot("BackstabAim");
+                    if(!view.ConfirmAbilityTarget())throw new Exception("Targeted declaration was refused");
+                    return;
+                }
+                if(state.SourceApproach.SurprisedActors.Count()!=6)throw new Exception("Unexpected surprise");
+                if(state.SourceApproach.Opening.Status==SourceOpeningIntentStatus.Pending){
+                    if(view.AvailableOptions.Any(c=>c.Kind==CommandKind.SelectCombatStance)){Press("stance-"+(int)CombatStance.Aggressive);return;}
+                    Press("Confirm opening");return;
+                }
+                if(!following){
+                    if(now-since<.42)return;
+                    Shot("Opener");Debug.Log("Scouting: manual targeted Thief opener executed r"+revision);
+                    Press("party-switch");following=true;return;
+                }
+                if(state.RangedAttacks.Any(x=>x.AttackerId==soldier)){
+                    if(RecordMotion&&now-since<.48)return;
+                    Debug.Log("Scouting: opposite Soldier flank fired, magazine="+state.RepeatingCrossbows.Single().LoadedBoltLots.Count);
+                    Shot("Flank");Finish(0);return;
+                }
+                if(revision>148)throw new Exception("Missing Soldier shot");
+                return;
+            }
             if(Pincer){
                 // Fresh seed 1. Use the ordinary route, opening and targeting controls.
                 // Enemy decisions and the Hide activity clock are still owned by the game.

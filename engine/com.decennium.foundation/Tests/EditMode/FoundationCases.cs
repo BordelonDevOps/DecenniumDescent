@@ -263,6 +263,7 @@ namespace Decennium.Foundation.Tests
             AddCampfireApproachGroundCases(cases, directory);
             AddCampfireApproachMovementCases(cases, directory);
             AddCampfireTenShotCases(cases, directory);
+            AddCampfireScoutedCases(cases, directory);
             AddCampfireHistoryCapacityCases(cases);
             AddAmmunitionBleedCases(cases,directory);
             AddSoldierSniperShotCases(cases,directory);

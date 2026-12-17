@@ -122,7 +122,7 @@ namespace Decennium.Foundation.Laboratory
                     } else if(damage.Smite==null&&damage.Provenance!=null&&Covers(old,now,damage.Total)) {
                         type=damage.Provenance.Source.DamageType;
                         bool sneak=damage.Provenance.AppliedFeatureIds.Contains("thief.engine.sneak-attack");
-                        label=(sneak?"SNEAK ATTACK · ":"")+TypeLabel(type);tempLabel=label+" ABSORBED";
+                        label=(sneak?SourceMeleeClassRules.ResolvedBackstab(before,after)?"BACKSTAB · ":"SNEAK ATTACK · ":"")+TypeLabel(type);tempLabel=label+" ABSORBED";
                     }
                 } else if(m.Length==0&&r.Length==1&&t.Length==1&&t[0].EventId==r[0].Id&&Covers(old,now,r[0].Damage.AfterDefense)) {
                     type=t[0].DamageType;label=TypeLabel(type);tempLabel=label+" ABSORBED";

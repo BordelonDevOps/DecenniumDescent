@@ -18,13 +18,15 @@ public static class CampfireStanceProbe
 {
     public static void Verify() => Run(false);
     public static void VerifyTen() => Run(true);
-    private static void Run(bool ten)
+    // First generate capacity-test/capacity.ddsave using Check-CampfireScouted -CheckHistoryLimit.
+    public static void VerifyLimit() => Run(true,true);
+    private static void Run(bool ten,bool limit=false)
     {
         if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Use an isolated batch Editor.");
-        var folder = Path.GetFullPath(ten ? "../artifacts/campfire-ten" : "../artifacts/campfire-stance");
+        var folder = Path.GetFullPath(limit ? "../artifacts/campfire-scouted" : ten ? "../artifacts/campfire-ten" : "../artifacts/campfire-stance");
         Directory.CreateDirectory(folder);
-        using var log = new StreamWriter(Path.Combine(folder, ten ? "HUD_TEN.txt" : "HUD_STANCE.txt")) { AutoFlush = true };
+        using var log = new StreamWriter(Path.Combine(folder, limit ? "HUD_LIMIT.txt" : ten ? "HUD_TEN.txt" : "HUD_STANCE.txt")) { AutoFlush = true };
         var go = new GameObject("Transient stance HUD") { hideFlags = HideFlags.HideAndDontSave };
         var doc = go.AddComponent<UIDocument>();
         var settings = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/DecenniumTestOnly/Campfire3DPanel.asset"));
@@ -194,8 +196,29 @@ public static class CampfireStanceProbe
             var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>("Packages/com.decennium.foundation/Laboratory/Unity/CampfireAmbush.uss");
             if (!sheet) throw new InvalidOperationException("Campfire USS missing");
             view.Configure(sheet, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+            if (limit)
+            {
+                var raw = File.ReadAllBytes(Path.Combine(folder,"capacity-test","capacity.ddsave"));
+                var stopped = new CampfireSourceSession(saved:raw);
+                Field("session").SetValue(view,stopped);
+                Field("partyAuto").SetValue(view,true);
+                Call("Initialize");
+                var ui = doc.rootVisualElement;
+                Check(view.Revision == 697 && view.TurnLimitPaused && !view.BattleFinished &&
+                    !view.AutoPartyEnabled && !Get<Toggle>("automaticEnemies").value &&
+                    ui.Q<Label>(className:"result-title").text == "Turn limit reached — Encounter unresolved." &&
+                    ui.Q<Button>("limit-save").enabledInHierarchy, "turn ceiling pauses both sides with explicit save and fresh start");
+                Call("Update");
+                Check(!view.InputBusy && raw.SequenceEqual(stopped.Save()), "no dispatch or fabricated result after strict restore");
+                Shot("Limit");
+                Press("result-restart");
+                Check(view.Revision == 0 && CampfireScoutedProfile.IsSelected(view.Snapshot) &&
+                    !view.TurnLimitPaused && !view.AutoPartyEnabled && Get<Toggle>("automaticEnemies").value &&
+                    ui.Q("campfire-result") == null, "fresh manual scouted ambush leaves the turn limit behind");
+                return;
+            }
             // This retained regression explicitly exercises the five-shot shield loadout.
-            if (!ten) Field("session").SetValue(view, new CampfireSourceSession(approach:true,finish:true));
+            Field("session").SetValue(view, new CampfireSourceSession(approach:true,finish:true,tenShot:ten));
             Call("Initialize");
             Check(view.Revision == 0 && !view.AutoPartyEnabled && Roster.Party.All(a => Preference(a) == null),
                 "fresh manual encounter, all four Ask");

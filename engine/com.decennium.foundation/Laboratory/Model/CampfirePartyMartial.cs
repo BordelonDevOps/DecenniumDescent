@@ -43,7 +43,7 @@ namespace Decennium.Foundation.Laboratory
                     return choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.ReloadRepeatingCrossbow);
                 // A large group warrants suppression. Once the field thins, favour a
                 // direct shot unless this foe threatens a wounded companion in melee.
-                bool grouped=visible.Count(l=>l.Hp>0)>2;
+                bool grouped=!CampfireScoutedProfile.IsSelected(s)&&visible.Count(l=>l.Hp>0)>2;
                 var wounded=CampfireSourceScenario.Party.Where(id=>id!=actor&&s.Lives.Any(l=>
                     l.ActorId==id&&!l.Dead&&l.Hp>0&&l.Hp*2<=l.MaximumHp)).Select(id=>s.Actors.Single(a=>a.Id==id)).ToArray();
                 foreach(var foe in visible) {

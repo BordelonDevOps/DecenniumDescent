@@ -225,6 +225,13 @@ namespace Decennium.Foundation.Laboratory
         private string Variant(Command c)
         {
             c=CampfireActionPresentationCatalog.Intent(c);
+            if(c.Kind==CommandKind.AttackMeleeWeapon&&CampfireScoutedProfile.IsSelected(presentation)){
+                var request=c.Combat;
+                string ability=request.WeaponAbility==CharacterAbility.Dexterity?"DEX":"STR";
+                return ItemName(presentation,request.WeaponId)+" · "+ability+" "+request.WeaponGripHands+"H"
+                    +(request.Knockout==AttackKnockoutMode.KnockOutIfEligible?" · KO":request.Knockout==AttackKnockoutMode.AskIfEligible?" · Ask":"")
+                    +(request.PressInstruction==PressHitInstruction.ArmOrReplace?" · Press":"");
+            }
             if(c.Kind==CommandKind.AttackMeleeWeapon)return MeleeChoices(c,presentation).Replace('\n',' ');
             if(c.Kind==CommandKind.UseLayOnHands)return c.LayOnHands.Mode==LayOnHandsMode.Heal?"Heal "+c.LayOnHands.Points+" HP":"Cure Poisoned · 5 points";
             if(c.Kind==CommandKind.UseHealingRite){var cure=c.HealingRite?.CurePreference??RadianceCurePreference.None;return cure==RadianceCurePreference.None?"Heal":"Heal + cure "+cure;}
@@ -248,10 +255,15 @@ namespace Decennium.Foundation.Laboratory
             var choices=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value).OrderBy(VariantOrder).Select(Variant).Distinct().ToList();
             if(choices.Count>0&&string.IsNullOrEmpty(targetVariant))targetVariant=choices[0];
             if(!string.IsNullOrEmpty(targetVariant)&&!choices.Contains(targetVariant))choices.Insert(0,targetVariant);
+            bool melee=CampfireScoutedProfile.IsSelected(presentation)&&targetingKind==CommandKind.AttackMeleeWeapon;
+            targetingVariant.style.width=melee?new StyleLength(216):new StyleLength(StyleKeyword.Null);
+            targetingVariant.label=melee?"":"Mode";
+            targetingVariant.tooltip=melee?"Choose weapon, ability and grip. KO attempts a knockout. Ask prompts on a qualifying hit. Press sets or replaces Press.":"";
             targetingVariant.choices=choices;targetingVariant.SetValueWithoutNotify(targetVariant);
             targetingVariant.style.display=choices.Count>1?DisplayStyle.Flex:DisplayStyle.None;
             targetingTitle.text=AbilityTitle(targetingKind.Value);
             if(choices.Count==1&&targetVariant!=targetingTitle.text)targetingTitle.text+=" · "+targetVariant;
+            if(melee)targetingTitle.text=IsPreparing&&selected==CampfireSourceRosterContent.Thief?"Ambush":"Strike";
             RefreshAimHint();
         }
         public void PreviewAbilityTarget(string actor,int x,int y)
@@ -317,6 +329,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseDivineSmite:details="Action · 1 Conviction · perceived enemy within 60 ft";break;
                 default:details=session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value)?.Description??AbilityDescription(targetingKind.Value);break;
             }
+            if(CampfireScoutedProfile.Staging(presentation)&&targetingKind==CommandKind.AttackMeleeWeapon)
+                return "Action · 5 ft reach";
             return IsPreparing&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value)
                 ?"Declare now · pay on your turn\n"+details:details;
         }
@@ -342,7 +356,8 @@ namespace Decennium.Foundation.Laboratory
             if(!approaching||approachTarget!=target||targetingKind!=CommandKind.AttackMeleeWeapon)return false;
             approaching=false;approachTarget=null;RefreshTargeting();
             var body=presentation.Actors.Single(x=>x.Id==target);PreviewAbilityTarget(target,body.X,body.Y);
-            if(AimIsValid&&(string.IsNullOrEmpty(approachVariant)||approachVariant==targetVariant))ConfirmAbilityTarget();
+            if(AimIsValid&&CampfireScoutedProfile.Staging(presentation))feedback.text="In position. Click your target to start the ambush.";
+            else if(AimIsValid&&(string.IsNullOrEmpty(approachVariant)||approachVariant==targetVariant))ConfirmAbilityTarget();
             else feedback.text=AimIsValid?"Check the weapon mode, then click the target to attack.":"Movement stopped. The selected attack is unavailable from here.";
             approachVariant=null;return true;
         }

@@ -10,9 +10,11 @@ namespace Decennium.Foundation.Laboratory
         private static void RefreshSourceApproachAwareness(Snapshot s,Command cause)
         {
             if(!CampfireApproachProfile.IsSelected(s)||s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation)return;
+            bool staging=CampfireScoutedProfile.Staging(s);
             var rows=s.SourceApproach.Awareness.ToList();
             foreach(var known in s.ObserverKnowledge.Where(x=>x.HasLastKnownLocation&&x.Evidence!=ObservationEvidenceKind.None)) {
                 if(!CampfireApproachProfile.IsLocal(s,known.ObserverId)||!CampfireApproachProfile.IsLocal(s,known.TargetId)
+                    ||staging&&ObservationRules.DefenderObservingParty(known.ObserverId,known.TargetId)
                     ||SoldierTacticalFeatures.IsAlly(s,known.ObserverId,known.TargetId)
                     ||rows.Any(x=>x.ObserverId==known.ObserverId&&x.ThreatId==known.TargetId))continue;
                 rows.Add(new SourceThreatAwarenessRecord(known.ObserverId,known.TargetId,cause.Id,s.Revision+1,known.EvidenceAt,
@@ -21,7 +23,8 @@ namespace Decennium.Foundation.Laboratory
             }
             s.SourceApproach=s.SourceApproach.WithAwareness(rows);
         }
-        private static bool SourceApproachEnemyAware(Snapshot s)=>s.SourceApproach.Awareness.Any(x=>CampfireSourceScenario.Enemies.Contains(x.ObserverId));
+        private static bool SourceApproachEnemyAware(Snapshot s)=>!CampfireScoutedProfile.Staging(s)
+            &&s.SourceApproach.Awareness.Any(x=>CampfireSourceScenario.Enemies.Contains(x.ObserverId));
         private static bool SourceApproachPreparedGroundAvailable(Snapshot s,string actor)
         {
             var body=s.Actors.Single(x=>x.Id==actor);
@@ -38,8 +41,8 @@ namespace Decennium.Foundation.Laboratory
         {
             if(s.SourceApproach.Initiative!=null)throw new InvalidOperationException("Initiative was already drawn.");
             RefreshSourceApproachAwareness(s,cause);
-            // The authored mission briefing establishes a hostile camp for the party,
-            // not individual enemy identities, locations, visibility, or Hidden status.
+            // Surprise is resolved from earned defender awareness before WithInitiative
+            // ends scouted staging. Normal observation resumes on that same command.
             var surprised=CampfireApproachProfile.Enemies.Where(actor=>!s.SourceApproach.Awareness.Any(x=>x.ObserverId==actor)).ToArray();
             var draws=new List<SourceInitiativeDrawRecord>();
             foreach(string actor in CampfireApproachProfile.Actors) {
@@ -106,7 +109,8 @@ namespace Decennium.Foundation.Laboratory
             if(!CampfireSourceScenario.Party.Contains(c.Actor)||!ActorLifeRules.CanAct(s,c.Actor))
                 return ApproachConstraint("OpeningActorUnavailable");
             if(c.Target!=""&&(!s.Lives.Any(x=>x.ActorId==c.Target&&!x.Dead)
-                ||SoldierTacticalFeatures.IsAlly(s,c.Actor,c.Target)||!ObservationRules.LocationKnown(s,c.Actor,c.Target)))
+                ||SoldierTacticalFeatures.IsAlly(s,c.Actor,c.Target)||!ObservationRules.LocationKnown(s,c.Actor,c.Target)
+                ||CampfireScoutedProfile.IsSelected(s)&&!IsScoutedOpeningTarget(s,c.CampfireOpening.Intent,c.Target)))
                 return ApproachConstraint("OpeningTargetUnavailable");
             var intent=c.CampfireOpening.Intent;
             if(intent.Id==c.Id||s.Receipts.Any(x=>x.Id==intent.Id)||intent.ExpectedRevision!=c.ExpectedRevision

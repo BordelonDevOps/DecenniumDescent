@@ -27,7 +27,8 @@ namespace Decennium.Foundation.Laboratory
         private RuleTime BoundSourceApproachSight(Snapshot s,RuleTime maximum,out SourceApproachSightBoundary[] due)
         {
             due=Array.Empty<SourceApproachSightBoundary>();
-            if(!CampfireApproachProfile.IsSelected(s)||s.SourceApproach.Phase!=CampfireApproachPhase.Approach)return maximum;
+            if(!CampfireApproachProfile.IsSelected(s)||s.SourceApproach.Phase!=CampfireApproachPhase.Approach
+                ||CampfireScoutedProfile.Staging(s))return maximum;
             var edge=s.WorldTraversals.SingleOrDefault(x=>x.Status==WorldTraversalStatus.Moving);
             if(edge==null||!Permissions(s,edge.ActorId).VoluntarySpeed)return maximum;
             long speed=Speed(s,edge.ActorId);

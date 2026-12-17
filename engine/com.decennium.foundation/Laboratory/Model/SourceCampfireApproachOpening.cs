@@ -34,12 +34,29 @@ namespace Decennium.Foundation.Laboratory
             }
             if(CampfireDivineSmiteProfile.Owns(s,actor))yield return Make(CommandKind.UseDivineSmite);
         }
+        private static bool IsScoutedOpeningTarget(Snapshot s,Command attack,string target)
+        {
+            if(!CampfireScoutedProfile.Scouted(s,target)||!ObservationRules.CanSee(s,attack.Actor,target))return false;
+            // The map is smaller than the crossbow's normal range. Melee must
+            // already be in reach. All attacks are rechecked on the actual turn.
+            return attack.Kind!=CommandKind.AttackMeleeWeapon||
+                SourceApproachSpatial.Within(s,s.Actors.Single(x=>x.Id==attack.Actor),s.Actors.Single(x=>x.Id==target),5);
+        }
         private IEnumerable<Command> DiscoverSourceApproachDeclarations(Snapshot s,string actor)
         {
             if(s.SourceApproach.Opening!=null||s.WorldTraversals.Length!=0)return Array.Empty<Command>();
-            // No target identity or location is manufactured from the mission briefing.
-            return DiscoverSourceApproachIntentChoices(s,actor).Select(intent=>new Command(intent.Id+".declare",actor,
+            var attacks=DiscoverSourceApproachIntentChoices(s,actor).ToArray();
+            var pending=attacks.Select(intent=>new Command(intent.Id+".declare",actor,
                 s.Revision,CommandKind.DeclareCampfireOpening,campfireOpening:new CampfireOpeningRequest(intent)));
+            if(!CampfireScoutedProfile.Staging(s))return pending;
+            var directed=from attack in attacks
+                where attack.Kind==CommandKind.AttackMeleeWeapon||attack.Kind==CommandKind.SniperShot||attack.Kind==CommandKind.AttackRepeatingCrossbow
+                from target in CampfireSourceScenario.Enemies
+                where IsScoutedOpeningTarget(s,attack,target)
+                let intent=new CampfireOpeningRequest(attack).Rebind(s.Revision,SourceApproachTurnId(s,actor),target)
+                select new Command(intent.Id+".at."+target,actor,s.Revision,CommandKind.DeclareCampfireOpening,
+                    target,campfireOpening:new CampfireOpeningRequest(intent));
+            return pending.Concat(directed);
         }
         private static NativeCommandConstraintV1 SourceApproachOpeningConstraint(Snapshot s,Command c)
         {

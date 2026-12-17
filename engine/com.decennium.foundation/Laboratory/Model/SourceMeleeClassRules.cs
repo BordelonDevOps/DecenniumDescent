@@ -29,6 +29,47 @@ namespace Decennium.Foundation.Laboratory
                 }).ToArray();
         }
 
+        // HUD feedback is based on resolved damage only. Do not preview the
+        // observer-specific outcome of a stealth roll.
+        public static bool ResolvedBackstab(Snapshot before,Snapshot after)
+        {
+            if(!CampfireScoutedProfile.IsSelected(before)||after?.Revision!=before.Revision+1||
+                after.SourceApproach?.Opening?.Status!=SourceOpeningIntentStatus.Executed||
+                after.SourceApproach.Opening.ResolvedRevision!=after.Revision)return false;
+            var c=CommandHistory.Read(after.Receipts.Single(x=>x.Revision==after.Revision));
+            return ScoutedBackstab(before,c)&&after.MeleeAttacks.Any(x=>x.Revision==after.Revision&&x.Attack.Hit&&
+                x.AttackerId==c.Actor&&x.TargetId==c.Target&&x.Damage.Provenance?.AppliedFeatureIds.Contains(SneakFeatureId)==true);
+        }
+
+        // Derived from validated receipts. No new save flag, prediction UI or lingering
+        // invisibility. A declared finesse strike can use its earned pre-reveal
+        // advantage once, on ordinal zero, before any other action or movement.
+        internal static bool ScoutedBackstab(Snapshot s,Command c)
+        {
+            if(!CampfireScoutedProfile.IsSelected(s)||c?.Kind!=CommandKind.AttackMeleeWeapon||
+                c.Actor!=CampfireSourceRosterContent.Thief||s.Encounter?.TurnOrdinal!=0||
+                s.Encounter.CurrentActor!=c.Actor||s.SourceApproach.Entry==null)return false;
+            var opening=s.SourceApproach.Opening;
+            if(opening?.Status!=SourceOpeningIntentStatus.Pending||opening.Intent.Id!=c.Id||
+                opening.Intent.Actor!=c.Actor||opening.Intent.Target!=c.Target||string.IsNullOrEmpty(c.Target)||
+                c.Combat?.WeaponId==null||opening.Intent.Combat?.WeaponId!=c.Combat.WeaponId||
+                !ObservationRules.CanSee(s,c.Actor,c.Target))return false;
+            var weapon=s.PortableEquipment.SingleOrDefault(x=>x.Id==c.Combat.WeaponId&&x.CustodianId==c.Actor);
+            if(weapon==null||SourceMeleeWeaponRules.Profile(weapon.ProfileId)?.Finesse!=true||
+                !s.MeleeWeaponReadiness.Any(x=>x.ItemId==weapon.Id&&x.Kind==WeaponReadinessKind.Held)||
+                !SourceApproachSpatial.Within(s,s.Actors.Single(a=>a.Id==c.Actor),s.Actors.Single(a=>a.Id==c.Target),5))return false;
+            foreach(var receipt in s.Receipts.Where(x=>x.Revision>opening.Revision)){
+                var prior=CommandHistory.Read(receipt);
+                if(prior.Kind!=CommandKind.ResolveCampfireInitiativeTie&&
+                    !(prior.Kind==CommandKind.SelectCombatStance&&prior.Actor==c.Actor))return false;
+            }
+            // The stationary defenders cannot observe, search, or reveal a party
+            // member during s1 staging. Resolve the most recent actual attempt.
+            var hide=s.ObservationActions.LastOrDefault(x=>x.ActorId==c.Actor&&x.Kind==ObservationActionKind.Hide
+                &&x.Revision>s.SourceApproach.BeginRevision&&x.Revision<opening.Revision);
+            return hide!=null&&s.ObservationHideResults.Any(x=>x.AttemptId==hide.Id&&x.ObserverId==c.Target&&x.HiddenEstablished);
+        }
+
         /// <summary>The caller supplies an actual finesse/ranged weapon hit. Opportunity status
         /// alone does not decide eligibility: the hit must occur on this actor's regular turn.</summary>
         internal static bool QualifiesSneakAttack(Snapshot s,string actor,string target,bool rawAdvantage,bool rawDisadvantage,bool opportunity)

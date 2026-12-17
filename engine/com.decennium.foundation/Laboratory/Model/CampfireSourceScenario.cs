@@ -48,6 +48,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateApproachPolicy(seed).EnableSourceCampfireCompletion();
         public static TestOnlySharedWorldPolicy CreateTenShotPolicy(uint seed=1)
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
+        public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
+            =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
         public static Authority ApproachClockAuthority()=>new Authority("camp.approach-clock",Party,true);
         public static Authority PreparationClockAuthority()=>new Authority("camp.preparation-clock",new[]{CampfirePoisonProfile.OwnerId},true);
         public static Authority PlayerAuthority()=>new Authority("camp.player",Party,false,true,Party,Party);

@@ -16,7 +16,8 @@ namespace Decennium.Foundation.Laboratory
                 .ToDictionary(x=>x.ActorId,StringComparer.Ordinal);
             bool DivineDown(string id)=>party.TryGetValue(id,out var life)&&life.Hp==0;
             long DivineMissing(string id)=>party.TryGetValue(id,out var life)?life.MaximumHp-life.Hp:0;
-            bool DivineUrgent(string id)=>party.TryGetValue(id,out var life)&&life.Hp*2<=life.MaximumHp;
+            bool DivineUrgent(string id)=>party.TryGetValue(id,out var life)&&(life.Hp*2<=life.MaximumHp
+                ||CampfireScoutedProfile.IsSelected(s)&&!paladin&&id==CampfireSourceRosterContent.Paladin&&life.Hp*3<=life.MaximumHp*2);
 
             if(paladin) {
                 // These Target fields name pending decisions. The people are in the payloads.

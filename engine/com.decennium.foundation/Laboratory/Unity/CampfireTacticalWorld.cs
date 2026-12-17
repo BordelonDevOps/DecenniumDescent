@@ -23,9 +23,11 @@ namespace Decennium.Foundation.Laboratory
             public string Id; public Transform Root; public CapsuleCollider PickCollider; public Transform Visual; public Animator Animator; public LineRenderer Ring;
             public Quaternion VisualRotation; public string Animation;
             public Vector3 Destination, WalkStart; public Quaternion Bearing;
+            public bool JoiningStride, ContinuingStride;
             public float WalkBegan, WalkDuration; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
             public string ActionAnimation; public bool ActionPending, HitPending; public TextMesh Label; public Renderer[] Renderers;
             public Transform HealthFlag, SelectionFlag;
+            public bool Scouted;
             public LineRenderer HealthTrack, HealthFill, Chevron;
             public float FlagFraction, FlagUnit;
         }
@@ -71,6 +73,8 @@ namespace Decennium.Foundation.Laboratory
         private long hoverRevision=-1;
         private bool hoverInitialized;
         public CampfirePointAndClick Navigation=>navigation;
+        public int ScoutedEnemyCount=>bodies.Values.Count(b=>b.Scouted&&b.Root.gameObject.activeInHierarchy);
+        public string[] ScoutedEnemyActors=>bodies.Values.Where(b=>b.Scouted&&b.Root.gameObject.activeInHierarchy).Select(b=>b.Id).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
         public int VisibleEnemyHealthFlagCount=>bodies.Values.Count(b=>b.HealthFlag!=null&&b.HealthFlag.gameObject.activeInHierarchy);
         public string[] VisibleEnemyHealthFlagActors=>bodies.Values.Where(b=>b.HealthFlag!=null&&b.HealthFlag.gameObject.activeInHierarchy).Select(b=>b.Id).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
         public long CombatPopupCount=>combatFeedback?.Count??0;
@@ -83,7 +87,21 @@ namespace Decennium.Foundation.Laboratory
         public bool LastCombatPopupCritical=>combatFeedback?.Last?.Critical??false;
         public void Configure(CampfireAmbushView host, Camera camera, GameObject[] prefabs, UnityEngine.Rendering.RenderPipelineAsset pipeline)
         { view = host; tacticalCamera = camera; models = prefabs; scenePipeline = pipeline; }
-        private void Awake(){previousPipeline=QualitySettings.renderPipeline;if(scenePipeline!=null)QualitySettings.renderPipeline=scenePipeline;combatFeedback=gameObject.AddComponent<CampfireCombatFeedback>();combatFeedback.Configure(tacticalCamera);navigation=gameObject.AddComponent<CampfirePointAndClick>();navigation.Configure(view,id=>bodies.TryGetValue(id,out var body)&&(body.Root.position-body.Destination).sqrMagnitude<.0025f);}
+        private void Awake(){previousPipeline=QualitySettings.renderPipeline;if(scenePipeline!=null)QualitySettings.renderPipeline=scenePipeline;combatFeedback=gameObject.AddComponent<CampfireCombatFeedback>();combatFeedback.Configure(tacticalCamera);navigation=gameObject.AddComponent<CampfirePointAndClick>();navigation.Configure(view,ReadyForNextStep);}
+        // Start preparing only a collinear continuation as the preceding stride
+        // settles. The model never leaves the segment already paid for. Finish
+        // corners and approach targets at their actual cells before turning.
+        private bool ReadyForNextStep(string id)
+        {
+            if(!bodies.TryGetValue(id,out var b))return false;
+            var remaining=b.Destination-b.Root.position;
+            if(remaining.sqrMagnitude<.0025f)return true;
+            if(!CampfireScoutedProfile.IsSelected(view.Snapshot)||navigation.TargetActor!=""||
+                b.WalkDuration<=0||navigation.PlannedCells.Count<2)return false;
+            var a=navigation.PlannedCells[0];var next=navigation.PlannedCells[1];
+            return (Position(a.x,a.y)-b.Destination).sqrMagnitude<.001f&&
+                remaining.magnitude<Cell*.32f&&Vector3.Dot(remaining.normalized,(Position(next.x,next.y)-b.Destination).normalized)>.999f;
+        }
         public static Vector3 Position(int x, int y) => new Vector3((x - 2) * Cell, 0, (y - 2) * Cell);
         // Keep native pixel resolution, the character shadows and the directional key.
         // Avoid four coverage samples and six extra point-light shadow passes on
@@ -365,8 +383,9 @@ namespace Decennium.Foundation.Laboratory
             for(int i=0;i<10;i++)
             {
                 string id=i<4?CampfireSourceScenario.Party[i]:CampfireSourceScenario.Enemies[i-4];
-                var actor=s.Actors.Single(a=>a.Id==id);var life=s.Lives.Single(a=>a.ActorId==id);
+                var life=s.Lives.Single(a=>a.ActorId==id);
                 bool presented=TryPresentedPosition(s,id,out Vector3 presentedPosition);
+                bool scouted=!presented&&TryScoutedPosition(s,id,out presentedPosition);
                 bool created=false;
                 if(!bodies.TryGetValue(id,out var body))
                 {
@@ -386,25 +405,41 @@ namespace Decennium.Foundation.Laboratory
                     body.Label.fontSize=32;body.Label.characterSize=.055f;body.Label.color=i<4?new Color(.81f,.93f,.93f):new Color(1,.78f,.65f);
                     bodies.Add(id,body);
                 }
-                bool wasVisible=body.Root.gameObject.activeSelf;body.Root.gameObject.SetActive(presented);
+                bool wasVisible=body.Root.gameObject.activeSelf;
+                body.Root.gameObject.SetActive(presented||scouted);
+                if(body.Scouted!=scouted){
+                    body.Scouted=scouted;
+                    body.Ring.sharedMaterial.color=scouted?new Color(1,.70f,.28f,.94f):new Color(.94f,.30f,.18f);
+                    body.Ring.widthCurve=scouted?ScoutedRingProfile():AnimationCurve.Linear(0,1,1,1);
+                }
                 if(!replacement&&impactActor==id&&presented){
                     // Authority changes immediately, the HP flag and pose wait for contact.
                     if(body.SelectionFlag!=null&&id!=view.SelectedActor)body.SelectionFlag.gameObject.SetActive(false);
                     body.PickCollider.enabled=!life.Dead;continue;
                 }
                 SynchronizeHealthFlag(s,body,life,presented,i<4);
-                if(!presented)continue;
+                if(!presented&&!scouted)continue;
                 // A prone corpse must not intercept clicks with a standing capsule.
                 // Downed, living characters remain pickable. The simulation owns occupancy.
                 body.PickCollider.enabled=!life.Dead;
                 bool reset=replacement||!wasVisible||created;
                 if(reset||body.Destination!=presentedPosition)
                 {
+                    bool smooth=CampfireScoutedProfile.IsSelected(s);
+                    body.JoiningStride=smooth&&!reset&&body.WalkDuration>0&&body.ContinuingStride
+                        &&Vector3.Dot((body.Destination-body.WalkStart).normalized,(presentedPosition-body.Destination).normalized)>.999f;
+                    body.ContinuingStride=false;
+                    if(smooth&&navigation.Active&&id==navigation.MovingActor&&navigation.PlannedCells.Count>1){
+                        var a=navigation.PlannedCells[0];var next=navigation.PlannedCells[1];
+                        body.ContinuingStride=(Position(a.x,a.y)-presentedPosition).sqrMagnitude<.001f
+                            &&Vector3.Dot((Position(next.x,next.y)-presentedPosition).normalized,(presentedPosition-body.Destination).normalized)>.999f;
+                    }
                     body.Destination=presentedPosition;
                     body.WalkStart=reset?presentedPosition:body.Root.position;
                     Vector3 step=body.Destination-body.WalkStart;
                     body.WalkBegan=Time.realtimeSinceStartup;
-                    body.WalkDuration=reset?0:Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
+                    body.WalkDuration=reset?0:smooth?Mathf.Clamp(step.magnitude/(s.Encounter==null?7.1f:8.6f),.085f,.47f)
+                        :Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
                     if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
                 }
                 if(reset)
@@ -415,14 +450,14 @@ namespace Decennium.Foundation.Laboratory
                 else if(life.Hp<body.Hp){body.HitPending=true;body.Animation=null;}
                 body.Hp=life.Hp;body.Dead=life.Dead;
                 SynchronizeEquipment(s,body,life);
-                body.Label.text=CampfireAmbushView.Name(id)+"\n"+life.Hp+" / "+life.MaximumHp;
-                body.Ring.startColor=body.Ring.endColor=id==view.SelectedActor?new Color(1,.82f,.43f,.96f):new Color(.36f,.87f,.80f,.85f);
-                body.Ring.widthMultiplier=id==view.SelectedActor?.047f:.033f;
+                body.Label.text=scouted?"":CampfireAmbushView.Name(id)+"\n"+life.Hp+" / "+life.MaximumHp;
+                body.Ring.startColor=body.Ring.endColor=scouted?Color.white:id==view.SelectedActor?new Color(1,.82f,.43f,.96f):new Color(.36f,.87f,.80f,.85f);
+                body.Ring.widthMultiplier=scouted?.056f:id==view.SelectedActor?.047f:.033f;
                 if(replacement)Animate(body,life.Dead?"Death":"Idle",true);
                 if(UsesCharacterMotion(body))SyncCharacterMotion(body,life.Prone,replacement||created||!wasVisible);
                 else body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
             }
-            if(hoverActor!=null&&bodies.TryGetValue(hoverActor,out var hovered)&&!hovered.Root.gameObject.activeSelf)UpdateHoverTarget(null);
+            if(hoverActor!=null&&bodies.TryGetValue(hoverActor,out var hovered)&&(hovered.Scouted||!hovered.Root.gameObject.activeSelf))UpdateHoverTarget(null);
             if(moveMarkers.Count==0&&!CampfireApproachProfile.IsSelected(s))for(int x=0;x<5;x++)for(int y=0;y<5;y++)
             {
                 var marker=new GameObject("Available native move "+x+","+y);marker.transform.SetParent(transform,false);marker.transform.position=Position(x,y);
@@ -430,6 +465,18 @@ namespace Decennium.Foundation.Laboratory
             }
             foreach(var marker in moveMarkers)marker.SetActive(false);
             revision=s.Revision;selection=view.SelectedActor;
+        }
+        // Four amber arcs distinguish a briefing position from a live hostile ring.
+        private static AnimationCurve ScoutedRingProfile()
+        {
+            var curve=new AnimationCurve();
+            for(int arc=0;arc<4;arc++){
+                float start=arc*.25f;
+                curve.AddKey(start,0);curve.AddKey(start+.042f,1);
+                curve.AddKey(start+.19f,1);curve.AddKey(start+.23f,0);
+            }
+            curve.AddKey(1,0);
+            return curve;
         }
         // Keep hostile flags independent of selection. A bar uses the presented actor's
         // life only after the existing contact gate in Synchronize has released it.
@@ -668,9 +715,10 @@ namespace Decennium.Foundation.Laboratory
             float t=Mathf.Clamp01((now-body.WalkBegan)/body.WalkDuration);
             // Short acceleration and braking ramps leave most of the step at
             // cruising speed, so the alternating support foot stays readable.
-            const float ramp=.18f;
-            float fraction=t<ramp?t*t/(2*ramp):t>1-ramp?1-ramp-(1-t)*(1-t)/(2*ramp):t-ramp*.5f;
-            body.Root.position=Vector3.Lerp(body.WalkStart,body.Destination,fraction/(1-ramp));
+            float rampIn=body.JoiningStride?.015f:.18f,rampOut=body.ContinuingStride?.045f:.18f;
+            float length=1-(rampIn+rampOut)*.5f;
+            float fraction=t<rampIn?t*t/(2*rampIn):t>1-rampOut?length-(1-t)*(1-t)/(2*rampOut):t-rampIn*.5f;
+            body.Root.position=Vector3.Lerp(body.WalkStart,body.Destination,fraction/length);
             if(t>=1)body.WalkDuration=0;
             return t<1;
         }
@@ -688,16 +736,22 @@ namespace Decennium.Foundation.Laboratory
             {
                 if(!body.Root.gameObject.activeInHierarchy)continue;
                 float visualNow=Time.realtimeSinceStartup;
+                if(CampfireScoutedProfile.IsSelected(s)&&view.SelectedActor==body.Id&&view.AimedActor!=null
+                    &&body.WalkDuration<=0&&view.AimIsValid&&bodies.TryGetValue(view.AimedActor,out var aimed)
+                    &&aimed!=body&&!aimed.Scouted&&aimed.Root.gameObject.activeInHierarchy){
+                    var toward=aimed.Root.position-body.Root.position;
+                    if(toward.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(toward);
+                }
                 bool moving=Travel(body,visualNow);
                 if(body.HitPending){body.HitUntil=visualNow+.6f;body.HitPending=false;}
                 if(body.ActionPending){body.ActionUntil=visualNow+.85f;body.ActionPending=false;}
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");
                 body.Label.transform.rotation=tacticalCamera.transform.rotation;
-                body.Label.gameObject.SetActive(!IsFollowingAttack&&visualNow>=body.HitUntil&&
+                body.Label.gameObject.SetActive(!body.Scouted&&!IsFollowingAttack&&visualNow>=body.HitUntil&&
                     (body.Id==hoverActor||body.Id==view.SelectedActor&&!IsWaystation&&displayedZoom<6.3f));
                 body.Label.transform.localScale=Vector3.one*Mathf.Clamp(displayedZoom/5.25f,.8f,1.95f);
                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
-                body.Ring.enabled=!body.Dead&&(enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
+                body.Ring.enabled=!body.Dead&&(body.Scouted||enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
                 if(enemyFlag){
                     bool emphasized=body.Id==hoverActor||s.Encounter?.CurrentActor==body.Id;
                     body.Ring.startColor=body.Ring.endColor=emphasized?Color.white:new Color(1,.72f,.65f,.52f);
@@ -734,7 +788,7 @@ namespace Decennium.Foundation.Laboratory
         private void HandleInput()
         {
             manualPan=false;
-            if(view.BattleFinished){ClearWorldAim();UpdateHoverTarget(null);return;}
+            if(view.BattleFinished||view.TurnLimitPaused){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
             if(view.InputBusy&&view.AutoPartyEnabled&&keyboard!=null&&keyboard.escapeKey.wasPressedThisFrame)
                 view.CancelPlayerIntent();
@@ -784,6 +838,19 @@ namespace Decennium.Foundation.Laboratory
             if(view.InputBusy){ClearWorldAim();UpdateHoverTarget(null);return;}
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
+            if(pointed!=null&&pointed.Scouted){
+                // An overlapping briefing silhouette must never obscure a selectable
+                // companion or a sighted foe. Prefer the nearest real body under it.
+                pointed=null;
+                float nearest=120;
+                foreach(var body in bodies.Values){
+                    if(body.Scouted||!body.PickCollider.enabled||!body.Root.gameObject.activeInHierarchy)continue;
+                    if(body.PickCollider.Raycast(ray,out var other,nearest)){
+                        pointed=body;nearest=other.distance;
+                    }
+                }
+                if(pointed==null){ShowScoutedHint(point);return;}
+            }
             if(pointed!=null&&!CanDisplayActor(view.Snapshot,pointed.Id))pointed=null;
             UpdateHoverTarget(pointed?.Id);
             if(!view.CanIssueWorldIntent){
@@ -797,6 +864,14 @@ namespace Decennium.Foundation.Laboratory
             Vector3 groundPoint=onGround?ray.GetPoint(enter):Vector3.zero;
             int x=Mathf.RoundToInt(groundPoint.x/Cell+2),y=Mathf.RoundToInt(groundPoint.z/Cell+2);
             onGround=onGround&&MapCell(view.Snapshot,x,y);
+            // A click on the ground ring is also inspection, never a walk order.
+            if(pointed==null&&onGround&&CampfireScoutedProfile.Staging(view.Snapshot)){
+                foreach(var body in bodies.Values){
+                    if(body.Scouted&&(body.Root.position-groundPoint).sqrMagnitude<.76f*.76f){
+                        ShowScoutedHint(point);return;
+                    }
+                }
+            }
             view.ShowFireWarning(onGround&&FireCell(view.Snapshot,x,y)||navigation.PlannedCells.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
             if(view.IsTargeting){
                 // A character at the edge of the map can be hit above the last walkable cell.
@@ -825,9 +900,18 @@ namespace Decennium.Foundation.Laboratory
             if(pointed!=null)
             {
                 if(CampfireSourceScenario.Party.Contains(pointed.Id)){view.SelectActor(pointed.Id);return;}
-                if(view.BeginPrimaryAttackTarget(pointed.Id)){if(view.AimIsValid)view.ConfirmAbilityTarget();else if(view.AimCanAttemptApproach&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);else view.ConfirmAbilityTarget();}return;
+                if(view.BeginPrimaryAttackTarget(pointed.Id)){
+                    if(CampfireScoutedProfile.Staging(view.Snapshot)&&view.AimIsValid){
+                        view.SetPresentationHint("Target selected. Click again to begin the ambush.");return;
+                    }
+                    if(view.AimIsValid)view.ConfirmAbilityTarget();else if(view.AimCanAttemptApproach&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);else view.ConfirmAbilityTarget();}return;
             }
             if(onGround)navigation.MoveToCell(x,y);
+        }
+        private void ShowScoutedHint(Vector2 point)
+        {
+            ClearWorldAim();UpdateHoverTarget(null);
+            view.SetWorldPointerHint("Scouted · out of sight",point);
         }
         private void ClearWorldAim()
         {

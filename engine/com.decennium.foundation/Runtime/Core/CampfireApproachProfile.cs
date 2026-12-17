@@ -23,10 +23,23 @@ namespace Decennium.Foundation
         public const string Prefix=CampfireCompletionProfile.Prefix+"t1-";
         public const string WeaponProfileId="campfire.repeating-heavy-crossbow-10.v1";
         public const string ContentBinding="campfire-soldier-v1|"+WeaponProfileId+"|hands=2|capacity=10|initial=10+20|issued-shield=none|reload-at-most=5";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)
+            ||CampfireScoutedProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
         public static int Capacity(Snapshot s,RepeatingCrossbowRecord weapon)
             =>IsSelected(s)&&weapon?.ProfileId==WeaponProfileId&&weapon.Id==CampfireOverwatchProfile.WeaponId?10:5;
+    }
+
+    /// <summary>Fixed scouting information is independent of direct sight, awareness and targeting.</summary>
+    public static class CampfireScoutedProfile
+    {
+        public const string Prefix=CampfireCompletionProfile.Prefix+"s1-";
+        public const string ContentBinding="scouted-camp-v1|stationary-six-known|occupied-until-declaration|paid-movement|no-fire-staging|direct-targets|earned-ambush-opener-v1";
+        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
+        public static bool Staging(Snapshot s)=>IsSelected(s)&&s.SourceApproach!=null&&s.SourceApproach.Initiative==null
+            &&(s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation||s.SourceApproach.Phase==CampfireApproachPhase.Approach);
+        public static bool Scouted(Snapshot s,string id)=>Staging(s)&&CampfireApproachProfile.Enemies.Contains(id);
     }
 
     /// <summary>Versioned authored scene facts and structural joins. Admission and historical

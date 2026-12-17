@@ -69,6 +69,7 @@ namespace Decennium.Foundation.Laboratory
             // Refresh writes knowledge only. On the ten-actor Campfire map, resolve each
             // endpoint once for this call. No visibility decision survives a rule change.
             var actors = s.Actors.OrderBy(x => x.Id, StringComparer.Ordinal).ToArray();
+            bool staging = CampfireScoutedProfile.Staging(s);
             var endpoints = CampfireCompletionProfile.IsSelected(s)
                 ? actors.Select(actor => new SightEndpoint(s, actor.Id)).ToArray() : null;
             for (int i = 0; i < actors.Length; i++)
@@ -76,7 +77,7 @@ namespace Decennium.Foundation.Laboratory
                 {
                     var observer = actors[i];
                     var target = actors[j];
-                    if (observer.Id == target.Id) continue;
+                    if (observer.Id == target.Id || staging && DefenderObservingParty(observer.Id, target.Id)) continue;
                     var prior = Knowledge(s, observer.Id, target.Id);
                     var targetPosition = endpoints == null ? ObservationGeometry.Position(s, target.Id) : endpoints[j].Position;
                     string episode = endpoints == null ? CurrentInvisibleEpisodeId(s, target.Id) : endpoints[j].Episode;
@@ -224,9 +225,15 @@ namespace Decennium.Foundation.Laboratory
             return ends.Length == 0 ? new EffectClockMarker(new RuleTime(long.MaxValue), int.MaxValue) : ends.Min();
         }
 
+        // The scouted staging agreement is directional. It confers neither
+        // through-wall targeting nor a lasting Hidden or Invisible condition.
+        internal static bool DefenderObservingParty(string observerId,string targetId)
+            =>CampfireApproachProfile.Enemies.Contains(observerId)&&CampfireApproachProfile.Party.Contains(targetId);
+
         internal static bool DirectSightAt(Snapshot s, string observerId, string targetId,
             ObservationPoint observerPosition, ObservationPoint targetPosition)
         {
+            if(CampfireScoutedProfile.Staging(s)&&DefenderObservingParty(observerId,targetId))return false;
             if(CampfireApproachProfile.IsSelected(s)&&(!CampfireApproachProfile.IsLocal(s,observerId)||!CampfireApproachProfile.IsLocal(s,targetId)))return false;
             if (s.SchemaVersion < Snapshot.ConditionSchema || !s.Actors.Any(x => x.Id == observerId)
                 || !s.Actors.Any(x => x.Id == targetId) || !ActorLifeRules.CanAct(s, observerId)) return false;
@@ -302,6 +309,7 @@ namespace Decennium.Foundation.Laboratory
         {
             string observer = moverIsTarget ? other : mover;
             string target = moverIsTarget ? mover : other;
+            if(CampfireScoutedProfile.Staging(s)&&DefenderObservingParty(observer,target))return;
             long range = s.ObservationProfiles.Single(x => x.ActorId == observer).SightRangeFeet;
             bool VisibleAt(RuleQuantity parameter)
             {

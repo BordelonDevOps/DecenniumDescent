@@ -45,6 +45,11 @@ namespace Decennium.Foundation.Laboratory
             if(before==null||after==null||!CampfireCompletionProfile.IsSelected(after)){
                 combatFeedback?.Record(before,after);return;
             }
+            // During staging keep a flank that walks out of the usable viewport
+            // in frame, unless the player has taken manual camera control.
+            if(AutoCamera&&CampfireScoutedProfile.Staging(after)&&after.WorldTraversals.Length==0
+                &&before.WorldTraversals.Length>0&&TryPresentedPosition(after,before.WorldTraversals[0].ActorId,out var staged)
+                &&!OnStage(staged))FitCampsite(after);
             var shot=bolts.FirstOrDefault(b=>b.Pending&&b.Line.gameObject.activeSelf);
             var swing=after.MeleeAttacks.FirstOrDefault(a=>!a.Pending&&a.ResolvedRevision==after.Revision
                 &&!before.MeleeAttacks.Any(old=>old.Id==a.Id&&!old.Pending));
@@ -78,13 +83,14 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
         }
-        // Establish a clear visual route from the staging area to the known
-        // landmark. This composition has no dependency on enemy positions.
+        // Frame the briefing positions only for the selected scouted setup.
+        // Other approaches still frame the party and the fire alone.
         private float openingAspect;
         private void FrameApproach(Snapshot s)
         {
             openingAspect=tacticalCamera.aspect;
             yaw=-47;
+            if(CampfireScoutedProfile.Staging(s)){FitCampsite(s);return;}
             var turn=Quaternion.Euler(ApproachCameraPitch,yaw,0);
             var inverse=Quaternion.Inverse(turn);
             var point=Position(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s));

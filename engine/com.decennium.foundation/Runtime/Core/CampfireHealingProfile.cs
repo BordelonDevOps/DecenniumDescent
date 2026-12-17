@@ -57,8 +57,15 @@ namespace Decennium.Foundation
             var c=Receipt(s,offer.StartCommandId,offer.StartRevision);
             var e=Turn(s,offer.StartRevision,offer.TurnOrdinal,offer.SourceActorId,offer.At,offer.CalendarId);
             int index=e.ObservedOrdinals.ToList().IndexOf(offer.TurnOrdinal);
+            // The scouted encounter may start on the Paladin. Its opening or tie
+            // receipt owns that first Start, rather than a separate encounter command.
+            var entry=CampfireScoutedProfile.IsSelected(s)?s.SourceApproach?.Entry:null;
+            bool scoutedStart=entry!=null&&offer.TurnOrdinal==0&&entry.Order[0]==offer.SourceActorId
+                &&entry.CommandId==offer.StartCommandId&&entry.Revision==offer.StartRevision&&entry.At==offer.At
+                &&entry.EncounterCalendarId==offer.CalendarId
+                &&(c.Kind==CommandKind.DeclareCampfireOpening||c.Kind==CommandKind.ResolveCampfireInitiativeTie);
             if(index<0||e.StartRevisions[index]!=offer.StartRevision||e.StartAt(offer.TurnOrdinal)!=offer.At||e.RoundAt(offer.TurnOrdinal)!=offer.Round
-                ||c.Kind!=CommandKind.BeginFixedEncounter&&!CampfireApproachProfile.IsRegularEnd(s,c))
+                ||!scoutedStart&&c.Kind!=CommandKind.BeginFixedEncounter&&!CampfireApproachProfile.IsRegularEnd(s,c))
                 throw new ArgumentException("Mercy offer was not produced by its actual regular start.");
         }
         private static void Mercy(Snapshot s,SourceMercyQualification q,long revision,RuleTime at)

@@ -54,6 +54,8 @@ namespace Decennium.Foundation.Laboratory
             var stances=choices.Where(c=>c.Kind==CommandKind.SelectCombatStance).ToArray();
             if(stances.Length>0){
                 var stance=actor==CampfireSourceRosterContent.Thief&&me.Hp*2>me.MaximumHp?CombatStance.Aggressive:CombatStance.Guarded;
+                if(CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Soldier
+                    &&seen.Count>0)stance=CombatStance.Focused;
                 return stances.FirstOrDefault(c=>c.Combat.Stance==(int)stance)??stances[0];
             }
             var stand=First(CommandKind.StandFromProne);
@@ -62,6 +64,22 @@ namespace Decennium.Foundation.Laboratory
             if(opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Actor==actor)return null;
             var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
             if(role!=null)return role;
+            // Hold the back line while the armored screen is up. If the front
+            // collapses, close the gap or help finish the encounter as usual.
+            if(CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Cleric&&end!=null
+                &&s.Lives.Any(l=>l.ActorId==CampfireSourceRosterContent.Paladin&&!l.Dead&&l.Hp>0)){
+                var guard=s.Actors.Single(x=>x.Id==CampfireSourceRosterContent.Paladin);
+                var healer=s.Actors.Single(x=>x.Id==actor);
+                long Gap(int x,int y)=>WorldSpatialQueries.DistanceInCells(x,y,guard.X,guard.Y);
+                if(Gap(healer.X,healer.Y)>4){
+                    var follow=choices.Where(c=>c.Kind==CommandKind.TacticalStep&&!CampfireHazardProfile.IsCell(s,c.X,c.Y)
+                        &&Gap(c.X,c.Y)<Gap(healer.X,healer.Y)&&!s.Actors.Any(a=>seen.Contains(a.Id)
+                            &&WorldSpatialQueries.DistanceInCells(c.X,c.Y,a.X,a.Y)<=1))
+                        .OrderBy(c=>Gap(c.X,c.Y)).ThenBy(c=>c.X).ThenBy(c=>c.Y).FirstOrDefault();
+                    if(follow!=null)return follow;
+                }
+                if(!choices.Any(c=>c.Kind==CommandKind.AttackMeleeWeapon&&seen.Contains(c.Target)))return end;
+            }
             var strike=choices.Where(c=>c.Kind==CommandKind.AttackMeleeWeapon&&seen.Contains(c.Target)
                     &&c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome)
                 .OrderByDescending(c=>c.Combat.WeaponAbility==CharacterAbility.Dexterity&&actor==CampfireSourceRosterContent.Thief)
