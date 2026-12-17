@@ -51,7 +51,7 @@ namespace Decennium.Foundation.Laboratory
             if(s.Encounter!=null){
                 if(!pendingOpening)return;
                 var opening=s.SourceApproach.Opening;
-                approachTitle.text="OPENING";
+                approachTitle.text="QUEUED OPENING";
                 var target=opening.Intent.Target;
                 string subject=target==""?"Target pending":CampfireSourceScenario.Enemies.Contains(target)&&!PartyCanObserve(target)?"Target out of sight":Name(target);
                 approachHint.text=Name(opening.Intent.Actor)+" · "+AbilityTitle(opening.Intent.Kind)+" · "+subject;
@@ -65,11 +65,14 @@ namespace Decennium.Foundation.Laboratory
                     return;
                 }
                 bool ownTurn=s.Encounter.CurrentActor==opening.Intent.Actor;
-                approachStatus.text=ownTurn?(target==""?"Choose your target":"Target selected"):Name(opening.Intent.Actor)+" · awaiting turn";
+                var execute=options.FirstOrDefault(c=>c.Id==opening.Intent.Id&&c.Kind==opening.Intent.Kind);
+                approachStatus.text=!ownTurn?Name(opening.Intent.Actor)+" · awaiting turn"
+                    :selected!=opening.Intent.Actor?"Select "+Name(opening.Intent.Actor)
+                    :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?"Choose a stance first"
+                    :execute==null?"Opening unavailable":target==""?"Choose your target":"Confirm or discard";
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";
                 if(selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
-                var execute=options.FirstOrDefault(c=>c.Id==opening.Intent.Id&&c.Kind==opening.Intent.Kind);
-                if(opening.Intent.Target==""&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
+                if(execute!=null&&opening.Intent.Target==""&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
                 else if(execute!=null)AddButton(approachButtons,"Confirm opening",()=>Execute(execute),"approach-button");
                 var discard=options.FirstOrDefault(c=>c.Kind==CommandKind.DiscardCampfireOpening);
                 if(discard!=null)AddButton(approachButtons,"Discard opening",()=>Execute(discard),"approach-button");
@@ -84,28 +87,34 @@ namespace Decennium.Foundation.Laboratory
                 approachTitle.text=choosing?"INITIATIVE ORDER":secured?"PREPARATION":scouted?"STAGING":"APPROACH";
                 var pending=s.SourceApproach.PendingActivity;
                 var depart=options.FirstOrDefault(c=>c.Kind==CommandKind.BeginCampfireApproach);
-                bool sneaking=phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief;
+                bool thief=selected==CampfireSourceRosterContent.Thief;
+                bool sneaking=phase==CampfireApproachPhase.Approach&&thief;
                 bool attempted=sneaking&&s.SourceApproach.Activities.Any(a=>a.Revision>s.SourceApproach.BeginRevision
                     &&a.Command.Actor==selected&&a.Command.Kind==CommandKind.Hide&&a.Status==SourceApproachActivityStatus.Completed);
+                bool canHide=sneaking&&options.Any(c=>c.Kind==CommandKind.Hide);
                 approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
                     :pending!=null?"Finish or cancel preparation before advancing."
                     :WatchDecision?"Prepare poisons before changing gear or advancing time."
                     :s.SourcePoison.Active!=null?"Finish the Watch to prepare the Thief’s three doses."
+                    :secured&&scouted&&thief&&depart!=null?"Enter the campsite, then use Hide before approaching."
                     :secured&&UnusedFirstBatch?"Choose a coating or keep the doses before entering."
                     :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
                     :secured&&scouted?"Enter to position your party. Amber rings mark scouted enemies."
                     :secured?"Enter the campsite, then click open ground to approach."
-                    :scouted&&attempted?"Hide attempted. Move into reach, then choose your opening attack."
-                    :scouted&&sneaking?"Hide for a stealth check, then move into striking distance."
-                    :scouted?"Position all four freely. Choose an opening to roll initiative."
+                    :scouted&&attempted?"Hide attempted. Move within 5 ft and open with the Thief’s blade."
+                    :scouted&&canHide?"Use Hide here, then move within 5 ft of your target."
+                    :scouted&&sneaking&&s.WorldTraversals.Length>0?"Finish moving before you try Hide."
+                    :scouted&&sneaking&&s.WorldIntervals.Any(i=>i.ActorId==selected&&i.ActionSpent)?"Wait for next action, then use Hide behind cover."
+                    :scouted&&sneaking?"Stay behind cover and use Wait for next action to try Hide."
+                    :scouted?"One opening for the party. Choose the Thief to try a backstab."
                     :attempted?"Hide attempted. Leaving cover can start combat before you see an enemy."
-                    :sneaking&&options.Any(c=>c.Kind==CommandKind.Hide)?"Hide behind cover, then move or declare your ambush."
+                    :canHide?"Hide behind cover, then move or declare your ambush."
                     :sneaking?"Stay behind cover. Wait for your next action to try Hide."
                     :visible==0?"Move companions with a click. Detection starts initiative."
                     :"Position your companions or choose an opening. Detection starts initiative.";
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
                     ?Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" in progress"
-                    :s.WorldTraversals.Length>0?"Current step unfinished"
+                    :s.WorldTraversals.Length>0?"Step in progress"
                     :(secured?"":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
                 approachPanel.tooltip=approachHint.text+"\n"+(s.WorldTraversals.Length>0?"Finish the current step before stationary preparation.":approachStatus.text);
                 endTurn.Clear();
@@ -120,7 +129,8 @@ namespace Decennium.Foundation.Laboratory
             if(phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief
                 &&options.Any(c=>c.Kind==CommandKind.Hide))
                 AddButton(approachButtons,"Hide",()=>OpenAbilityActions(CommandKind.Hide,CommandSource.Hud),"approach-button")
-                    .tooltip="Action · 6 seconds. Stay behind cover and move before combat.";
+                    .tooltip=scouted?"Action · 6 seconds. Try to hide, then approach and target a dwarf with the Thief’s weapon before rolling initiative."
+                        :"Action · 6 seconds. Stay behind cover and move before combat.";
             var progress=options.FirstOrDefault(c=>c.Kind==CommandKind.AdvanceClock);
             if(progress!=null&&s.SourcePoison.Active==null){
                 if(s.SourceApproach.PendingActivity!=null){

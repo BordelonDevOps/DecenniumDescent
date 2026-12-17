@@ -394,6 +394,22 @@ namespace Decennium.Foundation.Laboratory
                 +(!NeedsWeaponHelp(kind,card)||string.IsNullOrWhiteSpace(card.EquipmentGuidance)?"":"\n"+card.EquipmentGuidance)
                 :IsWorldTargeted(kind)?"Select an ability, aim, then click to confirm.":"Available now";
             abilityTooltip.EnableInClassList("tooltip-blocked",card!=null&&!card.Available);
+            if(selected==CampfireSourceRosterContent.Thief&&CampfireScoutedProfile.IsSelected(presentation)){
+                if(kind==CommandKind.Hide){
+                    tooltipBody.text="After entering camp, Hide behind cover. Crouching shows you tried. Success can differ for each dwarf.";
+                    if(card?.Available==true&&presentation.SourceApproach.Phase==CampfireApproachPhase.Approach)
+                        tooltipChoices.text="Then move within 5 ft and aim your blade at a dwarf to open.";
+                }
+                if(kind==CommandKind.AttackMeleeWeapon){
+                    tooltipBody.text=CampfireScoutedProfile.Staging(presentation)
+                        ?"For a backstab, Hide in camp and target a dwarf within 5 ft. If you evade that dwarf and act first, confirm the opening before moving or taking another action."
+                        :"Once on your turn, a finesse hit adds 2d6 with advantage, an ally threatening within 5 ft, or your Bleed, Poisoned or Crippled on the foe. Disadvantage blocks it.";
+                    if(card?.Available==true&&CampfireScoutedProfile.Staging(presentation))
+                        tooltipChoices.text=options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Kind==kind&&c.Target!="")
+                            ?"Click a marked dwarf to declare the party’s one opening."
+                            :"For a backstab, get close enough to pick your target first.";
+                }
+            }
             if(kind==CommandKind.UseProtectiveStance){
                 tooltipTarget.text="Bonus Action · Self · Once per short rest";
                 if(card?.Available==true)tooltipChoices.text="Choose Enter stance to confirm. Interpose costs a Reaction.";
@@ -795,7 +811,7 @@ namespace Decennium.Foundation.Laboratory
             party.Clear();
             for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
                 string id=CampfireSourceScenario.Party[i];var member=VitalsFor(s,id).Lives.Single(x=>x.ActorId==id);
-                var card=new Button(()=>{if(ChoosingBolster)ToggleBolster(id);else SelectPortraitActor(id);}){userData=id};
+                var card=new Button(()=>ClickPartyPortrait(id)){userData=id};
                 card.AddToClassList("party-card");
                 card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
                 card.EnableInClassList("required-responder",id==responseActor);

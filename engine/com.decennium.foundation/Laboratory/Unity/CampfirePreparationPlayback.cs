@@ -138,7 +138,10 @@ namespace Decennium.Foundation.Laboratory
             ExecuteFromHud(advance,()=>{
                 var result=presentation.SourceApproach.Activities.SingleOrDefault(a=>a.Command.Id==completedId);
                 SetPresentationHint(result?.Status==SourceApproachActivityStatus.Completed?
-                    (result.Command.Kind==CommandKind.Hide?"Hide attempt complete. Stay behind cover."
+                    (result.Command.Kind==CommandKind.Hide&&result.Command.Actor==CampfireSourceRosterContent.Thief
+                        &&CampfireScoutedProfile.Staging(presentation)&&presentation.SourceApproach.Phase==CampfireApproachPhase.Approach
+                        ?"Hide attempted. Move within 5 ft and aim your blade."
+                        :result.Command.Kind==CommandKind.Hide?"Hide attempt complete. Stay behind cover."
                         :result.Command.Kind==CommandKind.ApplyPreparedPoison?CoatLabel(result.Command,presentation)+" coated."
                         :AbilityTitle(result.Command.Kind)+" complete.")
                     :result?.Status==SourceApproachActivityStatus.Cancelled?"Preparation interrupted. Already paid costs remain spent."
