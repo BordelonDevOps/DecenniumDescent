@@ -7,11 +7,15 @@ param(
     [switch]$Feint,
     [switch]$Guardian,
     [switch]$Protective,
+    [switch]$Commander,
+    [switch]$CommanderVolley,
     [switch]$FrontLine,
     [switch]$CheckHistoryLimit
 )
 $ErrorActionPreference='Stop'
 if($Protective -and $FrontLine){throw 'Protective Stance uses the adjacent Thief route.'}
+if($CommanderVolley){$Commander=$true}
+if($Commander){$Guardian=$true}
 if($Protective){$Guardian=$true}
 if($FrontLine -and !$Guardian){throw 'Use -FrontLine with -Guardian for the exposed Paladin formation.'}
 if($Guardian -and $CheckHistoryLimit){throw 'The history limit witness belongs to the earlier scouted profile.'}
@@ -309,6 +313,15 @@ function Start-ScoutAmbush($g,$actor){
 }
 
 function Get-ScoutChoice($s,$actor,$offers){
+    # Manual Soldier choice on the first turn after the Thief's opening.
+    # Use the same legal option list as the HUD. Leave the party guide intact.
+    if($CommanderVolley -and $actor -eq $soldier -and $s.Encounter.Round -eq 1 -and
+        $s.SourceApproach.Opening.Status -eq 'Executed' -and $s.SourceApproach.Opening.Intent.Actor -eq $thief){
+        $mark=$offers.Where({$_.Kind -eq 'TacticalAssessment' -and $_.Target -eq $foes[2] -and $_.Combat.WeaponId -eq $paladin},'First')[0]
+        if($mark){return $mark}
+        $volley=$offers.Where({$_.Kind -eq 'SuppressionFire' -and $_.SuppressionFire.TargetIds.Count -eq 3},'First')[0]
+        if($volley){return $volley}
+    }
     $automatic=[CampfirePartyGuide]::CombatAction($s,$actor,$offers)
     if($automatic){return $automatic}
     $opening=$s.SourceApproach.Opening
@@ -371,6 +384,7 @@ function Assert-ScoutHistoryLimit($session,[byte[]]$bytes){
 }
 function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
     $session=if($stage){[CampfireSourceSession]::new(1,$stage)}
+        elseif($Commander){[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$true,$true,$true,$true)}
         elseif($Protective){[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$true,$true,$true)}
         elseif($Guardian){[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$true,$true)}
         else{[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$Feint.IsPresent)}
@@ -413,6 +427,7 @@ function Invoke-Scouted([string]$name,$baseline,[byte[]]$stage){
             if(!$stage -and !$g.report.feints.Count){throw 'No actual Feint'}
         }
         if($Guardian){
+            if($Commander -and ![CampfireCommanderProfile]::IsSelected($g.s)){throw 'Unexpected Commander profile'}
             if(![CampfireGuardianProfile]::IsSelected($g.s)){throw 'Unexpected Guardian profile'}
             $g.report.frontLine=$FrontLine.IsPresent
             $g.report.presence=$g.presence
@@ -451,6 +466,16 @@ if($CheckHistoryLimit){
     return
 }
 $primary=Invoke-Scouted 'fresh' $null $null
+if($CommanderVolley){
+    if($primary.s.TacticalAssessments.Count -ne 1 -or $primary.s.SuppressionFireVolleys.Count -ne 1){throw 'Missing manual Soldier choices'}
+    $replay=Invoke-Scouted 'replay' $primary $null
+    $primary.report.assessment=$primary.s.TacticalAssessments[0].Status.ToString()
+    $primary.report.volley=$primary.s.SuppressionFireVolleys[0]
+    $primary.report.replayMatchesReceiptsAndState=$true
+    $primary.report.traceSha256=(Get-FileHash -LiteralPath (Join-Path $out 'fresh.tsv')).Hash
+    $primary.report|ConvertTo-Json -Depth 8|Tee-Object -FilePath (Join-Path $out 'summary.json')
+    return
+}
 # Retain the exposed Guardian and adjacent Protective defeats independently
 # from the earlier baseline victory. No selection or retry based on RNG.
 $expected=if($FrontLine -or $Protective){'Defeat'}else{'Victory'}

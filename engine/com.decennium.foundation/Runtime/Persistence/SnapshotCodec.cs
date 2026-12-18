@@ -242,6 +242,7 @@ namespace Decennium.Foundation
                 if (CampfireFeintProfile.IsSelected(state)) SourceFeintCodec.Write(writer, state);
                 if (CampfireGuardianProfile.IsSelected(state)) SourceGuardianCodec.Write(writer, state);
                 if (CampfireProtectiveProfile.IsSelected(state)) SourceProtectiveCodec.Write(writer, state);
+                if (CampfireCommanderProfile.IsSelected(state)) WriteAssessmentContexts(writer,state);
                 writer.Flush(); payload = stream.ToArray();
             }
             if (payload.Length + 32 > Limit(state.WireSchemaVersion)) throw new InvalidDataException("Save exceeds schema size limit.");
@@ -568,6 +569,7 @@ namespace Decennium.Foundation
                     if (CampfireFeintProfile.IsSelected(s)) SourceFeintCodec.Read(reader, s);
                     if (CampfireGuardianProfile.IsSelected(s)) SourceGuardianCodec.Read(reader, s);
                     if (CampfireProtectiveProfile.IsSelected(s)) SourceProtectiveCodec.Read(reader, s);
+                    if (CampfireCommanderProfile.IsSelected(s)) ReadAssessmentContexts(reader,s);
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);
                     if (s.WireSchemaVersion != wireSchema) throw new InvalidDataException("Save envelope does not match its validated layout.");
@@ -577,6 +579,34 @@ namespace Decennium.Foundation
             catch (Exception ex) when (ex is ArgumentException || ex is EndOfStreamException || ex is OverflowException)
             { throw new InvalidDataException("Malformed save.", ex); }
         }
+        // Wire 134 extension selected only by the new c1 fingerprint. The original
+        // tactical record still owns all facts, including the exact activation pose.
+        private static void WriteAssessmentContexts(BinaryWriter writer,Snapshot s)
+        {
+            writer.Write(CampfireCommanderProfile.Marker);
+            writer.Write(s.TacticalAssessments.Length);
+            void Quantity(RuleQuantity q){writer.Write(q.Numerator);writer.Write(q.Denominator);}
+            foreach(var assessment in s.TacticalAssessments.OrderBy(x=>x.AppliedRevision)) {
+                var context=assessment.SourceContext;
+                WriteText(writer,assessment.Id);WriteText(writer,context.GeometryBinding);
+                Quantity(context.SourceX);Quantity(context.SourceY);Quantity(context.EnemyX);Quantity(context.EnemyY);
+            }
+        }
+        private static void ReadAssessmentContexts(BinaryReader reader,Snapshot s)
+        {
+            if(reader.ReadByte()!=CampfireCommanderProfile.Marker
+                ||ReadCount(reader,SoldierTacticalFeatureValidation.MaxAssessments)!=s.TacticalAssessments.Length)
+                throw new InvalidDataException("Invalid Commander marker or assessment count.");
+            RuleQuantity Quantity()=>new RuleQuantity(reader.ReadInt64(),reader.ReadInt64());
+            var contexts=new System.Collections.Generic.Dictionary<string,TacticalAssessmentSourceContext>(StringComparer.Ordinal);
+            foreach(var assessment in s.TacticalAssessments.OrderBy(x=>x.AppliedRevision)) {
+                if(ReadText(reader)!=assessment.Id||ReadText(reader)!=CampfireCommanderProfile.GeometryBinding)
+                    throw new InvalidDataException("Invalid assessment context binding.");
+                contexts.Add(assessment.Id,new TacticalAssessmentSourceContext(Quantity(),Quantity(),Quantity(),Quantity()));
+            }
+            s.TacticalAssessments=s.TacticalAssessments.Select(x=>x.WithSourceContext(contexts[x.Id])).ToArray();
+        }
+
         internal static int ReadCount(BinaryReader reader, int maximum)
         { int n = reader.ReadInt32(); if (n < 0 || n > maximum) throw new InvalidDataException("Invalid collection length."); return n; }
         internal static bool ReadBool(BinaryReader reader)

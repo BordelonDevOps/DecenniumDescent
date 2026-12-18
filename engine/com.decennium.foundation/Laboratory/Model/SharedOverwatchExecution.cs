@@ -161,11 +161,7 @@ namespace Decennium.Foundation.Laboratory
                     ||!ObservationGeometry.LineOfEffectClear(s,offer.OwnerId,offer.TargetId)))return false;
             int targetDexterity=targetFacts.AbilityScore(CharacterAbility.Dexterity);
             int ac=EffectiveArmorClass(s,offer.TargetId,targetDexterity);
-            bool closeHostile=s.WorldSchedule.Order.Where(id=>id!=offer.OwnerId&&!SoldierTacticalFeatures.IsAlly(s,offer.OwnerId,id)).Any(id=>{
-                var other=s.Actors.Single(a=>a.Id==id);var otherLife=s.Lives.Single(l=>l.ActorId==id);
-                bool incapacitated=otherLife.Dead||otherLife.Hp==0||TestOnlyClubAttackPolicy.ConditionsFor(s,id).View().Clauses.Incapacitated;
-                return PlanarCombatGeometry.CloseHostileDisadvantage(SourceApproachSpatial.RequestDistanceFeet(s,shooter,other),true,incapacitated,TestOnlyClubAttackPolicy.CanSee(s,id,offer.OwnerId));
-            });
+            bool closeHostile=HasCloseHostile(s,shooter);
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,offer.OwnerId,offer.TargetId);
             int flatAttack=checked((s.Lives.Single(x=>x.ActorId==offer.OwnerId).LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)
                 -incomingEffects.CoveringFirePenalty+incomingEffects.TacticalAssessmentBonus

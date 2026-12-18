@@ -69,11 +69,17 @@ namespace Decennium.Foundation.Laboratory
                 approachStatus.text=!ownTurn?Name(opening.Intent.Actor)+" · awaiting turn"
                     :selected!=opening.Intent.Actor?"Select "+Name(opening.Intent.Actor)
                     :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?"Choose a stance first"
+                    :CampfireSourceSession.HasPendingResponse(s)?"Resolve the response first"
                     :execute==null?"Opening unavailable":target==""?"Choose your target":"Confirm or discard";
+                var openingForecast=ShotOdds(execute);
+                if(openingForecast!=null)approachHint.text+=" · "+OddsSummary(openingForecast);
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";
                 if(selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
                 if(execute!=null&&opening.Intent.Target==""&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
-                else if(execute!=null)AddButton(approachButtons,"Confirm opening",()=>Execute(execute),"approach-button");
+                else if(execute!=null){
+                    AddButton(approachButtons,"Confirm opening",()=>Execute(execute),"approach-button");
+                    if(openingForecast!=null)Text(approachButtons,OddsSummary(openingForecast),"opening-odds");
+                }
                 var discard=options.FirstOrDefault(c=>c.Kind==CommandKind.DiscardCampfireOpening);
                 if(discard!=null)AddButton(approachButtons,"Discard opening",()=>Execute(discard),"approach-button");
                 return;

@@ -181,6 +181,14 @@ namespace Decennium.Foundation.Laboratory
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
             foreach(var attack in divine.Where(x=>!x.Attack.Hit))
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
+            if(CampfireCommanderProfile.IsSelected(after)){
+                var volley=after.SuppressionFireVolleys.LastOrDefault(x=>x.Revision==after.Revision);
+                if(volley!=null)foreach(var result in volley.Targets){
+                    if(!CampfireTacticalWorld.CanDisplayActor(after,result.TargetActorId))continue;
+                    Emit(after,result.TargetActorId,0,"SUPPRESSION",result.SaveSucceeded?"SAVED":"SLOWED",
+                        result.SaveSucceeded?new Color(.7f,.83f,1):new Color(1,.72f,.35f),false,.8f,.21f);
+                }
+            }
             var challenge=after.SourceChallenge;
             if(guardian&&challenge?.Revision==after.Revision)
                 Emit(after,challenge.TargetId,0,"CHALLENGE",challenge.Success?"RESISTED":"WIS SAVE FAILED",

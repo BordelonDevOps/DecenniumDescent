@@ -115,26 +115,58 @@ namespace Decennium.Foundation.Laboratory
             return new RangedAttackLegality(RangedAttackFailure.None);
         }
 
+        // Input is a legal request. Both prediction and resolution use these exact facts.
+        internal readonly struct RollFacts
+        {
+            internal readonly int Modifier, ArmorClass;
+            internal readonly bool RangeDisadvantage, Advantage, Disadvantage, CriticalIfHit;
+            internal D20Selection Selection=>PlaytestDice.Selection(Advantage?1:0,Disadvantage?1:0);
+
+            internal RollFacts(RangedAttackRequest request)
+            {
+                var cover=PlanarCombatGeometry.BestCover(new[]{request.TargetCover});
+                RangeDisadvantage=PlanarCombatGeometry.RangedRange(request.DistanceFeet,request.NormalRangeFeet,request.MaximumRangeFeet).RangeDisadvantage;
+                Modifier=checked(request.DexterityModifier+(request.Proficient?request.ProficiencyBonus:0)+request.FlatAttackModifier);
+                ArmorClass=checked(request.TargetArmorClass+cover.DefenseBonus.GetValueOrDefault());
+                var conditions=PlaytestConditions.Attack(request.AttackerConditions,request.TargetConditions,request.DistanceFeet,
+                    ConditionAttackKind.Ranged,request.AttackerExhaustion,request.AttackerInvisibleLocationKnown,
+                    request.TargetInvisibleLocationKnown,request.TargetSeesInvisibleAttacker,request.AttackerSeesInvisibleTarget,
+                    request.FrightenedSourceVisible);
+                Advantage=conditions.AdvantagePresent||request.AttackerUnseenAdvantage||request.AdditionalAdvantageSources>0;
+                Disadvantage=conditions.DisadvantagePresent||request.TargetUnseenDisadvantage||RangeDisadvantage
+                    ||request.CloseHostileEligible||request.AdditionalDisadvantageSources>0;
+                CriticalIfHit=conditions.CriticalIfHit;
+            }
+
+            internal int HitBasisPoints()
+            {
+                // Count natural faces using the actual auto-hit and auto-miss rules.
+                // Advantage misses only if both dice miss. Disadvantage needs two hits.
+                int hits=0;
+                for(int natural=1;natural<=20;natural++)
+                    if(PlaytestRolls.AttackRoll(natural,Modifier,ArmorClass).Hit)hits++;
+                switch(Selection) {
+                    case D20Selection.Advantage:return 10000-25*(20-hits)*(20-hits);
+                    case D20Selection.Disadvantage:return 25*hits*hits;
+                    default:return 500*hits;
+                }
+            }
+        }
+
+        /// <summary>Exact hit probability in ten-thousandths for caller-supplied facts.
+        /// Illegal requests have no forecast. This never examines or advances the dice stream.</summary>
+        public static int? HitBasisPoints(RangedAttackRequest request)
+            =>CheckLegality(request).Legal?new RollFacts(request).HitBasisPoints():(int?)null;
+
         public static RangedAttackResolution Resolve(uint initialRandomState,RangedAttackRequest request)
         {
             var legality=CheckLegality(request);
             if(!legality.Legal)return new RangedAttackResolution(legality.Failure,initialRandomState);
-            var cover=PlanarCombatGeometry.BestCover(new[]{request.TargetCover});
-            var range=PlanarCombatGeometry.RangedRange(request.DistanceFeet,request.NormalRangeFeet,request.MaximumRangeFeet);
-
-            int modifier=checked(request.DexterityModifier+(request.Proficient?request.ProficiencyBonus:0)+request.FlatAttackModifier);
-            int armorClass=checked(request.TargetArmorClass+cover.DefenseBonus.GetValueOrDefault());
-            var conditions=PlaytestConditions.Attack(request.AttackerConditions,request.TargetConditions,request.DistanceFeet,
-                ConditionAttackKind.Ranged,request.AttackerExhaustion,request.AttackerInvisibleLocationKnown,
-                request.TargetInvisibleLocationKnown,request.TargetSeesInvisibleAttacker,request.AttackerSeesInvisibleTarget,
-                request.FrightenedSourceVisible);
-            bool advantage=conditions.AdvantagePresent||request.AttackerUnseenAdvantage||request.AdditionalAdvantageSources>0;
-            bool disadvantage=conditions.DisadvantagePresent||request.TargetUnseenDisadvantage||range.RangeDisadvantage
-                ||request.CloseHostileEligible||request.AdditionalDisadvantageSources>0;
-            var roll=PlaytestDice.RollD20(initialRandomState,advantage?1:0,disadvantage?1:0);
-            var attack=PlaytestRolls.AttackRoll(roll.Natural,modifier,armorClass);
-            return new RangedAttackResolution(range.RangeDisadvantage,modifier,armorClass,roll,attack,
-                attack.Hit&&(attack.Critical||conditions.CriticalIfHit));
+            var facts=new RollFacts(request);
+            var roll=PlaytestDice.RollD20(initialRandomState,facts.Advantage?1:0,facts.Disadvantage?1:0);
+            var attack=PlaytestRolls.AttackRoll(roll.Natural,facts.Modifier,facts.ArmorClass);
+            return new RangedAttackResolution(facts.RangeDisadvantage,facts.Modifier,facts.ArmorClass,roll,attack,
+                attack.Hit&&(attack.Critical||facts.CriticalIfHit));
         }
     }
 }

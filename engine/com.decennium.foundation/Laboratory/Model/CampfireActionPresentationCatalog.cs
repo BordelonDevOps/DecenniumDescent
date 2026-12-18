@@ -81,6 +81,8 @@ namespace Decennium.Foundation.Laboratory
             foreach(var kind in new[]{CommandKind.WarningShot,CommandKind.CoveringFire})
                 if(CampfireTechniquesProfile.Owns(s,actor,kind))yield return kind;
             if(CampfireOverwatchProfile.Owns(s,actor))yield return CommandKind.DesignateOverwatch;
+            if(s.InventoryCombat)foreach(var kind in new[]{CommandKind.TacticalAssessment,CommandKind.SuppressionFire})
+                if(CampfireCommanderProfile.Owns(s,actor,kind))yield return kind;
             if(CampfireRepositionProfile.Owns(s,actor))yield return CommandKind.ActivateTacticalReposition;
             if(Owns(s,actor,CharacterFeatureIds.CommandStep))yield return CommandKind.OfferCommandStep;
             if(CampfireHealingProfile.Owns(s,actor,ClericRpProfile.HealingRite))yield return CommandKind.UseHealingRite;
@@ -109,6 +111,7 @@ namespace Decennium.Foundation.Laboratory
                 "TwoHandsRequired","LoadingHandRequired","MagazineFull","AmmunitionInaccessible",
                 "InsufficientCarriedBolts","InsufficientResonance","InsufficientConviction",
                 "InsufficientLayOnHandsPoints","WarningShotRecharging","CoveringFireRecharging",
+                "InsufficientLoadedBolts","TacticalAssessmentRecharging","SuppressionFireRecharging",
                 "DivineInvocationRecharging","SourceWeaponNotHeld","HandlingHandRequired",
                 "InteractionBudgetUnavailable","ShieldMustBeDoffedToDrop","ShieldMustBeHeldToDon",
                 "ShieldNotWorn","SourceWeaponNotBodyStowed","SourceWeaponNotGrounded",
@@ -136,6 +139,8 @@ namespace Decennium.Foundation.Laboratory
                 return "Challenge already used this encounter.";
             if(kind==CommandKind.UseBolsteringPresence&&s.SourceBolstering!=null)
                 return "Bolstering Presence already used. Recharges on a short rest.";
+            int cooldown=CommanderRecharge(s,actor,kind);
+            if(cooldown>0)return "Recharging · "+cooldown+" Soldier turn"+(cooldown==1?"":"s")+" remaining.";
             switch(native) {
                 case "ActionAlreadySpent":return "Action already spent this turn.";
                 case "BonusActionAlreadySpent":case "BonusActionUnavailable":return "Bonus Action is unavailable this turn.";
@@ -165,12 +170,15 @@ namespace Decennium.Foundation.Laboratory
             }
             var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==actor);
             if(interval!=null&&interval.ActionSpent&&new[]{CommandKind.AttackMeleeWeapon,CommandKind.AttackRepeatingCrossbow,
-                CommandKind.ReloadRepeatingCrossbow,CommandKind.SniperShot,CommandKind.WarningShot,CommandKind.CoveringFire,
+                CommandKind.ReloadRepeatingCrossbow,CommandKind.SniperShot,CommandKind.WarningShot,CommandKind.CoveringFire,CommandKind.SuppressionFire,
                 CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseDivineSmite,CommandKind.UseLayOnHands,
                 CommandKind.CastKnownSpell,CommandKind.Disengage,CommandKind.DoffPortableShield,CommandKind.EquipPortableItem}.Contains(kind))
                 return "Action already spent this turn.";
             if(kind==CommandKind.UseProtectiveStance)
                 return CharacterAdvancementRules.BonusActionAvailable(s,actor)?"Protective Stance is unavailable now.":"Bonus Action already spent.";
+            if(kind==CommandKind.TacticalAssessment)
+                return CharacterAdvancementRules.BonusActionAvailable(s,actor)
+                    ?"Requires another ally and a visible enemy within 60 ft.":"Bonus Action already spent.";
             if(kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence){
                 if(!CharacterAdvancementRules.BonusActionAvailable(s,actor))return "Bonus Action already spent.";
                 return kind==CommandKind.UseRighteousChallenge?"Requires a visible enemy within 30 ft."
@@ -199,14 +207,24 @@ namespace Decennium.Foundation.Laboratory
             var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.OwnerId==actor);
             if(IsCrossbow(kind)&&weapon!=null) {
                 if(weapon.HeldBy!=actor||weapon.CustodianId!=actor)return "The actual crossbow must be held.";
+                if(kind==CommandKind.SuppressionFire&&weapon.LoadedBoltLots.Count<3)
+                    return "Needs 3 loaded bolts · "+weapon.LoadedBoltLots.Count+" loaded.";
                 if(CampfireTenShotProfile.IsSelected(s)&&(kind==CommandKind.ReloadRepeatingCrossbow||weapon.LoadedBoltLots.Count==0)
                     &&!HasReserve(s,actor))return "No accessible reserve bolts.";
                 if(kind!=CommandKind.ReloadRepeatingCrossbow&&weapon.LoadedBoltLots.Count==0)return "The crossbow magazine is empty. Reload first.";
             }
+            if(kind==CommandKind.SuppressionFire)return "Choose a clear 15 ft square containing at least one visible enemy.";
             if(kind==CommandKind.OfferCommandStep)return "Requires an eligible completed own Action and a willing adjacent ally.";
             return "No legal option in the current state. Check turn, target, resources and equipment.";
         }
 
+        public static int CommanderRecharge(Snapshot s,string actor,CommandKind kind)
+        {
+            if(kind!=CommandKind.TacticalAssessment&&kind!=CommandKind.SuppressionFire)return 0;
+            if(!CampfireCommanderProfile.Owns(s,actor,kind))return 0;
+            var state=s.CharacterFeatureRuntime.FirstOrDefault(x=>x.ActorId==actor);
+            return kind==CommandKind.TacticalAssessment?state?.TacticalAssessmentRechargeRemaining??0:state?.SuppressionFireRechargeRemaining??0;
+        }
         private static bool HeldMelee(Snapshot s,string actor)
             =>s.MeleeWeaponReadiness.Any(x=>x.Kind==WeaponReadinessKind.Held&&s.PortableEquipment.Any(p=>
                 p.Id==x.ItemId&&p.CustodianId==actor)&&s.Lives.Single(l=>l.ActorId==actor).HeldItems.Contains(x.ItemId));
@@ -214,7 +232,7 @@ namespace Decennium.Foundation.Laboratory
             x.OwnerId==actor&&x.CustodianId==actor&&x.Accessible&&x.AvailableQuantity>0);
         private static bool IsCrossbow(CommandKind kind)=>kind==CommandKind.AttackRepeatingCrossbow
             ||kind==CommandKind.ReloadRepeatingCrossbow||kind==CommandKind.SniperShot
-            ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire||kind==CommandKind.DesignateOverwatch;
+            ||kind==CommandKind.WarningShot||kind==CommandKind.CoveringFire||kind==CommandKind.DesignateOverwatch||kind==CommandKind.SuppressionFire;
         private static string Equipment(Snapshot s,string actor,CommandKind kind)
         {
             if(IsCrossbow(kind)) {
@@ -241,6 +259,10 @@ namespace Decennium.Foundation.Laboratory
         }
         private static string Describe(Snapshot s,string actor,CommandKind kind)
         {
+            if(kind==CommandKind.TacticalAssessment)
+                return "Reveal a foe’s armor category and cover. One ally gets +1 on their next attack against that foe through the end of the Soldier’s next turn.";
+            if(kind==CommandKind.SuppressionFire)
+                return "Fire 3 bolts at up to 3 foes in a 15 ft square. Roll 1d6 piercing once. Each foe makes a DC 13 DEX save for half. Failure also reduces Speed by 10 ft through the end of the Soldier’s next turn.";
             if(kind==CommandKind.UseProtectiveStance)
                 return "+1 AC until your next turn starts or you lose consciousness. Does not stack with Blessing. Spend your Reaction once to take up to 3 damage directly to HP for an adjacent ally hit by a weapon.";
             if(kind==CommandKind.UseRighteousChallenge)

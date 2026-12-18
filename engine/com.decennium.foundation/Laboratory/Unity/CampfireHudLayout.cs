@@ -187,6 +187,9 @@ namespace Decennium.Foundation.Laboratory
             sheet.pickingMode=PickingMode.Ignore;
             fieldJournalTitle=Text(sheet,"","field-journal-title");
             fieldJournalTitle.pickingMode=PickingMode.Ignore;
+            var expand=AddButton(sheet,"LOG  +",ToggleCombatLog,"log-expand");
+            expand.name="open-combat-log";
+            expand.tooltip="See attack rolls, bonuses and damage";
             fieldEntries=new Label[4];
             for(int i=0;i<fieldEntries.Length;i++){
                 var entry=Text(sheet,"","field-entry");

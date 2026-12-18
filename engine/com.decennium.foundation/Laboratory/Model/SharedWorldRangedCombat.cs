@@ -339,6 +339,12 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("rp",c.Actor,3));
                         sourceCosts.Add(new CommandCost("conviction",c.Actor,2));
                     }
+                    if(sourceCampfireCommander&&c.Kind==CommandKind.TacticalAssessment)
+                        sourceCosts.Add(new CommandCost("bonus-action","",1));
+                    if(sourceCampfireCommander&&c.Kind==CommandKind.SuppressionFire) {
+                        sourceCosts.Add(new CommandCost("action","",1));
+                        sourceCosts.Add(new CommandCost("ammunition",CampfireOverwatchProfile.AmmoLotId,3));
+                    }
                     if(c.Kind==CommandKind.UseProtectiveStance) {
                         sourceCosts.Add(new CommandCost("bonus-action","",1));
                         sourceCosts.Add(new CommandCost("short-rest-use",CampfireProtectiveProfile.FeatureId,1));
@@ -579,6 +585,7 @@ namespace Decennium.Foundation.Laboratory
             public string AllyId;
             public string ArmorCategory;
             public bool HasCover;
+            public TacticalAssessmentSourceContext SourceContext;
         }
 
         private string AssessTacticalAssessment(Snapshot s,Command c,out TacticalAssessmentFacts facts)
@@ -590,6 +597,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 AssessTacticalAssessmentConstraintV1(Snapshot s,Command c,out TacticalAssessmentFacts facts)
         {
             facts=null;
+            if(sourceCampfireCommander)return AssessSourceTacticalAssessment(s,c,out facts);
             if(rangedCombat==null||s.SchemaVersion<Snapshot.TacticalAssessmentSchema)return new NativeCommandConstraintV1("TacticalAssessmentNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 505);
             if(c.Inventory!=null||c.Advancement!=null||c.Ranged!=null||c.Combat==null||c.X!=0||c.Y!=0
                 ||c.Combat.Stance!=0||c.Combat.Choice||c.Combat.Knockout!=AttackKnockoutMode.OrdinaryOutcome
@@ -633,10 +641,15 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 AssessSuppressionFireConstraintV1(Snapshot s,Command c,out SuppressionFireAssessment facts)
         {
             facts=null;
-            if(rangedCombat==null||s.SchemaVersion<Snapshot.SuppressionFireSchema)return new NativeCommandConstraintV1("SuppressionFireNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 542);
+            bool commander=sourceCampfireCommander&&CampfireCommanderProfile.IsSelected(s);
+            if(commander) {
+                var shape=CampfireCommanderProfile.PayloadConstraintV1(s,c);
+                if(shape!=null)return shape;
+            }
+            if(rangedCombat==null&&!commander||s.SchemaVersion<Snapshot.SuppressionFireSchema)return new NativeCommandConstraintV1("SuppressionFireNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 542);
             var request=c.SuppressionFire;
             if(request==null||c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.Target!=""
-                ||c.OverwatchRider!=OverwatchRider.None||request.WeaponId!=RepeatingCrossbowFixture.WeaponId)
+                ||c.OverwatchRider!=OverwatchRider.None||request.WeaponId!=(commander?CampfireOverwatchProfile.WeaponId:RepeatingCrossbowFixture.WeaponId))
                 return new NativeCommandConstraintV1("InvalidSuppressionFireRequest", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 546);
             if(!s.InventoryCombat||s.Encounter==null)return new NativeCommandConstraintV1("RangedCombatRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 547);
             if(PendingCalendarChoice(s))return new NativeCommandConstraintV1("TacticalChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 548);
@@ -647,18 +660,19 @@ namespace Decennium.Foundation.Laboratory
             if(!TestOnlyClubAttackPolicy.HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 553);
             var grants=s.CharacterFeatureGrants.Where(x=>x.ActorId==c.Actor&&x.FeatureId==CharacterFeatureIds.SuppressionFire
                 &&x.ClassName=="Soldier"&&x.ClassLevel==3&&x.Origin==CharacterFeatureGrantOrigin.SelectedCard).ToArray();
-            if(grants.Length!=1)return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 556);
+            if(commander?!CampfireCommanderProfile.Owns(s,c.Actor,c.Kind):grants.Length!=1)return new NativeCommandConstraintV1("FeatureNotOwned", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 556);
             var runtime=s.CharacterFeatureRuntime.SingleOrDefault(x=>x.ActorId==c.Actor);
             if(runtime==null)return new NativeCommandConstraintV1("FeatureRuntimeUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 558);
             if(runtime.SuppressionFireRechargeRemaining>0)return new NativeCommandConstraintV1("SuppressionFireRecharging", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 559);
             if(s.RepeatingCrossbows.Length!=1)return new NativeCommandConstraintV1("CrossbowUnavailable", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 560);
             var weapon=s.RepeatingCrossbows.Single();
-            if(weapon.Id!=RepeatingCrossbowFixture.WeaponId||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor
+            if(weapon.Id!=request.WeaponId||weapon.HeldBy!=c.Actor||weapon.CustodianId!=c.Actor
                 ||!s.Lives.Single(x=>x.ActorId==c.Actor).HeldItems.Contains(weapon.Id))return new NativeCommandConstraintV1("CrossbowNotHeld", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 563);
             if(weapon.LoadedBoltLots.Count<3)return new NativeCommandConstraintV1("InsufficientLoadedBolts", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 564);
             if(RepeatingCrossbowAttackHands(s,c.Actor,weapon)<2)return new NativeCommandConstraintV1("TwoHandsRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 565);
             var physicalFailure=TestOnlyClubAttackPolicy.PhysicalAttackConstraintV1(s,c.Actor);if(physicalFailure!=null)return physicalFailure;
             if(s.SuppressionFireVolleys.Length>=SoldierTacticalFeatureValidation.MaxSuppressionVolleys)return new NativeCommandConstraintV1("SuppressionFireHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 567);
+            if(commander)return AssessCommanderVolley(s,c,weapon,interval,out facts);
             if(c.X!=rangedCombat.TargetX||c.Y!=rangedCombat.TargetY)return new NativeCommandConstraintV1("SuppressionZoneOutsideAuthoredFixture", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 568);
             var shooter=s.Actors.Single(a=>a.Id==c.Actor);
             long range=PlanarCombatGeometry.DistanceFeet(new CombatCell(shooter.X,shooter.Y),new CombatCell(c.X,c.Y));
@@ -696,8 +710,10 @@ namespace Decennium.Foundation.Laboratory
             NativeResolutionFailureV1 failure=AssessSuppressionFireFailureV1(s,c,out var facts);if(failure!=null)return failure;
             BreakSanctuaryForHostileSave(s,c.Actor,c.Id);
             var weapon=facts.Weapon;
-            s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id?x.WithMagazine(x.LoadedBoltLots.Skip(3).ToArray()):x).ToArray();
-            uint damageBefore=s.RandomState,damageState=damageBefore;long damageWords=0;var dice=new int[facts.ClassLevel];
+            if(sourceCampfireCommander&&weapon.GripHands<2)weapon=weapon.WithGrip(2);
+            s.RepeatingCrossbows=s.RepeatingCrossbows.Select(x=>x.Id==weapon.Id?weapon.WithMagazine(x.LoadedBoltLots.Skip(3).ToArray()):x).ToArray();
+            // c1 level 4 uses common scaling tier S=1. Keep the older Soldier3 fixture's 3d6.
+            uint damageBefore=s.RandomState,damageState=damageBefore;long damageWords=0;var dice=new int[sourceCampfireCommander?1:facts.ClassLevel];
             for(int i=0;i<dice.Length;i++){var draw=DiceStream.Draw(damageState,6);dice[i]=draw.Value+1;damageState=draw.NextState;damageWords=checked(damageWords+draw.WordsConsumed);}
             long sharedDamage=dice.Sum(x=>(long)x);s.RandomState=damageState;
             long expiry=SoldierTacticalFeatures.NextFutureStartSlot(s,c.Actor);
@@ -754,7 +770,7 @@ namespace Decennium.Foundation.Laboratory
             s.CharacterFeatureRuntime=s.CharacterFeatureRuntime.Select(x=>x.ActorId==c.Actor?runtime:x).ToArray();
             long expiry=SoldierTacticalFeatures.NextFutureStartSlot(s,c.Actor);
             var record=new TacticalAssessmentRecord(c.Id,c.Actor,facts.AllyId,c.Target,s.Revision+1,s.RuleClock,expiry,
-                facts.ArmorCategory,facts.HasCover);
+                facts.ArmorCategory,facts.HasCover,facts.SourceContext);
             s.TacticalAssessments=s.TacticalAssessments.Concat(new[]{record}).ToArray();
             return null;
         }
@@ -788,6 +804,16 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.TacticalAssessment)return new NativeCommandConstraintV1("TacticalAssessmentRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1052);
             if(c.Kind==CommandKind.SuppressionFire)return rangedCombat==null?new NativeCommandConstraintV1("RangedCommandNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1056):new NativeCommandConstraintV1("RangedCombatRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1056);
             return rangedCombat==null?new NativeCommandConstraintV1("RangedCommandNotImplemented", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1059):new NativeCommandConstraintV1("RangedCombatRequiresEncounter", "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs", 1059);
+        }
+
+        private static bool HasCloseHostile(Snapshot s,ActorState shooter,bool visibleOnly=false)
+        {
+            return s.WorldSchedule.Order.Where(id=>id!=shooter.Id&&!SoldierTacticalFeatures.IsAlly(s,shooter.Id,id)).Any(id=>{
+                if(visibleOnly&&!TestOnlyClubAttackPolicy.CanSee(s,shooter.Id,id))return false;
+                var other=s.Actors.Single(a=>a.Id==id);var otherLife=s.Lives.Single(l=>l.ActorId==id);
+                bool incapacitated=otherLife.Dead||otherLife.Hp==0||TestOnlyClubAttackPolicy.ConditionsFor(s,id).View().Clauses.Incapacitated;
+                return PlanarCombatGeometry.CloseHostileDisadvantage(SourceApproachSpatial.RequestDistanceFeet(s,shooter,other),true,incapacitated,TestOnlyClubAttackPolicy.CanSee(s,id,shooter.Id));
+            });
         }
 
         private string AssessRepeatingCrossbow(Snapshot s,Command c,out RepeatingCrossbowAssessment assessment)
@@ -876,11 +902,7 @@ namespace Decennium.Foundation.Laboratory
                 &&ObservationRules.InvisibleIsOnlySightBlocker(s,c.Actor,c.Target));
             bool attackerUnseenAdvantage=attackerUnseen&&!(ObservationRules.Enabled(s)&&attackerInvisibleKnown
                 &&ObservationRules.InvisibleIsOnlySightBlocker(s,c.Target,c.Actor));
-            bool closeHostile=s.WorldSchedule.Order.Where(id=>id!=c.Actor&&!SoldierTacticalFeatures.IsAlly(s,c.Actor,id)).Any(id=>{
-                var other=s.Actors.Single(a=>a.Id==id);var otherLife=s.Lives.Single(l=>l.ActorId==id);
-                bool incapacitated=otherLife.Dead||otherLife.Hp==0||TestOnlyClubAttackPolicy.ConditionsFor(s,id).View().Clauses.Incapacitated;
-                return PlanarCombatGeometry.CloseHostileDisadvantage(SourceApproachSpatial.RequestDistanceFeet(s,shooter,other),true,incapacitated,TestOnlyClubAttackPolicy.CanSee(s,id,c.Actor));
-            });
+            bool closeHostile=HasCloseHostile(s,shooter);
             var attackerLife=s.Lives.Single(x=>x.ActorId==c.Actor);
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,c.Actor,c.Target);
             int flatAttack=checked((attackerLife.LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)-incomingEffects.CoveringFirePenalty

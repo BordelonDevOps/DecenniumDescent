@@ -29,7 +29,7 @@ namespace Decennium.Foundation.Laboratory
         private long aimRevision=-1;
         public CommandKind? TargetingKind=>targetingKind;
         public bool IsTargeting=>targetingKind.HasValue;
-        public bool IsGroundTargeting=>targetingKind.HasValue&&GroundTargeted(targetingKind.Value);
+        public bool IsGroundTargeting=>targetingKind.HasValue&&GroundTargeted(targetingKind.Value)&&!EditingVolley;
         public bool AimIsValid=>AimCommand()!=null;
         public string AimedActor=>aimActor;
         public int AimedX=>aimX;
@@ -77,6 +77,7 @@ namespace Decennium.Foundation.Laboratory
             bolsterConfirm=AddButton(targetingPanel,"Bolster",ConfirmBolster,"bolster-confirm");
             bolsterConfirm.name="bolster-confirm";
             bolsterConfirm.style.display=DisplayStyle.None;
+            BuildVolleyControls();
             targetingPanel.RegisterCallback<GeometryChangedEvent>(_=>{
                 if(IsTargeting&&feedback!=null)feedback.style.bottom=panel.layout.height-targetingPanel.layout.y+6;
             });
@@ -125,13 +126,13 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.Hide||kind==CommandKind.Search||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.SelectCombatStance||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage||kind==CommandKind.DropProne)return "COMMON";
             return "CLASS";
         }
-        private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch
+        private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch||kind==CommandKind.SuppressionFire
             ||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.Search;
         private static bool IsWorldTargeted(CommandKind kind)=>GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
             ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite
-            ||kind==CommandKind.UseFeint||kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence;
+            ||kind==CommandKind.UseFeint||kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence||kind==CommandKind.TacticalAssessment;
         private bool BeginAbilityTargeting(CommandKind kind)
         {
             if(!IsWorldTargeted(kind))return false;
@@ -155,6 +156,7 @@ namespace Decennium.Foundation.Laboratory
             NavigationCancelled?.Invoke();CancelAbilityTargeting();
             panel.AddToClassList("is-targeting");
             targetingKind=kind;targetingTitle.text=AbilityTitle(kind);
+            if(CampfireCommanderProfile.IsCommand(kind))commanderRevision=Revision;
             if(ChoosingBolster)bolsterRevision=Revision;
             targetingPanel.style.display=DisplayStyle.Flex;contextPanel.style.display=DisplayStyle.None;
             HideAbilityTooltip();RefreshTargeting();
@@ -192,6 +194,7 @@ namespace Decennium.Foundation.Laboratory
                     var intent=CampfireActionPresentationCatalog.Intent(command);
                     if(intent.Kind!=kind||intent.Actor!=selected||intent.Target!=target||Variant(command)!=mode)continue;
                     caption=(command.Kind==CommandKind.DeclareCampfireOpening?"Declare opening":"Click to "+(kind==CommandKind.AttackMeleeWeapon?"strike":"shoot"))+" · "+Name(target);
+                    if(IsShot(kind))caption=ShotPointer(command,caption);
                     return true;
                 }
             }
@@ -201,6 +204,8 @@ namespace Decennium.Foundation.Laboratory
         }
         internal bool HasSelectedTargetAttack(string target)
             =>ChoosingBolster?BolsterToggle(target)!=null
+                :ChoosingAssessment?AssessmentAim(target)!=null
+                :EditingVolley?VolleyTarget(target)
                 :CanIssueWorldIntent&&targetingKind.HasValue&&!FeintNeedsChoice&&PartyCanObserve(target)&&options.Any(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
                 return c.Actor==selected&&c.Target==target&&c.Kind==targetingKind.Value
@@ -243,7 +248,7 @@ namespace Decennium.Foundation.Laboratory
             CancelNavigation();
             ShowContext("Queued opening");
             actions.Clear();
-            Text(actions,ReservedShotLabel()+"\nClearing costs no action or bolt.","empty-state");
+            Text(actions,ShotPointer(fire,ReservedShotLabel())+"\nClearing costs no action or bolt.","empty-state");
             if(fire!=null)AddButton(actions,"Fire "+ReservedShotLabel(),()=>ExecuteFromHud(fire),"command-action").name="opening-fire";
             AddButton(actions,"Clear & aim "+AbilityTitle(requested),()=>ExecuteFromHud(discard,()=>{
                 if(CanIssueWorldIntent&&selected==discard.Actor)OpenAbilityActions(requested,CommandSource.Hud);
@@ -330,6 +335,7 @@ namespace Decennium.Foundation.Laboratory
         private void ClickPartyPortrait(string actor)
         {
             if(ChoosingBolster){ToggleBolster(actor);return;}
+            if(ChoosingAssessment){SelectAssessmentAlly(actor);return;}
             if(!ChoosingRite){SelectPortraitActor(actor);return;}
             if(!CanIssueWorldIntent)return;
             var ally=presentation.Actors.Single(a=>a.Id==actor);
@@ -341,6 +347,14 @@ namespace Decennium.Foundation.Laboratory
             foreach(var card in party.Children()){
                 string id=card.userData as string;
                 if(id==null)continue;
+                if(ChoosingAssessment){
+                    bool available=AssessmentAim(id)!=null;
+                    card.tooltip=Name(id)+(available?" · Choose for +1 to hit":" · Choose another ally");
+                    card.EnableInClassList("bolster-picked",assessmentAlly==id);
+                    card.EnableInClassList("bolster-offered",available&&assessmentAlly!=id);
+                    card.EnableInClassList("bolster-blocked",!available);
+                    continue;
+                }
                 if(ChoosingRite){
                     bool offered=options.Any(c=>c.Kind==CommandKind.UseHealingRite&&c.Actor==selected
                         &&c.Target==id&&Variant(c)==targetVariant);
@@ -404,6 +418,13 @@ namespace Decennium.Foundation.Laboratory
             bolsterConfirm.style.display=ChoosingBolster?DisplayStyle.Flex:DisplayStyle.None;
             bool feint=targetingKind==CommandKind.UseFeint;
             feintModes.style.display=feint?DisplayStyle.Flex:DisplayStyle.None;
+            if(CampfireCommanderProfile.IsCommand(targetingKind.Value)){
+                if(commanderRevision!=Revision){CancelAbilityTargeting();return;}
+                targetingVariant.style.display=DisplayStyle.None;
+                RefreshCommanderSelection();
+                RefreshAimHint();
+                return;
+            }
             if(ChoosingBolster){
                 targetingVariant.style.display=DisplayStyle.None;
                 targetVariant=bolsterMask.ToString(); // invalidate the tactical guide cache on an edit
@@ -460,6 +481,8 @@ namespace Decennium.Foundation.Laboratory
             if(!CanIssueWorldIntent||!targetingKind.HasValue||FeintNeedsChoice||!hasAim||aimRevision!=Revision)return null;
             if(!IsGroundTargeting&&string.IsNullOrEmpty(aimActor))return null;
             if(ChoosingBolster)return BolsterToggle(aimActor);
+            if(ChoosingAssessment)return AssessmentAim(aimActor);
+            if(ChoosingSuppression)return EditingVolley?VolleyToggle(aimActor):PreviewVolley(aimX,aimY);
             var kind=targetingKind.Value;
             return options.FirstOrDefault(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
@@ -476,7 +499,7 @@ namespace Decennium.Foundation.Laboratory
             bool valid=option!=null,canApproach=!valid&&AimCanAttemptApproach;
             HighlightAim=valid;HighlightApproach=canApproach;
             // A blocked click describes that target only. Never leave it over a new valid aim.
-            if(valid&&(ChoosingRite||CampfireGuardianProfile.IsCommand(targetingKind.Value)))feedback.text="";
+            if(valid&&(ChoosingRite||CampfireGuardianProfile.IsCommand(targetingKind.Value)||CampfireCommanderProfile.IsCommand(targetingKind.Value)))feedback.text="";
             bool ground=IsGroundTargeting,pointed=hasAim&&(ground||!string.IsNullOrEmpty(aimActor));
             bool opening=IsPreparing&&option?.Kind==CommandKind.DeclareCampfireOpening;
             string subject=ground?AbilityTitle(targetingKind.Value):Name(aimActor);
@@ -496,7 +519,18 @@ namespace Decennium.Foundation.Laboratory
                 :valid?opening?"Click to declare · initiative comes first":"Click to confirm"
                 :canApproach?"Click to approach · attack checked in reach"
                 :ground?"Choose a marked point":"Choose a marked character";
+            if(CampfireCommanderProfile.IsCommand(targetingKind.Value))hint=CommanderHint(option);
             if(!valid&&ReservedShot(targetingKind.Value)!=null)hint="Queued · "+ReservedShotLabel()+"\nClick another foe to change";
+            if(valid&&IsShot(targetingKind.Value)){
+                pointerCaption=ShotPointer(option,pointerCaption);
+                var forecast=ShotOdds(option);
+                if(forecast!=null){
+                    string color=forecast.Disadvantage?"#ffb37c":forecast.Advantage?"#8be9c4":"#ffe3a7";
+                    hint="<color="+color+"><b><size=15>"+OddsSummary(forecast)+"</size></b></color>\n"
+                        +(string.IsNullOrEmpty(forecast.Reason)?"":forecast.Reason+" · ")+"Click to fire";
+                }
+                else if(opening)hint="Declare now · odds on your turn";
+            }
             if(targetingHint.text!=hint)targetingHint.text=hint;
             targetingPanel.EnableInClassList("target-valid",valid);
             targetingPanel.EnableInClassList("target-approach",canApproach||approaching);
@@ -512,6 +546,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.AttackRepeatingCrossbow:details="Action · 1 loaded bolt · range 80 / 320 ft";break;
                 case CommandKind.SniperShot:details="Action + Bonus Action · 1 loaded bolt";break;
                 case CommandKind.DesignateOverwatch:details="Bonus Action · 3 × 3 zone · Reaction to fire";break;
+                case CommandKind.TacticalAssessment:details="Bonus Action · 60 ft\n+1 to hit · Recharge 3";break;
+                case CommandKind.SuppressionFire:details="Action · 3 bolts · 1d6\nDEX DC 13 · Recharge 3";break;
                 case CommandKind.UseConsecrate:details="Action · 2 RP · point within 30 ft · Recharge 3";break;
                 case CommandKind.UseHealingRite:details="Action · 2 RP · living ally within 30 ft";break;
                 case CommandKind.UseLayOnHands:
@@ -531,6 +567,10 @@ namespace Decennium.Foundation.Laboratory
         private string TargetBlockedHint()
         {
             if(ChoosingRite)return "Choose a marked ally within 30 ft with a clear line of sight.";
+            if(ChoosingAssessment)return assessmentAlly==null?"Choose an ally or portrait first.":"Choose a marked enemy within 60 ft.";
+            if(ChoosingSuppression)return EditingVolley
+                ?volleyTargets.Count==3?"Remove a target before adding another.":"Choose an enemy in the marked square."
+                :"Choose a marked center with a visible enemy.";
             if(ChoosingBolster)return bolsterMask!=0&&CampfireGuardianProfile.Recipients(bolsterMask).Length==3
                 ?"Remove an ally before adding another.":"Choose a marked ally within 15 ft who can see the Paladin.";
             if(targetingKind==CommandKind.UseRighteousChallenge)return "Choose an enemy the Paladin can see within 30 ft.";
@@ -550,6 +590,8 @@ namespace Decennium.Foundation.Laboratory
                 feedback.text=AbilityTitle(targetingKind.Value)+" · "+TargetBlockedHint();return false;
             }
             if(ChoosingBolster){ToggleBolster(aimActor);return true;}
+            if(ChoosingAssessment&&CampfireSourceScenario.Party.Contains(aimActor)){SelectAssessmentAlly(aimActor);return true;}
+            if(ChoosingSuppression){EditVolley(command);return true;}
             Execute(command);return true;
         }
         public bool PrepareTargetedApproach(string target)
@@ -574,6 +616,7 @@ namespace Decennium.Foundation.Laboratory
         private void CancelAbilityTargeting()
         {
             ClearWorldPointerHint();
+            if(ChoosingAssessment||ChoosingSuppression)ClearCommanderSelection();
             if(feintModes!=null)feintModes.style.display=DisplayStyle.None;
             if(targetingKind.HasValue&&CampfireGuardianProfile.IsCommand(targetingKind.Value)&&feedback!=null)feedback.text="";
             if(ChoosingRite){

@@ -1305,6 +1305,7 @@ namespace Decennium.Foundation
             CampfireFeintProfile.Validate(s, reader);
             CampfireGuardianProfile.Validate(s, reader);
             CampfireProtectiveProfile.Validate(s, reader);
+            CampfireCommanderProfile.Validate(s, reader);
             DefensiveFormationValidation.Validate(s);
             FishingTrapValidation.Validate(s);
             HarvestValidation.Validate(s);
@@ -1464,6 +1465,11 @@ namespace Decennium.Foundation
                 || !Validation.ValidId(command.Actor) || command.Target == null || command.Target.Length > 96
                 || (command.Target.Length != 0 && !Validation.ValidId(command.Target)) || command.ExpectedRevision < 0
                 || !Enum.IsDefined(typeof(CommandKind), command.Kind)) return new NativeCommandConstraintV1("InvalidCommand", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1313);
+            if(CampfireCommanderProfile.IsSelected(state)&&CampfireCommanderProfile.IsCommand(command.Kind)) {
+                if(authority.Principal!="camp.player")return new NativeCommandConstraintV1("NotAuthorized", "engine/com.decennium.foundation/Runtime/Core/Simulation.cs", 1469);
+                var commanderShape=CampfireCommanderProfile.PayloadConstraintV1(state,command);
+                if(commanderShape!=null)return commanderShape;
+            }
             var protectiveShape = CampfireProtectiveProfile.PayloadConstraintV1(state, command);
             if (protectiveShape != null) return protectiveShape;
             var guardianShape = CampfireGuardianProfile.PayloadConstraintV1(state, command);

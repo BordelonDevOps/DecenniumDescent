@@ -91,7 +91,8 @@ namespace Decennium.Foundation
         private static readonly string Activate = ((int)CommandKind.UseProtectiveStance).ToString(CultureInfo.InvariantCulture) + "|";
         private static readonly string Respond = ((int)CommandKind.RespondInterpose).ToString(CultureInfo.InvariantCulture) + "|";
 
-        public static bool SelectedFingerprint(string value) => value != null && value.StartsWith(Prefix, StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value) => value != null && (value.StartsWith(Prefix, StringComparison.Ordinal)
+            || CampfireCommanderProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s) && SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind k) => k == CommandKind.UseProtectiveStance || k == CommandKind.RespondInterpose;
         public static bool Owns(Snapshot s, string actor) => IsSelected(s) && actor == OwnerId &&

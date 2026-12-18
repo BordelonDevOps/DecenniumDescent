@@ -40,6 +40,22 @@ namespace Decennium.Foundation.Laboratory
                 for(int i=0;i<8;i++){float a=i*Mathf.PI/4;Path(false,20+Mathf.Cos(a)*12,20+Mathf.Sin(a)*12,20+Mathf.Cos(a)*17,20+Mathf.Sin(a)*17);}
             }
             switch(kind){
+                case CommandKind.TacticalAssessment:
+                    p.strokeColor=new Color(.43f,.88f,1f);
+                    Path(false,3,20,10,13,20,10,30,13,37,20,30,27,20,30,10,27,3,20);
+                    Circle(20,20,7);
+                    p.fillColor=new Color(1,.83f,.44f);
+                    Path(true,17,20,20,15,23,20,20,25);
+                    Path(false,20,3,20,7);Path(false,20,33,20,37);
+                    break;
+                case CommandKind.SuppressionFire:
+                    p.strokeColor=new Color(1,.58f,.24f);p.fillColor=new Color(1,.86f,.55f);
+                    for(int i=-1;i<=1;i++){
+                        float x=20+i*11,y=i==0?34:29;
+                        Path(false,20+i*6,5,x,y-5);
+                        Path(true,x-4,y-8,x,y+1,x+4,y-8);
+                    }
+                    Path(false,4,32,10,35);Path(false,36,32,30,35);break;
                 case CommandKind.AttackMeleeWeapon:
                     if(thief){Path(true,21,5,27,23,20,26,15,21);Path(false,12,24,27,29);Path(false,19,27,16,35);}
                     else Blade();break;

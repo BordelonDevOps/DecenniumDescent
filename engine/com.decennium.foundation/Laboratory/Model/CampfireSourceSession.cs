@@ -17,21 +17,23 @@ namespace Decennium.Foundation.Laboratory
         private readonly object gate=new object();
         private readonly Dictionary<string,IReadOnlyList<Command>> cachedOptions=new Dictionary<string,IReadOnlyList<Command>>(StringComparer.Ordinal);
         private readonly Dictionary<string,IReadOnlyList<CampfireActionCard>> cachedCards=new Dictionary<string,IReadOnlyList<CampfireActionCard>>(StringComparer.Ordinal);
+        private readonly Dictionary<Command,CampfireShotPreview> cachedShots=new Dictionary<Command,CampfireShotPreview>();
         // Only the two submission paths below can advance this private simulation.
         // Discard projections on commit without deep-copying history for each cache hit.
         private CommandResult Submit(Authority authority, Command command)
         {
             var result=simulation.Execute(authority,command);
-            if(result.Outcome==Outcome.Committed){cachedOptions.Clear();cachedCards.Clear();}
+            if(result.Outcome==Outcome.Committed){cachedOptions.Clear();cachedCards.Clear();cachedShots.Clear();}
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withProtection=restored==null?protective:CampfireProtectiveProfile.IsSelected(restored);
+            bool withCommander=restored==null?commander:CampfireCommanderProfile.IsSelected(restored);
+            bool withProtection=restored==null?protective||withCommander:CampfireProtectiveProfile.IsSelected(restored);
             bool withGuardian=restored==null?guardian||withProtection:CampfireGuardianProfile.IsSelected(restored);
             bool withFeint=restored==null?feint||withGuardian:CampfireFeintProfile.IsSelected(restored);
             bool withScouting=restored==null?scouted||withFeint:CampfireScoutedProfile.IsSelected(restored);
@@ -40,7 +42,7 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
+            policy=withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
                 :withTenShot?CampfireSourceScenario.CreateTenShotPolicy(seed):withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed)
                 :withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
                 :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
@@ -56,6 +58,15 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        // The local shared-party host grants this read to today's Soldier controller.
+        // A receipt alone does not constitute a current observation grant.
+        private readonly Authority soldierObservation=new Authority("camp.player",new[]{CampfireCommanderProfile.OwnerId},false);
+        public TacticalAssessmentResultV1 ReadAssessment(Command exactAssessment,long expectedObservationRevision)
+        {
+            lock(gate)return new TacticalAssessmentResultsV1(simulation)
+                .Read(player,soldierObservation,exactAssessment,expectedObservationRevision);
+        }
+
         public Snapshot Capture(){lock(gate)return simulation.Capture();}
         public byte[] Save(){lock(gate)return new SnapshotCodec().Encode(simulation.Capture());}
         public static bool HasPendingResponse(Snapshot s)=>s!=null&&TestOnlySharedWorldPolicy.PendingCalendarChoice(s);
@@ -68,10 +79,17 @@ namespace Decennium.Foundation.Laboratory
             get {
                 lock(gate) {
                     var s=simulation.Capture();
-                    return CampfireScoutedProfile.IsSelected(s)&&s.InventoryCombat&&s.Encounter!=null
-                        &&s.Encounter.StartRevisions.Count==CombatHistoryCapacity.For(s).TurnsBeforeExit
-                        &&!HasPendingResponse(s)&&!NeedsOpeningDiscard(s)&&!CampfireApproachProfile.SideEliminated(s)
-                        &&Options(s.Encounter.CurrentActor).Count==0;
+                    if(!CampfireScoutedProfile.IsSelected(s)||!s.InventoryCombat||s.Encounter==null
+                        ||s.Encounter.StartRevisions.Count!=CombatHistoryCapacity.For(s).TurnsBeforeExit
+                        ||HasPendingResponse(s)||NeedsOpeningDiscard(s)||CampfireApproachProfile.SideEliminated(s))return false;
+                    var actor=s.Encounter.CurrentActor;
+                    var choices=Options(actor);
+                    if(choices.Count==0)return true;
+                    // At the last start an enemy can still have legal handling or
+                    // movement choices that its policy will never select. Do not
+                    // simulate a turn or withhold choices from a human player.
+                    return CampfireCommanderProfile.IsSelected(s)&&DecisionActor(s)==actor&&enemies.Controls(actor)
+                        &&!choices.Any(c=>c.Kind==CommandKind.EndRegularTurn)&&Choose(s,actor,choices)==null;
                 }
             }
         }
@@ -164,6 +182,26 @@ namespace Decennium.Foundation.Laboratory
                 if(actor==null||!player.Controls(actor))return Array.Empty<CampfireActionCard>();
                 Options(actor);
                 return cachedCards.TryGetValue(actor,out var cards)?cards:Array.Empty<CampfireActionCard>();
+            }
+        }
+
+        /// <summary>Only a current shot option from this session can be previewed. An opening
+        /// declaration reserves a future action and has no current attack roll.</summary>
+        public CampfireShotPreview PreviewShot(Command command)
+        {
+            lock(gate) {
+                if(command==null||command.Actor!=CampfireSourceRosterContent.Soldier||!player.Controls(command.Actor)
+                    ||!CampfireShotPreview.IsShot(command))return null;
+                if(cachedShots.TryGetValue(command,out var known))return known;
+                if(!cachedOptions.TryGetValue(command.Actor,out var options)||!options.Contains(command))return null;
+                bool read=simulation.TryReadCurrentV1((Snapshot s,NativeReadContextV1 context,
+                    Func<Authority,Command,NativeCommandAssessmentV1> assess)=> {
+                    using var scope=ConditionResolutionScope.EnterRead(context,s);
+                    return policy.PreviewCampfireShot(s,command);
+                },out CampfireShotPreview preview);
+                if(!read)return null;
+                cachedShots.Add(command,preview);
+                return preview;
             }
         }
 

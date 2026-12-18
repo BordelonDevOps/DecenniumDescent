@@ -178,13 +178,13 @@ namespace Decennium.Foundation
             catch(ArgumentException){return false;}
             if(offered.Kind!=CommandKind.OfferCommandStep||offered.Actor!=offer.SoldierActorId||offered.Target!=offer.AllyActorId
                 ||offered.Combat?.TurnId!=offer.TurnId||offered.Combat.WeaponId!=offer.ActionId||action.Actor!=offer.SoldierActorId
-                ||!CommandStepAction(action.Kind))return false;
+                ||!CommandStepAction(action.Kind)&&!CampfireCommanderProfile.PaidVolley(s,action))return false;
             var actionEncounter=EncounterHistory.AtRevision(s,actionReceipt.Revision);
             if(actionEncounter==null||actionEncounter.Id!=created.Id||!EncounterHistory.MatchesTurn(actionEncounter,offer.TurnOrdinal,offer.SoldierActorId)
                 ||actionReceipt.Revision<ownStart||actionReceipt.Revision>=nextOwnStart)return false;
             if(CampfireMeleeProfile.IsSelected(s)&&(action.Kind==CommandKind.HandleMeleeWeapon||action.Kind==CommandKind.HandlePortableEquipment)
                 &&!CampfireMeleeProfile.PaidHandlingReceipt(s,actionReceipt,ownStart))return false;
-            string actionTurn=action.Combat?.TurnId??action.Ranged?.TurnId;
+            string actionTurn=action.Combat?.TurnId??action.Ranged?.TurnId??action.SuppressionFire?.TurnId;
             if(!string.IsNullOrEmpty(actionTurn)&&actionTurn!=offer.TurnId)return false;
             if(offer.Status==CommandStepOfferStatus.Pending)return true;
             var responseReceipt=s.Receipts.SingleOrDefault(x=>x.Id==offer.ResolutionId&&x.Revision==offer.ResolvedRevision);

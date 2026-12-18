@@ -135,9 +135,9 @@
 #campfire-hud .targeting-title { flex-shrink: 1; min-width: 0; font-size: 13px; -unity-font-style: bold; color: var(--bright); margin: 0 9px 0 4px; white-space: normal; }
 #campfire-hud .targeting-hint { flex-grow: 1; flex-basis: 0; min-width: 130px; font-size: 12px; color: var(--text); margin: 0 9px; -unity-text-align: middle-center; white-space: normal; }
 #campfire-hud .targeting-variant { width: 180px; flex-shrink: 0; min-height: 25px; margin: 0 6px 0 0; }
-#campfire-hud #bolster-confirm { margin: 0 2px; padding: 4px 12px; min-width: 105px; flex-shrink: 0; min-height: 33px; border-color: #f0bc6d; color: #ffe7b6; background-color: #61401d; -unity-font-style: bold; -unity-text-align: middle-center; }
-#campfire-hud #bolster-confirm:hover { background-color: #875427; border-color: #ffedbc; }
-#campfire-hud #bolster-confirm:disabled { opacity: .55; }
+#campfire-hud #bolster-confirm, #campfire-hud #suppression-fire { margin: 0 2px; padding: 4px 12px; min-width: 105px; flex-shrink: 0; min-height: 33px; border-color: #f0bc6d; color: #ffe7b6; background-color: #61401d; -unity-font-style: bold; -unity-text-align: middle-center; }
+#campfire-hud #bolster-confirm:hover, #campfire-hud #suppression-fire:hover { background-color: #875427; border-color: #ffedbc; }
+#campfire-hud #bolster-confirm:disabled, #campfire-hud #suppression-fire:disabled { opacity: .55; }
 #campfire-hud .party-card.bolster-offered { border-color: #75e2cc; border-bottom-width: 3px; }
 #campfire-hud .party-card.bolster-picked { border-color: #ffdd91; border-bottom-width: 4px; background-color: #694821; }
 #campfire-hud .party-card.bolster-picked .party-name { background-color: #735225; color: #fff1c5; }
@@ -163,7 +163,7 @@
 #campfire-hud .feint-mode.chosen { color: #d2fff3; background-color: #154942; border-color: #80e3c7; border-bottom-width: 3px; }
 #campfire-hud .targeting-variant > .unity-base-field__label { min-width: 42px; width: 42px; color: var(--bright); font-size: 11px; }
 #campfire-hud .targeting-variant .unity-base-field__input { min-height: 24px; background-color: rgb(35, 38, 42); border-width: 1px; border-color: rgb(112, 96, 68); color: var(--text); }
-#campfire-hud .targeting-cancel { min-width: 72px; flex-shrink: 0; min-height: 24px; margin: 0; padding: 3px 7px; font-size: 11px; -unity-text-align: middle-center; }
+#campfire-hud .targeting-cancel, #campfire-hud .suppression-reaim { min-width: 72px; flex-shrink: 0; min-height: 24px; margin: 0; padding: 3px 7px; font-size: 11px; -unity-text-align: middle-center; }
 #campfire-hud .target-confirm { background-color: rgb(57, 79, 53); border-color: rgb(151, 176, 113); -unity-text-align: middle-center; }
 #campfire-hud .target-valid { color: rgb(172, 224, 159); border-color: rgb(160, 194, 117); }
 #campfire-hud .target-invalid { color: rgb(240, 163, 139); border-color: rgb(185, 101, 76); }
@@ -598,3 +598,10 @@
 #campfire-hud .party-card.focus-arrival .engraving { opacity: .24; translate: 0 5px; }
 #turn-controls:hover .engraving { scale: 1.025 1.025; }
 #turn-controls:active .engraving { scale: 0.96 0.96; transition-duration: 55ms; }
+
+/* Combat receipts are separate from the small, transient battlefield feed. */
+#campfire-hud #campfire-journal { position: absolute; top: 12%; right: 14px; width: 425px; max-width: 88%; height: 57%; background-color: rgba(8,16,21,.98); border-width: 1px; border-color: #967045; }
+#campfire-hud #combat-scroll { min-height: 0; flex-grow: 1; flex-shrink: 1; }
+#campfire-hud #combat-history { font-size: 13px; white-space: normal; color: #e7e1d2; padding-right: 9px; margin-top: 7px; }
+#campfire-hud #open-combat-log { position: absolute; right: 7px; top: 2px; min-height: 19px; height: 19px; margin: 0; padding: 0 6px; color: #eacc94; font-size: 10px; letter-spacing: 1px; }
+#campfire-hud .opening-odds { -unity-text-align: middle-center; color: #f3cf88; font-size: 12px; -unity-font-style: bold; }

@@ -39,7 +39,8 @@ namespace Decennium.Foundation.Laboratory
         private readonly SharedRepairFixture repair;
         public IEnumerable<string> RequiredInventoryOwners(Snapshot s, Command c)
         {
-            if(CampfireTechniquesProfile.IsSelected(s)&&CampfireTechniquesProfile.IsCommand(c.Kind))
+            if(CampfireTechniquesProfile.IsSelected(s)&&CampfireTechniquesProfile.IsCommand(c.Kind)
+                ||CampfireCommanderProfile.IsSelected(s)&&c.Kind==CommandKind.SuppressionFire)
                 return CampfireTechniquesProfile.InventoryOwners(s,c);
             if(CampfireOverwatchProfile.IsSelected(s)&&CampfireOverwatchProfile.IsCommand(c.Kind))
                 return CampfireOverwatchProfile.InventoryOwners(s,c);

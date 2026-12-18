@@ -27,7 +27,7 @@ namespace Decennium.Foundation.Laboratory
             if(receipt==null||receipt.Revision>s.Revision)return null;
             Command action;
             try{action=CommandHistory.Read(receipt);}catch(ArgumentException){return null;}
-            if(action.Actor!=actor||!CommandStepAction(action.Kind))return null;
+            if(action.Actor!=actor||!CommandStepAction(action.Kind)&&!CampfireCommanderProfile.PaidVolley(s,action))return null;
             var encounter=EncounterHistory.AtRevision(s,receipt.Revision);
             if(encounter==null||!EncounterHistory.MatchesTurn(encounter,turnOrdinal,actor)
                 ||encounter.Id+".turn."+turnOrdinal.ToString(CultureInfo.InvariantCulture)!=turnId)return null;
@@ -41,7 +41,7 @@ namespace Decennium.Foundation.Laboratory
             if(start==0||receipt.Revision<start||receipt.Revision>=nextStart)return null;
             if(CampfireMeleeProfile.IsSelected(s)&&(action.Kind==CommandKind.HandleMeleeWeapon||action.Kind==CommandKind.HandlePortableEquipment)
                 &&!CampfireMeleeProfile.PaidHandlingReceipt(s,receipt,start))return null;
-            string recordedTurn=action.Combat?.TurnId??action.Ranged?.TurnId;
+            string recordedTurn=action.Combat?.TurnId??action.Ranged?.TurnId??action.SuppressionFire?.TurnId;
             if(!string.IsNullOrEmpty(recordedTurn)&&recordedTurn!=turnId)return null;
             return action;
         }

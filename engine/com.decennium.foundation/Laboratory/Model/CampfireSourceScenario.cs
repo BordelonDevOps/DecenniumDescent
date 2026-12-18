@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateCommanderPolicy(uint seed=1)
+            =>CreateProtectivePolicy(seed).EnableCampfireCommander();
         public static TestOnlySharedWorldPolicy CreateProtectivePolicy(uint seed=1)
             =>CreateGuardianPolicy(seed).EnableCampfireProtective();
         public static TestOnlySharedWorldPolicy CreateGuardianPolicy(uint seed=1)
@@ -138,6 +140,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireHealing&&(kind==CommandKind.UseHealingRite||kind==CommandKind.SelectMercyBeneficiaries)
             ||sourceCampfireConsecration&&kind==CommandKind.UseConsecrate
             ||sourceCampfireInvocation&&kind==CommandKind.UseDivineInvocation
+            ||sourceCampfireCommander&&CampfireCommanderProfile.IsCommand(kind)
             ||sourceCampfireProtective&&CampfireProtectiveProfile.IsCommand(kind)
             ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
             ||sourceCampfireFeint&&kind==CommandKind.UseFeint
@@ -316,6 +319,8 @@ namespace Decennium.Foundation.Laboratory
                     yield return Make(CommandKind.TacticalStep,turn,edge.FromX,edge.FromY);
             }
             if(actor!=CampfireSourceRosterContent.Soldier)yield break;
+            if(sourceCampfireCommander)
+                foreach(var command in DiscoverCommander(s,actor))yield return command;
             if(sourceCampfireReposition&&CampfireRepositionProfile.Owns(s,actor)) {
                 yield return Make(CommandKind.ActivateTacticalReposition,turn);
                 if(CharacterAdvancementRules.RepositionBudget(s,actor,s.Encounter.TurnOrdinal)>0)

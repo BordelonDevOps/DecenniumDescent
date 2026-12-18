@@ -25,14 +25,15 @@ namespace Decennium.Foundation
                 &&g.Origin==CharacterFeatureGrantOrigin.SourceBuildSelection&&CampfireGenesisProfile.ValidGrant(s,g));
         public static IEnumerable<string> InventoryOwners(Snapshot s,Command c)
         {
-            if(!IsSelected(s)||!IsCommand(c.Kind))return Array.Empty<string>();
+            bool volley=CampfireCommanderProfile.IsSelected(s)&&c.Kind==CommandKind.SuppressionFire;
+            if(!IsSelected(s)||!IsCommand(c.Kind)&&!volley)return Array.Empty<string>();
             var owners=new HashSet<string>(StringComparer.Ordinal){OwnerId};
             var weapon=s.RepeatingCrossbows.SingleOrDefault(x=>x.Id==WeaponId);
             if(weapon!=null)owners.Add(weapon.OwnerId);
             // Retried shots can outlive their loaded bolt. Keep the actual finite stock claim,
             // and inspect the current first loaded lot and linked physical carriers as well.
             var lots=new HashSet<string>(StringComparer.Ordinal){AmmoLotId};
-            if(weapon?.LoadedBoltLots.Count>0)lots.Add(weapon.LoadedBoltLots[0]);
+            if(weapon!=null)foreach(string loaded in weapon.LoadedBoltLots.Take(volley?3:1))lots.Add(loaded);
             foreach(var lot in s.AmmunitionLots.Where(x=>lots.Contains(x.Id)))owners.Add(lot.OwnerId);
             foreach(var item in s.PortableEquipment.Where(x=>x.Id==WeaponId||lots.Contains(x.Id)||lots.Contains(x.LinkedId))) {
                 var current=item;var seen=new HashSet<string>(StringComparer.Ordinal);

@@ -220,6 +220,8 @@ namespace Decennium.Foundation.Tests
             AddActorLifeCases(cases, directory);
             AddPlanarGeometryCases(cases);
             AddRangedAttackResolutionCases(cases);
+            AddCampfireShotPreviewCases(cases);
+            AddCampfireCommanderOpportunityCases(cases,directory);
             AddRepeatingMagazineCases(cases);
             AddRepeatingCrossbowShotCases(cases);
             AddRangedCrossbowCases(cases, directory);

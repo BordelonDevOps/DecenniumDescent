@@ -160,6 +160,13 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.AttackCreatureFeature)clip="HeavyBlow";
             if(command.Kind==CommandKind.AttackRepeatingCrossbow||command.Kind==CommandKind.WarningShot||command.Kind==CommandKind.CoveringFire||command.Kind==CommandKind.RespondOverwatch&&command.Combat.Choice)clip="CrossbowFire";
             if(command.Kind==CommandKind.SniperShot)clip="SniperShot";
+            if(command.Kind==CommandKind.TacticalAssessment)clip="PointCommand";
+            if(command.Kind==CommandKind.SuppressionFire){
+                clip="CrossbowFire";
+                Vector3 toward=Position(command.X,command.Y)-body.Destination;
+                toward.y=0;
+                if(toward.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(toward);
+            }
             if(command.Kind==CommandKind.UseFeint)clip=command.X==(int)CharacterAbility.Charisma?"FeintBait":"FeintBlade";
             if(command.Kind==CommandKind.UseRighteousChallenge)clip="Challenge";
             if(command.Kind==CommandKind.UseBolsteringPresence)clip="Bolster";

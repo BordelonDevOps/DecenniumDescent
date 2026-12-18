@@ -420,6 +420,10 @@ namespace Decennium.Foundation.Laboratory
             var attack=new CombatAttackRoll(roll.First,roll.Second??0,roll.Natural,modifier,ac,hit.Hit,critical,before,roll.NextRandomState,roll.WordsConsumed);
             SourcePoisonRules.CaptureMeleeAttempt(s,c,attackId,s.Revision+1,request.WeaponId,attack);
             if(hit.Hit&&TestOnlySharedWorldPolicy.SourceSmiteCanOffer(s,c,opportunity)) {
+                if(CampfireCommanderProfile.IsSelected(s)) {
+                    var attempted=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(
+                        s,attackId,c.Actor,c.Target,"",out _,s.Revision+1);if(attempted!=null)return attempted;
+                }
                 TestOnlySharedWorldPolicy.SourceMeleeSetGrip(s,sourceWeapon.Item.Id,sourceWeapon.Hands);
                 TestOnlySharedWorldPolicy.OpenSourceSmiteHit(s,c,attackId,attack,sourceWeapon.Source(otherAttack,
                     ActiveStance(s,c.Actor)?.Kind==CombatStance.Aggressive?2:0),sourceWeapon.DieSides,target);
@@ -459,8 +463,15 @@ namespace Decennium.Foundation.Laboratory
             var attackerFacts=ActorNumericFacts.ForActor(s,c.Actor);
             int strengthModifier=attackerFacts.AbilityModifier(CharacterAbility.Strength);
             bool critical=attack.Critical;
-            NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(
-                s,attackId,c.Actor,c.Target,"",out _,attackRevision);if(captureFailure!=null)return captureFailure;
+            if(CampfireCommanderProfile.IsSelected(s)&&smiteOffer!=null) {
+                // The c1 roll already consumed the assessment before the Smite prompt.
+                var retained=s.TacticalAttackAudits.SingleOrDefault(x=>x.AttackId==attackId);
+                if(retained==null||retained.AttackerId!=c.Actor||retained.TargetId!=c.Target||retained.TechniqueFeatureId!="")
+                    return TestOnlySharedWorldPolicy.SourceSmiteConstraint("MercifulSmiteAttemptAuditUnavailable");
+            } else {
+                NativeResolutionFailureV1 captureFailure=SoldierTacticalFeatures.CaptureAndConsumeFailureV1(
+                    s,attackId,c.Actor,c.Target,"",out _,attackRevision);if(captureFailure!=null)return captureFailure;
+            }
             ConsecrationRules.RecordAttack(s,attackId,c.Actor,attack.Modifier);
             if(sourceWeapon!=null)TestOnlySharedWorldPolicy.SourceMeleeSetGrip(s,sourceWeapon.Item.Id,sourceWeapon.Hands);
             uint next=attack.RandomAfter;CombatDamageRoll damage;bool pending=false;

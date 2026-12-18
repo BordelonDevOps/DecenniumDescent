@@ -15,6 +15,7 @@ namespace Decennium.Foundation.Laboratory
         private readonly List<int> guideIndices=new List<int>(3072);
         private readonly List<Body> eligibleBodies=new List<Body>(10);
         private readonly List<Vector3> eligiblePoints=new List<Vector3>(195);
+        private readonly HashSet<Vector2Int> volleyCenters=new HashSet<Vector2Int>();
         private Snapshot guideState;
         private IReadOnlyList<Command> guideOptions;
         private string guideActor,guideMode;
@@ -37,14 +38,14 @@ namespace Decennium.Foundation.Laboratory
         {
             if(kind==CommandKind.UseConsecrate)return GuideGold;
             if(kind==CommandKind.DesignateOverwatch)return new Color(.45f,.8f,1);
+            if(kind==CommandKind.SuppressionFire)return GuideHostile;
             return target!=null&&target.HealthFlag!=null&&target.HealthFlag.gameObject.activeSelf?GuideHostile:GuideTeal;
         }
-        // Overwatch commands describe the minimum corner. Consecrate commands describe
-        // the center. Their respective 3x3 and 7x7 bounds must not be conflated.
+        // Only Overwatch uses the minimum corner. Both Suppression and Consecrate use centers.
         private static Vector3 AimCenter(CommandKind? kind,int x,int y)
             =>kind==CommandKind.DesignateOverwatch?Position(x+1,y+1):Position(x,y);
         private static float AimExtent(CommandKind? kind)
-            =>Cell*(kind==CommandKind.UseConsecrate?3.5f:kind==CommandKind.DesignateOverwatch?1.5f:.5f);
+            =>Cell*(kind==CommandKind.UseConsecrate?3.5f:kind==CommandKind.DesignateOverwatch||kind==CommandKind.SuppressionFire?1.5f:.5f);
 
         private void ShowPrimaryGuide(Body body,Vector2 point)
         {
@@ -70,12 +71,13 @@ namespace Decennium.Foundation.Laboratory
                 &&guideKind==view.TargetingKind&&guideMode==view.TargetMode)return;
             guideState=view.Snapshot;guideOptions=view.AvailableOptions;guideActor=view.SelectedActor;
             guideKind=view.TargetingKind;guideMode=view.TargetMode;
-            eligiblePoints.Clear();eligibleBodies.Clear();
+            eligiblePoints.Clear();eligibleBodies.Clear();volleyCenters.Clear();
             if(view.IsGroundTargeting){
                 for(int i=0;i<guideOptions.Count;i++){
                     var intent=CampfireActionPresentationCatalog.Intent(guideOptions[i]);
                     if(intent.Actor!=guideActor||intent.Kind!=guideKind)continue;
                     int x=intent.X,y=intent.Y;
+                    if(intent.Kind==CommandKind.SuppressionFire&&!volleyCenters.Add(new Vector2Int(x,y)))continue;
                     if(intent.Kind==CommandKind.UseConsecrate){
                         var request=intent.GetConsecrateRequest();x=request.X;y=request.Y;
                     }
@@ -142,12 +144,12 @@ namespace Decennium.Foundation.Laboratory
                     if(!target.Root.gameObject.activeInHierarchy||target.Dead)continue;
                     bool locked=view.HasAim&&view.AimedActor==target.Id;
                     var center=target.Root.position+Vector3.up*.10f;
-                    bool chosen=view.BolsterChosen(target.Id);
+                    bool chosen=view.BolsterChosen(target.Id)||view.CommanderPicked(target.Id);
                     DrawReticle(center,chosen?GuideGold:GuideColor(guideKind,target),locked||chosen,width);
                     if(locked&&target.Id!=guideActor&&bodies.TryGetValue(guideActor,out var caster)&&caster.Root.gameObject.activeInHierarchy)
                         DrawAimLine(caster.Root.position,target.Root.position,width);
                 }
-                if(view.IsGroundTargeting)DrawGroundGuides(width);
+                if(view.IsGroundTargeting||view.EditingVolley)DrawGroundGuides(width);
                 if(view.HighlightApproach&&view.HasAim&&view.AimedActor!=null&&bodies.TryGetValue(view.AimedActor,out var foe)
                     &&foe.Root.gameObject.activeInHierarchy&&!foe.Dead)
                     DrawReticle(foe.Root.position+Vector3.up*.1f,pointerRouteValid?GuideGold:GuideBlocked,true,width);
@@ -165,19 +167,25 @@ namespace Decennium.Foundation.Laboratory
             // Mark the exact points in the current admitted set, including opening intents.
             for(int i=0;i<eligiblePoints.Count;i++)
                 GuideDiamond(eligiblePoints[i]+Vector3.up*.076f,width*2.3f,FadeGuide(tint,.64f));
-            if(!view.HasAim||!aimOutline.enabled)return;
-            var center=AimCenter(guideKind,view.AimedX,view.AimedY)+Vector3.up*.089f;
+            bool locked=view.EditingVolley;
+            if(!locked&&(!view.HasAim||!aimOutline.enabled))return;
+            var center=AimCenter(guideKind,locked?view.VolleyX:view.AimedX,locked?view.VolleyY:view.AimedY)+Vector3.up*.089f;
             var extent=AimExtent(guideKind);
-            if(!view.HighlightAim)tint=GuideBlocked;
+            if(!locked&&!view.HighlightAim)tint=GuideBlocked;
+            if(guideKind==CommandKind.SuppressionFire&&!locked&&view.HighlightAim){
+                foreach(var body in bodies.Values)
+                    if(body.Root.gameObject.activeInHierarchy&&!body.Dead&&view.CommanderPicked(body.Id))
+                        DrawReticle(body.Root.position+Vector3.up*.1f,GuideGold,true,width);
+            }
             var x=Vector3.right*extent;var z=Vector3.forward*extent;
-            GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,view.HighlightAim?.13f:.042f));
+            GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,(locked||view.HighlightAim)?.13f:.042f));
             for(int i=0;i<4;i++){
                 var corner=center+x+z;
                 GuideBar(corner,corner-x.normalized*Cell*.35f,width*2.3f,tint);
                 GuideBar(corner,corner-z.normalized*Cell*.35f,width*2.3f,tint);
                 var oldX=x;x=z;z=-oldX;
             }
-            if(view.HighlightAim&&guideKind==CommandKind.DesignateOverwatch){
+            if(locked||view.HighlightAim&&(guideKind==CommandKind.DesignateOverwatch||guideKind==CommandKind.SuppressionFire)){
                 for(int side=-1;side<=1;side+=2){
                     var offset=Vector3.forward*(side*.5f*Cell);
                     GuideBar(center-x+offset,center+x+offset,width*.7f,FadeGuide(tint,.54f));
@@ -185,7 +193,7 @@ namespace Decennium.Foundation.Laboratory
                     GuideBar(center-z+offset,center+z+offset,width*.7f,FadeGuide(tint,.54f));
                 }
             }
-            DrawReticle(center,tint,true,width);
+            if(guideKind!=CommandKind.SuppressionFire)DrawReticle(center,tint,true,width);
         }
 
         private void DrawReticle(Vector3 center,Color tint,bool locked,float width)

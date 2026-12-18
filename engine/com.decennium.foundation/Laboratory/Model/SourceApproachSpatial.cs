@@ -52,11 +52,13 @@ namespace Decennium.Foundation.Laboratory
         // Authored zone: three adjacent five-foot cells with integer cell centres.
         // Compare closed outer faces exactly, including the negative half at cell0.
         internal static bool ContainsPoint(OverwatchDesignationRecord zone,RuleQuantity x,RuleQuantity y)
+            =>ContainsPoint(zone.X0,zone.Y0,x,y);
+        internal static bool ContainsPoint(int x0,int y0,RuleQuantity x,RuleQuantity y)
         {
             bool Axis(RuleQuantity value,int minimum)=>
                 (BigInteger)value.Numerator*2>=((BigInteger)minimum*2-1)*value.Denominator
                 &&(BigInteger)value.Numerator*2<=((BigInteger)minimum*2+5)*value.Denominator;
-            return Axis(x,zone.X0)&&Axis(y,zone.Y0);
+            return Axis(x,x0)&&Axis(y,y0);
         }
         internal static (int X,int Y) DirectionAway(Snapshot s,string owner,string target)
         {

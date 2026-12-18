@@ -13,6 +13,7 @@ namespace Decennium.Foundation
     /// activation; they are derived by the fixture resolver, never supplied by the command.</summary>
     public sealed class TacticalAssessmentRecord
     {
+        public TacticalAssessmentSourceContext SourceContext { get; }
         public string Id { get; }
         public string SourceActorId { get; }
         public string AllyActorId { get; }
@@ -29,6 +30,10 @@ namespace Decennium.Foundation
         public TacticalAssessmentRecord(string id,string sourceActorId,string allyActorId,string enemyActorId,long appliedRevision,
             RuleTime appliedAt,long expirySlot,string armorCategory,bool hasCover,TacticalAssessmentStatus status=TacticalAssessmentStatus.Active,
             long resolvedRevision=0,string resolutionId="")
+            :this(id,sourceActorId,allyActorId,enemyActorId,appliedRevision,appliedAt,expirySlot,armorCategory,hasCover,null,status,resolvedRevision,resolutionId){}
+        public TacticalAssessmentRecord(string id,string sourceActorId,string allyActorId,string enemyActorId,long appliedRevision,
+            RuleTime appliedAt,long expirySlot,string armorCategory,bool hasCover,TacticalAssessmentSourceContext sourceContext,
+            TacticalAssessmentStatus status=TacticalAssessmentStatus.Active,long resolvedRevision=0,string resolutionId="")
         {
             if(!Validation.ValidId(id)||!Validation.ValidId(sourceActorId)||!Validation.ValidId(allyActorId)||!Validation.ValidId(enemyActorId)
                 ||sourceActorId==allyActorId||sourceActorId==enemyActorId||allyActorId==enemyActorId||appliedRevision<1||expirySlot<0
@@ -37,7 +42,7 @@ namespace Decennium.Foundation
                 ||status!=TacticalAssessmentStatus.Active&&(resolvedRevision<appliedRevision||!Validation.ValidId(resolutionId)))
                 throw new ArgumentException("Invalid Tactical Assessment record.");
             Id=id;SourceActorId=sourceActorId;AllyActorId=allyActorId;EnemyActorId=enemyActorId;AppliedRevision=appliedRevision;
-            AppliedAt=appliedAt;ExpirySlot=expirySlot;ArmorCategory=armorCategory;HasCover=hasCover;Status=status;
+            AppliedAt=appliedAt;ExpirySlot=expirySlot;ArmorCategory=armorCategory;HasCover=hasCover;Status=status;SourceContext=sourceContext;
             ResolvedRevision=resolvedRevision;ResolutionId=resolutionId;
         }
         public TacticalAssessmentRecord Resolve(TacticalAssessmentStatus status,long revision,string resolutionId)
@@ -45,11 +50,14 @@ namespace Decennium.Foundation
             if(Status!=TacticalAssessmentStatus.Active||status==TacticalAssessmentStatus.Active)
                 throw new InvalidOperationException("Only an active Tactical Assessment can resolve.");
             return new TacticalAssessmentRecord(Id,SourceActorId,AllyActorId,EnemyActorId,AppliedRevision,AppliedAt,ExpirySlot,
-                ArmorCategory,HasCover,status,revision,resolutionId);
+                ArmorCategory,HasCover,SourceContext,status,revision,resolutionId);
         }
+        public TacticalAssessmentRecord WithSourceContext(TacticalAssessmentSourceContext context)=>new TacticalAssessmentRecord(Id,SourceActorId,AllyActorId,EnemyActorId,
+            AppliedRevision,AppliedAt,ExpirySlot,ArmorCategory,HasCover,context,Status,ResolvedRevision,ResolutionId);
         public bool SameAs(TacticalAssessmentRecord x)=>x!=null&&Id==x.Id&&SourceActorId==x.SourceActorId&&AllyActorId==x.AllyActorId
             &&EnemyActorId==x.EnemyActorId&&AppliedRevision==x.AppliedRevision&&AppliedAt==x.AppliedAt&&ExpirySlot==x.ExpirySlot
-            &&ArmorCategory==x.ArmorCategory&&HasCover==x.HasCover&&Status==x.Status&&ResolvedRevision==x.ResolvedRevision&&ResolutionId==x.ResolutionId;
+            &&ArmorCategory==x.ArmorCategory&&HasCover==x.HasCover&&Status==x.Status&&ResolvedRevision==x.ResolvedRevision&&ResolutionId==x.ResolutionId
+            &&(SourceContext==null?x.SourceContext==null:SourceContext.SameAs(x.SourceContext));
     }
 
     /// <summary>Explicit test-fixture evidence that two actors are allies for Covering Fire.</summary>
@@ -205,7 +213,9 @@ namespace Decennium.Foundation
             var lots=ammunitionLotIds??Array.Empty<string>();var dice=damageDice??Array.Empty<int>();var hitTargets=targets??Array.Empty<SuppressionFireTargetResult>();
             if(!Validation.ValidId(id)||revision<1||turnOrdinal<0||!Validation.ValidId(sourceActorId)||!Validation.ValidId(weaponId)
                 ||lots.Length!=3||lots.Any(x=>!Validation.ValidId(x))||centerX<0||centerY<0
-                ||classLevel<1||classLevel>20||saveDc<0||dice.Length!=classLevel||dice.Any(x=>x<1||x>6)
+                ||classLevel<1||classLevel>20||saveDc<0
+                ||dice.Length!=classLevel&&!(weaponId==CampfireOverwatchProfile.WeaponId&&classLevel==4&&dice.Length==1)
+                ||dice.Any(x=>x<1||x>6)
                 ||damageTotal!=dice.Sum(x=>(long)x)||damageRandomBefore==0||damageRandomAfter==0||damageWords<0
                 ||hitTargets.Length<1||hitTargets.Length>3||hitTargets.Any(x=>x==null)
                 ||hitTargets.Select(x=>x.TargetActorId).Distinct(StringComparer.Ordinal).Count()!=hitTargets.Length
@@ -290,8 +300,11 @@ namespace Decennium.Foundation
                 return candidate;
             }
             var audits=s.TacticalAttackAudits.ToDictionary(x=>x.AttackId,StringComparer.Ordinal);
+            var pending=CampfireCommanderProfile.PendingSmiteAttempt(s);
             var attacks=s.RangedAttacks.Select(x=>new {x.Id,x.Revision,x.AttackerId,x.TargetId,x.Attack.Hit,x.At})
                 .Concat(s.MeleeAttacks.Select(x=>new {x.Id,x.Revision,x.AttackerId,x.TargetId,x.Attack.Hit,x.At}))
+                .Concat((pending==null?Array.Empty<SourceSmiteOfferRecord>():new[]{pending})
+                    .Select(x=>new {Id=x.AttackId,x.Revision,AttackerId=x.ActorId,x.TargetId,x.Attack.Hit,x.At}))
                 .Concat((CampfireDivineSmiteProfile.IsSelected(s)?s.SourceDivineSmite?.Uses??Array.Empty<SourceDivineSmiteUse>():Array.Empty<SourceDivineSmiteUse>())
                     .Select(x=>new {Id=x.AttackId,x.Revision,AttackerId=x.ActorId,x.TargetId,x.Attack.Hit,x.At})).ToArray();
             bool ValidTechniqueAudit(TacticalAttackAuditRecord audit)
@@ -378,8 +391,10 @@ namespace Decennium.Foundation
                 if(command.Kind!=CommandKind.SuppressionFire||command.Actor!=volley.SourceActorId||command.SuppressionFire==null
                     ||command.SuppressionFire.WeaponId!=volley.WeaponId||command.X!=volley.CenterX||command.Y!=volley.CenterY
                     ||!command.SuppressionFire.TargetIds.SequenceEqual(volley.Targets.Select(x=>x.TargetActorId),StringComparer.Ordinal)
-                    ||volley.WeaponId!="TEST_ONLY.actor-repeating-crossbow")return false;
-                if(volley.ClassLevel!=3||volley.SaveDc<8||volley.DamageDice.Length!=volley.ClassLevel)return false;
+                    ||volley.SaveDc<8)return false;
+                if(CampfireCommanderProfile.IsSelected(s)) {
+                    if(volley.WeaponId!=CampfireOverwatchProfile.WeaponId||volley.ClassLevel!=4||volley.DamageDice.Length!=1)return false;
+                } else if(volley.WeaponId!="TEST_ONLY.actor-repeating-crossbow"||volley.ClassLevel!=3||volley.DamageDice.Length!=volley.ClassLevel)return false;
                 uint damageState=volley.DamageRandomBefore;long damageWords=0;
                 foreach(int die in volley.DamageDice){var draw=DiceStream.Draw(damageState,6);if(draw.Value+1!=die)return false;damageState=draw.NextState;damageWords=checked(damageWords+draw.WordsConsumed);}
                 if(damageState!=volley.DamageRandomAfter||damageWords!=volley.DamageWords)return false;

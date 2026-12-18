@@ -3,7 +3,8 @@ using namespace Decennium.Foundation
 using namespace Decennium.Foundation.Laboratory
 param(
     [Parameter(Mandatory)][string]$CompiledRun,
-    [Parameter(Mandatory)][string]$OutputDirectory
+    [Parameter(Mandatory)][string]$OutputDirectory,
+    [switch]$SetupOnly
 )
 $ErrorActionPreference='Stop'
 $build=(Resolve-Path -LiteralPath $CompiledRun).Path
@@ -41,9 +42,14 @@ function Save-Check($game,$name){
 }
 function Submit-Step($game,$cmd,[switch]$Enemy){
     $s=$game.s
-    if($s.Revision -gt 260){throw 'No progress in allotted commands'}
+    if($s.Revision -gt 260 -and (!$game.fullFight -or $s.Revision -ge 700)){throw 'No progress in allotted commands'}
     if(!$Enemy -and (!$cmd -or !$game.session.Options($cmd.Actor).Contains($cmd))){throw "Missing legal command at r$($s.Revision)"}
     $result=if($Enemy){$game.session.StepEnemy()}else{$game.session.SubmitPlayer($cmd)}
+    if($game.fullFight -and $null -eq $result){
+        [IO.File]::WriteAllBytes((Join-Path $out 'blocked.bin'),$game.session.Save())
+        [IO.File]::WriteAllLines((Join-Path $out 'blocked.tsv'),$game.lines)
+        throw "No action at r$($s.Revision), turn $($s.Encounter.TurnOrdinal) $($s.Encounter.CurrentActor), paused $($game.session.HistoryLimitReached)"
+    }
     if($result.Outcome -ne 'Committed'){throw "Rejected at r$($s.Revision) $($cmd.Kind) $($result.Code)"}
     $game.s=$game.session.Capture()
     $a=$game.s
@@ -51,7 +57,7 @@ function Submit-Step($game,$cmd,[switch]$Enemy){
     $c=[CommandHistory]::Read($r)
     if($a.Revision -ne $s.Revision+1 -or $a.Revision -ne $r.Revision -or
         ($Enemy -and ($r.Principal -ne 'camp.enemies' -or !$foes.Contains($c.Actor))) -or
-        (!$Enemy -and ($c.Id -cne $cmd.Id -or $c.Fingerprint -cne $cmd.Fingerprint))){throw 'Receipt did not match command'}
+        (!$Enemy -and ($c.Id -cne $cmd.Id -or $c.Kind -ne $cmd.Kind -or $c.Target -cne $cmd.Target -or $c.Actor -cne $cmd.Actor -or $c.X -ne $cmd.X -or $c.Y -ne $cmd.Y))){throw 'Receipt did not match command'}
     $game.lines.Add((@($a.Revision,$s.Encounter.Round,$c.Actor,$c.Kind,$c.Target,$a.SourceApproach.Opening.Status,
         (Get-Bolts $a),$r.Id,$r.Fingerprint,$a.RandomState) -join "`t"))
 }
@@ -129,7 +135,7 @@ function Invoke-Shot($game,[string]$kind,$target){
     $cmd=$opts.Where({$_.Kind -eq $kind -and $_.Target -eq $target},'First')[0]
     if(!$cmd -or ![ObservationRules]::CanSee($s,$soldier,$target)){throw "Missing $kind against $target in round $($s.Encounter.Round). Offered $($opts.Where({$_.Kind -eq $kind}).Target) Kinds $($opts.Kind | Sort-Object -Unique)"}
     $card=$game.session.ActionCards($soldier).Where({$_.Kind -eq $kind},'First')[0]
-    if(!$card.Available -or !$card.AvailableCommands.Where({$_.Fingerprint -ceq $cmd.Fingerprint}).Count){throw "No matching $kind card"}
+    if(!$card.Available -or !$card.AvailableCommands.Where({$_.Id -ceq $cmd.Id -and $_.Kind -eq $cmd.Kind -and $_.Target -ceq $cmd.Target}).Count){throw "No matching $kind card"}
     Submit-Step $game $cmd
     $a=$game.s
     $shot=$a.RangedAttacks[-1]
@@ -198,6 +204,7 @@ function Invoke-Route([string]$route,[bool]$replay){
         [IO.File]::WriteAllLines((Join-Path $out "$route-$suffix.tsv"),$game.lines)
     }
 }
+if($SetupOnly){return}
 $runs=[ordered]@{}
 foreach($route in 'confirm','defer'){
     $fresh=Invoke-Route $route $false
