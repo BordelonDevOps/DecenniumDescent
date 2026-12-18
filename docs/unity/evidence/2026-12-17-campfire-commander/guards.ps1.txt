@@ -1,0 +1,160 @@
+# PowerShell 7 + a TEST_ONLY Campfire build. Never reads an existing encounter.
+using namespace Decennium.Foundation
+using namespace Decennium.Foundation.Laboratory
+param(
+    [Parameter(Mandatory)][string]$CompiledRun,
+    [Parameter(Mandatory)][string]$OutputDirectory
+)
+$ErrorActionPreference='Stop'
+$build=(Resolve-Path -LiteralPath $CompiledRun).Path
+if(Test-Path -LiteralPath $OutputDirectory){throw 'Choose a new output directory'}
+$out=(New-Item -ItemType Directory -Path $OutputDirectory).FullName
+$hashes=[ordered]@{}
+foreach($part in 'Core','Persistence','LabModel'){
+    $dll=Join-Path $build "Decennium.Foundation.$part.dll"
+    $hashes[$part]=(Get-FileHash -LiteralPath $dll).Hash
+    Add-Type -Path $dll
+}
+$party=[CampfireSourceScenario]::Party
+$foes=[CampfireSourceScenario]::Enemies
+$paladin,$cleric,$soldier,$thief=$party
+$timer=[Diagnostics.Stopwatch]::StartNew()
+function Get-Bow($s){$s.RepeatingCrossbows.Where({$_.OwnerId -eq $soldier},'First')[0]}
+function Get-Bolts($s){(Get-Bow $s).LoadedBoltLots.Count}
+function Test-ActionSpent($s){$s.WorldIntervals.Where({$_.ActorId -eq $soldier},'First')[0].ActionSpent}
+function Test-Bonus($s){$s.BonusActions.Where({$_.ActorId -eq $soldier},'First')[0].Available}
+function Get-ByteHash([byte[]]$bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))}
+function Save-Check($game,$name){
+    $bytes=$game.session.Save()
+    $game.saves[$name]=Get-ByteHash $bytes
+    if($game.replay){
+        $game.session=[CampfireSourceSession]::new(1,$bytes)
+        if(![Linq.Enumerable]::SequenceEqual[byte]($bytes,$game.session.Save())){throw "$name save roundtrip mismatch"}
+        $game.s=$game.session.Capture()
+    }elseif($name -in 'round1Pending','round3Pending','round4Sniper'){
+        # Disposable HUD probe inputs from the fresh run only. Never access user saves.
+        $path=Join-Path $out "$name.bin"
+        $stream=[IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write)
+        try{$stream.Write($bytes,0,$bytes.Length)}finally{$stream.Dispose()}
+        if((Get-FileHash -LiteralPath $path).Hash -cne $game.saves[$name]){throw "$name fixture hash mismatch"}
+    }
+}
+function Submit-Step($game,$cmd,[switch]$Enemy){
+    $s=$game.s
+    if($s.Revision -gt 260){throw 'No progress in allotted commands'}
+    if(!$Enemy -and (!$cmd -or !$game.session.Options($cmd.Actor).Contains($cmd))){throw "Missing legal command at r$($s.Revision)"}
+    $result=if($Enemy){$game.session.StepEnemy()}else{$game.session.SubmitPlayer($cmd)}
+    if($result.Outcome -ne 'Committed'){throw "Rejected at r$($s.Revision) $($cmd.Kind) $($result.Code)"}
+    $game.s=$game.session.Capture()
+    $a=$game.s
+    $r=$a.Receipts[-1]
+    $c=[CommandHistory]::Read($r)
+    if($a.Revision -ne $s.Revision+1 -or $a.Revision -ne $r.Revision -or
+        ($Enemy -and ($r.Principal -ne 'camp.enemies' -or !$foes.Contains($c.Actor))) -or
+        (!$Enemy -and ($c.Id -cne $cmd.Id -or $c.Fingerprint -cne $cmd.Fingerprint))){throw 'Receipt did not match command'}
+    $game.lines.Add((@($a.Revision,$s.Encounter.Round,$c.Actor,$c.Kind,$c.Target,$a.SourceApproach.Opening.Status,
+        (Get-Bolts $a),$r.Id,$r.Fingerprint,$a.RandomState) -join "`t"))
+}
+function Start-Soldier($game){
+    $s=$game.s
+    if(![CampfireProtectiveProfile]::IsSelected($s) -or $s.Revision -ne 0 -or (Get-Bow $s).GripHands -ne 2 -or
+        (Get-Bolts $s) -ne 10){throw 'Missing fresh p1 loadout'}
+    Submit-Step $game ($game.session.Options($soldier).Where({$_.Kind -eq 'BeginCampfireApproach'},'First')[0])
+    # Clear the eastern lane, occupied by the Thief in the fresh formation.
+    Submit-Step $game ($game.session.Options($thief).Where({
+        $_.Kind -eq 'BeginWorldStep' -and $_.Target -eq 'walk' -and $_.X -eq 0 -and $_.Y -eq 1},'First')[0])
+    while($game.s.WorldTraversals.Length){
+        Submit-Step $game ($game.session.Options($thief).Where({$_.Kind -eq 'AdvanceClock'},'First')[0])
+    }
+    # Move through the eastern gap to (12, 2) using nine ordinary steps.
+    foreach($step in 1..9){
+        Submit-Step $game ($game.session.Options($soldier).Where({
+            $_.Kind -eq 'BeginWorldStep' -and $_.Target -eq 'walk' -and $_.X -eq 1 -and $_.Y -eq 0},'First')[0])
+        while($game.s.WorldTraversals.Length){
+            Submit-Step $game ($game.session.Options($soldier).Where({$_.Kind -eq 'AdvanceClock'},'First')[0])
+        }
+    }
+    $pos=$game.s.Actors.Where({$_.Id -eq $soldier},'First')[0]
+    if($pos.X -ne 12 -or $pos.Y -ne 2 -or ![CampfireScoutedProfile]::Staging($game.s)){throw 'Unexpected staging'}
+    $declare=$game.session.Options($soldier).Where({$_.Kind -eq 'DeclareCampfireOpening' -and
+        $_.Target -eq $foes[0] -and $_.CampfireOpening.Intent.Kind -eq 'SniperShot'},'First')[0]
+    Submit-Step $game $declare
+    if($game.s.SourceApproach.Opening.Status -ne 'Pending' -or (Get-Bolts $game.s) -ne 10 -or
+        $game.s.RangedAttacks.Length){throw 'Declaration fired a free shot'}
+    Save-Check $game 'declared'
+}
+function Wait-Soldier($game,[int]$round){
+    while($true){
+        $s=$game.s
+        if($s.SourceApproach.Phase -eq 'InitiativeChoice'){
+            Submit-Step $game ($game.session.Options($paladin).Where({$_.Kind -eq 'ResolveCampfireInitiativeTie'},'First')[0])
+        }elseif([CampfireSourceSession]::HasAutomaticDecision($s)){
+            Submit-Step $game $null -Enemy
+        }elseif([CampfireSourceSession]::HasPendingResponse($s)){
+            $responder=$party.Where({$game.session.Options($_).Where({[CampfirePartyGuide]::Response($_)}).Count},'First')[0]
+            Submit-Step $game ([CampfirePartyGuide]::CombatAction($s,$responder,$game.session.Options($responder)))
+        }else{
+            $actor=$s.Encounter.CurrentActor
+            $opts=$game.session.Options($actor)
+            if($actor -eq $cleric -and $opts.Where({$_.Kind -eq "UseHealingRite"}).Count){
+                if($s.Revision -eq 159){
+                   Write-Host "status $($s.Actors.Where({$party.Contains($_.Id)}).ForEach({$_.Id + $_.X + ", " + $_.Y}))"
+                   Write-Host "moves $($opts.Where({$_.Kind -eq "TacticalStep"}).ForEach({[string]$_.X + ", " + $_.Y}))"
+                   [IO.File]::WriteAllBytes((Join-Path $out "test.bin"),$game.session.Save())
+                }
+            }
+            if($actor -eq $soldier){
+                $stance=$opts.Where({$_.Kind -eq 'SelectCombatStance' -and $_.Combat.Stance -eq [int][CombatStance]::Aggressive},'First')[0]
+                if($stance){Submit-Step $game $stance;continue}
+                if($s.Encounter.Round -ne $round -or (Test-ActionSpent $s) -or !(Test-Bonus $s)){throw "Expected a fresh Soldier turn in round $round"}
+                return
+            }
+            Submit-Step $game ([CampfirePartyGuide]::CombatAction($s,$actor,$opts))
+        }
+    }
+}
+function Stop-Soldier($game){
+    Submit-Step $game ($game.session.Options($soldier).Where({$_.Kind -eq 'EndRegularTurn'},'First')[0])
+}
+
+$session=[CampfireSourceSession]::new(1,$null,$false,$false,$true,$true,$false,$true,$true,$true,$true,$true,$true)
+$game=@{session=$session;s=$session.Capture();replay=$false;saves=[ordered]@{};shots=[Collections.Generic.List[object]]::new()
+        lines=[Collections.Generic.List[string]]::new()}
+Start-Soldier $game
+Wait-Soldier $game 1
+
+$ta=$session.Options($soldier).Where({$_.Kind -eq 'TacticalAssessment' -and $_.Combat.WeaponId -eq $thief},'First')[0]
+if(!$ta){throw 'missing TA'}
+$unpaid=$session.ReadAssessment($ta,$game.s.Revision)
+if($unpaid.Status -eq 'Available' -or $unpaid.ArmorCategory -or $null -ne $unpaid.HasCover){throw 'unpaid details'}
+Submit-Step $game $ta
+$paid=$session.ReadAssessment($ta,$game.s.Revision)
+if($paid.Status -ne 'Available'){throw 'missing paid details'}
+$before=$session.Save()
+$taRetry=$session.SubmitPlayer($ta)
+if($taRetry.Outcome -ne 'Duplicate' -or ![Linq.Enumerable]::SequenceEqual[byte]($before,$session.Save())){throw "TA retry $($taRetry.Outcome)"}
+$sf=$session.Options($soldier).Where({$_.Kind -eq 'SuppressionFire' -and $_.SuppressionFire.TargetIds.Length -eq 3},'First')[0]
+if(!$sf){throw 'missing SF'}
+$bad=[Decennium.Foundation.Command]::new('guard.invalid',$soldier,$game.s.Revision,[CommandKind]::SuppressionFire,"",1,1,$null,$null,$null,$null,[OverwatchRider]::None,$sf.SuppressionFire)
+$badSF=$session.SubmitPlayer($bad)
+if($badSF.Outcome -ne 'Rejected' -or ![Linq.Enumerable]::SequenceEqual[byte]($before,$session.Save())){throw "wrong footprint $($badSF.Outcome)"}
+Submit-Step $game $sf
+$after=$session.Save()
+$sfRetry=$session.SubmitPlayer($sf)
+if($sfRetry.Outcome -ne 'Duplicate' -or ![Linq.Enumerable]::SequenceEqual[byte]($after,$session.Save())){throw "SF retry $($sfRetry.Outcome)"}
+$unauth=[Authority]::new('camp.player',[string[]]@($soldier),$false,$true)
+$player=[CampfireSourceScenario]::PlayerAuthority()
+$sim=[Simulation]::new([CampfireSourceScenario]::CreateCommanderPolicy(1),$game.s,[ExecutionProfile]::Laboratory,[CommandVerification]::VerifiedPrefix)
+$unauthRetry=$sim.Execute($unauth,$sf)
+if($unauthRetry.Outcome -ne 'Rejected'){throw "missing inventory $($unauthRetry.Outcome)"}
+$reader=[TacticalAssessmentResultsV1]::new($sim)
+$unauthRead=$reader.Read($player,$null,$ta,$game.s.Revision)
+$staleRead=$reader.Read($player,$player,$ta,$game.s.Revision-1)
+if($unauthRead.Status -ne 'NotAuthorized' -or $staleRead.Status -ne 'StaleObservation'){throw 'observation grants'}
+foreach($r in @($unauthRead,$staleRead)){
+  if($r.ArmorCategory -or $null -ne $r.HasCover -or $r.Enemy -or $r.Ally -or $r.SourceContext){throw 'withheld facts'}
+}
+$ret=[ordered]@{status="PASS";scope="Fresh c1 Soldier retries, observation and footprint guards";build=$build;hashes=$hashes;seed=1;initial='fresh';assessment=$ta.Id;volley=$sf.Id;beforePayment=[string]$unpaid.Status;afterPayment=[string]$paid.Status;unauthorizedObservation=[string]$unauthRead.Status;staleRead=[string]$staleRead.Status;assessmentRetry=[string]$taRetry.Outcome;volleyRetry=[string]$sfRetry.Outcome;volleyRetryAfterInventoryRevoked=[string]$unauthRetry.Outcome;invalidFootprint=[string]$badSF.Outcome;retryAndRejectionBytesUnchanged=[string]([Linq.Enumerable]::SequenceEqual[byte]($after,$session.Save()));revision=$game.s.Revision;hash=Get-ByteHash $after}
+$ret | ConvertTo-Json -Depth 6 | Set-Content "$out/guards.json"
+$ret | ConvertTo-Json -Depth 6
+[IO.File]::WriteAllLines((Join-Path $out "guards.tsv"),$game.lines)
