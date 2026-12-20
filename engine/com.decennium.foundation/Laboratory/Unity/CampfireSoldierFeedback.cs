@@ -29,16 +29,19 @@ namespace Decennium.Foundation.Laboratory
             return label+"\n"+OddsSummary(shot);
         }
 
+        internal Command PointerForecastOption {get;private set;}
         private string ShotPointer(Command option,string caption)
         {
+            PointerForecastOption=null;
             if(option?.Kind==CommandKind.DeclareCampfireOpening)return caption+"\nOdds on your turn";
             var shot=ShotOdds(option);
             if(shot==null)return caption;
+            PointerForecastOption=option;
             string color=shot.Disadvantage?"#ffb37c":shot.Advantage?"#8be9c4":"#ffe3a7";
             string summary="<color="+color+"><b>"+OddsSummary(shot)+"</b></color>";
             string context=string.IsNullOrEmpty(shot.Reason)?"":"\n"+shot.Reason;
             if(shot.Disadvantage&&!string.IsNullOrEmpty(shot.Reason)){
-                if(options.Any(c=>c.Kind==CommandKind.TacticalStep))context+=" · Move clear";
+                if(options.Any(c=>c.Kind==CommandKind.TacticalStep))context+=" · Check movement";
                 else if(options.Any(c=>c.Kind==CommandKind.TacticalRepositionStep))context+=" · Reposition";
                 else if(option.Kind==CommandKind.AttackRepeatingCrossbow&&options.Any(c=>c.Kind==CommandKind.ActivateTacticalReposition))
                     context+=" · Check Reposition";
@@ -53,11 +56,13 @@ namespace Decennium.Foundation.Laboratory
 
         private void BuildCombatLog(VisualElement menu)
         {
-            AddButton(menu,"Combat log",ToggleCombatLog,"menu-actions").name="menu-combat-log";
+            AddButton(menu,"Combat log    [L]",ToggleCombatLog,"menu-actions").name="menu-combat-log";
             combatLedger=Box(panel,"campfire-journal","hud-surface");
             var header=Box(combatLedger,"log-header","context-header");
-            Text(header,"COMBAT LOG   /   NEWEST FIRST","context-title");
+            Text(header,"COMBAT LOG","context-title");
+            Text(header,"NEWEST FIRST","log-order");
             AddButton(header,"×",CloseCombatLog,"close-context").name="close-combat-log";
+            BuildShotTabs();
             combatScroll=new ScrollView(ScrollViewMode.Vertical){name="combat-scroll",
                 horizontalScrollerVisibility=ScrollerVisibility.Hidden};
             combatLedger.Add(combatScroll);
@@ -67,22 +72,28 @@ namespace Decennium.Foundation.Laboratory
         }
         private void CloseCombatLog()
         {
-            if(combatLedger!=null)combatLedger.style.display=DisplayStyle.None;
+            if(combatLedger==null)return;
+            if(CombatLogOpen)closedLogFrame=UnityEngine.Time.frameCount;
+            combatLedger.style.display=DisplayStyle.None;
+            panel?.RemoveFromClassList("log-open");
+            if(resultPanel!=null&&combatLedger.parent==resultPanel){
+                resultPanel.RemoveFromClassList("log-open");
+                panel.Add(combatLedger);
+            }
         }
         private void ToggleCombatLog()
         {
-            if(combatLedger.style.display==DisplayStyle.Flex){CloseCombatLog();return;}
-            SetMenuVisible(false);
-            HideAbilityTooltip();
-            combatLedger.BringToFront();
-            combatLedger.style.display=DisplayStyle.Flex;
-            combatScroll.scrollOffset=UnityEngine.Vector2.zero;
-            RefreshCombatLog();
+            if(CombatLogOpen){CloseCombatLog();return;}
+            OpenCombatLog(resultPanel!=null&&shotHistory.Count!=0);
         }
         private void ClearCombatLog()
         {
             history.Clear();
             combatEntries.Clear();
+            shotHistory.Clear();
+            shotScroll?.Clear();
+            UpdateShotShortcut();
+            PointerForecastOption=null;
             CloseCombatLog();
             if(journal!=null)journal.text="";
         }
@@ -90,8 +101,8 @@ namespace Decennium.Foundation.Laboratory
         {
             if(journal==null)return;
             // The compact feed stays cheap during movement and automatic turns.
-            bool open=combatLedger.style.display==DisplayStyle.Flex;
-            journal.text=open?string.Join("\n\n",combatEntries.Reverse()):string.Join("\n",history);
+            if(CombatLogOpen&&shotsOnly){RefreshShotCards();return;}
+            journal.text=CombatLogOpen?string.Join("\n\n",combatEntries.Reverse()):string.Join("\n",history);
         }
         private void Log(string text)=>Log(text,text);
         private void Log(string compact,string detail)
@@ -131,22 +142,29 @@ namespace Decennium.Foundation.Laboratory
             return label+" · "+dice+SignedRoll(roll.Modifier)+" · "+(roll.Critical?"Crit ":roll.Hit?"Hit ":"Miss")+(roll.Hit?damage.ToString():"");
         }
 
-        private void LogRangedAttack(RangedAttackRecord shot)
+        private void LogRangedAttack(Snapshot before,Snapshot after,RangedAttackRecord shot,CampfireShotPreview forecast,Command submitted)
         {
             var d=shot.Damage;
             var m=d.Amendment;
             string label=ShotName(m?.AttackKind);
-            string detail="<b>"+Name(shot.AttackerId)+"   ·   "+label+"   →   "+Name(shot.TargetId)+"</b>\n"+RollText(shot.Attack);
+            string formula="";
             if(shot.Attack.Hit){
-                detail+="\n"+(m==null?"Dice":d.Dice.Count+"d"+m.BaseDieSides)+" ["+string.Join(", ",d.Dice)+"]";
+                formula=(m==null?"Dice":d.Dice.Count+"d"+m.BaseDieSides)+" ["+string.Join(", ",d.Dice)+"]";
                 if(m!=null){
-                    if(m.DexterityModifier!=0)detail+=" "+SignedRoll(m.DexterityModifier)+" DEX";
-                    if(m.AmmunitionModifier!=0)detail+=" "+SignedRoll(m.AmmunitionModifier)+" bolt";
-                    if(m.OtherModifier!=0)detail+=" "+SignedRoll(m.OtherModifier)+" stance";
-                    if(m.ConcealmentBonus>0)detail+=" +"+m.ConcealmentBonus+" concealment";
-                }else detail+=" "+SignedRoll(d.FlatModifier);
-                detail+=" = "+d.Total+" piercing";
-                if(d.AfterDefense!=d.Total)detail+=" · "+d.AfterDefense+" dealt";
+                    if(m.DexterityModifier!=0)formula+=" "+SignedRoll(m.DexterityModifier)+" DEX";
+                    if(m.AmmunitionModifier!=0)formula+=" "+SignedRoll(m.AmmunitionModifier)+" bolt";
+                    if(m.OtherModifier!=0)formula+=" "+SignedRoll(m.OtherModifier)+" stance";
+                    if(m.ConcealmentBonus>0)formula+=" +"+m.ConcealmentBonus+" concealment";
+                }else formula+=" "+SignedRoll(d.FlatModifier);
+                formula+=" = "+d.Total+" piercing";
+            }
+            string detail="<b>"+Name(shot.AttackerId)+"   ·   "+label+"   →   "+Name(shot.TargetId)+"</b>\n";
+            if(shot.AttackerId==CampfireSourceRosterContent.Soldier){
+                var entry=RecordShot(before,after,shot,forecast,submitted,label,formula);
+                detail+=entry.ChanceLine+"\n"+entry.Roll+(entry.Formula.Length>0?"\n"+entry.Formula:"")+"\n"+entry.Impact;
+            }else{
+                detail+=RollText(shot.Attack);
+                if(shot.Attack.Hit)detail+="\n"+formula+" · "+d.AfterDefense+" dealt";
             }
             Log(RollFeed(label,shot.Attack,d.AfterDefense),detail);
         }

@@ -599,9 +599,58 @@
 #turn-controls:hover .engraving { scale: 1.025 1.025; }
 #turn-controls:active .engraving { scale: 0.96 0.96; transition-duration: 55ms; }
 
-/* Combat receipts are separate from the small, transient battlefield feed. */
-#campfire-hud #campfire-journal { position: absolute; top: 12%; right: 14px; width: 425px; max-width: 88%; height: 57%; background-color: rgba(8,16,21,.98); border-width: 1px; border-color: #967045; }
-#campfire-hud #combat-scroll { min-height: 0; flex-grow: 1; flex-shrink: 1; }
-#campfire-hud #combat-history { font-size: 13px; white-space: normal; color: #e7e1d2; padding-right: 9px; margin-top: 7px; }
+/* Combat review shares a single sheet between the field and the result screen. */
+#campfire-hud #campfire-journal, #campfire-result #campfire-journal {
+    width: 448px; max-width: 94%; padding: 10px 13px 12px; margin: 0;
+    background-color: rgba(9,17,23,.99); border-width: 2px 1px 1px; border-color: #96754d;
+    border-top-color: #ddba77; border-radius: 4px;
+}
+#campfire-hud #campfire-journal { position: absolute; top: 12%; right: 14px; bottom: 158px; }
+#campfire-hud.has-stance #campfire-journal { bottom: 206px; }
+#campfire-hud.field-dock.is-targeting #field-journal, #campfire-hud.field-dock.log-open #field-journal,
+#campfire-hud.log-open .feedback, #campfire-result.log-open #result-card { display: none; }
+#campfire-result #review-combat-log { width: auto; margin: 0 0 10px; color: #f0ce90; }
+#campfire-result #campfire-journal { height: 82%; width: 510px; }
+#campfire-journal #log-header { flex-direction: row; align-items: center; margin: 0 0 6px; flex-shrink: 0; }
+#campfire-journal .context-title { flex-grow: 1; -unity-font-style: bold; font-size: 15px; letter-spacing: 1px; -unity-text-align: middle-left; color: #ffe4b0; }
+#campfire-journal .log-order { font-size: 10px; color: #abafa9; letter-spacing: 1px; }
+#campfire-journal #close-combat-log { width: 28px; height: 26px; margin: 0 0 0 9px; padding: 0; font-size: 18px; }
+#campfire-journal #log-tabs { flex-direction: row; margin-bottom: 6px; flex-shrink: 0; }
+#log-tabs .log-tab {
+    flex-grow: 1; flex-basis: 0; height: 30px; width: auto; margin: 0; border-width: 0 0 2px; border-radius: 0;
+    border-color: #3b464d; background-color: #161f27; color: #bcc6cb; font-size: 13px;
+}
+#log-tabs .log-tab:hover { background-color: #27333b; color: #fff0d2; }
+#log-tabs .current-log-tab { background-color: #302a25; color: #fed894; border-color: #dcad61; -unity-font-style: bold; }
+#campfire-journal .shot-totals { flex-direction: row; margin: 2px 0 8px; flex-shrink: 0; }
+#campfire-journal .shot-stat { flex-grow: 1; flex-basis: 0; align-items: center; }
+#campfire-journal .shot-number { font-size: 18px; color: #fff3d9; -unity-font-style: bold; margin: 0; }
+#campfire-journal .shot-caption { font-size: 10px; letter-spacing: 1px; color: #acbac0; margin: 0; }
+#campfire-journal .no-shots { margin: 20px 5px; font-size: 13px; white-space: normal; color: #c8cdd0; -unity-text-align: middle-center; }
+#campfire-journal #shot-scroll, #campfire-journal #combat-scroll { min-height: 0; flex-grow: 1; flex-shrink: 1; }
+#campfire-journal #combat-history { font-size: 13px; white-space: normal; -unity-text-align: upper-left; color: #e7e1d2; padding-right: 9px; margin-top: 7px; }
+#campfire-journal .shot-row {
+    padding: 7px 9px; margin: 0 4px 7px 0; background-color: #142028; border-left-width: 2px;
+    border-color: #6ab69e; flex-shrink: 0;
+}
+#campfire-journal .shot-row Label { margin: 1px 0; font-size: 13px; white-space: normal; color: #e1e6e2; -unity-text-align: middle-left; }
+#campfire-journal .shot-heading { flex-direction: row; align-items: center; margin-bottom: 2px; }
+#campfire-journal .shot-heading .shot-round { color: #b2bdc5; font-size: 11px; margin-right: 8px; }
+#campfire-journal .shot-heading .shot-name { flex-grow: 1; flex-shrink: 1; -unity-font-style: bold; color: #fff0d2; }
+#campfire-journal .shot-heading .shot-result { color: #98ebc9; letter-spacing: 1px; font-size: 11px; -unity-font-style: bold; }
+#campfire-journal .shot-row .shot-chance { color: #f3d89f; }
+#campfire-journal .shot-row .shot-threat { color: #ffb68b; }
+#campfire-journal .shot-row .shot-impact { color: #b9ccd5; font-size: 12px; margin-top: 3px; }
+#campfire-hud #latest-soldier-shot { height: 23px; min-height: 23px; padding: 0; margin: 3px 0; background-color: #16292b; border-width: 0 0 0 2px; border-color: #6ab69e; color: #98ebc9; font-size: 12px; -unity-font-style: bold; }
+#campfire-journal .shot-miss, #campfire-journal .shot-miss .shot-result, #campfire-hud #latest-soldier-shot.shot-miss { border-color: #cb836b; color: #ffb297; }
+#campfire-journal .shot-crit, #campfire-journal .shot-crit .shot-result, #campfire-hud #latest-soldier-shot.shot-crit { border-color: #f09144; color: #ff9d54; }
+#campfire-hud #latest-soldier-shot:hover { background-color: #3f3931; }
 #campfire-hud #open-combat-log { position: absolute; right: 7px; top: 2px; min-height: 19px; height: 19px; margin: 0; padding: 0 6px; color: #eacc94; font-size: 10px; letter-spacing: 1px; }
 #campfire-hud .opening-odds { -unity-text-align: middle-center; color: #f3cf88; font-size: 12px; -unity-font-style: bold; }
+
+#campfire-hud.overwatch-choice .feedback { display: none; }
+#campfire-hud.overwatch-choice #overwatch-fire { height: 58px; margin: 3px 0 6px; font-size: 14px; color: #ffe3a7; -unity-text-align: middle-center; }
+#campfire-hud.overwatch-choice #overwatch-hold { height: 36px; margin: 0; background-color: #18262d; -unity-text-align: middle-center; }
+#campfire-hud.overwatch-choice #overwatch-fire:hover, #campfire-hud.overwatch-choice #overwatch-hold:hover { background-color: #52422b; }
+#campfire-journal #log-tabs .log-tab { -unity-text-align: middle-center; }
+#campfire-hud.overwatch-choice #campfire-actions .close-context { display: none; }

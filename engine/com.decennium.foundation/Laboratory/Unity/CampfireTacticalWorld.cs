@@ -137,6 +137,7 @@ namespace Decennium.Foundation.Laboratory
         {
             // Revision identifies a commit within one history, not a different loaded history.
             revision=-1;selection=null;hoverInitialized=false;ClearPointerPreview();
+            shownShot=pointerShot=default;primaryForecast=null;
             combatFeedback?.ClearVisible();ClearBolts();
             if(routeLine!=null)routeLine.enabled=false;
             Synchronize(restored,true);
@@ -188,8 +189,14 @@ namespace Decennium.Foundation.Laboratory
             if(!shotInFlight&&impactAfter?.Revision==view.Snapshot.Revision&&command.Target==impactActor){
                 body.ActionUntil=impactAt-MeleeContact+.85f;body.ActionPending=false;
             }
-            if(!string.IsNullOrEmpty(command.Target)&&bodies.TryGetValue(command.Target,out var target)
-                &&body.Root.gameObject.activeSelf&&target.Root.gameObject.activeSelf)
+            // A reaction command targets the offer. Face the visible actor in the
+            // settled attack record, never the offer id or a scouted silhouette.
+            var targetId=command.Kind==CommandKind.RespondOverwatch
+                ?view.Snapshot.RangedAttacks.FirstOrDefault(x=>x.Revision==view.Snapshot.Revision
+                    &&x.AttackerId==command.Actor&&x.Damage.Amendment?.AttackKind=="overwatch")?.TargetId
+                :command.Target;
+            if(!string.IsNullOrEmpty(targetId)&&bodies.TryGetValue(targetId,out var target)
+                &&body.Root.gameObject.activeSelf&&target.Root.gameObject.activeSelf&&!target.Scouted)
             {Vector3 direction=target.Destination-body.Destination;if(direction.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(direction);}
         }
         // Endpoints and HIT/MISS come only from new settled native records. This tracer has
@@ -201,7 +208,8 @@ namespace Decennium.Foundation.Laboratory
                 &&x.AttackerId==CampfireSourceRosterContent.Soldier&&!before.RangedAttacks.Any(y=>y.Id==x.Id)))
             {
                 string kind=shot.Damage.Amendment?.AttackKind;
-                if(kind!="ordinary"&&kind!="sniper"||presentedBolts.Contains(shot.Id))continue;
+                if(kind!="ordinary"&&kind!="sniper"&&kind!="warning"&&kind!="covering"&&kind!="overwatch")continue;
+                if(presentedBolts.Contains(shot.Id))continue;
                 if(!TryPresentedPosition(after,shot.AttackerId,out var origin)||!TryPresentedPosition(after,shot.TargetId,out var destination))continue;
                 presentedBolts.Add(shot.Id);presentedBoltOrder.Enqueue(shot.Id);
                 if(presentedBoltOrder.Count>128)presentedBolts.Remove(presentedBoltOrder.Dequeue());
@@ -804,6 +812,8 @@ namespace Decennium.Foundation.Laboratory
         private void HandleInput()
         {
             manualPan=false;
+            pointerShot=default;
+            if(view.HandleCombatLogInput()){ClearWorldAim();UpdateHoverTarget(null);return;}
             if(view.BattleFinished||view.TurnLimitPaused){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
             if(view.InputBusy&&view.AutoPartyEnabled&&keyboard!=null&&keyboard.escapeKey.wasPressedThisFrame)
@@ -901,8 +911,11 @@ namespace Decennium.Foundation.Laboratory
                 bool blocked=previewApproach&&!pointerRouteValid;
                 if(blocked)aimOutline.startColor=aimOutline.endColor=new Color(1,.3f,.23f,.8f);
                 view.SetWorldPointerHint(previewApproach?pointerRouteHint:view.TargetingPointerHint,point);
+                ObserveShotPointer(view.PointerForecastOption,pointed);
                 if(mouse.leftButton.wasPressedThisFrame){
-                    if(view.AimIsValid)view.ConfirmAbilityTarget();
+                    if(view.AimIsValid){
+                        if(!HoldForShotPreview(pointed,point,false))view.ConfirmAbilityTarget();
+                    }
                     else if(pointed!=null&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
                     else view.ConfirmAbilityTarget();
                 }
@@ -920,7 +933,12 @@ namespace Decennium.Foundation.Laboratory
                     if(CampfireScoutedProfile.Staging(view.Snapshot)&&view.AimIsValid){
                         view.SetPresentationHint("Target selected. Click again to begin the ambush.");return;
                     }
-                    if(view.AimIsValid)view.ConfirmAbilityTarget();else if(view.AimCanAttemptApproach&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);else view.ConfirmAbilityTarget();}return;
+                    if(view.AimIsValid){
+                        if(!HoldForShotPreview(pointed,point,true))view.ConfirmAbilityTarget();
+                    }else if(view.AimCanAttemptApproach&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
+                    else view.ConfirmAbilityTarget();
+                }
+                return;
             }
             if(onGround)navigation.MoveToCell(x,y);
         }

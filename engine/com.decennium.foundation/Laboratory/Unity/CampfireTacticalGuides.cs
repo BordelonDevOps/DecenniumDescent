@@ -26,7 +26,69 @@ namespace Decennium.Foundation.Laboratory
         private string primaryActor,primaryText;
         private Body primaryTarget;
         private bool primaryEligible,primaryApproach;
+        private Command primaryForecast;
         private int primaryFrame=-1;
+        // References identify which forecast reached the pointer. The view always
+        // resolves the live command on confirmation, never submits this reference.
+        private struct ShotGuide
+        {
+            public Command Option;
+            public Snapshot State;
+            public IReadOnlyList<Command> Options;
+            public CommandKind? Kind;
+            public string Mode;
+            public int Frame;
+        }
+        private ShotGuide pointerShot,shownShot;
+
+        public static bool NeedsShotPreview(Command current,Command shown,int shownFrame,int frame)
+        {
+            if(current==null||current.Actor!=CampfireSourceRosterContent.Soldier)return false;
+            if(current.Kind!=CommandKind.AttackRepeatingCrossbow&&current.Kind!=CommandKind.SniperShot
+                &&current.Kind!=CommandKind.WarningShot&&current.Kind!=CommandKind.CoveringFire)return false;
+            return !ReferenceEquals(current,shown)||shownFrame!=frame-1;
+        }
+
+        private void ObserveShotPointer(Command option,Body target)
+        {
+            pointerShot=default;
+            if(option==null||target==null||target.Id!=option.Target||option.Actor!=view.SelectedActor
+                ||option.ExpectedRevision!=view.Revision||!CampfireCommanderProfile.IsSelected(view.Snapshot))return;
+            if(view.IsTargeting){
+                if(view.TargetingKind!=option.Kind||!view.HighlightAim||view.AimedActor!=target.Id)return;
+            }else if(option.Kind!=CommandKind.AttackRepeatingCrossbow)return;
+            pointerShot=new ShotGuide{Option=option,State=view.Snapshot,Options=view.AvailableOptions,
+                Kind=view.TargetingKind,Mode=view.TargetMode,Frame=Time.frameCount};
+        }
+
+        private bool HoldForShotPreview(Body target,Vector2 point,bool primary)
+        {
+            // BeginPrimaryAttackTarget changes from hover to explicit aim on this
+            // click. Recheck the armed choice, including when no hover preceded it.
+            if(primary)ObserveShotPointer(view.PointerForecastOption,target);
+            var previous=shownShot;
+            bool sameMode=primary?!previous.Kind.HasValue:
+                previous.Kind==pointerShot.Kind&&previous.Mode==pointerShot.Mode;
+            var shown=sameMode&&previous.State==pointerShot.State&&previous.Options==pointerShot.Options
+                ?previous.Option:null;
+            if(!NeedsShotPreview(pointerShot.Option,shown,previous.Frame,Time.frameCount))return false;
+            if(primary)view.SetWorldPointerHint(view.TargetingPointerHint,point);
+            return true;
+        }
+
+        private void PublishShotGuide()
+        {
+            // Only count a complete, uninterrupted pointer frame. A HUD click,
+            // camera cut, new encounter, changed aim or dropped hover invalidates it.
+            var shot=pointerShot;
+            shownShot=default;
+            if(shot.Option==null||shot.Frame!=Time.frameCount||shot.State!=view.Snapshot
+                ||shot.Options!=view.AvailableOptions||view.SelectedActor!=shot.Option.Actor
+                ||shot.Kind!=view.TargetingKind||shot.Mode!=view.TargetMode||view.CombatLogOpen
+                ||!view.CanIssueWorldIntent||navigation.Active||!UnityEngine.Rendering.OnDemandRendering.willCurrentFrameRender)return;
+            if(shot.Kind.HasValue&&(!view.HighlightAim||view.AimedActor!=shot.Option.Target))return;
+            shownShot=shot;
+        }
         private static readonly Color GuideGold=new Color(1,.75f,.27f);
         private static readonly Color GuideTeal=new Color(.17f,1,.87f);
         private static readonly Color GuideBlocked=new Color(1,.27f,.17f);
@@ -54,6 +116,7 @@ namespace Decennium.Foundation.Laboratory
                 primaryState=view.Snapshot;primaryOptions=view.AvailableOptions;
                 primaryActor=view.SelectedActor;primaryTarget=body;
                 primaryEligible=view.PreviewPrimaryWeapon(body.Id,out primaryApproach,out primaryText);
+                primaryForecast=primaryEligible&&!primaryApproach?view.PointerForecastOption:null;
             }
             if(!primaryEligible){ClearPointerPreview();return;}
             primaryFrame=Time.frameCount;
@@ -63,6 +126,7 @@ namespace Decennium.Foundation.Laboratory
             }else{
                 if(pointerRouteRevision>=0)ClearPointerPreview();
                 view.SetWorldPointerHint(primaryText,point);
+                ObserveShotPointer(primaryForecast,body);
             }
         }
         private void CacheGuideChoices()
@@ -97,6 +161,7 @@ namespace Decennium.Foundation.Laboratory
             if(aimOutline!=null)aimOutline.enabled=false;
             if(routeLine!=null)routeLine.enabled=false;
             guideState=null;guideOptions=null;primaryState=null;primaryOptions=null;
+            shownShot=pointerShot=default;primaryForecast=null;
         }
         private void LateUpdate()
         {
@@ -105,6 +170,7 @@ namespace Decennium.Foundation.Laboratory
             if(view==null||!view.isActiveAndEnabled||tacticalCamera==null||navigation==null||IsFollowingAttack){
                 HideTacticalGuides();return;
             }
+            PublishShotGuide();
             bool aiming=view.IsTargeting&&view.CanIssueWorldIntent&&!navigation.Active;
             bool primary=primaryFrame==Time.frameCount&&view.CanIssueWorldIntent&&!view.IsTargeting&&!navigation.Active
                 &&primaryState==view.Snapshot&&primaryTarget.Root.gameObject.activeInHierarchy&&!primaryTarget.Dead;

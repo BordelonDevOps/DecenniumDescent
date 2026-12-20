@@ -135,6 +135,16 @@ public static class CampfirePartyHudProbe
             }
             var session=Value<CampfireSourceSession>("session");
             Require(!v.AutoPartyEnabled&&v.Revision==530&&session.BattleOutcome=="Victory","HUD worker reaches Victory and disables automation");
+            var root=doc.rootVisualElement;
+            Require(root.Q<Button>("review-combat-log")!=null,"finished fight offers a combat review");
+            Call("ToggleCombatLog");
+            Call("SelectLogPage",true);
+            var result=Value<VisualElement>("resultPanel");
+            Require(v.CombatLogOpen&&result.ClassListContains("log-open")&&result.Q("campfire-journal")!=null,
+                "review stays accessible after the combat HUD is dismissed");
+            Call("CloseCombatLog");
+            Require(!v.CombatLogOpen&&!result.ClassListContains("log-open")&&result.Q<Button>("result-restart")!=null,
+                "closing review returns to the victory controls");
             using(var sha=SHA256.Create()){
                 var hash=BitConverter.ToString(sha.ComputeHash(session.Save())).Replace("-","");
                 Require(hash=="CB0F55342EDD2D4A16C27C6E65F1DE5349B3835DACBAE2760273E335D46CB273","same canonical terminal bytes as independent headless replay "+hash);

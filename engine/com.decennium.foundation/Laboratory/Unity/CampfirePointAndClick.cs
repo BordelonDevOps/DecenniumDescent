@@ -216,7 +216,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Update()
         {
-            if(!Active||view==null||view.InputBusy)return;
+            if(!Active||view==null||view.InputBusy||view.CombatLogOwnsInput)return;
             if(stopAfterCommit){view.CancelNavigation();return;}
             var s=view.Snapshot;
             if(s==null||ordinary&&s.Encounter!=null||!ordinary&&(s.Encounter==null||s.Encounter.CurrentTurnId!=turnId||s.Encounter.CurrentActor!=actor)){Cancel(ordinary?"Contact! Movement stopped for initiative.":"Movement stopped: the turn changed.");return;}

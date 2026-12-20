@@ -242,7 +242,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(InputBusy||BattleFinished||TurnLimitPaused||AwaitingInterpose||!CampfireSourceScenario.Party.Contains(actor))return;
             if(partyAuto&&!IsPreparing||ChoosingPartySetup)StopParty("Manual control.");
-            ClearPreparationPlayback();CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
+            CloseCombatLog();ClearPreparationPlayback();CancelNavigation();SetMenuVisible(false);selected=actor;Refresh(false);
         }
         public void ShowTargetActions(string target)
         {
@@ -266,6 +266,7 @@ namespace Decennium.Foundation.Laboratory
         private void OpenAbilityActions(CommandKind kind,CommandSource source)
         {
             if(InputBusy||BattleFinished||panel==null||presentation==null||AwaitingInterpose)return;
+            CloseCombatLog();
             if(partyAuto&&!IsPreparing||ChoosingPartySetup)StopParty("Manual control.");
             RememberAbilityAnchor(kind);
             if(IsPreparing&&CampfireCompletionProfile.IsSelected(presentation)&&(kind==CommandKind.ApplyPreparedPoison
@@ -575,6 +576,7 @@ namespace Decennium.Foundation.Laboratory
         private void ExecuteCurrentOption(Command command,CommandSource source,Action completed=null)
         {
             if(InputBusy||session==null||command==null||BattleFinished||TurnLimitPaused)return;
+            CloseCombatLog();
             if(ProtectPoisonChoice(command)){if(source==CommandSource.Route)completed?.Invoke();return;}
             if(ChoosingPartySetup||partyAuto&&source!=CommandSource.Party&&(!IsPreparing||command.Kind==CommandKind.CancelCampfireActivity))
                 StopParty();
@@ -613,7 +615,17 @@ namespace Decennium.Foundation.Laboratory
             int requestFrame=Time.frameCount;
             var before=owner.Capture();
             double copied=Stamp();
-            CommandResult Resolve()=>enemy?owner.StepEnemy():owner.SubmitPlayer(command);
+            CampfireShotPreview forecast=null;
+            CommandResult Resolve()
+            {
+                if(enemy)return owner.StepEnemy();
+                if(command.Actor==CampfireSourceRosterContent.Soldier&&command.ExpectedRevision==before.Revision
+                    &&(IsShot(command.Kind)||command.Kind==CommandKind.RespondOverwatch&&command.Combat?.Choice==true)){
+                    try{forecast=owner.PreviewShot(command);}
+                    catch(InvalidOperationException){forecast=null;}
+                }
+                return owner.SubmitPlayer(command);
+            }
             string selection=selected;
             double commandMs=0,optionsMs=0;
             Exception projectionError=null;
@@ -678,7 +690,9 @@ namespace Decennium.Foundation.Laboratory
                             feedback.text=Name(command.Actor)+" is down. Turn ended automatically.";
                             Log(feedback.text);
                         }
-                        RecordChanges(before,after);
+                        bool matched=forecast!=null&&owner==session&&after.Revision==before.Revision+1
+                            &&command.MatchesReceipt(after.Receipts.LastOrDefault());
+                        RecordChanges(before,after,matched?forecast:null,matched?command:null);
                         NotePoisonCommit(before,after,committedForPacing);
                         if(PendingVitals==before)feedback.text="";
                     }else{
@@ -747,7 +761,8 @@ namespace Decennium.Foundation.Laboratory
                 frameStart=now;
             }
             // Consume takeover before either preparation playback or the next dispatch.
-            if((partyAuto||ChoosingPartySetup)&&UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame==true)
+            if(!CombatLogOwnsInput&&(partyAuto||ChoosingPartySetup)
+                &&UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame==true)
                 CancelPlayerIntent();
             if(pendingCommand!=null){
                 if(!pendingCommand.IsCompleted)return;
@@ -757,7 +772,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(LoadingEncounter){PollLoad();return;}
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
-            if(BattleFinished||TurnLimitPaused)return;
+            if(BattleFinished||TurnLimitPaused||CombatLogOwnsInput)return;
             TickPreparationPlayback();PositionPreparationBelowHeader();
             if(InputBusy)return;
             if(partyAuto){
@@ -885,6 +900,20 @@ namespace Decennium.Foundation.Laboratory
             // menu or request a preview for every shot on every movement step.
             if(selected==CampfireSourceRosterContent.Soldier&&responseActor==null&&!requestingActionMenu
                 &&CampfireCompletionProfile.IsSelected(s))shown=Enumerable.Empty<Command>();
+            bool overwatchChoice=responseActor==CampfireSourceRosterContent.Soldier&&responseActor==selected
+                &&shown.Any(c=>c.Kind==CommandKind.RespondOverwatch)&&shown.All(c=>c.Kind==CommandKind.RespondOverwatch);
+            panel.EnableInClassList("overwatch-choice",overwatchChoice);
+            if(overwatchChoice){
+                // Both decisions and the pre-shot forecast must fit without scrolling.
+                responseBanner.style.display=DisplayStyle.None;
+                scroll=Vector2.zero;
+                foreach(var command in shown.OrderByDescending(c=>c.Combat.Choice)){
+                    var captured=command;
+                    var choice=AddButton(actions,ShotChoiceLabel(command),()=>ExecuteFromHud(captured),"response-action");
+                    choice.name=command.Combat.Choice?"overwatch-fire":"overwatch-hold";
+                }
+                shown=Enumerable.Empty<Command>();
+            }
             bool mercyPicker=shown.Any(c=>c.Kind==CommandKind.SelectMercyBeneficiaries)&&shown.All(c=>c.Kind==CommandKind.SelectMercyBeneficiaries);
             if(mercyPicker)BuildMercyPicker(shown.ToArray());
             // Open the targeting flow once per technique rather than constructing a button
@@ -907,7 +936,7 @@ namespace Decennium.Foundation.Laboratory
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
                 :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING","turn-waiting");
             if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
-            else if(responseActor!=null)ShowContext("Response · "+Name(responseActor));
+            else if(responseActor!=null)ShowContext((overwatchChoice?"Overwatch · ":"Response · ")+Name(responseActor));
             else if(!CampfireCompletionProfile.IsSelected(s)&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
             else contextPanel.style.display=DisplayStyle.None;
             actions.scrollOffset=scroll;
@@ -931,6 +960,7 @@ namespace Decennium.Foundation.Laboratory
         // A history pause preserves the active encounter. Only a settled exit has an outcome.
         private void ShowBattleResult(Snapshot s)
         {
+            CloseCombatLog();
             options=Array.Empty<Command>();responseActor=null;
             ClearPreparationPlayback();CancelNavigation();HoverTarget(null);HideAbilityTooltip();
             SetMenuVisible(false);contextPanel.style.display=DisplayStyle.None;
@@ -954,6 +984,10 @@ namespace Decennium.Foundation.Laboratory
                     life.Stable?"Stable":"Dying",life.Hp>0?"result-health":"result-fallen");
             }
             resultMessage=Text(card,"Starting a new ambush leaves your last save intact.","result-note");
+            if(combatEntries.Count>0){
+                var review=AddButton(card,"Review combat log    [L]",ToggleCombatLog,"review-result");
+                review.name="review-combat-log";
+            }
             var buttons=Box(card,"result-buttons","result-buttons");
             if(TurnLimitPaused){
                 resultMessage.text="Combat history is full. Saving replaces your last save. A new ambush leaves it intact.";
@@ -969,7 +1003,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Badge(string text,bool available)
         {var badge=Text(resourceRow,(available?"◆ ":"◇ ")+text,"resource");badge.EnableInClassList("spent",!available);badge.tooltip=text+(available?" available":" spent or unavailable");}
-        private void RecordChanges(Snapshot before,Snapshot after)
+        private void RecordChanges(Snapshot before,Snapshot after,CampfireShotPreview forecast,Command submittedShot)
         {
             var pending=before.SourceApproach?.PendingActivity;
             if(pending!=null){
@@ -1034,7 +1068,7 @@ namespace Decennium.Foundation.Laboratory
                 LogMeleeAttack(attack,SourceMeleeClassRules.ResolvedBackstab(before,after));
             foreach(var attack in after.RangedAttacks.Where(x=>x.Revision==after.Revision&&!before.RangedAttacks.Any(y=>y.Id==x.Id)
                 &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
-                LogRangedAttack(attack);
+                LogRangedAttack(before,after,attack,forecast,submittedShot);
             RecordCommanderChanges(before,after);
             foreach(var life in after.Lives){
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId))continue;

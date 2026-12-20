@@ -84,7 +84,9 @@ namespace Decennium.Foundation.Laboratory
             int textLines=actions.Query<Label>().ToList().Where(x=>!(x.parent is Button))
                 .Sum(x=>Math.Max(1,(x.text??"").Length/45+1));
             float available=panel.layout.height-contextPanel.style.bottom.value.value-70;
-            contextPanel.style.height=Mathf.Clamp(74+buttonCount*42+toggleCount*28+textLines*18,118,Mathf.Max(118,Mathf.Min(360,available)));
+            float desired=74+buttonCount*42+toggleCount*28+textLines*18;
+            if(panel.ClassListContains("overwatch-choice"))desired+=32;
+            contextPanel.style.height=Mathf.Clamp(desired,118,Mathf.Max(118,Mathf.Min(360,available)));
         }
 
         private void InstallCampfireTrim()
@@ -189,7 +191,11 @@ namespace Decennium.Foundation.Laboratory
             fieldJournalTitle.pickingMode=PickingMode.Ignore;
             var expand=AddButton(sheet,"LOG  +",ToggleCombatLog,"log-expand");
             expand.name="open-combat-log";
-            expand.tooltip="See attack rolls, bonuses and damage";
+            expand.tooltip="Combat log [L] · Rolls, bonuses and damage";
+            latestShotButton=AddButton(sheet,"",()=>OpenCombatLog(true),"last-shot");
+            latestShotButton.name="latest-soldier-shot";
+            latestShotButton.tooltip="Review the Soldier's shots";
+            UpdateShotShortcut();
             fieldEntries=new Label[4];
             for(int i=0;i<fieldEntries.Length;i++){
                 var entry=Text(sheet,"","field-entry");
