@@ -422,7 +422,7 @@ namespace Decennium.Foundation.Laboratory
                         Animator=model.GetComponentInChildren<Animator>(),Renderers=model.GetComponentsInChildren<Renderer>(true),Hp=life.Hp,Dead=life.Dead};
                     if(body.Animator!=null){body.Animator.applyRootMotion=false;body.Animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;}
                     FitFigure(body,i);BindCharacterMotion(body,i);
-                    body.Ring=Ring("Allegiance",root.transform,.67f,i<4?Color.white:new Color(.94f,.30f,.18f));
+                    body.Ring=Ring("Allegiance",root.transform,AllegianceRadius,i<4?Color.white:new Color(.94f,.30f,.18f));
                     var label=new GameObject("Name and native HP");label.transform.SetParent(root.transform,false);label.transform.localPosition=Vector3.up*2.15f;
                     body.Label=label.AddComponent<TextMesh>();body.Label.anchor=TextAnchor.MiddleCenter;body.Label.alignment=TextAlignment.Center;
                     body.Label.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");body.Label.GetComponent<MeshRenderer>().sharedMaterial=body.Label.font.material;
@@ -878,8 +878,8 @@ namespace Decennium.Foundation.Laboratory
                 if(pointed==null){ShowScoutedHint(point);return;}
             }
             if(pointed!=null&&!CanDisplayActor(view.Snapshot,pointed.Id))pointed=null;
-            UpdateHoverTarget(pointed?.Id);
             if(!view.CanIssueWorldIntent){
+                UpdateHoverTarget(pointed?.Id);
                 ClearWorldAim();
                 if(mouse.leftButton.wasPressedThisFrame&&pointed!=null&&CampfireSourceScenario.Party.Contains(pointed.Id))
                     view.SelectActor(pointed.Id);
@@ -898,6 +898,8 @@ namespace Decennium.Foundation.Laboratory
                     }
                 }
             }
+            if(pointed==null&&onGround)pointed=SoldierRingTarget(groundPoint);
+            UpdateHoverTarget(pointed?.Id);
             view.ShowFireWarning(onGround&&FireCell(view.Snapshot,x,y)||navigation.PlannedCells.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
             if(view.IsTargeting){
                 // A character at the edge of the map can be hit above the last walkable cell.
@@ -907,7 +909,7 @@ namespace Decennium.Foundation.Laboratory
                 view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);
                 bool previewApproach=pointed!=null&&view.HighlightApproach&&!navigation.Active;
                 if(previewApproach)ShowPointerRoute(x,y,pointed.Id,point,false);
-                else ClearPointerPreview();
+                else if(pointerRouteRevision>=0)ClearPointerPreview();
                 bool blocked=previewApproach&&!pointerRouteValid;
                 if(blocked)aimOutline.startColor=aimOutline.endColor=new Color(1,.3f,.23f,.8f);
                 view.SetWorldPointerHint(previewApproach?pointerRouteHint:view.TargetingPointerHint,point);
@@ -941,6 +943,24 @@ namespace Decennium.Foundation.Laboratory
                 return;
             }
             if(onGround)navigation.MoveToCell(x,y);
+        }
+        private const float AllegianceRadius=.67f;
+        private Body SoldierRingTarget(Vector3 groundPoint)
+        {
+            // Test the actual visible ring only after the body ray and briefing
+            // silhouettes have had priority. Ground orders still use the cell.
+            if(view.SelectedActor!=CampfireSourceRosterContent.Soldier||view.IsGroundTargeting
+                ||!CampfireCommanderProfile.IsSelected(view.Snapshot))return null;
+            Body nearest=null;
+            float radiusSquared=AllegianceRadius*AllegianceRadius;
+            foreach(var body in bodies.Values){
+                if(body.Scouted||body.Dead||!body.Root.gameObject.activeInHierarchy||!body.Ring.enabled
+                    ||!CampfireSourceScenario.Enemies.Contains(body.Id))continue;
+                var offset=body.Root.position-groundPoint;
+                float d=offset.x*offset.x+offset.z*offset.z;
+                if(d<=radiusSquared&&CanDisplayActor(view.Snapshot,body.Id)){nearest=body;radiusSquared=d;}
+            }
+            return nearest;
         }
         private void ShowScoutedHint(Vector2 point)
         {

@@ -827,6 +827,7 @@ namespace Decennium.Foundation.Laboratory
             options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
             if(pending&&responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
             if(autoSelect&&options.Count==0&&responseActor!=null){selected=responseActor;options=session.Options(selected);}
+            panel.EnableInClassList("response-pending",responseActor!=null);
             responseBanner.Clear();responseBanner.style.display=responseActor==null?DisplayStyle.None:DisplayStyle.Flex;
             if(responseActor!=null){
                 CloseCombatLog();

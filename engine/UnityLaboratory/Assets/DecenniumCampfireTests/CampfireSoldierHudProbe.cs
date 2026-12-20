@@ -18,7 +18,7 @@ public static class CampfireSoldierHudProbe
     {
         if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Use a batch Editor.");
-        var folder = Path.GetFullPath("../artifacts/campfire-shot-review");
+        var folder = Path.GetFullPath("../artifacts/campfire-input-pass");
         Directory.CreateDirectory(folder);
         using var log = new StreamWriter(Path.Combine(folder, "HUD_SOLDIER.txt")) { AutoFlush = true };
         var failures=new System.Collections.Generic.List<Exception>();
@@ -339,14 +339,50 @@ public static class CampfireSoldierHudProbe
                 if(test=="ready"){
                     var other=view.AvailableOptions.First(c=>c.Kind==CommandKind.SniperShot&&c.Target!=target);
                     Check(Guard(sniper,other,10),"wrong enemy cannot reuse forecast");
+                    // A command from another session has no bound facts here. Exercise
+                    // the missing-data fallback without proposing it to the engine.
+                    var foreign=new CampfireSourceSession(saved:bytes).Options(Roster.Soldier)
+                        .First(c=>c.Kind==CommandKind.SniperShot&&c.Target==target);
+                    var unavailable=(string)typeof(CampfireAmbushView).GetMethod("ShotPointer",flags,null,
+                        new[]{typeof(Command),typeof(string)},null).Invoke(view,new object[]{foreign,"Sniper Shot"});
+                    Check(session.PreviewShot(foreign)==null&&unavailable.Contains("Odds unavailable")&&!unavailable.Contains("%")
+                        &&Pointer()==foreign&&Guard(sniper,Pointer(),10)&&bytes.SequenceEqual(session.Save()),
+                        "no prediction invented or confirmation inherited from unbound preview");
                 }
                 Press("ability-SniperShot");
                 Aim(target);
                 Check(view.AimIsValid && Pointer()==sniper && view.TargetingPointerHint.Contains(forecast)
                     && Get<Label>("targetingHint").text.Contains(threat?"Disadvantage":"Normal")
                     && bytes.SequenceEqual(session.Save()),"hover without payment");
-                if(threat)Check(view.TargetingPointerHint.Contains("5 ft"),"visible threat explained");
+                if(threat)Check(view.TargetingPointerHint.Contains("5 ft")&&view.TargetingPointerHint.Contains("2d20 · keep lower"),
+                    "visible threat and disadvantage dice explained");
+                var mark=typeof(CampfireAmbushView).GetMethod("MarkShotPreview",flags);
+                mark.Invoke(view,new object[]{sniper});
+                Check(view.TargetingPointerHint.Contains("Click again to fire")&&Get<Label>("targetingHint").text.Contains("Click again to fire")
+                    &&bytes.SequenceEqual(session.Save()),"preview-only instruction on pointer and strip without payment");
+                var pointer=Get<Label>("worldPointerHint");
+                view.SetWorldPointerHint(view.TargetingPointerHint,new Vector2(Screen.width/2,Screen.height/2));
+                // The batch panel has no physical cursor. Anchor only the screenshot.
+                pointer.style.left=535;pointer.style.top=200;
                 Capture(test+"Aim");
+                Check(ui.Q<Button>("field-combat-log").resolvedStyle.display==DisplayStyle.Flex
+                    &&ui.Q<Button>("field-combat-log").worldBound.width>0,"direct review shortcut available during targeting");
+                if(test=="ready"){
+                    var other=view.AvailableOptions.First(c=>c.Kind==CommandKind.SniperShot&&c.Target!=target);
+                    Aim(other.Target);
+                    Check(Pointer()==other&&!view.TargetingPointerHint.Contains("again"),"target change drops the held instruction");
+                    Aim(target);
+                    Check(Pointer()==sniper&&!view.TargetingPointerHint.Contains("again"),"returning does not restore the prior instruction");
+                }
+                Press("field-combat-log");
+                Check(view.CombatLogOpen&&!view.HasAim&&Pointer()==null&&ui.Q("review-shield").style.display==DisplayStyle.Flex,
+                    "review clears old preview and shields the action bar");
+                Press("log-shots");
+                Press("close-combat-log");
+                Check(!view.CombatLogOpen&&view.IsTargeting&&ui.Q("review-shield").style.display==DisplayStyle.None
+                    &&!view.AimIsValid&&bytes.SequenceEqual(session.Save()),"review leaves ability armed without confirming or spending");
+                Aim(target);
+                Check(Pointer()==sniper&&!view.TargetingPointerHint.Contains("again"),"new aim after dismissal requires a fresh preview");
                 Dispatch(()=>{
                     Check(view.ConfirmAbilityTarget(),"first submit accepted");
                     var pending=Get<Task>("pendingCommand");

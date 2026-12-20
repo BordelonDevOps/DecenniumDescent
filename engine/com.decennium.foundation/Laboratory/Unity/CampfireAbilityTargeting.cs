@@ -91,12 +91,19 @@ namespace Decennium.Foundation.Laboratory
             var point=panel.WorldToLocal(RuntimePanelUtils.ScreenToPanel(panel.panel,new Vector2(screenPosition.x,Screen.height-screenPosition.y)));
             float width=Mathf.Min(message.Length>42?260:182,Mathf.Max(120,panel.layout.width-24));
             float x=point.x+22;if(x+width>panel.layout.width-12)x=point.x-width-22;
-            float height=float.IsNaN(worldPointerHint.layout.height)?72:Mathf.Max(48,worldPointerHint.layout.height);
-            if(worldPointerHint.text!=message)worldPointerHint.text=message;
+            float height=worldPointerHint.layout.height;
+            if(worldPointerHint.text!=message||float.IsNaN(height)||height<1){
+                // Layout still has the prior target's height on the first frame.
+                int lines=1;
+                foreach(char ch in message)if(ch=='\n')lines++;
+                height=Mathf.Max(48,20+18*lines);
+                if(worldPointerHint.text!=message)worldPointerHint.text=message;
+            }
             worldPointerHint.style.width=width;
             worldPointerHint.style.left=Mathf.Clamp(x,12,Mathf.Max(12,panel.layout.width-width-12));
             // Keep the reticle legible at the lower screen edge without covering the action tray.
-            float top=point.y+height+24>panel.layout.height-168?point.y-height-22:point.y+24;
+            float trayTop=panel.layout.height-(IsTargeting?230:168);
+            float top=point.y+height+24>trayTop?point.y-height-22:point.y+24;
             worldPointerHint.style.top=Mathf.Clamp(top,12,Mathf.Max(12,panel.layout.height-height-12));
             worldPointerHint.style.display=DisplayStyle.Flex;
             worldPointerHint.EnableInClassList("pointer-invalid",IsTargeting&&hasAim&&!HighlightAim&&!HighlightApproach);
@@ -496,6 +503,8 @@ namespace Decennium.Foundation.Laboratory
             if(targetingHint==null||!targetingKind.HasValue)return;
             targetingCost.text=TargetingDetails();
             var option=AimCommand();
+            PointerForecastOption=null;
+            if(!ReferenceEquals(heldPreview,option))heldPreview=null;
             bool valid=option!=null,canApproach=!valid&&AimCanAttemptApproach;
             HighlightAim=valid;HighlightApproach=canApproach;
             // A blocked click describes that target only. Never leave it over a new valid aim.
@@ -522,14 +531,16 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireCommanderProfile.IsCommand(targetingKind.Value))hint=CommanderHint(option);
             if(!valid&&ReservedShot(targetingKind.Value)!=null)hint="Queued · "+ReservedShotLabel()+"\nClick another foe to change";
             if(valid&&IsShot(targetingKind.Value)){
-                pointerCaption=ShotPointer(option,pointerCaption);
-                var forecast=ShotOdds(option);
+                pointerCaption=ShotPointer(option,pointerCaption,out var forecast);
+                string instruction=heldPreview!=null?"Preview · Click again to fire":"Click to fire";
+                if(heldPreview!=null)pointerCaption+="\n<color=#9ee7cc><b>"+instruction+"</b></color>";
                 if(forecast!=null){
                     string color=forecast.Disadvantage?"#ffb37c":forecast.Advantage?"#8be9c4":"#ffe3a7";
                     hint="<color="+color+"><b><size=15>"+OddsSummary(forecast)+"</size></b></color>\n"
-                        +(string.IsNullOrEmpty(forecast.Reason)?"":forecast.Reason+" · ")+"Click to fire";
+                        +(string.IsNullOrEmpty(forecast.Reason)?"":forecast.Reason+" · ")+instruction;
                 }
                 else if(opening)hint="Declare now · odds on your turn";
+                else if(PointerForecastOption!=null)hint="Odds unavailable\n"+instruction;
             }
             if(targetingHint.text!=hint)targetingHint.text=hint;
             targetingPanel.EnableInClassList("target-valid",valid);
@@ -615,6 +626,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void CancelAbilityTargeting()
         {
+            heldPreview=PointerForecastOption=null;
             ClearWorldPointerHint();
             if(ChoosingAssessment||ChoosingSuppression)ClearCommanderSelection();
             if(feintModes!=null)feintModes.style.display=DisplayStyle.None;

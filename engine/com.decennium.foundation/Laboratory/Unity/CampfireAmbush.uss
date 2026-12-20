@@ -411,9 +411,9 @@
 #campfire-hud #party-switch { min-width: 118px; margin-right: 0; border-left-width: 3px; }
 #campfire-hud #party-switch.party-on { background-color: #183d36; border-color: var(--jade); color: #d3ffdc; }
 #campfire-hud #party-switch:hover { background-color: #2c4544; border-color: var(--bright); }
-#campfire-hud .party-note { position: absolute; top: 50px; right: 60px; padding: 5px 9px; max-width: 252px; font-size: 12px; color: var(--jade); background-color: var(--panel); border-left-width: 2px; border-left-color: var(--jade); white-space: normal; }
+#campfire-hud .party-note { position: absolute; top: 84px; right: 16px; padding: 5px 9px; max-width: 252px; font-size: 12px; color: var(--jade); background-color: var(--panel); border-left-width: 2px; border-left-color: var(--jade); white-space: normal; }
 #campfire-hud.menu-open .party-note { visibility: hidden; }
-#campfire-hud #party-setup { position: absolute; top: 50px; right: 60px; width: 284px; max-width: 90%; padding: 12px; background-color: var(--panel); border-width: 1px; border-color: var(--gold); }
+#campfire-hud #party-setup { position: absolute; top: 50px; right: 16px; width: 284px; max-width: 90%; padding: 12px; background-color: var(--panel); border-width: 1px; border-color: var(--gold); }
 #campfire-hud .party-setup-title { color: var(--bright); font-size: 14px; letter-spacing: 1px; -unity-font-style: bold; }
 #campfire-hud .party-setup-copy { margin: 7px 0 12px; font-size: 13px; color: var(--text); white-space: normal; }
 #campfire-hud #party-setup Button { min-height: 34px; -unity-text-align: middle-center; }
@@ -602,11 +602,21 @@
 /* Combat review shares a single sheet between the field and the result screen. */
 #campfire-hud #campfire-journal, #campfire-result #campfire-journal {
     width: 448px; max-width: 94%; padding: 10px 13px 12px; margin: 0;
-    background-color: rgba(9,17,23,.99); border-width: 2px 1px 1px; border-color: #96754d;
+    background-color: rgb(9,17,23); border-width: 2px 1px 1px; border-color: #96754d;
     border-top-color: #ddba77; border-radius: 4px;
 }
-#campfire-hud #campfire-journal { position: absolute; top: 12%; right: 14px; bottom: 158px; }
-#campfire-hud.has-stance #campfire-journal { bottom: 206px; }
+#campfire-hud #field-combat-log {
+    position: absolute; right: 16px; top: 51px; height: 28px; min-height: 28px; margin: 0; padding: 0 12px;
+    background-color: rgba(9,17,23,.94); color: #ecd2a1; border-width: 1px; border-color: #816945;
+    border-radius: 3px; font-size: 13px; -unity-text-align: middle-center;
+}
+#campfire-hud #field-combat-log:hover { color: #ffefd1; background-color: #293538; border-color: #edc588; }
+#campfire-hud.menu-open #field-combat-log, #campfire-hud.log-open #field-combat-log,
+#campfire-hud.response-pending #field-combat-log, #campfire-hud.interpose-pending #field-combat-log, #campfire-hud.interpose-impact #field-combat-log { display: none; }
+#campfire-hud #review-shield { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-color: rgba(2,7,11,.56); }
+#campfire-hud #campfire-journal { position: absolute; top: 14px; right: 14px; bottom: 14px; }
+#campfire-hud.log-open #poison-tray, #campfire-hud.log-open #campfire-targeting,
+#campfire-hud.log-open .party-note { visibility: hidden; }
 #campfire-hud.field-dock.is-targeting #field-journal, #campfire-hud.field-dock.log-open #field-journal,
 #campfire-hud.log-open .feedback, #campfire-result.log-open #result-card { display: none; }
 #campfire-result #review-combat-log { width: auto; margin: 0 0 10px; color: #f0ce90; }

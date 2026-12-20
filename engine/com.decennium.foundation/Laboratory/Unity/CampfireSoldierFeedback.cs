@@ -30,33 +30,59 @@ namespace Decennium.Foundation.Laboratory
         }
 
         internal Command PointerForecastOption {get;private set;}
-        private string ShotPointer(Command option,string caption)
+        private Command heldPreview;
+        internal Command ArmedShot
+        {
+            get{
+                if(!IsTargeting||!IsShot(targetingKind.Value)||selected!=CampfireSourceRosterContent.Soldier
+                    ||!CampfireCommanderProfile.IsSelected(Snapshot))return null;
+                var current=AimCommand();
+                // Declaring an opening reserves intent. Only an executable shot needs a forecast.
+                return current!=null&&IsShot(current.Kind)?current:null;
+            }
+        }
+
+        internal void MarkShotPreview(Command option)
+        {
+            heldPreview=option;
+            RefreshAimHint();
+        }
+
+        private string ShotPointer(Command option,string caption)=>ShotPointer(option,caption,out _);
+        private string ShotPointer(Command option,string caption,out CampfireShotPreview shot)
         {
             PointerForecastOption=null;
+            shot=ShotOdds(option);
             if(option?.Kind==CommandKind.DeclareCampfireOpening)return caption+"\nOdds on your turn";
-            var shot=ShotOdds(option);
-            if(shot==null)return caption;
+            if(shot==null){
+                // A legal shot is not permission to reconstruct a withheld forecast.
+                if(option==null||option.Actor!=CampfireSourceRosterContent.Soldier||!IsShot(option.Kind)
+                    ||!CampfireCommanderProfile.IsSelected(Snapshot))return caption;
+                PointerForecastOption=option;
+                return "<b>Odds unavailable</b>\n"+caption;
+            }
             PointerForecastOption=option;
             string color=shot.Disadvantage?"#ffb37c":shot.Advantage?"#8be9c4":"#ffe3a7";
-            string summary="<color="+color+"><b>"+OddsSummary(shot)+"</b></color>";
+            string summary="<color="+color+"><b><size=16>"+OddsSummary(shot)+"</size></b></color>";
             string context=string.IsNullOrEmpty(shot.Reason)?"":"\n"+shot.Reason;
-            if(shot.Disadvantage&&!string.IsNullOrEmpty(shot.Reason)){
-                if(options.Any(c=>c.Kind==CommandKind.TacticalStep))context+=" · Check movement";
-                else if(options.Any(c=>c.Kind==CommandKind.TacticalRepositionStep))context+=" · Reposition";
-                else if(option.Kind==CommandKind.AttackRepeatingCrossbow&&options.Any(c=>c.Kind==CommandKind.ActivateTacticalReposition))
-                    context+=" · Check Reposition";
-            }
+            if(shot.Disadvantage||shot.Advantage)
+                context+="\n2d20 · keep "+(shot.Disadvantage?"lower":"higher");
             return summary+"\n"+caption+context;
         }
 
         private long logRound;
-        private VisualElement combatLedger;
+        private VisualElement combatLedger,reviewShield;
         private ScrollView combatScroll;
         private readonly Queue<string> combatEntries=new Queue<string>();
 
         private void BuildCombatLog(VisualElement menu)
         {
             AddButton(menu,"Combat log    [L]",ToggleCombatLog,"menu-actions").name="menu-combat-log";
+            var review=AddButton(panel,"Combat log   [L]",ToggleCombatLog,"review-shortcut");
+            review.name="field-combat-log";
+            review.tooltip="Review events and Soldier shots without ending your turn.";
+            reviewShield=Box(panel,"review-shield","review-shield");
+            reviewShield.pickingMode=PickingMode.Position;
             combatLedger=Box(panel,"campfire-journal","hud-surface");
             var header=Box(combatLedger,"log-header","context-header");
             Text(header,"COMBAT LOG","context-title");
@@ -74,7 +100,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(combatLedger==null)return;
             if(CombatLogOpen)closedLogFrame=UnityEngine.Time.frameCount;
-            combatLedger.style.display=DisplayStyle.None;
+            combatLedger.style.display=reviewShield.style.display=DisplayStyle.None;
             panel?.RemoveFromClassList("log-open");
             if(resultPanel!=null&&combatLedger.parent==resultPanel){
                 resultPanel.RemoveFromClassList("log-open");

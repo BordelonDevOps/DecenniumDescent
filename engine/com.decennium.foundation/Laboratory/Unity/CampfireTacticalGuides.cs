@@ -65,14 +65,18 @@ namespace Decennium.Foundation.Laboratory
         {
             // BeginPrimaryAttackTarget changes from hover to explicit aim on this
             // click. Recheck the armed choice, including when no hover preceded it.
-            if(primary)ObserveShotPointer(view.PointerForecastOption,target);
+            var current=view.ArmedShot;
+            if(current==null)return false;
+            ObserveShotPointer(view.PointerForecastOption,target);
             var previous=shownShot;
             bool sameMode=primary?!previous.Kind.HasValue:
                 previous.Kind==pointerShot.Kind&&previous.Mode==pointerShot.Mode;
             var shown=sameMode&&previous.State==pointerShot.State&&previous.Options==pointerShot.Options
                 ?previous.Option:null;
-            if(!NeedsShotPreview(pointerShot.Option,shown,previous.Frame,Time.frameCount))return false;
-            if(primary)view.SetWorldPointerHint(view.TargetingPointerHint,point);
+            if(!NeedsShotPreview(current,shown,previous.Frame,Time.frameCount)&&ReferenceEquals(pointerShot.Option,current))return false;
+            view.MarkShotPreview(current);
+            view.SetWorldPointerHint(view.TargetingPointerHint,point);
+            ObserveShotPointer(view.PointerForecastOption,target);
             return true;
         }
 

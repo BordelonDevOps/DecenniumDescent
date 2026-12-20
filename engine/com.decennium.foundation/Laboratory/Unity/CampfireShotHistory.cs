@@ -81,6 +81,11 @@ namespace Decennium.Foundation.Laboratory
             ClearAbilityAim();
             HoverTarget(null);
             if(resultPanel!=null)resultPanel.Add(combatLedger);
+            else{
+                // Block the action dock as well as the world while reviewing.
+                reviewShield.BringToFront();
+                reviewShield.style.display=DisplayStyle.Flex;
+            }
             combatLedger.parent.AddToClassList("log-open");
             combatLedger.BringToFront();
             combatLedger.style.display=DisplayStyle.Flex;
