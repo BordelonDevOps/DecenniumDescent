@@ -1,0 +1,31 @@
+{
+  "review": "Unity Rules Engine Development Part 4",
+  "date": "2026-12-20",
+  "base": "12d6ce383ae40f6adb84ce6b89b44ddba713974e",
+  "commits": [
+    "51cec5ca8cecdc0b98fa806e979b802cd499382a",
+    "1a3ba86ac5997844b163165c2581573461d867ab"
+  ],
+  "scope": "Campfire Ambush c1 TEST_ONLY Soldier aiming, visible ring selection, confirmation feedback, mouse-accessible combat review and input isolation.",
+  "codex": "Accepted for playtesting",
+  "gpt": "Accepted for playtesting and normal Engine fast-forward with an evidence-only commit.",
+  "basis": "GPT reviewed the supplied implementation descriptions, numeric results, live interaction observations and limitations. No independent execution by GPT.",
+  "results": {
+    "focused": 28,
+    "editorHud": 547,
+    "soldierHud": 261,
+    "sceneInput": 58,
+    "editorKeyboard": 8,
+    "reports": 4,
+    "checkpoints": 12,
+    "traces": 7,
+    "replays": 2,
+    "shotBranches": 8
+  },
+  "retainedLimits": [
+    "Automated Windows L and Escape did not visibly register. No physical Windows keyboard or mouse timing qualification. Virtual device evidence is separate.",
+    "The manual shot recorded in FIRST_PLAYER.json was a Windows UI automation run on the earlier build. Final player assembly replays are separate.",
+    "One-frame world nameplate delay on rapid target switch, above the original dwarf. The target panel, guide, preview, and eventual command used the new target. See SCENE.txt for next-frame clearance."
+  ],
+  "exclusions": "No changes to canon, accuracy, damage, AI, visibility, saves or RNG. No production qualification or successor."
+}

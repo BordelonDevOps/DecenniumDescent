@@ -1,0 +1,70 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+using UnityEditor;
+
+public static class CampfireReviewKeyboardLocal
+{
+    public static void Run()
+    {
+        if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Batch only");
+        string folder=Path.GetFullPath("../artifacts/campfire-input-pass");
+        using var report=new StreamWriter(Path.Combine(folder,"KEYS.txt")){ AutoFlush=true };
+        void Check(bool ok,string msg){
+            report.WriteLine((ok?"PASS ":"FAIL ")+msg);
+            if(!ok) throw new InvalidOperationException(msg);
+        }
+        var type=Type.GetType("UnityEngine.InputSystem.InputTestFixture, Unity.InputSystem.TestFramework",true);
+        var fixture=Activator.CreateInstance(type);
+        type.GetMethod("Setup").Invoke(fixture,null);
+        var keys=InputSystem.AddDevice<Keyboard>();
+        var go=new GameObject("Disposable review input check"){hideFlags=HideFlags.HideAndDontSave};
+        var doc=go.AddComponent<UIDocument>();
+        var settings=ScriptableObject.CreateInstance<PanelSettings>();
+        doc.panelSettings=settings;
+        var v=go.AddComponent<CampfireAmbushView>();
+        const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
+        FieldInfo Field(string name)=>typeof(CampfireAmbushView).GetField(name,flags);
+        void Invoke(string name)=>typeof(CampfireAmbushView).GetMethod(name,flags).Invoke(v,null);
+        void Press(Key key){
+            InputSystem.QueueStateEvent(keys,new KeyboardState(key));
+            InputSystem.Update();
+            report.WriteLine($"Unity test device {keys.deviceId} · {key} · pressed {keys[key].isPressed} · updated {keys.wasUpdatedThisFrame}");
+            Check(Keyboard.current==keys&&keys[key].wasPressedThisFrame,"Unity Input System delivered "+key);
+        }
+        try {
+            var bytes=File.ReadAllBytes(Path.Combine(folder,"inputs","ready.bin"));
+            var session=new CampfireSourceSession(saved:bytes);
+            Field("session").SetValue(v,session);
+            Invoke("Initialize");
+            Invoke("ToggleParty");
+            Check(v.AutoPartyEnabled&&!v.CombatLogOpen&&!v.InputBusy,"auto party on before review");
+            Press(Key.L);
+            Check(v.HandleCombatLogInput()&&v.CombatLogOpen,"L opens combat log and consumes world input");
+            Press(Key.Escape);
+            Invoke("Update");
+            Check(v.CombatLogOpen&&v.AutoPartyEnabled&&!v.InputBusy,"view-first Escape avoids takeover and dispatch");
+            Check(v.HandleCombatLogInput()&&!v.CombatLogOpen,"Escape closes review");
+            Invoke("Update");
+            Check(v.HandleCombatLogInput()&&!v.CombatLogOpen&&v.AutoPartyEnabled&&!v.InputBusy,
+                "world-first Escape consumes the closing frame without canceling party");
+            Check(bytes.SequenceEqual(session.Save()),"no simulation change during review");
+        }finally{
+            type.GetMethod("TearDown").Invoke(fixture,null);
+            var clone=(PanelSettings)Field("runtimePanelSettings").GetValue(v);
+            Field("runtimePanelSettings").SetValue(v,null);
+            UnityEngine.Object.DestroyImmediate(go);
+            if(clone) UnityEngine.Object.DestroyImmediate(clone);
+            UnityEngine.Object.DestroyImmediate(settings);
+        }
+    }
+}
+#endif

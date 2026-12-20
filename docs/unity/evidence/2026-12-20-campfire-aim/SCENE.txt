@@ -1,0 +1,95 @@
+Play Mode pointer test | 6000.3.28f1
+PASS f2 r0 fresh campfire before disposable input
+Game surface 640x480
+TEST fast
+PASS f4 r54 ready for Soldier
+PASS f4 r54 two unobstructed scene targets
+ready state pure=True
+PASS f4 r54 overlap uses nearest then roster, excluding disabled ring and collider
+PASS f4 r54 inside the drawn rim at four angles, outside the rim and scouted silhouette
+PASS f4 r54 ring does not divert ground placement
+f5 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f5 r54 first fast edge arms only
+PASS f6 r54 first click only shows current forecast camp.deep-dwarf.01 AttackRepeatingCrossbow
+PASS f6 r54 visible Click again to fire instruction
+PASS f7 r54 released on same target
+f7 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f8 r54 stable click submitted
+PASS f61 r55 one committed AttackRepeatingCrossbow on camp.deep-dwarf.01 and exactly one bolt spent
+TEST stable
+PASS f64 r54 ready for Soldier
+PASS f64 r54 two unobstructed scene targets
+ready state pure=True
+PASS f64 r54 overlap uses nearest then roster, excluding disabled ring and collider
+PASS f65 r54 prior rendered hover camp.deep-dwarf.01
+f65 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f66 r54 stable click submitted
+PASS f93 r55 one committed AttackRepeatingCrossbow on camp.deep-dwarf.01 and exactly one bolt spent
+TEST switch-target
+PASS f96 r54 ready for Soldier
+PASS f96 r54 two unobstructed scene targets
+ready state pure=True
+PASS f96 r54 overlap uses nearest then roster, excluding disabled ring and collider
+PASS f97 r54 prior rendered hover camp.deep-dwarf.01
+f97 camp.deep-dwarf.02 (432.83, 268.63) down=True
+PASS f98 r54 first click only shows current forecast camp.deep-dwarf.02 SniperShot
+PASS f98 r54 visible Click again to fire instruction
+PASS f98 r54 render leaves canonical save unchanged
+PASS f99 r54 released on same target
+PASS f99 r54 next Update clears prior tag and labels the new target
+PASS f99 r54 settled frame retains all bolts and identical bytes
+f99 camp.deep-dwarf.02 (432.83, 268.63) down=True
+PASS f100 r54 stable click submitted
+PASS f116 r55 one committed SniperShot on camp.deep-dwarf.02 and exactly one bolt spent
+TEST switch-mode
+PASS f119 r54 ready for Soldier
+PASS f119 r54 two unobstructed scene targets
+ready state pure=True
+PASS f119 r54 overlap uses nearest then roster, excluding disabled ring and collider
+PASS f120 r54 prior rendered hover camp.deep-dwarf.01
+f120 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f121 r54 first click only shows current forecast camp.deep-dwarf.01 SniperShot
+PASS f121 r54 visible Click again to fire instruction
+PASS f121 r54 render leaves canonical save unchanged
+PASS f122 r54 released on same target
+f122 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f123 r54 stable click submitted
+PASS f148 r55 one committed SniperShot on camp.deep-dwarf.01 and exactly one bolt spent
+TEST restore
+PASS f151 r54 ready for Soldier
+PASS f151 r54 two unobstructed scene targets
+ready state pure=True
+PASS f151 r54 overlap uses nearest then roster, excluding disabled ring and collider
+PASS f152 r54 prior rendered hover camp.deep-dwarf.01
+f152 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f153 r54 first click only shows current forecast camp.deep-dwarf.01 AttackRepeatingCrossbow
+PASS f153 r54 visible Click again to fire instruction
+PASS f154 r54 released on same target
+f154 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f155 r54 stable click submitted
+PASS f204 r55 one committed AttackRepeatingCrossbow on camp.deep-dwarf.01 and exactly one bolt spent
+TEST ring
+PASS f207 r54 ready for Soldier
+PASS f207 r54 two unobstructed scene targets
+ready state pure=True
+PASS f207 r54 overlap uses nearest then roster, excluding disabled ring and collider
+PASS f207 r54 front rim projects to a clear point missed by the body ray
+f207 camp.deep-dwarf.01 (396.44, 288.26) down=False
+PASS f208 r54 hover at rim gives shot instead of walk camp.deep-dwarf.01
+f208 camp.deep-dwarf.01 (396.44, 288.26) down=True
+PASS f209 r54 ring click submits
+PASS f251 r55 one shot via visible ring and exactly one bolt spent
+TEST keyboard
+PASS f253 r54 ready for Soldier
+PASS f253 r54 two unobstructed scene targets
+ready state pure=True
+PASS f253 r54 overlap uses nearest then roster, excluding disabled ring and collider
+auto=True
+sent L edge=True current=True
+L delivered True current True auto True log True pure True busy False
+PASS f254 r54 L opens review while retaining auto party
+f254 camp.deep-dwarf.01 (396.44, 306.06) down=True
+PASS f255 r54 review blocks a shot at the underlying scene target
+sent Escape edge=True current=True
+PASS f256 r54 Escape closes review without taking control
+PASS finished

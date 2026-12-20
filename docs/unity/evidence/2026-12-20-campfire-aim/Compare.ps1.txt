@@ -1,0 +1,84 @@
+#requires -Version 7.0
+# Run from engine. CheckOnly revalidates an earlier run without writing to it.
+param([string]$Root=$PSScriptRoot,[switch]$CheckOnly)
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+$Root=(Resolve-Path -LiteralPath $Root).Path
+$baseline='../docs/unity/evidence/2026-12-17-campfire-commander'
+$review='../docs/unity/evidence/2026-12-19-campfire-shot-review'
+$summary=[ordered]@{}
+$checkpoints=[ordered]@{}
+$traces=[ordered]@{}
+$outcomes=[ordered]@{}
+$shots=[ordered]@{}
+
+function Get-ParityHash([string]$Path){
+    (Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash
+}
+function Compare-ParityJson([string]$Candidate,[string]$Reference,[switch]$OmitSeconds){
+    $actual=Get-Content -Raw -LiteralPath "$Root/$Candidate"
+    $expected=Get-Content -Raw -LiteralPath $Reference
+    $left=[Newtonsoft.Json.Linq.JObject]::Parse($actual)
+    $right=[Newtonsoft.Json.Linq.JObject]::Parse($expected)
+    if($OmitSeconds){
+        foreach($doc in @($left,$right)){
+            if($doc['seconds'].Type.ToString() -notin 'Float','Integer'){throw "Missing elapsed seconds in $Candidate"}
+            [void]$doc.Remove('seconds')
+        }
+    }
+    if(![Newtonsoft.Json.Linq.JToken]::DeepEquals($left,$right)){throw "JSON mismatch in $Candidate against $Reference"}
+    $summary[$Candidate]=[ordered]@{
+        reference=Split-Path -Leaf $Reference
+        referenceSha256=Get-ParityHash $Reference
+        runSha256=Get-ParityHash "$Root/$Candidate"
+        ignoredFields=@(if($OmitSeconds){'seconds'})
+    }
+    $actual | ConvertFrom-Json -AsHashtable
+}
+function Compare-ParityTrace([string]$Candidate,[string]$Reference){
+    $sha=Get-ParityHash "$Root/$Candidate"
+    if($sha -ne (Get-ParityHash "$baseline/$Reference") -or $sha -ne $manifest.traceSha256[$Reference]){
+        throw "Trace mismatch in $Candidate"
+    }
+    $traces[$Reference]=$sha
+}
+$manifest=Get-Content -Raw -LiteralPath "$baseline/COMPARISON.json" | ConvertFrom-Json -AsHashtable
+$run=Compare-ParityJson 'windows/COMMANDER.json' "$baseline/COMMANDER.json"
+if($run.checkpoints.Count -ne 12 -or $run.profile -cne $manifest.profile){throw 'Unexpected Commander profile or checkpoint count'}
+foreach($id in $manifest.checkpointSha256.Keys){
+    $sha=Get-ParityHash "$Root/windows/$id.bin"
+    if($sha -ne $run.checkpoints[$id] -or $sha -ne $manifest.checkpointSha256[$id]){throw "Mismatched checkpoint $id"}
+    $checkpoints[$id]=$sha
+}
+foreach($name in 'after-volley.tsv','continuation.tsv','crossbow.tsv','expiry.tsv','staging.tsv'){
+    Compare-ParityTrace "windows/$name" $name
+}
+foreach($branch in 'victory','volley'){
+    $name,$trace=if($branch -eq 'victory'){'VICTORY.json','victory.tsv'}else{'VOLLEY_FIGHT.json','volley-fight.tsv'}
+    $result=Compare-ParityJson "$branch/summary.json" "$baseline/$name"
+    Compare-ParityTrace "$branch/fresh.tsv" $trace
+    if(!$result.replayMatchesReceiptsAndState -or $result.traceSha256 -ne $traces[$trace] -or
+        $result.stateSha256 -ne $manifest.outcomes[$result.outcome].stateSha256){throw "Failed replay in $branch"}
+    $outcomes[$branch]=[ordered]@{outcome=$result.outcome;round=$result.round;revision=$result.revisions;stateSha256=$result.stateSha256}
+}
+$reviewRun=Compare-ParityJson 'shots/SHOT_REVIEW.json' "$review/SHOT_REVIEW.json" -OmitSeconds
+foreach($id in 'ordinary','warning','covering','critical','excess','threatHit','overwatch','overwatchDecline'){
+    $item=$reviewRun[$id]
+    $sha=Get-ParityHash "$Root/shots/$($item.input)"
+    if($sha -ne $item.sha256){throw "Mismatched shot input for $id"}
+    $shots[$id]=$sha
+}
+if($checkpoints.Count -ne 12 -or $traces.Count -ne 7 -or $shots.Count -ne 8){throw 'Incomplete parity run'}
+$report=[ordered]@{
+    status='PASS'
+    profile=$run.profile
+    baselines=@((Split-Path -Leaf $baseline),(Split-Path -Leaf $review))
+    counts=[ordered]@{reports=$summary.Count;checkpoints=$checkpoints.Count;traces=$traces.Count;replays=$outcomes.Count;shotBranches=$shots.Count}
+    matchedJson=$summary
+    checkpointSha256=$checkpoints
+    traceSha256=$traces
+    outcomes=$outcomes
+    shotInputSha256=$shots
+}
+if(!$CheckOnly){$report | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath "$Root/PARITY.json" -Encoding utf8}
+$report.counts | ConvertTo-Json -Compress
