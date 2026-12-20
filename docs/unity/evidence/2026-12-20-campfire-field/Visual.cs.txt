@@ -1,0 +1,397 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using Roster = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Temporary batch-only instrumentation. Exercise Update, LateUpdate, scene raycasts and
+// the same worker as the demo. No forced outcomes, receipt edits, saved slots or OS input.
+[DefaultExecutionOrder(-31000)]
+public sealed class CampfireVisualLocal : MonoBehaviour
+{
+    static string Folder=>Path.GetFullPath(Path.Combine("../artifacts/campfire-polish-pass",Environment.GetCommandLineArgs().SkipWhile(x=>x!="-campfireVisualProbe").Skip(1).First()));
+    static string Report=>Path.Combine(Folder,"VISUAL.txt");
+    static bool Requested=>Application.isBatchMode&&Environment.GetCommandLineArgs().Contains("-campfireVisualProbe");
+    static void Write(string line)=>File.AppendAllText(Report,line+Environment.NewLine);
+    public static void Run()
+    {
+        if(!Requested||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Batch invocation required");
+        File.WriteAllText(Report,"Play Mode scene render | "+Application.unityVersion+Environment.NewLine);
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Requested)new GameObject("Disposable pointer check").AddComponent<CampfireVisualLocal>();
+    }
+    CampfireTacticalWorld world;
+    CampfireAmbushView view;
+    Mouse mouse;
+    Keyboard keys;
+    IEnumerator flow;
+    bool complete;
+    object fixture;
+    IDisposable runtime;
+    void RestoreDevices(){
+        ReleaseTargets();
+        if(fixture==null)return;
+        var previous=fixture;
+        fixture=null;
+        previous.GetType().GetMethod("Restore").Invoke(previous,null);
+        runtime.Dispose();
+    }
+    void Update()
+    {
+        if(complete)return;
+        try {
+            if(flow==null)flow=Test();
+            if(flow.MoveNext())return;
+            complete=true;
+            RestoreDevices();
+            Write("PASS finished");
+            EditorApplication.Exit(0);
+        } catch(Exception error){
+            complete=true;
+            Write("FAIL f"+Time.frameCount+" "+error);
+            Debug.LogException(error);
+            RestoreDevices();
+            EditorApplication.Exit(1);
+        }
+    }
+    void Check(bool ok,string message)
+    {
+        if(!ok)throw new InvalidOperationException(message+" r"+view.Revision+" aim="+view.IsTargeting+" target="+view.AimedActor+" pointer="+view.TargetingPointerHint+" screen="+Screen.width+"x"+Screen.height);
+        Write("PASS f"+Time.frameCount+" r"+view.Revision+" "+message);
+    }
+    void InputAt(string actor,bool down=false,Key key=Key.None,Vector2? rim=null)
+    {
+        Vector2 point=rim??(actor==null?new Vector2(10,cam.pixelHeight-12):world.ProbePoint(actor));
+        InputSystem.QueueStateEvent(keys,key==Key.None?new KeyboardState():new KeyboardState(key));
+        InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left,down));
+        InputSystem.Update();
+        if(key!=Key.None)Write($"sent {key} edge={keys[key].wasPressedThisFrame} current={keys==Keyboard.current}");
+        if(mouse!=Mouse.current||mouse.leftButton.wasPressedThisFrame!=down)
+            throw new InvalidOperationException($"Mouse edge not delivered for {actor} down={down} pressed={mouse.leftButton.isPressed} edge={mouse.leftButton.wasPressedThisFrame} current={mouse==Mouse.current} enabled={mouse.enabled}");
+        if(down||rim.HasValue)Write("f"+Time.frameCount+" "+actor+" "+point+" down="+down);
+    }
+    IEnumerator Test()
+    {
+        yield return null;
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+        Check(world&&view&&view.Revision==0,"fresh campfire before disposable input");
+        Write("Game surface "+Screen.width+"x"+Screen.height);
+        // Use the same isolation as the Input System fixture outside an NUnit test context.
+        var fixtureType=Type.GetType("UnityEngine.InputSystem.InputTestStateManager, Unity.InputSystem.TestFramework",true);
+        var runtimeType=Type.GetType("UnityEngine.InputSystem.InputTestRuntime, Unity.InputSystem.TestFramework",true);
+        runtime=(IDisposable)Activator.CreateInstance(runtimeType,true);
+        fixture=Activator.CreateInstance(fixtureType,true);
+        fixtureType.GetMethod("SaveAndReset").Invoke(fixture,new object[]{false,runtime});
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        mouse=InputSystem.AddDevice<Mouse>();
+        keys=InputSystem.AddDevice<Keyboard>();
+        var own=Path.Combine(Folder,"../inputs/ready.bin");
+        var bytes=File.ReadAllBytes(File.Exists(own)?own:Path.GetFullPath("../artifacts/campfire-input-pass/inputs/ready.bin"));
+
+        foreach(int w in new[]{1440,1024,1280,1920}){
+            int h=w==1024?640:w*9/16;
+            Attach(w,h);
+            if(view.Revision!=0)view.RestartEncounter();
+            for(int i=0;i<5;i++){InputAt(null);yield return null;}
+            // Initial and restored framing use the actual render target size plus settled HUD geometry.
+            world.VisualOpening();
+            for(int i=0;i<5;i++){InputAt(null);yield return null;}
+            Check(view.Revision==0&&!view.InputBusy,"fresh Preparation");
+            Render("preparation");
+            view.VisualReady(bytes);
+            for(int i=0;i<4;i++){InputAt(null);yield return null;}
+            Check(view.Revision==54&&!view.InputBusy&&view.CanIssueWorldIntent&&view.VisualPure(bytes),"disposable Soldier checkpoint");
+            Render("soldier");
+            if(w==1440)TimeCamera();
+            view.ShowAbilityActions(CommandKind.SniperShot);
+            for(int i=0;i<3;i++){InputAt(null);yield return null;}
+            var choices=view.AvailableOptions.Where(c=>c.Kind==CommandKind.SniperShot).Select(c=>c.Target).Distinct()
+                .OrderBy(id=>id,StringComparer.Ordinal).ToArray();
+            string target=null;
+            foreach(var id in choices){
+                if(!world.VisualPick(id))continue;
+                for(int i=0;i<4;i++){InputAt(id);yield return null;}
+                if(view.AimedActor==id&&view.AimIsValid&&view.PointerForecastOption?.Target==id){
+                    target=id;break;
+                }
+            }
+            Check(target!=null&&view.VisualPure(bytes),"valid Sniper Shot hover without payment on "+target);
+            Render("sniper");
+            world.VisualBounds(doc,Write);
+            InputAt(null,false,Key.Escape);yield return null;
+            InputAt(null);yield return null;
+            InputAt(null,false,Key.F);yield return null;
+            for(int i=0;i<90;i++){
+                InputAt(null);yield return null;
+                if(i>=4&&world.VisualSettled())break;
+            }
+            Check(!view.IsTargeting&&view.VisualPure(bytes),"focus by F on Soldier without payment");
+            Render("focus");
+            ReleaseTargets();
+        }
+        // Separate, final, disposable replay. Use a stable previous-frame forecast
+        // and the normal click path, never directly execute or settle the shot.
+        Attach(1440,810);
+        view.VisualReady(bytes);
+        for(int i=0;i<6;i++){InputAt(null);yield return null;}
+        view.ShowAbilityActions(CommandKind.SniperShot);
+        for(int i=0;i<3;i++){InputAt(null);yield return null;}
+        string victim=null;
+        foreach(var id in view.AvailableOptions.Where(c=>c.Kind==CommandKind.SniperShot).Select(c=>c.Target).Distinct().OrderBy(id=>id,StringComparer.Ordinal).ToArray()){
+            if(!world.VisualPick(id))continue;
+            for(int i=0;i<4;i++){InputAt(id);yield return null;}
+            if(view.AimedActor==id&&view.AimIsValid&&view.PointerForecastOption?.Target==id){victim=id;break;}
+        }
+        Check(victim!=null&&view.VisualPure(bytes),"live shot stable hover on "+victim);
+        Render("shotBefore");
+        InputAt(victim,true);yield return null;
+        InputAt(victim);
+        if(!view.InputBusy&&view.Revision==54){
+            Check(view.AimIsValid&&view.AimedActor==victim&&view.VisualPure(bytes),"first click held for confirmation");
+            yield return null;
+            InputAt(victim,true);yield return null;
+            InputAt(victim);
+        }
+        var until=Time.realtimeSinceStartupAsDouble+20;
+        while(view.InputBusy&&Time.realtimeSinceStartupAsDouble<until){yield return null;InputAt(victim);}
+        var shot=view.Snapshot.RangedAttacks.Last();
+        Check(view.Revision==55&&!view.InputBusy&&shot.Revision==55&&shot.TargetId==victim
+            &&shot.Damage.Amendment.AttackKind=="sniper"
+            &&view.Snapshot.RepeatingCrossbows.Single(b=>b.OwnerId==Roster.Soldier).LoadedBoltLots.Count==9,
+            "one Sniper Shot committed, 9 bolts remaining, hit="+shot.Attack.Hit);
+        // Preserve real-time cadence. Copy the live scene RT once per sample. Readback
+        // and PNG encoding are deferred until the flight and impact have completed.
+        var frames=new System.Collections.Generic.List<RenderTexture>();
+        double start=Time.realtimeSinceStartupAsDouble, next=start;
+        bool priorBolt=false;
+        int flying=0;
+        try{
+            while(Time.realtimeSinceStartupAsDouble-start<1.45&&frames.Count<27){
+                double now=Time.realtimeSinceStartupAsDouble;
+                bool bolt=world.VisibleBoltCount>0;
+                if(now>=next||bolt!=priorBolt){
+                    var frame=RenderTexture.GetTemporary(scene.width,scene.height,0,scene.format,RenderTextureReadWrite.sRGB);
+                    frames.Add(frame);
+                    Graphics.CopyTexture(scene,0,0,frame,0,0);
+                    if(bolt)flying++;
+                    Write($"SHOT shot{frames.Count:D2}.png f{Time.frameCount-1} elapsedMs={(now-start)*1000:F1} visibleBolt={bolt} world-only");
+                    priorBolt=bolt;next=now+.065;
+                }
+                InputAt(null);yield return null;
+            }
+            Render("shotAfter");
+            world.VisualBounds(doc,Write);
+            Write($"SHOT frames={frames.Count} withTracer={flying} outcome={world.LastBoltOutcome}");
+            var previous=RenderTexture.active;
+            var pixels=new Texture2D(scene.width,scene.height,TextureFormat.RGB24,false);
+            try{
+                for(int i=0;i<frames.Count;i++){
+                    RenderTexture.active=frames[i];
+                    pixels.ReadPixels(new Rect(0,0,scene.width,scene.height),0,0);
+                    pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(Folder,$"shot{i+1:D2}.png"),pixels.EncodeToPNG());
+                }
+            }finally{RenderTexture.active=previous;Destroy(pixels);}
+        }finally{foreach(var frame in frames)RenderTexture.ReleaseTemporary(frame);}
+        ReleaseTargets();
+    }
+    void TimeCamera(){
+        var previous=RenderTexture.active;
+        bool async=ShaderUtil.allowAsyncCompilation;
+        try{
+            ShaderUtil.allowAsyncCompilation=false;
+            for(int i=0;i<5;i++)cam.Render();
+            var ms=new double[30];
+            for(int i=0;i<ms.Length;i++){
+                long begin=System.Diagnostics.Stopwatch.GetTimestamp();
+                cam.Render();
+                ms[i]=(System.Diagnostics.Stopwatch.GetTimestamp()-begin)*1000d/System.Diagnostics.Stopwatch.Frequency;
+            }
+            Array.Sort(ms);
+            Write($"TIMING {scene.width}x{scene.height} r{view.Revision} Editor Camera.Render CPU submission elapsed, warmup=5 n=30 medianMs={(ms[14]+ms[15])*.5:F3} p95Ms={ms[28]:F3} minMs={ms.First():F3} maxMs={ms.Last():F3}. No readback, UI composition or encoding. Includes possible driver stalls. Not GPU time or frame rate.");
+        }finally{RenderTexture.active=previous;ShaderUtil.allowAsyncCompilation=async;}
+    }
+    UIDocument doc;
+    Camera cam;
+    RenderTexture scene,ui;
+    void Attach(int w,int h)
+    {
+        doc=view.GetComponent<UIDocument>();
+        cam=world.VisualCamera;
+        scene=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        ui=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        cam.targetTexture=scene;
+        cam.aspect=w/(float)h;
+        var settings=doc.panelSettings;
+        settings.targetTexture=ui;
+        settings.scaleMode=PanelScaleMode.ConstantPixelSize;settings.scale=Mathf.Max(1f,h/900f);
+        // HandleInput converts mouse coordinates using Screen.height, which stays
+        // at the Editor GameView height. Undo only that display-height offset.
+        settings.SetScreenToPanelSpaceFunction(p=>new Vector2(p.x,p.y+h-Screen.height));
+    }
+    // The scene updates the panel's scale from the 640x480 batch GameView
+    // in Update. Restore its actual target-height equivalent before UI layout.
+    void LateUpdate(){
+        if(doc&&scene)doc.panelSettings.scale=Mathf.Max(1f,scene.height/900f);
+    }
+    void ReleaseTargets(){
+        if(cam){cam.targetTexture=null;cam.ResetAspect();}
+        if(doc&&doc.panelSettings){doc.panelSettings.SetScreenToPanelSpaceFunction(null);doc.panelSettings.targetTexture=null;}
+        if(scene){RenderTexture.ReleaseTemporary(scene);scene=null;}
+        if(ui){RenderTexture.ReleaseTemporary(ui);ui=null;}
+    }
+    void Render(string name)
+    {
+        var active=RenderTexture.active;
+        bool async=ShaderUtil.allowAsyncCompilation;
+        try{
+            ShaderUtil.allowAsyncCompilation=false;
+            cam.Render();
+            int w=scene.width,h=scene.height;
+            float scale=Mathf.Max(1f,h/900f);
+            doc.panelSettings.scale=scale;
+            string path=Path.Combine(Folder,name+w+".png");
+            Type.GetType("CampfireOffscreen, Decennium.Campfire.EditorTests",true).GetMethod("Capture")
+                .Invoke(null,new object[]{doc,path,w,h,scene});
+            var bounds=doc.rootVisualElement.Q("campfire-hud").worldBound;
+            Write($"CAPTURE {name} {w}x{h} aspect={cam.aspect:F4} size={cam.orthographicSize:F3} camera={cam.pixelWidth}x{cam.pixelHeight} HUD={bounds} scale={doc.panelSettings.scale:F3} aim={view.AimedActor}");
+            Check(cam.pixelWidth==w&&cam.pixelHeight==h&&Mathf.Abs(cam.aspect-w/(float)h)<.001f
+                &&Mathf.Abs(bounds.width*scale-w)<2&&Mathf.Abs(bounds.height*scale-h)<2,"camera and panel match requested size");
+        }finally{RenderTexture.active=active;ShaderUtil.allowAsyncCompilation=async;}
+    }
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        internal void VisualReady(byte[] bytes)
+        {
+            Restore(()=>new CampfireSourceSession(saved:bytes));
+            SelectActor(Roster.Soldier);
+            automaticEnemies.SetValueWithoutNotify(false);
+        }
+        internal bool VisualPure(byte[] bytes)=>!InputBusy&&bytes.SequenceEqual(session.Save());
+    }
+    public sealed partial class CampfireTacticalWorld
+    {
+        internal Camera VisualCamera=>tacticalCamera;
+        internal void VisualOpening(){FrameApproach(view.Snapshot);CameraPose(true);}
+        internal bool VisualSettled()=>Mathf.Abs(displayedZoom-zoom)<.02f&&Vector3.Distance(displayedFocus,focus)<.03f;
+        internal Vector2 ProbePoint(string id)=>tacticalCamera.WorldToScreenPoint(bodies[id].PickCollider.bounds.center);
+        internal void VisualBounds(UIDocument doc,Action<string> write){
+            var cam=tacticalCamera;
+            var root=doc.rootVisualElement;
+            int w=cam.pixelWidth,h=cam.pixelHeight;
+            // The screenshot panel reports its actual logical HUD bounds. Map
+            // those units back to render pixels rather than the batch GameView.
+            float unit=w/root.Q("campfire-hud").worldBound.width;
+            Rect Ui(string id){
+                var element=root.Q(id);
+                if(element==null||!element.visible||element.resolvedStyle.display==DisplayStyle.None)return Rect.zero;
+                var b=element.worldBound;
+                return new Rect(b.position*unit,b.size*unit);
+            }
+            Rect dock=Ui("campfire-bottom-dock"), aim=Ui("campfire-targeting");
+            write($"BOUNDS {w}x{h} top-left pixels, dock={dock} aim={aim} scale={unit:F3}. Projected enabled mesh vertices and active HP flag lines, no depth-occlusion inference.");
+            var baked=new Mesh();
+            int shown=0,clear=0;
+            try{
+                foreach(var id in new[]{Roster.Soldier}.Concat(CampfireSourceScenario.Enemies)){
+                    if(!CanDisplayActor(view.Snapshot,id)||!bodies.TryGetValue(id,out var body)
+                        ||body.Scouted||!body.Root.gameObject.activeInHierarchy)continue;
+                    shown++;
+                    Rect Project(Transform source){
+                        if(!source||!source.gameObject.activeInHierarchy)return Rect.zero;
+                        Vector2 lo=new Vector2(float.MaxValue,float.MaxValue),hi=new Vector2(float.MinValue,float.MinValue);
+                        int count=0;
+                        void Include(Vector3 point){
+                            var p=cam.WorldToScreenPoint(point);
+                            if(p.z<=0)return;
+                            var xy=new Vector2(p.x,h-p.y);
+                            lo=Vector2.Min(lo,xy);hi=Vector2.Max(hi,xy);count++;
+                        }
+                        foreach(var renderer in source.GetComponentsInChildren<Renderer>()){
+                            if(!renderer.enabled||renderer.forceRenderingOff||(cam.cullingMask&(1<<renderer.gameObject.layer))==0
+                                ||renderer.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly)continue;
+                            Mesh mesh=null;
+                            if(renderer is SkinnedMeshRenderer skin&&skin.sharedMesh){
+                                // Direct linear blend skinning to world space. The imported rigs
+                                // have scaled FBX parents, so applying the renderer transform to
+                                // BakeMesh vertices double-counts their import scale.
+                                mesh=skin.sharedMesh;
+                                if(mesh.isReadable){
+                                    var vertices=mesh.vertices;
+                                    var weights=mesh.boneWeights;
+                                    var bind=mesh.bindposes;
+                                    var bones=skin.bones;
+                                    if(vertices.Length==weights.Length&&bind.Length==bones.Length&&bones.Length>0){
+                                        var matrices=new Matrix4x4[bones.Length];
+                                        for(int j=0;j<bones.Length;j++)if(bones[j])matrices[j]=bones[j].localToWorldMatrix*bind[j];
+                                        for(int j=0;j<vertices.Length;j++){
+                                            var bw=weights[j];
+                                            var point=vertices[j];
+                                            var posed=matrices[bw.boneIndex0].MultiplyPoint3x4(point)*bw.weight0;
+                                            if(bw.weight1>0)posed+=matrices[bw.boneIndex1].MultiplyPoint3x4(point)*bw.weight1;
+                                            if(bw.weight2>0)posed+=matrices[bw.boneIndex2].MultiplyPoint3x4(point)*bw.weight2;
+                                            if(bw.weight3>0)posed+=matrices[bw.boneIndex3].MultiplyPoint3x4(point)*bw.weight3;
+                                            if(bw.weight0+bw.weight1+bw.weight2+bw.weight3>0)Include(posed);
+                                        }
+                                        continue;
+                                    }
+                                }
+                                write("BOUNDS "+id+" unavailable skin data, conservative world bounds fallback "+renderer.name);
+                                var extent=renderer.bounds;
+                                for(int i=0;i<8;i++)Include(extent.center+Vector3.Scale(extent.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1)));
+                                continue;
+                            }else if(renderer is LineRenderer line){
+                                baked.Clear();line.BakeMesh(baked,cam,false);mesh=baked;
+                            }else if(renderer is MeshRenderer&&renderer.TryGetComponent<MeshFilter>(out var filter))mesh=filter.sharedMesh;
+                            if(!mesh)continue;
+                            var transformMatrix=renderer.transform.localToWorldMatrix;
+                            if(mesh.isReadable){
+                                foreach(var v in mesh.vertices)Include(transformMatrix.MultiplyPoint3x4(v));
+                            }else{
+                                write("BOUNDS "+id+" unreadable static mesh, conservative local bounds fallback");
+                                var r=renderer.localBounds;
+                                for(int i=0;i<8;i++)Include(transformMatrix.MultiplyPoint3x4(r.center+Vector3.Scale(r.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1))));
+                            }
+                        }
+                        return count==0?Rect.zero:Rect.MinMaxRect(lo.x,lo.y,hi.x,hi.y);
+                    }
+                    var model=Project(body.Visual);
+                    var hp=Project(body.HealthFlag??body.SelectionFlag);
+                    bool Visible(Rect r)=>r.width>0&&r.height>0&&r.xMin>=0&&r.yMin>=0&&r.xMax<=w&&r.yMax<=h&&!r.Overlaps(dock)&&!r.Overlaps(aim);
+                    bool ok=Visible(model)&&Visible(hp);
+                    if(ok)clear++;
+                    write($"BOUNDS {w} {id} body={model} hp={hp} dockGap={dock.yMin-Mathf.Max(model.yMax,hp.yMax):F1} overlapsAim={aim.Overlaps(model)||aim.Overlaps(hp)} framed={ok}");
+                }
+            }finally{Destroy(baked);}
+            write($"FRAMING {w}x{h} disclosed={shown} framed={clear}");
+        }
+        internal bool VisualPick(string id){
+            Physics.SyncTransforms();
+            if(!bodies.TryGetValue(id,out var body)||!body.PickCollider.enabled||!body.Root.gameObject.activeInHierarchy||body.Scouted)return false;
+            var p=ProbePoint(id);
+            if(p.x<10||p.x>tacticalCamera.pixelWidth-10||p.y<135||p.y>tacticalCamera.pixelHeight-52)return false;
+            return Physics.Raycast(tacticalCamera.ScreenPointToRay(p),out var hit,120)&&hit.transform==body.Root;
+        }
+    }
+}
+#endif
