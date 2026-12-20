@@ -85,12 +85,20 @@ namespace Decennium.Foundation.Laboratory
             worldPointerHint=Text(panel,"","world-pointer-hint");worldPointerHint.name="world-pointer-hint";
             worldPointerHint.pickingMode=PickingMode.Ignore;worldPointerHint.style.display=DisplayStyle.None;
         }
-        public void SetWorldPointerHint(string message,Vector2 screenPosition)
+        private readonly Rect[] visibleFigures=new Rect[10];
+        public void SetWorldPointerHint(string message,Vector2 screenPosition)=>ShowTargetHint(message,screenPosition,null);
+        internal void ShowTargetHint(string message,Vector2 screenPosition,CampfireTacticalWorld world,bool primaryShot=false)
         {
             if(worldPointerHint==null||panel?.panel==null||string.IsNullOrEmpty(message)){ClearWorldPointerHint();return;}
             var point=panel.WorldToLocal(RuntimePanelUtils.ScreenToPanel(panel.panel,new Vector2(screenPosition.x,Screen.height-screenPosition.y)));
-            float width=Mathf.Min(message.Length>42?260:182,Mathf.Max(120,panel.layout.width-24));
-            float x=point.x+22;if(x+width>panel.layout.width-12)x=point.x-width-22;
+            // A shot caption includes rich text. Its markup should not consume
+            // a second dwarf's worth of screen space. Favor the center of the
+            // field, with clearance for the rings and the actor under the cursor.
+            bool shot=primaryShot||IsTargeting&&hasAim&&PointerForecastOption!=null;
+            float width=Mathf.Min(shot?214:message.Length>42?260:182,Mathf.Max(120,panel.layout.width-24));
+            float gap=shot?48:22;
+            bool left=shot&&point.x>panel.layout.width*.5f||point.x+gap+width>panel.layout.width-12;
+            float x=left?point.x-width-gap:point.x+gap;
             float height=worldPointerHint.layout.height;
             if(worldPointerHint.text!=message||float.IsNaN(height)||height<1){
                 // Layout still has the prior target's height on the first frame.
@@ -100,14 +108,51 @@ namespace Decennium.Foundation.Laboratory
                 if(worldPointerHint.text!=message)worldPointerHint.text=message;
             }
             worldPointerHint.style.width=width;
-            worldPointerHint.style.left=Mathf.Clamp(x,12,Mathf.Max(12,panel.layout.width-width-12));
+            x=Mathf.Clamp(x,12,Mathf.Max(12,panel.layout.width-width-12));
             // Keep the reticle legible at the lower screen edge without covering the action tray.
             float trayTop=panel.layout.height-(IsTargeting?230:168);
             float top=point.y+height+24>trayTop?point.y-height-22:point.y+24;
+            if(shot&&world!=null){
+                int count=world.VisibleFigureRects(visibleFigures,panel.layout.width,panel.layout.height);
+                var card=PlaceForecast(point,width,height,trayTop,count,left);
+                x=card.x;top=card.y;
+            }
+            worldPointerHint.style.left=x;
             worldPointerHint.style.top=Mathf.Clamp(top,12,Mathf.Max(12,panel.layout.height-height-12));
             worldPointerHint.style.display=DisplayStyle.Flex;
             worldPointerHint.EnableInClassList("pointer-invalid",IsTargeting&&hasAim&&!HighlightAim&&!HighlightApproach);
         }
+        private Rect PlaceForecast(Vector2 point,float width,float height,float bottom,int count,bool preferLeft)
+        {
+            // A fixed candidate order keeps the card steady while hovering. Prefer
+            // space beside the reticle, then step out past a cluster of figures.
+            float best=float.MaxValue;
+            Rect choice=default;
+            for(int step=0;step<3;step++){
+                for(int side=0;side<2;side++){
+                    bool left=side==0?preferLeft:!preferLeft;
+                    float offset=54+step*76;
+                    float x=left?point.x-width-offset:point.x+offset;
+                    if(x<10||x+width>panel.layout.width-10)continue;
+                    for(int band=0;band<3;band++){
+                        float y=point.y+(band==0?24:band==1?-height-28:-height*.5f);
+                        y=Mathf.Clamp(y,70,Mathf.Max(70,bottom-height));
+                        var card=new Rect(x,y,width,height);
+                        float cost=step*3+side+(band==2?9:band);
+                        if(y<144&&x<panel.layout.width*.5f+138&&card.xMax>panel.layout.width*.5f-138)cost+=12;
+                        for(int i=0;i<count;i++)if(card.Overlaps(visibleFigures[i]))cost+=20;
+                        if(cost>=best)continue;
+                        best=cost;choice=card;
+                        if(cost==0)return choice;
+                    }
+                }
+            }
+            if(best<float.MaxValue)return choice;
+            // Very narrow window with neither side wide enough.
+            return new Rect(Mathf.Clamp(point.x-width*.5f,10,Mathf.Max(10,panel.layout.width-width-10)),
+                Mathf.Max(10,point.y-height-74),width,height);
+        }
+
         public void ClearWorldPointerHint(){if(worldPointerHint!=null)worldPointerHint.style.display=DisplayStyle.None;}
         private void BuildMercyPicker(Command[] commands)
         {

@@ -373,7 +373,9 @@ namespace Decennium.Foundation.Laboratory
                     else abilityBar.Add(selectedPortraitFrame);
                 }
                 if(sectionKinds.Length==0)continue;
-                var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");Text(column,section=="WEAPONS"?"ARMS":section=="EQUIPMENT"?"GEAR":section,"ability-section-title");
+                var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");
+                string heading=section=="WEAPONS"?"ARMS":section=="EQUIPMENT"?"GEAR":section=="CLASS"?Name(selected).ToUpperInvariant():section;
+                Text(column,heading,"ability-section-title");
                 var row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
                 row.AddToClassList("slots-"+Mathf.Clamp(Mathf.CeilToInt(sectionKinds.Length/2f),1,8));
                 foreach(var card in sectionKinds){
@@ -406,6 +408,7 @@ namespace Decennium.Foundation.Laboratory
                     row.Add(button);abilityButtons.Add(kind,button);
                 }
             }
+            LayoutActionRows(panel.layout.width,panel.ClassListContains("field-dock"));
         }
         private void ShowAbilityTooltip(CommandKind kind,int count)
         {

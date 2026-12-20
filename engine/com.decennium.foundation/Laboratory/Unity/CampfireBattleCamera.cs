@@ -98,7 +98,9 @@ namespace Decennium.Foundation.Laboratory
                     TryPresentedPosition(after,next,out var point)&&after.Lives.Any(l=>l.ActorId==next&&l.Hp>0&&!l.Dead)){
                     // Detection can precede party sight by a step. Introduce the
                     // field when opponents actually enter view, even mid-turn.
-                    if(before.Encounter==null||(!HasVisibleEnemy(before)&&HasVisibleEnemy(after)))FrameVisibleField(after);
+                    if(before.Encounter==null||(!HasVisibleEnemy(before)&&HasVisibleEnemy(after)))FrameEngagement(after,false);
+                    else if(!stepping&&next==CampfireSourceRosterContent.Soldier&&CampfireCommanderProfile.IsSelected(after)
+                        &&(!OnStage(point)||zoom>7f)&&HasVisibleEnemy(after))FrameEngagement(after,false);
                     else if(!OnStage(point))FrameActive(after,next,point);
                     else if(stepping&&zoom>5.5f)FrameActive(after,next,point,true);
                 }
@@ -202,10 +204,55 @@ namespace Decennium.Foundation.Laboratory
 
         private static bool HasVisibleEnemy(Snapshot s)
             =>CampfireSourceScenario.Enemies.Any(enemy=>CanDisplayActor(s,enemy)&&s.Lives.Any(l=>l.ActorId==enemy&&!l.Dead));
-        private void FrameVisibleField(Snapshot s)
+        // Restore has no prior camera continuity to preserve. During live play
+        // retain the player's bearing, even after the manual grace period ends.
+        private void FrameVisibleField(Snapshot s)=>FrameEngagement(s,true);
+        private void FrameEngagement(Snapshot s,bool restored)
         {
-            if(HasVisibleEnemy(s))FitCampsite(s);
+            if(!HasVisibleEnemy(s))return;
+            string active=s.Encounter?.CurrentActor;
+            if(!CampfireCommanderProfile.IsSelected(s)||!CampfireSourceScenario.Party.Contains(active)
+                ||!TryPresentedPosition(s,active,out var hero)){FitCampsite(s);return;}
+
+            // Camp still gives a full overview. On a hero turn fit the acting
+            // figure and every currently presented living foe, so a companion
+            // at the entry point cannot shrink the fight to a distant map.
+            var visible=new Vector3[CampfireSourceScenario.Enemies.Count];
+            int count=0;
+            foreach(string id in CampfireSourceScenario.Enemies){
+                if(TryPresentedPosition(s,id,out var point)&&s.Lives.Any(l=>l.ActorId==id&&!l.Dead))
+                    visible[count++]=point;
+            }
+            if(count==0){FitCampsite(s);return;}
+            Bounds Project(float bearing)
+            {
+                var inverse=Quaternion.Inverse(Quaternion.Euler(ApproachCameraPitch,bearing,0));
+                var frame=new Bounds(inverse*hero,Vector3.zero);
+                for(int i=0;i<count;i++)frame.Encapsulate(inverse*visible[i]);
+                return frame;
+            }
+            var bounds=Project(yaw);
+            if(restored){
+                // A long shot across the narrow axis of the viewport wastes
+                // most of the screen. Minimize required zoom once on load.
+                float original=yaw,best=CombatSize(bounds);
+                for(int step=1;step<=6;step++){
+                    for(int sign=-1;sign<=1;sign+=2){
+                        float bearing=original+sign*step*15;
+                        var candidate=Project(bearing);
+                        float size=CombatSize(candidate);
+                        if(size>=best-.08f)continue;
+                        best=size;yaw=bearing;bounds=candidate;
+                    }
+                }
+            }
+            FrameBounds(Quaternion.Euler(ApproachCameraPitch,yaw,0),bounds,true);
         }
+        private float CombatBottom=>Mathf.Clamp(228f/Mathf.Max(1,tacticalCamera.pixelHeight),.26f,.35f);
+        private float CombatTop=>Mathf.Clamp(1-112f/Mathf.Max(1,tacticalCamera.pixelHeight),.79f,.86f);
+        private const float FormationMargin=1.35f,FormationFeet=.66f,FormationHead=2.14f;
+        private float CombatSize(Bounds frame)=>Mathf.Max((frame.size.x+2*FormationMargin)/(1.8f*tacticalCamera.aspect),
+            (frame.size.y+FormationFeet+FormationHead)/(2*(CombatTop-CombatBottom)));
         private void FrameActive(Snapshot s,string actor,Vector3 point,bool approach=false)
         {
             bool hero=CampfireSourceScenario.Party.Contains(actor);
@@ -227,6 +274,23 @@ namespace Decennium.Foundation.Laboratory
             var inverse=Quaternion.Inverse(rotation);
             var bounds=new Bounds(inverse*from,Vector3.zero);
             bounds.Encapsulate(inverse*to);
+            if(CampfireCommanderProfile.IsSelected(view.Snapshot)){
+                // Keep adjacent opponents' heads and rings in shot when the
+                // exchange can include them without losing the close view.
+                float limit=Mathf.Max(5.6f,CombatSize(bounds));
+                // Keep the Soldier's established firing view through the impact.
+                // Zooming to a two-body exchange can cut the other dwarves out
+                // of an otherwise clear formation until the next turn.
+                if(ranged&&view.Snapshot.Encounter?.CurrentActor==CampfireSourceRosterContent.Soldier)
+                    limit=Mathf.Max(limit,zoom+.05f);
+                foreach(string id in CampfireSourceScenario.Enemies){
+                    if(!TryPresentedPosition(view.Snapshot,id,out var enemy)
+                        ||!view.Snapshot.Lives.Any(l=>l.ActorId==id&&!l.Dead))continue;
+                    var wider=bounds;
+                    wider.Encapsulate(inverse*enemy);
+                    if(CombatSize(wider)<=limit)bounds=wider;
+                }
+            }
             FrameBounds(rotation,bounds,ranged);
         }
 
@@ -262,8 +326,10 @@ namespace Decennium.Foundation.Laboratory
 
         private void FrameBounds(Quaternion rotation,Bounds bounds,bool ranged,bool protection=false)
         {
-            bounds.SetMinMax(bounds.min-new Vector3(1.35f,protection?.46f:.74f,0),bounds.max+new Vector3(1.35f,protection?2.04f:2.58f,0));
-            float bottom=.29f,top=.86f;
+            bool combat=!protection&&CampfireCommanderProfile.IsSelected(view.Snapshot);
+            float lower=protection?.46f:combat?FormationFeet:.74f,upper=protection?2.04f:combat?FormationHead:2.58f;
+            bounds.SetMinMax(bounds.min-new Vector3(FormationMargin,lower,0),bounds.max+new Vector3(FormationMargin,upper,0));
+            float bottom=combat?CombatBottom:.29f,top=combat?CombatTop:.86f;
             // Keep both the launch and the contact above the action bar.
             zoom=Mathf.Clamp(Mathf.Max(bounds.size.x/(1.8f*tacticalCamera.aspect),bounds.size.y/(2*(top-bottom))),protection?3.35f:ranged?4.5f:4.15f,25f);
             float dock=Mathf.Lerp(.32f,.24f,Mathf.InverseLerp(540,900,tacticalCamera.pixelHeight));

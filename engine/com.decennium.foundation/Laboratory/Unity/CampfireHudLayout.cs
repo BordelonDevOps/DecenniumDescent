@@ -209,6 +209,7 @@ namespace Decennium.Foundation.Laboratory
             if(fieldEntries==null)return;
             fieldJournalTitle.text=presentation?.Encounter==null?"FIELD JOURNAL":"COMBAT   /   ROUND "+presentation.Encounter.Round;
             fieldJournalTitle.parent.EnableInClassList("quiet",history.Count<=1);
+            fieldJournalTitle.parent.EnableInClassList("battle",presentation?.Encounter!=null);
             int skip=Math.Max(0,history.Count-fieldEntries.Length);
             int i=0;
             foreach(string item in history){
@@ -230,12 +231,29 @@ namespace Decennium.Foundation.Laboratory
             panel.EnableInClassList("medium",width<1210);
             panel.EnableInClassList("compact-hud",!wide);
             panel.EnableInClassList("tight",width<750);
+            LayoutActionRows(width,wide);
             if(panel.ClassListContains("field-dock")==wide)return;
             panel.EnableInClassList("field-dock",wide);
             if(selectedPortraitFrame==null||abilityBar==null)return;
             selectedPortraitFrame.RemoveFromHierarchy();
             if(wide)party.parent.Add(selectedPortraitFrame);
             else abilityBar.contentContainer.Insert(Math.Min(1,abilityBar.contentContainer.childCount),selectedPortraitFrame);
+        }
+
+        // The actor's full roster stays in reach. Preserve the four groups and
+        // fixed End Turn position as the window or the selected actor changes.
+        private void LayoutActionRows(float width,bool wide)
+        {
+            if(abilityBar==null||float.IsNaN(width))return;
+            float usable=Mathf.Min(1480,width*.98f)-(width<1210?408:470)-20;
+            int count=abilityButtons.Count;
+            bool snug=wide&&46*count+68>usable;
+            panel.EnableInClassList("snug-groups",snug);
+            bool small=wide&&(width<1210||46*count+36>usable);
+            bool paired=small&&40*count+36>usable;
+            panel.EnableInClassList("small-icons",small);
+            panel.EnableInClassList("paired-actions",paired);
+            if(wide)abilityBar.scrollOffset=Vector2.zero;
             abilityBar.schedule.Execute(FitHudActionTray);
         }
 

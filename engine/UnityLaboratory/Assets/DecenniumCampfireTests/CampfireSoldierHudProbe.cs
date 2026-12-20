@@ -18,12 +18,12 @@ public static class CampfireSoldierHudProbe
     {
         if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Use a batch Editor.");
-        var folder = Path.GetFullPath("../artifacts/campfire-input-pass");
+        var folder = Path.GetFullPath("../artifacts/campfire-polish-pass");
         Directory.CreateDirectory(folder);
         using var log = new StreamWriter(Path.Combine(folder, "HUD_SOLDIER.txt")) { AutoFlush = true };
         var failures=new System.Collections.Generic.List<Exception>();
         foreach (string test in new[] { "pending", "assessment", "suppression", "ready", "threat", "threatHit",
-            "overwatch", "overwatchDecline", "auto", "ordinary", "warning", "covering", "excess", "critical", "series", "limit" })
+            "overwatch", "overwatchDecline", "auto", "ordinary", "warning", "covering", "excess", "critical", "series", "limit", "mercy" })
             try{Run(test, folder, log);}
             catch(Exception error){log.WriteLine("FAIL "+test+" "+error.GetBaseException().Message);failures.Add(error);}
         if(failures.Count>0)throw new AggregateException(failures);
@@ -33,7 +33,9 @@ public static class CampfireSoldierHudProbe
     {
         string file = test == "assessment" || test == "suppression" || test=="series" ? "ready" : test=="overwatchDecline"||test=="auto"?"overwatch":
             test=="ordinary"||test=="warning"||test=="covering"?"shotReady":test;
-        var session = new CampfireSourceSession(saved: File.ReadAllBytes(Path.Combine(folder, "inputs", file + ".bin")));
+        // The earlier source host exposes an immediate, mandatory Mercy choice.
+        // Keep this supported HUD path separate from the c1 Soldier fixtures.
+        var session = test == "mercy" ? new CampfireSourceSession(seed: 1) : new CampfireSourceSession(saved: File.ReadAllBytes(Path.Combine(folder, "inputs", file + ".bin")));
         var go = new GameObject("Opening test") { hideFlags = HideFlags.HideAndDontSave };
         var doc = go.AddComponent<UIDocument>();
         var settings = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/DecenniumTestOnly/Campfire3DPanel.asset"));
@@ -104,10 +106,43 @@ public static class CampfireSoldierHudProbe
             view.HoverTarget(id);
             view.PreviewAbilityTarget(id, body.X, body.Y);
         }
-        void Capture(string tag)
+        void CheckSoldierBar(string tag, int width, int height)
         {
-            foreach (var width in new[] { 1024, 1600 })
-                CampfireOffscreen.Capture(doc, Path.Combine(folder, tag + width + ".png"), width, width == 1024 ? 640 : 900);
+            var root = doc.rootVisualElement;
+            var bar = root.Q<ScrollView>("ability-bar");
+            var viewport = bar.contentViewport.worldBound;
+            var buttons = bar.Query<Button>(className: "ability-button").ToList();
+            string label = $"{tag} {width}x{height}";
+            // Pin the r54 roster so dropping an offscreen ability cannot make a layout test pass.
+            Check(buttons.Count == 19 && buttons.Select(b => b.name).Distinct().Count() == 19
+                && bar.Q<Button>("ability-SniperShot") != null && bar.Q<Button>("ability-ReloadRepeatingCrossbow") != null
+                && bar.Q<Button>("ability-TacticalAssessment") != null && bar.Q<Button>("ability-SuppressionFire") != null,
+                $"{label} complete Soldier action bar ({buttons.Count} buttons)");
+            bool Fits(VisualElement element)
+            {
+                if (element == null || !element.visible || element.resolvedStyle.display == DisplayStyle.None
+                    || element.resolvedStyle.opacity <= 0) return false;
+                var r = element.worldBound;
+                return r.width > 0 && r.height > 0
+                    && r.xMin >= Mathf.Max(0, viewport.xMin) - 1 && r.xMax <= Mathf.Min(width, viewport.xMax) + 1
+                    && r.yMin >= Mathf.Max(0, viewport.yMin) - 1 && r.yMax <= Mathf.Min(height, viewport.yMax) + 1;
+            }
+            var clipped = buttons.Where(b => !Fits(b) || !Fits(b.Q<CampfireAbilityIcon>())
+                || buttons.Any(other => other != b && other.worldBound.Overlaps(b.worldBound)))
+                .Select(b => b.name + " " + b.worldBound).ToArray();
+            Check(Mathf.Abs(root.worldBound.width - width) <= 1 && Mathf.Abs(root.worldBound.height - height) <= 1
+                && bar.scrollOffset.sqrMagnitude <= 1 && clipped.Length == 0,
+                $"{label} all buttons and icons visible without scrolling, panel {root.worldBound}, viewport {viewport}, "
+                + $"offset {bar.scrollOffset}, clipped or overlapping [{string.Join(", ", clipped)}]");
+        }
+        void Capture(string tag, bool checkBar = false)
+        {
+            foreach (var width in checkBar ? new[] { 1024, 1440, 1600 } : new[] { 1024, 1600 })
+            {
+                int height = width == 1024 ? 640 : width == 1440 ? 810 : 900;
+                CampfireOffscreen.Capture(doc, Path.Combine(folder, tag + width + ".png"), width, height);
+                if (checkBar) CheckSoldierBar(tag, width, height);
+            }
         }
         int Bolts() => view.Snapshot.RepeatingCrossbows.Single(b => b.OwnerId == Roster.Soldier).LoadedBoltLots.Count;
         long Hp(string id) => view.Snapshot.Lives.Single(x => x.ActorId == id).Hp;
@@ -157,6 +192,20 @@ public static class CampfireSoldierHudProbe
             Field("session").SetValue(view, session);
             Call("Initialize");
             var ui=doc.rootVisualElement;
+            if(test=="mercy"){
+                view.SelectActor(Roster.Paladin);
+                Check(view.Snapshot.MercyPending!=null&&view.AvailableOptions.Any(c=>c.Kind==CommandKind.SelectMercyBeneficiaries),
+                    "source host admits the Paladin's Mercy choice");
+                view.ShowAbilityActions(CommandKind.SelectMercyBeneficiaries);
+                CampfireOffscreen.Capture(doc,Path.Combine(folder,"mercy1024.png"),1024,640);
+                var skip=ui.Query<Button>().ToList().FirstOrDefault(b=>b.text=="Continue without Mercy");
+                Check(skip!=null&&skip.enabledInHierarchy&&skip.worldBound.width>0&&skip.worldBound.height>0&&
+                    skip.worldBound.xMin>=0&&skip.worldBound.xMax<=1024&&skip.worldBound.yMin>=0&&skip.worldBound.yMax<=640,
+                    "Mercy choice visible at 1024x640");
+                Dispatch(()=>Press("Continue without Mercy"));
+                Check(view.Snapshot.MercyPending==null,"Mercy resolved with one command");
+                return;
+            }
             if(test=="limit"){
                 var original=File.ReadAllBytes(Path.Combine(folder,"inputs","limit.bin"));
                 var title=ui.Q<Label>(className:"result-title");
@@ -180,6 +229,7 @@ public static class CampfireSoldierHudProbe
             }
             view.SelectActor(Roster.Soldier);
             Check(CampfireCommanderProfile.IsSelected(view.Snapshot) && !view.AutoPartyEnabled, "manual Soldier");
+            if(test=="ready") Capture("readyBar", true);
             if(test=="series"){
                 // Play from the same fresh r54 to the r68 reaction. No restore
                 // between shots, so the review must continue, not reset or double.
@@ -364,7 +414,7 @@ public static class CampfireSoldierHudProbe
                 view.SetWorldPointerHint(view.TargetingPointerHint,new Vector2(Screen.width/2,Screen.height/2));
                 // The batch panel has no physical cursor. Anchor only the screenshot.
                 pointer.style.left=535;pointer.style.top=200;
-                Capture(test+"Aim");
+                Capture(test+"Aim", test=="ready");
                 Check(ui.Q<Button>("field-combat-log").resolvedStyle.display==DisplayStyle.Flex
                     &&ui.Q<Button>("field-combat-log").worldBound.width>0,"direct review shortcut available during targeting");
                 if(test=="ready"){

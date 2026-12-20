@@ -229,11 +229,23 @@ namespace Decennium.Foundation.Laboratory
                 p.LineTo(new Vector2(1, h - b));
                 p.LineTo(new Vector2(1, b));
                 p.ClosePath();
-                p.fillGradient = FillGradient.MakeLinearGradient(Slate, Ink, Vector2.zero, Vector2.up * h, AddressMode.Clamp);
+                bool tray=finish==Finish.Tray;
+                p.fillGradient = FillGradient.MakeLinearGradient(tray?new Color(.10f,.17f,.19f,.97f):Slate,
+                    tray?new Color(.025f,.048f,.068f,.96f):Ink, Vector2.zero, Vector2.up * h, AddressMode.Clamp);
                 p.Fill();
                 p.lineWidth = 1f;
                 p.strokeColor = Brass;
                 p.Stroke();
+                if(tray){
+                    // Inlaid pins meet the resource rail on each side.
+                    for(int sign=-1;sign<=1;sign+=2){
+                        var pin=new Vector2(c.x+sign*(w*.5f-10),16);
+                        Inlay(p,pin,4,7,Brass);
+                        Inlay(p,pin,2,4,Bright);
+                        Line(p,Brass,1,new Vector2(pin.x,25),new Vector2(pin.x,h-14));
+                        Inlay(p,new Vector2(pin.x,h-14),2,3,Bright);
+                    }
+                }
                 for (int i = 0; i < 4; i++)
                 {
                     float dx = i % 2 == 0 ? 1 : -1, dy = i < 2 ? 1 : -1;

@@ -84,7 +84,7 @@ namespace Decennium.Foundation.Laboratory
             var grass = new ForestBatch(moss);
             var fern = new ForestBatch(Material("Blue fern",new Color(.094f,.204f,.151f)));
             var straw = new ForestBatch(Material("Dry seed heads",new Color(.36f,.27f,.143f)));
-            var leaves = new ForestBatch(Material("Burnished fallen leaves",new Color(.26f,.143f,.072f)));
+            var leaves = new ForestBatch(Material("Burnished fallen leaves",new Color(.395f,.213f,.081f)));
             var edge = new ForestBatch(Material("Sage grass tips",new Color(.247f,.324f,.156f)));
             var flint = new ForestBatch(slate);
 
@@ -120,7 +120,7 @@ namespace Decennium.Foundation.Laboratory
                 if(wear<.60f&&patch>.47f&&rng.Next(8)==0){
                     for(int j=0;j<3;j++){
                         var mid=p+Radial(spin+j*2.39f)*Range(rng,.06f,.47f);
-                        var axis=Radial(spin+j*.83f)*Range(rng,.040f,.104f);
+                        var axis=Radial(spin+j*.83f)*Range(rng,.051f,.139f);
                         var cross=Vector3.Cross(axis,Vector3.up)*.48f;
                         var tip=mid+axis+Vector3.up*.025f;
                         var leaf=j==0 ? straw : leaves;
@@ -129,14 +129,14 @@ namespace Decennium.Foundation.Laboratory
                     }
                 }
                 if(wear>.34f&&wear<.73f&&i%9==0){
-                    var axis=Radial(spin)*Range(rng,.037f,.106f);
+                    var axis=Radial(spin)*Range(rng,.052f,.129f);
                     var offset=Vector3.Cross(axis,Vector3.up)*.58f;
                     var ridge=p+Vector3.up*Range(rng,.020f,.061f);
                     flint.Face(p+axis,ridge,p+offset);flint.Face(p+offset,ridge,p-axis);
                     flint.Face(p-axis,ridge,p-offset);flint.Face(p-offset,ridge,p+axis);
                 }
                 if(wear>.83f||patch<.23f+wear*.60f)continue;
-                float height=outside ? Range(rng,.26f,.81f) : Range(rng,.084f,.31f)*(1-.6f*wear);
+                float height=outside ? Range(rng,.26f,.81f) : Range(rng,.105f,.355f)*(1-.6f*wear);
                 // Shorten plants around each actor anchor. This samples the
                 // fixed lattice only and never depends on an actual occupant.
                 if(!outside&&new Vector2(x-Mathf.Round(x),y-Mathf.Round(y)).sqrMagnitude<.093f)height*=.43f;
@@ -163,9 +163,10 @@ namespace Decennium.Foundation.Laboratory
                 float offset=Range(rng,.35f,.55f)*side;
                 float along=spur?Range(rng,6.15f,8.09f):Range(rng,2.00f,7.65f);
                 var at=spur?new Vector3(2+offset,0,along-2)*Cell:new Vector3(along-2,0,2+offset)*Cell;
-                float scale=.25f+.19f*Mathf.Sin(along*.95f+side*2.1f);
+                float scale=.28f+.145f*Mathf.Sin(along*2.42f+side*2.1f)+.095f*Mathf.Sin(along*5.29f);
                 if(scale>.12f)ForestFronds(at-Vector3.up*.028f,along,scale,rng,fern,grass);
             }
+            DressRockSkirts(bark,flint,straw,leaves);
             var canvas = new ForestBatch(cloth);
             var seam = new ForestBatch(rust);
             var shadow = new ForestBatch(Material("Inside the canvas",new Color(.056f,.034f,.032f)));
@@ -189,6 +190,40 @@ namespace Decennium.Foundation.Laboratory
             seam.Finish(this,"Dyed canvas hems",true);
             shadow.Finish(this,"Recessed shelter entrances");
             thread.Finish(this,"Shelter lashings");
+        }
+
+        // Fallen twigs, shale flakes and windrows of dry leaves collect along
+        // the rock feet. Keep this layer prostrate, in the existing batches.
+        private static void DressRockSkirts(ForestBatch bark,ForestBatch flint,ForestBatch straw,ForestBatch leaves)
+        {
+            var rng=new System.Random(97421);
+            for(int i=0;i<48;i++){
+                bool spur=i%3==0;
+                float side=i%2==0?1:-1;
+                float along=spur?Range(rng,6,8):Range(rng,2,8);
+                float drift=side*Range(rng,.42f,.63f);
+                var basePoint=spur?new Vector3(2+drift,0,along-2):new Vector3(along-2,0,2+drift);
+                var point=basePoint*Cell-Vector3.up*.021f;
+                var tangent=spur?Vector3.forward:Vector3.right;
+                var lateral=Vector3.Cross(tangent,Vector3.up);
+                if(i%4==0){
+                    var knot=point+Vector3.up*.028f;
+                    bark.Pole(point-tangent*.45f,knot,.02f,.043f);
+                    bark.Pole(knot,point+tangent*.32f+lateral*.18f,.043f,.016f);
+                    bark.Pole(knot,point+tangent*.18f-lateral*.16f,.026f,.011f);
+                }
+                for(int j=0;j<11;j++){
+                    var mid=point+tangent*Range(rng,-.7f,.7f)+lateral*Range(rng,-.24f,.24f);
+                    var axis=Radial(Range(rng,0,6.28f))*Range(rng,.054f,.163f);
+                    var across=Vector3.Cross(axis,Vector3.up)*Range(rng,.31f,.68f);
+                    var ridge=mid+Vector3.up*(j<4?.081f:.031f)+axis*.28f;
+                    var surface=j<4?flint:j==5?straw:leaves;
+                    surface.Face(mid+axis,ridge,mid+across);
+                    surface.Face(mid+across,ridge,mid-axis);
+                    surface.Face(mid-axis,ridge,mid-across);
+                    surface.Face(mid-across,ridge,mid+axis);
+                }
+            }
         }
 
         private static void ForestFir(Vector3 p,float height,System.Random rng,ForestBatch bark,ForestBatch dark,ForestBatch tips)
@@ -268,6 +303,20 @@ namespace Decennium.Foundation.Laboratory
                     shadow.Face(near+Vector3.forward*.065f,far+Vector3.forward*.065f,front+Vector3.forward*.065f);
                     shadow.Face(far+Vector3.forward*.065f,near+Vector3.forward*.065f,front+Vector3.forward*.065f);
                 }
+                // Reinforce the ridge with a stitched repair and tie it down
+                // using the actual vertices of each sagging canvas panel.
+                if(s==side){
+                    const float w=1f/6;
+                    var lift=Vector3.up*.008f+Vector3.right*s*.008f;
+                    var a=Point(2*w,.4f)+lift;var b=Point(2*w,.6f)+lift;
+                    var c=Point(3*w,.6f)+lift;var d=Point(3*w,.4f)+lift;
+                    trim.Sheet(a,b,c,d);
+                    for(int k=0;k<4;k++){
+                        float t=.13f+.23f*k;
+                        rope.Pole(Vector3.Lerp(a,b,t)-Vector3.right*s*.03f,
+                            Vector3.Lerp(a,b,t+.06f)+Vector3.right*s*.03f,.011f,.011f);
+                    }
+                }
                 var peg=front+Vector3.right*s*1.99f;
                 poles.Pole(peg,peg+Vector3.up*.33f,.066f,.046f);
                 rope.Pole(peg+Vector3.up*.22f,Point(.52f,.14f),.021f,.021f);
@@ -286,6 +335,15 @@ namespace Decennium.Foundation.Laboratory
             var blacksmith=new ForestBatch(iron);
             var logs=new ForestBatch(wood);
             var coals=new ForestBatch(Material("Glowing coals",new Color(3.8f,.43f,.04f),true));
+            // Tilt and sink individual stones within the existing fire ring.
+            var stones=new System.Random(7729);
+            foreach(Transform piece in environmentRoot){
+                if(piece.name!="Fire ring stone")continue;
+                var axis=(piece.position-hearth).normalized;
+                piece.position+=axis*Range(stones,-.058f,.042f)-Vector3.up*.022f;
+                piece.localScale=new Vector3(Range(stones,.32f,.46f),Range(stones,.22f,.36f),Range(stones,.28f,.42f));
+                piece.rotation=Quaternion.Euler(Range(stones,-18,18),Range(stones,0,180),Range(stones,-22,22));
+            }
             var rng=new System.Random(138008);
             for(int i=0;i<32;i++){
                 var at=hearth+Radial(i*2.39f)*Range(rng,.19f,.52f)+Vector3.up*Range(rng,.16f,.23f);

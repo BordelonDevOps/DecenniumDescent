@@ -39,23 +39,58 @@ namespace Decennium.Foundation.Laboratory
             void Rays(){
                 for(int i=0;i<8;i++){float a=i*Mathf.PI/4;Path(false,20+Mathf.Cos(a)*12,20+Mathf.Sin(a)*12,20+Mathf.Cos(a)*17,20+Mathf.Sin(a)*17);}
             }
+            // Caught light on dark enamel. The etched skills keep distinct
+            // silhouettes even at the smallest two-row icon size.
+            void Enamel(Color tint){
+                p.fillColor=new Color32(11,12,18,255);
+                Path(true,0,0,40,0,40,40,0,40);
+                for(int i=0;i<6;i++){
+                    float r=20-i*2.4f;
+                    p.fillColor=new Color(tint.r,tint.g,tint.b,.08f);
+                    p.BeginPath();p.Arc(V(20,20),r*scale,Angle.Degrees(0),Angle.Degrees(360));p.Fill();
+                }
+                p.strokeColor=new Color(tint.r,tint.g,tint.b,.38f);p.lineWidth=scale*.75f;
+                Path(false,2,12,2,3,12,3);Path(false,28,37,37,37,37,28);
+                Path(false,26,3,37,3,37,12);Path(false,2,28,2,37,14,37);
+            }
+            void Flare(float x,float y,float r){
+                p.fillColor=new Color32(255,238,179,255);
+                Path(true,x-r,y,x-r*.22f,y-r*.22f,x,y-r*1.5f,x+r*.22f,y-r*.22f,
+                    x+r,y,x+r*.22f,y+r*.22f,x,y+r*1.5f,x-r*.22f,y+r*.22f);
+            }
             switch(kind){
                 case CommandKind.TacticalAssessment:
-                    p.strokeColor=new Color(.43f,.88f,1f);
-                    Path(false,3,20,10,13,20,10,30,13,37,20,30,27,20,30,10,27,3,20);
-                    Circle(20,20,7);
-                    p.fillColor=new Color(1,.83f,.44f);
-                    Path(true,17,20,20,15,23,20,20,25);
-                    Path(false,20,3,20,7);Path(false,20,33,20,37);
+                    Enamel(new Color32(63,144,151,255));
+                    p.strokeColor=new Color32(188,127,61,255);p.lineWidth=scale;
+                    Circle(20,20,14);
+                    p.fillColor=new Color32(11,24,34,255);
+                    Path(true,2,20,12,12,20,10,28,12,38,20,27,28,20,30,13,28);
+                    p.strokeColor=new Color32(255,210,134,255);p.lineWidth=scale*1.5f;
+                    Path(false,2,20,12,13,20,11,28,13,38,20,28,27,20,29,12,27,2,20);
+                    Path(false,4,15,13,9,20,8,27,9,36,15);
+                    p.strokeColor=new Color32(71,151,168,255);p.lineWidth=scale*3;
+                    Circle(20,20,6);
+                    p.strokeColor=new Color32(151,250,243,255);p.lineWidth=scale;
+                    Circle(20,20,5);
+                    Flare(20,20,3.7f);Flare(25,15,2.4f);
+                    Path(false,20,2,20,8);Path(false,20,32,20,38);
                     break;
                 case CommandKind.SuppressionFire:
-                    p.strokeColor=new Color(1,.58f,.24f);p.fillColor=new Color(1,.86f,.55f);
+                    Enamel(new Color32(195,68,16,255));
                     for(int i=-1;i<=1;i++){
-                        float x=20+i*11,y=i==0?34:29;
-                        Path(false,20+i*6,5,x,y-5);
-                        Path(true,x-4,y-8,x,y+1,x+4,y-8);
+                        float x=18+i*11,y=i==0?34:27;
+                        p.strokeColor=new Color32(250,94,25,78);p.lineWidth=scale*5;
+                        Path(false,x+7,6,x,y);
+                        p.fillColor=new Color32(235,120,44,255);
+                        Path(true,x+1,y-7,x+7,3,x+4,y-7);
+                        Path(true,x-3,y-9,x,y,x+7,y-7,x+2,y-8);
+                        p.strokeColor=new Color32(255,236,182,255);p.lineWidth=scale*1.2f;
+                        Path(false,x+7,5,x+1,y-5,x-3,y-9,x,y,x+6,y-7);
+                        Flare(x,y,i==0?4:2);
                     }
-                    Path(false,4,32,10,35);Path(false,36,32,30,35);break;
+                    p.strokeColor=new Color32(251,154,62,255);p.lineWidth=scale;
+                    Path(false,3,32,13,36,7,31);Path(false,25,36,37,30);Path(false,26,33,29,30);
+                    break;
                 case CommandKind.AttackMeleeWeapon:
                     if(thief){Path(true,21,5,27,23,20,26,15,21);Path(false,12,24,27,29);Path(false,19,27,16,35);}
                     else Blade();break;
@@ -215,8 +250,7 @@ namespace Decennium.Foundation.Laboratory
                     Path(true,30,20,31,25,36,27,31,28,29,34,28,28,23,27,28,25);
                     break;
                 case CommandKind.Hide:
-                    p.fillColor=new Color32(18,17,29,255);
-                    Path(true,1,1,39,1,39,39,1,39);
+                    Enamel(new Color32(143,82,147,255));
                     p.fillColor=new Color32(99,66,117,255);
                     Path(true,2,34,7,26,10,11,18,4,24,4,31,14,33,26,39,34,20,39);
                     p.fillColor=new Color32(36,26,53,255);
@@ -230,10 +264,13 @@ namespace Decennium.Foundation.Laboratory
                     Path(false,12,28,21,34,31,26);Path(false,16,10,21,7,24,9);
                     p.fillColor=new Color32(124,253,220,255);
                     Path(true,14,19,19,21,17,23);Path(true,27,19,22,21,24,23);
+                    p.strokeColor=new Color32(194,140,187,255);p.lineWidth=.85f*scale;
+                    Path(false,6,33,12,28,16,32,9,35);Path(false,23,35,31,26,34,31,27,35);
+                    Path(false,11,18,15,10,20,7);Path(false,26,10,30,17,30,21);
+                    Flare(28,9,2.5f);
                     break;
                 case CommandKind.Search:
-                    p.fillColor=new Color32(17,24,35,255);
-                    Path(true,1,1,39,1,39,39,1,39);
+                    Enamel(new Color32(41,87,101,255));
                     p.fillColor=new Color32(156,88,44,255);
                     Path(true,20,25,25,20,37,32,33,37);
                     p.strokeColor=new Color32(255,207,126,255);p.lineWidth=scale*1.3f;

@@ -252,7 +252,7 @@
 #campfire-hud.compact-hud .turn-waiting { font-size: 10px; }
 #campfire-hud .soldier-reload-button.magazine-loaded { background-color: #102721; border-color: #6f9886; color: #bcf4d8; }
 #campfire-hud.compact-hud .soldier-reload-button { width: 100px; padding: 1px 0; margin-left: 1px; font-size: 11px; }
-#campfire-hud.medium.soldier-selected .resource { font-size: 11px; padding: 2px 1px; }
+#campfire-hud.medium.soldier-selected .resource { font-size: 11px; padding: 2px 3px; }
 #campfire-hud.medium.soldier-selected .movement-readout { font-size: 11px; padding: 2px; margin: 0 1px; }
 #campfire-hud.medium.soldier-selected .soldier-readiness-hint { font-size: 11px; padding: 1px 3px; margin: 0 1px; }
 #campfire-hud.medium.soldier-selected .stance-default { font-size: 11px; padding: 0 2px; margin: 0 2px; }
@@ -487,8 +487,17 @@
 #campfire-hud.field-dock .field-entry { margin: 0; height: 18px; flex-shrink: 0; color: #ccc4b9; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-left; }
 #campfire-hud.field-dock .field-entry.recent { color: #93e8cc; }
 #campfire-hud.field-dock .field-entry.blank { display: none; }
-#campfire-hud.field-dock #poison-tray { bottom: 140px; }
-#campfire-hud.field-dock #poison-tray.dose-picker { bottom: 140px; }
+/* In combat, keep the latest event and shot shortcut below the formation.
+   The log button and full journal still expose the complete history. */
+#campfire-hud.field-dock #field-journal.battle { padding: 4px 9px; border-radius: 4px; background-color: rgba(8,18,21,.91); }
+#campfire-hud.field-dock #field-journal.battle .field-entry { display: none; }
+#campfire-hud.field-dock #field-journal.battle .field-entry.recent { display: flex; }
+#campfire-hud.field-dock #field-journal.battle .field-journal-title { padding: 0; margin: 0; height: 18px; }
+#campfire-hud.field-dock #field-journal.battle #latest-soldier-shot { margin: 2px 0 0; }
+#campfire-hud.field-dock #poison-tray { bottom: 147px; width: 640px; padding: 7px 16px; }
+#campfire-hud.field-dock #poison-tray .poison-copy > Label { margin: 0; padding-top: 1px; padding-bottom: 1px; }
+#campfire-hud.field-dock #poison-tray .poison-kicker { color: #e6c98d; }
+#campfire-hud.field-dock #poison-tray.dose-picker { bottom: 147px; width: 758px; }
 #campfire-hud.field-dock #campfire-header { left: 0; top: 0; max-width: 31%; padding: 7px 15px 7px 52px; }
 #campfire-hud.field-dock.is-preparing #campfire-header { width: 565px; max-width: 53%; }
 #campfire-hud.field-dock .scene-title { font-size: 17px; letter-spacing: 1px; -unity-font-style: normal; color: #ffe1aa; margin-bottom: 2px; }
@@ -512,9 +521,38 @@
 #campfire-hud.field-dock.medium .party-card { width: 70px; min-height: 102px; height: 102px; margin-right: 3px; }
 #campfire-hud.field-dock.medium .party-card.selected { height: 114px; }
 #campfire-hud.field-dock.medium #turn-controls { width: 104px; height: 104px; }
-#campfire-hud.field-dock.medium .ability-button { width: 38px; height: 38px; min-height: 38px; }
-#campfire-hud.field-dock.medium .ability-glyph { width: 34px; height: 34px; }
-#campfire-hud.field-dock.medium .ability-section { padding: 0 2px; }
+/* Use the slot count already calculated for each group, so weapons, class
+   skills and equipment stay together when the roster occupies two rows. */
+#campfire-hud.field-dock.small-icons .ability-button { width: 38px; height: 38px; min-height: 38px; }
+#campfire-hud.field-dock.small-icons .ability-glyph,
+#campfire-hud.field-dock.small-icons #ability-bar .ability-button.ability-selected .ability-glyph { width: 34px; height: 34px; }
+#campfire-hud.field-dock.snug-groups .ability-section,
+#campfire-hud.field-dock.small-icons .ability-section { padding: 0 2px; }
+#campfire-hud.field-dock.paired-actions #campfire-abilities { height: 129px; padding: 4px 10px; }
+#campfire-hud.field-dock.paired-actions .selected-summary { height: 23px; min-height: 23px; margin-bottom: 2px; }
+#campfire-hud.field-dock.paired-actions .ability-section-title { height: 14px; margin-bottom: 2px; }
+#campfire-hud.field-dock.paired-actions .ability-row { height: 79px; flex-wrap: wrap; justify-content: center; }
+#campfire-hud.field-dock.paired-actions .ability-button { margin-bottom: 2px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-1 { width: 40px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-2 { width: 80px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-3 { width: 120px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-4 { width: 160px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-5 { width: 200px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-6 { width: 240px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-7 { width: 280px; }
+#campfire-hud.field-dock.paired-actions .ability-row.slots-8 { width: 320px; }
+
+#campfire-hud.field-dock .world-pointer-hint { border-radius: 6px; -unity-text-align: middle-center; background-color: rgba(8,20,24,.96); }
+#campfire-hud.field-dock .targeting-panel { bottom: 150px; border-radius: 6px; background-color: rgba(9,20,24,.96); padding: 6px 10px; }
+#campfire-hud.field-dock .targeting-cancel { min-height: 30px; font-size: 12px; }
+#campfire-hud.field-dock #turn-order .initiative-slot { border-radius: 9px 9px 3px 3px; margin: 0 2px; }
+#campfire-hud.field-dock #turn-order .initiative-slot.current { border-color: #ffdf95; margin-right: 6px; }
+#campfire-hud.field-dock #turn-order .initiative-slot.hostile { background-color: #251a1b; }
+#campfire-hud.field-dock #turn-order .initiative-slot:hover { background-color: #644130; }
+#campfire-hud.field-dock .ability-section-title { font-size: 11px; }
+#campfire-hud.field-dock .ability-button.ability-ready { background-color: #1e353a; border-bottom-color: #f3ce84; }
+#campfire-hud.field-dock #ability-section-class .ability-ready { border-color: #619388; border-bottom-color: #92ebc0; }
+#campfire-hud.field-dock .ability-row { align-items: center; }
 
 /* The two-line field header keeps the approaching party clear of the old
    button stack. Commands may wrap on a narrower window or during a pending

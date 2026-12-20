@@ -133,17 +133,17 @@ namespace Decennium.Foundation.Laboratory
             var earth=Material("Forest loam and worn camp paths",Color.white);
             var groundTexture=WaystationGroundTexture();earth.mainTexture=groundTexture;
             if(earth.HasProperty("_BaseMap"))earth.SetTexture("_BaseMap",groundTexture);
-            var rock=new[]{Material("Cool banded slate",new Color(.32f,.335f,.335f)),
-                Material("Iron in pale granite",new Color(.385f,.355f,.30f)),
-                Material("Slate in deep shade",new Color(.23f,.26f,.26f))};
+            var rock=new[]{Material("Cool banded slate",new Color(.389f,.419f,.405f)),
+                Material("Iron in pale granite",new Color(.49f,.432f,.364f)),
+                Material("Slate in deep shade",new Color(.285f,.305f,.312f))};
             var stoneTexture=WaystationStoneTexture();
             foreach(var material in rock){material.mainTexture=stoneTexture;if(material.HasProperty("_BaseMap"))material.SetTexture("_BaseMap",stoneTexture);}
-            var wood=Material("Pine bark and charred wood",new Color(.17f,.115f,.075f));
+            var wood=Material("Pine bark and charred wood",new Color(.222f,.146f,.091f));
             var needles=Material("Deep forest needles",new Color(.049f,.102f,.109f));
             var needlesLight=Material("Silver pine tips",new Color(.102f,.187f,.175f));
-            var moss=Material("Cushion moss",new Color(.19f,.28f,.15f));
-            var cloth=Material("Weathered canvas",new Color(.55f,.385f,.247f));
-            var darkCloth=Material("Camp rust wool",new Color(.34f,.135f,.085f));
+            var moss=Material("Cushion moss",new Color(.275f,.367f,.16f));
+            var cloth=Material("Weathered canvas",new Color(.605f,.449f,.281f));
+            var darkCloth=Material("Camp rust wool",new Color(.378f,.146f,.079f));
             var iron=Material("Camp blackened iron",new Color(.14f,.15f,.135f));
             BuildWaystationGround(earth);
             var contactTexture=WaystationSoftDisc();
@@ -210,14 +210,14 @@ namespace Decennium.Foundation.Laboratory
             savedAmbientEquator=RenderSettings.ambientEquatorColor;savedAmbientGround=RenderSettings.ambientGroundColor;
             waystationLightingApplied=true;
             RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor=new Color(.31f,.38f,.52f);
-            RenderSettings.ambientEquatorColor=new Color(.195f,.238f,.31f);
+            RenderSettings.ambientSkyColor=new Color(.334f,.419f,.549f);
+            RenderSettings.ambientEquatorColor=new Color(.21f,.263f,.342f);
             RenderSettings.ambientGroundColor=new Color(.115f,.093f,.098f);
             foreach(var light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)){
                 if(light.name!="Moonlight"&&light.name!="Clearing fill")continue;
                 waystationLightStates.Add(new SceneLightState{Light=light,Color=light.color,Intensity=light.intensity,Strength=light.shadowStrength,Bias=light.shadowBias,NormalBias=light.shadowNormalBias});
                 bool key=light.name=="Moonlight";
-                light.color=key?new Color(.74f,.84f,1):new Color(.99f,.85f,.72f);light.intensity=key?1.21f:.38f;
+                light.color=key?new Color(.73f,.844f,1):new Color(1,.862f,.724f);light.intensity=key?1.29f:.38f;
                 if(key){light.shadowStrength=.79f;light.shadowBias=.023f;light.shadowNormalBias=.18f;}
             }
         }
@@ -313,8 +313,12 @@ namespace Decennium.Foundation.Laboratory
             var pixels=new Color[size*size];
             for(int y=0;y<size;y++)for(int x=0;x<size;x++){
                 float n=Mathf.PerlinNoise(x*.047f+9,y*.052f+37),grain=Mathf.PerlinNoise(x*.52f+19,y*.55f+11);
-                float seam=Mathf.Pow(Mathf.Abs(Mathf.Sin(y*.16f+x*.054f+n*1.7f)),24);
-                pixels[y*size+x]=Color.Lerp(new Color(.49f,.48f,.48f),new Color(1,1,.96f),n)*(.83f+grain*.34f-seam*.24f);
+                // Broken fractures fade into patches of lichen.
+                float seam=Mathf.Pow(Mathf.Abs(Mathf.Sin(y*.19f+x*.032f+n*2.3f)),28);
+                float fleck=Mathf.PerlinNoise(x*.15f+65,y*.16f+13);
+                var stone=Color.Lerp(new Color(.54f,.547f,.573f),new Color(1,.99f,.926f),n*.72f+grain*.28f);
+                float lichen=GroundBlend(.53f,.74f,n*.55f+fleck*.30f+grain*.15f);
+                pixels[y*size+x]=Color.Lerp(stone,new Color(.743f,.892f,.463f),lichen)*(.79f+grain*.44f-seam*fleck*.40f);
             }
             texture.SetPixels(pixels);texture.Apply(true,true);textures.Add(texture);return texture;
         }
@@ -339,11 +343,15 @@ namespace Decennium.Foundation.Laboratory
         private void EnhanceWaystationFire(Vector3 hearth,Texture2D softDisc)
         {
             var flames=environmentRoot.GetComponentsInChildren<ParticleSystem>().First(p=>p.name=="Campfire flame");
-            var main=flames.main;main.startSize=new ParticleSystem.MinMaxCurve(.54f,.91f);main.startLifetime=new ParticleSystem.MinMaxCurve(.6f,1.24f);main.startSpeed=new ParticleSystem.MinMaxCurve(1.1f,1.68f);
-            flames.GetComponent<ParticleSystemRenderer>().sharedMaterial.color=new Color(3.7f,1.98f,1.24f);
+            var main=flames.main;main.startSize=new ParticleSystem.MinMaxCurve(.34f,.69f);main.startLifetime=new ParticleSystem.MinMaxCurve(.49f,1.16f);main.startSpeed=new ParticleSystem.MinMaxCurve(1.28f,1.97f);
+            var tongueEmission=flames.emission;tongueEmission.rateOverTime=49;
+            var tongues=flames.GetComponent<ParticleSystemRenderer>();
+            tongues.renderMode=ParticleSystemRenderMode.Stretch;
+            tongues.lengthScale=1.05f; tongues.velocityScale=.19f;
+            tongues.sharedMaterial.color=new Color(3.75f,2.16f,1.34f);
             var noise=flames.noise;noise.enabled=true;noise.strength=.18f;noise.frequency=.8f;noise.scrollSpeed=.62f;
-            if(fire!=null){fire.transform.position=hearth+Vector3.up*2.1f;fire.range=15;fire.intensity=HearthIntensity();fire.color=new Color(1,.565f,.22f);fire.shadowStrength=.66f;fire.shadowBias=.022f;}
-            var glow=Material("Soft warm hearth bounce",new Color(1,.33f,.066f,.072f),true);glow.mainTexture=softDisc;
+            if(fire!=null){fire.transform.position=hearth+Vector3.up*2.1f;fire.range=15;fire.intensity=HearthIntensity();fire.color=new Color(1,.606f,.253f);fire.shadowStrength=.66f;fire.shadowBias=.022f;}
+            var glow=Material("Soft warm hearth bounce",new Color(1,.37f,.082f,.096f),true);glow.mainTexture=softDisc;
             GroundDisc("Warm firelight on ground",hearth+Vector3.up*.015f,new Vector2(10.8f,10.8f),glow);
             var sprite=FlameTexture();
             for(int pass=0;pass<2;pass++){
@@ -398,17 +406,27 @@ namespace Decennium.Foundation.Laboratory
                 float leaf=Mathf.PerlinNoise(gx*11.4f+12,gy*7.1f+23);
                 float mottling=Mathf.PerlinNoise(gx*1.53f+12,gy*1.53f+41);
                 float wear=ClearingWear(gx,gy,broad,fine);
-                Color grass=Color.Lerp(new Color(.072f,.1f,.097f),new Color(.225f,.287f,.188f),broad*.65f+fine*.35f);
-                Color dirt=Color.Lerp(new Color(.165f,.126f,.103f),new Color(.42f,.338f,.245f),mottling*.48f+broad*.52f);
-                Color c=Color.Lerp(grass,dirt,wear)*(.666f+fine*.38f+grain*.28f);
-                if(grain>.735f)c=Color.Lerp(c,new Color(.38f,.34f,.25f),.21f);
-                if(leaf>.73f)c=Color.Lerp(c,new Color(.13f,.092f,.081f),.34f);
+                // Reuse the noise samples above for small-scale contrast at the edges of the paths.
+                float turf=GroundBlend(.26f,.75f,broad*.48f+fine*.28f+leaf*.24f);
+                Color grass=Color.Lerp(new Color(.070f,.113f,.112f),new Color(.299f,.358f,.185f),turf);
+                Color dirt=Color.Lerp(new Color(.165f,.125f,.105f),new Color(.454f,.357f,.256f),mottling*.56f+broad*.44f);
+                float track=GroundBlend(.09f,.91f,wear+(leaf-.5f)*.56f+(grain-.5f)*.31f);
+                Color c=Color.Lerp(grass,dirt,track)*(.554f+fine*.396f+grain*.51f);
+                if(grain>.717f)c=Color.Lerp(c,new Color(.49f,.426f,.329f),.40f);
+                if(leaf>.69f)c=Color.Lerp(c,new Color(.186f,.117f,.068f),.45f);
+                // Cool, damp grooves along the rock feet, feathered into the grass.
+                if(gx>.82f&&gx<9.18f&&gy>2.82f&&gy<9.18f){
+                    float east=gx-Mathf.Clamp(gx,2,8),north=gy-Mathf.Clamp(gy,6,8);
+                    float cleft=Mathf.Sqrt(Mathf.Min(east*east+(gy-4)*(gy-4),north*north+(gx-4)*(gx-4)));
+                    float moist=1-GroundBlend(.19f,.90f,cleft+(fine-.5f)*.55f);
+                    c=Color.Lerp(c,new Color(.106f,.144f,.078f),moist*.75f);
+                }
                 // Cool broken patches under branches set off the ochre hearth.
                 float dapple=Mathf.PerlinNoise(24+gx*.72f+gy*.36f,28+gy*.8f-gx*.39f);
                 float lit=GroundBlend(.30f,.74f,dapple+.38f*(mottling-.5f));
-                c*=.765f+.39f*lit;
+                c*=.711f+.475f*lit;
                 float distance=new Vector2(gx-8,gy-8).magnitude;
-                c=Color.Lerp(c,new Color(.455f,.255f,.11f),.42f*(1-GroundBlend(.65f,3.67f,distance)));
+                c=Color.Lerp(c,new Color(.447f,.257f,.115f),.25f*(1-GroundBlend(.65f,3.67f,distance)));
                 c=Color.Lerp(c,new Color(.111f,.079f,.062f),.86f*(1-GroundBlend(.34f,.78f,distance+fine*.12f)));
                 // Keep the forest beyond the arena in deep, uniform shadow
                 // before the low-resolution edge band of the mesh begins.
@@ -482,38 +500,46 @@ namespace Decennium.Foundation.Laboratory
                 var offset=horizontal?new Vector3(along,0,across):new Vector3(across,0,along);
                 return center+offset-Vector3.up*.054f;
             }
-            // These are broken rock fins with a common lean and a continuous
-            // apron of fragments. The long wall and the spur have different
-            // silhouettes. No mound or outlying shard changes walkability.
-            float lengthUsed=0;
-            while(lengthUsed<length-.1f){
-                float span=Mathf.Min(length-lengthUsed,Range(rng,1.26f,3.26f));
-                float along=lengthUsed+(span-length)*.5f;
-                float wave=.5f+.5f*Mathf.Sin(along*.79f+seed*.34f);
-                float across=Mathf.Cos(along*.75f)*.30f;
-                float high=.92f+.83f*wave+Range(rng,-.07f,.14f);
-                float lean=Range(rng,9,35)*(horizontal?1:-1);
-                float thickness=Range(rng,1.36f,1.94f);
-                float extent=span*Range(rng,1.18f,1.48f);
-                var at=At(along,across);
-                var shade=GroundDisc("Weathered basin",at+Vector3.up*.055f,new Vector2(span+2.7f,3.84f),contact);
+            // Read as two different ledges with an eroded saddle, irregular
+            // shoulders and tapered ends.
+            void Slab(float t,float shift,float span,float widthAcross,float height,float angle,int shade)
+            {
+                var at=At((t-.5f)*length,shift);
+                var size=horizontal?new Vector3(span,height,widthAcross):new Vector3(widthAcross,height,span);
+                OrganicRock("Weathered slate ledge",at,size,angle,rng.Next(),stone[shade],footprint);
+            }
+            if(horizontal&&x1-x0==6){
+                Slab(.078f,-.10f,2.48f,1.74f,.83f, 16,1);
+                Slab(.183f, .24f,2.41f,1.38f,1.35f, 23,0);
+                Slab(.292f,-.20f,3.77f,1.46f,1.69f,-12,0);
+                Slab(.455f, .11f,2.91f,1.53f,.87f, 18,2);
+                Slab(.608f,-.27f,3.18f,1.31f,1.18f,-10,1);
+                Slab(.704f, .27f,2.65f,1.56f,1.78f, 10,0);
+                Slab(.814f, .08f,3.73f,1.45f,1.38f, 15,2);
+                Slab(.938f,-.24f,2.18f,1.16f,.62f,-24,1);
+            }else if(!horizontal&&y1-y0==2){
+                Slab(.122f,.17f,1.50f,1.74f,.65f,-19,0);
+                Slab(.326f,-.16f,2.96f,1.44f,1.15f,-11,1);
+                Slab(.569f,.22f,2.71f,1.52f,1.58f,13,0);
+                Slab(.826f,-.12f,2.33f,1.32f,.93f,-20,2);
+            }else{
+                Slab(.50f,0,length,1.54f,1.02f,0,0);
+            }
+            // A broad shelf at the base and smaller fragments on either side
+            // keep the full opaque strip readable without a straight vertical rim.
+            int count=Mathf.CeilToInt(length/1.83f);
+            for(int i=0;i<count;i++){
+                float t=(i+Range(rng,.30f,.70f))/count;
+                var at=At((t-.5f)*length,0);
+                var shade=GroundDisc("Weathered basin",at+Vector3.up*.055f,new Vector2(4.7f,3.90f),contact);
                 shade.rotation=Quaternion.Euler(0,horizontal?0:90,0);
-                var size=horizontal?new Vector3(extent,high,thickness):new Vector3(thickness,high,extent);
-                OrganicRock("Broken rock spine",at,size,lean,rng.Next(),stone[rng.Next(3)],footprint);
-                // Deliberately offset the second, smaller fracture from the
-                // crest. Both pieces grow directly from the ground.
-                float lower=high*Range(rng,.42f,.79f);
-                float bias=across>=0?-.53f:.53f;
-                var flank=At(Mathf.Clamp(along+span*.24f,-length*.48f,length*.48f),bias);
-                var piece=horizontal?new Vector3(span,lower,.98f):new Vector3(.98f,lower,span);
-                OrganicRock("Offset fissure",flank,piece,lean-12,rng.Next(),stone[rng.Next(3)],footprint);
-                lengthUsed+=span;
+                Slab(t,Range(rng,.39f,.64f)*(i%2==0?-1:1),Range(rng,1.13f,2.56f),
+                    Range(rng,.60f,1.08f),Range(rng,.38f,.86f),Range(rng,-28,23),rng.Next(3));
             }
             for(int i=0;i<length*2.25f;i++){
-                float along=Range(rng,-length*.49f,length*.49f),across=Range(rng,.55f,.93f)*(i%2==0?-1:1);
-                float scale=Range(rng,.38f,1.13f);
-                OrganicRock("Slumped shale",At(along,across),new Vector3(.86f,.57f,.74f)*scale,Range(rng,0,180),
-                    rng.Next(),stone[rng.Next(3)],footprint);
+                float t=Range(rng,.022f,.978f),lateral=Range(rng,.61f,.92f)*(i%2==0?-1:1);
+                float scale=Range(rng,.34f,1.04f);
+                Slab(t,lateral,.88f*scale,.54f*scale,.39f*scale,Range(rng,0,180),rng.Next(3));
             }
         }
         private void RockScree(Rect footprint,bool horizontal,Material material,int seed)
@@ -522,7 +548,9 @@ namespace Decennium.Foundation.Laboratory
             var vertices=new Vector3[rows*5];var uv=new Vector2[vertices.Length];var indices=new List<int>();
             for(int i=0;i<rows;i++)for(int j=0;j<5;j++){
                 float t=i/(float)(rows-1),v=j*.25f;
-                float x=footprint.xMin+footprint.width*(horizontal?t:v),z=footprint.yMin+footprint.height*(horizontal?v:t);
+                float edge=Mathf.Sin(i*2.10f+seed*.12f)*.048f+.060f;
+                float side=Mathf.Lerp(edge,1-edge,v);
+                float x=footprint.xMin+footprint.width*(horizontal?t:side),z=footprint.yMin+footprint.height*(horizontal?side:t);
                 float ridge=Mathf.Sin(v*Mathf.PI)*Mathf.Sin(t*Mathf.PI);
                 int k=i*5+j;vertices[k]=new Vector3(x,-.10f+ridge*(.51f+.19f*Mathf.Sin(seed+i*1.71f+j)),z);uv[k]=new Vector2(x*.57f,z*.57f);
                 if(i<rows-1&&j<4){int q=k+5;if(horizontal){indices.AddRange(new[]{k,k+1,q,q,k+1,q+1});}else{indices.AddRange(new[]{k,q,k+1,q,k+6,k+1});}}
@@ -531,23 +559,28 @@ namespace Decennium.Foundation.Laboratory
         }
         private void OrganicRock(string name,Vector3 at,Vector3 size,float turn,int seed,Material material,Rect footprint)
         {
-            const int sides=8,rings=4;
+            const int sides=8,rings=6;
             var vertices=new Vector3[sides*rings+1];var uv=new Vector2[vertices.Length];var indices=new List<int>();
-            var radius=new[]{1.14f,1f,.72f,.39f};var heights=new[]{-.12f,.16f,.64f,.9f};
             var random=new System.Random(seed);
-            float skew=Range(random,.07f,.20f),slope=Range(random,-.21f,.22f);
+            float split=Range(random,.31f,.65f);
+            var radius=new[]{1.13f,.96f,.91f,.68f,.76f,.49f};
+            var heights=new[]{-.12f,.14f,split,split+.036f,.80f,.918f};
+            float skew=Range(random,-.17f,.17f),slope=Range(random,-.18f,.16f);
             var rotation=Quaternion.Euler(0,turn,0);
             for(int i=0;i<sides;i++){
                 float phi=(i+Range(random,-.17f,.17f))*Mathf.PI*2/sides;
                 float dx=Mathf.Cos(phi),dz=Mathf.Sin(phi);
-                float grain=Range(random,.79f,1.18f);
+                float grain=Range(random,.76f,1.11f);
+                float rake=1+dx*slope+Range(random,-.08f,.08f);
                 for(int r=0;r<rings;r++){
                     float half=radius[r]*.5f*grain*Range(random,.91f,1.09f);
                     float x=(dx*half+heights[r]*skew)*size.x;
                     float z=(dz*half-heights[r]*skew*.39f)*size.z;
-                    float y=size.y*heights[r]*(1+dx*slope+Range(random,-.09f,.09f));
+                    float y=size.y*heights[r]*rake;
                     var p=at+rotation*new Vector3(x,y,z);
-                    p.x=Mathf.Clamp(p.x,footprint.xMin,footprint.xMax);p.z=Mathf.Clamp(p.z,footprint.yMin,footprint.yMax);
+                    // Compress the outermost facets to keep their shape inside the footprint.
+                    p.x=InsetRidge(p.x,footprint.xMin,footprint.xMax);
+                    p.z=InsetRidge(p.z,footprint.yMin,footprint.yMax);
                     int k=r*sides+i;vertices[k]=p-at;
                     uv[k]=new Vector2((p.x-p.z*.47f)*.48f,p.y*.53f+p.z*.27f);
                     if(r<rings-1){int n=r*sides+(i+1)%sides,u=k+sides,un=n+sides;indices.AddRange(new[]{k,u,un,k,un,n});}
@@ -565,6 +598,13 @@ namespace Decennium.Foundation.Laboratory
             var facets=new Vector3[indices.Count];var mapping=new Vector2[indices.Count];
             for(int k=0;k<indices.Count;k++){facets[k]=vertices[indices[k]];mapping[k]=uv[indices[k]];indices[k]=k;}
             RenderOutcropMesh(name,at,facets,mapping,indices,material);
+        }
+        private static float InsetRidge(float value,float min,float max)
+        {
+            const float border=.34f;
+            if(value<min+border)return min+border*border/(min+2*border-value);
+            if(value>max-border)return max-border*border/(value-max+2*border);
+            return value;
         }
         private void RenderOutcropMesh(string name,Vector3 at,Vector3[] vertices,Vector2[] uv,List<int> triangles,Material material)
         {

@@ -474,7 +474,9 @@ namespace Decennium.Foundation.Laboratory
                 else if(life.Hp<body.Hp){body.HitPending=true;body.Animation=null;}
                 body.Hp=life.Hp;body.Dead=life.Dead;
                 SynchronizeEquipment(s,body,life);
-                body.Label.text=scouted?"":CampfireAmbushView.Name(id)+"\n"+life.Hp+" / "+life.MaximumHp;
+                var health=i<4?body.SelectionFlag:body.HealthFlag;
+                body.Label.text=scouted?"":CampfireAmbushView.Name(id)+
+                    (health!=null&&health.gameObject.activeSelf?"":"\n"+life.Hp+" / "+life.MaximumHp);
                 body.Ring.startColor=body.Ring.endColor=scouted?Color.white:id==view.SelectedActor?new Color(1,.82f,.43f,.96f):new Color(.36f,.87f,.80f,.85f);
                 body.Ring.widthMultiplier=scouted?.056f:id==view.SelectedActor?.047f:.033f;
                 if(replacement)Animate(body,life.Dead?"Death":"Idle",true);
@@ -530,7 +532,6 @@ namespace Decennium.Foundation.Laboratory
                     ?new Color(.56f,.97f,.84f):new Color(.95f,.24f,.21f);
             }
             flag.gameObject.SetActive(true);
-            body.Label.transform.localPosition=Vector3.up*(companion?2.86f:2.64f);
             // Living zero-HP actors retain the empty track. Crop the patterned strip
             // at the true HP fraction so the ten divisions never move as HP changes.
             float fraction=life.MaximumHp>0?Mathf.Clamp01((float)life.Hp/life.MaximumHp):0;
@@ -770,17 +771,8 @@ namespace Decennium.Foundation.Laboratory
                 if(body.HitPending){body.HitUntil=visualNow+.6f;body.HitPending=false;}
                 if(body.ActionPending){body.ActionUntil=visualNow+.85f;body.ActionPending=false;}
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");
-                body.Label.transform.rotation=tacticalCamera.transform.rotation;
-                body.Label.gameObject.SetActive(!body.Scouted&&!IsFollowingAttack&&visualNow>=body.HitUntil&&
-                    (body.Id==hoverActor||body.Id==view.SelectedActor&&!IsWaystation&&displayedZoom<6.3f));
-                body.Label.transform.localScale=Vector3.one*Mathf.Clamp(displayedZoom/5.25f,.8f,1.95f);
                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
                 body.Ring.enabled=!body.Dead&&(body.Scouted||enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
-                if(enemyFlag){
-                    bool emphasized=body.Id==hoverActor||s.Encounter?.CurrentActor==body.Id;
-                    body.Ring.startColor=body.Ring.endColor=emphasized?Color.white:new Color(1,.72f,.65f,.52f);
-                    body.Ring.widthMultiplier=emphasized?.04f:.025f;
-                }
             }
             UpdateBolts(s);TickImpact();
             UpdateWaystationContacts(s);
@@ -796,7 +788,23 @@ namespace Decennium.Foundation.Laboratory
             float unit=HealthPixel;
             foreach(var body in bodies.Values){
                 var flag=body.HealthFlag??body.SelectionFlag;
-                if(flag!=null&&flag.gameObject.activeInHierarchy)FaceHealthFlag(body,flag,rotation,unit);
+                if(!body.Root.gameObject.activeInHierarchy)continue;
+                bool flagged=flag!=null&&flag.gameObject.activeInHierarchy;
+                if(flagged)FaceHealthFlag(body,flag,rotation,unit);
+                if(flagged&&flag==body.HealthFlag){
+                    bool emphasized=body.Id==hoverActor||view.Snapshot.Encounter?.CurrentActor==body.Id;
+                    body.Ring.startColor=body.Ring.endColor=emphasized?Color.white:new Color(1,.72f,.65f,.52f);
+                    body.Ring.widthMultiplier=emphasized?.04f:.025f;
+                }
+                // Pick and pose first. A label from the preceding frame can otherwise
+                // name a different dwarf from the aim line and the shot preview.
+                bool label=!body.Scouted&&!IsFollowingAttack&&Time.realtimeSinceStartup>=body.HitUntil&&
+                    (body.Id==hoverActor||body.Id==view.SelectedActor&&!IsWaystation&&displayedZoom<6.3f);
+                body.Label.gameObject.SetActive(label);
+                if(!label)continue;
+                body.Label.transform.rotation=rotation;
+                if(flagged)body.Label.transform.position=flag.position+rotation*Vector3.up*(16*unit);
+                body.Label.transform.localScale=Vector3.one*(flagged?4.4f*unit/body.Label.characterSize:Mathf.Clamp(displayedZoom/5.25f,.8f,1.95f));
             }
         }
         private static void Animate(Body body,string wanted,bool immediate=false)
@@ -912,7 +920,7 @@ namespace Decennium.Foundation.Laboratory
                 else if(pointerRouteRevision>=0)ClearPointerPreview();
                 bool blocked=previewApproach&&!pointerRouteValid;
                 if(blocked)aimOutline.startColor=aimOutline.endColor=new Color(1,.3f,.23f,.8f);
-                view.SetWorldPointerHint(previewApproach?pointerRouteHint:view.TargetingPointerHint,point);
+                view.ShowTargetHint(previewApproach?pointerRouteHint:view.TargetingPointerHint,point,this);
                 ObserveShotPointer(view.PointerForecastOption,pointed);
                 if(mouse.leftButton.wasPressedThisFrame){
                     if(view.AimIsValid){
@@ -980,6 +988,24 @@ namespace Decennium.Foundation.Laboratory
             if(hoverInitialized&&hoverActor==actor&&hoverRevision==view.Revision&&view.HoveredActor==actor)return;
             hoverActor=actor;hoverRevision=view.Revision;hoverInitialized=true;view.HoverTarget(actor);
         }
+        // Project the displayed poses only. Never reserve a screen rectangle
+        // based on a concealed actor or its undisclosed simulation position.
+        internal int VisibleFigureRects(Rect[] result,float width,float height)
+        {
+            float halfWidth=Mathf.Max(34,height*.42f/tacticalCamera.orthographicSize);
+            int count=0;
+            foreach(var body in bodies.Values){
+                if(body.Scouted||body.Dead||!body.Root.gameObject.activeInHierarchy)continue;
+                var feet=tacticalCamera.WorldToViewportPoint(body.Root.position);
+                if(feet.z<=0||feet.x<0||feet.x>1||feet.y<0||feet.y>1)continue;
+                var head=tacticalCamera.WorldToViewportPoint(body.Root.position+Vector3.up*2.4f);
+                result[count++]=Rect.MinMaxRect(feet.x*width-halfWidth,(1-head.y)*height-12,
+                    feet.x*width+halfWidth,(1-feet.y)*height+halfWidth*.7f);
+                if(count==result.Length)break;
+            }
+            return count;
+        }
+
         private void ShowAimPreview(Body pointed,int x,int y)
         {
             bool ground=view.IsGroundTargeting;

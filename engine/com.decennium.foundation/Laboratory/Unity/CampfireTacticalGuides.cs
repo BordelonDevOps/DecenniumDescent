@@ -75,7 +75,7 @@ namespace Decennium.Foundation.Laboratory
                 ?previous.Option:null;
             if(!NeedsShotPreview(current,shown,previous.Frame,Time.frameCount)&&ReferenceEquals(pointerShot.Option,current))return false;
             view.MarkShotPreview(current);
-            view.SetWorldPointerHint(view.TargetingPointerHint,point);
+            view.ShowTargetHint(view.TargetingPointerHint,point,this);
             ObserveShotPointer(view.PointerForecastOption,target);
             return true;
         }
@@ -129,7 +129,7 @@ namespace Decennium.Foundation.Laboratory
                 ShowPointerRoute(0,0,body.Id,point,true);
             }else{
                 if(pointerRouteRevision>=0)ClearPointerPreview();
-                view.SetWorldPointerHint(primaryText,point);
+                view.ShowTargetHint(primaryText,point,this,primaryForecast!=null);
                 ObserveShotPointer(primaryForecast,body);
             }
         }
@@ -271,7 +271,11 @@ namespace Decennium.Foundation.Laboratory
             // Four open arcs and in-pointing gold nibs distinguish a legal target
             // from the permanent allegiance circle even against bright firelight.
             float radius=locked?.99f:.85f;
-            float stroke=width*(locked?1.72f:1.28f);
+            float stroke=width*(locked?1.72f:.92f);
+            // Reserve the bright, complete reticle for the pointed or chosen
+            // figure. A fine broken arc is enough to show other legal targets.
+            if(!locked)tint=FadeGuide(tint,.73f);
+            float gap=locked?.30f:.48f;
             for(int quadrant=0;quadrant<4;quadrant++){
                 float axis=quadrant*Mathf.PI*.5f;
                 var dir=Polar(axis);var right=new Vector3(-dir.z,0,dir.x);
@@ -279,9 +283,9 @@ namespace Decennium.Foundation.Laboratory
                 var point=center+dir*(radius-.085f);
                 var basePoint=center+dir*(radius+.12f);
                 GuideQuad(point,basePoint-right*spread,basePoint+right*spread,point,locked?GuidePearl:tint);
-                var a=Polar(axis+.30f);
+                var a=Polar(axis+gap);
                 for(int i=1;i<=7;i++){
-                    var b=Polar(axis+.30f+(Mathf.PI*.5f-.6f)*i/7f);
+                    var b=Polar(axis+gap+(Mathf.PI*.5f-2*gap)*i/7f);
                     GuideQuad(center+a*(radius-stroke*2),center+b*(radius-stroke*2),
                         center+b*(radius+stroke*2),center+a*(radius+stroke*2),FadeGuide(tint,.12f));
                     GuideQuad(center+a*(radius-stroke*.5f),center+b*(radius-stroke*.5f),
