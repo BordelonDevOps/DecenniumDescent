@@ -952,13 +952,16 @@ namespace Decennium.Foundation.Laboratory
             if(view.SelectedActor!=CampfireSourceRosterContent.Soldier||view.IsGroundTargeting
                 ||!CampfireCommanderProfile.IsSelected(view.Snapshot))return null;
             Body nearest=null;
-            float radiusSquared=AllegianceRadius*AllegianceRadius;
-            foreach(var body in bodies.Values){
-                if(body.Scouted||body.Dead||!body.Root.gameObject.activeInHierarchy||!body.Ring.enabled
-                    ||!CampfireSourceScenario.Enemies.Contains(body.Id))continue;
+            float best=float.PositiveInfinity;
+            // Equal distances resolve in roster order even during a crossing animation.
+            var enemies=CampfireSourceScenario.Enemies;
+            for(int i=0;i<enemies.Count;i++){
+                if(!bodies.TryGetValue(enemies[i],out var body)||body.Scouted||body.Dead
+                    ||!body.PickCollider.enabled||!body.Ring.enabled||!body.Ring.gameObject.activeInHierarchy)continue;
                 var offset=body.Root.position-groundPoint;
                 float d=offset.x*offset.x+offset.z*offset.z;
-                if(d<=radiusSquared&&CanDisplayActor(view.Snapshot,body.Id)){nearest=body;radiusSquared=d;}
+                if(d>AllegianceRadius*AllegianceRadius||d>=best||!CanDisplayActor(view.Snapshot,body.Id))continue;
+                nearest=body;best=d;
             }
             return nearest;
         }
