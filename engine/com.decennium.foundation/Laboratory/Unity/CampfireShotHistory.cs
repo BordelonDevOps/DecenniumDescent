@@ -152,8 +152,8 @@ namespace Decennium.Foundation.Laboratory
             var last=shotHistory.LastOrDefault();
             latestShotButton.style.display=last==null?DisplayStyle.None:DisplayStyle.Flex;
             if(last==null)return;
-            latestShotButton.text="R"+last.Round+"    "+last.Chance+"    "+last.Result
-                +(last.Hit?"  "+last.Damage:"")+"     ›";
+            latestShotButton.text="Last shot  R"+last.Round+"   "+last.Chance+"   "+last.Result
+                +(last.Hit?"  "+last.Damage:"")+"   ›";
             latestShotButton.EnableInClassList("shot-miss",!last.Hit);
             latestShotButton.EnableInClassList("shot-crit",last.Critical);
         }

@@ -910,7 +910,24 @@ namespace Decennium.Foundation.Laboratory
                 &&CampfireCompletionProfile.IsSelected(s))shown=Enumerable.Empty<Command>();
             bool overwatchChoice=responseActor==CampfireSourceRosterContent.Soldier&&responseActor==selected
                 &&shown.Any(c=>c.Kind==CommandKind.RespondOverwatch)&&shown.All(c=>c.Kind==CommandKind.RespondOverwatch);
+            bool riderChoice=responseActor==CampfireSourceRosterContent.Soldier&&responseActor==selected
+                &&CampfireOverwatchProfile.IsSelected(s)&&shown.Any()
+                &&shown.All(c=>c.Kind==CommandKind.ResolveOverwatchRider&&c.OverwatchRider!=OverwatchRider.None);
             panel.EnableInClassList("overwatch-choice",overwatchChoice);
+            panel.EnableInClassList("overwatch-effects",riderChoice);
+            if(riderChoice){
+                // Current native options own the contents and order. Push resolves
+                // direction and the save on execution. X/Y are not a destination.
+                responseBanner.style.display=DisplayStyle.None;
+                scroll=Vector2.zero;
+                var row=Box(actions,"overwatch-effects-row","effect-row");
+                foreach(var command in shown){
+                    var captured=command;
+                    var choice=AddButton(row,ShotChoiceLabel(command),()=>ExecuteFromHud(captured),"response-action");
+                    choice.name="rider-"+captured.OverwatchRider;
+                }
+                shown=Enumerable.Empty<Command>();
+            }
             if(overwatchChoice){
                 // Both decisions and the pre-shot forecast must fit without scrolling.
                 responseBanner.style.display=DisplayStyle.None;
@@ -944,6 +961,7 @@ namespace Decennium.Foundation.Laboratory
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
                 :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING","turn-waiting");
             if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
+            else if(riderChoice)ShowContext("Overwatch   /   Choose an effect");
             else if(responseActor!=null)ShowContext((overwatchChoice?"Overwatch · ":"Response · ")+Name(responseActor));
             else if(!CampfireCompletionProfile.IsSelected(s)&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
             else contextPanel.style.display=DisplayStyle.None;
@@ -1139,7 +1157,11 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.ReleaseMeleeGrip)return "Release one hand · "+ItemName(s,c.Target);
             if(c.Kind==CommandKind.ReloadRepeatingCrossbow)return "Reload crossbow";
             if(c.Kind==CommandKind.DesignateOverwatch)return "Watch area · "+c.X+", "+c.Y;
-            if(c.Kind==CommandKind.ResolveOverwatchRider)return c.OverwatchRider==OverwatchRider.None?"No shot rider":"Apply "+c.OverwatchRider+(c.OverwatchRider==OverwatchRider.Push?" · "+c.X+", "+c.Y:"");
+            if(c.Kind==CommandKind.ResolveOverwatchRider){
+                if(c.OverwatchRider==OverwatchRider.None)return "No shot rider";
+                if(c.OverwatchRider==OverwatchRider.Push&&CampfireOverwatchProfile.IsSelected(s))return "Attempt Push";
+                return "Apply "+c.OverwatchRider+(c.OverwatchRider==OverwatchRider.Push?" · "+c.X+", "+c.Y:"");
+            }
             if(c.Kind==CommandKind.ResolveKnockout)return c.Combat.Choice?"Knock out target":"Resolve ordinary damage";
             if(c.Kind==CommandKind.RespondOpportunityAttack)return c.Combat.Choice?"Opportunity attack · "+MeleeChoices(c,s):"Let them pass";
             if(c.Kind==CommandKind.RespondPress)return c.Combat.Choice?"Follow the retreat":"Hold position";

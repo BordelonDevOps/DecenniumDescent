@@ -57,9 +57,11 @@ namespace Decennium.Foundation.Laboratory
         {
             if(panel==null||popover==null)return;
             var dock=panel.Q<VisualElement>("campfire-bottom-dock");
-            float width=popover==abilityTooltip?330:344;
+            bool effects=popover==contextPanel&&panel.ClassListContains("overwatch-effects");
+            float width=effects?388:popover==abilityTooltip?330:344;
             width=Mathf.Min(width,Mathf.Max(220,panel.layout.width-24));
-            float center=anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
+            bool centered=effects||(popover==contextPanel&&panel.ClassListContains("overwatch-choice"));
+            float center=centered?panel.layout.width*.5f:anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
                 :panel.layout.width*.6f;
             popover.style.left=popover==contextPanel&&popover.ClassListContains("preparation-window")?12
                 :Mathf.Clamp(center-width*.5f,12,Mathf.Max(12,panel.layout.width-width-12));
@@ -73,6 +75,10 @@ namespace Decennium.Foundation.Laboratory
         {
             if(contextPanel==null||contextPanel.style.display==DisplayStyle.None)return;
             PositionHudPopover(contextPanel,hudChoiceAnchor);
+            if(panel.ClassListContains("overwatch-effects")){
+                contextPanel.style.height=panel.layout.width<354?124:104;
+                return;
+            }
             if(contextPanel.ClassListContains("preparation-window")){
                 contextPanel.style.left=12;
                 float usable=panel.layout.height-contextPanel.style.bottom.value.value-16;

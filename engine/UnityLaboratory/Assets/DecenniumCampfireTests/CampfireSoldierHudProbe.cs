@@ -23,7 +23,7 @@ public static class CampfireSoldierHudProbe
         using var log = new StreamWriter(Path.Combine(folder, "HUD_SOLDIER.txt")) { AutoFlush = true };
         var failures=new System.Collections.Generic.List<Exception>();
         foreach (string test in new[] { "pending", "assessment", "suppression", "ready", "threat", "threatHit",
-            "overwatch", "overwatchDecline", "auto", "ordinary", "warning", "covering", "excess", "critical", "series", "limit", "mercy" })
+            "overwatch", "overwatchSnare", "overwatchPush", "overwatchDecline", "auto", "ordinary", "warning", "covering", "excess", "critical", "series", "limit", "mercy" })
             try{Run(test, folder, log);}
             catch(Exception error){log.WriteLine("FAIL "+test+" "+error.GetBaseException().Message);failures.Add(error);}
         if(failures.Count>0)throw new AggregateException(failures);
@@ -31,7 +31,7 @@ public static class CampfireSoldierHudProbe
 
     private static void Run(string test, string folder, TextWriter log)
     {
-        string file = test == "assessment" || test == "suppression" || test=="series" ? "ready" : test=="overwatchDecline"||test=="auto"?"overwatch":
+        string file = test == "assessment" || test == "suppression" || test=="series" ? "ready" : test.StartsWith("overwatch",StringComparison.Ordinal)||test=="auto"?"overwatch":
             test=="ordinary"||test=="warning"||test=="covering"?"shotReady":test;
         // The earlier source host exposes an immediate, mandatory Mercy choice.
         // Keep this supported HUD path separate from the c1 Soldier fixtures.
@@ -153,7 +153,7 @@ public static class CampfireSoldierHudProbe
             var roll=attack.Attack;
             string outcome=roll.Critical?"CRITICAL":roll.Hit?"HIT":"MISS";
             var shortcut=root.Q<Button>("latest-soldier-shot");
-            Check(shortcut.style.display==DisplayStyle.Flex&&shortcut.text.Contains(odds)&&shortcut.text.Contains(outcome),
+            Check(shortcut.style.display==DisplayStyle.Flex&&shortcut.text.StartsWith("Last shot  R")&&shortcut.text.Contains(odds)&&shortcut.text.Contains(outcome),
                 "latest shot shortcut shows odds and result");
             Press("log-shots");
             var row=root.Q("shot-1");
@@ -310,7 +310,7 @@ public static class CampfireSoldierHudProbe
                     &&save.SequenceEqual(Get<CampfireSourceSession>("session").Save()),"same-revision restore clears review without rewriting encounter");
                 return;
             }
-            if(test=="overwatch"||test=="overwatchDecline"||test=="auto"){
+            if(test.StartsWith("overwatch",StringComparison.Ordinal)||test=="auto"){
                 const string sixth="camp.deep-dwarf.06";
                 bool fire=test!="overwatchDecline";
                 var before=view.Snapshot;
@@ -346,7 +346,35 @@ public static class CampfireSoldierHudProbe
                     &&reaction.Damage.Amendment.AttackKind=="overwatch","Overwatch hit on the actual target");
                 Check(view.AvailableOptions.Any(c=>c.Kind==CommandKind.ResolveOverwatchRider&&c.OverwatchRider==OverwatchRider.Bleed),
                     "native Bleed rider offered");
-                Dispatch(()=>Press("Apply Bleed"));
+                var effect=test=="overwatchSnare"?OverwatchRider.Snare:test=="overwatchPush"?OverwatchRider.Push:OverwatchRider.Bleed;
+                var choices=view.AvailableOptions.Where(c=>c.Kind==CommandKind.ResolveOverwatchRider).ToArray();
+                var current=choices.Single(c=>c.OverwatchRider==effect);
+                var riderRow=ui.Q("overwatch-effects-row");
+                Check(riderRow!=null&&riderRow.childCount==choices.Length&&choices.Length==3
+                    &&choices.All(c=>riderRow.Q<Button>("rider-"+c.OverwatchRider)!=null)
+                    &&riderRow.Q<Button>("rider-Push").text=="Attempt Push","exact admitted Overwatch effects without placeholder coordinates");
+                if(test=="overwatch"){
+                    var unpaid=session.Save();
+                    foreach(int width in new[]{1024,1440}){
+                        CampfireOffscreen.Capture(doc,Path.Combine(folder,"effects"+width+".png"),width,width==1024?640:810);
+                        var viewport=Get<ScrollView>("actions").contentViewport.worldBound;
+                        var cards=riderRow.Query<Button>().ToList().OrderBy(b=>b.worldBound.xMin).ToArray();
+                        Check(cards.Length==3&&cards.All(b=>b.worldBound.width>80&&b.worldBound.height>28
+                                &&b.worldBound.yMin>=viewport.yMin-1&&b.worldBound.yMax<=viewport.yMax+1
+                                &&b.worldBound.xMin>=viewport.xMin-1&&b.worldBound.xMax<=viewport.xMax+1)
+                            &&cards[0].worldBound.xMax<=cards[1].worldBound.xMin&&cards[1].worldBound.xMax<=cards[2].worldBound.xMin
+                            &&(ui.Q("field-journal").resolvedStyle.display==DisplayStyle.None
+                                ||!Get<VisualElement>("contextPanel").worldBound.Overlaps(ui.Q("field-journal").worldBound))
+                            &&session.Save().SequenceEqual(unpaid),width+" three effects clear the journal and fit without overlap, scroll or payment");
+                    }
+                }
+                Dispatch(()=>Press("rider-"+effect));
+                var outcome=view.Snapshot.OverwatchRiderChoices.Single(r=>r.Id==current.Target);
+                Check(view.Snapshot.Receipts.Last().Id==current.Id&&outcome.Choice==effect
+                    &&outcome.Status==OverwatchRiderChoiceStatus.Resolved&&Bolts()==8
+                    &&view.Snapshot.RangedAttacks.Length==before.RangedAttacks.Length+1
+                    &&ui.Q("overwatch-effects-row")==null,
+                    "one "+effect+" receipt, no extra bolt or shot, closes chooser");
                 Press("open-combat-log");
                 Check(Get<Label>("journal").text.Contains("1d8 [8]")&&Get<Label>("journal").text.Contains("15 piercing"),
                     "retained reaction damage after response");

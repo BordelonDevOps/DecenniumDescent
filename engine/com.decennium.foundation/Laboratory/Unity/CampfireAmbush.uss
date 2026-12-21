@@ -707,4 +707,17 @@
 #campfire-hud.overwatch-choice #overwatch-hold { height: 36px; margin: 0; background-color: #18262d; -unity-text-align: middle-center; }
 #campfire-hud.overwatch-choice #overwatch-fire:hover, #campfire-hud.overwatch-choice #overwatch-hold:hover { background-color: #52422b; }
 #campfire-journal #log-tabs .log-tab { -unity-text-align: middle-center; }
-#campfire-hud.overwatch-choice #campfire-actions .close-context { display: none; }
+#campfire-hud.overwatch-choice #campfire-actions .close-context,
+#campfire-hud.overwatch-effects #campfire-actions .close-context,
+#campfire-hud.overwatch-effects .feedback { display: none; }
+#campfire-hud.overwatch-effects .context-title { -unity-text-align: middle-center; font-size: 14px; }
+#campfire-hud.overwatch-effects .effect-row { flex-direction: row; flex-shrink: 0; }
+#campfire-hud.overwatch-effects .effect-row .response-action {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 39px;
+    margin: 3px; padding: 3px 2px; border-radius: 5px; border-top-width: 2px;
+    background-color: #182327; color: #ffebc4; -unity-text-align: middle-center;
+}
+#campfire-hud.overwatch-effects #rider-Snare { border-top-color: #74cdb2; }
+#campfire-hud.overwatch-effects #rider-Bleed { border-top-color: #ec7f65; }
+#campfire-hud.overwatch-effects #rider-Push { border-top-color: #e6bc74; }
+#campfire-hud.overwatch-effects .effect-row .response-action:hover { background-color: #59422a; border-color: #f7d187; }
