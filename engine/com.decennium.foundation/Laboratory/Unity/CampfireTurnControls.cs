@@ -192,9 +192,16 @@ namespace Decennium.Foundation.Laboratory
                 slot.EnableInClassList("responding",actor==responseActor);
                 slot.EnableInClassList("fallen",life.Dead||life.Hp<=0);
                 if(enemy){
-                    var crest=new VisualElement {pickingMode=PickingMode.Ignore};
-                    crest.AddToClassList("initiative-helm");crest.generateVisualContent+=DrawHelm;slot.Add(crest);
-                    Text(slot,Name(actor).Split(' ').Last(),"initiative-id").pickingMode=PickingMode.Ignore;
+                    var face=CampfireHudArt.EnemyFace(actor);
+                    if(face!=null){
+                        face.AddToClassList("initiative-face");slot.Add(face);
+                    }else{
+                        var crest=new VisualElement {pickingMode=PickingMode.Ignore};
+                        crest.AddToClassList("initiative-helm");crest.generateVisualContent+=DrawHelm;slot.Add(crest);
+                    }
+                    var number=Text(slot,Name(actor).Split(' ').Last(),"initiative-id");
+                    number.pickingMode=PickingMode.Ignore;
+                    number.EnableInClassList("numbered-portrait",face!=null);
                 }else Portrait(slot,actor,"order-"+actor,"initiative-face").pickingMode=PickingMode.Ignore;
                 var bar=Box(slot,"vitality","initiative-life");
                 bar.pickingMode=PickingMode.Ignore;
@@ -202,6 +209,17 @@ namespace Decennium.Foundation.Laboratory
                 if(life.Hp<=0||life.Dead)Text(slot,"×","initiative-out").pickingMode=PickingMode.Ignore;
                 slot.tooltip=Name(actor)+"   "+life.Hp+" / "+life.MaximumHp+" HP"+
                     (actor==responseActor?"   Response":life.Dead?"   Fallen":life.Hp==0?"   Down":actor==encounter.CurrentActor?"   Acting":"")+"\nClick to focus";
+            }
+            MarkTimelineTarget();
+        }
+
+        private void MarkTimelineTarget()
+        {
+            if(timeline==null)return;
+            string wanted=hoveredTarget==null?null:"initiative-"+hoveredTarget;
+            for(int i=0;i<timeline.childCount;i++){
+                var slot=timeline[i];
+                slot.EnableInClassList("sighted",slot.name==wanted);
             }
         }
 

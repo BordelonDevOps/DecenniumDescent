@@ -56,7 +56,7 @@ namespace Decennium.Foundation.Laboratory
             // in frame, unless the player has taken manual camera control.
             if(AutoCamera&&CampfireScoutedProfile.Staging(after)&&after.WorldTraversals.Length==0
                 &&before.WorldTraversals.Length>0&&TryPresentedPosition(after,before.WorldTraversals[0].ActorId,out var staged)
-                &&!OnStage(staged))FitCampsite(after);
+                &&!OnStage(staged))KeepStagingInView(staged);
             var shot=bolts.FirstOrDefault(b=>b.Pending&&b.Line.gameObject.activeSelf);
             var swing=after.MeleeAttacks.FirstOrDefault(a=>!a.Pending&&a.ResolvedRevision==after.Revision
                 &&!before.MeleeAttacks.Any(old=>old.Id==a.Id&&!old.Pending));
@@ -196,6 +196,20 @@ namespace Decennium.Foundation.Laboratory
             var d=look-origin;
             return d.sqrMagnitude<.001f?Quaternion.identity:Quaternion.LookRotation(d)*Quaternion.Euler(0,(index%3-1)*9,0);
         }
+        private void KeepStagingInView(Vector3 point)
+        {
+            // A clicked destination near the dock does not need a new overview.
+            // Ease only the clipped distance, keeping zoom and bearing intact.
+            var v=tacticalCamera.WorldToViewportPoint(point+Vector3.up*.8f);
+            float dx=v.x-Mathf.Clamp(v.x,.085f,.915f);
+            float dy=v.y-Mathf.Clamp(v.y,.29f,.81f);
+            if(dx==0&&dy==0)return;
+            var axis=Quaternion.Euler(0,displayedYaw,0);
+            focus=displayedFocus+axis*new Vector3(dx*tacticalCamera.aspect,0,
+                dy/Mathf.Sin(ApproachCameraPitch*Mathf.Deg2Rad))*(2*displayedZoom);
+            ClampFocus();
+        }
+
         private bool OnStage(Vector3 point)
         {
             var v=tacticalCamera.WorldToViewportPoint(point+Vector3.up*.8f);

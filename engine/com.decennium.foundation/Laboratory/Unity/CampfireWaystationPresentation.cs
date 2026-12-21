@@ -131,20 +131,22 @@ namespace Decennium.Foundation.Laboratory
         private void BuildWaystation(Snapshot snapshot)
         {
             var earth=Material("Forest loam and worn camp paths",Color.white);
-            var groundTexture=WaystationGroundTexture();earth.mainTexture=groundTexture;
-            if(earth.HasProperty("_BaseMap"))earth.SetTexture("_BaseMap",groundTexture);
+            var shade=new ForestShade();
             var rock=new[]{Material("Cool banded slate",new Color(.389f,.419f,.405f)),
                 Material("Iron in pale granite",new Color(.49f,.432f,.364f)),
                 Material("Slate in deep shade",new Color(.285f,.305f,.312f))};
             var stoneTexture=WaystationStoneTexture();
             foreach(var material in rock){material.mainTexture=stoneTexture;if(material.HasProperty("_BaseMap"))material.SetTexture("_BaseMap",stoneTexture);}
-            var wood=Material("Pine bark and charred wood",new Color(.222f,.146f,.091f));
+            var wood=Material("Pine bark and charred wood",new Color(.327f,.208f,.136f));
             var needles=Material("Deep forest needles",new Color(.049f,.102f,.109f));
             var needlesLight=Material("Silver pine tips",new Color(.102f,.187f,.175f));
             var moss=Material("Cushion moss",new Color(.275f,.367f,.16f));
-            var cloth=Material("Weathered canvas",new Color(.605f,.449f,.281f));
-            var darkCloth=Material("Camp rust wool",new Color(.378f,.146f,.079f));
+            var cloth=Material("Weathered canvas",new Color(.697f,.519f,.337f));
+            var darkCloth=Material("Camp rust wool",new Color(.429f,.185f,.093f));
             var iron=Material("Camp blackened iron",new Color(.14f,.15f,.135f));
+            // Keep separate grain directions on split pine and the reed cloth.
+            wood.mainTexture=CampSurfaceTexture(true);
+            cloth.mainTexture=darkCloth.mainTexture=CampSurfaceTexture(false);
             BuildWaystationGround(earth);
             var contactTexture=WaystationSoftDisc();
             var contact=Material("Soft ground contact",new Color(.009f,.01f,.016f,.93f),true);contact.mainTexture=contactTexture;
@@ -152,22 +154,19 @@ namespace Decennium.Foundation.Laboratory
                 var shadow=GroundDisc("Visible actor ground contact",Vector3.zero,new Vector2(2.08f,1.60f),contact);
                 shadow.gameObject.SetActive(false);waystationContacts.Add(id,shadow);
             }
-            BuildNaturalOutcrops(rock,contact);
+            BuildNaturalOutcrops(rock,shade);
             var hearth=Position(CampfireApproachProfile.FireX(snapshot),CampfireApproachProfile.FireY(snapshot));
             BuildFire(hearth,rock[1],wood);
             EnhanceWaystationFire(hearth,contactTexture);
-            GroundDisc("Camp hearth contact",hearth+Vector3.up*.006f,new Vector2(2.98f,2.98f),contact);
+            shade.Cast(hearth,1.74f,1.74f,.22f);
             // Low bedrolls and supplies sit between cell centers. They are traversable
             // dressing, with no colliders, inventory claims, hidden cover or light rules.
-            CampBedroll(Position(10,8)+new Vector3(.65f,0,.76f),-38,cloth,darkCloth,contact);
-            CampBedroll(Position(9,10)+new Vector3(.58f,0,-.55f),19,darkCloth,cloth,contact);
-            CampBedroll(Position(6,9)+new Vector3(.62f,0,.68f),-67,cloth,darkCloth,contact);
-            CampBedroll(Position(6,10)+new Vector3(.60f,0,.50f),-51,darkCloth,cloth,contact);
-            CampBedroll(Position(10,10)+new Vector3(.56f,0,-.59f),37,cloth,darkCloth,contact);
-            CampBedroll(Position(11,8)+new Vector3(.56f,0,.65f),-24,darkCloth,cloth,contact);
-            CampSeatLog(Position(7,7)+new Vector3(-.62f,0,.65f),-34,wood,cloth,contact);
-            CampSeatLog(Position(9,8)+new Vector3(.67f,0,-.64f),28,wood,cloth,contact);
-            CampSeatLog(Position(8,9)+new Vector3(.67f,0,.64f),84,wood,cloth,contact);
+            CampBedroll(Position(10,8)+new Vector3(.65f,0,.76f),-38,cloth,darkCloth,shade);
+            CampBedroll(Position(9,10)+new Vector3(.58f,0,-.55f),19,darkCloth,cloth,shade);
+            CampBedroll(Position(6,9)+new Vector3(.62f,0,.68f),-67,cloth,darkCloth,shade);
+            CampBedroll(Position(6,10)+new Vector3(.60f,0,.50f),-51,darkCloth,cloth,shade);
+            CampBedroll(Position(10,10)+new Vector3(.56f,0,-.59f),37,cloth,darkCloth,shade);
+            CampBedroll(Position(11,8)+new Vector3(.56f,0,.65f),-24,darkCloth,cloth,shade);
             for(int i=0;i<4;i++){
                 var log=Shape("Split camp firewood",PrimitiveType.Cylinder,hearth+new Vector3(1.43f+(i%2)*.10f,.12f+(i/3)*.10f,-.47f+i*.14f),new Vector3(.13f+(i%2)*.02f,.32f+i*.035f,.13f),wood);
                 log.transform.rotation=Quaternion.Euler(i*4,0,81+i*6);
@@ -175,7 +174,8 @@ namespace Decennium.Foundation.Laboratory
             var pot=Shape("Small blackened camp pot",PrimitiveType.Sphere,hearth+new Vector3(-1.12f,.19f,.86f),new Vector3(.43f,.35f,.43f),iron);
             Shape("Pot rim",PrimitiveType.Cylinder,pot.transform.position+Vector3.up*.13f,new Vector3(.45f,.025f,.45f),iron);
             var supplies=Position(10,9)+new Vector3(.86f,0,.80f);
-            GroundDisc("Packed earth under supplies",supplies,new Vector2(2.7f,2.0f),contact);
+            shade.Cast(supplies+Vector3.forward*.23f,1.31f,.84f,.36f);
+            shade.Cast(hearth+new Vector3(1.49f,0,-.26f),.82f,.55f,.20f);
             for(int i=0;i<3;i++){
                 var sack=Shape("Low canvas provision sack",PrimitiveType.Sphere,supplies+new Vector3((i-1)*.38f,.19f,(i%2)*.28f),new Vector3(.42f,.38f,.51f),i%2==0?cloth:darkCloth);
                 sack.transform.rotation=Quaternion.Euler(0,17+i*39,8-i*6);
@@ -197,8 +197,10 @@ namespace Decennium.Foundation.Laboratory
             for(int i=0;i<2;i++)Shape("Low wooden camp bowl",PrimitiveType.Sphere,clothAt+new Vector3(i*.25f-.13f,.055f,i*.12f-.06f),new Vector3(.19f,.07f,.19f),wood);
             // Only the existing opaque rear outcrops carry tall canvas. Nothing
             // in the travelled area creates a new movement or sight boundary.
-            DressForestEdge(wood,needles,needlesLight,moss,rock[0],contact,cloth,darkCloth);
-            DressHearth(hearth,wood,iron,contact);
+            DressForestEdge(wood,needles,needlesLight,moss,rock[0],shade,cloth,darkCloth);
+            DressHearth(hearth,wood,iron,shade);
+            var groundTexture=WaystationGroundTexture(shade);earth.mainTexture=groundTexture;
+            if(earth.HasProperty("_BaseMap"))earth.SetTexture("_BaseMap",groundTexture);
             ApplyWaystationLighting();
             // Existing URP ACES/bloom/vignette profile remains untouched. All temporary
             // light/ambient changes are restored on legacy profile change and destruction.
@@ -217,8 +219,8 @@ namespace Decennium.Foundation.Laboratory
                 if(light.name!="Moonlight"&&light.name!="Clearing fill")continue;
                 waystationLightStates.Add(new SceneLightState{Light=light,Color=light.color,Intensity=light.intensity,Strength=light.shadowStrength,Bias=light.shadowBias,NormalBias=light.shadowNormalBias});
                 bool key=light.name=="Moonlight";
-                light.color=key?new Color(.73f,.844f,1):new Color(1,.862f,.724f);light.intensity=key?1.29f:.38f;
-                if(key){light.shadowStrength=.79f;light.shadowBias=.023f;light.shadowNormalBias=.18f;}
+                light.color=key?new Color(.665f,.842f,1):new Color(1,.835f,.658f);light.intensity=key?1.51f:.265f;
+                if(key){light.shadowStrength=.89f;light.shadowBias=.018f;light.shadowNormalBias=.14f;}
             }
         }
         private void RestoreWaystationLighting()
@@ -307,6 +309,29 @@ namespace Decennium.Foundation.Laboratory
             ManualCamera();zoom=Mathf.Min(zoom,IsWaystation?3.55f:4.8f);focus=point+Vector3.up*.3f;focusVelocity=Vector3.zero;manualPan=wasManualPan=false;ClampFocus();
             // CameraPose eases to the HUD-safe composition; no selection or native write.
         }
+        private Texture2D CampSurfaceTexture(bool bark)
+        {
+            const int size=128;
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,true){
+                name=bark?"Pine grain and knots":"Weathered, woven linen",wrapMode=TextureWrapMode.Repeat};
+            var pixels=new Color[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                float broad=Mathf.PerlinNoise(71+x*.041f,59+y*.035f);
+                float fleck=Mathf.PerlinNoise(11+x*.32f,17+y*.29f);
+                float v;
+                if(bark){
+                    float furrow=Mathf.PerlinNoise(4+x*.23f+broad*1.36f,25+y*.025f);
+                    v=.55f+.27f*fleck+.22f*broad+.16f*furrow-.27f*GroundBlend(.52f,.66f,furrow);
+                }else{
+                    float weave=((x^y)&2)==0?.055f:0;
+                    v=.69f+.29f*broad+.168f*fleck-weave;
+                }
+                pixels[y*size+x]=new Color(v,v,v,1);
+            }
+            texture.SetPixels(pixels);texture.Apply(true,true);textures.Add(texture);
+            return texture;
+        }
+
         private Texture2D WaystationStoneTexture()
         {
             const int size=128;var texture=new Texture2D(size,size,TextureFormat.RGBA32,true){name="Fine slate grain and weathering",wrapMode=TextureWrapMode.Repeat};
@@ -340,29 +365,55 @@ namespace Decennium.Foundation.Laboratory
             mesh.uv=new[]{new Vector2(0,0),new Vector2(0,1),new Vector2(1,1),new Vector2(1,0)};mesh.triangles=new[]{0,1,2,0,2,3};mesh.RecalculateNormals();mesh.RecalculateBounds();meshes.Add(mesh);
             go.AddComponent<MeshFilter>().sharedMesh=mesh;var renderer=go.AddComponent<MeshRenderer>();renderer.sharedMaterial=material;renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;renderer.receiveShadows=false;return go.transform;
         }
+        private Texture2D HearthFlame()
+        {
+            // A soft, tapered tongue of flame with a pale core and a ragged rim.
+            // A slight random tilt breaks up parallel edges between rising flames.
+            const int size=64;
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,false){
+                name="Licked flame edge",wrapMode=TextureWrapMode.Clamp};
+            var pixels=new Color[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                float t=(y+.5f)/size,u=2*(x+.5f)/size-1;
+                float ripple=Mathf.PerlinNoise(18+x*.09f,13+y*.14f)-.5f;
+                float width=(.59f-.44f*t)+.14f*Mathf.Sin(Mathf.PI*t);
+                float edge=Mathf.Abs(u+.18f*Mathf.Sin(t*7)*t+ripple*.28f)/width;
+                float mask=GroundBlend(0,.22f,t)*(1-GroundBlend(.52f,1,t));
+                float alpha=(1-GroundBlend(.09f,1.05f,edge))*mask;
+                pixels[y*size+x]=new Color(1,.77f+.22f*alpha,.48f+.49f*alpha,alpha*.74f);
+            }
+            texture.SetPixels(pixels);texture.Apply(false,true);textures.Add(texture);
+            return texture;
+        }
+
         private void EnhanceWaystationFire(Vector3 hearth,Texture2D softDisc)
         {
             var flames=environmentRoot.GetComponentsInChildren<ParticleSystem>().First(p=>p.name=="Campfire flame");
-            var main=flames.main;main.startSize=new ParticleSystem.MinMaxCurve(.34f,.69f);main.startLifetime=new ParticleSystem.MinMaxCurve(.49f,1.16f);main.startSpeed=new ParticleSystem.MinMaxCurve(1.28f,1.97f);
+            var main=flames.main;main.startLifetime=new ParticleSystem.MinMaxCurve(.49f,1.16f);main.startSpeed=new ParticleSystem.MinMaxCurve(1.28f,1.97f);
             var tongueEmission=flames.emission;tongueEmission.rateOverTime=49;
             var tongues=flames.GetComponent<ParticleSystemRenderer>();
-            tongues.renderMode=ParticleSystemRenderMode.Stretch;
-            tongues.lengthScale=1.05f; tongues.velocityScale=.19f;
+            tongues.renderMode=ParticleSystemRenderMode.Billboard;
+            tongues.alignment=ParticleSystemRenderSpace.View;
+            tongues.sharedMaterial.mainTexture=HearthFlame();
+            main.startSize3D=true;
+            main.startSizeX=new ParticleSystem.MinMaxCurve(.31f,.68f);
+            main.startSizeY=new ParticleSystem.MinMaxCurve(.78f,1.48f);
+            main.startRotation=new ParticleSystem.MinMaxCurve(-.24f,.24f);
             tongues.sharedMaterial.color=new Color(3.75f,2.16f,1.34f);
             var noise=flames.noise;noise.enabled=true;noise.strength=.18f;noise.frequency=.8f;noise.scrollSpeed=.62f;
-            if(fire!=null){fire.transform.position=hearth+Vector3.up*2.1f;fire.range=15;fire.intensity=HearthIntensity();fire.color=new Color(1,.606f,.253f);fire.shadowStrength=.66f;fire.shadowBias=.022f;}
-            var glow=Material("Soft warm hearth bounce",new Color(1,.37f,.082f,.096f),true);glow.mainTexture=softDisc;
-            GroundDisc("Warm firelight on ground",hearth+Vector3.up*.015f,new Vector2(10.8f,10.8f),glow);
+            if(fire!=null){fire.transform.position=hearth+Vector3.up*2.1f;fire.range=15;fire.intensity=HearthIntensity();fire.color=new Color(1,.565f,.223f);fire.shadowStrength=.66f;fire.shadowBias=.022f;}
+            var glow=Material("Soft warm hearth bounce",new Color(1,.414f,.084f,.115f),true);glow.mainTexture=softDisc;
+            GroundDisc("Warm firelight on ground",hearth+Vector3.up*.015f,new Vector2(12.2f,12.2f),glow);
             var sprite=FlameTexture();
             for(int pass=0;pass<2;pass++){
                 bool smoke=pass==1;var go=new GameObject(smoke?"Thin rising camp smoke":"Drifting camp sparks");go.transform.SetParent(environmentRoot,false);go.transform.position=hearth+Vector3.up*(smoke?.75f:.35f);go.transform.rotation=Quaternion.Euler(-90,0,0);
                 var particles=go.AddComponent<ParticleSystem>();particles.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);particles.useAutoRandomSeed=false;particles.randomSeed=(uint)(1331408+pass);
                 var m=particles.main;m.startLifetime=smoke?new ParticleSystem.MinMaxCurve(2.2f,3.4f):new ParticleSystem.MinMaxCurve(.8f,1.6f);m.startSpeed=smoke?new ParticleSystem.MinMaxCurve(.45f,.8f):new ParticleSystem.MinMaxCurve(1.2f,2.1f);
-                m.startSize=smoke?new ParticleSystem.MinMaxCurve(.48f,.83f):new ParticleSystem.MinMaxCurve(.036f,.093f);m.startColor=smoke?new Color(.25f,.28f,.30f,.28f):new Color(3,1.3f,.22f,.9f);m.maxParticles=smoke?18:48;m.simulationSpace=ParticleSystemSimulationSpace.World;
-                var emission=particles.emission;emission.rateOverTime=smoke?4:12;var shape=particles.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=smoke?.28f:.33f;shape.angle=smoke?10:24;
+                m.startSize=smoke?new ParticleSystem.MinMaxCurve(.48f,.83f):new ParticleSystem.MinMaxCurve(.065f,.128f);m.startColor=smoke?new Color(.36f,.36f,.40f,.29f):new Color(3,1.3f,.22f,.9f);m.maxParticles=smoke?18:48;m.simulationSpace=ParticleSystemSimulationSpace.World;
+                var emission=particles.emission;emission.rateOverTime=smoke?5:18;var shape=particles.shape;shape.shapeType=ParticleSystemShapeType.Cone;shape.radius=smoke?.28f:.33f;shape.angle=smoke?10:24;
                 var size=particles.sizeOverLifetime;size.enabled=true;size.size=new ParticleSystem.MinMaxCurve(1,smoke?AnimationCurve.Linear(0,.65f,1,2.6f):AnimationCurve.Linear(0,1,1,.1f));
                 var tint=particles.colorOverLifetime;tint.enabled=true;var gradient=new Gradient();gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(smoke?.48f:1,.18f),new GradientAlphaKey(0,1)});tint.color=new ParticleSystem.MinMaxGradient(gradient);
-                var drift=particles.velocityOverLifetime;drift.enabled=true;drift.space=ParticleSystemSimulationSpace.World;drift.x=.10f;drift.z=.06f;
+                var drift=particles.velocityOverLifetime;drift.enabled=true;drift.space=ParticleSystemSimulationSpace.World;drift.x=smoke?-.31f:-.17f;drift.z=.12f;
                 var material=Material(smoke?"Transparent smoke wisps":"Ember spark light",smoke?Color.white:new Color(6,2.7f,.8f),true);material.mainTexture=smoke?sprite:softDisc;
                 particles.GetComponent<ParticleSystemRenderer>().sharedMaterial=material;particles.Play();
             }
@@ -394,11 +445,47 @@ namespace Decennium.Foundation.Laboratory
             float worn=Mathf.Max(Mathf.Max(camp,prep*.79f),1-GroundBlend(.20f,.73f,path+jitter*.59f));
             return Mathf.Max(worn,1-GroundBlend(.18f,.52f,campPath+jitter*.41f));
         }
-        private Texture2D WaystationGroundTexture()
+        // Soft contact and directional penumbra are painted into one static
+        // albedo map. Only moving actors need their own ground-contact quads.
+        // Use the inverse of ForestCoordinate on its central, high-resolution band.
+        private sealed class ForestShade
         {
-            const int size=1024;
-            var texture=new Texture2D(size,size,TextureFormat.RGBA32,true){name="Organic camp clearing and footpaths",wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
-            var pixels=new Color[size*size];
+            public const int Size=1024;
+            private const float Scale=Size*.85f/20;
+            private readonly byte[] shade=new byte[Size*Size];
+
+            public void Cast(Vector3 p,float width,float depth,float height,float angle=0)
+            {
+                // The light in CampfireAmbush3D projects toward -X and +Z.
+                var drift=new Vector3(-.48f,0,.68f)*height;
+                Stamp(p+drift*.73f,width*.89f,depth*.89f,angle,.21f+height*.24f,86);
+                Stamp(p+drift*.28f,width,depth,angle,.16f+height*.12f,112);
+                Stamp(p,width*.95f,depth*.95f,angle,.19f,165);
+            }
+
+            public void Stamp(Vector3 p,float width,float depth,float angle,float softness,int strength)
+            {
+                float x0=Size*.075f+(p.x/Cell+5)*Scale-.5f;
+                float y0=Size*.075f+(p.z/Cell+6)*Scale-.5f;
+                float radius=(.5f*(width+depth)+softness)*Scale/Cell;
+                int xMin=Mathf.Max(0,(int)(x0-radius)),xMax=Mathf.Min(Size-1,(int)(x0+radius));
+                int yMin=Mathf.Max(0,(int)(y0-radius)),yMax=Mathf.Min(Size-1,(int)(y0+radius));
+                float c=Mathf.Cos(angle*Mathf.Deg2Rad)*Cell/Scale,s=Mathf.Sin(angle*Mathf.Deg2Rad)*Cell/Scale;
+                for(int y=yMin;y<=yMax;y++)for(int x=xMin;x<=xMax;x++){
+                    float a=(x-x0)*c-(y-y0)*s,b=(x-x0)*s+(y-y0)*c;
+                    float u=2*a/width,v=2*b/depth;
+                    float distance=(Mathf.Sqrt(u*u+v*v)-1)*Mathf.Min(width,depth)*.5f;
+                    int k=y*Size+x;
+                    float weight=strength*(1-GroundBlend(-.08f,softness,distance));
+                    if(weight>shade[k])shade[k]=(byte)weight;
+                }
+            }
+            public float At(int index)=>shade[index]/255f;
+        }
+        private Texture2D WaystationGroundTexture(ForestShade shade)
+        {
+            const int size=ForestShade.Size;
+            var pixels=new Color32[size*size];
             for(int y=0;y<size;y++)for(int x=0;x<size;x++){
                 float gx=ForestCoordinate((x+.5f)/size,-18),gy=ForestCoordinate((y+.5f)/size,-19);
                 float broad=Mathf.PerlinNoise(gx*.55f+73,gy*.55f+29),fine=Mathf.PerlinNoise(gx*6.5f+17,gy*6.5f+61);
@@ -407,13 +494,14 @@ namespace Decennium.Foundation.Laboratory
                 float mottling=Mathf.PerlinNoise(gx*1.53f+12,gy*1.53f+41);
                 float wear=ClearingWear(gx,gy,broad,fine);
                 // Reuse the noise samples above for small-scale contrast at the edges of the paths.
-                float turf=GroundBlend(.26f,.75f,broad*.48f+fine*.28f+leaf*.24f);
-                Color grass=Color.Lerp(new Color(.070f,.113f,.112f),new Color(.299f,.358f,.185f),turf);
-                Color dirt=Color.Lerp(new Color(.165f,.125f,.105f),new Color(.454f,.357f,.256f),mottling*.56f+broad*.44f);
-                float track=GroundBlend(.09f,.91f,wear+(leaf-.5f)*.56f+(grain-.5f)*.31f);
-                Color c=Color.Lerp(grass,dirt,track)*(.554f+fine*.396f+grain*.51f);
-                if(grain>.717f)c=Color.Lerp(c,new Color(.49f,.426f,.329f),.40f);
-                if(leaf>.69f)c=Color.Lerp(c,new Color(.186f,.117f,.068f),.45f);
+                float turf=GroundBlend(.23f,.77f,broad*.34f+fine*.24f+leaf*.42f);
+                Color grass=Color.Lerp(new Color(.102f,.154f,.142f),new Color(.316f,.353f,.197f),turf);
+                Color dirt=Color.Lerp(new Color(.242f,.173f,.139f),new Color(.499f,.404f,.31f),mottling*.44f+broad*.56f);
+                float track=GroundBlend(.18f,.76f,wear+(leaf-.5f)*.53f+(grain-.5f)*.27f);
+                Color c=Color.Lerp(grass,dirt,track)*(.606f+fine*.29f+grain*.52f);
+                // Broken highlights follow exposed aggregate and leaf fragments.
+                if(grain>.70f)c=Color.Lerp(c,new Color(.52f,.47f,.376f),.32f);
+                if(leaf>.65f)c=Color.Lerp(c,new Color(.169f,.109f,.069f),.27f);
                 // Cool, damp grooves along the rock feet, feathered into the grass.
                 if(gx>.82f&&gx<9.18f&&gy>2.82f&&gy<9.18f){
                     float east=gx-Mathf.Clamp(gx,2,8),north=gy-Mathf.Clamp(gy,6,8);
@@ -423,21 +511,91 @@ namespace Decennium.Foundation.Laboratory
                 }
                 // Cool broken patches under branches set off the ochre hearth.
                 float dapple=Mathf.PerlinNoise(24+gx*.72f+gy*.36f,28+gy*.8f-gx*.39f);
-                float lit=GroundBlend(.30f,.74f,dapple+.38f*(mottling-.5f));
-                c*=.711f+.475f*lit;
+                float lit=GroundBlend(.30f,.72f,dapple+.18f*(mottling-.5f)+.27f*(leaf-.5f));
+                c*=Color.Lerp(new Color(.725f,.78f,.84f),new Color(1.113f,1.108f,1.12f),lit);
                 float distance=new Vector2(gx-8,gy-8).magnitude;
-                c=Color.Lerp(c,new Color(.447f,.257f,.115f),.25f*(1-GroundBlend(.65f,3.67f,distance)));
+                c=Color.Lerp(c,new Color(.495f,.28f,.123f),.28f*(1-GroundBlend(.73f,3.35f,distance)));
                 c=Color.Lerp(c,new Color(.111f,.079f,.062f),.86f*(1-GroundBlend(.34f,.78f,distance+fine*.12f)));
                 // Keep the forest beyond the arena in deep, uniform shadow
                 // before the low-resolution edge band of the mesh begins.
                 float margin=Mathf.Min(Mathf.Min(gx,14-gx),Mathf.Min(gy,12-gy));
                 float fringe=GroundBlend(-2.02f,.92f,margin+.46f*(broad-.5f));
                 c=Color.Lerp(new Color(.033f,.052f,.065f),c,.02f+.98f*fringe);
+                float occlusion=shade.At(y*size+x);
+                if(occlusion>0)c*=new Color(1-occlusion,1-.968f*occlusion,1-.84f*occlusion);
                 c.a=1;
                 pixels[y*size+x]=c;
             }
-            texture.SetPixels(pixels);texture.Apply(true,true);textures.Add(texture);return texture;
+            return FinishedFloor(pixels);
         }
+
+        // Keep expensive route and canopy sampling at the original resolution.
+        // Fine-grained relief sits on a second, denser lattice. Its shallow
+        // pits and stone lips pick up light from the same side as the moon.
+        private static int[] SoilRelief()
+        {
+            const int size=256;
+            var rng=new System.Random(512462);
+            var field=new float[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                field[y*size+x]=Range(rng,-.22f,.22f);
+            }
+            // Flattened pebbles, compacted ruts and short pine needles.
+            // Wrap each brush across the edge so the repeat has no seams.
+            for(int i=0;i<3072;i++){
+                int x0=rng.Next(size),y0=rng.Next(size);
+                float angle=Range(rng,-Mathf.PI,Mathf.PI);
+                float c=Mathf.Cos(angle),s=Mathf.Sin(angle);
+                float length=Range(rng,1.3f,4.6f);
+                float breadth=i%6==0?.61f:Range(rng,.68f,2.28f);
+                float h=Range(rng,.28f,.86f)*(i%5==0?-1:1);
+                int reach=Mathf.CeilToInt(Mathf.Max(length,breadth));
+                for(int dy=-reach;dy<=reach;dy++)for(int dx=-reach;dx<=reach;dx++){
+                    float u=(dx*c+dy*s)/length,v=(dy*c-dx*s)/breadth;
+                    float t=1-u*u-v*v;
+                    if(t>0)field[((y0+dy)&255)*size+((x0+dx)&255)]+=h*t;
+                }
+            }
+            var relief=new int[size*size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+                int k=y*size+x;
+                float gradient=field[((y+1)&255)*size+((x-1)&255)]-field[((y-1)&255)*size+((x+1)&255)];
+                relief[k]=Mathf.Clamp(252+(int)(field[k]*47+gradient*78),153,366);
+            }
+            return relief;
+        }
+
+        private Texture2D FinishedFloor(Color32[] baseColor)
+        {
+            const int size=ForestShade.Size;
+            const int width=size*2;
+            var relief=SoilRelief();
+            // Write directly to the texture's CPU-side level zero. Applying
+            // the mip chain discards this memory, including on compact GPUs.
+            var texture=new Texture2D(width,width,TextureFormat.RGBA32,true){
+                name="Forest floor, split shale and compacted paths",wrapMode=TextureWrapMode.Clamp,
+                filterMode=FilterMode.Trilinear,anisoLevel=2};
+            var pixels=texture.GetPixelData<Color32>(0);
+            // Reconstruct between the four nearest samples. Weights 9:3:3:1
+            // are the bilinear weights at a quarter texel in both directions.
+            for(int y=0;y<width;y++){
+                int row=(y>>1)*size;
+                int other=Mathf.Clamp(row+((y&1)==0?-size:size),0,size*(size-1));
+                for(int x=0;x<width;x++){
+                    int i=x>>1,j=Mathf.Clamp(i+((x&1)==0?-1:1),0,size-1);
+                    var a=baseColor[row+i];var b=baseColor[row+j];
+                    var c=baseColor[other+i];var d=baseColor[other+j];
+                    int light=relief[((y&255)<<8)+(x&255)];
+                    int r=(9*a.r+3*(b.r+c.r)+d.r)*light>>12;
+                    int g=(9*a.g+3*(b.g+c.g)+d.g)*light>>12;
+                    int blue=(9*a.b+3*(b.b+c.b)+d.b)*light>>12;
+                    pixels[y*width+x]=new Color32((byte)Mathf.Min(255,r),(byte)Mathf.Min(255,g),(byte)Mathf.Min(255,blue),255);
+                }
+            }
+            texture.Apply(true,true);textures.Add(texture);
+            return texture;
+        }
+
         private static float GroundBlend(float from,float to,float value)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(from,to,value));
         private static float SegmentDistance(float x,float y,float ax,float ay,float bx,float by)
         {
@@ -460,7 +618,7 @@ namespace Decennium.Foundation.Laboratory
             var go=new GameObject("Continuous dirt and grass clearing");go.transform.SetParent(environmentRoot,false);
             go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;
         }
-        private void BuildNaturalOutcrops(Material[] stone,Material contact)
+        private void BuildNaturalOutcrops(Material[] stone,ForestShade shade)
         {
             var remaining=new List<Vector2Int>();
             for(int x=0;x<CampfireApproachProfile.Width;x++)for(int y=0;y<CampfireApproachProfile.Height;y++){
@@ -479,11 +637,11 @@ namespace Decennium.Foundation.Laboratory
                 int x0=group.Min(c=>c.x),x1=group.Max(c=>c.x),y0=group.Min(c=>c.y),y1=group.Max(c=>c.y);
                 // All four accepted components are rectangles. Keep a future irregular
                 // component safe rather than drawing rock over an unsupported open cell.
-                if(group.Count!=(x1-x0+1)*(y1-y0+1))foreach(var cell in group)NaturalRockGroup(cell.x,cell.y,cell.x,cell.y,stone,contact);
-                else NaturalRockGroup(x0,y0,x1,y1,stone,contact);
+                if(group.Count!=(x1-x0+1)*(y1-y0+1))foreach(var cell in group)NaturalRockGroup(cell.x,cell.y,cell.x,cell.y,stone,shade);
+                else NaturalRockGroup(x0,y0,x1,y1,stone,shade);
             }
         }
-        private void NaturalRockGroup(int x0,int y0,int x1,int y1,Material[] stone,Material contact)
+        private void NaturalRockGroup(int x0,int y0,int x1,int y1,Material[] stone,ForestShade shade)
         {
             Vector3 a=Position(x0,y0),b=Position(x1,y1),center=(a+b)*.5f;
             float width=(x1-x0+1)*Cell,depth=(y1-y0+1)*Cell;
@@ -502,11 +660,12 @@ namespace Decennium.Foundation.Laboratory
             }
             // Read as two different ledges with an eroded saddle, irregular
             // shoulders and tapered ends.
-            void Slab(float t,float shift,float span,float widthAcross,float height,float angle,int shade)
+            void Slab(float t,float shift,float span,float widthAcross,float height,float angle,int hue)
             {
                 var at=At((t-.5f)*length,shift);
                 var size=horizontal?new Vector3(span,height,widthAcross):new Vector3(widthAcross,height,span);
-                OrganicRock("Weathered slate ledge",at,size,angle,rng.Next(),stone[shade],footprint);
+                OrganicRock("Weathered slate ledge",at,size,angle,rng.Next(),stone[hue],footprint);
+                if(span>1)shade.Cast(at,size.x,size.z,height,angle);
             }
             if(horizontal&&x1-x0==6){
                 Slab(.078f,-.10f,2.48f,1.74f,.83f, 16,1);
@@ -530,9 +689,6 @@ namespace Decennium.Foundation.Laboratory
             int count=Mathf.CeilToInt(length/1.83f);
             for(int i=0;i<count;i++){
                 float t=(i+Range(rng,.30f,.70f))/count;
-                var at=At((t-.5f)*length,0);
-                var shade=GroundDisc("Weathered basin",at+Vector3.up*.055f,new Vector2(4.7f,3.90f),contact);
-                shade.rotation=Quaternion.Euler(0,horizontal?0:90,0);
                 Slab(t,Range(rng,.39f,.64f)*(i%2==0?-1:1),Range(rng,1.13f,2.56f),
                     Range(rng,.60f,1.08f),Range(rng,.38f,.86f),Range(rng,-28,23),rng.Next(3));
             }
@@ -613,22 +769,10 @@ namespace Decennium.Foundation.Laboratory
             go.AddComponent<MeshFilter>().sharedMesh=mesh;go.AddComponent<MeshRenderer>().sharedMaterial=material;
             // Never a mesh collider: the original authoritative cell boxes above are retained.
         }
-        private void CampSeatLog(Vector3 p,float turn,Material bark,Material endGrain,Material contact)
-        {
-            var seat=Shape("Low camp resting log",PrimitiveType.Cylinder,p+Vector3.up*.113f,new Vector3(.30f,.56f,.30f),bark);
-            seat.transform.rotation=Quaternion.Euler(0,turn,90);
-            var axis=seat.transform.up;
-            GroundDisc("Log contact",p,new Vector2(1.08f,2.23f),contact).rotation=Quaternion.LookRotation(axis,Vector3.up);
-            for(int side=-1;side<=1;side+=2){
-                var end=Shape("Weathered cut log end",PrimitiveType.Cylinder,seat.transform.position+axis*(.56f*side),new Vector3(.275f,.009f,.275f),endGrain);
-                end.transform.rotation=seat.transform.rotation;
-            }
-            // Low, traversable dressing between anchors; no extra cover or collision.
-        }
-        private void CampBedroll(Vector3 p,float angle,Material blanket,Material trim,Material contact)
+        private void CampBedroll(Vector3 p,float angle,Material blanket,Material trim,ForestShade shade)
         {
             var root=new GameObject("Low camp bedroll").transform;root.SetParent(environmentRoot,false);root.position=p;root.rotation=Quaternion.Euler(0,angle,0);
-            GroundDisc("Bedroll contact",p,new Vector2(2.03f,3.07f),contact).rotation=root.rotation;
+            shade.Cast(p,.84f,1.45f,.10f,angle);
             var quilt=new ForestBatch(blanket);
             var seam=new ForestBatch(trim);
             // Fold the padded bedding down to the earth. The silhouettes and

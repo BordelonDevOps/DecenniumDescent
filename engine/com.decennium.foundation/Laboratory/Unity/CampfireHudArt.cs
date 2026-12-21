@@ -23,6 +23,20 @@ namespace Decennium.Foundation.Laboratory
             }
             return texture;
         }
+        private static Texture2D sentries;
+        internal static Image EnemyFace(string actor)
+        {
+            // Roster identity is stable when initiative rotates or contacts leave sight.
+            var roster=CampfireSourceRosterContent.Enemies;
+            int index=0;
+            while(index<roster.Count&&roster[index]!=actor)index++;
+            if(index>=roster.Count||index>=6)return null;
+            if(sentries==null)sentries=Resources.Load<Texture2D>("CampfireHud/Portraits/DeepDwarves");
+            if(sentries==null)return null;
+            return new Image{image=sentries,name="face-"+actor,pickingMode=PickingMode.Ignore,
+                scaleMode=ScaleMode.StretchToFill,uv=new Rect((index%3+.07f)/3,(1-index/3+.035f)/2,.86f/3,.93f/2)};
+        }
+
         public static Image Ability(CommandKind kind,string actor)
         {
             int cell=Cell(kind,actor);
@@ -70,7 +84,7 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        internal enum Finish { Panel, Ledger, Tray, Command, Portrait, Focus }
+        internal enum Finish { Panel, Ledger, Tray, Command, Portrait, Focus, Banner }
 
         internal sealed class Engraving : VisualElement
         {
@@ -153,12 +167,61 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
 
+            // Draw inside the real ProgressBar. Its title and accessible value
+            // still update from the same visible HP projection.
+            internal static void DrawVitality(MeshGenerationContext context)
+            {
+                var bar=(ProgressBar)context.visualElement;
+                float w=bar.contentRect.width,h=bar.contentRect.height;
+                if(w<60||h<8)return;
+                float cx=w*.5f,cy=h*.5f,b=15;
+                var p=context.painter2D;
+                var a=new Vector2(b,cy);var z=new Vector2(w-b,cy);
+                Line(p,Shadow,h,a,z);
+                Line(p,Brass,h-2,a,z);
+                Line(p,new Color32(27,10,16,255),h-4,a,z);
+                float fraction=Mathf.Clamp01(bar.value/100);
+                if(fraction>0){
+                    var end=Vector2.Lerp(a,z,fraction);
+                    Line(p,new Color32(100,14,28,255),h-6,a,end);
+                    var lift=new Vector2(0,-(h-6)*.18f);
+                    Line(p,new Color32(169,29,41,255),(h-6)*.62f,a+lift,end+lift);
+                    Line(p,new Color32(220,62,49,255),1.1f,a+lift*2,end+lift*2);
+                }
+                for(int sign=-1;sign<=1;sign+=2){
+                    var cap=new Vector2(cx+sign*(cx-b),cy);
+                    var tip=cap+Vector2.right*(sign*14);
+                    Line(p,Brass,1.8f,cap+Vector2.up*(cy-1),tip);
+                    Line(p,Brass,1.8f,cap+Vector2.down*(cy-1),tip);
+                    Inlay(p,cap,9,cy,Bright);
+                    Inlay(p,cap,7,cy-2,Shadow);
+                    Inlay(p,cap,3,cy-4,Brass);
+                    Inlay(p,cap,2,2,Bright);
+                }
+            }
+
             private void Draw(MeshGenerationContext context)
             {
                 float w = contentRect.width, h = contentRect.height;
                 if (w < 30 || h < 30) return;
                 var p = context.painter2D;
                 var c = new Vector2(w * .5f, h * .5f);
+                if(finish==Finish.Banner){
+                    // Taper away from the target name instead of boxing it in.
+                    p.BeginPath();p.MoveTo(new Vector2(28,2));
+                    p.LineTo(new Vector2(w-28,2));p.LineTo(new Vector2(w-2,h*.62f));
+                    p.LineTo(new Vector2(w-28,h-2));p.LineTo(new Vector2(28,h-2));
+                    p.LineTo(new Vector2(2,h*.62f));p.ClosePath();
+                    p.fillGradient=FillGradient.MakeRadialGradient(new Color32(15,11,16,246),
+                        new Color32(15,11,16,2),c,w*.51f,c,AddressMode.Clamp);
+                    p.Fill();
+                    for(int sign=-1;sign<=1;sign+=2){
+                        var gem=new Vector2(c.x+sign*(c.x-39),16);
+                        Line(p,Brass,1,gem,gem+Vector2.right*(-sign*33));
+                        Inlay(p,gem,7,3,Brass);Inlay(p,gem,2,2,Bright);
+                    }
+                    return;
+                }
                 if(finish==Finish.Ledger){
                     // Open edge and a small sun-and-mountain device for the encounter name.
                     Fade(context,w,h,false,false,192);

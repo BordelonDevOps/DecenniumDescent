@@ -99,7 +99,7 @@ namespace Decennium.Foundation.Laboratory
             Decorate(panel.Q("campfire-menu"), CampfireHudArt.Finish.Panel);
             Decorate(contextPanel, CampfireHudArt.Finish.Panel);
             Decorate(abilityTooltip, CampfireHudArt.Finish.Panel);
-            Decorate(targetPanel, CampfireHudArt.Finish.Panel);
+            Decorate(targetPanel, CampfireHudArt.Finish.Banner);
             // Keep title, cost and target guidance together. Leave the cancel
             // control at the same edge when a choice of modes is present.
             var cancel = targetingPanel.Q<Button>(className: "targeting-cancel");

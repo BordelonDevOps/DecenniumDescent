@@ -49,6 +49,14 @@ namespace Decennium.Foundation.Laboratory
                 var mesh = new Mesh { name = name };
                 if(vertices.Count>65534)mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;
                 mesh.SetVertices(vertices);
+                if(surface.mainTexture!=null){
+                    var uv=new Vector2[vertices.Count];
+                    for(int i=0;i<vertices.Count;i++){
+                        var v=vertices[i];
+                        uv[i]=new Vector2(v.x*.76f+v.z*.43f,v.y*.88f+v.z*.52f);
+                    }
+                    mesh.uv=uv;
+                }
                 mesh.SetTriangles(indices,0);
                 mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
@@ -75,7 +83,7 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private void DressForestEdge(Material wood, Material needles, Material tips, Material moss, Material slate,
-            Material contact, Material cloth, Material rust)
+            ForestShade shade, Material cloth, Material rust)
         {
             var rng = new System.Random(1331407);
             var bark = new ForestBatch(wood);
@@ -140,6 +148,7 @@ namespace Decennium.Foundation.Laboratory
                 // Shorten plants around each actor anchor. This samples the
                 // fixed lattice only and never depends on an actual occupant.
                 if(!outside&&new Vector2(x-Mathf.Round(x),y-Mathf.Round(y)).sqrMagnitude<.093f)height*=.43f;
+                if(!outside&&height>.15f)shade.Stamp(p,height*1.65f,height*1.42f,0,.14f,69);
                 if(patch>.56f&&i%3==0)ForestFronds(p,spin,height,rng,fern,edge);
                 else{
                     var clump=patch>.58f ? grass : fern;
@@ -164,9 +173,14 @@ namespace Decennium.Foundation.Laboratory
                 float along=spur?Range(rng,6.15f,8.09f):Range(rng,2.00f,7.65f);
                 var at=spur?new Vector3(2+offset,0,along-2)*Cell:new Vector3(along-2,0,2+offset)*Cell;
                 float scale=.28f+.145f*Mathf.Sin(along*2.42f+side*2.1f)+.095f*Mathf.Sin(along*5.29f);
+                if(scale>.12f)shade.Stamp(at,scale*1.7f,scale*1.35f,0,.23f,85);
                 if(scale>.12f)ForestFronds(at-Vector3.up*.028f,along,scale,rng,fern,grass);
             }
             DressRockSkirts(bark,flint,straw,leaves);
+            DressFootpaths(bark,leaves,straw,edge,flint,shade);
+            CampSeatLog(Position(7,7)+new Vector3(-.62f,0,.65f),-34,bark,straw,leaves,shade);
+            CampSeatLog(Position(9,8)+new Vector3(.67f,0,-.64f),28,bark,straw,leaves,shade);
+            CampSeatLog(Position(8,9)+new Vector3(.67f,0,.64f),84,bark,straw,leaves,shade);
             var canvas = new ForestBatch(cloth);
             var seam = new ForestBatch(rust);
             var shadow = new ForestBatch(Material("Inside the canvas",new Color(.056f,.034f,.032f)));
@@ -175,7 +189,8 @@ namespace Decennium.Foundation.Laboratory
                 if(!CampfireApproachProfile.Opaque(x,11)||!CampfireApproachProfile.Opaque(x+1,11))continue;
                 var center=(Position(x,11)+Position(x+1,11))*.5f;
                 PitchCanvas(center,x==6?1:-1,bark,canvas,seam,thread,shadow);
-                GroundDisc("Packed earth under canvas",center,new Vector2(6.4f,4.3f),contact);
+                shade.Cast(center,4.14f,2.38f,x==6?1.84f:1.62f);
+                shade.Cast(center+Vector3.back*.69f,3.87f,1.04f,.64f);
             }
             bark.Finish(this,"Pine and shelter timbers",true);
             dark.Finish(this,"Pine boughs",true);
@@ -190,6 +205,98 @@ namespace Decennium.Foundation.Laboratory
             seam.Finish(this,"Dyed canvas hems",true);
             shadow.Finish(this,"Recessed shelter entrances");
             thread.Finish(this,"Shelter lashings");
+        }
+
+        // Split trunks tucked between the sleeping mats. These share the
+        // existing timber and litter draws and sit below the actors' shins.
+        private static void CampSeatLog(Vector3 p,float turn,ForestBatch bark,ForestBatch heartwood,
+            ForestBatch sapwood,ForestShade shade)
+        {
+            var rotation=Quaternion.Euler(0,turn,0);
+            var axis=rotation*Vector3.right;
+            var across=rotation*Vector3.forward;
+            var center=p+Vector3.up*.128f;
+            var a=center-axis*.59f+across*.025f;
+            var b=center+axis*.57f-Vector3.up*.016f;
+            shade.Cast(p,1.32f,.45f,.31f,turn);
+            // Continuous taper with a gentle bend and chipped ends. All
+            // bark facets meet edge to edge, including the two cut faces.
+            const int sides=14;
+            var ringA=new Vector3[sides];var ringB=new Vector3[sides];
+            var middle=new Vector3[sides];
+            for(int i=0;i<sides;i++){
+                float angle=i*(Mathf.PI*2/sides)+.14f;
+                var radial=(Vector3.up*Mathf.Cos(angle)+across*Mathf.Sin(angle))*(1+.041f*Mathf.Sin(i*2.36f+turn));
+                float chip=.018f*Mathf.Cos(i*2.31f+turn);
+                ringA[i]=a+radial*.189f+axis*chip;
+                ringB[i]=b+radial*.151f-axis*chip;
+                middle[i]=center+radial*(.166f+chip*.64f)-across*.018f+axis*chip*4;
+            }
+            for(int i=0;i<sides;i++){
+                int j=(i+1)%sides;
+                bark.Face(ringA[i],ringA[j],middle[j]);
+                bark.Face(ringA[i],middle[j],middle[i]);
+                bark.Face(middle[i],middle[j],ringB[j]);
+                bark.Face(middle[i],ringB[j],ringB[i]);
+                // Concentric sapwood outlines reveal the direction of the cut.
+                Cap(a,ringA[j],ringA[i]);
+                Cap(b,ringB[i],ringB[j]);
+            }
+            void Cap(Vector3 cut,Vector3 left,Vector3 right)
+            {
+                var innerLeft=Vector3.Lerp(cut,left,.79f);
+                var innerRight=Vector3.Lerp(cut,right,.79f);
+                sapwood.Face(left,right,innerRight);sapwood.Face(left,innerRight,innerLeft);
+                heartwood.Face(innerLeft,innerRight,cut);
+            }
+            var basePoint=center+axis*.26f;
+            var tip=basePoint+Vector3.up*.184f+across*.136f+axis*.084f;
+            bark.Pole(basePoint,tip,.089f,.062f);
+            heartwood.Pole(tip,tip+Vector3.up*.014f,.056f,.041f);
+        }
+
+        // Windrows vary in density across the verge. Exposed footpaths collect
+        // pale flakes and a few broken twigs, with taller seed stems on the turf.
+        private static void DressFootpaths(ForestBatch bark,ForestBatch copper,ForestBatch straw,
+            ForestBatch grass,ForestBatch chips,ForestShade shade)
+        {
+            var rng=new System.Random(781624);
+            for(int i=0;i<900;i++){
+                float x=Range(rng,-.35f,14.35f),y=Range(rng,-.35f,12.35f);
+                float broad=Mathf.PerlinNoise(x*.55f+73,y*.55f+29);
+                float fine=Mathf.PerlinNoise(x*6.5f+17,y*6.5f+61);
+                float wear=ClearingWear(x,y,broad,fine);
+                if(wear<.06f||wear>.96f||new Vector2(x-8,y-8).sqrMagnitude<1.4f)continue;
+                bool verge=wear<.47f;
+                var p=new Vector3((x-2)*Cell,-.021f,(y-2)*Cell);
+                float angle=Range(rng,0,Mathf.PI*2);
+                var along=Radial(angle);
+                var across=Vector3.Cross(along,Vector3.up);
+                if(verge&&broad>.47f&&i%3==0){
+                    for(int j=0;j<5;j++){
+                        var root=p+Radial(angle+j*2.4f)*Range(rng,.024f,.24f);
+                        var tip=root+Vector3.up*Range(rng,.12f,.31f)+along*Range(rng,.04f,.16f);
+                        var wedge=Radial(angle+j*2.9f)*.018f;
+                        grass.Sheet(root-wedge,root+wedge,tip+wedge*.26f,tip-wedge*.26f);
+                        straw.Sheet(tip-wedge,tip+wedge,tip+Vector3.up*.065f+wedge*.3f,tip+Vector3.up*.065f-wedge*.3f);
+                    }
+                    shade.Stamp(p,.43f,.29f,0,.15f,54);
+                }else if(i%9==0){
+                    var elbow=p+Vector3.up*.021f;
+                    bark.Pole(p-along*.21f,elbow,.018f,.024f);
+                    bark.Pole(elbow,p+along*.21f+across*.074f,.022f,.009f);
+                }
+                for(int j=0;j<(verge?8:4);j++){
+                    var mid=p+along*Range(rng,-.38f,.38f)+across*Range(rng,-.16f,.16f);
+                    var axis=Radial(angle+j*1.476f)*Range(rng,.035f,verge?.115f:.087f);
+                    var side=Vector3.Cross(axis,Vector3.up)*Range(rng,.39f,.72f);
+                    var spine=mid+Vector3.up*Range(rng,.014f,.037f)+axis*.23f;
+                    var layer=verge?(j%4==0?straw:copper):chips;
+                    layer.Face(mid-axis,mid+side,spine);layer.Face(mid+side,mid+axis,spine);
+                    layer.Face(mid+axis,mid-side,spine);layer.Face(mid-side,mid-axis,spine);
+                    shade.Stamp(mid,.13f,.10f,0,.064f,70);
+                }
+            }
         }
 
         // Fallen twigs, shale flakes and windrows of dry leaves collect along
@@ -257,10 +364,20 @@ namespace Decennium.Foundation.Laboratory
                 float size=Range(rng,.72f,1.30f)*height;
                 var end=p+(dir*1.33f+Vector3.up*.63f)*size;
                 var crest=p+(dir*.54f+Vector3.up)*size;
-                var body=cross*(size*.19f);
+                var body=cross*(size*.122f);
                 var leaf=i%3==0?edge:fern;
                 leaf.Face(p,crest+body,crest);leaf.Face(p,crest,crest-body);
                 leaf.Face(crest,crest+body,end);leaf.Face(crest,end,crest-body);
+                if(size<.215f)continue;
+                for(int j=0;j<5;j++){
+                    float t=(j+1)/6f;
+                    var joint=t<.5f?Vector3.Lerp(p,crest,t*2):Vector3.Lerp(crest,end,t*2-1);
+                    var tip=joint+(dir*.31f+Vector3.up*(.16f-t*.21f))*size;
+                    var flank=body*(2.25f-t);
+                    var blade=j==4?edge:leaf;
+                    blade.Face(joint,tip+flank,tip-flank*.12f);
+                    blade.Face(joint,tip+flank*.12f,tip-flank);
+                }
             }
         }
 
@@ -330,7 +447,7 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        private void DressHearth(Vector3 hearth,Material wood,Material iron,Material contact)
+        private void DressHearth(Vector3 hearth,Material wood,Material iron,ForestShade shade)
         {
             var blacksmith=new ForestBatch(iron);
             var logs=new ForestBatch(wood);
@@ -362,7 +479,7 @@ namespace Decennium.Foundation.Laboratory
             blacksmith.Finish(this,"Kettle handle and hook");
             logs.Finish(this,"Cook pot tripod",true);
             coals.Finish(this,"Campfire coal fragments");
-            GroundDisc("Kettle contact",pot,new Vector2(1.28f,1.19f),contact);
+            shade.Cast(pot,.52f,.49f,.37f);
         }
     }
 }

@@ -112,7 +112,10 @@ namespace Decennium.Foundation.Laboratory
             Text(menu,"Click to move / target\nEsc or right-click · cancel\n1–4 · select companion\nWASD · pan   Q/E · rotate\nWheel · zoom   F · focus", "control-hint");
             targetPanel=Box(panel,"campfire-target","target-panel");targetPanel.pickingMode=PickingMode.Ignore;
             targetTitle=Text(targetPanel,"","target-title");targetTitle.pickingMode=PickingMode.Ignore;
-            targetHealth=new ProgressBar {lowValue=0,highValue=100};targetHealth.AddToClassList("target-health");targetHealth.pickingMode=PickingMode.Ignore;targetPanel.Add(targetHealth);
+            targetHealth=new ProgressBar {lowValue=0,highValue=100};targetHealth.AddToClassList("target-health");targetHealth.pickingMode=PickingMode.Ignore;
+            targetHealth.generateVisualContent+=CampfireHudArt.Engraving.DrawVitality;
+            targetHealth.RegisterValueChangedCallback(_=>targetHealth.MarkDirtyRepaint());
+            targetPanel.Add(targetHealth);
             targetState=Text(targetPanel,"","target-state");targetState.pickingMode=PickingMode.Ignore;
             targetPanel.style.display=DisplayStyle.None;
             var dock=Box(panel,"campfire-bottom-dock","bottom-dock");dock.pickingMode=PickingMode.Ignore;
@@ -312,6 +315,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(presentation!=null&&actor!=null&&!PartyCanObserve(actor))actor=null;
             hoveredTarget=actor;if(targetPanel==null||presentation==null)return;
+            MarkTimelineTarget();
             var life=presentation.Lives.SingleOrDefault(x=>x.ActorId==actor);
             if(life==null||actor==FrontlineImpactTarget||actor==InterposingActor){targetPanel.style.display=DisplayStyle.None;return;}
             targetPanel.style.display=DisplayStyle.Flex;targetTitle.text=Name(actor);

@@ -136,11 +136,24 @@ namespace Decennium.Foundation.Laboratory
             view.ShowTargetActions(selectedTarget);
         }
 
+        internal int PlannedAllowance { get; private set; }
         private bool Plan(Snapshot s)
-            =>FindPath(s,actor,target,destination,ordinary,view.AvailableOptions,planned);
+        {
+            if(!FindPath(s,actor,target,destination,ordinary,view.AvailableOptions,planned))return false;
+            PlannedAllowance=planned.Count;
+            if(!ordinary&&planned.Count>0){
+                RouteHint(s,actor,planned,false,target!=null,out int steps);
+                PlannedAllowance=steps;
+            }
+            return true;
+        }
 
         public bool TryPreviewRoute(int x,int y,string targetId,List<Vector2Int> path,out string hint)
+            =>PreviewSteps(x,y,targetId,path,out hint,out _);
+
+        internal bool PreviewSteps(int x,int y,string targetId,List<Vector2Int> path,out string hint,out int budgetSteps)
         {
+            budgetSteps=0;
             if(path==null)throw new ArgumentNullException(nameof(path));
             path.Clear();hint="";
             var s=view?.Snapshot;string mover=view?.SelectedActor;
@@ -158,7 +171,7 @@ namespace Decennium.Foundation.Laboratory
                 if(!Floor(s,x,y)||PreviewOccupied(s,mover,x,y)){hint="Destination blocked or occupied";return false;}
             }
             bool found=FindPath(s,mover,targetId,new Vector2Int(x,y),outside,view.AvailableOptions,path);
-            hint=found?RouteHint(s,mover,path,outside,targetId!=null)
+            hint=found?RouteHint(s,mover,path,outside,targetId!=null,out budgetSteps)
                 :view.AvailableOptions.Any(c=>c.Kind==(outside?CommandKind.BeginWorldStep:CommandKind.TacticalStep))
                     ?"No route to this position":view.MovementBudgetHint();
             return found;
@@ -166,20 +179,35 @@ namespace Decennium.Foundation.Laboratory
 
         // A prospective path length, never a promise that every future step will be admitted.
         // The first combat step may complete or reverse a partially traversed approach edge.
-        private static string RouteHint(Snapshot s,string actor,List<Vector2Int> path,bool outside,bool approach)
+        private static string RouteHint(Snapshot s,string actor,List<Vector2Int> path,bool outside,bool approach,out int budgetSteps)
         {
             string Feet(RuleQuantity q)=>((double)q.Numerator/q.Denominator).ToString("0.#",System.Globalization.CultureInfo.InvariantCulture)+" ft";
             var first=path[0];
             var point=WorldPositionResolver.Position(s,actor);
             var x=new RuleQuantity(first.x);var y=new RuleQuantity(first.y);
             var dx=point.X>=x?point.X-x:x-point.X;var dy=point.Y>=y?point.Y-y:y-point.Y;
-            var length=(dx>dy?dx:dy).Scale(5)+new RuleQuantity(5L*(path.Count-1));
+            var firstFeet=(dx>dy?dx:dy).Scale(5);
+            var length=firstFeet+new RuleQuantity(5L*(path.Count-1));
+            budgetSteps=path.Count;
             string title=(approach?"Approach":"Move")+" · "+Feet(length);
             var interval=s.WorldIntervals.SingleOrDefault(a=>a.ActorId==actor);
-            if(outside||interval==null)return title;
+            if(interval==null)return title;
             var limit=new RuleQuantity(TestOnlyClubAttackPolicy.WalkingSpeed(s,actor)).Scale(interval.DashPaid?2:1);
             var left=limit>interval.MovementSpent?limit-interval.MovementSpent:default;
+            // Ordinary travel may span clock intervals. Only tactical movement
+            // stops on the current allowance, subject to native interruptions.
+            if(outside)return length>left?title+"\n"+Feet(left)+" this interval":title;
+            // Count only whole endpoints within the same displayed allowance.
+            // Native step validation can still stop a route for a response.
+            if(length>left)budgetSteps=ProjectedSteps(firstFeet,left,path.Count);
             return title+"\n"+(length>left?"Stops short · ":"")+Feet(left)+" available";
+        }
+
+        internal static int ProjectedSteps(RuleQuantity firstFeet,RuleQuantity left,int count)
+        {
+            int steps=0;
+            for(var cost=firstFeet;steps<count&&cost<=left;cost+=new RuleQuantity(5))steps++;
+            return steps;
         }
 
         private static bool FindPath(Snapshot s,string mover,string targetId,Vector2Int goal,bool outside,IReadOnlyList<Command> available,List<Vector2Int> path)

@@ -18,7 +18,7 @@ public static class CampfireSoldierHudProbe
     {
         if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Use a batch Editor.");
-        var folder = Path.GetFullPath("../artifacts/campfire-polish-pass");
+        var folder = Path.GetFullPath("../artifacts/campfire-cinematic");
         Directory.CreateDirectory(folder);
         using var log = new StreamWriter(Path.Combine(folder, "HUD_SOLDIER.txt")) { AutoFlush = true };
         var failures=new System.Collections.Generic.List<Exception>();

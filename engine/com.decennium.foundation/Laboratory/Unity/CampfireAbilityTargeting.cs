@@ -86,6 +86,35 @@ namespace Decennium.Foundation.Laboratory
             worldPointerHint.pickingMode=PickingMode.Ignore;worldPointerHint.style.display=DisplayStyle.None;
         }
         private readonly Rect[] visibleFigures=new Rect[10];
+        private Rect bannerArea;
+        internal void PlaceTargetBanner(CampfireTacticalWorld world)
+        {
+            if(targetPanel==null||targetPanel.style.display==DisplayStyle.None||panel?.panel==null)return;
+            float w=panel.layout.width,h=panel.layout.height;
+            if(!(w>0&&h>0))return;
+            float width=w<1200?254:308;
+            float height=targetPanel.layout.height;
+            if(!(height>40))height=66;
+            int n=world.VisibleFigureRects(visibleFigures,w,h);
+            Rect best=default;
+            int least=int.MaxValue;
+            // A fixed set of berths avoids chasing characters with the banner.
+            // Only reserve space for figures already drawn on the battlefield.
+            for(int k=0;k<9;k++){
+                float offset=((k+1)/2)*56*((k%2)==1?-1:1);
+                var area=new Rect((w-width)*.5f+offset,66,width,height);
+                if(k!=0&&(area.x<232||area.xMax>w-294))continue;
+                int hits=0;
+                for(int i=0;i<n;i++)if(area.Overlaps(visibleFigures[i]))hits++;
+                if(hits>=least)continue;
+                best=area;least=hits;
+                if(hits==0)break;
+            }
+            if(best==bannerArea)return;
+            bannerArea=best;
+            targetPanel.style.left=best.center.x;
+            targetPanel.style.width=width;
+        }
         public void SetWorldPointerHint(string message,Vector2 screenPosition)=>ShowTargetHint(message,screenPosition,null);
         internal void ShowTargetHint(string message,Vector2 screenPosition,CampfireTacticalWorld world,bool primaryShot=false)
         {
@@ -111,7 +140,15 @@ namespace Decennium.Foundation.Laboratory
             x=Mathf.Clamp(x,12,Mathf.Max(12,panel.layout.width-width-12));
             // Keep the reticle legible at the lower screen edge without covering the action tray.
             float trayTop=panel.layout.height-(IsTargeting?230:168);
+            // Keep ground and approach captions clear of the journal as well
+            // as the hotbar. Its height changes with the latest entries.
+            var journal=fieldJournalTitle?.parent;
+            if(!shot&&journal!=null&&journal.resolvedStyle.display==DisplayStyle.Flex){
+                var corner=panel.WorldToLocal(journal.worldBound.min);
+                if(x+width>corner.x-8&&corner.y>70)trayTop=Mathf.Min(trayTop,corner.y-8);
+            }
             float top=point.y+height+24>trayTop?point.y-height-22:point.y+24;
+            if(!shot)top=Mathf.Min(top,trayTop-height);
             if(shot&&world!=null){
                 int count=world.VisibleFigureRects(visibleFigures,panel.layout.width,panel.layout.height);
                 var card=PlaceForecast(point,width,height,trayTop,count,left);
@@ -139,7 +176,7 @@ namespace Decennium.Foundation.Laboratory
                         y=Mathf.Clamp(y,70,Mathf.Max(70,bottom-height));
                         var card=new Rect(x,y,width,height);
                         float cost=step*3+side+(band==2?9:band);
-                        if(y<144&&x<panel.layout.width*.5f+138&&card.xMax>panel.layout.width*.5f-138)cost+=12;
+                        if(card.Overlaps(bannerArea))cost+=12;
                         for(int i=0;i<count;i++)if(card.Overlaps(visibleFigures[i]))cost+=20;
                         if(cost>=best)continue;
                         best=cost;choice=card;

@@ -311,32 +311,63 @@ namespace Decennium.Foundation.Laboratory
         }
         private void DrawRouteGuides(float width)
         {
-            // The native-aware planner supplies the line. Keep its centre clear
-            // and use the same points for a faint halo while moving or previewing.
             int count=routeLine.positionCount;
             if(count<2)return;
-            routeLine.widthMultiplier=width*1.15f;
-            var halo=FadeGuide(GuideTeal,.14f);
+            bool moving=navigation.Active;
+            bool preview=!moving&&pointerRouteValid&&pointerRoute.Count==count-1
+                &&pointerRouteRevision==view.Revision&&pointerRouteActor==view.SelectedActor
+                &&pointerRouteKind==view.TargetingKind;
+            // Refresh the allowance with every native re-plan. A click does not
+            // turn an over-budget destination into an affordable one.
+            int funded=preview?pointerBudgetSteps:navigation.PlannedAllowance;
+            bool shortfall=funded<count-1;
+            var underlay=moving&&!shortfall?new Color(.025f,.075f,.09f,.7f):Color.clear;
+            routeLine.startColor=routeLine.endColor=underlay;
+            routeLine.widthMultiplier=width*2.5f;
+            if(!moving&&!preview)return;
+            var cells=moving?navigation.PlannedCells:pointerRoute;
             var end=routeLine.GetPosition(0);
+            bool lastFire=false;
             for(int i=1;i<count;i++){
                 var start=end;end=routeLine.GetPosition(i);
-                if((end-start).sqrMagnitude>.01f)GuideBar(start,end,width*3.4f,halo);
+                lastFire=i<=cells.Count&&FireCell(view.Snapshot,cells[i-1].x,cells[i-1].y);
+                bool beyond=i>funded;
+                var ink=lastFire?GuideHostile:beyond?FadeGuide(GuidePearl,.58f):moving?FadeGuide(GuidePearl,.81f):GuideTeal;
+                var delta=end-start;
+                if(delta.sqrMagnitude<.01f)continue;
+                if(beyond){
+                    for(int j=0;j<4;j++)GuideBar(start+delta*(.05f+j*.25f),start+delta*(.18f+j*.25f),width,ink);
+                }else{
+                    GuideBar(start,end,width*3.6f,FadeGuide(ink,.15f));
+                    GuideBar(start,end,width*1.08f,ink);
+                    if(delta.sqrMagnitude>.56f){
+                        var front=start+delta*.58f;
+                        var back=front-delta.normalized*width*4.3f;
+                        var side=Vector3.Cross(Vector3.up,delta.normalized)*width*3.45f;
+                        var light=lastFire?GuideHostile:GuidePearl;
+                        GuideBar(back-side,front,width*1.55f,light);
+                        GuideBar(back+side,front,width*1.55f,light);
+                    }
+                }
+                if(i==funded&&shortfall){
+                    GuideDiamond(end,width*5.8f,GuideGold);
+                    GuideDiamond(end,width*3.4f,new Color(.19f,.095f,.02f));
+                }
+                if(lastFire)GuideDiamond(end,width*3,GuideHostile);
             }
-            // On hover the terminal step may be an approach cell next to the
-            // pointed actor. Never draw a destination from the raw cursor.
-            if(navigation.Active||!pointerRouteValid||pointerRoute.Count!=count-1
-                ||pointerRouteRevision!=view.Revision||pointerRouteActor!=view.SelectedActor
-                ||pointerRouteKind!=view.TargetingKind)return;
-            var tint=pointerCrossesFire?GuideHostile:GuideTeal;
-            var x=Vector3.right*(Cell*.5f);var z=Vector3.forward*(Cell*.5f);
+            // Use the terminal planner cell, including approaches adjacent to a target.
+            var tint=lastFire?GuideHostile:shortfall?FadeGuide(GuidePearl,.65f):moving?GuideGold:GuideTeal;
+            var x=Vector3.right*(Cell*.46f);var z=Vector3.forward*(Cell*.46f);
             var center=end+Vector3.up*.009f;
-            GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,.095f));
+            GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,shortfall?.045f:.10f));
             for(int i=0;i<4;i++){
                 var p=center+x+z;
-                GuideBar(p,p-x*.45f,width*1.7f,tint);
-                GuideBar(p,p-z*.45f,width*1.7f,tint);
+                GuideBar(p,p-x*.47f,width*1.7f,tint);
+                GuideBar(p,p-z*.47f,width*1.7f,tint);
                 var old=x;x=z;z=-old;
             }
+            if(shortfall||lastFire)return;
+            GuideDiamond(center,width*4.25f,tint);
             GuideDiamond(center,width*2.35f,GuidePearl);
         }
         private void GuideDiamond(Vector3 center,float size,Color tint)

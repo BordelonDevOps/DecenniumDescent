@@ -65,7 +65,7 @@ namespace Decennium.Foundation.Laboratory
         private long pointerRouteRevision=-1;
         private string pointerRouteActor,pointerRouteTarget,pointerRouteHint;
         private CommandKind? pointerRouteKind;
-        private int pointerRouteX,pointerRouteY;
+        private int pointerRouteX,pointerRouteY,pointerBudgetSteps;
         private bool pointerRouteValid;
         private LineRenderer fireOutline;
         private Material healthTrack, healthFill, selectionAccent;
@@ -97,10 +97,20 @@ namespace Decennium.Foundation.Laboratory
             var remaining=b.Destination-b.Root.position;
             if(remaining.sqrMagnitude<.0025f)return true;
             if(!CampfireScoutedProfile.IsSelected(view.Snapshot)||navigation.TargetActor!=""||
-                b.WalkDuration<=0||navigation.PlannedCells.Count<2)return false;
-            var a=navigation.PlannedCells[0];var next=navigation.PlannedCells[1];
-            return (Position(a.x,a.y)-b.Destination).sqrMagnitude<.001f&&
-                remaining.magnitude<Cell*.32f&&Vector3.Dot(remaining.normalized,(Position(next.x,next.y)-b.Destination).normalized)>.999f;
+                b.WalkDuration<=0||navigation.PlannedCells.Count==0)return false;
+            var a=navigation.PlannedCells[0];
+            var endpoint=Position(a.x,a.y);
+            // A clock boundary may commit part of an ordinary edge. Resume
+            // that same edge while the model catches up, never skip a corner.
+            if((endpoint-b.Destination).sqrMagnitude>=.001f)
+                return Vector3.Dot(remaining.normalized,(endpoint-b.Destination).normalized)>.999f
+                    &&view.Snapshot.WorldTraversals.Any(t=>t.ActorId==id&&t.ToX==a.x&&t.ToY==a.y);
+            if(navigation.PlannedCells.Count<2)return false;
+            var next=navigation.PlannedCells[1];
+            // Leave at most one visible straight stride in flight. The route
+            // still re-plans and admits one native command per submission.
+            return remaining.magnitude<Cell*(view.Snapshot.Encounter==null?.85f:.42f)
+                &&Vector3.Dot(remaining.normalized,(Position(next.x,next.y)-b.Destination).normalized)>.999f;
         }
         public static Vector3 Position(int x, int y) => new Vector3((x - 2) * Cell, 0, (y - 2) * Cell);
         // Keep native pixel resolution, the character shadows and the directional key.
@@ -453,16 +463,25 @@ namespace Decennium.Foundation.Laboratory
                     body.JoiningStride=smooth&&!reset&&body.WalkDuration>0&&body.ContinuingStride
                         &&Vector3.Dot((body.Destination-body.WalkStart).normalized,(presentedPosition-body.Destination).normalized)>.999f;
                     body.ContinuingStride=false;
-                    if(smooth&&navigation.Active&&id==navigation.MovingActor&&navigation.PlannedCells.Count>1){
-                        var a=navigation.PlannedCells[0];var next=navigation.PlannedCells[1];
-                        body.ContinuingStride=(Position(a.x,a.y)-presentedPosition).sqrMagnitude<.001f
-                            &&Vector3.Dot((Position(next.x,next.y)-presentedPosition).normalized,(presentedPosition-body.Destination).normalized)>.999f;
+                    if(smooth&&navigation.Active&&id==navigation.MovingActor&&navigation.PlannedCells.Count>0){
+                        var a=navigation.PlannedCells[0];
+                        var beyond=Position(a.x,a.y);
+                        if((beyond-presentedPosition).sqrMagnitude<.001f&&navigation.PlannedCells.Count>1){
+                            var next=navigation.PlannedCells[1];beyond=Position(next.x,next.y);
+                        }
+                        body.ContinuingStride=Vector3.Dot((beyond-presentedPosition).normalized,(presentedPosition-body.Destination).normalized)>.999f;
                     }
                     body.Destination=presentedPosition;
                     body.WalkStart=reset?presentedPosition:body.Root.position;
                     Vector3 step=body.Destination-body.WalkStart;
                     body.WalkBegan=Time.realtimeSinceStartup;
-                    body.WalkDuration=reset?0:smooth?Mathf.Clamp(step.magnitude/(s.Encounter==null?7.1f:8.6f),.085f,.47f)
+                    // Match the planted-foot cycle. This affects displayed poses
+                    // only. No progress is shown ahead of the committed position.
+                    bool controlled=!view.AutoPartyEnabled&&id==view.SelectedActor&&CampfireSourceScenario.Party.Contains(id);
+                    bool quiet=controlled&&s.Encounter==null&&characterMotion.TryGetValue(body,out var gait)&&gait.QuietApproach;
+                    bool approach=controlled&&s.Encounter==null&&navigation.Active;
+                    float speed=quiet?2.8f:approach?4.75f:controlled?5.8f:s.Encounter==null?7.1f:8.6f;
+                    body.WalkDuration=reset?0:smooth?Mathf.Clamp(step.magnitude/speed,.085f,quiet?1.55f:controlled?.78f:.47f)
                         :Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
                     if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
                 }
@@ -737,7 +756,13 @@ namespace Decennium.Foundation.Laboratory
             float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.055f);
             body.Root.rotation=Quaternion.Slerp(body.Root.rotation,body.Bearing,1-Mathf.Exp(-18*dt));
             if(body.WalkDuration<=0)return false;
-            float t=Mathf.Clamp01((now-body.WalkBegan)/body.WalkDuration);
+            float t=(now-body.WalkBegan)/body.WalkDuration;
+            // Absorb variable worker latency along a straight run. Ease into the
+            // last part of the confirmed edge and splice the next from this
+            // pose. Always settle, including cancellation and denied steps.
+            if(body.ContinuingStride&&t>.66f&&t<1.85f)
+                t=1-.34f*Mathf.Exp((.66f-t)/.34f);
+            t=Mathf.Clamp01(t);
             // Short acceleration and braking ramps leave most of the step at
             // cruising speed, so the alternating support foot stays readable.
             float rampIn=body.JoiningStride?.015f:.18f,rampOut=body.ContinuingStride?.045f:.18f;
@@ -761,13 +786,15 @@ namespace Decennium.Foundation.Laboratory
             {
                 if(!body.Root.gameObject.activeInHierarchy)continue;
                 float visualNow=Time.realtimeSinceStartup;
-                if(CampfireScoutedProfile.IsSelected(s)&&view.SelectedActor==body.Id&&view.AimedActor!=null
-                    &&body.WalkDuration<=0&&view.AimIsValid&&bodies.TryGetValue(view.AimedActor,out var aimed)
-                    &&aimed!=body&&!aimed.Scouted&&aimed.Root.gameObject.activeInHierarchy){
-                    var toward=aimed.Root.position-body.Root.position;
-                    if(toward.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(toward);
-                }
                 bool moving=Travel(body,visualNow);
+                // On a bend, plant and turn toward the next *planned* leg while
+                // awaiting admission. Only a receipt can move the root.
+                if(!moving&&navigation.Active&&body.Id==navigation.MovingActor&&navigation.TargetActor==""
+                    &&navigation.PlannedCells.Count>0&&s.Encounter==null&&!body.Dead){
+                    var pending=navigation.PlannedCells[0];
+                    var toward=Position(pending.x,pending.y)-body.Destination;
+                    if(toward.sqrMagnitude>.01f)body.Bearing=Quaternion.LookRotation(toward);
+                }
                 if(body.HitPending){body.HitUntil=visualNow+.6f;body.HitPending=false;}
                 if(body.ActionPending){body.ActionUntil=visualNow+.85f;body.ActionPending=false;}
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");
@@ -783,7 +810,10 @@ namespace Decennium.Foundation.Laboratory
             if(openingAspect>0&&view.Revision==0&&s.Encounter==null&&IsWaystation
                 &&manualUntil==0&&Mathf.Abs(tacticalCamera.aspect-openingAspect)>.01f)
                 FrameApproach(s);
-            HandleInput();CameraPose(false);
+            HandleInput();
+            FacePresentedTarget();
+            CameraPose(false);
+            view.PlaceTargetBanner(this);
             var rotation=tacticalCamera.transform.rotation;
             float unit=HealthPixel;
             foreach(var body in bodies.Values){
@@ -817,6 +847,18 @@ namespace Decennium.Foundation.Laboratory
             else body.Animator.CrossFadeInFixedTime(hash,.08f,0,0f);
             body.Animation=wanted;
         }
+        private void FacePresentedTarget()
+        {
+            if(!CampfireScoutedProfile.IsSelected(view.Snapshot)||view.InputBusy||IsFollowingAttack||navigation.Active)return;
+            string target=view.IsTargeting&&view.AimIsValid?view.AimedActor:
+                pointerShot.Frame==Time.frameCount&&pointerShot.State==view.Snapshot?pointerShot.Option?.Target:null;
+            if(target==null||!bodies.TryGetValue(view.SelectedActor,out var actor)||actor.WalkDuration>0||
+                !actor.Root.gameObject.activeInHierarchy||!bodies.TryGetValue(target,out var other)||actor==other||
+                other.Scouted||!other.Root.gameObject.activeInHierarchy)return;
+            var toward=other.Root.position-actor.Root.position;
+            if(toward.sqrMagnitude>.001f)actor.Bearing=Quaternion.LookRotation(toward);
+        }
+
         private void HandleInput()
         {
             manualPan=false;
@@ -867,8 +909,7 @@ namespace Decennium.Foundation.Laboratory
             float wheel=mouse.scroll.ReadValue().y;
             if(InputSystem.settings.scrollDeltaBehavior==InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange
                 &&(Application.platform==RuntimePlatform.WindowsEditor||Application.platform==RuntimePlatform.WindowsPlayer))wheel/=120f;
-            if(Mathf.Abs(wheel)>.01f)ManualCamera();
-            zoom=Mathf.Clamp(zoom-wheel*.8f,IsWaystation?ApproachMinimumZoom:5.5f,IsWaystation?25:13);
+            if(Mathf.Abs(wheel)>.01f)ZoomAtPointer(point,wheel);
             if(view.InputBusy){ClearWorldAim();UpdateHoverTarget(null);return;}
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
@@ -1040,7 +1081,7 @@ namespace Decennium.Foundation.Laboratory
             if(pointerRouteRevision!=view.Revision||pointerRouteActor!=view.SelectedActor||pointerRouteX!=x||pointerRouteY!=y||pointerRouteTarget!=target||pointerRouteKind!=view.TargetingKind){
                 pointerRoute.Clear();pointerRouteRevision=view.Revision;pointerRouteActor=view.SelectedActor;
                 pointerRouteX=x;pointerRouteY=y;pointerRouteTarget=target;pointerRouteKind=view.TargetingKind;
-                pointerRouteValid=navigation.TryPreviewRoute(x,y,target,pointerRoute,out pointerRouteHint);
+                pointerRouteValid=navigation.PreviewSteps(x,y,target,pointerRoute,out pointerRouteHint,out pointerBudgetSteps);
                 pointerCrossesFire=pointerRouteValid&&pointerRoute.Any(p=>FireCell(view.Snapshot,p.x,p.y));
                 if(pointerCrossesFire)pointerRouteHint+="\nCrosses fire";
             }
@@ -1053,6 +1094,26 @@ namespace Decennium.Foundation.Laboratory
             }
             if(showHint)view.SetWorldPointerHint(pointerRouteHint??"",screenPosition);
         }
+        private void ZoomAtPointer(Vector2 screen,float wheel)
+        {
+            ManualCamera();
+            if(!IsWaystation){zoom=Mathf.Clamp(zoom-wheel*.8f,5.5f,13);return;}
+            // Intersect the actual rendered ray, including the HUD's vertical
+            // offset. Preserve the anchor at each interpolation sample, even
+            // if the next notch arrives before the previous zoom has settled.
+            var ray=tacticalCamera.ScreenPointToRay(screen);
+            if(displayedZoom<=0||!new Plane(Vector3.up,displayedFocus).Raycast(ray,out float t))return;
+            float requested=Mathf.Clamp(zoom*Mathf.Pow(.88f,Mathf.Clamp(wheel,-5,5)),ApproachMinimumZoom,25);
+            if(Mathf.Approximately(zoom,requested))return;
+            var axis=(displayedFocus-ray.GetPoint(t))/displayedZoom;
+            axis.y=0;
+            if((zoom-displayedZoom)*(requested-displayedZoom)<0)zoomVelocity=0;
+            focus=displayedFocus+axis*(requested-displayedZoom);
+            focusVelocity=axis*zoomVelocity;
+            zoom=requested;
+            ClampFocus();
+        }
+
         private void PanCamera(Vector3 localDelta)
         {
             if(IsWaystation){
@@ -1077,7 +1138,7 @@ namespace Decennium.Foundation.Laboratory
                 float dt=Mathf.Max(.0001f,Time.unscaledDeltaTime);
                 bool follow=AutoCamera&&!manualPan;
                 float tick=follow?Mathf.Min(.06f,dt):dt;
-                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.10f:follow?.225f:.19f,Mathf.Infinity,tick);
+                displayedFocus=Vector3.SmoothDamp(displayedFocus,focus,ref focusVelocity,manualPan?.10f:follow?.225f:.16f,Mathf.Infinity,tick);
                 displayedYaw=Mathf.SmoothDampAngle(displayedYaw,yaw,ref yawVelocity,.12f,Mathf.Infinity,dt);
                 displayedZoom=Mathf.SmoothDamp(displayedZoom,zoom,ref zoomVelocity,follow?.225f:.16f,Mathf.Infinity,tick);
             }

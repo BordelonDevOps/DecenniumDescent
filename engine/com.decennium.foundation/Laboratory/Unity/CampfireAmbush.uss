@@ -29,13 +29,12 @@
 #campfire-hud .enemy-toggle { margin: 4px 0; font-size: 12px; color: var(--muted); }
 #campfire-hud .prototype-note { margin-top: 6px; font-size: 10px; color: var(--muted); }
 #campfire-hud .control-hint { margin: 8px 0; font-size: 12px; color: var(--muted); }
-#campfire-target { position: absolute; left: 50%; translate: -50% 0; width: 265px; top: 72px; align-items: stretch; padding: 7px 12px; }
-#campfire-hud .target-title { -unity-text-align: middle-center; font-size: 15px; -unity-font-style: bold; margin: 0 0 2px; color: #ffe8ba; }
-#campfire-hud .target-health { height: 17px; min-height: 0; margin: 0; padding: 0; }
-#campfire-hud .target-health .unity-progress-bar__background { background-color: #200f16; border-width: 1px; border-color: #775436; border-radius: 2px; }
-#campfire-hud .target-health .unity-progress-bar__progress { background-color: #a32b30; }
-#campfire-hud .target-health .unity-progress-bar__title { font-size: 11px; color: var(--text); -unity-font-style: bold; }
-#campfire-hud .target-state { font-size: 11px; -unity-text-align: middle-center; color: var(--text); margin: 0; }
+#campfire-target { position: absolute; left: 50%; translate: -50% 0; width: 308px; top: 66px; align-items: stretch; padding: 4px 4px 6px; }
+#campfire-hud .target-title { -unity-text-align: middle-center; font-size: 17px; -unity-font-style: bold; margin: 0 0 2px; color: #ffe8ba; text-shadow: 0 2px 2px #100e10; }
+#campfire-hud .target-health { height: 20px; min-height: 0; margin: 0; padding: 0; }
+#campfire-hud .target-health .unity-progress-bar__background, #campfire-hud .target-health .unity-progress-bar__progress { background-color: rgba(0,0,0,0); border-width: 0; }
+#campfire-hud .target-health .unity-progress-bar__title { font-size: 12px; color: var(--text); -unity-font-style: bold; text-shadow: 0 1px 2px #100a09; translate: 0 -2px; }
+#campfire-hud .target-state { font-size: 12px; -unity-text-align: middle-center; color: var(--text); margin: 0; text-shadow: 0 1px 2px #100e10; }
 
 /* One fixed command position and centered action tray, regardless of loadout. */
 #campfire-bottom-dock { position: absolute; left: 50%; translate: -50% 0; bottom: 6px; width: 98%; max-width: 1216px; height: 160px; flex-direction: row; align-items: flex-end; }
@@ -383,6 +382,11 @@
 #turn-order .initiative-face { width: 100%; height: 100%; margin: 0; padding: 0; }
 #turn-order .initiative-helm { width: 26px; height: 25px; margin-top: 1px; }
 #turn-order .initiative-id { color: #ffe0bc; font-size: 11px; -unity-font-style: bold; margin: 0; padding: 0; }
+#turn-order .initiative-id.numbered-portrait {
+    position: absolute; right: 0; bottom: 3px; width: 15px; height: 15px; border-radius: 6px 0 0 0;
+    border-width: 1px 0 0 1px; border-color: #b47748; color: #ffdfac; background-color: rgba(26,12,10,.95);
+    -unity-text-align: middle-center; font-size: 11px;
+}
 #turn-order .initiative-life { position: absolute; left: 0; bottom: 0; height: 3px; background-color: #65dab9; }
 #turn-order .hostile .initiative-life { background-color: #fa714b; }
 #turn-order .initiative-out { position: absolute; font-size: 30px; color: white; top: 0; -unity-font-style: bold; }
@@ -548,6 +552,8 @@
 #campfire-hud.field-dock #turn-order .initiative-slot { border-radius: 9px 9px 3px 3px; margin: 0 2px; }
 #campfire-hud.field-dock #turn-order .initiative-slot.current { border-color: #ffdf95; margin-right: 6px; }
 #campfire-hud.field-dock #turn-order .initiative-slot.hostile { background-color: #251a1b; }
+#campfire-hud.field-dock #turn-order .initiative-slot.sighted { border-color: #ffe1a2; translate: 0 5px; }
+#campfire-hud.field-dock #turn-order .initiative-slot.sighted .initiative-id { background-color: #f4c170; color: #1a0b09; }
 #campfire-hud.field-dock #turn-order .initiative-slot:hover { background-color: #644130; }
 #campfire-hud.field-dock .ability-section-title { font-size: 11px; }
 #campfire-hud.field-dock .ability-button.ability-ready { background-color: #1e353a; border-bottom-color: #f3ce84; }
