@@ -1,0 +1,76 @@
+#requires -Version 7.0
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+$engine=(Resolve-Path "$PSScriptRoot/../..").Path
+$out=Join-Path $PSScriptRoot 'riders'
+New-Item -ItemType Directory -Path $out -Force|Out-Null
+$assemblyHashes=[ordered]@{}
+foreach($n in 'Core','Persistence','LabModel'){
+    $path=Resolve-Path (Join-Path $engine ('UnityLaboratory/Library/ScriptAssemblies/Decennium.Foundation.'+$n+'.dll'))
+    $assemblyHashes[$n]=(Get-FileHash -LiteralPath $path).Hash
+    $ms=[System.IO.MemoryStream]::new([System.IO.File]::ReadAllBytes($path))
+    try{[void][System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromStream($ms)}finally{$ms.Dispose()}
+}
+function Open-SourceSession([byte[]]$Bytes,[bool]$Verify=$true){
+    [Decennium.Foundation.Laboratory.CampfireSourceSession]::new(1,$Bytes,$false,$false,$false,$false,$Verify,$false,$false,$false,$false,$false,$false)
+}
+function Require-Test([bool]$Ok,[string]$Reason){if(!$Ok){throw $Reason}}
+function Read-Bytes([string]$file){return ,([IO.File]::ReadAllBytes($file))}
+function Get-Hash([byte[]]$Bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Bytes))}
+$unit='camp.party.soldier'
+
+function Invoke-Watch([string]$Start,[int]$x,[int]$y,[int]$attack=0){
+ $file=Join-Path $PSScriptRoot "inputs/$Start.bin"
+ $ss=Open-SourceSession (Read-Bytes $file) $false
+ $trace=[Collections.Generic.List[object]]::new()
+ for($i=0;$i -lt 40;$i++){
+    $s=$ss.Capture()
+    if($s.Encounter.CurrentActor -eq $unit -and $i -gt (2+[int]($attack -ne 0))){return}
+    $cmd=$null;$action=''
+    if([Decennium.Foundation.Laboratory.CampfireSourceSession]::HasAutomaticDecision($s)){
+        $r=$ss.StepEnemy();$action='Automatic decision'
+    }else{
+        $p=$s.Encounter.CurrentActor
+        if([Decennium.Foundation.Laboratory.CampfireSourceSession]::HasPendingResponse($s)){
+            $p=[Decennium.Foundation.Laboratory.CampfireSourceScenario]::Party|Where-Object {
+                @($ss.Options($_)|Where-Object {[Decennium.Foundation.Laboratory.CampfirePartyGuide]::Response($_)}).Count -gt 0
+            }|Select-Object -First 1
+        }
+        if(!$p){return}
+        $options=$ss.Options($p)
+        $fire=$options|Where-Object {$_.Kind -eq 'RespondOverwatch' -and $_.Combat.Choice}
+        if($fire){
+            $response=$ss.Save()
+            $r=$ss.SubmitPlayer($fire)
+            $push=$ss.Options($unit)|Where-Object OverwatchRider -eq Push
+            if(!$push){Write-Host "NO RIDER $Start $x $y $attack r$($s.Revision)";return}
+            $pending=$ss.Save()
+            $r=$ss.SubmitPlayer($push)
+            $row=$ss.Capture().OverwatchRiderChoices[-1]
+            Write-Host "PUSH $Start $x $y $attack r$($s.Revision) natural $($row.SaveNatural) success $($row.SaveSucceeded) moved $($row.MovedFeet)"
+            if($r.Outcome -eq 'Committed' -and $row.MovedFeet -eq 0){
+                [IO.File]::WriteAllBytes("$out/resisted.bin",$response)
+                [IO.File]::WriteAllBytes("$out/resistedPending.bin",$pending)
+                [ordered]@{start=$Start;x=$x;y=$y;attack=$attack;inputHash=(Get-FileHash $file).Hash;trace=$trace;fireId=$fire.Id;pushId=$push.Id;responseSha256=(Get-Hash $response);pendingSha256=(Get-Hash $pending);natural=$row.SaveNatural;saveSucceeded=$row.SaveSucceeded;movedFeet=$row.MovedFeet}|ConvertTo-Json -Depth 8 | Set-Content "$out/alternate-path.json" -Encoding utf8
+                return $true
+            }
+            return
+        }
+        $stage=$i-[int]($attack -ne 0)
+        if($stage -eq -1){$cmd=$options|Where-Object {$_.Kind -eq 'AttackRepeatingCrossbow' -and $_.Target -eq ('camp.deep-dwarf.0'+$attack)}|Select-Object -First 1}
+        elseif($stage -eq 0){$cmd=$options|Where-Object {$_.Kind -eq 'DesignateOverwatch' -and $_.X -eq $x -and $_.Y -eq $y}|Select-Object -First 1}
+        elseif($stage -eq 1){$cmd=$options|Where-Object Kind -eq EndRegularTurn|Select-Object -First 1}
+        else{$cmd=[Decennium.Foundation.Laboratory.CampfirePartyGuide]::CombatAction($s,$p,$options)}
+        if(!$cmd){return}
+        $r=$ss.SubmitPlayer($cmd);$action=$cmd.Kind.ToString()
+    }
+    if(!$r -or $r.Outcome -ne 'Committed'){return}
+    $next=$ss.Capture()
+    $trace.Add([ordered]@{revision=$next.Revision;action=$action;commandId=$next.Receipts[-1].Id;principal=$next.Receipts[-1].Principal;fingerprint=$next.Receipts[-1].Fingerprint})
+ }
+}
+foreach($pair in @(@('ready',8,6,0),@('ready',8,6,1),@('ready',8,7,0),@('ready',8,7,1),@('threat',8,6,0),@('threatHit',8,6,0),@('critical',8,6,0),@('ready',9,5,1),@('ready',7,6,1),@('ready',9,4,0),@('threat',9,5,0))){
+ Write-Host "Searching $pair"
+ if(Invoke-Watch @pair){return}
+}
+throw 'No admitted alternate response on bounded search paths.'

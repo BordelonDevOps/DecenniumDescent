@@ -1,0 +1,114 @@
+#requires -Version 7.0
+$ErrorActionPreference='Stop'
+Set-StrictMode -Version Latest
+$engine=(Resolve-Path "$PSScriptRoot/../..").Path
+$out=Join-Path $PSScriptRoot 'riders'
+New-Item -ItemType Directory -Path $out -Force|Out-Null
+$assemblyHashes=[ordered]@{}
+foreach($n in 'Core','Persistence','LabModel'){
+    $path=Resolve-Path (Join-Path $engine ('UnityLaboratory/Library/ScriptAssemblies/Decennium.Foundation.'+$n+'.dll'))
+    $assemblyHashes[$n]=(Get-FileHash -LiteralPath $path).Hash
+    $ms=[System.IO.MemoryStream]::new([System.IO.File]::ReadAllBytes($path))
+    try{[void][System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromStream($ms)}finally{$ms.Dispose()}
+}
+function Open-SourceSession([byte[]]$Bytes,[bool]$Verify=$true){
+    [Decennium.Foundation.Laboratory.CampfireSourceSession]::new(1,$Bytes,$false,$false,$false,$false,$Verify,$false,$false,$false,$false,$false,$false)
+}
+function Require-Test([bool]$Ok,[string]$Reason){if(!$Ok){throw $Reason}}
+function Read-Bytes([string]$file){return ,([IO.File]::ReadAllBytes($file))}
+function Get-Hash([byte[]]$Bytes){[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Bytes))}
+$unit='camp.party.soldier'
+
+function Assert-Bytes([byte[]]$Expected,[byte[]]$Observed,[string]$Context){
+  Require-Test ([Linq.Enumerable]::SequenceEqual[byte]($Expected,$Observed)) "$Context changed serialized state"
+}
+function Read-Actor($s,[string]$id){$s.Actors|Where-Object Id -eq $id}
+function Read-Hp($s,[string]$id){($s.Lives|Where-Object ActorId -eq $id).Hp}
+function Read-Bolts($s){($s.RepeatingCrossbows|Where-Object OwnerId -eq $unit).LoadedBoltLots.Count}
+function Read-Speed($s,[string]$id){[Decennium.Foundation.Laboratory.TestOnlyClubAttackPolicy]::WalkingSpeed($s,$id)}
+function Test-Retry($ss,$cmd,[byte[]]$saved){
+    $retry=$ss.SubmitPlayer($cmd)
+    Require-Test ($retry.Outcome -eq 'Duplicate' -and $retry.Code -eq 'AlreadyCommitted') "unexpected retry of $($cmd.Id): $($retry.Code)"
+    Assert-Bytes $saved $ss.Save() "duplicate $($cmd.Id)"
+}
+Require-Test (Test-Path -LiteralPath "$out/resisted.bin") 'First run rider-find.ps1 to generate the companion reaction checkpoint'
+$cases=[Collections.Generic.List[object]]::new()
+foreach($scenario in 'current','resisted'){
+    $file=if($scenario -eq 'current'){"$PSScriptRoot/inputs/overwatch.bin"}else{"$out/resisted.bin"}
+    $start=Read-Bytes $file
+    $session=Open-SourceSession $start
+    Assert-Bytes $start $session.Save() 'offer restore'
+    $initial=$session.Capture()
+    Require-Test ($initial.TestOnly -and [Decennium.Foundation.CampfireCommanderProfile]::IsSelected($initial)) "not TEST_ONLY Commander"
+    $accept=$session.Options($unit)|Where-Object {$_.Kind -eq 'RespondOverwatch' -and $_.Combat.Choice}
+    $commit=$session.SubmitPlayer($accept)
+    Require-Test ($commit.Outcome -eq 'Committed') 'fire failed'
+    $pending=$session.Save()
+    Test-Retry $session $accept $pending
+    if($scenario -eq 'resisted'){Assert-Bytes (Read-Bytes "$out/resistedPending.bin") $pending 'alternate generated pending'}
+    else{[IO.File]::WriteAllBytes("$out/currentPending.bin",$pending)}
+    $other=Open-SourceSession $start
+    $confirm=$other.SubmitPlayer($accept)
+    Require-Test ($confirm.Outcome -eq 'Committed') 'replayed fire failed'
+    Assert-Bytes $pending $other.Save() 'independent fire replay'
+    $before=$session.Capture()
+    $record=$before.OverwatchRiderChoices[-1]
+    $id=$record.TargetId
+    $shot=$before.RangedAttacks[-1]
+    $victim=Read-Actor $before $id
+    Require-Test ($record.Status -eq 'Pending' -and $shot.Id -eq $record.AttackId -and $shot.TargetId -eq $id -and $shot.Attack.Hit -and $before.Revision -eq ($initial.Revision+1) -and (Read-Bolts $before) -eq ((Read-Bolts $initial)-1)) 'missing one-bolt reaction and pending rider'
+    $actions=@($session.Options($unit)|Where-Object Kind -eq 'ResolveOverwatchRider')
+    Require-Test ($actions.Count -eq 3 -and ($actions|Where-Object {$_.X -ne 0 -or $_.Y -ne 0 -or $_.Target -ne $record.Id}) -eq $null) 'rider args changed'
+    $details=[ordered]@{scenario=$scenario;profile=$initial.ContentFingerprint;source=(Split-Path $file -Leaf);inputHash=(Get-Hash $start);offerRevision=$initial.Revision;offerRestoreAndIndependentReplay=$true;fireRetry='Duplicate/AlreadyCommitted; unchanged';fireId=$accept.Id;target=$id;d20=$shot.Attack.First;damageAfterDefense=$shot.Damage.AfterDefense;hpBefore=(Read-Hp $initial $id);hpAfterShot=(Read-Hp $before $id);boltsBefore=(Read-Bolts $initial);boltsRemaining=(Read-Bolts $before);pendingRevision=$before.Revision;pendingSha256=(Get-Hash $pending);riders=[ordered]@{}}
+    foreach($kind in 'Snare','Bleed','Push'){
+        $baseline=$null
+        foreach($fork in 'A','B'){
+            $ss=Open-SourceSession $pending
+            Assert-Bytes $pending $ss.Save() "pending $fork"
+            $cmd=$ss.Options($unit)|Where-Object OverwatchRider -eq $kind
+            Require-Test ($cmd.Kind -eq 'ResolveOverwatchRider' -and $cmd.Target -eq $record.Id) 'wrong pending rider'
+            $result=$ss.SubmitPlayer($cmd)
+            Require-Test ($result.Outcome -eq 'Committed') "$scenario $kind $fork rejected"
+            $saved=$ss.Save()
+            if($fork -eq 'A'){$baseline=$saved}else{Assert-Bytes $baseline $saved "independent $kind replay"}
+            Test-Retry $ss $cmd $saved
+            $again=Open-SourceSession $saved
+            Assert-Bytes $saved $again.Save() "resolved $kind restore"
+            Test-Retry $again $cmd $saved
+        }
+        $after=$again.Capture()
+        $row=$after.OverwatchRiderChoices[-1]
+        $body=Read-Actor $after $id
+        $speed0=Read-Speed $before $id
+        $speed1=Read-Speed $after $id
+        Require-Test ($row.Id -eq $record.Id -and $row.Status -eq 'Resolved' -and $row.Choice -eq $kind -and $row.ResolvedRevision -eq $after.Revision -and $after.Revision -eq ($before.Revision+1) -and $after.Receipts[-1].Id -eq $cmd.Id -and $after.RangedAttacks.Length -eq $before.RangedAttacks.Length -and (Read-Bolts $after) -eq (Read-Bolts $before) -and (Read-Hp $after $id) -eq (Read-Hp $before $id)) "$kind doubled shot, wrong choice, unexpected immediate damage or charge"
+        $entry=[ordered]@{command=$cmd.Id;payloadXY=@($cmd.X,$cmd.Y);revision=$row.ResolvedRevision;sha256=(Get-Hash $saved);distinctRestoredForks=2;equalBytes=$true;strictRestore=$true;duplicateChecksPerFork=2;duplicateCode='AlreadyCommitted';duplicatesUnchanged=$true;randomBefore=$before.RandomState;randomAfter=$after.RandomState;draws=$row.RandomWordsConsumed;from=@($victim.X,$victim.Y);to=@($body.X,$body.Y);movedFeet=$row.MovedFeet;speedBefore=$speed0;speedAfter=$speed1}
+        if($kind -ne 'Push'){
+            Require-Test ($body.X -eq $victim.X -and $body.Y -eq $victim.Y -and $before.RandomState -eq $after.RandomState -and $row.RandomWordsConsumed -eq 0) 'non-Push changed position or RNG'
+        }
+        switch($kind){
+            Snare{
+                Require-Test ($speed1 -eq [Math]::Max([long]0,[long]($speed0-10)) -and $row.ExpiresAfterTurnOrdinal -gt $before.Encounter.TurnOrdinal) 'actual Snare speed or expiration'
+                $entry['turnOrdinal']=$before.Encounter.TurnOrdinal
+                $entry['expiresAfterTurnOrdinal']=$row.ExpiresAfterTurnOrdinal
+            }
+            Bleed{
+                $bleed=$after.PeriodicRiders|Where-Object {$_.TargetId -eq $id -and $_.Present -and $_.ProfileId -eq 'soldier.overwatch.bleed' -and $_.ApplicationOrder -eq $after.Revision}
+                Require-Test ($bleed.RemainingTicks -eq 1 -and $bleed.NextStartSlot -gt 0 -and $bleed.DamageType -eq 'piercing') 'no retained Bleed'
+                $entry['periodic']=[ordered]@{profile=$bleed.ProfileId;ticks=$bleed.RemainingTicks;damageType=$bleed.DamageType;nextStartSlot=$bleed.NextStartSlot;applyingDc=$bleed.ApplyingDc}
+            }
+            Push{
+                $expected=$scenario -eq 'resisted'
+                $moved=if($expected){0}else{5}
+                Require-Test ($row.SaveSucceeded -eq $expected -and $row.SaveTotal -eq ($row.SaveNatural+$row.SaveModifier) -and $row.SaveSucceeded -eq ($row.SaveTotal -ge $row.SaveDc) -and $row.RandomWordsConsumed -eq 1 -and $row.MovedFeet -eq $moved -and $row.FromX -eq $victim.X -and $row.FromY -eq $victim.Y -and $row.ToX -eq $body.X -and $row.ToY -eq $body.Y) 'native Push displacement or save inconsistent'
+                $entry['strengthSave']=[ordered]@{d20=$row.SaveNatural;modifier=$row.SaveModifier;dc=$row.SaveDc;total=$row.SaveTotal;succeeded=$row.SaveSucceeded}
+            }
+        }
+        [IO.File]::WriteAllBytes("$out/$scenario-$kind.bin",$saved)
+        $details.riders[$kind]=$entry
+        Write-Output "PASS $scenario $kind r$($row.ResolvedRevision) moved=$($row.MovedFeet) speed=$speed0->$speed1"
+    }
+    $cases.Add($details)
+}
+$report=[ordered]@{status='PASS';schemaVersion=1;testOnly=$true;sourceAssemblies=$assemblyHashes;utc=[DateTime]::UtcNow.ToString('o');branchCount=6;resolvedForks=12;retriesAfterRider=24;offerRetries=2;generator='rider-find.ps1';verifier='rider-verify.ps1';cases=$cases;limits='Native immediate results and retained effects only. Does not advance to Bleed tick or Snare expiry, exercise blocked geometry, or assert rendering.'}
+$report|ConvertTo-Json -Depth 10|Set-Content "$out/RIDER_RESULTS.json" -Encoding utf8

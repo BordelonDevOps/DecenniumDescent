@@ -1,0 +1,268 @@
+{
+  "status": "PASS",
+  "schemaVersion": 1,
+  "testOnly": true,
+  "sourceAssemblies": {
+    "Core": "BC7ED26453445FAB765D05CB933273A9EC835C9254BE13095047611C5C7C1D35",
+    "Persistence": "F65477AB0D85AEB50CB6744B5E21EAE956A6168C557F576F589A5B8DC4325539",
+    "LabModel": "48E9F8A55EC9A7593A66CC5EF6F0F56438A165563E374900C35C624A61F160B5"
+  },
+  "utc": "2026-12-21T00:43:21.6946850Z",
+  "branchCount": 6,
+  "resolvedForks": 12,
+  "retriesAfterRider": 24,
+  "offerRetries": 2,
+  "generator": "rider-find.ps1",
+  "verifier": "rider-verify.ps1",
+  "cases": [
+    {
+      "scenario": "current",
+      "profile": "TEST_ONLY.campfire-finish-v1-c1-24808c1888070a251ae07aff2f6c66046c054819c25887d462357417fdb4518e",
+      "source": "overwatch.bin",
+      "inputHash": "DB65C9F075D9AD70D741EC1E74BBD2F1B9CB42C1D1E1197FDC6528D6ED96E84A",
+      "offerRevision": 68,
+      "offerRestoreAndIndependentReplay": true,
+      "fireRetry": "Duplicate/AlreadyCommitted; unchanged",
+      "fireId": "overwatch.option.68.1",
+      "target": "camp.deep-dwarf.06",
+      "d20": 13,
+      "damageAfterDefense": 15,
+      "hpBefore": 68,
+      "hpAfterShot": 53,
+      "boltsBefore": 9,
+      "boltsRemaining": 8,
+      "pendingRevision": 69,
+      "pendingSha256": "583EBAC13C565B4682E734F5CDE82BCA2860E145FBA4C9CD1C96168DAF209632",
+      "riders": {
+        "Snare": {
+          "command": "overwatch.option.69.0",
+          "payloadXY": [
+            0,
+            0
+          ],
+          "revision": 70,
+          "sha256": "3D4F1375C1253A93C2CF3003F5BBC2C6050378091BA05B268DC93A806B219A0B",
+          "distinctRestoredForks": 2,
+          "equalBytes": true,
+          "strictRestore": true,
+          "duplicateChecksPerFork": 2,
+          "duplicateCode": "AlreadyCommitted",
+          "duplicatesUnchanged": true,
+          "randomBefore": 891394312,
+          "randomAfter": 891394312,
+          "draws": 0,
+          "from": [
+            9,
+            8
+          ],
+          "to": [
+            9,
+            8
+          ],
+          "movedFeet": 0,
+          "speedBefore": 40,
+          "speedAfter": 30,
+          "turnOrdinal": 12,
+          "expiresAfterTurnOrdinal": 22
+        },
+        "Bleed": {
+          "command": "overwatch.option.69.1",
+          "payloadXY": [
+            0,
+            0
+          ],
+          "revision": 70,
+          "sha256": "457ECF4124D8410ECA6E6492AE93F5B009B151B986CCB03E2363A1A0BAD6F76E",
+          "distinctRestoredForks": 2,
+          "equalBytes": true,
+          "strictRestore": true,
+          "duplicateChecksPerFork": 2,
+          "duplicateCode": "AlreadyCommitted",
+          "duplicatesUnchanged": true,
+          "randomBefore": 891394312,
+          "randomAfter": 891394312,
+          "draws": 0,
+          "from": [
+            9,
+            8
+          ],
+          "to": [
+            9,
+            8
+          ],
+          "movedFeet": 0,
+          "speedBefore": 40,
+          "speedAfter": 40,
+          "periodic": {
+            "profile": "soldier.overwatch.bleed",
+            "ticks": 1,
+            "damageType": "piercing",
+            "nextStartSlot": 22,
+            "applyingDc": 13
+          }
+        },
+        "Push": {
+          "command": "overwatch.option.69.2",
+          "payloadXY": [
+            0,
+            0
+          ],
+          "revision": 70,
+          "sha256": "8EAE5938B5C4E94FF6BCA9E8A326798E492FA2089C31B7A93EC9834D71638757",
+          "distinctRestoredForks": 2,
+          "equalBytes": true,
+          "strictRestore": true,
+          "duplicateChecksPerFork": 2,
+          "duplicateCode": "AlreadyCommitted",
+          "duplicatesUnchanged": true,
+          "randomBefore": 891394312,
+          "randomAfter": 3323190024,
+          "draws": 1,
+          "from": [
+            9,
+            8
+          ],
+          "to": [
+            8,
+            9
+          ],
+          "movedFeet": 5,
+          "speedBefore": 40,
+          "speedAfter": 40,
+          "strengthSave": {
+            "d20": 4,
+            "modifier": 1,
+            "dc": 13,
+            "total": 5,
+            "succeeded": false
+          }
+        }
+      }
+    },
+    {
+      "scenario": "resisted",
+      "profile": "TEST_ONLY.campfire-finish-v1-c1-24808c1888070a251ae07aff2f6c66046c054819c25887d462357417fdb4518e",
+      "source": "resisted.bin",
+      "inputHash": "526D4BAF25D3B384436E6130AD55ECDFFB3FBC2DD16937E04DDD75B9CA5FD0EB",
+      "offerRevision": 67,
+      "offerRestoreAndIndependentReplay": true,
+      "fireRetry": "Duplicate/AlreadyCommitted; unchanged",
+      "fireId": "overwatch.option.67.1",
+      "target": "camp.deep-dwarf.06",
+      "d20": 18,
+      "damageAfterDefense": 12,
+      "hpBefore": 68,
+      "hpAfterShot": 56,
+      "boltsBefore": 10,
+      "boltsRemaining": 9,
+      "pendingRevision": 68,
+      "pendingSha256": "30C88CF7AC90B9985CB5E98FC7BE1B2406D5EE1A432222F74BD3DBC5FB188D27",
+      "riders": {
+        "Snare": {
+          "command": "overwatch.option.68.0",
+          "payloadXY": [
+            0,
+            0
+          ],
+          "revision": 69,
+          "sha256": "90A15FD898EDFFEC9D5C84EA5832E8BEDEFEBDEEA00ABD5BECAD518096647035",
+          "distinctRestoredForks": 2,
+          "equalBytes": true,
+          "strictRestore": true,
+          "duplicateChecksPerFork": 2,
+          "duplicateCode": "AlreadyCommitted",
+          "duplicatesUnchanged": true,
+          "randomBefore": 87470069,
+          "randomAfter": 87470069,
+          "draws": 0,
+          "from": [
+            9,
+            8
+          ],
+          "to": [
+            9,
+            8
+          ],
+          "movedFeet": 0,
+          "speedBefore": 40,
+          "speedAfter": 30,
+          "turnOrdinal": 12,
+          "expiresAfterTurnOrdinal": 22
+        },
+        "Bleed": {
+          "command": "overwatch.option.68.1",
+          "payloadXY": [
+            0,
+            0
+          ],
+          "revision": 69,
+          "sha256": "2903F780D5623A8B15A7A40CC53579D5E0C7D3541B1C8C0CCB420D2259744530",
+          "distinctRestoredForks": 2,
+          "equalBytes": true,
+          "strictRestore": true,
+          "duplicateChecksPerFork": 2,
+          "duplicateCode": "AlreadyCommitted",
+          "duplicatesUnchanged": true,
+          "randomBefore": 87470069,
+          "randomAfter": 87470069,
+          "draws": 0,
+          "from": [
+            9,
+            8
+          ],
+          "to": [
+            9,
+            8
+          ],
+          "movedFeet": 0,
+          "speedBefore": 40,
+          "speedAfter": 40,
+          "periodic": {
+            "profile": "soldier.overwatch.bleed",
+            "ticks": 1,
+            "damageType": "piercing",
+            "nextStartSlot": 22,
+            "applyingDc": 13
+          }
+        },
+        "Push": {
+          "command": "overwatch.option.68.2",
+          "payloadXY": [
+            0,
+            0
+          ],
+          "revision": 69,
+          "sha256": "1FFA9468CF5A36F1FF5A5139BAB705E7F43ED5A000E5543BECBA9788163ECE06",
+          "distinctRestoredForks": 2,
+          "equalBytes": true,
+          "strictRestore": true,
+          "duplicateChecksPerFork": 2,
+          "duplicateCode": "AlreadyCommitted",
+          "duplicatesUnchanged": true,
+          "randomBefore": 87470069,
+          "randomAfter": 3385103793,
+          "draws": 1,
+          "from": [
+            9,
+            8
+          ],
+          "to": [
+            9,
+            8
+          ],
+          "movedFeet": 0,
+          "speedBefore": 40,
+          "speedAfter": 40,
+          "strengthSave": {
+            "d20": 13,
+            "modifier": 1,
+            "dc": 13,
+            "total": 14,
+            "succeeded": true
+          }
+        }
+      }
+    }
+  ],
+  "limits": "Native immediate results and retained effects only. Does not advance to Bleed tick or Snare expiry, exercise blocked geometry, or assert rendering."
+}

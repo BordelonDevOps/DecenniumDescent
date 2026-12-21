@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-20",
+  "reviewer": "Unity Rules Engine Development Part 4",
+  "implementation": "bdf9196fc1331791c657d18938d632d7fd2dcfde",
+  "base": "e2e0aa5e0337770fd3c904139dba065e0c776c5a",
+  "branch": "Engine",
+  "scope": "Campfire c1 TEST_ONLY presentation",
+  "disposition": "ACCEPTED",
+  "codexAgrees": true,
+  "publication": "Normal fast-forward to Engine with the two reviewed implementation commits and a subsequent evidence-only commit",
+  "approvalBasis": "Supplied source, gameplay measurements, compilation, regression and packaged results. GPT did not independently execute the build.",
+  "checks": {
+    "focused": 28,
+    "editorHud": 612,
+    "editorSoldier": 326,
+    "initialPointer": 74,
+    "initialField": 66,
+    "interruption": 27,
+    "riderBranches": 6,
+    "finalPlay": 74,
+    "finalScenarios": 10,
+    "packagedSoldierBranches": 8,
+    "canonicalCheckpoints": 12,
+    "deterministicTraces": 7,
+    "fullReplays": 2
+  },
+  "windows": {
+    "build": "player-20261221T010333531Z",
+    "launched": true,
+    "arguments": "-screen-fullscreen 0 -screen-width 1440 -screen-height 810 -logFile <player>/Fresh.log",
+    "standaloneObserved": "Fresh scene, clock zero, four party members and six scouted Deep Dwarves. Poisoncraft awaiting input. Auto Party off. Mouse opened and closed the combat log at the camp perimeter. No slot read or written. Concurrent verification activity precludes a load-time comparison.",
+    "windowsWindowVerified": true,
+    "keyboard": "Automated L and Escape produced no visible response in the Windows player. Physical keyboard input unqualified."
+  },
+  "limitations": [
+    "Compact Overwatch choices partly obscure the foreground Soldier. Other formations can differ.",
+    "Movement improvements are scenario-specific. First movement came later. Camera submission timings were mixed. Ground texture memory increased.",
+    "The live round 26 encounter reached the history limit unresolved. Auto Party repeatedly moved the Cleric near the rocks.",
+    "Windows simulated keyboard events did not visibly work. Physical input remains unqualified.",
+    "Review was based on supplied evidence. No AI, canon, successor, production or full-game acceptance."
+  ],
+  "initial": "5d46bdb8cfda57338cfe775801bfda0f3a11e85f"
+}

@@ -1,0 +1,23 @@
+param([string]$Root=$PSScriptRoot,[string]$Main='field',[string]$Extras='run02',[string]$Encoder='',[switch]$BaselineOnly)
+$ErrorActionPreference='Stop'
+if(!$Encoder){$Encoder=(Get-ChildItem "artifacts/campfire-polish-pass/encoder/imageio_ffmpeg/binaries" -Filter 'ffmpeg*.exe'|Select-Object -First 1).FullName}
+$takes=Join-Path $Root 'takes'
+New-Item -ItemType Directory -Force -Path $takes |Out-Null
+function Export-CampfireSequence([string]$folder,[string]$kind,[string]$name){
+    $source=Join-Path $Root $folder
+    $start=if($kind -in 'move','shot'){'Before'}else{'Offer'}
+    $clip=Join-Path $takes "$name.mp4"
+    $filter='[0:v]fps=30,setsar=1,format=yuv420p[a];[1:v]fps=30,scale=1440:810:flags=lanczos,setsar=1,format=yuv420p[b];[2:v]fps=30,setsar=1,format=yuv420p[c];[a][b][c]concat=n=3:v=1:a=0[v]'
+    & $Encoder -hide_banner -loglevel error -loop 1 -framerate 30 -t 1.6 -i "$source/$kind$($start)1440.png" -f concat -safe 0 -i "$source/$kind.ffconcat" -loop 1 -framerate 30 -t 1.7 -i "$source/$($kind)After1440.png" -filter_complex $filter -map '[v]' -threads 2 -c:v libx264 -crf 16 -preset fast -movflags +faststart -y $clip
+    if($LASTEXITCODE){throw "Export $clip"}
+    Get-Item $clip|Select-Object Name,Length
+}
+if($BaselineOnly){Export-CampfireSequence walk01 move EarlyWalk;return}
+Export-CampfireSequence $Main move Movement
+Export-CampfireSequence $Main shot SniperShot
+foreach($k in 'backstab','overwatch','interpose'){Export-CampfireSequence "extras/$Extras" $k $k}
+"ffconcat version 1.0","file 'Movement.mp4'","file 'backstab.mp4'","file 'SniperShot.mp4'","file 'overwatch.mp4'","file 'interpose.mp4'"|Set-Content "$takes/reel.ffconcat" -Encoding ascii
+& $Encoder -hide_banner -loglevel error -f concat -safe 1 -i "$takes/reel.ffconcat" -c copy -movflags +faststart -y "$Root/Campfire.mp4"
+if($LASTEXITCODE){throw 'reel'}
+& $Encoder -hide_banner -i "$Root/Campfire.mp4" -f null - 2>&1|Select-String 'Duration|Stream #0:0|frame=.*time='|Select-Object -Last 4
+if($LASTEXITCODE){throw 'decode'}

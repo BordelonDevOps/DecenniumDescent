@@ -1,0 +1,705 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using Roster = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Temporary batch-only instrumentation. Exercise Update, LateUpdate, scene raycasts and
+// the same worker as the demo. No forced outcomes, receipt edits, saved slots or OS input.
+[DefaultExecutionOrder(-31000)]
+public sealed class CampfireVisualLocal : MonoBehaviour
+{
+    static string Folder=>Path.GetFullPath(Path.Combine("../artifacts/campfire-cinematic",Environment.GetCommandLineArgs().SkipWhile(x=>x!="-campfireVisualProbe").Skip(1).First()));
+    static string Report=>Path.Combine(Folder,"VISUAL.txt");
+    static bool Requested=>Application.isBatchMode&&Environment.GetCommandLineArgs().Contains("-campfireVisualProbe");
+    static void Write(string line)=>File.AppendAllText(Report,line+Environment.NewLine);
+    public static void Run()
+    {
+        if(!Requested||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Batch invocation required");
+        File.WriteAllText(Report,"Play Mode scene render | "+Application.unityVersion+Environment.NewLine);
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Requested)new GameObject("Disposable pointer check").AddComponent<CampfireVisualLocal>();
+    }
+    CampfireTacticalWorld world;
+    CampfireAmbushView view;
+    Mouse mouse;
+    Keyboard keys;
+    IEnumerator flow;
+    bool complete;
+    object fixture;
+    IDisposable runtime;
+    void RestoreDevices(){
+        ReleaseTargets();
+        if(fixture==null)return;
+        var previous=fixture;
+        fixture=null;
+        previous.GetType().GetMethod("Restore").Invoke(previous,null);
+        runtime.Dispose();
+    }
+    void Update()
+    {
+        if(complete)return;
+        try {
+            if(flow==null)flow=Test();
+            if(flow.MoveNext())return;
+            complete=true;
+            RestoreDevices();
+            Write("PASS finished");
+            EditorApplication.Exit(0);
+        } catch(Exception error){
+            complete=true;
+            Write("FAIL f"+Time.frameCount+" "+error);
+            Debug.LogException(error);
+            RestoreDevices();
+            EditorApplication.Exit(1);
+        }
+    }
+    void Check(bool ok,string message)
+    {
+        if(!ok)throw new InvalidOperationException(message+" r"+view.Revision+" aim="+view.IsTargeting+" target="+view.AimedActor+" pointer="+view.TargetingPointerHint+" screen="+Screen.width+"x"+Screen.height);
+        Write("PASS f"+Time.frameCount+" r"+view.Revision+" "+message);
+    }
+    void InputAt(string actor,bool down=false,Key key=Key.None,Vector2? rim=null)
+    {
+        Vector2 point=rim??(actor==null?new Vector2(10,cam.pixelHeight-12):world.ProbePoint(actor));
+        InputSystem.QueueStateEvent(keys,key==Key.None?new KeyboardState():new KeyboardState(key));
+        InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left,down));
+        InputSystem.Update();
+        if(key!=Key.None&&key!=Key.E)Write($"sent {key} edge={keys[key].wasPressedThisFrame} current={keys==Keyboard.current}");
+        if(mouse!=Mouse.current||mouse.leftButton.wasPressedThisFrame!=down)
+            throw new InvalidOperationException($"Mouse edge not delivered for {actor} down={down} pressed={mouse.leftButton.isPressed} edge={mouse.leftButton.wasPressedThisFrame} current={mouse==Mouse.current} enabled={mouse.enabled}");
+        if(down)Write("f"+Time.frameCount+" "+actor+" "+point+" down="+down);
+    }
+    IEnumerator Test()
+    {
+        yield return null;
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+        Check(world&&view&&view.Revision==0,"fresh campfire before disposable input");
+        Write("Game surface "+Screen.width+"x"+Screen.height);
+        // Use the same isolation as the Input System fixture outside an NUnit test context.
+        var fixtureType=Type.GetType("UnityEngine.InputSystem.InputTestStateManager, Unity.InputSystem.TestFramework",true);
+        var runtimeType=Type.GetType("UnityEngine.InputSystem.InputTestRuntime, Unity.InputSystem.TestFramework",true);
+        runtime=(IDisposable)Activator.CreateInstance(runtimeType,true);
+        fixture=Activator.CreateInstance(fixtureType,true);
+        fixtureType.GetMethod("SaveAndReset").Invoke(fixture,new object[]{false,runtime});
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        mouse=InputSystem.AddDevice<Mouse>();
+        keys=InputSystem.AddDevice<Keyboard>();
+        var own=Path.Combine(Folder,"../inputs/ready.bin");
+        var bytes=File.ReadAllBytes(File.Exists(own)?own:Path.GetFullPath("../artifacts/campfire-input-pass/inputs/ready.bin"));
+
+        foreach(int w in new[]{1440,1024,1280,1920}){
+            int h=w==1024?640:w*9/16;
+            Attach(w,h);
+            if(view.Revision!=0)view.RestartEncounter();
+            for(int i=0;i<5;i++){InputAt(null);yield return null;}
+            // Initial and restored framing use the actual render target size plus settled HUD geometry.
+            world.VisualOpening();
+            for(int i=0;i<5;i++){InputAt(null);yield return null;}
+            Check(view.Revision==0&&!view.InputBusy,"fresh Preparation");
+            Render("preparation");
+            view.VisualReady(bytes);
+            for(int i=0;i<4;i++){InputAt(null);yield return null;}
+            Check(view.Revision==54&&!view.InputBusy&&view.CanIssueWorldIntent&&view.VisualPure(bytes),"disposable Soldier checkpoint");
+            Render("soldier");
+            if(w==1440)TimeCamera();
+            view.ShowAbilityActions(CommandKind.SniperShot);
+            for(int i=0;i<3;i++){InputAt(null);yield return null;}
+            var choices=view.AvailableOptions.Where(c=>c.Kind==CommandKind.SniperShot).Select(c=>c.Target).Distinct()
+                .OrderBy(id=>id,StringComparer.Ordinal).ToArray();
+            string target=null;
+            foreach(var id in choices){
+                if(!world.VisualPick(id))continue;
+                for(int i=0;i<4;i++){InputAt(id);yield return null;}
+                if(view.AimedActor==id&&view.AimIsValid&&view.PointerForecastOption?.Target==id){
+                    target=id;break;
+                }
+            }
+            Check(target!=null&&view.VisualPure(bytes),"valid Sniper Shot hover without payment on "+target);
+            double steady=Time.realtimeSinceStartupAsDouble+.46;
+            while(Time.realtimeSinceStartupAsDouble<steady){InputAt(target);yield return null;}
+            Check(view.AimIsValid&&view.VisualPure(bytes)&&doc.rootVisualElement.Q("initiative-"+target).ClassListContains("sighted")
+               &&doc.rootVisualElement.Query<Image>(className:"initiative-face").ToList().Count(i=>i.name.StartsWith("face-"))==6,"steady aim highlights the right portrait among six disclosed enemies");
+            Render("sniper");
+            world.VisualBounds(doc,Write);
+            InputAt(null,false,Key.Escape);yield return null;
+            InputAt(null);yield return null;
+            InputAt(null,false,Key.F);yield return null;
+            for(int i=0;i<90;i++){
+                InputAt(null);yield return null;
+                if(i>=4&&world.VisualSettled())break;
+            }
+            Check(!view.IsTargeting&&view.VisualPure(bytes),"focus by F on Soldier without payment");
+            Render("focus");
+            ReleaseTargets();
+        }
+        // Separate disposable replay. Use a stable previous-frame forecast
+        // and the normal click path, never directly execute or settle the shot.
+        Attach(1440,810);
+        view.VisualReady(bytes);
+        for(int i=0;i<6;i++){InputAt(null);yield return null;}
+        view.ShowAbilityActions(CommandKind.SniperShot);
+        for(int i=0;i<3;i++){InputAt(null);yield return null;}
+        string victim=null;
+        foreach(var id in view.AvailableOptions.Where(c=>c.Kind==CommandKind.SniperShot).Select(c=>c.Target).Distinct().OrderBy(id=>id,StringComparer.Ordinal).ToArray()){
+            if(!world.VisualPick(id))continue;
+            for(int i=0;i<4;i++){InputAt(id);yield return null;}
+            if(view.AimedActor==id&&view.AimIsValid&&view.PointerForecastOption?.Target==id){victim=id;break;}
+        }
+        Check(victim!=null&&view.VisualPure(bytes),"live shot stable hover on "+victim);
+        double heldUntil=Time.realtimeSinceStartupAsDouble+.46;
+        while(Time.realtimeSinceStartupAsDouble<heldUntil){InputAt(victim);yield return null;}
+        Render("shotBefore");
+        InputAt(victim,true);yield return null;
+        InputAt(victim);
+        if(!view.InputBusy&&view.Revision==54){
+            Check(view.AimIsValid&&view.AimedActor==victim&&view.VisualPure(bytes),"first click held for confirmation");
+            yield return null;
+            InputAt(victim,true);yield return null;
+            InputAt(victim);
+        }
+        var until=Time.realtimeSinceStartupAsDouble+20;
+        while(view.InputBusy&&Time.realtimeSinceStartupAsDouble<until){yield return null;InputAt(victim);}
+        var shot=view.Snapshot.RangedAttacks.Last();
+        Check(view.Revision==55&&!view.InputBusy&&shot.Revision==55&&shot.TargetId==victim
+            &&shot.Damage.Amendment.AttackKind=="sniper"
+            &&view.Snapshot.RepeatingCrossbows.Single(b=>b.OwnerId==Roster.Soldier).LoadedBoltLots.Count==9,
+            "one Sniper Shot committed, 9 bolts remaining, hit="+shot.Attack.Hit);
+        // Preserve real-time cadence. Copy the live scene RT once per sample. Readback
+        // and PNG encoding are deferred until the flight and impact have completed.
+        using(var burst=new Burst(scene,"shot",1440,810)){
+        double start=frameStamp;
+        bool priorBolt=false;
+        int flying=0;
+        while(frameStamp-start<1.45){
+            bool bolt=world.VisibleBoltCount>0;
+            if(burst.Sample(frameStamp-start,bolt!=priorBolt,bolt)&&bolt)flying++;
+            priorBolt=bolt;
+            InputAt(null);yield return null;
+        }
+        Render("shotAfter");
+        world.VisualBounds(doc,Write);
+        Write($"SHOT frames={burst.Count} withTracer={flying} outcome={world.LastBoltOutcome}");
+        burst.Export();
+        }
+        ReleaseTargets();
+        // A new commander session, never the restored Soldier fixture.
+        var movement=Walk();
+        while(movement.MoveNext())yield return null;
+        var interrupted=Walk(true);
+        while(interrupted.MoveNext())yield return null;
+        // Independent, optional camera observations only. Missing compatibility
+        // fixtures cannot invalidate the preceding required staging and shot runs.
+        foreach(bool fire in new[]{false,true}){
+            var preview=OptionalPreview(fire);
+            while(true){
+                bool again=false;
+                try{again=preview.MoveNext();}
+                catch(Exception error){Write("OPTIONAL LIMIT "+(fire?"fire":"fractional")+" "+error);}
+                if(!again)break;
+                yield return null;
+            }
+            ReleaseTargets();
+        }
+    }
+    IEnumerator OptionalPreview(bool fire){
+        string label=fire?"fire":"fractional";
+        string input=fire?Path.GetFullPath(Path.Combine(Folder,"../inputs/critical.bin"))
+            :Path.GetFullPath("../artifacts/campfire-livecheck/compat/campfire_approach_genuine_fractional_forward_reverse_and_guarded_budget/approach-movement-before-stance.ddsave");
+        if(!File.Exists(input)){
+            Write("OPTIONAL LIMIT "+label+" isolated input unavailable "+input);yield break;
+        }
+        string actor=fire?Roster.Soldier:Roster.Thief;
+        var testSession=new CampfireSourceSession(saved:File.ReadAllBytes(input));
+        var state=testSession.Capture();
+        void Need(bool ok,string reason){if(!ok)throw new InvalidOperationException(label+" "+reason);}
+        Need(state.TestOnly&&state.Encounter?.CurrentActor==actor,"requires disclosed current companion turn");
+        if(!fire){
+            // Compatibility fixture from CampfireApproachMovementCases. It was
+            // created by paid Hide and movement before detection, not by the player.
+            var edge=state.WorldTraversals.Single(t=>t.ActorId==actor);
+            Need(edge.DistanceFeet==new RuleQuantity(30,17)&&state.Revision==16,"unexpected fractional source position");
+            var choice=testSession.Options(actor).Single(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)CombatStance.Aggressive);
+            Need(testSession.SubmitPlayer(choice).Outcome==Outcome.Committed,"offered Aggressive stance did not commit");
+            state=testSession.Capture();
+        }
+        var interval=state.WorldIntervals.Single(t=>t.ActorId==actor);
+        var speed=TestOnlyClubAttackPolicy.WalkingSpeed(state,actor);
+        var budget=new RuleQuantity(speed).Scale(interval.DashPaid?2:1)-interval.MovementSpent;
+        if(!fire)Need(budget==new RuleQuantity(55,17),"expected native 55/17 ft remaining");
+        var bytes=testSession.Save();
+        Write($"OPTIONAL {label} input={Path.GetFileName(input)} profile={state.ContentFingerprint} r{state.Revision} {actor} speed={speed} spentFt={interval.MovementSpent.Numerator}/{interval.MovementSpent.Denominator} budgetFt={budget.Numerator}/{budget.Denominator}");
+        Attach(1440,810);
+        view.VisualPreviewSession(testSession,actor);
+        for(int i=0;i<8;i++){InputAt(null);yield return null;}
+        Need(view.CanIssueWorldIntent&&view.SelectedActor==actor&&view.VisualPure(bytes),"presentation did not retain the fixture");
+        if(!fire){
+            InputAt(null,false,Key.F);yield return null;
+            for(int i=0;i<90;i++){InputAt(null);yield return null;if(i>=8&&world.VisualSettled())break;}
+        }
+        var origin=CampfireTacticalWorld.Position(state,actor);
+        var hazard=new Vector2Int(CampfireApproachProfile.FireX(state),CampfireApproachProfile.FireY(state));
+        var goals=fire?new[]{hazard,hazard+Vector2Int.up,hazard+Vector2Int.left,hazard+Vector2Int.up+Vector2Int.left}
+            :new[]{new Vector2Int(3,5),new Vector2Int(1,7),new Vector2Int(1,8),new Vector2Int(2,6)};
+        var nav=world.Navigation;
+        long baseline=nav.SubmittedSteps;
+        foreach(var goal in goals){
+            var path=new List<Vector2Int>();
+            if(!nav.TryPreviewRoute(goal.x,goal.y,null,path,out var hint)||!hint.Contains("Stops short")||fire&&!path.Contains(hazard))continue;
+            var destination=CampfireTacticalWorld.Position(goal.x,goal.y);
+            // Center the inspected segment with live wheel and mouse drag only.
+            for(int attempt=0;attempt<5;attempt++){
+                var bounds=new Bounds(cam.WorldToScreenPoint(origin),Vector3.zero);
+                bounds.Encapsulate(cam.WorldToScreenPoint(origin+Vector3.up*2.5f));
+                foreach(var p in path)bounds.Encapsulate(cam.WorldToScreenPoint(CampfireTacticalWorld.Position(p.x,p.y)));
+                var drift=new Vector2(690,441)-(Vector2)bounds.center;
+                if(bounds.size.x>1190||bounds.size.y>450)AdjustView(-2,Vector2.zero);
+                else if(drift.magnitude>14)AdjustView(0,drift);
+                else break;
+                for(int i=0;i<100;i++){yield return null;InputAt(null);if(i>=7&&world.VisualSettled())break;}
+            }
+            foreach(var offset in new[]{Vector3.zero,Vector3.left*.7f,Vector3.right*.7f,Vector3.forward*.7f,Vector3.back*.7f}){
+                var mousePoint=(Vector2)cam.WorldToScreenPoint(destination+offset);
+                if(mousePoint.x<8||mousePoint.x>=1432||mousePoint.y<165||mousePoint.y>720)continue;
+                for(int i=0;i<5;i++){InputAt(null,false,Key.None,mousePoint);yield return null;}
+                if(!world.VisualRoute(goal.x,goal.y,path)||!view.VisualStopsShort(fire))continue;
+                Render(label+"Preview");
+                var steps=world.VisualBudget;
+                var pointer=view.VisualPointerDescription();
+                Write($"OPTIONAL {label} goal={goal} point={mousePoint} path={string.Join(" ",path)} budgetSteps={steps} hint={pointer}");
+                Need(view.VisualPure(bytes)&&!nav.Active&&nav.SubmittedSteps==baseline,"hover changed state or requested movement");
+                Need(steps>0&&steps<path.Count&&(fire||steps==1),"expected a shorter reachable segment");
+                Write("OPTIONAL OBSERVED "+label+" Stops short, displayed hover only, unchanged session and step count");
+                yield break;
+            }
+        }
+        Write($"OPTIONAL LIMIT {label} no visible qualifying pointer route for the admitted state; {view.VisualPointerDescription()}");
+    }
+
+    double frameStamp;
+    sealed class Burst : IDisposable
+    {
+        readonly RenderTexture scene;
+        readonly string label;
+        readonly int w,h;
+        readonly List<(RenderTexture rt,double elapsed,int frame,bool bolt)> saved=new List<(RenderTexture,double,int,bool)>();
+        public int Count=>saved.Count;
+        double next,interval=1d/30;
+        public Burst(RenderTexture src,string name,int width,int height){scene=src;label=name;w=width;h=height;}
+        public bool Sample(double elapsed,bool force=false,bool bolt=false){
+            if(elapsed<next&&!force)return false;
+            // Bound memory even if the Editor stalls repeatedly. Preserve the
+            // whole interval at half density instead of truncating its tail.
+            if(saved.Count==96){
+                for(int j=saved.Count-1;j>=0;j-=2){RenderTexture.ReleaseTemporary(saved[j].rt);saved.RemoveAt(j);}
+                interval*=2;
+            }
+            var frame=RenderTexture.GetTemporary(w,h,0,scene.format,RenderTextureReadWrite.sRGB);
+            saved.Add((frame,elapsed,Time.frameCount-1,bolt));
+            if(w==scene.width&&h==scene.height)Graphics.CopyTexture(scene,0,0,frame,0,0);
+            else{
+                var previous=RenderTexture.active;
+                try{Graphics.Blit(scene,frame);}finally{RenderTexture.active=previous;}
+            }
+            next=(Math.Floor(elapsed/interval)+1)*interval;
+            return true;
+        }
+        public void Export(){
+            var previous=RenderTexture.active;
+            var pixels=new Texture2D(w,h,TextureFormat.RGB24,false);
+            var concat=new System.Text.StringBuilder("ffconcat version 1.0\n");
+            try{
+                for(int i=0;i<Count;i++){
+                    var sample=saved[i];
+                    var name=$"{label}{i+1:D2}.png";
+                    Write($"{label.ToUpperInvariant()} {name} f{sample.frame} elapsedMs={sample.elapsed*1000:F1} visibleBolt={sample.bolt} world-only");
+                    RenderTexture.active=sample.rt;
+                    pixels.ReadPixels(new Rect(0,0,w,h),0,0);
+                    pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(Folder,name),pixels.EncodeToPNG());
+                    double duration=i+1<Count?saved[i+1].elapsed-sample.elapsed:interval;
+                    concat.AppendLine("file '"+name+"'").AppendLine("option framerate 1000").AppendLine("duration "+duration.ToString("F6",System.Globalization.CultureInfo.InvariantCulture));
+                }
+                if(Count>0)concat.AppendLine($"file '{label}{Count:D2}.png'").AppendLine("option framerate 1000");
+                File.WriteAllText(Path.Combine(Folder,label+".ffconcat"),concat.ToString(),new System.Text.UTF8Encoding(false));
+                Write($"BURST {label} {w}x{h} samples={Count} actualElapsedSec={saved.Last().elapsed:F3} resolution of timestamps=LateUpdate of source frame; PNG encoding deferred");
+            }finally{RenderTexture.active=previous;Destroy(pixels);}
+        }
+        public void Dispose(){foreach(var sample in saved)RenderTexture.ReleaseTemporary(sample.rt);saved.Clear();}
+    }
+    void HudSubmit(Button button){
+        Check(button!=null&&button.enabledInHierarchy&&button.visible&&button.worldBound.width>0,"HUD submit "+button?.name+" "+button?.text?.Replace("\n"," "));
+        using var evt=NavigationSubmitEvent.GetPooled();
+        evt.target=button;
+        button.SendEvent(evt);
+    }
+    void AdjustView(float wheel,Vector2 delta){
+        InputSystem.QueueStateEvent(keys,new KeyboardState());
+        if(InputSystem.settings.scrollDeltaBehavior==InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange)wheel*=120f;
+        var center=new Vector2(cam.pixelWidth*.5f,cam.pixelHeight*.5f);
+        var state=new MouseState{position=center,delta=delta,scroll=new Vector2(0,wheel)};
+        InputSystem.QueueStateEvent(mouse,state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Middle,delta.sqrMagnitude>0));
+        InputSystem.Update();
+    }
+    IEnumerator Walk(bool interrupt=false){
+        Attach(1440,810);
+        view.RestartEncounter();
+        for(int i=0;i<6;i++){InputAt(null);yield return null;}
+        world.VisualOpening();
+        for(int i=0;i<6;i++){InputAt(null);yield return null;}
+        Check(view.Revision==0&&view.Snapshot.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation
+            &&!view.AutoPartyEnabled&&!view.InputBusy,"movement starts in independent fresh Preparation");
+        if(!interrupt)Render("movePreparation");
+        HudSubmit(doc.rootVisualElement.Q<Button>("poison-skip"));
+        for(int i=0;i<8;i++){InputAt(null);yield return null;}
+        InputAt(null,false,Key.Digit3);yield return null;
+        for(int i=0;i<5;i++){InputAt(null);yield return null;}
+        Check(view.SelectedActor==Roster.Soldier&&view.Revision==0,"Digit3 selects Soldier before entry");
+        var enter=doc.rootVisualElement.Query<Button>().ToList().FirstOrDefault(b=>b.text?.Replace("\n"," ")=="Enter campsite");
+        HudSubmit(enter);
+        double until=Time.realtimeSinceStartupAsDouble+15;
+        while((view.Revision==0||view.InputBusy)&&Time.realtimeSinceStartupAsDouble<until){InputAt(null);yield return null;}
+        for(int i=0;i<6;i++){InputAt(null);yield return null;}
+        Check(view.Revision==1&&view.Snapshot.SourceApproach.Phase==CampfireApproachPhase.Approach
+            &&CampfireScoutedProfile.Staging(view.Snapshot)&&view.CanIssueWorldIntent&&view.SelectedActor==Roster.Soldier,
+            "HUD Enter campsite reaches staging");
+        if(!interrupt)Render("moveStaging");
+        var nav=world.Navigation;
+        var path=new List<Vector2Int>();
+        const int tx=8,ty=3;
+        Check(nav.TryPreviewRoute(tx,ty,null,path,out var hint)&&path.Count>=4,"multi-cell staging path: "+hint+" "+string.Join(" ",path));
+        var origin=world.VisualRoot.position;
+        var goal=CampfireTacticalWorld.Position(tx,ty);
+        var route=new List<Vector3>{origin};
+        route.AddRange(path.Select(cell=>CampfireTacticalWorld.Position(cell.x,cell.y)));
+        // Reframe with the player's controls only. No pose, zoom or route writes.
+        InputAt(null,false,Key.F);yield return null;
+        for(int i=0;i<100&&world.VisualYaw< -21;i++){InputAt(null,false,Key.E);yield return null;}
+        for(int i=0;i<100;i++){InputAt(null);yield return null;if(i>=6&&world.VisualSettled())break;}
+        AdjustView(-2,Vector2.zero);yield return null;
+        for(int i=0;i<100;i++){InputAt(null);yield return null;if(i>=6&&world.VisualSettled())break;}
+        for(int attempt=0;attempt<3;attempt++){
+            var bounds=new Bounds(cam.WorldToScreenPoint(origin),Vector3.zero);
+            foreach(var pos in route){
+                bounds.Encapsulate(cam.WorldToScreenPoint(pos));
+                bounds.Encapsulate(cam.WorldToScreenPoint(pos+Vector3.up*2.55f));
+            }
+            var pan=new Vector2(720,425)-(Vector2)bounds.center;
+            Write($"MOVE camera yaw={world.VisualYaw:F1} zoom={cam.orthographicSize:F2} routeViewport={bounds} middle-drag {pan}");
+            if(pan.magnitude<10)break;
+            AdjustView(0,pan);yield return null;
+            for(int i=0;i<85;i++){InputAt(null);yield return null;if(i>=5&&world.VisualSettled())break;}
+        }
+        var click=(Vector2)cam.WorldToScreenPoint(goal);
+        for(int i=0;i<5;i++){InputAt(null,false,Key.None,click);yield return null;}
+        Check(click.x>0&&click.x<cam.pixelWidth&&click.y>140&&click.y<cam.pixelHeight-80
+            &&world.VisualRoute(tx,ty,path)&&!nav.Active&&!view.InputBusy&&view.Revision==1,
+            "world raycast previews full path to "+tx+","+ty+" at "+click+" before click without commitment");
+        if(!interrupt)Render("moveBefore");
+        var root=world.VisualRoot;
+        var left=world.VisualFoot("L");var right=world.VisualFoot("R");
+        long steps=nav.SubmittedSteps;
+        if(interrupt){
+            InputAt(null,true,Key.None,click);yield return null;
+            double end=Time.realtimeSinceStartupAsDouble+15;
+            while(!(view.InputBusy&&nav.SubmittedSteps>steps&&view.Revision>=3)&&Time.realtimeSinceStartupAsDouble<end){
+                InputAt(null);yield return null;
+            }
+            Check(view.InputBusy&&nav.Active,"worker in flight on an admitted route before cancellation");
+            var before=view.Revision;
+            long count=nav.SubmittedSteps;
+            float size=cam.orthographicSize;
+            AdjustView(1,Vector2.zero);
+            yield return null;
+            InputAt(null,false,Key.Escape);yield return null;
+            while((view.InputBusy||nav.Active)&&Time.realtimeSinceStartupAsDouble<end){InputAt(null);yield return null;}
+            for(int i=0;i<85;i++){InputAt(null);yield return null;}
+            Write($"CANCEL issued r{before} settled r{view.Revision} beforeSteps={count-steps} finalSteps={nav.SubmittedSteps-steps} zoom={size:F2}->{cam.orthographicSize:F2} status={nav.Status}");
+            Check(!view.InputBusy&&!nav.Active&&nav.SubmittedSteps<=count+1&&nav.SubmittedSteps-steps<path.Count
+                &&view.Revision<=before+1&&cam.orthographicSize<size-.04f,"Escape stops remaining route after camera wheel while worker active");
+            var stable=view.VisualBytes();
+            Render("interrupted");
+            for(int i=0;i<48;i++){InputAt(null);yield return null;}
+            Check(view.VisualPure(stable)&&!nav.Active&&world.RootSettled(),"interrupted route settled at committed point with no late submission");
+            ReleaseTargets();yield break;
+        }
+        var telemetry=new List<string>(480){"frame,seconds,revision,busy,active,submitted,remaining,x,z,yaw,footLx,footLz,footRx,footRz,rootSpeed,screenX,screenY"};
+        var details=new List<string>();
+        double latency=-1,firstSubmit=-1,longestPause=0,maxSpeed=0,lastMotion=0,finish=-1,runEnd=-1;
+        float peakStride=0,totalTravel=0;
+        int pauses=0;
+        bool sawActive=false;
+        using(var burst=new Burst(scene,"move",1152,648)){
+            InputAt(null,true,Key.None,click);
+            double start=Time.realtimeSinceStartupAsDouble;
+            double prior=0;
+            long revision=view.Revision;
+            Vector3 previous=origin;
+            do{
+                yield return null;
+                double elapsed=Math.Max(0,frameStamp-start);
+                var p=root.position;
+                var l=root.InverseTransformPoint(left.position);var r=root.InverseTransformPoint(right.position);
+                var screen=cam.WorldToScreenPoint(p);
+                var delta=Vector3.Distance(p,previous);
+                var dt=elapsed-prior;
+                var speed=dt>.0001?delta/dt:0;
+                if(nav.Active)sawActive=true;
+                if(nav.SubmittedSteps>steps&&firstSubmit<0)firstSubmit=elapsed;
+                if(delta>.0001f){
+                    if(latency<0)latency=elapsed;
+                    else if(prior-lastMotion>.001){
+                        double gap=prior-lastMotion;
+                        longestPause=Math.Max(longestPause,gap);
+                        if(gap>=.05){pauses++;details.Add($"MOVE stillMs={gap*1000:F1} until={prior:F3}s at {previous}");}
+                    }
+                    lastMotion=elapsed;
+                    totalTravel+=delta;
+                    maxSpeed=Math.Max(maxSpeed,speed);
+                }
+                peakStride=Mathf.Max(peakStride,Mathf.Abs(l.z-r.z));
+                telemetry.Add(FormattableString.Invariant($"{Time.frameCount-1},{elapsed:F6},{view.Revision},{view.InputBusy},{nav.Active},{nav.SubmittedSteps-steps},{nav.PlannedCells.Count},{p.x:F5},{p.z:F5},{root.eulerAngles.y:F2},{l.x:F4},{l.z:F4},{r.x:F4},{r.z:F4},{speed:F4},{screen.x:F2},{screen.y:F2}"));
+                if(view.Revision!=revision){
+                    details.Add($"MOVE t={elapsed:F3} r{view.Revision} submitted={nav.SubmittedSteps-steps} steps left={nav.PlannedCells.Count} pose={p}");
+                    revision=view.Revision;
+                }
+                if(!nav.Active&&!view.InputBusy&&sawActive&&finish<0)finish=elapsed;
+                if(Vector3.Distance(p,goal)<.002f&&runEnd<0)runEnd=elapsed;
+                burst.Sample(elapsed);
+                prior=elapsed;previous=p;
+                InputAt(null);
+                if(finish>=0&&elapsed-finish>.40||!sawActive&&elapsed>2||elapsed>20)break;
+            }while(true);
+            Render("moveAfter");
+            File.WriteAllLines(Path.Combine(Folder,"movement.csv"),telemetry);
+            foreach(var line in details)Write(line);
+            Write($"MOVE clickSec={start:F6} committedStepMs={firstSubmit*1000:F1} firstDisplacementMs={latency*1000:F1} reachedMs={runEnd*1000:F1} navDoneMs={finish*1000:F1} pausesAtLeast50ms={pauses} longestStationaryMs={longestPause*1000:F1} peakSampleSpeedUnityUnitsSec={maxSpeed:F2} travelUnityUnits={totalTravel:F3} peakFootSeparationLocalZ={peakStride:F3} frames={telemetry.Count-1} status={nav.Status}");
+            burst.Export();
+        }
+        var actor=view.Snapshot.Actors.Single(x=>x.Id==Roster.Soldier);
+        Check(sawActive&&!nav.Active&&!view.InputBusy&&nav.SubmittedSteps-steps==path.Count
+            &&actor.X==tx&&actor.Y==ty&&view.Snapshot.Encounter==null&&CampfireScoutedProfile.Staging(view.Snapshot)
+            &&!view.Snapshot.WorldTraversals.Any(t=>t.ActorId==Roster.Soldier)&&Vector3.Distance(root.position,goal)<.002f
+            &&latency>=0&&runEnd>latency&&peakStride>.01f,
+            $"one ground click, {nav.SubmittedSteps-steps} admitted steps, Soldier at ({actor.X},{actor.Y}) with animated feet and settled root {root.position} vs {goal}, status={nav.Status}");
+        ReleaseTargets();
+    }
+    void TimeCamera(){
+        var previous=RenderTexture.active;
+        bool async=ShaderUtil.allowAsyncCompilation;
+        try{
+            ShaderUtil.allowAsyncCompilation=false;
+            for(int i=0;i<5;i++)cam.Render();
+            var ms=new double[30];
+            for(int i=0;i<ms.Length;i++){
+                long begin=System.Diagnostics.Stopwatch.GetTimestamp();
+                cam.Render();
+                ms[i]=(System.Diagnostics.Stopwatch.GetTimestamp()-begin)*1000d/System.Diagnostics.Stopwatch.Frequency;
+            }
+            Array.Sort(ms);
+            Write($"TIMING {scene.width}x{scene.height} r{view.Revision} Editor Camera.Render CPU submission elapsed, warmup=5 n=30 medianMs={(ms[14]+ms[15])*.5:F3} p95Ms={ms[28]:F3} minMs={ms.First():F3} maxMs={ms.Last():F3}. No readback, UI composition or encoding. Includes possible driver stalls. Not GPU time or frame rate.");
+        }finally{RenderTexture.active=previous;ShaderUtil.allowAsyncCompilation=async;}
+    }
+    UIDocument doc;
+    Camera cam;
+    RenderTexture scene,ui;
+    void Attach(int w,int h)
+    {
+        doc=view.GetComponent<UIDocument>();
+        cam=world.VisualCamera;
+        scene=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        ui=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        cam.targetTexture=scene;
+        cam.aspect=w/(float)h;
+        var settings=doc.panelSettings;
+        settings.targetTexture=ui;
+        settings.scaleMode=PanelScaleMode.ConstantPixelSize;settings.scale=Mathf.Max(1f,h/900f);
+        // HandleInput converts mouse coordinates using Screen.height, which stays
+        // at the Editor GameView height. Undo only that display-height offset.
+        settings.SetScreenToPanelSpaceFunction(p=>new Vector2(p.x,p.y+h-Screen.height));
+    }
+    // The scene updates the panel's scale from the 640x480 batch GameView
+    // in Update. Restore its actual target-height equivalent before UI layout.
+    void LateUpdate(){
+        frameStamp=Time.realtimeSinceStartupAsDouble;
+        if(doc&&scene)doc.panelSettings.scale=Mathf.Max(1f,scene.height/900f);
+    }
+    void ReleaseTargets(){
+        if(cam){cam.targetTexture=null;cam.ResetAspect();}
+        if(doc&&doc.panelSettings){doc.panelSettings.SetScreenToPanelSpaceFunction(null);doc.panelSettings.targetTexture=null;}
+        if(scene){RenderTexture.ReleaseTemporary(scene);scene=null;}
+        if(ui){RenderTexture.ReleaseTemporary(ui);ui=null;}
+    }
+    void Render(string name)
+    {
+        var active=RenderTexture.active;
+        bool async=ShaderUtil.allowAsyncCompilation;
+        try{
+            ShaderUtil.allowAsyncCompilation=false;
+            cam.Render();
+            int w=scene.width,h=scene.height;
+            float scale=Mathf.Max(1f,h/900f);
+            doc.panelSettings.scale=scale;
+            string path=Path.Combine(Folder,name+w+".png");
+            Type.GetType("CampfireOffscreen, Decennium.Campfire.EditorTests",true).GetMethod("Capture")
+                .Invoke(null,new object[]{doc,path,w,h,scene});
+            var bounds=doc.rootVisualElement.Q("campfire-hud").worldBound;
+            Write($"CAPTURE {name} {w}x{h} aspect={cam.aspect:F4} size={cam.orthographicSize:F3} camera={cam.pixelWidth}x{cam.pixelHeight} HUD={bounds} scale={doc.panelSettings.scale:F3} aim={view.AimedActor} priorFrameSec={frameStamp:F6}");
+            Check(cam.pixelWidth==w&&cam.pixelHeight==h&&Mathf.Abs(cam.aspect-w/(float)h)<.001f
+                &&Mathf.Abs(bounds.width*scale-w)<2&&Mathf.Abs(bounds.height*scale-h)<2,"camera and panel match requested size");
+        }finally{RenderTexture.active=active;ShaderUtil.allowAsyncCompilation=async;}
+    }
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        internal void VisualReady(byte[] bytes)
+        {
+            Restore(()=>new CampfireSourceSession(saved:bytes));
+            SelectActor(Roster.Soldier);
+            automaticEnemies.SetValueWithoutNotify(false);
+        }
+        internal void VisualPreviewSession(CampfireSourceSession source,string actor){
+            Restore(()=>source);
+            SelectActor(actor);
+            automaticEnemies.SetValueWithoutNotify(false);
+        }
+        internal bool VisualStopsShort(bool fire)=>worldPointerHint.style.display==DisplayStyle.Flex&&worldPointerHint.text.Contains("Stops short")
+            &&(!fire||worldPointerHint.text.Contains("Crosses fire")&&hazardHint.style.display==DisplayStyle.Flex);
+        internal string VisualPointerDescription()=>worldPointerHint.text.Replace("\n"," / ")+
+            " bounds="+worldPointerHint.worldBound+" hazard="+(hazardHint.style.display==DisplayStyle.Flex?hazardHint.text+" "+hazardHint.worldBound:"none");
+        internal byte[] VisualBytes()=>session.Save();
+        internal bool VisualPure(byte[] bytes)=>!InputBusy&&bytes.SequenceEqual(session.Save());
+    }
+    public sealed partial class CampfireTacticalWorld
+    {
+        internal Camera VisualCamera=>tacticalCamera;
+        internal int VisualBudget=>(int?)typeof(CampfireTacticalWorld).GetField("pointerBudgetSteps",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)?.GetValue(this)??-1;
+        internal float VisualYaw=>Mathf.DeltaAngle(0,yaw);
+        internal bool RootSettled()=>(VisualRoot.position-bodies[Roster.Soldier].Destination).sqrMagnitude<.00001f;
+        internal Transform VisualRoot=>bodies[Roster.Soldier].Root;
+        internal Transform VisualFoot(string side)=>bodies[Roster.Soldier].Visual.GetComponentsInChildren<Transform>(true).First(t=>t.name=="Foot."+side);
+        internal bool VisualRoute(int x,int y,List<Vector2Int> cells)=>pointerRouteValid&&pointerRouteX==x&&pointerRouteY==y
+            &&pointerRouteTarget==null&&routeLine.enabled&&pointerRoute.SequenceEqual(cells);
+        internal void VisualOpening(){FrameApproach(view.Snapshot);CameraPose(true);}
+        internal bool VisualSettled()=>Mathf.Abs(displayedZoom-zoom)<.02f&&Vector3.Distance(displayedFocus,focus)<.03f;
+        internal Vector2 ProbePoint(string id)=>tacticalCamera.WorldToScreenPoint(bodies[id].PickCollider.bounds.center);
+        internal void VisualBounds(UIDocument doc,Action<string> write){
+            var cam=tacticalCamera;
+            var root=doc.rootVisualElement;
+            int w=cam.pixelWidth,h=cam.pixelHeight;
+            // The screenshot panel reports its actual logical HUD bounds. Map
+            // those units back to render pixels rather than the batch GameView.
+            float unit=w/root.Q("campfire-hud").worldBound.width;
+            Rect Ui(string id){
+                var element=root.Q(id);
+                if(element==null||!element.visible||element.resolvedStyle.display==DisplayStyle.None)return Rect.zero;
+                var b=element.worldBound;
+                return new Rect(b.position*unit,b.size*unit);
+            }
+            Rect dock=Ui("campfire-bottom-dock"), aim=Ui("campfire-targeting");
+            write($"BOUNDS {w}x{h} top-left pixels, dock={dock} aim={aim} scale={unit:F3}. Projected enabled mesh vertices and active HP flag lines, no depth-occlusion inference.");
+            var baked=new Mesh();
+            int shown=0,clear=0;
+            try{
+                foreach(var id in new[]{Roster.Soldier}.Concat(CampfireSourceScenario.Enemies)){
+                    if(!CanDisplayActor(view.Snapshot,id)||!bodies.TryGetValue(id,out var body)
+                        ||body.Scouted||!body.Root.gameObject.activeInHierarchy)continue;
+                    shown++;
+                    Rect Project(Transform source){
+                        if(!source||!source.gameObject.activeInHierarchy)return Rect.zero;
+                        Vector2 lo=new Vector2(float.MaxValue,float.MaxValue),hi=new Vector2(float.MinValue,float.MinValue);
+                        int count=0;
+                        void Include(Vector3 point){
+                            var p=cam.WorldToScreenPoint(point);
+                            if(p.z<=0)return;
+                            var xy=new Vector2(p.x,h-p.y);
+                            lo=Vector2.Min(lo,xy);hi=Vector2.Max(hi,xy);count++;
+                        }
+                        foreach(var renderer in source.GetComponentsInChildren<Renderer>()){
+                            if(!renderer.enabled||renderer.forceRenderingOff||(cam.cullingMask&(1<<renderer.gameObject.layer))==0
+                                ||renderer.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly)continue;
+                            Mesh mesh=null;
+                            if(renderer is SkinnedMeshRenderer skin&&skin.sharedMesh){
+                                // Direct linear blend skinning to world space. The imported rigs
+                                // have scaled FBX parents, so applying the renderer transform to
+                                // BakeMesh vertices double-counts their import scale.
+                                mesh=skin.sharedMesh;
+                                if(mesh.isReadable){
+                                    var vertices=mesh.vertices;
+                                    var weights=mesh.boneWeights;
+                                    var bind=mesh.bindposes;
+                                    var bones=skin.bones;
+                                    if(vertices.Length==weights.Length&&bind.Length==bones.Length&&bones.Length>0){
+                                        var matrices=new Matrix4x4[bones.Length];
+                                        for(int j=0;j<bones.Length;j++)if(bones[j])matrices[j]=bones[j].localToWorldMatrix*bind[j];
+                                        for(int j=0;j<vertices.Length;j++){
+                                            var bw=weights[j];
+                                            var point=vertices[j];
+                                            var posed=matrices[bw.boneIndex0].MultiplyPoint3x4(point)*bw.weight0;
+                                            if(bw.weight1>0)posed+=matrices[bw.boneIndex1].MultiplyPoint3x4(point)*bw.weight1;
+                                            if(bw.weight2>0)posed+=matrices[bw.boneIndex2].MultiplyPoint3x4(point)*bw.weight2;
+                                            if(bw.weight3>0)posed+=matrices[bw.boneIndex3].MultiplyPoint3x4(point)*bw.weight3;
+                                            if(bw.weight0+bw.weight1+bw.weight2+bw.weight3>0)Include(posed);
+                                        }
+                                        continue;
+                                    }
+                                }
+                                write("BOUNDS "+id+" unavailable skin data, conservative world bounds fallback "+renderer.name);
+                                var extent=renderer.bounds;
+                                for(int i=0;i<8;i++)Include(extent.center+Vector3.Scale(extent.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1)));
+                                continue;
+                            }else if(renderer is LineRenderer line){
+                                baked.Clear();line.BakeMesh(baked,cam,false);mesh=baked;
+                            }else if(renderer is MeshRenderer&&renderer.TryGetComponent<MeshFilter>(out var filter))mesh=filter.sharedMesh;
+                            if(!mesh)continue;
+                            var transformMatrix=renderer.transform.localToWorldMatrix;
+                            if(mesh.isReadable){
+                                foreach(var v in mesh.vertices)Include(transformMatrix.MultiplyPoint3x4(v));
+                            }else{
+                                write("BOUNDS "+id+" unreadable static mesh, conservative local bounds fallback");
+                                var r=renderer.localBounds;
+                                for(int i=0;i<8;i++)Include(transformMatrix.MultiplyPoint3x4(r.center+Vector3.Scale(r.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1))));
+                            }
+                        }
+                        return count==0?Rect.zero:Rect.MinMaxRect(lo.x,lo.y,hi.x,hi.y);
+                    }
+                    var model=Project(body.Visual);
+                    var hp=Project(body.HealthFlag??body.SelectionFlag);
+                    bool Visible(Rect r)=>r.width>0&&r.height>0&&r.xMin>=0&&r.yMin>=0&&r.xMax<=w&&r.yMax<=h&&!r.Overlaps(dock)&&!r.Overlaps(aim);
+                    bool ok=Visible(model)&&Visible(hp);
+                    if(ok)clear++;
+                    write($"BOUNDS {w} {id} body={model} hp={hp} dockGap={dock.yMin-Mathf.Max(model.yMax,hp.yMax):F1} overlapsAim={aim.Overlaps(model)||aim.Overlaps(hp)} framed={ok}");
+                }
+            }finally{Destroy(baked);}
+            write($"FRAMING {w}x{h} disclosed={shown} framed={clear}");
+        }
+        internal bool VisualPick(string id){
+            Physics.SyncTransforms();
+            if(!bodies.TryGetValue(id,out var body)||!body.PickCollider.enabled||!body.Root.gameObject.activeInHierarchy||body.Scouted)return false;
+            var p=ProbePoint(id);
+            if(p.x<10||p.x>tacticalCamera.pixelWidth-10||p.y<135||p.y>tacticalCamera.pixelHeight-52)return false;
+            return Physics.Raycast(tacticalCamera.ScreenPointToRay(p),out var hit,120)&&hit.transform==body.Root;
+        }
+    }
+}
+#endif

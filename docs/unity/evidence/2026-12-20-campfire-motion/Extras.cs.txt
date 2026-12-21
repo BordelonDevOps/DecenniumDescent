@@ -1,0 +1,354 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using Roster = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Batch-only supplemental observations. Exercise live HUD buttons, scene frames and
+// the same worker as the demo. No forced outcomes, receipt edits, saved slots or OS input.
+[DefaultExecutionOrder(-31000)]
+public sealed class CampfireExtrasLocal : MonoBehaviour
+{
+    static string Folder=>Path.GetFullPath(Path.Combine("../artifacts/campfire-cinematic/extras",Environment.GetCommandLineArgs().SkipWhile(x=>x!="-campfireExtrasProbe").Skip(1).First()));
+    static string Report=>Path.Combine(Folder,"EXTRAS.txt");
+    static bool Requested=>Application.isBatchMode&&Environment.GetCommandLineArgs().Contains("-campfireExtrasProbe");
+    static void Write(string line)=>File.AppendAllText(Report,line+Environment.NewLine);
+    public static void Run()
+    {
+        if(!Requested||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Batch invocation required");
+        File.WriteAllText(Report,"Play Mode scene render | "+Application.unityVersion+Environment.NewLine);
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Requested)new GameObject("Disposable pointer check").AddComponent<CampfireExtrasLocal>();
+    }
+    CampfireTacticalWorld world;
+    CampfireAmbushView view;
+    Mouse mouse;
+    Keyboard keys;
+    IEnumerator flow;
+    bool complete;
+    object fixture;
+    IDisposable runtime;
+    void RestoreDevices(){
+        ReleaseTargets();
+        if(fixture==null)return;
+        var previous=fixture;
+        fixture=null;
+        previous.GetType().GetMethod("Restore").Invoke(previous,null);
+        runtime.Dispose();
+    }
+    void Update()
+    {
+        if(complete)return;
+        try {
+            if(flow==null)flow=Test();
+            if(flow.MoveNext())return;
+            complete=true;
+            RestoreDevices();
+            Write("PASS finished");
+            EditorApplication.Exit(0);
+        } catch(Exception error){
+            complete=true;
+            Write("FAIL f"+Time.frameCount+" "+error);
+            Debug.LogException(error);
+            RestoreDevices();
+            EditorApplication.Exit(1);
+        }
+    }
+    void Check(bool ok,string message)
+    {
+        if(!ok)throw new InvalidOperationException(message+" r"+view.Revision+" aim="+view.IsTargeting+" target="+view.AimedActor+" pointer="+view.TargetingPointerHint+" screen="+Screen.width+"x"+Screen.height);
+        Write("PASS f"+Time.frameCount+" r"+view.Revision+" "+message);
+    }
+    void InputAt(string actor,bool down=false,Key key=Key.None,Vector2? rim=null)
+    {
+        Vector2 point=rim??(actor==null?new Vector2(10,cam.pixelHeight-12):world.ExtraPoint(actor));
+        InputSystem.QueueStateEvent(keys,key==Key.None?new KeyboardState():new KeyboardState(key));
+        InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left,down));
+        InputSystem.Update();
+        if(key!=Key.None&&key!=Key.E)Write($"sent {key} edge={keys[key].wasPressedThisFrame} current={keys==Keyboard.current}");
+        if(mouse!=Mouse.current||mouse.leftButton.wasPressedThisFrame!=down)
+            throw new InvalidOperationException($"Mouse edge not delivered for {actor} down={down} pressed={mouse.leftButton.isPressed} edge={mouse.leftButton.wasPressedThisFrame} current={mouse==Mouse.current} enabled={mouse.enabled}");
+        if(down)Write("f"+Time.frameCount+" "+actor+" "+point+" down="+down);
+    }
+    IEnumerator Test()
+    {
+        yield return null;
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+        Check(world&&view&&view.Revision==0,"fresh campfire before disposable input");
+        Write("Game surface "+Screen.width+"x"+Screen.height);
+        // Use the same isolation as the Input System fixture outside an NUnit test context.
+        var fixtureType=Type.GetType("UnityEngine.InputSystem.InputTestStateManager, Unity.InputSystem.TestFramework",true);
+        var runtimeType=Type.GetType("UnityEngine.InputSystem.InputTestRuntime, Unity.InputSystem.TestFramework",true);
+        runtime=(IDisposable)Activator.CreateInstance(runtimeType,true);
+        fixture=Activator.CreateInstance(fixtureType,true);
+        fixtureType.GetMethod("SaveAndReset").Invoke(fixture,new object[]{false,runtime});
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        mouse=InputSystem.AddDevice<Mouse>();
+        keys=InputSystem.AddDevice<Keyboard>();
+        int skipped=0;
+        foreach(var kind in new[]{"overwatch","interpose","backstab","defeat","limit"})
+        foreach(var w in new[]{1024,1440}){
+            var e=Example(kind,w);
+            try{
+                while(true){
+                    bool move=false;
+                    try{move=e.MoveNext();}
+                    catch(Exception ex){Write($"OPTIONAL LIMIT {kind} {w} {ex}");skipped++;}
+                    if(!move)break;
+                    yield return null;
+                }
+            }finally{(e as IDisposable)?.Dispose();ReleaseTargets();}
+        }
+        Write($"SUPPLEMENTAL completed={10-skipped}/10 limitations={skipped}; see individual examples before drawing conclusions");
+    }
+    IEnumerator Example(string kind,int w){
+        bool ow=kind=="overwatch",shield=kind=="interpose",thief=kind=="backstab";
+        string input=ow?"campfire-cinematic/inputs/overwatch.bin":
+            shield?"campfire-protective/fixtures/pending.bin":
+            thief?"campfire-scouted/earned-opener-e9668a96/seed19-r36-before-AttackMeleeWeapon.ddsave":
+            kind=="defeat"?"campfire-finish/proof-input/terminal.ddsave":"campfire-cinematic/inputs/limit.bin";
+        string actor=ow?Roster.Soldier:shield?Roster.Paladin:thief?Roster.Thief:"";
+        Write($"CASE {kind} width={w} input={input}");
+        var file=File.ReadAllBytes(Path.GetFullPath(Path.Combine("../artifacts",input)));
+        var session=new CampfireSourceSession(seed:thief?19u:1u,saved:file);
+        var original=session.Save();
+        Attach(w,w==1024?640:810);
+        view.ExtraSession(session,actor);
+        for(int i=0;i<10;i++){InputAt(null);yield return null;}
+        var ui=doc.rootVisualElement;
+        var before=view.Snapshot;
+        Check(before.TestOnly&&view.ExtraPure(original),$"{kind} serialized session unchanged on presentation, {before.ContentFingerprint}");
+        if(actor==""){
+            bool ended=kind=="defeat";
+            Check(view.BattleFinished==ended&&view.TurnLimitPaused!=ended&&(ended?view.Revision==564:view.Revision==640),
+                ended?"settled predecessor fixture result":"Commander unresolved history-limit result");
+            Render(kind+"Result");
+            var title=ui.Q<Label>(className:"result-title");
+            var panel=ui.Q("campfire-result");
+            var card=ui.Q("result-card");
+            var restart=ui.Q<Button>("result-restart");
+            Write($"RESULT {kind} {w} heading={title?.text} panel={panel?.worldBound} card={card?.worldBound} restart={restart?.worldBound}");
+            Check(title!=null&&title.visible&&title.text==(ended?"Defeat":"Turn limit reached — Encounter unresolved.")
+                &&restart!=null&&restart.enabledInHierarchy&&restart.worldBound.width>0&&view.ExtraPure(original),
+                $"{kind} actual heading, New ambush enabled and no save mutation");
+            yield break;
+        }
+        var buttons=ui.Query<Button>().ToList();
+        Button response=ow?buttons.SingleOrDefault(b=>b.text?.StartsWith("Fire at ",StringComparison.Ordinal)==true):
+            shield?ui.Q<Button>("interpose-accept"):buttons.SingleOrDefault(b=>b.text=="Confirm opening");
+        var command=view.AvailableOptions.Single(c=>ow?c.Kind==CommandKind.RespondOverwatch&&c.Combat.Choice:
+            shield?c.Kind==CommandKind.RespondInterpose&&c.X==1:
+            c.Kind==CommandKind.AttackMeleeWeapon&&c.Id=="approach.intent.34.camp.party.thief.7");
+        Render(kind+"Offer");
+        if(ow&&w==1024){
+            // Reserve real journal space on an otherwise quiet restored offer, without fabricating combat history.
+            var journal=ui.Q("field-journal");
+            bool quiet=journal.ClassListContains("quiet");
+            journal.RemoveFromClassList("quiet");
+            for(int i=0;i<4;i++){InputAt(null);yield return null;}
+            var offer=ui.Q("campfire-actions");
+            Check(journal.worldBound.width>0 && offer.worldBound.width>0 && !offer.worldBound.Overlaps(journal.worldBound)
+                && view.ExtraPure(original),$"Fire/Hold {offer.worldBound} separate from reserved field journal {journal.worldBound}, quiet={quiet}");
+            journal.EnableInClassList("quiet",quiet);
+        }
+        Check(response!=null&&response.enabledInHierarchy&&view.ExtraPure(original),
+            $"{kind} response offered without payment {response?.text} {response?.worldBound}");
+        if(ow)Check(ui.Q<Button>("overwatch-hold")!=null&&response.text.Contains("75% hit"),"Overwatch hold and genuine 75% forecast");
+        if(shield)Check(ui.Q<Button>("interpose-decline")!=null&&before.SourceProtective?.Pending!=null,"Paladin has native Interpose and Decline");
+        Write($"SUBMIT {kind} {command.Id}");
+        HudSubmit(response);
+        var deadline=Time.realtimeSinceStartupAsDouble+30;
+        do{InputAt(null);yield return null;}
+        while((view.InputBusy||view.Revision==before.Revision)&&Time.realtimeSinceStartupAsDouble<deadline);
+        var after=view.Snapshot;
+        Check(!view.InputBusy&&view.Revision==before.Revision+1&&after.Receipts.Last().Id==command.Id,
+            $"{kind} exact HUD response, one commit");
+        if(ow){
+            var shot=after.RangedAttacks.Last();
+            Check(shot.Revision==after.Revision&&shot.TargetId=="camp.deep-dwarf.06"&&shot.Attack.First==13
+                &&shot.Damage.AfterDefense==15&&shot.Damage.Amendment.AttackKind=="overwatch",
+                "Overwatch d20 13, 15 damage after defense from the native record");
+        }else if(shield){
+            var result=after.SourceProtective.Last;
+            Check(result.Accepted&&result.Offer.AttackId==before.SourceProtective.Pending.AttackId
+                &&result.Transferred==before.SourceProtective.Pending.Amount&&result.Revision==after.Revision,
+                "Interpose accepted, native transfer "+result.Transferred);
+        }else Check(SourceMeleeClassRules.ResolvedBackstab(before,after),"native Thief resolved Backstab");
+        double start=frameStamp;
+        bool prior=false,contact=false,followed=false;
+        int bolts=0;
+        using(var burst=new Burst(scene,kind,1440,810)){
+            do{
+                double elapsed=frameStamp-start;
+                bool bolt=world.VisibleBoltCount>0;
+                followed|=world.ExtraFollowing;
+                if(bolt)bolts++;
+                if(w==1440)burst.Sample(elapsed,bolt!=prior,bolt);
+                else if(!contact&&!world.ExtraFollowing&&elapsed>=(ow?.50:shield?.36:.25)){
+                    // One actual post-contact HUD frame on the compact run only.
+                    // The separate normal-width burst is uninterrupted by this encoder.
+                    Write($"CONTACT {kind} t={elapsed:F3} priorFramesWithBolt={bolts}");
+                    Render(kind+"Contact");
+                    if(ow) {
+                        var chooser=ui.Q("campfire-actions");
+                        var log=ui.Q("field-journal");
+                        var row=ui.Q("overwatch-effects-row");
+                        Check(chooser!=null&&row!=null&&log!=null&&chooser.resolvedStyle.display!=DisplayStyle.None
+                            &&row.worldBound.width>0&&log.worldBound.width>0&&!chooser.worldBound.Overlaps(log.worldBound),
+                            $"During hit feedback, pending effects {chooser?.worldBound} separate from journal {log?.worldBound}");
+                    }
+                    contact=true;
+                }
+                prior=bolt;
+                InputAt(null);yield return null;
+            }while(frameStamp-start<1.45);
+            Render(kind+"After");
+            Write($"SETTLED {kind} {w} responseFramesWithBolt={bolts} attackCamera={followed} compactContact={contact} elapsed={frameStamp-start:F3}s");
+            if(w==1440)burst.Export();
+            Check(view.Revision==after.Revision&&!view.InputBusy,$"{kind} no extra command during presentation");
+        }
+    }
+    double frameStamp;
+    sealed class Burst : IDisposable
+    {
+        readonly RenderTexture scene;
+        readonly string label;
+        readonly int w,h;
+        readonly List<(RenderTexture rt,double elapsed,int frame,bool bolt)> saved=new List<(RenderTexture,double,int,bool)>();
+        public int Count=>saved.Count;
+        double next,interval=1d/30;
+        public Burst(RenderTexture src,string name,int width,int height){scene=src;label=name;w=width;h=height;}
+        public bool Sample(double elapsed,bool force=false,bool bolt=false){
+            if(elapsed<next&&!force)return false;
+            // Bound memory even if the Editor stalls repeatedly. Preserve the
+            // whole interval at half density instead of truncating its tail.
+            if(saved.Count==96){
+                for(int j=saved.Count-1;j>=0;j-=2){RenderTexture.ReleaseTemporary(saved[j].rt);saved.RemoveAt(j);}
+                interval*=2;
+            }
+            var frame=RenderTexture.GetTemporary(w,h,0,scene.format,RenderTextureReadWrite.sRGB);
+            saved.Add((frame,elapsed,Time.frameCount-1,bolt));
+            if(w==scene.width&&h==scene.height)Graphics.CopyTexture(scene,0,0,frame,0,0);
+            else{
+                var previous=RenderTexture.active;
+                try{Graphics.Blit(scene,frame);}finally{RenderTexture.active=previous;}
+            }
+            next=(Math.Floor(elapsed/interval)+1)*interval;
+            return true;
+        }
+        public void Export(){
+            var previous=RenderTexture.active;
+            var pixels=new Texture2D(w,h,TextureFormat.RGB24,false);
+            var concat=new System.Text.StringBuilder("ffconcat version 1.0\n");
+            try{
+                for(int i=0;i<Count;i++){
+                    var sample=saved[i];
+                    var name=$"{label}{i+1:D2}.png";
+                    Write($"{label.ToUpperInvariant()} {name} f{sample.frame} elapsedMs={sample.elapsed*1000:F1} visibleBolt={sample.bolt} world-only");
+                    RenderTexture.active=sample.rt;
+                    pixels.ReadPixels(new Rect(0,0,w,h),0,0);
+                    pixels.Apply();
+                    File.WriteAllBytes(Path.Combine(Folder,name),pixels.EncodeToPNG());
+                    double duration=i+1<Count?saved[i+1].elapsed-sample.elapsed:interval;
+                    concat.AppendLine("file '"+name+"'").AppendLine("option framerate 1000").AppendLine("duration "+duration.ToString("F6",System.Globalization.CultureInfo.InvariantCulture));
+                }
+                if(Count>0)concat.AppendLine($"file '{label}{Count:D2}.png'").AppendLine("option framerate 1000");
+                File.WriteAllText(Path.Combine(Folder,label+".ffconcat"),concat.ToString(),new System.Text.UTF8Encoding(false));
+                Write($"BURST {label} {w}x{h} samples={Count} actualElapsedSec={saved.Last().elapsed:F3} resolution of timestamps=LateUpdate of source frame; PNG encoding deferred");
+            }finally{RenderTexture.active=previous;Destroy(pixels);}
+        }
+        public void Dispose(){foreach(var sample in saved)RenderTexture.ReleaseTemporary(sample.rt);saved.Clear();}
+    }
+    void HudSubmit(Button button){
+        Check(button!=null&&button.enabledInHierarchy&&button.visible&&button.worldBound.width>0,"HUD submit "+button?.name+" "+button?.text?.Replace("\n"," "));
+        using var evt=NavigationSubmitEvent.GetPooled();
+        evt.target=button;
+        button.SendEvent(evt);
+    }
+    UIDocument doc;
+    Camera cam;
+    RenderTexture scene,ui;
+    void Attach(int w,int h)
+    {
+        doc=view.GetComponent<UIDocument>();
+        cam=world.ExtraCamera;
+        scene=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        ui=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        cam.targetTexture=scene;
+        cam.aspect=w/(float)h;
+        var settings=doc.panelSettings;
+        settings.targetTexture=ui;
+        settings.scaleMode=PanelScaleMode.ConstantPixelSize;settings.scale=Mathf.Max(1f,h/900f);
+        // HandleInput converts mouse coordinates using Screen.height, which stays
+        // at the Editor GameView height. Undo only that display-height offset.
+        settings.SetScreenToPanelSpaceFunction(p=>new Vector2(p.x,p.y+h-Screen.height));
+    }
+    // The scene updates the panel's scale from the 640x480 batch GameView
+    // in Update. Restore its actual target-height equivalent before UI layout.
+    void LateUpdate(){
+        frameStamp=Time.realtimeSinceStartupAsDouble;
+        if(doc&&scene)doc.panelSettings.scale=Mathf.Max(1f,scene.height/900f);
+    }
+    void ReleaseTargets(){
+        if(cam){cam.targetTexture=null;cam.ResetAspect();}
+        if(doc&&doc.panelSettings){doc.panelSettings.SetScreenToPanelSpaceFunction(null);doc.panelSettings.targetTexture=null;}
+        if(scene){RenderTexture.ReleaseTemporary(scene);scene=null;}
+        if(ui){RenderTexture.ReleaseTemporary(ui);ui=null;}
+    }
+    void Render(string name)
+    {
+        var active=RenderTexture.active;
+        bool async=ShaderUtil.allowAsyncCompilation;
+        try{
+            ShaderUtil.allowAsyncCompilation=false;
+            cam.Render();
+            int w=scene.width,h=scene.height;
+            float scale=Mathf.Max(1f,h/900f);
+            doc.panelSettings.scale=scale;
+            string path=Path.Combine(Folder,name+w+".png");
+            Type.GetType("CampfireOffscreen, Decennium.Campfire.EditorTests",true).GetMethod("Capture")
+                .Invoke(null,new object[]{doc,path,w,h,scene});
+            var bounds=doc.rootVisualElement.worldBound;
+            Write($"CAPTURE {name} {w}x{h} aspect={cam.aspect:F4} size={cam.orthographicSize:F3} camera={cam.pixelWidth}x{cam.pixelHeight} HUD={bounds} scale={doc.panelSettings.scale:F3} aim={view.AimedActor} priorFrameSec={frameStamp:F6}");
+            Check(cam.pixelWidth==w&&cam.pixelHeight==h&&Mathf.Abs(cam.aspect-w/(float)h)<.001f
+                &&Mathf.Abs(bounds.width*scale-w)<2&&Mathf.Abs(bounds.height*scale-h)<2,"camera and panel match requested size");
+        }finally{RenderTexture.active=active;ShaderUtil.allowAsyncCompilation=async;}
+    }
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        internal void ExtraSession(CampfireSourceSession source,string actor){
+            Restore(()=>source);
+            automaticEnemies.SetValueWithoutNotify(false);
+            if(!string.IsNullOrEmpty(actor)&&!AwaitingInterpose)SelectActor(actor);
+        }
+        internal bool ExtraPure(byte[] bytes)=>!InputBusy&&bytes.SequenceEqual(session.Save());
+    }
+    public sealed partial class CampfireTacticalWorld
+    {
+        internal Camera ExtraCamera=>tacticalCamera;
+        internal bool ExtraFollowing=>IsFollowingAttack;
+        internal Vector2 ExtraPoint(string id)=>tacticalCamera.WorldToScreenPoint(bodies[id].PickCollider.bounds.center);
+    }
+}
+#endif

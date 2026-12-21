@@ -1,0 +1,390 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using Roster = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Temporary batch-only instrumentation. Exercise Update, LateUpdate, scene raycasts and
+// the same worker as the demo. No forced outcomes, receipt edits, saved slots or OS input.
+[DefaultExecutionOrder(-31000)]
+public sealed class CampfirePointerLocal : MonoBehaviour
+{
+    static readonly string Folder=Path.GetFullPath("../artifacts/campfire-cinematic");
+    static string Report=>Path.Combine(Folder,"SCENE.txt");
+    static bool Requested=>Application.isBatchMode&&Environment.GetCommandLineArgs().Contains("-campfirePointerProbe");
+    static void Write(string line)=>File.AppendAllText(Report,line+Environment.NewLine);
+    public static void Run()
+    {
+        if(!Requested||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Batch invocation required");
+        File.WriteAllText(Report,"Play Mode pointer test | "+Application.unityVersion+Environment.NewLine);
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Requested)new GameObject("Disposable pointer check").AddComponent<CampfirePointerLocal>();
+    }
+    CampfireTacticalWorld world;
+    CampfireAmbushView view;
+    Mouse mouse;
+    Keyboard keys;
+    IEnumerator flow;
+    bool complete;
+    object fixture;
+    IDisposable runtime;
+    void RestoreDevices(){
+        if(fixture==null)return;
+        var previous=fixture;
+        fixture=null;
+        previous.GetType().GetMethod("Restore").Invoke(previous,null);
+        runtime.Dispose();
+    }
+    void Update()
+    {
+        if(complete)return;
+        try {
+            if(flow==null)flow=Test();
+            if(flow.MoveNext())return;
+            complete=true;
+            RestoreDevices();
+            Write("PASS finished");
+            EditorApplication.Exit(0);
+        } catch(Exception error){
+            complete=true;
+            Write("FAIL f"+Time.frameCount+" "+error);
+            Debug.LogException(error);
+            RestoreDevices();
+            EditorApplication.Exit(1);
+        }
+    }
+    void Check(bool ok,string message)
+    {
+        if(!ok)throw new InvalidOperationException(message+" r"+view.Revision+" aim="+view.IsTargeting+" target="+view.AimedActor+" pointer="+view.TargetingPointerHint+" screen="+world.ProbeDescription());
+        Write("PASS f"+Time.frameCount+" r"+view.Revision+" "+message);
+    }
+    void InputAt(string actor,bool down=false,Key key=Key.None,Vector2? rim=null,float wheel=0)
+    {
+        Vector2 point=rim??(actor==null?new Vector2(10,Screen.height-12):world.ProbePoint(actor));
+        InputSystem.QueueStateEvent(keys,key==Key.None?new KeyboardState():new KeyboardState(key));
+        InputSystem.QueueStateEvent(mouse,new MouseState{position=point,scroll=new Vector2(0,wheel*(InputSystem.settings.scrollDeltaBehavior==InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange?120:1))}.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left,down));
+        InputSystem.Update();
+        if(key!=Key.None)Write($"sent {key} edge={keys[key].wasPressedThisFrame} current={keys==Keyboard.current}");
+        if(mouse!=Mouse.current||mouse.leftButton.wasPressedThisFrame!=down)
+            throw new InvalidOperationException($"Mouse edge not delivered for {actor} down={down} pressed={mouse.leftButton.isPressed} edge={mouse.leftButton.wasPressedThisFrame} current={mouse==Mouse.current} enabled={mouse.enabled}");
+        if(down||rim.HasValue&&actor!=null)Write("f"+Time.frameCount+" "+actor+" "+point+" down="+down);
+    }
+    IEnumerator Test()
+    {
+        yield return null;
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+        Check(world&&view&&view.Revision==0,"fresh campfire before disposable input");
+        Write("Game surface "+Screen.width+"x"+Screen.height);
+        // Use the same isolation as the Input System fixture outside an NUnit test context.
+        var fixtureType=Type.GetType("UnityEngine.InputSystem.InputTestStateManager, Unity.InputSystem.TestFramework",true);
+        var runtimeType=Type.GetType("UnityEngine.InputSystem.InputTestRuntime, Unity.InputSystem.TestFramework",true);
+        runtime=(IDisposable)Activator.CreateInstance(runtimeType,true);
+        fixture=Activator.CreateInstance(fixtureType,true);
+        fixtureType.GetMethod("SaveAndReset").Invoke(fixture,new object[]{false,runtime});
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        mouse=InputSystem.AddDevice<Mouse>();
+        keys=InputSystem.AddDevice<Keyboard>();
+        var bytes=File.ReadAllBytes(Path.GetFullPath("../artifacts/campfire-cinematic/inputs/ready.bin"));
+        foreach(string test in new[]{"fast","stable","switch-target","switch-mode","restore","ring","keyboard","zoom"}){
+            Write("TEST "+test);
+            view.ProbeReady(bytes);
+            InputAt(null);yield return null;
+            InputAt(null);yield return null;
+            Check(view.Revision==54&&!view.InputBusy&&view.CanIssueWorldIntent,"ready for Soldier");
+            var choices=view.AvailableOptions.Where(c=>c.Kind==CommandKind.SniperShot).Select(c=>c.Target).Distinct()
+                .Where(id=>view.AvailableOptions.Any(c=>c.Kind==CommandKind.AttackRepeatingCrossbow&&c.Target==id)
+                    &&world.ProbePick(id)).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
+            Check(choices.Length>=2,"two unobstructed scene targets");
+            string a=choices[0],b=choices[1];
+            Write("ready state pure="+view.ProbePure(bytes));
+            Check(world.ProbeOverlap(a,b)&&view.ProbePure(bytes),"overlap uses nearest then roster, excluding disabled ring and collider");
+            if(test=="zoom"){
+                Check(CampfirePointAndClick.ProjectedSteps(new RuleQuantity(5),new RuleQuantity(10),4)==2
+                    &&CampfirePointAndClick.ProjectedSteps(new RuleQuantity(5,2),new RuleQuantity(15,2),4)==2
+                    &&CampfirePointAndClick.ProjectedSteps(new RuleQuantity(5,2),new RuleQuantity(14,2),4)==1
+                    &&CampfirePointAndClick.ProjectedSteps(new RuleQuantity(5),new RuleQuantity(1,2),4)==0,
+                    "route allowance at exact, fractional and insufficient budgets");
+                for(int i=0;i<60;i++){InputAt(a);yield return null;}
+                var camera=world.ZoomProbe;
+                var screen=world.ProbePoint(a);
+                var ray=camera.ScreenPointToRay(screen);
+                var plane=new Plane(Vector3.up,world.AnchorProbe);
+                Check(plane.Raycast(ray,out float t)&&world.ProbePublished(a,CommandKind.AttackRepeatingCrossbow),"off-centre hover published before zoom");
+                var anchor=ray.GetPoint(t);
+                float initial=camera.orthographicSize,maxDrift=0,minZoom=initial;
+                bool held=true;
+                double started=Time.realtimeSinceStartupAsDouble;
+                bool reversed=false;
+                for(int i=0;Time.realtimeSinceStartupAsDouble-started<1.35||i<6;i++){
+                    bool reverse=!reversed&&i>4&&Time.realtimeSinceStartupAsDouble-started>=.68;
+                    if(reverse)reversed=true;
+                    InputAt(null,false,Key.None,screen,i==0||i==4?1:reverse?-1:0);
+                    yield return null;
+                    held&=world.ProbePublished(a,CommandKind.AttackRepeatingCrossbow)&&!view.IsTargeting&&!view.InputBusy&&view.Revision==54;
+                    maxDrift=Mathf.Max(maxDrift,Vector2.Distance(screen,(Vector2)camera.WorldToScreenPoint(anchor)));
+                    minZoom=Mathf.Min(minZoom,camera.orthographicSize);
+                }
+                Write($"ZOOM hover {a} initial={initial:F3} min={minZoom:F3} final={camera.orthographicSize:F3} peakAnchorDriftPixels={maxDrift:F3} held={held}");
+                Check(minZoom<initial-.05f&&camera.orthographicSize>minZoom+.05f&&maxDrift<1,"pointer anchor through successive notches and reversal");
+                Check(held&&view.ProbePure(bytes),"zoom hovered shot remains presented without command, target switch or save mutation");
+                var center=world.ProbeHud();
+                var goal=world.ZoomGoal;
+                InputAt(null,false,Key.None,center,-2);yield return null;
+                Check(world.ZoomGoal==goal&&view.ProbePure(bytes),"wheel on HUD leaves camera and command state untouched");
+                view.ShowAbilityActions(CommandKind.SniperShot);
+                for(int i=0;i<8;i++){InputAt(a);yield return null;}
+                InputAt(a,false,Key.None,null,-1);yield return null;
+                Check(view.IsTargeting&&view.AimedActor==a&&world.ZoomGoal>goal&&view.ProbePure(bytes),"wheel during Sniper aim retains target and payment");
+                InputAt(b,false,Key.None,null,1);yield return null;
+                Check(view.IsTargeting&&view.AimedActor==b&&world.ProbePublished(b,CommandKind.SniperShot)&&view.ProbePure(bytes),"changing target during zoom displays second aim without firing");
+                continue;
+            }
+            if(test=="fast"){
+                Check(world.ProbeRing(a),"inside the drawn rim at four angles, outside the rim and scouted silhouette");
+                view.ShowAbilityActions(CommandKind.DesignateOverwatch);
+                Check(view.IsGroundTargeting&&world.ProbeGround(a)&&view.ProbePure(bytes),"ring does not divert ground placement");
+                view.CancelPlayerIntent();
+                InputAt(null);yield return null;
+            }
+            if(test=="ring"){
+                var id=choices.FirstOrDefault(candidate=>world.ProbeRim(candidate).HasValue);
+                Check(id!=null,"front rim projects to a clear point missed by the body ray");
+                var rim=world.ProbeRim(id);
+                InputAt(id,false,Key.None,rim);yield return null;
+                Check(world.ProbePublished(id,CommandKind.AttackRepeatingCrossbow)&&view.ProbeVisible(id)
+                    &&view.ProbePure(bytes),"hover at rim gives shot instead of walk "+id);
+                InputAt(id,true,Key.None,rim);yield return null;
+                Check(view.InputBusy||view.Revision==55,"ring click submits");
+                InputAt(null);
+                double until=Time.realtimeSinceStartupAsDouble+20;
+                while(view.InputBusy&&Time.realtimeSinceStartupAsDouble<until){yield return null;InputAt(null);}
+                Check(view.Revision==55&&!view.InputBusy&&view.Snapshot.RangedAttacks.Last().TargetId==id
+                    &&view.Snapshot.RepeatingCrossbows.Single(c=>c.OwnerId==Roster.Soldier).LoadedBoltLots.Count==9,
+                    "one shot via visible ring and exactly one bolt spent");
+                continue;
+            }
+            if(test=="keyboard"){
+                view.ProbeToggleParty();
+                Write("auto="+view.AutoPartyEnabled);
+                InputAt(null,false,Key.L);yield return null;
+                Write($"L delivered {keys.lKey.wasPressedThisFrame} current {keys==Keyboard.current} auto {view.AutoPartyEnabled} log {view.CombatLogOpen} pure {view.ProbePure(bytes)} busy {view.InputBusy}");
+                Check(view.CombatLogOpen&&view.AutoPartyEnabled&&view.ProbePure(bytes),"L opens review while retaining auto party");
+                var reviewZoom=world.ZoomGoal;
+                InputAt(a,false,Key.None,null,-2);yield return null;
+                Check(world.ZoomGoal==reviewZoom&&view.CombatLogOpen&&view.ProbePure(bytes),"log holds wheel input");
+                InputAt(a,true);yield return null;
+                Check(view.CombatLogOpen&&!view.IsTargeting&&view.ProbePure(bytes),"review blocks a shot at the underlying scene target");
+                InputAt(null,false,Key.Escape);yield return null;
+                Check(!view.CombatLogOpen&&view.AutoPartyEnabled&&view.ProbePure(bytes),"Escape closes review without taking control");
+                view.ProbeToggleParty();
+                InputAt(null);yield return null;
+                continue;
+            }
+            bool targeted=test=="switch-mode"||test=="switch-target";
+            string target=test=="switch-target"?b:a;
+            var kind=targeted?CommandKind.SniperShot:CommandKind.AttackRepeatingCrossbow;
+            if(test=="switch-target")view.ShowAbilityActions(CommandKind.SniperShot);
+            if(test!="fast"){
+                InputAt(a);yield return null;
+                Check(world.ProbePublished(a,test=="switch-target"?CommandKind.SniperShot:CommandKind.AttackRepeatingCrossbow)
+                    &&view.ProbeVisible(a)&&view.ProbePure(bytes),"prior rendered hover "+a);
+            }
+            if(test=="switch-mode")view.ShowAbilityActions(CommandKind.SniperShot);
+            if(test=="restore")view.ProbeReady(bytes);
+            InputAt(target,true);
+            if(test=="fast"){
+                world.ProbeSameFrame();
+                Check(view.IsTargeting&&view.AimIsValid&&view.ProbePure(bytes),"first fast edge arms only");
+                // Normal Update sees the same pressed edge again, before LateUpdate.
+            }
+            yield return null;
+            if(test!="stable"){
+                Check(view.AimIsValid&&view.ProbePure(bytes)&&world.ProbePublished(target,kind)
+                    &&view.ProbeVisible(target),"first click only shows current forecast "+target+" "+kind);
+                Check(view.ProbeAgain(),"visible Click again to fire instruction");
+                if(test=="switch-target")Check(world.ProbeNewLabel(a,b)&&view.ProbeVisible(b),"same Update clears old tag and transfers label and ring emphasis");
+                if(test=="switch-target"||test=="switch-mode"){
+                    world.ProbeCapture(Path.Combine(Folder,test+".png"),target);
+                    Check(view.ProbePure(bytes),"render leaves canonical save unchanged");
+                }
+                InputAt(target);yield return null;
+                Check(world.ProbePublished(target,kind)&&view.ProbePure(bytes),"released on same target");
+                if(test=="switch-target"){
+                    Check(world.ProbeNewLabel(a,b)&&view.ProbeVisible(b),"next Update clears prior tag and labels the new target");
+                    world.ProbeCapture(Path.Combine(Folder,"switch-settled.png"),target);
+                    Check(view.ProbePure(bytes),"settled frame retains all bolts and identical bytes");
+                }
+                InputAt(target,true);yield return null;
+            }
+            InputAt(target);
+            Check(view.InputBusy||view.Revision==55,"stable click submitted");
+            double deadline=Time.realtimeSinceStartupAsDouble+20;
+            while(view.InputBusy&&Time.realtimeSinceStartupAsDouble<deadline){yield return null;InputAt(target);}
+            var attack=view.Snapshot.RangedAttacks.Last();
+            Check(!view.InputBusy&&view.Revision==55&&attack.Revision==55&&attack.TargetId==target
+                &&attack.Damage.Amendment.AttackKind==(targeted?"sniper":"ordinary")
+                &&view.Snapshot.RepeatingCrossbows.Single(c=>c.OwnerId==Roster.Soldier).LoadedBoltLots.Count==9,
+                "one committed "+kind+" on "+target+" and exactly one bolt spent");
+            InputAt(null);yield return null;
+        }
+    }
+}
+
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        internal void ProbeToggleParty()=>ToggleParty();
+        internal bool ProbeAgain()=>new[]{worldPointerHint,targetingHint,feedback}.Any(l=>l!=null&&l.resolvedStyle.display!=DisplayStyle.None
+            &&l.text?.IndexOf("Click again to fire",StringComparison.OrdinalIgnoreCase)>=0);
+        internal void ProbeReady(byte[] bytes)
+        {
+            Restore(()=>new CampfireSourceSession(saved:bytes));
+            SelectActor(Roster.Soldier);
+            automaticEnemies.SetValueWithoutNotify(false);
+        }
+        internal bool ProbePure(byte[] bytes)=>!InputBusy&&bytes.SequenceEqual(session.Save());
+        internal bool ProbeVisible(string target)
+        {
+            var rect=worldPointerHint.worldBound;
+            var forecast=PointerForecastOption;
+            if(forecast==null||forecast.Target!=target||worldPointerHint.resolvedStyle.display==DisplayStyle.None)return false;
+            string odds=session.PreviewShot(forecast)?.PercentText;
+            return !string.IsNullOrEmpty(odds)&&worldPointerHint.text.Contains(odds)&&rect.height>0&&rect.width>0
+                &&rect.Overlaps(panel.worldBound);
+        }
+    }
+    public sealed partial class CampfireTacticalWorld
+    {
+        internal string ProbeDescription()=>$"f{Time.frameCount} shown={shownShot.Frame}/{shownShot.Option?.Target} pointer={pointerShot.Frame}/{pointerShot.Option?.Target} hover={hoverActor}";
+        internal bool ProbeRing(string id)
+        {
+            var body=bodies[id];
+            var center=body.Root.position;
+            foreach(var dir in new[]{Vector3.left,Vector3.right,Vector3.forward,Vector3.back}){
+                if(SoldierRingTarget(center+.66f*dir)!=body||SoldierRingTarget(center+.69f*dir)==body)return false;
+            }
+            // Presentation-only exclusion check. The native model stays untouched.
+            body.Scouted=true;
+            try{return SoldierRingTarget(center)==null;}
+            finally{body.Scouted=false;}
+        }
+        // Simulate overlapping presentation poses with untouched native positions.
+        internal bool ProbeOverlap(string a,string b)
+        {
+            var pair=CampfireSourceScenario.Enemies.Where(id=>a==id||b==id).Select(id=>bodies[id]).ToArray();
+            var first=pair[0];var second=pair[1];var anchor=first.Root.position;
+            var old=second.Root.position;
+            bool collider=first.PickCollider.enabled,ring=first.Ring.enabled;
+            try{
+                second.Root.position=anchor;
+                if(SoldierRingTarget(anchor)!=first)return false;
+                first.PickCollider.enabled=false;
+                if(SoldierRingTarget(anchor)!=second)return false;
+                first.PickCollider.enabled=collider;
+                first.Ring.enabled=false;
+                if(SoldierRingTarget(anchor)!=second)return false;
+                first.Ring.enabled=ring;
+                second.Root.position=anchor+Vector3.right*.4f;
+                return SoldierRingTarget(anchor+Vector3.right*.3f)==second;
+            }finally{
+                second.Root.position=old;
+                first.PickCollider.enabled=collider;
+                first.Ring.enabled=ring;
+                Physics.SyncTransforms();
+            }
+        }
+        internal Vector2? ProbeRim(string id)
+        {
+            var center=bodies[id].Root.position;
+            center.y=0;
+            var front=Vector3.ProjectOnPlane(-tacticalCamera.transform.forward,Vector3.up).normalized;
+            foreach(float yawOffset in new[]{0f,15f,-15f,30f,-30f}){
+                Vector2 p=tacticalCamera.WorldToScreenPoint(center+Quaternion.Euler(0,yawOffset,0)*front*.65f);
+                if(p.x<15||p.y<155||p.x>Screen.width-15||p.y>Screen.height-70)continue;
+                var ray=tacticalCamera.ScreenPointToRay(p);
+                if(Physics.Raycast(ray,out var hit,120)&&bodies.Values.Any(b=>b.Root==hit.transform))continue;
+                var root=view.GetComponent<UIDocument>().rootVisualElement;
+                var picked=root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(p.x,Screen.height-p.y)));
+                if(picked!=null&&picked!=root&&picked.name!="campfire-panel")continue;
+                return p;
+            }
+            return null;
+        }
+        internal void ProbeCapture(string path,string id)
+        {
+            // Composite the current play-mode camera and the actual held HUD in a
+            // larger offscreen frame. Map the cursor label to the same body there.
+            var doc=view.GetComponent<UIDocument>();
+            var label=doc.rootVisualElement.Q<Label>("world-pointer-hint");
+            var camera=tacticalCamera;
+            var old=camera.targetTexture;
+            var active=RenderTexture.active;
+            var left=label.style.left;
+            var top=label.style.top;
+            var scene=RenderTexture.GetTemporary(1440,810,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+            bool async=ShaderUtil.allowAsyncCompilation;
+            try{
+                ShaderUtil.allowAsyncCompilation=false;
+                camera.targetTexture=scene;
+                camera.Render();
+                var p=ProbePoint(id);
+                label.style.left=p.x+282>1428?p.x-282:p.x+22;
+                label.style.top=810-p.y+118>580?810-p.y-120:810-p.y+24;
+                Type.GetType("CampfireOffscreen, Decennium.Campfire.EditorTests",true).GetMethod("Capture")
+                    .Invoke(null,new object[]{doc,path,1440,810,scene});
+            }finally{
+                label.style.left=left;label.style.top=top;
+                camera.targetTexture=old;
+                RenderTexture.active=active;
+                RenderTexture.ReleaseTemporary(scene);
+                ShaderUtil.allowAsyncCompilation=async;
+            }
+        }
+        internal bool ProbeNewLabel(string prior,string current)=>!bodies[prior].Label.gameObject.activeInHierarchy
+            &&bodies[current].Label.gameObject.activeInHierarchy&&hoverActor==current
+            &&bodies[current].Ring.widthMultiplier>bodies[prior].Ring.widthMultiplier;
+        internal bool ProbeGround(string id)=>SoldierRingTarget(bodies[id].Root.position)==null;
+        internal void ProbeSameFrame()=>HandleInput();
+        internal bool ProbePublished(string id,CommandKind kind)=>shownShot.Frame==Time.frameCount-1&&shownShot.Option?.Target==id
+            &&shownShot.Option.Kind==kind&&shownShot.State==view.Snapshot;
+        internal float ZoomGoal=>zoom;
+        internal Vector2 ProbeHud(){
+            var root=view.GetComponent<UIDocument>().rootVisualElement;
+            var at=root.Q("turn-controls").worldBound.center;
+            return new Vector2(Screen.width*at.x/root.worldBound.width,Screen.height*(1-at.y/root.worldBound.height));
+        }
+        internal Camera ZoomProbe=>tacticalCamera;
+        internal Vector3 AnchorProbe=>displayedFocus;
+        internal Vector2 ProbePoint(string id)=>tacticalCamera.WorldToScreenPoint(bodies[id].PickCollider.bounds.center);
+        internal bool ProbePick(string id)
+        {
+            Physics.SyncTransforms();
+            if(!bodies.TryGetValue(id,out var body)||!body.PickCollider.enabled||!body.Root.gameObject.activeInHierarchy||body.Scouted)return false;
+            var p=ProbePoint(id);
+            if(p.x<20||p.x>Screen.width-20||p.y<170||p.y>Screen.height-90)return false;
+            var root=view.GetComponent<UIDocument>().rootVisualElement;
+            var picked=root.panel.Pick(RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(p.x,Screen.height-p.y)));
+            if(picked!=null&&picked!=root&&picked.name!="campfire-panel")return false;
+            return Physics.Raycast(tacticalCamera.ScreenPointToRay(p),out var hit,120)&&hit.transform==body.Root;
+        }
+    }
+}
+#endif

@@ -1,0 +1,25 @@
+param([ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='run01',[int]$TimeoutSeconds=300)
+$ErrorActionPreference='Stop'
+$dir=Join-Path $PWD 'artifacts/campfire-cinematic'
+$source=Join-Path $dir 'interrupt.cs.txt'
+$target=Join-Path $PWD 'com.decennium.foundation/Laboratory/Unity/CampfireInterruptLocal.cs'
+$base=Join-Path $dir 'interrupt'
+New-Item -ItemType Directory -Force -Path $base | Out-Null
+$log=Join-Path $base "$Name.log"
+if((Test-Path $target) -or (Test-Path "$target.meta") -or (Test-Path $log)){throw 'Local runner collision'}
+if(Get-Process -Name Unity -ErrorAction SilentlyContinue){throw 'Editor already running'}
+$pr=Join-Path $PWD 'UnityLaboratory'
+$output=New-Item -ItemType Directory -Path (Join-Path $base $Name)
+Copy-Item -LiteralPath $source -Destination $target
+try{
+    $p=Start-Process -FilePath 'C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe' -WindowStyle Hidden -PassThru -ArgumentList ('-batchmode -force-d3d11 -screen-width 1440 -screen-height 810 -campfireInterruptProbe '+$Name+' -projectPath "'+$pr+'" -executeMethod CampfireInterruptLocal.Run'+' '+'-logFile "'+$log+'"')
+    if(-not $p.WaitForExit($TimeoutSeconds*1000)){throw "Isolated batch probe timeout after $TimeoutSeconds s"}
+    Select-String -LiteralPath $log -Pattern 'error CS|Exception:|Build completed|Aborting batchmode|FAIL:|BUILD_RESULT|Exiting batchmode'|Select-Object -Last 12|ForEach-Object Line
+    if($p.ExitCode -ne 0){throw "Unity exit $($p.ExitCode)"}
+    Get-Content -LiteralPath (Join-Path $output.FullName 'INTERRUPT.txt')
+}finally{
+    if(($null -eq $p -or $p.HasExited) -and (Get-FileHash $source).Hash -eq (Get-FileHash $target).Hash){
+        Remove-Item -LiteralPath $target
+        if(Test-Path "$target.meta"){Remove-Item -LiteralPath "$target.meta"}
+    }
+}

@@ -1,0 +1,293 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using Roster = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Batch-only supplemental observations. Exercise live HUD buttons, scene frames and
+// the same worker as the demo. No forced outcomes, receipt edits, saved slots or OS input.
+[DefaultExecutionOrder(-31000)]
+public sealed class CampfireInterruptLocal : MonoBehaviour
+{
+    static string Folder=>Path.GetFullPath(Path.Combine("../artifacts/campfire-cinematic/interrupt",Environment.GetCommandLineArgs().SkipWhile(x=>x!="-campfireInterruptProbe").Skip(1).First()));
+    static string Report=>Path.Combine(Folder,"INTERRUPT.txt");
+    static bool Requested=>Application.isBatchMode&&Environment.GetCommandLineArgs().Contains("-campfireInterruptProbe");
+    static void Write(string line)=>File.AppendAllText(Report,line+Environment.NewLine);
+    public static void Run()
+    {
+        if(!Requested||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Batch invocation required");
+        File.WriteAllText(Report,"Play Mode scene render | "+Application.unityVersion+Environment.NewLine);
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Requested)new GameObject("Disposable pointer check").AddComponent<CampfireInterruptLocal>();
+    }
+    CampfireTacticalWorld world;
+    CampfireAmbushView view;
+    Mouse mouse;
+    Keyboard keys;
+    IEnumerator flow;
+    bool complete;
+    object fixture;
+    IDisposable runtime;
+    void RestoreDevices(){
+        ReleaseTargets();
+        if(fixture==null)return;
+        var previous=fixture;
+        fixture=null;
+        previous.GetType().GetMethod("Restore").Invoke(previous,null);
+        runtime.Dispose();
+    }
+    void Update()
+    {
+        if(complete)return;
+        try {
+            if(flow==null)flow=Test();
+            if(flow.MoveNext())return;
+            complete=true;
+            RestoreDevices();
+            Write("PASS finished");
+            EditorApplication.Exit(0);
+        } catch(Exception error){
+            complete=true;
+            Write("FAIL f"+Time.frameCount+" "+error);
+            Debug.LogException(error);
+            RestoreDevices();
+            EditorApplication.Exit(1);
+        }
+    }
+    void Check(bool ok,string message)
+    {
+        if(!ok)throw new InvalidOperationException(message+" r"+view.Revision+" aim="+view.IsTargeting+" target="+view.AimedActor+" pointer="+view.TargetingPointerHint+" screen="+Screen.width+"x"+Screen.height);
+        Write("PASS f"+Time.frameCount+" r"+view.Revision+" "+message);
+    }
+    void InputAt(string actor,bool down=false,Key key=Key.None,Vector2? rim=null)
+    {
+        Vector2 point=rim??(actor==null?new Vector2(10,cam.pixelHeight-12):world.InterruptPoint(actor));
+        InputSystem.QueueStateEvent(keys,key==Key.None?new KeyboardState():new KeyboardState(key));
+        InputSystem.QueueStateEvent(mouse,new MouseState{position=point}.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left,down));
+        InputSystem.Update();
+        if(key!=Key.None&&key!=Key.E)Write($"sent {key} edge={keys[key].wasPressedThisFrame} current={keys==Keyboard.current}");
+        if(mouse!=Mouse.current||mouse.leftButton.wasPressedThisFrame!=down)
+            throw new InvalidOperationException($"Mouse edge not delivered for {actor} down={down} pressed={mouse.leftButton.isPressed} edge={mouse.leftButton.wasPressedThisFrame} current={mouse==Mouse.current} enabled={mouse.enabled}");
+        if(down)Write("f"+Time.frameCount+" "+actor+" "+point+" down="+down);
+    }
+    IEnumerator Test()
+    {
+        yield return null;
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+        Check(world&&view&&view.Revision==0,"fresh campfire before disposable input");
+        Write("Game surface "+Screen.width+"x"+Screen.height);
+        // Use the same isolation as the Input System fixture outside an NUnit test context.
+        var fixtureType=Type.GetType("UnityEngine.InputSystem.InputTestStateManager, Unity.InputSystem.TestFramework",true);
+        var runtimeType=Type.GetType("UnityEngine.InputSystem.InputTestRuntime, Unity.InputSystem.TestFramework",true);
+        runtime=(IDisposable)Activator.CreateInstance(runtimeType,true);
+        fixture=Activator.CreateInstance(fixtureType,true);
+        fixtureType.GetMethod("SaveAndReset").Invoke(fixture,new object[]{false,runtime});
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        mouse=InputSystem.AddDevice<Mouse>();
+        keys=InputSystem.AddDevice<Keyboard>();
+        Attach(1440,810);
+        foreach(bool cancel in new[]{true,false}){
+            var probe=RunRoute(cancel);
+            while(probe.MoveNext())yield return null;
+        }
+        ReleaseTargets();
+    }
+    IEnumerator RunRoute(bool cancel){
+        const string mover=Roster.Thief;
+        const string fixture="../artifacts/campfire-protective/native2/run-20261217T201456425Z-38def2e2/saves/interpose-oa-before.ddsave";
+        var branch=cancel?"cancel":"resume";
+        var original=File.ReadAllBytes(Path.GetFullPath(fixture));
+        var session=new CampfireSourceSession(saved:original);
+        view.InterruptSession(session,mover);
+        for(int i=0;i<8;i++){InputAt(null);yield return null;}
+        var nav=world.Navigation;
+        long prior=nav.SubmittedSteps;
+        var start=CampfireTacticalWorld.Position(8,6);
+        bool At(int x,int y)=>view.Snapshot.Actors.Any(a=>a.Id==mover&&a.X==x&&a.Y==y);
+        bool RootAt(int x,int y)=>Vector3.Distance(world.InterruptRoot,CampfireTacticalWorld.Position(x,y))<.015f;
+        Check(view.Revision==79&&view.InterruptPure(original)&&At(8,6)&&RootAt(8,6)&&view.SelectedActor==mover
+            &&view.CanIssueWorldIntent&&!view.AutoPartyEnabled,branch+" r79 actual Thief turn, hostile automation on, party manual");
+        var route=new List<Vector2Int>();
+        Check(nav.TryPreviewRoute(9,4,null,route,out var hint)&&route.SequenceEqual(new[]{new Vector2Int(9,5),new Vector2Int(9,4)}),
+            branch+" preview "+hint+" "+string.Join(" ",route));
+        var goal=CampfireTacticalWorld.Position(9,4);
+        Vector2 click=default;
+        bool seen=false;
+        for(int attempt=0;attempt<2&&!seen;attempt++){
+            if(attempt>0){
+                InputAt(null,false,Key.F);yield return null;
+                for(int i=0;i<100;i++){InputAt(null);yield return null;}
+            }
+            foreach(var delta in new[]{Vector3.zero,Vector3.left*.68f,Vector3.right*.68f,Vector3.forward*.75f,Vector3.back*.75f}){
+                click=cam.WorldToScreenPoint(goal+delta);
+                if(click.x<10||click.x>1430||click.y<148||click.y>724)continue;
+                for(int i=0;i<4;i++){InputAt(null,false,Key.None,click);yield return null;}
+                if(world.InterruptRoute(route)){seen=true;break;}
+            }
+        }
+        Check(seen&&view.InterruptPure(original)&&!nav.Active,branch+" actual ground raycast shows both planned cells at "+click);
+        Render(branch+"Before");
+        InputAt(null,true,Key.None,click);yield return null;
+        var deadline=Time.realtimeSinceStartupAsDouble+18;
+        string pendingId=null;
+        bool saw80=false;
+        while(view.Revision<81&&Time.realtimeSinceStartupAsDouble<deadline){
+            if(view.Revision==80&&!saw80){
+                var held=TestOnlyClubAttackPolicy.PendingMove(view.Snapshot);
+                Check(held!=null&&held.ActorId==mover&&held.CostPaid==0&&held.Reactors.Single()==CampfireSourceScenario.Enemies[0]
+                    &&At(8,6)&&RootAt(8,6)&&view.Snapshot.Encounter.CurrentActor==mover&&nav.Active&&nav.MovingActor==mover,
+                    branch+" actual first step held at original cell for Dwarf 1 opportunity");
+                pendingId=held.Id;saw80=true;
+            }
+            InputAt(null);yield return null;
+        }
+        var response=view.Snapshot.SourceProtective.Pending;
+        var move=TestOnlyClubAttackPolicy.PendingMove(view.Snapshot);
+        Check(saw80&&view.Revision==81&&response!=null&&response.Opportunity&&response.TargetId==mover
+            &&move?.Id==pendingId&&move.ResponseIndex==1&&move.CostPaid==0&&nav.MovingActor==mover
+            &&view.Snapshot.Encounter.CurrentActor==mover&&view.SelectedActor==Roster.Paladin,
+            branch+" automatic hostile swing, same pending Thief move, Paladin response selected");
+        var frozen=session.Save();
+        var until=Time.realtimeSinceStartupAsDouble+.65;
+        int heldFrames=0;
+        do{
+            InputAt(null);yield return null;
+            heldFrames++;
+            if(view.InputBusy||view.Revision!=81||!At(8,6)||!RootAt(8,6)||nav.SubmittedSteps!=prior+1
+                ||!nav.Active||nav.MovingActor!=mover)throw new InvalidOperationException("Unrequested continuation during pending Interpose: "+nav.Status);
+        }while(Time.realtimeSinceStartupAsDouble<until||heldFrames<10);
+        Check(view.InterruptPure(frozen),branch+" held identical bytes, one pending step, unchanged root for "+heldFrames+" frames: "+nav.Status);
+        Render(branch+"Paused");
+        if(cancel){
+            InputSystem.QueueStateEvent(keys,new KeyboardState());
+            InputSystem.QueueStateEvent(mouse,new MouseState{position=click}.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right,true));
+            InputSystem.Update();
+            Check(mouse.rightButton.wasPressedThisFrame,"right-click route cancellation delivered");
+            yield return null;
+            for(int i=0;i<4;i++){InputAt(null);yield return null;}
+            Check(!nav.Active&&view.InterruptPure(frozen)&&At(8,6)&&RootAt(8,6)
+                &&view.Snapshot.SourceProtective.Pending?.AttackId==response.AttackId,
+                "canceled route only, reaction still mandatory and unpaid: "+nav.Status);
+        }
+        var accept=doc.rootVisualElement.Q<Button>("interpose-accept");
+        HudSubmit(accept);
+        deadline=Time.realtimeSinceStartupAsDouble+20;
+        bool saw82=false;
+        int expected=cancel?82:83;
+        while(Time.realtimeSinceStartupAsDouble<deadline){
+            if(view.Revision==82&&!saw82){
+                var result=view.Snapshot.SourceProtective.Last;
+                Check(result!=null&&result.Accepted&&result.Offer.AttackId==response.AttackId&&result.Transferred==3
+                    &&At(9,5)&&view.Snapshot.Encounter.CurrentActor==mover&&view.Snapshot.TacticalMoves.Single(a=>a.Id==pendingId).Status==TacticalMoveStatus.Completed,
+                    branch+" paid Interpose resolves the one already submitted Thief step into (9,5)");
+                saw82=true;
+            }
+            if(view.Revision>expected||saw82&&view.Revision==expected&&!nav.Active&&!view.InputBusy)break;
+            InputAt(null);yield return null;
+        }
+        double watch=Time.realtimeSinceStartupAsDouble+1.2;
+        while(Time.realtimeSinceStartupAsDouble<watch){InputAt(null);yield return null;}
+        Render(branch+"After");
+        var final=view.Snapshot;
+        int y=cancel?5:4;
+        Check(saw82&&view.Revision==expected&&At(9,y)&&RootAt(9,y)&&!nav.Active&&!view.InputBusy&&view.SelectedActor==mover
+            &&final.Encounter.CurrentActor==mover&&!CampfireSourceSession.HasPendingResponse(final)
+            &&nav.SubmittedSteps-prior==(cancel?1:2)&&final.TacticalMoves.Count(m=>m.ActorId==mover&&m.Revision>79)==(cancel?1:2),
+            branch+" no extra move after 1.2s, expected (9,"+y+"), submitted="+(nav.SubmittedSteps-prior)+" status="+nav.Status+" selected="+view.SelectedActor+" root="+world.InterruptRoot);
+    }
+    double frameStamp;
+    void HudSubmit(Button button){
+        Check(button!=null&&button.enabledInHierarchy&&button.visible&&button.worldBound.width>0,"HUD submit "+button?.name+" "+button?.text?.Replace("\n"," "));
+        using var evt=NavigationSubmitEvent.GetPooled();
+        evt.target=button;
+        button.SendEvent(evt);
+    }
+    UIDocument doc;
+    Camera cam;
+    RenderTexture scene,ui;
+    void Attach(int w,int h)
+    {
+        doc=view.GetComponent<UIDocument>();
+        cam=world.InterruptCamera;
+        scene=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        ui=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        cam.targetTexture=scene;
+        cam.aspect=w/(float)h;
+        var settings=doc.panelSettings;
+        settings.targetTexture=ui;
+        settings.scaleMode=PanelScaleMode.ConstantPixelSize;settings.scale=Mathf.Max(1f,h/900f);
+        // HandleInput converts mouse coordinates using Screen.height, which stays
+        // at the Editor GameView height. Undo only that display-height offset.
+        settings.SetScreenToPanelSpaceFunction(p=>new Vector2(p.x,p.y+h-Screen.height));
+    }
+    // The scene updates the panel's scale from the 640x480 batch GameView
+    // in Update. Restore its actual target-height equivalent before UI layout.
+    void LateUpdate(){
+        frameStamp=Time.realtimeSinceStartupAsDouble;
+        if(doc&&scene)doc.panelSettings.scale=Mathf.Max(1f,scene.height/900f);
+    }
+    void ReleaseTargets(){
+        if(cam){cam.targetTexture=null;cam.ResetAspect();}
+        if(doc&&doc.panelSettings){doc.panelSettings.SetScreenToPanelSpaceFunction(null);doc.panelSettings.targetTexture=null;}
+        if(scene){RenderTexture.ReleaseTemporary(scene);scene=null;}
+        if(ui){RenderTexture.ReleaseTemporary(ui);ui=null;}
+    }
+    void Render(string name)
+    {
+        var active=RenderTexture.active;
+        bool async=ShaderUtil.allowAsyncCompilation;
+        try{
+            ShaderUtil.allowAsyncCompilation=false;
+            cam.Render();
+            int w=scene.width,h=scene.height;
+            float scale=Mathf.Max(1f,h/900f);
+            doc.panelSettings.scale=scale;
+            string path=Path.Combine(Folder,name+w+".png");
+            Type.GetType("CampfireOffscreen, Decennium.Campfire.EditorTests",true).GetMethod("Capture")
+                .Invoke(null,new object[]{doc,path,w,h,scene});
+            var bounds=doc.rootVisualElement.worldBound;
+            Write($"CAPTURE {name} {w}x{h} aspect={cam.aspect:F4} size={cam.orthographicSize:F3} camera={cam.pixelWidth}x{cam.pixelHeight} HUD={bounds} scale={doc.panelSettings.scale:F3} aim={view.AimedActor} priorFrameSec={frameStamp:F6}");
+            Check(cam.pixelWidth==w&&cam.pixelHeight==h&&Mathf.Abs(cam.aspect-w/(float)h)<.001f
+                &&Mathf.Abs(bounds.width*scale-w)<2&&Mathf.Abs(bounds.height*scale-h)<2,"camera and panel match requested size");
+        }finally{RenderTexture.active=active;ShaderUtil.allowAsyncCompilation=async;}
+    }
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        internal void InterruptSession(CampfireSourceSession source,string actor){
+            Restore(()=>source);
+            automaticEnemies.SetValueWithoutNotify(true);
+            if(!string.IsNullOrEmpty(actor)&&!AwaitingInterpose)SelectActor(actor);
+        }
+        internal bool InterruptPure(byte[] bytes)=>!InputBusy&&bytes.SequenceEqual(session.Save());
+    }
+    public sealed partial class CampfireTacticalWorld
+    {
+        internal Camera InterruptCamera=>tacticalCamera;
+        internal Vector3 InterruptRoot=>bodies[Roster.Thief].Root.position;
+        internal bool InterruptRoute(List<Vector2Int> cells)=>pointerRouteValid&&pointerRouteX==9&&pointerRouteY==4
+            &&pointerRouteTarget==null&&routeLine.enabled&&pointerRoute.SequenceEqual(cells);
+        internal Vector2 InterruptPoint(string id)=>tacticalCamera.WorldToScreenPoint(bodies[id].PickCollider.bounds.center);
+    }
+}
+#endif

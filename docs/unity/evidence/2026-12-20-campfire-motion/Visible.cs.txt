@@ -1,0 +1,51 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.UIElements;
+using System.Linq;
+using System.Collections;
+using Decennium.Foundation.Laboratory;
+public class CampfireVisibleLocal : MonoBehaviour {
+    const string Key="CampfireVisibleLocal.once";
+    public static void Run(){
+        if(Application.isBatchMode||EditorApplication.isPlayingOrWillChangePlaymode) return;
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        SessionState.SetBool(Key,true);
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Open(){
+        if(!SessionState.GetBool(Key,false))return;
+        SessionState.EraseBool(Key);
+        new GameObject("Live Campfire input test").AddComponent<CampfireVisibleLocal>();
+    }
+    static void Press(Button b){
+        if(b==null||!b.enabledInHierarchy||!b.visible||b.worldBound.width<=0) throw new System.InvalidOperationException("No visible action");
+        using var e=NavigationSubmitEvent.GetPooled();e.target=b;b.SendEvent(e);
+    }
+    IEnumerator Start(){
+        yield return null;
+        var v=FindFirstObjectByType<CampfireAmbushView>();
+        var w=FindFirstObjectByType<CampfireTacticalWorld>();
+        var hud=v.GetComponent<UIDocument>().rootVisualElement;
+        if(v.Revision!=0)yield break;
+        Debug.Log("CAMPFIRE LIVE Fresh preparation, no save loaded.");
+        yield return new WaitForSecondsRealtime(5);
+        if(v.Revision!=0||v.InputBusy)yield break;
+        Press(hud.Q<Button>("poison-skip"));
+        yield return new WaitForSecondsRealtime(2);
+        if(v.Revision!=0||v.InputBusy)yield break;
+        v.SelectActor(CampfireSourceRosterContent.Soldier);
+        yield return new WaitForSecondsRealtime(3);
+        if(v.Revision!=0||v.InputBusy||v.SelectedActor!=CampfireSourceRosterContent.Soldier)yield break;
+        Press(hud.Query<Button>().ToList().FirstOrDefault(b=>b.text?.Replace("\n"," ")=="Enter campsite"));
+        yield return new WaitForSecondsRealtime(3);
+        if(v.Revision!=1||v.InputBusy||v.SelectedActor!=CampfireSourceRosterContent.Soldier)yield break;
+        Debug.Log("CAMPFIRE LIVE Soldier staging route (8,3).");
+        w.Navigation.MoveToCell(8,3);
+        while(w.Navigation.Active||v.InputBusy)yield return null;
+        Debug.Log("CAMPFIRE LIVE "+w.Navigation.Status+" r"+v.Revision+" steps="+w.Navigation.SubmittedSteps);
+    }
+}
+#endif
