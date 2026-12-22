@@ -1059,9 +1059,11 @@ namespace Decennium.Foundation.Laboratory
             bool answered=interpose?.Revision==after.Revision;
             if(answered){
                 string ally=Name(interpose.Offer.TargetId);
-                feedback.text=interpose.Accepted?"Paladin intercepts "+interpose.Transferred+" damage for the "+ally+"."
+                bool deferred=interpose.Accepted&&after.MeleeAttacks.Any(x=>x.Id==interpose.Offer.AttackId&&x.Pending);
+                feedback.text=deferred?"Paladin will intercept "+interpose.Transferred+" damage after the knockout decision."
+                    :interpose.Accepted?"Paladin intercepts "+interpose.Transferred+" damage for the "+ally+"."
                     :"Interpose declined · Reaction kept.";
-                Log(interpose.Accepted?"Interpose · "+interpose.Transferred+" redirected":"Interpose declined");
+                Log(deferred?"Interpose · Awaiting knockout decision":interpose.Accepted?"Interpose · "+interpose.Transferred+" redirected":"Interpose declined");
             }
             if(CampfireGuardianProfile.IsSelected(after)){
                 var challenge=after.SourceChallenge;
@@ -1091,13 +1093,14 @@ namespace Decennium.Foundation.Laboratory
             foreach(var attack in after.MeleeAttacks.Where(x=>!x.Pending&&x.ResolvedRevision==after.Revision
                 &&!before.MeleeAttacks.Any(y=>y.Id==x.Id&&!y.Pending)
                 &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
-                LogMeleeAttack(attack,SourceMeleeClassRules.ResolvedBackstab(before,after));
+                LogMeleeAttack(before,after,attack,SourceMeleeClassRules.ResolvedBackstab(before,after));
             foreach(var attack in after.RangedAttacks.Where(x=>x.Revision==after.Revision&&!before.RangedAttacks.Any(y=>y.Id==x.Id)
                 &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
                 LogRangedAttack(before,after,attack,forecast,submittedShot);
             RecordCommanderChanges(before,after);
             foreach(var life in after.Lives){
-                var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId))continue;
+                var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId)
+                    ||!CampfireTacticalWorld.CanDisplayActor(before,life.ActorId))continue;
                 if(old.Hp!=life.Hp)Log(Name(life.ActorId)+(life.Hp<old.Hp?" loses ":" recovers ")+Math.Abs(life.Hp-old.Hp)+" HP.");
                 if(answered&&old.TemporaryHp>life.TemporaryHp)
                     Log(Name(life.ActorId)+" loses "+(old.TemporaryHp-life.TemporaryHp)+" temp HP.");

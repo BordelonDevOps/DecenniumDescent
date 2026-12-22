@@ -50,6 +50,24 @@ namespace Decennium.Foundation.Tests
                 var old=CampfireSourceScenario.CreateCommanderPolicy().Initial();
                 Require(CampfireWardenTactics.Choose(old,east,menu,out _)==null,"Commander inherited the successor policy.");
             });
+            cases.Add("campfire_warden_stores",()=>{
+                foreach(bool cargo in new[]{false,true}){
+                    string keeper=CampfireSourceScenario.Enemies[cargo?5:3];
+                    var s=WardenTurn(1,keeper,false,out var menu);
+                    // Hold despite a genuinely visible target outside the
+                    // defended position. Keep the same paid menu for the breach.
+                    Place(s,soldier,cargo?12:5,5);
+                    Require(ObservationRules.CanSee(s,keeper,soldier),"Distant contact not visible to "+keeper);
+                    var hold=CampfireWardenTactics.Choose(s,keeper,menu,out var why);
+                    Require(hold?.Kind==CommandKind.EndRegularTurn&&why.Contains("guard post"),
+                        "Unthreatened stores abandoned for a distant contact. "+why);
+                    Place(s,soldier,cargo?11:5,cargo?6:7);
+                    Require(ObservationRules.CanSee(s,keeper,soldier),"Passage contact not visible to "+keeper);
+                    var assist=CampfireWardenTactics.Choose(s,keeper,menu,out why);
+                    Require(assist?.Kind==CommandKind.TacticalStep&&menu.Contains(assist)&&why.Contains("support breached passage"),
+                        "Threatened neighboring passage did not receive support. "+why);
+                }
+            });
             cases.Add("campfire_warden_fronts",()=>{
                 var s=WardenTurn(1,east,false,out var menu);
                 Place(s,p,6,6);Place(s,cl,5,7);Place(s,soldier,5,6);Place(s,thief,6,5);

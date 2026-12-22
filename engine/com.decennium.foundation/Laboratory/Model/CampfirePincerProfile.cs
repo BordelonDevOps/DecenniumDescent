@@ -8,7 +8,7 @@ namespace Decennium.Foundation.Laboratory
     public static class CampfirePincerProfile
     {
         internal const string Prefix = CampfireCommanderProfile.PincerPrefix;
-        internal const string Binding = "pincer-v1|wardens-posts-observed-control|declared-finesse-first-own-surprised-undisturbed";
+        internal const string Binding = "pincer-v1|wardens-posts-observed-control-guard-stores-and-breached-passage|declared-finesse-first-own-surprised-undisturbed";
         public static bool IsSelected(Snapshot s) => CampfireCommanderProfile.IsSelected(s)
             && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
     }

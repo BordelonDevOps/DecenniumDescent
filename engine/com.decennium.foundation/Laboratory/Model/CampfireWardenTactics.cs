@@ -105,13 +105,26 @@ namespace Decennium.Foundation.Laboratory
             // fire. The leader covers the central approach. Relief closes the
             // nearest breach. A guard without a local contact can reinforce.
             bool OwnSide(Contact t)=>Math.Sign(homeX-FireX(s))==Math.Sign(t.X-FireX(s));
-            var focus=targets.OrderByDescending(t=>role!=4&&OwnSide(t))
+            // The provision and cargo keepers guard objectives. A sighting
+            // across camp is not a breach. Intercept at the supplies, or help
+            // the neighboring passage when a contact can reach its post in
+            // melee. Never leave an immediate fight to run back to supplies.
+            bool keeper=role==3||role==5;
+            string passage=role==3?Enemies[2]:Enemies[1];
+            bool Threatens(Contact t,int x,int y)=>DistanceInCells(x,y,t.X,t.Y)<=1;
+            bool AtStores(Contact t)=>Threatens(t,homeX,homeY);
+            if(keeper)
+                targets=targets.Where(t=>!t.Down&&(AtStores(t)||
+                    Threatens(t,StartX(passage),StartY(passage)))).ToArray();
+            var focus=targets.OrderByDescending(t=>keeper&&AtStores(t))
+                .ThenByDescending(t=>role!=4&&OwnSide(t))
                 .ThenByDescending(t=>t.Control).ThenBy(t=>role==4?Range(t):AtPost(t))
                 .ThenBy(Range).ThenBy(t=>t.Id,StringComparer.Ordinal);
             foreach(var t in focus) {
                 var step=Approach(s,self,t,occupied,steps);
                 if(step==null)continue;
-                reason=duty+(role==4?"relieve threatened approach":OwnSide(t)?"defend local approach":"reinforce known approach")+" · "+t.Id;
+                reason=duty+(keeper?(AtStores(t)?"intercept at stores":"support breached passage"):
+                    role==4?"relieve threatened approach":OwnSide(t)?"defend local approach":"reinforce known approach")+" · "+t.Id;
                 return step;
             }
             if(targets.Length==0) {

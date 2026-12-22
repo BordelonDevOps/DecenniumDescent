@@ -205,7 +205,7 @@ namespace Decennium.Foundation.Laboratory
 
         // Use the completed hit, including the stance and dice recorded at attack time.
         // Current equipment, HP deltas and stance may all differ after a response.
-        private static string MeleeDamageDetail(CombatDamageRoll damage)
+        private static string MeleeDamageDetail(CombatDamageRoll damage,SourceInterposeResult interpose)
         {
             var facts=damage.Provenance;
             if(facts==null)return "Damage dice ["+string.Join(", ",damage.Dice)+"] · "+damage.Total+" damage";
@@ -218,23 +218,52 @@ namespace Decennium.Foundation.Laboratory
             if(source.OtherDamageModifier!=0)
                 formula+=" "+SignedRoll(source.OtherDamageModifier)+(source.OtherDamageModifier==2?" Aggressive":" other");
             var smite=damage.Smite;
-            formula+="\n"+facts.RawDamage+" "+source.DamageType+" raw → "+(smite?.WeaponDefense.Effective??damage.Total)
-                +(source.FeatureId==CampfireMeleeProfile.HeavyBlowFeature?" to target":" after defense");
+            formula+="\n"+facts.RawDamage+" "+source.DamageType+" raw → "
+                +(smite?.WeaponDefense.Effective??interpose?.Offer.Damage??damage.Total)+" after defense";
             if(facts.IgnoredFlatReduction>0)formula+=" · ignores up to "+facts.IgnoredFlatReduction+" flat reduction";
             if(smite!=null)
                 formula+="\nSmite "+smite.Dice.Count+"d"+smite.DieSides+" ["+string.Join(", ",smite.Dice)+"] · "
                     +smite.RadiantDefense.Raw+" radiant raw → "+smite.RadiantDefense.Effective+" after defense · "+damage.Total+" total";
             return formula;
         }
-        private void LogMeleeAttack(MeleeAttackRecord hit,bool backstab)
+        // Use only visible changes across the settlement revision. The paid hit
+        // may have waited for Interpose and then a separate knockout decision.
+        private static string MeleeImpact(Snapshot before,Snapshot after,string actor,long amount,bool direct,out string compact)
         {
+            compact="";
+            if(after.Revision!=before.Revision+1||!CampfireTacticalWorld.CanDisplayActor(before,actor)
+                ||!CampfireTacticalWorld.CanDisplayActor(after,actor))return "";
+            var old=before.Lives.Single(x=>x.ActorId==actor);
+            var now=after.Lives.Single(x=>x.ActorId==actor);
+            long temp=old.TemporaryHp-now.TemporaryHp,hp=old.Hp-now.Hp;
+            // Concurrent effects can change a pool independently. Attribute
+            // absorption only when the observed losses account for this hit.
+            if(temp!=(direct?0:Math.Min(amount,old.TemporaryHp))||hp!=Math.Min(old.Hp,amount-temp))
+                return " · Net change "+(now.TemporaryHp-old.TemporaryHp)+" temp HP, "+(now.Hp-old.Hp)+" HP";
+            compact=(temp>0?temp+" temp · ":"")+hp+" HP lost";
+            return " · "+temp+" temp HP absorbed · "+hp+" HP lost";
+        }
+        private void LogMeleeAttack(Snapshot before,Snapshot after,MeleeAttackRecord hit,bool backstab)
+        {
+            if(hit.Pending||hit.ResolvedRevision!=after.Revision)return;
             var facts=hit.Damage.Provenance;
             bool sneak=facts?.AppliedFeatureIds.Contains(SneakAttackId)==true;
             string label=backstab&&sneak?"Backstab":sneak?"Sneak Attack":Name(hit.AttackerId);
-            string text=label+" → "+Name(hit.TargetId)+" · "+(hit.Attack.Hit?(hit.Attack.Critical?"Crit ":"")+hit.Damage.Total:"Miss");
+            string text=label+" → "+Name(hit.TargetId)+" · "+(hit.Attack.Critical?"Crit":hit.Attack.Hit?"Hit":"Miss");
             string detail="<b>"+Name(hit.AttackerId)+" · "+MeleeWeaponLabel(facts?.Source)
                 +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+RollText(hit.Attack);
-            if(hit.Attack.Hit)detail+="\n"+MeleeDamageDetail(hit.Damage);
+            if(hit.Attack.Hit){
+                var response=after.SourceProtective?.Last;
+                if(response?.Offer.AttackId!=hit.Id)response=null;
+                detail+="\n"+MeleeDamageDetail(hit.Damage,response);
+                if(response?.Accepted==true)
+                    detail+="\nInterpose · "+response.Transferred+" redirected · "+hit.Damage.Total+" to "+Name(hit.TargetId);
+                detail+=MeleeImpact(before,after,hit.TargetId,hit.Damage.Total,false,out var loss);
+                if(loss!="")text+=" · "+loss;
+                if(response?.Accepted==true)
+                    detail+="\nPaladin · "+response.Transferred+" direct"
+                        +MeleeImpact(before,after,CampfireProtectiveProfile.OwnerId,response.Transferred,true,out _);
+            }
             Log(text,detail);
         }
     }
