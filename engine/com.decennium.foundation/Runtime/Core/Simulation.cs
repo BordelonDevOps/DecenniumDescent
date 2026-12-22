@@ -48,7 +48,7 @@ namespace Decennium.Foundation
         BeginReinforcementApproach, CancelReinforcementApproach,
         DeclareRetreat, AttemptRetreatEscape, AbandonRetreat, CancelExplorationSearch, CancelExplorationHide, StabilizeCompanion, StartWoundTreatment, InterruptWoundTreatment, ConsumeDecay, BeginShortRest, InterruptShortRest, BeginMutationShortRest, UseHealingRite, CastKnownSpell, AcquireEarnedSpell, UseIntimidatingPresence,
         GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip, SelectMercyBeneficiaries, UseLayOnHands, ResolveMercifulSmite, AllocateMercifulSmiteHealing, BeginPoisonPreparation, InterruptPoisonPreparation, ApplyPreparedPoison, UseDivineSmite, BeginCampfireApproach, DeclareCampfireOpening, ResolveCampfireInitiativeTie, CancelCampfireActivity, DiscardCampfireOpening, UseFeint, UseRighteousChallenge, UseBolsteringPresence, UseProtectiveStance, RespondInterpose,
-        PrepareOverwatch, CancelPreparedOverwatch }
+        PrepareOverwatch, CancelPreparedOverwatch, PrepareBackstab, CancelPreparedBackstab }
     public enum Outcome { Rejected, Committed, Duplicate }
 
     // DTOs are detached copies. No caller ever receives the owned simulation state.

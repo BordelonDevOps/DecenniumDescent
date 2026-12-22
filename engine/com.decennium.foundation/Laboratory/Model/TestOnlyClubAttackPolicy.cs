@@ -442,7 +442,7 @@ namespace Decennium.Foundation.Laboratory
                 &&opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Id==c.Id
                 &&opening.Intent.Target==c.Target&&s.ObservationActions.Any(x=>x.ActorId==c.Actor
                     &&x.Kind==ObservationActionKind.Hide&&x.Revision>s.SourceApproach.BeginRevision&&x.Revision<opening.Revision);
-            if(privateOpening)return new CampfireAttackPreview(c.Target,0,0,0,0,"",facts.Cover.Cover,
+            if(privateOpening||!opportunity&&CampfireCoordination.IsPlannedStrike(s,c))return new CampfireAttackPreview(c.Target,0,0,0,0,"",facts.Cover.Cover,
                 false,default,false,false,exact:false);
             var f=MeleeRollFacts(s,c,facts,opportunity);
             var weapon=facts.SourceWeapon;

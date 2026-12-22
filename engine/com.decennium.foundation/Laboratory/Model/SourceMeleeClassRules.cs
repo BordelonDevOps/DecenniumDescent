@@ -34,8 +34,8 @@ namespace Decennium.Foundation.Laboratory
         public static bool ResolvedBackstab(Snapshot before,Snapshot after)
         {
             if(!CampfireScoutedProfile.IsSelected(before)||after?.Revision!=before.Revision+1||
-                after.SourceApproach?.Opening?.Status!=SourceOpeningIntentStatus.Executed||
-                after.SourceApproach.Opening.ResolvedRevision!=after.Revision)return false;
+                !CampfireCoordinatedProfile.IsSelected(before)&&(after.SourceApproach?.Opening?.Status!=SourceOpeningIntentStatus.Executed||
+                after.SourceApproach.Opening.ResolvedRevision!=after.Revision))return false;
             var c=CommandHistory.Read(after.Receipts.Single(x=>x.Revision==after.Revision));
             return ScoutedBackstab(before,c)&&after.MeleeAttacks.Any(x=>x.Revision==after.Revision&&x.Attack.Hit&&
                 x.AttackerId==c.Actor&&x.TargetId==c.Target&&x.Damage.Provenance?.AppliedFeatureIds.Contains(SneakFeatureId)==true);
@@ -75,6 +75,7 @@ namespace Decennium.Foundation.Laboratory
             if(!CampfireScoutedProfile.IsSelected(s)||c?.Kind!=CommandKind.AttackMeleeWeapon||
                 c.Actor!=CampfireSourceRosterContent.Thief||s.Encounter==null||
                 s.Encounter.CurrentActor!=c.Actor||s.SourceApproach.Entry==null)return false;
+            if(CampfireCoordination.IsPlannedStrike(s,c))return CampfireCoordination.EarnedStrike(s,c.Target);
             var opening=s.SourceApproach.Opening;
             if(opening?.Status!=SourceOpeningIntentStatus.Pending||opening.Intent.Id!=c.Id||
                 opening.Intent.Actor!=c.Actor||opening.Intent.Target!=c.Target||string.IsNullOrEmpty(c.Target)||

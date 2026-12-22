@@ -105,14 +105,14 @@ namespace Decennium.Foundation
         public static bool PreparedGroundQualified(string actor,int x,int y)=>false;
         public static bool IsOpeningAttack(CommandKind kind)=>kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.AttackRepeatingCrossbow
             ||kind==CommandKind.SniperShot||kind==CommandKind.UseDivineSmite;
-        public static bool IsCommand(CommandKind kind)=>kind==CommandKind.BeginCampfireApproach||kind==CommandKind.DeclareCampfireOpening
+        public static bool IsCommand(CommandKind kind)=>kind==CommandKind.BeginCampfireApproach||kind==CommandKind.DeclareCampfireOpening||kind==CommandKind.PrepareBackstab
             ||kind==CommandKind.ResolveCampfireInitiativeTie||kind==CommandKind.CancelCampfireActivity||kind==CommandKind.DiscardCampfireOpening;
         public static NativeCommandConstraintV1 PayloadConstraintV1(Snapshot s,Command c)
         {
             const string site="engine/com.decennium.foundation/Runtime/Core/CampfireApproachProfile.cs";
             if(!IsCommand(c.Kind)&&c.CampfireOpening==null&&c.CampfireInitiativeTie==null)return null;
             if(!IsSelected(s))return new NativeCommandConstraintV1("CampfireApproachUnsupported",site,34);
-            if(!IsCommand(c.Kind)||(c.Kind==CommandKind.DeclareCampfireOpening)!=(c.CampfireOpening!=null)
+            if(!IsCommand(c.Kind)||(c.Kind==CommandKind.DeclareCampfireOpening||c.Kind==CommandKind.PrepareBackstab)!=(c.CampfireOpening!=null)
                 ||(c.Kind==CommandKind.ResolveCampfireInitiativeTie)!=(c.CampfireInitiativeTie!=null)
                 ||c.Inventory!=null||c.Combat!=null||c.Advancement!=null||c.Ranged!=null||c.OverwatchRider!=OverwatchRider.None
                 ||c.SuppressionFire!=null||c.DefensiveFormation!=null||c.ExpeditionAssignment!=null||c.HarvestSelection!=null||c.MiningSelection!=null

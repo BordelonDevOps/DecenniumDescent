@@ -45,14 +45,14 @@ namespace Decennium.Foundation
             SourcePoisonApplyRequest poisonApply=null;
             CampfireOpeningRequest campfireOpening=null;CampfireInitiativeTieRequest campfireInitiativeTie=null;
             if(p.Length==8&&p[6]=="campfire-opening-v1") {
-                if(kind!=CommandKind.DeclareCampfireOpening)throw new ArgumentException("Invalid opening receipt.");
+                if(kind!=CommandKind.DeclareCampfireOpening&&kind!=CommandKind.PrepareBackstab)throw new ArgumentException("Invalid opening receipt.");
                 campfireOpening=CampfireOpeningRequest.Parse(p[7]);
             }
             if(p.Length==8&&p[6]=="campfire-tie-v1") {
                 if(kind!=CommandKind.ResolveCampfireInitiativeTie)throw new ArgumentException("Invalid initiative tie receipt.");
                 campfireInitiativeTie=new CampfireInitiativeTieRequest(p[7].Split(','));
             }
-            if((kind==CommandKind.DeclareCampfireOpening)!=(campfireOpening!=null)||(kind==CommandKind.ResolveCampfireInitiativeTie)!=(campfireInitiativeTie!=null))
+            if((kind==CommandKind.DeclareCampfireOpening||kind==CommandKind.PrepareBackstab)!=(campfireOpening!=null)||(kind==CommandKind.ResolveCampfireInitiativeTie)!=(campfireInitiativeTie!=null))
                 throw new ArgumentException("Missing approach choice payload.");
             if(p.Length==8&&p[6]=="poison-apply-v1") {
                 if(kind!=CommandKind.ApplyPreparedPoison)throw new ArgumentException("Invalid poison application receipt.");

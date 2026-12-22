@@ -26,10 +26,11 @@ namespace Decennium.Foundation.Laboratory
 
     public sealed partial class TestOnlySharedWorldPolicy
     {
-        private static bool CoordinationPlan(CommandKind kind)=>CampfireCoordinatedProfile.Watch(kind);
+        private static bool CoordinationPlan(CommandKind kind)=>CampfireCoordinatedProfile.Watch(kind)||CampfireCoordinatedProfile.Backstab(kind);
 
-        private static NativeCommandConstraintV1 CoordinationPlanConstraint(Snapshot s,Command c)
+        private NativeCommandConstraintV1 CoordinationPlanConstraint(Snapshot s,Command c)
         {
+            if(CampfireCoordinatedProfile.Backstab(c.Kind))return BackstabPlanConstraint(s,c);
             if(!CampfireCoordinatedProfile.IsSelected(s)||!CampfireScoutedProfile.Staging(s)
                 ||s.SourceApproach.Phase!=CampfireApproachPhase.Approach||s.WorldTraversals.Length!=0)
                 return ApproachConstraint("RequiresStationaryScoutedApproach");
@@ -39,10 +40,12 @@ namespace Decennium.Foundation.Laboratory
             return reason==null?null:ApproachConstraint(reason);
         }
 
-        private static IEnumerable<Command> DiscoverCoordinatedPlans(Snapshot s,string actor,string prefix)
+        private IEnumerable<Command> DiscoverCoordinatedPlans(Snapshot s,string actor,string prefix)
         {
             if(!CampfireCoordinatedProfile.IsSelected(s)||!CampfireScoutedProfile.Staging(s)
                 ||s.WorldTraversals.Length!=0||s.SourceApproach.Phase!=CampfireApproachPhase.Approach)yield break;
+            if(actor==CampfireSourceRosterContent.Thief)
+                foreach(var plan in DiscoverBackstabPlans(s,actor))yield return plan;
             if(actor==CampfireOverwatchProfile.OwnerId) {
                 if(CampfireCoordination.OverwatchPlan(s)!=null)
                     yield return new Command(prefix+".unwatch",actor,s.Revision,CommandKind.CancelPreparedOverwatch,CampfireOverwatchProfile.WeaponId);

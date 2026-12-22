@@ -16,10 +16,18 @@ namespace Decennium.Foundation
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
 
         public static bool Watch(CommandKind k)=>k==CommandKind.PrepareOverwatch||k==CommandKind.CancelPreparedOverwatch;
-        public static bool Own(CommandKind k)=>Watch(k);
+        public static bool Backstab(CommandKind k)=>k==CommandKind.PrepareBackstab||k==CommandKind.CancelPreparedBackstab;
+        public static bool Own(CommandKind k)=>Watch(k)||Backstab(k);
         internal static bool ValidShape(Command c)
         {
+            if(c.Kind==CommandKind.PrepareBackstab)
+                return c.Actor==CampfireFeintProfile.OwnerId&&c.CampfireOpening?.Intent.Kind==CommandKind.AttackMeleeWeapon
+                    &&c.Target==c.CampfireOpening.Intent.Target&&c.Actor==c.CampfireOpening.Intent.Actor
+                    &&CampfireApproachProfile.Enemies.Contains(c.Target)
+                    &&c.Fingerprint==new Command(c.Id,c.Actor,c.ExpectedRevision,c.Kind,c.Target,campfireOpening:c.CampfireOpening).Fingerprint;
             if(!CampfireFeintProfile.NoExtraPayload(c))return false;
+            if(c.Kind==CommandKind.CancelPreparedBackstab)
+                return c.Actor==CampfireFeintProfile.OwnerId&&Validation.ValidId(c.Target)&&c.X==0&&c.Y==0;
             return c.Actor==CampfireOverwatchProfile.OwnerId&&c.Target==CampfireOverwatchProfile.WeaponId
                 &&(c.Kind==CommandKind.CancelPreparedOverwatch?c.X==0&&c.Y==0:
                     c.X>=0&&c.Y>=0&&c.X<=CampfireApproachProfile.Width-3&&c.Y<=CampfireApproachProfile.Height-3);

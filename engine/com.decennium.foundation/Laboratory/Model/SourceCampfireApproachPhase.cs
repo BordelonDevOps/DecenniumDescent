@@ -42,6 +42,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.BeginPoisonPreparation&&s.SourceApproach.Phase!=CampfireApproachPhase.SecuredPreparation)
                 return ApproachConstraint("PreparationWindowClosed");
             if(c.Kind==CommandKind.BeginFixedEncounter)return ApproachConstraint("UseActualCampfireApproachEntry");
+            if(c.Kind==CommandKind.DeclareCampfireOpening&&c.Actor==CampfireSourceRosterContent.Thief
+                &&CampfireCoordination.BackstabPlan(s)!=null)return ApproachConstraint("CancelIndependentStrikeFirst");
             if(c.Kind==CommandKind.DesignateOverwatch)return ApproachConstraint("OverwatchRequiresCombatTurn");
             if(c.Kind==CommandKind.BeginWorldStep&&s.SourceApproach.Phase==CampfireApproachPhase.SecuredPreparation) {
                 var body=s.Actors.Single(x=>x.Id==c.Actor);

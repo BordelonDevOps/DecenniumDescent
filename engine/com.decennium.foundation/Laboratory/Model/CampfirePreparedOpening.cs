@@ -30,7 +30,11 @@ namespace Decennium.Foundation.Laboratory
             if(attacker.FirstEndRevision!=0||attacker.FirstTurnOrdinal!=s.Encounter.TurnOrdinal
                 ||!defender.Surprised||defender.FirstEndRevision!=0)return false;
 
-            long declared=opening.Revision;
+            return Undisturbed(s,c,opening.Revision);
+        }
+
+        internal static bool Undisturbed(Snapshot s,Command c,long declared)
+        {
             // History distinguishes returning to the same cell from never moving.
             // A forced Overwatch push does not create an ordinary tactical step.
             if(s.TacticalMoves.Any(m=>m.ResolvedRevision>declared&&m.Status==TacticalMoveStatus.Completed
@@ -51,8 +55,10 @@ namespace Decennium.Foundation.Laboratory
 
             foreach(var receipt in s.Receipts.Where(x=>x.Revision>declared)){
                 var prior=CommandHistory.Read(receipt);
+                if(CampfireCoordinatedProfile.IsSelected(s)&&prior.Kind==CommandKind.UseRighteousChallenge&&prior.Target==c.Target)return false;
                 if(prior.Actor!=c.Actor||prior.Kind==CommandKind.ResolveCampfireInitiativeTie
-                    ||prior.Kind==CommandKind.SelectCombatStance||prior.Kind==CommandKind.SelectMercyBeneficiaries)continue;
+                    ||prior.Kind==CommandKind.SelectCombatStance||prior.Kind==CommandKind.SelectMercyBeneficiaries
+                    ||prior.Kind==CommandKind.AdvanceClock)continue;
                 // Declining an optional reaction spends neither action nor movement.
                 if(prior.Kind==CommandKind.RespondInterpose&&prior.X==0)continue;
                 if((prior.Kind==CommandKind.RespondOpportunityAttack||prior.Kind==CommandKind.RespondOverwatch

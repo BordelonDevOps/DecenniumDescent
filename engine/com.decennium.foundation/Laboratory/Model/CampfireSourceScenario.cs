@@ -275,6 +275,9 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceApproach(s,authority,actor))yield return command;
                 yield break;
             }
+            if(coordinatedCampfire&&actor==CampfireSourceRosterContent.Thief&&s.Encounter?.CurrentActor==actor
+                &&CampfireCoordination.BackstabPlan(s) is Command plan)
+                yield return CancelBackstab(s,plan);
             if(sourceCampfireApproach)
                 foreach(var command in DiscoverSourceApproachOpeningExecution(s,actor))yield return command;
             if(sourceCampfirePoison) {
