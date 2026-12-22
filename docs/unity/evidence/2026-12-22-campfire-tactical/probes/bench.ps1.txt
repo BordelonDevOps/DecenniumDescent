@@ -1,0 +1,16 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Name="pincer",[switch]$Legacy,[switch]$OneFront,[switch]$OldAssemblies,[int]$Rounds=99,[uint32]$Seed=14)
+$ErrorActionPreference='Stop'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+foreach($part in 'Core','Persistence','LabModel'){
+    $dll=Join-Path (Resolve-Path $CompiledRun) "Decennium.Foundation.$part.dll"
+    Add-Type -Path $dll
+    $refs+=$dll
+}
+$code=Get-Content "$PSScriptRoot/benchmark.cs.txt" -Raw
+$code="#define PINCER`n"+$code
+if(!$OldAssemblies){$code="#define TACTICAL`n"+$code}
+Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+$file="$PSScriptRoot/$Name.tsv"
+if(Test-Path $file){throw 'Choose a new run name'}
+[PincerProof]::Run((Resolve-Path '../docs/unity/evidence/2026-12-17-campfire-commander/victory.tsv').Path,$file)
+Get-Content $file -Tail 1
