@@ -1,0 +1,68 @@
+Revision	Round	Actor	Command	Target	Position	HP	Roll	Reason
+112	1	camp.party.soldier	SelectCombatStance		12,2			party
+113	1	camp.party.soldier	SniperShot	camp.deep-dwarf.01	12,2	camp.deep-dwarf.01 68>45		party
+114	1	camp.party.soldier	EndRegularTurn	camp.approach.encounter.turn.0	12,2			party
+115	1	camp.party.thief	SelectCombatStance		5,9			party
+116	1	camp.party.thief	AttackMeleeWeapon	camp.deep-dwarf.03	5,9	camp.deep-dwarf.03 68>50	d20 1/15 +6 vs 13 damage [3,3,6] 18 BACKSTAB	party
+117	1	camp.party.thief	EndRegularTurn	camp.approach.encounter.turn.1	5,9			party
+118	1	camp.deep-dwarf.01	SelectCombatStance		8,7			Watch leader · Guarded · defend approach
+119	1	camp.deep-dwarf.01	EndRegularTurn	camp.approach.encounter.turn.2	8,7			Watch leader · no strike or safe step
+120	1	camp.deep-dwarf.05	SelectCombatStance		9,9			Relief watch · Guarded · defend approach
+121	1	camp.deep-dwarf.05	EndRegularTurn	camp.approach.encounter.turn.3	9,9			Relief watch · no strike or safe step
+122	1	camp.deep-dwarf.03	SelectCombatStance		6,8			Side watch · Aggressive · immediate contact
+123	1	camp.deep-dwarf.03	EndRegularTurn	camp.approach.encounter.turn.4	6,8			Side watch · no strike or safe step
+124	1	camp.deep-dwarf.04	SelectCombatStance		7,9			Provision keeper · Guarded · defend approach
+125	1	camp.deep-dwarf.04	EndRegularTurn	camp.approach.encounter.turn.5	7,9			Provision keeper · no strike or safe step
+126	1	camp.deep-dwarf.02	SelectCombatStance		10,7			Main watch · Guarded · defend approach
+127	1	camp.deep-dwarf.02	EndRegularTurn	camp.approach.encounter.turn.6	10,7			Main watch · no strike or safe step
+128	1	camp.party.cleric	SelectCombatStance		8,5			party
+129	1	camp.party.cleric	UseDivineSmite	camp.deep-dwarf.01	8,5	camp.deep-dwarf.01 45>39		party
+130	1	camp.party.cleric	EndRegularTurn	camp.approach.encounter.turn.7	8,5			party
+131	1	camp.deep-dwarf.06	SelectCombatStance		10,9			Cargo watch · Guarded · defend approach
+132	1	camp.deep-dwarf.06	EndRegularTurn	camp.approach.encounter.turn.8	10,9			Cargo watch · no strike or safe step
+133	1	camp.party.paladin	SelectMercyBeneficiaries	mercy.start.132	6,7			party
+134	1	camp.party.paladin	SelectCombatStance		6,7			party
+135	1	camp.party.paladin	UseBolsteringPresence		6,7			party
+136	1	camp.party.paladin	AttackMeleeWeapon	camp.deep-dwarf.03	6,7			party
+137	1	camp.party.paladin	ResolveMercifulSmite	attack.136	6,7	camp.deep-dwarf.03 50>33		party
+138	1	camp.party.paladin	AllocateMercifulSmiteHealing	attack.136	6,7			party
+139	1	camp.party.paladin	EndRegularTurn	camp.approach.encounter.turn.9	6,7			party
+140	2	camp.party.soldier	SelectCombatStance		12,2			party
+141	2	camp.party.soldier	SniperShot	camp.deep-dwarf.03	12,2			party
+142	2	camp.party.soldier	EndRegularTurn	camp.approach.encounter.turn.10	12,2			party
+143	2	camp.party.thief	SelectCombatStance		5,9			party
+144	2	camp.party.thief	UseFeint	camp.deep-dwarf.03	5,9			party
+145	2	camp.party.thief	AttackMeleeWeapon	camp.deep-dwarf.03	5,9		d20 4/0 +6 vs 11 damage [] 0	party
+146	2	camp.party.thief	EndRegularTurn	camp.approach.encounter.turn.11	5,9			party
+147	2	camp.deep-dwarf.01	SelectCombatStance		8,7			Watch leader · Guarded · defend approach
+148	2	camp.deep-dwarf.01	TacticalStep	camp.approach.encounter.turn.12	8,6			Watch leader · defend local approach · camp.party.cleric
+149	2	camp.deep-dwarf.01	AttackCreatureFeature	camp.party.cleric	8,6	camp.party.cleric 35>30	d20 18/0 +5 vs 19 damage [5] 7	Watch leader · strike local threat · camp.party.cleric
+150	2	camp.deep-dwarf.01	EndRegularTurn	camp.approach.encounter.turn.12	8,6			Watch leader · hold after action
+151	2	camp.deep-dwarf.05	SelectCombatStance		9,9			Relief watch · Guarded · defend approach
+152	2	camp.deep-dwarf.05	TacticalStep	camp.approach.encounter.turn.13	8,9			Relief watch · relieve threatened approach · camp.party.paladin
+153	2	camp.deep-dwarf.05	TacticalStep	camp.approach.encounter.turn.13	7,8			Relief watch · relieve threatened approach · camp.party.paladin
+154	2	camp.deep-dwarf.05	AttackCreatureFeature	camp.party.paladin	7,8		d20 14/0 +5 vs 20 damage [] 0	Relief watch · strike local threat · camp.party.paladin
+155	2	camp.deep-dwarf.05	EndRegularTurn	camp.approach.encounter.turn.13	7,8			Relief watch · hold after action
+156	2	camp.deep-dwarf.03	SelectCombatStance		6,8			Side watch · Aggressive · immediate contact
+157	2	camp.deep-dwarf.03	AttackCreatureFeature	camp.party.paladin	6,8	camp.party.paladin 40>28	d20 15/0 +5 vs 20 damage [10] 14	Side watch · strike local threat · camp.party.paladin
+158	2	camp.deep-dwarf.03	EndRegularTurn	camp.approach.encounter.turn.14	6,8			Side watch · hold after action
+159	2	camp.deep-dwarf.04	SelectCombatStance		7,9			Provision keeper · Guarded · defend approach
+160	2	camp.deep-dwarf.04	TacticalStep	camp.approach.encounter.turn.15	6,9			Provision keeper · support breached passage · camp.party.thief
+161	2	camp.deep-dwarf.04	AttackCreatureFeature	camp.party.thief	6,9		d20 3/0 +5 vs 13 damage [] 0	Provision keeper · strike local threat · camp.party.thief
+162	2	camp.deep-dwarf.04	EndRegularTurn	camp.approach.encounter.turn.15	6,9			Provision keeper · hold after action
+163	2	camp.deep-dwarf.02	SelectCombatStance		10,7			Main watch · Guarded · defend approach
+164	2	camp.deep-dwarf.02	TacticalStep	camp.approach.encounter.turn.16	11,6			Main watch · defend local approach · camp.party.soldier
+165	2	camp.deep-dwarf.02	TacticalStep	camp.approach.encounter.turn.16	12,5			Main watch · defend local approach · camp.party.soldier
+166	2	camp.deep-dwarf.02	TacticalStep	camp.approach.encounter.turn.16	12,4			Main watch · defend local approach · camp.party.soldier
+167	2	camp.deep-dwarf.02	TacticalStep	camp.approach.encounter.turn.16	12,3			Main watch · defend local approach · camp.party.soldier
+168	2	camp.deep-dwarf.02	AttackCreatureFeature	camp.party.soldier	12,3		d20 5/0 +5 vs 16 damage [] 0	Main watch · strike local threat · camp.party.soldier
+169	2	camp.deep-dwarf.02	EndRegularTurn	camp.approach.encounter.turn.16	12,3			Main watch · hold after action
+170	2	camp.party.cleric	SelectCombatStance		8,5			party
+171	2	camp.party.cleric	UseDivineInvocation		8,5	camp.party.paladin 28>34, camp.party.cleric 30>35		party
+172	2	camp.party.cleric	EndRegularTurn	camp.approach.encounter.turn.17	8,5			party
+173	2	camp.deep-dwarf.06	SelectCombatStance		10,9			Cargo watch · Guarded · defend approach
+174	2	camp.deep-dwarf.06	EndRegularTurn	camp.approach.encounter.turn.18	10,9			Cargo watch · guard post
+175	2	camp.party.paladin	SelectMercyBeneficiaries	mercy.start.174	6,7			party
+176	2	camp.party.paladin	SelectCombatStance		6,7			party
+177	2	camp.party.paladin	UseLayOnHands	camp.party.paladin	6,7	camp.party.paladin 34>38		equipped self-heal
+178	2	camp.party.paladin	EndRegularTurn	camp.approach.encounter.turn.19	6,7			continue

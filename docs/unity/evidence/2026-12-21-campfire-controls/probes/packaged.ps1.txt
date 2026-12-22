@@ -1,0 +1,105 @@
+#requires -Version 7
+# Use in a fresh pwsh. No Unity process, preferences, or player save paths.
+param([Parameter(Mandatory)][string]$Player,[Parameter(Mandatory)][string]$CompiledRun,
+      [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='packaged')
+$ErrorActionPreference='Stop'
+$managed=(Resolve-Path -LiteralPath (Join-Path $Player 'CampfireAmbush_Data/Managed')).Path
+$build=Get-Content -LiteralPath (Join-Path $Player 'BUILD_RESULT.json') -Raw|ConvertFrom-Json
+$exe=Join-Path $Player 'CampfireAmbush.exe'
+if($build.result -ne 'Succeeded' -or $build.errors -or !$build.development -or !(Test-Path -LiteralPath $exe)){throw 'Expected a successful Windows development build'}
+$testDll=(Resolve-Path -LiteralPath (Join-Path $CompiledRun 'Decennium.Foundation.HeadlessTests.dll')).Path
+$evidence=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../docs/unity/evidence')).Path
+$driver=Join-Path $evidence '2026-12-21-campfire-pincer/probes/driver.cs.txt'
+$plan=Join-Path $evidence '2026-12-17-campfire-commander/victory.tsv'
+$out=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$proof=[ordered]@{status='FAIL';scope='Packaged managed assemblies only';build=$build;sha256=[ordered]@{}}
+$trace=Join-Path $out 'combat.tsv'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+try {
+    foreach($file in @($exe,$testDll,$driver,$plan,$PSCommandPath)+@(Get-ChildItem "$managed/Decennium*.dll"|ForEach-Object FullName)){
+        $proof.sha256[(Split-Path $file -Leaf)]=(Get-FileHash -LiteralPath $file).Hash
+    }
+    foreach($part in 'Core','Persistence','LabModel'){
+        $dll=Join-Path $managed "Decennium.Foundation.$part.dll"
+        Add-Type -Path $dll
+        $refs+=$dll
+    }
+    # Load ONLY the tests from the headless run, without a dependency search path to its simulation.
+    $stream=[IO.File]::OpenRead($testDll)
+    try{$null=[System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromStream($stream)}finally{$stream.Dispose()}
+    $proof.native=[Decennium.Foundation.Tests.FoundationCases]::Run('campfire_equipped_touch',(Join-Path $out 'native'))
+    if(!$proof.native.Passed){throw $proof.native.Error}
+    Write-Output 'PASS campfire_equipped_touch'
+    $probe=@'
+public static class EquippedTouchSmoke {
+    const string P=R.Paladin;
+    static Command Heal(CampfireSourceSession game)=>game.Options(P).Single(c=>c.Kind==CommandKind.UseLayOnHands
+        &&c.Target==P&&c.LayOnHands.Mode==LayOnHandsMode.Heal&&c.LayOnHands.Points==4);
+    static bool Equipped(Snapshot s)=>s.MeleeWeaponReadiness.Any(x=>x.ItemId==P+".longsword.1"
+        &&x.Kind==WeaponReadinessKind.Held&&x.GripHands==1)&&s.PortableEquipment.Any(x=>x.Id==P+".shield.1"
+        &&x.CustodianId==P&&x.Placement==PortablePlacement.Worn);
+    public static Dictionary<string,object> Run(string inputs,string output){
+        const uint seed=14;
+        var game=new CampfireSourceSession(seed:seed,equippedTouch:true);
+        var fresh=game.Capture();
+        if(fresh.Revision!=0||!CampfireEquippedTouchProfile.IsSelected(fresh))throw new Exception("Expected a fresh equipped-touch encounter");
+        PincerProof.Stage(game,inputs,true);
+        PincerProof.Submit(game,PincerProof.Opening(game));
+        using var log=new StreamWriter(output,false){AutoFlush=true};
+        log.WriteLine("Revision\tRound\tActor\tCommand\tTarget\tPosition\tHP\tRoll\tReason");
+        bool sniper=false,backstab=false,enemy=false;
+        for(int i=0;i<125;i++){
+            var before=game.Capture();
+            if(before.Encounter?.Round>2)break;
+            var order=PincerProof.Pick(game,before,true,out var why);
+            PincerProof.Submit(game,order);
+            var s=game.Capture();
+            log.WriteLine(PincerProof.Describe(before,s,why));
+            var cmd=CommandHistory.Read(s.Receipts.Last());
+            sniper|=cmd.Kind==CommandKind.SniperShot;
+            backstab|=SourceMeleeClassRules.ResolvedBackstab(before,s);
+            enemy|=cmd.Kind==CommandKind.AttackCreatureFeature;
+            if(s.Encounter?.Round!=2||cmd.Actor!=P||cmd.Kind!=CommandKind.SelectCombatStance)continue;
+            if(!sniper||!backstab||!enemy||!Equipped(s))throw new Exception("Missing shot, Backstab, enemy attack or equipment");
+            var bytes=game.Save();
+            var resumed=new CampfireSourceSession(seed:seed,saved:bytes,fullReplay:true);
+            if(!resumed.Save().SequenceEqual(bytes))throw new Exception("Initial strict replay diverged");
+            PincerProof.Submit(game,Heal(game));
+            PincerProof.Submit(resumed,Heal(resumed));
+            var healed=resumed.Capture();
+            var use=healed.SourceLayOnHands.Uses.Last();
+            log.WriteLine(PincerProof.Describe(s,healed,"equipped self-heal"));
+            if(use.ActualGain!=4||use.PoolBefore-use.PoolAfter!=4||!Equipped(healed)||!game.Save().SequenceEqual(resumed.Save()))
+                throw new Exception("Equipped heal or continuation diverged");
+            foreach(var branch in new[]{game,resumed})
+                PincerProof.Submit(branch,branch.Options(P).Single(c=>c.Kind==CommandKind.EndRegularTurn));
+            var end=resumed.Capture();
+            log.WriteLine(PincerProof.Describe(healed,end,"continue"));
+            if(end.Encounter.Round!=3||!game.Save().SequenceEqual(resumed.Save()))throw new Exception("Round three continuation mismatch");
+            return new Dictionary<string,object>{{"seed",seed},{"profile",fresh.ContentFingerprint},{"sniper",sniper},
+                {"backstab",backstab},{"enemyAttack",enemy},{"checkpoint",s.Revision},{"hpBefore",use.HpBefore},
+                {"ordinaryHeal",use.ActualGain},{"hpAfter",healed.Lives.Single(l=>l.ActorId==P).Hp},{"pool",use.PoolAfter},
+                {"equipped",true},{"continuedRound",end.Encounter.Round},{"revision",end.Revision},
+                {"strictReplaySha256",PincerProof.Verify(resumed,seed)}};
+        }
+        throw new Exception("Round two Paladin turn missing");
+    }
+}
+'@
+    $code="#define PINCER`n"+(Get-Content -LiteralPath $driver -Raw)+"`n"+$probe
+    Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+    $proof.ambush=[EquippedTouchSmoke]::Run($plan,$trace)
+    foreach($part in 'Core','Persistence','LabModel'){
+        $nameOnly="Decennium.Foundation.$part"
+        $loaded=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object {$_.GetName().Name -eq $nameOnly})
+        if($loaded.Count -ne 1 -or $loaded[0].Location -ne (Join-Path $managed "$nameOnly.dll")){throw "Wrong runtime binding: $part"}
+    }
+    $proof.sha256['combat.tsv']=(Get-FileHash -LiteralPath $trace).Hash
+    $proof.status='PASS'
+    $proof.ambush|ConvertTo-Json
+} catch {
+    $proof.error=$_.ToString()
+    throw
+} finally {
+    $proof|ConvertTo-Json -Depth 7|Set-Content -LiteralPath (Join-Path $out 'results.json') -Encoding utf8
+}
