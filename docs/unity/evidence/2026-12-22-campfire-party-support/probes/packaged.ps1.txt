@@ -1,0 +1,58 @@
+#requires -Version 7
+# Use in a fresh pwsh. No Unity process, preferences, or player save paths.
+param([Parameter(Mandatory)][string]$Player,[Parameter(Mandatory)][string]$CompiledRun,
+      [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='packaged')
+$ErrorActionPreference='Stop'
+$managed=(Resolve-Path -LiteralPath (Join-Path $Player 'CampfireAmbush_Data/Managed')).Path
+$build=Get-Content -LiteralPath (Join-Path $Player 'BUILD_RESULT.json') -Raw|ConvertFrom-Json
+$exe=Join-Path $Player 'CampfireAmbush.exe'
+if($build.result -ne 'Succeeded' -or $build.errors -or !$build.development -or !(Test-Path -LiteralPath $exe)){throw 'Expected a successful Windows development build'}
+$testDll=(Resolve-Path -LiteralPath (Join-Path $CompiledRun 'Decennium.Foundation.HeadlessTests.dll')).Path
+$evidence=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../docs/unity/evidence')).Path
+$driver=Join-Path $PSScriptRoot 'battle.cs.txt'
+$plan=Join-Path $evidence '2026-12-17-campfire-commander/victory.tsv'
+$out=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$proof=[ordered]@{status='FAIL';scope='Packaged managed assemblies only';build=$build;sha256=[ordered]@{}}
+$trace=Join-Path $out 'combat.tsv'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+try {
+    foreach($file in @($exe,$testDll,$driver,$plan,$PSCommandPath)+@(Get-ChildItem "$managed/Decennium*.dll"|ForEach-Object FullName)){
+        $proof.sha256[(Split-Path $file -Leaf)]=(Get-FileHash -LiteralPath $file).Hash
+    }
+    foreach($part in 'Core','Persistence','LabModel'){
+        $dll=Join-Path $managed "Decennium.Foundation.$part.dll"
+        Add-Type -Path $dll
+        $refs+=$dll
+    }
+    # Load ONLY the tests from the headless run, without a dependency search path to its simulation.
+    $stream=[IO.File]::OpenRead($testDll)
+    try{$null=[System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromStream($stream)}finally{$stream.Dispose()}
+    $proof.native=@()
+    foreach($case in 'campfire_party_support','campfire_coordinated_soldier_guide','campfire_coordinated_thief_guide','campfire_coordinated_divine_guide','campfire_coordinated_warden_guide','campfire_tactical_party','campfire_tactical_lanes','campfire_continuation_integrity'){
+        $row=[Decennium.Foundation.Tests.FoundationCases]::Run($case,(Join-Path $out $case))
+        $proof.native+=$row
+        if(!$row.Passed){throw $row.Error}
+    }
+    $code="#define PINCER`n"+(Get-Content -LiteralPath $driver -Raw)
+    Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+    [TacticalProof]::Test($plan,$out,[int[]]@(9,14,19,816),2,$false)
+    $proof.ambush=@()
+    foreach($seed in 9,14,19,816){
+        $trace=Join-Path $out "seed$seed.tsv"
+        $proof.ambush+=@(Get-Content $trace -Tail 1)
+        $proof.sha256["seed$seed.tsv"]=(Get-FileHash $trace).Hash
+        $proof.sha256["seed$seed.terminal.ddsave"]=(Get-FileHash "$out/seed$seed.terminal.ddsave").Hash
+    }
+    foreach($part in 'Core','Persistence','LabModel'){
+        $nameOnly="Decennium.Foundation.$part"
+        $loaded=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object {$_.GetName().Name -eq $nameOnly})
+        if($loaded.Count -ne 1 -or $loaded[0].Location -ne (Join-Path $managed "$nameOnly.dll")){throw "Wrong runtime binding: $part"}
+    }
+    $proof.status='PASS'
+    $proof.ambush|ConvertTo-Json
+} catch {
+    $proof.error=$_.ToString()
+    throw
+} finally {
+    $proof|ConvertTo-Json -Depth 7|Set-Content -LiteralPath (Join-Path $out 'results.json') -Encoding utf8
+}

@@ -1,0 +1,18 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Name='preserved')
+$ErrorActionPreference='Stop'
+foreach($part in 'Core','Persistence','LabModel'){Add-Type -Path (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")}
+$dir=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$records=@()
+$codec=[Decennium.Foundation.SnapshotCodec]::new()
+foreach($source in 'historical9','proof9.checkpoint','proof9.beyond','proof9','fresh9','fresh9.pending'){
+    $original=Join-Path $PSScriptRoot "../continuity/$source.ddsave"
+    $bytes=[IO.File]::ReadAllBytes($original)
+    $game=[Decennium.Foundation.Laboratory.CampfireSourceSession]::new(9,$bytes,$false,$false,$false,$false,$true)
+    $hash=(Get-FileHash -LiteralPath $original).Hash
+    $post=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($game.Save()))
+    if($post -ne $hash){throw "Roundtrip drift $source"}
+    $s=$game.Capture()
+    $records+=[ordered]@{source=$source;revision=$s.Revision;round=$s.Encounter.Round;outcome=$game.BattleOutcome;profile=$s.ContentFingerprint;receipts=$s.Receipts.Length;rng=$s.RandomState;originalSha256=$hash;strictReplaySha256=$post}
+    "$source $($s.Revision) $($game.BattleOutcome) $hash"
+}
+$records|ConvertTo-Json | Set-Content -LiteralPath "$dir/checks.json"

@@ -1,0 +1,19 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[Parameter(Mandatory)][string]$Name,[string]$Seeds="9,14,19,816,1,2,3,4",[int]$Parallel=2,[switch]$Full,[switch]$Trial)
+$ErrorActionPreference='Stop'
+$out=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+foreach($part in 'Core','Persistence','LabModel'){
+ $dll=Join-Path (Resolve-Path -LiteralPath $CompiledRun) "Decennium.Foundation.$part.dll"
+ if($Trial -and $part -eq 'LabModel'){
+  $files=@(Get-ChildItem 'com.decennium.foundation/Laboratory/Model/*.cs' -File|ForEach-Object FullName)
+  $dll=Join-Path $out 'Decennium.Foundation.LabModel.dll'
+  & ./tools/Invoke-NamedCSharp.ps1 -Sources $files -References $refs -CompilerOptions @('/langversion:9.0','/warnaserror','/define:DECENNIUM_TEST_ONLY,HEADLESS_TESTS') -OutputAssembly $dll
+ }
+ Add-Type -Path $dll
+ $refs+=$dll
+}
+$code="#define PINCER`n"+(Get-Content -LiteralPath "$PSScriptRoot/battle.cs.txt" -Raw)
+Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+$plan=(Resolve-Path "$PSScriptRoot/../../../docs/unity/evidence/2026-12-17-campfire-commander/victory.tsv").Path
+[TacticalProof]::Test($plan,$out,[int[]]($Seeds.Split(',')),$Parallel,$Full.IsPresent)
+Get-ChildItem "$out/*.tsv"|ForEach-Object {"$($_.Name) $(Get-Content $_.FullName -Tail 1)"}

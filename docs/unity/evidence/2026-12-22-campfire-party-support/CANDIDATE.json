@@ -1,0 +1,4327 @@
+{
+  "outcomes": {
+    "Victory": 8,
+    "Defeat": 0,
+    "Draw": 0,
+    "watchdog": 0,
+    "incomplete": 0
+  },
+  "definitions": {
+    "knockouts": "Observed positive-to-zero HP transitions, including repeat downs after healing. Exact death timing is not logged.",
+    "survival": "Terminal Lives only. Standing requires positive HP. Alive includes surviving downed actors.",
+    "healing": "Actual party HP increases on each named command, including riders. No inferred overheal.",
+    "directHpRemoved": "Actual enemy HP lost on direct attack or smite resolution commands. Delayed damage is not credited to an attacker.",
+    "unspent": "Conscious EndRegularTurn with ActionUnspent=1. Legal tactical waits count.",
+    "enemyAttacks": "Rolled creature attacks and opportunities. onPaladin counts explicit Paladin targets.",
+    "soldier": "Watch is the driver's hit flag for all crossbow records. Disadvantage and expected hits use only reported odds. Overwatch targets use ShotTarget or unambiguous HP loss when available.",
+    "firstEightShots": "Round, revision, command, target, hit, actual HP removed, displayed forecast.",
+    "scope": "One entry per seed TSV present. Watchdog and incomplete entries are partial observations, never victories or defeats."
+  },
+  "seeds": {
+    "1": {
+      "outcome": "Victory",
+      "traceSha256": "e40a905a0a3cb807f16c10644123c858f6e0c52da6fac3faef6366501b28bf08",
+      "round": 13,
+      "revision": 512,
+      "terminal": {
+        "revision": 512,
+        "sha256": "F0A9DACFCEDC268F11A45ED456080B216DEE22D35BBDD6FD6FC0D8B6BC6A878F",
+        "bytes": 269548
+      },
+      "survival": {
+        "partyAlive": 4,
+        "partyStanding": 4,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 19,
+            "status": "alive"
+          },
+          "paladin": {
+            "hp": 39,
+            "status": "alive"
+          },
+          "soldier": {
+            "hp": 40,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 9,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 385,
+      "opening": {
+        "revision": 127,
+        "sha256": "5A8EC04BB2F76F81C695794AF082681025AE23885D217D52EFE5AD895EC657A0",
+        "bytes": 148344
+      },
+      "paired": 0,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 13,
+            "SelectCombatStance": 13,
+            "AttackMeleeWeapon": 12,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 12,
+            "UseBolsteringPresence": 1,
+            "ResolveMercifulSmite": 2,
+            "AllocateMercifulSmiteHealing": 2,
+            "UseProtectiveStance": 1,
+            "TacticalStep": 3,
+            "UseLayOnHands": 1,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 72,
+          "hpLost": 52,
+          "hpRecovered": 51,
+          "revived": 0,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 12,
+            "UseDivineSmite": 3,
+            "EndRegularTurn": 12,
+            "UseDivineInvocation": 1,
+            "UseHealingRite": 3,
+            "AttackMeleeWeapon": 1
+          },
+          "unspent": 4,
+          "directHpRemoved": 27,
+          "hpLost": 25,
+          "hpRecovered": 9,
+          "revived": 0,
+          "lastObservedRp": 0
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 13,
+            "SuppressionFire": 2,
+            "EndRegularTurn": 13,
+            "TacticalStep": 6,
+            "AttackRepeatingCrossbow": 6,
+            "DesignateOverwatch": 10,
+            "RespondOverwatch": 8,
+            "ResolveOverwatchRider": 4,
+            "TacticalAssessment": 1,
+            "ReloadRepeatingCrossbow": 3,
+            "SniperShot": 1,
+            "CoveringFire": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 127,
+          "hpLost": 0,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 13,
+            "AttackMeleeWeapon": 12,
+            "EndRegularTurn": 13,
+            "UseFeint": 6,
+            "UseCunningMovement": 2,
+            "Hide": 1,
+            "TacticalStep": 12
+          },
+          "unspent": 0,
+          "directHpRemoved": 182,
+          "hpLost": 44,
+          "hpRecovered": 18,
+          "revived": 0,
+          "lastObservedRp": 3
+        }
+      },
+      "healing": {
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 2,
+          "restoredHp": 9,
+          "recipients": {
+            "paladin": 6,
+            "thief": 3
+          }
+        },
+        "cleric.UseDivineInvocation": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 31,
+          "recipients": {
+            "paladin": 11,
+            "cleric": 9,
+            "thief": 11
+          }
+        },
+        "cleric.UseHealingRite": {
+          "uses": 3,
+          "effectiveUses": 3,
+          "restoredHp": 34,
+          "recipients": {
+            "paladin": 34
+          }
+        },
+        "paladin.UseLayOnHands": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 4,
+          "recipients": {
+            "thief": 4
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 33,
+        "onPaladin": 21,
+        "paladinLostHp": 52,
+        "paladinRecoveredHp": 51,
+        "soldier": {
+          "fired": 16,
+          "hits": 12,
+          "hpLost": 119,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 12.05
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 7,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.6
+          },
+          "unknownReaction": {
+            "fired": 3,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.1
+          },
+          "D1": {
+            "fired": 3,
+            "hits": 3,
+            "hpLost": 31,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          },
+          "D4": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 7,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.75
+          },
+          "D2": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 26,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.6
+          },
+          "D5": {
+            "fired": 4,
+            "hits": 4,
+            "hpLost": 39,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 3.0
+          },
+          "D6": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.75
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 182,
+          "soldier": 127,
+          "paladin": 72,
+          "cleric": 27
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 4,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 26,
+        "onPaladin": 18,
+        "paladinLostHp": 52,
+        "paladinRecoveredHp": 51,
+        "soldier": {
+          "fired": 9,
+          "hits": 7,
+          "hpLost": 71,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 6.8
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 7,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.6
+          },
+          "unknownReaction": {
+            "fired": 1,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          },
+          "D1": {
+            "fired": 3,
+            "hits": 3,
+            "hpLost": 31,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          },
+          "D4": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 7,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.75
+          },
+          "D2": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 26,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.6
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 117,
+          "soldier": 79,
+          "paladin": 54,
+          "cleric": 27
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "AttackRepeatingCrossbow": {
+          "fired": 6,
+          "hits": 5,
+          "hpLost": 45,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 4.6
+        },
+        "RespondOverwatch": {
+          "fired": 8,
+          "hits": 5,
+          "hpLost": 51,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 5.85
+        },
+        "SniperShot": {
+          "fired": 1,
+          "hits": 1,
+          "hpLost": 14,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 0.85
+        },
+        "CoveringFire": {
+          "fired": 1,
+          "hits": 1,
+          "hpLost": 9,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 0.75
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          162,
+          "AttackRepeatingCrossbow",
+          "D3",
+          true,
+          7,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          2,
+          168,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "60% 5 vs 14 Half SteadyAim"
+        ],
+        [
+          3,
+          204,
+          "AttackRepeatingCrossbow",
+          "D3",
+          false,
+          0,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          226,
+          "RespondOverwatch",
+          "D1",
+          true,
+          12,
+          "75% 5 vs 11 None"
+        ],
+        [
+          5,
+          290,
+          "RespondOverwatch",
+          "D1",
+          true,
+          8,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          306,
+          "AttackRepeatingCrossbow",
+          "D4",
+          true,
+          7,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          323,
+          "RespondOverwatch",
+          "D1",
+          true,
+          11,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          341,
+          "AttackRepeatingCrossbow",
+          "D2",
+          true,
+          12,
+          "75% 5 vs 11 None"
+        ],
+        [
+          8,
+          368,
+          "SniperShot",
+          "D2",
+          true,
+          14,
+          "85% 7 vs 11 None Pincer"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": null,
+          "last": null,
+          "count": 0,
+          "events": []
+        },
+        "enemies": {
+          "first": {
+            "round": 3,
+            "revision": 221,
+            "victim": "D3",
+            "actor": "paladin",
+            "command": "ResolveMercifulSmite"
+          },
+          "last": {
+            "round": 13,
+            "revision": 511,
+            "victim": "D6",
+            "actor": "paladin",
+            "command": "AttackMeleeWeapon"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 3,
+              "revision": 221,
+              "victim": "D3",
+              "actor": "paladin",
+              "command": "ResolveMercifulSmite"
+            },
+            {
+              "round": 6,
+              "revision": 319,
+              "victim": "D4",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 7,
+              "revision": 336,
+              "victim": "D1",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 9,
+              "revision": 390,
+              "victim": "D2",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 11,
+              "revision": 457,
+              "victim": "D5",
+              "actor": "soldier",
+              "command": "RespondOverwatch"
+            },
+            {
+              "round": 13,
+              "revision": 511,
+              "victim": "D6",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            }
+          ]
+        }
+      }
+    },
+    "2": {
+      "outcome": "Victory",
+      "traceSha256": "cf5e92ea82326c350a73dad0cae36068ae6535cac1b75e957bb1e8566a6883d0",
+      "round": 18,
+      "revision": 593,
+      "terminal": {
+        "revision": 593,
+        "sha256": "5712E394588359BF258D36182F58DF878BD66D25CDAD7901E8C246BCF057AE6F",
+        "bytes": 287034
+      },
+      "survival": {
+        "partyAlive": 3,
+        "partyStanding": 3,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 11,
+            "status": "alive"
+          },
+          "paladin": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "soldier": {
+            "hp": 40,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 14,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 466,
+      "opening": {
+        "revision": 127,
+        "sha256": "6B85208287F50804445A6A70595F6CD17A47A045CDBBBB16BE5C25B07F5C4406",
+        "bytes": 148344
+      },
+      "paired": 0,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 4,
+            "SelectCombatStance": 4,
+            "AttackMeleeWeapon": 3,
+            "ResolveMercifulSmite": 2,
+            "AllocateMercifulSmiteHealing": 2,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 17,
+            "UseBolsteringPresence": 1,
+            "StandFromProne": 1,
+            "HandleMeleeWeapon": 1,
+            "UseLayOnHands": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 54,
+          "hpLost": 89,
+          "hpRecovered": 49,
+          "revived": 1,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 17,
+            "UseDivineSmite": 3,
+            "EndRegularTurn": 17,
+            "UseHealingRite": 3,
+            "UseDivineInvocation": 1,
+            "AttackMeleeWeapon": 10,
+            "TacticalStep": 4
+          },
+          "unspent": 0,
+          "directHpRemoved": 43,
+          "hpLost": 33,
+          "hpRecovered": 9,
+          "revived": 0,
+          "lastObservedRp": 0
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 17,
+            "SuppressionFire": 1,
+            "EndRegularTurn": 17,
+            "RespondOverwatch": 8,
+            "ResolveOverwatchRider": 4,
+            "CoveringFire": 2,
+            "TacticalStep": 3,
+            "DesignateOverwatch": 10,
+            "WarningShot": 1,
+            "AttackRepeatingCrossbow": 4,
+            "ReloadRepeatingCrossbow": 3,
+            "SniperShot": 6
+          },
+          "unspent": 0,
+          "directHpRemoved": 141,
+          "hpLost": 0,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 18,
+            "AttackMeleeWeapon": 16,
+            "EndRegularTurn": 17,
+            "UseFeint": 8,
+            "UseCunningMovement": 5,
+            "Hide": 2,
+            "TacticalStep": 18,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 164,
+          "hpLost": 24,
+          "hpRecovered": 3,
+          "revived": 0,
+          "lastObservedRp": 3,
+          "backstabs": 1
+        }
+      },
+      "healing": {
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 1,
+          "restoredHp": 5,
+          "recipients": {
+            "paladin": 2,
+            "thief": 3
+          }
+        },
+        "cleric.UseHealingRite": {
+          "uses": 3,
+          "effectiveUses": 3,
+          "restoredHp": 33,
+          "recipients": {
+            "paladin": 33
+          }
+        },
+        "cleric.UseDivineInvocation": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 19,
+          "recipients": {
+            "paladin": 10,
+            "cleric": 9
+          }
+        },
+        "paladin.UseLayOnHands": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 4,
+          "recipients": {
+            "paladin": 4
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 39,
+        "onPaladin": 19,
+        "paladinLostHp": 89,
+        "paladinRecoveredHp": 49,
+        "soldier": {
+          "fired": 21,
+          "hits": 13,
+          "hpLost": 133,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 14.4
+        },
+        "shotTargets": {
+          "D2": {
+            "fired": 8,
+            "hits": 8,
+            "hpLost": 57,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 5.85
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "unknownReaction": {
+            "fired": 4,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.85
+          },
+          "D6": {
+            "fired": 7,
+            "hits": 4,
+            "hpLost": 67,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 4.2
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 164,
+          "cleric": 43,
+          "paladin": 54,
+          "soldier": 141
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 28,
+        "onPaladin": 19,
+        "paladinLostHp": 89,
+        "paladinRecoveredHp": 49,
+        "soldier": {
+          "fired": 12,
+          "hits": 8,
+          "hpLost": 65,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 8.85
+        },
+        "shotTargets": {
+          "D2": {
+            "fired": 7,
+            "hits": 7,
+            "hpLost": 56,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 5.1
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "unknownReaction": {
+            "fired": 3,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 91,
+          "cleric": 20,
+          "paladin": 54,
+          "soldier": 73
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "RespondOverwatch": {
+          "fired": 8,
+          "hits": 4,
+          "hpLost": 29,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 5.7
+        },
+        "CoveringFire": {
+          "fired": 2,
+          "hits": 1,
+          "hpLost": 8,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 1.35
+        },
+        "WarningShot": {
+          "fired": 1,
+          "hits": 1,
+          "hpLost": 9,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 0.75
+        },
+        "AttackRepeatingCrossbow": {
+          "fired": 4,
+          "hits": 4,
+          "hpLost": 28,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 3.0
+        },
+        "SniperShot": {
+          "fired": 6,
+          "hits": 3,
+          "hpLost": 59,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 3.6
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          189,
+          "RespondOverwatch",
+          "D2",
+          true,
+          8,
+          "60% 5 vs 14 None"
+        ],
+        [
+          2,
+          194,
+          "CoveringFire",
+          "D1",
+          false,
+          0,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          225,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          3,
+          229,
+          "WarningShot",
+          "D1",
+          true,
+          9,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          4,
+          254,
+          "RespondOverwatch",
+          "D2",
+          true,
+          8,
+          "75% 5 vs 11 None"
+        ],
+        [
+          4,
+          258,
+          "AttackRepeatingCrossbow",
+          "D2",
+          true,
+          10,
+          "75% 5 vs 11 None"
+        ],
+        [
+          5,
+          291,
+          "RespondOverwatch",
+          "D2",
+          true,
+          7,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          320,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          323,
+          "AttackRepeatingCrossbow",
+          "D2",
+          true,
+          7,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          347,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          350,
+          "AttackRepeatingCrossbow",
+          "D2",
+          true,
+          10,
+          "75% 5 vs 11 None"
+        ],
+        [
+          8,
+          375,
+          "RespondOverwatch",
+          "D2",
+          true,
+          6,
+          "75% 5 vs 11 None"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": {
+            "round": 4,
+            "revision": 248,
+            "victim": "paladin",
+            "actor": "D1",
+            "command": "AttackCreatureFeature"
+          },
+          "last": {
+            "round": 6,
+            "revision": 314,
+            "victim": "paladin",
+            "actor": "D1",
+            "command": "AttackCreatureFeature"
+          },
+          "count": 2,
+          "events": [
+            {
+              "round": 4,
+              "revision": 248,
+              "victim": "paladin",
+              "actor": "D1",
+              "command": "AttackCreatureFeature"
+            },
+            {
+              "round": 6,
+              "revision": 314,
+              "victim": "paladin",
+              "actor": "D1",
+              "command": "AttackCreatureFeature"
+            }
+          ]
+        },
+        "enemies": {
+          "first": {
+            "round": 2,
+            "revision": 184,
+            "victim": "D3",
+            "actor": "paladin",
+            "command": "ResolveMercifulSmite"
+          },
+          "last": {
+            "round": 18,
+            "revision": 592,
+            "victim": "D6",
+            "actor": "thief",
+            "command": "AttackMeleeWeapon"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 2,
+              "revision": 184,
+              "victim": "D3",
+              "actor": "paladin",
+              "command": "ResolveMercifulSmite"
+            },
+            {
+              "round": 8,
+              "revision": 357,
+              "victim": "D4",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 9,
+              "revision": 412,
+              "victim": "D2",
+              "actor": "soldier",
+              "command": "AttackRepeatingCrossbow"
+            },
+            {
+              "round": 11,
+              "revision": 439,
+              "victim": "D1",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 17,
+              "revision": 564,
+              "victim": "D5",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 18,
+              "revision": 592,
+              "victim": "D6",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            }
+          ]
+        }
+      }
+    },
+    "3": {
+      "outcome": "Victory",
+      "traceSha256": "cf9175c19e1cdd872711d61a478411e6d689d9135b37d2b38a83783b6fa9a783",
+      "round": 15,
+      "revision": 571,
+      "terminal": {
+        "revision": 571,
+        "sha256": "C6A7713DFCE144F9FE244226A9A1741B2D366D7D591DA2C1E114044C97F16D63",
+        "bytes": 286123
+      },
+      "survival": {
+        "partyAlive": 3,
+        "partyStanding": 3,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "paladin": {
+            "hp": 3,
+            "status": "alive"
+          },
+          "soldier": {
+            "hp": 32,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 22,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 444,
+      "opening": {
+        "revision": 127,
+        "sha256": "4A9B1A28A770F56DCDC4B6DAA282F7808D3F02F1144686955ED8F5F44DC440A0",
+        "bytes": 148346
+      },
+      "paired": 0,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 15,
+            "SelectCombatStance": 15,
+            "AttackMeleeWeapon": 12,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 14,
+            "UseBolsteringPresence": 1,
+            "ResolveMercifulSmite": 3,
+            "AllocateMercifulSmiteHealing": 2,
+            "TacticalStep": 9,
+            "UseLayOnHands": 1,
+            "UseProtectiveStance": 1,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 1,
+          "directHpRemoved": 100,
+          "hpLost": 84,
+          "hpRecovered": 47,
+          "revived": 0,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 9,
+            "UseDivineSmite": 3,
+            "EndRegularTurn": 14,
+            "UseDivineInvocation": 1,
+            "UseHealingRite": 3,
+            "AttackMeleeWeapon": 2
+          },
+          "unspent": 0,
+          "directHpRemoved": 12,
+          "hpLost": 44,
+          "hpRecovered": 9,
+          "revived": 0,
+          "lastObservedRp": 0
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 15,
+            "SuppressionFire": 2,
+            "EndRegularTurn": 15,
+            "TacticalStep": 9,
+            "AttackRepeatingCrossbow": 4,
+            "DesignateOverwatch": 11,
+            "RespondOverwatch": 10,
+            "ResolveOverwatchRider": 9,
+            "TacticalAssessment": 3,
+            "ReloadRepeatingCrossbow": 3,
+            "CoveringFire": 3,
+            "WarningShot": 2,
+            "Disengage": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 150,
+          "hpLost": 8,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 15,
+            "UseFeint": 7,
+            "AttackMeleeWeapon": 13,
+            "EndRegularTurn": 14,
+            "TacticalStep": 17,
+            "UseCunningMovement": 3,
+            "Hide": 2,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 146,
+          "hpLost": 18,
+          "hpRecovered": 5,
+          "revived": 0,
+          "lastObservedRp": 3
+        }
+      },
+      "healing": {
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 2,
+          "restoredHp": 9,
+          "recipients": {
+            "paladin": 7,
+            "cleric": 2
+          }
+        },
+        "cleric.UseDivineInvocation": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 19,
+          "recipients": {
+            "paladin": 12,
+            "cleric": 7
+          }
+        },
+        "cleric.UseHealingRite": {
+          "uses": 3,
+          "effectiveUses": 3,
+          "restoredHp": 28,
+          "recipients": {
+            "paladin": 28
+          }
+        },
+        "paladin.UseLayOnHands": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 5,
+          "recipients": {
+            "thief": 5
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 35,
+        "onPaladin": 22,
+        "paladinLostHp": 84,
+        "paladinRecoveredHp": 47,
+        "soldier": {
+          "fired": 19,
+          "hits": 17,
+          "hpLost": 141,
+          "disadvantage": 1,
+          "disadvantageHits": 1,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 15.0225
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 13,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.7
+          },
+          "D5": {
+            "fired": 3,
+            "hits": 3,
+            "hpLost": 24,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.3
+          },
+          "D1": {
+            "fired": 6,
+            "hits": 5,
+            "hpLost": 49,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 4.7
+          },
+          "D6": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 19,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.35
+          },
+          "unknownReaction": {
+            "fired": 1,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.85
+          },
+          "D2": {
+            "fired": 5,
+            "hits": 5,
+            "hpLost": 36,
+            "disadvantage": 1,
+            "disadvantageHits": 1,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 4.1225
+          }
+        },
+        "hpRemovedByRole": {
+          "soldier": 150,
+          "thief": 146,
+          "paladin": 100,
+          "cleric": 12
+        },
+        "unspentByRole": {
+          "paladin": 1,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 26,
+        "onPaladin": 19,
+        "paladinLostHp": 62,
+        "paladinRecoveredHp": 47,
+        "soldier": {
+          "fired": 9,
+          "hits": 8,
+          "hpLost": 74,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 7.0
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 13,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.7
+          },
+          "D5": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 12,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          },
+          "D1": {
+            "fired": 6,
+            "hits": 5,
+            "hpLost": 49,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 4.7
+          }
+        },
+        "hpRemovedByRole": {
+          "soldier": 83,
+          "thief": 104,
+          "paladin": 63,
+          "cleric": 12
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "AttackRepeatingCrossbow": {
+          "fired": 4,
+          "hits": 4,
+          "hpLost": 30,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 3.15
+        },
+        "RespondOverwatch": {
+          "fired": 10,
+          "hits": 9,
+          "hpLost": 86,
+          "disadvantage": 1,
+          "disadvantageHits": 1,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 7.6225
+        },
+        "CoveringFire": {
+          "fired": 3,
+          "hits": 3,
+          "hpLost": 21,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 2.55
+        },
+        "WarningShot": {
+          "fired": 2,
+          "hits": 1,
+          "hpLost": 4,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 1.7
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          160,
+          "AttackRepeatingCrossbow",
+          "D3",
+          true,
+          10,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          2,
+          170,
+          "RespondOverwatch",
+          "D5",
+          true,
+          12,
+          "60% 5 vs 14 None"
+        ],
+        [
+          3,
+          202,
+          "AttackRepeatingCrossbow",
+          "D3",
+          true,
+          3,
+          "85% 7 vs 11 Half SteadyAim Pincer"
+        ],
+        [
+          3,
+          226,
+          "RespondOverwatch",
+          "D1",
+          true,
+          11,
+          "75% 5 vs 11 None"
+        ],
+        [
+          5,
+          289,
+          "RespondOverwatch",
+          "D1",
+          true,
+          13,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          301,
+          "CoveringFire",
+          "D1",
+          true,
+          9,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          6,
+          324,
+          "RespondOverwatch",
+          "D1",
+          true,
+          10,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          336,
+          "WarningShot",
+          "D1",
+          false,
+          0,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          7,
+          355,
+          "RespondOverwatch",
+          "D1",
+          true,
+          6,
+          "75% 5 vs 11 None"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": {
+            "round": 9,
+            "revision": 420,
+            "victim": "cleric",
+            "actor": "D2",
+            "command": "AttackCreatureFeature"
+          },
+          "last": {
+            "round": 9,
+            "revision": 420,
+            "victim": "cleric",
+            "actor": "D2",
+            "command": "AttackCreatureFeature"
+          },
+          "count": 1,
+          "events": [
+            {
+              "round": 9,
+              "revision": 420,
+              "victim": "cleric",
+              "actor": "D2",
+              "command": "AttackCreatureFeature"
+            }
+          ]
+        },
+        "enemies": {
+          "first": {
+            "round": 3,
+            "revision": 202,
+            "victim": "D3",
+            "actor": "soldier",
+            "command": "AttackRepeatingCrossbow"
+          },
+          "last": {
+            "round": 15,
+            "revision": 567,
+            "victim": "D2",
+            "actor": "thief",
+            "command": "AttackMeleeWeapon"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 3,
+              "revision": 202,
+              "victim": "D3",
+              "actor": "soldier",
+              "command": "AttackRepeatingCrossbow"
+            },
+            {
+              "round": 5,
+              "revision": 285,
+              "victim": "D4",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 8,
+              "revision": 384,
+              "victim": "D1",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 9,
+              "revision": 409,
+              "victim": "D6",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 11,
+              "revision": 451,
+              "victim": "D5",
+              "actor": "soldier",
+              "command": "CoveringFire"
+            },
+            {
+              "round": 15,
+              "revision": 567,
+              "victim": "D2",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            }
+          ]
+        }
+      }
+    },
+    "4": {
+      "outcome": "Victory",
+      "traceSha256": "566d165194d6eba08680e50ee7349b0649dc4fd96e2c62d041551c696084956a",
+      "round": 13,
+      "revision": 506,
+      "terminal": {
+        "revision": 506,
+        "sha256": "59B89ABC71502B0789B772F7341111FC3F7A1AE55F8A02ABDE9364C9600F9EA1",
+        "bytes": 268097
+      },
+      "survival": {
+        "partyAlive": 3,
+        "partyStanding": 3,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "paladin": {
+            "hp": 26,
+            "status": "alive"
+          },
+          "soldier": {
+            "hp": 40,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 17,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 379,
+      "opening": {
+        "revision": 127,
+        "sha256": "17983D516EFE71E1DD2CD74B232C9E577B2193E4EDFD3A0D3D287DDDC8D299C6",
+        "bytes": 148344
+      },
+      "paired": 0,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 13,
+            "SelectCombatStance": 13,
+            "AttackMeleeWeapon": 13,
+            "ResolveMercifulSmite": 2,
+            "AllocateMercifulSmiteHealing": 2,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 13,
+            "UseBolsteringPresence": 1,
+            "TacticalStep": 6
+          },
+          "unspent": 0,
+          "directHpRemoved": 107,
+          "hpLost": 42,
+          "hpRecovered": 28,
+          "revived": 0,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 9,
+            "UseDivineSmite": 3,
+            "EndRegularTurn": 13,
+            "UseHealingRite": 3,
+            "UseDivineInvocation": 1,
+            "AttackMeleeWeapon": 2
+          },
+          "unspent": 0,
+          "directHpRemoved": 23,
+          "hpLost": 53,
+          "hpRecovered": 18,
+          "revived": 0,
+          "lastObservedRp": 0
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 13,
+            "SuppressionFire": 1,
+            "EndRegularTurn": 12,
+            "RespondOverwatch": 10,
+            "ResolveOverwatchRider": 8,
+            "AttackRepeatingCrossbow": 5,
+            "TacticalStep": 7,
+            "DesignateOverwatch": 10,
+            "ReloadRepeatingCrossbow": 3,
+            "CoveringFire": 2,
+            "SniperShot": 2,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 126,
+          "hpLost": 0,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 13,
+            "AttackMeleeWeapon": 11,
+            "EndRegularTurn": 13,
+            "UseFeint": 5,
+            "TacticalStep": 12,
+            "UseCunningMovement": 3,
+            "Hide": 2
+          },
+          "unspent": 0,
+          "directHpRemoved": 151,
+          "hpLost": 18,
+          "hpRecovered": 0,
+          "revived": 0,
+          "lastObservedRp": 3,
+          "backstabs": 1
+        }
+      },
+      "healing": {
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 0,
+          "restoredHp": 0,
+          "recipients": {}
+        },
+        "cleric.UseHealingRite": {
+          "uses": 3,
+          "effectiveUses": 3,
+          "restoredHp": 34,
+          "recipients": {
+            "paladin": 22,
+            "cleric": 12
+          }
+        },
+        "cleric.UseDivineInvocation": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 12,
+          "recipients": {
+            "paladin": 6,
+            "cleric": 6
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 28,
+        "onPaladin": 12,
+        "paladinLostHp": 42,
+        "paladinRecoveredHp": 28,
+        "soldier": {
+          "fired": 19,
+          "hits": 14,
+          "hpLost": 117,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 13.35
+        },
+        "shotTargets": {
+          "D2": {
+            "fired": 12,
+            "hits": 8,
+            "hpLost": 65,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 8.55
+          },
+          "D1": {
+            "fired": 3,
+            "hits": 3,
+            "hpLost": 26,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          },
+          "D5": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 13,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          },
+          "unknownReaction": {
+            "fired": 1,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          },
+          "D6": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 13,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.35
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 151,
+          "paladin": 107,
+          "cleric": 23,
+          "soldier": 126
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 20,
+        "onPaladin": 10,
+        "paladinLostHp": 31,
+        "paladinRecoveredHp": 28,
+        "soldier": {
+          "fired": 12,
+          "hits": 10,
+          "hpLost": 93,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 8.7
+        },
+        "shotTargets": {
+          "D2": {
+            "fired": 8,
+            "hits": 6,
+            "hpLost": 54,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 5.85
+          },
+          "D1": {
+            "fired": 3,
+            "hits": 3,
+            "hpLost": 26,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          },
+          "D5": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 13,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 101,
+          "paladin": 65,
+          "cleric": 23,
+          "soldier": 102
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "RespondOverwatch": {
+          "fired": 10,
+          "hits": 9,
+          "hpLost": 78,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 6.9
+        },
+        "AttackRepeatingCrossbow": {
+          "fired": 5,
+          "hits": 3,
+          "hpLost": 26,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 3.6
+        },
+        "CoveringFire": {
+          "fired": 2,
+          "hits": 0,
+          "hpLost": 0,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 1.5
+        },
+        "SniperShot": {
+          "fired": 2,
+          "hits": 2,
+          "hpLost": 13,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 1.35
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          169,
+          "RespondOverwatch",
+          "D2",
+          true,
+          7,
+          "60% 5 vs 14 None"
+        ],
+        [
+          2,
+          182,
+          "AttackRepeatingCrossbow",
+          "D1",
+          true,
+          10,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          2,
+          193,
+          "RespondOverwatch",
+          "D5",
+          true,
+          13,
+          "60% 5 vs 14 None"
+        ],
+        [
+          3,
+          219,
+          "AttackRepeatingCrossbow",
+          "D1",
+          true,
+          14,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          4,
+          241,
+          "RespondOverwatch",
+          "D2",
+          true,
+          9,
+          "75% 5 vs 11 None"
+        ],
+        [
+          4,
+          253,
+          "AttackRepeatingCrossbow",
+          "D1",
+          true,
+          2,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          5,
+          272,
+          "RespondOverwatch",
+          "D2",
+          true,
+          10,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          302,
+          "RespondOverwatch",
+          "D2",
+          true,
+          9,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          311,
+          "AttackRepeatingCrossbow",
+          "D2",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          333,
+          "RespondOverwatch",
+          "D2",
+          true,
+          8,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          342,
+          "CoveringFire",
+          "D2",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          8,
+          360,
+          "RespondOverwatch",
+          "D2",
+          true,
+          11,
+          "75% 5 vs 11 None"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": {
+            "round": 9,
+            "revision": 408,
+            "victim": "cleric",
+            "actor": "D5",
+            "command": "AttackCreatureFeature"
+          },
+          "last": {
+            "round": 9,
+            "revision": 408,
+            "victim": "cleric",
+            "actor": "D5",
+            "command": "AttackCreatureFeature"
+          },
+          "count": 1,
+          "events": [
+            {
+              "round": 9,
+              "revision": 408,
+              "victim": "cleric",
+              "actor": "D5",
+              "command": "AttackCreatureFeature"
+            }
+          ]
+        },
+        "enemies": {
+          "first": {
+            "round": 2,
+            "revision": 164,
+            "victim": "D3",
+            "actor": "paladin",
+            "command": "ResolveMercifulSmite"
+          },
+          "last": {
+            "round": 13,
+            "revision": 505,
+            "victim": "D6",
+            "actor": "soldier",
+            "command": "SniperShot"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 2,
+              "revision": 164,
+              "victim": "D3",
+              "actor": "paladin",
+              "command": "ResolveMercifulSmite"
+            },
+            {
+              "round": 4,
+              "revision": 253,
+              "victim": "D1",
+              "actor": "soldier",
+              "command": "AttackRepeatingCrossbow"
+            },
+            {
+              "round": 6,
+              "revision": 294,
+              "victim": "D4",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 11,
+              "revision": 447,
+              "victim": "D2",
+              "actor": "soldier",
+              "command": "RespondOverwatch"
+            },
+            {
+              "round": 12,
+              "revision": 471,
+              "victim": "D5",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 13,
+              "revision": 505,
+              "victim": "D6",
+              "actor": "soldier",
+              "command": "SniperShot"
+            }
+          ]
+        }
+      }
+    },
+    "9": {
+      "outcome": "Victory",
+      "traceSha256": "4185b79009aa243336637156dace5b4d4dd0a3fd14fa91ecc56e4c6e714a12cc",
+      "round": 21,
+      "revision": 675,
+      "terminal": {
+        "revision": 675,
+        "sha256": "EF64F96A5B1406A5CA9EF633D35D0284977754C7A5F52B5B45BB9FDF13CBE1D1",
+        "bytes": 303244
+      },
+      "survival": {
+        "partyAlive": 2,
+        "partyStanding": 2,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "paladin": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "soldier": {
+            "hp": 30,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 2,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 548,
+      "opening": {
+        "revision": 127,
+        "sha256": "8E270FB65DFB2B30694DCFAF70391A83939A377B480CDE1B8A68A62FEDEF089E",
+        "bytes": 148344
+      },
+      "checkpoint": {
+        "revision": 140,
+        "sha256": "137A84E477AC91B7574CD42F134FA21336B6612A5881D8A2944EF5F4C7D8A971",
+        "bytes": 152545
+      },
+      "paired": 535,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 11,
+            "SelectCombatStance": 11,
+            "AttackMeleeWeapon": 9,
+            "ResolveMercifulSmite": 3,
+            "AllocateMercifulSmiteHealing": 2,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 21,
+            "UseBolsteringPresence": 1,
+            "UseLayOnHands": 2
+          },
+          "unspent": 0,
+          "directHpRemoved": 109,
+          "hpLost": 73,
+          "hpRecovered": 33,
+          "revived": 0,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 6,
+            "UseDivineSmite": 2,
+            "EndRegularTurn": 21,
+            "UseDivineInvocation": 1,
+            "UseHealingRite": 3
+          },
+          "unspent": 0,
+          "directHpRemoved": 0,
+          "hpLost": 65,
+          "hpRecovered": 30,
+          "revived": 0,
+          "lastObservedRp": 0
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 21,
+            "SuppressionFire": 1,
+            "EndRegularTurn": 20,
+            "RespondOverwatch": 6,
+            "AttackRepeatingCrossbow": 6,
+            "TacticalStep": 5,
+            "DesignateOverwatch": 12,
+            "CoveringFire": 4,
+            "TacticalAssessment": 2,
+            "ReloadRepeatingCrossbow": 3,
+            "ResolveOverwatchRider": 3,
+            "WarningShot": 1,
+            "SniperShot": 5,
+            "Disengage": 1,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 129,
+          "hpLost": 10,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 21,
+            "AttackMeleeWeapon": 16,
+            "EndRegularTurn": 21,
+            "UseFeint": 8,
+            "TacticalStep": 22,
+            "UseCunningMovement": 5,
+            "Hide": 3
+          },
+          "unspent": 2,
+          "directHpRemoved": 170,
+          "hpLost": 33,
+          "hpRecovered": 0,
+          "revived": 0,
+          "lastObservedRp": 3
+        }
+      },
+      "healing": {
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 1,
+          "restoredHp": 3,
+          "recipients": {
+            "paladin": 2,
+            "cleric": 1
+          }
+        },
+        "cleric.UseDivineInvocation": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 18,
+          "recipients": {
+            "paladin": 9,
+            "cleric": 9
+          }
+        },
+        "cleric.UseHealingRite": {
+          "uses": 3,
+          "effectiveUses": 3,
+          "restoredHp": 32,
+          "recipients": {
+            "paladin": 12,
+            "cleric": 20
+          }
+        },
+        "paladin.UseLayOnHands": {
+          "uses": 2,
+          "effectiveUses": 2,
+          "restoredHp": 10,
+          "recipients": {
+            "paladin": 10
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 43,
+        "onPaladin": 25,
+        "paladinLostHp": 73,
+        "paladinRecoveredHp": 33,
+        "soldier": {
+          "fired": 22,
+          "hits": 14,
+          "hpLost": 117,
+          "disadvantage": 3,
+          "disadvantageHits": 2,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 15.535
+        },
+        "shotTargets": {
+          "unknownReaction": {
+            "fired": 2,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 1,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.1625
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "D3": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.7
+          },
+          "D4": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 11,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.85
+          },
+          "D5": {
+            "fired": 7,
+            "hits": 5,
+            "hpLost": 42,
+            "disadvantage": 2,
+            "disadvantageHits": 2,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 5.0725
+          },
+          "D2": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          },
+          "D6": {
+            "fired": 7,
+            "hits": 4,
+            "hpLost": 37,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 4.65
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 170,
+          "cleric": 0,
+          "paladin": 109,
+          "soldier": 129
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 2
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 24,
+        "onPaladin": 16,
+        "paladinLostHp": 43,
+        "paladinRecoveredHp": 23,
+        "soldier": {
+          "fired": 8,
+          "hits": 4,
+          "hpLost": 29,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 6.35
+        },
+        "shotTargets": {
+          "unknownReaction": {
+            "fired": 1,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "D3": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 9,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.7
+          },
+          "D4": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 11,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.85
+          },
+          "D5": {
+            "fired": 2,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.7
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 88,
+          "cleric": 0,
+          "paladin": 102,
+          "soldier": 41
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "RespondOverwatch": {
+          "fired": 6,
+          "hits": 4,
+          "hpLost": 34,
+          "disadvantage": 1,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 4.0125
+        },
+        "AttackRepeatingCrossbow": {
+          "fired": 6,
+          "hits": 5,
+          "hpLost": 41,
+          "disadvantage": 1,
+          "disadvantageHits": 1,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 4.41
+        },
+        "CoveringFire": {
+          "fired": 4,
+          "hits": 1,
+          "hpLost": 7,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 3.15
+        },
+        "WarningShot": {
+          "fired": 1,
+          "hits": 1,
+          "hpLost": 7,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 0.85
+        },
+        "SniperShot": {
+          "fired": 5,
+          "hits": 3,
+          "hpLost": 28,
+          "disadvantage": 1,
+          "disadvantageHits": 1,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 3.1125
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          166,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "60% 5 vs 14 None"
+        ],
+        [
+          2,
+          191,
+          "AttackRepeatingCrossbow",
+          "D1",
+          false,
+          0,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          223,
+          "RespondOverwatch",
+          "D1",
+          true,
+          9,
+          "75% 5 vs 11 None"
+        ],
+        [
+          3,
+          226,
+          "AttackRepeatingCrossbow",
+          "D3",
+          true,
+          8,
+          "85% 7 vs 11 Half SteadyAim Pincer"
+        ],
+        [
+          4,
+          256,
+          "AttackRepeatingCrossbow",
+          "D3",
+          true,
+          1,
+          "85% 7 vs 11 Half SteadyAim Pincer"
+        ],
+        [
+          5,
+          284,
+          "AttackRepeatingCrossbow",
+          "D4",
+          true,
+          11,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          6,
+          312,
+          "CoveringFire",
+          "D5",
+          false,
+          0,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          8,
+          362,
+          "CoveringFire",
+          "D5",
+          false,
+          0,
+          "85% 7 vs 11 None Pincer"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": {
+            "round": 7,
+            "revision": 329,
+            "victim": "cleric",
+            "actor": "D5",
+            "command": "AttackCreatureFeature"
+          },
+          "last": {
+            "round": 12,
+            "revision": 466,
+            "victim": "paladin",
+            "actor": "D5",
+            "command": "AttackCreatureFeature"
+          },
+          "count": 2,
+          "events": [
+            {
+              "round": 7,
+              "revision": 329,
+              "victim": "cleric",
+              "actor": "D5",
+              "command": "AttackCreatureFeature"
+            },
+            {
+              "round": 12,
+              "revision": 466,
+              "victim": "paladin",
+              "actor": "D5",
+              "command": "AttackCreatureFeature"
+            }
+          ]
+        },
+        "enemies": {
+          "first": {
+            "round": 3,
+            "revision": 223,
+            "victim": "D1",
+            "actor": "soldier",
+            "command": "RespondOverwatch"
+          },
+          "last": {
+            "round": 21,
+            "revision": 674,
+            "victim": "D6",
+            "actor": "soldier",
+            "command": "SniperShot"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 3,
+              "revision": 223,
+              "victim": "D1",
+              "actor": "soldier",
+              "command": "RespondOverwatch"
+            },
+            {
+              "round": 4,
+              "revision": 256,
+              "victim": "D3",
+              "actor": "soldier",
+              "command": "AttackRepeatingCrossbow"
+            },
+            {
+              "round": 6,
+              "revision": 307,
+              "victim": "D4",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 16,
+              "revision": 579,
+              "victim": "D5",
+              "actor": "soldier",
+              "command": "SniperShot"
+            },
+            {
+              "round": 18,
+              "revision": 605,
+              "victim": "D2",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 21,
+              "revision": 674,
+              "victim": "D6",
+              "actor": "soldier",
+              "command": "SniperShot"
+            }
+          ]
+        }
+      }
+    },
+    "14": {
+      "outcome": "Victory",
+      "traceSha256": "3bd357e16efccccc4645352fac93da9f3fcd6ff2aaee65084b2dbb5332b82cc9",
+      "round": 16,
+      "revision": 566,
+      "terminal": {
+        "revision": 566,
+        "sha256": "483C3B206F4424B20D15E252ABFA85357A43A52CEBDEDEDE30DBE5B7A45A8E98",
+        "bytes": 287829
+      },
+      "survival": {
+        "partyAlive": 4,
+        "partyStanding": 4,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 21,
+            "status": "alive"
+          },
+          "paladin": {
+            "hp": 20,
+            "status": "alive"
+          },
+          "soldier": {
+            "hp": 40,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 17,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 439,
+      "opening": {
+        "revision": 127,
+        "sha256": "D891F1BCD6254D103C4055D97B60C28789F28A7EBF04725725DAC73557A801C1",
+        "bytes": 148346
+      },
+      "paired": 0,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 15,
+            "SelectCombatStance": 15,
+            "AttackMeleeWeapon": 13,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 14,
+            "UseBolsteringPresence": 1,
+            "ResolveMercifulSmite": 3,
+            "AllocateMercifulSmiteHealing": 2,
+            "TacticalStep": 2,
+            "UseProtectiveStance": 1,
+            "UseLayOnHands": 2,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 102,
+          "hpLost": 72,
+          "hpRecovered": 52,
+          "revived": 0,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 15,
+            "UseDivineSmite": 5,
+            "EndRegularTurn": 15,
+            "UseHealingRite": 4,
+            "AttackMeleeWeapon": 6
+          },
+          "unspent": 0,
+          "directHpRemoved": 29,
+          "hpLost": 19,
+          "hpRecovered": 5,
+          "revived": 0,
+          "lastObservedRp": 1
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 15,
+            "SuppressionFire": 2,
+            "EndRegularTurn": 15,
+            "TacticalStep": 3,
+            "AttackRepeatingCrossbow": 7,
+            "DesignateOverwatch": 11,
+            "RespondOverwatch": 7,
+            "ResolveOverwatchRider": 5,
+            "TacticalAssessment": 1,
+            "ReloadRepeatingCrossbow": 3,
+            "SniperShot": 2,
+            "CoveringFire": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 142,
+          "hpLost": 0,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 15,
+            "UseFeint": 6,
+            "AttackMeleeWeapon": 12,
+            "EndRegularTurn": 15,
+            "UseCunningMovement": 4,
+            "Hide": 3,
+            "TacticalStep": 17
+          },
+          "unspent": 0,
+          "directHpRemoved": 131,
+          "hpLost": 26,
+          "hpRecovered": 8,
+          "revived": 0,
+          "lastObservedRp": 3
+        }
+      },
+      "healing": {
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 2,
+          "restoredHp": 5,
+          "recipients": {
+            "thief": 3,
+            "paladin": 2
+          }
+        },
+        "cleric.UseHealingRite": {
+          "uses": 4,
+          "effectiveUses": 4,
+          "restoredHp": 50,
+          "recipients": {
+            "paladin": 50
+          }
+        },
+        "paladin.UseLayOnHands": {
+          "uses": 2,
+          "effectiveUses": 2,
+          "restoredHp": 10,
+          "recipients": {
+            "cleric": 5,
+            "thief": 5
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 34,
+        "onPaladin": 21,
+        "paladinLostHp": 72,
+        "paladinRecoveredHp": 52,
+        "soldier": {
+          "fired": 17,
+          "hits": 13,
+          "hpLost": 127,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 13.35
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 15,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.7
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 16,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "unknownReaction": {
+            "fired": 2,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.6
+          },
+          "D5": {
+            "fired": 4,
+            "hits": 3,
+            "hpLost": 34,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 3.1
+          },
+          "D2": {
+            "fired": 3,
+            "hits": 3,
+            "hpLost": 26,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.55
+          },
+          "D6": {
+            "fired": 4,
+            "hits": 4,
+            "hpLost": 36,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.9
+          }
+        },
+        "hpRemovedByRole": {
+          "soldier": 142,
+          "thief": 131,
+          "cleric": 29,
+          "paladin": 102
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 25,
+        "onPaladin": 15,
+        "paladinLostHp": 53,
+        "paladinRecoveredHp": 52,
+        "soldier": {
+          "fired": 8,
+          "hits": 5,
+          "hpLost": 61,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 6.2
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 15,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.7
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 2,
+            "hpLost": 16,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "unknownReaction": {
+            "fired": 1,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.75
+          },
+          "D5": {
+            "fired": 3,
+            "hits": 2,
+            "hpLost": 30,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          }
+        },
+        "hpRemovedByRole": {
+          "soldier": 76,
+          "thief": 95,
+          "cleric": 18,
+          "paladin": 75
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "AttackRepeatingCrossbow": {
+          "fired": 7,
+          "hits": 5,
+          "hpLost": 69,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 5.65
+        },
+        "RespondOverwatch": {
+          "fired": 7,
+          "hits": 5,
+          "hpLost": 43,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 5.4
+        },
+        "SniperShot": {
+          "fired": 2,
+          "hits": 2,
+          "hpLost": 7,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 1.45
+        },
+        "CoveringFire": {
+          "fired": 1,
+          "hits": 1,
+          "hpLost": 8,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 0.85
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          157,
+          "AttackRepeatingCrossbow",
+          "D3",
+          false,
+          0,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          2,
+          166,
+          "RespondOverwatch",
+          "D1",
+          true,
+          6,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          198,
+          "AttackRepeatingCrossbow",
+          "D3",
+          true,
+          15,
+          "85% 7 vs 11 Half SteadyAim Pincer"
+        ],
+        [
+          3,
+          207,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          5,
+          271,
+          "RespondOverwatch",
+          "D1",
+          true,
+          10,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          296,
+          "AttackRepeatingCrossbow",
+          "D5",
+          true,
+          15,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          327,
+          "AttackRepeatingCrossbow",
+          "D5",
+          true,
+          15,
+          "75% 5 vs 11 None"
+        ],
+        [
+          8,
+          354,
+          "AttackRepeatingCrossbow",
+          "D5",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": null,
+          "last": null,
+          "count": 0,
+          "events": []
+        },
+        "enemies": {
+          "first": {
+            "round": 3,
+            "revision": 203,
+            "victim": "D3",
+            "actor": "thief",
+            "command": "AttackMeleeWeapon"
+          },
+          "last": {
+            "round": 15,
+            "revision": 565,
+            "victim": "D2",
+            "actor": "paladin",
+            "command": "AttackMeleeWeapon"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 3,
+              "revision": 203,
+              "victim": "D3",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 5,
+              "revision": 292,
+              "victim": "D1",
+              "actor": "paladin",
+              "command": "ResolveMercifulSmite"
+            },
+            {
+              "round": 7,
+              "revision": 351,
+              "victim": "D4",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 9,
+              "revision": 383,
+              "victim": "D5",
+              "actor": "soldier",
+              "command": "SniperShot"
+            },
+            {
+              "round": 13,
+              "revision": 492,
+              "victim": "D6",
+              "actor": "soldier",
+              "command": "SniperShot"
+            },
+            {
+              "round": 15,
+              "revision": 565,
+              "victim": "D2",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            }
+          ]
+        }
+      }
+    },
+    "19": {
+      "outcome": "Victory",
+      "traceSha256": "224f68794fb7af2be80eb970e959cc7ae9816bb6a7cd8c5f47408ec17cafb0e3",
+      "round": 12,
+      "revision": 466,
+      "terminal": {
+        "revision": 466,
+        "sha256": "457C184817D33C0038C2743EF694C1D3ED06B057D495D9CF150FBD2D26785FB6",
+        "bytes": 258048
+      },
+      "survival": {
+        "partyAlive": 4,
+        "partyStanding": 4,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 18,
+            "status": "alive"
+          },
+          "paladin": {
+            "hp": 38,
+            "status": "alive"
+          },
+          "soldier": {
+            "hp": 40,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 18,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 339,
+      "opening": {
+        "revision": 127,
+        "sha256": "6417C179D30CA48EA11C2473848F21165BFC8626EFD8140D49352714E7D45498",
+        "bytes": 148344
+      },
+      "paired": 0,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 11,
+            "SelectCombatStance": 11,
+            "AttackMeleeWeapon": 11,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 11,
+            "UseBolsteringPresence": 1,
+            "ResolveMercifulSmite": 3,
+            "AllocateMercifulSmiteHealing": 2,
+            "TacticalStep": 4,
+            "UseProtectiveStance": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 93,
+          "hpLost": 46,
+          "hpRecovered": 44,
+          "revived": 0,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 11,
+            "UseDivineSmite": 3,
+            "EndRegularTurn": 11,
+            "UseHealingRite": 3,
+            "UseDivineInvocation": 1,
+            "AttackMeleeWeapon": 2
+          },
+          "unspent": 2,
+          "directHpRemoved": 22,
+          "hpLost": 23,
+          "hpRecovered": 6,
+          "revived": 0,
+          "lastObservedRp": 0
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 11,
+            "SuppressionFire": 2,
+            "EndRegularTurn": 11,
+            "TacticalStep": 7,
+            "CoveringFire": 1,
+            "DesignateOverwatch": 7,
+            "RespondOverwatch": 6,
+            "ResolveOverwatchRider": 5,
+            "AttackRepeatingCrossbow": 4,
+            "TacticalAssessment": 1,
+            "ReloadRepeatingCrossbow": 2,
+            "SniperShot": 2
+          },
+          "unspent": 0,
+          "directHpRemoved": 132,
+          "hpLost": 0,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 12,
+            "AttackMeleeWeapon": 11,
+            "EndRegularTurn": 11,
+            "UseFeint": 5,
+            "UseCunningMovement": 1,
+            "Hide": 1,
+            "TacticalStep": 9,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 161,
+          "hpLost": 23,
+          "hpRecovered": 6,
+          "revived": 0,
+          "lastObservedRp": 3,
+          "backstabs": 1
+        }
+      },
+      "healing": {
+        "cleric.UseHealingRite": {
+          "uses": 3,
+          "effectiveUses": 3,
+          "restoredHp": 29,
+          "recipients": {
+            "paladin": 29
+          }
+        },
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 2,
+          "restoredHp": 5,
+          "recipients": {
+            "paladin": 5
+          }
+        },
+        "cleric.UseDivineInvocation": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 22,
+          "recipients": {
+            "paladin": 10,
+            "cleric": 6,
+            "thief": 6
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 28,
+        "onPaladin": 17,
+        "paladinLostHp": 46,
+        "paladinRecoveredHp": 44,
+        "soldier": {
+          "fired": 13,
+          "hits": 10,
+          "hpLost": 113,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 9.7
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 11,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.85
+          },
+          "D1": {
+            "fired": 3,
+            "hits": 2,
+            "hpLost": 25,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          },
+          "unknownReaction": {
+            "fired": 1,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.75
+          },
+          "D2": {
+            "fired": 6,
+            "hits": 6,
+            "hpLost": 61,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 4.5
+          },
+          "D6": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 16,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.35
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 161,
+          "soldier": 132,
+          "cleric": 22,
+          "paladin": 93
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 2,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 25,
+        "onPaladin": 16,
+        "paladinLostHp": 46,
+        "paladinRecoveredHp": 44,
+        "soldier": {
+          "fired": 10,
+          "hits": 8,
+          "hpLost": 86,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 7.6
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 11,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.85
+          },
+          "D1": {
+            "fired": 3,
+            "hits": 2,
+            "hpLost": 25,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          },
+          "unknownReaction": {
+            "fired": 1,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.75
+          },
+          "D2": {
+            "fired": 5,
+            "hits": 5,
+            "hpLost": 50,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 3.75
+          }
+        },
+        "hpRemovedByRole": {
+          "thief": 105,
+          "soldier": 105,
+          "cleric": 17,
+          "paladin": 61
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "CoveringFire": {
+          "fired": 1,
+          "hits": 1,
+          "hpLost": 11,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 0.85
+        },
+        "RespondOverwatch": {
+          "fired": 6,
+          "hits": 5,
+          "hpLost": 52,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 4.5
+        },
+        "AttackRepeatingCrossbow": {
+          "fired": 4,
+          "hits": 3,
+          "hpLost": 34,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 3.0
+        },
+        "SniperShot": {
+          "fired": 2,
+          "hits": 1,
+          "hpLost": 16,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 1.35
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          171,
+          "CoveringFire",
+          "D3",
+          true,
+          11,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          3,
+          201,
+          "RespondOverwatch",
+          "D1",
+          true,
+          14,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          209,
+          "AttackRepeatingCrossbow",
+          "D1",
+          false,
+          0,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          223,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          5,
+          292,
+          "RespondOverwatch",
+          "D2",
+          true,
+          7,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          312,
+          "AttackRepeatingCrossbow",
+          "D1",
+          true,
+          11,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          6,
+          325,
+          "RespondOverwatch",
+          "D2",
+          true,
+          8,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          343,
+          "AttackRepeatingCrossbow",
+          "D2",
+          true,
+          12,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          355,
+          "RespondOverwatch",
+          "D2",
+          true,
+          13,
+          "75% 5 vs 11 None"
+        ],
+        [
+          8,
+          385,
+          "RespondOverwatch",
+          "D2",
+          true,
+          10,
+          "75% 5 vs 11 None"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": null,
+          "last": null,
+          "count": 0,
+          "events": []
+        },
+        "enemies": {
+          "first": {
+            "round": 3,
+            "revision": 196,
+            "victim": "D3",
+            "actor": "thief",
+            "command": "AttackMeleeWeapon"
+          },
+          "last": {
+            "round": 12,
+            "revision": 465,
+            "victim": "D6",
+            "actor": "thief",
+            "command": "AttackMeleeWeapon"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 3,
+              "revision": 196,
+              "victim": "D3",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 6,
+              "revision": 321,
+              "victim": "D1",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 7,
+              "revision": 335,
+              "victim": "D4",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 9,
+              "revision": 405,
+              "victim": "D2",
+              "actor": "cleric",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 10,
+              "revision": 416,
+              "victim": "D5",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 12,
+              "revision": 465,
+              "victim": "D6",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            }
+          ]
+        }
+      }
+    },
+    "816": {
+      "outcome": "Victory",
+      "traceSha256": "87640e5b2dd9d246693909b842e40199f8170933b91abe7073ed21d39d84f468",
+      "round": 14,
+      "revision": 497,
+      "terminal": {
+        "revision": 497,
+        "sha256": "49BA16D7008A7422A4D354FB645F64A40E5107137865167E3ACC2587E0BA5744",
+        "bytes": 265208
+      },
+      "survival": {
+        "partyAlive": 4,
+        "partyStanding": 3,
+        "dwarvesStanding": 0,
+        "lives": {
+          "D1": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D2": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D3": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D4": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D5": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "D6": {
+            "hp": 0,
+            "status": "dead"
+          },
+          "cleric": {
+            "hp": 0,
+            "status": "alive"
+          },
+          "paladin": {
+            "hp": 23,
+            "status": "alive"
+          },
+          "soldier": {
+            "hp": 40,
+            "status": "alive"
+          },
+          "thief": {
+            "hp": 35,
+            "status": "alive"
+          }
+        }
+      },
+      "rows": 370,
+      "opening": {
+        "revision": 127,
+        "sha256": "E7BE9D65EF92278CC519CCD7336881D4617D69219CB07346965D84DF112C1A40",
+        "bytes": 148346
+      },
+      "paired": 0,
+      "strictReplay": true,
+      "party": {
+        "paladin": {
+          "commands": {
+            "SelectMercyBeneficiaries": 12,
+            "SelectCombatStance": 12,
+            "AttackMeleeWeapon": 11,
+            "ResolveMercifulSmite": 2,
+            "AllocateMercifulSmiteHealing": 2,
+            "UseRighteousChallenge": 1,
+            "EndRegularTurn": 13,
+            "UseBolsteringPresence": 1,
+            "StandFromProne": 1,
+            "HandleMeleeWeapon": 1,
+            "UseLayOnHands": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 108,
+          "hpLost": 62,
+          "hpRecovered": 45,
+          "revived": 1,
+          "lastObservedRp": 0,
+          "smiteRpSpent": 4
+        },
+        "cleric": {
+          "commands": {
+            "SelectCombatStance": 8,
+            "UseDivineSmite": 3,
+            "EndRegularTurn": 13,
+            "UseHealingRite": 3,
+            "UseDivineInvocation": 1,
+            "AttackMeleeWeapon": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 19,
+          "hpLost": 43,
+          "hpRecovered": 8,
+          "revived": 0,
+          "lastObservedRp": 0
+        },
+        "soldier": {
+          "commands": {
+            "SelectCombatStance": 14,
+            "SuppressionFire": 1,
+            "EndRegularTurn": 13,
+            "TacticalStep": 8,
+            "AttackRepeatingCrossbow": 6,
+            "DesignateOverwatch": 9,
+            "RespondOverwatch": 8,
+            "ResolveOverwatchRider": 4,
+            "SniperShot": 4,
+            "ReloadRepeatingCrossbow": 3,
+            "EndFixedEncounter": 1
+          },
+          "unspent": 0,
+          "directHpRemoved": 137,
+          "hpLost": 0,
+          "hpRecovered": 0,
+          "revived": 0
+        },
+        "thief": {
+          "commands": {
+            "SelectCombatStance": 13,
+            "UseFeint": 6,
+            "AttackMeleeWeapon": 11,
+            "EndRegularTurn": 13,
+            "TacticalStep": 12,
+            "UseCunningMovement": 2,
+            "Hide": 2
+          },
+          "unspent": 0,
+          "directHpRemoved": 143,
+          "hpLost": 0,
+          "hpRecovered": 0,
+          "revived": 0,
+          "lastObservedRp": 3
+        }
+      },
+      "healing": {
+        "paladin.AllocateMercifulSmiteHealing": {
+          "uses": 2,
+          "effectiveUses": 1,
+          "restoredHp": 4,
+          "recipients": {
+            "paladin": 4
+          }
+        },
+        "cleric.UseHealingRite": {
+          "uses": 3,
+          "effectiveUses": 3,
+          "restoredHp": 27,
+          "recipients": {
+            "paladin": 27
+          }
+        },
+        "paladin.UseLayOnHands": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 4,
+          "recipients": {
+            "paladin": 4
+          }
+        },
+        "cleric.UseDivineInvocation": {
+          "uses": 1,
+          "effectiveUses": 1,
+          "restoredHp": 18,
+          "recipients": {
+            "paladin": 10,
+            "cleric": 8
+          }
+        }
+      },
+      "allRounds": {
+        "enemyAttacks": 28,
+        "onPaladin": 15,
+        "paladinLostHp": 62,
+        "paladinRecoveredHp": 45,
+        "soldier": {
+          "fired": 18,
+          "hits": 11,
+          "hpLost": 132,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 13.0
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 22,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.85
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 12,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "unknownReaction": {
+            "fired": 4,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 3.0
+          },
+          "D2": {
+            "fired": 8,
+            "hits": 7,
+            "hpLost": 68,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 5.7
+          },
+          "D6": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 15,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.35
+          },
+          "D5": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 15,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.6
+          }
+        },
+        "hpRemovedByRole": {
+          "soldier": 137,
+          "thief": 143,
+          "cleric": 19,
+          "paladin": 108
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "firstEight": {
+        "enemyAttacks": 21,
+        "onPaladin": 10,
+        "paladinLostHp": 62,
+        "paladinRecoveredHp": 45,
+        "soldier": {
+          "fired": 12,
+          "hits": 7,
+          "hpLost": 88,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 9.1
+        },
+        "shotTargets": {
+          "D3": {
+            "fired": 1,
+            "hits": 1,
+            "hpLost": 22,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 0.85
+          },
+          "D1": {
+            "fired": 2,
+            "hits": 1,
+            "hpLost": 12,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 1.5
+          },
+          "unknownReaction": {
+            "fired": 3,
+            "hits": 0,
+            "hpLost": 0,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 2.25
+          },
+          "D2": {
+            "fired": 6,
+            "hits": 5,
+            "hpLost": 54,
+            "disadvantage": 0,
+            "disadvantageHits": 0,
+            "unreportedOdds": 0,
+            "expectedHitsOnReportedShots": 4.5
+          }
+        },
+        "hpRemovedByRole": {
+          "soldier": 93,
+          "thief": 105,
+          "cleric": 19,
+          "paladin": 69
+        },
+        "unspentByRole": {
+          "paladin": 0,
+          "cleric": 0,
+          "soldier": 0,
+          "thief": 0
+        }
+      },
+      "soldierByCommand": {
+        "AttackRepeatingCrossbow": {
+          "fired": 6,
+          "hits": 4,
+          "hpLost": 52,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 4.45
+        },
+        "RespondOverwatch": {
+          "fired": 8,
+          "hits": 4,
+          "hpLost": 39,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 5.85
+        },
+        "SniperShot": {
+          "fired": 4,
+          "hits": 3,
+          "hpLost": 41,
+          "disadvantage": 0,
+          "disadvantageHits": 0,
+          "unreportedOdds": 0,
+          "expectedHitsOnReportedShots": 2.7
+        }
+      },
+      "firstEightShots": [
+        [
+          2,
+          159,
+          "AttackRepeatingCrossbow",
+          "D3",
+          true,
+          22,
+          "85% 7 vs 11 None Pincer"
+        ],
+        [
+          2,
+          172,
+          "RespondOverwatch",
+          "D1",
+          true,
+          12,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          199,
+          "AttackRepeatingCrossbow",
+          "D1",
+          false,
+          0,
+          "75% 5 vs 11 Half SteadyAim"
+        ],
+        [
+          3,
+          222,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          4,
+          232,
+          "AttackRepeatingCrossbow",
+          "D2",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          4,
+          250,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          5,
+          260,
+          "SniperShot",
+          "D2",
+          true,
+          11,
+          "75% 5 vs 11 None"
+        ],
+        [
+          6,
+          300,
+          "RespondOverwatch",
+          "unknownReaction",
+          false,
+          0,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          312,
+          "AttackRepeatingCrossbow",
+          "D2",
+          true,
+          12,
+          "75% 5 vs 11 None"
+        ],
+        [
+          7,
+          333,
+          "RespondOverwatch",
+          "D2",
+          true,
+          9,
+          "75% 5 vs 11 None"
+        ],
+        [
+          8,
+          344,
+          "AttackRepeatingCrossbow",
+          "D2",
+          true,
+          15,
+          "75% 5 vs 11 None"
+        ],
+        [
+          8,
+          362,
+          "RespondOverwatch",
+          "D2",
+          true,
+          7,
+          "75% 5 vs 11 None"
+        ]
+      ],
+      "knockouts": {
+        "party": {
+          "first": {
+            "round": 5,
+            "revision": 280,
+            "victim": "paladin",
+            "actor": "D5",
+            "command": "AttackCreatureFeature"
+          },
+          "last": {
+            "round": 8,
+            "revision": 366,
+            "victim": "cleric",
+            "actor": "D5",
+            "command": "AttackCreatureFeature"
+          },
+          "count": 2,
+          "events": [
+            {
+              "round": 5,
+              "revision": 280,
+              "victim": "paladin",
+              "actor": "D5",
+              "command": "AttackCreatureFeature"
+            },
+            {
+              "round": 8,
+              "revision": 366,
+              "victim": "cleric",
+              "actor": "D5",
+              "command": "AttackCreatureFeature"
+            }
+          ]
+        },
+        "enemies": {
+          "first": {
+            "round": 2,
+            "revision": 164,
+            "victim": "D3",
+            "actor": "thief",
+            "command": "AttackMeleeWeapon"
+          },
+          "last": {
+            "round": 14,
+            "revision": 496,
+            "victim": "D5",
+            "actor": "soldier",
+            "command": "SniperShot"
+          },
+          "count": 6,
+          "events": [
+            {
+              "round": 2,
+              "revision": 164,
+              "victim": "D3",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 3,
+              "revision": 229,
+              "victim": "D1",
+              "actor": "paladin",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 6,
+              "revision": 288,
+              "victim": "D4",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 10,
+              "revision": 400,
+              "victim": "D2",
+              "actor": "soldier",
+              "command": "AttackRepeatingCrossbow"
+            },
+            {
+              "round": 13,
+              "revision": 477,
+              "victim": "D6",
+              "actor": "thief",
+              "command": "AttackMeleeWeapon"
+            },
+            {
+              "round": 14,
+              "revision": 496,
+              "victim": "D5",
+              "actor": "soldier",
+              "command": "SniperShot"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

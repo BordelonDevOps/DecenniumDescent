@@ -1,0 +1,220 @@
+"""Summarize one or more Campfire battle.cs.txt trace directories. Python 3.9+."""
+import hashlib
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+PARTY = ("paladin", "cleric", "soldier", "thief")
+HEAL = {"UseHealingRite", "UseDivineInvocation", "UseLayOnHands",
+        "AllocateMercifulSmiteHealing", "CastKnownSpell"}
+DIRECT = {"UseDivineSmite", "AttackMeleeWeapon", "ResolveMercifulSmite",
+          "AttackRepeatingCrossbow", "SniperShot", "CoveringFire", "WarningShot",
+          "RespondOverwatch", "RespondOpportunityAttack", "SuppressionFire"}
+ENDING = re.compile(r"(Victory|Defeat|Draw) r(\d+) round (\d+) paired (\d+) strict (True|False)")
+SHOT = re.compile(r"\bd20 .*? (True|False) damage (\d+)")
+HP = re.compile(r"([\w.-]+) (\d+)>(\d+)")
+DIE = re.compile(r"^\d+\t")
+
+
+def name(actor):
+    return actor.removeprefix("camp.party.").replace("camp.deep-dwarf.0", "D")
+
+
+def zeroes():
+    return dict(fired=0, hits=0, hpLost=0, disadvantage=0, disadvantageHits=0,
+                unreportedOdds=0, expectedHitsOnReportedShots=0.0)
+
+
+def add_shot(record, hit, damage, forecast):
+    record["fired"] += 1
+    record["hits"] += hit
+    record["hpLost"] += damage
+    if "Disadvantage" in forecast:
+        record["disadvantage"] += 1
+        record["disadvantageHits"] += hit
+    odds = re.match(r"^([\d.]+)%", forecast)
+    if odds:
+        record["expectedHitsOnReportedShots"] = round(
+            record["expectedHitsOnReportedShots"] + float(odds[1]) / 100, 6)
+    else:
+        record["unreportedOdds"] += 1
+
+
+def new_window():
+    return dict(enemyAttacks=0, onPaladin=0, paladinLostHp=0, paladinRecoveredHp=0,
+                soldier=zeroes(), shotTargets={}, hpRemovedByRole=Counter(),
+                unspentByRole=Counter({a: 0 for a in PARTY}))
+
+
+def analyze(path):
+    data = path.read_bytes()
+    lines = data.decode("utf-8-sig").splitlines()
+    outcome = "watchdog" if "UNRESOLVED watchdog" in lines else "incomplete"
+    result = dict(outcome=outcome, traceSha256=hashlib.sha256(data).hexdigest(),
+                  round=None, revision=None, terminal=None, survival=None, rows=0)
+    head = []
+    windows = [new_window(), new_window()]
+    party = {a: dict(commands=Counter(), unspent=0, directHpRemoved=0,
+                     hpLost=0, hpRecovered=0, revived=0) for a in PARTY}
+    casts, shot_kinds, shot_detail = {}, {}, []
+    drops = {"party": [], "enemies": []}
+    lives = {}
+    for line in lines:
+        if line.startswith("Revision\t"):
+            head = line.split("\t")
+            continue
+        if line.startswith("Lives "):
+            for token in line.split()[1:]:
+                who, hp, status = token.split(":")
+                lives[name(who)] = dict(hp=int(hp), status=status)
+            continue
+        save = re.fullmatch(r"(\w+) r(\d+) hash ([A-Fa-f0-9]{64}) bytes (\d+)", line)
+        if save:
+            label, revision, digest, length = save.groups()
+            result[label] = dict(revision=int(revision), sha256=digest, bytes=int(length))
+            continue
+        done = ENDING.fullmatch(line)
+        if done:
+            state, revision, rnd, paired, strict = done.groups()
+            if (lives and result["terminal"] and int(revision) == result["revision"]
+                    == result["terminal"]["revision"] and len(lives) == 10):
+                result.update(outcome=state, round=int(rnd), paired=int(paired),
+                              strictReplay=strict == "True")
+                result["survival"] = dict(
+                    partyAlive=sum(lives[a]["status"] == "alive" for a in PARTY),
+                    partyStanding=sum(lives[a]["hp"] > 0 for a in PARTY),
+                    dwarvesStanding=sum(v["hp"] > 0 for a, v in lives.items() if a not in PARTY),
+                    lives=lives)
+            continue
+        if not DIE.match(line):
+            continue
+        fields = line.split("\t")
+        if not head or len(fields) < len(head):
+            result["truncatedRow"] = line[:12]
+            continue
+        r = dict(zip(head, fields))
+        rev, rnd = int(r["Revision"]), int(r["Round"] or 0)
+        if result["revision"] is not None and rev != result["revision"] + 1:
+            raise ValueError(f"{path}: missing or duplicated revision near {rev}")
+        result.update(revision=rev, round=rnd, rows=result["rows"] + 1)
+        active = windows if rnd <= 8 else windows[:1]
+        a, c, target = name(r["Actor"]), r["Command"], name(r["Target"])
+        unspent = int(r["ActionUnspent"])
+        if a in PARTY:
+            role = party[a]
+            role["commands"][c] += 1
+            role["unspent"] += unspent
+            if r["RP"]:
+                role["lastObservedRp"] = int(r["RP"])
+            if r["Mercy"]:
+                role["smiteRpSpent"] = role.get("smiteRpSpent", 0) + int(r["Mercy"])
+            if "BACKSTAB" in r["Roll"]:
+                role["backstabs"] = role.get("backstabs", 0) + 1
+            for window in active:
+                window["unspentByRole"][a] += unspent
+        elif c in {"AttackCreatureFeature", "RespondOpportunityAttack"} and r["Roll"]:
+            for window in active:
+                window["enemyAttacks"] += 1
+                window["onPaladin"] += int(target == "paladin")
+
+        healed, hurt = Counter(), Counter()
+        for who, before, after in HP.findall(r["HP"]):
+            v, old, new = name(who), int(before), int(after)
+            if old > 0 and new == 0:
+                drops["party" if v in PARTY else "enemies"].append(
+                    dict(round=rnd, revision=rev, victim=v, actor=a, command=c))
+            if v in PARTY:
+                gain, loss = max(new-old, 0), max(old-new, 0)
+                party[v]["hpLost"] += loss
+                party[v]["hpRecovered"] += gain
+                party[v]["revived"] += int(old == 0 and new > 0)
+                if gain:
+                    healed[v] += gain
+                if v == "paladin":
+                    for window in active:
+                        window["paladinLostHp"] += loss
+                        window["paladinRecoveredHp"] += gain
+            elif old > new:
+                hurt[v] += old - new
+        direct = sum(hurt.values())
+        if a in PARTY and c in DIRECT:
+            role["directHpRemoved"] += direct
+            for window in active:
+                window["hpRemovedByRole"][a] += direct
+        if a in PARTY and (c in HEAL or healed):
+            info = casts.setdefault(a+"."+c, dict(uses=0, effectiveUses=0,
+                                    restoredHp=0, recipients=Counter()))
+            info["uses"] += 1
+            info["effectiveUses"] += int(bool(healed))
+            info["restoredHp"] += sum(healed.values())
+            info["recipients"].update(healed)
+
+        if a == "soldier" and r.get("Watch") in ("True", "False"):
+            hit = int(r["Watch"] == "True")
+            rolled = SHOT.search(r["RangedOrSpell"])
+            if not rolled or hit != int(rolled[1] == "True"):
+                raise ValueError(f"{path}: shot hit flag mismatch at {rev}")
+            fired_at = name(r.get("ShotTarget", "")) or target
+            if not fired_at.startswith("D"):
+                fired_at = next(iter(hurt)) if hit and len(hurt) == 1 else "unknownReaction"
+            for window in active:
+                add_shot(window["soldier"], hit, direct, r["Forecast"])
+                bucket = window["shotTargets"].setdefault(fired_at, zeroes())
+                add_shot(bucket, hit, direct, r["Forecast"])
+            add_shot(shot_kinds.setdefault(c, zeroes()), hit, direct, r["Forecast"])
+            if rnd <= 8:
+                shot_detail.append([rnd, rev, c, fired_at, bool(hit), direct, r["Forecast"]])
+
+    result.update(party=party, healing=casts, allRounds=windows[0], firstEight=windows[1],
+                  soldierByCommand=shot_kinds, firstEightShots=shot_detail,
+                  knockouts={side: dict(first=log[0] if log else None, last=log[-1] if log else None,
+                                       count=len(log), events=log) for side, log in drops.items()})
+    return result
+
+
+def report(folder):
+    traces = [p for p in folder.glob("seed*.tsv") if re.fullmatch(r"seed\d+", p.stem)]
+    seeds = {p.stem[4:]: analyze(p) for p in sorted(traces, key=lambda f: int(f.stem[4:]))}
+    counts = Counter(dict.fromkeys(["Victory","Defeat","Draw","watchdog","incomplete"], 0))
+    counts.update(s["outcome"] for s in seeds.values())
+    info = dict(
+        outcomes=counts,
+        definitions={
+            "knockouts":"Observed positive-to-zero HP transitions, including repeat downs after healing. Exact death timing is not logged.",
+            "survival":"Terminal Lives only. Standing requires positive HP. Alive includes surviving downed actors.",
+            "healing":"Actual party HP increases on each named command, including riders. No inferred overheal.",
+            "directHpRemoved":"Actual enemy HP lost on direct attack or smite resolution commands. Delayed damage is not credited to an attacker.",
+            "unspent":"Conscious EndRegularTurn with ActionUnspent=1. Legal tactical waits count.",
+            "enemyAttacks":"Rolled creature attacks and opportunities. onPaladin counts explicit Paladin targets.",
+            "soldier":"Watch is the driver's hit flag for all crossbow records. Disadvantage and expected hits use only reported odds. Overwatch targets use ShotTarget or unambiguous HP loss when available.",
+            "firstEightShots":"Round, revision, command, target, hit, actual HP removed, displayed forecast.",
+            "scope":"One entry per seed TSV present. Watchdog and incomplete entries are partial observations, never victories or defeats."
+        }, seeds=seeds)
+    outfile = folder / "metrics.json"
+    outfile.write_text(json.dumps(info, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+    print(folder, " ".join(f"{k}={v}" for k,v in counts.items()))
+    print(" seed result     round party-up  enemyKO* partyKO* healed  hits/shots dis  unused(P,C,S,T)  R1-8:PalAtk HP-lost")
+    for seed, r in seeds.items():
+        def span(side):
+            book = r["knockouts"][side]
+            return f'{book["first"]["round"]}-{book["last"]["round"]}' if book["count"] else "-"
+        up = r["survival"]["partyStanding"] if r["survival"] else "-"
+        unused = "/".join(str(r["party"][a]["unspent"]) for a in PARTY)
+        heal = sum(h["restoredHp"] for h in r["healing"].values())
+        shots, first = r["allRounds"]["soldier"], r["firstEight"]
+        pressure = f'{first["onPaladin"]}/{first["enemyAttacks"]}'
+        print(f'{seed:>5} {r["outcome"]:<10} {str(r["round"] or "-"):>4} {up:>8} '
+              f'{span("enemies"):>9} {span("party"):>8} {heal:>6} '
+              f'{shots["hits"]:>5}/{shots["fired"]:<4} {shots["disadvantage"]:>3} '
+              f'{unused:>15} {pressure:>13} {first["paladinLostHp"]:>7}')
+    print("* First-last rounds of observed drops to zero HP.")
+
+
+if __name__ == "__main__":
+    if not sys.argv[1:]:
+        raise SystemExit("Usage: python metrics.py <trace-folder> [<trace-folder> ...]")
+    for directory in sys.argv[1:]:
+        report(Path(directory))
+
