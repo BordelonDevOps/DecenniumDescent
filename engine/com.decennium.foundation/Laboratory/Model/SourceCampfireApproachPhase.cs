@@ -27,7 +27,7 @@ namespace Decennium.Foundation.Laboratory
                 if(c.Kind==CommandKind.BeginCampfireApproach||c.Kind==CommandKind.DeclareCampfireOpening||c.Kind==CommandKind.BeginFixedEncounter
                     ||c.Kind==CommandKind.BeginPoisonPreparation||c.Kind==CommandKind.AdvanceClock
                     ||c.Kind==CommandKind.BeginWorldStep||c.Kind==CommandKind.SuspendWorldStep||c.Kind==CommandKind.ResumeWorldStep
-                    ||c.Kind==CommandKind.Hide||c.Kind==CommandKind.Search)return ApproachConstraint("ApproachWindowClosed");
+                    ||c.Kind==CommandKind.Hide&&!CampfireCoordinatedProfile.IsSelected(s)||c.Kind==CommandKind.Search)return ApproachConstraint("ApproachWindowClosed");
                 if(c.Combat?.PressInstruction==PressHitInstruction.ArmOrReplace
                     &&(c.Kind==CommandKind.AttackMeleeWeapon||c.Kind==CommandKind.AttackUnarmed)
                     &&s.WorldTraversals.Any(x=>x.ActorId==c.Target&&SourceApproachSpatial.RetainedEntryPose(s,x)))

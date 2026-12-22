@@ -39,6 +39,7 @@ namespace Decennium.Foundation.Laboratory
                 ConsumeSavePenalty(s,attempt.TargetId,saveId);
                 s.RandomState=roll.NextRandomState;
                 s.SourcePoison=s.SourcePoison.WithSaves(s.SourcePoison.Saves.Append(save));
+                SourceThiefRules.BreakVanish(s,attempt.SourceOwnerId,"owner-forced-save");
                 int basis=checked(numeric.AbilityModifier(CharacterAbility.Constitution)
                     +CharacterAdvancementRules.SaveProficiencyBonus(s,attempt.TargetId,"CON")-life.LinkedInjuries.Count
                     +ExpeditionStrainRules.Current(s,attempt.TargetId).SavingThrowModifier+penalty);

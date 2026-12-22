@@ -169,6 +169,7 @@ namespace Decennium.Foundation.Laboratory
                         s.RandomState=result.NextRandomState;afterRandom=s.RandomState;words=checked(words+result.WordsConsumed);
                         TestOnlyClubAttackPolicy.ApplyLife(s,target,result.Outcome.State);
                         target=s.Lives.Single(x=>x.ActorId==rider.TargetId);outcome=PeriodicRiderOutcome.Damage;
+                        if(damage>0)SourceThiefRules.BreakVanish(s,rider.OwnerId,"owner-damage");
                         PauseIncompatibleWork(s);ReconcileTraversal(s);
                     }
                     s.PeriodicRiders=s.PeriodicRiders.Select(x=>x.Id==rider.Id

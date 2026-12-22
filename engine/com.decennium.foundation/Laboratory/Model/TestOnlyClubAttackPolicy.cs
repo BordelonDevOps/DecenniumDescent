@@ -406,7 +406,7 @@ namespace Decennium.Foundation.Laboratory
                 frightenedSourceVisible:FrightenedRules.VisibleSource(s,c.Actor));
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,c.Actor,c.Target);
             bool advantage=modifiers.AdvantagePresent||(!opportunity&&SourceMeleeClassRules.ScoutedBackstab(s,c))
-                ||SourceFeintRules.Advantage(s,c.Actor,c.Target);
+                ||SourceThiefRules.HiddenAdvantage(s,c.Actor,c.Target)||SourceFeintRules.Advantage(s,c.Actor,c.Target);
             bool disadvantage=modifiers.DisadvantagePresent||incomingEffects.WarningShot
                 ||SourceGuardianRules.Disadvantage(s,c.Actor,c.Target)
                 ||DodgeEffective(s,c.Target)&&CanSee(s,c.Target,c.Actor);
@@ -442,7 +442,8 @@ namespace Decennium.Foundation.Laboratory
                 &&opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Id==c.Id
                 &&opening.Intent.Target==c.Target&&s.ObservationActions.Any(x=>x.ActorId==c.Actor
                     &&x.Kind==ObservationActionKind.Hide&&x.Revision>s.SourceApproach.BeginRevision&&x.Revision<opening.Revision);
-            if(privateOpening||!opportunity&&CampfireCoordination.IsPlannedStrike(s,c))return new CampfireAttackPreview(c.Target,0,0,0,0,"",facts.Cover.Cover,
+            if(privateOpening||!opportunity&&CampfireCoordination.IsPlannedStrike(s,c)||SourceThiefRules.Redact(s,c.Actor))
+                return new CampfireAttackPreview(c.Target,0,0,0,0,"",facts.Cover.Cover,
                 false,default,false,false,exact:false);
             var f=MeleeRollFacts(s,c,facts,opportunity);
             var weapon=facts.SourceWeapon;
@@ -571,6 +572,7 @@ namespace Decennium.Foundation.Laboratory
             s.RandomState=next;
             var record=new MeleeAttackRecord(attackId,attackRevision,pending?0:s.Revision+1,s.Encounter.TurnOrdinal,c.Actor,c.Target,creatureAttack?request.FeatureId:sourceWeapon!=null?sourceWeapon.Item.Id:unarmed?CombatProfileIds.OrdinaryUnarmed:weapon.Id,s.RuleClock,request.Knockout,attack,damage,opportunity,request.PressInstruction);
             s.MeleeAttacks=s.MeleeAttacks.Concat(new[]{record}).ToArray();
+            SourceThiefRules.AfterAttack(s,c.Actor);
             if(!pending) {
                 TestOnlySharedWorldPolicy.SettleSpellDamage(s,c.Target,c.Actor,c.Id,damage.Total);
                 SourcePoisonRules.ResolveAfterMelee(s,c,record);

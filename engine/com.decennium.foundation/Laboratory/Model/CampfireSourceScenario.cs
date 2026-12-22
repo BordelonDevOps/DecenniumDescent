@@ -186,12 +186,16 @@ namespace Decennium.Foundation.Laboratory
                 ||kind==CommandKind.DropProne||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage
                 ||kind==CommandKind.OfferCommandStep||kind==CommandKind.RespondCommandStep);
 
+        private static bool CoordinatedThiefAction(Snapshot s,Command c)=>CampfireCoordinatedProfile.IsSelected(s)
+            &&(CampfireCoordinatedProfile.ThiefAction(c.Kind)||c.Kind==CommandKind.Hide&&s.InventoryCombat);
+
         private NativeCommandConstraintV1 SourceCampfireQueryConstraint(Snapshot s,Command c)
         {
             var outer=WorldOpeningConstraintV1(s,c);if(outer!=null)return outer;
             if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
             if(CampfireProtectiveProfile.IsCommand(c.Kind))return SourceProtectiveConstraintV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return SourceGuardianConstraintV1(s,c);
+            if(CoordinatedThiefAction(s,c))return CoordinatedThiefConstraintV1(s,c);
             if(c.Kind==CommandKind.UseFeint)return SourceFeintConstraintV1(s,c);
             if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite)return SourceDivineSmiteConstraintV1(s,c);
             if(CampfireOverwatchProfile.IsSelected(s)&&SourceOverwatchCommand(c.Kind))return SourceOverwatchCommandConstraintV1(s,c);
@@ -312,6 +316,8 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceInvocation(s,actor))yield return command;
             if(sourceCampfireGuardian)
                 foreach(var command in DiscoverSourceGuardian(s,actor))yield return command;
+            if(coordinatedCampfire&&s.InventoryCombat&&actor==CampfireSourceRosterContent.Thief)
+                foreach(var command in DiscoverCoordinatedThief(s,actor))yield return command;
             if(sourceCampfireFeint)
                 foreach(var command in DiscoverSourceFeint(s,actor))yield return command;
             if(sourceCampfireDivineSmite)

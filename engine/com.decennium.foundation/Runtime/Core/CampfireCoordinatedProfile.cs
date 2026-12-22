@@ -17,9 +17,11 @@ namespace Decennium.Foundation
 
         public static bool Watch(CommandKind k)=>k==CommandKind.PrepareOverwatch||k==CommandKind.CancelPreparedOverwatch;
         public static bool Backstab(CommandKind k)=>k==CommandKind.PrepareBackstab||k==CommandKind.CancelPreparedBackstab;
-        public static bool Own(CommandKind k)=>Watch(k)||Backstab(k);
+        public static bool ThiefAction(CommandKind k)=>k==CommandKind.UseCunningMovement||k==CommandKind.UseVanish;
+        public static bool Own(CommandKind k)=>Watch(k)||Backstab(k)||ThiefAction(k);
         internal static bool ValidShape(Command c)
         {
+            if(ThiefAction(c.Kind))return CampfireThiefValidation.Shape(c);
             if(c.Kind==CommandKind.PrepareBackstab)
                 return c.Actor==CampfireFeintProfile.OwnerId&&c.CampfireOpening?.Intent.Kind==CommandKind.AttackMeleeWeapon
                     &&c.Target==c.CampfireOpening.Intent.Target&&c.Actor==c.CampfireOpening.Intent.Actor
@@ -35,12 +37,13 @@ namespace Decennium.Foundation
 
         internal static NativeCommandConstraintV1 Preflight(Snapshot s,Command c,Authority grant)
         {
-            if(!Own(c.Kind))return null;
+            bool combatHide=c.Kind==CommandKind.Hide&&IsSelected(s)&&s.InventoryCombat&&c.ExpectedRevision==s.Revision;
+            if(!Own(c.Kind)&&!combatHide)return null;
             const string site="engine/com.decennium.foundation/Runtime/Core/CampfireCoordinatedProfile.cs";
             if(!IsSelected(s))return new NativeCommandConstraintV1("CoordinatedProfileRequired",site,28);
             if(grant.Principal!="camp.player"||!grant.MayUseInventory(c.Actor))
                 return new NativeCommandConstraintV1("NotAuthorized",site,30);
-            if(!ValidShape(c))return new NativeCommandConstraintV1("InvalidCoordinatedPayload",site,31);
+            if(combatHide?!CampfireThiefValidation.Shape(c):!ValidShape(c))return new NativeCommandConstraintV1("InvalidCoordinatedPayload",site,31);
             return null;
         }
 
@@ -50,6 +53,7 @@ namespace Decennium.Foundation
         {
             if(SelectedFingerprint(s.ContentFingerprint)!=IsSelected(s))
                 throw new ArgumentException("Invalid coordinated profile.");
+            CampfireThiefValidation.Validate(s);
             foreach(var row in s.Receipts) {
                 if(!Own(ReceiptKind(row)))continue;
                 var c=CommandHistory.Read(row);

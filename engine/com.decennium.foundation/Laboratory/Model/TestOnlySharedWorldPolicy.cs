@@ -955,6 +955,7 @@ namespace Decennium.Foundation.Laboratory
             if (c.Kind == CommandKind.UseDivineInvocation) return ResolveDivineInvocationFailureV1(s,c);
             if(CampfireProtectiveProfile.IsCommand(c.Kind))return ResolveSourceProtectiveFailureV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return ResolveSourceGuardianFailureV1(s,c);
+            if(CoordinatedThiefAction(s,c))return ResolveCoordinatedThiefFailureV1(s,c);
             if(c.Kind==CommandKind.UseFeint)return ResolveSourceFeintFailureV1(s,c);
             if(c.Kind==CommandKind.UseDivineSmite)return ResolveSourceDivineSmiteFailureV1(s,c);
             if (c.Kind == CommandKind.UseLayOnHands) return ResolveSourceLayOnHandsFailureV1(s,c);

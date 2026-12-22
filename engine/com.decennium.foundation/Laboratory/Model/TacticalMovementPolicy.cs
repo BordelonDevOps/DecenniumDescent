@@ -67,11 +67,14 @@ namespace Decennium.Foundation.Laboratory
                     (px,py)=>SharedDeclaredGeometry.SupportsAnchorAt(s,px,py,ObservationRules.Enabled(s)));
             if(spatial==SpatialStepFailure.NotNeighbor)return new NativeCommandConstraintV1("InvalidTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 52);
             if(spatial==SpatialStepFailure.Blocked)return new NativeCommandConstraintV1("BlockedTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 53);
-            if(spatial==SpatialStepFailure.Occupied)return new NativeCommandConstraintV1("OccupiedTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 54);
+            if(spatial==SpatialStepFailure.Occupied&&!(kind==TacticalMoveKind.CunningMovement&&CampfireCoordinatedProfile.IsSelected(s)
+                &&s.Actors.Any(a=>a.X==x&&a.Y==y&&CampfireApproachProfile.Enemies.Contains(a.Id))))return new NativeCommandConstraintV1("OccupiedTacticalStep", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 54);
             var fearFailure=FrightenedRules.WillingStepFailureConstraintV1(s,actor,(new RuleQuantity(x),new RuleQuantity(y)));
             if(fearFailure!=null)return fearFailure;
             long speed=WalkingSpeed(s,actor);if(speed==0)return new NativeCommandConstraintV1("ZeroSpeedCannotMove", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 57);
             long cost=StepCost(s,actor,x,y);
+            // CunningPath already assessed the entire independent half-Speed budget.
+            if(kind==TacticalMoveKind.CunningMovement&&actor==CampfireThiefValidation.Owner&&CampfireCoordinatedProfile.IsSelected(s))return null;
             if(kind==TacticalMoveKind.Press)return cost>PlaytestCombatBudgets.SpecialBudget(SpecialMovement.Press,speed)?new NativeCommandConstraintV1("InsufficientPressMovement", "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs", 59):null;
             if(kind==TacticalMoveKind.CommandStep) {
                 var offer=s.CommandStepOffers.SingleOrDefault(x=>x.Id==commandStepOffer
@@ -94,7 +97,7 @@ namespace Decennium.Foundation.Laboratory
         internal static bool EligibleOpportunity(Snapshot s,string reactor,TacticalMoveRecord move)
         {
             if(move.Kind==TacticalMoveKind.TacticalReposition||move.Kind==TacticalMoveKind.CommandStep
-                ||move.Kind==TacticalMoveKind.DefensiveFormationShift)return false;
+                ||move.Kind==TacticalMoveKind.DefensiveFormationShift||move.Kind==TacticalMoveKind.CunningMovement)return false;
             if (!CanReactToOrdinaryDeparture(s, reactor, move.ActorId)) return false;
             // Reactions strike the committed departure pose, before the traveler moves.
             if(CampfireTacticalProfile.Cover(s,reactor,move.ActorId)==CombatCover.Total)return false;
@@ -264,7 +267,9 @@ namespace Decennium.Foundation.Laboratory
         }
         private TacticalMoveRecord NewStep(Snapshot s,string actor,int x,int y,TacticalMoveKind kind,string parent="",string parentCommandStep="",string parentDefensiveFormation="")
         {
-            var body=s.Actors.Single(a=>a.Id==actor);var move=new TacticalMoveRecord("move."+N(s.Revision+1),s.Revision+1,0,s.Encounter.TurnOrdinal,
+            string id="move."+N(s.Revision+1);
+            if(kind==TacticalMoveKind.CunningMovement)id+=".cunning."+N(s.TacticalMoves.Length);
+            var body=s.Actors.Single(a=>a.Id==actor);var move=new TacticalMoveRecord(id,s.Revision+1,0,s.Encounter.TurnOrdinal,
                 actor,body.X,body.Y,x,y,kind,TacticalMoveStatus.AwaitingReactions,Array.Empty<string>(),parentPressOffer:parent,
                 parentCommandStepOffer:parentCommandStep,parentDefensiveFormationId:parentDefensiveFormation);
             var context=SourceApproachStepContext(s,actor,x,y);

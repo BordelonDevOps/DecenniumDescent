@@ -6,7 +6,7 @@ using System.Linq;
 namespace Decennium.Foundation
 {
     public static class CombatProfileIds { public const string OrdinaryUnarmed="TEST_ONLY.ordinary-unarmed"; }
-    public enum TacticalMoveKind { Ordinary, Press, TacticalReposition, CommandStep, DefensiveFormationShift }
+    public enum TacticalMoveKind { Ordinary, Press, TacticalReposition, CommandStep, DefensiveFormationShift, CunningMovement }
     public enum TacticalMoveStatus { AwaitingReactions, Completed, Interrupted }
     public enum PressOfferStatus { Pending, Accepted, Declined, Invalidated }
     public enum CommandStepOfferStatus { Pending, Accepted, Declined }

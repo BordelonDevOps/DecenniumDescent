@@ -291,6 +291,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
+            if(CoordinatedThiefAction(current,command))return CoordinatedThiefConstraintV1(current,command);
             if(SourceApproachOwnCommand(current,command))return SourceApproachCommandConstraintV1(current,command);
             if(CampfireOverwatchProfile.IsSelected(current)&&SourceOverwatchCommand(command.Kind))return SourceOverwatchCommandConstraintV1(current,command);
             switch (command.Kind) {

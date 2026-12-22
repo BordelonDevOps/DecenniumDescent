@@ -42,7 +42,8 @@ namespace Decennium.Foundation.Laboratory
             var rows=s.ObservationHideResults.Where(x=>x.AttemptId==prior.Id).OrderBy(x=>x.ObserverId,StringComparer.Ordinal).ToArray();
             return rows.Length==observers.Length&&rows.Where((row,i)=>row.ObserverId!=observers[i].Id
                 ||row.ObserverX!=ObservationGeometry.Position(s,observers[i].Id).X||row.ObserverY!=ObservationGeometry.Position(s,observers[i].Id).Y
-                ||row.Dc!=PassivePerception(s,observers[i].Id)).Count()==0&&rows.Any(x=>!x.HiddenEstablished);
+                ||row.Dc!=PassivePerception(s,observers[i].Id)).Count()==0
+                &&(CampfireCoordinatedProfile.IsSelected(s)||rows.Any(x=>!x.HiddenEstablished));
         }
         private NativeCommandConstraintV1 SourceApproachObservationConstraintV1(Snapshot s,Command c)
         {
