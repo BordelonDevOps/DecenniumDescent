@@ -150,8 +150,14 @@ namespace Decennium.Foundation.Laboratory
         {
             var carry=s.SourceApproach?.Entry?.Actors.SingleOrDefault(x=>x.ActorId==before.ActorId);
             bool first=CampfireApproachProfile.IsSelected(s)&&carry!=null&&before.LastStart<0&&start==carry.FirstTurnOrdinal;
-            return first?new WorldIntervalRecord(before.ActorId,start,before.MovementSpent,before.ActionSpent,before.DashPaid,
-                before.ReactionAvailable&&!carry.Surprised,before.Interactions):new WorldIntervalRecord(before.ActorId,start);
+            if(!first)return new WorldIntervalRecord(before.ActorId,start);
+            // The coordinated Soldier refreshes the ordinary Reaction at Start.
+            // The separately paid interval retains its spent or held shot.
+            bool reaction=CampfireCoordinatedProfile.IsSelected(s)&&before.ActorId==CampfireOverwatchProfile.OwnerId
+                ?new ReactionClock(before.ReactionAvailable,carry.Surprised,before.LastStart).RegularStart(start).Available
+                :before.ReactionAvailable;
+            return new WorldIntervalRecord(before.ActorId,start,before.MovementSpent,before.ActionSpent,before.DashPaid,
+                reaction&&!carry.Surprised,before.Interactions);
         }
     }
 }
