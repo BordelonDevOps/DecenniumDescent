@@ -83,7 +83,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(tactical:true);
+            session=session??new CampfireSourceSession(coordinated:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -237,7 +237,7 @@ namespace Decennium.Foundation.Laboratory
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(tactical:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(coordinated:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -281,6 +281,10 @@ namespace Decennium.Foundation.Laboratory
             RememberAbilityAnchor(kind);
             if(IsPreparing&&CampfireCompletionProfile.IsSelected(presentation)&&(kind==CommandKind.ApplyPreparedPoison
                 ||kind==CommandKind.BeginPoisonPreparation||kind==CommandKind.InterruptPoisonPreparation)){OpenPoisonTray();return;}
+            if(kind==CommandKind.CancelPreparedOverwatch&&responseActor==null){
+                var clear=options.FirstOrDefault(c=>c.Kind==kind);
+                if(clear!=null){CancelNavigation();HideContext();HideAbilityTooltip();ExecuteCurrentOption(clear,source);return;}
+            }
             if(kind==CommandKind.ReloadRepeatingCrossbow){ActivateSoldierReload(source);return;}
             if(IsPreparing&&(!CampfireScoutedProfile.Staging(presentation)||!options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening
                 &&c.CampfireOpening.Intent.Kind==kind&&c.Target!=""))&&options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Kind==kind&&c.CampfireOpening.Intent.Target=="")){ShowAmbushIntentChoices(kind);return;}
@@ -288,7 +292,8 @@ namespace Decennium.Foundation.Laboratory
             // menu-based actions and temporarily unavailable cards.
             CancelNavigation();
             SetMenuVisible(false);
-            if(kind==CommandKind.Hide||kind==CommandKind.StandFromProne){
+            if(kind==CommandKind.Hide||kind==CommandKind.StandFromProne||kind==CommandKind.UseVanish
+                ||kind==CommandKind.CancelPreparedBackstab){
                 var single=options.Where(c=>c.Kind==kind).ToArray();
                 if(single.Length==1){HideAbilityTooltip();HideContext();ExecuteCurrentOption(single[0],source);return;}
             }
@@ -414,10 +419,25 @@ namespace Decennium.Foundation.Laboratory
             yield return attack;
             if(selected==CampfireSourceRosterContent.Soldier){
                 yield return CommandKind.SniperShot;
-                yield return CommandKind.DesignateOverwatch;
-                yield return CommandKind.SuppressionFire;
+                bool staging=IsPreparing&&CampfireCoordinatedProfile.IsSelected(presentation);
+                yield return staging?CommandKind.PrepareOverwatch:CommandKind.DesignateOverwatch;
+                yield return staging&&CampfireCoordination.OverwatchPlan(presentation)!=null
+                    ?CommandKind.CancelPreparedOverwatch:CommandKind.SuppressionFire;
                 yield return CommandKind.ReloadRepeatingCrossbow;
             }else if(selected==CampfireSourceRosterContent.Thief){
+                if(CampfireCoordinatedProfile.IsSelected(presentation)){
+                    yield return CommandKind.Hide;
+                    if(IsPreparing){
+                        yield return CommandKind.PrepareBackstab;
+                        yield return CommandKind.ApplyPreparedPoison;
+                        yield return CommandKind.CancelPreparedBackstab;
+                    }else{
+                        yield return CommandKind.UseCunningMovement;
+                        yield return CommandKind.UseVanish;
+                        yield return CommandKind.UseFeint;
+                    }
+                    yield break;
+                }
                 if(IsPreparing||options.Any(c=>c.Kind==CommandKind.Hide))yield return CommandKind.Hide;
                 yield return CommandKind.ApplyPreparedPoison;
                 yield return CommandKind.UseFeint;
@@ -438,7 +458,8 @@ namespace Decennium.Foundation.Laboratory
         private string QuickCaption(CommandKind kind)
         {
             switch(kind){
-                case CommandKind.AttackMeleeWeapon:return "Attack";
+                case CommandKind.AttackMeleeWeapon:return selected==CampfireSourceRosterContent.Thief
+                    &&options.Any(c=>CampfireCoordination.IsPlannedStrike(presentation,c))?"Backstab":"Attack";
                 case CommandKind.AttackRepeatingCrossbow:return "Shoot";
                 case CommandKind.HandleMeleeWeapon:return "Rearm";
                 case CommandKind.StandFromProne:return "Stand "+(TestOnlyClubAttackPolicy.WalkingSpeed(presentation,selected)/2)+" ft";
@@ -489,11 +510,12 @@ namespace Decennium.Foundation.Laboratory
                     bool ready=card.Available||kind==CommandKind.AttackMeleeWeapon&&CanIssueWorldIntent&&HasMeleeApproachReadiness();
                     button.EnableInClassList("ability-unavailable",!ready);
                     button.EnableInClassList("ability-ready",ready);
-                    int recharge=kind==CommandKind.UseFeint?SourceFeintRules.Recharge(presentation)
+                    int recharge=kind==CommandKind.UseCunningMovement?SourceThiefRules.CunningRecharge(presentation)
+                        :kind==CommandKind.UseFeint?SourceFeintRules.Recharge(presentation)
                         :CampfireActionPresentationCatalog.CommanderRecharge(presentation,selected,kind);
                     bool protecting=kind==CommandKind.UseProtectiveStance&&SourceProtectiveRules.Active(presentation);
                     button.EnableInClassList("protection-active",protecting);
-                    bool spent=AbilityWasSpent(card)||kind==CommandKind.UseProtectiveStance&&presentation.SourceProtective!=null
+                    bool spent=kind==CommandKind.UseVanish&&!SourceThiefRules.VanishAvailable(presentation)||AbilityWasSpent(card)||kind==CommandKind.UseProtectiveStance&&presentation.SourceProtective!=null
                         ||kind==CommandKind.UseRighteousChallenge&&presentation.SourceChallenge!=null
                         ||kind==CommandKind.UseBolsteringPresence&&presentation.SourceBolstering!=null;
                     bool cooling=!card.Available&&(recharge>0||card.NativeReason.EndsWith("Recharging",StringComparison.Ordinal));
@@ -501,9 +523,16 @@ namespace Decennium.Foundation.Laboratory
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,quick?QuickCaption(kind):ShortAbilityTitle(kind),"ability-caption");
                     if(spent||cooling){var state=Text(button,protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation):recharge>0?"WAIT "+recharge:spent?"USED":"WAIT","ability-state");state.pickingMode=PickingMode.Ignore;}
+                    if(kind==CommandKind.UseVanish&&SourceThiefRules.VanishAvailable(presentation))Text(button,"1","ability-ammo");
+                    if(kind==CommandKind.PrepareBackstab&&CampfireCoordination.BackstabPlan(presentation)!=null)
+                        Text(button,"SET","ability-ammo").pickingMode=PickingMode.Ignore;
                     if(kind==CommandKind.ApplyPreparedPoison&&CampfireCompletionProfile.IsSelected(presentation)){
                         Text(button,DosesLeft.ToString(),"ability-ammo");
                         button.EnableInClassList("ability-unavailable",!card.Available&&!watchOffered&&DosesLeft==0);
+                    }
+                    if(kind==CommandKind.PrepareOverwatch&&CampfireCoordination.OverwatchPlan(presentation)!=null){
+                        var set=Text(button,"SET","ability-state");set.pickingMode=PickingMode.Ignore;
+                        set.style.color=new Color(1,.85f,.4f);
                     }
                     if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)Text(button,SoldierMagazine(SelectedCrossbow()),"ability-ammo");
                     button.EnableInClassList("reload-action",kind==CommandKind.ReloadRepeatingCrossbow);
@@ -530,9 +559,12 @@ namespace Decennium.Foundation.Laboratory
             abilityTooltip.EnableInClassList("tooltip-blocked",card!=null&&!card.Available);
             if(selected==CampfireSourceRosterContent.Thief&&CampfireScoutedProfile.IsSelected(presentation)){
                 if(kind==CommandKind.Hide){
-                    tooltipBody.text="After entering camp, Hide behind cover. Crouching shows you tried. Success can differ for each dwarf.";
+                    tooltipBody.text=IsPreparing?"Hide out of sight, then approach a dwarf to prepare a strike."
+                        :"Break sight before hiding. Each dwarf tests your Stealth separately. Attack from concealment to gain advantage.";
+                    if(!IsPreparing)tooltipTarget.text="Action · No repeat from unchanged cover";
                     if(card?.Available==true&&presentation.SourceApproach.Phase==CampfireApproachPhase.Approach)
-                        tooltipChoices.text="Then move within 5 ft and aim your blade at a dwarf to open.";
+                        tooltipChoices.text=CampfireCoordinatedProfile.IsSelected(presentation)?"Move within 5 ft and choose Prepare Backstab."
+                            :"Then move within 5 ft and aim your blade at a dwarf to open.";
                 }
                 if(kind==CommandKind.AttackMeleeWeapon){
                     tooltipBody.text=CampfireScoutedProfile.Staging(presentation)
@@ -544,6 +576,9 @@ namespace Decennium.Foundation.Laboratory
                             :"For a backstab, get close enough to pick your target first.";
                 }
             }
+            if(kind==CommandKind.UseVanish)tooltipTarget.text="Bonus Action · "+(SourceThiefRules.VanishAvailable(presentation)?"1 use":"Spent")+" · Short rest";
+            if(kind==CommandKind.UseCunningMovement)tooltipTarget.text="Bonus Action · Up to "+SourceThiefRules.CunningBudget(presentation)+" ft · Recharge 2";
+            if(kind==CommandKind.PrepareBackstab)tooltipTarget.text="Plan only · Strike costs an Action on your first turn";
             if(kind==CommandKind.UseProtectiveStance){
                 tooltipTarget.text="Bonus Action · Self · Once per short rest";
                 if(card?.Available==true)tooltipChoices.text="Choose Enter stance to confirm. Interpose costs a Reaction.";
@@ -551,6 +586,16 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.StandFromProne){
                 tooltipBody.text="Stand up using half your current walking speed.";
                 tooltipTarget.text=(TestOnlyClubAttackPolicy.WalkingSpeed(presentation,selected)/2)+" ft movement";
+            }
+            if(kind==CommandKind.PrepareOverwatch){
+                tooltipBody.text="Watch a visible 15 ft square from combat entry until your second turn.";
+                tooltipTarget.text="Reserve first Bonus Action · Reaction + 1 bolt to fire";
+                if(card?.Available==true)tooltipChoices.text="Click the center to set or move the zone. Moving the Soldier clears it.";
+            }
+            if(kind==CommandKind.CancelPreparedOverwatch){
+                tooltipBody.text="Remove the planned zone and release your first Bonus Action.";
+                tooltipTarget.text="Free during staging";
+                if(card?.Available==true)tooltipChoices.text="Click to clear the plan.";
             }
             if(kind==CommandKind.DesignateOverwatch){
                 tooltipBody.text="Watch a 3 × 3 area. If an enemy triggers Overwatch, choose whether to shoot.";
@@ -596,6 +641,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.AttackMeleeWeapon:return "Weapon attack";
                 case CommandKind.AttackRepeatingCrossbow:return "Crossbow attack";
                 case CommandKind.ReloadRepeatingCrossbow:return "Reload";
+                case CommandKind.PrepareOverwatch:return "Prepare Overwatch";
+                case CommandKind.CancelPreparedOverwatch:return "Cancel Overwatch";
                 case CommandKind.CancelCampfireActivity:return "Cancel preparation";
                 case CommandKind.BeginCampfireApproach:return "Entering campsite";
                 case CommandKind.BeginPoisonPreparation:return "Prepare poisons";
@@ -614,6 +661,10 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseBolsteringPresence:return "Bolstering Presence";
                 case CommandKind.TacticalAssessment:return "Tactical Assessment";
                 case CommandKind.SuppressionFire:return "Suppression Fire";
+                case CommandKind.PrepareBackstab:return "Prepare Backstab";
+                case CommandKind.CancelPreparedBackstab:return "Clear strike";
+                case CommandKind.UseVanish:return "Vanish";
+                case CommandKind.UseCunningMovement:return "Cunning Movement";
                 case CommandKind.UseFeint:return "Feint";
                 case CommandKind.ResolveMercifulSmite:return "Merciful Smite";
                 case CommandKind.AllocateMercifulSmiteHealing:return "Smite healing";
@@ -633,6 +684,9 @@ namespace Decennium.Foundation.Laboratory
         private static string ShortAbilityTitle(CommandKind kind)
         {
             switch(kind){
+                case CommandKind.PrepareBackstab:return "Backstab";
+                case CommandKind.CancelPreparedBackstab:return "Clear";
+                case CommandKind.UseCunningMovement:return "Cunning";
                 case CommandKind.AttackMeleeWeapon:return "Weapon";
                 case CommandKind.AttackRepeatingCrossbow:return "Crossbow";
                 case CommandKind.SelectCombatStance:return "Stance";
@@ -652,6 +706,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.EquipPortableItem:case CommandKind.DoffPortableShield:return "Shield";
                 case CommandKind.ActivateTacticalReposition:case CommandKind.TacticalRepositionStep:return "Reposition";
                 case CommandKind.ReloadRepeatingCrossbow:return "Reload";
+                case CommandKind.CancelPreparedOverwatch:return "Clear";
+                case CommandKind.PrepareOverwatch:
                 case CommandKind.DesignateOverwatch:return "Overwatch";
                 case CommandKind.TacticalAssessment:return "Assess";
                 case CommandKind.SuppressionFire:return "Suppress";
@@ -976,7 +1032,11 @@ namespace Decennium.Foundation.Laboratory
             var bonus=s.BonusActions.SingleOrDefault(x=>x.ActorId==selected);
             resourceRow.Clear();
             Badge("Action",interval!=null&&!interval.ActionSpent);
-            Badge("Bonus",bonus!=null&&bonus.Available);
+            if(selected==CampfireOverwatchProfile.OwnerId&&s.Encounter==null&&CampfireCoordination.OverwatchPlan(s)!=null){
+                var mark=Text(resourceRow,"◆ Held","resource");
+                mark.name="watch-reserved";mark.style.color=new Color(1,.82f,.4f);
+                mark.tooltip="First Bonus Action reserved for Overwatch.";
+            }else Badge("Bonus",bonus!=null&&bonus.Available);
             Badge("Reaction",interval!=null&&interval.ReactionAvailable);
             var resonance=s.ResonancePools.SingleOrDefault(x=>x.ActorId==selected);resourceDetails.text=resonance==null?"":resonance.Current+" RP";
             resourceDetails.tooltip="Resonance points";
@@ -1088,7 +1148,7 @@ namespace Decennium.Foundation.Laboratory
             if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
             else if(riderChoice)ShowContext("Overwatch   /   Choose an effect");
             else if(mercyPicker)ShowContext("Mercy   /   "+Name(responseActor));
-            else if(responseActor!=null)ShowContext((overwatchChoice?"Overwatch · ":"Response · ")+Name(responseActor));
+            else if(responseActor!=null)ShowContext(overwatchChoice?WatchPrompt(s):"Response · "+Name(responseActor));
             else if(!CampfireCompletionProfile.IsSelected(s)&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance)){RememberAbilityAnchor(CommandKind.SelectCombatStance);ShowContext("Choose a stance");}
             else contextPanel.style.display=DisplayStyle.None;
             actions.scrollOffset=scroll;
@@ -1160,6 +1220,17 @@ namespace Decennium.Foundation.Laboratory
             // Results live permanently in the journal. Only the just-resolved shot
             // belongs above the current action, even if the next action is a miss.
             if(latestShotButton!=null)latestShotButton.style.display=DisplayStyle.None;
+            WatchJournal(before,after);
+            if(CampfireCoordinatedProfile.IsSelected(after)&&after.Receipts.Length>0){
+                var action=CommandHistory.Read(after.Receipts[after.Receipts.Length-1]);
+                string message=action.Kind==CommandKind.PrepareBackstab?"Backstab planned · "+Name(action.Target)+". Let a companion engage."
+                    :action.Kind==CommandKind.CancelPreparedBackstab?"Backstab plan cleared."
+                    :action.Kind==CommandKind.UseVanish?"Thief · Invisible until the end of next turn or a hostile action."
+                    :action.Kind==CommandKind.UseCunningMovement?"Cunning Movement · No opportunity attacks."
+                    :action.Kind==CommandKind.Hide&&before.InventoryCombat?"Thief · Hide attempted. Each dwarf checks separately.":null;
+                if(message!=null){feedback.text=message;Log(message);}
+                if(SourceThiefRules.Vanished(before)&&!SourceThiefRules.Vanished(after))Log("Thief · Vanish ended.");
+            }
             var pending=before.SourceApproach?.PendingActivity;
             if(pending!=null){
                 var ended=after.SourceApproach?.Activities.SingleOrDefault(x=>x.Command.Id==pending.Command.Id);
@@ -1278,6 +1349,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.SuppressionFire)return "Suppression Fire · "+string.Join(", ",c.SuppressionFire.TargetIds.Select(Name));
             if(c.Kind==CommandKind.UseBolsteringPresence)
                 return "Bolster → "+string.Join(", ",CampfireGuardianProfile.Recipients(c.X).Select(Name))+" · Bonus Action";
+            if(c.Kind==CommandKind.PrepareBackstab)return "Plan · "+CommandLabel(c.CampfireOpening.Intent,s);
             if(c.Kind==CommandKind.UseFeint)return "Feint · "+FeintMode(c.X)+" → "+Name(c.Target)+" · Bonus Action";
             if(c.Kind==CommandKind.DeclareCampfireOpening)return "Opening: "+CommandLabel(c.CampfireOpening.Intent,s)+" · roll initiative first";
             if(c.Kind==CommandKind.ResolveCampfireInitiativeTie)return string.Join(" → ",c.CampfireInitiativeTie.ActorOrder.Select(Name));
@@ -1298,6 +1370,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.EquipPortableItem)return "Equip "+ItemName(s,c.Target)+(s.Encounter==null?"":" · Costs Action");
             if(c.Kind==CommandKind.ReleaseMeleeGrip)return "Release one hand · "+ItemName(s,c.Target);
             if(c.Kind==CommandKind.ReloadRepeatingCrossbow)return "Reload crossbow";
+            if(c.Kind==CommandKind.PrepareOverwatch)return "Overwatch set · first Bonus Action reserved";
+            if(c.Kind==CommandKind.CancelPreparedOverwatch)return "Overwatch cleared · Bonus Action released";
             if(c.Kind==CommandKind.DesignateOverwatch)return "Watch area · "+c.X+", "+c.Y;
             if(c.Kind==CommandKind.ResolveOverwatchRider){
                 if(c.OverwatchRider==OverwatchRider.None)return "No shot rider";
@@ -1308,7 +1382,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.RespondOpportunityAttack)return c.Combat.Choice?"Opportunity attack · "+MeleeChoices(c,s):"Let them pass";
             if(c.Kind==CommandKind.RespondPress)return c.Combat.Choice?"Follow the retreat":"Hold position";
             if(c.Kind==CommandKind.RespondCommandStep)return c.Combat.Choice?"Accept Command Step · "+Name(c.Actor)+" → "+c.X+", "+c.Y:"Decline Command Step · "+Name(c.Actor)+" holds position";
-            if(c.Kind==CommandKind.RespondOverwatch)return c.Combat.Choice?"Fire Overwatch shot":"Hold fire";
+            if(c.Kind==CommandKind.RespondOverwatch)return c.Combat.Choice?"Fire Overwatch shot":CampfireCoordinatedProfile.IsSelected(s)?"Hold · forfeit this shot":"Hold fire";
             if(c.Kind==CommandKind.AttackMeleeWeapon)return "Strike "+Name(c.Target)+" · "+MeleeChoices(c,s);
             if(c.Kind==CommandKind.AttackRepeatingCrossbow)return "Shoot "+Name(c.Target);
             if(c.Kind==CommandKind.SelectMercyBeneficiaries)return c.MercySelection.BeneficiaryIds.Count==0?"Skip Mercy selection":"Mercy · "+string.Join(", ",c.MercySelection.BeneficiaryIds.Select(Name));

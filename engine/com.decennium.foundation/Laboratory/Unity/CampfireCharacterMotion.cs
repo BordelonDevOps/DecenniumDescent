@@ -34,7 +34,9 @@ namespace Decennium.Foundation.Laboratory
             // A completed Hide attempt is public to its actor. Both outcomes use
             // this pose, without consulting opponent checks or Hidden status.
             motion.QuietApproach=false;
-            if(body.Id==CampfireSourceRosterContent.Thief&&CampfireScoutedProfile.Staging(snapshot)){
+            if(body.Id==CampfireSourceRosterContent.Thief&&CampfireCoordinatedProfile.IsSelected(snapshot))
+                motion.QuietApproach=thiefVeil>0;
+            else if(body.Id==CampfireSourceRosterContent.Thief&&CampfireScoutedProfile.Staging(snapshot)){
                 var approach=snapshot.SourceApproach;
                 foreach(var activity in approach.Activities){
                     if(activity.Revision<=approach.BeginRevision||activity.Command.Actor!=body.Id

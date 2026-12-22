@@ -328,6 +328,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.CoveringFire:return 4;
                 case CommandKind.WarningShot:return 5;
                 case CommandKind.ReloadRepeatingCrossbow:return 6;
+                case CommandKind.PrepareOverwatch:
                 case CommandKind.DesignateOverwatch:return 7;
                 case CommandKind.UseLayOnHands:return 8;
                 case CommandKind.UseHealingRite:return 9;

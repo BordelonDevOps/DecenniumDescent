@@ -101,9 +101,12 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.CoveringFire:
                 case CommandKind.WarningShot:
                 case CommandKind.ReloadRepeatingCrossbow:
+                case CommandKind.CancelPreparedOverwatch:
+                    Circle(20,20,15);Path(false,13,13,27,27);Path(false,13,27,27,13);break;
+                case CommandKind.PrepareOverwatch:
                 case CommandKind.DesignateOverwatch:
                     Path(false,20,5,20,34);Path(false,6,14,10,10,20,8,30,10,34,14);Path(false,6,14,20,21,34,14);Path(false,16,32,24,32);
-                    if(kind==CommandKind.SniperShot||kind==CommandKind.DesignateOverwatch)Circle(20,14,7);
+                    if(kind==CommandKind.SniperShot||kind==CommandKind.DesignateOverwatch||kind==CommandKind.PrepareOverwatch)Circle(20,14,7);
                     if(kind==CommandKind.WarningShot){Path(false,33,25,33,31);Circle(33,35,1);}
                     if(kind==CommandKind.CoveringFire){Path(false,6,25,6,34);Path(false,10,27,10,36);}
                     if(kind==CommandKind.ReloadRepeatingCrossbow)Path(false,31,26,35,30,31,34);
@@ -248,6 +251,35 @@ namespace Decennium.Foundation.Laboratory
                     Path(false,8,19,8,22,18,31,22,31);Path(false,7,32,11,34);Circle(6,35,2);
                     p.fillColor=new Color32(252,235,193,255);
                     Path(true,30,20,31,25,36,27,31,28,29,34,28,28,23,27,28,25);
+                    break;
+                case CommandKind.PrepareBackstab:
+                    Enamel(new Color32(101,35,87,255));
+                    p.strokeColor=new Color32(238,105,112,255);
+                    Circle(26,14,10);Path(false,26,1,26,6);Path(false,34,14,39,14);
+                    p.fillColor=new Color32(251,230,200,255);
+                    Path(true,13,23,32,8,24,21,17,27);
+                    p.strokeColor=new Color32(254,198,121,255);
+                    Path(false,10,19,21,30);Path(false,16,25,7,34);Circle(6,35,2);
+                    break;
+                case CommandKind.CancelPreparedBackstab:
+                    Enamel(new Color32(110,47,52,255));
+                    p.strokeColor=new Color32(255,190,135,255);
+                    Circle(20,20,15);Path(false,8,8,32,32);Path(false,14,26,26,14);
+                    break;
+                case CommandKind.UseCunningMovement:
+                    Enamel(new Color32(31,118,119,255));
+                    p.strokeColor=new Color32(87,201,197,255);p.lineWidth=1.8f*scale;
+                    Path(false,5,12,13,20,5,28);Path(false,12,10,22,20,12,30);
+                    p.fillColor=new Color32(213,255,234,255);Path(true,15,4,36,20,15,36,26,20);
+                    Flare(32,9,3);Flare(7,34,2);
+                    break;
+                case CommandKind.UseVanish:
+                    Enamel(new Color32(67,58,163,255));
+                    p.fillColor=new Color32(200,202,255,255);
+                    Path(true,24,5,14,12,10,23,17,30,29,31,34,25,31,34,19,38,7,31,4,20,10,8);
+                    p.fillColor=new Color32(224,244,255,255);
+                    Path(true,26,5,28,14,36,17,28,19,26,28,23,19,15,17,23,14);
+                    Flare(11,6,2);Flare(35,8,2);
                     break;
                 case CommandKind.Hide:
                     Enamel(new Color32(143,82,147,255));

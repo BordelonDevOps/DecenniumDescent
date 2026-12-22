@@ -9,7 +9,10 @@ namespace Decennium.Foundation
     public static class CampfireCoordinatedProfile
     {
         public const string Prefix=CampfireCompletionProfile.Prefix+"a9-";
-        public const string Binding="COORDINATED_AMBUSH_V1|prepared-watch-15-entry-first-bonus-second-start"
+        // SHA-256 of the four public class and shared combat file digests,
+        // ordered by relative ReviewBible path in the qualification manifest.
+        public const string SourceRevision="ae741eb090f195fc48914e41bdbd2113fb7aff52d4954cf4c930013ba7f33498";
+        public const string Binding="COORDINATED_AMBUSH_V1|"+SourceRevision+"|prepared-watch-15-entry-first-bonus-second-start"
             +"|perceived-entry-move-attack-reveal|independent-finesse|stealth-action|cunning-half-recharge2|vanish-rest"
             +"|frontline-support-v1";
         internal static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);

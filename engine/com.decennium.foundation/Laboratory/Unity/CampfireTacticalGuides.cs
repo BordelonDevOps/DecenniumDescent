@@ -104,15 +104,15 @@ namespace Decennium.Foundation.Laboratory
         private static Color GuideColor(CommandKind? kind,Body target)
         {
             if(kind==CommandKind.UseConsecrate)return GuideGold;
-            if(kind==CommandKind.DesignateOverwatch)return new Color(.45f,.8f,1);
+            if(WatchAim(kind))return new Color(.45f,.8f,1);
             if(kind==CommandKind.SuppressionFire)return GuideHostile;
             return target!=null&&target.HealthFlag!=null&&target.HealthFlag.gameObject.activeSelf?GuideHostile:GuideTeal;
         }
         // Only Overwatch uses the minimum corner. Both Suppression and Consecrate use centers.
         private static Vector3 AimCenter(CommandKind? kind,int x,int y)
-            =>kind==CommandKind.DesignateOverwatch?Position(x+1,y+1):Position(x,y);
+            =>WatchAim(kind)?Position(x+1,y+1):Position(x,y);
         private static float AimExtent(CommandKind? kind)
-            =>Cell*(kind==CommandKind.UseConsecrate?3.5f:kind==CommandKind.DesignateOverwatch||kind==CommandKind.SuppressionFire?1.5f:.5f);
+            =>Cell*(kind==CommandKind.UseConsecrate?3.5f:WatchAim(kind)||kind==CommandKind.SuppressionFire?1.5f:.5f);
 
         private void ShowPrimaryGuide(Body body,Vector2 point)
         {
@@ -183,7 +183,8 @@ namespace Decennium.Foundation.Laboratory
             bool route=routeLine!=null&&routeLine.enabled;
             if(!aiming&&aimOutline!=null)aimOutline.enabled=false;
             bool protection=PrepareCoverGuides(primary,aiming,route);
-            if(!aiming&&!route&&!primary&&!protection){
+            bool watch=ShowWatchZone();
+            if(!aiming&&!route&&!primary&&!protection&&!watch){
                 if(guideRenderer!=null)guideRenderer.enabled=false;
                 guideState=null;guideOptions=null;
                 if(primaryState!=view.Snapshot){primaryState=null;primaryOptions=null;}
@@ -203,6 +204,7 @@ namespace Decennium.Foundation.Laboratory
             }
             guideVertices.Clear();guideColors.Clear();guideIndices.Clear();
             float width=GuideStroke;
+            if(watch)DrawWatchZone(width);
             if(route)DrawRouteGuides(width);
             if(primary){
                 var center=primaryTarget.Root.position;
@@ -237,6 +239,7 @@ namespace Decennium.Foundation.Laboratory
 
         private void DrawGroundGuides(float width)
         {
+            if(guideKind==CommandKind.UseCunningMovement){DrawCunningGuides(width);return;}
             var tint=GuideColor(guideKind,null);
             // Mark the exact points in the current admitted set, including opening intents.
             for(int i=0;i<eligiblePoints.Count;i++)
@@ -259,7 +262,7 @@ namespace Decennium.Foundation.Laboratory
                 GuideBar(corner,corner-z.normalized*Cell*.35f,width*2.3f,tint);
                 var oldX=x;x=z;z=-oldX;
             }
-            if(locked||view.HighlightAim&&(guideKind==CommandKind.DesignateOverwatch||guideKind==CommandKind.SuppressionFire)){
+            if(locked||view.HighlightAim&&(WatchAim(guideKind)||guideKind==CommandKind.SuppressionFire)){
                 for(int side=-1;side<=1;side+=2){
                     var offset=Vector3.forward*(side*.5f*Cell);
                     GuideBar(center-x+offset,center+x+offset,width*.7f,FadeGuide(tint,.54f));

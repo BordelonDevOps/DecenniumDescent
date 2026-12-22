@@ -250,13 +250,13 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.Hide||kind==CommandKind.Search||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.SelectCombatStance||kind==CommandKind.StandFromProne||kind==CommandKind.Disengage||kind==CommandKind.DropProne)return "COMMON";
             return "CLASS";
         }
-        private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch||kind==CommandKind.SuppressionFire
-            ||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.Search;
+        private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch||kind==CommandKind.PrepareOverwatch||kind==CommandKind.SuppressionFire
+            ||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.UseCunningMovement||kind==CommandKind.Search;
         private static bool IsWorldTargeted(CommandKind kind)=>GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
             ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite
-            ||kind==CommandKind.UseFeint||kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence||kind==CommandKind.TacticalAssessment;
+            ||kind==CommandKind.PrepareBackstab||kind==CommandKind.UseFeint||kind==CommandKind.UseRighteousChallenge||kind==CommandKind.UseBolsteringPresence||kind==CommandKind.TacticalAssessment;
         private bool BeginAbilityTargeting(CommandKind kind)
         {
             if(!IsWorldTargeted(kind))return false;
@@ -385,6 +385,8 @@ namespace Decennium.Foundation.Laboratory
         private string UnavailableReason(CommandKind kind,CampfireActionCard card)
         {
             if(ReservedShot(kind)!=null)return "Queued · "+ReservedShotLabel()+". Click to change the shot.";
+            if(kind==CommandKind.SniperShot&&IsPreparing&&CampfireCoordination.OverwatchPlan(presentation)!=null)
+                return "Clear Overwatch to use your first Bonus Action for Sniper Shot.";
             if(kind==CommandKind.DesignateOverwatch){
                 if(IsPreparing)return "Place Overwatch on the Soldier’s combat turn. It uses the same Bonus Action as Sniper Shot.";
                 if(presentation.Encounter?.CurrentActor==selected&&presentation.BonusActions.Any(x=>x.ActorId==selected&&!x.Available))
@@ -394,7 +396,7 @@ namespace Decennium.Foundation.Laboratory
                 int ticks=SourceFeintRules.Recharge(presentation);
                 if(ticks>0)return "Recharging · "+ticks+" Thief turn"+(ticks==1?"":"s")+" remaining.";
             }
-            if(kind==CommandKind.Hide&&presentation.Encounter!=null)
+            if(kind==CommandKind.Hide&&presentation.Encounter!=null&&!CampfireCoordinatedProfile.IsSelected(presentation))
                 return "Hide is available before initiative, during preparation and approach.";
             string reason=card?.BlockedReason;
             if(string.IsNullOrEmpty(reason)||reason.StartsWith("No legal option",StringComparison.Ordinal))
@@ -512,7 +514,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private string Variant(Command c)
         {
-            c=CampfireActionPresentationCatalog.Intent(c);
+            c=c.CampfireOpening?.Intent??c;
             if(c.Kind==CommandKind.UseFeint)return FeintMode(c.X);
             if(c.Kind==CommandKind.AttackMeleeWeapon&&CampfireScoutedProfile.IsSelected(presentation)){
                 var request=c.Combat;
@@ -528,7 +530,8 @@ namespace Decennium.Foundation.Laboratory
         }
         private int VariantOrder(Command c)
         {
-            c=CampfireActionPresentationCatalog.Intent(c);
+            if(c.Kind==CommandKind.AttackMeleeWeapon&&CampfireCoordination.IsPlannedStrike(presentation,c))return -1;
+            c=c.CampfireOpening?.Intent??c;
             if(c.Kind!=CommandKind.AttackMeleeWeapon)return 0;
             var request=c.Combat;
             return (request.Knockout==AttackKnockoutMode.OrdinaryOutcome?0:100)
@@ -576,7 +579,8 @@ namespace Decennium.Foundation.Laboratory
             var choices=options.Where(c=>CampfireActionPresentationCatalog.Intent(c).Kind==targetingKind.Value).OrderBy(VariantOrder).Select(Variant).Distinct().ToList();
             if(choices.Count>0&&string.IsNullOrEmpty(targetVariant))targetVariant=choices[0];
             if(!string.IsNullOrEmpty(targetVariant)&&!choices.Contains(targetVariant))choices.Insert(0,targetVariant);
-            bool melee=CampfireScoutedProfile.IsSelected(presentation)&&targetingKind==CommandKind.AttackMeleeWeapon;
+            bool melee=CampfireScoutedProfile.IsSelected(presentation)
+                &&(targetingKind==CommandKind.AttackMeleeWeapon||targetingKind==CommandKind.PrepareBackstab);
             targetingVariant.style.width=melee?new StyleLength(216):new StyleLength(StyleKeyword.Null);
             targetingVariant.label=melee?"":"Mode";
             targetingVariant.tooltip=melee?"Choose weapon, ability and grip. KO attempts a knockout. Ask prompts on a qualifying hit. Press sets or replaces Press.":"";
@@ -590,7 +594,8 @@ namespace Decennium.Foundation.Laboratory
             targetingVariant.style.display=choices.Count>1?DisplayStyle.Flex:DisplayStyle.None;
             targetingTitle.text=AbilityTitle(targetingKind.Value);
             if(choices.Count==1&&targetVariant!=targetingTitle.text)targetingTitle.text+=" · "+targetVariant;
-            if(melee)targetingTitle.text=IsPreparing&&selected==CampfireSourceRosterContent.Thief?"Ambush":"Strike";
+            if(targetingKind==CommandKind.PrepareBackstab)targetingTitle.text="Backstab";
+            else if(melee)targetingTitle.text=IsPreparing&&selected==CampfireSourceRosterContent.Thief?"Ambush":"Strike";
             RefreshAimHint();
         }
         public void PreviewAbilityTarget(string actor,int x,int y)
@@ -632,7 +637,7 @@ namespace Decennium.Foundation.Laboratory
             bool ground=IsGroundTargeting,pointed=hasAim&&(ground||!string.IsNullOrEmpty(aimActor));
             bool opening=IsPreparing&&option?.Kind==CommandKind.DeclareCampfireOpening;
             string subject=ground?AbilityTitle(targetingKind.Value):Name(aimActor);
-            pointerCaption=!pointed?"":valid?(opening?"Declare opening":ground?"Place "+subject:
+            pointerCaption=!pointed?"":valid?(opening?"Declare opening":ground?targetingKind==CommandKind.PrepareOverwatch?"Set Overwatch · 15 ft":"Place "+subject:
                 ChoosingBolster?(BolsterChosen(aimActor)?"Remove ":"Add ")+subject:
                 targetingKind==CommandKind.UseFeint?"Feint · "+targetVariant+" → "+subject:AbilityTitle(targetingKind.Value)+" · "+subject)
                 :canApproach?"Approach "+subject:TargetBlockedHint();
@@ -640,6 +645,8 @@ namespace Decennium.Foundation.Laboratory
                 :ChoosingBolster?bolsterMask==0?"Pick allies or portraits\nYou can include yourself"
                     :string.Join(" · ",CampfireGuardianProfile.Recipients(bolsterMask).Select(Name))+"\nClick again to remove"
                 :targetingKind==CommandKind.UseRighteousChallenge?valid?"Challenge "+subject+" · WIS save":"Pick a visible enemy"
+                :targetingKind==CommandKind.PrepareOverwatch?valid?"Click to set the zone":"Pick a marked center"
+                :targetingKind==CommandKind.PrepareBackstab?valid?"Click to plan · stay in position":"Pick a dwarf within 5 ft"
                 :FeintNeedsChoice?"Choose DEX or CHA"
                 :targetingKind==CommandKind.UseFeint?valid?"Click to feint":"Choose a marked enemy"
                 :ChoosingHeal&&!pointed?"Click a marked ally or portrait"
@@ -649,6 +656,7 @@ namespace Decennium.Foundation.Laboratory
                 :canApproach?"Click to approach · attack checked in reach"
                 :ground?"Choose a marked point":"Choose a marked character";
             if(CampfireCommanderProfile.IsCommand(targetingKind.Value))hint=CommanderHint(option);
+            if(targetingKind==CommandKind.UseCunningMovement)hint=CunningHint(option,pointed);
             if(!valid&&ReservedShot(targetingKind.Value)!=null)hint="Queued · "+ReservedShotLabel()+"\nClick another foe to change";
             if(!valid&&pointed&&!ground&&AttackRollAction(targetingKind.Value,presentation)
                 &&CampfireTacticalLanes.Current(presentation,selected)?.Find(aimActor)?.Cover==CombatCover.Total)
@@ -663,6 +671,7 @@ namespace Decennium.Foundation.Laboratory
                     hint="<color="+color+"><b><size=15>"+OddsSummary(forecast)+"</size></b></color>\n"
                         +(string.IsNullOrEmpty(forecast.Reason)?"":forecast.Reason+" · ")+instruction;
                 }
+                else if(CampfireCoordination.IsPlannedStrike(presentation,option))hint="Planned strike · Odds private\n"+instruction;
                 else if(opening)hint="Declare now · odds on your turn";
                 else if(PointerForecastOption!=null)hint="Odds unavailable\n"+instruction;
             }
@@ -677,12 +686,15 @@ namespace Decennium.Foundation.Laboratory
             // commands alone authorize payment; an opening declaration is not an attack.
             string details;
             switch(targetingKind.Value){
+                case CommandKind.PrepareBackstab:return "First turn · Uses your Action then";
                 case CommandKind.AttackMeleeWeapon:details="Action · 5 ft reach · held weapon";break;
                 case CommandKind.AttackRepeatingCrossbow:details="Action · 1 loaded bolt · range 80 / 320 ft";break;
                 case CommandKind.SniperShot:details="Action + Bonus Action · 1 loaded bolt";break;
+                case CommandKind.PrepareOverwatch:details="Reserve first Bonus Action · 15 ft square";break;
                 case CommandKind.DesignateOverwatch:details="Bonus Action · 3 × 3 zone · Reaction to fire";break;
                 case CommandKind.TacticalAssessment:details="Bonus Action · 60 ft\n+1 to hit · Recharge 3";break;
                 case CommandKind.SuppressionFire:details="Action · 3 bolts · 1d6\nDEX DC 13 · Recharge 3";break;
+                case CommandKind.UseCunningMovement:details="Bonus Action · "+SourceThiefRules.CunningBudget(presentation)+" ft\nRecharge 2 · No opportunity attacks";break;
                 case CommandKind.UseConsecrate:details="Action · 2 RP · point within 30 ft · Recharge 3";break;
                 case CommandKind.UseHealingRite:details="Action · 2 RP · living ally within 30 ft";break;
                 case CommandKind.UseLayOnHands:
@@ -701,6 +713,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private string TargetBlockedHint()
         {
+            if(targetingKind==CommandKind.UseCunningMovement)return "Choose a marked, vacant space.";
             if(targetingKind==CommandKind.UseHealingRite)return "Choose a marked ally within 30 ft with a clear line of sight.";
             if(targetingKind==CommandKind.UseLayOnHands)return "Choose yourself or a marked ally within 5 ft for this effect.";
             if(ChoosingAssessment)return assessmentAlly==null?"Choose an ally or portrait first.":"Choose a marked enemy within 60 ft.";
@@ -711,6 +724,7 @@ namespace Decennium.Foundation.Laboratory
                 ?"Remove an ally before adding another.":"Choose a marked ally within 15 ft who can see the Paladin.";
             if(targetingKind==CommandKind.UseRighteousChallenge)return "Choose an enemy the Paladin can see within 30 ft.";
             if(targetingKind.HasValue&&ReservedShot(targetingKind.Value)!=null)return "Queued · "+ReservedShotLabel();
+            if(targetingKind==CommandKind.PrepareOverwatch)return "Choose a marked center for a fully visible 15 ft square.";
             if(FeintNeedsChoice)return "Choose DEX or CHA first";
             if(targetingKind==CommandKind.UseFeint)return "Choose a marked enemy within 10 ft · mutual sight";
             var card=targetingKind.HasValue?session.ActionCards(selected).FirstOrDefault(x=>x.Kind==targetingKind.Value):null;
@@ -752,6 +766,7 @@ namespace Decennium.Foundation.Laboratory
         private void CancelAbilityTargeting()
         {
             heldPreview=PointerForecastOption=null;
+            CunningAim=null;
             ClearWorldPointerHint();
             if(ChoosingAssessment||ChoosingSuppression)ClearCommanderSelection();
             if(feintModes!=null)feintModes.style.display=DisplayStyle.None;

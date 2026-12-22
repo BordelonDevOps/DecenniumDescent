@@ -80,7 +80,15 @@ namespace Decennium.Foundation.Laboratory
             if(SoldierSniperShotRules.Owns(s,actor))yield return CommandKind.SniperShot;
             foreach(var kind in new[]{CommandKind.WarningShot,CommandKind.CoveringFire})
                 if(CampfireTechniquesProfile.Owns(s,actor,kind))yield return kind;
-            if(CampfireOverwatchProfile.Owns(s,actor))yield return CommandKind.DesignateOverwatch;
+            if(CampfireOverwatchProfile.Owns(s,actor))yield return CampfireCoordinatedProfile.IsSelected(s)&&!s.InventoryCombat
+                ?CommandKind.PrepareOverwatch:CommandKind.DesignateOverwatch;
+            if(CampfireCoordinatedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Thief) {
+                if(!s.InventoryCombat)yield return CommandKind.PrepareBackstab;
+                else {
+                    if(CampfireThiefValidation.Owns(s,CampfireThiefValidation.Cunning))yield return CommandKind.UseCunningMovement;
+                    if(CampfireThiefValidation.Owns(s,CampfireThiefValidation.Vanish))yield return CommandKind.UseVanish;
+                }
+            }
             if(s.InventoryCombat)foreach(var kind in new[]{CommandKind.TacticalAssessment,CommandKind.SuppressionFire})
                 if(CampfireCommanderProfile.Owns(s,actor,kind))yield return kind;
             if(CampfireRepositionProfile.Owns(s,actor))yield return CommandKind.ActivateTacticalReposition;
@@ -106,6 +114,7 @@ namespace Decennium.Foundation.Laboratory
         // presentation. Unknown/internal protection or history failures are not disclosed here.
         private static bool SafeReason(string code)
             =>new[]{"WrongRegularTurn","TacticalChoicePending","ActionAlreadySpent","BonusActionAlreadySpent",
+                "HideAttemptUnchanged","ActionAlreadySpent","VanishUseUnavailable","CunningMovementRecharging",
                 "BonusActionUnavailable","ReactionUnavailable","ConditionPreventsAction","ActorCannotAct",
                 "StanceRequired","TargetOutOfReach","TargetOutOfRange","NoAmmunition","CrossbowNotHeld",
                 "TwoHandsRequired","LoadingHandRequired","MagazineFull","AmmunitionInaccessible",
@@ -125,11 +134,25 @@ namespace Decennium.Foundation.Laboratory
             if(!ActorLifeRules.CanAct(s,actor))return "This character cannot currently act.";
             if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return "Resolve the pending response first.";
             if(s.Encounter==null&&CampfireApproachProfile.IsSelected(s)){
+                if(kind==CommandKind.PrepareBackstab)return s.SourceApproach.Phase!=CampfireApproachPhase.Approach
+                    ?"Enter the campsite before planning a strike.":!SourceThiefRules.AttemptedHide(s)
+                    ?"Use Hide before planning a strike.":"Stand within 5 ft of a visible dwarf with a finesse blade ready.";
+                if(kind==CommandKind.PrepareOverwatch)return s.SourceApproach.Phase!=CampfireApproachPhase.Approach
+                    ?"Enter the campsite to prepare Overwatch.":"Stand still with a loaded crossbow, a clear zone and a Bonus Action available.";
                 if(kind==CommandKind.DesignateOverwatch)return "Available on your combat turn. Prepare and load your crossbow before combat.";
                 if(s.SourceApproach.PendingActivity!=null)return "Finish or cancel the current preparation first.";
                 if(native=="ActivityMustBeginAtOwnStart")return "Continue time to this companion’s next Start before beginning this activity.";
                 if(native=="ActivityRequiresStationaryActor")return "Finish the current movement step before preparing.";
             } else if(s.Encounter==null||s.Encounter.CurrentActor!=actor)return "Wait for this character's turn.";
+            if(s.InventoryCombat&&CampfireCoordinatedProfile.IsSelected(s)){
+                if(kind==CommandKind.Hide&&actor==CampfireSourceRosterContent.Thief)
+                    return native=="HideAttemptUnchanged"?"Change hiding position before trying again."
+                        :native=="ActionAlreadySpent"?"Hide requires an Action.":"Break enemy sight and keep an Action available.";
+                if(kind==CommandKind.UseCunningMovement)
+                    return SourceThiefRules.CunningRecharge(s)>0?"Recharging · "+SourceThiefRules.CunningRecharge(s)+" turn starts left."
+                        :"Needs a Bonus Action and a free destination within half Speed.";
+                if(kind==CommandKind.UseVanish)return SourceThiefRules.VanishAvailable(s)?"Needs a Bonus Action.":"Vanish spent · recovers on a short rest.";
+            }
             if(kind==CommandKind.UseProtectiveStance&&s.SourceProtective!=null)
                 return SourceProtectiveRules.Active(s)
                     ?SourceProtectiveRules.Available(s)?"Already active. Interpose when an adjacent ally takes a weapon hit."
@@ -259,6 +282,14 @@ namespace Decennium.Foundation.Laboratory
         }
         private static string Describe(Snapshot s,string actor,CommandKind kind)
         {
+            if(kind==CommandKind.PrepareBackstab)return "Mark a dwarf within 5 ft and choose a blade. A companion can open combat. Strike first on your turn while the dwarf is still surprised and undisturbed.";
+            if(kind==CommandKind.CancelPreparedBackstab)return "Clear your planned strike without attacking.";
+            if(kind==CommandKind.UseVanish)return "Become Invisible until the end of your next turn. Attacking, dealing damage or forcing a save ends it. Your location may remain known.";
+            if(kind==CommandKind.UseCunningMovement)return "Slip through hostile spaces without opportunity attacks. Finish on a vacant tile within half Speed.";
+            if(kind==CommandKind.PrepareOverwatch)return "Set a 15 ft zone for combat. Reserves your first Bonus Action. Moving before combat clears the plan.";
+            if(kind==CommandKind.CancelPreparedOverwatch)return "Release the zone and your reserved Bonus Action.";
+            if(kind==CommandKind.DesignateOverwatch&&CampfireCoordinatedProfile.IsSelected(s))
+                return "Watch a 15 ft square. Fire or hold when an enemy enters, moves, attacks an ally or reveals itself inside.";
             if(kind==CommandKind.TacticalAssessment)
                 return "Reveal a foe’s armor category and cover. One ally gets +1 on their next attack against that foe through the end of the Soldier’s next turn.";
             if(kind==CommandKind.SuppressionFire)

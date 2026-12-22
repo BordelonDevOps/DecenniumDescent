@@ -14,7 +14,9 @@ namespace Decennium.Foundation.Laboratory
         public bool IsPreparing=>CampfireApproachProfile.IsSelected(presentation)&&presentation.Encounter==null;
 
         // This describes the rule regardless of the result of Hide or surprise.
-        private string BackstabHelp()=>CampfirePincerProfile.IsSelected(presentation)
+        private string BackstabHelp()=>CampfireCoordinatedProfile.IsSelected(presentation)
+            ?"Hide, move within 5 ft and prepare Backstab. A companion can engage. Strike before you or the target move, or anyone disturbs it."
+            :CampfirePincerProfile.IsSelected(presentation)
             ?"Backstab · While hidden, aim a finesse blade at a dwarf within 5 ft before initiative. Confirm on your first turn before moving or acting. The dwarf must still be surprised. Nobody can attack it first."
             :"For a backstab, Hide in camp and target a dwarf within 5 ft. If you evade that dwarf and act first, confirm the opening before moving or taking another action.";
 
@@ -136,6 +138,13 @@ namespace Decennium.Foundation.Laboratory
                     ?Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" in progress"
                     :s.WorldTraversals.Length>0?"Step in progress"
                     :(secured?"":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
+                if(scouted&&CampfireCoordinatedProfile.IsSelected(s)&&pending==null&&s.WorldTraversals.Length==0){
+                    var blade=CampfireCoordination.BackstabPlan(s);
+                    if(blade!=null)approachHint.text="Backstab set · "+Name(blade.Target)+". Engage with another hero. Leave this dwarf undisturbed.";
+                    else if(thief&&attempted)approachHint.text="Hide attempted · Get within 5 ft and choose Backstab to plan a strike.";
+                    else if(!thief)approachHint.text="Set Overwatch and a hidden strike before choosing who engages.";
+                }
+                WatchStagingHint(s);
                 approachPanel.tooltip=approachHint.text+"\n"+(s.WorldTraversals.Length>0?"Finish the current step before stationary preparation.":approachStatus.text);
                 endTurn.Clear();
                 if(depart!=null)AddButton(endTurn,"Enter\ncampsite",()=>ExecuteFromHud(depart),"primary-action").tooltip="Leave secured preparation and begin approaching the campsite. This does not move the party.";

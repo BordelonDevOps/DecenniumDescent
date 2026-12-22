@@ -23,6 +23,7 @@ namespace Decennium.Foundation.Laboratory
             public string Id; public Transform Root; public CapsuleCollider PickCollider; public Transform Visual; public Animator Animator; public LineRenderer Ring;
             public Quaternion VisualRotation; public string Animation;
             public Vector3 Destination, WalkStart; public Quaternion Bearing;
+            public Vector3[] CunningPoints; public float CunningDistance;
             public bool JoiningStride, ContinuingStride;
             public float WalkBegan, WalkDuration; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
             public string ActionAnimation; public bool ActionPending, HitPending; public TextMesh Label; public Renderer[] Renderers;
@@ -484,6 +485,7 @@ namespace Decennium.Foundation.Laboratory
                     body.WalkDuration=reset?0:smooth?Mathf.Clamp(step.magnitude/speed,.085f,quiet?1.55f:controlled?.78f:.47f)
                         :Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
                     if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
+                    BindCunningStride(body,s,reset);
                 }
                 if(reset)
                 {
@@ -499,6 +501,7 @@ namespace Decennium.Foundation.Laboratory
                 body.Ring.startColor=body.Ring.endColor=scouted?Color.white:id==view.SelectedActor?new Color(1,.82f,.43f,.96f):new Color(.36f,.87f,.80f,.85f);
                 body.Ring.widthMultiplier=scouted?.056f:id==view.SelectedActor?.047f:.033f;
                 if(replacement)Animate(body,life.Dead?"Death":"Idle",true);
+                SyncThiefVeil(s,body);
                 if(UsesCharacterMotion(body))SyncCharacterMotion(body,life.Prone,replacement||created||!wasVisible);
                 else body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
             }
@@ -768,7 +771,8 @@ namespace Decennium.Foundation.Laboratory
             float rampIn=body.JoiningStride?.015f:.18f,rampOut=body.ContinuingStride?.045f:.18f;
             float length=1-(rampIn+rampOut)*.5f;
             float fraction=t<rampIn?t*t/(2*rampIn):t>1-rampOut?length-(1-t)*(1-t)/(2*rampOut):t-rampIn*.5f;
-            body.Root.position=Vector3.Lerp(body.WalkStart,body.Destination,fraction/length);
+            body.Root.position=body.CunningPoints==null?Vector3.Lerp(body.WalkStart,body.Destination,fraction/length)
+                :TraverseCunning(body,fraction/length);
             if(t>=1)body.WalkDuration=0;
             return t<1;
         }
@@ -801,7 +805,7 @@ namespace Decennium.Foundation.Laboratory
                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
                 body.Ring.enabled=!body.Dead&&(body.Scouted||enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
             }
-            UpdateBolts(s);TickImpact();
+            DriftVanishRune();UpdateBolts(s);TickImpact();
             UpdateWaystationContacts(s);
             if(fire!=null)fire.intensity=IsWaystation?HearthIntensity():2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
@@ -924,7 +928,7 @@ namespace Decennium.Foundation.Laboratory
                         pointed=body;nearest=other.distance;
                     }
                 }
-                if(pointed==null){ShowScoutedHint(point);return;}
+                if(pointed==null&&!WatchAim(view.TargetingKind)){ShowScoutedHint(point);return;}
             }
             if(pointed!=null&&!CanDisplayActor(view.Snapshot,pointed.Id))pointed=null;
             if(!view.CanIssueWorldIntent){
@@ -940,7 +944,7 @@ namespace Decennium.Foundation.Laboratory
             int x=Mathf.RoundToInt(groundPoint.x/Cell+2),y=Mathf.RoundToInt(groundPoint.z/Cell+2);
             onGround=onGround&&MapCell(view.Snapshot,x,y);
             // A click on the ground ring is also inspection, never a walk order.
-            if(pointed==null&&onGround&&CampfireScoutedProfile.Staging(view.Snapshot)){
+            if(pointed==null&&onGround&&!WatchAim(view.TargetingKind)&&CampfireScoutedProfile.Staging(view.Snapshot)){
                 foreach(var body in bodies.Values){
                     if(body.Scouted&&(body.Root.position-groundPoint).sqrMagnitude<.76f*.76f){
                         ShowScoutedHint(point);return;
@@ -954,7 +958,7 @@ namespace Decennium.Foundation.Laboratory
                 // A character at the edge of the map can be hit above the last walkable cell.
                 // Only a ground-targeted ability needs the ray's floor intersection on the map.
                 if(!onGround&&(view.IsGroundTargeting||pointed==null)){ClearWorldAim();return;}
-                if(view.TargetingKind==CommandKind.DesignateOverwatch){x--;y--;}
+                if(WatchAim(view.TargetingKind)){x--;y--;}
                 view.PreviewAbilityTarget(pointed?.Id,x,y);ShowAimPreview(pointed,x,y);
                 bool previewApproach=pointed!=null&&view.HighlightApproach&&!navigation.Active;
                 if(previewApproach)ShowPointerRoute(x,y,pointed.Id,point,false);
