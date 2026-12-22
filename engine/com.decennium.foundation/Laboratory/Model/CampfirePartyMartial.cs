@@ -29,6 +29,16 @@ namespace Decennium.Foundation.Laboratory
                 }).ThenBy(l=>l.Hp).ThenBy(l=>l.ActorId,StringComparer.Ordinal).ToArray();
             }
 
+            if(CampfireContinuationProfile.IsSelected(s)){
+                // Focus a possible finish (10 HP or less), then opponents
+                // in melee with allies. Cover and pincers break equal-HP ties.
+                // These are player preferences and make no damage guarantees.
+                visible=visible.OrderBy(l=>l.Hp==0)
+                    .ThenByDescending(l=>l.Hp<=10)
+                    .ThenByDescending(l=>ThreatensCompanion(s,actor,l.ActorId))
+                    .ThenBy(l=>l.Hp).ToArray();
+            }
+
             if(thief) {
                 // Feint only when a legal, matching strike is already in hand.
                 // Pick the same visible foe after the check, regardless of its roll.
@@ -67,6 +77,19 @@ namespace Decennium.Foundation.Laboratory
             if(!interval.ActionSpent) {
                 if(bow.LoadedBoltLots.Count==0)
                     return choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.ReloadRepeatingCrossbow);
+                if(CampfireContinuationProfile.IsSelected(s)){
+                    // A saving throw volley can break up a visible group when
+                    // a nearby opponent is spoiling individual shots.
+                    bool pinned=visible.Any(l=>l.Hp>0&&SourceApproachSpatial.DistanceFeet(s,actor,l.ActorId)<=new RuleQuantity(5));
+                    var volley=choices.Where(c=>c.Kind==CommandKind.SuppressionFire
+                            &&c.SuppressionFire.TargetIds.Count()>=(pinned?2:3)
+                            &&c.SuppressionFire.TargetIds.All(id=>visible.Any(l=>l.ActorId==id&&l.Hp>0)))
+                        .OrderByDescending(c=>c.SuppressionFire.TargetIds.Count())
+                        .ThenByDescending(c=>c.SuppressionFire.TargetIds.Count(id=>ThreatensCompanion(s,actor,id)))
+                        .FirstOrDefault();
+                    if(volley!=null&&(pinned||volley.SuppressionFire.TargetIds.Count(id=>ThreatensCompanion(s,actor,id))>=2
+                            &&!visible.Any(l=>l.Hp>0&&l.Hp<=10)))return volley;
+                }
                 // A large group warrants suppression. Once the field thins, favour a
                 // direct shot unless this foe threatens a wounded companion in melee.
                 bool grouped=!CampfireScoutedProfile.IsSelected(s)&&visible.Count(l=>l.Hp>0)>2;
@@ -107,6 +130,16 @@ namespace Decennium.Foundation.Laboratory
                     var zone=choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.DesignateOverwatch
                         &&c.X+1==target.X&&c.Y+1==target.Y);
                     if(zone!=null)return zone;
+                }
+            }
+            if(CampfireContinuationProfile.IsSelected(s)){
+                // Spend the remaining Bonus Action when there is no
+                // watch to set. Support an ally already holding the target.
+                foreach(var foe in visible.Where(l=>l.Hp>0)){
+                    var mark=choices.FirstOrDefault(c=>c.Kind==CommandKind.TacticalAssessment&&c.Target==foe.ActorId
+                        &&ActorLifeRules.CanAct(s,c.Combat.WeaponId)
+                        &&SourceApproachSpatial.DistanceFeet(s,c.Combat.WeaponId,foe.ActorId)<=new RuleQuantity(5));
+                    if(mark!=null)return mark;
                 }
             }
             return choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.EndRegularTurn);

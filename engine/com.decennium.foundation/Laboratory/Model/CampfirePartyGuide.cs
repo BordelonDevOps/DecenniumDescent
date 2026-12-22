@@ -95,6 +95,13 @@ namespace Decennium.Foundation.Laboratory
             }
             var stand=First(CommandKind.StandFromProne);
             if(stand!=null)return stand;
+            // A revived companion may have dropped their own weapon. Use
+            // only a legal pickup, leaving stowed gear and shields alone.
+            if(CampfireContinuationProfile.IsSelected(s)){
+                var pickup=choices.FirstOrDefault(c=>c.Kind==CommandKind.HandleMeleeWeapon
+                    &&c.Inventory?.Handling==HandlingKind.Pickup&&s.PortableEquipment.Any(i=>i.OwnerId==actor&&i.Id==c.Target));
+                if(pickup!=null)return pickup;
+            }
             var opening=s.SourceApproach.Opening;
             if(opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Actor==actor)return null;
             if(coordinated){
@@ -130,7 +137,11 @@ namespace Decennium.Foundation.Laboratory
                 var draw=choices.FirstOrDefault(c=>c.Kind==CommandKind.HandleMeleeWeapon&&c.Inventory.Handling==HandlingKind.Retrieve);
                 if(draw!=null)return draw;
             }
-            return NextStep(s,actor,choices,seen)??end;
+            var step=NextStep(s,actor,choices,seen);
+            if(step!=null)return step;
+            if(actor==CampfireSourceRosterContent.Soldier&&CampfireContinuationProfile.IsSelected(s))
+                return First(CommandKind.ReloadRepeatingCrossbow)??end;
+            return end;
         }
 
         // One optional paid step to improve an already admitted attack. Never
@@ -180,7 +191,8 @@ namespace Decennium.Foundation.Laboratory
         }
 
         // Route to an adjacent square using known terrain and visible occupancy.
-        // With no sight, approach the public landmark. Never seek an unseen actor.
+        // Without sight, regroup with an isolated ally or approach the
+        // public landmark. Never seek an unseen actor.
         private static Command NextStep(Snapshot s,string actor,Command[] choices,HashSet<string> seen)
         {
             var steps=choices.Where(c=>c.Kind==CommandKind.TacticalStep&&!CampfireHazardProfile.IsCell(s,c.X,c.Y)).ToArray();
@@ -190,6 +202,15 @@ namespace Decennium.Foundation.Laboratory
             var occupied=new HashSet<(int,int)>(known.Where(a=>a.Id!=actor).Select(a=>(a.X,a.Y)));
             var targets=known.Where(a=>seen.Contains(a.Id)&&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead&&l.Hp>0))
                 .Select(a=>(x:a.X,y:a.Y)).ToArray();
+            if(CampfireContinuationProfile.IsSelected(s)){
+                steps=steps.Where(c=>!ReturningToCell(s,actor,c)).ToArray();
+                if(targets.Length==0){
+                    var rally=known.Where(a=>a.Id!=actor&&CampfireSourceScenario.Party.Contains(a.Id)&&ActorLifeRules.CanAct(s,a.Id))
+                        .OrderBy(a=>WorldSpatialQueries.DistanceInCells(me.X,me.Y,a.X,a.Y)).ThenBy(a=>a.Id,StringComparer.Ordinal).FirstOrDefault();
+                    if(rally!=null&&WorldSpatialQueries.DistanceInCells(me.X,me.Y,rally.X,rally.Y)>3)
+                        targets=new[]{(rally.X,rally.Y)};
+                }
+            }
             if(targets.Length==0)targets=new[]{(CampfireApproachProfile.FireX(s),CampfireApproachProfile.FireY(s))};
             bool Adjacent(int x,int y)=>targets.Any(t=>WorldSpatialQueries.DistanceInCells(x,y,t.x,t.y)<=1);
             if(Adjacent(me.X,me.Y))return null;

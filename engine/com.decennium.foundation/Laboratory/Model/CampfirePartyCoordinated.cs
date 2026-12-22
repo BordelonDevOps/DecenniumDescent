@@ -7,6 +7,16 @@ namespace Decennium.Foundation.Laboratory
 {
     public static partial class CampfirePartyGuide
     {
+        // Callers supply only the acting character's visible opponents.
+        // The party knows its own positions. Never import another ally's targets.
+        private static bool ThreatensCompanion(Snapshot s,string actor,string enemy)
+            =>CampfireSourceScenario.Party.Any(id=>id!=actor&&ActorLifeRules.CanAct(s,id)
+                &&SourceApproachSpatial.DistanceFeet(s,id,enemy)<=new RuleQuantity(5));
+
+        private static bool ReturningToCell(Snapshot s,string actor,Command step)
+            =>s.TacticalMoves.Any(m=>m.ActorId==actor&&m.TurnOrdinal==s.Encounter.TurnOrdinal
+                &&m.FromX==step.X&&m.FromY==step.Y);
+
         // Choose only currently admitted commands. Every step is paid separately,
         // after which sight, available attacks and pending responses are read anew.
         private static Command CoordinatedAction(Snapshot s,string actor,Command[] choices,HashSet<string> seen)
@@ -15,6 +25,7 @@ namespace Decennium.Foundation.Laboratory
             if(actor!=thief&&actor!=soldier)return null;
             var visible=s.Actors.Where(a=>seen.Contains(a.Id)&&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead&&l.Hp>0)).ToArray();
             var body=s.Actors.Single(a=>a.Id==actor);
+            bool support=CampfireContinuationProfile.IsSelected(s);
             bool spent=s.WorldIntervals.Single(i=>i.ActorId==actor).ActionSpent;
             Command Find(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);
             long Distance(int x,int y)=>visible.Min(a=>WorldSpatialQueries.DistanceInCells(x,y,a.X,a.Y));
@@ -28,9 +39,19 @@ namespace Decennium.Foundation.Laboratory
                 if(!spent){
                     if(choices.Any(c=>c.Kind==CommandKind.AttackMeleeWeapon))return null;
                     // Once concealed, resume the approach on the next decision.
+                    // Close to help an ally against a visible nearby enemy
+                    // instead of spending the Action on another Hide.
+                    if(support&&visible.Any(a=>SourceApproachSpatial.Within(s,body,a,15)
+                        &&ThreatensCompanion(s,actor,a.Id)))return null;
                     return SourceThiefRules.AttemptedHide(s)?null:Find(CommandKind.Hide);
                 }
                 if(engaged){
+                    // Hold an assisted flank against a single opponent if healthy.
+                    // It keeps next turn's Action available for a strike.
+                    if(support&&visible.Count(a=>SourceApproachSpatial.Within(s,body,a,5))==1
+                        &&s.Lives.Any(l=>l.ActorId==actor&&l.Hp*2>l.MaximumHp)
+                        &&visible.Any(a=>SourceApproachSpatial.Within(s,body,a,5)&&ThreatensCompanion(s,actor,a.Id)))
+                        return Find(CommandKind.EndRegularTurn);
                     var escape=choices.Where(c=>c.Kind==CommandKind.UseCunningMovement
                             &&!CampfireHazardProfile.IsCell(s,c.X,c.Y)&&Distance(c.X,c.Y)>1)
                         .OrderByDescending(c=>visible.Count(a=>CampfireTacticalProfile.Cover(s,c.X,c.Y,a.X,a.Y)==CombatCover.Total))
@@ -62,6 +83,9 @@ namespace Decennium.Foundation.Laboratory
             }else if(!spent)return null;
             long here=Distance(body.X,body.Y);
             if(here>=6)return null;
+            var pressure=support?visible.Where(a=>ThreatensCompanion(s,actor,a.Id)).ToArray():Array.Empty<ActorState>();
+            // Once clear of a pursuer, keep the firing lane onto the melee.
+            if(pressure.Length>0&&here>=3)return null;
             int Lane(Command cell)
             {
                 var point=new ObservationPoint(new RuleQuantity(cell.X),new RuleQuantity(cell.Y));
@@ -72,7 +96,9 @@ namespace Decennium.Foundation.Laboratory
                         ||!ObservationGeometry.LineOfEffectClearFromCell(s,cell.X,cell.Y,foe.Id)
                         ||!SourceApproachSpatial.WithinCell(s,foe,cell.X,cell.Y,RepeatingCrossbowShotRules.NormalRangeFeet))continue;
                     var cover=CampfireTacticalProfile.Cover(s,point.X,point.Y,enemy.X,enemy.Y);
-                    if(cover!=CombatCover.Total)lane=Math.Max(lane,cover==CombatCover.ThreeQuarters?1:cover==CombatCover.Half?3:2);
+                    if(cover==CombatCover.Total)continue;
+                    if(support&&pressure.Length>0&&!pressure.Contains(foe))continue;
+                    lane=Math.Max(lane,cover==CombatCover.ThreeQuarters?1:cover==CombatCover.Half?3:2);
                 }
                 return lane;
             }

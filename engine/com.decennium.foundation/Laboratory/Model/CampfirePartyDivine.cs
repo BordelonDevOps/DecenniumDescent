@@ -15,13 +15,14 @@ namespace Decennium.Foundation.Laboratory
             var party=s.Lives.Where(x=>CampfireSourceScenario.Party.Contains(x.ActorId)&&!x.Dead)
                 .ToDictionary(x=>x.ActorId,StringComparer.Ordinal);
             bool guardian=CampfireGuardianProfile.IsSelected(s);
+            bool support=CampfireContinuationProfile.IsSelected(s);
             bool DivineDown(string id)=>party.TryGetValue(id,out var life)&&life.Hp==0;
             long DivineMissing(string id)=>party.TryGetValue(id,out var life)?life.MaximumHp-life.Hp:0;
-            // Start tending the armored front line at 20% missing HP. A downed
-            // ally still comes first, and a group heal may cover both patients.
+            // Leave room for a full Rite and its riders. Attend to the
+            // front line earlier than other patients, with revivals first.
             bool DivineUrgent(string id)=>party.TryGetValue(id,out var life)&&(life.Hp*2<=life.MaximumHp
                 ||CampfireScoutedProfile.IsSelected(s)&&!paladin&&id==CampfireSourceRosterContent.Paladin
-                    &&(guardian?life.Hp*5<=life.MaximumHp*4:life.Hp*3<=life.MaximumHp*2));
+                    &&(support?life.Hp*4<=life.MaximumHp*3:guardian?life.Hp*5<=life.MaximumHp*4:life.Hp*3<=life.MaximumHp*2));
 
             if(paladin) {
                 // These Target fields name pending decisions. The people are in the payloads.
@@ -33,7 +34,20 @@ namespace Decennium.Foundation.Laboratory
                 if(mercy!=null)return mercy;
                 var payment=choices.Where(c=>c.Kind==CommandKind.ResolveMercifulSmite)
                     .OrderByDescending(c=>c.MercifulSmite.RpPaid).FirstOrDefault();
-                if(payment!=null)return payment;
+                if(payment!=null){
+                    // Preserve the opening burst. Later, prefer to spend on
+                    // critical hits, a foe inside the two-die damage ceiling,
+                    // or a patient missing at least the full healing budget.
+                    var hit=s.SourceSmite?.PendingHit;
+                    if(support&&hit!=null&&s.Encounter.Round>1&&!hit.Attack.Critical
+                        &&ObservationRules.CanSee(s,actor,hit.TargetId)
+                        &&s.Lives.Any(l=>l.ActorId==hit.TargetId&&l.Hp>16)
+                        &&!party.Keys.Any(id=>DivineMissing(id)>=3&&SourceSmiteHealingRules.EligibleRecipient(s,actor,id))){
+                        var hold=choices.FirstOrDefault(c=>c.Kind==CommandKind.ResolveMercifulSmite&&c.MercifulSmite.RpPaid==0);
+                        if(hold!=null)return hold;
+                    }
+                    return payment;
+                }
                 // Once paid, all points must be assigned even if everyone is already healthy.
                 var split=choices.Where(c=>c.Kind==CommandKind.AllocateMercifulSmiteHealing)
                     .OrderByDescending(c=>c.SmiteHealing.Allocations.Count(x=>DivineDown(x.TargetId)))
@@ -53,7 +67,9 @@ namespace Decennium.Foundation.Laboratory
                 // Spend the separate touch pool first when it can bring an ally back up.
                 return choices.Where(c=>(c.Kind==CommandKind.UseLayOnHands&&c.LayOnHands.Mode==LayOnHandsMode.Heal
                         ||c.Kind==CommandKind.CastKnownSpell&&c.SpellCast.SpellId==CampfireBlessingProfile.SpellId)
-                        &&DivineUrgent(c.Target))
+                        &&DivineUrgent(c.Target)
+                        &&(!support||c.Target!=actor||party[actor].Hp*4<=party[actor].MaximumHp
+                            ||!choices.Any(x=>x.Kind==CommandKind.AttackMeleeWeapon&&s.Lives.Any(l=>l.ActorId==x.Target&&l.Hp>0))))
                     .OrderByDescending(c=>DivineDown(c.Target))
                     .ThenByDescending(c=>DivineMissing(c.Target))
                     .ThenByDescending(c=>DivineDown(c.Target)?c.Kind==CommandKind.UseLayOnHands:c.Kind==CommandKind.CastKnownSpell)
@@ -66,6 +82,8 @@ namespace Decennium.Foundation.Laboratory
             var invocation=choices.Where(c=>c.Kind==CommandKind.UseDivineInvocation
                     &&c.DivineInvocation.CurePreference==RadianceCurePreference.None
                     &&c.DivineInvocation.TargetIds.All(id=>DivineMissing(id)>0)
+                    &&(!support||c.DivineInvocation.TargetIds.Any(DivineDown)
+                        ||c.DivineInvocation.TargetIds.All(id=>DivineMissing(id)>=6))
                     &&c.DivineInvocation.TargetIds.Any(DivineUrgent))
                 .OrderByDescending(c=>c.DivineInvocation.TargetIds.Count(DivineDown))
                 .ThenByDescending(c=>c.DivineInvocation.TargetIds.Count)
