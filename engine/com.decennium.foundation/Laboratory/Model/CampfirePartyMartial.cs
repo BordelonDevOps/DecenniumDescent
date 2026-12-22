@@ -63,12 +63,18 @@ namespace Decennium.Foundation.Laboratory
                 &&w.CustodianId==actor&&w.HeldBy==actor);
             if(bow==null)return null;
             var interval=s.WorldIntervals.Single(i=>i.ActorId==actor);
+            bool coordinated=CampfireCoordinatedProfile.IsSelected(s);
             if(!interval.ActionSpent) {
                 if(bow.LoadedBoltLots.Count==0)
                     return choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.ReloadRepeatingCrossbow);
                 // A large group warrants suppression. Once the field thins, favour a
                 // direct shot unless this foe threatens a wounded companion in melee.
                 bool grouped=!CampfireScoutedProfile.IsSelected(s)&&visible.Count(l=>l.Hp>0)>2;
+                // A threatened firing position can benefit more from an ordinary
+                // shot plus paid Overwatch than from spending both on Sniper Shot.
+                bool defend=coordinated&&interval.ReactionAvailable&&bow.LoadedBoltLots.Count>1
+                    &&visible.Any(l=>l.Hp>0&&SourceApproachSpatial.DistanceFeet(s,actor,l.ActorId)<=new RuleQuantity(25))
+                    &&GuardLane(s,choices,visible)!=null;
                 var wounded=CampfireSourceScenario.Party.Where(id=>id!=actor&&s.Lives.Any(l=>
                     l.ActorId==id&&!l.Dead&&l.Hp>0&&l.Hp*2<=l.MaximumHp)).Select(id=>s.Actors.Single(a=>a.Id==id)).ToArray();
                 foreach(var foe in visible) {
@@ -79,7 +85,8 @@ namespace Decennium.Foundation.Laboratory
                             &&e.Status==SoldierTacticalEffectStatus.Active);
                     var control=Shot(CommandKind.CoveringFire)??Shot(CommandKind.WarningShot);
                     var sniper=Shot(CommandKind.SniperShot);
-                    var action=(protect?control??sniper:sniper??control)??Shot(CommandKind.AttackRepeatingCrossbow);
+                    var ordinary=Shot(CommandKind.AttackRepeatingCrossbow);
+                    var action=(protect?control: null)??(defend?ordinary:null)??sniper??control??ordinary;
                     if(action!=null)return action;
                 }
                 return null;
@@ -91,6 +98,10 @@ namespace Decennium.Foundation.Laboratory
                 &&TestOnlyClubAttackPolicy.ActiveStance(s,actor)?.Kind!=CombatStance.Focused
                 &&s.OverwatchIntervals.Any(i=>i.ActorId==actor&&i.LastRegularStart==interval.LastStart
                     &&i.ShotStatus==OverwatchShotStatus.Available)) {
+                if(coordinated){
+                    var zone=GuardLane(s,choices,visible);
+                    if(zone!=null)return zone;
+                }
                 foreach(var foe in visible.Where(l=>l.Hp>0)) {
                     var target=s.Actors.Single(a=>a.Id==foe.ActorId);
                     var zone=choices.FirstOrDefault(c=>c.Actor==actor&&c.Kind==CommandKind.DesignateOverwatch

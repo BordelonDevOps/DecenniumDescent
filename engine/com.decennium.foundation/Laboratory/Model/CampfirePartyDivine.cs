@@ -81,7 +81,10 @@ namespace Decennium.Foundation.Laboratory
 
             var conviction=s.CampfireResources.FirstOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction");
             var rp=s.ResonancePools.FirstOrDefault(x=>x.ActorId==actor);
-            if(conviction==null||conviction.Current==0||conviction.Current<=2&&rp?.Current>=3)return null;
+            // With no urgent patient, spend an available Smite instead of
+            // waiting indefinitely behind the frontline with full health.
+            if(conviction==null||conviction.Current==0||conviction.Current<=2&&rp?.Current>=3
+                &&(!CampfireCoordinatedProfile.IsSelected(s)||party.Keys.Any(DivineUrgent)))return null;
             return choices.Where(c=>c.Kind==CommandKind.UseDivineSmite)
                 .Select(c=>new { Command=c, Life=s.Lives.FirstOrDefault(x=>x.ActorId==c.Target) })
                 .Where(x=>x.Life!=null&&!x.Life.Dead&&x.Life.Hp>0)
@@ -114,18 +117,20 @@ namespace Decennium.Foundation.Laboratory
                 .ThenByDescending(x=>allies.Where(a=>x.Members.Contains(a.Id))
                     .Sum(a=>threats.Count(t=>SourceApproachSpatial.Within(s,a,t,5))))
                 .ThenBy(x=>x.Choice.X).Select(x=>x.Choice).FirstOrDefault();
-            if(presence!=null)return presence;
+            bool coordinated=CampfireCoordinatedProfile.IsSelected(s);
+            if(!coordinated&&presence!=null)return presence;
 
-            // Finish a ready sword attack first. Challenge a surviving enemy
-            // threatening another ally, preferring those still at full strength.
-            if(choices.Any(c=>c.Kind==CommandKind.AttackMeleeWeapon))return null;
-            return choices.Where(c=>c.Kind==CommandKind.UseRighteousChallenge)
+            // In coordinated combat, a foe in melee with an ally is an
+            // immediate concern. Earlier profiles finish their sword swing first.
+            if(!coordinated&&choices.Any(c=>c.Kind==CommandKind.AttackMeleeWeapon))return null;
+            var challenge=choices.Where(c=>c.Kind==CommandKind.UseRighteousChallenge)
                 .Join(threats,c=>c.Target,t=>t.Id,(c,t)=>new { Choice=c,
                     Exposed=allies.Count(a=>a.Id!=actor&&SourceApproachSpatial.Within(s,a,t,5)) })
                 .Where(x=>x.Exposed>0)
                 .OrderByDescending(x=>x.Exposed)
                 .ThenByDescending(x=>s.Lives.Single(l=>l.ActorId==x.Choice.Target).Hp)
                 .ThenBy(x=>x.Choice.Target,StringComparer.Ordinal).Select(x=>x.Choice).FirstOrDefault();
+            return challenge??presence;
         }
     }
 }

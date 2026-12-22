@@ -20,7 +20,7 @@ namespace Decennium.Foundation.Laboratory
         {
             public string Id;
             public int X,Y;
-            public bool Down,Control,Penalty,Visible,Pincer,Guarded,Covering;
+            public bool Down,Control,Penalty,Visible,Pincer,Guarded,Covering,Engaged,ThreatensAlly;
             public ObservationPoint Position;
         }
 
@@ -82,6 +82,26 @@ namespace Decennium.Foundation.Laboratory
                     Penalty=(!tactical||seesPaladin)&&SourceGuardianRules.Disadvantage(s,actor,body.Id)});
             }
 
+            bool coordinated=CampfireCoordinatedProfile.IsSelected(s);
+            if(coordinated){
+                // Read only a visible drawn weapon and visible nearby bodies.
+                // Never check a hero's remaining Reaction or hidden ability use.
+                var allies=s.Actors.Where(a=>a.Id!=actor&&Enemies.Contains(a.Id)
+                    &&ObservationRules.CanSee(s,actor,a.Id)&&!ActorLifeRules.ZeroHpUnconscious(s,a.Id)
+                    &&!s.Lives.Single(l=>l.ActorId==a.Id).Dead).ToArray();
+                foreach(var t in contacts.Where(x=>x.Visible&&!x.Down)){
+                    var body=s.Actors.Single(a=>a.Id==t.Id);
+                    var life=s.Lives.Single(l=>l.ActorId==t.Id);
+                    if(life.Prone||!s.MeleeWeaponReadiness.Any(w=>w.Kind==WeaponReadinessKind.Held
+                        &&life.HeldItems.Contains(w.ItemId)))continue;
+                    bool InReach(ActorState a)=>SourceApproachSpatial.Within(s,a,body,5)
+                        &&ObservationGeometry.LineOfEffectClear(s,a.Id,t.Id)
+                        &&CampfireTacticalProfile.Cover(s,a.Id,t.Id)!=CombatCover.Total;
+                    t.Engaged=InReach(self);
+                    t.ThreatensAlly=allies.Any(InReach);
+                }
+            }
+
             if(tactical&&attacks.Length!=0){
                 bool stance=seesPaladin&&SourceProtectiveRules.Active(s);
                 bool seesSoldier=contacts.Any(t=>t.Id==CampfireSourceRosterContent.Soldier&&t.Visible);
@@ -101,6 +121,8 @@ namespace Decennium.Foundation.Laboratory
                 select new {Action=c,Target=t})
                 .OrderBy(x=>x.Target.Down).ThenBy(x=>x.Target.Penalty)
                 .ThenBy(x=>x.Target.Covering).ThenByDescending(x=>x.Target.Pincer).ThenBy(x=>x.Target.Guarded)
+                .ThenByDescending(x=>coordinated&&x.Target.Visible).ThenByDescending(x=>x.Target.Engaged)
+                .ThenByDescending(x=>x.Target.ThreatensAlly)
                 .ThenByDescending(x=>x.Target.Control).ThenBy(x=>AtPost(x.Target))
                 .ThenBy(x=>x.Target.Id,StringComparer.Ordinal).ThenBy(x=>x.Action.Id,StringComparer.Ordinal).FirstOrDefault();
             if(strike!=null) {
@@ -111,6 +133,8 @@ namespace Decennium.Foundation.Laboratory
                 if(!t.Penalty&&contacts.Any(a=>a.Penalty&&attacks.Any(c=>c.Target==a.Id))&&tactical)reason+=" · heed Challenge";
                 if(!t.Guarded&&contacts.Any(a=>a.Guarded))reason+=" · avoid Protective Stance";
                 if(!t.Covering&&contacts.Any(a=>a.Covering))reason+=" · avoid Covering Fire penalty";
+                if(t.Engaged)reason+=" · engaged in melee";
+                if(t.ThreatensAlly)reason+=" · protect nearby guard";
                 return strike.Action;
             }
 
@@ -119,7 +143,8 @@ namespace Decennium.Foundation.Laboratory
             bool upright=contacts.Any(t=>!t.Down);
             var targets=contacts.Where(t=>!upright||!t.Down).ToArray();
             long Range(Contact t)=>DistanceInCells(self.X,self.Y,t.X,t.Y);
-            if(steps.Length==0||targets.Any(t=>tactical?t.Visible&&SourceApproachSpatial.DistanceFeet(s,actor,t.Id)<=new RuleQuantity(5):Range(t)<=1)){
+            if(steps.Length==0||targets.Any(t=>coordinated?t.Engaged:
+                tactical?t.Visible&&SourceApproachSpatial.DistanceFeet(s,actor,t.Id)<=new RuleQuantity(5):Range(t)<=1)){
                 reason=duty+"hold contact";return end;
             }
 
@@ -140,6 +165,8 @@ namespace Decennium.Foundation.Laboratory
                     Threatens(t,StartX(passage),StartY(passage)))).ToArray();
             var focus=targets.OrderByDescending(t=>keeper&&AtStores(t))
                 .ThenBy(t=>tactical&&t.Penalty)
+                .ThenByDescending(t=>coordinated&&t.Visible)
+                .ThenByDescending(t=>t.ThreatensAlly&&(role==4||Range(t)<=2))
                 .ThenByDescending(t=>role!=4&&OwnSide(t))
                 .ThenByDescending(t=>t.Control).ThenBy(t=>role==4?Range(t):AtPost(t))
                 .ThenBy(Range).ThenBy(t=>t.Id,StringComparer.Ordinal);

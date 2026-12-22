@@ -25,9 +25,15 @@ namespace Decennium.Foundation.Laboratory
             var choices=offered.Where(c=>c.Actor==actor&&c.ExpectedRevision==s.Revision
                 &&(!CampfireSourceScenario.Enemies.Contains(c.Target)||seen.Contains(c.Target))).ToArray();
             if(choices.Length==0)return null;
+            bool coordinated=CampfireCoordinatedProfile.IsSelected(s);
             Command First(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);
             if(choices.Any(Response)){
                 var answers=choices.Where(Response).ToArray();
+                if(coordinated&&actor==CampfireSourceRosterContent.Thief&&CampfireCoordination.BackstabPlan(s)!=null){
+                    // An optional swing before the planned strike is substantive.
+                    var wait=answers.FirstOrDefault(c=>c.Kind==CommandKind.RespondOpportunityAttack&&!c.Combat.Choice);
+                    if(wait!=null)return wait;
+                }
                 if(CampfireProtectiveProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Paladin){
                     var offer=s.SourceProtective?.Pending;
                     if(offer!=null){
@@ -37,7 +43,8 @@ namespace Decennium.Foundation.Laboratory
                             &&c.Target==offer.AttackId&&c.X==(protect?1:0));
                     }
                     // Reserve this Reaction for a hit on an adjacent companion.
-                    if(SourceProtectiveRules.Available(s)){
+                    if(SourceProtectiveRules.Available(s)&&(!coordinated||CampfireSourceScenario.Party.Any(id=>
+                        id!=actor&&ActorLifeRules.CanAct(s,id)&&SourceApproachSpatial.DistanceFeet(s,actor,id)<=new RuleQuantity(5)))){
                         var reserve=answers.FirstOrDefault(c=>c.Kind==CommandKind.RespondOpportunityAttack&&!c.Combat.Choice);
                         if(reserve!=null)return reserve;
                     }
@@ -54,6 +61,16 @@ namespace Decennium.Foundation.Laboratory
                     .ThenByDescending(c=>c.Combat.WeaponAbility==CharacterAbility.Dexterity&&actor==CampfireSourceRosterContent.Thief)
                     .ThenByDescending(c=>c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome).FirstOrDefault();
                 if(reaction!=null)return reaction;
+                if(coordinated&&actor==CampfireSourceRosterContent.Soldier){
+                    var hit=s.OverwatchRiderChoices.FirstOrDefault(r=>r.OwnerId==actor
+                        &&r.Status==OverwatchRiderChoiceStatus.Pending&&seen.Contains(r.TargetId));
+                    if(hit!=null){
+                        var control=SourceApproachSpatial.DistanceFeet(s,actor,hit.TargetId)<=new RuleQuantity(5)?
+                            OverwatchRider.Push:OverwatchRider.Snare;
+                        var selected=answers.FirstOrDefault(c=>c.Kind==CommandKind.ResolveOverwatchRider&&c.OverwatchRider==control);
+                        if(selected!=null)return selected;
+                    }
+                }
                 return answers.FirstOrDefault(c=>c.Kind==CommandKind.ResolveOverwatchRider&&c.OverwatchRider==OverwatchRider.Bleed)
                     ??First(CommandKind.ResolveOverwatchRider)
                     ??answers.FirstOrDefault(c=>(c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.RespondCommandStep
@@ -68,14 +85,22 @@ namespace Decennium.Foundation.Laboratory
             var stances=choices.Where(c=>c.Kind==CommandKind.SelectCombatStance).ToArray();
             if(stances.Length>0){
                 var stance=actor==CampfireSourceRosterContent.Thief&&me.Hp*2>me.MaximumHp?CombatStance.Aggressive:CombatStance.Guarded;
-                if(CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Soldier
+                // Focused blocks the very reaction the Soldier prepared.
+                if(!coordinated&&CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Soldier
                     &&seen.Count>0)stance=CombatStance.Focused;
+                if(coordinated&&actor==CampfireSourceRosterContent.Soldier&&seen.Count>0&&me.Hp*2>me.MaximumHp
+                    &&seen.All(id=>SourceApproachSpatial.DistanceFeet(s,actor,id)>new RuleQuantity(15)))
+                    stance=CombatStance.Aggressive;
                 return stances.FirstOrDefault(c=>c.Combat.Stance==(int)stance)??stances[0];
             }
             var stand=First(CommandKind.StandFromProne);
             if(stand!=null)return stand;
             var opening=s.SourceApproach.Opening;
             if(opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Actor==actor)return null;
+            if(coordinated){
+                var positioning=CoordinatedAction(s,actor,choices,seen);
+                if(positioning!=null)return positioning;
+            }
             var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
             if(role!=null)return ImproveFiringLane(s,role,choices);
             // Hold the back line while the armored screen is up. If the front
@@ -85,7 +110,7 @@ namespace Decennium.Foundation.Laboratory
                 var guard=s.Actors.Single(x=>x.Id==CampfireSourceRosterContent.Paladin);
                 var healer=s.Actors.Single(x=>x.Id==actor);
                 long Gap(int x,int y)=>WorldSpatialQueries.DistanceInCells(x,y,guard.X,guard.Y);
-                if(Gap(healer.X,healer.Y)>4){
+                if(Gap(healer.X,healer.Y)>4&&(!coordinated||!seen.Any(id=>SourceApproachSpatial.DistanceFeet(s,actor,id)<=new RuleQuantity(5)))){
                     var follow=choices.Where(c=>c.Kind==CommandKind.TacticalStep&&!CampfireHazardProfile.IsCell(s,c.X,c.Y)
                         &&Gap(c.X,c.Y)<Gap(healer.X,healer.Y)&&!s.Actors.Any(a=>seen.Contains(a.Id)
                             &&WorldSpatialQueries.DistanceInCells(c.X,c.Y,a.X,a.Y)<=1))
