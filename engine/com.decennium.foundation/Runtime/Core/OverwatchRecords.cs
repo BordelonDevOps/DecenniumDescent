@@ -74,14 +74,22 @@ namespace Decennium.Foundation
             }
             if(s.OverwatchIntervals.Length+s.OverwatchDesignations.Length==0)return;
             bool Actor(string id)=>s.Actors.Any(x=>x.Id==id);
+            long Latest(string actor) {
+                var latest=s.WorldSchedule.LatestStart(actor,s.WorldSchedule.ProcessedSlot);
+                if(latest<0&&CampfireCoordinatedProfile.IsSelected(s)&&s.SourceApproach?.Entry!=null) {
+                    int first=s.SourceApproach.Entry.Actors.Single(x=>x.ActorId==actor).FirstTurnOrdinal;
+                    if(CampfireOverwatchProfile.PaidFirstInterval(s,actor,first))return first;
+                }
+                return latest;
+            }
             bool Current(string actor,int interval)=>s.OverwatchIntervals.Where(x=>x.ActorId==actor).Max(x=>x.LastRegularStart)==interval;
             if(s.WorldSchedule==null||s.OverwatchIntervals.Select(x=>x.ActorId+"|"+x.LastRegularStart).Distinct(StringComparer.Ordinal).Count()!=s.OverwatchIntervals.Length
                 ||s.OverwatchIntervals.Any(x=>!Actor(x.ActorId)||!s.WorldSchedule.Order.Contains(x.ActorId)
-                    ||x.LastRegularStart>s.WorldSchedule.LatestStart(x.ActorId,s.WorldSchedule.ProcessedSlot)
+                    ||x.LastRegularStart>Latest(x.ActorId)
                     ||!(CampfireOverwatchProfile.IsSelected(s)?CampfireOverwatchProfile.Owns(s,x.ActorId)
                         :s.CharacterFeatureGrants.Any(g=>g.ActorId==x.ActorId&&g.FeatureId==CharacterFeatureIds.Overwatch)))
                 ||s.OverwatchIntervals.Select(x=>x.ActorId).Distinct(StringComparer.Ordinal).Any(actor=>!s.OverwatchIntervals.Any(x=>x.ActorId==actor
-                    &&x.LastRegularStart==s.WorldSchedule.LatestStart(actor,s.WorldSchedule.ProcessedSlot)))
+                    &&x.LastRegularStart==Latest(actor)))
                 ||s.OverwatchDesignations.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.OverwatchDesignations.Length
                 ||s.OverwatchDesignations.Any(x=>!Actor(x.OwnerId)||x.CreatedRevision>s.Revision||x.EndedRevision>s.Revision
                     ||!s.OverwatchIntervals.Any(i=>i.ActorId==x.OwnerId&&i.LastRegularStart==x.LastRegularStart)

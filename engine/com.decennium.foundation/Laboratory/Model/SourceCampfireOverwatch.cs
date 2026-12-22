@@ -61,7 +61,7 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static bool SourceOverwatchAttackTriggerUnavailable(Snapshot s,string attacker,string victim)
         {
-            if(!CampfireOverwatchProfile.IsSelected(s))return false;
+            if(!CampfireOverwatchProfile.IsSelected(s)||CampfireCoordinatedProfile.IsSelected(s))return false;
             var body=s.Actors.SingleOrDefault(x=>x.Id==attacker);if(body==null)return false;
             return s.OverwatchDesignations.Any(z=>z.Status==OverwatchDesignationStatus.Active
                 &&CurrentOverwatchInterval(s,z.OwnerId)?.LastRegularStart==z.LastRegularStart

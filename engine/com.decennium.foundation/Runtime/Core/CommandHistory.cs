@@ -225,6 +225,8 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Invalid Protective Stance receipt payload.");
             if (CampfireGuardianProfile.IsCommand(kind) && !CampfireGuardianProfile.ValidShape(command))
                 throw new ArgumentException("Invalid guardian receipt payload.");
+            if (CampfireCoordinatedProfile.Own(kind) && !CampfireCoordinatedProfile.ValidShape(command))
+                throw new ArgumentException("Invalid coordinated action receipt.");
             if (kind == CommandKind.UseFeint && !CampfireFeintProfile.ValidShape(command))
                 throw new ArgumentException("Invalid Feint receipt payload.");
             // Includes expected revision and exact canonical numeric representation, versions and fields.

@@ -27,12 +27,13 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withTactical=restored==null?tactical:CampfireTacticalProfile.IsSelected(restored);
+            bool withCoordination=restored==null?coordinated:CampfireCoordinatedProfile.IsSelected(restored);
+            bool withTactical=restored==null?tactical||withCoordination:CampfireTacticalProfile.IsSelected(restored);
             bool withEquippedTouch=restored==null?equippedTouch||withTactical:CampfireEquippedTouchProfile.IsSelected(restored);
             bool withPincer=restored==null?pincer||withEquippedTouch:CampfirePincerProfile.IsSelected(restored);
             bool withCommander=restored==null?commander||withPincer:CampfireCommanderProfile.IsSelected(restored);
@@ -45,7 +46,8 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withTactical?CampfireSourceScenario.CreateTacticalPolicy(seed)
+            policy=withCoordination?CampfireSourceScenario.CreateCoordinatedPolicy(seed)
+                :withTactical?CampfireSourceScenario.CreateTacticalPolicy(seed)
                 :withEquippedTouch?CampfireSourceScenario.CreateEquippedTouchPolicy(seed)
                 :withPincer?CampfireSourceScenario.CreatePincerPolicy(seed):withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
                 :withTenShot?CampfireSourceScenario.CreateTenShotPolicy(seed):withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed)
@@ -246,6 +248,10 @@ namespace Decennium.Foundation.Laboratory
             if(knockout!=null)return knockout.AttackerId;
             var movement=TestOnlyClubAttackPolicy.PendingMove(s);
             if(movement!=null&&movement.ResponseIndex<movement.Reactors.Count)return movement.Reactors[movement.ResponseIndex];
+            if(CampfireCoordinatedProfile.IsSelected(s)&&(
+                s.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending)
+                ||s.OverwatchOffers.Any(x=>x.Status==OverwatchOfferStatus.Pending)
+                    &&TestOnlySharedWorldPolicy.EarlierPostStepChoiceThanPress(s)))return null;
             var press=TestOnlyClubAttackPolicy.CurrentPressOffer(s);if(press!=null)return press.ActorId;
             // Remaining mandatory source choices belong to a player character. The UI
             // must resolve them explicitly before any autonomous enemy command.

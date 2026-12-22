@@ -17,6 +17,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.UseDivineInvocation || kind == CommandKind.UseConsecrate || kind == CommandKind.UseLayOnHands
                 || kind == CommandKind.UseDivineSmite || sourceCampfireProtective && CampfireProtectiveProfile.IsCommand(kind)
                 || sourceCampfireGuardian && CampfireGuardianProfile.IsCommand(kind)
+                || coordinatedCampfire && CampfireCoordinatedProfile.Own(kind)
                 || sourceCampfireFeint && kind == CommandKind.UseFeint
                 || kind == CommandKind.ResolveMercifulSmite || kind == CommandKind.AllocateMercifulSmiteHealing
                 || ShortRestBerth.IsCommand(kind) || kind == CommandKind.ConsumeDecay

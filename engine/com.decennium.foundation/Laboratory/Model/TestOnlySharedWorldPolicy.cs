@@ -922,11 +922,13 @@ namespace Decennium.Foundation.Laboratory
                     if(gate!=null || suspended)return gate;
                 }
             }
+            bool unseen=UnseenBeforeWatchEvent(s,c);
             var tail=ResolveAfterSanctuaryFailureV1(s,c,assessFormula,assessTactical,passage,assessFilling);
             if(tail==null&&!assessFormula&&!assessTactical&&!assessFilling) {
                 CompleteSourceApproachOpening(s,c);
                 ProcessSourceApproachImmediateSight(s,c);
                 SourceProtectiveRules.CheckEnd(s);
+                CompleteWatchEvent(s,c,unseen);
             }
             return resolvedSanctuarySave?tail?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):tail;
         }

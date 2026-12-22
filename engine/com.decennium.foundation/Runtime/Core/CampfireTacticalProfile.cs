@@ -23,7 +23,8 @@ namespace Decennium.Foundation
             +"|closed-opaque-rectangles|slate-tips-inner-quarter-closed-three-quarters-outer-half-open-half|strongest-only"
             +"|cover-ac-dex-2-5|steady-aim-half-ac-only|weapons-pincer-angle135-melee-threat"
             +"|scouted-targeted-first-undisturbed-surprise|position-cap2|warden-defence-v1";
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        public static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)
+            ||CampfireCoordinatedProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
 
         public static CombatCover Cover(Snapshot s,string from,string target)

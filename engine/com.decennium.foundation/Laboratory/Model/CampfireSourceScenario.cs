@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateCoordinatedPolicy(uint seed=1)
+            =>CreateTacticalPolicy(seed).EnableCampfireCoordination();
         public static TestOnlySharedWorldPolicy CreateTacticalPolicy(uint seed=1)
             =>CreateEquippedTouchPolicy(seed).EnableCampfireTactical();
         public static TestOnlySharedWorldPolicy CreateEquippedTouchPolicy(uint seed=1)
@@ -73,6 +75,16 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private bool sourceCampfire;
+        private bool coordinatedCampfire;
+        internal TestOnlySharedWorldPolicy EnableCampfireCoordination()
+        {
+            if(initializationStarted||!ContentFingerprint.StartsWith(CampfireTacticalProfile.Prefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Coordination requires the original tactical profile.");
+            coordinatedCampfire=true;
+            ContentFingerprint=CampfireCoordinatedProfile.Prefix+TestOnlyContentManifest.Hash(
+                ContentFingerprint+"|"+CampfireCoordinatedProfile.Binding);
+            return this;
+        }
         internal TestOnlySharedWorldPolicy EnableCampfireTactical()
         {
             if(initializationStarted||!sourceCampfireCommander||
@@ -158,6 +170,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireCommander&&CampfireCommanderProfile.IsCommand(kind)
             ||sourceCampfireProtective&&CampfireProtectiveProfile.IsCommand(kind)
             ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
+            ||coordinatedCampfire&&CampfireCoordinatedProfile.Own(kind)
             ||sourceCampfireFeint&&kind==CommandKind.UseFeint
             ||sourceCampfireDivineSmite&&kind==CommandKind.UseDivineSmite
             ||sourceCampfireLayOnHands&&kind==CommandKind.UseLayOnHands

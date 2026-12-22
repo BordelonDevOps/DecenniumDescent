@@ -81,6 +81,52 @@ namespace Decennium.Foundation
             return tick!=null&&tick.SourceId==BleedSourceId&&s.PeriodicRiders.Any(x=>x.Id==tick.RiderId&&x.ProfileId==BleedProfileId
                 &&x.SourceId==BleedSourceId&&x.OwnerId==OwnerId&&x.TargetId==tick.TargetId);
         }
+        // The existing MoveId wire field identifies the source occurrence.
+        // Movement keeps the exact native move ID. The coordinated profile
+        // also admits a unique attack completion or enemy disclosure.
+        public static string EventReference(bool attack,long revision)
+            =>(attack?"watch.attack.":"watch.reveal.")+revision.ToString(CultureInfo.InvariantCulture);
+
+        internal static bool ValidCoordinatedSource(Snapshot s,OverwatchOfferRecord offer)
+        {
+            if(!CampfireCoordinatedProfile.IsSelected(s)||offer.OwnerId!=OwnerId
+                ||offer.CreatedRevision<=offer.SourceAppliedRevision||!IsTarget(s,offer.TargetId))return false;
+            long revision=offer.CreatedRevision;
+            if(offer.MoveId==EventReference(true,revision))
+                return s.MeleeAttacks.Any(x=>x.ResolvedRevision==revision&&x.AttackerId==offer.TargetId
+                        &&CampfireApproachProfile.Party.Contains(x.TargetId))
+                    ||s.RangedAttacks.Any(x=>x.Revision==revision&&x.AttackerId==offer.TargetId
+                        &&CampfireApproachProfile.Party.Contains(x.TargetId));
+            if(offer.MoveId!=EventReference(false,revision))return false;
+            var cause=Receipt(s,revision);
+            // Strict replay recomputes the transition using the pre-event
+            // observer state, independent of any later position or sight.
+            return cause?.Actor==offer.TargetId&&cause.Kind!=CommandKind.EndRegularTurn
+                &&cause.Kind!=CommandKind.SelectCombatStance;
+        }
+
+        internal static bool PaidFirstInterval(Snapshot s,string actor,int start)
+        {
+            if(!CampfireCoordinatedProfile.IsSelected(s)||actor!=OwnerId||s.SourceApproach?.Entry==null)return false;
+            var entry=s.SourceApproach.Entry;
+            return entry.Actors.Any(x=>x.ActorId==actor&&x.FirstTurnOrdinal==start&&!x.BonusActionAvailable)
+                &&s.OverwatchDesignations.Any(z=>z.OwnerId==actor&&z.LastRegularStart==start&&z.CreatedRevision==entry.Revision);
+        }
+
+        private static bool PreparedZone(Snapshot s,OverwatchDesignationRecord zone)
+        {
+            if(!PaidFirstInterval(s,zone.OwnerId,zone.LastRegularStart)||zone.CreatedRevision!=s.SourceApproach.Entry.Revision)
+                return false;
+            var row=s.Receipts.LastOrDefault(x=>x.Revision<zone.CreatedRevision
+                &&CampfireCoordinatedProfile.Watch(CampfireCoordinatedProfile.ReceiptKind(x)));
+            if(row==null)return false;
+            var plan=CommandHistory.Read(row);
+            return plan.Kind==CommandKind.PrepareOverwatch&&plan.Actor==OwnerId
+                &&plan.X==zone.X0&&plan.Y==zone.Y0&&zone.Id=="overwatch.prepared."+row.Revision.ToString(CultureInfo.InvariantCulture)
+                &&!s.Receipts.Any(x=>x.Revision>row.Revision&&x.Revision<zone.CreatedRevision
+                    &&CampfireCoordinatedProfile.ReceiptKind(x)==CommandKind.BeginWorldStep&&CommandHistory.Read(x).Actor==OwnerId);
+        }
+
         internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
         {
             bool selected=IsSelected(s);
@@ -94,6 +140,7 @@ namespace Decennium.Foundation
                 &&s.AmmunitionLots.Count(x=>x.Id==AmmoLotId&&x.ProfileId=="ammunition.bolt.standard.v1"&&x.OriginalQuantity==30)==1
                 &&s.OverwatchIntervals.All(x=>x.ActorId==OwnerId),"Source Overwatch lost actual weapon, stock or interval owner.");
             foreach(var zone in s.OverwatchDesignations) {
+                if(PreparedZone(s,zone))continue;
                 var command=Receipt(s,zone.CreatedRevision);
                 Check(zone.OwnerId==OwnerId&&command?.Kind==CommandKind.DesignateOverwatch&&command.Actor==OwnerId
                     &&command.X==zone.X0&&command.Y==zone.Y0,"Source Overwatch zone lost actual paid designation.");

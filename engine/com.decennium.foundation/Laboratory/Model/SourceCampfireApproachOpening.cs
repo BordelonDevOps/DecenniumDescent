@@ -30,7 +30,8 @@ namespace Decennium.Foundation.Laboratory
             }
             foreach(var weapon in s.RepeatingCrossbows.Where(x=>x.OwnerId==actor&&x.CustodianId==actor&&x.HeldBy==actor&&x.LoadedBoltLots.Count>0)) {
                 yield return Make(CommandKind.AttackRepeatingCrossbow,ranged:new RangedRequest(turn,weapon.Id,"",0));
-                if(SoldierSniperShotRules.Owns(s,actor))yield return Make(CommandKind.SniperShot,ranged:new RangedRequest(turn,weapon.Id,"",0));
+                if(SoldierSniperShotRules.Owns(s,actor)&&(!CampfireCoordinatedProfile.IsSelected(s)
+                    ||CampfireCoordination.OverwatchPlan(s)==null))yield return Make(CommandKind.SniperShot,ranged:new RangedRequest(turn,weapon.Id,"",0));
             }
             if(CampfireDivineSmiteProfile.Owns(s,actor))yield return Make(CommandKind.UseDivineSmite);
         }

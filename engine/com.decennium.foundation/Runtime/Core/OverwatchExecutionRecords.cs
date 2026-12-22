@@ -132,11 +132,12 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Overwatch execution requires the shared tactical calendar.");
             if(s.OverwatchOffers.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.OverwatchOffers.Length
                 ||s.OverwatchOffers.Count(x=>x.Status==OverwatchOfferStatus.Pending)>1
+                ||CampfireCoordinatedProfile.IsSelected(s)&&s.OverwatchOffers.GroupBy(x=>(x.DesignationId,x.CreatedRevision)).Any(g=>g.Count()>1)
                 ||s.OverwatchOffers.Any(x=>!Actor(x.OwnerId)||!Actor(x.TargetId)||x.CreatedRevision>s.Revision||x.ResolvedRevision>s.Revision
                     ||x.Status==OverwatchOfferStatus.Pending&&!EncounterHistory.InCurrent(s,x.CreatedRevision)
                     ||x.ResolvedRevision!=0&&EncounterHistory.AtRevision(s,x.CreatedRevision)?.Id!=EncounterHistory.AtRevision(s,x.ResolvedRevision)?.Id
                     ||!s.TacticalMoves.Any(m=>m.Id==x.MoveId&&m.Status==TacticalMoveStatus.Completed&&m.ActorId==x.TargetId
-                        &&m.ResolvedRevision==x.CreatedRevision)
+                        &&m.ResolvedRevision==x.CreatedRevision)&&!CampfireOverwatchProfile.ValidCoordinatedSource(s,x)
                     ||!s.OverwatchDesignations.Any(z=>z.Id==x.DesignationId&&z.OwnerId==x.OwnerId&&z.CreatedRevision==x.SourceAppliedRevision)
                     ||x.AttackId!=""&&!Attack(x.AttackId))
                 ||s.OverwatchRiderChoices.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=s.OverwatchRiderChoices.Length

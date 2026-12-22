@@ -9,7 +9,7 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private static bool SourceApproachOwnCommand(Snapshot s,Command c)=>CampfireApproachProfile.IsSelected(s)
-            &&(CampfireApproachProfile.IsCommand(c.Kind)||SourceApproachOrdinary(s)
+            &&(CampfireApproachProfile.IsCommand(c.Kind)||CoordinationPlan(c.Kind)||SourceApproachOrdinary(s)
                 &&(SourceApproachActivityCommand(c.Kind)||c.Kind==CommandKind.AdvanceClock&&s.SourcePoison.Active==null));
 
         private static NativeCommandConstraintV1 SourceApproachPhaseConstraint(Snapshot s,Command c)
@@ -48,7 +48,7 @@ namespace Decennium.Foundation.Laboratory
                 long x=(long)body.X+c.X,y=(long)body.Y+c.Y;
                 if(x<0||x>5||y<0||y>3)return ApproachConstraint("LeaveSecuredSiteThroughBeginApproach");
             }
-            if(SourceApproachActivityCommand(c.Kind)||CampfireApproachProfile.IsCommand(c.Kind)||c.Kind==CommandKind.BeginWorldStep
+            if(CoordinationPlan(c.Kind)||SourceApproachActivityCommand(c.Kind)||CampfireApproachProfile.IsCommand(c.Kind)||c.Kind==CommandKind.BeginWorldStep
                 ||c.Kind==CommandKind.SuspendWorldStep||c.Kind==CommandKind.ResumeWorldStep||c.Kind==CommandKind.AdvanceClock
                 ||c.Kind==CommandKind.BeginPoisonPreparation||c.Kind==CommandKind.InterruptPoisonPreparation)return null;
             return ApproachConstraint("ApproachCapabilityUnavailable");
@@ -98,6 +98,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 SourceApproachCommandConstraintV1(Snapshot s,Command c)
         {
             var phase=SourceApproachPhaseConstraint(s,c);if(phase!=null)return phase;
+            if(CoordinationPlan(c.Kind))return CoordinationPlanConstraint(s,c);
             var payload=CampfireApproachProfile.PayloadConstraintV1(s,c);if(payload!=null)return payload;
             if(SourceApproachOrdinary(s)&&SourceApproachActivityCommand(c.Kind))return SourceApproachActivityConstraintV1(s,c);
             if(c.Kind==CommandKind.AdvanceClock)return s.SourcePoison.Active!=null?SourcePoisonClockConstraintV1(s,c):SourceApproachClockConstraintV1(s,c);
@@ -113,6 +114,7 @@ namespace Decennium.Foundation.Laboratory
         private NativeResolutionFailureV1 ResolveSourceApproachFailureV1(Snapshot s,Command c)
         {
             var failure=SourceApproachCommandConstraintV1(s,c);if(failure!=null)return failure;
+            if(CoordinationPlan(c.Kind))return null;
             if(SourceApproachOrdinary(s)&&SourceApproachActivityCommand(c.Kind))return BeginSourceApproachActivityFailureV1(s,c);
             if(c.Kind==CommandKind.AdvanceClock) {
                 var advanced=AdvanceToFailureV1(s,CampGreens.Add(s.RuleClock,new RuleTime(c.X,c.Y)),initiating:c);
@@ -162,6 +164,7 @@ namespace Decennium.Foundation.Laboratory
                     yield return new Command(prefix+".clock",actor,s.Revision,CommandKind.AdvanceClock,x:(int)remaining.Numerator,y:(int)remaining.Denominator);
             }
             if(s.SourceApproach.PendingActivity!=null)yield break;
+            foreach(var plan in DiscoverCoordinatedPlans(s,actor,prefix))yield return plan;
             if(s.SourceApproach.Phase==CampfireApproachPhase.Approach)
                 foreach(var opening in DiscoverSourceApproachDeclarations(s,actor))yield return opening;
             var edge=s.WorldTraversals.SingleOrDefault(x=>x.ActorId==actor);

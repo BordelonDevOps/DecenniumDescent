@@ -71,6 +71,7 @@ namespace Decennium.Foundation.Laboratory
                 .ThenBy(x=>CampfireSourceScenario.Enemies.Contains(x.ActorId)?0:1)
                 .ThenBy(x=>CampfireSourceScenario.Party.Contains(x.ActorId)?pcPriority.ToList().IndexOf(x.ActorId):0)
                 .ThenBy(x=>x.ActorId,StringComparer.Ordinal).Select(x=>x.ActorId).ToArray();
+            var watch=PayPreparedWatch(s);
             var carried=order.Select((actor,i)=>new SourceApproachActorCarry(Interval(s,actor),
                 CharacterAdvancementRules.BonusActionAvailable(s,actor),i,s.SourceApproach.SurprisedActors.Contains(actor))).ToArray();
             var entry=new SourceApproachEntryRecord(cause.Id,s.Revision+1,s.RuleClock,before,"camp.approach.combat",order,carried,s.WorldTraversals);
@@ -87,6 +88,7 @@ namespace Decennium.Foundation.Laboratory
             // Ordinary calendar cursors were never paid tactical designations. The first
             // real encounter Start now establishes their new epoch identity.
             s.OverwatchIntervals=Array.Empty<OverwatchIntervalRecord>();
+            ActivatePreparedWatch(s,watch);
             s.SourcePoison=s.SourcePoison.WithEntry(cause.Id,s.Revision+1,s.RuleClock);
             s.InventoryCombat=true;s.InventoryTurnActor=order[0];
             RefreshIntervals(s);
@@ -97,6 +99,9 @@ namespace Decennium.Foundation.Laboratory
         }
         private NativeCommandConstraintV1 SourceApproachEntryConstraintV1(Snapshot s,Command c)
         {
+            if(c.Kind==CommandKind.DeclareCampfireOpening||c.Kind==CommandKind.ResolveCampfireInitiativeTie) {
+                var watch=PreparedWatchEntryFailure(s,c);if(watch!=null)return watch;
+            }
             if(c.Kind==CommandKind.ResolveCampfireInitiativeTie)return CampfireSourceScenario.Party.Contains(c.Actor)
                 &&s.SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice
                 &&c.Target==CampfireApproachProfile.SceneId&&c.CampfireInitiativeTie!=null?null:ApproachConstraint("InitiativeTieUnavailable");
