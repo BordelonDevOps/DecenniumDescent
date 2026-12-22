@@ -1,0 +1,624 @@
+{
+  "implementation": "dce35f57491893e1beb6175844ffa22ad88cd4bb",
+  "base": "fad00f9b28432caee7e4a9b0b52b7980e5018614",
+  "changedFilesSha256": {
+    "DescentReviewChanges/ReviewBible/data/playtest/class_drafts/cleric.json": "027d733ffedf26a9f52e9ce7a17ae30de050830944d81b78b49a8169834aab47",
+    "DescentReviewChanges/ReviewBible/data/playtest/class_drafts/paladin.json": "662035633e4753c005b3d2906fefd272f3b6e70d64f3faacb74d822036e0f17d",
+    "DescentReviewChanges/ReviewBible/data/playtest/class_drafts/soldier.json": "ddf973bac64d8f6c51fd72d052065440b972c37158fed0cb70954beb846c74a6",
+    "DescentReviewChanges/ReviewBible/data/playtest/class_drafts/thief.json": "b485675651a875db4613c88670f893d7bbb67125d754fffc32cf65989d02ba78",
+    "DescentReviewChanges/ReviewBible/data/public/class_playtests/cleric.json": "7de3a344a360b3220a13959d531dfe6999b52a4d581e44d6805c035eecf104be",
+    "DescentReviewChanges/ReviewBible/data/public/class_playtests/manifest.json": "5aec252f03fbe3260d626ccaaae5e6ea6c976bae4c6b4d181ffc7ef61d6028b5",
+    "DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json": "f23be75848db215dcfe953743724d00d21b886764b1ad3e6f4ef06116dceebb9",
+    "DescentReviewChanges/ReviewBible/data/public/class_playtests/soldier.json": "6dcecc948659ddedb2d7f5f461da234f8f0301e2f398bce6196531796571c091",
+    "DescentReviewChanges/ReviewBible/data/public/class_playtests/thief.json": "29da8e5431fc1ab140bb82403e586ec8b1437bf6e03df3c41c23218c5922b077",
+    "DescentReviewChanges/ReviewBible/docs/mechanics/CLASS_PLAYTEST_INDEX.md": "0c206dae07661cbb9200a132cdfb2d68b2f2c984dc9ac2c0e426b1fded69af86",
+    "DescentReviewChanges/ReviewBible/docs/mechanics/CLASS_PLAYTEST_VALIDATION.json": "ad304892e0fa313850c6faf2173f8e7b2b834085a667a62d8b7d346666a2dabe",
+    "DescentReviewChanges/ReviewBible/docs/mechanics/COMBAT_ACTION_PLAYTEST.md": "bd1254122eebf24f9981fc6979901610b34058a2fd8bd4bd13ed20a5b770d61f",
+    "DescentReviewChanges/ReviewBible/docs/mechanics/classes/cleric.md": "032b3d3e0284398050b3d136545395b788db96126711ffe3e29199ba4821d734",
+    "DescentReviewChanges/ReviewBible/docs/mechanics/classes/paladin.md": "eb28b96f3fb6e09ada45cdfa7890e1a387bab063b1790237350177e20ee2dcab",
+    "DescentReviewChanges/ReviewBible/docs/mechanics/classes/soldier.md": "feb22a59b24df0fd324c5699c17ccb6515963376e5a091fd038c7235b7b55194",
+    "DescentReviewChanges/ReviewBible/docs/mechanics/classes/thief.md": "92c0053ba917acf741a63d75470f44c6b47636eb863084e3715b0963a53c9f41",
+    "DescentReviewChanges/ReviewBible/tools/build_class_playtests.py": "b277b5cd331f4fa980a39efe6ebc2d7e22eb3065302988108bdd9ba1b1ceb214",
+    "DescentReviewChanges/ReviewBible/tools/validate_class_playtests.py": "a77ee05a395569b0cdbef6a0d1633f932dd19cd841a9c1f983e945d3d36af621",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireActionPresentationCatalog.cs": "5adbdf15222a7df21e91b1b2f6d393078c96a9ef9ce71b6db77b855504a50499",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireBackstabPlan.cs": "9d8373820971ee5b6f849394fa8d09c800323e6c0d393e67331bc28a76188659",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireBackstabPlan.cs.meta": "52d9e04e2d4b36d01d6e1532d203543e304acb9e9b587e210d0699bb34dad46c",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireCoordination.cs": "17b848cdb21ff0685aee8719d94f71d4597989100c73dbb13f3e6cd0a15086b9",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireCoordination.cs.meta": "323dbce1d4b2568a81c4f4f62c8486ecd964579d26912c4a0ffe8d99eaaa04e9",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireCunningPreview.cs": "ab5e92103273248d20db0fa44d2ca155479e0a1b51238e99a9353a5a885e856c",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireCunningPreview.cs.meta": "622ad60b06b2c647ac6ed8e2cbb8ef580751513e930b920f3517b89cf5d8f61e",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfirePartyCoordinated.cs": "6198d9e8fa34f97d29ced6afd30539ff174cc9ea8ebba494b693c09a681f9e16",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfirePartyCoordinated.cs.meta": "dffef4d372056b3156c5004979f2c097234267fc72a8c8f99467b0598db4d234",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfirePartyDivine.cs": "5bea9ac111a7ed1dbf9b531ec7d6c4bda8b403a0a6a831384a2d1fb65574c105",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfirePartyGuide.cs": "ca6d572aceab365d4cf7ec51de09c85353eaa669f7b2a63ffc526fdff444ef90",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfirePartyMartial.cs": "c0b6da28a017747bac71803f2c39d196fbfd32751178b6b1239771e6396ec603",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfirePreparedOpening.cs": "13c647b92a1f641e164a21ffdf95673320e06fcd31bfa7e23be4d306a1c3b4f1",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs": "d29d43a728883de8495f86215fef7fa5a2dfd77b7ffdab8ea164da3b21e724fb",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceSession.cs": "cf30ed9d7ed259a70c274b17becbd131ee939b6a05f66cca519d6cf776a76f14",
+    "engine/com.decennium.foundation/Laboratory/Model/CampfireWardenTactics.cs": "3451191737a18dc58e706cb9c7cba3c393e2f0bae79b62c2c1055af5463708b9",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedCommandAssessmentV1.cs": "d36ef2fcfb93a9f2b53cff4c1e8cad818090b2b526e0a3c75a1c7d4d2f846330",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedPeriodicRider.cs": "8d3942d2d0b80e54e33ea4d9f22f7df8150caa19131a5e087fbc6dc765081d01",
+    "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs": "bcc3951f6106373d3946142e2ff2e2ca09f725f7d51610536bc96b7de2041bef",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachEntry.cs": "baacae100b77a2aab91806c6c76c999de65f24ddc38e3a26d5fb448abc5466d9",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachObservation.cs": "ad827e1584ccda2c999147a36eed414bb855ccf5266849be647c390ce9bbcac8",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachOpening.cs": "f1ccf32abf89c915b57d34b78c939048a900ca736de5d766dd0a11e79b88531b",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireApproachPhase.cs": "87ee64f9580b35ea554d89ec05bc19bcf9a242f70a3c3720b78f790235c151bf",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireOverwatch.cs": "228471bd1f613d6b2775bf6134da0df17a9373cf16af2615ea565173ba5a9fde",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfirePreparedWatch.cs": "1d00ccee210b6977815a79844962c293f62fa75413df66755abea39a3fef46dd",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfirePreparedWatch.cs.meta": "c3ae3587a1ded3dace46726d814f852ea3f50d0f493f809bc607a7cfbeb22179",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireThief.cs": "c24c32375a48dd735f7acf7e2a10fc0598d343133605dda3db7749060eb4d0df",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCampfireThief.cs.meta": "db127f9fd9ef6f3332c2a0a9dfa067d149fe9e78ce01d6855efc5edc50956be5",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCunningMovement.cs": "2b4624e1d0ddcd7ffe20dedfe321937292bf09431054756e97301e72adf45ef8",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceCunningMovement.cs.meta": "ea28c80df217d882498d0e5f580b50d7d0eddc9d075f2ee19f7b363d331235b6",
+    "engine/com.decennium.foundation/Laboratory/Model/SourceMeleeClassRules.cs": "455c8c23a07ac40c390ce03410ff12151803fcf44603521f7d4b890656abe179",
+    "engine/com.decennium.foundation/Laboratory/Model/SourcePoisonApplications.cs": "4deaf2b8e75b73ac46ee6c5f800c9b23c225baf12d38a4c9cb3f3c8624083984",
+    "engine/com.decennium.foundation/Laboratory/Model/TacticalMovementPolicy.cs": "2d786e7f1c8ef99a537cf5b15c41d8914043d7857059e06bb2630fe3081c1de4",
+    "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs": "e09f75c19046a0b228a957bb9d61606fa47eb68e3f84116097ad47565208b8a1",
+    "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs": "f74e91b4f67b5d2c73b808ee54f0e85364065b0cdbff6e1ca38bcb11460dd39f",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireAbilityIcon.cs": "3085fb3542f1bccd66eddcb5b61a8fbf14b6039a0f371ec363b59c0a60d67162",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireAbilityTargeting.cs": "692d46eb9c4b9ff2e8698bd3e157e45026bfa0778fdd729ae5729c4f9ee9bea6",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireAmbushView.cs": "6c629bbd149c7904adf0d9fcb68c804a7f3b234bbcd2829f1d9826a84c97371a",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireApproachControls.cs": "5f933161f9d1f507e8b2d4190e9c1436ee274cc45f0614aacb9bec6d2c9bfc79",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireCharacterMotion.cs": "ca03562d85759933e293584f9fd7c2567e1638ddea4d6e0b2b54ecf1dc28555e",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireHudArt.cs": "0c7c43cc7e51a8b0217d9d178a393dde39c2b2c229fa723786b9a5d29e39e34a",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalGuides.cs": "dee26df18e7adc6ba371b4144db6626805ad8b000e97495eb2d2b880c08e8e0d",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs": "e567277342cc4e6078df3c436afb8ffef174355d3a6fe85aa28a778760618c19",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireThiefTactics.cs": "df6b4f9e70a1d5f9f3dbe4178b8a6f9db09d6e905719b00c21eec04696ba559c",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireThiefTactics.cs.meta": "d9d8fb493270bcc91cdc9ae9e236f4d95ec057aa02072a1acdf75ba53e54753f",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireWatchPresentation.cs": "e96251b53590f32422328fa4e63c6be275711df9f4a633de0da55b504c04db4b",
+    "engine/com.decennium.foundation/Laboratory/Unity/CampfireWatchPresentation.cs.meta": "0722cbdf8531e104c20a563a31449d86b4cab14f1500f769c7095a94ef30dd2f",
+    "engine/com.decennium.foundation/Runtime/Core/CampfireApproachProfile.cs": "56612d170cc916b3abcb58f0c2ab1512297ebbdca61e7b53e3f38ef9467dc909",
+    "engine/com.decennium.foundation/Runtime/Core/CampfireCoordinatedProfile.cs": "cd2c9e1c6c2a87d5772f39c6414294c214e71c80e9011b37a8e6dfe0a1d15fff",
+    "engine/com.decennium.foundation/Runtime/Core/CampfireCoordinatedProfile.cs.meta": "5b842be85b91922d7bd338cd1de5b0a54550239e350a08e155a238532dc72d2d",
+    "engine/com.decennium.foundation/Runtime/Core/CampfireOverwatchProfile.cs": "8dc27243b8320314b84d5bcbea905f0bff6f0f4c0b10c42874214c3f9329fcb0",
+    "engine/com.decennium.foundation/Runtime/Core/CampfireTacticalProfile.cs": "e75d4ae51331cc74abf4b03ae42fa0fba882f718d611ba5b9f549019d576d15e",
+    "engine/com.decennium.foundation/Runtime/Core/CampfireThiefValidation.cs": "cac972618f4959a656537910b4c1408359f3fc42deb29e3785461062875c491d",
+    "engine/com.decennium.foundation/Runtime/Core/CampfireThiefValidation.cs.meta": "ac9a1821b4bdba57aa29f8dead50dfab4010b25a878d97288731ba0764343387",
+    "engine/com.decennium.foundation/Runtime/Core/CommandHistory.cs": "f41aec8b9508dffab691213119eef72394fc65fb403a8f779e0b58a6a2f94cc7",
+    "engine/com.decennium.foundation/Runtime/Core/OverwatchExecutionRecords.cs": "1cd221998737ec88f76c093320ec6fdba06942b11bf25368c0e6c87feff53d58",
+    "engine/com.decennium.foundation/Runtime/Core/OverwatchRecords.cs": "d4b7457c21a07df1ee927088f91d612505914100baf10501a1574decbbaeee48",
+    "engine/com.decennium.foundation/Runtime/Core/Simulation.cs": "1da688903a8d1fcf2d3a20af7fba0eb698f58795cc56912a4d63cde4cd60b829",
+    "engine/com.decennium.foundation/Runtime/Core/TacticalMovementRecords.cs": "604aaeeb3fb382854144c216698dcc2ec5db1eb9eca39cb0380694de0a4cd336",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfireBackstabPlanCases.cs": "06e239e87a18cd8a225bdc117201152e43d9a5f7563f508aa6b716f3b133ea40",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfireBackstabPlanCases.cs.meta": "b24967f6237fe95c28a1d0b272da418b49b176a17d1c2edf39b9e659db47009c",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfireCoordinatedPartyCases.cs": "7f28103a9463243c6eb20af947c5ef4aa600136eafcfe2173078d50b50f4e28a",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfireCoordinatedPartyCases.cs.meta": "322b462fd71c648765647e640793c27b41d37e86058a5ab26207f6c56570643b",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfireCoordinatedThiefCases.cs": "fe27b07236615c391f6bb57449d022f65dd8f29a22a6ba7d152260f7a50a44cb",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfireCoordinatedThiefCases.cs.meta": "ca9c23744d4d735233dde42d3cf703cb538c85c4a1db31b445746d4beae83065",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfirePreparedWatchCases.cs": "2ccbd905f61560a0dc1ba0190c55e086e392a3d47449b8374d6b00a05124ba62",
+    "engine/com.decennium.foundation/Tests/EditMode/CampfirePreparedWatchCases.cs.meta": "5dd4b3a511bad9494888b70dd230ca134c122c67e3919920f86f8428f87e9edf",
+    "engine/com.decennium.foundation/Tests/EditMode/FoundationCases.cs": "81c3115a7e780010483c8dc30e0f435cc48370c5a4b6645aa2d7e6ad1c43575e"
+  },
+  "commits": [
+    "2cb17b07068add3d293ce7b6a6dfd8531618510b Amend four class sources and shared combat rules for coordinated ambush",
+    "a1159de7787c9f669ed16a526c44f1a5498ac6b6 Enable versioned Campfire staging and paid prepared Overwatch with event reactions",
+    "9b1da5a52cf042bf40e802aee5a2e038c4401642 Record one independent Thief finesse plan and resolve earned Backstab privately",
+    "3b71bfc3b5cfcbf484774363ed29d8c6a7863b07 Execute combat Hide, paid Cunning Movement and Vanish through native Thief state",
+    "3de9211b541242105c66bbe12443a3d5007c68a7 Coordinate role decisions and guard posts around observed threats and legal retreats",
+    "f501792cc3e7d78c680ae204c37d5dbf806705bf Refresh the ordinary Soldier reaction at first Start without renewing prepared fire",
+    "b218270e34812d531699f144389989e718e3478d Bind the coordinated source revision and expose planned zones, strikes and combat stealth in Unity",
+    "43f717d61a846c7e70bb1b8a97f803afaa8b7b80 Qualify paid watches, observer-specific ambushes, combat stealth and coordinated tactics",
+    "dce35f57491893e1beb6175844ffa22ad88cd4bb Admit combat Hide per observer after sight breaks and disclose both Vanish costs"
+  ],
+  "classAuthority": "ae741eb090f195fc48914e41bdbd2113fb7aff52d4954cf4c930013ba7f33498",
+  "nativeSourcesMatched": 843,
+  "nativeCases": [
+    {
+      "Name": "campfire_hide_changed_sight",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_independent_backstab",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_prepared_watch",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_watch_triggers",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_coordinated_cunning",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_coordinated_vanish",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_coordinated_hide",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_watch_actions",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_watch_interpose",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_coordinated_soldier_guide",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_coordinated_thief_guide",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_coordinated_divine_guide",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_coordinated_warden_guide",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_warden_cover",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_warden_pincer",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_warden_post",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_warden_defence",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_cover",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_angles",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_pincer",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_prepared_opening",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_melee",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_ranged_math",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_ranged_native",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_suppression",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_overwatch",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_spell",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_lanes",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_tactical_party",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_warden_observation",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_warden_stores",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_warden_fronts",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_warden_challenge",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_pincer_ambush",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_equipped_touch",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_scouted_staging",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_ten_shot_native",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_guardian_native",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_protective_native",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_commander_assessment_opportunity",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_shot_preview_math",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_shot_preview_native",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_feint_native",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_completion_bounded_history_and_legacy_isolation",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_divine_smite_labeled_conditions_defenses_range_and_strict_history",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_hazard_pending_opportunity_precedes_actual_arrival",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_hazard_actual_overwatch_push_enters_fire",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_overwatch_actual_two_targets_and_five_paths",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_techniques_strict_effect_attack_recharge_and_source_history",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_melee_ten_actual_attackers_and_five_complete_execution_paths",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_smite_genuine_composite_knockout_preserves_pending_choice_and_dropped_hammer",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_approach_complete_overwatch_footprint_geometry",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_approach_spatial_helper_mechanical_boundaries",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_reposition_genuine_ordinary_oa_comparison_and_no_oa_step",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_poison_authority_pure_reads_restore_and_strict_history",
+      "Passed": true,
+      "Error": ""
+    },
+    {
+      "Name": "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths",
+      "Passed": true,
+      "Error": ""
+    }
+  ],
+  "nativeRun": "run-20261222T182932848Z-b7abff6b",
+  "nativeRunner": "PowerShell Roslyn shared-source regression",
+  "nativeCompilation": "PASS",
+  "language": "C# 9",
+  "runtime": ".NET 10.0.14",
+  "nativeDlls": {
+    "Decennium.Foundation.Core.dll": "bc6d6e01d3753f94aacefa1358b7bab9e369989280b9f12642aa93bd66afcefb",
+    "Decennium.Foundation.HeadlessTests.dll": "6c9c9121604a5076aaa8faa1a816e1e5129b8c401ffe526ae8f8858ee4e06f70",
+    "Decennium.Foundation.LabModel.dll": "dabe4bbde7364b699e713e525521d2590a25b99e606e0a61509373d12c3fdee9",
+    "Decennium.Foundation.Persistence.dll": "28c199e467879e87f55655683f953e1483c62c114b2aba5d6249d982da9ba821"
+  },
+  "nativeCheckpointSha256": {
+    "campfire_commander_assessment_opportunity/commander-assessed-opportunity.ddsave": "14fa3485a36dbf1263fe2fe4b3c8ac17337d05991e7ffad00896875cf96d49e4",
+    "campfire_equipped_touch/equipped-touch-adjacent.ddsave": "ce6e8c49e98e8eed03b15e9cc55fed1cd2a8a4f787dab83613873e80d97f767e",
+    "campfire_equipped_touch/equipped-touch-cure-after.ddsave": "abee0e8c197124e921f6ee909e649a962c88a8fb3fbeafee61cc915f3962407d",
+    "campfire_equipped_touch/equipped-touch-cure-before.ddsave": "ce6e8c49e98e8eed03b15e9cc55fed1cd2a8a4f787dab83613873e80d97f767e",
+    "campfire_equipped_touch/equipped-touch-wounded-after.ddsave": "02860ebc91cdba32dde85c2ed49b2013b5ce7e88cae76cdc237b108ea5bc4446",
+    "campfire_equipped_touch/equipped-touch-wounded-before.ddsave": "626f7feac545af192d1aef13c2427a23e4bac2ed3cd1c24174571f6dfa7df87f",
+    "campfire_equipped_touch/pincer-equipped-legacy.ddsave": "dc6b9bc2f2f557b6a722e9d106137b51e5654993b89fb0eeb306629cf26a1dab",
+    "campfire_feint_native/feint-blocked-ten-feet.ddsave": "3980a247f2d9d3713c452c9ee9cf6f88be9d58d8ebe2bc80b6f8c1e720db84c8",
+    "campfire_feint_native/feint-cha-miss.ddsave": "9220177a0e9dcd8cefeebdc951f56de2fcd209670d0aed8302c116a9c6b3f78e",
+    "campfire_feint_native/feint-dex-equality-paid.ddsave": "43008594cf9af07ed2cbf72ea6656aa5151d4aeb4b12e3d15fe62143c27c3515",
+    "campfire_feint_native/feint-dex-hit.ddsave": "78cb55e41280d81710d7d6cbab784b2d1232f7de271c74ecdbb12de4a765093a",
+    "campfire_feint_native/feint-failed-recharge.ddsave": "3208de5b26495d0fe56727323b97f7d7ece9a739167e742906571f1d1cd0a600",
+    "campfire_feint_native/feint-prone-cancellation.ddsave": "d9edef7e221b853bd917ed0e8e6dbac8d27bfcccf7f4ac25b34bd2b6ac16f7e3",
+    "campfire_feint_native/feint-ready-seed1.ddsave": "82f7c4b7fe39ebd828396bc08a057a21099b992054f133db2e4f67a26f7d3a56",
+    "campfire_feint_native/feint-ready-seed576.ddsave": "380f12c022c893fe5bfce9641d75eff55dc2d096e1fbc2a3fb0247d05568e3e2",
+    "campfire_feint_native/feint-second-use.ddsave": "e9f49e56435fa76c7d02161d60b671f329cd056cd1d67fc72f78aff00603b40d",
+    "campfire_guardian_native/guardian-bolstered.ddsave": "9dde6c75af4a81b04f41c0b0cefd49c9070b04bf901358583dbc61992cb49981",
+    "campfire_guardian_native/guardian-challenged-4.ddsave": "a922073582826e64bd53caec1baa7932a238d0e1ee5cee012900c8426ff83ccf",
+    "campfire_guardian_native/guardian-expired.ddsave": "0fd76de2b75d63e478bafac8ab16b37ed0758106ff692328fc333ed8fdc7b372",
+    "campfire_guardian_native/guardian-resisted-1.ddsave": "a3596199df019fcd3781465709ebc6b779f8f653ddc7f4c485e4506a9171d088",
+    "campfire_guardian_native/guardian-resisted-2.ddsave": "aae1c94e352ec34f60fdc5395e17d57d87609e69f84dc52ccfe26d94e70352fc",
+    "campfire_guardian_native/guardian-resisted-3.ddsave": "aae96f666b6948871fa18a6134f07afc1b87199e0afd17d1aeccb8ceb8597b5d",
+    "campfire_guardian_native/guardian-target-end-4.ddsave": "a211decdca2ba9e5e40c9711570c9b16234bc2b7496254c819748b5f5e037f7f",
+    "campfire_hazard_actual_overwatch_push_enters_fire/campfire-hazard-after-push.ddsave": "7f347b0885ff26a974e7be7ac4987e1a0b72941282c72d0c98d1f2f758512b52",
+    "campfire_hazard_actual_overwatch_push_enters_fire/campfire-hazard-pending-push.ddsave": "3e7e54a66daf65405c047dcecdc1fb54767357cd9e439f18068157eb353f7a4c",
+    "campfire_hazard_pending_opportunity_precedes_actual_arrival/campfire-hazard-after-opportunity.ddsave": "d7c2d3705f0399a9472f41f05e576e5aea3c8eec65cd6331dc32a3d3636ab6f9",
+    "campfire_hazard_pending_opportunity_precedes_actual_arrival/campfire-hazard-pending-opportunity.ddsave": "b4085e1e07f2e1e807d0ce0ca510e7232def917829680178b16508b7de0a75da",
+    "campfire_independent_backstab/independent-after.ddsave": "4b98fd6db90d04f286cac32929789c3c45a7bdaeebe1486ca8d42076f7141090",
+    "campfire_independent_backstab/independent-before.ddsave": "3cfebdc7d9c33307b416b82f33dcc6a9bbdb1276955cb9c72c7b8cd351fe055a",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-dying-path-0.ddsave": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-dying-path-1.ddsave": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-dying-path-2.ddsave": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-dying-path-3.ddsave": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-dying-path-4.ddsave": "78fc82d1741f9049807dc5d8e40976dad508440640f42ddf05ac0a54c862e618",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-stable-path-0.ddsave": "ed0939c3b805ddc8daf5660cad1a7819912f6c541b46f48d0c79736814109185",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-stable-path-1.ddsave": "ed0939c3b805ddc8daf5660cad1a7819912f6c541b46f48d0c79736814109185",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-stable-path-2.ddsave": "ed0939c3b805ddc8daf5660cad1a7819912f6c541b46f48d0c79736814109185",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-stable-path-3.ddsave": "ed0939c3b805ddc8daf5660cad1a7819912f6c541b46f48d0c79736814109185",
+    "campfire_lay_on_hands_genuine_dying_stable_recovery_and_five_paths/campfire-lay-on-hands-stable-path-4.ddsave": "ed0939c3b805ddc8daf5660cad1a7819912f6c541b46f48d0c79736814109185",
+    "campfire_melee_ten_actual_attackers_and_five_complete_execution_paths/campfire-melee-path-0.ddsave": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+    "campfire_melee_ten_actual_attackers_and_five_complete_execution_paths/campfire-melee-path-1.ddsave": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+    "campfire_melee_ten_actual_attackers_and_five_complete_execution_paths/campfire-melee-path-2.ddsave": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+    "campfire_melee_ten_actual_attackers_and_five_complete_execution_paths/campfire-melee-path-3.ddsave": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+    "campfire_melee_ten_actual_attackers_and_five_complete_execution_paths/campfire-melee-path-4.ddsave": "f750e87cb9d6492f2146002d43a9da2ce3e6853f140b1e71d3f054ccc4b6b095",
+    "campfire_overwatch_actual_two_targets_and_five_paths/campfire-overwatch-path-0.ddsave": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c",
+    "campfire_overwatch_actual_two_targets_and_five_paths/campfire-overwatch-path-1.ddsave": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c",
+    "campfire_overwatch_actual_two_targets_and_five_paths/campfire-overwatch-path-2.ddsave": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c",
+    "campfire_overwatch_actual_two_targets_and_five_paths/campfire-overwatch-path-3.ddsave": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c",
+    "campfire_overwatch_actual_two_targets_and_five_paths/campfire-overwatch-path-4.ddsave": "6ef54ba61fe849b97785af5b68fbc690a2e763b897efc62b9f3746299b5b909c",
+    "campfire_overwatch_actual_two_targets_and_five_paths/campfire-overwatch-pending-response.ddsave": "b7eb74d960844d25a83cc93726634d3dca0a83dfb3b91b7ce845a4242753814a",
+    "campfire_overwatch_actual_two_targets_and_five_paths/campfire-overwatch-pending-rider.ddsave": "f788b7282bdc713608f899920b5c02ac3b7327cd578d37c3ba5f4881bc9abaa9",
+    "campfire_pincer_ambush/commander-ordinary-seed14.ddsave": "1dfc5ebf236bc3d3f1b1a7226ea93058c356602beab750d02827dd923433a7a1",
+    "campfire_pincer_ambush/pincer-after-declaration-seed14.ddsave": "aca46133ae8bc39cd1ce6556a9e7a52335ad83d053ed8e45fc75fea4ca82d274",
+    "campfire_pincer_ambush/pincer-backstab-seed14.ddsave": "502f0aefb0eac37de449de68e3bdeb205fb2d8aa3cdf3168800144f52da18b17",
+    "campfire_pincer_ambush/pincer-before-attack-seed14.ddsave": "82211677603cdae9e77ac60e2d286c1864644981d24e530cb6ad112f62b87bae",
+    "campfire_pincer_ambush/pincer-before-declaration-seed14.ddsave": "300a5ce9cd421e8cfa7f27cdd185100ee556f82a7f92b81975cbe115fbcc1340",
+    "campfire_pincer_ambush/pincer-cancelled-seed14.ddsave": "5fdd4b363208fb75b899eee1d5ac0718f50f357fe2a04676638bfc5db0e5821e",
+    "campfire_pincer_ambush/pincer-consumed-seed14.ddsave": "502f0aefb0eac37de449de68e3bdeb205fb2d8aa3cdf3168800144f52da18b17",
+    "campfire_pincer_ambush/pincer-first-hit-seed19.ddsave": "70e9aefe3d4b9c30579d0343a8b8462d8d2038605c1805edf507b64c14bd0a0f",
+    "campfire_pincer_ambush/pincer-first-miss-seed1.ddsave": "f84e897675cb05ebf3eb1cc35693c888df6266b75392a83bc7b5254b84178c8f",
+    "campfire_pincer_ambush/pincer-legacy-before-attack-seed14.ddsave": "4bc07017b7a59783f05af0b065cb47f69c75acd579c9f19256f1431ce0a3ebed",
+    "campfire_poison_authority_pure_reads_restore_and_strict_history/campfire-poison-coating-authority.ddsave": "7635ae2aeb26b4d6133e5e5144ba1e960adbadb89365cef4b14b9942ad97a50f",
+    "campfire_prepared_opening/prepared-after-strike.ddsave": "a111efe9e9e86f8202348409337a688b15c66107f36b28628d8bbd3fea6c4e6a",
+    "campfire_prepared_opening/prepared-before-strike.ddsave": "94828e28f25e5ccf32b8f7fd62a0fa8977d3aff0ae281cd1e947afaedcf3eee0",
+    "campfire_prepared_watch/expired.ddsave": "30644cf5008fd4e7b5de6864f5165abb4771cdc59046cc4506fffc244eaefc71",
+    "campfire_prepared_watch/planned.ddsave": "9641346ba4a72759c16d6d449f805c33797d1ec9b0a88489a81ae9e4df824352",
+    "campfire_protective_native/interpose-oa-before.ddsave": "1ff31bc8bcc54e8658c64443e24e0f62075fc5f2d6051d7056702400f70e09b1",
+    "campfire_reposition_genuine_ordinary_oa_comparison_and_no_oa_step/campfire-reposition-completed-no-oa.ddsave": "15c954d90fb2932ccfe1ac7a48e6931ae724b82c7690b6ba2d10a85f164ca4ff",
+    "campfire_reposition_genuine_ordinary_oa_comparison_and_no_oa_step/campfire-reposition-ordinary-pending-oa.ddsave": "d1c22e9afb6521366df3eaf7116d7a02f373d0a738630f9550676c5aaeff971b",
+    "campfire_scouted_staging/scouted-backstab-hit-seed19.ddsave": "9e89262fc63aaef97d3ccb6e192f2aa1aaa405a91b98792508c4ec0414873597",
+    "campfire_scouted_staging/scouted-backstab-miss-seed1.ddsave": "b056cc8e3de7d3f4b4dd1336103ba2e35b52fca2790f07b6724936e90e616135",
+    "campfire_scouted_staging/scouted-both-flanks.ddsave": "ec52a91159d25af9b60809147d8bdfca7f5e2981e00b96102b993265fd335baa",
+    "campfire_scouted_staging/scouted-failed-hide-tie-seed53.ddsave": "cef7789a3b6bdddc11d10c79d93b29e5ca5ad67f573090e566e407a230137230",
+    "campfire_scouted_staging/scouted-opening-executed.ddsave": "acc7f48a8134dc57d9ee0c484e4e472239a787737ce487a384a2398d26be03b9",
+    "campfire_smite_genuine_composite_knockout_preserves_pending_choice_and_dropped_hammer/campfire-smite-knockout-dead.ddsave": "13b1d7dc6275878fbdefca4e3b75a7c51e30273995ff4f95522cab5512844d2b",
+    "campfire_smite_genuine_composite_knockout_preserves_pending_choice_and_dropped_hammer/campfire-smite-knockout-stable.ddsave": "8936ebcb162641bb973de8c451b5a5f81fbb02cc614b4120794b6b649a2360e1",
+    "campfire_smite_genuine_composite_knockout_preserves_pending_choice_and_dropped_hammer/campfire-smite-pending-knockout.ddsave": "959ed8cb7b60e30aee5e07d93937fbca20dc23b11f663dba3964dbf3d7d14108",
+    "campfire_tactical_cover/equipped-observed-cover.ddsave": "4d78b4477b225706bbe0e719b739eeec8da45431d6ec3e3ba0630e6e1be4da36",
+    "campfire_tactical_cover/tactical-observed-cover.ddsave": "baa6114a8b02faed5373d1d5e194bd9795f76744e9566b685d117f6829a3fe80",
+    "campfire_tactical_melee/tactical-melee-opportunity.ddsave": "f273b351cce2bd299bf4f4cf81df5c32e2d0a022c249bb81a1f08855051f4850",
+    "campfire_tactical_melee/tactical-melee-smite.ddsave": "a18c50c0639be8b0288fb57e030be5423e247d695d886595f7ce21ea26a8c20b",
+    "campfire_tactical_overwatch/tactical-overwatch-14.ddsave": "8f6aaca03e599fdf016f325e22ee274e6786b6ce041b85e2244247aaec022d8a",
+    "campfire_tactical_overwatch/tactical-overwatch-816.ddsave": "32c44c75ca6cda00334174a6355e1dec947dacb35186c6cb27780de0600ece0d",
+    "campfire_tactical_ranged_native/tactical-covering.ddsave": "b69b63cd0029283ce09465134b7d6b95e44b07612ffd42141b458c548d8f5add",
+    "campfire_tactical_ranged_native/tactical-sniper.ddsave": "68905bf3709648cd8d3016e40b2ba6b1817cae1da52c92ef0f10b91c619969b2",
+    "campfire_tactical_spell/tactical-divine.ddsave": "14c741f52253ed499e7669fa6c1da6ed84e93f47e0e9901fdb85004bdf10fba9",
+    "campfire_tactical_suppression/tactical-suppression.ddsave": "58c0664742e2c54f77a834ae21b4bb60d74cc54569f1e5a2fd32ea6ac14c7065",
+    "campfire_ten_shot_native/ten-shot-empty.ddsave": "aaa55626a8805977f50dcf1b922e5fc97d929766f44cee599e642cd9ae13d578",
+    "campfire_ten_shot_native/ten-shot-fresh.ddsave": "1a28d6edda37ca410b4ef8112519b4dd6d207c7383c4d40f76ff060333be8eeb",
+    "campfire_ten_shot_native/ten-shot-nine-left.ddsave": "fb699c9e26a42f2fa9ba036d12f39a7fc48cd60bc616d060f81957f38e627922",
+    "campfire_ten_shot_native/ten-shot-overwatch.ddsave": "798e8709b82b8da65291d34965b4e3b894245d24868b62e589bdf3bafd17f9ef",
+    "campfire_ten_shot_native/ten-shot-refilled.ddsave": "56ee30e635a3103b4c1209d2338a8aa427b8072f09cbeaf0afdca0db3a243b2c",
+    "campfire_watch_actions/inside.ddsave": "fc60c34d2a27a154f2524a48593aaa3e28d93590de230874fe195eab1642a9d4",
+    "campfire_watch_actions/watch-miss.ddsave": "520530e1411e932c1a1b354447dfbf5b82bd3ac0e24769c4af05626e64a8366b",
+    "campfire_watch_interpose/interpose.ddsave": "653b26571964665e0885592d7b1997dc911199695ec4d42a01ee10b7ada9c3db",
+    "campfire_watch_interpose/post-interpose.ddsave": "43a84589a1eca3a384b0eaeb7f72f6975b5a7af4d5d2d86c218685ec1c817c0d",
+    "campfire_watch_triggers/first-turn.ddsave": "42ca070c80f205c647df8a46795d08ded8281fea25b0ad281a38381ab3ed8cad",
+    "campfire_watch_triggers/hold.ddsave": "cb2356c04b1483fc68bfe89f93b913777347b169d335407f3971ed5deaee048c",
+    "campfire_watch_triggers/no-second-shot.ddsave": "66552c384bb6709a1e90127512fbb36899f189dca44704d3e650d89729f07360",
+    "campfire_watch_triggers/pending.ddsave": "5fba76323d4bb00112f9859653cb049eede4afdd5eaf3290f879b7831836a938",
+    "campfire_watch_triggers/rider.ddsave": "6b552b61055ed30461c3361f864213e38978ceacfde9288b738eaea5a4557705"
+  },
+  "priorStage8Save": "3BB7A10F5AB894AFFDBD4384C3B6B26B8D9402CA5F87A9285AF23945B96D41EA",
+  "compatStage8Save": "3BB7A10F5AB894AFFDBD4384C3B6B26B8D9402CA5F87A9285AF23945B96D41EA",
+  "staticChecks": [
+    {
+      "passed": true,
+      "name": "Package identity parses and matches assembly paths"
+    },
+    {
+      "passed": true,
+      "name": "Every package asset and subdirectory has metadata"
+    },
+    {
+      "passed": true,
+      "name": "Metadata has unique valid GUIDs and no orphans"
+    },
+    {
+      "passed": true,
+      "name": "Seven distinct assembly definitions parse"
+    },
+    {
+      "passed": true,
+      "name": "Assembly references resolve without cycles"
+    },
+    {
+      "passed": true,
+      "name": "Explicit Unity boundary references resolve to pinned installed package assemblies; external package graphs are not cycle-audited"
+    },
+    {
+      "passed": true,
+      "name": "Core and persistence enforce engine-free dependency boundaries"
+    },
+    {
+      "passed": true,
+      "name": "Authoritative code has no Unity, wall-clock or System.Random dependency"
+    },
+    {
+      "passed": true,
+      "name": "Laboratory assemblies require opt-in and editor/development; editor and test assemblies are editor-only"
+    },
+    {
+      "passed": true,
+      "name": "Finite source manifest matches trusted build digest"
+    },
+    {
+      "passed": true,
+      "name": "Serialized content bindings reproduce their immutable manifest digest"
+    },
+    {
+      "passed": true,
+      "name": "Manifest keeps test-only scope, internal visibility, result pointer and knowledge grants separate"
+    },
+    {
+      "passed": true,
+      "name": "Authority-reference verification rejects a mismatched pinned Git blob"
+    },
+    {
+      "passed": true,
+      "name": "Every authority-reference locator resolves to its pinned Git blob"
+    },
+    {
+      "passed": true,
+      "name": "Every source locator resolves to its pinned Git blob"
+    },
+    {
+      "passed": true,
+      "name": "Recipe-14 expansion manifest matches its separately trusted build digest"
+    },
+    {
+      "passed": true,
+      "name": "Serialized recipe-14 bindings reproduce their immutable manifest digest"
+    },
+    {
+      "passed": true,
+      "name": "Recipe-14 profile keeps recipe-scoped occurrence identity, output and TEST_ONLY boundaries"
+    },
+    {
+      "passed": true,
+      "name": "Recipe-14 source and authority references resolve to pinned Git blobs"
+    }
+  ],
+  "packageFilesMatched": 1801,
+  "unity": "6000.3.28f1",
+  "unitySourceEntriesMatched": 642,
+  "assemblies": [
+    {
+      "name": "Decennium.Foundation.LabModel",
+      "sha256": "8c0aea53d0fff3a26c327f2d0360d6c7d5bcd28e2f9d94d50976c9780b671ff7"
+    },
+    {
+      "name": "Decennium.Foundation.Core",
+      "sha256": "ce5124f2c427efa34d1bc85ab79a6cb09cd4ea02620ad565b6875b3472f93e63"
+    },
+    {
+      "name": "Decennium.Foundation.LabBuilder",
+      "sha256": "2799e33e0b1039447ff5452dfe7f6fd7c459c0ed897523780552884542eef6e5"
+    },
+    {
+      "name": "Decennium.Foundation.UnityLaboratory",
+      "sha256": "5761d4ae8e2a4f3a7b9fe1a5cec0330cb8c9f03f12b9b03ccebe4dd9153d87f7"
+    },
+    {
+      "name": "Decennium.Foundation.Persistence",
+      "sha256": "b9dfe4d91d235c95a58a687b1c6f7b8ca5ec5b237bbfd1b60ef938ccfb4b6669"
+    },
+    {
+      "name": "Decennium.Campfire.EditorTests",
+      "sha256": "f0b405aaf84dabe788ca0c1215f6854d2d80d3eb076e3c361075a5344bf47729"
+    },
+    {
+      "name": "Decennium.Placeholders.Editor",
+      "sha256": "9be98c1bd7715cfe1f7c0041a36cd9c4ba7a75e5ef37d80eb56f98a942393b0e"
+    },
+    {
+      "name": "Decennium.Placeholders",
+      "sha256": "9d48fe2a694097a4f252e39d553b4f9afcaf25119d32613c918781d17696f501"
+    },
+    {
+      "name": "Decennium.Foundation.Editor",
+      "sha256": "23f7c5ba79f1c4a304d4c98e7a60d77da7f8f2da3120950f84a8985ca9b18614"
+    }
+  ],
+  "hudAssertions": 106,
+  "scope": "Batch Editor Play Mode and packaged managed assembly checks. Full repository and manual OS input testing excluded."
+}

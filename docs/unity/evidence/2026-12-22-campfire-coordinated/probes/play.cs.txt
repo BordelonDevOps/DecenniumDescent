@@ -1,0 +1,860 @@
+#define PINCER
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+using DDDriver;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+
+public sealed class SimplePlayLocal : MonoBehaviour
+{
+    static string Folder=>Environment.GetCommandLineArgs().SkipWhile(x=>x!="-simpleOut").Skip(1).First();
+    public static void Run(){
+        if(!Application.isBatchMode||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void StartDriver(){
+        if(Application.isBatchMode&&Environment.GetCommandLineArgs().Contains("-simpleOut"))
+            new GameObject("Isolated combat HUD exercise").AddComponent<SimplePlayLocal>();
+    }
+    IEnumerator steps;
+    bool done;
+    void Update(){
+        if(done)return;
+        try{
+            if(steps==null)steps=Probe();
+            if(steps.MoveNext())return;
+            done=true;Write("PASS finished");EditorApplication.Exit(0);
+        }catch(Exception e){
+            done=true;Write("FAIL "+e);Debug.LogException(e);EditorApplication.Exit(1);
+        }
+    }
+    UI v;
+    static void Write(string line)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),line+"\n");
+    void Check(bool ok,string text){
+        if(!ok)throw new Exception(text);
+        Write("PASS r"+v.Revision+" "+text);
+    }
+    VisualElement root;
+    void Press(VisualElement e){
+        if(e==null||!e.enabledInHierarchy||e.resolvedStyle.display==DisplayStyle.None)throw new Exception("Missing or disabled control "+e?.name);
+        using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=e;e.SendEvent(evt);}
+    }
+    void Click(string name)=>Press(root.Q<Button>(name));
+    void Portrait(string actor)=>Press(root.Query<Button>(className:"party-card").ToList().Single(x=>Equals(x.userData,actor)));
+    void Fits(string name){
+        var e=root.Q(name);
+        var b=e.worldBound;
+        Check(b.width>1&&b.height>1&&b.xMin>=0&&b.yMin>=0&&b.xMax<=root.worldBound.xMax+1&&b.yMax<=root.worldBound.yMax+1
+            &&(e.panel.Pick(b.center)==e||e.Contains(e.panel.Pick(b.center))),name+" visible and pickable "+b+" panel "+root.worldBound);
+    }
+    void Grab(string name){
+        var target=v.ProofTexture;
+        var save=RenderTexture.active;
+        RenderTexture.active=target;
+        var image=new Texture2D(target.width,target.height,TextureFormat.RGBA32,false);
+        image.ReadPixels(new Rect(0,0,target.width,target.height),0,0);image.Apply();
+        File.WriteAllBytes(Path.Combine(Folder,name+".png"),image.EncodeToPNG());
+        Destroy(image);RenderTexture.active=save;
+    }
+    CampfireTacticalWorld world;
+    int frame;
+    Texture2D grabUI,grab3d;
+    void Composite(string file){
+        var ui=v.ProofTexture;var cam=world.FilmCamera;
+        if(cam==null||cam.width!=ui.width)return;
+        var old=RenderTexture.active;
+        if(grabUI==null||grabUI.width!=ui.width){
+            if(grabUI){Destroy(grabUI);Destroy(grab3d);}
+            grabUI=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+            grab3d=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+        }
+        var rect=new Rect(0,0,ui.width,ui.height);
+        RenderTexture.active=cam;grab3d.ReadPixels(rect,0,0);
+        RenderTexture.active=ui;grabUI.ReadPixels(rect,0,0);RenderTexture.active=old;
+        var span=grab3d.GetRawTextureData<Color32>();var ink=grabUI.GetRawTextureData<Color32>();
+        for(int i=0;i<span.Length;i++){
+            var a=ink[i];if(a.a==0)continue;
+            int w=255-a.a;var b=span[i];
+            span[i]=new Color32((byte)Math.Min(255,a.r+w*b.r/255),(byte)Math.Min(255,a.g+w*b.g/255),(byte)Math.Min(255,a.b+w*b.b/255),255);
+        }
+        grab3d.Apply(); File.WriteAllBytes(Path.Combine(Folder,file+".jpg"),grab3d.EncodeToJPG(91));
+    }
+    void Film(){Composite("frame-"+(frame++).ToString("D4"));}
+    void Point(string actor){
+        var target=v.Snapshot.Actors.Single(x=>x.Id==actor);
+        v.PreviewAbilityTarget(actor,target.X,target.Y);
+        v.ShowTargetHint(v.TargetingPointerHint,new Vector2(Screen.width*.48f,Screen.height*.52f),world);
+    }
+    void Size(int w,int h){v.ProofSize(w,h);world.FilmCamera=new RenderTexture(w,h,24);}
+// Additional fresh seeds after the primary coordinated demonstration.
+    IEnumerator EarlyWatch()
+    {
+        void Require(bool condition,string about){if(!condition)throw new Exception(about);}
+        Authority EntryGrant(Command c)=>c.Kind==CommandKind.AdvanceClock?CampfireSourceScenario.ApproachClockAuthority()
+            :CampfireSourceScenario.Enemies.Contains(c.Actor)?CampfireSourceScenario.EnemyAuthority():CampfireSourceScenario.PlayerAuthority();
+            const string soldier=CampfireSourceRosterContent.Soldier,thief=CampfireSourceRosterContent.Thief,
+                paladin=CampfireSourceRosterContent.Paladin;
+            uint seed=9;
+            var policy=default(TestOnlySharedWorldPolicy);
+            var sim=default(Simulation);
+            Command Find(string actor,CommandKind kind,Func<Command,bool> filter=null)
+            {
+                var grant=kind==CommandKind.AdvanceClock?CampfireSourceScenario.ApproachClockAuthority()
+                    :CampfireSourceScenario.Enemies.Contains(actor)?CampfireSourceScenario.EnemyAuthority():CampfireSourceScenario.PlayerAuthority();
+                return policy.DiscoverCommands(sim.Capture(),grant,actor)
+                    .FirstOrDefault(x=>x.Kind==kind&&(filter==null||filter(x))&&sim.QueryCommand(grant,x).Admissible);
+            }
+            Command Play(string actor,CommandKind kind,Func<Command,bool> filter=null)
+            {
+                var c=Find(actor,kind,filter);
+                Require(c!=null,"Missing "+actor+" "+kind+" at "+sim.Capture().Revision+" ("+sim.Capture().Encounter?.CurrentActor+")");
+                var result=sim.Execute(EntryGrant(c),c);
+                Require(result.Outcome==Outcome.Committed,"Rejected "+kind+" "+result.Code);
+                return c;
+            }
+            void Walk(string actor,string path)
+            {
+                foreach(char d in path) {
+                    Play(actor,CommandKind.BeginWorldStep,c=>c.Target=="walk"&&c.X==(d=='E'?1:d=='W'?-1:0)&&c.Y==(d=='N'?1:0));
+                    while(sim.Capture().WorldTraversals.Length!=0)Play(actor,CommandKind.AdvanceClock);
+                }
+            }
+            void Start()
+            {
+                policy=CampfireSourceScenario.CreateCoordinatedPolicy(seed);
+                sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
+                Play(thief,CommandKind.BeginCampfireApproach);
+                Play(thief,CommandKind.AdvanceClock);Play(thief,CommandKind.Hide);Play(thief,CommandKind.AdvanceClock);
+                Walk(thief,"N");
+                Walk(soldier,"EEEEEENN");
+            }
+            void Prepare()=>Play(soldier,CommandKind.PrepareOverwatch,c=>c.X==9&&c.Y==6);
+            void Enter(string target="")
+            {
+                Play(paladin,CommandKind.DeclareCampfireOpening,c=>c.Target==target
+                    &&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon);
+                if(sim.Capture().SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice)
+                    Play(paladin,CommandKind.ResolveCampfireInitiativeTie);
+                var s=sim.Capture();var z=s.OverwatchDesignations.Single();
+                Require(s.OverwatchOffers.Length==0&&z.Status==OverwatchDesignationStatus.Active&&z.X0==9&&z.Y0==6
+                    &&z.CreatedRevision==s.SourceApproach.Entry.Revision&&s.OverwatchIntervals.Single().LastRegularStart==
+                        s.SourceApproach.Entry.Actors.Single(a=>a.ActorId==soldier).FirstTurnOrdinal
+                    &&!s.BonusActions.Single(x=>x.ActorId==soldier).Available,"Entry must pay once, with no entry shot.");
+            }
+            void Until(string actor,int round)
+            {
+                for(int i=0;i<24;i++) {
+                    var s=sim.Capture();string who=s.Encounter.CurrentActor;
+                    if(s.MercyPending!=null)Play(paladin,CommandKind.SelectMercyBeneficiaries,c=>c.MercySelection.BeneficiaryIds.Count==0);
+                    if(Find(who,CommandKind.SelectCombatStance)!=null)
+                        Play(who,CommandKind.SelectCombatStance,c=>c.Combat.Stance==(int)CombatStance.Guarded);
+                    if(who==actor&&s.Encounter.Round==round)return;
+                    if(Find(who,CommandKind.DiscardCampfireOpening)!=null)Play(who,CommandKind.DiscardCampfireOpening);
+                    Play(who,CommandKind.EndRegularTurn);
+                }
+                throw new Exception("Unable to reach "+actor);
+            }
+                string sentry=CampfireSourceScenario.Enemies[1];
+                Start();Prepare();
+                Walk(paladin,"NEEEEEEENNNN");
+                Enter(sentry);Until(paladin,1);
+                Play(paladin,CommandKind.AttackMeleeWeapon,c=>c.Target==sentry);
+                Play(paladin,CommandKind.TacticalStep,c=>c.X==10&&c.Y==5);
+                Require(sim.Capture().OverwatchOffers.Length==0,"Overwatch anticipated an attack.");
+                Play(sentry,CommandKind.RespondOpportunityAttack,c=>c.Combat.Choice);
+                var s=sim.Capture();
+                var offer=s.OverwatchOffers.Single();
+                Require(offer.Status==OverwatchOfferStatus.Pending&&offer.TargetId==sentry
+                    &&offer.MoveId==CampfireOverwatchProfile.EventReference(true,s.MeleeAttacks.Last().ResolvedRevision)
+                    &&s.WorldIntervals.Single(x=>x.ActorId==soldier).LastStart<0,
+                    "Expected a single post-attack event before first Start.");
+
+        var fresh=new CampfireSourceSession(seed:seed,saved:new SnapshotCodec().Encode(s),fullReplay:true);
+        v.ProofStage(fresh);
+        for(int n=0;n<12;n++)yield return null;
+        Fits("overwatch-fire");Fits("overwatch-hold");
+        Check(v.Snapshot.WorldIntervals.Single(x=>x.ActorId==soldier).LastStart<0,"Dwarf 2 attacks retreating Paladin before first Soldier Start");
+        Composite("early-offer");
+        for(int n=0;n<35;n++){yield return null;Film();}
+        Click("overwatch-fire");do{yield return null;Film();}while(v.InputBusy);
+        for(int n=0;n<12;n++){yield return null;Film();}
+        Check(v.Snapshot.RepeatingCrossbows.Single().LoadedBoltLots.Count==9&&v.Snapshot.RangedAttacks.Length==1
+          &&v.Snapshot.WorldIntervals.Single(x=>x.ActorId==soldier).LastStart<0
+          &&!v.Snapshot.WorldIntervals.Single(x=>x.ActorId==soldier).ReactionAvailable,"Before first turn, Fire spends one Reaction and one bolt");
+        Fits("rider-Snare");Composite("early-shot");
+        Click("rider-Snare");do{yield return null;Film();}while(v.InputBusy);
+        for(int n=0;n<18;n++){yield return null;Film();}
+        Check(!v.Snapshot.OverwatchRiderChoices.Any(x=>x.Status==OverwatchRiderChoiceStatus.Pending),"Snare resolved without extra attack");
+    }
+    static CampfireSourceSession ReadyThief(bool west=false)
+    {
+        var game=new CampfireSourceSession(seed:1,coordinated:true);
+        void Act(CommandKind kind,Func<Command,bool> choose=null)
+        {
+            var command=game.Options(R.Thief).FirstOrDefault(x=>x.Kind==kind&&(choose==null||choose(x)));
+            if(command==null)throw new Exception("Thief fixture missing "+kind+" at "+game.Capture().Revision);
+            PincerProof.Submit(game,command);
+        }
+        void Walk(int x,int y)
+        {
+            for(int i=0;i<30;i++){
+                var s=game.Capture();var a=s.Actors.Single(b=>b.Id==R.Thief);
+                if(s.WorldTraversals.Length!=0){Act(CommandKind.AdvanceClock);continue;}
+                if(a.X==x&&a.Y==y)return;
+                Act(CommandKind.BeginWorldStep,c=>c.X==Math.Sign(x-a.X)&&c.Y==Math.Sign(y-a.Y));
+            }
+            throw new Exception("Thief approach unfinished");
+        }
+        Act(CommandKind.BeginCampfireApproach);
+        if(west){Walk(4,3);Walk(1,3);Walk(1,8);Walk(3,8);}
+        else {Walk(9,2);Walk(9,7);}
+        Act(CommandKind.DeclareCampfireOpening,c=>c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon&&c.CampfireOpening.Intent.Target=="");
+        Act(CommandKind.DiscardCampfireOpening);
+        Act(CommandKind.SelectCombatStance,c=>c.Combat.Stance==(int)CombatStance.Guarded);
+        return game;
+    }
+
+    IEnumerator ThiefProbe()
+    {
+        void Aim()
+        {
+            v.PreviewAbilityTarget(null,7,7);
+            v.ShowTargetHint(v.TargetingPointerHint,new Vector2(Screen.width*.48f,Screen.height*.52f),world);
+        }
+        var game=ReadyThief();
+        v.ProofStage(game);
+        for(int i=0;i<20;i++)yield return null;
+        Check(v.SelectedActor==R.Thief&&v.Snapshot.Encounter.CurrentActor==R.Thief,"Thief controls from fresh approach, seed 1");
+        Fits("ability-UseCunningMovement");Fits("ability-UseVanish");Fits("ability-Hide");
+        var before=game.Capture();
+        Click("ability-UseCunningMovement");
+        v.PreviewAbilityTarget(null,8,7);
+        Check(v.TargetingKind==CommandKind.UseCunningMovement&&!v.AimIsValid&&!v.ConfirmAbilityTarget(),"Occupied crossing tile is not an endpoint");
+        Aim();
+        Check(v.AimIsValid&&v.CunningAim?.Cost==10&&v.CunningAim.Route.Count==2&&v.CunningAim.Route[0].X==8
+            &&v.CunningAim.Route[0].Y==7&&v.CunningAim.Route[1].X==7&&v.CunningAim.Route[1].Y==7,"Cunning 10 ft preview crosses hostile square");
+        v.CancelPlayerIntent();
+        Check(v.TargetingKind==null&&v.Revision==before.Revision&&game.Capture().RandomState==before.RandomState,"Cancelling aim preserves revision and dice");
+        yield return null;
+        Click("ability-UseCunningMovement");
+        for(int i=0;i<12;i++){Aim();yield return null;Film();}
+        Composite("cunning-aim");
+        Aim();Check(v.ConfirmAbilityTarget(),"Cunning endpoint submitted through HUD");
+        for(int i=0;i<180&&(i<22||v.InputBusy);i++){yield return null;Film();}
+        var after=game.Capture();
+        var moves=after.TacticalMoves.Where(x=>x.Revision==after.Revision).ToArray();
+        var interval=after.WorldIntervals.Single(x=>x.ActorId==R.Thief);
+        Check(!v.InputBusy&&moves.Length==2&&moves[0].ToX==8&&moves[0].ToY==7&&moves[1].ToX==7&&moves[1].ToY==7
+            &&moves.All(x=>x.Kind==TacticalMoveKind.CunningMovement&&x.Status==TacticalMoveStatus.Completed&&x.Reactors.Count==0)
+            &&moves.Sum(x=>x.CostPaid)==10&&!after.BonusActions.Single(x=>x.ActorId==R.Thief).Available
+            &&interval.MovementSpent==before.WorldIntervals.Single(x=>x.ActorId==R.Thief).MovementSpent&&!interval.ActionSpent
+            &&SourceThiefRules.CunningRecharge(after)==2,"Matched 10 ft route, no reaction, Bonus Action only, recharge 2");
+        Composite("cunning-arrival");
+
+        // Vanish spends the same Bonus Action. Start separately, never replenish it.
+        game=ReadyThief();
+        v.ProofStage(game);
+        for(int i=0;i<20;i++)yield return null;
+        var mark=CampfireSourceScenario.Enemies[0];
+        before=game.Capture();
+        Click("ability-UseVanish");
+        for(int i=0;i<180&&(i<20||v.InputBusy);i++){yield return null;Film();}
+        after=game.Capture();
+        var ring=GameObject.Find("Thief • Vanish")?.GetComponent<LineRenderer>();
+        Check(!v.InputBusy&&ring!=null&&ring.enabled&&SourceThiefRules.Vanished(after)&&after.RandomState==before.RandomState
+            &&ObservationRules.CanSee(before,mark,R.Thief)&&!ObservationRules.CanSee(after,mark,R.Thief)
+            &&ObservationRules.LocationKnown(after,mark,R.Thief)&&!ObservationRules.HiddenTo(after,mark,R.Thief)
+            &&!after.BonusActions.Single(x=>x.ActorId==R.Thief).Available&&!after.WorldIntervals.Single(x=>x.ActorId==R.Thief).ActionSpent,
+            "Vanish ring visible, Invisible with a known location, no free Hide or dice");
+        Composite("vanish");
+        Click("ability-Hide");
+        for(int i=0;i<180&&(i<14||v.InputBusy);i++){yield return null;Film();}
+        after=game.Capture();
+        Check(!v.InputBusy&&SourceThiefRules.Vanished(after)&&SourceThiefRules.AttemptedHide(after)
+            &&after.ObservationActions.Last().Kind==ObservationActionKind.Hide&&after.WorldIntervals.Single(x=>x.ActorId==R.Thief).ActionSpent,
+            "Separate Hide action while Invisible");
+        Composite("vanish-hide");
+
+        game=ReadyThief(true);
+        PincerProof.Submit(game,game.Options(R.Thief).Single(x=>x.Kind==CommandKind.TacticalStep&&x.X==3&&x.Y==9));
+        before=game.Capture();
+        var screened=CampfireSourceScenario.Enemies.Where(id=>!ObservationRules.CanSee(before,id,R.Thief)).ToArray();
+        v.ProofStage(game);
+        for(int i=0;i<20;i++)yield return null;
+        Click("ability-Hide");
+        for(int i=0;i<180&&(i<12||v.InputBusy);i++){yield return null;Film();}
+        after=game.Capture();
+        Check(!v.InputBusy&&SourceThiefRules.AttemptedHide(after)&&!SourceThiefRules.Vanished(after)
+            &&(ring==null||!ring.enabled)&&after.WorldIntervals.Single(x=>x.ActorId==R.Thief).ActionSpent,
+            "Ordinary combat Hide behind slate has no Vanish ring");
+        Check(screened.Length==2&&after.ObservationHideResults.Where(x=>x.AttemptId==after.ObservationActions.Last().Id)
+            .Select(x=>x.ObserverId).SequenceEqual(screened)
+            &&ObservationRules.CanSee(after,CampfireSourceScenario.Enemies[1],R.Thief),
+            "Mixed sight at (3,9) • one Hide attempt against two screened observers, four clear observers excluded");
+        Composite("hide-slate");
+    }
+
+    IEnumerator JointProbe(){
+        var game=new CampfireSourceSession(seed:14,coordinated:true);
+        var enemies=CampfireSourceScenario.Enemies;
+        PincerProof.Formation(game,Path.GetFullPath("../../docs/unity/evidence/2026-12-17-campfire-commander/victory.tsv"),false);
+        v.ProofStage(game);for(int i=0;i<9;i++)yield return null;
+        Portrait(R.Soldier);for(int i=0;i<9;i++)yield return null;
+        Fits("ability-PrepareOverwatch");
+        var first=v.Revision;
+        Click("ability-PrepareOverwatch");yield return null;
+        for(int i=0;i<20;i++){world.ProofHover(9,6);yield return null;Film();}
+        Check(v.AimIsValid,"Soldier sees a legal first-turn Overwatch zone");
+        Composite("prepare-zone");
+        v.ConfirmAbilityTarget();do{yield return null;Film();}while(v.InputBusy);
+        for(int i=0;i<14;i++){yield return null;Film();}
+        Check(v.Revision==first+1&&CampfireCoordination.OverwatchPlan(v.Snapshot)?.X==9
+            &&v.Snapshot.OverwatchDesignations.Length==0,"Zone reserved only, no premature designation");
+        Fits("ability-CancelPreparedOverwatch");Composite("reserved");
+        Portrait(R.Thief);for(int i=0;i<8;i++)yield return null;
+        Fits("ability-PrepareBackstab");
+        Click("ability-PrepareBackstab");yield return null;
+        for(int i=0;i<23;i++){Point(enemies[2]);yield return null;Film();}
+        Check(v.AimIsValid,"Finesse plan admits Dwarf 3");
+        Composite("prepare-backstab");
+        v.ConfirmAbilityTarget();do{yield return null;Film();}while(v.InputBusy);
+        for(int i=0;i<12;i++){yield return null;Film();}
+        Check(v.Revision==first+2&&CampfireCoordination.BackstabPlan(v.Snapshot)?.Target==enemies[2]
+            &&v.Snapshot.SourceApproach.Initiative==null,"Independent Backstab planned without initiative");
+        Fits("ability-CancelPreparedBackstab");Composite("planned");
+        Portrait(R.Paladin);for(int i=0;i<10;i++)yield return null;
+        Click("ability-AttackMeleeWeapon");yield return null;
+        for(int i=0;i<18;i++){Point(enemies[0]);yield return null;Film();}
+        Check(v.AimIsValid,"Paladin can initiate without replacing either preparation");
+        Composite("leader");v.ConfirmAbilityTarget();do{yield return null;Film();}while(v.InputBusy);
+        Check(v.Snapshot.SourceApproach.Opening?.Intent.Actor==R.Paladin&&v.Snapshot.OverwatchDesignations.Length==1
+            &&!v.Snapshot.BonusActions.Single(x=>x.ActorId==R.Soldier).Available,"Paladin leads, watch active and paid once at entry");
+        bool strike=false,retreat=false,hide=false,reentry=false,healing=false,watched=false;
+        for(int j=0;j<100;j++){
+            var s=game.Capture();var pick=PincerProof.JointPick(game,s,true,out var reason);
+            bool prepared=CampfireCoordination.IsPlannedStrike(s,pick);
+            if(prepared||pick?.Kind==CommandKind.UseCunningMovement||pick?.Kind==CommandKind.Hide
+                ||pick?.Kind==CommandKind.UseHealingRite||pick?.Kind==CommandKind.RespondOverwatch
+                ||hide&&pick?.Actor==R.Thief&&pick.Kind==CommandKind.AttackMeleeWeapon){
+                v.ProofStage(game);for(int i=0;i<6;i++)yield return null;
+                if(prepared){
+                    Fits("ability-UseVanish");Fits("ability-UseCunningMovement");Fits("ability-Hide");
+                    Click("ability-AttackMeleeWeapon");yield return null;
+                    for(int i=0;i<16;i++){Point(pick.Target);yield return null;Film();}
+                    Check(v.AimIsValid&&!game.PreviewAttack(pick).Exact,"Aimed independent strike keeps private odds");
+                    Composite("ready-strike");
+                    v.ConfirmAbilityTarget();
+                }else if(pick.Kind==CommandKind.UseCunningMovement){
+                    Click("ability-UseCunningMovement");yield return null;
+                    for(int i=0;i<14;i++){world.ProofHover(pick.X,pick.Y);yield return null;Film();}
+                    Check(v.AimIsValid,"Thief can leave combat contact with Cunning Movement");
+                    Composite("retreat");v.ConfirmAbilityTarget();
+                }else if(pick.Kind==CommandKind.Hide){Click("ability-Hide");}
+                else if(pick.Kind==CommandKind.UseHealingRite){
+                    Click("ability-UseHealingRite");yield return null;Portrait(pick.Target);
+                }else v.Execute(pick);
+                do{yield return null;Film();}while(v.InputBusy);
+                for(int i=0;i<16;i++){yield return null;Film();}
+                Check(v.Revision==s.Revision+1,"Committed "+pick.Kind+" on "+pick.Actor);
+                Write(PincerProof.Describe(s,v.Snapshot,reason));Composite("action-"+v.Revision);
+                if(prepared){
+                    strike=SourceMeleeClassRules.ResolvedBackstab(s,v.Snapshot)&&s.Encounter.TurnOrdinal>0;
+                    Check(strike,"Earned Backstab on later Thief initiative");
+                    Click("field-combat-log");for(int i=0;i<5;i++)yield return null;Composite("strike-history");
+                    Click("close-combat-log");yield return null;
+                }
+                else if(pick.Kind==CommandKind.UseCunningMovement)retreat=true;
+                else if(pick.Kind==CommandKind.Hide)hide=true;
+                else if(pick.Kind==CommandKind.UseHealingRite)healing=v.Snapshot.Lives.Single(l=>l.ActorId==R.Paladin).Hp>s.Lives.Single(l=>l.ActorId==R.Paladin).Hp;
+                else if(pick.Kind==CommandKind.RespondOverwatch)watched=v.Snapshot.RangedAttacks.Length>s.RangedAttacks.Length;
+                else if(hide&&pick.Kind==CommandKind.AttackMeleeWeapon)reentry=true;
+            }else PincerProof.Submit(game,pick);
+            if(reentry)break;
+        }
+        Check(strike&&retreat&&hide&&reentry&&healing&&watched,"Same fresh fight · Backstab, safe retreat, Hide, return strike, Overwatch and frontline healing");
+        Write("Strict coordinated restore "+PincerProof.Verify(game,14));
+    }
+    IEnumerator Probe(){
+        yield return null;yield return null;
+        v=UnityEngine.Object.FindFirstObjectByType<UI>();
+        Check(v&&v.Revision==0&&CampfireTacticalProfile.IsSelected(v.Snapshot),"Fresh scene under "+Application.unityVersion+" "+v.Snapshot.ContentFingerprint);
+        root=v.GetComponent<UIDocument>().rootVisualElement.Q("campfire-hud");
+        Time.captureFramerate=18;world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        Size(1600,900);
+        for(int i=0;i<10;i++)yield return null;
+        Portrait(R.Soldier);
+        for(int i=0;i<6;i++)yield return null;
+        Check(v.SelectedActor==R.Soldier&&v.Revision==0,"Preparation allows selecting Soldier without cost");
+        Fits("ability-SniperShot");Fits("ability-PrepareOverwatch");Fits("expand-actions");Grab("soldier");
+        Click("expand-actions");for(int i=0;i<6;i++)yield return null;
+        Check(root.Q("ability-Search")!=null&&root.Q("ability-HandleMeleeWeapon")!=null,"Expanded preparation includes Search and Weapons");
+        Fits("collapse-actions");Grab("expanded");Click("collapse-actions");yield return null;
+        Portrait(R.Thief);for(int i=0;i<5;i++)yield return null;
+        Fits("ability-Hide");Fits("ability-ApplyPreparedPoison");Grab("thief");
+        Size(1280,720);
+        var jp=JointProbe();while(jp.MoveNext())yield return jp.Current;
+        var early=EarlyWatch();while(early.MoveNext())yield return early.Current;
+        var tp=ThiefProbe();while(tp.MoveNext())yield return tp.Current;
+        Size(1024,640);
+        var game=new CampfireSourceSession(seed:210,tactical:true);
+        Command Find(CommandKind kind,Func<Command,bool> ok=null)=>game.Options(R.Paladin).First(c=>c.Kind==kind&&(ok==null||ok(c)));
+        void Play(CommandKind kind,Func<Command,bool> ok=null){
+            var c=Find(kind,ok);var result=game.SubmitPlayer(c);
+            if(result.Outcome!=Outcome.Committed)throw new Exception(kind+" "+result.Code);
+        }
+        void Open(){
+            Play(CommandKind.DeclareCampfireOpening,c=>c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon&&c.CampfireOpening.Intent.Target=="");
+            v.ProofStage(game);
+        }
+        Play(CommandKind.BeginCampfireApproach);Open();
+        for(int i=0;i<8;i++)yield return null;
+        Write("Mercy choices "+v.AvailableOptions.Count);
+        if(root.Q("mercy-confirm")!=null){
+            Fits("mercy-skip");Grab("mercy-many");var toggle=root.Q<Toggle>(className:"mercy-recipient");
+            toggle.value=true;yield return null;Fits("mercy-confirm");
+            var rev=v.Revision;Click("mercy-confirm");do{yield return null;}while(v.InputBusy);
+            Check(v.Revision==rev+1,"One multi-recipient Mercy selection with exact command");
+        }
+        game=new CampfireSourceSession(seed:210,tactical:true);
+        Play(CommandKind.BeginCampfireApproach);
+        foreach(char step in "WWNNNNEEEEEENNN"){
+            int dx=step=='W'?-1:step=='E'?1:0,dy=step=='N'?1:0;
+            Play(CommandKind.BeginWorldStep,c=>c.Target=="walk"&&c.X==dx&&c.Y==dy);
+            while(game.Capture().WorldTraversals.Length!=0)Play(CommandKind.AdvanceClock);
+            yield return null;
+        }
+        Play(CommandKind.AdvanceClock);Open();
+        for(int i=0;i<9;i++)yield return null;
+        Fits("mercy-skip");Fits("mercy-grant");Grab("mercy-single");
+        var first=v.Revision;Portrait(R.Thief);yield return null;
+        Check(v.Revision==first&&v.SelectedActor==R.Paladin,"Inspecting a companion cannot replace responder or spend Mercy");
+        Click("mercy-grant");do{yield return null;}while(v.InputBusy);
+        Check(v.Revision==first+1,"Single Mercy decision through one submit");
+        Play(CommandKind.DiscardCampfireOpening);
+        Play(CommandKind.SelectCombatStance,c=>c.Combat.Stance==(int)CombatStance.Guarded);
+        Play(CommandKind.TacticalStep,c=>c.X==8&&c.Y==8);
+        v.ProofStage(game);for(int i=0;i<7;i++)yield return null;
+        long Hp()=>v.Snapshot.Lives.Single(l=>l.ActorId==R.Paladin).Hp;
+        first=v.Revision;Portrait(R.Cleric);yield return null;
+        Check(Hp()==36&&v.SelectedActor==R.Paladin&&v.AvailableOptions.Any(c=>c.Kind==CommandKind.EndRegularTurn)
+              &&root.Query<Button>().ToList().Any(x=>x.text=="End Turn"),"Non-actor inspection preserves End Turn with wounded Paladin");
+        Fits("ability-UseLayOnHands");Fits("expand-actions");Grab("paladin");
+        Click("ability-UseLayOnHands");yield return null;
+        var variant=root.Q<DropdownField>(className:"targeting-variant");
+        variant.value=variant.choices.First(x=>x.Contains("3"));
+        for(int i=0;i<4;i++)yield return null;
+        Check(v.IsTargeting&&v.SelectedActor==R.Paladin&&v.Revision==first,"Selected 3 pool points with no cost until target");
+        Grab("healing");Portrait(R.Cleric);yield return null;
+        Check(v.Revision==first&&v.IsTargeting&&v.SelectedActor==R.Paladin,"Out of reach portrait refused without losing aim or spending");
+        Portrait(R.Paladin);do{yield return null;}while(v.InputBusy);
+        Check(v.Revision==first+1&&Hp()==40&&v.Snapshot.SourceLayOnHands.Uses.Single().ActualGain==3&&v.Snapshot.MercyHealing.Single().ActualGain==1,
+            "Self portrait 36 + 3 + 1 Mercy = 40, one committed action");
+        Check(v.Snapshot.MeleeWeaponReadiness.Any(x=>x.ItemId==R.Paladin+".longsword.1"&&x.Kind==WeaponReadinessKind.Held)
+            &&v.Snapshot.PortableEquipment.Any(x=>x.Id==R.Paladin+".shield.1"&&x.Placement==PortablePlacement.Worn),"Sword and shield remain equipped");
+        var bytes=game.Save();
+        Check(bytes.SequenceEqual(new CampfireSourceSession(seed:210,saved:bytes,fullReplay:true).Save()),"Strict replay after portrait heal, no slot access");
+        for(int i=0;i<6;i++)yield return null;
+        Grab("settled");
+        Size(1280,720);
+        var lane=new CampfireSourceSession(seed:16,tactical:true);
+        void Act(string id,CommandKind kind,Func<Command,bool> isGood=null)
+            =>PincerProof.Submit(lane,lane.Options(id).First(c=>c.Kind==kind&&(isGood==null||isGood(c))));
+        void Walk(string id,string moves){
+            foreach(char ch in moves){
+                Act(id,CommandKind.BeginWorldStep,c=>c.Target=="walk"&&c.X==(ch=='E'?1:0)&&c.Y==(ch=='N'?1:0));
+                while(lane.Capture().WorldTraversals.Length!=0)Act(id,CommandKind.AdvanceClock);
+            }
+        }
+        Act(R.Thief,CommandKind.BeginCampfireApproach);Walk(R.Thief,"N");Walk(R.Soldier,"EEEEEENN");
+        Act(R.Soldier,CommandKind.AdvanceClock);
+        var foes=CampfireSourceScenario.Enemies;
+        Act(R.Soldier,CommandKind.DeclareCampfireOpening,c=>c.CampfireOpening.Intent.Kind==CommandKind.AttackRepeatingCrossbow&&c.Target==foes[0]);
+        Act(R.Soldier,CommandKind.DiscardCampfireOpening);
+        Act(R.Soldier,CommandKind.SelectCombatStance,c=>c.Combat.Stance==(int)CombatStance.Guarded);
+        v.ProofStage(lane);for(int i=0;i<20;i++)yield return null;
+        Write("Selected guides "+world.CoverGuideMode+" "+world.VisibleCoverGuideCount+" "+world.CoverGuideSummary);
+        Check(world.VisibleCoverGuideCount>0&&world.CoverGuideSummary.Contains("Half")&&world.CoverGuideSummary.Contains("3/4"),"Directional cover at east lane");
+        Composite("lane");
+        var action=lane.Options(R.Soldier).First(x=>x.Kind==CommandKind.SniperShot&&x.Target==foes[2]);
+        var from=lane.PreviewAttack(action);
+        first=v.Revision;Click("ability-SniperShot");yield return null;
+        for(int i=0;i<17;i++){Point(foes[0]);yield return null;Film();}
+        Check(v.AimIsValid&&v.TargetingPointerHint.Contains("Steady Aim"),"Half · "+v.TargetingPointerHint);
+        var prev=v.PointerForecastOption;
+        for(int i=0;i<26;i++){Point(foes[2]);yield return null;Film();}
+        var shown=v.PointerForecastOption;
+        Check(v.AimIsValid&&v.TargetingPointerHint.Contains(from.PercentText)&&v.TargetingPointerHint.Contains("Three-quarter"),"Three-quarters · "+v.TargetingPointerHint);
+        Check(CampfireTacticalWorld.NeedsShotPreview(shown,prev,10,11)&&!CampfireTacticalWorld.NeedsShotPreview(shown,shown,10,11),"Rapid switch requires confirmation, stable aim direct");
+        Composite("covered");Grab("covered-hud");
+        v.CancelPlayerIntent();yield return null;
+        Check(!v.IsTargeting&&v.Revision==first,"Cancel is free");
+        for(int i=0;i<10;i++){world.ProofRoute(9,5);yield return null;Film();}
+        Write("Route "+world.CoverGuideMode+" "+world.CoverGuideSummary);
+        Composite("route");
+        var nav=world.GetComponent<CampfirePointAndClick>();
+        nav.MoveToCell(9,6);
+        for(int i=0;i<100;i++){yield return null;Film();if(v.Revision>first){v.CancelPlayerIntent();break;}}
+        while(v.InputBusy)yield return null;
+        for(int i=0;i<15;i++){yield return null;Film();}
+        Check(v.Revision==first+1&&!nav.Active&&v.Snapshot.Actors.Single(x=>x.Id==R.Soldier).Y==5,"Two-step movement interrupted at first committed step");
+        action=lane.Options(R.Soldier).First(x=>x.Kind==CommandKind.SniperShot&&x.Target==foes[2]);
+        var to=lane.PreviewAttack(action);
+        Check(to.ArmorClass==from.ArmorClass-5&&to.HitBasisPoints>from.HitBasisPoints,"Reposition removes five AC "+from.PercentText+" -> "+to.PercentText);
+        Click("ability-SniperShot");yield return null;
+        for(int i=0;i<24;i++){Point(foes[2]);yield return null;Film();}
+        Composite("exposed");
+        v.ConfirmAbilityTarget();do{yield return null;Film();}while(v.InputBusy);
+        for(int i=0;i<20;i++){yield return null;Film();}
+        Check(v.Snapshot.RangedAttacks.Last().Attack.ArmorClass==to.ArmorClass,"Exposed AC equals forecast");
+        Click("field-combat-log");for(int i=0;i<6;i++)yield return null;
+        Grab("log");Composite("journal");Click("log-shots");for(int i=0;i<4;i++)yield return null;
+        Composite("shot-log");Click("close-combat-log");yield return null;
+        yield return null;
+        first=v.Revision;Click("party-switch");
+        Check(v.AutoPartyEnabled,"Auto Party enabled");v.CancelPlayerIntent();
+        Check(!v.AutoPartyEnabled&&v.Revision==first,"Immediate manual takeover");
+        Size(1024,640);
+        var demo=new CampfireSourceSession(seed:14,tactical:true);
+        PincerProof.Stage(demo,Path.GetFullPath("../../docs/unity/evidence/2026-12-17-campfire-commander/victory.tsv"),true);
+        PincerProof.Submit(demo,PincerProof.Opening(demo));
+        for(int i=0;i<10&&!demo.Options(R.Soldier).Any(c=>c.Kind==CommandKind.SniperShot);i++)
+            PincerProof.Submit(demo,PincerProof.Pick(demo,demo.Capture(),true,out _));
+        v.ProofStage(demo);
+        for(int i=0;i<8;i++)yield return null;
+        Check(v.SelectedActor==R.Soldier&&v.AvailableOptions.Any(c=>c.Kind==CommandKind.SniperShot),"Soldier ready in split opening");
+        var watch=v.AvailableOptions.First(c=>c.Kind==CommandKind.DesignateOverwatch);
+        first=v.Revision;Click("ability-DesignateOverwatch");yield return null;
+        v.PreviewAbilityTarget(null,watch.X,watch.Y);
+        Check(v.AimIsValid,"Overwatch accepts an admitted zone via new shortcut");
+        v.CancelPlayerIntent();yield return null;
+        Check(v.Revision==first&&!v.IsTargeting,"Overwatch cancel keeps Bonus Action and ammo");
+        Fits("ability-SuppressionFire");Fits("ability-DesignateOverwatch");Fits("expand-actions");Grab("combat");
+        Click("expand-actions");for(int i=0;i<5;i++)yield return null;
+        Fits("ability-TacticalAssessment");Fits("collapse-actions");Grab("combat-expanded");
+        Click("collapse-actions");yield return null;
+        Portrait(R.Paladin);yield return null;
+        Check(v.SelectedActor==R.Soldier&&root.Q("ability-SniperShot")!=null,"Inspecting Paladin keeps Soldier controls");
+        var enemy=CampfireSourceScenario.Enemies[0];
+        var target=v.Snapshot.Actors.Single(a=>a.Id==enemy);
+        Click("ability-SniperShot");yield return null;
+        for(int i=0;i<14;i++){Point(enemy);yield return null;}Composite("compact-forecast");Grab("compact-hud");
+        Check(v.AimIsValid&&v.PointerForecastOption!=null,"Aimed Sniper Shot forecast "+v.TargetingPointerHint);
+        first=v.Revision;
+        v.ConfirmAbilityTarget();do{yield return null;}while(v.InputBusy);
+        Check(v.Revision==first+1&&root.Q("latest-soldier-shot").style.display.value==DisplayStyle.Flex,"Sniper Shot committed with current roll shortcut");
+        for(int i=0;i<4;i++)yield return null;
+        Grab("shot");
+        v.Execute(v.AvailableOptions.First(c=>c.Kind==CommandKind.EndRegularTurn));
+        do{yield return null;}while(v.InputBusy);
+        Check(root.Q("latest-soldier-shot").style.display.value==DisplayStyle.None,"Soldier shot removed from next turn");
+        for(int i=0;i<10&&!demo.Options(R.Thief).Any(c=>c.Kind==CommandKind.AttackMeleeWeapon);i++)
+            PincerProof.Submit(demo,PincerProof.Pick(demo,demo.Capture(),true,out _));
+        v.ProofStage(demo);for(int i=0;i<7;i++)yield return null;
+        Size(1280,720);
+        for(int i=0;i<16;i++){yield return null;Film();}
+        Composite("stealth-opening");
+        var submit=root.Query<Button>().ToList().Single(b=>b.text=="Execute opening");
+        first=v.Revision;var prior=v.Snapshot;
+        Press(submit);do{yield return null;Film();}while(v.InputBusy);for(int i=0;i<24;i++){yield return null;Film();}
+        Check(v.Revision==first+1&&SourceMeleeClassRules.ResolvedBackstab(prior,v.Snapshot),"Queued opening fires earned Backstab on one submit");
+        Composite("backstab");
+        for(int j=0;j<42&&demo.Capture().Revision<149;j++){
+            var s=demo.Capture();
+            var pick=PincerProof.Pick(demo,s,true,out var why);
+            if(s.Revision==128||s.Revision==135||s.Revision==140){
+                var f=demo.PreviewAttack(pick);
+                v.ProofStage(demo);for(int i=0;i<9;i++)yield return null;
+                if(s.Revision==135)Check(v.BeginPrimaryAttackTarget(pick.Target),"Paladin can point at a target");
+                else Click("ability-"+pick.Kind);
+                for(int i=0;i<22;i++){Point(pick.Target);yield return null;Film();}
+                Check(f!=null&&f.Exact&&v.AimIsValid&&v.TargetingPointerHint.Contains(f.PercentText)
+                    &&(s.Revision==128?v.TargetingPointerHint.Contains("WIS"):v.TargetingPointerHint.Contains("pincer")),
+                    "Attack preview "+v.TargetingPointerHint);
+                if(s.Revision==140)Check(f.Modifier==7&&f.ArmorClass==11&&f.HitBasisPoints==8500,"Soldier has +7 vs AC 11 and 85%");
+                Composite("forecast-"+s.Revision);
+                v.ConfirmAbilityTarget();do{yield return null;Film();}while(v.InputBusy);
+                for(int i=0;i<13;i++){yield return null;Film();}
+                Check(v.Revision==s.Revision+1,"Single paid "+pick.Kind);
+                Write(PincerProof.Describe(s,v.Snapshot,why));
+                if(s.Revision==135){
+                    var pay=PincerProof.Pick(demo,v.Snapshot,true,out _);
+                    v.Execute(pay);do{yield return null;}while(v.InputBusy);
+                    if(CampfireSourceSession.HasPendingResponse(v.Snapshot)){
+                        var allocation=PincerProof.Pick(demo,v.Snapshot,true,out _);
+                        v.Execute(allocation);do{yield return null;}while(v.InputBusy);
+                    }
+                    for(int i=0;i<15;i++)yield return null;
+                    Click("field-combat-log");for(int i=0;i<4;i++)yield return null;
+                    Write("Smite journal "+root.Q<Label>("combat-history").text);
+                    Check(root.Q<Label>("combat-history").text.Contains("Pincer +2"),"Actual pincer breakdown survives Smite choice");
+                    Composite("smite-journal");Click("close-combat-log");yield return null;
+                }
+            }else if(s.Revision==147||s.Revision==148){
+                if(s.Revision==147){v.ProofStage(demo);for(int i=0;i<10;i++)yield return null;}
+                v.ProofEnemy();do{yield return null;Film();}while(v.InputBusy);
+                for(int i=0;i<18;i++){yield return null;Film();}
+                Write(PincerProof.Describe(s,v.Snapshot,why));
+                Check(why.Contains(s.Revision==147?"half cover":"coordinated pincer"),"Warden "+why);
+                Composite("warden-"+s.Revision);
+            }else PincerProof.Submit(demo,pick);
+        }
+        Size(1024,640);
+        for(int i=0;i<170;i++){
+            var state=demo.Capture();
+            if(state.Encounter.CurrentActor==R.Cleric&&state.Lives.Any(l=>l.ActorId==R.Paladin&&l.Hp<l.MaximumHp)
+                &&demo.Options(R.Cleric).Any(c=>c.Kind==CommandKind.UseHealingRite&&c.Target==R.Paladin)
+                &&demo.Options(R.Cleric).Any(c=>c.Kind==CommandKind.EndRegularTurn))break;
+            PincerProof.Submit(demo,PincerProof.Pick(demo,state,true,out _));
+            yield return null;
+        }
+        v.ProofStage(demo);for(int i=0;i<8;i++)yield return null;
+        Write("Before inspection r"+v.Revision+" acting "+v.Snapshot.Encounter.CurrentActor+" selected "+v.SelectedActor+" options "+string.Join(",",v.AvailableOptions.Select(c=>c.Kind).Distinct()));
+        Grab("before-inspect");
+        first=v.Revision;Portrait(R.Paladin);yield return null;
+        Write("After inspection r"+v.Revision+" acting "+v.Snapshot.Encounter.CurrentActor+" selected "+v.SelectedActor);
+        Grab("after-inspect");
+        Check(v.SelectedActor==R.Cleric&&v.Revision==first&&root.Query<Button>().ToList().Any(x=>x.text=="End Turn"),"Cleric keeps controls and End Turn after Paladin portrait inspection");
+        Fits("ability-UseDivineSmite");Fits("ability-UseHealingRite");Fits("expand-actions");Grab("cleric");
+        Click("ability-UseHealingRite");yield return null;
+        Check(v.IsTargeting&&v.SelectedActor==R.Cleric,"Healing Rite armed");
+        var wounded=v.Snapshot.Lives.Single(l=>l.ActorId==R.Paladin);
+        Portrait(R.Paladin);do{yield return null;}while(v.InputBusy);
+        var healed=v.Snapshot.Lives.Single(l=>l.ActorId==R.Paladin);
+        Check(v.Revision==first+1&&healed.Hp>wounded.Hp,"Cleric heals Paladin by portrait "+wounded.Hp+" to "+healed.Hp);
+    }
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireTacticalWorld {
+        internal RenderTexture FilmCamera{get=>tacticalCamera.targetTexture;set=>tacticalCamera.targetTexture=value;}
+        internal void ProofHover(int x,int y){view.PreviewAbilityTarget(null,x,y);ShowAimPreview(null,x,y);}
+        internal void ProofRoute(int x,int y)=>ShowPointerRoute(x,y,null,new Vector2(Screen.width*.57f,Screen.height*.5f),true);
+    }
+    public sealed partial class CampfireAmbushView
+    {
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal void ProofSize(int width,int height){
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void ProofEnemy()=>RunCommand(null);
+        internal void ProofStage(CampfireSourceSession game){
+            StopParty();ClearPreparationPlayback();CancelNavigation();session=game;
+            stanceAttemptTurn=null;selected=CampfireSourceRosterContent.Paladin;failedAutoEnd=-1;
+            previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(false);
+            Refresh();StateReplaced?.Invoke(presentation);feedback.text="";
+        }
+    }
+}
+namespace DDDriver {using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+public static class PincerProof
+{
+    public static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        if(result?.Outcome!=Outcome.Committed)throw new Exception($"{c?.Id??"enemy"}: {result?.Code??"no action"}");
+    }
+    // The earlier demonstration supplies player inputs only. Build from seed, never a saved state.
+    public static void Stage(CampfireSourceSession game,string path,bool flank){
+        foreach(var row in File.ReadLines(path).Skip(1).Take(110)){
+            var f=row.Split('\t');
+            int rev=int.Parse(f[0]);
+            if(!flank&&rev>=35){
+                void Walk(string actor,string steps){
+                    foreach(char d in steps){
+                        int dx=d=='W'?-1:d=='E'?1:0,dy=d=='N'?1:0;
+                        Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.BeginWorldStep&&x.Target=="walk"&&x.X==dx&&x.Y==dy));
+                        while(game.Capture().WorldTraversals.Length!=0)
+                            Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.AdvanceClock));
+                    }
+                }
+                Walk(R.Soldier,"WWNNNEEEEN");
+                Walk(R.Paladin,"NWWNNNEEEEENN");
+                Walk(R.Cleric,"NEEEEENNNW");
+                void Tick(string a)=>Submit(game,game.Options(a).First(x=>x.Kind==CommandKind.AdvanceClock));
+                for(int i=0;i<3;i++){
+                    var coat=game.Options(R.Thief).FirstOrDefault(x=>x.Kind==CommandKind.ApplyPreparedPoison&&x.Target==R.Thief+".shortsword.1"&&x.PoisonApply.DoseId.Contains("bloodleech"));
+                    if(coat!=null){ Submit(game,coat);Tick(R.Thief);break; }
+                    if(i==2)throw new Exception("Missing dose");
+                    Tick(R.Thief);
+                }
+                Submit(game,game.Options(R.Cleric).First(x=>x.Kind==CommandKind.HandleMeleeWeapon&&x.Inventory.Handling.ToString()=="Retrieve"));
+                Tick(R.Cleric);
+                return;
+            }
+            var choices=game.Options(f[2]);
+            string id=f[9];
+
+            var c=choices.FirstOrDefault(x=>x.Id==id&&x.Kind.ToString()==f[3]&&x.Target==f[4]);
+            if(c==null)throw new Exception("No match for "+id+" in "+string.Join(",",choices.Take(8).Select(x=>x.Id)));
+            Submit(game,c);
+        }
+    }
+    public static void Formation(CampfireSourceSession game,string path,bool ready=true){
+        Stage(game,path,true);
+        void Walk(string actor,string steps){
+            foreach(char d in steps){
+                int dx=d=='W'?-1:d=='E'?1:0,dy=d=='N'?1:0;
+                Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.BeginWorldStep&&x.Target=="walk"&&x.X==dx&&x.Y==dy));
+                while(game.Capture().WorldTraversals.Length!=0)
+                    Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.AdvanceClock));
+            }
+        }
+        Walk(R.Paladin,"E");
+        Walk(R.Soldier,"WWWNN");
+        if(!ready)return;
+        Submit(game,game.Options(R.Soldier).First(x=>x.Kind==CommandKind.PrepareOverwatch&&x.X==9&&x.Y==6));
+        Submit(game,game.Options(R.Thief).First(c=>c.Kind==CommandKind.PrepareBackstab
+            &&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Dexterity
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting));
+    }
+    public static Command Lead(CampfireSourceSession game){
+        return game.Options(R.Paladin).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+            &&c.Target==CampfireSourceScenario.Enemies[0]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
+            &&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Strength
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting);
+    }
+    public static Command JointPick(CampfireSourceSession game,Snapshot s,bool flank,out string reason){
+        reason="party";
+        if(CampfireSourceSession.HasAutomaticDecision(s)){
+            reason="enemy response";
+#if PINCER
+            if(CampfirePincerProfile.IsSelected(s)&&!CampfireSourceSession.HasPendingResponse(s)){
+                var a=s.Encounter.CurrentActor;
+                CampfireWardenTactics.Choose(s,a,game.Options(a),out reason);
+            }
+#endif
+            return null;
+        }
+        var actor=s.Encounter?.CurrentActor;
+        if(actor==null){
+            return CampfireSourceScenario.Party.SelectMany(a=>game.Options(a)).First(x=>x.Kind==CommandKind.ResolveCampfireInitiativeTie);
+        }
+        if(CampfireSourceSession.HasPendingResponse(s)){
+            foreach(string a in CampfireSourceScenario.Party){
+                var answer=CampfirePartyGuide.CombatAction(s,a,game.Options(a));
+                if(answer!=null&&CampfirePartyGuide.Response(answer))return answer;
+            }
+            throw new Exception("No response r"+s.Revision);
+        }
+        var opt=game.Options(actor);
+        if(s.Encounter.Round==1){
+            var opening=s.SourceApproach.Opening;
+            if(actor==R.Paladin&&opening.Status==SourceOpeningIntentStatus.Pending){
+                var stance=opt.FirstOrDefault(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)CombatStance.Guarded);
+                if(stance!=null)return stance;
+                var attack=opt.FirstOrDefault(c=>c.Id==opening.Intent.Id);
+                if(attack!=null)return attack;
+            }
+        }
+        return CampfirePartyGuide.CombatAction(s,actor,opt)??opt.First(c=>c.Kind==CommandKind.EndRegularTurn);
+    }
+    public static Command Opening(CampfireSourceSession game){
+        return game.Options(R.Thief).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+            &&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
+            &&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Dexterity
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome);
+    }
+    public static Command Pick(CampfireSourceSession game,Snapshot s,bool flank,out string reason){
+        reason="party";
+        if(CampfireSourceSession.HasAutomaticDecision(s)){
+            reason="enemy response";
+#if PINCER
+            if(CampfirePincerProfile.IsSelected(s)&&!CampfireSourceSession.HasPendingResponse(s)){
+                var a=s.Encounter.CurrentActor;
+                CampfireWardenTactics.Choose(s,a,game.Options(a),out reason);
+            }
+#endif
+            return null;
+        }
+        var actor=s.Encounter?.CurrentActor;
+        if(actor==null){
+            return CampfireSourceScenario.Party.SelectMany(a=>game.Options(a)).First(x=>x.Kind==CommandKind.ResolveCampfireInitiativeTie);
+        }
+        if(CampfireSourceSession.HasPendingResponse(s)){
+            foreach(string a in CampfireSourceScenario.Party){
+                var answer=CampfirePartyGuide.CombatAction(s,a,game.Options(a));
+                if(answer!=null&&CampfirePartyGuide.Response(answer))return answer;
+            }
+            throw new Exception("No response r"+s.Revision);
+        }
+        var opt=game.Options(actor);
+        if(s.Encounter.Round==1){
+            var stance=opt.FirstOrDefault(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)
+                (actor==R.Paladin||actor==R.Cleric?CombatStance.Guarded:CombatStance.Aggressive));
+            if(stance!=null)return stance;
+            if(actor==R.Soldier){
+                var shot=opt.FirstOrDefault(c=>c.Kind==CommandKind.SniperShot&&c.Target==CampfireSourceScenario.Enemies[0]);
+                return shot??opt.First(c=>c.Kind==CommandKind.EndRegularTurn);
+            }
+            if(actor==R.Thief&&s.SourceApproach.Opening.Status==SourceOpeningIntentStatus.Pending)
+                return opt.First(c=>c.Id==s.SourceApproach.Opening.Intent.Id);
+        }
+        return CampfirePartyGuide.CombatAction(s,actor,opt)??opt.First(c=>c.Kind==CommandKind.EndRegularTurn);
+    }
+    public static string Describe(Snapshot before,Snapshot after,string reason){
+        var c=CommandHistory.Read(after.Receipts.Last());
+        var b=after.Actors.First(x=>x.Id==c.Actor);
+        var delta=string.Join(", ",after.Lives.Select(l=>new {l.ActorId,l.Hp,old=before.Lives.Single(x=>x.ActorId==l.ActorId).Hp})
+            .Where(x=>x.Hp!=x.old).Select(x=>$"{x.ActorId} {x.old}>{x.Hp}"));
+        var attack=after.MeleeAttacks.LastOrDefault(a=>a.Revision==after.Revision);
+        string detail=attack==null?"":$"d20 {attack.Attack.First}/{attack.Attack.Second} +{attack.Attack.Modifier} vs {attack.Attack.ArmorClass} damage [{string.Join(",",attack.Damage.Dice)}] {attack.Damage.Total}";
+        if(SourceMeleeClassRules.ResolvedBackstab(before,after))detail+=" BACKSTAB";
+        return $"{after.Revision}\t{before.Encounter?.Round}\t{c.Actor}\t{c.Kind}\t{c.Target}\t{b.X},{b.Y}\t{delta}\t{detail}\t{reason}";
+    }
+    public static string Roster(Snapshot s)=>string.Join("  ",s.Actors.Select(a=>$"{a.Id} ({a.X},{a.Y})"));
+    public static string Verify(CampfireSourceSession game,uint seed){
+        var bytes=game.Save();
+        var restored=new CampfireSourceSession(seed:seed,saved:bytes,fullReplay:true);
+        if(!restored.Save().SequenceEqual(bytes))throw new Exception("strict restore mismatch");
+        using(var sha=System.Security.Cryptography.SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");
+    }
+    public static void Run(string path,string output,bool flank,bool legacy,uint seed,int rounds){
+        var game=new CampfireSourceSession(seed:seed,commander:true
+#if PINCER
+            ,pincer:!legacy
+#endif
+        );
+        using var log=new StreamWriter(output,false){AutoFlush=true};
+        log.WriteLine(game.Capture().ContentFingerprint);
+        Stage(game,path,flank);
+        log.WriteLine(Roster(game.Capture()));
+        Submit(game,Opening(game));
+        log.WriteLine(string.Join(" ",game.Capture().SourceApproach.Draws.OrderByDescending(x=>x.Total).Select(x=>x.ActorId+" "+x.Total)));
+        log.WriteLine("Revision\tRound\tActor\tCommand\tTarget\tPosition\tHP\tRoll\tReason");
+        int steps=0;
+        while(!game.BattleFinished&&!game.HistoryLimitReached&&steps++<550){
+            var before=game.Capture(); if(before.Encounter?.Round>rounds)break;
+            var c=Pick(game,before,flank,out var reason);
+            Submit(game,c);
+            var after=game.Capture();
+            log.WriteLine(Describe(before,after,reason));
+        }
+        log.WriteLine(game.BattleOutcome+" r"+game.Capture().Revision+" verified "+Verify(game,seed));
+    }
+}
+
+}
+#endif
+
