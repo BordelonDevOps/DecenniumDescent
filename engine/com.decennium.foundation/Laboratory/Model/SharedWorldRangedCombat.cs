@@ -351,7 +351,10 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("short-rest-use",CampfireProtectiveProfile.FeatureId,1));
                     }
                     if(c.Kind==CommandKind.RespondInterpose&&c.X==1)sourceCosts.Add(new CommandCost("reaction","",1));
-                    if(CoordinatedThiefAction(s,c))sourceCosts.Add(new CommandCost(c.Kind==CommandKind.Hide?"action":"bonus-action","",1));
+                    if(CoordinatedThiefAction(s,c)) {
+                        sourceCosts.Add(new CommandCost(c.Kind==CommandKind.Hide?"action":"bonus-action","",1));
+                        if(c.Kind==CommandKind.UseVanish)sourceCosts.Add(new CommandCost("short-rest-use",CampfireThiefValidation.Vanish,1));
+                    }
                     if(c.Kind==CommandKind.UseFeint||CampfireGuardianProfile.IsCommand(c.Kind))
                         sourceCosts.Add(new CommandCost("bonus-action","",1));
                     if(c.Kind==CommandKind.UseRighteousChallenge)sourceCosts.Add(new CommandCost("encounter-use",CampfireGuardianProfile.Challenge,1));

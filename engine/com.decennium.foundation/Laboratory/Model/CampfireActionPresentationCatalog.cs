@@ -146,7 +146,7 @@ namespace Decennium.Foundation.Laboratory
             } else if(s.Encounter==null||s.Encounter.CurrentActor!=actor)return "Wait for this character's turn.";
             if(s.InventoryCombat&&CampfireCoordinatedProfile.IsSelected(s)){
                 if(kind==CommandKind.Hide&&actor==CampfireSourceRosterContent.Thief)
-                    return native=="HideAttemptUnchanged"?"Change hiding position before trying again."
+                    return native=="NoNewHidingOpportunity"?"Find new cover, break sight or use Vanish."
                         :native=="ActionAlreadySpent"?"Hide requires an Action.":"Break enemy sight and keep an Action available.";
                 if(kind==CommandKind.UseCunningMovement)
                     return SourceThiefRules.CunningRecharge(s)>0?"Recharging · "+SourceThiefRules.CunningRecharge(s)+" turn starts left."

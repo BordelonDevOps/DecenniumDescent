@@ -71,7 +71,7 @@ namespace Decennium.Foundation.Tests
                 Guard(thief);
                 Require(sim.Capture().Encounter.CurrentActor==thief,"Expected the real Thief start.");
             }
-            void NextThief()
+            void NextThief(string moveObserver=null)
             {
                 Play(Find(thief,CommandKind.EndRegularTurn));
                 for(int n=0;n<10;n++){
@@ -79,6 +79,7 @@ namespace Decennium.Foundation.Tests
                     if(s.MercyPending!=null)Play(Find(paladin,CommandKind.SelectMercyBeneficiaries,c=>c.MercySelection.BeneficiaryIds.Count==0));
                     Guard(actor);
                     if(actor==thief)return;
+                    if(actor==moveObserver)Play(Find(actor,CommandKind.TacticalStep,c=>c.X==10&&c.Y==6));
                     Play(Find(actor,CommandKind.EndRegularTurn));
                 }
                 throw new Exception("Missing Thief start");
@@ -148,7 +149,14 @@ namespace Decennium.Foundation.Tests
                 Stage(1);
                 ApproachReject(sim,Request(CommandKind.Hide));
                 var before=sim.Capture();
-                Use(CommandKind.UseVanish);var invisible=sim.Capture();
+                var vanish=Find(thief,CommandKind.UseVanish);
+                Require(vanish!=null,"Missing Vanish.");
+                var query=sim.QueryCommand(CampfireSourceScenario.PlayerAuthority(),vanish);
+                Require(query.Admissible&&query.Costs.Count==2
+                    &&query.Costs.Any(x=>x.Kind=="bonus-action"&&x.ResourceId==""&&x.Amount==1)
+                    &&query.Costs.Any(x=>x.Kind=="short-rest-use"&&x.ResourceId==CampfireThiefValidation.Vanish&&x.Amount==1),
+                    "Vanish must quote one Bonus Action and one short-rest use of its own resource.");
+                Play(vanish);ApproachDuplicate(sim,vanish);var invisible=sim.Capture();
                 Require(ObservationRules.CanSee(before,mark,thief)&&!ObservationRules.CanSee(invisible,mark,thief)
                     &&ObservationRules.LocationKnown(invisible,mark,thief)&&ObservationRules.InvisibleRevealed(invisible,mark,thief)
                     &&!ObservationRules.HiddenTo(invisible,mark,thief)&&before.RandomState==invisible.RandomState
@@ -169,6 +177,35 @@ namespace Decennium.Foundation.Tests
                 Require(!SourceThiefRules.Vanished(sim.Capture())&&!SourceThiefRules.VanishAvailable(sim.Capture()),
                     "Vanish duration or use count leaked past next own End.");
                 Checkpoint();
+            });
+
+            cases.Add("campfire_hide_changed_sight",()=>{
+                string second=CampfireSourceScenario.Enemies[1];
+                foreach(uint fixture in new uint[]{1,224}){
+                    Stage(fixture,west:true);
+                    Play(Find(thief,CommandKind.TacticalStep,c=>c.X==3&&c.Y==9));
+                    var before=sim.Capture();
+                    var screened=CampfireSourceScenario.Enemies.Where(id=>!ObservationRules.CanSee(before,id,thief))
+                        .OrderBy(id=>id,StringComparer.Ordinal).ToArray();
+                    Require(screened.Length==2&&ObservationRules.CanSee(before,second,thief),"Expected mixed sight over slate.");
+                    Use(CommandKind.Hide);
+                    var first=sim.Capture();
+                    var rows=first.ObservationHideResults.Where(x=>x.AttemptId==first.ObservationActions.Last().Id).ToArray();
+                    Require(rows.Select(x=>x.ObserverId).SequenceEqual(screened)&&rows.All(x=>x.HiddenEstablished==(fixture==1))
+                        &&ObservationRules.CanSee(first,second,thief)&&SourceThiefRules.AttemptedHide(first)
+                        &&first.WorldIntervals.Single(x=>x.ActorId==thief).ActionSpent,"Mixed sight must roll only against screened observers.");
+                    Checkpoint();NextThief();
+                    ApproachReject(sim,Request(CommandKind.Hide));
+                    NextThief(second);
+                    var change=sim.Capture();
+                    Require(!ObservationRules.CanSee(change,second,thief)&&change.Actors.Any(x=>x.Id==thief&&x.X==3&&x.Y==9),
+                        "A single dwarf should have lost sight of the stationary Thief.");
+                    Use(CommandKind.Hide);
+                    var next=sim.Capture();
+                    Require(next.ObservationHideResults.Single(x=>x.AttemptId==next.ObservationActions.Last().Id).ObserverId==second
+                        &&next.ObservationActions.Length==first.ObservationActions.Length+1,"Only newly screened observer should face another roll.");
+                    Checkpoint();NextThief();ApproachReject(sim,Request(CommandKind.Hide));
+                }
             });
 
             cases.Add("campfire_coordinated_hide",()=>{

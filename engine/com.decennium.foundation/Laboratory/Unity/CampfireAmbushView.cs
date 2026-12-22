@@ -560,7 +560,7 @@ namespace Decennium.Foundation.Laboratory
             if(selected==CampfireSourceRosterContent.Thief&&CampfireScoutedProfile.IsSelected(presentation)){
                 if(kind==CommandKind.Hide){
                     tooltipBody.text=IsPreparing?"Hide out of sight, then approach a dwarf to prepare a strike."
-                        :"Break sight before hiding. Each dwarf tests your Stealth separately. Attack from concealment to gain advantage.";
+                        :"Roll Stealth once against dwarves without clear sight. Other dwarves can still see you.";
                     if(!IsPreparing)tooltipTarget.text="Action · No repeat from unchanged cover";
                     if(card?.Available==true&&presentation.SourceApproach.Phase==CampfireApproachPhase.Approach)
                         tooltipChoices.text=CampfireCoordinatedProfile.IsSelected(presentation)?"Move within 5 ft and choose Prepare Backstab."

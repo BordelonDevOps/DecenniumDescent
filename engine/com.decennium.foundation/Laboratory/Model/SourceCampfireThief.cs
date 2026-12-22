@@ -107,21 +107,50 @@ namespace Decennium.Foundation.Laboratory
             return null;
         }
 
+        // Use the same observer set for discovery, capacity, and resolution.
+        // A clear view prevents Hide against that dwarf alone. Never read the
+        // check's degree, success flag, or live Hidden state to offer a retry.
+        private static ActorState[] CombatHideObservers(Snapshot s,string actor,ObservationPoint at)
+        {
+            var attempts=s.ObservationActions.Where(x=>x.ActorId==actor&&x.Kind==ObservationActionKind.Hide)
+                .Reverse().TakeWhile(x=>x.X==at.X&&x.Y==at.Y).ToArray();
+            bool Eligible(ActorState observer)
+            {
+                string id=observer.Id;
+                var eye=ObservationGeometry.Position(s,id);
+                if(ObservationRules.DirectSightAt(s,id,actor,eye,at))return false;
+                // Partial rolls have no result row for observers with clear sight.
+                // Keep each prior participant locked until its own opportunity changes.
+                var prior=attempts.FirstOrDefault(a=>s.ObservationHideResults.Any(x=>x.AttemptId==a.Id&&x.ObserverId==id));
+                if(prior==null)return true;
+                if(SourceThiefRules.Vanished(s))
+                    return s.Receipts.Any(r=>r.Revision>prior.Revision
+                        &&CampfireCoordinatedProfile.ReceiptKind(r)==CommandKind.UseVanish);
+
+                // A return to cover can finish on the same tile. Walk committed
+                // endpoints backwards to distinguish a genuine sight break from
+                // shuffling behind the same obstruction or merely passing time.
+                var subject=at;
+                foreach(var step in s.TacticalMoves.Reverse()){
+                    if(step.ResolvedRevision<=prior.Revision||step.Status!=TacticalMoveStatus.Completed)continue;
+                    if(step.ActorId!=actor&&step.ActorId!=id)continue;
+                    var from=new ObservationPoint(new RuleQuantity(step.FromX),new RuleQuantity(step.FromY));
+                    if(step.ActorId==actor)subject=from;else eye=from;
+                    if(ObservationRules.DirectSightAt(s,id,actor,eye,subject))return true;
+                }
+                return false;
+            }
+            return SourceApproachHideObservers(s,actor).Where(Eligible).ToArray();
+        }
+
         private static NativeCommandConstraintV1 CombatHideConstraint(Snapshot s,Command c)
         {
             if(!Permissions(s,c.Actor).Action)return ThiefFailure("ConditionPreventsAction");
             if(Interval(s,c.Actor).ActionSpent)return ThiefFailure("ActionAlreadySpent");
             var p=ObservationGeometry.Position(s,c.Actor);
             if(!IsGridCell(p.X)||!IsGridCell(p.Y))return ThiefFailure("HideRequiresAuthoredGridCell");
-            var observers=SourceApproachHideObservers(s,c.Actor);
-            if(observers.Length==0||observers.Any(x=>ObservationRules.DirectSightAt(s,x.Id,c.Actor,
-                ObservationGeometry.Position(s,x.Id),p)))return ThiefFailure("HideWhileClearlyObserved");
-            var prior=s.ObservationActions.LastOrDefault(x=>x.ActorId==c.Actor&&x.Kind==ObservationActionKind.Hide);
-            // No visibility into success/failure through the retry control. A
-            // genuinely new magical concealment can change the hiding situation.
-            if(prior!=null&&prior.X==p.X&&prior.Y==p.Y&&!(SourceThiefRules.Vanished(s)&&
-                s.Conditions.Single(x=>x.Target==c.Actor).Operations.Any(x=>x.Application?.Source==CampfireThiefValidation.Vanish
-                    &&x.At.Time>prior.At)))return ThiefFailure("HideAttemptUnchanged");
+            var observers=CombatHideObservers(s,c.Actor,p);
+            if(observers.Length==0)return ThiefFailure("NoNewHidingOpportunity");
             if(s.ObservationActions.Length>=ObservationValidation.MaxAttempts
                 ||s.ObservationHideResults.Length+observers.Length>ObservationValidation.MaxHideResults
                 ||s.ObserverKnowledge.Length+observers.Count(x=>!s.ObserverKnowledge.Any(k=>k.ObserverId==x.Id&&k.TargetId==c.Actor))
@@ -134,7 +163,7 @@ namespace Decennium.Foundation.Laboratory
             var error=CoordinatedThiefConstraintV1(s,c);
             if(error!=null)return error;
             if(c.Kind==CommandKind.Hide){
-                var observers=SourceApproachHideObservers(s,c.Actor);
+                var observers=CombatHideObservers(s,c.Actor,ObservationGeometry.Position(s,c.Actor));
                 RecordHideRoll(s,c.Actor,ObservationGeometry.Position(s,c.Actor),HideObserverFacts(s,observers.Select(x=>x.Id)),
                     HideModifier(s,c.Actor),SourceApproachHideDisadvantage(s,c.Actor));
                 SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
