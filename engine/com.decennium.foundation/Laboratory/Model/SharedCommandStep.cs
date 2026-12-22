@@ -77,7 +77,7 @@ namespace Decennium.Foundation.Laboratory
             int round=checked((int)(s.Encounter.Round - 1));
             if(s.CommandStepOffers.Any(x=>x.SoldierActorId==c.Actor&&x.RoundOrdinal==round&&x.Status==CommandStepOfferStatus.Accepted))
                 return new NativeCommandConstraintV1("CommandStepAlreadyUsedThisRound", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 69);
-            if(s.CommandStepOffers.Length>=128)return new NativeCommandConstraintV1("CommandStepHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 70);
+            if(s.CommandStepOffers.Length>=CampfireContinuationProfile.Limit(s,128))return new NativeCommandConstraintV1("CommandStepHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 70);
             if(PendingCommandStepOffer(s)!=null)return new NativeCommandConstraintV1("CommandStepChoicePending", "engine/com.decennium.foundation/Laboratory/Model/SharedCommandStep.cs", 71);
             actionId=c.Combat.WeaponId;return null;
         }

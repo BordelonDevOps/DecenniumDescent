@@ -33,7 +33,7 @@ namespace Decennium.Foundation
             }
             s.Lives=new ActorLifeRecord[Count(r,64)];
             for(int i=0;i<s.Lives.Length;i++) s.Lives[i]=ReadLife(r);
-            s.LifeEvents=new ActorLifeEvent[Count(r,256)];
+            s.LifeEvents=new ActorLifeEvent[SnapshotCodec.ReadHistoryCount(r,s,256,40)];
             for(int i=0;i<s.LifeEvents.Length;i++)s.LifeEvents[i]=new ActorLifeEvent(Text(r),r.ReadInt64(),Time(r),(LifeEventKind)r.ReadInt32(),
                 r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64());
         }

@@ -43,9 +43,10 @@ namespace Decennium.Foundation
         {
             s.Clubs=new ClubInstance[Count(r,64)];
             for(int i=0;i<s.Clubs.Length;i++)s.Clubs[i]=new ClubInstance(Text(r),Text(r),Text(r),Text(r),Text(r),r.ReadInt32(),r.ReadInt32());
-            s.Stances=new StanceSelectionRecord[Count(r,capacity.Turns)];
+            s.Stances=new StanceSelectionRecord[SnapshotCodec.ReadHistoryCount(r,s,capacity.Turns,36)];
             for(int i=0;i<s.Stances.Length;i++)s.Stances[i]=new StanceSelectionRecord(Text(r),r.ReadInt64(),r.ReadInt32(),(CombatStance)r.ReadInt32(),Time(r));
-            s.MeleeAttacks=new MeleeAttackRecord[Count(r,capacity.MeleeAttacks)];
+            // Base record only, excluding text bodies, dice, provenance and optional riders.
+            s.MeleeAttacks=new MeleeAttackRecord[SnapshotCodec.ReadHistoryCount(r,s,capacity.MeleeAttacks,142)];
             for(int i=0;i<s.MeleeAttacks.Length;i++) {
                 string id=Text(r);long revision=r.ReadInt64(),resolved=r.ReadInt64();int ordinal=r.ReadInt32();string actor=Text(r),target=Text(r),weapon=Text(r);
                 var at=Time(r);var instruction=(AttackKnockoutMode)r.ReadInt32();
@@ -55,7 +56,7 @@ namespace Decennium.Foundation
                 long total=r.ReadInt64(),words=r.ReadInt64();uint seed=r.ReadUInt32(),final=r.ReadUInt32();
                 long effectsWords=r.ReadInt64();int wound=r.ReadInt32(),injury=r.ReadInt32(),stable=r.ReadInt32();
                 var provenance=sourceMelee?SourceMeleeCodec.ReadProvenance(r):null;
-                var smite=CampfireSmiteProfile.SelectedFingerprint(s.ContentFingerprint)?SourceSmiteCodec.ReadDamage(r):null;
+                var smite=CampfireSmiteProfile.SelectedFingerprint(s.ContentFingerprint)?SourceSmiteCodec.ReadDamage(r,s):null;
                 var damage=new CombatDamageRoll(dice,total,words,seed,final,effectsWords,wound,injury,stable,provenance,smite);
                 bool opportunity=s.SchemaVersion>=Snapshot.TacticalMovementSchema&&Bool(r);
                 var press=s.SchemaVersion>=Snapshot.TacticalMovementSchema?(PressHitInstruction)r.ReadInt32():PressHitInstruction.ArmOrReplace;
@@ -64,7 +65,7 @@ namespace Decennium.Foundation
             s.Presses=new PressRecord[Count(r,64)];
             for(int i=0;i<s.Presses.Length;i++)s.Presses[i]=new PressRecord(Text(r),Text(r),r.ReadInt64(),Time(r));
             if(s.SchemaVersion>=Snapshot.DodgeSchema) {
-                s.Dodges=new DodgeRecord[Count(r,capacity.Turns)];
+                s.Dodges=new DodgeRecord[SnapshotCodec.ReadHistoryCount(r,s,capacity.Turns,32)];
                 for(int i=0;i<s.Dodges.Length;i++)s.Dodges[i]=new DodgeRecord(Text(r),r.ReadInt64(),r.ReadInt32(),Time(r));
             } else s.Dodges=Array.Empty<DodgeRecord>();
         }

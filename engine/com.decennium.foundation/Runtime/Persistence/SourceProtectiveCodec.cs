@@ -35,7 +35,7 @@ namespace Decennium.Foundation
             if (!SnapshotCodec.ReadBool(r)) return;
             long revision = r.ReadInt64(); int turn = r.ReadInt32(); long ended = r.ReadInt64();
             var pending = SnapshotCodec.ReadBool(r) ? Offer(r) : null;
-            var answers = new SourceInterposeResult[SnapshotCodec.ReadCount(r, CombatHistoryCapacity.For(s).MeleeAttacks)];
+            var answers = new SourceInterposeResult[SnapshotCodec.ReadHistoryCount(r, s, CombatHistoryCapacity.For(s).MeleeAttacks, 43)];
             for (int i = 0; i < answers.Length; i++)
                 answers[i] = new SourceInterposeResult(r.ReadInt64(), Offer(r), SnapshotCodec.ReadBool(r));
             s.SourceProtective = new SourceProtectiveUse(revision, turn, ended, pending, answers);

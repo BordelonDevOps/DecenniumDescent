@@ -54,7 +54,7 @@ namespace Decennium.Foundation.Laboratory
                 return ApproachConstraint("InvalidApproachObservationRequest");
             if(!ActorLifeRules.CanAct(s,c.Actor)||!Permissions(s,c.Actor).Action)return ApproachConstraint("ConditionPreventsAction");
             if(s.WorldTraversals.Any(x=>x.ActorId==c.Actor))return ApproachConstraint("ObservationRequiresStationaryActivity");
-            if(s.ObservationActions.Length>=ObservationValidation.MaxAttempts)return ApproachConstraint("ObservationHistoryCapacityReached");
+            if(s.ObservationActions.Length>=CampfireContinuationProfile.Limit(s,ObservationValidation.MaxAttempts))return ApproachConstraint("ObservationHistoryCapacityReached");
             var position=ObservationGeometry.Position(s,c.Actor);
             if(!IsGridCell(position.X)||!IsGridCell(position.Y))return ApproachConstraint("ObservationRequiresAuthoredGridCell");
             if(c.Kind==CommandKind.Search) {
@@ -66,7 +66,7 @@ namespace Decennium.Foundation.Laboratory
             var observers=SourceApproachHideObservers(s,c.Actor);
             if(observers.Any(x=>ObservationRules.DirectSightAt(s,x.Id,c.Actor,ObservationGeometry.Position(s,x.Id),position)))
                 return ApproachConstraint("HideWhileClearlyObserved");
-            if(s.ObservationHideResults.Length+observers.Length>ObservationValidation.MaxHideResults)return ApproachConstraint("ObservationHideHistoryCapacityReached");
+            if(s.ObservationHideResults.Length+observers.Length>CampfireContinuationProfile.Limit(s,ObservationValidation.MaxHideResults))return ApproachConstraint("ObservationHideHistoryCapacityReached");
             if(SourceApproachUnchangedHideFailure(s,c.Actor,observers))return ApproachConstraint("UnchangedHideFailure");
             return null;
         }

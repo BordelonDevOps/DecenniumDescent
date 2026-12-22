@@ -19,15 +19,15 @@ namespace Decennium.Foundation
         }
         internal static void Read(BinaryReader r,Snapshot s)
         {
-            var a=new SourceCampfireHazardOccurrence[SnapshotCodec.ReadCount(r,CampfireHazardProfile.MaxOccurrences)];
+            var a=new SourceCampfireHazardOccurrence[SnapshotCodec.ReadHistoryCount(r,s,CampfireHazardProfile.MaxOccurrences,64)];
             for(int i=0;i<a.Length;i++) {
                 string id=SnapshotCodec.ReadText(r);long revision=r.ReadInt64();var at=new RuleTime(r.ReadInt64(),r.ReadInt64());
                 string actor=SnapshotCodec.ReadText(r),calendar=SnapshotCodec.ReadText(r);int turn=r.ReadInt32();var trigger=(SourceCampfireHazardTrigger)r.ReadInt32();
-                string cause=SnapshotCodec.ReadText(r);uint before=r.ReadUInt32();var defense=SourceSmiteCodec.Typed(r);
+                string cause=SnapshotCodec.ReadText(r);uint before=r.ReadUInt32();var defense=SourceSmiteCodec.Typed(r,s);
                 var damage=new CombatDamageRoll(new[]{r.ReadInt32()},r.ReadInt64(),r.ReadInt64(),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32());
                 a[i]=new SourceCampfireHazardOccurrence(id,revision,at,actor,calendar,turn,trigger,cause,before,defense,damage,ActorLifeCodec.ReadLife(r),ActorLifeCodec.ReadLife(r));
             }
-            s.SourceHazard=new SourceCampfireHazardRecord(a);
+            s.SourceHazard=new SourceCampfireHazardRecord(s,a);
         }
     }
 }

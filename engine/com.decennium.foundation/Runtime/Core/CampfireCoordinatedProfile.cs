@@ -15,7 +15,8 @@ namespace Decennium.Foundation
         public const string Binding="COORDINATED_AMBUSH_V1|"+SourceRevision+"|prepared-watch-15-entry-first-bonus-second-start"
             +"|perceived-entry-move-attack-reveal|independent-finesse|stealth-action|cunning-half-recharge2|vanish-rest"
             +"|frontline-support-v1";
-        internal static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        internal static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)
+            ||value.StartsWith(CampfireContinuationProfile.Prefix,StringComparison.Ordinal));
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
 
         public static bool Watch(CommandKind k)=>k==CommandKind.PrepareOverwatch||k==CommandKind.CancelPreparedOverwatch;

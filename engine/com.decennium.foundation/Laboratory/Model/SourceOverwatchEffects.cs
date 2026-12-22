@@ -45,7 +45,7 @@ namespace Decennium.Foundation.Laboratory
                 ||c.Kind!=CommandKind.ResolveOverwatchRider||c.Actor!=pending.OwnerId||c.Target!=pending.Id
                 ||c.OverwatchRider!=OverwatchRider.Push||!s.OverwatchRiderChoices.Contains(pending))
                 throw new ArgumentException("Source Push requires the actual pending Overwatch choice.");
-            if(s.SourceAuraSaves.Length>=CampfireMeleeProfile.MaxAuraSaves
+            if(s.SourceAuraSaves.Length>=CampfireContinuationProfile.Limit(s,CampfireMeleeProfile.MaxAuraSaves)
                 ||s.SourcePoison.Consumptions.Count>=CampfirePoisonProfile.MaxConsumptions)
                 throw new InvalidOperationException("Source Push save history is full.");
             var target=ActorNumericFacts.ForActor(s,pending.TargetId);

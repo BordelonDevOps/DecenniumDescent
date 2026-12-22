@@ -57,14 +57,14 @@ namespace Decennium.Foundation
             snapshot.ObservationProfiles = new ObservationProfileRecord[ReadCount(reader, ObservationValidation.MaxProfiles)];
             for (int i = 0; i < snapshot.ObservationProfiles.Length; i++)
                 snapshot.ObservationProfiles[i] = new ObservationProfileRecord(ReadText(reader), reader.ReadInt64(), reader.ReadInt64());
-            snapshot.ObservationActions = new ObservationActionRecord[ReadCount(reader, ObservationValidation.MaxAttempts)];
+            snapshot.ObservationActions = new ObservationActionRecord[SnapshotCodec.ReadHistoryCount(reader, snapshot, ObservationValidation.MaxAttempts, 64)];
             for (int i = 0; i < snapshot.ObservationActions.Length; i++)
                 snapshot.ObservationActions[i] = new ObservationActionRecord(ReadText(reader), ReadText(reader), ReadText(reader),
                     (ObservationActionKind)reader.ReadInt32(), (ObservationActionOutcome)reader.ReadInt32(), ReadTime(reader), reader.ReadInt64(),
                     ReadQuantity(reader), ReadQuantity(reader), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),
                     reader.ReadInt32(), reader.ReadInt64(), (ObservationDieSelection)reader.ReadInt32(), reader.ReadUInt32(),
                     reader.ReadUInt32(), reader.ReadInt64());
-            snapshot.ObservationHideResults = new ObservationHideResultRecord[ReadCount(reader, ObservationValidation.MaxHideResults)];
+            snapshot.ObservationHideResults = new ObservationHideResultRecord[SnapshotCodec.ReadHistoryCount(reader, snapshot, ObservationValidation.MaxHideResults, 16)];
             for (int i = 0; i < snapshot.ObservationHideResults.Length; i++)
                 snapshot.ObservationHideResults[i] = new ObservationHideResultRecord(ReadText(reader), ReadText(reader),
                     ReadQuantity(reader), ReadQuantity(reader), reader.ReadInt32(),

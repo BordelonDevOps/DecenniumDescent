@@ -48,7 +48,7 @@ namespace Decennium.Foundation.Laboratory
         internal static NativeResolutionFailureV1 AttackAuditCapacityFailureFailureV1(Snapshot s)=>AttackAuditCapacityConstraintV1(s);
         internal static NativeCommandConstraintV1 AttackAuditCapacityConstraintV1(Snapshot s)
             => s.SchemaVersion >= Snapshot.SoldierTacticalTechniquesSchema
-                && s.TacticalAttackAudits.Length >= SoldierTacticalFeatureValidation.MaxAttackAudits
+                && s.TacticalAttackAudits.Length >= CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAttackAudits)
                 ? new NativeCommandConstraintV1("TacticalAttackAuditCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SoldierTacticalFeatures.cs",49) : null;
 
         public static string CaptureAndConsume(Snapshot s,string attackId,string attacker,string target,string technique,out TacticalAttackEffects effects)

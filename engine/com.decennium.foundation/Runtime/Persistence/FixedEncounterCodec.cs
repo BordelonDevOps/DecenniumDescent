@@ -18,7 +18,7 @@ namespace Decennium.Foundation
         {
             byte present=r.ReadByte();if(present>1)throw new InvalidDataException("Invalid encounter presence.");
             if(present==1)s.Encounter=ReadRecord(r,s.SchemaVersion>=Snapshot.CalendarCombatSchema,capacity);
-            s.EncounterDashes=new EncounterDashRecord[Count(r,capacity.Turns)];for(int i=0;i<s.EncounterDashes.Length;i++)s.EncounterDashes[i]=new EncounterDashRecord(r.ReadInt64(),r.ReadInt32(),Text(r));
+            s.EncounterDashes=new EncounterDashRecord[SnapshotCodec.ReadHistoryCount(r,s,capacity.Turns,16)];for(int i=0;i<s.EncounterDashes.Length;i++)s.EncounterDashes[i]=new EncounterDashRecord(r.ReadInt64(),r.ReadInt32(),Text(r));
         }
         internal static void WriteRecord(BinaryWriter w,FixedEncounterRecord e,bool calendar=false)
         {
@@ -30,7 +30,12 @@ namespace Decennium.Foundation
         internal static FixedEncounterRecord ReadRecord(BinaryReader r,bool calendar=false,CombatHistoryCapacity capacity=default)
         {
             string id=Text(r);var origin=new RuleTime(r.ReadInt64(),r.ReadInt64());var order=new string[Count(r,64)];for(int i=0;i<order.Length;i++)order[i]=Text(r);
-            var starts=new long[Count(r,capacity.Turns)];for(int i=0;i<starts.Length;i++)starts[i]=r.ReadInt64();
+            // Active and closed encounters share this reader. Each start needs a
+            // revision plus the matching ordinal when the calendar is present.
+            int count=Count(r,capacity.Turns);
+            if(capacity.Turns==int.MaxValue&&count>(r.BaseStream.Length-r.BaseStream.Position)/(calendar?12:8))
+                throw new InvalidDataException("Truncated encounter history.");
+            var starts=new long[count];for(int i=0;i<starts.Length;i++)starts[i]=r.ReadInt64();
             if(!calendar)return new FixedEncounterRecord(id,origin,order,starts);
             var ordinals=new int[starts.Length];for(int i=0;i<ordinals.Length;i++)ordinals[i]=r.ReadInt32();return new FixedEncounterRecord(id,origin,order,starts,ordinals,null,null,capacity);
         }

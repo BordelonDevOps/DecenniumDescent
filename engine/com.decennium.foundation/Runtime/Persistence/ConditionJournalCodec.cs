@@ -13,9 +13,13 @@ namespace Decennium.Foundation
         public const int MaxBytes = 1024 * 1024;
         private const int Magic = 0x314A4344; // DCJ1
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
-        public byte[] Encode(ConditionJournal journal)
+        public byte[] Encode(ConditionJournal journal) => Encode(journal, null);
+        internal byte[] Encode(ConditionJournal journal, Snapshot scope)
         {
             if (journal == null) throw new ArgumentNullException(nameof(journal));
+            bool continuation = CampfireContinuationProfile.IsHeader(scope);
+            if (!continuation && journal.Operations.Count > ConditionJournal.MaxOperations)
+                throw new InvalidDataException("Condition journal operation limit reached.");
             int version = journal.PolicyId == ConditionJournal.RelationshipPolicyId ? 2 : 1;
             byte[] payload;
             using (var stream = new MemoryStream()) using (var w = new BinaryWriter(stream, Utf8, true)) {
@@ -52,12 +56,13 @@ namespace Decennium.Foundation
                 }
                 w.Flush(); payload = stream.ToArray();
             }
-            if (payload.Length > MaxBytes - 32) throw new InvalidDataException("Condition journal size limit reached.");
+            if (payload.Length > (continuation ? int.MaxValue : MaxBytes) - 32) throw new InvalidDataException("Condition journal size limit reached.");
             using (var hash = SHA256.Create()) return payload.Concat(hash.ComputeHash(payload)).ToArray();
         }
-        public ConditionJournal Decode(byte[] bytes)
+        public ConditionJournal Decode(byte[] bytes) => Decode(bytes, null);
+        internal ConditionJournal Decode(byte[] bytes, Snapshot scope)
         {
-            if (bytes == null || bytes.Length < 74 || bytes.Length > MaxBytes) throw new InvalidDataException("Invalid condition journal length.");
+            if (bytes == null || bytes.Length < 74 || bytes.Length > MaxBytes && !CampfireContinuationProfile.IsHeader(scope)) throw new InvalidDataException("Invalid condition journal length.");
             int length = bytes.Length - 32;
             using (var hash = SHA256.Create())
                 if (!hash.ComputeHash(bytes, 0, length).SequenceEqual(bytes.Skip(length))) throw new InvalidDataException("Condition journal checksum mismatch.");
@@ -69,7 +74,7 @@ namespace Decennium.Foundation
                     string policy = Text(r), target = Text(r); var origin = Stamp(r);
                     if ((version == 2) != (policy == ConditionJournal.RelationshipPolicyId))
                         throw new InvalidDataException("Condition journal version/policy mismatch.");
-                    var operations = new ConditionOperation[Count(r, ConditionJournal.MaxOperations)];
+                    var operations = new ConditionOperation[SnapshotCodec.ReadHistoryCount(r, scope, ConditionJournal.MaxOperations, 29)];
                     for (int i = 0; i < operations.Length; i++) {
                         string id = Text(r); var at = Stamp(r); var kind = (ConditionOperationKind)r.ReadInt32();
                         switch (kind) {
@@ -95,10 +100,10 @@ namespace Decennium.Foundation
                         }
                     }
                     if (stream.Position != length) throw new InvalidDataException("Trailing condition journal bytes.");
-                    var result = new ConditionJournal(policy, target, origin, operations);
+                    var result = new ConditionJournal(scope, policy, target, origin, operations);
                     // Reject alternate rational encodings and immunity ordering, rather than
                     // silently rewriting the exact persisted component on the next save.
-                    if (!Encode(result).SequenceEqual(bytes)) throw new InvalidDataException("Noncanonical condition journal encoding.");
+                    if (!Encode(result, scope).SequenceEqual(bytes)) throw new InvalidDataException("Noncanonical condition journal encoding.");
                     return result;
                 }
             } catch (Exception ex) when (ex is ArgumentException || ex is EndOfStreamException || ex is OverflowException) {

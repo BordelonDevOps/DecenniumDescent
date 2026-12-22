@@ -83,13 +83,13 @@ namespace Decennium.Foundation.Laboratory
                 ||s.SourcePoison.Saves.Count>=CampfirePoisonProfile.MaxSaves
                 ||s.SourcePoison.Applications.Count>=CampfirePoisonProfile.MaxApplications
                 ||s.SourcePoison.CriticalHealing.Count>=CampfirePoisonProfile.MaxCriticalHealing
-                ||s.SourceAuraSaves.Length>CampfireMeleeProfile.MaxAuraSaves-2
+                ||s.SourceAuraSaves.Length>CampfireContinuationProfile.Limit(s,CampfireMeleeProfile.MaxAuraSaves)-2
                 ||s.PeriodicRiders.Length>=PeriodicRiderValidation.MaxRiders
                 ||s.PeriodicRiderEvents.Length>PeriodicRiderValidation.MaxEvents-4
                 ||s.MercyHealing.Length>=CampfireHealingProfile.MaxMercyUses)
                 return Constraint("PoisonEffectHistoryFull");
             var journal=s.Conditions.Single(x=>x.Target==target);
-            if(journal.Operations.Count>ConditionJournal.MaxOperations-5)return Constraint("ConditionHistoryCapacityReached");
+            if(journal.Operations.Count>CampfireContinuationProfile.Limit(s,ConditionJournal.MaxOperations)-5)return Constraint("ConditionHistoryCapacityReached");
             return null;
         }
         internal static NativeCommandConstraintV1 AssessHealingCapacity(Snapshot s,IEnumerable<string> targets)

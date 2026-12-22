@@ -148,7 +148,7 @@ namespace Decennium.Foundation
         }
         internal static void Validate(Snapshot s)
         {
-            if(s.MeleeWeaponReadiness==null||s.SourceAuraSaves==null||s.MeleeWeaponReadiness.Length>128||s.SourceAuraSaves.Length>MaxAuraSaves
+            if(s.MeleeWeaponReadiness==null||s.SourceAuraSaves==null||s.MeleeWeaponReadiness.Length>128||s.SourceAuraSaves.Length>CampfireContinuationProfile.Limit(s,MaxAuraSaves)
                 ||s.MeleeWeaponReadiness.Any(x=>x==null)||s.SourceAuraSaves.Any(x=>x==null))throw new ArgumentException("Invalid source melee collections.");
             bool selected=IsSelected(s);
             if(!selected) {

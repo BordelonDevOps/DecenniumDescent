@@ -86,7 +86,7 @@ namespace Decennium.Foundation.Laboratory
                 var journal=s.Conditions.Single(x=>x.Target==c.Target);
                 if(journal.Now.Time>s.RuleClock)return SourceLayOnHandsConstraint("ConditionCalendarMismatch");
                 int count=journal.Now.Equals(RadianceRules.TargetStamp(s,c.Target))?1:2;
-                if(journal.Operations.Count+count>ConditionJournal.MaxOperations)
+                if(journal.Operations.Count+count>CampfireContinuationProfile.Limit(s,ConditionJournal.MaxOperations))
                     return SourceLayOnHandsConstraint("ConditionHistoryCapacityReached");
             }
             return c.LayOnHands.Mode==LayOnHandsMode.Heal?SourcePoisonRules.AssessHealingCapacity(s,new[]{c.Target}):null;

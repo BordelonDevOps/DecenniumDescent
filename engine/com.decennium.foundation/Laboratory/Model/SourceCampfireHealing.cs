@@ -83,7 +83,7 @@ namespace Decennium.Foundation.Laboratory
             string calendar=WorldTiming.ForEncounter(s).Id;
             if(s.MercySelections.Any(x=>x.Offer.CalendarId==calendar&&x.Offer.TurnOrdinal==s.Encounter.TurnOrdinal))
                 throw new InvalidOperationException("A Mercy choice already settled this actual start.");
-            if(s.MercySelections.Length>=CampfireHealingProfile.MaxMercySelections)
+            if(s.MercySelections.Length>=CampfireContinuationProfile.Limit(s,CampfireHealingProfile.MaxMercySelections))
                 throw new InvalidOperationException("Mercy selection history is full.");
             s.MercyPending=new MercyStartOfferRecord("mercy.start."+(s.Revision+1).ToString(CultureInfo.InvariantCulture),
                 initiating.Id,s.Revision+1,CampfireSourceRosterContent.Paladin,calendar,
@@ -108,7 +108,7 @@ namespace Decennium.Foundation.Laboratory
                 ||s.RuleClock!=offer.At||WorldTiming.ForEncounter(s).Id!=offer.CalendarId)
                 return SourceHealingConstraint("WrongRegularTurn");
             if(!SourceMercyRules.OwnerConscious(s,c.Actor))return SourceHealingConstraint("MercyOwnerUnavailable");
-            if(s.MercySelections.Length>=CampfireHealingProfile.MaxMercySelections)
+            if(s.MercySelections.Length>=CampfireContinuationProfile.Limit(s,CampfireHealingProfile.MaxMercySelections))
                 return SourceHealingConstraint("MercySelectionHistoryFull");
             foreach(string target in c.MercySelection.BeneficiaryIds)
                 if(!SourceMercyRules.EligibleBeneficiary(s,c.Actor,target))

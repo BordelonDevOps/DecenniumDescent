@@ -94,7 +94,7 @@ namespace Decennium.Foundation.Laboratory
             if(!CharacterAdvancementRules.BonusActionAvailable(s,c.Actor))return ThiefFailure("BonusActionUnavailable");
             if(c.Kind==CommandKind.UseVanish){
                 if(!SourceThiefRules.VanishAvailable(s))return ThiefFailure("VanishUseUnavailable");
-                if(s.Conditions.Single(x=>x.Target==c.Actor).Operations.Count>ConditionJournal.MaxOperations-4)
+                if(s.Conditions.Single(x=>x.Target==c.Actor).Operations.Count>CampfireContinuationProfile.Limit(s,ConditionJournal.MaxOperations)-4)
                     return ThiefFailure("ConditionHistoryCapacityReached");
                 return null;
             }
@@ -151,8 +151,8 @@ namespace Decennium.Foundation.Laboratory
             if(!IsGridCell(p.X)||!IsGridCell(p.Y))return ThiefFailure("HideRequiresAuthoredGridCell");
             var observers=CombatHideObservers(s,c.Actor,p);
             if(observers.Length==0)return ThiefFailure("NoNewHidingOpportunity");
-            if(s.ObservationActions.Length>=ObservationValidation.MaxAttempts
-                ||s.ObservationHideResults.Length+observers.Length>ObservationValidation.MaxHideResults
+            if(s.ObservationActions.Length>=CampfireContinuationProfile.Limit(s,ObservationValidation.MaxAttempts)
+                ||s.ObservationHideResults.Length+observers.Length>CampfireContinuationProfile.Limit(s,ObservationValidation.MaxHideResults)
                 ||s.ObserverKnowledge.Length+observers.Count(x=>!s.ObserverKnowledge.Any(k=>k.ObserverId==x.Id&&k.TargetId==c.Actor))
                     >ObservationValidation.MaxKnowledgePairs)return ThiefFailure("ObservationHistoryCapacityReached");
             return null;

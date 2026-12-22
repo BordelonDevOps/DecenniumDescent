@@ -93,7 +93,7 @@ namespace Decennium.Foundation.Laboratory
                 var journal=s.Conditions.Single(x=>x.Target==target);
                 if(journal.Now.Time>s.RuleClock)return SourceInvocationConstraint("ConditionCalendarMismatch");
                 int count=journal.Now.Equals(RadianceRules.TargetStamp(s,target))?1:2;
-                if(journal.Operations.Count+count>ConditionJournal.MaxOperations)
+                if(journal.Operations.Count+count>CampfireContinuationProfile.Limit(s,ConditionJournal.MaxOperations))
                     return SourceInvocationConstraint("ConditionHistoryCapacityReached");
             }
             return SourcePoisonRules.AssessHealingCapacity(s,c.DivineInvocation.TargetIds);

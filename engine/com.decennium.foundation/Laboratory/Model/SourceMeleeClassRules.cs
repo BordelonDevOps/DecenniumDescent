@@ -181,7 +181,7 @@ namespace Decennium.Foundation.Laboratory
             return checked(basis+Math.Max(otherTemporary,qualification?.Bonus??0));
         }
         internal static bool HasDamageEvidenceCapacity(Snapshot s)
-            =>CampfireMeleeProfile.IsSelected(s)&&s.SourceAuraSaves.Length<CampfireMeleeProfile.MaxAuraSaves;
+            =>CampfireMeleeProfile.IsSelected(s)&&s.SourceAuraSaves.Length<CampfireContinuationProfile.Limit(s,CampfireMeleeProfile.MaxAuraSaves);
 
         /// <summary>Wound qualification is event-time evidence, including a zero bonus. Pending
         /// knockout reconstructs the retained draw and never qualifies against the later world.</summary>

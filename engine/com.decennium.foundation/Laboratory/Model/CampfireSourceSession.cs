@@ -12,6 +12,7 @@ namespace Decennium.Foundation.Laboratory
     {
         private readonly TestOnlySharedWorldPolicy policy;
         private readonly Simulation simulation;
+        private readonly uint sourceSeed;
         private readonly Authority player=CampfireSourceScenario.PlayerAuthority();
         private readonly Authority enemies=CampfireSourceScenario.EnemyAuthority();
         private readonly object gate=new object();
@@ -27,12 +28,14 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
+            sourceSeed=seed;
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withCoordination=restored==null?coordinated:CampfireCoordinatedProfile.IsSelected(restored);
+            bool withJournal=restored==null?continuation:CampfireContinuationProfile.IsSelected(restored);
+            bool withCoordination=restored==null?coordinated||withJournal:CampfireCoordinatedProfile.IsSelected(restored);
             bool withTactical=restored==null?tactical||withCoordination:CampfireTacticalProfile.IsSelected(restored);
             bool withEquippedTouch=restored==null?equippedTouch||withTactical:CampfireEquippedTouchProfile.IsSelected(restored);
             bool withPincer=restored==null?pincer||withEquippedTouch:CampfirePincerProfile.IsSelected(restored);
@@ -46,7 +49,8 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withCoordination?CampfireSourceScenario.CreateCoordinatedPolicy(seed)
+            policy=withJournal?CampfireSourceScenario.CreateContinuationPolicy(seed)
+                :withCoordination?CampfireSourceScenario.CreateCoordinatedPolicy(seed)
                 :withTactical?CampfireSourceScenario.CreateTacticalPolicy(seed)
                 :withEquippedTouch?CampfireSourceScenario.CreateEquippedTouchPolicy(seed)
                 :withPincer?CampfireSourceScenario.CreatePincerPolicy(seed):withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
@@ -58,6 +62,8 @@ namespace Decennium.Foundation.Laboratory
             // subsequently verifies each append from its own sealed predecessor.
             simulation=new Simulation(policy,initial,ExecutionProfile.Laboratory,
                 withFinish&&!fullReplay?CommandVerification.VerifiedPrefix:CommandVerification.FullReplay);
+            if(restored!=null&&(withCoordination||withJournal)&&!new SnapshotCodec().Encode(simulation.Capture()).SequenceEqual(saved))
+                throw new System.IO.InvalidDataException("Noncanonical coordinated save.");
             if(saved==null&&!withApproach) {
                 var command=new Command("camp.scene.begin",CampfireSourceRosterContent.Paladin,initial.Revision,CommandKind.BeginFixedEncounter);
                 var result=simulation.Execute(player,command);
@@ -77,6 +83,31 @@ namespace Decennium.Foundation.Laboratory
         public Snapshot Capture(){lock(gate)return simulation.Capture();}
         public byte[] Save(){lock(gate)return new SnapshotCodec().Encode(simulation.Capture());}
         public static bool HasPendingResponse(Snapshot s)=>s!=null&&TestOnlySharedWorldPolicy.PendingCalendarChoice(s);
+        // Explicit fork only. Reconstruct under the exact old policy and
+        // retain the old object and slot intact. A fresh policy checks the
+        // complete command history again with only the fingerprint changed.
+        public CampfireSourceSession ContinueCombat()
+        {
+            var bytes=Save();
+            var original=new CampfireSourceSession(seed:sourceSeed,saved:bytes,fullReplay:true);
+            var state=original.Capture();
+            if(!CampfireCoordinatedProfile.IsSelected(state)||CampfireContinuationProfile.IsSelected(state))
+                throw new InvalidOperationException("Only an original coordinated game can be continued.");
+            void Bind(Snapshot snapshot,string profile)
+            {
+                snapshot.ContentFingerprint=profile;
+                snapshot.Conditions=snapshot.Conditions.Select(j=>new ConditionJournal(snapshot,j.PolicyId,j.Target,j.Origin,j.Operations)).ToArray();
+            }
+            Bind(state,CampfireSourceScenario.CreateContinuationPolicy(sourceSeed).ContentFingerprint);
+            var codec=new SnapshotCodec();
+            var branch=new CampfireSourceSession(seed:sourceSeed,saved:codec.Encode(state));
+            var comparable=branch.Capture();
+            Bind(comparable,original.Capture().ContentFingerprint);
+            if(!codec.Encode(comparable).SequenceEqual(bytes))
+                throw new System.IO.InvalidDataException("Continuation altered the original state.");
+            return branch;
+        }
+
         public bool BattleFinished { get { lock(gate)return IsBattleFinished(simulation.Capture()); } }
 
         // The final ordinary start still permits actions and may open a lawful exit.
@@ -86,7 +117,7 @@ namespace Decennium.Foundation.Laboratory
             get {
                 lock(gate) {
                     var s=simulation.Capture();
-                    if(!CampfireScoutedProfile.IsSelected(s)||!s.InventoryCombat||s.Encounter==null
+                    if(CampfireContinuationProfile.IsSelected(s)||!CampfireScoutedProfile.IsSelected(s)||!s.InventoryCombat||s.Encounter==null
                         ||s.Encounter.StartRevisions.Count!=CombatHistoryCapacity.For(s).TurnsBeforeExit
                         ||HasPendingResponse(s)||NeedsOpeningDiscard(s)||CampfireApproachProfile.SideEliminated(s))return false;
                     var actor=s.Encounter.CurrentActor;

@@ -29,7 +29,7 @@ namespace Decennium.Foundation
                 int turn=r.ReadInt32();var at=new RuleTime(r.ReadInt64(),r.ReadInt64());int conviction=r.ReadInt32(),pb=r.ReadInt32(),wisdom=r.ReadInt32(),scale=r.ReadInt32();
                 var a=new CombatAttackRoll(r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),SnapshotCodec.ReadBool(r),SnapshotCodec.ReadBool(r),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64());
                 SourceDivineSmiteDamageRecord damage=null;
-                if(SnapshotCodec.ReadBool(r)){var dice=new int[SnapshotCodec.ReadCount(r,8)];for(int d=0;d<dice.Length;d++)dice[d]=r.ReadInt32();int modifier=r.ReadInt32();var defense=SourceSmiteCodec.Typed(r);
+                if(SnapshotCodec.ReadBool(r)){var dice=new int[SnapshotCodec.ReadCount(r,8)];for(int d=0;d<dice.Length;d++)dice[d]=r.ReadInt32();int modifier=r.ReadInt32();var defense=SourceSmiteCodec.Typed(r,s);
                     damage=new SourceDivineSmiteDamageRecord(dice,modifier,defense,r.ReadInt64(),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt64(),r.ReadInt64());}
                 var before=ActorLifeCodec.ReadLife(r);var after=ActorLifeCodec.ReadLife(r);
                 var activity=new CastingActivityRecord(Text(r),r.ReadInt64(),new SpellTurnIdentity(Text(r),Text(r),r.ReadInt64(),r.ReadInt64(),r.ReadInt64()),new RuleTime(r.ReadInt64(),r.ReadInt64()),(CastingActivityKind)r.ReadInt32());

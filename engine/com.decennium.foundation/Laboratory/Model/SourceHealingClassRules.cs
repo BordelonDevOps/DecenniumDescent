@@ -54,7 +54,7 @@ namespace Decennium.Foundation.Laboratory
                 var journal=s.Conditions.Single(x=>x.Target==c.Target);
                 if(journal.Now.Time>s.RuleClock)return new NativeCommandConstraintV1("ConditionCalendarMismatch",Site,53);
                 int worstCase=journal.Now.Equals(RadianceRules.TargetStamp(s,c.Target))?1:2;
-                if(journal.Operations.Count+worstCase>ConditionJournal.MaxOperations)
+                if(journal.Operations.Count+worstCase>CampfireContinuationProfile.Limit(s,ConditionJournal.MaxOperations))
                     return new NativeCommandConstraintV1("ConditionHistoryCapacityReached",Site,56);
             }
             return SourcePoisonRules.AssessHealingCapacity(s,new[]{c.Target});

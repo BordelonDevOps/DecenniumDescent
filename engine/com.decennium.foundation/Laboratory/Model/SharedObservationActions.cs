@@ -112,7 +112,7 @@ namespace Decennium.Foundation.Laboratory
             if (!Permissions(s, c.Actor).Action) return new NativeCommandConstraintV1("ConditionPreventsAction", "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs", 93);
             interval = Interval(s, c.Actor);
             if (interval.ActionSpent) return new NativeCommandConstraintV1("ActionAlreadySpent", "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs", 95);
-            if (s.ObservationActions.Length >= ObservationValidation.MaxAttempts)
+            if (s.ObservationActions.Length >= CampfireContinuationProfile.Limit(s,ObservationValidation.MaxAttempts))
                 return new NativeCommandConstraintV1("ObservationHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs", 97);
             return null;
         }
@@ -212,7 +212,7 @@ namespace Decennium.Foundation.Laboratory
                 .OrderBy(x => x.Id, StringComparer.Ordinal).ToArray();
             if (observers.Any(x => ObservationRules.DirectSightAt(s, x.Id, actor.Id,
                     ObservationGeometry.Position(s, x.Id), position))) return new NativeCommandConstraintV1("HideWhileClearlyObserved", "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs", 186);
-            if (s.ObservationHideResults.Length + observers.Length > ObservationValidation.MaxHideResults)
+            if (s.ObservationHideResults.Length + observers.Length > CampfireContinuationProfile.Limit(s,ObservationValidation.MaxHideResults))
                 return new NativeCommandConstraintV1("ObservationHideHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs", 188);
             if (s.ObserverKnowledge.Length + observers.Count(x => !s.ObserverKnowledge.Any(k => k.ObserverId == x.Id && k.TargetId == actor.Id))
                 > ObservationValidation.MaxKnowledgePairs) return new NativeCommandConstraintV1("ObservationKnowledgeCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedObservationActions.cs", 190);

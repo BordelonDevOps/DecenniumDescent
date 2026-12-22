@@ -64,13 +64,16 @@ namespace Decennium.Foundation.Laboratory
         private string LegacySavePath=>Path.Combine(SaveDirectory,"campfire-source-v1.ddsave");
         private string FireSavePath=>Path.Combine(SaveDirectory,"campfire-fire-v1.ddsave");
         private string ApproachSavePath=>Path.Combine(SaveDirectory,"campfire-approach-v1.ddsave");
-        public string SavePath => CampfireCompletionProfile.IsSelected(presentation)
-            ?Path.Combine(SaveDirectory,"campfire-finish-v1.ddsave")
+        private string PriorPath=>Path.Combine(SaveDirectory,"campfire-finish-v1.ddsave");
+        public string SavePath => CampfireContinuationProfile.IsSelected(presentation)
+            ?Path.Combine(SaveDirectory,"campfire-continuation-v1.ddsave")
+            :CampfireCompletionProfile.IsSelected(presentation)?PriorPath
             :CampfireApproachProfile.IsSelected(presentation)?ApproachSavePath
             :CampfireDivineSmiteProfile.IsSelected(presentation)
             ?Path.Combine(SaveDirectory,"campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         private string LoadPath => File.Exists(SavePath)?SavePath
+            :CampfireContinuationProfile.IsSelected(presentation)&&File.Exists(PriorPath)?PriorPath
             :CampfireCompletionProfile.IsSelected(presentation)&&File.Exists(ApproachSavePath)?ApproachSavePath
             :CampfireDivineSmiteProfile.IsSelected(presentation)&&File.Exists(FireSavePath)?FireSavePath:LegacySavePath;
         public long Revision => presentation?.Revision ?? -1;
@@ -83,7 +86,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(coordinated:true);
+            session=session??new CampfireSourceSession(continuation:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -106,6 +109,10 @@ namespace Decennium.Foundation.Laboratory
             var menuButton=AddButton(utility,"☰",()=>ToggleMenu());menuButton.name="campfire-menu-button";menuButton.tooltip="Menu · saves and controls";
             var menu=Box(utility,"campfire-menu","hud-surface");menu.style.display=DisplayStyle.None;
             var files=Box(menu,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",BeginLoadEncounter);AddButton(files,"Restart",RestartEncounter);
+            var prior=AddButton(menu,"Load previous version",()=>BeginRestore(PriorPath,false),"menu-actions");
+            prior.name="previous-version";prior.style.display=DisplayStyle.None;
+            var fork=AddButton(menu,"Continue in new slot",ContinueEncounter,"menu-actions");
+            fork.name="continue-version";fork.style.display=DisplayStyle.None;
             AddButton(menu,"All actions",()=>{SetMenuVisible(false);ShowAllActions();},"menu-actions");
             automaticEnemies=new Toggle("Auto enemies & downed turns") {value=automaticEnemies?.value??true};automaticEnemies.AddToClassList("enemy-toggle");menu.Add(automaticEnemies);
             Text(menu,"Campfire ambush · development build","prototype-note");
@@ -196,11 +203,13 @@ namespace Decennium.Foundation.Laboratory
         // Scripted probes can still restore synchronously. Interactive loads reconstruct a
         // completely separate owner on a worker and publish only after strict replay succeeds.
         public void LoadEncounter(){ClearPreparationPlayback();CancelNavigation();Restore(()=>ReadEncounter(LoadPath));}
-        private void BeginLoadEncounter()
+        private void BeginLoadEncounter()=>BeginRestore(LoadPath,false);
+        private void ContinueEncounter()=>BeginRestore(null,true);
+        private void BeginRestore(string path,bool fork)
         {
             if(InputBusy)return;
             StopParty();ClearPreparationPlayback();CancelNavigation();CancelAbilityTargeting();
-            var path=LoadPath;
+            var current=session;
             loadFrame=Time.frameCount;loadStart=Time.realtimeSinceStartupAsDouble;
             panel.SetEnabled(false);resultPanel?.SetEnabled(false);
             loadShade=Box(panel.parent,"campfire-loading","battle-result");
@@ -212,7 +221,7 @@ namespace Decennium.Foundation.Laboratory
             Text(card,"Checking saved actions and combat history…","loading-progress");
             string selection=selected;
             pendingLoad=Task.Run(()=>{
-                var restored=ReadEncounter(path);
+                var restored=fork?current.ContinueCombat():ReadEncounter(path);
                 WarmChoices(restored,selection);
                 return restored;
             });
@@ -229,6 +238,7 @@ namespace Decennium.Foundation.Laboratory
         private void Restore(Func<CampfireSourceSession> read){StopParty();Attempt(()=>{
             session=read();
             var restored=session.Capture();
+            if(TurnLimitPaused&&CampfireContinuationProfile.IsSelected(restored))automaticEnemies.SetValueWithoutNotify(true);
             logRound=restored.Encounter?.Round??0;
             stanceAttemptTurn=restored.Encounter?.CurrentTurnId;
             FrontlineImpactTarget=null;InterposingActor=null;PendingVitals=null;interposeVitalsHeld=false;failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);nextEnemy=Time.realtimeSinceStartup+.9f;
@@ -237,7 +247,7 @@ namespace Decennium.Foundation.Laboratory
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(coordinated:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(continuation:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -395,10 +405,15 @@ namespace Decennium.Foundation.Laboratory
         private void SetMenuVisible(bool visible)
         {
             if(panel==null)return;
-            if(visible)CloseCombatLog();
+            if(visible){
+                CloseCombatLog();
+                panel.Q<Button>("previous-version").style.display=File.Exists(PriorPath)&&SavePath!=PriorPath?DisplayStyle.Flex:DisplayStyle.None;
+                panel.Q<Button>("continue-version").style.display=CanContinue?DisplayStyle.Flex:DisplayStyle.None;
+            }
             panel.Q<VisualElement>("campfire-menu").style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
             panel.EnableInClassList("menu-open",visible);
         }
+        private bool CanContinue=>CampfireCoordinatedProfile.IsSelected(presentation)&&!CampfireContinuationProfile.IsSelected(presentation);
         private bool TurnControlsPinned=>presentation?.Encounter!=null&&CampfireCompletionProfile.IsSelected(presentation)
             &&(responseActor!=null||CampfireSourceScenario.Party.Contains(presentation.Encounter.CurrentActor));
         private bool expandedActions;
@@ -1201,7 +1216,10 @@ namespace Decennium.Foundation.Laboratory
                 review.name="review-combat-log";
             }
             var buttons=Box(card,"result-buttons","result-buttons");
-            if(TurnLimitPaused){
+            if(TurnLimitPaused&&CanContinue){
+                resultMessage.text="Continue from this turn in a new save slot. Your previous save stays intact.";
+                AddButton(buttons,"Continue fight",ContinueEncounter).name="continue-fight";
+            }else if(TurnLimitPaused){
                 resultMessage.text="Combat history is full. Saving replaces your last save. A new ambush leaves it intact.";
                 AddButton(buttons,"Save encounter",()=>{
                     SaveEncounter();

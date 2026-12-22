@@ -191,7 +191,7 @@ namespace Decennium.Foundation
             if (s.ObservationCells == null || s.ObservationProfiles == null || s.ObservationActions == null
                 || s.ObservationHideResults == null || s.ObserverKnowledge == null
                 || s.ObservationCells.Length > MaxCells || s.ObservationProfiles.Length > MaxProfiles
-                || s.ObservationActions.Length > MaxAttempts || s.ObservationHideResults.Length > MaxHideResults
+                || s.ObservationActions.Length > CampfireContinuationProfile.Limit(s, MaxAttempts) || s.ObservationHideResults.Length > CampfireContinuationProfile.Limit(s, MaxHideResults)
                 || s.ObserverKnowledge.Length > MaxKnowledgePairs || s.ObservationCells.Any(x => x == null)
                 || s.ObservationProfiles.Any(x => x == null) || s.ObservationActions.Any(x => x == null)
                 || s.ObservationHideResults.Any(x => x == null) || s.ObserverKnowledge.Any(x => x == null))

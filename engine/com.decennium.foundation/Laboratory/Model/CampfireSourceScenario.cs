@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateContinuationPolicy(uint seed=1)
+            =>CreateCoordinatedPolicy(seed).EnableCampfireContinuation();
         public static TestOnlySharedWorldPolicy CreateCoordinatedPolicy(uint seed=1)
             =>CreateTacticalPolicy(seed).EnableCampfireCoordination();
         public static TestOnlySharedWorldPolicy CreateTacticalPolicy(uint seed=1)
@@ -76,6 +78,14 @@ namespace Decennium.Foundation.Laboratory
     {
         private bool sourceCampfire;
         private bool coordinatedCampfire;
+        internal TestOnlySharedWorldPolicy EnableCampfireContinuation()
+        {
+            if(initializationStarted||!coordinatedCampfire||ContentFingerprint.StartsWith(CampfireContinuationProfile.Prefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Continuation requires the coordinated source profile.");
+            ContentFingerprint=CampfireContinuationProfile.Prefix+TestOnlyContentManifest.Hash(
+                ContentFingerprint+"|"+CampfireContinuationProfile.Binding);
+            return this;
+        }
         internal TestOnlySharedWorldPolicy EnableCampfireCoordination()
         {
             if(initializationStarted||!ContentFingerprint.StartsWith(CampfireTacticalProfile.Prefix,StringComparison.Ordinal))
@@ -128,7 +138,7 @@ namespace Decennium.Foundation.Laboratory
                 checked((int)s.WorldSchedule.LatestStart(id,0)))).ToArray();
             s.TacticalActors=order.Select(id=>new ActorTacticalRecord(id,checked((int)s.WorldSchedule.LatestStart(id,0)))).ToArray();
             s.BonusActions=order.Select(id=>new ActorBonusActionRecord(id,checked((int)s.WorldSchedule.LatestStart(id,0)))).ToArray();
-            s.Conditions=order.Select(id=>new ConditionJournal(ConditionHistory.PolicyId,id,new ConditionStamp(s.RuleClock))).ToArray();
+            s.Conditions=order.Select(id=>new ConditionJournal(s,ConditionHistory.PolicyId,id,new ConditionStamp(s.RuleClock))).ToArray();
             var allies=new List<TacticalAllyRecord>();
             foreach(var side in new[]{CampfireSourceScenario.Party,CampfireSourceScenario.Enemies})
                 for(int i=0;i<side.Count;i++)for(int j=i+1;j<side.Count;j++)allies.Add(new TacticalAllyRecord(side[i],side[j]));

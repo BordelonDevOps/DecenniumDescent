@@ -77,7 +77,7 @@ namespace Decennium.Foundation
         {
             s.TacticalAllies=new TacticalAllyRecord[Count(r,SoldierTacticalFeatureValidation.MaxAllies)];
             for(int i=0;i<s.TacticalAllies.Length;i++)s.TacticalAllies[i]=new TacticalAllyRecord(Text(r),Text(r));
-            s.SoldierTacticalEffects=new SoldierTacticalEffectRecord[Count(r,SoldierTacticalFeatureValidation.MaxEffects)];
+            s.SoldierTacticalEffects=new SoldierTacticalEffectRecord[SnapshotCodec.ReadHistoryCount(r,s,SoldierTacticalFeatureValidation.MaxEffects,32)];
             for(int i=0;i<s.SoldierTacticalEffects.Length;i++) {
                 string id=Text(r);var kind=(SoldierTacticalEffectKind)r.ReadInt32();string source=Text(r),target=Text(r),attack=Text(r);
                 long order=r.ReadInt64(),revision=r.ReadInt64();var applied=new RuleTime(r.ReadInt64(),r.ReadInt64());string expiryActor=Text(r);
@@ -86,14 +86,14 @@ namespace Decennium.Foundation
                 s.SoldierTacticalEffects[i]=new SoldierTacticalEffectRecord(id,kind,source,target,attack,order,revision,applied,
                     expiryActor,expirySlot,phase,status,resolved,resolution);
             }
-            s.TacticalAttackAudits=new TacticalAttackAuditRecord[Count(r,SoldierTacticalFeatureValidation.MaxAttackAudits)];
+            s.TacticalAttackAudits=new TacticalAttackAuditRecord[SnapshotCodec.ReadHistoryCount(r,s,SoldierTacticalFeatureValidation.MaxAttackAudits,16)];
             for(int i=0;i<s.TacticalAttackAudits.Length;i++) {
                 string attack=Text(r),attacker=Text(r),target=Text(r),feature=Text(r);var used=new string[Count(r,64)];
                 for(int j=0;j<used.Length;j++)used[j]=Text(r);
                 s.TacticalAttackAudits[i]=new TacticalAttackAuditRecord(attack,attacker,target,feature,used);
             }
             if(s.SchemaVersion>=Snapshot.TacticalAssessmentSchema) {
-                s.TacticalAssessments=new TacticalAssessmentRecord[Count(r,SoldierTacticalFeatureValidation.MaxAssessments)];
+                s.TacticalAssessments=new TacticalAssessmentRecord[SnapshotCodec.ReadHistoryCount(r,s,SoldierTacticalFeatureValidation.MaxAssessments,32)];
                 for(int i=0;i<s.TacticalAssessments.Length;i++) {
                     string id=Text(r),source=Text(r),ally=Text(r),enemy=Text(r);long appliedRevision=r.ReadInt64();
                     var applied=new RuleTime(r.ReadInt64(),r.ReadInt64());long expiry=r.ReadInt64();string armor=Text(r);
@@ -102,7 +102,7 @@ namespace Decennium.Foundation
                 }
             }
             if(s.SchemaVersion>=Snapshot.CommandStepSchema) {
-                s.CommandStepOffers=new CommandStepOfferRecord[Count(r,128)];
+                s.CommandStepOffers=new CommandStepOfferRecord[SnapshotCodec.ReadHistoryCount(r,s,128,28)];
                 for(int i=0;i<s.CommandStepOffers.Length;i++) {
                     string id=Text(r),action=Text(r),turn=Text(r),soldier=Text(r),ally=Text(r);int ordinal=r.ReadInt32(),round=r.ReadInt32();
                     long created=r.ReadInt64();var status=(CommandStepOfferStatus)r.ReadInt32();long resolved=r.ReadInt64();string resolution=Text(r),move=Text(r);

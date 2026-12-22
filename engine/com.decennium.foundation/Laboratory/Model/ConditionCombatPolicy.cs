@@ -49,7 +49,8 @@ namespace Decennium.Foundation.Laboratory
         {
             if (!WithConditions(s)) return true;
             var journal = s.Conditions.Single(x => x.Target == target);
-            return journal.Operations.Count < ConditionJournal.MaxOperations && ConditionsFor(s, target).Applications.Count < ConditionLedger.MaxApplications;
+            return journal.Operations.Count < CampfireContinuationProfile.Limit(s, ConditionJournal.MaxOperations)
+                && ConditionsFor(s, target).Applications.Count < CampfireContinuationProfile.Limit(s, ConditionLedger.MaxApplications);
         }
         internal static void CommitCondition(Snapshot s, ConditionHistoryTransition result)
         {

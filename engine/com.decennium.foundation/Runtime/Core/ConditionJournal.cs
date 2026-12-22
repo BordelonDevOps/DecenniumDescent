@@ -159,7 +159,7 @@ namespace Decennium.Foundation
         { if (expires.HasValue && expires.Value.CompareTo(starts) <= 0) throw new ArgumentException("Endpoint must follow application."); }
     }
 
-    /// <summary>Bounded component history. A full host must bind this to its command receipts,
+    /// <summary>Standalone history is bounded. A full host must bind this to its command receipts,
     /// actual sources and world consequences. Neither this record nor its checksum authenticates them.</summary>
     public sealed class ConditionJournal
     {
@@ -172,10 +172,21 @@ namespace Decennium.Foundation
         public IReadOnlyList<ConditionOperation> Operations { get; }
         public ConditionJournal(string policyId, string target, ConditionStamp origin = default,
             IEnumerable<ConditionOperation> operations = null)
+            : this(null, policyId, target, origin, operations) { }
+
+        // Host capacity derives from the enclosing snapshot. It is never a journal wire flag.
+        public bool HasContinuationHistory { get; }
+        public ConditionJournal(Snapshot scope, string policyId, string target, ConditionStamp origin = default,
+            IEnumerable<ConditionOperation> operations = null)
+            : this(CampfireContinuationProfile.IsHeader(scope), policyId, target, origin, operations) { }
+        private ConditionJournal(bool continuation, string policyId, string target, ConditionStamp origin,
+            IEnumerable<ConditionOperation> operations)
         {
+            HasContinuationHistory = continuation;
             RequireId(policyId); RequireId(target);
-            var copy = (operations ?? Array.Empty<ConditionOperation>()).Take(MaxOperations + 1).ToArray();
-            if (copy.Length > MaxOperations) throw new ArgumentException("Condition operation capacity reached.");
+            var rows = operations ?? Array.Empty<ConditionOperation>();
+            var copy = (continuation ? rows : rows.Take(MaxOperations + 1)).ToArray();
+            if (!continuation && copy.Length > MaxOperations) throw new ArgumentException("Condition operation capacity reached.");
             var seen = new HashSet<string>(StringComparer.Ordinal); var now = origin;
             foreach (var operation in copy) {
                 if (operation == null || !seen.Add(operation.Id)) throw new ArgumentException("Invalid or duplicate condition operation.");
@@ -189,8 +200,8 @@ namespace Decennium.Foundation
             && Origin.Equals(other.Origin) && Operations.Select(x => x.StructuralKey).SequenceEqual(other.Operations.Select(x => x.StructuralKey));
         public ConditionJournal Append(ConditionOperation operation)
         {
-            if (Operations.Count == MaxOperations) throw new InvalidOperationException("Condition operation capacity reached.");
-            return new ConditionJournal(PolicyId, Target, Origin, Operations.Concat(new[] { operation }));
+            if (!HasContinuationHistory && Operations.Count == MaxOperations) throw new InvalidOperationException("Condition operation capacity reached.");
+            return new ConditionJournal(HasContinuationHistory, PolicyId, Target, Origin, Operations.Concat(new[] { operation }));
         }
         internal static void RequireId(string value)
         { if (!Validation.ValidId(value)) throw new ArgumentException("Invalid condition journal identity."); }

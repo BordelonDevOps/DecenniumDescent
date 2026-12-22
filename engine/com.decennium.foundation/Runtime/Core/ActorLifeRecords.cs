@@ -95,7 +95,7 @@ namespace Decennium.Foundation
     {
         public static void Validate(Snapshot s)
         {
-            if(s.Characters==null||s.Creatures==null||s.Lives==null||s.LifeEvents==null||s.Characters.Length>64||s.Creatures.Length>64||s.Lives.Length>64||s.LifeEvents.Length>256
+            if(s.Characters==null||s.Creatures==null||s.Lives==null||s.LifeEvents==null||s.Characters.Length>64||s.Creatures.Length>64||s.Lives.Length>64||s.LifeEvents.Length>CampfireContinuationProfile.Limit(s,256)
                 ||s.Characters.Any(x=>x==null)||s.Creatures.Any(x=>x==null)||s.Lives.Any(x=>x==null)||s.LifeEvents.Any(x=>x==null))throw new ArgumentException("Invalid actor life collections.");
             if(s.SchemaVersion<Snapshot.ActorLifeSchema) {
                 if(s.Characters.Length!=0||s.Creatures.Length!=0||s.Lives.Length!=0||s.LifeEvents.Length!=0)throw new ArgumentException("Actor life requires schema8.");return;

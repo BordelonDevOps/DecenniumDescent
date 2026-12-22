@@ -61,7 +61,7 @@ namespace Decennium.Foundation
             var healing=new SourcePoisonCriticalHealingRecord[Count(r,CampfirePoisonProfile.MaxCriticalHealing)];
             for(int i=0;i<healing.Length;i++)healing[i]=new SourcePoisonCriticalHealingRecord(Text(r),Text(r),Text(r),Text(r),r.ReadInt64(),Time(r),Text(r),r.ReadInt32(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadUInt32(),r.ReadUInt32(),r.ReadInt64());
             var ticks=new SourcePoisonTickRecord[Count(r,CampfirePoisonProfile.MaxTicks)];
-            for(int i=0;i<ticks.Length;i++)ticks[i]=new SourcePoisonTickRecord(Text(r),Text(r),r.ReadInt64(),Time(r),Typed(r));
+            for(int i=0;i<ticks.Length;i++)ticks[i]=new SourcePoisonTickRecord(Text(r),Text(r),r.ReadInt64(),Time(r),Typed(r,s));
             s.SourcePoison=new SourcePoisonRecord(owner,binding,source,attempts,doses,coatings,entry,entryRevision,entryAt,attacks,saves,applications,consumptions,healing,ticks);
         }
         private static void Aura(BinaryWriter w,SourceAuraOfFaithQualification x)
@@ -74,13 +74,13 @@ namespace Decennium.Foundation
             w.Write(x.PetrifiedApplicationIds.Count);foreach(string id in x.PetrifiedApplicationIds)Text(w,id);
             Text(w,x.ConditionPolicyId);Stamp(w,x.ConditionOrigin);Stamp(w,x.ConditionEvaluation);
         }
-        private static TypedDamageRecord Typed(BinaryReader r)
+        private static TypedDamageRecord Typed(BinaryReader r,Snapshot s)
         {
             string id=Text(r);long revision=r.ReadInt64();var at=Time(r);string target=Text(r),type=Text(r);long raw=r.ReadInt64(),flat=r.ReadInt64();
             bool half=Bool(r);string resistance=Text(r),immunity=Text(r);bool petrified=Bool(r);int count=r.ReadInt32();
             var apps=new string[Count(r,ConditionJournal.MaxOperations)];for(int i=0;i<apps.Length;i++)apps[i]=Text(r);
             string policy=Text(r);var origin=Stamp(r);var evaluation=Stamp(r);
-            return new TypedDamageRecord(id,revision,at,target,type,raw,flat,half,resistance,immunity,petrified,count,apps,policy,origin,evaluation);
+            return new TypedDamageRecord(s,id,revision,at,target,type,raw,flat,half,resistance,immunity,petrified,count,apps,policy,origin,evaluation);
         }
         private static void Stamp(BinaryWriter w,ConditionStamp x){Time(w,x.Time);w.Write(x.Phase);}
         private static ConditionStamp Stamp(BinaryReader r)=>new ConditionStamp(Time(r),r.ReadInt32());

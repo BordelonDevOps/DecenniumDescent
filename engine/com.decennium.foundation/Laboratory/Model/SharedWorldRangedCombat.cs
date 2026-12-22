@@ -626,7 +626,7 @@ namespace Decennium.Foundation.Laboratory
             var shooter=s.Actors.Single(a=>a.Id==c.Actor);var target=s.Actors.Single(a=>a.Id==c.Target);
             if(PlanarCombatGeometry.DistanceFeet(new CombatCell(shooter.X,shooter.Y),new CombatCell(target.X,target.Y))>60)
                 return new NativeCommandConstraintV1("TacticalAssessmentOutOfRange", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 527);
-            if(s.TacticalAssessments.Length>=SoldierTacticalFeatureValidation.MaxAssessments)return new NativeCommandConstraintV1("TacticalAssessmentHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 528);
+            if(s.TacticalAssessments.Length>=CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAssessments))return new NativeCommandConstraintV1("TacticalAssessmentHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 528);
             var armor=s.PortableEquipment.Where(x=>x.CustodianId==c.Target&&x.ParentId==""&&x.Placement==PortablePlacement.Worn
                 &&x.ProfileId.StartsWith("armor-and-shields.",StringComparison.Ordinal)&&x.ProfileId!="armor-and-shields.shield").ToArray();
             string category;
@@ -882,7 +882,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(!TestOnlyClubAttackPolicy.HasStance(s))return new NativeCommandConstraintV1("StanceRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 730);
             if(s.RangedAttacks.Length==128)return new NativeCommandConstraintV1("RangedAttackHistoryCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 731);
-            if(s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits)return new NativeCommandConstraintV1("TacticalAttackAuditCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 732);
+            if(s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAttackAudits))return new NativeCommandConstraintV1("TacticalAttackAuditCapacityReached", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 732);
             var shooter=s.Actors.Single(a=>a.Id==c.Actor);var target=s.Actors.Single(a=>a.Id==c.Target);
             if(!sourceCampfire&&(shooter.X!=rangedCombat.ShooterX||shooter.Y!=rangedCombat.ShooterY||target.X!=rangedCombat.TargetX||target.Y!=rangedCombat.TargetY))
                 return new NativeCommandConstraintV1("AuthoredRangedLaneRequired", "engine/com.decennium.foundation/Laboratory/Model/SharedWorldRangedCombat.cs", 735);

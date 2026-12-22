@@ -40,7 +40,7 @@ namespace Decennium.Foundation.Laboratory
         public static bool ZeroHpUnconscious(Snapshot s,string actor){var l=s.Lives.Single(x=>x.ActorId==actor);return !l.Dead&&l.Hp==0;}
         private static void Set(Snapshot s,ActorLifeRecord record)=>s.Lives=s.Lives.Select(x=>x.ActorId==record.ActorId?record:x).ToArray();
         private static void Event(Snapshot s,ActorLifeEvent record)
-        {if(s.LifeEvents.Length==256)throw new ArgumentException("Life event history full.");s.LifeEvents=s.LifeEvents.Concat(new[]{record}).ToArray();}
+        {if(s.LifeEvents.Length>=CampfireContinuationProfile.Limit(s,256))throw new ArgumentException("Life event history full.");s.LifeEvents=s.LifeEvents.Concat(new[]{record}).ToArray();}
         internal static RuleTime? NextDeadline(Snapshot s)
         {
             if(s.SchemaVersion<Snapshot.ActorLifeSchema)return null;

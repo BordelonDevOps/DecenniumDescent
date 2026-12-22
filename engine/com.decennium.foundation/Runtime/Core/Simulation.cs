@@ -1231,7 +1231,7 @@ namespace Decennium.Foundation
                 || s.Work.Reservations.Count > Foundation.Snapshot.MaxCropWorkRecords))
                 throw new ArgumentException("Crop session ledger capacity exceeded.");
             if (s.Actors == null || s.Objects == null || s.Receipts == null || s.Actors.Length == 0
-                || s.Actors.Length > global::Decennium.Foundation.Snapshot.MaxActors || s.Objects.Length > 64 || s.Receipts.Length > MaxReceipts)
+                || s.Actors.Length > global::Decennium.Foundation.Snapshot.MaxActors || s.Objects.Length > 64 || s.Receipts.Length > CampfireContinuationProfile.Limit(s,MaxReceipts))
                 throw new ArgumentException("Invalid snapshot counts.");
             if (s.Actors.Any(a => a == null || !ValidId(a.Id) || a.Tokens < 0)
                 || s.Objects.Any(o => o == null || !ValidId(o.Id))) throw new ArgumentException("Invalid entity.");

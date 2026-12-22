@@ -81,17 +81,21 @@ namespace Decennium.Foundation.Laboratory
         public EffectClockMarker Now { get; }
         public IReadOnlyList<ConditionInstance> Applications { get; }
         public IReadOnlyList<ConditionImmunityInstance> Immunities { get; }
+        private readonly bool continuation;
         public ConditionLedger(string target, EffectClockMarker now = default)
-            : this(target, now, Array.Empty<ConditionInstance>(), Array.Empty<ConditionImmunityInstance>()) { }
+            : this(target, now, false) { }
+        internal ConditionLedger(string target, EffectClockMarker now, bool continuation)
+            : this(target, now, Array.Empty<ConditionInstance>(), Array.Empty<ConditionImmunityInstance>(), continuation) { }
         private ConditionLedger(string target, EffectClockMarker now, IEnumerable<ConditionInstance> applications,
-            IEnumerable<ConditionImmunityInstance> immunities)
+            IEnumerable<ConditionImmunityInstance> immunities, bool continuation)
         {
+            this.continuation = continuation;
             ConditionIdentity.Require(target); Target = target; Now = now;
             Applications = Array.AsReadOnly(applications.ToArray()); Immunities = Array.AsReadOnly(immunities.ToArray());
         }
         private ConditionLedger Copy(IEnumerable<ConditionInstance> applications = null,
             IEnumerable<ConditionImmunityInstance> immunities = null, EffectClockMarker? now = null)
-            => new ConditionLedger(Target, now ?? Now, applications ?? Applications, immunities ?? Immunities);
+            => new ConditionLedger(Target, now ?? Now, applications ?? Applications, immunities ?? Immunities, continuation);
         private void NewId(string id)
         {
             ConditionIdentity.Require(id);
@@ -150,7 +154,7 @@ namespace Decennium.Foundation.Laboratory
             if (ImmuneTo(application.Kind)) return new ConditionTransition(this, Array.Empty<ConditionConsequence>(), true);
             bool pronePrevented = unconscious && ImmuneTo(ConditionKind.Prone);
             int count = unconscious && !pronePrevented ? 2 : 1;
-            if (Applications.Count + count > MaxApplications) throw new InvalidOperationException("Condition history capacity reached.");
+            if (!continuation && Applications.Count + count > MaxApplications) throw new InvalidOperationException("Condition history capacity reached.");
             var records = Applications.ToList();
             bool incapacitatedPrevented = ConditionIdentity.InheritsIncapacitated(application.Kind) && ImmuneTo(ConditionKind.Incapacitated);
             records.Add(new ConditionInstance(application, pronePrevented: pronePrevented, incapacitatedPrevented: incapacitatedPrevented));
@@ -175,7 +179,7 @@ namespace Decennium.Foundation.Laboratory
             if (immunity.Target != Target || !immunity.Starts.Equals(Now))
                 throw new ArgumentException("Grant immunity only to this target at the current marker.");
             NewId(immunity.Id);
-            if (Immunities.Count == MaxImmunities) throw new InvalidOperationException("Immunity history capacity reached.");
+            if (!continuation && Immunities.Count == MaxImmunities) throw new InvalidOperationException("Immunity history capacity reached.");
             return Transition(Copy(immunities: Immunities.Concat(new[] { new ConditionImmunityInstance(immunity) })), immunity.Id);
         }
         private ConditionInstance PresentInstance(string id)

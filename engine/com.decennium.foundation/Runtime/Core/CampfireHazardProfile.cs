@@ -38,13 +38,15 @@ namespace Decennium.Foundation
         public string HazardId=>CampfireHazardProfile.HazardId;
         public IReadOnlyList<SourceCampfireHazardOccurrence> Occurrences { get; }
         public SourceCampfireHazardRecord(IEnumerable<SourceCampfireHazardOccurrence> occurrences=null)
+            : this(null,occurrences) { }
+        public SourceCampfireHazardRecord(Snapshot scope,IEnumerable<SourceCampfireHazardOccurrence> occurrences)
         {
             var a=(occurrences??Array.Empty<SourceCampfireHazardOccurrence>()).ToArray();
-            if(a.Length>CampfireHazardProfile.MaxOccurrences||a.Any(x=>x==null)||a.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=a.Length
+            if(a.Length>CampfireHazardProfile.MaxOccurrences&&!CampfireContinuationProfile.IsHeader(scope)||a.Any(x=>x==null)||a.Select(x=>x.Id).Distinct(StringComparer.Ordinal).Count()!=a.Length
                 ||a.GroupBy(x=>x.CalendarId+"|"+x.ActorId+"|"+x.TurnOrdinal).Any(g=>g.Count()!=1))throw new ArgumentException("Duplicate or excessive campfire occurrence.");
             Occurrences=Array.AsReadOnly(a);
         }
-        public SourceCampfireHazardRecord WithOccurrences(IEnumerable<SourceCampfireHazardOccurrence> occurrences)=>new SourceCampfireHazardRecord(occurrences);
+        public SourceCampfireHazardRecord WithOccurrences(IEnumerable<SourceCampfireHazardOccurrence> occurrences,Snapshot scope=null)=>new SourceCampfireHazardRecord(scope,occurrences);
     }
     public static class CampfireHazardProfile
     {
@@ -63,7 +65,8 @@ namespace Decennium.Foundation
         {
             bool selected=IsSelected(s);
             if(!selected){if(s.SourceHazard!=null||SelectedFingerprint(s.ContentFingerprint))throw new ArgumentException("Campfire hazard requires its selected source profile.");return;}
-            if(!s.TestOnly||s.SchemaVersion!=Snapshot.SharedCharacterAdvancementSchema||s.SourceHazard==null)throw new ArgumentException("Missing source campfire hazard.");
+            if(!s.TestOnly||s.SchemaVersion!=Snapshot.SharedCharacterAdvancementSchema||s.SourceHazard==null
+                ||s.SourceHazard.Occurrences.Count>CampfireContinuationProfile.Limit(s,MaxOccurrences))throw new ArgumentException("Missing source campfire hazard.");
             foreach(var x in s.SourceHazard.Occurrences) {
                 var e=EncounterHistory.AtRevision(s,x.Revision);
                 if(e==null||x.Revision>s.Revision||x.At>s.RuleClock||x.CalendarId!=s.WorldSchedule.Id

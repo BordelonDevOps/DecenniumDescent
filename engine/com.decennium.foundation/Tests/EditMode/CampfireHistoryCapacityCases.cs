@@ -12,6 +12,7 @@ namespace Decennium.Foundation.Tests
     {
         private static void AddCampfireHistoryCapacityCases(Dictionary<string,Action> cases)
         {
+            cases.Add("campfire_continuation_integrity",CheckContinuationIntegrity);
             cases.Add("campfire_completion_bounded_history_and_legacy_isolation",()=>{
                 var legacy=CampfireSourceScenario.CreateApproachPolicy();
                 var completion=CampfireSourceScenario.CreateCompletionPolicy();

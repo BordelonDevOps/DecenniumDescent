@@ -70,10 +70,10 @@ namespace Decennium.Foundation.Laboratory
         }
         private static bool SourceOverwatchShotCapacity(Snapshot s,string owner,string target)
             =>s.RangedAttacks.Length<128
-                &&(s.SchemaVersion<Snapshot.SoldierTacticalTechniquesSchema||s.TacticalAttackAudits.Length<SoldierTacticalFeatureValidation.MaxAttackAudits)
+                &&(s.SchemaVersion<Snapshot.SoldierTacticalTechniquesSchema||s.TacticalAttackAudits.Length<CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAttackAudits))
                 &&s.OverwatchRiderChoices.Length<OverwatchExecutionValidation.MaxRiderChoices
                 &&TestOnlyClubAttackPolicy.DamageConditionCapacity(s,target)
-                &&s.SourceAuraSaves.Length<=CampfireMeleeProfile.MaxAuraSaves-2
+                &&s.SourceAuraSaves.Length<=CampfireContinuationProfile.Limit(s,CampfireMeleeProfile.MaxAuraSaves)-2
                 &&s.SourcePoison.Consumptions.Count<=CampfirePoisonProfile.MaxConsumptions-2
                 &&SourcePoisonRules.AssessAttackCapacity(s,owner,target,"")==null;
         private static bool SourceOverwatchPotentialShot(Snapshot s,OverwatchDesignationRecord zone,string target)
@@ -158,7 +158,7 @@ namespace Decennium.Foundation.Laboratory
                 ||s.PeriodicRiderEvents.Length>=PeriodicRiderValidation.MaxEvents))return SourceOverwatchConstraint("PeriodicRiderCapacityReached");
             if(c.OverwatchRider==OverwatchRider.Push&&TestOnlyClubAttackPolicy.ConditionsFor(s,pending.TargetId).View().Clauses.Has(ConditionClause.Staggered))
                 return SourceOverwatchConstraint("UnsupportedStaggeredPush");
-            if(c.OverwatchRider==OverwatchRider.Push&&(s.SourceAuraSaves.Length>=CampfireMeleeProfile.MaxAuraSaves
+            if(c.OverwatchRider==OverwatchRider.Push&&(s.SourceAuraSaves.Length>=CampfireContinuationProfile.Limit(s,CampfireMeleeProfile.MaxAuraSaves)
                 ||s.SourcePoison.Consumptions.Count>=CampfirePoisonProfile.MaxConsumptions))return SourceOverwatchConstraint("SourcePushHistoryCapacityReached");
             if(c.OverwatchRider==OverwatchRider.Push)return SourceHazardPushConstraint(s,pending);
             return null;

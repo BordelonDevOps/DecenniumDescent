@@ -197,11 +197,14 @@ namespace Decennium.Foundation
         public SourceSmiteOfferRecord PendingHit=>Offers.SingleOrDefault(x=>!Elections.Any(y=>y.AttackId==x.AttackId));
         public SourceSmiteRecord(string ownerId,string sourceBindingId,string sourceRevision,IEnumerable<SourceSmiteOfferRecord> offers=null,
             IEnumerable<SourceSmiteElectionRecord> elections=null,IEnumerable<SourceSmiteHealingRecord> healing=null)
+            : this(null,ownerId,sourceBindingId,sourceRevision,offers,elections,healing) { }
+        public SourceSmiteRecord(Snapshot scope,string ownerId,string sourceBindingId,string sourceRevision,IEnumerable<SourceSmiteOfferRecord> offers=null,
+            IEnumerable<SourceSmiteElectionRecord> elections=null,IEnumerable<SourceSmiteHealingRecord> healing=null)
         {
             var a=(offers??Array.Empty<SourceSmiteOfferRecord>()).ToArray();var b=(elections??Array.Empty<SourceSmiteElectionRecord>()).ToArray();
             var c=(healing??Array.Empty<SourceSmiteHealingRecord>()).ToArray();
             if(!Validation.ValidId(ownerId)||!Validation.ValidId(sourceBindingId)||!CreatureActorRecord.Hex(sourceRevision,40)
-                ||a.Length>CampfireSmiteProfile.MaxOffers||a.Any(x=>x==null||x.ActorId!=ownerId)||b.Length>a.Length||b.Any(x=>x==null)
+                ||a.Length>CampfireSmiteProfile.MaxOffers&&!CampfireContinuationProfile.IsHeader(scope)||a.Any(x=>x==null||x.ActorId!=ownerId)||b.Length>a.Length||b.Any(x=>x==null)
                 ||c.Length>b.Length||c.Any(x=>x==null)||a.Select(x=>x.AttackId).Distinct(StringComparer.Ordinal).Count()!=a.Length
                 ||a.Select(x=>x.CommandId).Distinct(StringComparer.Ordinal).Count()!=a.Length||b.Select(x=>x.AttackId).Distinct(StringComparer.Ordinal).Count()!=b.Length
                 ||b.Select(x=>x.CommandId).Distinct(StringComparer.Ordinal).Count()!=b.Length||c.Select(x=>x.AttackId).Distinct(StringComparer.Ordinal).Count()!=c.Length
@@ -211,8 +214,8 @@ namespace Decennium.Foundation
                 ||a.Count(x=>!b.Any(y=>y.AttackId==x.AttackId))>1)throw new ArgumentException("Invalid source Smite envelope.");
             OwnerId=ownerId;SourceBindingId=sourceBindingId;SourceRevision=sourceRevision;Offers=Array.AsReadOnly(a);Elections=Array.AsReadOnly(b);Healing=Array.AsReadOnly(c);
         }
-        public SourceSmiteRecord WithOffers(IEnumerable<SourceSmiteOfferRecord> values)=>new SourceSmiteRecord(OwnerId,SourceBindingId,SourceRevision,values,Elections,Healing);
-        public SourceSmiteRecord WithElections(IEnumerable<SourceSmiteElectionRecord> values)=>new SourceSmiteRecord(OwnerId,SourceBindingId,SourceRevision,Offers,values,Healing);
-        public SourceSmiteRecord WithHealing(IEnumerable<SourceSmiteHealingRecord> values)=>new SourceSmiteRecord(OwnerId,SourceBindingId,SourceRevision,Offers,Elections,values);
+        public SourceSmiteRecord WithOffers(IEnumerable<SourceSmiteOfferRecord> values,Snapshot scope=null)=>new SourceSmiteRecord(scope,OwnerId,SourceBindingId,SourceRevision,values,Elections,Healing);
+        public SourceSmiteRecord WithElections(IEnumerable<SourceSmiteElectionRecord> values,Snapshot scope=null)=>new SourceSmiteRecord(scope,OwnerId,SourceBindingId,SourceRevision,Offers,values,Healing);
+        public SourceSmiteRecord WithHealing(IEnumerable<SourceSmiteHealingRecord> values,Snapshot scope=null)=>new SourceSmiteRecord(scope,OwnerId,SourceBindingId,SourceRevision,Offers,Elections,values);
     }
 }

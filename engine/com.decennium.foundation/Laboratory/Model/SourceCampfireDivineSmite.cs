@@ -55,7 +55,7 @@ namespace Decennium.Foundation.Laboratory
             if(pool==null)return DivineSmiteConstraint("ConvictionBalanceUnavailable");
             if(pool.Current<1)return DivineSmiteConstraint("InsufficientConviction");
             if(s.SourceDivineSmite.Uses.Count>=CampfireDivineSmiteProfile.MaxUses
-                ||s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits)
+                ||s.TacticalAttackAudits.Length>=CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAttackAudits))
                 return DivineSmiteConstraint("DivineSmiteHistoryFull");
             var caster=s.Actors.Single(x=>x.Id==c.Actor);var target=s.Actors.SingleOrDefault(x=>x.Id==c.Target);
             var life=s.Lives.SingleOrDefault(x=>x.ActorId==c.Target);

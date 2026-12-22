@@ -270,8 +270,8 @@ namespace Decennium.Foundation
         {
             if(s.TacticalAllies==null||s.SoldierTacticalEffects==null||s.TacticalAttackAudits==null||s.TacticalAssessments==null
                 ||s.SuppressionFireVolleys==null||s.SuppressionSlows==null
-                ||s.TacticalAllies.Length>MaxAllies||s.SoldierTacticalEffects.Length>MaxEffects||s.TacticalAttackAudits.Length>MaxAttackAudits
-                ||s.TacticalAssessments.Length>MaxAssessments||s.SuppressionFireVolleys.Length>MaxSuppressionVolleys
+                ||s.TacticalAllies.Length>MaxAllies||s.SoldierTacticalEffects.Length>CampfireContinuationProfile.Limit(s,MaxEffects)||s.TacticalAttackAudits.Length>CampfireContinuationProfile.Limit(s,MaxAttackAudits)
+                ||s.TacticalAssessments.Length>CampfireContinuationProfile.Limit(s,MaxAssessments)||s.SuppressionFireVolleys.Length>MaxSuppressionVolleys
                 ||s.SuppressionSlows.Length>MaxSuppressionSlows||s.TacticalAllies.Any(x=>x==null)||s.SoldierTacticalEffects.Any(x=>x==null)
                 ||s.TacticalAttackAudits.Any(x=>x==null)||s.TacticalAssessments.Any(x=>x==null)||s.SuppressionFireVolleys.Any(x=>x==null)
                 ||s.SuppressionSlows.Any(x=>x==null))

@@ -35,10 +35,10 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!CampfireHazardProfile.IsSelected(s)||s.Encounter==null||s.Lives.Single(x=>x.ActorId==actor).Dead
                 ||s.SourceHazard.Occurrences.Any(x=>x.ActorId==actor&&x.CalendarId==s.WorldSchedule.Id&&x.TurnOrdinal==turn))return null;
-            if(s.SourceHazard.Occurrences.Count>=CampfireHazardProfile.MaxOccurrences)
+            if(s.SourceHazard.Occurrences.Count>=CampfireContinuationProfile.Limit(s,CampfireHazardProfile.MaxOccurrences))
                 return new NativeCommandConstraintV1("CampfireHazardHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SourceCampfireHazard.cs",25);
             if(!TestOnlyClubAttackPolicy.DamageConditionCapacity(s,actor)||!SourceMeleeClassRules.HasDamageEvidenceCapacity(s)
-                ||s.SourceAuraSaves.Length>=CampfireMeleeProfile.MaxAuraSaves-priorSaveAllowance
+                ||s.SourceAuraSaves.Length>=CampfireContinuationProfile.Limit(s,CampfireMeleeProfile.MaxAuraSaves)-priorSaveAllowance
                 ||s.SourcePoison.Consumptions.Count>=CampfirePoisonProfile.MaxConsumptions-priorSaveAllowance)
                 return new NativeCommandConstraintV1("CampfireHazardConsequenceCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SourceCampfireHazard.cs",28);
             return null;
@@ -78,7 +78,7 @@ namespace Decennium.Foundation.Laboratory
             var damage=new CombatDamageRoll(new[]{die.Value+1},defense.Effective,die.WordsConsumed,die.NextState,result.NextRandomState,
                 result.WordsConsumed,result.WoundRoll?.Natural??0,result.InjuryD6??0,result.StableD4??0);
             var occurrence=new SourceCampfireHazardOccurrence(id,s.Revision+1,s.RuleClock,actor,s.WorldSchedule.Id,turn,trigger,cause,initial,defense,damage,before,after);
-            s.SourceHazard=s.SourceHazard.WithOccurrences(s.SourceHazard.Occurrences.Append(occurrence));
+            s.SourceHazard=s.SourceHazard.WithOccurrences(s.SourceHazard.Occurrences.Append(occurrence),s);
             TestOnlySharedWorldPolicy.SettleSpellDamage(s,actor,"",id,defense.Effective,false);
         }
     }

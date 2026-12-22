@@ -71,7 +71,7 @@ namespace Decennium.Foundation.Laboratory
                 return Denied("InvalidAssessmentAlly");
             if(!SourceCommanderTarget(s,c.Actor,c.Target))return ObservationUnavailable();
             if(SourceApproachSpatial.DistanceFeet(s,c.Actor,c.Target)>new RuleQuantity(60))return ObservationUnavailable();
-            if(s.TacticalAssessments.Length>=SoldierTacticalFeatureValidation.MaxAssessments)return Denied("TacticalAssessmentHistoryCapacityReached");
+            if(s.TacticalAssessments.Length>=CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAssessments))return Denied("TacticalAssessmentHistoryCapacityReached");
             if(!SourceAssessmentArmor(s,c.Target,out string category))return ObservationUnavailable();
             var source=WorldPositionResolver.Position(s,c.Actor);
             var enemy=WorldPositionResolver.Position(s,c.Target);

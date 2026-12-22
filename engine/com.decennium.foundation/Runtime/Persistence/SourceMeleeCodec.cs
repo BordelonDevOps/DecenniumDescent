@@ -48,7 +48,7 @@ namespace Decennium.Foundation
         {
             s.MeleeWeaponReadiness=new SourceWeaponReadinessRecord[Count(r,128)];
             for(int i=0;i<s.MeleeWeaponReadiness.Length;i++)s.MeleeWeaponReadiness[i]=new SourceWeaponReadinessRecord(Text(r),(WeaponReadinessKind)r.ReadInt32(),r.ReadInt32());
-            s.SourceAuraSaves=new SourceAuraOfFaithSaveRecord[Count(r,CampfireMeleeProfile.MaxAuraSaves)];
+            s.SourceAuraSaves=new SourceAuraOfFaithSaveRecord[SnapshotCodec.ReadHistoryCount(r,s,CampfireMeleeProfile.MaxAuraSaves,48)];
             for(int i=0;i<s.SourceAuraSaves.Length;i++) {
                 string id=Text(r),cause=Text(r);long revision=r.ReadInt64();var at=Time(r);var consumer=(AuraSaveConsumer)r.ReadInt32();
                 var q=new SourceAuraOfFaithQualification(Text(r),Text(r),Text(r),r.ReadInt64(),Bool(r),Bool(r),Bool(r),Bool(r),Quantity(r),Quantity(r),Quantity(r),Quantity(r));

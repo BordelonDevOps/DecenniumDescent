@@ -54,7 +54,7 @@ namespace Decennium.Foundation.Laboratory
                 SourceOverwatchRules.CureFromMagicalHealing(s,c,allocation.TargetId,allocation.Points,potential,healed.Hp-before.Hp);
             }
             var use=new SourceSmiteHealingRecord(c.Id,s.Revision+1,offer.AttackId,s.RuleClock,c.SmiteHealing,rows);
-            s.SourceSmite=s.SourceSmite.WithHealing(s.SourceSmite.Healing.Append(use));
+            s.SourceSmite=s.SourceSmite.WithHealing(s.SourceSmite.Healing.Append(use),s);
             foreach(var recipient in use.Recipients)SourceMercyRules.HealAfterMercifulSmite(s,c,use,recipient);
             return use;
         }

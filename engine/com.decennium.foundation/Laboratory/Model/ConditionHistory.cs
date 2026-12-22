@@ -32,7 +32,7 @@ namespace Decennium.Foundation.Laboratory
             if (journal == null) throw new ArgumentNullException(nameof(journal));
             bool relationships = journal.PolicyId == ConditionJournal.RelationshipPolicyId;
             if (journal.PolicyId != PolicyId && !relationships) throw new ArgumentException("Unsupported condition interpretation policy.");
-            var ledger = new ConditionLedger(journal.Target, Marker(journal.Origin));
+            var ledger = new ConditionLedger(journal.Target, Marker(journal.Origin), journal.HasContinuationHistory);
             foreach (var operation in journal.Operations) ledger = Resolve(ledger, operation, relationships).State;
             return new ConditionHistory(journal, ledger);
         }

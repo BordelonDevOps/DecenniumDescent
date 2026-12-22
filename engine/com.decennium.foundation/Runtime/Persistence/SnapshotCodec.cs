@@ -64,7 +64,7 @@ namespace Decennium.Foundation
                 if (state.SchemaVersion >= Snapshot.ConditionSchema) {
                     writer.Write(state.Conditions.Length);
                     foreach (var journal in state.Conditions.OrderBy(x => x.Target, StringComparer.Ordinal)) {
-                        byte[] component = new ConditionJournalCodec().Encode(journal); writer.Write(component.Length); writer.Write(component);
+                        byte[] component = new ConditionJournalCodec().Encode(journal,state); writer.Write(component.Length); writer.Write(component);
                     }
                 }
                 if (state.SchemaVersion >= Snapshot.SharedWorldSchema) {
@@ -245,19 +245,52 @@ namespace Decennium.Foundation
                 if (CampfireCommanderProfile.IsSelected(state)) WriteAssessmentContexts(writer,state);
                 writer.Flush(); payload = stream.ToArray();
             }
+            if (CampfireContinuationProfile.IsSelected(state)) return CombatJournalStream.Pack(payload);
             if (payload.Length + 32 > Limit(state.WireSchemaVersion)) throw new InvalidDataException("Save exceeds schema size limit.");
             using (var hash = SHA256.Create()) return payload.Concat(hash.ComputeHash(payload)).ToArray();
         }
         public Snapshot Decode(byte[] data)
         {
-            if (data == null || data.Length < 40 || data.Length > ConditionMaxBytes) throw new InvalidDataException("Invalid save length.");
+            if (data == null) throw new InvalidDataException("Invalid save length.");
+            using (var input = new MemoryStream(data, false))
+                if (CombatJournalStream.HasMarker(input)) return DecodeContinuation(input);
+            if (data.Length < 40 || data.Length > ConditionMaxBytes) throw new InvalidDataException("Invalid save length.");
             int length = data.Length - 32;
             using (var hash = SHA256.Create())
                 if (!hash.ComputeHash(data, 0, length).SequenceEqual(data.Skip(length))) throw new InvalidDataException("Save checksum mismatch.");
+            using (var stream = new MemoryStream(data, 0, length, false))
+                return DecodePayload(stream, false);
+        }
+
+        internal Snapshot DecodeContinuation(Stream source)
+        {
+            Snapshot state;
+            using (var pages = new CombatJournalStream(source))
+                state = DecodePayload(pages, true);
+            // Readers may normalize rationals and collections. Even a correctly
+            // framed journal must have exactly the bytes the writer would emit.
+            var canonical = EncodeCanonical(state);
+            if (source.Length != canonical.Length)
+                throw new InvalidDataException("Noncanonical continuation length.");
+            source.Position = 0;
+            var buffer = new byte[CombatJournalStream.SegmentBytes];
+            for (int offset = 0; offset < canonical.Length; ) {
+                int count = source.Read(buffer, 0, Math.Min(buffer.Length, canonical.Length - offset));
+                if (count == 0) throw new InvalidDataException("Incomplete continuation.");
+                for (int i = 0; i < count; i++)
+                    if (buffer[i] != canonical[offset + i])
+                        throw new InvalidDataException("Noncanonical continuation.");
+                offset += count;
+            }
+            return state;
+        }
+
+        private Snapshot DecodePayload(Stream stream, bool journal)
+        {
+            long length = stream.Length;
             try
             {
-                using (var stream = new MemoryStream(data, 0, length, false))
-                using (var reader = new BinaryReader(stream, Utf8))
+                using (var reader = new BinaryReader(stream, Utf8, true))
                 {
                     if (reader.ReadInt32() != Magic) throw new InvalidDataException("Unsupported save format.");
                     int wireSchema = reader.ReadInt32();
@@ -308,7 +341,7 @@ namespace Decennium.Foundation
                         Snapshot.CampfireCompletionSchema => Snapshot.SharedCharacterAdvancementSchema,
                         _ => wireSchema
                     };
-                    if (data.Length > Limit(wireSchema)) throw new InvalidDataException("Save exceeds schema size limit.");
+                    if (!journal && length + 32 > Limit(wireSchema)) throw new InvalidDataException("Save exceeds schema size limit.");
                     if (schema != Snapshot.ExpeditionPressureSchema && schema != Snapshot.ExpeditionPressureLifecycleSchema && schema != Snapshot.ExpeditionCampUseSchema && schema != Snapshot.TemporaryCampConstructionSchema && schema != Snapshot.PortableStorageSchema && schema != Snapshot.Recipe347Schema && schema != Snapshot.PortableCountedLotSchema && schema != Snapshot.HarvestPreservationSchema && schema != Snapshot.HarvestPreservationTreatmentSchema && schema != Snapshot.HarvestPreservationExposureSchema && schema != Snapshot.HavenCareSchema && schema != Snapshot.MoraleRestSchema && schema != Snapshot.ExpeditionStrainRecoverySchema && schema != Snapshot.RestDebtSchema && schema != Snapshot.DailyProvisioningSchema && schema != Snapshot.RouteReconnaissanceSchema && schema != Snapshot.RouteMappingWorkSchema && schema != Snapshot.ReadyActionSchema && schema != Snapshot.HuntingTrapSchema && schema != Snapshot.DodgeSchema && schema != Snapshot.RouteMappingSchema && schema != Snapshot.RouteObservationSchema && schema != Snapshot.ExpeditionRouteSchema && schema != Snapshot.ObservationSchema && schema != Snapshot.OrdinaryReceptacleSchema && schema != Snapshot.MiningToolCandidateSchema && schema != Snapshot.MineralPreparationSchema && schema != Snapshot.MiningExpeditionAssignmentSchema && schema != Snapshot.DestructiveMiningAssaySchema && schema != Snapshot.MiningAssaySchema && schema != Snapshot.ProspectingSchema && schema != Snapshot.Schema && schema != Snapshot.WorkSchema && schema != Snapshot.CropSchema && schema != Snapshot.InventorySchema && schema != Snapshot.VesselSchema && schema != Snapshot.MovableVesselSchema && schema != Snapshot.EncounterSchema && schema != Snapshot.ActorLifeSchema && schema != Snapshot.ClubAttackSchema && schema != Snapshot.PostureSchema && schema != Snapshot.TacticalMovementSchema && schema != Snapshot.ConditionSchema && schema != Snapshot.SharedWorldSchema && schema != Snapshot.CalendarCombatSchema && schema != Snapshot.FormulaWorkSchema && schema != Snapshot.CraftingConsequenceSchema && schema != Snapshot.RepairWorkSchema && schema != Snapshot.ManufacturingSchema && schema != Snapshot.SupplyCacheSchema && schema != Snapshot.PortableEquipmentSchema && schema != Snapshot.CharacterAdvancementSchema && schema != Snapshot.RepeatingCrossbowSchema && schema != Snapshot.PeriodicRiderSchema && schema != Snapshot.SharedBonusActionSchema && schema != Snapshot.OverwatchSchema && schema != Snapshot.OverwatchExecutionSchema && schema != Snapshot.SoldierInitialLoadoutSchema && schema != Snapshot.SoldierInitialBuildSchema && schema != Snapshot.SoldierTacticalTechniquesSchema && schema != Snapshot.CharacterAdvancementHistorySchema && schema != Snapshot.TacticalAssessmentSchema && schema != Snapshot.CommandStepSchema && schema != Snapshot.SuppressionFireSchema && schema != Snapshot.DefensiveFormationSchema && schema != Snapshot.FishingTrapLegacySchema && schema != Snapshot.FishingTrapBaitSchema && schema != Snapshot.FishingTrapSchema && schema != Snapshot.FishingStockSchema && schema != Snapshot.ExpeditionAssignmentSchema && schema != Snapshot.OffCalendarActivitySchema && schema != Snapshot.HarvestSchema && schema != Snapshot.HarvestManifestSchema && schema != Snapshot.MiningSchema && schema != Snapshot.BuriedCacheSchema && schema != Snapshot.SharedCharacterAdvancementSchema && schema != Snapshot.MiningAssistantSchema && schema != Snapshot.HavenAppraisalSchema && schema != Snapshot.HavenSaleSchema && schema != Snapshot.HavenMealSchema && schema != Snapshot.ExpeditionBillSchema && schema != Snapshot.ExpeditionEpisodeCloseSchema && schema != Snapshot.NextCharterPlanSchema && schema != Snapshot.NextCharterAgreementSchema && schema != Snapshot.CharterAttemptSchema && schema != Snapshot.LaterEncounterSchema && schema != Snapshot.ReinforcementSchema && schema != Snapshot.RetreatSchema && schema != Snapshot.ReengagementSchema && schema != Snapshot.SurpriseEntrySchema)
                         throw new InvalidDataException("Unsupported save schema.");
                     string fingerprint = ReadText(reader);
@@ -316,6 +349,8 @@ namespace Decennium.Foundation
                     var s = new Snapshot { SchemaVersion = schema, ContentFingerprint = fingerprint, TestOnly = ReadBool(reader), Revision = reader.ReadInt64(),
                         Clock = reader.ReadInt64(), RandomState = reader.ReadUInt32() };
                     bool approachEnvelope = wireSchema == Snapshot.CampfireApproachSchema || wireSchema == Snapshot.CampfireCompletionSchema;
+                    if (journal != CampfireContinuationProfile.IsHeader(s) || journal && wireSchema != Snapshot.CampfireCompletionSchema)
+                        throw new InvalidDataException("Mismatched continuation envelope.");
                     var capacity = CombatHistoryCapacity.ForRead(wireSchema, s);
                     if (CampfireCompletionProfile.SelectedFingerprint(fingerprint) != (wireSchema == Snapshot.CampfireCompletionSchema))
                         throw new InvalidDataException("Invalid completion profile envelope.");
@@ -325,9 +360,13 @@ namespace Decennium.Foundation
                     s.Objects = new ObjectState[ReadCount(reader, 64)];
                     for (int i = 0; i < s.Objects.Length; i++) s.Objects[i] = new ObjectState {
                         Id = ReadText(reader), X = reader.ReadInt32(), Y = reader.ReadInt32(), Opened = ReadBool(reader) };
-                    s.Receipts = new CommandReceipt[ReadCount(reader, Validation.MaxReceipts)];
+                    s.Receipts = new CommandReceipt[ReadHistoryCount(reader, s, Validation.MaxReceipts, 20)];
                     for (int i = 0; i < s.Receipts.Length; i++) s.Receipts[i] = new CommandReceipt {
                         Principal = ReadText(reader), Id = ReadText(reader), Fingerprint = ReadText(reader), Revision = reader.ReadInt64() };
+                    if (journal)
+                        for (int i = 0; i < s.Receipts.Length; i++)
+                            if (s.Receipts[i].Revision != i + 1L)
+                                throw new InvalidDataException("Noncanonical continuation receipt order.");
                     if (schema >= Snapshot.WorkSchema)
                     {
                         s.RuleClock = new RuleTime(reader.ReadInt64(), reader.ReadInt64());
@@ -349,9 +388,9 @@ namespace Decennium.Foundation
                     if (schema >= Snapshot.ConditionSchema) {
                         s.Conditions = new ConditionJournal[ReadCount(reader, Snapshot.MaxActors)];
                         for (int i = 0; i < s.Conditions.Length; i++) {
-                            int count = ReadCount(reader, ConditionJournalCodec.MaxBytes); byte[] component = reader.ReadBytes(count);
+                            int count = ReadHistoryCount(reader, s, ConditionJournalCodec.MaxBytes, 1); byte[] component = reader.ReadBytes(count);
                             if (component.Length != count) throw new EndOfStreamException();
-                            s.Conditions[i] = new ConditionJournalCodec().Decode(component);
+                            s.Conditions[i] = new ConditionJournalCodec().Decode(component,s);
                         }
                     }
                     if (schema >= Snapshot.SharedWorldSchema) {
@@ -595,7 +634,7 @@ namespace Decennium.Foundation
         private static void ReadAssessmentContexts(BinaryReader reader,Snapshot s)
         {
             if(reader.ReadByte()!=CampfireCommanderProfile.Marker
-                ||ReadCount(reader,SoldierTacticalFeatureValidation.MaxAssessments)!=s.TacticalAssessments.Length)
+                ||ReadHistoryCount(reader,s,SoldierTacticalFeatureValidation.MaxAssessments,72)!=s.TacticalAssessments.Length)
                 throw new InvalidDataException("Invalid Commander marker or assessment count.");
             RuleQuantity Quantity()=>new RuleQuantity(reader.ReadInt64(),reader.ReadInt64());
             var contexts=new System.Collections.Generic.Dictionary<string,TacticalAssessmentSourceContext>(StringComparer.Ordinal);
@@ -606,6 +645,17 @@ namespace Decennium.Foundation
                 contexts.Add(assessment.Id,new TacticalAssessmentSourceContext(Quantity(),Quantity(),Quantity(),Quantity(),geometry));
             }
             s.TacticalAssessments=s.TacticalAssessments.Select(x=>x.WithSourceContext(contexts[x.Id])).ToArray();
+        }
+
+        // Check the backing bytes before allocating any variable-size history.
+        // Per-record and active-state constraints still apply independently.
+        internal static int ReadHistoryCount(BinaryReader reader, Snapshot state, int legacy, int minimumBytes)
+        {
+            if (!CampfireContinuationProfile.IsHeader(state)) return ReadCount(reader, legacy);
+            int count = reader.ReadInt32();
+            if (count < 0 || minimumBytes <= 0 || count > (reader.BaseStream.Length - reader.BaseStream.Position) / minimumBytes)
+                throw new InvalidDataException("Invalid history length.");
+            return count;
         }
 
         internal static int ReadCount(BinaryReader reader, int maximum)
@@ -644,6 +694,10 @@ namespace Decennium.Foundation
         {
             using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
+                if (CombatJournalStream.HasMarker(stream)) {
+                    CombatJournalStream.VerifyFile(stream);
+                    return codec.DecodeContinuation(stream);
+                }
                 if (stream.Length > SnapshotCodec.ConditionMaxBytes) throw new InvalidDataException("Save exceeds size limit.");
                 using (var memory = new MemoryStream()) { stream.CopyTo(memory); return codec.Decode(memory.ToArray()); }
             }

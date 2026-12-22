@@ -39,7 +39,7 @@ namespace Decennium.Foundation.Laboratory
             if(!SourceSmiteCanOffer(s,c,opportunity))return null;
             if(s.SourceSmite.PendingHit!=null||CampfireSmiteProfile.PendingAllocation(s)!=null)
                 return SourceSmiteConstraint("SmiteChoicePending");
-            if(s.SourceSmite.Offers.Count>=CampfireSmiteProfile.MaxOffers||s.Receipts.Length>=CombatHistoryCapacity.For(s).ReceiptsBeforeExit-4)
+            if(s.SourceSmite.Offers.Count>=CampfireContinuationProfile.Limit(s,CampfireSmiteProfile.MaxOffers)||s.Receipts.Length>=CombatHistoryCapacity.For(s).ReceiptsBeforeExit-4)
                 return SourceSmiteConstraint("SmiteContinuationCapacityReached");
             return null;
         }
@@ -50,7 +50,7 @@ namespace Decennium.Foundation.Laboratory
             var offer=new SourceSmiteOfferRecord(attackId,c.Id,s.Revision+1,c.Actor,c.Target,s.WorldSchedule.Id,
                 s.Encounter.TurnOrdinal,s.Encounter.Round,s.RuleClock,c.Combat,attack,source,dieSides,
                 item.OwnerId,item.CustodianId,target);
-            s.SourceSmite=s.SourceSmite.WithOffers(s.SourceSmite.Offers.Append(offer));
+            s.SourceSmite=s.SourceSmite.WithOffers(s.SourceSmite.Offers.Append(offer),s);
             s.RandomState=attack.RandomAfter;
         }
         private static NativeCommandConstraintV1 SourceSmiteOpeningConstraint(Snapshot s,Command c)
@@ -87,7 +87,7 @@ namespace Decennium.Foundation.Laboratory
             var rp=s.ResonancePools.Single(x=>x.ActorId==c.Actor);
             var election=new SourceSmiteElectionRecord(c.Id,s.Revision+1,offer.AttackId,rp.Current,c.MercifulSmite.RpPaid);
             if(election.RpPaid>0)s.ResonancePools=s.ResonancePools.Select(x=>x==rp?x.Pay(election.RpPaid):x).ToArray();
-            s.SourceSmite=s.SourceSmite.WithElections(s.SourceSmite.Elections.Append(election));
+            s.SourceSmite=s.SourceSmite.WithElections(s.SourceSmite.Elections.Append(election),s);
             if(election.RpPaid>0)RecordSourceBlessingActivity(s,c,new SpellTurnIdentity(offer.ActorId,offer.CalendarId,offer.TurnOrdinal,offer.TurnOrdinal),
                 CastingActivityKind.MagicalClassAbility);
             var result=TestOnlyClubAttackPolicy.ResumeSourceSmite(s,offer,election.RpPaid);
@@ -135,7 +135,7 @@ namespace Decennium.Foundation.Laboratory
             if(s.Actors.Any(x=>SourceSmiteHealingRules.EligibleRecipient(s,offer.ActorId,x.Id)))return;
             s.SourceSmite=s.SourceSmite.WithHealing(s.SourceSmite.Healing.Append(new SourceSmiteHealingRecord(
                 c.Id,s.Revision+1,offer.AttackId,s.RuleClock,new SmiteHealingRequest(Array.Empty<SmiteHealingAllocation>()),
-                Array.Empty<InvocationHealingRecord>(),noLegalRecipients:true)));
+                Array.Empty<InvocationHealingRecord>(),noLegalRecipients:true)),s);
         }
         private NativeCommandConstraintV1 SourceSmiteConstraintV1(Snapshot s,Command c)
             =>c.Kind==CommandKind.ResolveMercifulSmite?SourceSmiteElectionConstraintV1(s,c):SourceSmiteHealingConstraintV1(s,c);

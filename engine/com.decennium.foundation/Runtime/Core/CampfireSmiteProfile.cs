@@ -72,6 +72,7 @@ namespace Decennium.Foundation
             var build=CampfireGenesisProfile.Character(s,record.OwnerId);var character=s.Characters.SingleOrDefault(x=>x.ActorId==record.OwnerId);
             var pool=s.ResonancePools.SingleOrDefault(x=>x.ActorId==record.OwnerId);
             if(!s.TestOnly||s.SchemaVersion!=Snapshot.SharedCharacterAdvancementSchema||calendar==null||calendar.Order.Count!=10
+                ||record.Offers.Count>CampfireContinuationProfile.Limit(s,MaxOffers)
                 ||record.SourceBindingId!="paladin-oaths"||source==null||source.Revision!=record.SourceRevision||build==null
                 ||!build.SourceBindingIds.Contains(record.SourceBindingId)||!Owns(s,record.OwnerId)||character==null
                 ||character.Levels.Count(x=>x.ClassName=="Paladin")!=4||pool==null||pool.InitialFunding.Amount!=4

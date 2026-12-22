@@ -26,23 +26,23 @@ namespace Decennium.Foundation
         internal static void Read(BinaryReader r,Snapshot s)
         {
             string owner=Text(r),binding=Text(r),revision=Text(r);
-            var offers=new SourceSmiteOfferRecord[Count(r,CampfireSmiteProfile.MaxOffers)];
+            var offers=new SourceSmiteOfferRecord[SnapshotCodec.ReadHistoryCount(r,s,CampfireSmiteProfile.MaxOffers,24)];
             for(int i=0;i<offers.Length;i++) {
                 string id=Text(r),command=Text(r);long rev=r.ReadInt64();string actor=Text(r),target=Text(r),calendar=Text(r);
                 int turn=r.ReadInt32();long round=r.ReadInt64();var at=Time(r);var request=Request(r);var attack=Attack(r);var source=Source(r);
                 int sides=r.ReadInt32();string itemOwner=Text(r),custodian=Text(r);var before=ActorLifeCodec.ReadLife(r);
                 offers[i]=new SourceSmiteOfferRecord(id,command,rev,actor,target,calendar,turn,round,at,request,attack,source,sides,itemOwner,custodian,before);
             }
-            var elections=new SourceSmiteElectionRecord[Count(r,CampfireSmiteProfile.MaxOffers)];
+            var elections=new SourceSmiteElectionRecord[SnapshotCodec.ReadHistoryCount(r,s,CampfireSmiteProfile.MaxOffers,24)];
             for(int i=0;i<elections.Length;i++)elections[i]=new SourceSmiteElectionRecord(Text(r),r.ReadInt64(),Text(r),r.ReadInt32(),r.ReadInt32());
-            var healing=new SourceSmiteHealingRecord[Count(r,CampfireSmiteProfile.MaxOffers)];
+            var healing=new SourceSmiteHealingRecord[SnapshotCodec.ReadHistoryCount(r,s,CampfireSmiteProfile.MaxOffers,24)];
             for(int i=0;i<healing.Length;i++) {
                 string command=Text(r);long rev=r.ReadInt64();string attack=Text(r);var at=Time(r);bool none=Bool(r);
                 var allocations=new SmiteHealingAllocation[Count(r,3)];for(int j=0;j<allocations.Length;j++)allocations[j]=new SmiteHealingAllocation(Text(r),r.ReadInt32());
                 var recipients=new InvocationHealingRecord[Count(r,3)];for(int j=0;j<recipients.Length;j++)recipients[j]=new InvocationHealingRecord(Text(r),r.ReadInt64(),r.ReadInt64(),r.ReadInt64());
                 healing[i]=new SourceSmiteHealingRecord(command,rev,attack,at,new SmiteHealingRequest(allocations),recipients,none);
             }
-            s.SourceSmite=new SourceSmiteRecord(owner,binding,revision,offers,elections,healing);
+            s.SourceSmite=new SourceSmiteRecord(s,owner,binding,revision,offers,elections,healing);
         }
         internal static void WriteDamage(BinaryWriter w,SourceSmiteDamageRecord x)
         {
@@ -52,11 +52,11 @@ namespace Decennium.Foundation
             w.Write(x.GenericFlatReduction);w.Write(x.WeaponTypeFlatReduction);w.Write(x.RadiantTypeFlatReduction);
             w.Write(x.HpBefore);w.Write(x.TemporaryHpBefore);w.Write(x.TemporaryAbsorbed);w.Write(x.NormalHpLost);
         }
-        internal static SourceSmiteDamageRecord ReadDamage(BinaryReader r)
+        internal static SourceSmiteDamageRecord ReadDamage(BinaryReader r,Snapshot s)
         {
             if(!Bool(r))return null;
             int paid=r.ReadInt32();bool critical=Bool(r);var dice=new int[Count(r,4)];for(int i=0;i<dice.Length;i++)dice[i]=r.ReadInt32();
-            uint before=r.ReadUInt32(),after=r.ReadUInt32();long words=r.ReadInt64();var weapon=Typed(r);var radiant=Typed(r);
+            uint before=r.ReadUInt32(),after=r.ReadUInt32();long words=r.ReadInt64();var weapon=Typed(r,s);var radiant=Typed(r,s);
             return new SourceSmiteDamageRecord(paid,critical,dice,before,after,words,weapon,radiant,
                 r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64());
         }
@@ -67,13 +67,13 @@ namespace Decennium.Foundation
             w.Write(x.PetrifiedApplicationIds.Count);foreach(string id in x.PetrifiedApplicationIds)Text(w,id);
             Text(w,x.ConditionPolicyId);Stamp(w,x.ConditionOrigin);Stamp(w,x.ConditionEvaluation);
         }
-        internal static TypedDamageRecord Typed(BinaryReader r)
+        internal static TypedDamageRecord Typed(BinaryReader r,Snapshot s)
         {
             string id=Text(r);long revision=r.ReadInt64();var at=Time(r);string target=Text(r),type=Text(r);
             long raw=r.ReadInt64(),flat=r.ReadInt64();bool half=Bool(r);string resistance=Text(r),immunity=Text(r);bool petrified=Bool(r);int count=r.ReadInt32();
             var apps=new string[Count(r,ConditionJournal.MaxOperations)];for(int i=0;i<apps.Length;i++)apps[i]=Text(r);
             string policy=Text(r);var origin=Stamp(r);var evaluation=Stamp(r);
-            return new TypedDamageRecord(id,revision,at,target,type,raw,flat,half,resistance,immunity,petrified,count,apps,policy,origin,evaluation);
+            return new TypedDamageRecord(s,id,revision,at,target,type,raw,flat,half,resistance,immunity,petrified,count,apps,policy,origin,evaluation);
         }
         private static void Request(BinaryWriter w,CombatRequest x)
         {

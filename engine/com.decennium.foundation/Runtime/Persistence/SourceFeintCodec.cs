@@ -27,7 +27,7 @@ namespace Decennium.Foundation
         internal static void Read(BinaryReader reader, Snapshot s)
         {
             if (reader.ReadByte() != CampfireFeintProfile.Marker) throw new InvalidDataException("Invalid Campfire Feint marker.");
-            var uses = new SourceFeintUse[SnapshotCodec.ReadCount(reader, CombatHistoryCapacity.For(s).Turns)];
+            var uses = new SourceFeintUse[SnapshotCodec.ReadHistoryCount(reader, s, CombatHistoryCapacity.For(s).Turns, 53)];
             for (int i = 0; i < uses.Length; i++)
                 uses[i] = new SourceFeintUse(reader.ReadInt64(), reader.ReadInt64(), SnapshotCodec.ReadText(reader),
                     (CharacterAbility)reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(),

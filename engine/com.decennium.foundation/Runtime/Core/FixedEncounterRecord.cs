@@ -11,19 +11,21 @@ namespace Decennium.Foundation
     public readonly struct CombatHistoryCapacity
     {
         private readonly bool completion;
-        private CombatHistoryCapacity(bool completion) { this.completion = completion; }
-        public int Receipts => completion ? Validation.MaxReceipts : 512;
-        public int Moves => completion ? 512 : 64;
-        public int PressOffers => completion ? 256 : 128;
-        public int MeleeAttacks => completion ? 256 : 128;
-        public int Turns => completion ? 256 : 128;
+        private readonly bool continuation;
+        private CombatHistoryCapacity(bool completion,bool continuation)
+        { this.completion = completion; this.continuation = continuation; }
+        public int Receipts => continuation ? int.MaxValue : completion ? Validation.MaxReceipts : 512;
+        public int Moves => continuation ? int.MaxValue : completion ? 512 : 64;
+        public int PressOffers => continuation ? int.MaxValue : completion ? 256 : 128;
+        public int MeleeAttacks => continuation ? int.MaxValue : completion ? 256 : 128;
+        public int Turns => continuation ? int.MaxValue : completion ? 256 : 128;
 
         // A normal command may leave an opening to discard, a Mercy choice and a
         // stance to select. The first End may itself start the Paladin's turn.
         // That requires Mercy, stance and a second End. The ten distinct actors
         // cannot have consecutive Paladin starts. Nothing optional may use this tail.
-        public int ReceiptsBeforeExit => completion ? Receipts - 7 : Receipts;
-        public int TurnsBeforeExit => completion ? Turns - 2 : Turns;
+        public int ReceiptsBeforeExit => completion && !continuation ? Receipts - 7 : Receipts;
+        public int TurnsBeforeExit => completion && !continuation ? Turns - 2 : Turns;
 
         private static bool ContinuingExit(Snapshot s)
         {
@@ -35,7 +37,7 @@ namespace Decennium.Foundation
 
         public int ReceiptLimit(Snapshot s, CommandKind kind)
         {
-            if (!completion) return Receipts;
+            if (!completion || continuation) return Receipts;
             if (kind != CommandKind.EndFixedEncounter && kind != CommandKind.DiscardCampfireOpening
                 && kind != CommandKind.SelectMercyBeneficiaries && kind != CommandKind.SelectCombatStance)
                 return ReceiptsBeforeExit;
@@ -57,20 +59,21 @@ namespace Decennium.Foundation
         }
 
         public static CombatHistoryCapacity For(Snapshot s)
-            => new CombatHistoryCapacity(CampfireCompletionProfile.IsSelected(s));
+            => new CombatHistoryCapacity(CampfireCompletionProfile.IsSelected(s),CampfireContinuationProfile.IsSelected(s));
 
         // The Campfire extension follows the common ledgers on disk. Bound allocations
         // using the actual envelope first, then validate the decoded profile via For.
         public static CombatHistoryCapacity ForRead(int wireSchema, Snapshot header)
             => new CombatHistoryCapacity(wireSchema == Snapshot.CampfireCompletionSchema && header.TestOnly
                 && header.SchemaVersion == Snapshot.SharedCharacterAdvancementSchema
-                && CampfireCompletionProfile.SelectedFingerprint(header.ContentFingerprint));
+                && CampfireCompletionProfile.SelectedFingerprint(header.ContentFingerprint),
+                wireSchema==Snapshot.CampfireCompletionSchema && CampfireContinuationProfile.IsHeader(header));
 
         public bool CanReserveStep(Snapshot s, int steps, int offers)
-            => s.TacticalMoves.Length + steps <= Moves && s.PressOffers.Length + offers <= PressOffers
-                && s.MeleeAttacks.Length + offers <= MeleeAttacks && s.Receipts.Length + 1 + 3 * offers <= ReceiptsBeforeExit
+            => s.TacticalMoves.LongLength + steps <= Moves && s.PressOffers.LongLength + offers <= PressOffers
+                && s.MeleeAttacks.LongLength + offers <= MeleeAttacks && s.Receipts.LongLength + 1 + 3L * offers <= ReceiptsBeforeExit
                 // Ranged attacks and Divine Smite share this ledger with melee.
-                && (!completion || s.TacticalAttackAudits.Length + offers <= SoldierTacticalFeatureValidation.MaxAttackAudits);
+                && (!completion || s.TacticalAttackAudits.LongLength + offers <= CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAttackAudits));
     }
 
     public sealed class EncounterRosterPhase

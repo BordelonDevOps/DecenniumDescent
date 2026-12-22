@@ -202,7 +202,7 @@ namespace Decennium.Foundation
         public static void Validate(Snapshot s)
         {
             if(s.TacticalActors==null||s.TacticalMoves==null||s.PressOffers==null||s.CommandStepOffers==null||s.TacticalActors.Length>64||s.TacticalMoves.Length>CombatHistoryCapacity.For(s).Moves
-                ||s.PressOffers.Length>CombatHistoryCapacity.For(s).PressOffers||s.CommandStepOffers.Length>128||s.TacticalActors.Any(x=>x==null)||s.TacticalMoves.Any(x=>x==null)
+                ||s.PressOffers.Length>CombatHistoryCapacity.For(s).PressOffers||s.CommandStepOffers.Length>CampfireContinuationProfile.Limit(s,128)||s.TacticalActors.Any(x=>x==null)||s.TacticalMoves.Any(x=>x==null)
                 ||s.PressOffers.Any(x=>x==null)||s.CommandStepOffers.Any(x=>x==null))throw new ArgumentException("Invalid tactical collections.");
             if(s.SchemaVersion<Snapshot.TacticalMovementSchema){if(s.TacticalActors.Length+s.TacticalMoves.Length+s.PressOffers.Length+s.CommandStepOffers.Length!=0||s.MeleeAttacks.Any(a=>a.Opportunity||a.PressInstruction!=PressHitInstruction.ArmOrReplace))throw new ArgumentException("Tactical continuations require schema11.");return;}
             if(s.SchemaVersion<Snapshot.CommandStepSchema&&s.CommandStepOffers.Length!=0)throw new ArgumentException("Command Step requires schema32.");

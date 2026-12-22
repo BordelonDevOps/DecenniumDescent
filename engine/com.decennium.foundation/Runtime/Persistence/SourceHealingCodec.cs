@@ -53,7 +53,7 @@ namespace Decennium.Foundation
             s.SourceAuraHealing=new SourceAuraHealingRecord[Count(r,CampfireHealingProfile.MaxHealing)];
             for(int i=0;i<s.SourceAuraHealing.Length;i++)s.SourceAuraHealing[i]=new SourceAuraHealingRecord(Text(r),r.ReadInt64(),Time(r),Faith(r),r.ReadInt64(),r.ReadInt64(),r.ReadInt64(),r.ReadInt64());
             s.MercyPending=Bool(r)?Offer(r):null;
-            s.MercySelections=new SourceMercySelectionRecord[Count(r,CampfireHealingProfile.MaxMercySelections)];
+            s.MercySelections=new SourceMercySelectionRecord[SnapshotCodec.ReadHistoryCount(r,s,CampfireHealingProfile.MaxMercySelections,32)];
             for(int i=0;i<s.MercySelections.Length;i++) {
                 string id=Text(r);long revision=r.ReadInt64();var at=Time(r);var offer=Offer(r);var qs=new SourceMercyQualification[Count(r,3)];
                 for(int j=0;j<qs.Length;j++)qs[j]=Mercy(r);s.MercySelections[i]=new SourceMercySelectionRecord(id,revision,at,offer,qs);

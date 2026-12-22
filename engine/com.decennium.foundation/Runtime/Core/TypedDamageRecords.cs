@@ -33,6 +33,13 @@ namespace Decennium.Foundation
             long raw,long afterFlatReduction,bool successfulSaveHalf,string innateResistanceSource,string immunitySource,bool petrified,
             int conditionOperationCount=-1,IEnumerable<string> petrifiedApplicationIds=null,
             string conditionPolicyId="",ConditionStamp conditionOrigin=default,ConditionStamp conditionEvaluation=default)
+            : this(null,eventId,revision,at,targetId,damageType,raw,afterFlatReduction,successfulSaveHalf,
+                innateResistanceSource,immunitySource,petrified,conditionOperationCount,petrifiedApplicationIds,
+                conditionPolicyId,conditionOrigin,conditionEvaluation) { }
+        public TypedDamageRecord(Snapshot scope,string eventId,long revision,RuleTime at,string targetId,string damageType,
+            long raw,long afterFlatReduction,bool successfulSaveHalf,string innateResistanceSource,string immunitySource,bool petrified,
+            int conditionOperationCount=-1,IEnumerable<string> petrifiedApplicationIds=null,
+            string conditionPolicyId="",ConditionStamp conditionOrigin=default,ConditionStamp conditionEvaluation=default)
         {
             var applications=(petrifiedApplicationIds??Array.Empty<string>()).ToArray();
             if(!Validation.ValidId(eventId)||revision<1||!Validation.ValidId(targetId)||!SupportedType(damageType)
@@ -40,7 +47,7 @@ namespace Decennium.Foundation
                 ||innateResistanceSource==null||innateResistanceSource!=""&&!Validation.ValidId(innateResistanceSource)
                 ||immunitySource==null||immunitySource!=""&&!Validation.ValidId(immunitySource)
                 ||immunitySource==PetrifiedPoisonSource&&(!petrified||damageType!="poison")
-                ||conditionOperationCount< -1||conditionOperationCount>ConditionJournal.MaxOperations
+                ||conditionOperationCount< -1||conditionOperationCount>ConditionJournal.MaxOperations&&!CampfireContinuationProfile.IsHeader(scope)
                 ||applications.Length>ConditionJournal.MaxOperations||applications.Any(x=>!Validation.ValidId(x))
                 ||!applications.SequenceEqual(applications.Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal))
                 ||conditionPolicyId==null||conditionOperationCount>=0&&(petrified!=(applications.Length>0)

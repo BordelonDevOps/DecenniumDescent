@@ -23,7 +23,7 @@ namespace Decennium.Foundation.Laboratory
             // The additive Ferry path supplies condition poison immunity. Supported95-113
             // profiles retain their historical behavior and wire representation.
             if(s.FerryWraith!=null&&petrified&&type=="poison"&&immunity=="")immunity=TypedDamageRecord.PetrifiedPoisonSource;
-            var record=new TypedDamageRecord(eventId,s.Revision+1,s.RuleClock,target,type,raw,
+            var record=new TypedDamageRecord(s,eventId,s.Revision+1,s.RuleClock,target,type,raw,
                 CharacterAdvancementRules.ReduceIncomingDamage(s,target,successfulSaveHalf?raw/2:raw,ignoredFlatReduction),successfulSaveHalf,resistance,immunity,petrified,
                 !retainConditions?-1:journal.Operations.Count,!retainConditions?null:view.Sources(ConditionKind.Petrified)
                     .Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
@@ -52,7 +52,7 @@ namespace Decennium.Foundation.Laboratory
             string immunity=creature!=null&&creature.DamageImmunities.Contains(type)?creature.SourceId:"";
             var ledger=TestOnlyClubAttackPolicy.ConditionsFor(s,target);
             var view=ledger.View();var journal=s.Conditions.Single(x=>x.Target==target);
-            return new TypedDamageRecord(attackId,s.Revision+1,s.RuleClock,target,type,raw,afterFlat,false,
+            return new TypedDamageRecord(s,attackId,s.Revision+1,s.RuleClock,target,type,raw,afterFlat,false,
                 resistance,immunity,view.Has(ConditionKind.Petrified),journal.Operations.Count,
                 view.Sources(ConditionKind.Petrified).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
                 journal.PolicyId,journal.Origin,ConditionHistory.Stamp(ledger.Now));
@@ -71,7 +71,7 @@ namespace Decennium.Foundation.Laboratory
             string immunity=creature!=null&&creature.DamageImmunities.Contains("radiant")?creature.SourceId:"";
             var ledger=TestOnlyClubAttackPolicy.ConditionsFor(s,target);var view=ledger.View();
             var journal=s.Conditions.Single(x=>x.Target==target);
-            return new TypedDamageRecord(attackId,s.Revision+1,s.RuleClock,target,"radiant",raw,
+            return new TypedDamageRecord(s,attackId,s.Revision+1,s.RuleClock,target,"radiant",raw,
                 CharacterAdvancementRules.ReduceIncomingDamage(s,target,raw),false,resistance,immunity,
                 view.Has(ConditionKind.Petrified),journal.Operations.Count,
                 view.Sources(ConditionKind.Petrified).Distinct(StringComparer.Ordinal).OrderBy(x=>x,StringComparer.Ordinal),
@@ -84,7 +84,7 @@ namespace Decennium.Foundation.Laboratory
                 if(damage.ConditionOperationCount<0||damage.ConditionOperationCount>journal.Operations.Count
                     ||damage.ConditionPolicyId!=journal.PolicyId||!damage.ConditionOrigin.Equals(journal.Origin))
                     throw new ArgumentException("Typed damage lacks its event-time condition prefix.");
-                var prefix=new ConditionJournal(journal.PolicyId,journal.Target,journal.Origin,journal.Operations.Take(damage.ConditionOperationCount));
+                var prefix=new ConditionJournal(s,journal.PolicyId,journal.Target,journal.Origin,journal.Operations.Take(damage.ConditionOperationCount));
                 var ledger=ConditionHistory.Restore(prefix).Ledger;
                 var at=new EffectClockMarker(damage.ConditionEvaluation.Time,damage.ConditionEvaluation.Phase);
                 if(ledger.Now.CompareTo(at)>0)throw new ArgumentException("Damage evaluation predates its retained condition prefix.");

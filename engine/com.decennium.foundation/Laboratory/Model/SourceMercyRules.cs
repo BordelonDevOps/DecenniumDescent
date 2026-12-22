@@ -154,7 +154,7 @@ namespace Decennium.Foundation.Laboratory
             // other defenses, before temporary HP. Flat reductions compete; they do not add.
             long raw=withoutMercy.AfterSave,other=raw-withoutMercy.AfterFlatReduction;
             long reduction=Math.Max(1,other),remaining=raw<=reduction?0:raw-reduction;
-            var settled=new TypedDamageRecord(withoutMercy.EventId,withoutMercy.Revision,withoutMercy.At,
+            var settled=new TypedDamageRecord(s,withoutMercy.EventId,withoutMercy.Revision,withoutMercy.At,
                 withoutMercy.TargetId,withoutMercy.DamageType,withoutMercy.Raw,remaining,withoutMercy.SuccessfulSaveHalf,
                 withoutMercy.InnateResistanceSource,withoutMercy.ImmunitySource,withoutMercy.Petrified,
                 withoutMercy.ConditionOperationCount,withoutMercy.PetrifiedApplicationIds,withoutMercy.ConditionPolicyId,

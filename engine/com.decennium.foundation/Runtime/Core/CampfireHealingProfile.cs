@@ -85,7 +85,7 @@ namespace Decennium.Foundation
         {
             Rows(s.SourceRadianceUses,MaxHealing,x=>x.RiteCommandId,x=>x.Revision);
             Rows(s.SourceAuraHealing,MaxHealing,x=>x.RiteCommandId,x=>x.Revision);
-            Rows(s.MercySelections,MaxMercySelections,x=>x.CommandId,x=>x.Revision);
+            Rows(s.MercySelections,CampfireContinuationProfile.Limit(s,MaxMercySelections),x=>x.CommandId,x=>x.Revision);
             Rows(s.MercyHealing,MaxMercyUses,x=>CampfireInvocationProfile.IsSelected(s)
                 ?x.ProducerKind+"|"+x.ProducerCommandId+"|"+x.ProducerTargetId+"|"+x.Qualification.OwnerId
                 :x.RiteCommandId+"|"+x.Qualification.OwnerId,x=>x.Revision);

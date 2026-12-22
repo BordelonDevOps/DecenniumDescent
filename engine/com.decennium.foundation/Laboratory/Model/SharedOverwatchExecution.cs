@@ -144,7 +144,7 @@ namespace Decennium.Foundation.Laboratory
                 ||weapon==null||weapon.HeldBy!=offer.OwnerId||weapon.CustodianId!=offer.OwnerId||weapon.LoadedBoltLots.Count==0
                 ||(source?RepeatingCrossbowAttackHands(s,offer.OwnerId,weapon):AvailableHands(s,offer.OwnerId)+weapon.GripHands)<2||targetLife==null||targetLife.Dead
                 ||(source?!SourceOverwatchShotCapacity(s,offer.OwnerId,offer.TargetId)
-                    :s.RangedAttacks.Length>=128||s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits
+                    :s.RangedAttacks.Length>=128||s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAttackAudits)
                     ||s.OverwatchRiderChoices.Length>=OverwatchExecutionValidation.MaxRiderChoices
                     ||!TestOnlyClubAttackPolicy.DamageConditionCapacity(s,offer.TargetId)))return false;
             var ammunition=s.AmmunitionLots.SingleOrDefault(x=>x.Id==weapon.LoadedBoltLots[0]);
@@ -216,7 +216,7 @@ namespace Decennium.Foundation.Laboratory
                 return null;
             }
             if(s.RangedAttacks.Length>=128||s.OverwatchRiderChoices.Length>=OverwatchExecutionValidation.MaxRiderChoices)return NativeResolutionFailureV1.AtOrigin("OverwatchHistoryCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",194);
-            if(s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=SoldierTacticalFeatureValidation.MaxAttackAudits)
+            if(s.SchemaVersion>=Snapshot.SoldierTacticalTechniquesSchema&&s.TacticalAttackAudits.Length>=CampfireContinuationProfile.Limit(s,SoldierTacticalFeatureValidation.MaxAttackAudits))
                 return NativeResolutionFailureV1.AtOrigin("TacticalAttackAuditCapacityReached","engine/com.decennium.foundation/Laboratory/Model/SharedOverwatchExecution.cs",196);
             string attackId="ranged.ow."+N(s.Revision+1);
             RecordProjectileFiringEvidence(s,c);
