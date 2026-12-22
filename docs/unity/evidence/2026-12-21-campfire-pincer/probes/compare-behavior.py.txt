@@ -1,0 +1,65 @@
+from pathlib import Path
+from hashlib import sha256
+import json
+def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
+def digest(p):return sha256(p.read_bytes()).hexdigest().upper()
+def equal(a,b,who):
+    if a!=b:raise RuntimeError(str(who)+' mismatch')
+current=Path('artifacts/pincer/compat2')
+base=Path('../docs/unity/evidence/2026-12-17-campfire-commander')
+second=Path('../docs/unity/evidence/2026-12-19-campfire-shot-review')
+d=Path('artifacts/pincer/guard2/run-20261222T001825376Z-91b5b0ba')
+m=read(base/'COMPARISON.json')
+loaded={part:digest(d/('Decennium.Foundation.'+part+'.dll')) for part in ('Core','Persistence','LabModel')}
+hist={}
+reports={}
+for a,b in [('windows/COMMANDER.json',base/'COMMANDER.json'),('victory/summary.json',base/'VICTORY.json'),('volley/summary.json',base/'VOLLEY_FIGHT.json'),('shots/SHOT_REVIEW.json',second/'SHOT_REVIEW.json')]:
+    left,right=read(current/a),read(b)
+    if a.startswith(('windows/','shots/')):
+        equal(left.pop('assemblies'),loaded,a+' new DLLs')
+        hist[a]=right.pop('assemblies')
+        equal(set(hist[a]),set(loaded),a+' DLL names')
+    if a.startswith('shots/'):
+        sec=[left.pop('seconds'),right.pop('seconds')]
+        if not all(isinstance(x,(float,int)) and x>0 for x in sec): raise RuntimeError('time field')
+    equal(left,right,a+' behavior')
+    reports[a]={'runSha256':digest(current/a),'referenceSha256':digest(b)}
+    print(a,digest(current/a))
+w=read(current/'windows/COMMANDER.json')
+equal(w['profile'],m['profile'],'legacy profile')
+equal(len(w['checkpoints']),12,'Commander checkpoint count')
+cps={}
+for name,h in m['checkpointSha256'].items():
+    actual=digest(current/'windows'/(name+'.bin'))
+    equal(actual,h.upper(),name+' manifest SHA')
+    equal(actual,w['checkpoints'][name].upper(),name+' report SHA')
+    cps[name]=actual
+traces={}
+for a,b in [('victory/fresh.tsv','victory.tsv'),('volley/fresh.tsv','volley-fight.tsv')]+[('windows/'+x,x) for x in ['after-volley.tsv','continuation.tsv','crossbow.tsv','expiry.tsv','staging.tsv']]:
+    actual=digest(current/a)
+    equal(actual,digest(base/b),b+' reference')
+    equal(actual,m['traceSha256'][b].upper(),b+' manifest SHA')
+    traces[b]=actual
+replay={}
+for a,b in [('victory','victory.tsv'),('volley','volley-fight.tsv')]:
+    summary=read(current/a/'summary.json')
+    equal(summary['replayMatchesReceiptsAndState'],True,a+' receipts')
+    equal(summary['traceSha256'].upper(),traces[b],a+' trace')
+    equal(summary['stateSha256'].upper(),m['outcomes'][summary['outcome']]['stateSha256'].upper(),a+' state')
+    replay[a]={k:summary[k] for k in ['outcome','round','revisions','stateSha256','replayMatchesReceiptsAndState']}
+shots={}
+q=read(current/'shots/SHOT_REVIEW.json')
+for name in ['ordinary','warning','covering','critical','excess','threatHit','overwatch','overwatchDecline']:
+    branch=q[name]
+    actual=digest(current/'shots'/branch['input'])
+    equal(actual,branch['sha256'].upper(),name+' shot')
+    shots[name]=actual
+counts={'reports':len(reports),'checkpoints':len(cps),'traces':len(traces),'replays':len(replay),'shotBranches':len(shots)}
+equal(list(counts.values()),[4,12,7,2,8],'counts')
+result={'behaviorParity':'PASS','stockComparator':'FAIL','stockFailure':'Historical assembly SHA-256 values differ in windows/COMMANDER.json. The same three values differ in shots/SHOT_REVIEW.json.','method':'Independent exact property comparison with each run assembly map verified against the loaded DLL files. Only the assembly hashes and shot elapsed seconds vary. Original reports and comparator unchanged.','counts':counts,'profile':w['profile'],'compiledRun':d.name,'assemblies':loaded,'historicalAssemblies':hist,'shotSeconds':{'run':sec[0],'reference':sec[1]},'reports':reports,'checkpointSha256':cps,'traceSha256':traces,'outcomes':replay,'shotInputSha256':shots}
+target=current/'BEHAVIOR_PARITY.json'
+if target.exists():
+    equal(read(target),result,'existing comparison report')
+else:
+    with target.open('x',encoding='utf-8',newline='\n') as f:json.dump(result,f,indent=2);f.write('\n')
+print(counts,target,digest(target))

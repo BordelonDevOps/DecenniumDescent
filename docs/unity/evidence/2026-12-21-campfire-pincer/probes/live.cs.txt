@@ -1,0 +1,284 @@
+#define PINCER
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+using Roster = Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Foreground Play Mode verification. Exercise the actual view command queue and
+// the same worker as the demo. No forced outcomes, receipt edits, saved slots or OS input.
+[DefaultExecutionOrder(-31000)]
+public sealed class CampfireExtrasLocal : MonoBehaviour
+{
+    static string Folder=>Path.GetFullPath(Path.Combine("../artifacts/pincer/extras",Environment.GetCommandLineArgs().SkipWhile(x=>x!="-campfireExtrasProbe").Skip(1).First()));
+    static string Report=>Path.Combine(Folder,"EXTRAS.txt");
+    static bool Requested=>Environment.GetCommandLineArgs().Contains("-campfireExtrasProbe");
+    static void Write(string line)=>File.AppendAllText(Report,line+Environment.NewLine);
+    public static void Run()
+    {
+        if(!Requested||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Dedicated run required");
+        File.WriteAllText(Report,"Play Mode scene render | "+Application.unityVersion+Environment.NewLine);
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Requested)new GameObject("Disposable pointer check").AddComponent<CampfireExtrasLocal>();
+    }
+    CampfireTacticalWorld world;
+    CampfireAmbushView view;
+    IEnumerator flow;
+    bool complete;
+    object fixture;
+    IDisposable runtime;
+    void RestoreDevices(){
+        ReleaseTargets();
+        if(fixture==null)return;
+        var previous=fixture;
+        fixture=null;
+        previous.GetType().GetMethod("Restore").Invoke(previous,null);
+        runtime.Dispose();
+    }
+    void Update()
+    {
+        if(complete)return;
+        try {
+            if(flow==null)flow=Test();
+            if(flow.MoveNext())return;
+            complete=true;
+            RestoreDevices();
+            Write("PASS finished");
+            EditorApplication.Exit(0);
+        } catch(Exception error){
+            complete=true;
+            Write("FAIL f"+Time.frameCount+" "+error);
+            Debug.LogException(error);
+            RestoreDevices();
+            EditorApplication.Exit(1);
+        }
+    }
+    void Check(bool ok,string message)
+    {
+        if(!ok)throw new InvalidOperationException(message+" r"+view.Revision+" aim="+view.IsTargeting+" target="+view.AimedActor+" pointer="+view.TargetingPointerHint+" screen="+Screen.width+"x"+Screen.height);
+        Write("PASS f"+Time.frameCount+" r"+view.Revision+" "+message);
+    }
+    IEnumerator Test(){
+        yield return null;
+        var win=EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView"));
+        win.Focus();win.maximized=true;
+        Application.runInBackground=true;
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        view=UnityEngine.Object.FindFirstObjectByType<CampfireAmbushView>();
+        Check(world&&view&&view.Revision==0&&CampfirePincerProfile.IsSelected(view.Snapshot),"fresh live Pincer");
+        var game=new CampfireSourceSession(seed:14,pincer:true);
+        view.PincerStage(game);
+        var plan=File.ReadLines(Path.GetFullPath("../../docs/unity/evidence/2026-12-17-campfire-commander/victory.tsv")).Skip(1).Take(110).ToArray();
+        var contacts=new HashSet<string>();
+        bool landed=false;
+        double end=Time.realtimeSinceStartupAsDouble+4;
+        while(Time.realtimeSinceStartupAsDouble<end)yield return null;
+        for(int n=0;n<260;n++){
+            var before=view.Snapshot;
+            if(before.Encounter?.Round>=3)break;
+            string why="fresh approach";
+            Command order;
+            if(n<110){
+                var f=plan[n].Split('\t');
+                view.PincerSelect(f[2]);
+                order=game.Options(f[2]).First(c=>c.Id==f[9]&&c.Kind.ToString()==f[3]&&c.Target==f[4]);
+            }else if(n==110)order=PincerProof.Opening(game);
+            else order=PincerProof.Pick(game,before,true,out why);
+            view.PincerOrder(order);
+            double until=Time.realtimeSinceStartupAsDouble+45;
+            do{yield return null;}while(view.InputBusy&&Time.realtimeSinceStartupAsDouble<until);
+            var after=view.Snapshot;
+            if(after.Revision!=before.Revision+1||view.InputBusy)throw new Exception("Unsettled r"+before.Revision);
+            var command=CommandHistory.Read(after.Receipts.Last());
+            Write(PincerProof.Describe(before,after,why));
+            bool strike=command.Kind==CommandKind.SniperShot||command.Kind==CommandKind.AttackCreatureFeature||command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.UseDivineSmite;
+            double hold=strike?2.5:command.Kind==CommandKind.AdvanceClock?.24:command.Kind==CommandKind.BeginWorldStep?.06:command.Kind==CommandKind.TacticalStep?.4:.6;
+            if(n==109||n==110){hold=4;Write(PincerProof.Roster(after));}
+            if(before.Encounter?.Round==2&&command.Kind==CommandKind.EndRegularTurn&&CampfireSourceScenario.Enemies.Contains(command.Actor))contacts.Add(command.Actor);
+            end=Time.realtimeSinceStartupAsDouble+hold;
+            while(Time.realtimeSinceStartupAsDouble<end)yield return null;
+            if(SourceMeleeClassRules.ResolvedBackstab(before,after)){
+                landed=true;Check(before.Encounter.TurnOrdinal==1,"earned second-slot Backstab");
+                view.PincerJournal();
+                end=Time.realtimeSinceStartupAsDouble+5;
+                while(Time.realtimeSinceStartupAsDouble<end)yield return null;
+                view.PincerJournal();
+            }
+        }
+        Check(landed&&contacts.Count==6,"pincer through all six defenders");
+        Write(PincerProof.Roster(view.Snapshot));
+        Write("RESTORE "+PincerProof.Verify(game,14));
+        end=Time.realtimeSinceStartupAsDouble+10;
+        while(Time.realtimeSinceStartupAsDouble<end)yield return null;
+    }
+    void ReleaseTargets(){}
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        internal void PincerStage(CampfireSourceSession game){
+            StopParty();ClearPreparationPlayback();CancelNavigation();session=game;
+            stanceAttemptTurn=null;selected=CampfireSourceRosterContent.Thief;failedAutoEnd=-1;
+            previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(false);
+            Refresh(false);StateReplaced?.Invoke(presentation);feedback.text="";
+        }
+        internal void PincerSelect(string id){if(selected!=id)SelectActor(id);}
+        internal void PincerOrder(Command command){
+            RunCommand(command,CommandSource.Party);
+        }
+        internal void PincerJournal(){ToggleCombatLog();}
+        internal bool ExtraPure(byte[] bytes)=>!InputBusy&&bytes.SequenceEqual(session.Save());
+    }
+    public sealed partial class CampfireTacticalWorld
+    {
+        internal Camera ExtraCamera=>tacticalCamera;
+        internal bool ExtraFollowing=>IsFollowingAttack;
+        internal Vector2 ExtraPoint(string id)=>tacticalCamera.WorldToScreenPoint(bodies[id].PickCollider.bounds.center);
+    }
+}
+public static class PincerProof
+{
+    public static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        if(result?.Outcome!=Outcome.Committed)throw new Exception($"{c?.Id??"enemy"}: {result?.Code??"no action"}");
+    }
+    // The earlier demonstration supplies player inputs only. Build from seed, never a saved state.
+    public static void Stage(CampfireSourceSession game,string path,bool flank){
+        foreach(var row in File.ReadLines(path).Skip(1).Take(110)){
+            var f=row.Split('\t');
+            int rev=int.Parse(f[0]);
+            if(!flank&&rev>=35){
+                void Walk(string actor,string steps){
+                    foreach(char d in steps){
+                        int dx=d=='W'?-1:d=='E'?1:0,dy=d=='N'?1:0;
+                        Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.BeginWorldStep&&x.Target=="walk"&&x.X==dx&&x.Y==dy));
+                        while(game.Capture().WorldTraversals.Length!=0)
+                            Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.AdvanceClock));
+                    }
+                }
+                Walk(R.Soldier,"WWNNNEEEEN");
+                Walk(R.Paladin,"NWWNNNEEEEENN");
+                Walk(R.Cleric,"NEEEEENNNW");
+                void Tick(string a)=>Submit(game,game.Options(a).First(x=>x.Kind==CommandKind.AdvanceClock));
+                for(int i=0;i<3;i++){
+                    var coat=game.Options(R.Thief).FirstOrDefault(x=>x.Kind==CommandKind.ApplyPreparedPoison&&x.Target==R.Thief+".shortsword.1"&&x.PoisonApply.DoseId.Contains("bloodleech"));
+                    if(coat!=null){ Submit(game,coat);Tick(R.Thief);break; }
+                    if(i==2)throw new Exception("Missing dose");
+                    Tick(R.Thief);
+                }
+                Submit(game,game.Options(R.Cleric).First(x=>x.Kind==CommandKind.HandleMeleeWeapon&&x.Inventory.Handling.ToString()=="Retrieve"));
+                Tick(R.Cleric);
+                return;
+            }
+            var choices=game.Options(f[2]);
+            string id=f[9];
+
+            var c=choices.FirstOrDefault(x=>x.Id==id&&x.Kind.ToString()==f[3]&&x.Target==f[4]);
+            if(c==null)throw new Exception("No match for "+id+" in "+string.Join(",",choices.Take(8).Select(x=>x.Id)));
+            Submit(game,c);
+        }
+    }
+    public static Command Opening(CampfireSourceSession game){
+        return game.Options(R.Thief).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+            &&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
+            &&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Dexterity
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome);
+    }
+    public static Command Pick(CampfireSourceSession game,Snapshot s,bool flank,out string reason){
+        reason="party";
+        if(CampfireSourceSession.HasAutomaticDecision(s)){
+            reason="enemy response";
+#if PINCER
+            if(CampfirePincerProfile.IsSelected(s)&&!CampfireSourceSession.HasPendingResponse(s)){
+                var a=s.Encounter.CurrentActor;
+                CampfireWardenTactics.Choose(s,a,game.Options(a),out reason);
+            }
+#endif
+            return null;
+        }
+        var actor=s.Encounter?.CurrentActor;
+        if(actor==null){
+            return CampfireSourceScenario.Party.SelectMany(a=>game.Options(a)).First(x=>x.Kind==CommandKind.ResolveCampfireInitiativeTie);
+        }
+        if(CampfireSourceSession.HasPendingResponse(s)){
+            foreach(string a in CampfireSourceScenario.Party){
+                var answer=CampfirePartyGuide.CombatAction(s,a,game.Options(a));
+                if(answer!=null&&CampfirePartyGuide.Response(answer))return answer;
+            }
+            throw new Exception("No response r"+s.Revision);
+        }
+        var opt=game.Options(actor);
+        if(s.Encounter.Round==1){
+            var stance=opt.FirstOrDefault(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)
+                (actor==R.Paladin||actor==R.Cleric?CombatStance.Guarded:CombatStance.Aggressive));
+            if(stance!=null)return stance;
+            if(actor==R.Soldier){
+                var shot=opt.FirstOrDefault(c=>c.Kind==CommandKind.SniperShot&&c.Target==CampfireSourceScenario.Enemies[0]);
+                return shot??opt.First(c=>c.Kind==CommandKind.EndRegularTurn);
+            }
+            if(actor==R.Thief&&s.SourceApproach.Opening.Status==SourceOpeningIntentStatus.Pending)
+                return opt.First(c=>c.Id==s.SourceApproach.Opening.Intent.Id);
+        }
+        return CampfirePartyGuide.CombatAction(s,actor,opt)??opt.First(c=>c.Kind==CommandKind.EndRegularTurn);
+    }
+    public static string Describe(Snapshot before,Snapshot after,string reason){
+        var c=CommandHistory.Read(after.Receipts.Last());
+        var b=after.Actors.First(x=>x.Id==c.Actor);
+        var delta=string.Join(", ",after.Lives.Select(l=>new {l.ActorId,l.Hp,old=before.Lives.Single(x=>x.ActorId==l.ActorId).Hp})
+            .Where(x=>x.Hp!=x.old).Select(x=>$"{x.ActorId} {x.old}>{x.Hp}"));
+        var attack=after.MeleeAttacks.LastOrDefault(a=>a.Revision==after.Revision);
+        string detail=attack==null?"":$"d20 {attack.Attack.First}/{attack.Attack.Second} +{attack.Attack.Modifier} vs {attack.Attack.ArmorClass} damage [{string.Join(",",attack.Damage.Dice)}] {attack.Damage.Total}";
+        if(SourceMeleeClassRules.ResolvedBackstab(before,after))detail+=" BACKSTAB";
+        return $"{after.Revision}\t{before.Encounter?.Round}\t{c.Actor}\t{c.Kind}\t{c.Target}\t{b.X},{b.Y}\t{delta}\t{detail}\t{reason}";
+    }
+    public static string Roster(Snapshot s)=>string.Join("  ",s.Actors.Select(a=>$"{a.Id} ({a.X},{a.Y})"));
+    public static string Verify(CampfireSourceSession game,uint seed){
+        var bytes=game.Save();
+        var restored=new CampfireSourceSession(seed:seed,saved:bytes,fullReplay:true);
+        if(!restored.Save().SequenceEqual(bytes))throw new Exception("strict restore mismatch");
+        using(var sha=System.Security.Cryptography.SHA256.Create())
+            return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");
+    }
+    public static void Run(string path,string output,bool flank,bool legacy,uint seed,int rounds){
+        var game=new CampfireSourceSession(seed:seed,commander:true
+#if PINCER
+            ,pincer:!legacy
+#endif
+        );
+        using var log=new StreamWriter(output,false){AutoFlush=true};
+        log.WriteLine(game.Capture().ContentFingerprint);
+        Stage(game,path,flank);
+        log.WriteLine(Roster(game.Capture()));
+        Submit(game,Opening(game));
+        log.WriteLine(string.Join(" ",game.Capture().SourceApproach.Draws.OrderByDescending(x=>x.Total).Select(x=>x.ActorId+" "+x.Total)));
+        log.WriteLine("Revision\tRound\tActor\tCommand\tTarget\tPosition\tHP\tRoll\tReason");
+        int steps=0;
+        while(!game.BattleFinished&&!game.HistoryLimitReached&&steps++<550){
+            var before=game.Capture(); if(before.Encounter?.Round>rounds)break;
+            var c=Pick(game,before,flank,out var reason);
+            Submit(game,c);
+            var after=game.Capture();
+            log.WriteLine(Describe(before,after,reason));
+        }
+        log.WriteLine(game.BattleOutcome+" r"+game.Capture().Revision+" verified "+Verify(game,seed));
+    }
+}
+
+#endif

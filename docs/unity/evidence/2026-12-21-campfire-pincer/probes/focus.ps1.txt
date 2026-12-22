@@ -1,0 +1,13 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Name='focus')
+$ErrorActionPreference='Stop'
+foreach($part in 'Core','Persistence','LabModel','HeadlessTests'){Add-Type -Path (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")}
+$items=@('campfire_warden_observation','campfire_warden_stores','campfire_warden_fronts','campfire_warden_challenge','campfire_pincer_ambush','campfire_scouted_staging','campfire_guardian_native','campfire_protective_native','campfire_commander_assessment_opportunity','campfire_shot_preview_math','campfire_shot_preview_native')
+$run=New-Item -ItemType Directory -Path "$PSScriptRoot/$Name"
+$results=@()
+foreach($item in $items){
+    $case=[Decennium.Foundation.Tests.FoundationCases]::Run($item,(Join-Path $run.FullName $item))
+    $results+=$case
+    "$($case.Passed) $item $($case.Error)"
+    $results|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $run.FullName 'cases.json') -Encoding utf8
+}
+if($results.Count -ne $items.Count -or @($results|Where-Object {!$_.Passed}).Count){throw 'Focused failures'}

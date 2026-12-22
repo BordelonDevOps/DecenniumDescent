@@ -1,0 +1,76 @@
+P15-W03 | Editor 6000.3.28f1 | retained HUD text and popup events
+
+TEST_ONLY.campfire-finish-v1-w1-e4f2852c62c2a1f352ee222b0c8eb5e1d13c39fb193d198465fe11adb14e8f28 | attack attack.119 | settled r119
+Visible Deep Dwarf 3 HP 68 → 50 | temp 0 → 0
+<color=#d6b677>R1</color>    <b>Bloodleech → Deep Dwarf 3</b>
+CON save passed · DC 14
+
+<color=#d6b677>R1</color>    Deep Dwarf 3 loses 18 HP.
+
+<color=#d6b677>R1</color>    <b>Thief · Shortsword · Backstab → Deep Dwarf 3</b>
+d20   1, 15   →   15 +6 = 21   <color=#8fe3c1>HIT</color>
+Weapon 1d6 [3] + Sneak Attack 2d6 [3, 6] +4 DEX +2 Aggressive
+18 piercing raw → 18 after defense · ignores up to 1 flat reduction · 0 temp HP absorbed · 18 HP lost
+Popup Deep Dwarf 3 BACKSTAB · PIERCING -18 HP critical=False
+PASS journal reports separate defense, temp HP and actual HP
+PASS target popup amounts equal the two observed life-pool changes
+PASS opening separates weapon, Sneak Attack, DEX and stance
+PASS Bloodleech save and application are separate from impact
+
+TEST_ONLY.campfire-finish-v1-w1-e4f2852c62c2a1f352ee222b0c8eb5e1d13c39fb193d198465fe11adb14e8f28 | attack attack.152 | settled r152
+Visible Cleric HP 35 → 30 | temp 2 → 0
+<color=#d6b677>R2</color>    Cleric loses 5 HP.
+
+<color=#d6b677>R2</color>    <b>Deep Dwarf 1 · Warhammer · Heavy Blow → Cleric</b>
+d20   18 +5 = 23   <color=#8fe3c1>HIT</color>
+Weapon 1d10 [5] +2 base
+7 bludgeoning raw → 7 after defense · 2 temp HP absorbed · 5 HP lost
+Popup Cleric BLUDGEONING -5 HP critical=False
+Popup Cleric BLUDGEONING ABSORBED -2 TEMP critical=False
+PASS journal reports separate defense, temp HP and actual HP
+PASS target popup amounts equal the two observed life-pool changes
+PASS fresh Pincer seed 14 reached a backstab and real temporary HP absorption
+
+Compatibility control | separate retained Protective fixture, accepted and declined
+PASS suspended critical has no premature impact entry
+
+TEST_ONLY.campfire-finish-v1-p1-1abef1770fcaba1105528dccc4d8441af1f99259e71455ae6387c2cddd721180 | attack attack.158 | settled r159
+Visible Thief HP 35 → 14 | temp 0 → 0
+<color=#d6b677>R2</color>    Thief loses 21 HP.
+
+<color=#d6b677>R2</color>    Paladin loses 3 HP.
+
+<color=#d6b677>R2</color>    <b>Deep Dwarf 3 · Warhammer · Heavy Blow → Thief</b>
+d20   20 +5 = 25   <color=#ff9d54>CRITICAL</color>
+Weapon 2d10 [10, 10] +2 base +2 Aggressive
+24 bludgeoning raw → 24 after defense
+Interpose · 3 redirected · 21 to Thief · 0 temp HP absorbed · 21 HP lost
+Paladin · 3 direct · 0 temp HP absorbed · 3 HP lost
+
+<color=#d6b677>R2</color>    Interpose · 3 redirected
+Popup Paladin INTERPOSED -3 HP critical=False
+Popup Thief BLUDGEONING -21 HP critical=True
+PASS journal reports separate defense, temp HP and actual HP
+PASS target popup amounts equal the two observed life-pool changes
+PASS critical attack and target feedback
+PASS pre-transfer damage and post-transfer target amount reconcile
+PASS Paladin transfer has independent HP loss and no second critical
+PASS suspended critical has no premature impact entry
+
+TEST_ONLY.campfire-finish-v1-p1-1abef1770fcaba1105528dccc4d8441af1f99259e71455ae6387c2cddd721180 | attack attack.158 | settled r159
+Visible Thief HP 35 → 11 | temp 0 → 0
+<color=#d6b677>R2</color>    Thief loses 24 HP.
+
+<color=#d6b677>R2</color>    <b>Deep Dwarf 3 · Warhammer · Heavy Blow → Thief</b>
+d20   20 +5 = 25   <color=#ff9d54>CRITICAL</color>
+Weapon 2d10 [10, 10] +2 base +2 Aggressive
+24 bludgeoning raw → 24 after defense · 0 temp HP absorbed · 24 HP lost
+
+<color=#d6b677>R2</color>    Interpose declined
+Popup Thief BLUDGEONING -24 HP critical=True
+PASS journal reports separate defense, temp HP and actual HP
+PASS target popup amounts equal the two observed life-pool changes
+PASS critical attack and target feedback
+PASS pre-transfer damage and post-transfer target amount reconcile
+PASS decline transfers no damage
+PASS P15-W03

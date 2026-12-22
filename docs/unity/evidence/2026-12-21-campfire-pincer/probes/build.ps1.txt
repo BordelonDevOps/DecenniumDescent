@@ -1,0 +1,38 @@
+param([string]$Name='build',[switch]$HudOnly)
+$ErrorActionPreference='Stop'
+$dir=Join-Path $PWD 'artifacts/pincer'
+$source=Join-Path $dir 'batch.cs.txt'
+$target=Join-Path $PWD 'com.decennium.foundation/Editor/Builder/CampfireBatchChecksLocal.cs'
+$log=Join-Path $dir "$Name.log"
+if((Test-Path $target) -or (Test-Path "$target.meta") -or (Test-Path $log)){throw 'Local runner collision'}
+if(Get-Process -Name Unity -ErrorAction SilentlyContinue){throw 'Editor already running'}
+$opt=if($HudOnly){' -commanderHudOnly '}else{' '}
+$pr=Join-Path $PWD 'UnityLaboratory'
+$proofSource=Join-Path $dir 'pair.cs.txt'
+$proofTarget=Join-Path $PWD 'com.decennium.foundation/Laboratory/Unity/PincerProof.cs'
+if((Test-Path $proofTarget) -or (Test-Path "$proofTarget.meta")){throw 'Local comparison collision'}
+$feedbackSource=Join-Path $dir 'feedback.cs.txt'
+$feedbackTarget=Join-Path $PWD 'com.decennium.foundation/Laboratory/Unity/PincerFeedbackProof.cs'
+if((Test-Path $feedbackTarget) -or (Test-Path "$feedbackTarget.meta")){throw 'Local feedback collision'}
+Copy-Item -LiteralPath $feedbackSource -Destination $feedbackTarget
+Copy-Item -LiteralPath $proofSource -Destination $proofTarget
+Copy-Item -LiteralPath $source -Destination $target
+try{
+    $p=Start-Process -FilePath 'C:\Program Files\Unity\Hub\Editor\6000.3.28f1\Editor\Unity.exe' -WindowStyle Hidden -PassThru -ArgumentList ('-batchmode -force-d3d11 -quit -projectPath "'+$pr+'" -executeMethod CampfireBatchChecksLocal.Run'+$opt+'-logFile "'+$log+'"')
+    $p.WaitForExit()
+    Select-String -LiteralPath $log -Pattern 'error CS|Exception:|Build completed|Aborting batchmode|FAIL:|BUILD_RESULT|Exiting batchmode'|Select-Object -Last 12|ForEach-Object Line
+    if($p.ExitCode -ne 0){throw "Unity exit $($p.ExitCode)"}
+}finally{
+    if((Get-FileHash $feedbackSource).Hash -eq (Get-FileHash $feedbackTarget).Hash){
+        Remove-Item -LiteralPath $feedbackTarget
+        if(Test-Path "$feedbackTarget.meta"){Remove-Item -LiteralPath "$feedbackTarget.meta"}
+    }
+    if((Get-FileHash $proofSource).Hash -eq (Get-FileHash $proofTarget).Hash){
+        Remove-Item -LiteralPath $proofTarget
+        if(Test-Path "$proofTarget.meta"){Remove-Item -LiteralPath "$proofTarget.meta"}
+    }
+    if((Get-FileHash $source).Hash -eq (Get-FileHash $target).Hash){
+        Remove-Item -LiteralPath $target
+        if(Test-Path "$target.meta"){Remove-Item -LiteralPath "$target.meta"}
+    }
+}

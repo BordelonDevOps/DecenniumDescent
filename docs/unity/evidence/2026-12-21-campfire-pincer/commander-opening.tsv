@@ -1,0 +1,82 @@
+TEST_ONLY.campfire-finish-v1-c1-5fbf9025df0e40f9a5539d017ef4ca5305e748b000e740d73922d6ceb626d470
+camp.party.paladin (6,7)  camp.party.cleric (8,5)  camp.party.soldier (12,2)  camp.party.thief (5,9)  camp.deep-dwarf.01 (8,7)  camp.deep-dwarf.02 (10,7)  camp.deep-dwarf.03 (6,8)  camp.deep-dwarf.04 (7,9)  camp.deep-dwarf.05 (9,9)  camp.deep-dwarf.06 (10,9)
+camp.party.soldier 25 camp.party.thief 23 camp.deep-dwarf.01 22 camp.deep-dwarf.05 17 camp.deep-dwarf.03 16 camp.deep-dwarf.04 10 camp.deep-dwarf.02 6 camp.party.cleric 5 camp.deep-dwarf.06 4 camp.party.paladin 2
+Revision	Round	Actor	Command	Target	Position	HP	Roll	Reason
+112	1	camp.party.soldier	SelectCombatStance		12,2			party
+113	1	camp.party.soldier	SniperShot	camp.deep-dwarf.01	12,2	camp.deep-dwarf.01 68>45		party
+114	1	camp.party.soldier	EndRegularTurn	camp.approach.encounter.turn.0	12,2			party
+115	1	camp.party.thief	SelectCombatStance		5,9			party
+116	1	camp.party.thief	AttackMeleeWeapon	camp.deep-dwarf.03	5,9		d20 1/0 +6 vs 13 damage [] 0	party
+117	1	camp.party.thief	EndRegularTurn	camp.approach.encounter.turn.1	5,9			party
+118	1	camp.deep-dwarf.01	SelectCombatStance		8,7			enemy response
+119	1	camp.deep-dwarf.01	EndRegularTurn	camp.approach.encounter.turn.2	8,7			enemy response
+120	1	camp.deep-dwarf.05	SelectCombatStance		9,9			enemy response
+121	1	camp.deep-dwarf.05	EndRegularTurn	camp.approach.encounter.turn.3	9,9			enemy response
+122	1	camp.deep-dwarf.03	SelectCombatStance		6,8			enemy response
+123	1	camp.deep-dwarf.03	EndRegularTurn	camp.approach.encounter.turn.4	6,8			enemy response
+124	1	camp.deep-dwarf.04	SelectCombatStance		7,9			enemy response
+125	1	camp.deep-dwarf.04	EndRegularTurn	camp.approach.encounter.turn.5	7,9			enemy response
+126	1	camp.deep-dwarf.02	SelectCombatStance		10,7			enemy response
+127	1	camp.deep-dwarf.02	EndRegularTurn	camp.approach.encounter.turn.6	10,7			enemy response
+128	1	camp.party.cleric	SelectCombatStance		8,5			party
+129	1	camp.party.cleric	UseDivineSmite	camp.deep-dwarf.01	8,5	camp.deep-dwarf.01 45>40		party
+130	1	camp.party.cleric	EndRegularTurn	camp.approach.encounter.turn.7	8,5			party
+131	1	camp.deep-dwarf.06	SelectCombatStance		10,9			enemy response
+132	1	camp.deep-dwarf.06	EndRegularTurn	camp.approach.encounter.turn.8	10,9			enemy response
+133	1	camp.party.paladin	SelectMercyBeneficiaries	mercy.start.132	6,7			party
+134	1	camp.party.paladin	SelectCombatStance		6,7			party
+135	1	camp.party.paladin	UseBolsteringPresence		6,7			party
+136	1	camp.party.paladin	AttackMeleeWeapon	camp.deep-dwarf.03	6,7			party
+137	1	camp.party.paladin	ResolveMercifulSmite	attack.136	6,7	camp.deep-dwarf.03 68>55		party
+138	1	camp.party.paladin	AllocateMercifulSmiteHealing	attack.136	6,7			party
+139	1	camp.party.paladin	EndRegularTurn	camp.approach.encounter.turn.9	6,7			party
+140	2	camp.party.soldier	SelectCombatStance		12,2			party
+141	2	camp.party.soldier	SniperShot	camp.deep-dwarf.01	12,2	camp.deep-dwarf.01 40>26		party
+142	2	camp.party.soldier	EndRegularTurn	camp.approach.encounter.turn.10	12,2			party
+143	2	camp.party.thief	SelectCombatStance		5,9			party
+144	2	camp.party.thief	UseFeint	camp.deep-dwarf.03	5,9			party
+145	2	camp.party.thief	AttackMeleeWeapon	camp.deep-dwarf.03	5,9		d20 4/0 +6 vs 11 damage [] 0	party
+146	2	camp.party.thief	EndRegularTurn	camp.approach.encounter.turn.11	5,9			party
+147	2	camp.deep-dwarf.01	SelectCombatStance		8,7			enemy response
+148	2	camp.deep-dwarf.01	TacticalStep	camp.approach.encounter.turn.12	7,7			enemy response
+149	2	camp.deep-dwarf.01	AttackCreatureFeature	camp.party.paladin	7,7	camp.party.paladin 40>35	d20 17/0 +5 vs 20 damage [3] 7	enemy response
+150	2	camp.deep-dwarf.01	EndRegularTurn	camp.approach.encounter.turn.12	7,7			enemy response
+151	2	camp.deep-dwarf.05	SelectCombatStance		9,9			enemy response
+152	2	camp.deep-dwarf.05	TacticalStep	camp.approach.encounter.turn.13	8,8	camp.deep-dwarf.05 68>66		enemy response
+153	2	camp.deep-dwarf.05	TacticalStep	camp.approach.encounter.turn.13	7,8			enemy response
+154	2	camp.deep-dwarf.05	AttackCreatureFeature	camp.party.paladin	7,8		d20 4/0 +5 vs 20 damage [] 0	enemy response
+155	2	camp.deep-dwarf.05	TacticalStep	camp.approach.encounter.turn.13	7,8			enemy response
+156	2	camp.party.paladin	RespondOpportunityAttack	move.155	6,7	camp.deep-dwarf.05 66>61	d20 18/0 +6 vs 11 damage [1] 5	party
+157	2	camp.deep-dwarf.05	EndRegularTurn	camp.approach.encounter.turn.13	6,9			enemy response
+158	2	camp.deep-dwarf.03	SelectCombatStance		6,8			enemy response
+159	2	camp.deep-dwarf.03	AttackCreatureFeature	camp.party.paladin	6,8		d20 14/0 +5 vs 20 damage [] 0	enemy response
+160	2	camp.deep-dwarf.03	EndRegularTurn	camp.approach.encounter.turn.14	6,8			enemy response
+161	2	camp.deep-dwarf.04	SelectCombatStance		7,9			enemy response
+162	2	camp.deep-dwarf.04	TacticalStep	camp.approach.encounter.turn.15	6,10			enemy response
+163	2	camp.deep-dwarf.04	AttackCreatureFeature	camp.party.thief	6,10	camp.party.thief 35>23	d20 15/0 +5 vs 13 damage [10] 14	enemy response
+164	2	camp.deep-dwarf.04	TacticalStep	camp.approach.encounter.turn.15	5,10			enemy response
+165	2	camp.deep-dwarf.04	EndRegularTurn	camp.approach.encounter.turn.15	5,10			enemy response
+166	2	camp.deep-dwarf.02	SelectCombatStance		10,7			enemy response
+167	2	camp.deep-dwarf.02	TacticalStep	camp.approach.encounter.turn.16	9,6			enemy response
+168	2	camp.deep-dwarf.02	AttackCreatureFeature	camp.party.cleric	9,6		d20 3/0 +5 vs 19 damage [] 0	enemy response
+169	2	camp.deep-dwarf.02	TacticalStep	camp.approach.encounter.turn.16	8,6			enemy response
+170	2	camp.deep-dwarf.02	EndRegularTurn	camp.approach.encounter.turn.16	8,6			enemy response
+171	2	camp.party.cleric	SelectCombatStance		8,5			party
+172	2	camp.party.cleric	UseDivineSmite	camp.deep-dwarf.01	8,5	camp.deep-dwarf.01 26>19		party
+173	2	camp.party.cleric	EndRegularTurn	camp.approach.encounter.turn.17	8,5			party
+174	2	camp.deep-dwarf.06	SelectCombatStance		10,9			enemy response
+175	2	camp.deep-dwarf.06	TacticalStep	camp.approach.encounter.turn.18	9,8			enemy response
+176	2	camp.deep-dwarf.06	TacticalStep	camp.approach.encounter.turn.18	8,7			enemy response
+177	2	camp.deep-dwarf.06	TacticalStep	camp.approach.encounter.turn.18	7,6			enemy response
+178	2	camp.deep-dwarf.06	AttackCreatureFeature	camp.party.cleric	7,6	camp.party.cleric 35>29	d20 15/0 +5 vs 19 damage [4] 8	enemy response
+179	2	camp.deep-dwarf.06	TacticalStep	camp.approach.encounter.turn.18	7,6			enemy response
+180	2	camp.party.cleric	RespondOpportunityAttack	move.179	8,5	camp.deep-dwarf.06 68>63	d20 13/0 +3 vs 11 damage [4] 5	party
+181	2	camp.deep-dwarf.06	EndRegularTurn	camp.approach.encounter.turn.18	6,6			enemy response
+182	2	camp.party.paladin	SelectMercyBeneficiaries	mercy.start.181	6,7			party
+183	2	camp.party.paladin	SelectCombatStance		6,7			party
+184	2	camp.party.paladin	AttackMeleeWeapon	camp.deep-dwarf.01	6,7			party
+185	2	camp.party.paladin	ResolveMercifulSmite	attack.184	6,7	camp.deep-dwarf.01 19>0		party
+186	2	camp.party.paladin	AllocateMercifulSmiteHealing	attack.184	6,7	camp.party.paladin 35>37, camp.party.cleric 29>31, camp.party.thief 23>25		party
+187	2	camp.party.paladin	UseRighteousChallenge	camp.deep-dwarf.02	6,7			party
+188	2	camp.party.paladin	EndRegularTurn	camp.approach.encounter.turn.19	6,7			party
+In progress r188 verified 0077F0550DD20E37CEB676B6036198FD05ABA2A301BC35A11CB5A30088BEE1F5

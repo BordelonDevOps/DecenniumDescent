@@ -1,0 +1,144 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+// Disposable Editor probe. Copy beside PincerProof.cs in Laboratory/Unity as
+// PincerFeedbackProof.cs. Call PincerFeedbackProof.Verify() in the batch runner.
+using System;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+public static class PincerFeedbackProof
+{
+    public static void Verify()=>CampfireAmbushView.VerifyPincerFeedback();
+}
+
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        public static void VerifyPincerFeedback()
+        {
+            if(!Application.isBatchMode||EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Use a batch Editor outside Play Mode.");
+            string path=Path.GetFullPath("../artifacts/pincer/UNITY_FEEDBACK.txt");
+            using var report=new StreamWriter(path,false){AutoFlush=true};
+            report.WriteLine("P15-W03 | Editor "+Application.unityVersion+" | retained HUD text and popup events");
+            var go=new GameObject("Pincer feedback proof"){hideFlags=HideFlags.HideAndDontSave};
+            var doc=go.AddComponent<UIDocument>();
+            var settings=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<PanelSettings>(
+                "Assets/DecenniumTestOnly/Campfire3DPanel.asset"));
+            doc.panelSettings=settings;
+            var view=go.AddComponent<CampfireAmbushView>();
+            var popups=go.AddComponent<CampfireCombatFeedback>();
+            view.StateCommitted+=popups.Record;
+            void Check(bool ok,string message){
+                if(!ok)throw new InvalidOperationException(message);
+                report.WriteLine("PASS "+message);
+            }
+            // Feed the exact pair of committed snapshots through the real HUD.
+            // No authored life values, simulated dice, save edits or slot writes.
+            void Observe(CampfireSourceSession game,Snapshot before,Snapshot after,MeleeAttackRecord hit)
+            {
+                if(hit.Pending)throw new InvalidOperationException("Observation requires a settled blow.");
+                var old=before.Lives.Single(x=>x.ActorId==hit.TargetId);
+                var now=after.Lives.Single(x=>x.ActorId==hit.TargetId);
+                var hp=old.Hp-now.Hp;
+                var temp=old.TemporaryHp-now.TemporaryHp;
+                int start=popups.History.Count;
+                view.ClearCombatLog();
+                view.session=game;
+                view.Refresh();
+                view.RecordChanges(before,after,null,null);
+                view.NotePoisonCommit(before,after,CommandHistory.Read(after.Receipts.Last()));
+                view.OpenCombatLog(false);
+                string text=doc.rootVisualElement.Q<Label>("combat-history").text;
+                var events=popups.History.Skip(start).ToArray();
+                report.WriteLine("\n"+after.ContentFingerprint+" | attack "+hit.Id+" | settled r"+after.Revision);
+                report.WriteLine("Visible "+Name(hit.TargetId)+" HP "+old.Hp+" → "+now.Hp+" | temp "+old.TemporaryHp+" → "+now.TemporaryHp);
+                report.WriteLine(text);
+                foreach(var e in events)report.WriteLine("Popup "+Name(e.TargetId)+" "+e.Label+" "+e.Amount+" "+e.Metric+" critical="+e.Critical);
+                Check(view.CombatLogOpen&&text.Contains("d20")&&text.Contains(" after defense")
+                    &&text.Contains(temp+" temp HP absorbed · "+hp+" HP lost"),"journal reports separate defense, temp HP and actual HP");
+                Check(events.Where(e=>e.TargetId==hit.TargetId&&e.Metric=="HP").Sum(e=>e.Amount)==-hp
+                    &&events.Where(e=>e.TargetId==hit.TargetId&&e.Metric=="TEMP").Sum(e=>e.Amount)==-temp,
+                    "target popup amounts equal the two observed life-pool changes");
+                if(hit.Attack.Critical)Check(text.Contains("CRITICAL")&&events.Any(e=>e.TargetId==hit.TargetId&&e.Critical),
+                    "critical attack and target feedback");
+                if(SourceMeleeClassRules.ResolvedBackstab(before,after)){
+                    Check(text.Contains("Backstab")&&text.Contains("Weapon 1d6")&&text.Contains("Sneak Attack 2d6")
+                        &&text.Contains("+4 DEX")&&text.Contains("+2 Aggressive"),"opening separates weapon, Sneak Attack, DEX and stance");
+                    var save=after.SourcePoison.Saves.Single(s=>s.AttackId==hit.Id&&s.RecipeId=="poison.bloodleech");
+                    bool applied=after.SourcePoison.Applications.Any(a=>a.SaveId==save.Id&&a.NormalComponentId!="");
+                    Check(text.Contains("Bloodleech")&&text.Contains(save.Success?"CON save passed":"CON save failed")
+                        &&text.Contains("Bleed applied for later ticks")==applied,"Bloodleech save and application are separate from impact");
+                }
+                var response=after.SourceProtective?.Last;
+                if(response?.Offer.AttackId==hit.Id){
+                    var p=CampfireProtectiveProfile.OwnerId;
+                    long loss=before.Lives.Single(x=>x.ActorId==p).Hp-after.Lives.Single(x=>x.ActorId==p).Hp;
+                    Check(text.Contains(response.Offer.Damage+" after defense")&&hit.Damage.Total==response.Offer.Damage-response.Transferred,
+                        "pre-transfer damage and post-transfer target amount reconcile");
+                    if(response.Accepted)
+                        Check(text.Contains(response.Transferred+" redirected · "+hit.Damage.Total+" to "+Name(hit.TargetId))
+                            &&text.Contains("Paladin · "+response.Transferred+" direct · 0 temp HP absorbed · "+loss+" HP lost")
+                            &&events.Any(e=>e.TargetId==p&&e.Metric=="HP"&&e.Amount==-loss&&!e.Critical),
+                            "Paladin transfer has independent HP loss and no second critical");
+                    else Check(text.Contains("Interpose declined")&&loss==0&&!events.Any(e=>e.TargetId==p),
+                        "decline transfers no damage");
+                }
+                view.CloseCombatLog();
+            }
+            try{
+                view.Configure(AssetDatabase.LoadAssetAtPath<StyleSheet>(
+                    "Packages/com.decennium.foundation/Laboratory/Unity/CampfireAmbush.uss"),Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                view.Initialize();
+                var game=new CampfireSourceSession(seed:14,pincer:true);
+                PincerProof.Stage(game,Path.GetFullPath("../../docs/unity/evidence/2026-12-17-campfire-commander/victory.tsv"),false);
+                PincerProof.Submit(game,PincerProof.Opening(game));
+                bool opening=false,absorbed=false;
+                for(int i=0;i<100&&!(opening&&absorbed);i++){
+                    var before=game.Capture();
+                    if(before.Encounter?.Round>2)break;
+                    PincerProof.Submit(game,PincerProof.Pick(game,before,false,out _));
+                    var after=game.Capture();
+                    foreach(var hit in after.MeleeAttacks.Where(x=>x.ResolvedRevision==after.Revision&&x.Attack.Hit)){
+                        bool stab=SourceMeleeClassRules.ResolvedBackstab(before,after);
+                        bool buffered=before.Lives.Single(x=>x.ActorId==hit.TargetId).TemporaryHp
+                            >after.Lives.Single(x=>x.ActorId==hit.TargetId).TemporaryHp;
+                        if(!stab&&!buffered)continue;
+                        Observe(game,before,after,hit);
+                        opening|=stab;absorbed|=buffered;
+                    }
+                }
+                Check(opening&&absorbed,"fresh Pincer seed 14 reached a backstab and real temporary HP absorption");
+                var bytes=File.ReadAllBytes(Path.GetFullPath("../artifacts/campfire-protective/fixtures/pending.bin"));
+                report.WriteLine("\nCompatibility control | separate retained Protective fixture, accepted and declined");
+                foreach(bool pay in new[]{true,false}){
+                    var prior=new CampfireSourceSession(1,bytes);
+                    var pending=prior.Capture();
+                    var offer=pending.SourceProtective.Pending;
+                    var held=pending.MeleeAttacks.Single(x=>x.Id==offer.AttackId);
+                    view.ClearCombatLog();
+                    view.LogMeleeAttack(pending,pending,held,false);
+                    Check(held.Pending&&held.Attack.Critical&&view.combatEntries.Count==0,"suspended critical has no premature impact entry");
+                    PincerProof.Submit(prior,prior.Options(CampfireProtectiveProfile.OwnerId)
+                        .Single(c=>c.Kind==CommandKind.RespondInterpose&&c.X==(pay?1:0)));
+                    var after=prior.Capture();
+                    Observe(prior,pending,after,after.MeleeAttacks.Single(x=>x.Id==held.Id));
+                }
+                report.WriteLine("PASS P15-W03");
+            }catch(Exception e){report.WriteLine("FAIL "+e);throw;}
+            finally{
+                var clone=view.runtimePanelSettings;
+                view.runtimePanelSettings=null;
+                UnityEngine.Object.DestroyImmediate(go);
+                if(clone)UnityEngine.Object.DestroyImmediate(clone);
+                UnityEngine.Object.DestroyImmediate(settings);
+            }
+        }
+    }
+}
+#endif

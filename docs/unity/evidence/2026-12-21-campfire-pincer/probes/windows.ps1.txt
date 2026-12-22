@@ -1,0 +1,51 @@
+param([Parameter(Mandatory)][string]$Player,[string]$Name="windows")
+$ErrorActionPreference='Stop'
+$exe=Join-Path $Player 'CampfireAmbush.exe'
+$managed=Join-Path $Player 'CampfireAmbush_Data/Managed'
+$result=Get-Content (Join-Path $Player 'BUILD_RESULT.json') -Raw | ConvertFrom-Json
+if($result.result -ne 'Succeeded' -or $result.errors -or -not (Test-Path $exe)){throw "Build incomplete"}
+$proof=[ordered]@{unity=$result.unity;result=$result.result;errors=$result.errors;warnings=$result.warnings;bytes=$result.bytes;scene=$result.scene;development=$result.development;files=[ordered]@{};matches=[ordered]@{}}
+@((Get-Item $exe)) + @(Get-ChildItem "$managed/Decennium*.dll") |ForEach-Object {$proof.files[$_.Name]=(Get-FileHash -LiteralPath $_.FullName).Hash}
+$modes='flank','group','legacy','east','full'
+$base=$PSScriptRoot
+$modes | ForEach-Object -ThrottleLimit 2 -Parallel {
+    $mode=$_
+    $folder=$using:base
+    $tag=$using:Name
+    $arguments=@('-NoProfile','-File')
+    $options=@()
+    if($mode -eq 'group'){$options+='-OneFront'}
+    if($mode -eq 'legacy'){$options+='-Legacy'}
+    if($mode -in 'full','east'){$options+=@('-Rounds','26')}
+    $runner=if($mode -eq 'full'){'audit.ps1'}elseif($mode -eq 'east'){'east.ps1'}else{'check.ps1'}
+    $arguments+=@(('"{0}/{1}"' -f $folder,$runner),'-CompiledRun',('"{0}"' -f $using:managed),'-Name',"$tag-$mode")
+    $arguments+=$options
+    $proc=Start-Process -FilePath pwsh -WindowStyle Hidden -PassThru -ArgumentList $arguments -WorkingDirectory (Join-Path $folder '../..') -RedirectStandardOutput "$folder/$tag-$mode.log" -RedirectStandardError "$folder/$tag-$mode.err"
+    $proc.PriorityClass='BelowNormal'
+    $proc.WaitForExit()
+    if($proc.ExitCode){throw "Failed $mode with code $($proc.ExitCode)"}
+}
+foreach($mode in $modes){
+    $expected=if($mode -eq 'full'){"$PSScriptRoot/repeat2.tsv"}elseif($mode -eq 'east'){"$PSScriptRoot/east.tsv"}else{"$PSScriptRoot/unity-$mode.tsv"}
+    $actual="$PSScriptRoot/$Name-$mode.tsv"
+    if($mode -eq 'legacy'){$expected="$PSScriptRoot/before.tsv"}
+    if($mode -eq 'flank'){
+        $expected="$PSScriptRoot/extras/live3/EXTRAS.txt"
+        $lines=Get-Content $expected
+        $liveActions=@($lines|Where-Object {$_ -match '^[0-9]+\s+[12]\s+camp\.'})
+        $consoleActions=@(Get-Content $actual |Where-Object {$_ -match '^[0-9]+\s+[12]\s+camp\.'})
+        $last=(Get-Content $actual -Tail 1).Split(' ')[-1]
+        if(($liveActions -join "`n") -cne ($consoleActions -join "`n") -or $liveActions.Count -lt 60 -or !($lines -contains "RESTORE $last")){throw "Play Mode decisions or state mismatch"}
+        $proof.playModeActions=$liveActions.Count
+    }elseif((Get-Content $actual -Raw).Replace("`r","") -cne (Get-Content $expected -Raw).Replace("`r","")){throw "Failed trace: $mode"}
+    if($mode -in 'full','east'){
+        $ref=[IO.File]::ReadAllBytes("$expected.bin")
+        $found=[IO.File]::ReadAllBytes("$actual.bin")
+        if(![Linq.Enumerable]::SequenceEqual[byte]($ref,$found)){throw "Terminal bytes differ"}
+        $proof["$mode-byteCount"]=$ref.Length
+        $proof["$mode-terminalSha256"]=(Get-FileHash "$actual.bin").Hash
+    }
+    $proof.matches[$mode]=[ordered]@{canonical=(Get-Content $actual -Tail 1);sha256=(Get-FileHash $actual).Hash;reference=(Split-Path $expected -Leaf)}
+    Write-Output "PASS $mode"
+}
+$proof | ConvertTo-Json -Depth 6 |Set-Content "$PSScriptRoot/$Name.json" -Encoding utf8
