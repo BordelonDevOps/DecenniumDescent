@@ -1,0 +1,199 @@
+#define PINCER
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.UIElements;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+
+public sealed class SimplePlayLocal : MonoBehaviour
+{
+    static string Folder=>Environment.GetCommandLineArgs().SkipWhile(x=>x!="-simpleOut").Skip(1).First();
+    public static void Run(){
+        if(!Application.isBatchMode||EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException();
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void StartDriver(){
+        if(Application.isBatchMode&&Environment.GetCommandLineArgs().Contains("-simpleOut"))
+            new GameObject("Isolated combat HUD exercise").AddComponent<SimplePlayLocal>();
+    }
+    IEnumerator steps;
+    bool done;
+    void Update(){
+        if(done)return;
+        try{
+            if(steps==null)steps=Probe();
+            if(steps.MoveNext())return;
+            done=true;Write("PASS finished");EditorApplication.Exit(0);
+        }catch(Exception e){
+            done=true;Write("FAIL "+e);Debug.LogException(e);EditorApplication.Exit(1);
+        }
+    }
+    UI v;
+    static void Write(string line)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),line+"\n");
+    void Check(bool ok,string text){
+        if(!ok)throw new Exception(text);
+        Write("PASS r"+v.Revision+" "+text);
+    }
+    VisualElement root;
+    void Press(VisualElement e){
+        if(e==null||!e.enabledInHierarchy||e.resolvedStyle.display==DisplayStyle.None)throw new Exception("Missing or disabled control "+e?.name);
+        using(var evt=NavigationSubmitEvent.GetPooled()){evt.target=e;e.SendEvent(evt);}
+    }
+    void Click(string name)=>Press(root.Q<Button>(name));
+    void Portrait(string actor)=>Press(root.Query<Button>(className:"party-card").ToList().Single(x=>Equals(x.userData,actor)));
+    void Fits(string name){
+        var e=root.Q(name);
+        var b=e.worldBound;
+        Check(b.width>1&&b.height>1&&b.xMin>=0&&b.yMin>=0&&b.xMax<=root.worldBound.xMax+1&&b.yMax<=root.worldBound.yMax+1
+            &&(e.panel.Pick(b.center)==e||e.Contains(e.panel.Pick(b.center))),name+" visible and pickable "+b+" panel "+root.worldBound);
+    }
+    void Grab(string name){
+        var target=v.ProofTexture;
+        var save=RenderTexture.active;
+        RenderTexture.active=target;
+        var image=new Texture2D(target.width,target.height,TextureFormat.RGBA32,false);
+        image.ReadPixels(new Rect(0,0,target.width,target.height),0,0);image.Apply();
+        File.WriteAllBytes(Path.Combine(Folder,name+".png"),image.EncodeToPNG());
+        Destroy(image);RenderTexture.active=save;
+    }
+    CampfireTacticalWorld world;
+    int frame;
+    Texture2D grabUI,grab3d;
+    void Composite(string file){
+        var ui=v.ProofTexture;var cam=world.FilmCamera;
+        if(cam==null||cam.width!=ui.width)return;
+        var old=RenderTexture.active;
+        if(grabUI==null||grabUI.width!=ui.width){
+            if(grabUI){Destroy(grabUI);Destroy(grab3d);}
+            grabUI=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+            grab3d=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+        }
+        var rect=new Rect(0,0,ui.width,ui.height);
+        RenderTexture.active=cam;grab3d.ReadPixels(rect,0,0);
+        RenderTexture.active=ui;grabUI.ReadPixels(rect,0,0);RenderTexture.active=old;
+        var span=grab3d.GetRawTextureData<Color32>();var ink=grabUI.GetRawTextureData<Color32>();
+        for(int i=0;i<span.Length;i++){
+            var a=ink[i];if(a.a==0)continue;
+            int w=255-a.a;var b=span[i];
+            span[i]=new Color32((byte)Math.Min(255,a.r+w*b.r/255),(byte)Math.Min(255,a.g+w*b.g/255),(byte)Math.Min(255,a.b+w*b.b/255),255);
+        }
+        grab3d.Apply(); File.WriteAllBytes(Path.Combine(Folder,file+".jpg"),grab3d.EncodeToJPG(91));
+    }
+    void Film(){Composite("frame-"+(frame++).ToString("D4"));}
+    void Point(string actor){
+        var target=v.Snapshot.Actors.Single(x=>x.Id==actor);
+        v.PreviewAbilityTarget(actor,target.X,target.Y);
+        v.ShowTargetHint(v.TargetingPointerHint,new Vector2(Screen.width*.48f,Screen.height*.52f),world);
+    }
+    void Size(int w,int h){v.ProofSize(w,h);world.FilmCamera=new RenderTexture(w,h,24);}
+    IEnumerator Probe(){
+        yield return null;yield return null;
+        v=UnityEngine.Object.FindFirstObjectByType<UI>();
+        Check(v&&v.Revision==0&&CampfireContinuationProfile.IsSelected(v.Snapshot),"Fresh scene under "+Application.unityVersion+" "+v.Snapshot.ContentFingerprint);
+        root=v.GetComponent<UIDocument>().rootVisualElement.Q("campfire-hud");
+        Time.captureFramerate=18;world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        Size(1600,900);
+        for(int i=0;i<10;i++)yield return null;
+        Portrait(R.Soldier);
+        for(int i=0;i<6;i++)yield return null;
+        Check(v.SelectedActor==R.Soldier&&v.Revision==0,"Preparation allows selecting Soldier without cost");
+        Fits("ability-SniperShot");Fits("ability-PrepareOverwatch");Fits("expand-actions");Grab("soldier");
+        Click("expand-actions");for(int i=0;i<6;i++)yield return null;
+        Check(root.Q("ability-Search")!=null&&root.Q("ability-HandleMeleeWeapon")!=null,"Expanded preparation includes Search and Weapons");
+        Fits("collapse-actions");Grab("expanded");Click("collapse-actions");yield return null;
+        Portrait(R.Thief);for(int i=0;i<5;i++)yield return null;
+        Fits("ability-Hide");Fits("ability-ApplyPreparedPoison");Grab("thief");
+        Size(1280,720);
+        var slot=Path.Combine(Folder,"isolated.ddsave");
+        var prior=new CampfireSourceSession(coordinated:true);
+        var store=new FileSaveStore();
+        store.Save(slot,prior.Capture());
+        v.ProofRestore(slot);do{yield return null;}while(v.InputBusy);
+        Check(v.SavePath.EndsWith("campfire-finish-v1.ddsave")&&new SnapshotCodec().Encode(v.Snapshot).SequenceEqual(prior.Save()),"Previous version keeps old slot and exact bytes");
+        Click("campfire-menu-button");for(int i=0;i<6;i++)yield return null;
+        Fits("continue-version");Click("continue-version");
+        do{yield return null;}while(v.InputBusy);
+        Check(v.SavePath.EndsWith("campfire-continuation-v1.ddsave")&&CampfireContinuationProfile.IsSelected(v.Snapshot),"Menu continuation selects separate save slot");
+        var current=Path.Combine(Folder,"current.ddsave");
+        store.Save(current,v.Snapshot);
+        v.ProofRestore(current);do{yield return null;}while(v.InputBusy);
+        Check(File.ReadAllBytes(slot).SequenceEqual(prior.Save())&&new SnapshotCodec().Encode(v.Snapshot).SequenceEqual(File.ReadAllBytes(current)),"Async load retains both exact profiles");
+        foreach(bool pending in new[]{true,false}){
+            var path=Path.Combine(Directory.GetParent(Folder).FullName,pending?"historical9.pending.ddsave":"historical9.ddsave");
+            var source=File.ReadAllBytes(path);
+            var legacy=new CampfireSourceSession(seed:9,saved:source);
+            if(pending){
+                var fork=legacy.ContinueCombat();
+                var response=Path.Combine(Folder,"watch.ddsave");
+                store.Save(response,fork.Capture());
+                v.ProofStage(new CampfireSourceSession(seed:9,saved:new SnapshotCodec().Encode(store.Load(response))));
+                for(int i=0;i<7;i++)yield return null;
+                Check(v.Revision==166&&CampfireSourceSession.HasPendingResponse(v.Snapshot),"Pending response retained on disk and strict restore");
+                Fits("overwatch-fire");Fits("overwatch-hold");Composite("pending");
+                Click("overwatch-fire");do{yield return null;}while(v.InputBusy);
+                Check(v.Revision==167&&CommandHistory.Read(v.Snapshot.Receipts.Last()).Kind==CommandKind.RespondOverwatch,"Soldier fires restored Overwatch exactly once");
+            }else{
+                v.ProofStage(legacy);
+                for(int i=0;i<10;i++)yield return null;
+                Check(v.Revision==769&&v.TurnLimitPaused,"Original coordinated encounter retains historical boundary");
+                var hud=root;root=v.GetComponent<UIDocument>().rootVisualElement;
+                Fits("continue-fight");Composite("continue");Click("continue-fight");
+                do{yield return null;}while(v.InputBusy);
+                v.ProofStop();root=hud;
+                Check(v.Revision==769&&!v.TurnLimitPaused&&CampfireContinuationProfile.IsSelected(v.Snapshot)&&source.SequenceEqual(legacy.Save()),"Fork at same revision, old owner unchanged");
+                v.ProofEnemy();do{yield return null;}while(v.InputBusy);
+                Check(v.Revision==770&&CommandHistory.Read(v.Snapshot.Receipts.Last()).Kind==CommandKind.TacticalStep,"Relief guard advances beyond the old pause");
+                string beyond=Path.Combine(Folder,"beyond.ddsave");
+                store.Save(beyond,v.Snapshot);
+                var again=new CampfireSourceSession(seed:9,saved:new SnapshotCodec().Encode(store.Load(beyond)),fullReplay:true);
+                Check(again.Save().SequenceEqual(File.ReadAllBytes(beyond)),"r770 disk restore strictly replays to identical bytes");
+                v.ProofStage(again);v.ProofEnemy();do{yield return null;}while(v.InputBusy);
+                Check(v.Revision==771&&!v.TurnLimitPaused&&CommandHistory.Read(v.Snapshot.Receipts.Last()).Kind==CommandKind.TacticalStep,"Second guard step after reloading");
+                for(int i=0;i<18;i++)yield return null;
+                Composite("beyond");
+            }
+            Check(source.SequenceEqual(File.ReadAllBytes(path)),"Original save bytes intact");
+        }
+        v.RestartEncounter();yield return null;
+        Check(v.Revision==0&&CampfireContinuationProfile.IsSelected(v.Snapshot),"Restart defaults to new history");
+    }
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireTacticalWorld {
+        internal RenderTexture FilmCamera{get=>tacticalCamera.targetTexture;set=>tacticalCamera.targetTexture=value;}
+        internal void ProofHover(int x,int y){view.PreviewAbilityTarget(null,x,y);ShowAimPreview(null,x,y);}
+        internal void ProofRoute(int x,int y)=>ShowPointerRoute(x,y,null,new Vector2(Screen.width*.57f,Screen.height*.5f),true);
+    }
+    public sealed partial class CampfireAmbushView
+    {
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal void ProofSize(int width,int height){
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void ProofRestore(string path)=>BeginRestore(path,false);
+        internal void ProofStop()=>automaticEnemies.SetValueWithoutNotify(false);
+        internal void ProofEnemy()=>RunCommand(null);
+        internal void ProofStage(CampfireSourceSession game){
+            StopParty();ClearPreparationPlayback();CancelNavigation();session=game;
+            stanceAttemptTurn=null;selected=CampfireSourceRosterContent.Paladin;failedAutoEnd=-1;
+            previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(false);
+            Refresh();StateReplaced?.Invoke(presentation);feedback.text="";
+        }
+    }
+}
+
+#endif

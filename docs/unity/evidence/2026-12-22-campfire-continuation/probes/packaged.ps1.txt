@@ -1,0 +1,63 @@
+#requires -Version 7
+# Use in a fresh pwsh. No Unity process, preferences, or player save paths.
+param([Parameter(Mandatory)][string]$Player,[Parameter(Mandatory)][string]$CompiledRun,
+      [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='packaged')
+$ErrorActionPreference='Stop'
+$managed=(Resolve-Path -LiteralPath (Join-Path $Player 'CampfireAmbush_Data/Managed')).Path
+$build=Get-Content -LiteralPath (Join-Path $Player 'BUILD_RESULT.json') -Raw|ConvertFrom-Json
+$exe=Join-Path $Player 'CampfireAmbush.exe'
+if($build.result -ne 'Succeeded' -or $build.errors -or !$build.development -or !(Test-Path -LiteralPath $exe)){throw 'Expected a successful Windows development build'}
+$testDll=(Resolve-Path -LiteralPath (Join-Path $CompiledRun 'Decennium.Foundation.HeadlessTests.dll')).Path
+$evidence=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../docs/unity/evidence')).Path
+$driver=Join-Path $PSScriptRoot 'tactics.cs.txt'
+$plan=Join-Path $evidence '2026-12-17-campfire-commander/victory.tsv'
+$out=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$proof=[ordered]@{status='FAIL';scope='Packaged managed assemblies only';build=$build;sha256=[ordered]@{}}
+$trace=Join-Path $out 'combat.tsv'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+try {
+    foreach($file in @($exe,$testDll,$driver,$plan,$PSCommandPath)+@(Get-ChildItem "$managed/Decennium*.dll"|ForEach-Object FullName)){
+        $proof.sha256[(Split-Path $file -Leaf)]=(Get-FileHash -LiteralPath $file).Hash
+    }
+    foreach($part in 'Core','Persistence','LabModel'){
+        $dll=Join-Path $managed "Decennium.Foundation.$part.dll"
+        Add-Type -Path $dll
+        $refs+=$dll
+    }
+    # Load ONLY the tests from the headless run, without a dependency search path to its simulation.
+    $stream=[IO.File]::OpenRead($testDll)
+    try{$null=[System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromStream($stream)}finally{$stream.Dispose()}
+    $proof.native=@()
+    foreach($case in 'campfire_hide_changed_sight','campfire_independent_backstab','campfire_prepared_watch','campfire_watch_triggers','campfire_coordinated_cunning','campfire_coordinated_vanish','campfire_coordinated_hide','campfire_watch_actions','campfire_watch_interpose','campfire_coordinated_soldier_guide','campfire_coordinated_thief_guide','campfire_coordinated_divine_guide','campfire_coordinated_warden_guide','campfire_tactical_cover','campfire_tactical_melee','campfire_tactical_ranged_native','campfire_tactical_overwatch','campfire_tactical_suppression','campfire_tactical_spell','campfire_tactical_party','campfire_equipped_touch','campfire_continuation_integrity'){
+        $row=[Decennium.Foundation.Tests.FoundationCases]::Run($case,(Join-Path $out $case))
+        $proof.native+=$row
+        if(!$row.Passed){throw $row.Error}
+    }
+    $code="#define PINCER`n"+(Get-Content -LiteralPath $driver -Raw)
+    Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+    $previous=Join-Path $evidence '2026-12-22-campfire-coordinated/traces/seed9.tsv'
+    $prior=Join-Path $PSScriptRoot 'historical9.ddsave'
+    [TacticalProof]::Run($plan,$previous,$prior,$trace,'Proof')
+    [TacticalProof]::Run($plan,$previous,$prior,"$out/fresh.tsv",'Fresh')
+    $proof.fresh=Get-Content "$out/fresh.tsv" -Tail 4
+    $proof.sha256['fresh.tsv']=(Get-FileHash "$out/fresh.tsv").Hash
+    foreach($name in 'combat','fresh'){
+        $proof.sha256["$name.ddsave"]=(Get-FileHash "$out/$name.ddsave").Hash
+    }
+    $proof.ambush=Get-Content $trace -Tail 5
+    foreach($part in 'Core','Persistence','LabModel'){
+        $nameOnly="Decennium.Foundation.$part"
+        $loaded=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object {$_.GetName().Name -eq $nameOnly})
+        if($loaded.Count -ne 1 -or $loaded[0].Location -ne (Join-Path $managed "$nameOnly.dll")){throw "Wrong runtime binding: $part"}
+    }
+    $proof.sha256['combat.tsv']=(Get-FileHash -LiteralPath $trace).Hash
+    $proof.status='PASS'
+    $proof.ambush|ConvertTo-Json
+} catch {
+    $proof.error=$_.ToString()
+    throw
+} finally {
+    $proof|ConvertTo-Json -Depth 7|Set-Content -LiteralPath (Join-Path $out 'results.json') -Encoding utf8
+}
+
+

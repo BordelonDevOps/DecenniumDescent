@@ -1,0 +1,25 @@
+param([Parameter(Mandatory)][string]$CompiledRun,
+ [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name,
+ [ValidateSet('Baseline','Proof','Probe','Fresh')][string]$Mode='Proof',
+ [string]$PriorSave=(Join-Path $PSScriptRoot 'baseline9.ddsave'))
+$ErrorActionPreference='Stop'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+foreach($part in 'Core','Persistence','LabModel'){
+    $dll=Join-Path (Resolve-Path -LiteralPath $CompiledRun) "Decennium.Foundation.$part.dll"
+    Add-Type -Path $dll
+    $refs+=$dll
+}
+$code="#define PINCER`n"+(Get-Content -LiteralPath "$PSScriptRoot/tactics.cs.txt" -Raw -Encoding utf8)
+if($Mode -eq 'Baseline'){$code="#define PRIOR`n"+$code}
+Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+$evidence=(Resolve-Path -LiteralPath "$PSScriptRoot/../../../docs/unity/evidence").Path
+$plan=Join-Path $evidence '2026-12-17-campfire-commander/victory.tsv'
+$trace=Join-Path $evidence '2026-12-22-campfire-coordinated/traces/seed9.tsv'
+foreach($suffix in 'tsv','ddsave','resumed.ddsave','pending.ddsave','canonical.ddsave','checkpoint.ddsave','beyond.ddsave'){
+    if(Test-Path -LiteralPath "$PSScriptRoot/$Name.$suffix"){throw 'Choose a new run name'}
+}
+$file="$PSScriptRoot/$Name.tsv"
+[TacticalProof]::Run($plan,$trace,$PriorSave,$file,$Mode)
+Get-Content -LiteralPath $file -Tail 5
+
+

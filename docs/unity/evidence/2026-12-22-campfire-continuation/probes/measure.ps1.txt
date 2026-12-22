@@ -1,0 +1,28 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Report='measurements.json')
+$ErrorActionPreference='Stop'
+foreach($part in 'Core','Persistence','LabModel'){
+    $dll=Join-Path (Resolve-Path -LiteralPath $CompiledRun) "Decennium.Foundation.$part.dll"
+    Add-Type -Path $dll
+}
+function Get-RestoreMeasurement([string]$source,[byte[]]$bytes){
+    $before=[GC]::GetTotalMemory($true)
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    $s=[Decennium.Foundation.Laboratory.CampfireSourceSession]::new(9,$bytes)
+    $watch.Stop()
+    $after=[GC]::GetTotalMemory($true)
+    $cap=$s.Capture()
+    $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+    if($hash -ne [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($s.Save()))){throw 'Roundtrip drift'}
+    [ordered]@{sample=$source;revision=$cap.Revision;round=$cap.Encounter.Round;starts=$cap.Encounter.StartRevisions.Count;rng=$cap.RandomState;receipts=$cap.Receipts.Length;moves=$cap.TacticalMoves.Length;active=$cap.InventoryCombat;bytes=$bytes.Length;frames=if([char]$bytes[2] -eq 'J'){[math]::Ceiling([BitConverter]::ToInt64($bytes,4)/65536)}else{0};sha256=$hash;verifiedRestoreMs=$watch.ElapsedMilliseconds;managedBefore=$before;managedAfter=$after;pwshPeakWorkingSet=[Diagnostics.Process]::GetCurrentProcess().PeakWorkingSet64}
+}
+$results=@()
+$initial=[Decennium.Foundation.Laboratory.CampfireSourceScenario]::CreateContinuationPolicy(9)
+$start=[Decennium.Foundation.SnapshotCodec]::new().Encode($initial.Initial())
+$null=Get-RestoreMeasurement "warm-up" $start
+$results+=Get-RestoreMeasurement "genesis" $start
+foreach($name in 'historical9.pending','fresh9.pending','historical9','proof9.checkpoint','proof9.beyond','proof9','fresh9'){
+    $file="$PSScriptRoot/$name.ddsave"
+    $results+=Get-RestoreMeasurement $name ([IO.File]::ReadAllBytes($file))
+    $results|ConvertTo-Json|Set-Content -LiteralPath "$PSScriptRoot/$Report"
+}
+$results|ForEach-Object {"$($_.sample) r$($_.revision) $($_.bytes) bytes $($_.verifiedRestoreMs) ms"}

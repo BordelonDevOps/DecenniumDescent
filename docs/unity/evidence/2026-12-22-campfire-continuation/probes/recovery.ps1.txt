@@ -1,0 +1,44 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Name='recovery')
+$ErrorActionPreference='Stop'
+foreach($part in 'Core','Persistence','LabModel'){
+    Add-Type -Path (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")
+}
+$dir=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$old=Join-Path $dir 'prior.ddsave'
+$new=Join-Path $dir 'current.ddsave'
+$backup="$new.bak"
+$codec=[Decennium.Foundation.SnapshotCodec]::new()
+$store=[Decennium.Foundation.FileSaveStore]::new()
+function Get-SaveHash($file){(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash}
+function Confirm-Rejection([scriptblock]$action){
+    try{& $action|Out-Null}catch{
+        if($_.Exception.GetBaseException() -is [IO.InvalidDataException]){return}
+        throw
+    }
+    throw 'Rejected input was accepted'
+}
+Copy-Item -LiteralPath "$PSScriptRoot/historical9.ddsave" -Destination $old
+$first=$store.Load("$PSScriptRoot/proof9.checkpoint.ddsave")
+$next=$store.Load("$PSScriptRoot/proof9.beyond.ddsave")
+$last=$store.Load("$PSScriptRoot/proof9.ddsave")
+Confirm-Rejection {$store.Save($old,$first)}
+if((Get-SaveHash $old) -ne (Get-SaveHash "$PSScriptRoot/historical9.ddsave")){throw 'cross-profile write'}
+$store.Save($new,$first)
+$store.Save($new,$next)
+if((Get-SaveHash $backup) -ne (Get-SaveHash "$PSScriptRoot/proof9.checkpoint.ddsave")){throw 'backup drift'}
+$bad=[IO.File]::ReadAllBytes($new)
+$bad[-1]=$bad[-1] -bxor 1
+[IO.File]::WriteAllBytes($new,$bad)
+$damaged=Get-SaveHash $new
+Confirm-Rejection {$store.Load($new)}
+Confirm-Rejection {$store.Save($new,$last)}
+if((Get-SaveHash $backup) -ne (Get-SaveHash "$PSScriptRoot/proof9.checkpoint.ddsave")){throw 'corrupt backup replaced'}
+$validate=[Action[Decennium.Foundation.Snapshot]]{
+    param($s)
+    $resumed=[Decennium.Foundation.Laboratory.CampfireSourceSession]::new(9,$codec.Encode($s))
+    if($resumed.Capture().Revision -ne 769){throw 'unverified backup'}
+}
+$preserved=$store.RecoverBackup($new,$validate)
+if((Get-SaveHash $preserved) -ne $damaged -or (Get-SaveHash $new) -ne (Get-SaveHash $backup)){throw 'failed recovery'}
+[ordered]@{status='PASS';generatedCopiesOnly=$true;differentProfileWriteRejected=$true;damagedLoadAndOverwriteRejected=$true;previousSlot=Get-SaveHash $old;validatedRecovered=Get-SaveHash $new;unchangedBackup=Get-SaveHash $backup;preservedCorruptCopy=Get-SaveHash $preserved}|ConvertTo-Json|Set-Content -LiteralPath "$dir/checks.json"
+Get-Content -LiteralPath "$dir/checks.json"
