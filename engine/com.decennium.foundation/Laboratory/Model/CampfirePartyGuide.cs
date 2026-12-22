@@ -77,7 +77,7 @@ namespace Decennium.Foundation.Laboratory
             var opening=s.SourceApproach.Opening;
             if(opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Actor==actor)return null;
             var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
-            if(role!=null)return role;
+            if(role!=null)return ImproveFiringLane(s,role,choices);
             // Hold the back line while the armored screen is up. If the front
             // collapses, close the gap or help finish the encounter as usual.
             if(CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Cleric&&end!=null
@@ -100,12 +100,58 @@ namespace Decennium.Foundation.Laboratory
                 .ThenBy(c=>s.Lives.Single(l=>l.ActorId==c.Target).Hp==0)
                 .ThenBy(c=>s.Lives.Single(l=>l.ActorId==c.Target).Hp)
                 .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
-            if(strike!=null)return strike;
+            if(strike!=null)return ImproveFiringLane(s,strike,choices);
             if(actor==CampfireSourceRosterContent.Cleric){
                 var draw=choices.FirstOrDefault(c=>c.Kind==CommandKind.HandleMeleeWeapon&&c.Inventory.Handling==HandlingKind.Retrieve);
                 if(draw!=null)return draw;
             }
             return NextStep(s,actor,choices,seen)??end;
+        }
+
+        // One optional paid step to improve an already admitted attack. Never
+        // chase an unseen contact, give up an opening or leave an engaged foe.
+        // The next decision must rediscover both target and attack from scratch.
+        internal static Command ImproveFiringLane(Snapshot s,Command attack,Command[] choices)
+        {
+            if(!CampfireTacticalProfile.IsSelected(s)||attack==null||attack.ExpectedRevision!=s.Revision
+                ||s.Encounter?.CurrentActor!=attack.Actor||!choices.Contains(attack))return attack;
+            bool shot=CampfireShotPreview.IsShot(attack),spell=attack.Kind==CommandKind.UseDivineSmite;
+            if(!shot&&!spell&&attack.Kind!=CommandKind.AttackMeleeWeapon)return attack;
+            string actor=attack.Actor,target=attack.Target;
+            if(s.SourceApproach.Opening?.Status==SourceOpeningIntentStatus.Pending&&s.SourceApproach.Opening.Intent.Actor==actor
+                ||s.TacticalMoves.Any(m=>m.ActorId==actor&&m.TurnOrdinal==s.Encounter.TurnOrdinal)
+                ||!ObservationRules.CanSee(s,actor,target)||!ActorLifeRules.CanAct(s,target))return attack;
+            var origin=ObservationGeometry.Position(s,actor);
+            var foe=ObservationGeometry.Position(s,target);
+            int Merit(CombatCover grade,bool coordinated)
+            {
+                if(grade==CombatCover.Total)return int.MinValue;
+                if(shot&&grade==CombatCover.Half&&CampfireWeaponPosition.HasSteadyAim(s,actor))grade=CombatCover.None;
+                return (coordinated?2:0)-new CoverResult(grade).DefenseBonus.Value;
+            }
+            var current=CampfireTacticalProfile.Cover(s,origin.X,origin.Y,foe.X,foe.Y);
+            int best=Merit(current,!spell&&CampfirePositionRules.Pincer(s,actor,target,shot));
+            if(best==(spell?0:2))return attack;
+            var nearby=s.Actors.Where(a=>CampfireSourceScenario.Enemies.Contains(a.Id)
+                &&ObservationRules.CanSee(s,actor,a.Id)&&ActorLifeRules.CanAct(s,a.Id)).ToArray();
+            var self=s.Actors.Single(a=>a.Id==actor);
+            var held=nearby.Where(a=>SourceApproachSpatial.Within(s,self,a,5)).ToArray();
+            if((shot||spell)&&held.Length>0)return attack;
+            Command choice=attack;
+            foreach(var step in choices.Where(c=>c.Kind==CommandKind.TacticalStep&&c.Actor==actor
+                &&c.ExpectedRevision==s.Revision&&!CampfireHazardProfile.IsCell(s,c.X,c.Y)).OrderBy(c=>c.X).ThenBy(c=>c.Y)){
+                bool InReach(ActorState enemy)=>SourceApproachSpatial.WithinCell(s,enemy,step.X,step.Y,5);
+                if(held.Any(e=>!InReach(e))||nearby.Any(e=>InReach(e)&&!held.Contains(e)))continue;
+                var candidate=new ObservationPoint(new RuleQuantity(step.X),new RuleQuantity(step.Y));
+                if(!ObservationRules.DirectSightAt(s,actor,target,candidate,foe)
+                    ||!ObservationGeometry.LineOfEffectClearFromCell(s,step.X,step.Y,target)
+                    ||spell&&!SourceApproachSpatial.WithinCell(s,s.Actors.Single(a=>a.Id==target),step.X,step.Y,60))continue;
+                var grade=CampfireTacticalProfile.Cover(s,candidate.X,candidate.Y,foe.X,foe.Y);
+                int value=Merit(grade,!spell&&CampfirePositionRules.Potential(s,actor,target,shot,step.X,step.Y));
+                if(value<=best)continue;
+                best=value;choice=step;
+            }
+            return choice;
         }
 
         // Route to an adjacent square using known terrain and visible occupancy.

@@ -140,12 +140,13 @@ namespace Decennium.Foundation.Laboratory
                 return assessmentAlly==null?"Choose an ally or portrait first":Name(assessmentAlly)+"  +1 to hit\nClick a marked foe to assess";
             }
             if(EditingVolley){
-                if(offered!=null)pointerCaption=(volleyTargets.Contains(aimActor)?"Remove ":"Add ")+Name(aimActor);
+                if(offered!=null)pointerCaption=(volleyTargets.Contains(aimActor)?"Remove ":"Add ")+Name(aimActor)
+                    +"\nDEX save · "+Protection(CampfireTacticalProfile.Cover(presentation,selected,aimActor));
                 string picked=string.Join(", ",CampfireSourceScenario.Enemies.Where(volleyTargets.Contains).Select(id=>Name(id).Replace("Deep Dwarf ","#")));
                 return (picked.Length==0?"Select 1–3 enemies":"Marked  "+picked)+"\nClick foes to adjust";
             }
             volleyPreview=offered?.SuppressionFire.TargetIds??Array.Empty<string>();
-            if(offered!=null)pointerCaption="Place zone · "+volleyPreview.Length+" marked\nClick to edit targets";
+            if(offered!=null)pointerCaption="Place zone · "+volleyPreview.Length+" marked\nDEX save · Click to edit targets";
             return "Place a 15 ft square\nChoose up to 3 enemies";
         }
 
@@ -153,7 +154,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!CampfireCommanderProfile.IsSelected(after)||before==null||after.Revision<=before.Revision)return;
             if(after.TacticalAssessments.Length>before.TacticalAssessments.Length){
-                // Only the authorized paid result may disclose armor and cover.
+                // Only the paid result owns the historical observation and armor category.
                 var receipt=after.Receipts.LastOrDefault(x=>x.Revision==after.Revision);
                 if(receipt==null)return;
                 var result=session.ReadAssessment(CommandHistory.Read(receipt),after.Revision);
@@ -162,7 +163,7 @@ namespace Decennium.Foundation.Laboratory
                     feedback.text="Tactical Assessment completed. Details unavailable.";
                     Log(feedback.text);return;
                 }
-                string observation=Name(result.Enemy)+" · "+result.ArmorCategory+" · "+(result.HasCover==true?"in cover":"no cover");
+                string observation=Name(result.Enemy)+" · "+result.ArmorCategory+" · "+Protection(result.SourceContext.Cover);
                 string bonus=Name(result.Ally)+" gets +1 on their next attack against "+Name(result.Enemy);
                 feedback.text=observation+"\n"+bonus;
                 Log(Name(result.Ally)+" +1 vs "+Name(result.Enemy),"Tactical Assessment · "+observation+"\n"+bonus+" through the end of the Soldier’s next turn.");
@@ -177,7 +178,8 @@ namespace Decennium.Foundation.Laboratory
                 if(!CampfireTacticalWorld.CanDisplayActor(after,target.TargetActorId))continue;
                 string save=target.SaveNatural==0?"automatic failure":"d20 "+target.SaveNatural
                     +" "+SignedRoll(target.SaveModifier)+" = "+target.SaveTotal;
-                lines.Add(Name(target.TargetActorId)+" · "+save+(target.SaveSucceeded?" saved · half":" failed · −10 ft Speed")
+                var cover=CampfireTacticalProfile.Cover(before,CampfireSourceRosterContent.Soldier,target.TargetActorId);
+                lines.Add(Name(target.TargetActorId)+(cover==CombatCover.None?"":" · "+Protection(cover))+" · "+save+(target.SaveSucceeded?" saved · half":" failed · −10 ft Speed")
                     +" · "+target.AfterDefense+" piercing");
             }
             feedback.text=headline;

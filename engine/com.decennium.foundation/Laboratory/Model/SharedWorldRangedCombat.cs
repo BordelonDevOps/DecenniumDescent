@@ -64,6 +64,7 @@ namespace Decennium.Foundation.Laboratory
             public AmmunitionLotRecord AmmoLot;
             public WorldIntervalRecord Interval;
             public RangedAttackRequest AttackFacts;
+            public CampfireWeaponPosition Adjustment;
             public bool Concealed;
             public int CarriedBolts;
             public CommandKind Technique;
@@ -722,8 +723,11 @@ namespace Decennium.Foundation.Laboratory
             foreach(string targetId in facts.TargetIds.OrderBy(x=>x,StringComparer.Ordinal)) {
                 var actor=s.Actors.Single(x=>x.Id==targetId);var life=s.Lives.Single(x=>x.ActorId==targetId);
                 var character=ActorNumericFacts.ForActor(s,targetId);
+                // A volley originates at the shooter, not the selected area centre.
+                // Steady Aim affects weapon attacks only, never a DEX saving throw.
+                var cover=new CoverResult(CampfireTacticalProfile.Cover(s,c.Actor,targetId));
                 int modifier=checked(character.AbilityModifier(CharacterAbility.Dexterity)+CharacterAdvancementRules.SaveProficiencyBonus(s,targetId,"DEX")
-                    +ExpeditionStrainRules.Current(s,targetId).SavingThrowModifier);
+                    +ExpeditionStrainRules.Current(s,targetId).SavingThrowModifier+cover.DefenseBonus.Value);
                 int basis=modifier;var aura=AuraOfFaithRules.Qualify(s,targetId);modifier=AuraOfFaithRules.Modifier(aura,basis);
                 uint saveBefore=s.RandomState,saveAfter=saveBefore;long saveWords=0;int natural=0;long total=0;bool success=false;
                 bool automaticFailure=life.Hp==0||life.Dead||TestOnlyClubAttackPolicy.ConditionsFor(s,targetId).View().AutomaticStrengthDexterityFailure;
@@ -905,13 +909,14 @@ namespace Decennium.Foundation.Laboratory
             bool closeHostile=HasCloseHostile(s,shooter);
             var attackerLife=s.Lives.Single(x=>x.ActorId==c.Actor);
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,c.Actor,c.Target);
+            assessment.Adjustment=CampfireWeaponPosition.ForShot(s,c,c.Actor,c.Target);
             int flatAttack=checked((attackerLife.LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)-incomingEffects.CoveringFirePenalty
                 +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor)
-                +SourcePoisonRules.AttackPenalty(s,c.Actor));
+                +SourcePoisonRules.AttackPenalty(s,c.Actor)+assessment.Adjustment.Position.Bonus);
             var rangedFacts=new RangedAttackRequest(distance,
                 RepeatingCrossbowShotRules.NormalRangeFeet,RepeatingCrossbowShotRules.MaximumRangeFeet,armorClass,
                 attackerFacts.AbilityModifier(CharacterAbility.Dexterity),attackerFacts.ProficiencyBonus,combatant.CrossbowProficient,flatAttack,
-                sourceCampfire?CombatCover.None:rangedCombat.TargetCover,targetLocationKnown,targetVisible,lineOfFireClear,attackerUnseen,closeHostile,
+                sourceCampfire?assessment.Adjustment.EffectiveCover:rangedCombat.TargetCover,targetLocationKnown,targetVisible,lineOfFireClear,attackerUnseen,closeHostile,
                 TestOnlyClubAttackPolicy.CombatConditions(s,c.Actor),TestOnlyClubAttackPolicy.CombatConditions(s,c.Target),
                 attackerInvisibleLocationKnown:attackerInvisibleKnown,targetInvisibleLocationKnown:targetInvisibleKnown,
                 frightenedSourceVisible:FrightenedRules.VisibleSource(s,c.Actor),

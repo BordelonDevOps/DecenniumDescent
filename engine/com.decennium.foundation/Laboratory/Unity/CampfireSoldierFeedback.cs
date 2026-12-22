@@ -10,15 +10,20 @@ namespace Decennium.Foundation.Laboratory
     {
         // Do not reconstruct the attack in Unity. The session binds an admitted
         // command to this revision and shares its calculation with resolution.
-        private CampfireShotPreview ShotOdds(Command option)
+        private static bool AttackRollAction(CommandKind kind,Snapshot s)
+            =>IsShot(kind)||CampfireTacticalProfile.IsSelected(s)&&
+                (kind==CommandKind.AttackMeleeWeapon||kind==CommandKind.UseDivineSmite);
+        private static bool Forecastable(Command c,Snapshot s)
+            =>c!=null&&(AttackRollAction(c.Kind,s)||c.Combat?.Choice==true&&
+                (c.Kind==CommandKind.RespondOverwatch||c.Kind==CommandKind.RespondOpportunityAttack&&CampfireTacticalProfile.IsSelected(s)));
+
+        private CampfireAttackPreview ShotOdds(Command option)
         {
-            if(option==null||option.Actor!=CampfireSourceRosterContent.Soldier)return null;
-            if(!IsShot(option.Kind)&&!(option.Kind==CommandKind.RespondOverwatch&&option.Combat.Choice))return null;
-            return session.PreviewShot(option);
+            return Forecastable(option,presentation)?session.PreviewAttack(option):null;
         }
 
-        private static string OddsSummary(CampfireShotPreview shot)
-            =>shot.PercentText+" hit · "+(shot.Disadvantage?"Disadvantage":shot.Advantage?"Advantage":"Normal");
+        private static string OddsSummary(CampfireAttackPreview shot)
+            =>!shot.Exact?"Odds unavailable":shot.PercentText+" hit · "+(shot.Disadvantage?"Disadvantage":shot.Advantage?"Advantage":"Normal");
 
         private string ShotChoiceLabel(Command option)
         {
@@ -26,7 +31,7 @@ namespace Decennium.Foundation.Laboratory
             var shot=ShotOdds(option);
             if(shot==null)return label;
             if(option.Kind==CommandKind.RespondOverwatch)label="Fire at "+Name(shot.TargetId);
-            return label+"\n"+OddsSummary(shot);
+            return label+"\n"+OddsSummary(shot)+PositionTag(shot);
         }
 
         internal Command PointerForecastOption {get;private set;}
@@ -34,11 +39,11 @@ namespace Decennium.Foundation.Laboratory
         internal Command ArmedShot
         {
             get{
-                if(!IsTargeting||!IsShot(targetingKind.Value)||selected!=CampfireSourceRosterContent.Soldier
+                if(!IsTargeting||!AttackRollAction(targetingKind.Value,Snapshot)
                     ||!CampfireCommanderProfile.IsSelected(Snapshot))return null;
                 var current=AimCommand();
                 // Declaring an opening reserves intent. Only an executable shot needs a forecast.
-                return current!=null&&IsShot(current.Kind)?current:null;
+                return current!=null&&AttackRollAction(current.Kind,Snapshot)?current:null;
             }
         }
 
@@ -49,19 +54,21 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private string ShotPointer(Command option,string caption)=>ShotPointer(option,caption,out _);
-        private string ShotPointer(Command option,string caption,out CampfireShotPreview shot)
+        private string ShotPointer(Command option,string caption,out CampfireAttackPreview shot)
         {
             PointerForecastOption=null;
             shot=ShotOdds(option);
             if(option?.Kind==CommandKind.DeclareCampfireOpening)return caption+"\nOdds on your turn";
             if(shot==null){
                 // A legal shot is not permission to reconstruct a withheld forecast.
-                if(option==null||option.Actor!=CampfireSourceRosterContent.Soldier||!IsShot(option.Kind)
+                if(option==null||!AttackRollAction(option.Kind,Snapshot)
                     ||!CampfireCommanderProfile.IsSelected(Snapshot))return caption;
                 PointerForecastOption=option;
                 return "<b>Odds unavailable</b>\n"+caption;
             }
             PointerForecastOption=option;
+            if(!shot.Exact)return "<b>Odds unavailable</b>\n"+caption+"\nPrivate combat information";
+            if(shot.AbilityLabel!="")return ForecastCard(shot,caption);
             string color=shot.Disadvantage?"#ffb37c":shot.Advantage?"#8be9c4":"#ffe3a7";
             string summary="<color="+color+"><b><size=16>"+OddsSummary(shot)+"</size></b></color>";
             string context=string.IsNullOrEmpty(shot.Reason)?"":"\n"+shot.Reason;
@@ -117,6 +124,7 @@ namespace Decennium.Foundation.Laboratory
             history.Clear();
             combatEntries.Clear();
             shotHistory.Clear();
+            meleeForecasts.Clear();
             shotScroll?.Clear();
             UpdateShotShortcut();
             PointerForecastOption=null;
@@ -168,7 +176,7 @@ namespace Decennium.Foundation.Laboratory
             return label+" · "+dice+SignedRoll(roll.Modifier)+" · "+(roll.Critical?"Crit ":roll.Hit?"Hit ":"Miss")+(roll.Hit?damage.ToString():"");
         }
 
-        private void LogRangedAttack(Snapshot before,Snapshot after,RangedAttackRecord shot,CampfireShotPreview forecast,Command submitted)
+        private void LogRangedAttack(Snapshot before,Snapshot after,RangedAttackRecord shot,CampfireAttackPreview forecast,Command submitted)
         {
             var d=shot.Damage;
             var m=d.Amendment;
@@ -187,7 +195,8 @@ namespace Decennium.Foundation.Laboratory
             string detail="<b>"+Name(shot.AttackerId)+"   ·   "+label+"   →   "+Name(shot.TargetId)+"</b>\n";
             if(shot.AttackerId==CampfireSourceRosterContent.Soldier){
                 var entry=RecordShot(before,after,shot,forecast,submitted,label,formula);
-                detail+=entry.ChanceLine+"\n"+entry.Roll+(entry.Formula.Length>0?"\n"+entry.Formula:"")+"\n"+entry.Impact;
+                detail+=entry.ChanceLine+(entry.Terms==""?"":"\n"+entry.Terms)+"\n"+entry.Roll
+                    +(entry.Formula.Length>0?"\n"+entry.Formula:"")+"\n"+entry.Impact;
             }else{
                 detail+=RollText(shot.Attack);
                 if(shot.Attack.Hit)detail+="\n"+formula+" · "+d.AfterDefense+" dealt";
@@ -252,6 +261,10 @@ namespace Decennium.Foundation.Laboratory
             string text=label+" → "+Name(hit.TargetId)+" · "+(hit.Attack.Critical?"Crit":hit.Attack.Hit?"Hit":"Miss");
             string detail="<b>"+Name(hit.AttackerId)+" · "+MeleeWeaponLabel(facts?.Source)
                 +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+RollText(hit.Attack);
+            if(meleeForecasts.TryGetValue(hit.Id,out var preview)){
+                detail+=ForecastRecord(preview,hit.TargetId,hit.Attack);
+                meleeForecasts.Remove(hit.Id);
+            }
             if(hit.Attack.Hit){
                 var response=after.SourceProtective?.Last;
                 if(response?.Offer.AttackId!=hit.Id)response=null;

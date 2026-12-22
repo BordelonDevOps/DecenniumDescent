@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
         {
             public long Round,Damage;
             public bool Hit,Critical;
-            public string Name,Target,Chance,Mode,Reason,Roll,Formula,Impact;
+            public string Name,Target,Chance,Mode,Reason,Roll,Formula,Impact,Terms;
             public string ChanceLine=>Chance+(Mode.Length==0?"":" hit · "+Mode)+(Reason.Length==0?"":" · "+Reason);
             public string Result=>Critical?"CRITICAL":Hit?"HIT":"MISS";
         }
@@ -116,12 +116,12 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        private ShotEntry RecordShot(Snapshot before,Snapshot after,RangedAttackRecord attack,CampfireShotPreview forecast,
+        private ShotEntry RecordShot(Snapshot before,Snapshot after,RangedAttackRecord attack,CampfireAttackPreview forecast,
             Command submitted,string label,string formula)
         {
             var damage=attack.Damage;
             var roll=attack.Attack;
-            bool matched=forecast!=null&&submitted!=null&&submitted.Actor==attack.AttackerId
+            bool matched=forecast?.Exact==true&&submitted!=null&&submitted.Actor==attack.AttackerId
                 &&forecast.TargetId==attack.TargetId&&submitted.ExpectedRevision==before.Revision
                 &&attack.Revision==after.Revision&&damage.Amendment!=null
                 &&NativeShotKind(submitted)==damage.Amendment.AttackKind;
@@ -139,7 +139,8 @@ namespace Decennium.Foundation.Laboratory
                 Round=logRound,Name=label,Target=Name(attack.TargetId),Hit=roll.Hit,Critical=roll.Critical,
                 Chance=matched?forecast.PercentText:"Not captured",
                 Mode=!matched?"":forecast.Disadvantage?"Disadvantage":forecast.Advantage?"Advantage":"Normal",
-                Reason=matched?forecast.Reason:"",Roll=RollText(roll),Formula=formula,Impact=impact,Damage=damage.AfterDefense
+                Reason=matched?forecast.Reason:"",Roll=RollText(roll),Formula=formula,Impact=impact,Damage=damage.AfterDefense,
+                Terms=matched&&forecast.AbilityLabel!=""?AttackTerms(forecast)+PositionTag(forecast)+" · "+DefenseTerms(forecast):""
             };
             shotHistory.Add(entry);
             UpdateShotShortcut();
@@ -176,6 +177,7 @@ namespace Decennium.Foundation.Laboratory
                 Text(header,entry.Name+"  →  "+entry.Target,"shot-name");
                 Text(header,entry.Result,"shot-result");
                 var chance=Text(row,entry.ChanceLine,"shot-chance");
+                if(entry.Terms!="")Text(row,entry.Terms,"shot-formula");
                 chance.EnableInClassList("shot-threat",entry.Mode=="Disadvantage");
                 Text(row,entry.Roll,"shot-roll");
                 if(entry.Formula.Length>0)Text(row,entry.Formula,"shot-formula");

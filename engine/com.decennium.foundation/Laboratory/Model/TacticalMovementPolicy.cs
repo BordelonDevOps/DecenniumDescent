@@ -96,6 +96,8 @@ namespace Decennium.Foundation.Laboratory
             if(move.Kind==TacticalMoveKind.TacticalReposition||move.Kind==TacticalMoveKind.CommandStep
                 ||move.Kind==TacticalMoveKind.DefensiveFormationShift)return false;
             if (!CanReactToOrdinaryDeparture(s, reactor, move.ActorId)) return false;
+            // Reactions strike the committed departure pose, before the traveler moves.
+            if(CampfireTacticalProfile.Cover(s,reactor,move.ActorId)==CombatCover.Total)return false;
             var body=s.Actors.Single(a=>a.Id==reactor);
             // This admitted fixture supplies hostility and sight for legal adjacent melee attacks.
             // A creature must own an available source; suppression cannot fall back to unarmed.

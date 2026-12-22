@@ -70,15 +70,14 @@ namespace Decennium.Foundation.Laboratory
             if(!CampfireSourceScenario.Party.Contains(ally)||ally==c.Actor||!s.WorldSchedule.Order.Contains(ally)||!SoldierTacticalFeatures.IsAlly(s,c.Actor,ally))
                 return Denied("InvalidAssessmentAlly");
             if(!SourceCommanderTarget(s,c.Actor,c.Target))return ObservationUnavailable();
-            // This map explicitly grants no partial cover. Total obstructions are
-            // already excluded by the authoritative sight and line-of-effect gates.
             if(SourceApproachSpatial.DistanceFeet(s,c.Actor,c.Target)>new RuleQuantity(60))return ObservationUnavailable();
             if(s.TacticalAssessments.Length>=SoldierTacticalFeatureValidation.MaxAssessments)return Denied("TacticalAssessmentHistoryCapacityReached");
             if(!SourceAssessmentArmor(s,c.Target,out string category))return ObservationUnavailable();
             var source=WorldPositionResolver.Position(s,c.Actor);
             var enemy=WorldPositionResolver.Position(s,c.Target);
-            facts=new TacticalAssessmentFacts {AllyId=ally,ArmorCategory=category,HasCover=false,
-                SourceContext=new TacticalAssessmentSourceContext(source.X,source.Y,enemy.X,enemy.Y)};
+            var context=new TacticalAssessmentSourceContext(source.X,source.Y,enemy.X,enemy.Y,CampfireCommanderProfile.GeometryBindingFor(s));
+            facts=new TacticalAssessmentFacts {AllyId=ally,ArmorCategory=category,HasCover=context.Cover!=CombatCover.None,
+                SourceContext=context};
             return null;
         }
 
@@ -88,7 +87,8 @@ namespace Decennium.Foundation.Laboratory
                 &&CampfirePoisonProfile.IsLocal(s,owner)&&CampfirePoisonProfile.IsLocal(s,target)
                 &&!SoldierTacticalFeatures.IsAlly(s,owner,target)
                 &&ObservationRules.LocationKnown(s,owner,target)&&TestOnlyClubAttackPolicy.CanSee(s,owner,target)
-                &&ObservationGeometry.LineOfEffectClear(s,owner,target);
+                &&ObservationGeometry.LineOfEffectClear(s,owner,target)
+                &&CampfireTacticalProfile.Cover(s,owner,target)!=CombatCover.Total;
 
         private static bool SuppressionArea(Snapshot s,int x,int y)
         {

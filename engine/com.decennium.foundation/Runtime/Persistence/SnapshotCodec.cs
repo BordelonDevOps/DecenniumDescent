@@ -599,10 +599,11 @@ namespace Decennium.Foundation
                 throw new InvalidDataException("Invalid Commander marker or assessment count.");
             RuleQuantity Quantity()=>new RuleQuantity(reader.ReadInt64(),reader.ReadInt64());
             var contexts=new System.Collections.Generic.Dictionary<string,TacticalAssessmentSourceContext>(StringComparer.Ordinal);
+            string geometry=CampfireCommanderProfile.GeometryBindingFor(s);
             foreach(var assessment in s.TacticalAssessments.OrderBy(x=>x.AppliedRevision)) {
-                if(ReadText(reader)!=assessment.Id||ReadText(reader)!=CampfireCommanderProfile.GeometryBinding)
+                if(ReadText(reader)!=assessment.Id||ReadText(reader)!=geometry)
                     throw new InvalidDataException("Invalid assessment context binding.");
-                contexts.Add(assessment.Id,new TacticalAssessmentSourceContext(Quantity(),Quantity(),Quantity(),Quantity()));
+                contexts.Add(assessment.Id,new TacticalAssessmentSourceContext(Quantity(),Quantity(),Quantity(),Quantity(),geometry));
             }
             s.TacticalAssessments=s.TacticalAssessments.Select(x=>x.WithSourceContext(contexts[x.Id])).ToArray();
         }

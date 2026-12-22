@@ -43,9 +43,10 @@ namespace Decennium.Foundation.Laboratory
 
         public static bool NeedsShotPreview(Command current,Command shown,int shownFrame,int frame)
         {
-            if(current==null||current.Actor!=CampfireSourceRosterContent.Soldier)return false;
-            if(current.Kind!=CommandKind.AttackRepeatingCrossbow&&current.Kind!=CommandKind.SniperShot
-                &&current.Kind!=CommandKind.WarningShot&&current.Kind!=CommandKind.CoveringFire)return false;
+            if(current==null)return false;
+            bool shot=current.Actor==CampfireSourceRosterContent.Soldier&&(current.Kind==CommandKind.AttackRepeatingCrossbow
+                ||current.Kind==CommandKind.SniperShot||current.Kind==CommandKind.WarningShot||current.Kind==CommandKind.CoveringFire);
+            if(!shot&&current.Kind!=CommandKind.AttackMeleeWeapon&&current.Kind!=CommandKind.UseDivineSmite)return false;
             return !ReferenceEquals(current,shown)||shownFrame!=frame-1;
         }
 
@@ -56,7 +57,7 @@ namespace Decennium.Foundation.Laboratory
                 ||option.ExpectedRevision!=view.Revision||!CampfireCommanderProfile.IsSelected(view.Snapshot))return;
             if(view.IsTargeting){
                 if(view.TargetingKind!=option.Kind||!view.HighlightAim||view.AimedActor!=target.Id)return;
-            }else if(option.Kind!=CommandKind.AttackRepeatingCrossbow)return;
+            }else if(option.Kind!=CommandKind.AttackRepeatingCrossbow&&option.Kind!=CommandKind.AttackMeleeWeapon)return;
             pointerShot=new ShotGuide{Option=option,State=view.Snapshot,Options=view.AvailableOptions,
                 Kind=view.TargetingKind,Mode=view.TargetMode,Frame=Time.frameCount};
         }
@@ -161,6 +162,7 @@ namespace Decennium.Foundation.Laboratory
 
         private void HideTacticalGuides()
         {
+            ResetCoverGuides();
             if(guideRenderer!=null)guideRenderer.enabled=false;
             if(aimOutline!=null)aimOutline.enabled=false;
             if(routeLine!=null)routeLine.enabled=false;
@@ -180,7 +182,8 @@ namespace Decennium.Foundation.Laboratory
                 &&primaryState==view.Snapshot&&primaryTarget.Root.gameObject.activeInHierarchy&&!primaryTarget.Dead;
             bool route=routeLine!=null&&routeLine.enabled;
             if(!aiming&&aimOutline!=null)aimOutline.enabled=false;
-            if(!aiming&&!route&&!primary){
+            bool protection=PrepareCoverGuides(primary,aiming,route);
+            if(!aiming&&!route&&!primary&&!protection){
                 if(guideRenderer!=null)guideRenderer.enabled=false;
                 guideState=null;guideOptions=null;
                 if(primaryState!=view.Snapshot){primaryState=null;primaryOptions=null;}
@@ -224,6 +227,7 @@ namespace Decennium.Foundation.Laboratory
                     &&foe.Root.gameObject.activeInHierarchy&&!foe.Dead)
                     DrawReticle(foe.Root.position+Vector3.up*.1f,pointerRouteValid?GuideGold:GuideBlocked,true,width);
             }
+            if(protection)DrawCoverGuides(width);
             guideRenderer.enabled=guideIndices.Count>0;
             if(!guideRenderer.enabled)return;
             guideMesh.Clear();

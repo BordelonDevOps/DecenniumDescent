@@ -83,7 +83,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(equippedTouch:true);
+            session=session??new CampfireSourceSession(tactical:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -237,7 +237,7 @@ namespace Decennium.Foundation.Laboratory
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(equippedTouch:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(tactical:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -737,13 +737,12 @@ namespace Decennium.Foundation.Laboratory
             int requestFrame=Time.frameCount;
             var before=owner.Capture();
             double copied=Stamp();
-            CampfireShotPreview forecast=null;
+            CampfireAttackPreview forecast=null;
             CommandResult Resolve()
             {
                 if(enemy)return owner.StepEnemy();
-                if(command.Actor==CampfireSourceRosterContent.Soldier&&command.ExpectedRevision==before.Revision
-                    &&(IsShot(command.Kind)||command.Kind==CommandKind.RespondOverwatch&&command.Combat?.Choice==true)){
-                    try{forecast=owner.PreviewShot(command);}
+                if(command.ExpectedRevision==before.Revision&&Forecastable(command,before)){
+                    try{forecast=owner.PreviewAttack(command);}
                     catch(InvalidOperationException){forecast=null;}
                 }
                 return owner.SubmitPlayer(command);
@@ -1156,7 +1155,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Badge(string text,bool available)
         {var badge=Text(resourceRow,(available?"◆ ":"◇ ")+text,"resource");badge.EnableInClassList("spent",!available);badge.tooltip=text+(available?" available":" spent or unavailable");}
-        private void RecordChanges(Snapshot before,Snapshot after,CampfireShotPreview forecast,Command submittedShot)
+        private void RecordChanges(Snapshot before,Snapshot after,CampfireAttackPreview forecast,Command submittedShot)
         {
             // Results live permanently in the journal. Only the just-resolved shot
             // belongs above the current action, even if the next action is a miss.
@@ -1220,6 +1219,7 @@ namespace Decennium.Foundation.Laboratory
                         +(use.Success?"\nAdvantage on your next weapon attack against this enemy this turn.":"");
                 }
             }
+            RememberAttackForecast(after,forecast,submittedShot);
             foreach(var attack in after.MeleeAttacks.Where(x=>!x.Pending&&x.ResolvedRevision==after.Revision
                 &&!before.MeleeAttacks.Any(y=>y.Id==x.Id&&!y.Pending)
                 &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
@@ -1227,6 +1227,7 @@ namespace Decennium.Foundation.Laboratory
             foreach(var attack in after.RangedAttacks.Where(x=>x.Revision==after.Revision&&!before.RangedAttacks.Any(y=>y.Id==x.Id)
                 &&CampfireTacticalWorld.CanDisplayActor(after,x.AttackerId)&&CampfireTacticalWorld.CanDisplayActor(after,x.TargetId)))
                 LogRangedAttack(before,after,attack,forecast,submittedShot);
+            RecordSpellAttack(after,forecast,submittedShot);
             RecordCommanderChanges(before,after);
             foreach(var life in after.Lives){
                 var old=before.Lives.SingleOrDefault(x=>x.ActorId==life.ActorId);if(old==null||!CampfireTacticalWorld.CanDisplayActor(after,life.ActorId)

@@ -11,7 +11,6 @@ namespace Decennium.Foundation.Laboratory
         public int Y { get; }
         public CombatCell(int x,int y){X=x;Y=y;}
     }
-    public enum CombatCover { None, Half, ThreeQuarters, Total }
     public readonly struct CoverResult
     {
         public CombatCover Cover { get; }

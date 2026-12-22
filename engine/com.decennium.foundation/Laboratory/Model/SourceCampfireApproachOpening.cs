@@ -36,7 +36,8 @@ namespace Decennium.Foundation.Laboratory
         }
         private static bool IsScoutedOpeningTarget(Snapshot s,Command attack,string target)
         {
-            if(!CampfireScoutedProfile.Scouted(s,target)||!ObservationRules.CanSee(s,attack.Actor,target))return false;
+            if(!CampfireScoutedProfile.Scouted(s,target)||!ObservationRules.CanSee(s,attack.Actor,target)
+                ||CampfireTacticalProfile.Cover(s,attack.Actor,target)==CombatCover.Total)return false;
             // The map is smaller than the crossbow's normal range. Melee must
             // already be in reach. All attacks are rechecked on the actual turn.
             return attack.Kind!=CommandKind.AttackMeleeWeapon||

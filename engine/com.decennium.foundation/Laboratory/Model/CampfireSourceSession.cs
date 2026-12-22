@@ -8,7 +8,7 @@ namespace Decennium.Foundation.Laboratory
     /// <summary>Playable presentation host over the accepted source128 encounter. The
     /// native Simulation owns every actor, roll, resource, choice and saved fact. Enemy
     /// strategy chooses admitted commands; it never resolves or edits gameplay state.</summary>
-    public sealed class CampfireSourceSession
+    public sealed partial class CampfireSourceSession
     {
         private readonly TestOnlySharedWorldPolicy policy;
         private readonly Simulation simulation;
@@ -23,16 +23,17 @@ namespace Decennium.Foundation.Laboratory
         private CommandResult Submit(Authority authority, Command command)
         {
             var result=simulation.Execute(authority,command);
-            if(result.Outcome==Outcome.Committed){cachedOptions.Clear();cachedCards.Clear();cachedShots.Clear();}
+            if(result.Outcome==Outcome.Committed){cachedOptions.Clear();cachedCards.Clear();cachedShots.Clear();cachedAttacks.Clear();}
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withEquippedTouch=restored==null?equippedTouch:CampfireEquippedTouchProfile.IsSelected(restored);
+            bool withTactical=restored==null?tactical:CampfireTacticalProfile.IsSelected(restored);
+            bool withEquippedTouch=restored==null?equippedTouch||withTactical:CampfireEquippedTouchProfile.IsSelected(restored);
             bool withPincer=restored==null?pincer||withEquippedTouch:CampfirePincerProfile.IsSelected(restored);
             bool withCommander=restored==null?commander||withPincer:CampfireCommanderProfile.IsSelected(restored);
             bool withProtection=restored==null?protective||withCommander:CampfireProtectiveProfile.IsSelected(restored);
@@ -44,7 +45,8 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withEquippedTouch?CampfireSourceScenario.CreateEquippedTouchPolicy(seed)
+            policy=withTactical?CampfireSourceScenario.CreateTacticalPolicy(seed)
+                :withEquippedTouch?CampfireSourceScenario.CreateEquippedTouchPolicy(seed)
                 :withPincer?CampfireSourceScenario.CreatePincerPolicy(seed):withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
                 :withTenShot?CampfireSourceScenario.CreateTenShotPolicy(seed):withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed)
                 :withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)

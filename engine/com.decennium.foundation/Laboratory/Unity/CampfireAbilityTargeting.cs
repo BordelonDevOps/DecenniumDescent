@@ -124,7 +124,7 @@ namespace Decennium.Foundation.Laboratory
             // a second dwarf's worth of screen space. Favor the center of the
             // field, with clearance for the rings and the actor under the cursor.
             bool shot=primaryShot||IsTargeting&&hasAim&&PointerForecastOption!=null;
-            float width=Mathf.Min(shot?214:message.Length>42?260:182,Mathf.Max(120,panel.layout.width-24));
+            float width=Mathf.Min(shot?CampfireTacticalProfile.IsSelected(Snapshot)?260:214:message.Length>42?260:182,Mathf.Max(120,panel.layout.width-24));
             float gap=shot?48:22;
             bool left=shot&&point.x>panel.layout.width*.5f||point.x+gap+width>panel.layout.width-12;
             float x=left?point.x-width-gap:point.x+gap;
@@ -318,7 +318,7 @@ namespace Decennium.Foundation.Laboratory
                     var intent=CampfireActionPresentationCatalog.Intent(command);
                     if(intent.Kind!=kind||intent.Actor!=selected||intent.Target!=target||Variant(command)!=mode)continue;
                     caption=(command.Kind==CommandKind.DeclareCampfireOpening?"Declare opening":"Click to "+(kind==CommandKind.AttackMeleeWeapon?"strike":"shoot"))+" · "+Name(target);
-                    if(IsShot(kind))caption=ShotPointer(command,caption);
+                    if(AttackRollAction(kind,presentation))caption=ShotPointer(command,caption);
                     return true;
                 }
             }
@@ -639,7 +639,7 @@ namespace Decennium.Foundation.Laboratory
             string hint=approaching?"Approaching "+Name(approachTarget)+" · Esc stops the route"
                 :ChoosingBolster?bolsterMask==0?"Pick allies or portraits\nYou can include yourself"
                     :string.Join(" · ",CampfireGuardianProfile.Recipients(bolsterMask).Select(Name))+"\nClick again to remove"
-                :targetingKind==CommandKind.UseRighteousChallenge?valid?"Challenge "+subject:"Pick a visible enemy"
+                :targetingKind==CommandKind.UseRighteousChallenge?valid?"Challenge "+subject+" · WIS save":"Pick a visible enemy"
                 :FeintNeedsChoice?"Choose DEX or CHA"
                 :targetingKind==CommandKind.UseFeint?valid?"Click to feint":"Choose a marked enemy"
                 :ChoosingHeal&&!pointed?"Click a marked ally or portrait"
@@ -650,11 +650,15 @@ namespace Decennium.Foundation.Laboratory
                 :ground?"Choose a marked point":"Choose a marked character";
             if(CampfireCommanderProfile.IsCommand(targetingKind.Value))hint=CommanderHint(option);
             if(!valid&&ReservedShot(targetingKind.Value)!=null)hint="Queued · "+ReservedShotLabel()+"\nClick another foe to change";
-            if(valid&&IsShot(targetingKind.Value)){
+            if(!valid&&pointed&&!ground&&AttackRollAction(targetingKind.Value,presentation)
+                &&CampfireTacticalLanes.Current(presentation,selected)?.Find(aimActor)?.Cover==CombatCover.Total)
+                pointerCaption="Total cover · line blocked\nMove to an exposed angle";
+            if(valid&&AttackRollAction(targetingKind.Value,presentation)){
                 pointerCaption=ShotPointer(option,pointerCaption,out var forecast);
-                string instruction=heldPreview!=null?"Preview · Click again to fire":"Click to fire";
+                string verb=targetingKind==CommandKind.AttackMeleeWeapon?"strike":targetingKind==CommandKind.UseDivineSmite?"cast":"fire";
+                string instruction=(heldPreview!=null?"Click again to ":"Click to ")+verb;
                 if(heldPreview!=null)pointerCaption+="\n<color=#9ee7cc><b>"+instruction+"</b></color>";
-                if(forecast!=null){
+                if(forecast?.Exact==true){
                     string color=forecast.Disadvantage?"#ffb37c":forecast.Advantage?"#8be9c4":"#ffe3a7";
                     hint="<color="+color+"><b><size=15>"+OddsSummary(forecast)+"</size></b></color>\n"
                         +(string.IsNullOrEmpty(forecast.Reason)?"":forecast.Reason+" · ")+instruction;

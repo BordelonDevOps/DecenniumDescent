@@ -1084,6 +1084,7 @@ namespace Decennium.Foundation.Laboratory
                 pointerRouteValid=navigation.PreviewSteps(x,y,target,pointerRoute,out pointerRouteHint,out pointerBudgetSteps);
                 pointerCrossesFire=pointerRouteValid&&pointerRoute.Any(p=>FireCell(view.Snapshot,p.x,p.y));
                 if(pointerCrossesFire)pointerRouteHint+="\nCrosses fire";
+                pointerRouteHint+=RouteProtectionHint();
             }
             bool visible=pointerRouteValid&&pointerRoute.Count>0&&bodies.TryGetValue(view.SelectedActor,out _);
             routeLine.enabled=visible;

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using Decennium.Foundation.Laboratory;
 
 namespace Decennium.Foundation
 {
@@ -12,9 +13,20 @@ namespace Decennium.Foundation
         public RuleQuantity SourceY { get; }
         public RuleQuantity EnemyX { get; }
         public RuleQuantity EnemyY { get; }
-        public string GeometryBinding=>CampfireCommanderProfile.GeometryBinding;
+        public string GeometryBinding { get; }
+        public CombatCover Cover { get; }
         public TacticalAssessmentSourceContext(RuleQuantity sourceX,RuleQuantity sourceY,RuleQuantity enemyX,RuleQuantity enemyY)
-        {SourceX=sourceX;SourceY=sourceY;EnemyX=enemyX;EnemyY=enemyY;}
+            :this(sourceX,sourceY,enemyX,enemyY,CampfireCommanderProfile.GeometryBinding){}
+        public TacticalAssessmentSourceContext(RuleQuantity sourceX,RuleQuantity sourceY,RuleQuantity enemyX,RuleQuantity enemyY,string geometryBinding)
+        {
+            if(geometryBinding!=CampfireCommanderProfile.GeometryBinding&&geometryBinding!=CampfireTacticalProfile.GeometryBinding)
+                throw new ArgumentException("Unknown assessment geometry.",nameof(geometryBinding));
+            SourceX=sourceX;SourceY=sourceY;EnemyX=enemyX;EnemyY=enemyY;GeometryBinding=geometryBinding;
+            // Retain raw cover at the paid positions. Attacker-specific exceptions
+            // and later movement cannot alter this historical observation.
+            Cover=geometryBinding==CampfireTacticalProfile.GeometryBinding
+                ?CampfireTacticalProfile.At(sourceX,sourceY,enemyX,enemyY):CombatCover.None;
+        }
         public bool SameAs(TacticalAssessmentSourceContext x)=>x!=null&&SourceX==x.SourceX&&SourceY==x.SourceY
             &&EnemyX==x.EnemyX&&EnemyY==x.EnemyY&&GeometryBinding==x.GeometryBinding;
     }
@@ -28,6 +40,7 @@ namespace Decennium.Foundation
             +"fail-speed-minus10-next-own-end|independent-recharge3|wire134";
         public const byte Marker=0xDC;
         public const string GeometryBinding=CampfireApproachProfile.MapBinding+".no-partial-cover";
+        public static string GeometryBindingFor(Snapshot s)=>CampfireTacticalProfile.IsSelected(s)?CampfireTacticalProfile.GeometryBinding:GeometryBinding;
         public const string OwnerId=CampfireRepositionProfile.OwnerId;
         // Pincer and Equipped Touch reuse the Commander wire records. Keep all tags the same
         // length so the full manifest digest still fits a 96-character ID.
@@ -35,7 +48,7 @@ namespace Decennium.Foundation
         public const string EquippedTouchPrefix=CampfireCompletionProfile.Prefix+"h1-";
         public static bool SelectedFingerprint(string value)=>value!=null&&
             (value.StartsWith(Prefix,StringComparison.Ordinal)||value.StartsWith(PincerPrefix,StringComparison.Ordinal)
-                ||value.StartsWith(EquippedTouchPrefix,StringComparison.Ordinal));
+                ||value.StartsWith(EquippedTouchPrefix,StringComparison.Ordinal)||CampfireTacticalProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind kind)=>kind==CommandKind.TacticalAssessment||kind==CommandKind.SuppressionFire;
         public static bool PaidVolley(Snapshot s,Command action)=>action.Kind==CommandKind.SuppressionFire&&IsSelected(s)
@@ -106,10 +119,12 @@ namespace Decennium.Foundation
                     &&record.AllyActorId==c.Combat.WeaponId&&record.AllyActorId!=OwnerId&&s.Characters.Any(x=>x.ActorId==record.AllyActorId)
                     &&CampfireOverwatchProfile.IsTarget(s,record.EnemyActorId)&&EncounterHistory.MatchesTurn(encounter,use.Turn,OwnerId)
                     &&c.Combat.TurnId==encounter.Id+".turn."+use.Turn.ToString(CultureInfo.InvariantCulture)
-                    &&s.WorldSchedule.SlotAt(record.AppliedAt)==use.Turn&&record.SourceContext!=null&&!record.HasCover,
+                    &&s.WorldSchedule.SlotAt(record.AppliedAt)==use.Turn&&record.SourceContext!=null,
                     "Source Assessment lost its actual paid owner, ally, enemy, turn or observation context.");
                 var context=record.SourceContext;
-                Check(context.GeometryBinding==GeometryBinding&&WithinTwelveCells(context.SourceX,context.EnemyX,CampfireApproachProfile.Width)
+                Check(context.GeometryBinding==GeometryBindingFor(s)&&context.Cover!=CombatCover.Total
+                    &&record.HasCover==(context.Cover!=CombatCover.None),"Source Assessment lost its observed cover.");
+                Check(WithinTwelveCells(context.SourceX,context.EnemyX,CampfireApproachProfile.Width)
                     &&WithinTwelveCells(context.SourceY,context.EnemyY,CampfireApproachProfile.Height),
                     "Source Assessment context is outside its selected geometry or range.");
                 Check(!commands.Any(x=>x.Command.Actor==OwnerId&&(x.Command.Kind==CommandKind.SniperShot||x.Command.Kind==CommandKind.DesignateOverwatch

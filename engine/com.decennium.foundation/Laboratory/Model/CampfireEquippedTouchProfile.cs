@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
             +"|DescentReviewChanges/ReviewBible/data/public/class_playtests/paladin.json:sha256:9d272430a0664d58356968631d57e4b517e7fdf234d9175f45e855b334454362"
             +"|DescentReviewChanges/ReviewBible/docs/mechanics/classes/paladin.md:sha256:3f2c93d4a22242b24b9f7ff27325a60aac3f468624f1943ae46dec4a90e4bcfb";
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)
-            &&s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+            &&(s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal)||CampfireTacticalProfile.SelectedFingerprint(s.ContentFingerprint));
     }
 
     public sealed partial class TestOnlySharedWorldPolicy

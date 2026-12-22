@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateTacticalPolicy(uint seed=1)
+            =>CreateEquippedTouchPolicy(seed).EnableCampfireTactical();
         public static TestOnlySharedWorldPolicy CreateEquippedTouchPolicy(uint seed=1)
             =>CreatePincerPolicy(seed).EnableCampfireEquippedTouch();
         public static TestOnlySharedWorldPolicy CreatePincerPolicy(uint seed=1)
@@ -71,6 +73,15 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class TestOnlySharedWorldPolicy
     {
         private bool sourceCampfire;
+        internal TestOnlySharedWorldPolicy EnableCampfireTactical()
+        {
+            if(initializationStarted||!sourceCampfireCommander||
+                !ContentFingerprint.StartsWith(CampfireEquippedTouchProfile.Prefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Campfire tactical combat requires fresh Equipped Touch content.");
+            ContentFingerprint=CampfireTacticalProfile.Prefix+TestOnlyContentManifest.Hash(
+                ContentFingerprint+"|"+CampfireTacticalProfile.Binding);
+            return this;
+        }
         private bool sourceCampfireMelee;
         internal TestOnlySharedWorldPolicy EnableSourceCampfireMelee()
         {

@@ -18,6 +18,16 @@ namespace Decennium.Foundation.Laboratory
             var visible=CampfireSourceScenario.Enemies.Where(id=>CampfireApproachProfile.IsLocal(s,id)&&ObservationRules.CanSee(s,actor,id))
                 .Select(id=>s.Lives.Single(l=>l.ActorId==id)).Where(l=>!l.Dead)
                 .OrderBy(l=>l.Hp==0).ThenBy(l=>l.Hp).ThenBy(l=>l.ActorId,StringComparer.Ordinal).ToArray();
+            if(CampfireTacticalProfile.IsSelected(s)){
+                // Rank only currently seen contacts. A coordinated angle and
+                // the actual firing lane can outweigh a small HP difference.
+                visible=visible.OrderBy(l=>l.Hp==0).ThenBy(l=>{
+                    var grade=CampfireTacticalProfile.Cover(s,actor,l.ActorId);
+                    if(!thief&&grade==CombatCover.Half&&CampfireWeaponPosition.HasSteadyAim(s,actor))grade=CombatCover.None;
+                    int protection=new CoverResult(grade).DefenseBonus??20;
+                    return protection-(CampfirePositionRules.Pincer(s,actor,l.ActorId,!thief)?2:0);
+                }).ThenBy(l=>l.Hp).ThenBy(l=>l.ActorId,StringComparer.Ordinal).ToArray();
+            }
 
             if(thief) {
                 // Feint only when a legal, matching strike is already in hand.

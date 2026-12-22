@@ -25,6 +25,7 @@ namespace Decennium.Foundation.Laboratory
             public ActorLifeRecord TargetLife;
             public RangedAttackResolution Attack;
             public RangedAttackRequest Request;
+            public CampfireWeaponPosition Adjustment;
         }
 
         private static string OverwatchIdentity(string input)
@@ -163,8 +164,9 @@ namespace Decennium.Foundation.Laboratory
             int ac=EffectiveArmorClass(s,offer.TargetId,targetDexterity);
             bool closeHostile=HasCloseHostile(s,shooter);
             var incomingEffects=SoldierTacticalFeatures.ForAttack(s,offer.OwnerId,offer.TargetId);
+            var adjustment=CampfireWeaponPosition.ForShot(s,null,offer.OwnerId,offer.TargetId);
             int flatAttack=checked((s.Lives.Single(x=>x.ActorId==offer.OwnerId).LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)
-                -incomingEffects.CoveringFirePenalty+incomingEffects.TacticalAssessmentBonus
+                -incomingEffects.CoveringFirePenalty+incomingEffects.TacticalAssessmentBonus+adjustment.Position.Bonus
                 +ExpeditionStrainRules.Current(s,offer.OwnerId).AttackModifier+ConsecrationRules.AttackModifier(s,offer.OwnerId)
                 +(source?SourcePoisonRules.AttackPenalty(s,offer.OwnerId):0));
             bool attackerInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,offer.TargetId,offer.OwnerId);
@@ -174,7 +176,7 @@ namespace Decennium.Foundation.Laboratory
                 &&ObservationRules.InvisibleIsOnlySightBlocker(s,offer.TargetId,offer.OwnerId));
             var request=new RangedAttackRequest(distance,RepeatingCrossbowShotRules.NormalRangeFeet,RepeatingCrossbowShotRules.MaximumRangeFeet,ac,
                 attackerFacts.AbilityModifier(CharacterAbility.Dexterity),attackerFacts.ProficiencyBonus,attacker.CrossbowProficient,flatAttack,
-                source?CombatCover.None:overwatchExecution.TargetCover,source?(!ObservationRules.Enabled(s)||ObservationRules.LocationKnown(s,offer.OwnerId,offer.TargetId)):overwatchExecution.TargetLocationKnown,
+                source?adjustment.EffectiveCover:overwatchExecution.TargetCover,source?(!ObservationRules.Enabled(s)||ObservationRules.LocationKnown(s,offer.OwnerId,offer.TargetId)):overwatchExecution.TargetLocationKnown,
                 true,source?(!ObservationRules.Enabled(s)||ObservationGeometry.LineOfEffectClear(s,offer.OwnerId,offer.TargetId)):overwatchExecution.LineOfFireClear,
                 attackerUnseen,closeHostile,
                 TestOnlyClubAttackPolicy.CombatConditions(s,offer.OwnerId),TestOnlyClubAttackPolicy.CombatConditions(s,offer.TargetId),
@@ -187,7 +189,7 @@ namespace Decennium.Foundation.Laboratory
             // Source reads construct immutable facts only. The actual response owns the RNG draw.
             var attack=source?default(RangedAttackResolution):RangedAttackRules.Resolve(s.RandomState,request);
             facts=new OverwatchShotFacts{Zone=zone,Weapon=weapon,Ammunition=ammunition,Attacker=attackerFacts,Shooter=shooter,Target=target,
-                TargetLife=targetLife,Attack=attack,Request=request};
+                TargetLife=targetLife,Attack=attack,Request=request,Adjustment=adjustment};
             return true;
         }
 

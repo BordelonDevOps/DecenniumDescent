@@ -89,10 +89,10 @@ namespace Decennium.Foundation.Laboratory
                 +ConsecrationRules.AttackModifier(s,c.Actor)+SourcePoisonRules.AttackPenalty(s,c.Actor));
             int ac=EffectiveArmorClass(s,c.Target,ActorNumericFacts.ForActor(s,c.Target).AbilityScore(CharacterAbility.Dexterity));
             // The shared request's legacy ability parameter is named DexterityModifier;
-            // this nonweapon source supplies its actual Wisdom modifier. The selected
-            // calibration geometry has no cover contributors; blocked LOE was checked above.
+            // this nonweapon source supplies Wisdom. It receives the raw cover grade
+            // without a weapon's Steady Aim, prepared opening or pincer.
             request=new RangedAttackRequest(distance,60,60,ac,facts.AbilityModifier(CharacterAbility.Wisdom),facts.ProficiencyBonus,true,flat,
-                CombatCover.None,known,visible,clear,unseen,closeHostile,
+                CampfireTacticalProfile.Cover(s,c.Actor,c.Target),known,visible,clear,unseen,closeHostile,
                 TestOnlyClubAttackPolicy.CombatConditions(s,c.Actor),TestOnlyClubAttackPolicy.CombatConditions(s,c.Target),
                 attackerInvisibleLocationKnown:attackerInvisibleKnown,targetInvisibleLocationKnown:targetInvisibleKnown,
                 frightenedSourceVisible:FrightenedRules.VisibleSource(s,c.Actor),

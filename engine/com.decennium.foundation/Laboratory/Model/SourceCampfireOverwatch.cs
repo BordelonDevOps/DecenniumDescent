@@ -97,7 +97,8 @@ namespace Decennium.Foundation.Laboratory
                 ||!SourceOverwatchShotCapacity(s,owner,target))return false;
             var a=s.Actors.Single(x=>x.Id==owner);var b=s.Actors.Single(x=>x.Id==target);
             return SourceApproachSpatial.Within(s,a,b,RepeatingCrossbowShotRules.MaximumRangeFeet)
-                &&(!ObservationRules.Enabled(s)||ObservationRules.LocationKnown(s,owner,target)&&ObservationGeometry.LineOfEffectClear(s,owner,target));
+                &&(!ObservationRules.Enabled(s)||ObservationRules.LocationKnown(s,owner,target)&&ObservationGeometry.LineOfEffectClear(s,owner,target))
+                &&CampfireTacticalProfile.Cover(s,owner,target)!=CombatCover.Total;
         }
         private static bool SourceOverwatchPushDestinationClear(Snapshot s,string target,int x,int y,int dx,int dy)
         {

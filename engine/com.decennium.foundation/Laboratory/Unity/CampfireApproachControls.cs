@@ -77,7 +77,7 @@ namespace Decennium.Foundation.Laboratory
                     :CampfireSourceSession.HasPendingResponse(s)?"Resolve the response first"
                     :execute==null?"Opening unavailable":target==""?"Choose your target":"Confirm or discard";
                 var openingForecast=ShotOdds(execute);
-                if(openingForecast!=null)approachHint.text+=" · "+OddsSummary(openingForecast);
+                if(openingForecast!=null)approachHint.text+=" · "+OddsSummary(openingForecast)+PositionTag(openingForecast);
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";
                 if(CampfirePincerProfile.IsSelected(s)&&opening.Intent.Actor==CampfireSourceRosterContent.Thief
                     &&opening.Intent.Kind==CommandKind.AttackMeleeWeapon&&target!=""){
@@ -87,7 +87,11 @@ namespace Decennium.Foundation.Laboratory
                 if(!TurnControlsPinned&&selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
                 if(execute!=null&&opening.Intent.Target==""&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
                 else if(execute!=null){
-                    AddButton(approachButtons,"Execute opening",()=>Execute(execute),"approach-button");
+                    var executeButton=AddButton(approachButtons,"Execute opening",()=>Execute(execute),"approach-button");
+                    if(openingForecast?.Exact==true&&openingForecast.AbilityLabel!="")
+                        executeButton.tooltip=AttackTerms(openingForecast)+PositionTag(openingForecast)+"\n"+DefenseTerms(openingForecast);
+                    else if(openingForecast!=null&&!openingForecast.Exact)
+                        executeButton.tooltip="Odds unavailable. The defender’s response to Hide is private.";
                     if(openingForecast!=null)Text(approachButtons,OddsSummary(openingForecast),"opening-odds");
                 }
                 var discard=options.FirstOrDefault(c=>c.Kind==CommandKind.DiscardCampfireOpening);

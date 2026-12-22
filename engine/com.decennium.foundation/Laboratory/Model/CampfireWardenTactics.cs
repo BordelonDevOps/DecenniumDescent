@@ -20,7 +20,8 @@ namespace Decennium.Foundation.Laboratory
         {
             public string Id;
             public int X,Y;
-            public bool Down,Control,Penalty;
+            public bool Down,Control,Penalty,Visible,Pincer,Guarded,Covering;
+            public ObservationPoint Position;
         }
 
         private static bool ControlsMovement(Snapshot s,string observer,string target) =>
@@ -60,6 +61,9 @@ namespace Decennium.Foundation.Laboratory
                 &&(c.X!=FireX(s)||c.Y!=FireY(s))).ToArray();
             if(steps.Length==0&&attacks.Length==0){reason=duty+"no strike or safe step";return end;}
 
+            bool tactical=CampfireTacticalProfile.IsSelected(s);
+            const string paladin=CampfireSourceRosterContent.Paladin;
+            bool seesPaladin=tactical&&ObservationRules.CanSee(s,actor,paladin);
             var contacts=new List<Contact>();
             var occupied=new bool[Width,Height];
             foreach(var body in s.Actors) {
@@ -71,24 +75,42 @@ namespace Decennium.Foundation.Laboratory
                 // Life and control evidence require current sight. A known location
                 // alone does not disclose whether someone fell or inflicted a slow.
                 if(visible&&s.Lives.Any(l=>l.ActorId==body.Id&&l.Dead))continue;
-                contacts.Add(new Contact{Id=body.Id,X=body.X,Y=body.Y,
+                contacts.Add(new Contact{Id=body.Id,X=body.X,Y=body.Y,Visible=visible,
+                    Position=tactical?ObservationGeometry.Position(s,body.Id):default,
                     Down=visible&&ActorLifeRules.ZeroHpUnconscious(s,body.Id),
                     Control=visible&&ControlsMovement(s,actor,body.Id),
-                    Penalty=SourceGuardianRules.Disadvantage(s,actor,body.Id)});
+                    Penalty=(!tactical||seesPaladin)&&SourceGuardianRules.Disadvantage(s,actor,body.Id)});
             }
 
+            if(tactical&&attacks.Length!=0){
+                bool stance=seesPaladin&&SourceProtectiveRules.Active(s);
+                bool seesSoldier=contacts.Any(t=>t.Id==CampfireSourceRosterContent.Soldier&&t.Visible);
+                foreach(var t in contacts){
+                    if(!t.Visible||!attacks.Any(a=>a.Target==t.Id))continue;
+                    // Estimate interference from visible stance and proximity.
+                    // Do not query the protector's unspent reaction or private choices.
+                    t.Guarded=stance&&t.Id!=paladin&&SourceApproachSpatial.DistanceFeet(s,paladin,t.Id)<=new RuleQuantity(5)
+                        &&ObservationGeometry.LineOfEffectClear(s,paladin,t.Id);
+                    t.Covering=seesSoldier&&SoldierTacticalFeatures.ForAttack(s,actor,t.Id).CoveringFirePenalty>0;
+                    t.Pincer=CampfirePositionRules.Pincer(s,actor,t.Id,false);
+                }
+            }
             int homeX=StartX(actor),homeY=StartY(actor);
             long AtPost(Contact t)=>CardinalDistance(homeX,homeY,t.X,t.Y);
             var strike=(from c in attacks join t in contacts on c.Target equals t.Id
                 select new {Action=c,Target=t})
                 .OrderBy(x=>x.Target.Down).ThenBy(x=>x.Target.Penalty)
+                .ThenBy(x=>x.Target.Covering).ThenByDescending(x=>x.Target.Pincer).ThenBy(x=>x.Target.Guarded)
                 .ThenByDescending(x=>x.Target.Control).ThenBy(x=>AtPost(x.Target))
                 .ThenBy(x=>x.Target.Id,StringComparer.Ordinal).ThenBy(x=>x.Action.Id,StringComparer.Ordinal).FirstOrDefault();
             if(strike!=null) {
                 var t=strike.Target;
                 reason=duty+(t.Control?"strike movement controller":t.Penalty?"strike despite Challenge":
-                    SourceGuardianRules.Challenged(s,actor)&&t.Id==CampfireSourceRosterContent.Paladin?
-                    "strike challenger":"strike local threat")+" · "+t.Id;
+                    (!tactical||seesPaladin)&&SourceGuardianRules.Challenged(s,actor)&&t.Id==paladin?
+                    "strike challenger":"strike local threat")+" · "+t.Id+(t.Pincer?" · coordinated pincer":"");
+                if(!t.Penalty&&contacts.Any(a=>a.Penalty&&attacks.Any(c=>c.Target==a.Id))&&tactical)reason+=" · heed Challenge";
+                if(!t.Guarded&&contacts.Any(a=>a.Guarded))reason+=" · avoid Protective Stance";
+                if(!t.Covering&&contacts.Any(a=>a.Covering))reason+=" · avoid Covering Fire penalty";
                 return strike.Action;
             }
 
@@ -97,7 +119,7 @@ namespace Decennium.Foundation.Laboratory
             bool upright=contacts.Any(t=>!t.Down);
             var targets=contacts.Where(t=>!upright||!t.Down).ToArray();
             long Range(Contact t)=>DistanceInCells(self.X,self.Y,t.X,t.Y);
-            if(steps.Length==0||targets.Any(t=>Range(t)<=1)){
+            if(steps.Length==0||targets.Any(t=>tactical?t.Visible&&SourceApproachSpatial.DistanceFeet(s,actor,t.Id)<=new RuleQuantity(5):Range(t)<=1)){
                 reason=duty+"hold contact";return end;
             }
 
@@ -117,29 +139,67 @@ namespace Decennium.Foundation.Laboratory
                 targets=targets.Where(t=>!t.Down&&(AtStores(t)||
                     Threatens(t,StartX(passage),StartY(passage)))).ToArray();
             var focus=targets.OrderByDescending(t=>keeper&&AtStores(t))
+                .ThenBy(t=>tactical&&t.Penalty)
                 .ThenByDescending(t=>role!=4&&OwnSide(t))
                 .ThenByDescending(t=>t.Control).ThenBy(t=>role==4?Range(t):AtPost(t))
                 .ThenBy(Range).ThenBy(t=>t.Id,StringComparer.Ordinal);
+            // Visible equipment or a spell actually aimed at this warden.
+            // No ammunition, spell slots, class grants or companion sight.
+            var threats=tactical?contacts.Where(t=>t.Visible&&!t.Down&&
+                (s.RepeatingCrossbows.Any(w=>w.HeldBy==t.Id)
+                    ||s.SourceDivineSmite.Uses.Any(u=>u.ActorId==t.Id&&u.TargetId==actor))).ToArray():null;
             foreach(var t in focus) {
-                var step=Approach(s,self,t,occupied,steps);
+                var step=Approach(s,self,t,occupied,steps,threats,out var tactic);
                 if(step==null)continue;
                 reason=duty+(keeper?(AtStores(t)?"intercept at stores":"support breached passage"):
-                    role==4?"relieve threatened approach":OwnSide(t)?"defend local approach":"reinforce known approach")+" · "+t.Id;
+                    role==4?"relieve threatened approach":OwnSide(t)?"defend local approach":"reinforce known approach")+" · "+t.Id+tactic;
                 return step;
             }
             if(targets.Length==0) {
-                var home=Approach(s,self,new Contact{X=homeX,Y=homeY},occupied,steps);
+                if(keeper&&tactical&&threats.Length!=0&&DistanceInCells(homeX,homeY,self.X,self.Y)<=1){
+                    // Keep the post in reach and keep sight of the approach. Do
+                    // not duck behind a wall and then walk straight back out.
+                    var here=Shelter(s,threats,self.X,self.Y);
+                    if(here.strong>0){reason=duty+"guard post · hold three-quarter cover";return end;}
+                    if(self.X==homeX&&self.Y==homeY&&!s.TacticalMoves.Any(m=>m.ActorId==actor&&m.TurnOrdinal==s.Encounter.TurnOrdinal)){
+                        var shelter=steps.Select(c=>new {Step=c,Grade=Shelter(s,threats,c.X,c.Y)})
+                            .Where(x=>x.Grade.blocked==0&&x.Grade.strong>0)
+                            .OrderByDescending(x=>x.Grade).ThenBy(x=>CardinalDistance(homeX,homeY,x.Step.X,x.Step.Y))
+                            .ThenBy(x=>x.Step.X).ThenBy(x=>x.Step.Y).FirstOrDefault();
+                        if(shelter!=null){reason=duty+"guard post · take three-quarter cover";return shelter.Step;}
+                    }
+                }
+                var home=Approach(s,self,new Contact{X=homeX,Y=homeY},occupied,steps,null,out _);
                 if(home!=null){reason=duty+"return to post";return home;}
             }
             reason=duty+(targets.Length==0?"guard post":"no clear approach");
             return end;
         }
 
+        private static CombatCover Lane(Snapshot s,Contact t,int x,int y) =>
+            CampfireTacticalProfile.Cover(s,t.Position.X,t.Position.Y,new RuleQuantity(x),new RuleQuantity(y));
+
+        private static (int blocked,int strong,int half) Shelter(Snapshot s,Contact[] threats,int x,int y)
+        {
+            int blocked=0,strong=0,half=0;
+            foreach(var t in threats){
+                switch(Lane(s,t,x,y)){
+                    case CombatCover.Total:blocked++;break;
+                    case CombatCover.ThreeQuarters:strong++;break;
+                    case CombatCover.Half:half++;break;
+                }
+            }
+            return (blocked,strong,half);
+        }
+
         // Reverse search over the small fixed floor. Only known occupants block
         // planning. Only an actual admitted first step can be submitted.
-        private static Command Approach(Snapshot s,ActorState self,Contact target,bool[,] occupied,Command[] steps)
+        private static Command Approach(Snapshot s,ActorState self,Contact target,bool[,] occupied,Command[] steps,
+            Contact[] threats,out string tactic)
         {
+            tactic="";
             bool Floor(int x,int y)=>SupportsAnchor(x,y);
+            int fireX=FireX(s),fireY=FireY(s);
             var distance=new int[Width,Height];
             var queue=new Queue<(int x,int y)>();
             queue.Enqueue((target.X,target.Y));
@@ -148,17 +208,37 @@ namespace Decennium.Foundation.Laboratory
                 var p=queue.Dequeue();
                 if(p.x==self.X&&p.y==self.Y)break;
                 for(int x=p.x-1;x<=p.x+1;x++)for(int y=p.y-1;y<=p.y+1;y++) {
-                    if(!Floor(x,y)||occupied[x,y]||distance[x,y]!=0||x==FireX(s)&&y==FireY(s))continue;
+                    if(!Floor(x,y)||occupied[x,y]||distance[x,y]!=0||x==fireX&&y==fireY)continue;
                     if(!PlanarCombatGeometry.NeighborPassesCornerRule(new CombatCell(p.x,p.y),new CombatCell(x,y),
                         !Floor(x,p.y),!Floor(p.x,y)))continue;
+                    // An adjacent walkable corner is not necessarily a valid
+                    // attack lane. Seed the search from actual contact cells.
+                    if(threats!=null&&distance[p.x,p.y]==1
+                        &&(Lane(s,target,x,y)==CombatCover.Total
+                            ||!SourceApproachSpatial.WithinCell(s,s.Actors.Single(a=>a.Id==target.Id),x,y,5)))continue;
                     distance[x,y]=distance[p.x,p.y]+1;
                     queue.Enqueue((x,y));
                 }
             }
             int here=distance[self.X,self.Y];
-            return steps.Where(c=>distance[c.X,c.Y]>0&&(here==0||distance[c.X,c.Y]<here))
+            var closer=steps.Where(c=>distance[c.X,c.Y]>0&&(here==0||distance[c.X,c.Y]<here))
                 .OrderBy(c=>distance[c.X,c.Y]).ThenBy(c=>CardinalDistance(c.X,c.Y,target.X,target.Y))
-                .ThenBy(c=>c.X).ThenBy(c=>c.Y).FirstOrDefault();
+                .ThenBy(c=>c.X).ThenBy(c=>c.Y);
+            if(threats==null)return closer.FirstOrDefault();
+            // Reorder only equally short legal advances. Never delay a strike,
+            // sacrifice a turn to circle, or step away from a live contact.
+            var best=closer.Select(c=>new {
+                Step=c,Distance=distance[c.X,c.Y],
+                Pincer=target.Visible&&distance[c.X,c.Y]==2&&CampfirePositionRules.Potential(s,self.Id,target.Id,false,c.X,c.Y),
+                Blind=target.Visible&&Lane(s,target,c.X,c.Y)==CombatCover.Total,
+                Grade=Shelter(s,threats,c.X,c.Y)
+            }).OrderBy(x=>x.Distance).ThenByDescending(x=>x.Pincer).ThenBy(x=>x.Blind)
+                .ThenByDescending(x=>x.Grade).FirstOrDefault();
+            if(best==null)return null;
+            if(best.Pincer)tactic=" · set up pincer";
+            tactic+=best.Grade.blocked>0?" · total cover":best.Grade.strong>0?" · three-quarter cover":
+                best.Grade.half>0?" · half cover":"";
+            return best.Step;
         }
     }
 }

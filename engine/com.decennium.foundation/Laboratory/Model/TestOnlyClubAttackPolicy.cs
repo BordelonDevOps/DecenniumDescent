@@ -338,6 +338,7 @@ namespace Decennium.Foundation.Laboratory
         private sealed class MeleeAttackFactsV1
         {
             internal CombatRequest Request;
+            internal CoverResult Cover;
             internal bool Unarmed,CreatureAttack;
             internal ClubInstance Weapon;
             internal SourceMeleeWeaponRules.Facts SourceWeapon;
@@ -377,11 +378,13 @@ namespace Decennium.Foundation.Laboratory
             if(ObservationRules.Enabled(s)&&!ObservationRules.LocationKnown(s,c.Actor,c.Target))return new NativeCommandConstraintV1("TargetLocationUnknown", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 258);
             if(ObservationRules.Enabled(s)&&!ObservationGeometry.LineOfEffectClear(s,c.Actor,c.Target))return new NativeCommandConstraintV1("BlockedLineOfEffect", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 259);
             if(!SourceApproachSpatial.Within(s,a,t,5))return new NativeCommandConstraintV1("TargetOutOfReach", "engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs", 260);
+            var cover=new CoverResult(CampfireTacticalProfile.Cover(s,c.Actor,c.Target));
+            if(!cover.DirectTargetLegal)return new NativeCommandConstraintV1("TotalCover","engine/com.decennium.foundation/Laboratory/Model/TestOnlyClubAttackPolicy.cs",382);
             var spellCapacity=TestOnlySharedWorldPolicy.SpellDamageCapacityConstraintV1(s,c.Target);
             if(spellCapacity!=null)return spellCapacity;
             var smiteCapacity=smiteContinuation?null:TestOnlySharedWorldPolicy.SourceSmiteAttackCapacity(s,c,false);if(smiteCapacity!=null)return smiteCapacity;
             var poisonCapacity=smiteContinuation?null:SourcePoisonRules.AssessAttackCapacity(s,c.Actor,c.Target,request.WeaponId);if(poisonCapacity!=null)return poisonCapacity;
-            facts=new MeleeAttackFactsV1{Request=request,Unarmed=unarmed,CreatureAttack=creatureAttack,Weapon=weapon,SourceWeapon=sourceWeapon,Attacker=attacker,Target=target};
+            facts=new MeleeAttackFactsV1{Request=request,Cover=cover,Unarmed=unarmed,CreatureAttack=creatureAttack,Weapon=weapon,SourceWeapon=sourceWeapon,Attacker=attacker,Target=target};
             return null;
         }
         private static CombatDamageRoll DamageRecord(int[] dice,long total,long diceWords,uint seed,RolledDamage result,MeleeDamageProvenance provenance=null,SourceSmiteDamageRecord smite=null)
@@ -389,12 +392,13 @@ namespace Decennium.Foundation.Laboratory
         private static string Attack(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
         => AttackFailureV1(s,c,opportunity,assessTactical)?.Code;
 
-        private static NativeResolutionFailureV1 AttackFailureV1(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
+        // Shared by the admitted forecast and actual roll. This is deliberately
+        // upstream of the RNG, attack audit consumption and any Smite prompt.
+        private static (int Modifier,int ArmorClass,int Other,int Assessment,CampfirePosition Position,
+            bool Advantage,bool Disadvantage,bool CriticalIfHit) MeleeRollFacts(Snapshot s,Command c,
+                MeleeAttackFactsV1 facts,bool opportunity)
         {
-            var failure=AssessMeleeAttackConstraintV1(s,c,out var facts);if(failure!=null)return failure;
-            var request=facts.Request;bool unarmed=facts.Unarmed,creatureAttack=facts.CreatureAttack;
-            var weapon=facts.Weapon;var sourceWeapon=facts.SourceWeapon;var attacker=facts.Attacker;var target=facts.Target;
-            if (assessTactical) return SoldierTacticalFeatures.AttackAuditCapacityFailureFailureV1(s);
+            var sourceWeapon=facts.SourceWeapon;var attacker=facts.Attacker;
             bool attackerInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Target,c.Actor);
             bool targetInvisibleKnown=!ObservationRules.Enabled(s)||ObservationRules.InvisibleRevealed(s,c.Actor,c.Target);
             var modifiers=PlaytestConditions.Attack(CombatConditions(s,c.Actor),CombatConditions(s,c.Target),
@@ -408,15 +412,56 @@ namespace Decennium.Foundation.Laboratory
                 ||DodgeEffective(s,c.Target)&&CanSee(s,c.Target,c.Actor);
             var attackerFacts=ActorNumericFacts.ForActor(s,c.Actor);
             int strengthModifier=attackerFacts.AbilityModifier(CharacterAbility.Strength);
+            var position=CampfirePositionRules.ForAttack(s,opportunity?null:c,c.Actor,c.Target,false);
             int otherAttack=checked((attacker.LinkedInjuries.Contains((int)Injury.OffensiveTrauma)?-1:0)-incomingEffects.CoveringFirePenalty
                 +incomingEffects.TacticalAssessmentBonus+ExpeditionStrainRules.Current(s,c.Actor).AttackModifier+ConsecrationRules.AttackModifier(s,c.Actor)
-                +SourcePoisonRules.AttackPenalty(s,c.Actor));
-            int modifier=checked((sourceWeapon!=null?sourceWeapon.AbilityAttack+sourceWeapon.Proficiency:creatureAttack?3:strengthModifier)+otherAttack);
+                +SourcePoisonRules.AttackPenalty(s,c.Actor)+position.Bonus);
+            int modifier=checked((sourceWeapon!=null?sourceWeapon.AbilityAttack+sourceWeapon.Proficiency:facts.CreatureAttack?3:strengthModifier)+otherAttack);
             int dexterity=ActorNumericFacts.ForActor(s,c.Target).AbilityScore(CharacterAbility.Dexterity);
-            int ac=TestOnlySharedWorldPolicy.EffectiveArmorClass(s,c.Target,dexterity);
+            int ac=checked(TestOnlySharedWorldPolicy.EffectiveArmorClass(s,c.Target,dexterity)+facts.Cover.DefenseBonus.Value);
+            return (modifier,ac,otherAttack,incomingEffects.TacticalAssessmentBonus,position,advantage,disadvantage,modifiers.CriticalIfHit);
+        }
+
+        internal static CampfireAttackPreview PreviewTacticalMelee(Snapshot s,Command c)
+        {
+            if(!CampfireTacticalProfile.IsSelected(s)||!s.InventoryCombat||s.Encounter==null||c?.Combat==null
+                ||c.ExpectedRevision!=s.Revision||!CampfireSourceScenario.Party.Contains(c.Actor))return null;
+            bool opportunity=c.Kind==CommandKind.RespondOpportunityAttack;
+            if(opportunity){
+                var move=PendingMove(s);
+                if(!c.Combat.Choice||move==null||c.Target!=move.Id||move.ResponseIndex>=move.Reactors.Count
+                    ||move.Reactors[move.ResponseIndex]!=c.Actor)return null;
+                c=OpportunityAttackCommand(s,c,move);
+            }
+            if(c.Kind!=CommandKind.AttackMeleeWeapon||!CanSee(s,c.Actor,c.Target)
+                ||AssessMeleeAttackConstraintV1(s,c,out var facts)!=null||facts.SourceWeapon==null)return null;
+            // Withhold based on the actor's own attempt, before reading any
+            // observer-specific success. Successful and failed Hide look alike.
+            var opening=s.SourceApproach.Opening;
+            bool privateOpening=!opportunity&&c.Actor==CampfireSourceRosterContent.Thief
+                &&opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Id==c.Id
+                &&opening.Intent.Target==c.Target&&s.ObservationActions.Any(x=>x.ActorId==c.Actor
+                    &&x.Kind==ObservationActionKind.Hide&&x.Revision>s.SourceApproach.BeginRevision&&x.Revision<opening.Revision);
+            if(privateOpening)return new CampfireAttackPreview(c.Target,0,0,0,0,"",facts.Cover.Cover,
+                false,default,false,false,exact:false);
+            var f=MeleeRollFacts(s,c,facts,opportunity);
+            var weapon=facts.SourceWeapon;
+            return new CampfireAttackPreview(c.Target,f.Modifier,f.ArmorClass,weapon.AbilityAttack,weapon.Proficiency,
+                weapon.Ability==CharacterAbility.Dexterity?"DEX":"STR",facts.Cover.Cover,false,f.Position,
+                f.Advantage,f.Disadvantage,assessment:f.Assessment);
+        }
+
+        private static NativeResolutionFailureV1 AttackFailureV1(Snapshot s, Command c, bool opportunity = false, bool assessTactical = false)
+        {
+            var failure=AssessMeleeAttackConstraintV1(s,c,out var facts);if(failure!=null)return failure;
+            if (assessTactical) return SoldierTacticalFeatures.AttackAuditCapacityFailureFailureV1(s);
+            var request=facts.Request;var sourceWeapon=facts.SourceWeapon;var target=facts.Target;
+            var f=MeleeRollFacts(s,c,facts,opportunity);
+            int modifier=f.Modifier,ac=f.ArmorClass,otherAttack=f.Other;
+            bool advantage=f.Advantage,disadvantage=f.Disadvantage;
             string attackId="attack."+N(s.Revision+1);
             uint before=s.RandomState;var roll=PlaytestDice.RollD20(before,advantage?1:0,disadvantage?1:0);
-            var hit=PlaytestRolls.AttackRoll(roll.Natural,modifier,ac);bool critical=hit.Hit&&(hit.Critical||modifiers.CriticalIfHit);
+            var hit=PlaytestRolls.AttackRoll(roll.Natural,modifier,ac);bool critical=hit.Hit&&(hit.Critical||f.CriticalIfHit);
             var attack=new CombatAttackRoll(roll.First,roll.Second??0,roll.Natural,modifier,ac,hit.Hit,critical,before,roll.NextRandomState,roll.WordsConsumed);
             SourcePoisonRules.CaptureMeleeAttempt(s,c,attackId,s.Revision+1,request.WeaponId,attack);
             if(hit.Hit&&TestOnlySharedWorldPolicy.SourceSmiteCanOffer(s,c,opportunity)) {

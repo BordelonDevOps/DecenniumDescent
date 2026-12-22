@@ -139,13 +139,16 @@ namespace Decennium.Foundation.Laboratory
             }
 
             internal int HitBasisPoints()
+                =>HitBasisPoints(Modifier,ArmorClass,Selection);
+
+            internal static int HitBasisPoints(int modifier,int armorClass,D20Selection selection)
             {
                 // Count natural faces using the actual auto-hit and auto-miss rules.
                 // Advantage misses only if both dice miss. Disadvantage needs two hits.
                 int hits=0;
                 for(int natural=1;natural<=20;natural++)
-                    if(PlaytestRolls.AttackRoll(natural,Modifier,ArmorClass).Hit)hits++;
-                switch(Selection) {
+                    if(PlaytestRolls.AttackRoll(natural,modifier,armorClass).Hit)hits++;
+                switch(selection) {
                     case D20Selection.Advantage:return 10000-25*(20-hits)*(20-hits);
                     case D20Selection.Disadvantage:return 25*hits*hits;
                     default:return 500*hits;
