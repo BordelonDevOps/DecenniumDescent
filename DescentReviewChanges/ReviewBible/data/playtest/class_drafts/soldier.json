@@ -515,5 +515,153 @@
       "band": "Hero"
     }
   ],
-  "reviewStatus": "Provisional; notebook adversarial findings reconciled and source-preserving editorial review complete. Human balance testing remains."
+  "reviewStatus": "Provisional; notebook adversarial findings reconciled and source-preserving editorial review complete. Human balance testing remains. Owner amendment SOLDIER_SNIPER_SHOT_V1 adds automatic Sniper Shot and versioned physical ammunition rules; original source extraction, all prior cards/prerequisites and choice quotas remain unchanged. No runtime/balance/release acceptance is implied.",
+  "sniperShotV1": {
+    "engineFromProgression": [
+      "Base 1–2, Commander Arch 3–9, then Champion/Artillerist/Tyrant Hero 10–20. Sniper Shot 1 and Palisade Deployment 5 are automatic; Intercepting Shot has minimum 6 and Fortify Zone 9. Other nonautomatic cards require selection. There is no source automatic Arch capstone. At 20 gain the new Final Command below, clearly a playtest addition. No spell or sustained technique may be used to obtain infinite ammunition, structures, actions or permanent healing.",
+      "Sniper Shot is an automatic Soldier-1 Base feature (soldier.base.sniper-shot), retained through Commander, Champion, Artillerist and Tyrant. It consumes no selected card and does not count toward the four level-1 choices or their two-active minimum. During an own legal action opportunity, spend one Action, one Bonus Action and one actual compatible projectile for a single Dexterity ranged weapon attack. Replace the ordinary base die with 1d12 (2d12 on a critical); add actual DEX once, actual ammunition and other legally applicable damage. A shooter concealed from the target under native pre-reveal rules receives exactly floor(3D/20) additional initial damage before defenses; preserve types and the amendment's allocation, perception and damage-floor rules. This is owner amendment SOLDIER_SNIPER_SHOT_V1, not preserved book wording or runtime acceptance.",
+      "SOLDIER_SNIPER_SHOT_V1 also defines versioned physical projectile effects for every compatible individual hit: Standard-tipped +2; Bleed +3 and ammunition.bleed.v1, fixed 1 piercing at each of two future regular target starts, cross-shooter refresh only; Crush +5 only against actual worn Plate, otherwise +0. Ordinary repeating-crossbow base remains d10, Overwatch d8 and Sniper d12; Warning Shot gains the tip but still no DEX damage. Save/zone procedures are not multiplied by bolts spent. Historical ammunition and saved profiles retain their old damage; ammunition identity, loading order, acquisition and provenance remain physical state. See the owner-amendment section and rule record for full lifecycle, cures, arbitration, rounding and compatibility."
+    ],
+    "historicalExample": "Soldier 6, DEX 16, CON 16, PB 3, S 2, M 3. Carry 2 barricade kits and begin with one encounter deployment available. Historical ammunition version; the source-defined Overwatch d8 remains unchanged.",
+    "workedExample": "SOLDIER_SNIPER_SHOT_V1 separate example: Soldier DEX +3, one available Action and Bonus Action, actual next-loaded Standard bolt. A legal Sniper hit with d12 roll10 gives10+3+2=15 piercing, or17 if the shooter was concealed from this target before reveal, before defenses. Miss still spends both allowances and one projectile. Actual Bleed gives16/18 plus two separate1-piercing future-start ticks; actual Crush gives18/20 against worn Plate,13/14 otherwise. No special ammunition is granted by this example. Ordinary/Overwatch new-Standard hits retain d10/d8 plusDEX+2; Warning Shot still omits DEX. Authoring arithmetic, not a runtime execution claim.",
+    "automaticCard": {
+      "id": "soldier.base.sniper-shot",
+      "name": "Sniper Shot",
+      "className": "Soldier",
+      "band": "Base",
+      "path": null,
+      "sourceKind": "active",
+      "minimumClassLevel": 1,
+      "acquisition": "automatic",
+      "activation": "Action and Bonus Action",
+      "cost": "One Action, one Bonus Action and one actual compatible arrow or bolt; a repeating crossbow spends its next loaded bolt",
+      "rangeAndTarget": "One legal target within the wielded ranged weapon's existing normal/long range",
+      "duration": "Instantaneous attack; ammunition riders retain their own durations",
+      "frequency": "Actual Action, Bonus Action and ammunition availability; no added recharge",
+      "effect": "Take a deliberate ranged shot. Make **one ranged weapon attack** using Dexterity and your applicable proficiency and attack modifiers. On a hit, replace the weapon's ordinary base damage die with **1d12**, then add your Dexterity modifier once, the fired ammunition's applicable damage modifier, and other damage bonuses that legally apply to this attack.\n\nIf you are concealed from this target under the game's actual pre-attack perception rules, increase the attack's total initial damage by **15%, rounded down, before damage reduction, resistance or immunity**. Determine concealment before the shot reveals your position. Cover by itself does not grant this bonus. Later bleeding ticks and other separately resolved damage are not increased.\n\nA critical hit doubles eligible attack damage dice: the Sniper Shot base becomes **2d12**. Dexterity and flat ammunition/other bonuses are still added once. Apply the concealment increase afterward. The shot does not also make an ordinary Attack, spend extra ammunition for imaginary shots, or become an Overwatch/Ready/opportunity attack.\n\nYou retain Sniper Shot through Commander and all subsequent Soldier paths. It consumes no selected class card, replaces no existing selection, and changes no ASI/feat entitlement. Other classes do not acquire Sniper Shot merely by holding a crossbow.",
+      "prerequisite": "Soldier level 1; automatic, retained through Commander and all Soldier Hero paths; no selected-card or ASI/feat cost",
+      "source": {
+        "line": null,
+        "reference": "docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md",
+        "originalText": "",
+        "status": "explicit-owner-amendment",
+        "amendmentId": "SOLDIER_SNIPER_SHOT_V1",
+        "amendmentMemberSha256": "cb4af0a8b99540d7ddb646a76c29e3bd344dfc36431d5fb945eea83ed1ef106f"
+      },
+      "designStatus": "owner-authorized-design-not-runtime-or-balance-acceptance",
+      "spellRank": null,
+      "ruleVersion": "SOLDIER_SNIPER_SHOT_V1",
+      "selectionCredit": 0,
+      "countsTowardMinimumActiveSelections": false,
+      "retainedPaths": [
+        "Commander",
+        "Champion",
+        "Artillerist",
+        "Tyrant"
+      ]
+    },
+    "approval": "**Owner amendment, 2026-12-03:** `SOLDIER_SNIPER_SHOT_V1` is authorized for class-wide implementation. Codex concurs with its exact design; the remaining class draft keeps its stated provisional status. This source update is not runtime, balance or release acceptance. [Authority, complete amendment and compatibility record](../../../../../docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md).",
+    "historicalNote": "This preserved example uses the pre-amendment ammunition version. Its Overwatch die remains d8 in both versions; new physical ammunition bonuses are shown separately below.",
+    "exampleText": [
+      "## Worked Sniper Shot — amended physical ammunition",
+      "",
+      "A source-built Soldier with DEX 16 and the automatic level-1 grant spends one available Action, one available Bonus Action and the next physically loaded Standard-tipped bolt. On a noncritical hit with d12 roll 10, initial damage is 10 + 3 DEX + 2 ammunition = 15 piercing. If the shooter was concealed from this target under the native pre-reveal rules, add floor(3 × 15 / 20) = 2 for 17 piercing before defenses; ordinary cover alone is insufficient. A miss still pays both allowances and one bolt.",
+      "",
+      "With the same roll and DEX, an actually acquired/loaded Bleed bolt gives 16, or 18 while concealed, followed by two separate future 1-piercing ticks subject to defenses, family arbitration and cure. An actual Crush bolt gives 18, or 20 while concealed, against worn Plate; against non-Plate it gives 13, or 14 while concealed. No special stock is granted by these examples. Ordinary/Overwatch hits with new Standard ammunition retain d10/d8 respectively and add DEX + 2; Warning Shot retains its own weapon die and no DEX, adding +2 once.",
+      "",
+      "These are arithmetic examples of the owner amendment, not executed gameplay evidence."
+    ],
+    "provenance": "**Provenance:** Owner amendment `SOLDIER_SNIPER_SHOT_V1`, 2026-12-03; no original-book line is claimed. [Complete operational rules](../../../../../docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md).",
+    "appendix": [
+      "## Owner amendment — physical ammunition and exact Sniper resolution",
+      "",
+      "The following operational rules apply only under `SOLDIER_SNIPER_SHOT_V1` and its explicit new content version; the preserved class-source extraction and historical runtime profiles are unchanged."
+    ]
+  },
+  "ownerAmendments": [
+    {
+      "id": "SOLDIER_SNIPER_SHOT_V1",
+      "date": "2026-12-03",
+      "authority": "explicit owner class-wide rule and implementation direction; Codex design concurrence",
+      "status": "owner-authorized-design-not-runtime-or-balance-acceptance",
+      "reference": "docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md",
+      "archiveName": "Decennium_Descent_Soldier_Sniper_Shot_Codex_Handoff.zip",
+      "archiveSha256": "738069bad07e432ea4c5e6bf631a8b11dc9b8596e076d7dbf7dfdc7f3c27732f",
+      "member": "Soldier_Sniper_Shot_Class_Amendment.md",
+      "memberSha256": "cb4af0a8b99540d7ddb646a76c29e3bd344dfc36431d5fb945eea83ed1ef106f",
+      "feature": {
+        "id": "soldier.base.sniper-shot",
+        "name": "Sniper Shot",
+        "class": "Soldier",
+        "minimum_class_level": 1,
+        "acquisition": "automatic",
+        "retained_paths": [
+          "Commander",
+          "Champion",
+          "Artillerist",
+          "Tyrant"
+        ],
+        "choice_cost": 0,
+        "attack_count": 1,
+        "action_cost": 1,
+        "bonus_action_cost": 1,
+        "projectiles": 1,
+        "base_die": "1d12",
+        "critical_base": "2d12",
+        "dex_count": 1,
+        "damage_formula": "1d12 + actual DEX + actual ammunition + legally applicable bonus damage",
+        "concealed_shooter_multiplier": {
+          "numerator": 23,
+          "denominator": 20,
+          "rounding": "floor",
+          "checkpoint": "native pre-reveal entitlement; initial damage before defenses",
+          "damage_type_allocation": "largest fractional remainder; ordinal canonical type-ID tie-break"
+        },
+        "extra_accuracy_bonus": 0,
+        "additional_recharge": null
+      },
+      "ammunition": {
+        "scope": "every actual compatible individual projectile hit, not every ammo-consuming effect",
+        "standard_tipped": {
+          "flat_damage": 2
+        },
+        "bleed": {
+          "flat_damage": 3,
+          "effect_id": "ammunition.bleed.v1",
+          "family": "family.bleeding",
+          "tick_damage": 1,
+          "tick_damage_type": "piercing",
+          "future_regular_target_starts": 2,
+          "refresh": "two future ticks; no additive stacking across shooters",
+          "critical_or_sniper_tick_scaling": false,
+          "family_arbitration": "highest expected unmitigated damage; all due groups consume their tick",
+          "medicine_cure_dc": 10,
+          "positive_potential_magical_healing_cures": true
+        },
+        "crush": {
+          "actual_worn_plate_flat_damage": 5,
+          "otherwise_flat_damage": 0
+        }
+      },
+      "compatibility": "new rule/content identity; no implicit change to old grant/bolt/receipt/save interpretation",
+      "preservedBookSourceExtractSha256": "a346670f4244efe3641cfb06814819d83ffb8512153858205f0621bd8ab8a04b"
+    },
+    {
+      "id": "COORDINATED_AMBUSH_V1",
+      "date": "2026-12-22",
+      "authority": "Owner-approved Stage 9 coordinated ambush and class combat refinement",
+      "reference": "DescentReviewChanges/ReviewBible/docs/mechanics/COMBAT_ACTION_PLAYTEST.md#coordinated-ambush",
+      "priorRevision": "fad00f9b28432caee7e4a9b0b52b7980e5018614",
+      "scope": "Mechanical amendment to the automatic Overwatch engine. No new selection, action or Reaction.",
+      "qualification": "Initial execution is limited to the versioned TEST_ONLY successor. Existing profiles, saves, class selections and advancement retain their prior rules.",
+      "procedures": {
+        "Prepare Overwatch": "During authorized staging, designate one visible 15 ft square within weapon range with a ready, equipped ranged weapon and available compatible ammunition. Reserve your first combat Bonus Action. The plan grants no attack or Reaction in staging. Cancel or reposition it freely before engagement. Moving invalidates the plan, even if you return.",
+        "Entry and expiry": "Revalidate the zone, equipment, ammunition and allowance at combat entry. If illegal, cancel or restore readiness before engagement. Spend the reserved Bonus Action exactly once. Prepared Overwatch is active immediately through the interval before your second regular turn begins. Your first regular start preserves the zone, the spent Bonus Action and any shot already taken. A refreshed Reaction never supplies a second shot from that interval. Ordinary in-combat designation keeps its normal timing.",
+        "Triggers": "For either designation, a perceived enemy enters the zone, moves within it or attacks an ally from it, or an enemy genuinely reveals itself there and becomes perceived by you. Finish an originating attack and mandatory responses before offering Overwatch. Each event gives at most one offer. Initialization, scouting markers and camera changes never trigger a shot.",
+        "Fire or Hold": "Hold forfeits this interval without spending a Reaction or ammunition. A normal Reaction refresh cannot restore it. This procedure governs the automatic engine with no optional upgrade. Fire once with a legal Reaction, a valid target, visibility, range, line of effect and one actual projectile. The repeating crossbow spends one loaded bolt on hit or miss. Resolve ordinary Overwatch accuracy, criticals, disadvantage, directional cover, ammunition and damage. On hit retain the choice of Bleed, Snare or Push. No free reload, Sniper Shot substitution or extra Reaction.",
+        "Equipment and grants": "The coordinated Campfire loadout keeps its two-handed ten-shot repeating crossbow. Earlier magazine and projectile profiles retain their recorded capacities and damage. Preserve Sniper Shot, Tactical Assessment, Suppression Fire, Covering Fire, Warning Shot and all other acquired Commander options. The optional Overwatch upgrade remains a separate selection."
+      },
+      "roleGuidance": "Cover the approach from a protected firing lane. Coordinate with melee pressure, use Tactical Assessment and Suppression Fire when useful, and keep an escape route. A nearby hostile can still impose disadvantage."
+    }
+  ]
 }

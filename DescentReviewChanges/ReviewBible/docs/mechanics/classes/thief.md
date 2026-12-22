@@ -6,6 +6,30 @@
 
 [Preserved book and registry evidence](../../../data/playtest/class_sources/thief.json) · [Normalized card data](../../../data/public/class_playtests/thief.json)
 
+## Coordinated ambush
+
+**2026-12-22 · COORDINATED_AMBUSH_V1** · [Shared combat procedure](../COMBAT_ACTION_PLAYTEST.md#coordinated-ambush)
+
+Independent Backstab preparation and ordinary combat Hide. Cunning Movement and Vanish retain their existing card costs and gates. Initial execution is limited to the versioned TEST_ONLY successor. Existing profiles, saves, class selections and advancement retain their prior rules.
+
+**Prepare Backstab**. During authorized staging after a real Hide attempt, record one independent finesse strike against an intended enemy in legal melee reach. Record the held weapon, attack variant and target. The plan is separate from the party opening. Accepting the intent reveals no private result. Only actual Hide success against that observer can earn the concealed opening. Replanning cannot recover lost concealment.
+
+**Execution**. On your first regular turn, pay for the same legal strike while the target remains surprised and undisturbed. Preserve a separately earned pre-revelation strike even if sight resumes at initialization. This entitlement never restores ordinary Hidden. Another companion can initiate or act first. Initiative resolution, mandatory stance selection and unrelated companion actions preserve the plan. No free attack or additional positional opening bonus.
+
+**Expiry**. Lose the plan if either participant moves after planning, even if they return, or if the target is attacked, even on a miss, or suffers a disturbing hostile effect. Also lose it when the target finishes its first regular turn, you take another substantive action, discard the plan, or end your first regular turn without executing it.
+
+**Backstab and Sneak Attack**. Use earned unseen-attacker advantage. Apply automatic Sneak Attack on a qualifying hit at most once on your regular turn. Raw disadvantage prevents it even when canceled. At level 4 the shortsword deals 1d6 plus its applicable ability modifier and Sneak Attack adds 2d6. Retain eligible Aggressive damage, armor penetration and normal critical rules. A qualifying pincer remains available within the shared +2 limit and never creates a melee ally from a ranged weapon.
+
+**Combat Hide**. Spend an Action when concealment and observer rules permit. Roll DEX Stealth once and resolve each eligible observer separately. Movement can preserve Hidden only without clear sight or revealing evidence. Do not retry an unchanged combat Hide regardless of result. Require a material change or explicit reroll permission. Use pre-attack perception, then reveal according to actual evidence. Later unseen attacks use ordinary Sneak Attack rules.
+
+**Cunning Movement**. If selected, pay a Bonus Action to move up to half Speed this turn without opportunity attacks. You may pass through hostile occupied spaces. Never end in an occupied space, cross impassable terrain or escape restraints this way. Pay terrain costs. Recharge 2 counts the next two regular starts of your own turns.
+
+**Vanish**. If selected, pay one Bonus Action and one short-rest use to become Invisible even while observed. Recover the use only on completion of an eligible rest. Remain Invisible through the end of your next regular turn unless ended sooner. End immediately after your attack, including a miss, after forcing a save, or after positive damage actually attributable to you, including a delayed poison tick. This applies off-turn too. Taking damage, making a save or fully negated damage alone cannot break Vanish. Keep known locations, sound, tracks and the observer-specific Invisible exception. Vanish grants neither a successful Hide nor a free attack.
+
+**Other techniques**. Keep Feint’s Deception check, earned advantage and Recharge 2. Apply Poison still requires actual doses and observes coating duration, attempt limits and each recipe’s effects.
+
+**Role guidance**. Infiltrate independently while a companion draws attention. After striking, use a legal escape route, break sight and Hide again when eligible.
+
 ## Class engine and setup
 
 **Book setup (provisional engine resolves any explicit conflicts below):**

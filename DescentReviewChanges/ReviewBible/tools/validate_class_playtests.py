@@ -15,6 +15,16 @@ def check(name,ok,detail=''):
 idx=read(SRC/'card_index.json');manifest=read(DATA/'manifest.json')
 expected=set(read(SRC/'supplements.json')['class-spell-progression']['CLASS_SPELL_PROGRESSION'])
 check('All17 base classes represented',set(x['class'] for x in manifest['classes'])==expected,str(sorted(expected-set(x['class'] for x in manifest['classes']))))
+check('Manifest total agrees with individual class counts',sum(x['cards'] for x in manifest['classes'])==manifest['totalCards'])
+coordinated={
+ 'Soldier':{'Prepare Overwatch','Entry and expiry','Triggers','Fire or Hold'},
+ 'Thief':{'Prepare Backstab','Execution','Expiry','Combat Hide','Cunning Movement','Vanish'},
+ 'Paladin':{'Righteous Challenge','Equipped Lay on Hands'},
+ 'Cleric':{'Coordinated support'},
+}
+amendment='COORDINATED_AMBUSH_V1'
+combat=(ROOT/'docs/mechanics/COMBAT_ACTION_PLAYTEST.md').read_text(encoding='utf-8')
+check('Shared coordinated combat procedure',amendment in combat and '## Coordinated ambush' in combat)
 book=ROOT.parents[1]/'docs/reference/Player_Rulebook_v6_source_text.txt'
 bookhash=hashlib.sha256(book.read_bytes()).hexdigest()
 names=[]
@@ -46,6 +56,25 @@ for entry in manifest['classes']:
  name=entry['class'];names.append(name)
  if name=='Bard':continue # Existing Bard validator owns its dedicated implementation.
  d=read(DATA/(name.lower().replace(' ','-')+'.json'));source=read(SRC/(name.lower().replace(' ','-')+'.json'));cards=d['cards']
+ if name in coordinated:
+  draft=read(ROOT/'data/playtest/class_drafts'/(name.lower()+'.json'))
+  guide=(ROOT/'docs/mechanics'/entry['guide']).read_text(encoding='utf-8')
+  rows=[a for a in d.get('ownerAmendments',[]) if a['id']==amendment]
+  check(name+' coordinated amendment and version',len(rows)==1 and amendment in d['version'].split('+')
+        and draft.get('ownerAmendments')==d.get('ownerAmendments'))
+  if len(rows)==1:
+   a=rows[0]
+   check(name+' separate class procedures and role guidance',coordinated[name]<=set(a['procedures'])
+         and '## Coordinated ambush' in guide and '../COMBAT_ACTION_PLAYTEST.md#coordinated-ambush' in guide
+         and all(t and t in guide for t in [a['roleGuidance'],a['scope'],a['qualification'],*a['procedures'].values()]))
+  check(name+' indexed card and stage counts',entry['cards']==len(cards)
+        and entry['stageCounts']=={b:sum(c['band']==b for c in cards) for b in ('Base','Arch','Hero')})
+ if name=='Soldier':
+  sniper=[c for c in cards if c['id']=='soldier.base.sniper-shot']
+  check('Preserve automatic Sniper Shot without displacing a selection',len(sniper)==1
+        and sniper[0]['acquisition']=='automatic' and sniper[0]['selectionCredit']==0
+        and d['schedule'][0].get('automaticGrants')==['soldier.base.sniper-shot']
+        and d['schedule'][0]['choose']==4 and d['schedule'][0]['minimumActives']==2)
  check(name+' source extract unchanged',d['sourceExtractSha256']==bookhash)
  ids=[c['id'] for c in cards];check(name+' unique card IDs',len(ids)==len(set(ids)))
  byline={c['source'].get('line'):c for c in cards if c['source'].get('line')}
@@ -173,7 +202,7 @@ for p in (ROOT/'docs/mechanics/classes').glob('*.md'):
   target=target.split('#')[0]
   if not (p.parent/target).resolve().exists():broken.append(str(p.name)+':'+target)
 check('Generated packet file links resolve',not broken,str(broken))
-result={'date':'2026-10-08','status':'PASS' if not issues else 'INCOMPLETE_OR_FAILED','classes':len(names),'checks':checks,'issues':issues,
+result={'date':'2026-12-22','status':'PASS' if not issues else 'INCOMPLETE_OR_FAILED','classes':len(names),'checks':checks,'issues':issues,
  'scope':'Source completeness, fields, stage gates, sampled legal acquisitions, selected shared resource invariants and local links. No claim of full combat simulation or balanced gameplay.', 'buildExamples':builds}
 (ROOT/'docs/mechanics/CLASS_PLAYTEST_VALIDATION.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(result['status'],len(checks),'checks',len(issues),'issues')

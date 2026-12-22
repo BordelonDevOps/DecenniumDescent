@@ -179,6 +179,38 @@ Attacks against unseen targets have disadvantage; unseen attackers have advantag
 
 Resolve an attack using pre-attack information; afterward reveal location to observers able to perceive its evidence. If an unseen target's location is unknown, do not directly choose it for a creature-target effect. A weapon/projectile can instead attack a suspected space: wrong space automatically misses; correct space uses unseen rules. A “creature you can see” requirement is never met by position knowledge alone. Area effects can target legal points under their own rules.
 
+## Coordinated ambush
+
+**COORDINATED_AMBUSH_V1 · Owner-approved class procedures · December 22, 2026**
+
+The party may coordinate during authorized staging after scouting. These procedures amend the existing class features for this rules version. They leave progression, enemy statistics, weapon damage, directional cover, criticals and ordinary action limits intact. The first executable profile is a distinct TEST_ONLY successor. The [previous rule revision](https://github.com/BordelonDevOps/DecenniumDescent/tree/fad00f9b28432caee7e4a9b0b52b7980e5018614) continues to govern its own content fingerprints, saves and receipts.
+
+### Staging and initiative
+
+1. Preserve the single party opening. A [Soldier](classes/soldier.md#coordinated-ambush) can separately prepare Overwatch. A [Thief](classes/thief.md#coordinated-ambush) can separately plan one in-reach finesse strike after an actual Hide attempt. Record the exact weapon, attack variant and target. These plans confer no staging attack, free turn, new class grant or knowledge of an observer's private result.
+2. Resolve initiative, surprise and mandatory choices normally. Before committing combat entry, revalidate the prepared zone, weapon, ammunition and first Bonus Action. Require cancellation or restored legality if unavailable. On entry pay that Bonus Action once and activate the designation. A companion may initiate without automatically revealing another character. Evaluate each observer separately.
+3. Use regular turn order. The first Soldier start leaves the prepared zone and its spent allowance intact. An available Reaction can fire before that start. The first start refreshes the ordinary Reaction under the existing restrictions but cannot reset a resolved Overwatch interval. The zone expires at the beginning of the Soldier's second regular turn unless it ends earlier.
+4. Resolve the independent strike, if still earned, as a paid legal attack on the Thief's first regular turn. Require real concealment from that target at preparation and a still-surprised, undisturbed target at execution. Preserve this one pre-revelation entitlement if initialization restores sight. Replanning cannot recover lost concealment. Either participant moving, a prior attack against the target including a miss, a disturbing hostile effect, the target finishing its first regular turn, another substantive Thief action, discard or ending the Thief's first regular turn unused ends the entitlement. Initiative, mandatory stance or Mercy decisions and unrelated companion actions do not cancel it.
+5. Apply earned unseen-attacker advantage and ordinary automatic Sneak Attack eligibility. Raw disadvantage still prevents Sneak Attack. The separate strike adds no positional opening bonus, extra attack or additional Sneak Attack. Where the experimental tactical rules apply, retain the genuine 135° or greater pincer with a ready melee threat and the shared +2 maximum.
+
+### Soldier reactions
+
+A prepared zone is a visible 15 ft square within weapon range. A ready equipped ranged weapon and compatible ammunition are required. Cancel or reposition before engagement without combat cost. Moving the Soldier invalidates the plan. This amends the class engine, distinct from the ordinary readied lane attack.
+
+For a live designation, check an enemy entering, moving inside, attacking an ally from, or genuinely revealing itself inside the zone. Require actual perception by the Soldier. Initialization, scouted markers and presentation changes are never triggers. Offer at most once per originating event. Finish the originating attack and its mandatory responses first. Check current eligibility, range, sight, line of effect, cover and ammunition before firing. Respect pending decisions across saves and retries.
+
+For the automatic engine, Hold forfeits the interval without a Reaction or ammunition cost. Fire spends one eligible Reaction and one actual projectile, including on a miss. Resolve the class attack, eligible Bleed, Snare or Push and ordinary damage procedures. Neither response refreshes the interval. A separately selected upgrade keeps its printed exceptions. A new designation still requires its own lawful payment.
+
+### Concealment during combat
+
+Use the [observer-specific Hide and Search rules](#cover-sight-hide-and-search). Hide costs one Action. Roll Stealth once against the applicable observers and keep individual results private. Do not offer another unchanged combat Hide after either success or failure. A material change to the hiding opportunity or an explicit reroll permission is required. Movement and new evidence can end Hidden for individual observers. Check clear sight, including light changes, and learned locations, including successful Search. Learning a location alone does not grant sight. Resolve attacks using pre-attack perception and then process their evidence, including misses.
+
+Use the Thief's selected Cunning Movement and Vanish cards with their printed action costs, recharge and rest requirements. Passing through a hostile space grants no concealment or legal occupied endpoint. Invisibility and Hidden remain distinct. Vanish preserves known locations and the Invisible exception above. End it after attacks including misses, forcing saves or actual attributable positive damage, even off-turn. Check the [Thief procedure](classes/thief.md#coordinated-ambush) for timing and attribution.
+
+### Role guidance
+
+The [Paladin](classes/paladin.md#coordinated-ambush) can guard an approach while the [Cleric](classes/cleric.md#coordinated-ambush) supports from a defensible position. Righteous Challenge applies its conditional disadvantage without forcing a target. Equipped Lay on Hands still costs the normal Action and pool points. Prefer needed healing and use offensive techniques when appropriate. These tactics add no free movement, protection, compulsory targeting or resource discount. Enemies may react only to information they legitimately possess.
+
 ## Scope and validation
 
 [Reference checks](COMBAT_PLAYTEST_VALIDATION.json) exercise selected budgets, clocks and edge cases. They do not implement map visibility, inventory, feature legality, complete event dispatch, all maneuvers or a live application. No claim of encounter balance or human playtest completion follows from a passing report.

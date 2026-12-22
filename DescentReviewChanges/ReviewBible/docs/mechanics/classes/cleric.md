@@ -6,6 +6,16 @@
 
 [Preserved book and registry evidence](../../../data/playtest/class_sources/cleric.json) · [Normalized card data](../../../data/public/class_playtests/cleric.json)
 
+## Coordinated ambush
+
+**2026-12-22 · COORDINATED_AMBUSH_V1** · [Shared combat procedure](../COMBAT_ACTION_PLAYTEST.md#coordinated-ambush)
+
+Support-role guidance only. No change to grants, resource pools, actions or targeting. Initial execution is limited to the versioned TEST_ONLY successor. Existing profiles, saves, class selections and advancement retain their prior rules.
+
+**Coordinated support**. Use the shared preparation and observation procedures. Preserve Healing Rite, Divine Smite, Invocation and Consecrate with their actual targets, action costs, ranges and durations. Pay Resonance Points and Conviction from their respective pools. The party opening provides no free casting, resource recovery or extra turn.
+
+**Role guidance**. Use a defensible position near the Paladin that keeps allies in reach. Prefer necessary healing, then useful support or an eligible offensive technique such as Divine Smite. Avoid entering melee without a tactical reason. The player may always take manual control.
+
 ## Class engine and setup
 
 **Book setup (provisional engine resolves any explicit conflicts below):**

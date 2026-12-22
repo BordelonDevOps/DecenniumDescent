@@ -8,6 +8,18 @@
 
 [All ten Oaths and named Oathbreakers — paired index](../PALADIN_OATHS_AND_OATHBREAKERS.md)
 
+## Coordinated ambush
+
+**2026-12-22 · COORDINATED_AMBUSH_V1** · [Shared combat procedure](../COMBAT_ACTION_PLAYTEST.md#coordinated-ambush)
+
+Frontline guidance and confirmation of equipped Lay on Hands. No additional defenses or compulsory targeting. Initial execution is limited to the versioned TEST_ONLY successor. Existing profiles, saves, class selections and advancement retain their prior rules.
+
+**Righteous Challenge**. After a failed WIS save, the affected enemy has disadvantage on eligible attacks against others while it can perceive you, within the existing duration. It may still choose another legal target or action. Engagement and opportunity attacks matter only through their actual rules.
+
+**Equipped Lay on Hands**. You may use Lay on Hands with a held weapon and equipped shield. Touch can pass through armor, a gauntlet, the held weapon or shield. No free hand, stowing, release, grip change or equipment interaction is required. Retain the Action, touch reach, pool, per-use limits, valid recipients and Mercy procedure. This creates no weapon attack or reach extension.
+
+**Role guidance**. Engage at a defensible approach with sword and shield. Use Guarded stance, Protective Stance, Interpose, Righteous Challenge and Bolstering Presence as available. Choose Divine or Merciful Smite when eligible and keep emergency healing within reach.
+
 ## Class engine and setup
 
 **Book setup (provisional engine resolves any explicit conflicts below):**

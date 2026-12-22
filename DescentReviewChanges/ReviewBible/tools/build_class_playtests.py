@@ -1,6 +1,6 @@
 """Build readable, source-linked class packets from reviewed provisional drafts."""
 from pathlib import Path
-import json,re,hashlib,math
+import argparse,json,re,hashlib,math
 from class_text_spacing import spaced,changes
 from oracle_boon_fields import boon_fields
 from paladin_oath_catalog import add_oath_catalog,render_oath_catalog,card_anchor
@@ -158,7 +158,7 @@ def normalize(raw,source):
   if name=='Paladin' and e.get('kind') in['revelationSpell','oathSpell','new forbidden spell']:c['spellRank']={3:1,5:2,9:3,13:4,17:5}.get(lv)
   cards.append(c)
  rp,authority=pool(name)
- return {'schemaVersion':'1.0','version':'0.1-playtest','class':name,'status':'provisional-card-draft-not-balance-approved',
+ d={'schemaVersion':'1.0','version':'0.1-playtest','class':name,'status':'provisional-card-draft-not-balance-approved',
  'sourceExtractSha256':source['sourceSha256'],'protectedInterfaceOriginal':source['mainRegistry']['core']['resonanceInterface'],
  'rpByClassLevel':rp,'rpAuthority':authority,'maxSpellRankByClassLevel':[rank(name,l) for l in range(1,21)],
  'asiClassLevels':[4,8,14,19] if name=='Oracle' else [4,8,12,16,19],
@@ -168,14 +168,41 @@ def normalize(raw,source):
  'exceptionSchedule':exception_schedule(name),
  'sourceFiles':[f'../../../data/playtest/class_sources/{slug(name)}.json','../../../data/playtest/class_sources/supplements.json'],
  'authoringNotes':raw.get('reviewStatus','Draft authored; editorial review pending')}
+ # Owner amendments are already typeset. Word spacing would corrupt stable IDs,
+ # versioned ammunition terms and exact arithmetic from the December 3 approval.
+ if 'sniperShotV1' in raw:
+  amendment=raw['sniperShotV1']
+  d['engine'][4:5]=amendment['engineFromProgression']
+  d['workedExample'][0]=amendment['historicalExample']
+  d['workedExample'].append(amendment['workedExample'])
+  d['cards'].append(amendment['automaticCard'])
+  d['schedule'][0]['automaticGrants']=[amendment['automaticCard']['id']]
+ if raw.get('ownerAmendments'):
+  d['ownerAmendments']=raw['ownerAmendments']
+  d['version']+=''.join('+'+a['id'] for a in d['ownerAmendments'])
+ return d
 
-def render(d,source):
+def render(d,source,raw):
  name=d['class'];cards=d['cards'];rp=d['rpByClassLevel'];ranks=d['maxSpellRankByClassLevel'];paths=list(dict.fromkeys(c['path'] for c in cards if c['band']=='Hero' and c['path']))
  chunks=[f'# {name} — class playtest v0.1','', '**PROVISIONAL — exact numbers and acquisition are proposals for table testing.** Approved source books remain intact. The17 class names identify Base classes; Arch and Hero are later stages, with explicit exceptions below.','',
  '[All classes](../CLASS_PLAYTEST_INDEX.md) · [Shared test rules](../CLASS_PLAYTEST_RULES.md) · [Session log](../CLASS_PLAYTEST_SESSION_LOG.md)', '',
  f'[Preserved book and registry evidence](../../../data/playtest/class_sources/{slug(name)}.json) · [Normalized card data](../../../data/public/class_playtests/{slug(name)}.json)','',
  ]
+ sniper=raw.get('sniperShotV1')
+ if sniper:
+  # Reuse the approved authority verbatim for the card and typed ammunition rules.
+  authority=(ROOT.parents[1]/sniper['automaticCard']['source']['reference']).read_text(encoding='utf-8')
+  detail=authority[authority.index('### Sniper Shot\n'):authority.index('## Source updates\n')].rstrip()
+  card,rules=detail.split('\n\n### Ammunition interaction\n')
+  chunks[0]+=' with Sniper Shot V1 amendment'
+  chunks += [sniper['approval'],'']
  if name=='Paladin':chunks+=['[All ten Oaths and named Oathbreakers — paired index](../PALADIN_OATHS_AND_OATHBREAKERS.md)','']
+ for a in d.get('ownerAmendments',[]):
+  if a['id']!='COORDINATED_AMBUSH_V1':continue
+  chunks+=['## Coordinated ambush','',f"**{a['date']} · {a['id']}** · [Shared combat procedure](../COMBAT_ACTION_PLAYTEST.md#coordinated-ambush)",'',
+   a['scope']+' '+a['qualification'],'']
+  for heading,body in a['procedures'].items():chunks += ['**'+heading+'**. '+body,'']
+  chunks+=['**Role guidance**. '+a['roleGuidance'],'']
  chunks+=['## Class engine and setup','']
  # Keep book setup readable and clearly distinguished from new numerical rules.
  setup=[]
@@ -195,17 +222,28 @@ def render(d,source):
    if row['minimumActives']:s+=f'; at least{row["minimumActives"]} active'
   else:s=d['exceptionSchedule'][lv]
   if auto and d['schedule']:s+='; automatic: '+', '.join(auto)
+  if sniper and lv==1:s+=' (no selection credit)'
   if name=='Wizard' and lv==10:s+='; Elementalist counts automatic Affinity as one of its two acquisitions and chooses only one additional card'
   if lv in ([4,8,14,19] if name=='Oracle' else [4,8,12,16,19]):s+='; ASI or feat'
   chunks.append(f'| {lv} | {stage} | {rp[lv-1]} | {ranks[lv-1] if name not in["Oracle","Soldier","Warrior"] else "—"} | {spaced(s)} |')
  chunks+=['','Source-listed options for mutually exclusive paths are alternatives, not simultaneous grants. A minimum level on an Arch card may be above9; that card remains an Arch option during later progression.','',
  'See [legal build examples](../CLASS_PLAYTEST_BUILD_EXAMPLES.md) for actual level-by-level choices and exceptional progression combinations.','',
  '## Worked encounter','']
- chunks += [f'{i}. {s}' for i,s in enumerate(d['workedExample'],1)]+['']
+ examples=d['workedExample']
+ if sniper:
+  chunks[-2]+=' — historical ammunition profile'
+  chunks+=[sniper['historicalNote'],'']
+  # The printed heading already explains the historical ammunition version.
+  examples=[spaced(raw['workedExample'][0])]+examples[1:-1]
+ chunks += [f'{i}. {s}' for i,s in enumerate(examples,1)]+['']
+ if sniper:chunks+=sniper['exampleText']+['']
  for band in ['Base','Arch','Hero']:
   group=[c for c in cards if c['band']==band]
   if not group:continue
   chunks +=[f'## {band} cards','']
+  if sniper and band=='Base':
+   chunks+=['#'+card,'',sniper['provenance'],'']
+   group=[c for c in group if c['id']!=sniper['automaticCard']['id']]
   previous=object()
   for c in group:
    if c['path']!=previous:
@@ -228,28 +266,36 @@ def render(d,source):
  if name=='Druid':
   chunks+=['Land Circle always-prepared spell pairs, preserved exactly:','']+[x['text'] for x in source['bookLines'] if 2662<=x['line']<=2669]+['']
  chunks +=['- '+q for q in d['balanceQuestions']]+['','A complete card specification is not balance approval. Record actual play results, particularly resource exhaustion, condition locks, survival and how often choices become unusable.','']
+ if sniper:chunks+=sniper['appendix']+['','### Ammunition interaction',rules,'']
  return '\n'.join(chunks)
 
 def main():
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--classes',nargs='+',choices=sorted(p.stem for p in D.glob('*.json')),
+                     help='Rebuild selected drafts only. Preserve unrelated published amendments and the full spacing ledger.')
+ selected=parser.parse_args().classes
  manifest=[]
  for p in sorted(D.glob('*.json')):
   raw=read(p);name=raw['class'];source=read(S/f'{slug(name)}.json')
-  d=normalize(raw,source)
-  if name=='Paladin':
-   add_oath_catalog(d,supplements['paladin-oaths']['SACRED_OATHS'])
-   (ROOT/'docs/mechanics/PALADIN_OATHS_AND_OATHBREAKERS.md').write_text(render_oath_catalog(d),encoding='utf-8')
-  dump(OUT/f'{slug(name)}.json',d)
-  (DOC/f'{slug(name)}.md').write_text(render(d,source),encoding='utf-8')
+  if selected and p.stem not in selected:
+   d=read(OUT/f'{slug(name)}.json')
+  else:
+   d=normalize(raw,source)
+   if name=='Paladin':
+    add_oath_catalog(d,supplements['paladin-oaths']['SACRED_OATHS'])
+    (ROOT/'docs/mechanics/PALADIN_OATHS_AND_OATHBREAKERS.md').write_text(render_oath_catalog(d),encoding='utf-8')
+   dump(OUT/f'{slug(name)}.json',d)
+   (DOC/f'{slug(name)}.md').write_text(render(d,source,raw),encoding='utf-8')
   manifest.append({'class':name,'cards':len(d['cards']),'guide':f'classes/{slug(name)}.md','data':f'../../data/public/class_playtests/{slug(name)}.json','stageCounts':{b:sum(c['band']==b for c in d['cards']) for b in['Base','Arch','Hero']}})
  # The approved-for-testing Bard draft stays byte-for-byte untouched and linked.
  b=read(ROOT/'data/public/Decennium_Descent_Bard_Playtest_v0_1.json')
  manifest.insert(0,{'class':'Bard','cards':len(b['cards']),'guide':'BARD_PLAYTEST_v0_1.md','data':'../../data/public/Decennium_Descent_Bard_Playtest_v0_1.json','stageCounts':{band:sum(c['band']==band for c in b['cards']) for band in['Base','Arch','Hero']}})
  dump(OUT/'manifest.json',{'version':'0.1-playtest','classes':manifest,'totalCards':sum(x['cards'] for x in manifest),'expectedClasses':17,'completeCount':len(manifest),'status':'DRAFT; validation and table testing are distinct'})
- dump(ROOT/'data/playtest/class_spacing_changes.json',changes)
+ if not selected:dump(ROOT/'data/playtest/class_spacing_changes.json',changes)
  text=['# Class playtest library','', '**Base classes first, then Arch and Hero.** This library extends the Bard treatment across the class families. Every exact mechanic is a provisional test specification; original books, lore, alternatives and GPT replies are preserved.','', '[Start with a Base class](BASE_CLASSES_START_HERE.md) · [Legal builds](CLASS_PLAYTEST_BUILD_EXAMPLES.md) · [Shared rules](CLASS_PLAYTEST_RULES.md) · [Session log](CLASS_PLAYTEST_SESSION_LOG.md) · [Validation report](CLASS_PLAYTEST_VALIDATION.json)','',f'Currently built: **{len(manifest)} of 17 classes**, {sum(x["cards"] for x in manifest)} cards. Validation report determines completeness; this count alone is not approval.','', '| Base class | Cards | Base / Arch / Hero | Guide | Data |','|---|---:|---|---|---|']
  for x in manifest:text.append(f'| {x["class"]} | {x["cards"]} | '+ ' / '.join(str(x['stageCounts'][b]) for b in['Base','Arch','Hero'])+f' | [Open]({x["guide"]}) | [JSON]({x["data"]}) |')
  text+=['','Start with a Base-level character. Enter its Arch progression only at the stated gate and choose one Hero path later. Druid, Oracle and Paladin have explicit progression exceptions; forms, Mysteries, Curses and Oaths are not additional Base classes.','', 'The packets provide costs, actions, targets, durations, frequency, source wording, progression and worked turns. They preserve the protected class engines and call out new rules where the sources were incomplete or conflicting.','']
  text+=['[Paladin: all ten Oaths and named Oathbreakers](PALADIN_OATHS_AND_OATHBREAKERS.md) — paired paths, preserved conduct clauses and links to every Oath and Oathbreaker card.','']
  (ROOT/'docs/mechanics/CLASS_PLAYTEST_INDEX.md').write_text('\n'.join(text),encoding='utf-8')
- print(f'Built{len(manifest)} classes /{sum(x["cards"] for x in manifest)} cards')
+ print(f'Indexed {len(manifest)} classes / {sum(x["cards"] for x in manifest)} cards')
 if __name__=='__main__':main()

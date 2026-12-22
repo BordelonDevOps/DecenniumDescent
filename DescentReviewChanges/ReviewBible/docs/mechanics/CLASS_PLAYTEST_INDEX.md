@@ -4,7 +4,7 @@
 
 [Start with a Base class](BASE_CLASSES_START_HERE.md) · [Legal builds](CLASS_PLAYTEST_BUILD_EXAMPLES.md) · [Shared rules](CLASS_PLAYTEST_RULES.md) · [Session log](CLASS_PLAYTEST_SESSION_LOG.md) · [Validation report](CLASS_PLAYTEST_VALIDATION.json)
 
-Currently built: **17 of 17 classes**, 1223 cards. Validation report determines completeness; this count alone is not approval.
+Currently built: **17 of 17 classes**, 1224 cards. Validation report determines completeness; this count alone is not approval.
 
 | Base class | Cards | Base / Arch / Hero | Guide | Data |
 |---|---:|---|---|---|
@@ -20,7 +20,7 @@ Currently built: **17 of 17 classes**, 1223 cards. Validation report determines 
 | Paladin | 143 | 9 / 76 / 58 | [Open](classes/paladin.md) | [JSON](../../data/public/class_playtests/paladin.json) |
 | Ranger | 49 | 10 / 11 / 28 | [Open](classes/ranger.md) | [JSON](../../data/public/class_playtests/ranger.json) |
 | Shaman | 48 | 10 / 10 / 28 | [Open](classes/shaman.md) | [JSON](../../data/public/class_playtests/shaman.json) |
-| Soldier | 49 | 10 / 11 / 28 | [Open](classes/soldier.md) | [JSON](../../data/public/class_playtests/soldier.json) |
+| Soldier | 50 | 11 / 11 / 28 | [Open](classes/soldier.md) | [JSON](../../data/public/class_playtests/soldier.json) |
 | Thief | 49 | 10 / 10 / 29 | [Open](classes/thief.md) | [JSON](../../data/public/class_playtests/thief.json) |
 | Tinker | 48 | 10 / 10 / 28 | [Open](classes/tinker.md) | [JSON](../../data/public/class_playtests/tinker.json) |
 | Warrior | 126 | 36 / 40 / 50 | [Open](classes/warrior.md) | [JSON](../../data/public/class_playtests/warrior.json) |

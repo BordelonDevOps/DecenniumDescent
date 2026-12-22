@@ -8,6 +8,24 @@
 
 **Owner amendment, 2026-12-03:** `SOLDIER_SNIPER_SHOT_V1` is authorized for class-wide implementation. Codex concurs with its exact design; the remaining class draft keeps its stated provisional status. This source update is not runtime, balance or release acceptance. [Authority, complete amendment and compatibility record](../../../../../docs/unity/SOLDIER_SNIPER_SHOT_RULE_DECISIONS.md).
 
+## Coordinated ambush
+
+**2026-12-22 · COORDINATED_AMBUSH_V1** · [Shared combat procedure](../COMBAT_ACTION_PLAYTEST.md#coordinated-ambush)
+
+Mechanical amendment to the automatic Overwatch engine. No new selection, action or Reaction. Initial execution is limited to the versioned TEST_ONLY successor. Existing profiles, saves, class selections and advancement retain their prior rules.
+
+**Prepare Overwatch**. During authorized staging, designate one visible 15 ft square within weapon range with a ready, equipped ranged weapon and available compatible ammunition. Reserve your first combat Bonus Action. The plan grants no attack or Reaction in staging. Cancel or reposition it freely before engagement. Moving invalidates the plan, even if you return.
+
+**Entry and expiry**. Revalidate the zone, equipment, ammunition and allowance at combat entry. If illegal, cancel or restore readiness before engagement. Spend the reserved Bonus Action exactly once. Prepared Overwatch is active immediately through the interval before your second regular turn begins. Your first regular start preserves the zone, the spent Bonus Action and any shot already taken. A refreshed Reaction never supplies a second shot from that interval. Ordinary in-combat designation keeps its normal timing.
+
+**Triggers**. For either designation, a perceived enemy enters the zone, moves within it or attacks an ally from it, or an enemy genuinely reveals itself there and becomes perceived by you. Finish an originating attack and mandatory responses before offering Overwatch. Each event gives at most one offer. Initialization, scouting markers and camera changes never trigger a shot.
+
+**Fire or Hold**. Hold forfeits this interval without spending a Reaction or ammunition. A normal Reaction refresh cannot restore it. This procedure governs the automatic engine with no optional upgrade. Fire once with a legal Reaction, a valid target, visibility, range, line of effect and one actual projectile. The repeating crossbow spends one loaded bolt on hit or miss. Resolve ordinary Overwatch accuracy, criticals, disadvantage, directional cover, ammunition and damage. On hit retain the choice of Bleed, Snare or Push. No free reload, Sniper Shot substitution or extra Reaction.
+
+**Equipment and grants**. The coordinated Campfire loadout keeps its two-handed ten-shot repeating crossbow. Earlier magazine and projectile profiles retain their recorded capacities and damage. Preserve Sniper Shot, Tactical Assessment, Suppression Fire, Covering Fire, Warning Shot and all other acquired Commander options. The optional Overwatch upgrade remains a separate selection.
+
+**Role guidance**. Cover the approach from a protected firing lane. Coordinate with melee pressure, use Tactical Assessment and Suppression Fire when useful, and keep an escape route. A nearby hostile can still impose disadvantage.
+
 ## Class engine and setup
 
 **Book setup (provisional engine resolves any explicit conflicts below):**
