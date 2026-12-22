@@ -103,7 +103,7 @@ See [legal build examples](../CLASS_PLAYTEST_BUILD_EXAMPLES.md) for actual level
 |---|---|---|---|---|
 | Action | Choose 1 or more Lay on Hands points, maximum L per Action | One living creature touched | Instant | While pool remains |
 
-Restore 1 HP per point spent, maximum class level per activation. Alternatively spend 5 points to end Poisoned or allow one immediate save against an existing disease that permits saves; cannot erase special-quest diseases, Wounds or death. This is finite pool healing, no RP conversion.
+Restore 1 HP per point spent, maximum class level per activation. Alternatively spend 5 points to end Poisoned or allow one immediate save against an existing disease that permits saves; cannot erase special-quest diseases, Wounds or death. This is finite pool healing, no RP conversion. A Paladin channels the restorative power of their oath through touch, including through armor, a gauntlet, a held weapon or an equipped shield. No bare or free hand is required. The Paladin may use Lay on Hands while weapons are held and a shield is equipped, without stowing, dropping, releasing, changing grip or spending any equipment interaction. Such contact is restorative, not a weapon attack, and does not extend touch reach.
 
 <details><summary>Preserved source wording — book line3643</summary>
 

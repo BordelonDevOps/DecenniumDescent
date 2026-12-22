@@ -272,10 +272,6 @@ namespace Decennium.Foundation.Laboratory
                         Inlay(p,anchor,7,5,accent);
                         Inlay(p,anchor,3,3,Ink);
                         Inlay(p,anchor,1.5f,2,accent);
-                        if(Acting){
-                            Line(p,Jade,1.5f,new Vector2(c.x-20,h-34),new Vector2(c.x+20,h-34));
-                            Inlay(p,new Vector2(c.x,h-34),5,2.5f,Bright);
-                        }
                     }
                     return;
                 }

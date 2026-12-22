@@ -58,9 +58,10 @@ namespace Decennium.Foundation.Laboratory
             if(panel==null||popover==null)return;
             var dock=panel.Q<VisualElement>("campfire-bottom-dock");
             bool effects=popover==contextPanel&&panel.ClassListContains("overwatch-effects");
-            float width=effects?388:popover==abilityTooltip?330:344;
+            bool mercy=popover==contextPanel&&panel.ClassListContains("mercy-choice");
+            float width=effects?388:mercy?372:popover==abilityTooltip?330:344;
             width=Mathf.Min(width,Mathf.Max(220,panel.layout.width-24));
-            bool centered=effects||(popover==contextPanel&&panel.ClassListContains("overwatch-choice"));
+            bool centered=effects||mercy||(popover==contextPanel&&panel.ClassListContains("overwatch-choice"));
             float center=centered?panel.layout.width*.5f:anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
                 :panel.layout.width*.6f;
             popover.style.left=popover==contextPanel&&popover.ClassListContains("preparation-window")?12
@@ -75,6 +76,11 @@ namespace Decennium.Foundation.Laboratory
         {
             if(contextPanel==null||contextPanel.style.display==DisplayStyle.None)return;
             PositionHudPopover(contextPanel,hudChoiceAnchor);
+            if(panel.ClassListContains("mercy-choice")){
+                // Size to the fixed recipient rows and footer, not the empty scroller.
+                contextPanel.style.height=StyleKeyword.Auto;
+                return;
+            }
             if(panel.ClassListContains("overwatch-effects")){
                 contextPanel.style.height=panel.layout.width<354?124:104;
                 return;
@@ -252,7 +258,8 @@ namespace Decennium.Foundation.Laboratory
         {
             if(abilityBar==null||float.IsNaN(width))return;
             float usable=Mathf.Min(1480,width*.98f)-(width<1210?408:470)-20;
-            int count=abilityButtons.Count;
+            int count=abilityButtons.Count+(panel.ClassListContains("quick-actions")?0:2);
+            panel.EnableInClassList("narrow-actions",usable<760);
             bool snug=wide&&46*count+68>usable;
             panel.EnableInClassList("snug-groups",snug);
             bool small=wide&&(width<1210||46*count+36>usable);

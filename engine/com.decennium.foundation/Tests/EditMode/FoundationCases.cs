@@ -223,6 +223,7 @@ namespace Decennium.Foundation.Tests
             AddCampfireShotPreviewCases(cases);
             AddCampfireCommanderOpportunityCases(cases,directory);
             AddCampfirePincerCases(cases,directory);
+            AddCampfireEquippedTouchCases(cases,directory);
             AddCampfireWardenCases(cases,directory);
             AddRepeatingMagazineCases(cases);
             AddRepeatingCrossbowShotCases(cases);

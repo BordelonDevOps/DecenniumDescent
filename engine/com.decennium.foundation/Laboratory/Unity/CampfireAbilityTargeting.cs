@@ -64,7 +64,7 @@ namespace Decennium.Foundation.Laboratory
             targetingVariant.RegisterValueChangedCallback(e=>{
                 if(string.IsNullOrEmpty(e.newValue)||!targetingVariant.choices.Contains(e.newValue))return;
                 targetVariant=e.newValue;
-                if(ChoosingRite)MarkTargetPortraits();
+                if(ChoosingHeal)MarkTargetPortraits();
                 RefreshAimHint();
             });
             targetingPanel.Add(targetingVariant);
@@ -193,20 +193,55 @@ namespace Decennium.Foundation.Laboratory
         public void ClearWorldPointerHint(){if(worldPointerHint!=null)worldPointerHint.style.display=DisplayStyle.None;}
         private void BuildMercyPicker(Command[] commands)
         {
-            Text(actions,"Choose companions for Mercy this round.","empty-state");
-            var selectedRecipients=new HashSet<string>();
+            // This mandatory response owns the fixed banner, outside the action
+            // scroller. Every button submits an actual option at this revision.
+            responseBanner.Clear();
             var recipients=commands.SelectMany(c=>c.MercySelection.BeneficiaryIds).Distinct().ToArray();
-            var confirm=new Button {text="Continue without Mercy"};confirm.AddToClassList("response-action");
-            foreach(var actor in recipients){
-                string id=actor;var toggle=new Toggle(Name(id));toggle.AddToClassList("recipient-choice");
-                toggle.RegisterValueChangedCallback(e=>{
-                    if(e.newValue)selectedRecipients.Add(id);else selectedRecipients.Remove(id);
-                    confirm.text=selectedRecipients.Count==0?"Continue without Mercy":"Confirm Mercy recipients";
-                    confirm.SetEnabled(commands.Any(c=>selectedRecipients.SetEquals(c.MercySelection.BeneficiaryIds)));
-                });actions.Add(toggle);
+            var skip=commands.FirstOrDefault(c=>c.MercySelection.BeneficiaryIds.Count==0);
+            Text(responseBanner,recipients.Length==0?"No eligible companions this round."
+                :"The first eligible heal this round can restore 1 extra HP.","mercy-help");
+            var controls=Box(responseBanner,"mercy-buttons","mercy-row");
+            if(recipients.Length==1){
+                var grant=commands.First(c=>c.MercySelection.BeneficiaryIds.Count==1);
+                AddButton(controls,"Give Mercy to "+Name(recipients[0]),()=>ExecuteFromHud(grant),"response-action").name="mercy-grant";
+            }else if(recipients.Length>1){
+                int limit=commands.Max(c=>c.MercySelection.BeneficiaryIds.Count);
+                var selectedIds=new HashSet<string>();
+                var toggles=new Dictionary<string,Toggle>();
+                Command Match()=>commands.FirstOrDefault(c=>selectedIds.SetEquals(c.MercySelection.BeneficiaryIds));
+                var confirm=AddButton(controls,"",()=>{
+                    var exact=Match();
+                    if(exact!=null&&selectedIds.Count>0)ExecuteFromHud(exact);
+                },"response-action");
+                confirm.name="mercy-confirm";
+                void UpdateChoice(){
+                    confirm.text="Confirm · "+selectedIds.Count+" / "+limit;
+                    confirm.SetEnabled(selectedIds.Count>0&&Match()!=null);
+                    foreach(var pair in toggles){
+                        bool chosen=selectedIds.Contains(pair.Key);
+                        pair.Value.EnableInClassList("chosen",chosen);
+                        pair.Value.SetEnabled(chosen||commands.Any(c=>c.MercySelection.BeneficiaryIds.Contains(pair.Key)
+                            &&selectedIds.IsSubsetOf(c.MercySelection.BeneficiaryIds)));
+                    }
+                }
+                VisualElement row=null;
+                foreach(var id in recipients){
+                    if(toggles.Count%2==0)row=Box(responseBanner,"mercy-row-"+toggles.Count/2,"mercy-row");
+                    var toggle=new Toggle {text=Name(id),name="mercy-pick-"+id};
+                    toggle.AddToClassList("mercy-recipient");
+                    toggle.RegisterValueChangedCallback(e=>{
+                        if(e.newValue)selectedIds.Add(id);else selectedIds.Remove(id);
+                        UpdateChoice();
+                    });
+                    toggles.Add(id,toggle);row.Add(toggle);
+                }
+                controls.BringToFront();
+                UpdateChoice();
             }
-            confirm.clicked+=()=>{var c=commands.FirstOrDefault(x=>selectedRecipients.SetEquals(x.MercySelection.BeneficiaryIds));if(c!=null)Execute(c);};
-            actions.Add(confirm);
+            if(skip!=null){
+                string caption=CampfireCompletionProfile.IsSelected(presentation)?"Skip":"Continue without Mercy";
+                AddButton(controls,caption,()=>ExecuteFromHud(skip),"mercy-skip").name="mercy-skip";
+            }
         }
         private static string CardSection(CommandKind kind)
         {
@@ -350,6 +385,11 @@ namespace Decennium.Foundation.Laboratory
         private string UnavailableReason(CommandKind kind,CampfireActionCard card)
         {
             if(ReservedShot(kind)!=null)return "Queued · "+ReservedShotLabel()+". Click to change the shot.";
+            if(kind==CommandKind.DesignateOverwatch){
+                if(IsPreparing)return "Place Overwatch on the Soldier’s combat turn. It uses the same Bonus Action as Sniper Shot.";
+                if(presentation.Encounter?.CurrentActor==selected&&presentation.BonusActions.Any(x=>x.ActorId==selected&&!x.Available))
+                    return "Bonus Action spent. Choose Overwatch or Sniper Shot on your next turn.";
+            }
             if(kind==CommandKind.UseFeint&&CampfireFeintProfile.IsSelected(presentation)){
                 int ticks=SourceFeintRules.Recharge(presentation);
                 if(ticks>0)return "Recharging · "+ticks+" Thief turn"+(ticks==1?"":"s")+" remaining.";
@@ -386,12 +426,11 @@ namespace Decennium.Foundation.Laboratory
             // A blocked ability must never turn into an unrelated paid item action.
             if(!NeedsWeaponHelp(kind,card))return;
             if(!string.IsNullOrEmpty(card?.EquipmentGuidance))Text(actions,card.EquipmentGuidance,"empty-state");
-            foreach(var c in options){
-                bool draw=kind==CommandKind.AttackMeleeWeapon&&c.Kind==CommandKind.HandleMeleeWeapon
-                    &&(c.Inventory?.Handling==HandlingKind.Retrieve||c.Inventory?.Handling==HandlingKind.Pickup);
-                if(draw||IsShot(kind)&&c.Kind==CommandKind.ReloadRepeatingCrossbow)
-                    AddButton(actions,CommandLabel(c,presentation),()=>Execute(c),"command-action");
-            }
+            if(kind==CommandKind.AttackMeleeWeapon)
+                BuildWeaponChoices(actions,options.Where(c=>c.Kind==CommandKind.HandleMeleeWeapon
+                    &&(c.Inventory?.Handling==HandlingKind.Retrieve||c.Inventory?.Handling==HandlingKind.Pickup)));
+            else if(IsShot(kind))foreach(var c in options.Where(c=>c.Kind==CommandKind.ReloadRepeatingCrossbow))
+                AddButton(actions,CommandLabel(c,presentation),()=>Execute(c),"command-action");
         }
         // Only intent lives in the HUD. Every change, including confirmation, must
         // map to a current offered set. An empty set can be edited but never submitted.
@@ -420,12 +459,12 @@ namespace Decennium.Foundation.Laboratory
             var command=BolsterOption(bolsterMask);
             if(command!=null)ExecuteFromHud(command);
         }
-        private bool ChoosingRite=>targetingKind==CommandKind.UseHealingRite;
+        private bool ChoosingHeal=>targetingKind==CommandKind.UseHealingRite||targetingKind==CommandKind.UseLayOnHands;
         private void ClickPartyPortrait(string actor)
         {
             if(ChoosingBolster){ToggleBolster(actor);return;}
             if(ChoosingAssessment){SelectAssessmentAlly(actor);return;}
-            if(!ChoosingRite){SelectPortraitActor(actor);return;}
+            if(!ChoosingHeal){SelectPortraitActor(actor);return;}
             if(!CanIssueWorldIntent)return;
             var ally=presentation.Actors.Single(a=>a.Id==actor);
             PreviewAbilityTarget(actor,ally.X,ally.Y);
@@ -444,10 +483,9 @@ namespace Decennium.Foundation.Laboratory
                     card.EnableInClassList("bolster-blocked",!available);
                     continue;
                 }
-                if(ChoosingRite){
-                    bool offered=options.Any(c=>c.Kind==CommandKind.UseHealingRite&&c.Actor==selected
-                        &&c.Target==id&&Variant(c)==targetVariant);
-                    card.tooltip=Name(id)+" · Healing Rite\n"+(offered?"Click to cast":TargetBlockedHint());
+                if(ChoosingHeal){
+                    bool offered=HasSelectedTargetAttack(id);
+                    card.tooltip=Name(id)+" · "+AbilityTitle(targetingKind.Value)+"\n"+(offered?"Click to apply · "+targetVariant:TargetBlockedHint());
                     card.EnableInClassList("bolster-offered",offered);
                     card.EnableInClassList("bolster-blocked",!offered);
                     continue;
@@ -484,7 +522,7 @@ namespace Decennium.Foundation.Laboratory
                     +(request.PressInstruction==PressHitInstruction.ArmOrReplace?" · Press":"");
             }
             if(c.Kind==CommandKind.AttackMeleeWeapon)return MeleeChoices(c,presentation).Replace('\n',' ');
-            if(c.Kind==CommandKind.UseLayOnHands)return c.LayOnHands.Mode==LayOnHandsMode.Heal?"Heal "+c.LayOnHands.Points+" HP":"Cure Poisoned · 5 points";
+            if(c.Kind==CommandKind.UseLayOnHands)return c.LayOnHands.Mode==LayOnHandsMode.Heal?HealingPoints(c.LayOnHands.Points):"Cure Poisoned · 5 points";
             if(c.Kind==CommandKind.UseHealingRite){var cure=c.HealingRite?.CurePreference??RadianceCurePreference.None;return cure==RadianceCurePreference.None?"Heal":"Heal + cure "+cure;}
             return AbilityTitle(c.Kind);
         }
@@ -548,7 +586,7 @@ namespace Decennium.Foundation.Laboratory
             targetingVariant.choices=choices;
             targetingVariant.SetValueWithoutNotify(chosen);
             targetVariant=chosen;
-            if(ChoosingRite)MarkTargetPortraits();
+            if(ChoosingHeal)MarkTargetPortraits();
             targetingVariant.style.display=choices.Count>1?DisplayStyle.Flex:DisplayStyle.None;
             targetingTitle.text=AbilityTitle(targetingKind.Value);
             if(choices.Count==1&&targetVariant!=targetingTitle.text)targetingTitle.text+=" · "+targetVariant;
@@ -590,7 +628,7 @@ namespace Decennium.Foundation.Laboratory
             bool valid=option!=null,canApproach=!valid&&AimCanAttemptApproach;
             HighlightAim=valid;HighlightApproach=canApproach;
             // A blocked click describes that target only. Never leave it over a new valid aim.
-            if(valid&&(ChoosingRite||CampfireGuardianProfile.IsCommand(targetingKind.Value)||CampfireCommanderProfile.IsCommand(targetingKind.Value)))feedback.text="";
+            if(valid&&(ChoosingHeal||CampfireGuardianProfile.IsCommand(targetingKind.Value)||CampfireCommanderProfile.IsCommand(targetingKind.Value)))feedback.text="";
             bool ground=IsGroundTargeting,pointed=hasAim&&(ground||!string.IsNullOrEmpty(aimActor));
             bool opening=IsPreparing&&option?.Kind==CommandKind.DeclareCampfireOpening;
             string subject=ground?AbilityTitle(targetingKind.Value):Name(aimActor);
@@ -604,7 +642,7 @@ namespace Decennium.Foundation.Laboratory
                 :targetingKind==CommandKind.UseRighteousChallenge?valid?"Challenge "+subject:"Pick a visible enemy"
                 :FeintNeedsChoice?"Choose DEX or CHA"
                 :targetingKind==CommandKind.UseFeint?valid?"Click to feint":"Choose a marked enemy"
-                :ChoosingRite&&!pointed?"Click a marked ally or portrait"
+                :ChoosingHeal&&!pointed?"Click a marked ally or portrait"
                 :!pointed?ground?"Choose a marked point":targetingKind==CommandKind.AttackMeleeWeapon
                     ?"Choose a target · approach if out of reach":"Choose a marked character"
                 :valid?opening?"Click to declare · initiative comes first":"Click to confirm"
@@ -659,7 +697,8 @@ namespace Decennium.Foundation.Laboratory
         }
         private string TargetBlockedHint()
         {
-            if(ChoosingRite)return "Choose a marked ally within 30 ft with a clear line of sight.";
+            if(targetingKind==CommandKind.UseHealingRite)return "Choose a marked ally within 30 ft with a clear line of sight.";
+            if(targetingKind==CommandKind.UseLayOnHands)return "Choose yourself or a marked ally within 5 ft for this effect.";
             if(ChoosingAssessment)return assessmentAlly==null?"Choose an ally or portrait first.":"Choose a marked enemy within 60 ft.";
             if(ChoosingSuppression)return EditingVolley
                 ?volleyTargets.Count==3?"Remove a target before adding another.":"Choose an enemy in the marked square."
@@ -713,7 +752,7 @@ namespace Decennium.Foundation.Laboratory
             if(ChoosingAssessment||ChoosingSuppression)ClearCommanderSelection();
             if(feintModes!=null)feintModes.style.display=DisplayStyle.None;
             if(targetingKind.HasValue&&CampfireGuardianProfile.IsCommand(targetingKind.Value)&&feedback!=null)feedback.text="";
-            if(ChoosingRite){
+            if(ChoosingHeal){
                 targetingKind=null;
                 feedback.text="";
                 MarkTargetPortraits();

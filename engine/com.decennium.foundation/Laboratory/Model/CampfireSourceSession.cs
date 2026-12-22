@@ -27,12 +27,13 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withPincer=restored==null?pincer:CampfirePincerProfile.IsSelected(restored);
+            bool withEquippedTouch=restored==null?equippedTouch:CampfireEquippedTouchProfile.IsSelected(restored);
+            bool withPincer=restored==null?pincer||withEquippedTouch:CampfirePincerProfile.IsSelected(restored);
             bool withCommander=restored==null?commander||withPincer:CampfireCommanderProfile.IsSelected(restored);
             bool withProtection=restored==null?protective||withCommander:CampfireProtectiveProfile.IsSelected(restored);
             bool withGuardian=restored==null?guardian||withProtection:CampfireGuardianProfile.IsSelected(restored);
@@ -43,7 +44,8 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withPincer?CampfireSourceScenario.CreatePincerPolicy(seed):withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
+            policy=withEquippedTouch?CampfireSourceScenario.CreateEquippedTouchPolicy(seed)
+                :withPincer?CampfireSourceScenario.CreatePincerPolicy(seed):withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
                 :withTenShot?CampfireSourceScenario.CreateTenShotPolicy(seed):withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed)
                 :withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
                 :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);

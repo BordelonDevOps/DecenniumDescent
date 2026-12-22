@@ -84,10 +84,10 @@ namespace Decennium.Foundation.Laboratory
                     approachHint.text+=ownTurn?" · Strike before moving or acting":" · Save the first strike for the Thief";
                     approachPanel.tooltip=BackstabHelp()+" You may resolve initiative ties and choose a stance first.";
                 }
-                if(selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
+                if(!TurnControlsPinned&&selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
                 if(execute!=null&&opening.Intent.Target==""&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
                 else if(execute!=null){
-                    AddButton(approachButtons,"Confirm opening",()=>Execute(execute),"approach-button");
+                    AddButton(approachButtons,"Execute opening",()=>Execute(execute),"approach-button");
                     if(openingForecast!=null)Text(approachButtons,OddsSummary(openingForecast),"opening-odds");
                 }
                 var discard=options.FirstOrDefault(c=>c.Kind==CommandKind.DiscardCampfireOpening);

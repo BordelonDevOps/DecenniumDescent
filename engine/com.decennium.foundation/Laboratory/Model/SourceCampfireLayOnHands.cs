@@ -47,8 +47,10 @@ namespace Decennium.Foundation.Laboratory
             if(!CapableWorker(s,c.Actor)||!Permissions(s,c.Actor).Action)
                 return SourceLayOnHandsConstraint("ConditionPreventsAction");
             if(Interval(s,c.Actor).ActionSpent)return SourceLayOnHandsConstraint("ActionAlreadySpent");
-            // Bounded physical-touch completion: actual free hand, not a spell component.
-            if(SourceMeleeFreeHands(s,c.Actor)<1)return SourceLayOnHandsConstraint("LayOnHandsFreeHandRequired");
+            // Only the Paladin's supported touch modes waive the hand requirement.
+            // Equipment, interaction budgets and every other hand check stay intact.
+            if(!CampfireEquippedTouchProfile.IsSelected(s)&&SourceMeleeFreeHands(s,c.Actor)<1)
+                return SourceLayOnHandsConstraint("LayOnHandsFreeHandRequired");
             if(OrdinaryInventory.Busy(s,c.Actor)||CharacterAdvancementRules.Busy(s,c.Actor)
                 ||s.WorldTraversals.Any(x=>(x.ActorId==c.Actor||x.ActorId==c.Target)&&!SourceApproachSpatial.RetainedEntryPose(s,x)))
                 return SourceLayOnHandsConstraint("LayOnHandsRequiresStationaryAccess");
