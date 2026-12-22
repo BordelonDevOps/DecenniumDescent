@@ -41,13 +41,39 @@ namespace Decennium.Foundation.Laboratory
                 x.AttackerId==c.Actor&&x.TargetId==c.Target&&x.Damage.Provenance?.AppliedFeatureIds.Contains(SneakFeatureId)==true);
         }
 
-        // Derived from validated receipts. No new save flag, prediction UI or lingering
-        // invisibility. A declared finesse strike can use its earned pre-reveal
-        // advantage once, on ordinal zero, before any other action or movement.
+        // The pincer profile carries only the declared strike's earned advantage.
+        // Sight resumes at initiative and the ordinary attack must still be legal.
+        private static bool PincerWindow(Snapshot s,Command c,long declared)
+        {
+            var carries=s.SourceApproach.Entry.Actors;
+            var thief=carries.Single(x=>x.ActorId==c.Actor);
+            var defender=carries.Single(x=>x.ActorId==c.Target);
+            if(thief.FirstEndRevision!=0||thief.FirstTurnOrdinal!=s.Encounter.TurnOrdinal||
+                !defender.Surprised||defender.FirstEndRevision!=0)return false;
+            if(s.TacticalMoves.Any(x=>x.Revision>declared&&x.Status==TacticalMoveStatus.Completed&&
+                (x.ActorId==c.Actor||x.ActorId==c.Target)))return false;
+
+            // Read actual committed recipients, including reactions. A miss or a
+            // successful save disturbs that defender just as a damaging hit does.
+            if(s.MeleeAttacks.Any(x=>x.Revision>declared&&x.TargetId==c.Target)||
+                s.RangedAttacks.Any(x=>x.Revision>declared&&x.TargetId==c.Target)||
+                s.SourceDivineSmite.Uses.Any(x=>x.Revision>declared&&x.TargetId==c.Target)||
+                s.SuppressionFireVolleys.Any(x=>x.Revision>declared&&x.Targets.Any(t=>t.TargetActorId==c.Target)))return false;
+            foreach(var receipt in s.Receipts.Where(x=>x.Revision>declared)){
+                var prior=CommandHistory.Read(receipt);
+                if(prior.Actor!=c.Actor||prior.Kind==CommandKind.ResolveCampfireInitiativeTie||
+                    prior.Kind==CommandKind.SelectCombatStance)continue;
+                if((prior.Kind==CommandKind.RespondCommandStep||prior.Kind==CommandKind.RespondOpportunityAttack||
+                    prior.Kind==CommandKind.RespondPress)&&prior.Combat?.Choice==false)continue;
+                return false;
+            }
+            return true;
+        }
+
         internal static bool ScoutedBackstab(Snapshot s,Command c)
         {
             if(!CampfireScoutedProfile.IsSelected(s)||c?.Kind!=CommandKind.AttackMeleeWeapon||
-                c.Actor!=CampfireSourceRosterContent.Thief||s.Encounter?.TurnOrdinal!=0||
+                c.Actor!=CampfireSourceRosterContent.Thief||s.Encounter==null||
                 s.Encounter.CurrentActor!=c.Actor||s.SourceApproach.Entry==null)return false;
             var opening=s.SourceApproach.Opening;
             if(opening?.Status!=SourceOpeningIntentStatus.Pending||opening.Intent.Id!=c.Id||
@@ -58,10 +84,16 @@ namespace Decennium.Foundation.Laboratory
             if(weapon==null||SourceMeleeWeaponRules.Profile(weapon.ProfileId)?.Finesse!=true||
                 !s.MeleeWeaponReadiness.Any(x=>x.ItemId==weapon.Id&&x.Kind==WeaponReadinessKind.Held)||
                 !SourceApproachSpatial.Within(s,s.Actors.Single(a=>a.Id==c.Actor),s.Actors.Single(a=>a.Id==c.Target),5))return false;
-            foreach(var receipt in s.Receipts.Where(x=>x.Revision>opening.Revision)){
-                var prior=CommandHistory.Read(receipt);
-                if(prior.Kind!=CommandKind.ResolveCampfireInitiativeTie&&
-                    !(prior.Kind==CommandKind.SelectCombatStance&&prior.Actor==c.Actor))return false;
+            if(CampfirePincerProfile.IsSelected(s)){
+                if(!PincerWindow(s,c,opening.Revision))return false;
+            }else{
+                // Earlier saves retain the ordinal-zero rule and its receipt filter.
+                if(s.Encounter.TurnOrdinal!=0)return false;
+                foreach(var receipt in s.Receipts.Where(x=>x.Revision>opening.Revision)){
+                    var prior=CommandHistory.Read(receipt);
+                    if(prior.Kind!=CommandKind.ResolveCampfireInitiativeTie&&
+                        !(prior.Kind==CommandKind.SelectCombatStance&&prior.Actor==c.Actor))return false;
+                }
             }
             // The stationary defenders cannot observe, search, or reveal a party
             // member during s1 staging. Resolve the most recent actual attempt.

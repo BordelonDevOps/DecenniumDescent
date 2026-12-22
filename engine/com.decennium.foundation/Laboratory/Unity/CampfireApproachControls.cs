@@ -13,6 +13,11 @@ namespace Decennium.Foundation.Laboratory
         private Label approachTitle,approachHint,approachStatus,partySight;
         public bool IsPreparing=>CampfireApproachProfile.IsSelected(presentation)&&presentation.Encounter==null;
 
+        // This describes the rule regardless of the result of Hide or surprise.
+        private string BackstabHelp()=>CampfirePincerProfile.IsSelected(presentation)
+            ?"Backstab · While hidden, aim a finesse blade at a dwarf within 5 ft before initiative. Confirm on your first turn before moving or acting. The dwarf must still be surprised. Nobody can attack it first."
+            :"For a backstab, Hide in camp and target a dwarf within 5 ft. If you evade that dwarf and act first, confirm the opening before moving or taking another action.";
+
         private void BuildApproachControls()
         {
             var header=panel.Q<VisualElement>("campfire-header");
@@ -74,6 +79,11 @@ namespace Decennium.Foundation.Laboratory
                 var openingForecast=ShotOdds(execute);
                 if(openingForecast!=null)approachHint.text+=" · "+OddsSummary(openingForecast);
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";
+                if(CampfirePincerProfile.IsSelected(s)&&opening.Intent.Actor==CampfireSourceRosterContent.Thief
+                    &&opening.Intent.Kind==CommandKind.AttackMeleeWeapon&&target!=""){
+                    approachHint.text+=ownTurn?" · Strike before moving or acting":" · Save the first strike for the Thief";
+                    approachPanel.tooltip=BackstabHelp()+" You may resolve initiative ties and choose a stance first.";
+                }
                 if(selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
                 if(execute!=null&&opening.Intent.Target==""&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
                 else if(execute!=null){
@@ -135,7 +145,8 @@ namespace Decennium.Foundation.Laboratory
             if(phase==CampfireApproachPhase.Approach&&selected==CampfireSourceRosterContent.Thief
                 &&options.Any(c=>c.Kind==CommandKind.Hide))
                 AddButton(approachButtons,"Hide",()=>OpenAbilityActions(CommandKind.Hide,CommandSource.Hud),"approach-button")
-                    .tooltip=scouted?"Action · 6 seconds. Try to hide, then approach and target a dwarf with the Thief’s weapon before rolling initiative."
+                    .tooltip=CampfirePincerProfile.IsSelected(s)?"Action · 6 seconds. "+BackstabHelp()
+                        :scouted?"Action · 6 seconds. Try to hide, then approach and target a dwarf with the Thief’s weapon before rolling initiative."
                         :"Action · 6 seconds. Stay behind cover and move before combat.";
             var progress=options.FirstOrDefault(c=>c.Kind==CommandKind.AdvanceClock);
             if(progress!=null&&s.SourcePoison.Active==null){
@@ -158,7 +169,9 @@ namespace Decennium.Foundation.Laboratory
         private void ShowAmbushIntentChoices(CommandKind? kind=null)
         {
             CancelNavigation();RememberHudAnchor(approachPanel);ShowContext("Begin ambush");actions.Clear();
-            Text(actions,CampfireScoutedProfile.Staging(presentation)?"Choose an opening to roll initiative now. Pick a target on your turn, or close this window and aim with a weapon icon first."
+            Text(actions,CampfirePincerProfile.IsSelected(presentation)&&selected==CampfireSourceRosterContent.Thief
+                ?"These openings roll initiative without a target. To try a backstab, close this window, use Hide and aim your finesse blade at a dwarf within 5 ft."
+                :CampfireScoutedProfile.Staging(presentation)?"Choose an opening to roll initiative now. Pick a target on your turn, or close this window and aim with a weapon icon first."
                 :"Choose your opening action. Initiative rolls now. Movement and target selection happen on your turn.","empty-state");
             foreach(var c in options.Where(x=>x.Kind==CommandKind.DeclareCampfireOpening&&x.CampfireOpening.Intent.Target==""&&(!kind.HasValue||x.CampfireOpening.Intent.Kind==kind.Value))){
                 var captured=c;var intent=c.CampfireOpening.Intent;

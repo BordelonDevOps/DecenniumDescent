@@ -83,7 +83,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(commander:true);
+            session=session??new CampfireSourceSession(pincer:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -237,7 +237,7 @@ namespace Decennium.Foundation.Laboratory
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(commander:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(pincer:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -435,7 +435,7 @@ namespace Decennium.Foundation.Laboratory
                 }
                 if(kind==CommandKind.AttackMeleeWeapon){
                     tooltipBody.text=CampfireScoutedProfile.Staging(presentation)
-                        ?"For a backstab, Hide in camp and target a dwarf within 5 ft. If you evade that dwarf and act first, confirm the opening before moving or taking another action."
+                        ?BackstabHelp()
                         :"Once on your turn, a finesse hit adds 2d6 with advantage, an ally threatening within 5 ft, or your Bleed, Poisoned or Crippled on the foe. Disadvantage blocks it.";
                     if(card?.Available==true&&CampfireScoutedProfile.Staging(presentation))
                         tooltipChoices.text=options.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.CampfireOpening.Intent.Kind==kind&&c.Target!="")

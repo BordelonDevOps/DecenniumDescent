@@ -238,9 +238,33 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        // A coating can be spent on a miss. Only a settled, visible attack with
+        // a recorded save can report a result. Keep private save modifiers and
+        // prevention reasons out of the journal, even on a failed save.
+        private void LogBloodleech(Snapshot before,Snapshot after)
+        {
+            if(after.SourcePoison.Saves.Count==before.SourcePoison.Saves.Count)return;
+            foreach(var save in after.SourcePoison.Saves){
+                if(save.Revision!=after.Revision||save.RecipeId!="poison.bloodleech"||save.OwnerId!=PoisonThief
+                    ||before.SourcePoison.Saves.Any(s=>s.Id==save.Id)
+                    ||!after.MeleeAttacks.Any(a=>a.Id==save.AttackId&&a.ResolvedRevision==after.Revision
+                        &&a.AttackerId==save.OwnerId&&a.TargetId==save.TargetId&&a.Attack.Hit)
+                    ||!CampfireTacticalWorld.CanDisplayActor(after,save.OwnerId)
+                    ||!CampfireTacticalWorld.CanDisplayActor(after,save.TargetId))continue;
+                var application=after.SourcePoison.Applications.FirstOrDefault(a=>a.SaveId==save.Id
+                    &&a.Revision==save.Revision&&a.OwnerId==save.OwnerId&&a.TargetId==save.TargetId&&a.RecipeId==save.RecipeId);
+                string result=save.Success?"save passed":"save failed";
+                bool bleed=!save.Success&&application!=null&&application.NormalComponentId!="";
+                string effect=bleed?" · Bleed applied for later ticks":!save.Success&&application!=null?" · No Bleed applied":"";
+                Log("Bloodleech · "+(bleed?"Bleed applied":result),
+                    "<b>Bloodleech → "+Name(save.TargetId)+"</b>\nCON "+result+" · DC "+save.Dc+effect);
+            }
+        }
+
         private void NotePoisonCommit(Snapshot before,Snapshot after,Command command)
         {
             if(!CampfireCompletionProfile.IsSelected(after)||command==null)return;
+            LogBloodleech(before,after);
             if(command.Kind==CommandKind.BeginPoisonPreparation){
                 skippedWatch=false;showDoses=false;
                 if(preparationWindowRequested)HideContext();

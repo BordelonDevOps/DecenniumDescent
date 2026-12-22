@@ -80,7 +80,7 @@ namespace Decennium.Foundation.Laboratory
             AddButton(menu,"Combat log    [L]",ToggleCombatLog,"menu-actions").name="menu-combat-log";
             var review=AddButton(panel,"Combat log   [L]",ToggleCombatLog,"review-shortcut");
             review.name="field-combat-log";
-            review.tooltip="Review events and Soldier shots without ending your turn.";
+            review.tooltip="Review attack rolls, damage, Bloodleech saves and Soldier shots without ending your turn.";
             reviewShield=Box(panel,"review-shield","review-shield");
             reviewShield.pickingMode=PickingMode.Position;
             combatLedger=Box(panel,"campfire-journal","hud-surface");
@@ -194,18 +194,47 @@ namespace Decennium.Foundation.Laboratory
             }
             Log(RollFeed(label,shot.Attack,d.AfterDefense),detail);
         }
+        private const string SneakAttackId="thief.engine.sneak-attack";
+        private static string MeleeWeaponLabel(MeleeSourceRecord source)
+        {
+            if(source==null)return "Melee";
+            var name=source.WeaponProfileId.Split('.').Last().Replace('-',' ');
+            return char.ToUpperInvariant(name[0])+name.Substring(1)
+                +(source.FeatureId==CampfireMeleeProfile.HeavyBlowFeature?" · Heavy Blow":"");
+        }
+
+        // Use the completed hit, including the stance and dice recorded at attack time.
+        // Current equipment, HP deltas and stance may all differ after a response.
+        private static string MeleeDamageDetail(CombatDamageRoll damage)
+        {
+            var facts=damage.Provenance;
+            if(facts==null)return "Damage dice ["+string.Join(", ",damage.Dice)+"] · "+damage.Total+" damage";
+            var source=facts.Source;
+            string formula=string.Join(" + ",facts.Groups.Select(g=>
+                (g.SourceId==SneakAttackId?"Sneak Attack":g.SourceId==source.WeaponProfileId||g.SourceId==source.FeatureId?"Weapon":"Extra")
+                +" "+g.RolledDice.Count+"d"+g.DieSides+" ["+string.Join(", ",g.RolledDice)+"]"));
+            string ability=source.AttackAbility==CharacterAbility.Dexterity?"DEX":source.AttackAbility==CharacterAbility.Strength?"STR":"base";
+            formula+=" "+SignedRoll(source.BaseDamageModifier)+" "+ability;
+            if(source.OtherDamageModifier!=0)
+                formula+=" "+SignedRoll(source.OtherDamageModifier)+(source.OtherDamageModifier==2?" Aggressive":" other");
+            var smite=damage.Smite;
+            formula+="\n"+facts.RawDamage+" "+source.DamageType+" raw → "+(smite?.WeaponDefense.Effective??damage.Total)
+                +(source.FeatureId==CampfireMeleeProfile.HeavyBlowFeature?" to target":" after defense");
+            if(facts.IgnoredFlatReduction>0)formula+=" · ignores up to "+facts.IgnoredFlatReduction+" flat reduction";
+            if(smite!=null)
+                formula+="\nSmite "+smite.Dice.Count+"d"+smite.DieSides+" ["+string.Join(", ",smite.Dice)+"] · "
+                    +smite.RadiantDefense.Raw+" radiant raw → "+smite.RadiantDefense.Effective+" after defense · "+damage.Total+" total";
+            return formula;
+        }
         private void LogMeleeAttack(MeleeAttackRecord hit,bool backstab)
         {
-            string text=backstab?"Backstab · Sneak Attack on "+Name(hit.TargetId)
-                :Name(hit.AttackerId)+" strikes "+Name(hit.TargetId)+(hit.Attack.Hit?" · hit":" · miss");
-            string detail="<b>"+text+"</b>\n"+RollText(hit.Attack);
-            if(hit.Attack.Hit){
-                var damage=hit.Damage;
-                detail+="\nDamage dice ["+string.Join(", ",damage.Dice)+"]";
-                if(damage.Provenance!=null)detail+=" "+SignedRoll(damage.Provenance.Source.DamageModifier);
-                if(damage.Smite!=null)detail+=" + Smite ["+string.Join(", ",damage.Smite.Dice)+"]";
-                detail+=" · "+damage.Total+" damage";
-            }
+            var facts=hit.Damage.Provenance;
+            bool sneak=facts?.AppliedFeatureIds.Contains(SneakAttackId)==true;
+            string label=backstab&&sneak?"Backstab":sneak?"Sneak Attack":Name(hit.AttackerId);
+            string text=label+" → "+Name(hit.TargetId)+" · "+(hit.Attack.Hit?(hit.Attack.Critical?"Crit ":"")+hit.Damage.Total:"Miss");
+            string detail="<b>"+Name(hit.AttackerId)+" · "+MeleeWeaponLabel(facts?.Source)
+                +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+RollText(hit.Attack);
+            if(hit.Attack.Hit)detail+="\n"+MeleeDamageDetail(hit.Damage);
             Log(text,detail);
         }
     }

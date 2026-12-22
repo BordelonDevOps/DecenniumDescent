@@ -29,7 +29,11 @@ namespace Decennium.Foundation
         public const byte Marker=0xDC;
         public const string GeometryBinding=CampfireApproachProfile.MapBinding+".no-partial-cover";
         public const string OwnerId=CampfireRepositionProfile.OwnerId;
-        public static bool SelectedFingerprint(string value)=>value!=null&&value.StartsWith(Prefix,StringComparison.Ordinal);
+        // Pincer reuses the Commander wire records. Keep both tags the same
+        // length so the full manifest digest still fits a 96-character ID.
+        public const string PincerPrefix=CampfireCompletionProfile.Prefix+"w1-";
+        public static bool SelectedFingerprint(string value)=>value!=null&&
+            (value.StartsWith(Prefix,StringComparison.Ordinal)||value.StartsWith(PincerPrefix,StringComparison.Ordinal));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind kind)=>kind==CommandKind.TacticalAssessment||kind==CommandKind.SuppressionFire;
         public static bool PaidVolley(Snapshot s,Command action)=>action.Kind==CommandKind.SuppressionFire&&IsSelected(s)

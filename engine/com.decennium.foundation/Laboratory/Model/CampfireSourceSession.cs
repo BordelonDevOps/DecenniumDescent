@@ -27,12 +27,13 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withCommander=restored==null?commander:CampfireCommanderProfile.IsSelected(restored);
+            bool withPincer=restored==null?pincer:CampfirePincerProfile.IsSelected(restored);
+            bool withCommander=restored==null?commander||withPincer:CampfireCommanderProfile.IsSelected(restored);
             bool withProtection=restored==null?protective||withCommander:CampfireProtectiveProfile.IsSelected(restored);
             bool withGuardian=restored==null?guardian||withProtection:CampfireGuardianProfile.IsSelected(restored);
             bool withFeint=restored==null?feint||withGuardian:CampfireFeintProfile.IsSelected(restored);
@@ -42,7 +43,7 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
+            policy=withPincer?CampfireSourceScenario.CreatePincerPolicy(seed):withCommander?CampfireSourceScenario.CreateCommanderPolicy(seed):withProtection?CampfireSourceScenario.CreateProtectivePolicy(seed):withGuardian?CampfireSourceScenario.CreateGuardianPolicy(seed):withFeint?CampfireSourceScenario.CreateFeintPolicy(seed):withScouting?CampfireSourceScenario.CreateScoutedPolicy(seed)
                 :withTenShot?CampfireSourceScenario.CreateTenShotPolicy(seed):withFinish?CampfireSourceScenario.CreateCompletionPolicy(seed)
                 :withApproach?CampfireSourceScenario.CreateApproachPolicy(seed):withSmite?CampfireSourceScenario.CreateDivineSmitePolicy(seed)
                 :withFire?CampfireSourceScenario.CreateHazardPolicy(seed):CampfireSourceScenario.CreateRepositionPolicy(seed);
@@ -259,6 +260,8 @@ namespace Decennium.Foundation.Laboratory
             }
             var close=options.FirstOrDefault(x=>x.Kind==CommandKind.EndFixedEncounter);
             if(close!=null)return close;
+            if(CampfirePincerProfile.IsSelected(s)&&CampfireSourceScenario.Enemies.Contains(actor))
+                return CampfireWardenTactics.Choose(s,actor,options,out _);
             var stance=options.FirstOrDefault(x=>x.Kind==CommandKind.SelectCombatStance&&x.Combat.Stance==(int)CombatStance.Aggressive);
             if(stance!=null)return stance;
             var stand=options.FirstOrDefault(x=>x.Kind==CommandKind.StandFromProne);if(stand!=null)return stand;
