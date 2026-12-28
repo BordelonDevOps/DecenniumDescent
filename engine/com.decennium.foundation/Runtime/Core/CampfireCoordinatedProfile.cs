@@ -16,7 +16,7 @@ namespace Decennium.Foundation
             +"|perceived-entry-move-attack-reveal|independent-finesse|stealth-action|cunning-half-recharge2|vanish-rest"
             +"|frontline-support-v1";
         internal static bool SelectedFingerprint(string value)=>value!=null&&(value.StartsWith(Prefix,StringComparison.Ordinal)
-            ||value.StartsWith(CampfireContinuationProfile.Prefix,StringComparison.Ordinal));
+            ||CampfireContinuationProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)&&SelectedFingerprint(s.ContentFingerprint);
 
         public static bool Watch(CommandKind k)=>k==CommandKind.PrepareOverwatch||k==CommandKind.CancelPreparedOverwatch;

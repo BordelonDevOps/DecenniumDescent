@@ -77,6 +77,10 @@ namespace Decennium.Foundation.Laboratory
                     .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
             }
 
+            // Maintaining spends a Bonus Action, leaving an Action for emergency healing.
+            var sustain=choices.FirstOrDefault(c=>c.Kind==CommandKind.MaintainSacredChant);
+            if(sustain!=null)return sustain;
+
             // Use Radiance for a group that includes an urgent patient. Save Conviction
             // by using a Rite for a single patient when possible.
             var invocation=choices.Where(c=>c.Kind==CommandKind.UseDivineInvocation
@@ -99,6 +103,12 @@ namespace Decennium.Foundation.Laboratory
 
             var conviction=s.CampfireResources.FirstOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction");
             var rp=s.ResonancePools.FirstOrDefault(x=>x.ActorId==actor);
+            // Chant on a quiet turn when there is room for Conviction, preserving
+            // the next Rite. Both playtest arms use the same decision criteria.
+            var chant=choices.FirstOrDefault(c=>c.Kind==CommandKind.StartSacredChant);
+            if(chant!=null&&conviction!=null&&conviction.Current<conviction.Maximum
+                &&(rp.Current>=3||rp.Current==1)&&party.Values.Any(x=>x.Hp>0&&x.Hp<x.MaximumHp)
+                &&!party.Keys.Any(DivineDown))return chant;
             // With no urgent patient, spend an available Smite instead of
             // waiting indefinitely behind the frontline with full health.
             if(conviction==null||conviction.Current==0||conviction.Current<=2&&rp?.Current>=3

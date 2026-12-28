@@ -243,6 +243,14 @@ namespace Decennium.Foundation
                 if (CampfireGuardianProfile.IsSelected(state)) SourceGuardianCodec.Write(writer, state);
                 if (CampfireProtectiveProfile.IsSelected(state)) SourceProtectiveCodec.Write(writer, state);
                 if (CampfireCommanderProfile.IsSelected(state)) WriteAssessmentContexts(writer,state);
+                if (CampfireChantProfile.IsSelected(state)) {
+                    var chant=state.SourceChant;
+                    writer.Write(CampfireChantProfile.Marker);
+                    writer.Write(chant.Active); writer.Write(chant.Pulse); writer.Write(chant.LastTurn);
+                    writer.Write(chant.SaveRevision); writer.Write(chant.SaveDamage);
+                    writer.Write(chant.SaveRoll); writer.Write(chant.SaveModifier);
+                    writer.Write(chant.SaveDc); writer.Write(chant.SavePassed);
+                }
                 writer.Flush(); payload = stream.ToArray();
             }
             if (CampfireContinuationProfile.IsSelected(state)) return CombatJournalStream.Pack(payload);
@@ -609,6 +617,15 @@ namespace Decennium.Foundation
                     if (CampfireGuardianProfile.IsSelected(s)) SourceGuardianCodec.Read(reader, s);
                     if (CampfireProtectiveProfile.IsSelected(s)) SourceProtectiveCodec.Read(reader, s);
                     if (CampfireCommanderProfile.IsSelected(s)) ReadAssessmentContexts(reader,s);
+                    if (CampfireChantProfile.IsSelected(s)) {
+                        if (reader.ReadByte()!=CampfireChantProfile.Marker) throw new InvalidDataException("Invalid Sacred Chant marker.");
+                        s.SourceChant=new SourceChantState {
+                            Active=ReadBool(reader), Pulse=reader.ReadInt32(), LastTurn=reader.ReadInt64(),
+                            SaveRevision=reader.ReadInt64(), SaveDamage=reader.ReadInt64(),
+                            SaveRoll=reader.ReadInt32(), SaveModifier=reader.ReadInt32(),
+                            SaveDc=reader.ReadInt32(), SavePassed=ReadBool(reader)
+                        };
+                    }
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);
                     if (s.WireSchemaVersion != wireSchema) throw new InvalidDataException("Save envelope does not match its validated layout.");

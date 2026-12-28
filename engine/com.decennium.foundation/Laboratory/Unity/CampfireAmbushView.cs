@@ -65,14 +65,17 @@ namespace Decennium.Foundation.Laboratory
         private string FireSavePath=>Path.Combine(SaveDirectory,"campfire-fire-v1.ddsave");
         private string ApproachSavePath=>Path.Combine(SaveDirectory,"campfire-approach-v1.ddsave");
         private string PriorPath=>Path.Combine(SaveDirectory,"campfire-finish-v1.ddsave");
-        public string SavePath => CampfireContinuationProfile.IsSelected(presentation)
-            ?Path.Combine(SaveDirectory,"campfire-continuation-v1.ddsave")
+        private string ContinuationPath=>Path.Combine(SaveDirectory,"campfire-continuation-v1.ddsave");
+        public string SavePath => CampfireChantProfile.IsSelected(presentation)
+            ?Path.Combine(SaveDirectory,CampfireChantProfile.Healing(presentation)?"campfire-chant-v1.ddsave":"campfire-chant-control-v1.ddsave")
+            :CampfireContinuationProfile.IsSelected(presentation)?ContinuationPath
             :CampfireCompletionProfile.IsSelected(presentation)?PriorPath
             :CampfireApproachProfile.IsSelected(presentation)?ApproachSavePath
             :CampfireDivineSmiteProfile.IsSelected(presentation)
             ?Path.Combine(SaveDirectory,"campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         private string LoadPath => File.Exists(SavePath)?SavePath
+            :CampfireChantProfile.IsSelected(presentation)&&File.Exists(ContinuationPath)?ContinuationPath
             :CampfireContinuationProfile.IsSelected(presentation)&&File.Exists(PriorPath)?PriorPath
             :CampfireCompletionProfile.IsSelected(presentation)&&File.Exists(ApproachSavePath)?ApproachSavePath
             :CampfireDivineSmiteProfile.IsSelected(presentation)&&File.Exists(FireSavePath)?FireSavePath:LegacySavePath;
@@ -86,7 +89,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(continuation:true);
+            session=session??new CampfireSourceSession(chant:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -247,7 +250,7 @@ namespace Decennium.Foundation.Laboratory
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
         public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(continuation:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(chant:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -303,6 +306,7 @@ namespace Decennium.Foundation.Laboratory
             CancelNavigation();
             SetMenuVisible(false);
             if(kind==CommandKind.Hide||kind==CommandKind.StandFromProne||kind==CommandKind.UseVanish
+                ||CampfireChantCommands.Own(kind)
                 ||kind==CommandKind.CancelPreparedBackstab){
                 var single=options.Where(c=>c.Kind==kind).ToArray();
                 if(single.Length==1){HideAbilityTooltip();HideContext();ExecuteCurrentOption(single[0],source);return;}
@@ -467,6 +471,9 @@ namespace Decennium.Foundation.Laboratory
                 yield return CommandKind.UseDivineSmite;
                 yield return CommandKind.UseConsecrate;
                 yield return CommandKind.UseDivineInvocation;
+                // Only one button is shown. Stay in the same slot on subsequent pulses.
+                if(!IsPreparing&&CampfireChantProfile.IsSelected(presentation))
+                    yield return presentation.SourceChant?.Active==true?CommandKind.MaintainSacredChant:CommandKind.StartSacredChant;
                 yield return CommandKind.CastKnownSpell;
             }
         }
@@ -538,6 +545,12 @@ namespace Decennium.Foundation.Laboratory
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,quick?QuickCaption(kind):ShortAbilityTitle(kind),"ability-caption");
                     if(spent||cooling){var state=Text(button,protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation):recharge>0?"WAIT "+recharge:spent?"USED":"WAIT","ability-state");state.pickingMode=PickingMode.Ignore;}
+                    if(kind==CommandKind.MaintainSacredChant&&presentation.SourceChant?.Active==true){
+                        var pulse=Text(button,presentation.SourceChant.Pulse+"/3","ability-ammo");
+                        pulse.name="chant-pulse";pulse.pickingMode=PickingMode.Ignore;
+                        pulse.style.top=1;pulse.style.bottom=StyleKeyword.Auto;
+                        pulse.style.color=new Color(.65f,1f,.84f);
+                    }
                     if(kind==CommandKind.UseVanish&&SourceThiefRules.VanishAvailable(presentation))Text(button,"1","ability-ammo");
                     if(kind==CommandKind.PrepareBackstab&&CampfireCoordination.BackstabPlan(presentation)!=null)
                         Text(button,"SET","ability-ammo").pickingMode=PickingMode.Ignore;
@@ -617,6 +630,19 @@ namespace Decennium.Foundation.Laboratory
                 tooltipTarget.text="Bonus Action · Reaction and one bolt to fire";
                 if(card?.Available==true)tooltipChoices.text="Click the center of the area. Sniper Shot uses the same Bonus Action.";
             }
+            if(CampfireChantCommands.Own(kind)){
+                bool sustain=kind==CommandKind.MaintainSacredChant;
+                tooltipTarget.text=(sustain?"Bonus Action · 0 RP":"Action · 1 RP")+" · Concentration";
+                if(card?.Available==true)tooltipChoices.text=sustain
+                    ?"Sustain before ending this turn or the chant stops."
+                    :"Click to begin. Sustain with a Bonus Action on each of your next two turns.";
+                if(card?.Available==true&&presentation.InventoryCombat&&presentation.Encounter!=null
+                    &&CampfireChantProfile.Healing(presentation)){
+                    string allies=string.Join(", ",CampfireSourceScenario.Party
+                        .Where(id=>SourceChantRules.Recipient(presentation,id)).Select(Name));
+                    tooltipChoices.text+="\n"+(allies.Length==0?"No one is eligible for healing now.":"Eligible now · "+allies);
+                }
+            }
             if(kind==CommandKind.UseLayOnHands||kind==CommandKind.UseHealingRite){
                 tooltipTarget.text=kind==CommandKind.UseLayOnHands?"Action · Pool points · Self or touch":"Action · 2 RP · 30 ft";
                 if(card?.Available==true)tooltipChoices.text="Choose an effect, then click a marked ally or portrait.";
@@ -666,6 +692,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.AdvanceClock:return "Advancing time";
                 case CommandKind.SelectCombatStance:return "Combat stance";
                 case CommandKind.SelectMercyBeneficiaries:return "Mercy";
+                case CommandKind.StartSacredChant:return "Sacred Chant";
+                case CommandKind.MaintainSacredChant:return "Maintain Sacred Chant";
                 case CommandKind.UseHealingRite:return "Healing Rite";
                 case CommandKind.UseLayOnHands:return "Lay on Hands";
                 case CommandKind.UseDivineInvocation:return "Divine Invocation";
@@ -708,6 +736,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseProtectiveStance:return "Protect";
                 case CommandKind.UseRighteousChallenge:return "Challenge";
                 case CommandKind.UseBolsteringPresence:return "Bolster";
+                case CommandKind.StartSacredChant:return "Chant";
+                case CommandKind.MaintainSacredChant:return "Sustain";
                 case CommandKind.UseHealingRite:return "Rite";
                 case CommandKind.UseLayOnHands:return "Hands";
                 case CommandKind.UseDivineInvocation:return "Invoke";
@@ -871,6 +901,7 @@ namespace Decennium.Foundation.Laboratory
                                 &&command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.SelectCombatStance
                                 &&command.Kind!=CommandKind.EndRegularTurn&&command.Kind!=CommandKind.ApplyPreparedPoison
                                 &&command.Kind!=CommandKind.RespondInterpose&&command.Kind!=CommandKind.UseProtectiveStance
+                                &&!CampfireChantCommands.Own(command.Kind)
                                 &&!CampfireGuardianProfile.IsCommand(command.Kind)
                                 &&!IsShot(command.Kind)&&!(command.Kind==CommandKind.RespondOverwatch&&command.Combat.Choice)
                                 &&!CampfireCommanderProfile.IsCommand(command.Kind)&&command.Kind!=CommandKind.UseFeint)
@@ -1157,7 +1188,11 @@ namespace Decennium.Foundation.Laboratory
             var ending=options.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);
             var finish=options.FirstOrDefault(c=>c.Kind==CommandKind.EndFixedEncounter);
             if(finish!=null)AddButton(endTurn,"Finish fight",()=>Execute(finish),"primary-action").name="finish-fight";
-            else if(ending!=null)AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
+            else if(ending!=null){
+                var end=AddButton(endTurn,"End turn\nSPACE",()=>Execute(ending),"primary-action");
+                if(ending.Actor==CampfireSourceRosterContent.Cleric&&s.SourceChant?.Active==true&&SourceChantRules.ReadyToMaintain(s))
+                    end.tooltip="Ending the turn without sustaining will stop Sacred Chant.";
+            }
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
                 :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING","turn-waiting");
             if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
@@ -1233,6 +1268,45 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Badge(string text,bool available)
         {var badge=Text(resourceRow,(available?"◆ ":"◇ ")+text,"resource");badge.EnableInClassList("spent",!available);badge.tooltip=text+(available?" available":" spent or unavailable");}
+        private void RecordChantChanges(Snapshot before,Snapshot after,CommandKind kind)
+        {
+            var chant=after.SourceChant;
+            if(CampfireChantCommands.Own(kind)){
+                int pulse=kind==CommandKind.StartSacredChant?1:before.SourceChant.Pulse+1;
+                string caption="Sacred Chant · "+pulse+"/3";
+                string cost=pulse==1?"Action · 1 RP":"Bonus Action · 0 RP";
+                string result=pulse==1?"Sustain next turn for Sermon of Purpose.":"Chant complete.";
+                if(pulse==2){
+                    int Conviction(Snapshot s)=>s.CampfireResources.Single(x=>x.ActorId==CampfireSourceRosterContent.Cleric
+                        &&x.ResourceId=="cleric.conviction").Current;
+                    int gain=Conviction(after)-Conviction(before);
+                    result="Sermon of Purpose · "+(gain>0?"+"+gain+" Conviction":"Conviction full");
+                }
+                if(CampfireChantProfile.Healing(after)){
+                    long restored=0;
+                    foreach(var life in after.Lives.Where(l=>CampfireSourceScenario.Party.Contains(l.ActorId)))
+                        restored+=Math.Max(0,life.Hp-before.Lives.Single(x=>x.ActorId==life.ActorId).Hp);
+                    caption+=restored>0?" · +"+restored+" HP total":" · No HP restored";
+                }
+                feedback.text=caption+"\n"+result;
+                Log(pulse==2?result:caption,caption+" · "+cost+"\n"+result);
+                return;
+            }
+            if(before.SourceChant?.Active!=true)return;
+            if(chant!=null&&chant.SaveRevision==after.Revision){
+                string save=chant.SavePassed?"Concentration held":"Concentration lost";
+                string roll="d20 "+chant.SaveRoll+" "+SignedRoll(chant.SaveModifier)+" vs DC "+chant.SaveDc;
+                Log(save,save+" · Sacred Chant · "+chant.SaveDamage+" damage\n"+roll);
+                if(!chant.SavePassed){feedback.text="Sacred Chant interrupted\n"+roll;return;}
+            }
+            if(chant?.Active==true)return;
+            string why=kind==CommandKind.EndFixedEncounter?"Combat ended"
+                :after.Lives.Any(x=>x.ActorId==CampfireSourceRosterContent.Cleric&&x.Hp==0)?"Cleric down"
+                :kind==CommandKind.EndRegularTurn?"Not sustained":"Concentration broken";
+            feedback.text="Sacred Chant ended · "+why;
+            Log(feedback.text);
+        }
+
         private void RecordChanges(Snapshot before,Snapshot after,CampfireAttackPreview forecast,Command submittedShot)
         {
             // Results live permanently in the journal. Only the just-resolved shot
@@ -1241,6 +1315,7 @@ namespace Decennium.Foundation.Laboratory
             WatchJournal(before,after);
             if(CampfireCoordinatedProfile.IsSelected(after)&&after.Receipts.Length>0){
                 var action=CommandHistory.Read(after.Receipts[after.Receipts.Length-1]);
+                if(CampfireChantProfile.IsSelected(after))RecordChantChanges(before,after,action.Kind);
                 string message=action.Kind==CommandKind.PrepareBackstab?"Backstab planned · "+Name(action.Target)+". Let a companion engage."
                     :action.Kind==CommandKind.CancelPreparedBackstab?"Backstab plan cleared."
                     :action.Kind==CommandKind.UseVanish?"Thief · Invisible until the end of next turn or a hostile action."
@@ -1360,6 +1435,8 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.BeginPoisonPreparation)return "Prepare three doses · 8h Watch";
             if(c.Kind==CommandKind.InterruptPoisonPreparation)return "Interrupt poison Watch";
             if(c.Kind==CommandKind.ApplyPreparedPoison)return "Apply "+CoatLabel(c,s)+" · Bonus Action";
+            if(c.Kind==CommandKind.StartSacredChant)return "Sacred Chant · Action · 1 RP";
+            if(c.Kind==CommandKind.MaintainSacredChant)return "Maintain Sacred Chant · Bonus Action";
             if(c.Kind==CommandKind.UseProtectiveStance)return "Protective Stance · Bonus Action";
             if(c.Kind==CommandKind.RespondInterpose)return c.X==1?"Interpose · Reaction":"Decline";
             if(c.Kind==CommandKind.UseRighteousChallenge)return "Challenge → "+Name(c.Target)+" · Bonus Action";

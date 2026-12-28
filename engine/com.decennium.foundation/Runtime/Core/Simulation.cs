@@ -49,7 +49,7 @@ namespace Decennium.Foundation
         DeclareRetreat, AttemptRetreatEscape, AbandonRetreat, CancelExplorationSearch, CancelExplorationHide, StabilizeCompanion, StartWoundTreatment, InterruptWoundTreatment, ConsumeDecay, BeginShortRest, InterruptShortRest, BeginMutationShortRest, UseHealingRite, CastKnownSpell, AcquireEarnedSpell, UseIntimidatingPresence,
         GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip, SelectMercyBeneficiaries, UseLayOnHands, ResolveMercifulSmite, AllocateMercifulSmiteHealing, BeginPoisonPreparation, InterruptPoisonPreparation, ApplyPreparedPoison, UseDivineSmite, BeginCampfireApproach, DeclareCampfireOpening, ResolveCampfireInitiativeTie, CancelCampfireActivity, DiscardCampfireOpening, UseFeint, UseRighteousChallenge, UseBolsteringPresence, UseProtectiveStance, RespondInterpose,
         PrepareOverwatch, CancelPreparedOverwatch, PrepareBackstab, CancelPreparedBackstab,
-        UseCunningMovement, UseVanish }
+        UseCunningMovement, UseVanish, StartSacredChant, MaintainSacredChant }
     public enum Outcome { Rejected, Committed, Duplicate }
 
     // DTOs are detached copies. No caller ever receives the owned simulation state.
@@ -389,6 +389,7 @@ namespace Decennium.Foundation
         public SourceCampfireHazardRecord SourceHazard;
         public SourceDivineSmiteRecord SourceDivineSmite;
         public SourceApproachRecord SourceApproach;
+        public SourceChantState SourceChant;
         public SourceProtectiveUse SourceProtective;
         public SourceChallengeUse SourceChallenge;
         public SourceBolsteringUse SourceBolstering;
@@ -587,6 +588,7 @@ namespace Decennium.Foundation
             PostRecoveryEncounter = PostRecoveryEncounter, BishopEntry = BishopEntry, DeclaredGeometry = DeclaredGeometry, FerryWraith = FerryWraith, Consecration = Consecration, OrdinaryMagic = OrdinaryMagic, CampfireGenesis = CampfireGenesis, CampfireResources = CampfireResources.ToArray(), MeleeWeaponReadiness = MeleeWeaponReadiness.ToArray(), SourceAuraSaves = SourceAuraSaves.ToArray(),
             SourceRadianceUses = SourceRadianceUses.ToArray(), SourceAuraHealing = SourceAuraHealing.ToArray(), MercyPending = MercyPending,
             SourceConsecration = SourceConsecration, SourceInvocation = SourceInvocation, SourceLayOnHands = SourceLayOnHands, SourceSmite = SourceSmite, SourceBlessing = SourceBlessing, SourcePoison = SourcePoison, SourceHazard = SourceHazard, SourceDivineSmite = SourceDivineSmite, SourceApproach = SourceApproach,
+            SourceChant = SourceChant?.Copy(),
             SourceProtective = SourceProtective,
             SourceChallenge = SourceChallenge, SourceBolstering = SourceBolstering,
             SourceFeints = SourceFeints.ToArray(),
@@ -1302,7 +1304,8 @@ namespace Decennium.Foundation
             CampfireTechniquesProfile.Validate(s, reader);
             CampfireRepositionProfile.Validate(s, reader);
             CampfireHazardProfile.Validate(s);
-            CampfireDivineSmiteProfile.Validate(s, reader);
+            var sermonRevisions=CampfireChantProfile.ValidateState(s, reader);
+            CampfireDivineSmiteProfile.Validate(s, reader, sermonRevisions);
             CampfireApproachProfile.Validate(s);
             CampfireFeintProfile.Validate(s, reader);
             CampfireGuardianProfile.Validate(s, reader);
@@ -1477,6 +1480,8 @@ namespace Decennium.Foundation
             if (protectiveShape != null) return protectiveShape;
             var guardianShape = CampfireGuardianProfile.PayloadConstraintV1(state, command);
             if (guardianShape != null) return guardianShape;
+            var chant=CampfireChantCommands.Preflight(state,command,authority);
+            if(chant!=null)return chant;
             var coordinated=CampfireCoordinatedProfile.Preflight(state,command,authority);
             if(coordinated!=null)return coordinated;
             var feintShape = CampfireFeintProfile.PayloadConstraintV1(state, command);

@@ -17,6 +17,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.UseDivineInvocation || kind == CommandKind.UseConsecrate || kind == CommandKind.UseLayOnHands
                 || kind == CommandKind.UseDivineSmite || sourceCampfireProtective && CampfireProtectiveProfile.IsCommand(kind)
                 || sourceCampfireGuardian && CampfireGuardianProfile.IsCommand(kind)
+                || chantCampfire && CampfireChantCommands.Own(kind)
                 || coordinatedCampfire && CampfireCoordinatedProfile.Own(kind)
                 || sourceCampfireFeint && kind == CommandKind.UseFeint
                 || kind == CommandKind.ResolveMercifulSmite || kind == CommandKind.AllocateMercifulSmiteHealing
@@ -291,6 +292,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
+            if(CampfireChantCommands.Own(command.Kind))return SacredChantConstraint(current,command);
             if(CoordinatedThiefAction(current,command))return CoordinatedThiefConstraintV1(current,command);
             if(SourceApproachOwnCommand(current,command))return SourceApproachCommandConstraintV1(current,command);
             if(CampfireOverwatchProfile.IsSelected(current)&&SourceOverwatchCommand(command.Kind))return SourceOverwatchCommandConstraintV1(current,command);

@@ -96,6 +96,8 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireHealingProfile.Owns(s,actor,ClericRpProfile.HealingRite))yield return CommandKind.UseHealingRite;
             if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
             if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
+            if(s.InventoryCombat&&actor==CampfireSourceRosterContent.Cleric&&CampfireChantProfile.IsSelected(s))
+                yield return s.SourceChant?.Active==true?CommandKind.MaintainSacredChant:CommandKind.StartSacredChant;
             if(s.InventoryCombat&&CampfireFeintProfile.Owns(s,actor))yield return CommandKind.UseFeint;
             if(s.InventoryCombat&&CampfireProtectiveProfile.Owns(s,actor))yield return CommandKind.UseProtectiveStance;
             if(s.InventoryCombat&&CampfireGuardianProfile.Owns(s,actor,CampfireGuardianProfile.Challenge))
@@ -119,6 +121,7 @@ namespace Decennium.Foundation.Laboratory
                 "StanceRequired","TargetOutOfReach","TargetOutOfRange","NoAmmunition","CrossbowNotHeld",
                 "TwoHandsRequired","LoadingHandRequired","MagazineFull","AmmunitionInaccessible",
                 "InsufficientCarriedBolts","InsufficientResonance","InsufficientConviction",
+                "ChantAlreadyActive","ChantMaintenanceNotDue","ChantCannotConcentrate",
                 "InsufficientLayOnHandsPoints","WarningShotRecharging","CoveringFireRecharging",
                 "InsufficientLoadedBolts","TacticalAssessmentRecharging","SuppressionFireRecharging",
                 "DivineInvocationRecharging","SourceWeaponNotHeld","HandlingHandRequired",
@@ -162,6 +165,10 @@ namespace Decennium.Foundation.Laboratory
                 return "Challenge already used this encounter.";
             if(kind==CommandKind.UseBolsteringPresence&&s.SourceBolstering!=null)
                 return "Bolstering Presence already used. Recharges on a short rest.";
+            if(CampfireChantCommands.Own(kind)&&s.InventoryCombat&&!TestOnlyClubAttackPolicy.HasStance(s))
+                return "Choose a combat stance first.";
+            if(kind==CommandKind.MaintainSacredChant&&!SourceChantRules.ReadyToMaintain(s))
+                return "Already chanted this turn. Sustain on your next turn.";
             int cooldown=CommanderRecharge(s,actor,kind);
             if(cooldown>0)return "Recharging · "+cooldown+" Soldier turn"+(cooldown==1?"":"s")+" remaining.";
             switch(native) {
@@ -178,6 +185,9 @@ namespace Decennium.Foundation.Laboratory
                 case "InsufficientCarriedBolts":case "AmmunitionInaccessible":return "No accessible reserve bolts for this reload.";
                 case "InsufficientResonance":return "Not enough RP.";
                 case "InsufficientConviction":return "Not enough Conviction.";
+                case "ChantAlreadyActive":return "Sacred Chant is already active.";
+                case "ChantMaintenanceNotDue":return "Sustain on your next turn.";
+                case "ChantCannotConcentrate":return "The Cleric cannot concentrate right now.";
                 case "InsufficientLayOnHandsPoints":return "Not enough Lay on Hands points.";
                 case "WarningShotRecharging":case "CoveringFireRecharging":case "DivineInvocationRecharging":return "This ability is recharging.";
                 case "SourceWeaponNotHeld":return "Draw a weapon before attacking.";
@@ -194,7 +204,7 @@ namespace Decennium.Foundation.Laboratory
             var interval=s.WorldIntervals.SingleOrDefault(x=>x.ActorId==actor);
             if(interval!=null&&interval.ActionSpent&&new[]{CommandKind.AttackMeleeWeapon,CommandKind.AttackRepeatingCrossbow,
                 CommandKind.ReloadRepeatingCrossbow,CommandKind.SniperShot,CommandKind.WarningShot,CommandKind.CoveringFire,CommandKind.SuppressionFire,
-                CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseDivineSmite,CommandKind.UseLayOnHands,
+                CommandKind.StartSacredChant,CommandKind.UseHealingRite,CommandKind.UseConsecrate,CommandKind.UseDivineInvocation,CommandKind.UseDivineSmite,CommandKind.UseLayOnHands,
                 CommandKind.CastKnownSpell,CommandKind.Disengage,CommandKind.DoffPortableShield,CommandKind.EquipPortableItem}.Contains(kind))
                 return "Action already spent this turn.";
             if(kind==CommandKind.UseProtectiveStance)
@@ -213,7 +223,9 @@ namespace Decennium.Foundation.Laboratory
                 if(!CharacterAdvancementRules.BonusActionAvailable(s,actor))return "Bonus Action already spent.";
                 return "Choose an enemy within 10 ft who can see you and whom you can see.";
             }
-            int requiredRp=kind==CommandKind.UseDivineInvocation?3:
+            if(kind==CommandKind.MaintainSacredChant&&!CharacterAdvancementRules.BonusActionAvailable(s,actor))
+                return "No Bonus Action left. Sacred Chant will end this turn.";
+            int requiredRp=kind==CommandKind.StartSacredChant?1:kind==CommandKind.UseDivineInvocation?3:
                 kind==CommandKind.UseHealingRite||kind==CommandKind.UseConsecrate?2:0;
             if(requiredRp>0&&(s.ResonancePools.SingleOrDefault(x=>x.ActorId==actor)?.Current??0)<requiredRp)
                 return "Not enough RP.";
@@ -236,6 +248,7 @@ namespace Decennium.Foundation.Laboratory
                     &&!HasReserve(s,actor))return "No accessible reserve bolts.";
                 if(kind!=CommandKind.ReloadRepeatingCrossbow&&weapon.LoadedBoltLots.Count==0)return "The crossbow magazine is empty. Reload first.";
             }
+            if(CampfireChantCommands.Own(kind))return "Sacred Chant needs concentration and an audible prayer during combat.";
             if(kind==CommandKind.SuppressionFire)return "Choose a clear 15 ft square containing at least one visible enemy.";
             if(kind==CommandKind.OfferCommandStep)return "Requires an eligible completed own Action and a willing adjacent ally.";
             return "No legal option in the current state. Check turn, target, resources and equipment.";
@@ -284,6 +297,15 @@ namespace Decennium.Foundation.Laboratory
         {
             if(kind==CommandKind.PrepareBackstab)return "Mark a dwarf within 5 ft and choose a blade. A companion can open combat. Strike first on your turn while the dwarf is still surprised and undisturbed.";
             if(kind==CommandKind.CancelPreparedBackstab)return "Clear your planned strike without attacking.";
+            if(CampfireChantCommands.Own(kind)){
+                string purpose=s.SourceChant?.Active==true&&s.SourceChant.Pulse==2
+                    ?"Sermon of Purpose has resolved. The last pulse gives no more Conviction."
+                    :"Sermon of Purpose grants 1 Conviction on pulse 2, up to your limit.";
+                string pulses=CampfireChantProfile.Healing(s)
+                    ?"Over 3 turns, each pulse can restore 1 HP to you and conscious allies within 15 ft. Requires hearing and a clear path. No revival or cure."
+                    :"Three pulses over three turns.";
+                return pulses+" "+purpose;
+            }
             if(kind==CommandKind.UseVanish)return "Become Invisible until the end of your next turn. Attacking, dealing damage or forcing a save ends it. Your location may remain known.";
             if(kind==CommandKind.UseCunningMovement)return "Slip through hostile spaces without opportunity attacks. Finish on a vacant tile within half Speed.";
             if(kind==CommandKind.PrepareOverwatch)return "Set a 15 ft zone for combat. Reserves your first Bonus Action. Moving before combat clears the plan.";

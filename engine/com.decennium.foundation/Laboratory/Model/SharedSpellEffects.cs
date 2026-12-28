@@ -33,6 +33,7 @@ namespace Decennium.Foundation.Laboratory
         }
         internal static void EndCastingConcentration(Snapshot s,string actor,string cause,RuleTime at,SpellEffectEndReason reason)
         {
+            if(SourceChantRules.ActiveFor(s,actor))SourceChantRules.End(s);
             if(!s.ConnectedClericCasting)return;
             foreach(var effect in s.SpellEffects.Where(x=>x.Present&&x.RequiresConcentration&&x.CasterId==actor).ToArray())
                 EndSpellEffect(s,effect,cause,s.Revision+1,at,reason);
@@ -40,7 +41,7 @@ namespace Decennium.Foundation.Laboratory
 
         internal static void EndCastingForLife(Snapshot s,ActorLifeRecord before,LifeState after)
         {
-            if(!s.ConnectedClericCasting || !after.Dead&&after.Hp>0)return;
+            if(!after.Dead&&after.Hp>0||!s.ConnectedClericCasting&&!SourceChantRules.ActiveFor(s,before.ActorId))return;
             EndCastingConcentration(s,before.ActorId,SpellCastingProfile.LifeEndingCause(s.Revision+1,before.ActorId),s.RuleClock,
                 after.Dead?SpellEffectEndReason.Dead:SpellEffectEndReason.Incapacitated);
         }
@@ -56,27 +57,43 @@ namespace Decennium.Foundation.Laboratory
         /// Damage includes temporary-HP absorption. Healing and deferred knockout work never call this hook.</summary>
         internal static void SettleSpellDamage(Snapshot s,string target,string attacker,string cause,long damage,bool intentional=true)
         {
-            if(!s.ConnectedClericCasting || damage<=0)return;
+            bool chant=SourceChantRules.ActiveFor(s,target);
+            if(damage<=0||!s.ConnectedClericCasting&&!chant)return;
             if(!Validation.ValidId(cause))throw new ArgumentException("Spell damage requires the actual resolving command.");
-            InterruptClericLongRestForDamage(s,target,damage,cause,cause);
+            if(s.ConnectedClericCasting)InterruptClericLongRestForDamage(s,target,damage,cause,cause);
             if(intentional && attacker!="")foreach(var ward in s.SpellEffects.Where(x=>x.Present&&x.SpellId=="sanctuary"&&x.TargetId==attacker).ToArray())
                 EndSpellEffect(s,ward,cause,s.Revision+1,s.RuleClock,SpellEffectEndReason.SanctuaryDamage);
             var concentration=s.SpellEffects.SingleOrDefault(x=>x.Present&&x.RequiresConcentration&&x.CasterId==target);
-            if(concentration==null)return;
+            if(concentration==null&&!chant)return;
+            if(concentration!=null&&chant)throw new InvalidOperationException("Overlapping concentration effects.");
             var life=s.Lives.Single(x=>x.ActorId==target);
             if(life.Dead || life.Hp==0 || !Permissions(s,target).ConcentrationMayContinue) {
-                EndSpellEffect(s,concentration,cause,s.Revision+1,s.RuleClock,life.Dead?SpellEffectEndReason.Dead:SpellEffectEndReason.Incapacitated);
+                EndCastingConcentration(s,target,cause,s.RuleClock,life.Dead?SpellEffectEndReason.Dead:SpellEffectEndReason.Incapacitated);
                 return;
             }
-            if(s.SpellSaves.Length>=SpellCastingProfile.MaxSaves)throw new ArgumentException("CastingHistoryFull");
+            if(!chant&&s.SpellSaves.Length>=SpellCastingProfile.MaxSaves)throw new ArgumentException("CastingHistoryFull");
             int dc=checked((int)Math.Max(10,damage/2));
             int modifier=checked(ActorNumericFacts.ForActor(s,target).AbilityModifier(CharacterAbility.Constitution)
                 +CharacterAdvancementRules.SaveProficiencyBonus(s,target,"CON")+ExpeditionStrainRules.Current(s,target).SavingThrowModifier);
-            int basis=modifier;var aura=AuraOfFaithRules.Qualify(s,target);modifier=AuraOfFaithRules.Modifier(aura,basis);
+            int basis=modifier;var aura=chant?null:AuraOfFaithRules.Qualify(s,target);
+            modifier=chant?SourceMeleeClassRules.AuraModifier(SourceMeleeClassRules.QualifyAura(s,target),basis)
+                :AuraOfFaithRules.Modifier(aura,basis);
             uint random=s.RandomState;
             // This cohort has no CON-save advantage/disadvantage source. Incapacitation has already
             // ended the slot; Poisoned and Frightened check penalties are not save penalties.
             var roll=PlaytestDice.RollD20(random); bool success=(long)roll.Natural+modifier>=dc;
+            if(chant){
+                var state=s.SourceChant;
+                state.SaveRevision=s.Revision+1;
+                state.SaveDamage=damage;
+                state.SaveDc=dc;
+                state.SaveModifier=modifier;
+                state.SaveRoll=roll.Natural;
+                state.SavePassed=success;
+                s.RandomState=roll.NextRandomState;
+                if(!success)SourceChantRules.End(s);
+                return;
+            }
             string id="spell.save."+(s.Revision+1).ToString(CultureInfo.InvariantCulture)+"."+s.SpellSaves.Length.ToString(CultureInfo.InvariantCulture);
             AuraOfFaithRules.RecordSave(s,aura,AuraSaveConsumer.Concentration,id,basis,dc,roll.Natural,false,success,random,roll.NextRandomState,roll.WordsConsumed);
             var save=new SpellSaveRecord(id,SpellSaveKind.ConcentrationConstitution,concentration.Id,target,cause,s.Revision+1,s.RuleClock,

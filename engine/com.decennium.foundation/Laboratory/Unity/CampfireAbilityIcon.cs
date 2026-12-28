@@ -111,6 +111,25 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.CoveringFire){Path(false,6,25,6,34);Path(false,10,27,10,36);}
                     if(kind==CommandKind.ReloadRepeatingCrossbow)Path(false,31,26,35,30,31,34);
                     break;
+                case CommandKind.StartSacredChant:
+                case CommandKind.MaintainSacredChant:
+                    // Open hymnal with a rising aureole. Lit leaves mark the sustained prayer.
+                    Enamel(new Color32(26,143,127,255));
+                    p.strokeColor=new Color32(251,196,104,255);p.lineWidth=1.5f*scale;
+                    Circle(20,14,8);
+                    Flare(20,14,4);
+                    p.fillColor=new Color32(13,42,50,255);
+                    Path(true,5,17,13,18,20,22,27,18,35,17,35,30,26,31,20,35,14,31,5,30);
+                    p.strokeColor=new Color32(242,218,162,255);p.lineWidth=2*scale;
+                    Path(false,5,17,13,18,20,22,27,18,35,17,35,30,26,31,20,35,14,31,5,30,5,17);
+                    Path(false,20,22,20,34);
+                    p.strokeColor=new Color32(132,236,206,255);p.lineWidth=1.5f*scale;
+                    Path(false,9,22,13,23,16,25);Path(false,24,25,27,23,31,22);
+                    if(kind==CommandKind.MaintainSacredChant){
+                        Path(false,9,26,13,27,16,29);Path(false,24,29,27,27,31,26);
+                        Flare(8,10,2.5f);Flare(32,10,2.5f);
+                    }
+                    break;
                 case CommandKind.UseHealingRite:
                 case CommandKind.UseLayOnHands:
                 case CommandKind.AllocateMercifulSmiteHealing:

@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateChantPolicy(uint seed=1,bool healingChant=true)
+            =>CreateContinuationPolicy(seed).EnableCampfireChant(healingChant);
         public static TestOnlySharedWorldPolicy CreateContinuationPolicy(uint seed=1)
             =>CreateCoordinatedPolicy(seed).EnableCampfireContinuation();
         public static TestOnlySharedWorldPolicy CreateCoordinatedPolicy(uint seed=1)
@@ -78,9 +80,19 @@ namespace Decennium.Foundation.Laboratory
     {
         private bool sourceCampfire;
         private bool coordinatedCampfire;
+        private bool chantCampfire;
+        internal TestOnlySharedWorldPolicy EnableCampfireChant(bool healingChant)
+        {
+            if(initializationStarted||!coordinatedCampfire||!ContentFingerprint.StartsWith(CampfireContinuationProfile.Prefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Sacred Chant requires the original continuation profile.");
+            chantCampfire=true;
+            ContentFingerprint=(healingChant?CampfireChantProfile.HealingPrefix:CampfireChantProfile.Prefix)
+                +TestOnlyContentManifest.Hash(ContentFingerprint+"|"+CampfireChantProfile.Binding(healingChant));
+            return this;
+        }
         internal TestOnlySharedWorldPolicy EnableCampfireContinuation()
         {
-            if(initializationStarted||!coordinatedCampfire||ContentFingerprint.StartsWith(CampfireContinuationProfile.Prefix,StringComparison.Ordinal))
+            if(initializationStarted||!coordinatedCampfire||!ContentFingerprint.StartsWith(CampfireCoordinatedProfile.Prefix,StringComparison.Ordinal))
                 throw new InvalidOperationException("Continuation requires the coordinated source profile.");
             ContentFingerprint=CampfireContinuationProfile.Prefix+TestOnlyContentManifest.Hash(
                 ContentFingerprint+"|"+CampfireContinuationProfile.Binding);
@@ -162,6 +174,7 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfireHazard)s.SourceHazard=new SourceCampfireHazardRecord();
             if(sourceCampfireDivineSmite)s.SourceDivineSmite=new SourceDivineSmiteRecord(CampfireSourceRosterContent.Cleric,
                 "cleric",SourceHealingClassRules.ClericSourceRevision(s));
+            if(chantCampfire)s.SourceChant=new SourceChantState();
             InitializeSourceApproach(s);
             return s;
         }
@@ -180,6 +193,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireCommander&&CampfireCommanderProfile.IsCommand(kind)
             ||sourceCampfireProtective&&CampfireProtectiveProfile.IsCommand(kind)
             ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
+            ||chantCampfire&&CampfireChantCommands.Own(kind)
             ||coordinatedCampfire&&CampfireCoordinatedProfile.Own(kind)
             ||sourceCampfireFeint&&kind==CommandKind.UseFeint
             ||sourceCampfireDivineSmite&&kind==CommandKind.UseDivineSmite
@@ -205,6 +219,7 @@ namespace Decennium.Foundation.Laboratory
             if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
             if(CampfireProtectiveProfile.IsCommand(c.Kind))return SourceProtectiveConstraintV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return SourceGuardianConstraintV1(s,c);
+            if(CampfireChantCommands.Own(c.Kind))return SacredChantConstraint(s,c);
             if(CoordinatedThiefAction(s,c))return CoordinatedThiefConstraintV1(s,c);
             if(c.Kind==CommandKind.UseFeint)return SourceFeintConstraintV1(s,c);
             if(CampfireDivineSmiteProfile.IsSelected(s)&&c.Kind==CommandKind.UseDivineSmite)return SourceDivineSmiteConstraintV1(s,c);
@@ -328,6 +343,8 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceGuardian(s,actor))yield return command;
             if(coordinatedCampfire&&s.InventoryCombat&&actor==CampfireSourceRosterContent.Thief)
                 foreach(var command in DiscoverCoordinatedThief(s,actor))yield return command;
+            if(chantCampfire)
+                foreach(var command in DiscoverSacredChant(s,actor))yield return command;
             if(sourceCampfireFeint)
                 foreach(var command in DiscoverSourceFeint(s,actor))yield return command;
             if(sourceCampfireDivineSmite)

@@ -228,6 +228,7 @@ namespace Decennium.Foundation.Tests
             AddCampfireTacticalPositionCases(cases,directory);
             AddCampfireCoordinatedPartyCases(cases);
             AddCampfirePartySupportCases(cases);
+            cases.Add("campfire_chant_native",CheckCampfireChantNative);
             AddCampfireCoordinatedThiefCases(cases);
             AddCampfireBackstabPlanCases(cases,directory);
             AddCampfirePreparedOpeningCases(cases,directory);
@@ -285,6 +286,7 @@ namespace Decennium.Foundation.Tests
             AddCampfireGuardianCases(cases, directory);
             AddInterposeOpportunityCases(cases, directory);
             AddCampfireHistoryCapacityCases(cases);
+            cases.Add("campfire_chant_persistence",CheckCampfireChantPersistence);
             AddCampfireContinuationLongCases(cases);
             AddAmmunitionBleedCases(cases,directory);
             AddSoldierSniperShotCases(cases,directory);

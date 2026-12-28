@@ -84,8 +84,11 @@ namespace Decennium.Foundation
                     ||use.Modifier!=(character.Abilities[(int)CharacterAbility.Wisdom]-10)/2||use.Modifier!=4
                     ||use.RpBefore!=rp.InitialFunding.Amount-RpPaidBefore(s,use.ActorId,use.Revision)
                         -CampfireConsecrationProfile.RpPaidBefore(s,use.ActorId,use.Revision)
+                        -CampfireChantProfile.RpPaidBefore(s,use.ActorId,use.Revision)
                         -s.HealingRites.Where(x=>x.ActorId==use.ActorId&&x.Revision<use.Revision).Sum(x=>x.RpPaid)
-                    ||use.ConvictionBefore!=conviction.InitialAmount-(CampfireDivineSmiteProfile.IsSelected(s)?CampfireDivineSmiteProfile.ConvictionPaidBefore(s,use.ActorId,use.Revision):2*record.Uses.Count(x=>x.Revision<use.Revision))
+                    // Chant profiles validate all before/after balances together
+                    // with capped Sermon grants in ValidateConviction.
+                    ||!CampfireChantProfile.IsSelected(s)&&use.ConvictionBefore!=conviction.InitialAmount-(CampfireDivineSmiteProfile.IsSelected(s)?CampfireDivineSmiteProfile.ConvictionPaidBefore(s,use.ActorId,use.Revision):2*record.Uses.Count(x=>x.Revision<use.Revision))
                     ||use.DissonanceBefore!=dissonance
                     ||previous!=null&&(previous.CalendarId!=use.CalendarId||use.TurnOrdinal<checked(previous.TurnOrdinal+3L*calendar.Order.Count)))
                     throw new ArgumentException("Invalid source Invocation payment, shared draw, vent or actual owner turn.");
@@ -104,7 +107,7 @@ namespace Decennium.Foundation
                 }
                 dissonance=use.DissonanceAfter;previous=use;
             }
-            if(conviction.Current!=conviction.InitialAmount-(CampfireDivineSmiteProfile.IsSelected(s)?CampfireDivineSmiteProfile.ConvictionPaidBefore(s,record.OwnerId,long.MaxValue):2*record.Uses.Count)
+            if(!CampfireChantProfile.IsSelected(s)&&conviction.Current!=conviction.InitialAmount-(CampfireDivineSmiteProfile.IsSelected(s)?CampfireDivineSmiteProfile.ConvictionPaidBefore(s,record.OwnerId,long.MaxValue):2*record.Uses.Count)
                 ||s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.UseDivineInvocation)!=record.Uses.Count)
                 throw new ArgumentException("Source Invocation receipt or finite Conviction balance mismatch.");
             var recharges=s.AbilityRecharges.Where(x=>x.AbilityId==BishopProfile.Invocation).ToArray();

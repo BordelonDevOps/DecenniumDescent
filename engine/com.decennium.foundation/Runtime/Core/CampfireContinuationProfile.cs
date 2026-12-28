@@ -9,11 +9,14 @@ namespace Decennium.Foundation
         public const string Prefix=CampfireCompletionProfile.Prefix+"j1-";
         public const string Binding="DDJ1|coordinated-history|65536-byte-segments|full-replay-v1";
 
+        internal static bool SelectedFingerprint(string value)=>value!=null
+            &&(value.StartsWith(Prefix,StringComparison.Ordinal)||CampfireChantProfile.SelectedFingerprint(value));
+
         // During decoding CampfireGenesis follows the shared ledgers. The
         // transport and header are checked before reading any variable counts.
         public static bool IsHeader(Snapshot s)=>s!=null&&s.TestOnly
             &&s.SchemaVersion==Snapshot.SharedCharacterAdvancementSchema
-            &&s.ContentFingerprint!=null&&s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+            &&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsSelected(Snapshot s)=>IsHeader(s)&&CampfireCompletionProfile.IsSelected(s);
 
         // This is the representation limit of an existing CLR array. No

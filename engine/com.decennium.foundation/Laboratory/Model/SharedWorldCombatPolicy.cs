@@ -635,6 +635,7 @@ namespace Decennium.Foundation.Laboratory
                 if (assessTactical) return null;
                 var outgoing = s.Encounter;
                 ExpireOverwatchSnares(s,c.Actor,outgoing.TurnOrdinal,s.Revision+1);
+                if(c.Actor==CampfireSourceRosterContent.Cleric&&SourceChantRules.ReadyToMaintain(s))SourceChantRules.End(s);
                 CharacterAdvancementRules.EndRegularTurn(s,c.Actor,outgoing.TurnOrdinal);
                 NativeResolutionFailureV1 timeFailure=AdvanceToFailureV1(s,schedule.Start(schedule.ProcessedSlot+1),exit,c);
                 if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
@@ -646,6 +647,7 @@ namespace Decennium.Foundation.Laboratory
                 // Time and consequences are committed even if the exit predicate no longer holds.
                 if(exit&&ResolvedConflict(s)&&!PendingCalendarChoice(s)){
                     s.InventoryCombat=false;s.InventoryTurnActor="";s.InventoryInteractions=0;CharacterAdvancementRules.TacticalExit(s);
+                    SourceChantRules.End(s);
                     RecordActualCombatExit(s, outgoing, c);
                 } else if(exit&&CampfireCompletionProfile.IsSelected(s)) {
                     // A settled Start can create a mandatory response. Preserve

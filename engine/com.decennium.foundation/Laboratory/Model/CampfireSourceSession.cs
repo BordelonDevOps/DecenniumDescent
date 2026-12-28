@@ -28,13 +28,14 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false,bool chant=false,bool healingChant=true)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             sourceSeed=seed;
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withJournal=restored==null?continuation:CampfireContinuationProfile.IsSelected(restored);
+            bool withChant=restored==null?chant:CampfireChantProfile.IsSelected(restored);
+            bool withJournal=restored==null?continuation||withChant:CampfireContinuationProfile.IsSelected(restored);
             bool withCoordination=restored==null?coordinated||withJournal:CampfireCoordinatedProfile.IsSelected(restored);
             bool withTactical=restored==null?tactical||withCoordination:CampfireTacticalProfile.IsSelected(restored);
             bool withEquippedTouch=restored==null?equippedTouch||withTactical:CampfireEquippedTouchProfile.IsSelected(restored);
@@ -49,7 +50,8 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withJournal?CampfireSourceScenario.CreateContinuationPolicy(seed)
+            policy=withChant?CampfireSourceScenario.CreateChantPolicy(seed,restored==null?healingChant:CampfireChantProfile.Healing(restored))
+                :withJournal?CampfireSourceScenario.CreateContinuationPolicy(seed)
                 :withCoordination?CampfireSourceScenario.CreateCoordinatedPolicy(seed)
                 :withTactical?CampfireSourceScenario.CreateTacticalPolicy(seed)
                 :withEquippedTouch?CampfireSourceScenario.CreateEquippedTouchPolicy(seed)

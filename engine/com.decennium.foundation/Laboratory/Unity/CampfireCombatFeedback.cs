@@ -158,11 +158,14 @@ namespace Decennium.Foundation.Laboratory
                     bool invoked=gain&&invocation!=null&&invocation.Recipients.Any(x=>x.TargetId==now.ActorId&&x.ActualGain>0);
                     bool assisted=(riteHeal||invoked)&&after.MercyHealing.Any(x=>x.Revision==after.Revision
                         &&x.ProducerTargetId==now.ActorId&&x.ActualGain>0);
-                    string recovery=riteHeal?"HEALING RITE":invoked?"DIVINE INVOCATION":"RECOVERED";
+                    var latest=gain&&after.SourceChant!=null&&CampfireChantProfile.Healing(after)
+                        ?after.Receipts.LastOrDefault():null;
+                    bool chanted=latest?.Revision==after.Revision&&CampfireChantCommands.Own(CommandHistory.Read(latest).Kind);
+                    string recovery=riteHeal?"HEALING RITE":invoked?"DIVINE INVOCATION":chanted?"SACRED CHANT":"RECOVERED";
                     if(assisted)recovery=(invoked?"INVOCATION":recovery)+" + MERCY";
                     Emit(after,now.ActorId,hp,"HP",gain?recovery:label,
                         gain?new Color(.35f,1,.58f):label=="INTERPOSED"?new Color(.56f,.88f,1):Tint(type),
-                        !gain&&critical,0,(riteHeal||invoked) ? .32f : 0);
+                        !gain&&critical,0,(riteHeal||invoked||chanted) ? .32f : 0);
                 }
                 if(temp!=0){
                     bool bolstered=temp>0&&presence!=null&&CampfireGuardianProfile.Recipients(presence.Mask).Contains(now.ActorId);

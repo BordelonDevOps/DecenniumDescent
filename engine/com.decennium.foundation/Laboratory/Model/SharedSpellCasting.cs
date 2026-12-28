@@ -247,8 +247,8 @@ namespace Decennium.Foundation.Laboratory
             s.ResonancePools=s.ResonancePools.Select(x=>x.ActorId==c.Actor && source.BaseRpCost+surcharge>0?x.Pay(source.BaseRpCost+surcharge):x).ToArray();
             s.CastingStrain=s.CastingStrain.Select(x=>x.ActorId==c.Actor?next:x).ToArray();
             RecordCastingActivity(s,c,CastingActivityKind.Spell);
-            if(ConcentratingSpell(spell))foreach(var old in s.SpellEffects.Where(x=>x.Present&&x.CasterId==c.Actor&&x.RequiresConcentration).ToArray())
-                EndSpellEffect(s,old,c.Id,revision,s.RuleClock,SpellEffectEndReason.Replaced);
+            if(ConcentratingSpell(spell))
+                EndCastingConcentration(s,c.Actor,c.Id,s.RuleClock,SpellEffectEndReason.Replaced);
             string effectId=PersistentSpell(spell)?c.Id+".effect":"";
             if(PersistentSpell(spell)) {
                 bool ward=spell=="arcane-ward"; var epoch=WorldTiming.ForActor(s,c.Actor); long local=s.OrdinaryMagic!=null ? OrdinaryMagicProfile.NextOwnerStart(s,epoch,s.RuleClock) : turn.LocalStart+epoch.Order.Count;

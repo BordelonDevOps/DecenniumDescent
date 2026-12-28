@@ -36,7 +36,7 @@ namespace Decennium.Foundation
             return null;
         }
         private static void Check(bool valid,string message){if(!valid)throw new ArgumentException(message);}
-        internal static void Validate(Snapshot s, Validation.ReceiptReader reader)
+        internal static void Validate(Snapshot s, Validation.ReceiptReader reader, long[] sermonRevisions)
         {
             bool selected=IsSelected(s);
             Check((s.SourceDivineSmite!=null)==selected&&(!SelectedFingerprint(s.ContentFingerprint)||selected),"Divine Smite profile/envelope mismatch.");
@@ -75,11 +75,11 @@ namespace Decennium.Foundation
                         :s.SourceAuraSaves.Count(x=>ValidAuraCause(s,x)&&x.CauseId==use.AttackId)==1,"Divine Smite Wound save lost its actual attack cause.");
                 }
             }
-            ValidateConviction(s);
+            ValidateConviction(s,sermonRevisions);
             // Current perception, range/cover, all condition modifiers and exact historical
             // life consequences are checked by this selected policy's canonical replay.
         }
-        private static void ValidateConviction(Snapshot s)
+        private static void ValidateConviction(Snapshot s,long[] sermonRevisions)
         {
             var resource=s.CampfireResources.SingleOrDefault(x=>x.ActorId==OwnerId&&x.ResourceId=="cleric.conviction");
             Check(resource!=null&&resource.InitialAmount==5&&resource.Maximum==5&&resource.FundingId==OwnerId+".initial-conviction"&&s.SourceInvocation?.OwnerId==OwnerId,
@@ -88,12 +88,21 @@ namespace Decennium.Foundation
                 .Concat(s.SourceInvocation.Uses.Select(x=>new {x.CommandId,x.Revision,x.ActorId,Before=x.ConvictionBefore,After=x.ConvictionAfter,Paid=x.ConvictionPaid,Kind=CommandKind.UseDivineInvocation})).OrderBy(x=>x.Revision).ToArray();
             Check(debits.Select(x=>x.Revision).Distinct().Count()==debits.Length&&debits.Select(x=>x.CommandId).Distinct(StringComparer.Ordinal).Count()==debits.Length,
                 "Duplicated shared Conviction debit.");
-            int current=resource.InitialAmount;
+            int current=resource.InitialAmount,next=0;
+            void CreditBefore(long revision)
+            {
+                while(next<sermonRevisions.Length&&sermonRevisions[next]<revision) {
+                    current=Math.Min(resource.Maximum,current+1);
+                    next++;
+                }
+            }
             foreach(var debit in debits) {
+                CreditBefore(debit.Revision);
                 var receipt=s.Receipts.SingleOrDefault(x=>x.Id==debit.CommandId&&x.Revision==debit.Revision);var command=receipt==null?null:CommandHistory.Read(receipt);
                 Check(command!=null&&command.Kind==debit.Kind&&command.Actor==OwnerId&&debit.ActorId==OwnerId&&debit.Before==current&&current>=debit.Paid
                     &&debit.After==current-debit.Paid,"Shared Conviction debit is missing, reordered or inconsistent.");current=debit.After;
             }
+            CreditBefore(long.MaxValue);
             Check(resource.Current==current,"Final shared Conviction balance differs from its actual paid history.");
         }
     }

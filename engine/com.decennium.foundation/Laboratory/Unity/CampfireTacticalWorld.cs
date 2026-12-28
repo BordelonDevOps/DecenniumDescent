@@ -186,7 +186,8 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
-            if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
+            if(command.Kind==CommandKind.UseDivineInvocation||command.Kind==CommandKind.StartSacredChant)clip="Invocation";
+            if(command.Kind==CommandKind.MaintainSacredChant)clip="Heal";
             if(command.Kind==CommandKind.CastKnownSpell||command.Kind==CommandKind.UseDivineSmite)clip="Cast";
             if(command.Kind==CommandKind.UseConsecrate)clip="Consecrate";
             if(command.Kind==CommandKind.BeginPoisonPreparation||command.Kind==CommandKind.ApplyPreparedPoison)clip="ApplyPoison";
