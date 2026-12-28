@@ -12,9 +12,16 @@ namespace Decennium.Foundation.Laboratory
         private Toggle followAction;
         public bool FollowAction => followAction?.value ?? true;
         internal string FrontlineImpactTarget {get;set;}
-        internal void RevealImpact(string actor)
+        internal void RevealImpact(string actor,Snapshot resolved)
         {
             if(panel==null||BattleFinished)return;
+            // A strike hides the result until contact. Never replace a newer action's prompt.
+            if(presentation?.Revision==resolved.Revision){
+                var chant=resolved.SourceChant;
+                if(chant!=null&&chant.SaveRevision==resolved.Revision&&!chant.SavePassed
+                    &&chant.SaveRevision>0&&string.IsNullOrEmpty(feedback.text))
+                    feedback.text=ChantInterruption(chant);
+            }
             if(interposeVitalsHeld&&!InputBusy){
                 interposeVitalsHeld=false;
                 Refresh(false);

@@ -1277,6 +1277,11 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Badge(string text,bool available)
         {var badge=Text(resourceRow,(available?"◆ ":"◇ ")+text,"resource");badge.EnableInClassList("spent",!available);badge.tooltip=text+(available?" available":" spent or unavailable");}
+        private static string ChantSaveRoll(SourceChantState chant)
+            =>"d20 "+chant.SaveRoll+" "+SignedRoll(chant.SaveModifier)+" vs DC "+chant.SaveDc;
+        private static string ChantInterruption(SourceChantState chant)
+            =>"Sacred Chant interrupted\n"+ChantSaveRoll(chant);
+
         private void RecordChantChanges(Snapshot before,Snapshot after,CommandKind kind)
         {
             var chant=after.SourceChant;
@@ -1309,9 +1314,9 @@ namespace Decennium.Foundation.Laboratory
             if(before.SourceChant?.Active!=true)return;
             if(chant!=null&&chant.SaveRevision==after.Revision){
                 string save=chant.SavePassed?"Concentration held":"Concentration lost";
-                string roll="d20 "+chant.SaveRoll+" "+SignedRoll(chant.SaveModifier)+" vs DC "+chant.SaveDc;
+                string roll=ChantSaveRoll(chant);
                 Log(save,save+" · Sacred Chant · "+chant.SaveDamage+" damage\n"+roll);
-                if(!chant.SavePassed){feedback.text="Sacred Chant interrupted\n"+roll;return;}
+                if(!chant.SavePassed){feedback.text=ChantInterruption(chant);return;}
             }
             if(chant?.Active==true)return;
             string why=kind==CommandKind.EndFixedEncounter?"Combat ended"

@@ -29,7 +29,7 @@ namespace Decennium.Foundation.Laboratory
             ForgetStrike();
             if(view.Snapshot!=null&&view.Snapshot.Revision>=after.Revision){
                 Synchronize(view.Snapshot);
-                view.RevealImpact(target);
+                view.RevealImpact(target,after);
             }
             combatFeedback?.Record(before,after);
             if(protector!=null&&bodies.TryGetValue(protector,out var guard)&&guard.Root.gameObject.activeInHierarchy
