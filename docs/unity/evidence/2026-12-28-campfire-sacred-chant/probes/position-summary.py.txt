@@ -1,0 +1,34 @@
+"""Run beside metrics.py and compare.py in the local chant results directory."""
+from pathlib import Path
+import json, re, hashlib
+from metrics import analyze
+from compare import summary
+p=Path(__file__).resolve().parent
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+def collect(folder,n):
+    f=p/folder/f'seed{n}.tsv'
+    record=analyze(f)
+    assert record['strictReplay']
+    terminal=p/folder/f'seed{n}.terminal.ddsave'
+    assert sha(terminal)==record['terminal']['sha256'].lower()
+    rows=[l.split('\t') for l in f.read_text(encoding='utf-8-sig').splitlines() if re.match(r'^\d+\t',l)]
+    losses=[]
+    for r in rows:
+        for a,b in re.findall(r'camp\.party\.cleric (\d+)>(\d+)',r[6]):
+            if int(a)>int(b):
+                losses.append([int(r[0]),int(r[1]),int(a)-int(b)])
+    return dict(**summary(record),losses=losses,clericHpLost=sum(x[2] for x in losses),trace=sha(f),
+        terminal=sha(terminal),strictReplay=True)
+result=dict(scope='Exploratory. Same k2 rules, extra Cleric step west before Overwatch. Seeds 3,4,9 chosen for the original deaths first. Others added after seeing 3 and 4.',seeds={},totals={})
+for n in [1,2,3,4,9,14,19,816]:
+    folder='defense01' if n in [3,4,9] else 'defense02'
+    trace=(p/folder/f'seed{n}.tsv').read_text()
+    rng=re.search(r'opening RNG (\d+) reference (\d+)',trace)
+    assert rng and rng[1]==rng[2]
+    result['seeds'][str(n)]=dict(folder=folder,openingRng=int(rng[1]),original=collect('candidate01',n),west=collect(folder,n))
+for which in ('original','west'):
+    allruns=[s[which] for s in result['seeds'].values()]
+    result['totals'][which]={key:sum(s[key] for s in allruns) for key in ('round','standing','alive','clericDead','clericDown','clericHP','clericHpLost','partyHP','drops','revivals','clericHealed','starts','chantHealed','zeroRP')}
+    result['totals'][which]['wins']=sum(s['outcome']=='Victory' for s in allruns)
+print(result['totals'])
+(p/'position.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')

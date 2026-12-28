@@ -1,0 +1,51 @@
+
+public static class ConcentrationExercise {
+    // Separate manual contingency, never included in the matched Auto Party comparisons.
+    public static void Run(string plan,string output,int[] seeds) {
+        bool pass=false,fail=false;
+        using var summary=new StreamWriter(Path.Combine(output,"concentration.tsv")){AutoFlush=true};
+        summary.WriteLine("Seed\tRevision\tRound\tCommand\tDamage\tRoll\tMod\tDC\tSuccess\tActive\tRandomBefore\tRandomAfter\tRestored");
+        foreach(int num in seeds){
+            uint seed=(uint)num;
+            var game=new CampfireSourceSession(seed:seed,chant:true);
+            TacticalProof.Formation(game,plan);
+            TacticalProof.Submit(game,TacticalProof.Lead(game));
+            using var log=new StreamWriter(Path.Combine(output,"challenge-"+seed+".tsv")){AutoFlush=true};
+            log.WriteLine("Opening "+TacticalProof.OpeningKey(game.Capture()));
+            log.WriteLine("Revision\tRound\tActor\tCommand\tTarget\tPosition\tHP\tRoll\tReason\tClericRP\tConviction\tPhaseIn\tPhaseOut\tPulse\tConvictionDelta\tDamageRollModDcPass\tDropped");
+            // Start on the first legal opportunity, keep paying to sustain when available.
+            while(!game.BattleFinished&&game.Capture().Encounter?.Round<=5){
+                var before=game.Capture();
+                var cmd=TacticalProof.Pick(game,before,true,out var reason);
+                if(cmd?.Actor==R.Cleric&&!CampfirePartyGuide.Response(cmd)&&cmd.Kind!=CommandKind.SelectCombatStance){
+                    var options=game.Options(R.Cleric);
+                    var pulse=options.FirstOrDefault(TacticalProof.IsChant);
+                    if(pulse!=null){cmd=pulse;reason="manual prayer";}
+                }
+                TacticalProof.Submit(game,cmd);
+                var after=game.Capture();
+                var c=CommandHistory.Read(after.Receipts.Last());
+                log.WriteLine(TacticalProof.Describe(before,after,reason)+TacticalProof.ChantFields(before,after,c));
+                var q=after.SourceChant;
+                if(q==null||q.SaveRevision!=after.Revision)continue;
+                if(before.SourceChant?.Active!=true||q.SaveDc!=Math.Max(10L,q.SaveDamage/2)
+                    ||q.SavePassed!=(q.SaveRoll+q.SaveModifier>=q.SaveDc)||q.Active!=q.SavePassed)
+                    throw new Exception("Concentration check mismatch");
+                string label="challenge-"+seed+"-"+after.Revision;
+                var old=new SnapshotCodec().Encode(before);
+                var bytes=game.Save();
+                File.WriteAllBytes(Path.Combine(output,label+"-before.ddsave"),old);
+                File.WriteAllBytes(Path.Combine(output,label+"-after.ddsave"),bytes);
+                var pair=new CampfireSourceSession(seed:seed,saved:old,fullReplay:true);
+                TacticalProof.Submit(pair,cmd);
+                var post=new CampfireSourceSession(seed:seed,saved:bytes,fullReplay:true);
+                if(!bytes.SequenceEqual(pair.Save())||!bytes.SequenceEqual(post.Save()))
+                    throw new Exception("Concentration replay drift");
+                summary.WriteLine($"{seed}\t{after.Revision}\t{before.Encounter.Round}\t{c.Kind}\t{q.SaveDamage}\t{q.SaveRoll}\t{q.SaveModifier}\t{q.SaveDc}\t{q.SavePassed}\t{q.Active}\t{before.RandomState}\t{after.RandomState}\tTrue");
+                if(q.SavePassed)pass=true;else fail=true;
+                if(pass&&fail)return;
+            }
+        }
+        if(!pass||!fail)throw new Exception("No paired concentration outcomes in these seeds");
+    }
+}

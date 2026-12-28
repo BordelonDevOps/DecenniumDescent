@@ -1,0 +1,14 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[Parameter(Mandatory)][string]$Name,[string]$Seeds="1,9,14,19,816,2,3,4")
+$ErrorActionPreference='Stop'
+$out=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+foreach($part in 'Core','Persistence','LabModel'){
+ $dll=Join-Path (Resolve-Path -LiteralPath $CompiledRun) "Decennium.Foundation.$part.dll"
+ Add-Type -Path $dll
+ $refs+=$dll
+}
+$code="#define PINCER`n"+(Get-Content -LiteralPath "$PSScriptRoot/battle.cs.txt" -Raw)+(Get-Content -LiteralPath "$PSScriptRoot/concentration.cs.txt" -Raw)
+Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+$plan=(Resolve-Path "$PSScriptRoot/../../../docs/unity/evidence/2026-12-17-campfire-commander/victory.tsv").Path
+[ConcentrationExercise]::Run($plan,$out,[int[]]($Seeds.Split(',')))
+Get-Content "$out/concentration.tsv"

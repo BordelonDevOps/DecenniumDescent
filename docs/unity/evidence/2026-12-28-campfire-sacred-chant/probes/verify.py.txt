@@ -1,0 +1,62 @@
+"""Validate generated Play Mode and player evidence against k2 headless traces."""
+import argparse, json, hashlib, re
+from pathlib import Path
+p=Path(__file__).resolve().parent
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+def text(path):return path.read_text(encoding='utf-8-sig')
+def read(path): return json.loads(text(path))
+def rows(path): return [line.split("\t") for line in text(path).splitlines() if re.match(r"^\d+\t",line)]
+def verify():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--candidate',default='candidate01')
+    ap.add_argument('--unity',default='hud03')
+    ap.add_argument('--packaged')
+    args=ap.parse_args()
+    hud=p/args.unity
+    native=p/args.candidate
+    run=text(hud/'play.txt')
+    assert run.strip().endswith('PASS finished') and 'FAIL' not in run
+    assert (hud/'result.jpg').is_file()
+    assert 'opening '+sha(native/'seed1.opening.ddsave') in run
+    source=rows(native/'seed1.tsv')
+    played=rows(hud/'play.txt')
+    assert len(source)==len(played), (len(source),len(played))
+    reordered=[]
+    for x,y in zip(source,played):
+        assert x[:6]==y[:6] and x[7:9]==y[7:], (x[:9],y)
+        # After file restore the Lives array is canonicalized by actor ID.
+        # Describe emits simultaneous HP deltas by array order. Match every
+        # actor ID + HP before + HP after, preserving duplicate entries.
+        assert sorted(x[6].split(', '))==sorted(y[6].split(', ')),(x[:9],y)
+        if x[6]!=y[6]: reordered.append(int(x[0]))
+    assert sha(native/'seed1.prayer.ddsave')==sha(hud/'active.ddsave')
+    assert sha(native/'seed1.terminal.ddsave')==sha(hud/'terminal.ddsave')
+    assert run.count('HUD committed StartSacredChant')>=2
+    assert 'Combat log records failed save' in run and 'Voluntary End Sacred Chant via button' in run
+    assert sha(hud/'interrupted.ddsave')==sha(p/'exercise01/challenge-1-192-after.ddsave')
+    assert run.count('HUD committed MaintainSacredChant')>=2
+    assert 'Live asynchronous file restore with active chant' in run
+    out={'scope':'Accelerated Play Mode. Manual start, sustain and end submissions by synthetic button events. Other actions use Auto Party buttons or native session commands.',
+         'editor':{'seed':1, 'rowsMatch':len(source),'simultaneousHpOrderOnly':reordered,'terminal':sha(hud/'terminal.ddsave'),
+                   'activeChant':sha(hud/'active.ddsave'),'assertions':run.count('PASS r'),
+                   'manualPulses':run.count('HUD committed StartSacredChant')+run.count('HUD committed MaintainSacredChant'),
+                   'autoDecisions':run.count('HUD committed the selected command once')}}
+    print(out)
+    if args.packaged:
+        player=p/args.packaged
+        out['packaged']={}
+        evidence=read(player/'results.json')
+        assert evidence['status']=='PASS' and len(evidence['native'])==10
+        for seed in (1,9,14,19,816):
+            name=f'seed{seed}'
+            asserted=rows(native/(name+'.tsv'))
+            assert asserted==rows(player/(name+'.tsv')),seed
+            for label in ('opening','terminal'):
+                file=name+'.'+label+'.ddsave'
+                assert sha(native/file)==sha(player/file)
+            out['packaged'][str(seed)]={'rowsMatch':len(asserted),
+                  'opening':sha(player/(name+'.opening.ddsave')),
+                  'terminal':sha(player/(name+'.terminal.ddsave'))}
+        print(out['packaged'])
+        (p/'MATCHED.json').write_text(json.dumps(out,indent=2)+'\n',encoding='utf-8')
+if __name__=='__main__':verify()

@@ -1,0 +1,97 @@
+"""Compare the prior j1 panel, k1 (control) and k2 (healing) reports."""
+from pathlib import Path
+import argparse, hashlib, json, re
+from collections import Counter
+from metrics import report
+
+p=Path(__file__).resolve().parent
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+def read(path): return json.loads(path.read_text(encoding='utf-8-sig'))
+def rows(path): return [line.split("\t") for line in path.read_text(encoding='utf-8-sig').splitlines() if re.match(r"^\d+\t",line)]
+def summary(s):
+    roles=s['party']
+    priest=roles['cleric']
+    battle=s['survival']
+    logs=s['healing']
+    chant=s.get('sustain',{})
+    pulses=chant.get('pulses',[])
+    saves=chant.get('saves',[])
+    control='sustain' in s
+    for x in saves:
+        assert x['dc']==max(10,x['damage']//2)
+        assert x['passed']==(x['roll']+x['modifier']>=x['dc'])
+    first=chant.get('rpExhaustion') or {}
+    end=chant.get('convictionAtEnd',5-priest['commands'].get('UseDivineSmite',0)-2*priest['commands'].get('UseDivineInvocation',0))
+    assert end>=0
+    if control: assert 5-chant['convictionSpent']+chant['convictionGenerated']==end
+    def amount(who): return sum(rec['restoredHp'] for key,rec in logs.items() if key.startswith(who+'.'))
+    def cmd(k): return priest['commands'].get(k,0)
+    assert 9-cmd('StartSacredChant')-2*cmd('UseHealingRite')-3*cmd('UseDivineInvocation')==priest['lastObservedRp']
+    assert sum(t['restoredHp'] for t in pulses)==chant.get('chantRestoredHp',0)
+    return dict(outcome=s['outcome'],round=s['round'],standing=battle['partyStanding'],
+                alive=battle['partyAlive'],partyHP=sum(battle['lives'][k]['hp'] for k in roles),
+                clericDead=battle['lives']['cleric']['status']=='dead',
+                clericDown=battle['lives']['cleric']['hp']==0,clericHP=battle['lives']['cleric']['hp'],
+                paladinDead=battle['lives']['paladin']['status']=='dead',paladinDown=battle['lives']['paladin']['hp']==0,
+                paladinHP=battle['lives']['paladin']['hp'],clericRP=priest['lastObservedRp'],
+                zeroRP=priest['lastObservedRp']==0,zeroRPRound=first.get('round'),
+                conviction=end,convictionGain=chant.get('convictionGenerated',0),
+                starts=cmd('StartSacredChant'),maintains=cmd('MaintainSacredChant'),
+                pulse2=sum(pu['pulse']==2 for pu in pulses),pulse3=sum(pu['pulse']==3 for pu in pulses),
+                concentrationPass=sum(sv['passed'] for sv in saves),
+                concentrationFail=sum(not sv['passed'] for sv in saves),
+                interruptions=len(chant.get('ended',[])),
+                chantHealed=chant.get('chantRestoredHp',0),
+                clericHealed=amount('cleric'),paladinHealed=amount('paladin'),
+                allHealed=sum(amount(a) for a in roles),
+                revivals=sum(roles[r]['revived'] for r in roles),
+                drops=s['knockouts']['party']['count'],rites=cmd('UseHealingRite'),
+                invokes=cmd('UseDivineInvocation'),smites=cmd('UseDivineSmite'))
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--prior',default='../party/candidate')
+    ap.add_argument('--control',default='control')
+    ap.add_argument('--candidate',default='candidate')
+    ap.add_argument('--output',default='sustainability.json')
+    arg=ap.parse_args()
+    folders=[p/arg.prior,p/arg.control,p/arg.candidate]
+    result={'scope':'The same coordinated staging commands on eight seeds. Totals are observations, not a general win rate. Initial balances 9 RP and 5 Conviction. RP exhaustion in j1 from first Cleric command ending at 0. Healing is actual HP restored.', 'seeds':{}, 'totals':{}}
+    panels=[]
+    for i,d in enumerate(folders):
+        if i: report(d)
+        stats=read(d/'metrics.json')['seeds']
+        assert set(stats)==set(map(str,(1,2,3,4,9,14,19,816)))
+        for seed,row in stats.items():
+            assert row['strictReplay'] and row['outcome'] in ('Victory','Defeat','Draw')
+            for key in ('opening','terminal'):
+                assert sha(d/f'seed{seed}.{key}.ddsave')==row[key]['sha256']
+            assert sha(d/f'seed{seed}.tsv')==row['traceSha256'].upper()
+            if i:
+                assert row['matchedJ1']==panels[0][seed]['opening']['sha256']
+                if i==1: assert row['sustain']['chantRestoredHp']==0
+                if i==2: assert row['openingKey']==panels[1][seed]['openingKey']
+        panels.append(stats)
+    keys=('j1','k1','k2')
+    for seed in panels[0]:
+        a,b,c=panels[0][seed],panels[1][seed],panels[2][seed]
+        before=rows(folders[0]/f'seed{seed}.tsv')
+        control=rows(folders[1]/f'seed{seed}.tsv')
+        treatment=rows(folders[2]/f'seed{seed}.tsv')
+        for j,(x,y) in enumerate(zip(control,treatment)):
+            if 'SacredChant' in control[j][3] or 'SacredChant' in treatment[j][3]: break
+            assert control[j][:16]==treatment[j][:16], (seed,j,'control diverged before treatment')
+        firstDiff=next((x[0] for x,y in zip(control,treatment) if x!=y),None)
+        old=summary(a)
+        old['zeroRPRound']=next((int(row[1]) for row in before if row[2]=='camp.party.cleric' and row[12]=='0'),None)
+        result['seeds'][seed]=dict(j1=old, k1=summary(b), k2=summary(c),
+              openingKey=b['openingKey'], firstK1K2Difference=int(firstDiff) if firstDiff else None)
+    for key in keys:
+        summaryRows=[seed[key] for seed in result['seeds'].values()]
+        totals={'outcome':Counter(v['outcome'] for v in summaryRows)}
+        for name in summaryRows[0]:
+            if name in ('zeroRPRound','outcome'):continue
+            totals[name]=sum(row[name] for row in summaryRows)
+        result['totals'][key]=totals
+        print(key, json.dumps(totals))
+    (p/arg.output).write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+if __name__=='__main__':main()
