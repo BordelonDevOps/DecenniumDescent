@@ -51,6 +51,23 @@ namespace Decennium.Foundation
                 ||value.StartsWith(EquippedTouchPrefix,StringComparison.Ordinal)||CampfireTacticalProfile.SelectedFingerprint(value));
         public static bool IsSelected(Snapshot s)=>s?.CampfireGenesis!=null&&SelectedFingerprint(s.ContentFingerprint);
         public static bool IsCommand(CommandKind kind)=>kind==CommandKind.TacticalAssessment||kind==CommandKind.SuppressionFire;
+        // Suppression is an area save, so its wound belongs to the volley target
+        // rather than a melee or ranged attack record. Validate both RNG segments.
+        internal static bool ValidVolleyWound(Snapshot s,SourceAuraOfFaithSaveRecord save)
+        {
+            if(!IsSelected(s)||save.Consumer!=AuraSaveConsumer.Wound||save.AutomaticFailure||save.Dc!=10
+                ||save.OtherTemporaryBonus!=0)return false;
+            var volley=s.SuppressionFireVolleys.FirstOrDefault(v=>v.Id==save.CauseId&&v.Revision==save.Revision
+                &&v.At==save.At&&v.SourceActorId==OwnerId);
+            var target=volley?.Targets.FirstOrDefault(t=>t.TargetActorId==save.Qualification.TargetId);
+            if(target==null||target.AfterDefense<=0||target.LifeWords<=0||target.LifeRandomBefore!=save.RandomBefore)return false;
+            var wound=DiceStream.Draw(save.RandomBefore,20);
+            if(save.Natural!=wound.Value+1||save.RandomAfter!=wound.NextState||save.WordsConsumed!=wound.WordsConsumed)return false;
+            if(target.LifeWords==save.WordsConsumed)return target.LifeRandomAfter==save.RandomAfter;
+            if(save.Dc-save.Total<5)return false;
+            var injury=DiceStream.Draw(save.RandomAfter,6);
+            return target.LifeRandomAfter==injury.NextState&&target.LifeWords==save.WordsConsumed+injury.WordsConsumed;
+        }
         public static bool PaidVolley(Snapshot s,Command action)=>action.Kind==CommandKind.SuppressionFire&&IsSelected(s)
             &&s.SuppressionFireVolleys.Any(x=>x.Id==action.Id&&x.SourceActorId==action.Actor&&x.Revision==action.ExpectedRevision+1);
         public static bool Owns(Snapshot s,string actor,CommandKind kind)=>IsSelected(s)&&IsCommand(kind)&&actor==OwnerId
@@ -154,6 +171,8 @@ namespace Decennium.Foundation
                 previous=turn;
                 foreach(var target in volley.Targets)
                     Check(CampfireOverwatchProfile.IsTarget(s,target.TargetActorId)
+                        &&s.SourceAuraSaves.Count(x=>x.Revision==volley.Revision&&x.CauseId==volley.Id
+                            &&x.Qualification.TargetId==target.TargetActorId&&ValidVolleyWound(s,x))==(target.LifeWords>0?1:0)
                         &&s.SuppressionSlows.Count(x=>x.VolleyId==volley.Id&&x.TargetActorId==target.TargetActorId)==(target.SaveSucceeded?0:1),
                         "Invalid Suppression Fire target or slow.");
             }

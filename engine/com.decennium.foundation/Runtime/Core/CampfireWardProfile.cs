@@ -36,8 +36,8 @@ namespace Decennium.Foundation
 
     public static class CampfireWardProfile
     {
-        public const string Prefix=CampfireCompletionProfile.Prefix+"w1-";
-        public const string Binding="CAMPFIRE_CLERIC_WARD_V1|435d447afddb27ee85cd3d10975581a2b230e07f4ea845ce070a2effaec17a73";
+        public const string Prefix=CampfireCompletionProfile.Prefix+"d1-";
+        public const string Binding="CAMPFIRE_CLERIC_WARD_V1|07679870804c972e2fa26ff3951537dd6ce5e12c94495429318c2c2fbb61bfc0";
         private const string Owner=CampfireDivineSmiteProfile.OwnerId;
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)
             &&s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);

@@ -60,6 +60,17 @@ namespace Decennium.Foundation.Tests
         {
             const uint seed = 210;
             const string soldier = CampfireSourceRosterContent.Soldier;
+            var pincer = new CampfireSourceSession(seed:seed, pincer:true);
+            var w1 = pincer.Save();
+            var legacy = new CampfireSourceSession(seed:seed, saved:w1, ward:true, fullReplay:true);
+            var earlier = legacy.Capture();
+            var defense = new CampfireSourceSession(seed:seed, ward:true).Capture();
+            Require(earlier.ContentFingerprint.StartsWith(CampfireCompletionProfile.Prefix + "w1-", StringComparison.Ordinal)
+                && CampfirePincerProfile.IsSelected(earlier) && !CampfireWardProfile.IsSelected(earlier)
+                && earlier.SourceWard == null && w1.SequenceEqual(legacy.Save())
+                && defense.ContentFingerprint.StartsWith(CampfireCompletionProfile.Prefix + "d1-", StringComparison.Ordinal)
+                && CampfireWardProfile.IsSelected(defense) && defense.SourceWard != null,
+                "Pincer and Cleric defense profiles collided or legacy Pincer was promoted.");
             var old = new CampfireSourceSession(seed:seed, chant:true);
             var k2 = old.Save();
             var prior = new CampfireSourceSession(seed:seed, saved:k2, ward:true, fullReplay:true);

@@ -1,6 +1,6 @@
 # Cleric spell defenses in Campfire
 
-On December 28, 2026 the owner requested four existing spells for the level 4 Cleric. [Unity Rules Engine Development Part 4](https://chatgpt.com/g/g-p-67f17555a8dc8191a2b5b81e6d8adc12-dungeon-crawler/c/6b208bf0-9720-83e9-8539-f15169e5a97b) concurred with this TEST_ONLY scope. The w1 profile descends from the [k2 healing trial](CAMPFIRE_SACRED_CHANT.md). Older saves retain their profiles.
+On December 28, 2026 the owner requested four existing spells for the level 4 Cleric. [Unity Rules Engine Development Part 4](https://chatgpt.com/g/g-p-67f17555a8dc8191a2b5b81e6d8adc12-dungeon-crawler/c/6b208bf0-9720-83e9-8539-f15169e5a97b) concurred with this TEST_ONLY scope. The d1 profile descends from the [k2 healing trial](CAMPFIRE_SACRED_CHANT.md). Older saves retain their profiles.
 
 The [spell cards](../../DescentReviewChanges/ReviewBible/docs/mechanics/SPELL_PLAYTEST_STARTER.md) have SHA-256 a7d905d6c672cd0f80d9cbc63871119d39f51e3b9bdc015ba2f6f776dd984456. The [issued roster](../../engine/com.decennium.foundation/Laboratory/Model/CampfireSourceRosterContent.cs) already grants all four. Its catalog includes Shield even though the smaller connected caster catalog omits it.
 
