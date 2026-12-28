@@ -96,8 +96,10 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireHealingProfile.Owns(s,actor,ClericRpProfile.HealingRite))yield return CommandKind.UseHealingRite;
             if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
             if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
-            if(s.InventoryCombat&&actor==CampfireSourceRosterContent.Cleric&&CampfireChantProfile.IsSelected(s))
+            if(s.InventoryCombat&&actor==CampfireSourceRosterContent.Cleric&&CampfireChantProfile.IsSelected(s)){
                 yield return s.SourceChant?.Active==true?CommandKind.MaintainSacredChant:CommandKind.StartSacredChant;
+                if(s.SourceChant?.Active==true&&s.Encounter?.CurrentActor==actor)yield return CommandKind.EndSacredChant;
+            }
             if(s.InventoryCombat&&CampfireFeintProfile.Owns(s,actor))yield return CommandKind.UseFeint;
             if(s.InventoryCombat&&CampfireProtectiveProfile.Owns(s,actor))yield return CommandKind.UseProtectiveStance;
             if(s.InventoryCombat&&CampfireGuardianProfile.Owns(s,actor,CampfireGuardianProfile.Challenge))
@@ -297,6 +299,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(kind==CommandKind.PrepareBackstab)return "Mark a dwarf within 5 ft and choose a blade. A companion can open combat. Strike first on your turn while the dwarf is still surprised and undisturbed.";
             if(kind==CommandKind.CancelPreparedBackstab)return "Clear your planned strike without attacking.";
+            if(kind==CommandKind.EndSacredChant)return "Release concentration now. Remaining pulses are lost and spent RP stays spent.";
             if(CampfireChantCommands.Own(kind)){
                 string purpose=s.SourceChant?.Active==true&&s.SourceChant.Pulse==2
                     ?"Sermon of Purpose has resolved. The last pulse gives no more Conviction."

@@ -1054,3 +1054,23 @@ The complete original Cleric book section, including lore, examples and alternat
 - Across Saint, Priest and Cultist, are healing, control, resurrection and Conviction regeneration sufficiently bounded across multiple encounters without making ordinary Core V2 spellcasting irrelevant?
 
 A complete card specification is not balance approval. Record actual play results, particularly resource exhaustion, condition locks, survival and how often choices become unusable.
+
+## Campfire Sacred Chant amendment
+
+**2026-12-28 · CAMPFIRE_SACRED_CHANT_K2** · [Playtest procedure](../../../../../docs/unity/CAMPFIRE_SACRED_CHANT.md)
+
+Only the level 4 Bishop in the TEST_ONLY Campfire k2 trial uses the healing pulses below. The original Sacred Chant and Sermon of Purpose texts above stay in force outside this trial. The k1 control grants Conviction only. Profiles through j1 have no Chant commands.
+
+**Start and maintain**. During active combat, spend an Action and 1 RP to start Sacred Chant. The audible prayer requires Concentration and pulses immediately. On each of the next two regular Cleric turns a Bonus Action maintains it and produces one pulse for 0 RP. No extra turn or repeated maintenance grants another pulse.
+
+**Healing**. At each pulse, restore S HP to the Cleric and each party ally within 15 feet of the Cleric’s current position. Check each recipient again on every pulse, including the Cleric. They must be alive, conscious, above 0 HP, injured, able to hear the prayer and within clear line of effect. Apply normal healing restrictions and the HP maximum. S is 1, 2, 3 or 4 at Cleric levels 1, 5, 11 or 17 respectively. Here S is 1, for at most 3 HP per character and 12 HP across the four characters per chant.
+
+**Limits**. Roll no healing dice. A pulse cannot revive, resurrect, cure a condition, remove a Wound or trigger secondary healing. It gains no Healing Rite, Radiance, Invocation, Consecrated Ground or Aura of Faith healing bonus.
+
+**Sermon of Purpose**. The Bishop’s passive moves the single 1 Conviction award from pulse three to pulse two. A full five-point pool forfeits that award. Pulse three grants no second award. No pulse restores RP.
+
+**Concentration**. For each positive post-mitigation damage packet, including damage absorbed by temporary HP, make the shared Constitution save if still capable of concentrating. The DC is the greater of 10 and half the damage rounded down. Include qualifying save modifiers and Aura of Faith. A failed save, incapacity, zero HP, death, replacement Concentration, missed maintenance at the end of a required turn, combat closure or the third pulse ends the prayer.
+
+**Voluntary end**. The Cleric may end Concentration voluntarily without spending an Action, Bonus Action or RP. Ending never grants a refund, delayed pulse or out-of-combat award. A new chant requires a fresh payment.
+
+The trial changes no character grants, existing save profile or production rule. Only the level 4 value of S is in scope.

@@ -142,13 +142,14 @@ namespace Decennium.Foundation.Laboratory
         }
         private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ClearPointerPreview;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
+        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();ClearChantEffects();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
         private void ShowState(Snapshot before,Snapshot after)=>PresentCommit(before,after);
         private void ShowReplacement(Snapshot restored)
         {
             // Revision identifies a commit within one history, not a different loaded history.
             revision=-1;selection=null;hoverInitialized=false;ClearPointerPreview();
             shownShot=pointerShot=default;primaryForecast=null;
+            ClearChantEffects();
             combatFeedback?.ClearVisible();ClearBolts();
             if(routeLine!=null)routeLine.enabled=false;
             Synchronize(restored,true);
@@ -186,8 +187,10 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
-            if(command.Kind==CommandKind.UseDivineInvocation||command.Kind==CommandKind.StartSacredChant)clip="Invocation";
-            if(command.Kind==CommandKind.MaintainSacredChant)clip="Heal";
+            if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
+            if(command.Kind==CommandKind.StartSacredChant||command.Kind==CommandKind.MaintainSacredChant){
+                clip="Chant";chantBegan=Time.unscaledTime;chantOrigin=body.Destination;
+            }
             if(command.Kind==CommandKind.CastKnownSpell||command.Kind==CommandKind.UseDivineSmite)clip="Cast";
             if(command.Kind==CommandKind.UseConsecrate)clip="Consecrate";
             if(command.Kind==CommandKind.BeginPoisonPreparation||command.Kind==CommandKind.ApplyPreparedPoison)clip="ApplyPoison";
@@ -777,6 +780,45 @@ namespace Decennium.Foundation.Laboratory
             if(t>=1)body.WalkDuration=0;
             return t<1;
         }
+        private LineRenderer chantReach,chantWave;
+        private float chantBegan=-1;
+        private Vector3 chantOrigin;
+        private void ClearChantEffects()
+        {
+            chantBegan=-1;
+            if(chantReach!=null)chantReach.enabled=false;
+            if(chantWave!=null)chantWave.enabled=false;
+        }
+        private void ShowChantReach(Snapshot s)
+        {
+            // Campfire measures distance by the greater axis, including diagonals.
+            // This marks reach only. The tooltip uses the native recipient rules.
+            if(view.PreviewChantReach&&s.InventoryCombat&&bodies.TryGetValue(CampfireSourceRosterContent.Cleric,out var caster)){
+                if(chantReach==null){
+                    chantReach=Ring("Prayer reach · 15 ft",transform,1,new Color(.62f,1f,.86f,.72f),.042f);
+                    chantReach.positionCount=4;
+                    const float r=3*Cell;
+                    chantReach.SetPosition(0,new Vector3(-r,.092f,-r));
+                    chantReach.SetPosition(1,new Vector3(-r,.092f,r));
+                    chantReach.SetPosition(2,new Vector3(r,.092f,r));
+                    chantReach.SetPosition(3,new Vector3(r,.092f,-r));
+                }
+                chantReach.transform.position=caster.Destination;chantReach.enabled=true;
+            }else if(chantReach!=null)chantReach.enabled=false;
+            float t=(Time.unscaledTime-chantBegan)/.80f;
+            if(chantBegan<0||t>=1){
+                if(chantWave!=null)chantWave.enabled=false;
+                return;
+            }
+            if(chantWave==null)chantWave=Ring("Chant pulse",transform,1,Color.white);
+            chantWave.enabled=true;
+            chantWave.transform.position=chantOrigin+Vector3.up*.084f;
+            float radius=Mathf.Lerp(.45f,3*Cell,1-(1-t)*(1-t));
+            chantWave.transform.localScale=new Vector3(radius,1,radius);
+            chantWave.widthMultiplier=Mathf.Lerp(.116f,.024f,t);
+            chantWave.startColor=chantWave.endColor=new Color(1,.87f,.49f,.82f*Mathf.Sin(Mathf.PI*t));
+        }
+
         private void Update()
         {
             if(view==null||tacticalCamera==null)return;
@@ -806,7 +848,7 @@ namespace Decennium.Foundation.Laboratory
                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
                 body.Ring.enabled=!body.Dead&&(body.Scouted||enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
             }
-            DriftVanishRune();UpdateBolts(s);TickImpact();
+            ShowChantReach(s);DriftVanishRune();UpdateBolts(s);TickImpact();
             UpdateWaystationContacts(s);
             if(fire!=null)fire.intensity=IsWaystation?HearthIntensity():2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
             if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
@@ -846,7 +888,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(body.Animator==null||!body.Animator.enabled||body.Animator.runtimeAnimatorController==null)return;
             if(!immediate&&body.Animation==wanted)return;
-            int hash=Animator.StringToHash("Base Layer."+wanted);
+            int hash=Animator.StringToHash("Base Layer."+(wanted=="Chant"?"Invocation":wanted));
             if(!body.Animator.HasState(0,hash))return;
             if(immediate){body.Animator.Play(hash,0,wanted=="Death"?1f:0f);body.Animator.Update(0f);}
             else body.Animator.CrossFadeInFixedTime(hash,.08f,0,0f);

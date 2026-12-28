@@ -5,7 +5,7 @@ namespace Decennium.Foundation
     public static class CampfireChantCommands
     {
         public static bool Own(CommandKind kind)
-            =>kind==CommandKind.StartSacredChant||kind==CommandKind.MaintainSacredChant;
+            =>kind==CommandKind.StartSacredChant||kind==CommandKind.MaintainSacredChant||kind==CommandKind.EndSacredChant;
 
         public static bool ValidShape(Command c)
             =>Own(c.Kind)&&c.Actor==CampfireDivineSmiteProfile.OwnerId&&Validation.ValidId(c.Target)

@@ -267,6 +267,11 @@ def render(d,source,raw):
   chunks+=['Land Circle always-prepared spell pairs, preserved exactly:','']+[x['text'] for x in source['bookLines'] if 2662<=x['line']<=2669]+['']
  chunks +=['- '+q for q in d['balanceQuestions']]+['','A complete card specification is not balance approval. Record actual play results, particularly resource exhaustion, condition locks, survival and how often choices become unusable.','']
  if sniper:chunks+=sniper['appendix']+['','### Ammunition interaction',rules,'']
+ for a in d.get('ownerAmendments',[]):
+  if a['id']!='CAMPFIRE_SACRED_CHANT_K2':continue
+  chunks+=['## Campfire Sacred Chant amendment','',f"**{a['date']} · {a['id']}** · [Playtest procedure](../../../../../{a['reference']})",'',a['scope'],'']
+  for label,text in a['procedures'].items():chunks+=[f'**{label}**. {text}','']
+  chunks+=[a['qualification'],'']
  return '\n'.join(chunks)
 
 def main():

@@ -342,6 +342,7 @@ namespace Decennium.Foundation.Laboratory
                 hurt*=1-.84f*interpose;
                 float challenge=cue=="Challenge"?Pulse(action,.104f,.265f,.445f,.81f):0;
                 float rally=cue=="Bolster"?Pulse(action,.092f,.31f,.48f,.825f):0;
+                bool prayer=cleric&&cue=="Chant";
                 bool restoring=GuardianRig&&cleric&&(cue=="Heal"||cue=="Invocation");
                 float bless=restoring?Pulse(action,.125f,.32f,.51f,.825f):0;
                 float drawIn=cue=="Challenge"||cue=="Bolster"||restoring?Pulse(action,0,.12f,.153f,.302f):0;
@@ -420,6 +421,7 @@ namespace Decennium.Foundation.Laboratory
                     -23*hurt+10*work-9*cast+6*gather+8*aim-7*recoil-4*restWeight;
                 float bank=2*shift*quiet-3.6f*support-6*wind+(thief?-8:7)*follow+10*hurt+4*restLean;
                 lean+=sneak*(9-4*stride)-brace*3;
+                if(prayer)lean+=13*Pulse(action,.01f,.14f,.23f,.47f)-6*Pulse(action,.26f,.45f,.55f,.82f);
                 bank+=sneak*(3*support-2*gait)-brace*3;
                 twist+=sneak*(-6-5*gait)+brace*8;
                 twist+=7*absorb-3*reset+16*direct;
@@ -597,7 +599,16 @@ namespace Decennium.Foundation.Laboratory
                     shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?77:91,0,0),extend);
                     shaft=Quaternion.Slerp(shaft,Quaternion.Euler(heavy?124:97,thief?16:heavy?-18+cutAngle:-45,0),through);
                 }
-                if(restoring){
+                if(prayer){
+                    // Bow over the upright mace, then lift it and open the shield side.
+                    float bow=Pulse(action,0,.14f,.23f,.5f);
+                    float rise=Pulse(action,.22f,.43f,.55f,.825f);
+                    rightHand=Vector3.Lerp(rightHand,new Vector3(.105f,-.02f,.22f),bow);
+                    rightHand=Vector3.Lerp(rightHand,new Vector3(.165f,.194f,.221f),rise);
+                    leftHand=Vector3.Lerp(leftHand,new Vector3(-.266f,-.148f,.128f),bow+rise);
+                    shaft=Quaternion.Slerp(shaft,Quaternion.Euler(7,-13,-9),bow+rise);
+                }
+                else if(restoring){
                     // Lift the mace clear of the hood, then offer it out to the
                     // patient. Keep the shield low rather than mirroring the cast.
                     bool group=cue=="Invocation";

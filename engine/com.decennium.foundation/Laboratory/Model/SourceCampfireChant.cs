@@ -55,6 +55,8 @@ namespace Decennium.Foundation.Laboratory
                 ||s.WorldSchedule.LatestStart(c.Actor,s.WorldSchedule.ProcessedSlot)!=s.Encounter.TurnOrdinal
                 ||Interval(s,c.Actor).LastStart!=s.Encounter.TurnOrdinal)return ChantFailure("WrongRegularTurn");
             if(TestOnlyClubAttackPolicy.HasUnprocessedConditionDeadline(s))return ChantFailure("ConditionBoundaryPending");
+            if(c.Kind==CommandKind.EndSacredChant)
+                return s.SourceChant.Active?null:ChantFailure("ChantNotActive");
             if(!TestOnlyClubAttackPolicy.HasStance(s))return ChantFailure("StanceRequired");
             if(!SourceMeleeClassRules.Owns(s,c.Actor,SourceChantRules.Chant))return ChantFailure("ChantNotOwned");
             if(!CapableWorker(s,c.Actor)||!TestOnlyClubAttackPolicy.Aware(s,c.Actor))return ChantFailure("ActorCannotAct");
@@ -81,6 +83,10 @@ namespace Decennium.Foundation.Laboratory
         {
             var error=SacredChantConstraint(s,c);
             if(error!=null)return error;
+            if(c.Kind==CommandKind.EndSacredChant){
+                SourceChantRules.End(s);
+                return null;
+            }
             if(c.Kind==CommandKind.StartSacredChant){
                 EndCastingConcentration(s,c.Actor,c.Id,s.RuleClock,SpellEffectEndReason.Replaced);
                 SetInterval(s,PayActionWithEvidenceV1(s,Interval(s,c.Actor)));
@@ -121,6 +127,11 @@ namespace Decennium.Foundation.Laboratory
             var option=new Command("camp.chant."+s.Revision.ToString(CultureInfo.InvariantCulture),
                 actor,s.Revision,kind,s.Encounter.CurrentTurnId);
             if(SacredChantConstraint(s,option)==null)yield return option;
+            if(s.SourceChant.Active){
+                var end=new Command("camp.chant.end."+s.Revision.ToString(CultureInfo.InvariantCulture),
+                    actor,s.Revision,CommandKind.EndSacredChant,s.Encounter.CurrentTurnId);
+                if(SacredChantConstraint(s,end)==null)yield return end;
+            }
         }
     }
 }

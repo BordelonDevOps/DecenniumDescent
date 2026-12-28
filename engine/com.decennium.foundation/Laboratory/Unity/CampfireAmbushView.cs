@@ -474,6 +474,7 @@ namespace Decennium.Foundation.Laboratory
                 // Only one button is shown. Stay in the same slot on subsequent pulses.
                 if(!IsPreparing&&CampfireChantProfile.IsSelected(presentation))
                     yield return presentation.SourceChant?.Active==true?CommandKind.MaintainSacredChant:CommandKind.StartSacredChant;
+                if(!IsPreparing&&presentation.SourceChant?.Active==true)yield return CommandKind.EndSacredChant;
                 yield return CommandKind.CastKnownSpell;
             }
         }
@@ -572,6 +573,7 @@ namespace Decennium.Foundation.Laboratory
             }
             LayoutActionRows(panel.layout.width,panel.ClassListContains("field-dock"));
         }
+        internal bool PreviewChantReach {get;private set;}
         private void ShowAbilityTooltip(CommandKind kind,int count)
         {
             if(InputBusy||AwaitingInterpose)return;
@@ -630,7 +632,12 @@ namespace Decennium.Foundation.Laboratory
                 tooltipTarget.text="Bonus Action · Reaction and one bolt to fire";
                 if(card?.Available==true)tooltipChoices.text="Click the center of the area. Sniper Shot uses the same Bonus Action.";
             }
-            if(CampfireChantCommands.Own(kind)){
+            PreviewChantReach=kind==CommandKind.StartSacredChant||kind==CommandKind.MaintainSacredChant;
+            if(kind==CommandKind.EndSacredChant){
+                tooltipTarget.text="Free · No Action or RP";
+                if(card?.Available==true)tooltipChoices.text="Click to stop chanting.";
+            }
+            if(PreviewChantReach){
                 bool sustain=kind==CommandKind.MaintainSacredChant;
                 tooltipTarget.text=(sustain?"Bonus Action · 0 RP":"Action · 1 RP")+" · Concentration";
                 if(card?.Available==true)tooltipChoices.text=sustain
@@ -675,7 +682,7 @@ namespace Decennium.Foundation.Laboratory
             abilityTooltip.style.display=DisplayStyle.Flex;
             if(abilityButtons.TryGetValue(kind,out var anchor))PositionHudPopover(abilityTooltip,anchor);
         }
-        private void HideAbilityTooltip(){if(abilityTooltip!=null)abilityTooltip.style.display=DisplayStyle.None;}
+        private void HideAbilityTooltip(){PreviewChantReach=false;if(abilityTooltip!=null)abilityTooltip.style.display=DisplayStyle.None;}
         private static string AbilityTitle(CommandKind kind)
         {
             switch(kind){
@@ -694,6 +701,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.SelectMercyBeneficiaries:return "Mercy";
                 case CommandKind.StartSacredChant:return "Sacred Chant";
                 case CommandKind.MaintainSacredChant:return "Maintain Sacred Chant";
+                case CommandKind.EndSacredChant:return "End Sacred Chant";
                 case CommandKind.UseHealingRite:return "Healing Rite";
                 case CommandKind.UseLayOnHands:return "Lay on Hands";
                 case CommandKind.UseDivineInvocation:return "Divine Invocation";
@@ -738,6 +746,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseBolsteringPresence:return "Bolster";
                 case CommandKind.StartSacredChant:return "Chant";
                 case CommandKind.MaintainSacredChant:return "Sustain";
+                case CommandKind.EndSacredChant:return "Stop chant";
                 case CommandKind.UseHealingRite:return "Rite";
                 case CommandKind.UseLayOnHands:return "Hands";
                 case CommandKind.UseDivineInvocation:return "Invoke";
@@ -1271,6 +1280,11 @@ namespace Decennium.Foundation.Laboratory
         private void RecordChantChanges(Snapshot before,Snapshot after,CommandKind kind)
         {
             var chant=after.SourceChant;
+            if(kind==CommandKind.EndSacredChant){
+                feedback.text="Sacred Chant ended · Concentration released.";
+                Log(feedback.text);
+                return;
+            }
             if(CampfireChantCommands.Own(kind)){
                 int pulse=kind==CommandKind.StartSacredChant?1:before.SourceChant.Pulse+1;
                 string caption="Sacred Chant · "+pulse+"/3";
@@ -1435,6 +1449,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.BeginPoisonPreparation)return "Prepare three doses · 8h Watch";
             if(c.Kind==CommandKind.InterruptPoisonPreparation)return "Interrupt poison Watch";
             if(c.Kind==CommandKind.ApplyPreparedPoison)return "Apply "+CoatLabel(c,s)+" · Bonus Action";
+            if(c.Kind==CommandKind.EndSacredChant)return "End Sacred Chant · Free";
             if(c.Kind==CommandKind.StartSacredChant)return "Sacred Chant · Action · 1 RP";
             if(c.Kind==CommandKind.MaintainSacredChant)return "Maintain Sacred Chant · Bonus Action";
             if(c.Kind==CommandKind.UseProtectiveStance)return "Protective Stance · Bonus Action";

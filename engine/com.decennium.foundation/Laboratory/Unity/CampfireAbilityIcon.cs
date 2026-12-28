@@ -111,6 +111,13 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.CoveringFire){Path(false,6,25,6,34);Path(false,10,27,10,36);}
                     if(kind==CommandKind.ReloadRepeatingCrossbow)Path(false,31,26,35,30,31,34);
                     break;
+                case CommandKind.EndSacredChant:
+                    Enamel(new Color32(78,58,55,255));
+                    p.strokeColor=new Color32(255,209,141,255);p.lineWidth=scale*2;
+                    Circle(20,20,13);Flare(20,20,5);
+                    p.strokeColor=new Color32(225,119,82,255);p.lineWidth=scale*3;
+                    Path(false,7,7,33,33);
+                    break;
                 case CommandKind.StartSacredChant:
                 case CommandKind.MaintainSacredChant:
                     // Open hymnal with a rising aureole. Lit leaves mark the sustained prayer.

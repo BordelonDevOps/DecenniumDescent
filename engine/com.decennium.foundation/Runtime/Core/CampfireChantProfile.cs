@@ -42,8 +42,10 @@ namespace Decennium.Foundation
 
         private static readonly string StartReceipt=((int)CommandKind.StartSacredChant).ToString(CultureInfo.InvariantCulture)+"|";
         private static readonly string MaintainReceipt=((int)CommandKind.MaintainSacredChant).ToString(CultureInfo.InvariantCulture)+"|";
+        private static readonly string EndReceipt=((int)CommandKind.EndSacredChant).ToString(CultureInfo.InvariantCulture)+"|";
         private static bool ChantReceipt(CommandReceipt r)=>r.Fingerprint.StartsWith(StartReceipt,StringComparison.Ordinal)
-            ||r.Fingerprint.StartsWith(MaintainReceipt,StringComparison.Ordinal);
+            ||r.Fingerprint.StartsWith(MaintainReceipt,StringComparison.Ordinal)
+            ||r.Fingerprint.StartsWith(EndReceipt,StringComparison.Ordinal);
         internal static int RpPaidBefore(Snapshot s,string actor,long revision)=>actor!=Cleric||!IsSelected(s)?0
             :s.Receipts.Count(r=>r.Revision<revision&&r.Fingerprint.StartsWith(StartReceipt,StringComparison.Ordinal));
 
@@ -81,6 +83,12 @@ namespace Decennium.Foundation
                 int turn=e.ObservedOrdinals[index];
                 if(e.ActorAt(turn)!=Cleric||c.Target!=e.Id+".turn."+turn.ToString(CultureInfo.InvariantCulture))
                     throw new ArgumentException("Sacred Chant must use the Cleric's current turn.");
+                if(c.Kind==CommandKind.EndSacredChant) {
+                    if(e!=latest||pulse<1||pulse>=3||turn>(long)last+e.OrderAt(last).Count)
+                        throw new ArgumentException("No active Sacred Chant to release.");
+                    pulse=0;
+                    continue;
+                }
                 if(c.Kind==CommandKind.StartSacredChant) {
                     if(e==latest&&startedTurn==turn)throw new ArgumentException("Repeated Sacred Chant start.");
                     startedTurn=turn;

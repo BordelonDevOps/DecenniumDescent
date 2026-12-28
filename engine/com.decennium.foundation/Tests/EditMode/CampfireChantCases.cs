@@ -1,6 +1,7 @@
 #if DECENNIUM_TEST_ONLY && (UNITY_EDITOR || HEADLESS_TESTS)
 using System;
 using System.Linq;
+using System.Reflection;
 using Decennium.Foundation.Laboratory;
 
 namespace Decennium.Foundation.Tests
@@ -51,6 +52,11 @@ namespace Decennium.Foundation.Tests
                 Reject(start,CampfireSourceScenario.EnemyAuthority());
                 Reject(new Command("chant.payload",cleric,prior.Revision,start.Kind,start.Target,1),player);
                 Reject(new Command("chant.premature",cleric,prior.Revision,CommandKind.MaintainSacredChant,start.Target),player);
+                void EmptyPool(Snapshot s){
+                    s.ResonancePools=s.ResonancePools.Select(x=>x.ActorId==cleric?x.Pay(x.Current):x).ToArray();
+                }
+                var broke=prior.Copy();EmptyPool(broke);
+                Require(policy.Resolve(broke,start)!=null&&!broke.SourceChant.Active&&Rp(broke)==0,"Unpaid first pulse.");
                 CheckChantPatients(policy,prior,start,healing);
                 EntryCommit(sim,start);
                 var begun=sim.Capture();
@@ -59,12 +65,29 @@ namespace Decennium.Foundation.Tests
                 Reject(new Command("chant.overlap",cleric,begun.Revision,start.Kind,start.Target),player);
                 Reject(new Command("chant.extra",cleric,begun.Revision,CommandKind.MaintainSacredChant,start.Target),player);
                 NextTurn();
+                CheckChantInterruptions(begun);
                 byte[] due=Bytes(sim);
+                var stop=Option(CommandKind.EndSacredChant);
+                var ongoing=sim.Capture();
+                Require(!sim.QueryCommand(player,stop).Costs.Any(),"Voluntary release had a cost.");
+                EntryCommit(sim,stop);
+                var stopped=sim.Capture();
+                Require(!stopped.SourceChant.Active&&Faith(stopped)==Faith(ongoing)&&Rp(stopped)==Rp(ongoing)
+                    &&stopped.RandomState==ongoing.RandomState&&stopped.Lives.All(l=>l.Hp==ongoing.Lives.Single(o=>o.ActorId==l.ActorId).Hp)
+                    &&EntryOptions(policy,sim,cleric).Any(c=>c.Kind==CommandKind.StartSacredChant)
+                    &&stopped.BonusActions.Single(x=>x.ActorId==cleric).Available,"Voluntary release changed pulse, payment or action economy.");
+                Reject(new Command("chant.off",cleric,stopped.Revision,CommandKind.EndSacredChant,stop.Target),player);
+                var released=Bytes(sim);
+                Require(new CampfireSourceSession(seed:seed,saved:released,fullReplay:true).Save().SequenceEqual(released),
+                    "Voluntary release changed on replay.");
+                sim=new Simulation(policy,new SnapshotCodec().Decode(due),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
                 NextTurn();
                 Require(!sim.Capture().SourceChant.Active&&Rp(sim.Capture())==Rp(begun)
                     &&Faith(sim.Capture())==Faith(begun),"Skipped maintenance did not end without payment.");
                 sim=new Simulation(policy,new SnapshotCodec().Decode(due),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
                 var maintain=Option(CommandKind.MaintainSacredChant);
+                var empty=sim.Capture();EmptyPool(empty);
+                Require(policy.Resolve(empty,maintain)==null&&empty.SourceChant.Pulse==2&&Rp(empty)==0,"Sustain required more RP.");
                 var costs=sim.QueryCommand(player,maintain).Costs;
                 Require(costs.Count()==1&&costs.Single().Kind=="bonus-action"&&costs.Single().Amount==1,"Sustain cost quote.");
                 EntryCommit(sim,maintain);
@@ -89,6 +112,31 @@ namespace Decennium.Foundation.Tests
 
         // Disposable copies isolate hearing, position, HP and condition rules.
         // The actual encounter and all saved histories above use only commands.
+        private static void CheckChantInterruptions(Snapshot begun)
+        {
+            const string owner=CampfireSourceRosterContent.Cleric,id="chant.incap";
+            const BindingFlags hidden=BindingFlags.Static|BindingFlags.NonPublic;
+            var incapacitated=begun.Copy();
+            var operation=ConditionOperation.Apply(id,new ConditionStamp(begun.RuleClock),
+                new ConditionApplicationData(id,owner,"TEST_ONLY.chant","Incapacitated",new ConditionStamp(begun.RuleClock.AddSeconds(60)),"expiry",true));
+            typeof(TestOnlyClubAttackPolicy).GetMethod("AppendCondition",hidden).Invoke(null,new object[]{incapacitated,owner,operation});
+            Require(!incapacitated.SourceChant.Active&&incapacitated.RandomState==begun.RandomState,"Incapacity retained Chant or rolled a save.");
+
+            var fire=begun.Copy();
+            fire.Lives=fire.Lives.Select(l=>l.ActorId==owner?GuardianLife(l,10):l).ToArray();
+            var actor=fire.Actors.Single(x=>x.Id==owner);
+            actor.X=CampfireApproachProfile.FireX(fire);actor.Y=CampfireApproachProfile.FireY(fire);
+            var die=DiceStream.Draw(fire.RandomState,4);
+            var roll=PlaytestDice.RollD20(die.NextState);
+            typeof(TestOnlySharedWorldPolicy).Assembly.GetType("Decennium.Foundation.Laboratory.SourceCampfireHazardRules")
+                .GetMethod("Apply",hidden).Invoke(null,new object[]{fire,owner,SourceCampfireHazardTrigger.RegularStart,"chant.fire"});
+            var after=fire.Lives.Single(l=>l.ActorId==owner);
+            Require(after.Hp==begun.Lives.Single(l=>l.ActorId==owner).Hp&&after.TemporaryHp<10
+                &&fire.SourceChant.SaveDamage==10-after.TemporaryHp&&fire.SourceChant.SaveRoll==roll.Natural
+                &&fire.RandomState==roll.NextRandomState&&fire.SpellSaves.Length==begun.SpellSaves.Length,
+                "Fire absorbed by temporary HP must cause one Chant save.");
+        }
+
         private static void CheckChantPatients(TestOnlySharedWorldPolicy policy,Snapshot prior,Command start,bool healing)
         {
             const string owner=CampfireSourceRosterContent.Cleric,ally=CampfireSourceRosterContent.Paladin;
@@ -112,7 +160,11 @@ namespace Decennium.Foundation.Tests
                 Require(!SourceChantRules.Recipient(affected,ally),"Ineligible recipient "+condition);
             }
             var down=copy.Copy();Injure(down,ally,0);
-            Require(!SourceChantRules.Recipient(down,ally),"Chant offered revival.");
+            Require(!SourceChantRules.Recipient(down,ally)&&policy.Resolve(down,start)==null
+                &&down.Lives.Single(l=>l.ActorId==ally).Hp==0,"Chant offered revival.");
+            var full=copy.Copy();long max=full.Lives.Single(l=>l.ActorId==ally).MaximumHp;Injure(full,ally,max);
+            Require(!SourceChantRules.Recipient(full,ally)&&policy.Resolve(full,start)==null
+                &&full.Lives.Single(l=>l.ActorId==ally).Hp==max,"Chant exceeded the HP maximum.");
             Require(policy.Resolve(copy,start)==null,"Isolated pulse refused.");
             int delta=healing?1:0;
             Require(copy.Lives.Single(l=>l.ActorId==owner).Hp==24+delta&&copy.Lives.Single(l=>l.ActorId==ally).Hp==22+delta

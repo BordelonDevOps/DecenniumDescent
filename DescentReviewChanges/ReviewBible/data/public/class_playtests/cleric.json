@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "version": "0.1-playtest+COORDINATED_AMBUSH_V1",
+  "version": "0.1-playtest+COORDINATED_AMBUSH_V1+CAMPFIRE_SACRED_CHANT_K2",
   "class": "Cleric",
   "status": "provisional-card-draft-not-balance-approved",
   "sourceExtractSha256": "a346670f4244efe3641cfb06814819d83ffb8512153858205f0621bd8ab8a04b",
@@ -1629,6 +1629,23 @@
         "Coordinated support": "Use the shared preparation and observation procedures. Preserve Healing Rite, Divine Smite, Invocation and Consecrate with their actual targets, action costs, ranges and durations. Pay Resonance Points and Conviction from their respective pools. The party opening provides no free casting, resource recovery or extra turn."
       },
       "roleGuidance": "Use a defensible position near the Paladin that keeps allies in reach. Prefer necessary healing, then useful support or an eligible offensive technique such as Divine Smite. Avoid entering melee without a tactical reason. The player may always take manual control."
+    },
+    {
+      "id": "CAMPFIRE_SACRED_CHANT_K2",
+      "date": "2026-12-28",
+      "authority": "Owner-approved TEST_ONLY Campfire healing trial",
+      "reference": "docs/unity/CAMPFIRE_SACRED_CHANT.md",
+      "priorRevision": "9ed429d5ec16c531e15ef6aa559b7db57de78866",
+      "scope": "Only the level 4 Bishop in the TEST_ONLY Campfire k2 trial uses the healing pulses below. The original Sacred Chant and Sermon of Purpose texts above stay in force outside this trial. The k1 control grants Conviction only. Profiles through j1 have no Chant commands.",
+      "qualification": "The trial changes no character grants, existing save profile or production rule. Only the level 4 value of S is in scope.",
+      "procedures": {
+        "Start and maintain": "During active combat, spend an Action and 1 RP to start Sacred Chant. The audible prayer requires Concentration and pulses immediately. On each of the next two regular Cleric turns a Bonus Action maintains it and produces one pulse for 0 RP. No extra turn or repeated maintenance grants another pulse.",
+        "Healing": "At each pulse, restore S HP to the Cleric and each party ally within 15 feet of the Cleric’s current position. Check each recipient again on every pulse, including the Cleric. They must be alive, conscious, above 0 HP, injured, able to hear the prayer and within clear line of effect. Apply normal healing restrictions and the HP maximum. S is 1, 2, 3 or 4 at Cleric levels 1, 5, 11 or 17 respectively. Here S is 1, for at most 3 HP per character and 12 HP across the four characters per chant.",
+        "Limits": "Roll no healing dice. A pulse cannot revive, resurrect, cure a condition, remove a Wound or trigger secondary healing. It gains no Healing Rite, Radiance, Invocation, Consecrated Ground or Aura of Faith healing bonus.",
+        "Sermon of Purpose": "The Bishop’s passive moves the single 1 Conviction award from pulse three to pulse two. A full five-point pool forfeits that award. Pulse three grants no second award. No pulse restores RP.",
+        "Concentration": "For each positive post-mitigation damage packet, including damage absorbed by temporary HP, make the shared Constitution save if still capable of concentrating. The DC is the greater of 10 and half the damage rounded down. Include qualifying save modifiers and Aura of Faith. A failed save, incapacity, zero HP, death, replacement Concentration, missed maintenance at the end of a required turn, combat closure or the third pulse ends the prayer.",
+        "Voluntary end": "The Cleric may end Concentration voluntarily without spending an Action, Bonus Action or RP. Ending never grants a refund, delayed pulse or out-of-combat award. A new chant requires a fresh payment."
+      }
     }
   ]
 }
