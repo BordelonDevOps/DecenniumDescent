@@ -1,0 +1,113 @@
+"""Summarize sealed trial outputs without resuming play."""
+from pathlib import Path
+from collections import Counter,defaultdict
+import re,json,hashlib,sys
+p=Path(__file__).resolve().parent
+seeds=[1,2,3,4,9,14,19,816]
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+def read(f):return json.loads(f.read_text(encoding='utf-8-sig'))
+def summary(arm,seed,meta,prior=False):
+ d=p/('baseline01' if arm=='k2' else 'candidate03') if prior else p/'FreshCombat'/'Native'/f'{arm}-{seed}'
+ if not prior:assert (d/'sealed.json').is_file()
+ f=d/f'seed{seed}.tsv'
+ lines=f.read_text(encoding='utf-8-sig').splitlines()
+ assert sha(d/f'seed{seed}.terminal.ddsave')==meta['terminal'].lower()
+ rows=[l.split('\t') for l in lines if re.match(r'^\d+\t',l)]
+ attacks={x['r']:x for x in meta['attacks']}
+ r=meta['party']
+ c=Counter(dict(wins=int(lines[-1].startswith('Victory')),rounds=int(lines[-1].split()[3]),standing=sum(v['hp']>0 for v in r.values()),dead=sum(v['dead'] for v in r.values()),paladinStanding=int(r['paladin']['hp']>0),clericStanding=int(r['cleric']['hp']>0),hp=sum(v['hp'] for v in r.values())))
+ for role in ['paladin','cleric']:
+  v=r[role]
+  c[role+'RPspent']=v['startRP']-v['endRP']
+  c[role+'Targeted']=v['targeted']
+  c[role+'Hit']=v['hits']
+  c[role+'RolledIncoming']=v['rolledIncoming']
+ for k in ('mercyTurns','mercyBeneficiarySelections','mercyHP','mercyMitigation'):c[k]=meta[k]
+ if meta['challenge']:
+  c['challengeResisted' if meta['challenge']['resisted'] else 'challengeLanded']+=1
+  if not meta['challenge']['resisted'] and meta['challenge']['nextAttack']=='camp.party.paladin':c['challengeLandedThenNextAttackPaladin']+=1
+ if meta['protection']:
+  for answer in meta['protection']['interpositions']:
+   c['interposeOffers']+=1
+   c['interposeAccepted']+=int(answer['accepted'])
+   c['interposeTransferred']+=answer['transferred']
+ if meta['bolstering']:c['bolsterRecipients']+=len(meta['bolstering']['recipients'])
+ positions=defaultdict(list)
+ actions=defaultdict(Counter)
+ heal=Counter()
+ crew=defaultdict(set)
+ protection=[]
+ ward=''
+ shield=''
+ clericRp=9
+ for z in rows:
+  rev,rnd,actor,cmd,target,pos,delta=z[:7]
+  name=actor.rsplit('.',1)[-1]
+  if actor.startswith('camp.party.'):
+   actions[name][cmd]+=1
+   if not positions[name] or positions[name][-1]!=pos:positions[name].append(pos)
+   if cmd in ['CastShield','DeclineShield','CastSanctuary','CastSpareTheDying','CastArcaneWard','UseHealingRite','UseDivineInvocation','UseProtectiveStance','UseLayOnHands','UseBolsteringPresence','StartSacredChant','MaintainSacredChant']:c[cmd]+=1
+   if cmd=='EndRegularTurn' and z[11]=='1':c[name+'Unspent']+=1
+  gained=0
+  for role,before,after in re.findall(r'camp.party.(\w+) (\d+)>(\d+)',delta):
+   diff=int(after)-int(before)
+   if diff<0:
+    c[role+'Lost']-=diff
+    if after=='0':c['downs']+=1
+   if diff>0:
+    if before=='0':c['revivals']+=1
+    c['hpGained']+=diff
+    heal[cmd]+=diff
+    gained+=diff
+    if name in ['cleric','paladin']:c[name+'ActionHealing']+=diff
+  if z[20]!='0':
+   c['chantPulses']+=1
+   c['chantDelivered']+=gained
+   if not gained:c['chantEmpty']+=1
+  if z[22]:c['chantConcentration'+('Saved' if z[22].endswith('True') else 'Failed')]+=1
+  if z[23]:c['chantEndedBy'+z[23]]+=1
+  if z[16]:
+   spent=clericRp-int(z[16])
+   if spent>0:c[cmd+'RP']+=spent
+   clericRp=int(z[16])
+  if actor.startswith('camp.party.'):
+   for enemy,old,new in re.findall(r'camp.deep-dwarf.(\d+) (\d+)>(\d+)',delta):
+    if int(old)>int(new):crew[(rnd,enemy)].add(name)
+  if len(z)>28:
+   if z[28]:
+    who,dmg,roll,mod,dc,passed=z[28].split('/')
+    c[('sanctuaryGate' if dmg=='0' else 'sanctuaryConcentration')+('Saved' if passed=='True' else 'Failed')]+=1
+   if z[27]:c['shieldOffered']+=1
+   if z[32]:
+    assert z[32]=='True' and not gained
+    c['stabilizedAtZero']+=1
+   if int(rev) in attacks:
+    shot=attacks[int(rev)]
+    if shot['target'] in (ward,shield):
+     spell='Shield' if shot['target']==shield else 'Ward'
+     c[spell+'Attacks']+=1
+     if shot['hit']:c[spell+'HitsTaken']+=1
+     elif shot['roll']!=1 and shot['total']>=shot['ac']-(5 if spell=='Shield' else 1):
+      c[spell+'MissWithinBonus']+=1
+     protection.append(dict(spell=spell,**shot))
+   ward,shield=z[24:26]
+ c['focusFirePairs']=sum(len(x)>=2 for x in crew.values())
+ return dict(seed=seed,result=lines[-1].split()[0],rows=len(rows),terminal=meta['terminal'],trace=sha(f),counts=dict(c),party=r,positions=positions,deliveredHealing=heal,actions=actions,challenge=meta['challenge'],protection=meta['protection'],bolstering=meta['bolstering'],attacksWhileWarded=protection,coordinatedDamage=[dict(round=int(i),target=t,party=sorted(team)) for (i,t),team in crew.items() if len(team)>1])
+explore='early' in sys.argv
+data=read(p/('diagnostic.json' if explore else 'defenders.json'))
+summaryData=dict(definitions=[
+ 'Only the sealed forward native panel is counted. Other environments verify that each observation is reproducible. Counts are totals across 8 seeds. Absent event keys mean zero.',
+ 'Rows after the opening. HP lost is effective HP decrease. Rolled incoming damage is the sum of recorded hostile melee damage before health caps and temporary HP. Healing by command includes riders. Mercy bonus is embedded in that healing, never added again.',
+ 'Named RP spent is opening minus remaining. Named command RP records observed deductions from the Cleric pool. Remaining class reserves, stable and dead flags come from the terminal state.',
+ 'Challenge landed means a failed save. The next attack is descriptive and is not proof of a forced target. Bolstering counts recipients. Interpose counts recorded answers. No inference of an eligible declined action when none was offered.',
+ 'Positions are observed squares at own commands. Coordinated damage counts unique round and dwarf pairs with HP damage on commands by at least two distinct party members. Delayed effects may fall outside this count.',
+ 'Shield and Ward attacks use the active status preceding the roll. A miss within the full nominal bonus is an upper bound, since a competing temporary bonus can already cover it. No roll is generated for unmade attacks. Failed Sanctuary saves are excluded targets, never credited as damage prevented.',
+ 'Unspent means a recorded conscious turn ended with an unused Action, including tactical waits. Outcomes include failures and misses without asserting another action was legal or preferable.'
+])
+for arm in ('k2','d1'):
+ panel=[summary(arm,n,data[arm][str(n)],explore) for n in seeds]
+ totals=Counter()
+ for test in panel:totals.update(test['counts'])
+ summaryData[arm]=dict(totals=dict(totals),encounters=panel)
+ print(arm,dict(totals))
+if not explore:(p/'SUPPORT.json').write_text(json.dumps(summaryData,indent=2)+'\n',encoding='utf-8')

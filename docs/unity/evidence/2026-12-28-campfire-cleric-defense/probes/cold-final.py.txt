@@ -1,0 +1,61 @@
+"""Cross-campaign checks after all forward, reverse and packaged cases are sealed."""
+from pathlib import Path
+from hashlib import sha256
+import json, re, sys
+
+def digest(p):
+    return sha256(p.read_bytes()).hexdigest().upper()
+def trace(p):
+    lines=p.read_text(encoding='utf-8-sig').splitlines()
+    return [l for l in lines if re.match(r'^\d+\t',l)]
+def ensure(ok, message):
+    if not ok: raise ValueError(message)
+def read(p):
+    return json.loads(p.read_text(encoding='utf-8-sig'))
+root=Path(__file__).resolve().parent
+runs=root/'FreshCombat'
+reports={name:read(runs/name/'proof.json') for name in ('Native','Reverse','Packaged')}
+byrun={}
+pids=[]
+identities=[]
+for name, report in reports.items():
+    ensure(report['processes']==16 and report['allSealsVerified'] and report['allCanonicalGenesisChecksPassed'],name)
+    jobs={}
+    for item in report['trials']:
+        label=f"{item['arm']}-{item['seed']}"
+        jobs[label]=item
+        pids.append(item['pid'])
+        identities.append((item['pid'],item['startedUtc']))
+        ensure(item['sealSha256']==digest(runs/name/label/'sealed.json'),label+' changed after proof')
+        for f,h in read(runs/name/label/'sealed.json')['sha256'].items():
+            ensure(h==digest(runs/name/label/f),label+' changed '+f)
+    byrun[name]=jobs
+ensure(len(identities)==len(set(identities))==48,'reused process')
+compared=[]
+for label,native in byrun['Native'].items():
+    matched=['profile','driverSha256','verifierSha256','inputSha256','genesis','opening','openingKey','lastRevision','outcome','round','finalRng','rows','trace','terminal']
+    for campaign in ('Reverse','Packaged'):
+        other=byrun[campaign][label]
+        ensure(all(native[k]==other[k] for k in matched),label+' '+campaign+' divergence')
+    compared.append({**{k:native[k] for k in matched},'seed':native['seed'],'arm':native['arm'],'pids':{k:v[label]['pid'] for k,v in byrun.items()}})
+summary={'campaignProofs':{k:digest(runs/k/'proof.json') for k in byrun},
+         'runs':len(identities),'uniquePids':len(set(pids)),'uniquePidStartPairs':len(set(identities)),
+         'seedProfilePairs':len(compared),'rowsPerCampaign':sum(x['rows'] for x in compared),
+         'canonicalGenesisVerified':True,'allForwardReversePackagedHashesMatch':True,'comparisons':compared}
+(runs/'comparison.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
+print(summary['runs'],'fresh processes',summary['rowsPerCampaign'],'trace rows per campaign')
+# The separate opt-in check reads earlier files as opaque bytes, after sealing.
+if '--archive-comparison' in sys.argv:
+    archived=[]
+    for label,item in byrun['Native'].items():
+        arm=item['arm'];side='baseline01' if arm=='k2' else 'candidate03'
+        before=root/side; current=runs/'Native'/label; stem=f"seed{item['seed']}"
+        proof={'seed':item['seed'],'arm':arm,'archive':side}
+        for part in ('opening','terminal'):
+            src=f'{stem}.{part}.ddsave'
+            proof[part+'ByteMatch']=(before/src).read_bytes()==(current/src).read_bytes()
+        lhs=trace(before/(stem+'.tsv'));rhs=trace(current/(stem+'.tsv'))
+        proof.update(rowsExact=lhs==rhs,archiveRows=len(lhs),freshRows=len(rhs),firstDifference=next((i for i,(a,b) in enumerate(zip(lhs,rhs),125) if a!=b),None))
+        archived.append(proof)
+    (runs/'archived-comparison.json').write_text(json.dumps(archived,indent=2)+'\n',encoding='utf-8')
+    ensure(all(x['openingByteMatch'] and x['terminalByteMatch'] and x['rowsExact'] for x in archived),'archive divergence')

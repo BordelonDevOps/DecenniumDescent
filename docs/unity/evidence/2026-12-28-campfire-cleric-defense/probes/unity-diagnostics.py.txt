@@ -1,0 +1,82 @@
+"""Extract bounded, sanitized diagnostics from sealed Unity Play Mode trials, without importing engine code or save files."""
+import argparse,datetime,hashlib,json,re
+from pathlib import Path
+root=Path(__file__).resolve().parent
+def data(file):return json.loads(file.read_text(encoding='utf-8-sig'))
+def lines(file):return file.read_text(encoding='utf-8-sig').splitlines()
+def sha(file):return hashlib.sha256(file.read_bytes()).hexdigest().upper()
+def utc(ts):return datetime.datetime.fromisoformat(ts.replace('Z','+00:00'))
+def seconds(a,b):return round((utc(b)-utc(a)).total_seconds(),3)
+def record(issue_id,rows,explanation):
+    return dict(id=issue_id,lines=rows,explanation=explanation)
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--partial',action='store_true')
+    parser.add_argument('--set',default='Unity')
+    args=parser.parse_args()
+    directory=root/'FreshCombat'/args.set
+    out={}
+    for trial in sorted(directory.glob('*/sealed.json')):
+        p=trial.parent
+        seal=data(trial)
+        start=data(p/'launch.json')
+        for name in ('editor.log','play.txt','launch.json'):
+            assert sha(p/name)==seal['sha256'][name]
+        assert sha(root/'fresh-unity.ps1')==start['sha256']['fresh-unity.ps1']
+        assert 'if($proc.ExitCode -ne 0)' in (root/'fresh-unity.ps1').read_text(encoding='utf-8-sig')
+        ll=lines(p/'editor.log')
+        play=lines(p/'play.txt')
+        assert play[-1].endswith('PASS finished')
+        def find(*ss): return [i+1 for i,line in enumerate(ll) if all(s in line for s in ss)]
+        issues=[]
+        search=find('ArgumentOutOfRangeException:')
+        if search:
+            excerpt=[]
+            for i in search:
+                frames=ll[i-1:i+8]
+                assert 'SearchInit.IndexationOnStartup' in ''.join(frames)
+                excerpt=[line.split(' [0x')[0].strip() for line in frames if 'UnityEditor.Search.' in line or 'ArgumentOutOfRangeException:' in line]
+            issues.append(record('editorSearchStartup',search,'Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.'))
+            issues[-1]['excerpt']=excerpt
+        cleanup=find('Win32Exception: The operation completed successfully.')
+        if cleanup:
+            excerpt=[]
+            for i in cleanup:
+                frames=ll[i-1:i+8]
+                assert 'ILPostProcessingProgram.KillLingeringILPPRunner' in ''.join(frames)
+                excerpt=[line.split(' [0x')[0].strip() for line in frames if 'ILPostProcessingProgram.KillLingeringILPPRunner' in line or 'Win32Exception:' in line]
+            success=find('*** Tundra build success')
+            exitok=find('ExitCode: 0 Duration:')
+            assert min(max(success),max(exitok))>max(cleanup)
+            issues.append(record('editorPostProcessorCleanup',cleanup,'Unity reported a Win32 exception in startup cleanup of the previous IL post-processing runner. The compiler then returned 0 and Tundra reported a successful build.'))
+            issues[-1].update(excerpt=excerpt,successfulBuildLines=success,successfulExitLines=exitok)
+        licensing=find('[Licensing::Module] Error: Access token is unavailable; failed to update')
+        if licensing:
+            resolved=find('[Licensing::Client] Successfully resolved entitlement details')
+            assert resolved and max(resolved)>max(licensing)
+            issues.append(record('licenseRefresh',licensing,'The editor reported an unavailable access token. Entitlement resolution then succeeded.'))
+            issues[-1]['resolvedLines']=resolved
+        missing=find("folder 'Assets/_Recovery' can't be found, and has been created")
+        if missing:issues.append(record('emptyRecoveryFolder',missing,'The test project omitted recovery contents. Unity generated the empty folder for the retained .meta file.'))
+        tls=find('Curl error 35: Cert verify failed')
+        if tls:issues.append(record('editorTransport',tls,'Unity reported TLS certificate verification failures. The log does not identify the endpoint. The trial had no network input.'))
+        other=[(i+1,line[:180]) for i,line in enumerate(ll) if re.search(r'warning CS[0-9]{4}|error CS[0-9]{4}|Exception:|Error:|Curl error|Aborting batchmode|[Aa]ssertion failed|[Ff]atal error',line) and not any(i+1 in issue['lines'] for issue in issues)]
+        assert not other,(p.name,other[:3])
+        begin=start['startedUtc']
+        ready=next(l.split(' ')[0] for l in play if ' Fresh TEST_ONLY.' in l)
+        passed=play[-1].split(' ')[0]
+        end=seal['sealedUtc']
+        out[p.name]=dict(lane=start['lane'],pid=start['pid'],launchedUtc=begin,freshUtc=ready,passedUtc=passed,sealedUtc=end,
+            startupSeconds=seconds(begin,ready),runSeconds=seconds(ready,passed),totalSeconds=seconds(begin,end),exitCode=0,passSignal='PASS finished',
+            diagnostics=issues,logSha256=sha(p/'editor.log'),playSha256=sha(p/'play.txt'))
+    out=dict(sorted(out.items(),key=lambda t:t[1]['launchedUtc']))
+    lanes={k:[name for name,d in out.items() if d['lane']==k] for k in ['A','B']}
+    for lane,keys in lanes.items():
+        for x,y in zip(keys,keys[1:]):
+            assert utc(out[x]['sealedUtc'])<=utc(out[y]['launchedUtc'])
+    for name,d in out.items(): print(name,d['pid'],d['startupSeconds'],d['runSeconds'],d['totalSeconds'],' '.join(v['id'] for v in d['diagnostics']))
+    if not args.partial:
+        assert len(out)==16 and all(len(v)==8 for v in lanes.values())
+        dest=dict(scope='Unity Editor startup and shutdown evidence. Only sealed records accepted after WaitForExit and exit code 0 in fresh-unity.ps1. Local account paths, unrelated editor diagnostics and credentials are omitted from excerpts. Raw logs are retained locally.',launcherSha256=sha(root/'fresh-unity.ps1'),automaticSchedule=lanes,trials=out)
+        (directory/'diagnostics.json').write_text(json.dumps(dest,indent=2)+'\n',encoding='utf-8')
+if __name__=='__main__':main()

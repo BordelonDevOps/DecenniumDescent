@@ -1,0 +1,86 @@
+# Postprocessing only. Decode captured states, never construct a session or call the planner.
+param([string]$CompiledRun, [string]$InputRoot, [switch]$Explore)
+$ErrorActionPreference="Stop"
+if(!$CompiledRun){$CompiledRun=(Get-Item "$PSScriptRoot/native04/run-*").FullName}
+foreach($part in 'Core','Persistence','LabModel'){
+ Add-Type -Path (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")
+}
+$codec=[Decennium.Foundation.SnapshotCodec]::new()
+$sol="camp.party.soldier"; $th="camp.party.thief"
+function Load-Frame([string]$stage){
+ $p=Join-Path $dir "seed$seed.$stage.ddsave"
+ $frame=$codec.Decode([IO.File]::ReadAllBytes($p))
+ return $frame
+}
+function Attack-Fields($a){
+ $k=$a.Attack
+ [ordered]@{r=$a.Revision;target=$a.TargetId;turn=$a.TurnOrdinal;d20=@($k.First,$k.Second);chosen=$k.Selected;mod=$k.Modifier;ac=$k.ArmorClass;hit=$k.Hit;crit=$k.Critical;raw=$a.Damage.Total;dice=@($a.Damage.Dice)}
+}
+function Measure-Actor($id){
+ $start=$o.Actors.Where({$_.Id -eq $id})[0]
+ $end=$s.Actors.Where({$_.Id -eq $id})[0]
+ $life=$s.Lives.Where({$_.ActorId -eq $id})[0]
+ [ordered]@{opening=@($start.X,$start.Y);last=@($end.X,$end.Y);maxHp=$life.MaximumHp;hp=$life.Hp;stable=$life.Stable;dead=$life.Dead
+  motion=@(foreach($m in $s.TacticalMoves){if($m.ActorId -eq $id){
+   [ordered]@{r=$m.Revision;kind="$($m.Kind)";status="$($m.Status)";ftPaid=$m.CostPaid;from=@($m.FromX,$m.FromY);to=@($m.ToX,$m.ToY)}
+  }})
+ }
+}
+function Measure-Bolts($state){
+ $bow=$state.RepeatingCrossbows.Where({$_.OwnerId -eq $sol})[0]
+ $bolt=$state.AmmunitionLots.Where({$_.OwnerId -eq $sol})
+ if($bolt.Count -ne 1){throw 'Expected one Soldier bolt lot'}
+ [ordered]@{loaded=$bow.LoadedBoltLots.Count;loose=$bolt[0].AvailableQuantity;held=$bow.HeldBy -eq $sol}
+}
+$records=@(foreach($profile in 'k2','d1'){
+ foreach($seed in @(1,2,3,4,9,14,19,816)){
+  if($Explore){$dir=if($profile -eq 'd1'){"$PSScriptRoot/candidate03"}else{"$PSScriptRoot/baseline01"}}
+  else{
+   $dir=Join-Path $InputRoot "$profile-$seed"
+   if(!(Test-Path "$dir/sealed.json")){throw "Missing seal $profile-$seed"}
+  }
+  $o=Load-Frame opening; $s=Load-Frame terminal
+  if($o.ContentFingerprint -ne $s.ContentFingerprint -or !$s.ContentFingerprint.Contains("-$profile-")){throw "Profile mismatch $profile-$seed"}
+  $plan=[Decennium.Foundation.Laboratory.CampfireCoordination]::BackstabPlan($o)
+  $entry=$s.SourceApproach.Entry.Actors.Where({$_.ActorId -eq $th})[0]
+  [ordered]@{
+   seed=$seed;profile=$profile;binding=$s.ContentFingerprint;start=$o.Revision;end=$s.Revision
+   soldier=Measure-Actor $sol
+   thief=Measure-Actor $th
+   ammunition=@( (Measure-Bolts $o), (Measure-Bolts $s) )
+   preparedWatch=@(foreach($w in $o.OverwatchDesignations){if($w.OwnerId -eq $sol){[ordered]@{r=$w.CreatedRevision;anchor=@($w.X0,$w.Y0);status="$($w.Status)"}}})
+   plan=$plan.Target;firstTurn=$entry.FirstTurnOrdinal;firstEnd=$entry.FirstEndRevision
+   surprised=@($o.SourceApproach.SurprisedActors)
+   shots=@(foreach($a in $s.RangedAttacks){if($a.AttackerId -eq $sol){
+      $record=Attack-Fields $a; $record.damage=$a.Damage.AfterDefense; $record
+   }})
+   volleys=@(foreach($v in $s.SuppressionFireVolleys){if($v.SourceActorId -eq $sol){
+      [ordered]@{r=$v.Revision;bolts=$v.AmmunitionLotIds.Count;center=@($v.CenterX,$v.CenterY);dc=$v.SaveDc;d6=$v.DamageTotal
+       targets=@(foreach($q in $v.Targets){
+        [ordered]@{target=$q.TargetActorId;at=@($q.TargetX,$q.TargetY);save=$q.SaveTotal;saved=$q.SaveSucceeded;slow=$q.SlowApplied;damage=$q.AfterDefense}
+       })}
+   }})
+   melee=@(foreach($a in $s.MeleeAttacks){if($a.AttackerId -eq $th){
+      $record=Attack-Fields $a; $record.opportunity=$a.Opportunity; $record.settled=$a.ResolvedRevision
+      $record.sneak=$a.Damage.Provenance.AppliedFeatureIds -contains 'thief.engine.sneak-attack'
+      $record.sneakDice=@(foreach($g in $a.Damage.Provenance.Groups){if($g.SourceId -eq 'thief.engine.sneak-attack'){$g.RolledDice}})
+      $record
+   }})
+   feints=@(foreach($f in $s.SourceFeints){[ordered]@{r=$f.Revision;turn=$f.TurnOrdinal;target=$f.TargetId;success=$f.Success}})
+   hide=@(foreach($h in $s.ObservationActions){if($h.ActorId -eq $th -and $h.Kind -eq 'Hide'){
+    [ordered]@{r=$h.Revision;stealth=$h.Total;observers=@(foreach($result in $s.ObservationHideResults){if($result.AttemptId -eq $h.Id){
+     [ordered]@{observer=$result.ObserverId;dc=$result.Dc;hidden=$result.HiddenEstablished}
+    }})}
+   }})
+   extra=@(foreach($rec in $s.Receipts){
+    $c=[Decennium.Foundation.CommandHistory]::Read($rec)
+    if($c.Actor -eq $sol -and "$($c.Kind)" -in 'RespondOverwatch','ResolveOverwatchRider','DesignateOverwatch','PrepareOverwatch','CancelPreparedOverwatch'){
+      [ordered]@{r=$rec.Revision;kind="$($c.Kind)";choice=$c.Combat.Choice;rider="$($c.OverwatchRider)";anchor=@($c.X,$c.Y)}
+    }elseif($c.Actor -eq $th -and "$($c.Kind)" -in 'PrepareBackstab','CancelPreparedBackstab'){
+      [ordered]@{r=$rec.Revision;kind="$($c.Kind)";target=$c.Target}
+    }
+   })
+  }
+ }
+})
+ConvertTo-Json -InputObject $records -Depth 16 -Compress

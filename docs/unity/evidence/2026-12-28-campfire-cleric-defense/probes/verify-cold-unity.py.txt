@@ -1,0 +1,100 @@
+"""After process exit, independently compare the sealed Editor results with cold native trials."""
+from pathlib import Path
+import argparse, datetime, hashlib, json, re
+p=Path(__file__).resolve().parent
+def data(file):return json.loads(file.read_text(encoding='utf-8-sig'))
+def sha(file):return hashlib.sha256(file.read_bytes()).hexdigest().upper()
+def lines(file):return file.read_text(encoding='utf-8-sig').splitlines()
+def seal(d):
+    record=data(d/'sealed.json')
+    for raw,h in record['sha256'].items():
+        assert Path(raw).name==raw and sha(d/raw)==h,(d.name,raw)
+    return record
+def source(lane):
+    root=p/'_u'/lane
+    settings=data(p/'UNITY_COMPILATION.json')
+    paths=[]
+    for asm in settings['assemblies']:
+        for f in asm['sources']:
+            path=f['path']
+            if path.endswith('/SimpleBuildLocal.cs'):continue
+            staged=(root/path[len("Packages/"):]) if path.startswith("Packages/") else root/'P'/path
+            assert sha(staged)==f['sha256'].upper(),(lane,path)
+            paths.append(path)
+    assert sha(root/'com.decennium.foundation/Laboratory/Unity/ColdPlayTrial.cs')==sha(p/'ColdPlayTrial.cs.txt')
+    return len(paths)
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--partial',action='store_true')
+    ap.add_argument('--set',default='Unity')
+    args=ap.parse_args()
+    fresh=p/'FreshCombat'
+    dest=fresh/args.set
+    native=fresh/'Native'
+    reports={}
+    pid=set();local=set();cache=set();scratch=set();products=set()
+    sourcePerLane={k:source(k) for k in ['A','B']}
+    assemblies={}
+    count=0
+    for seed in [9,1,14,19,816,2,3,4]:
+        keys=[]
+        for arm in ['k2','d1']:
+            trial=f'{arm}-{seed}'; current=dest/trial; reference=native/trial
+            if args.partial and (not (current/'sealed.json').exists() or not (reference/'sealed.json').exists()):continue
+            e=seal(current);n=seal(reference)
+            start=data(current/'launch.json');gen=data(current/'genesis.json');end=data(current/'finished.json')
+            ref=data(reference/'genesis.json')
+            lane=start['lane']
+            currentAssemblies=data(current/'assemblies.json')
+            assert len(currentAssemblies)==6 and all(re.fullmatch('[0-9A-F]{64}',h) for h in currentAssemblies.values())
+            assert currentAssemblies==assemblies.setdefault(lane,currentAssemblies),(lane,trial,'changed compiled assemblies')
+            assert start['pid']==gen['processId']==end['pid']==e['pid']
+            assert gen['fresh'] and gen['emptySave'] and gen['emptyCache'] and gen['preferencesDisabled'] and end['oneSession'] and end['finished']
+            assert not gen['receipts'] and not gen['combat'] and not gen['revision'] and not gen['encounter'] and gen['rng']==seed
+            assert arm==gen['arm']==end['arm']==e['arm'] and seed==gen['seed']==end['seed']==e['seed']
+            assert start['product']==gen['product']==Path(gen['persistent']).name==Path(gen['cache']).name and gen['company']=='DDTrial'
+            assert gen['profile']==ref['profile'] and gen['genesisSha256']==ref['referenceGenesisSha256']==ref['genesisSha256']
+            assert start['sha256']['ColdPlayTrial.cs']==sha(p/'ColdPlayTrial.cs.txt')
+            assert start['sha256']['cold-stage.tsv']==sha(p/'cold-stage.tsv')==ref['inputSha256']
+            assert start['sha256']['ColdGenesis.cs.txt']==sha(p/'ColdGenesis.cs.txt')==ref['verifierSha256']
+            assert start['sha256']['cold-driver.cs.txt']==sha(p/'cold-driver.cs.txt')==ref['driverSha256']
+            for pool,key in [(pid,e['pid']),(local,gen['persistent']),(cache,gen['cache']),(products,gen['product']),(scratch,start['temp'])]:
+                assert key not in pool,(trial,key)
+                pool.add(key)
+            for tag in ['genesis','opening','terminal']:
+                file=f'seed{seed}.{tag}.ddsave'
+                assert e['sha256'][file]==n['sha256'][file],(trial,tag)
+            play=lines(current/'play.txt');assert play[-1].endswith('PASS finished')
+            trace=f'seed{seed}.tsv'
+            x=lines(current/trace);y=lines(reference/trace)
+            assert x==y,(trial,len(x),len(y),[(a,b) for a,b in zip(x,y) if a!=b][:1])
+            assert (current/trace).read_bytes()==(reference/trace).read_bytes(),(trial,'raw bytes differ')
+            rows=sum(1 for line in x if re.match(r'^\d+\t',line))
+            key=next(line.split(' ')[1] for line in x if line.startswith('opening-key '))
+            keys.append(key);count+=rows
+            raw=lines(current/'editor.log')
+            issues=[]
+            for i,s in enumerate(raw):
+                if not re.search('warning CS[0-9]{4}|error CS[0-9]{4}|Exception:',s): continue
+                frames='\n'.join(raw[i:i+10])
+                if s=='Win32Exception: The operation completed successfully.':
+                    assert 'UnityEditor.Scripting.ScriptCompilation.ILPostProcessingProgram.KillLingeringILPPRunner' in frames and 'Decennium.' not in frames and 'ColdPlayTrial' not in frames,(trial,frames)
+                    assert any(l.startswith('ExitCode: 0 Duration:') for l in raw[i+1:i+140]) and any('*** Tundra build success' in l for l in raw[i+1:i+140]),(trial,frames)
+                    issues.append({'line':i+1,'message':s,'origin':'UnityEditor.Scripting.ScriptCompilation.ILPostProcessingProgram.KillLingeringILPPRunner'})
+                    continue
+                assert s.startswith('ArgumentOutOfRangeException:') and 'UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase' in frames and 'UnityEditor.Search.SearchInit.IndexationOnStartup' in frames and 'Decennium.' not in frames and 'ColdPlayTrial' not in frames,(trial,frames)
+                issues.append({'line':i+1,'message':s,'origin':'UnityEditor.Search.SearchInit.IndexationOnStartup'})
+            if issues:print(trial,'Editor startup diagnostics',len(issues))
+            rendered=sum(1 for l in play if ' Scene round' in l)
+            assert rendered>0 and all((current/(f+'.jpg')).is_file() for f in ['genesis','before','opening','terminal'])
+            reports[trial]=dict(editorStartupDiagnostics=issues,pid=e['pid'],product=gen['product'],lane=start['lane'],sealedUtc=e['sealedUtc'],
+                genesis=gen['genesisSha256'],openingKey=key,terminal=e['sha256'][f'seed{seed}.terminal.ddsave'],trace=e['sha256'][trace],
+                rows=rows,outcome=end['outcome'],round=end['round'],renderedRoundChanges=rendered,seal=sha(current/'sealed.json'))
+        if len(keys)==2:assert keys[0]==keys[1],(seed,keys)
+    print(len(reports),'sealed trials',count,'rows')
+    if not args.partial:
+        assert len(reports)==16
+        report=dict(matched=True,scope='16 distinct Unity Editor Play Mode processes using independent application data, cache and preferences. Two project copies reuse asset and compiler caches. One fresh session per trial, no restore. Automated policy commands run on workers with synchronized scene updates at staging, opening, round starts and terminal. All genesis, opening, terminal and trace bytes compared to native after sealing.',
+            checkedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat(),totalRows=count,matchedEditorSourceHashes=sourcePerLane,editorAssembliesPerLane=assemblies,trials=reports)
+        (dest/'verified.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+if __name__=='__main__':main()

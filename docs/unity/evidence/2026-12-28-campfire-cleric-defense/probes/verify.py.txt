@@ -1,0 +1,63 @@
+"""Confirm all eight Unity runs against the independently generated headless data."""
+import argparse, json, hashlib, re
+from pathlib import Path
+p=Path(__file__).resolve().parent
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+def text(path):return path.read_text(encoding='utf-8-sig')
+def read(path): return json.loads(text(path))
+def rows(path): return [line.split("\t") for line in text(path).splitlines() if re.match(r"^\d+\t",line)]
+def header(path,name):
+    return next(l[len(name)+1:] for l in text(path).splitlines() if l.startswith(name+" "))
+def compare(label,base,other,paired):
+    report={}
+    for seed in [1,2,3,4,9,14,19,816]:
+        prefix=f'seed{seed}'
+        trace=other/(prefix+'.tsv')
+        source=base/(prefix+'.tsv')
+        expected=rows(source)
+        played=rows(trace)
+        assert expected and len(expected)==len(played),(seed,len(expected),len(played))
+        for x,y in zip(expected,played):
+            assert x==y, (label,seed,x,y)
+        key=header(trace,'opening-key')
+        assert key==header(source,'opening-key')==header(paired/(prefix+'.tsv'),'opening-key'),(label,seed,key)
+        d=dict(rows=len(expected),openingKey=key)
+        for stage in ['opening','terminal']:
+            name=f'{prefix}.{stage}.ddsave'
+            d[stage]=sha(other/name)
+            assert sha(base/name)==d[stage],(label,seed,stage)
+        d['outcome']=text(trace).splitlines()[-1]
+        report[str(seed)]=d
+    print(label,'rows',sum(d['rows'] for d in report.values()),'across',len(report),'fresh sessions.')
+    return report
+def verify():
+    ap=argparse.ArgumentParser()
+    ap.add_argument('--candidate',default='candidate03')
+    ap.add_argument('--baseline',default='baseline01')
+    ap.add_argument('--unity',default='hud04')
+    ap.add_argument('--packaged')
+    args=ap.parse_args()
+    hud=p/args.unity
+    native=p/args.candidate
+    k2=p/args.baseline
+    run=text(hud/'play.txt')
+    assert run.strip().endswith('PASS finished') and 'FAIL ' not in run
+    assert 'All eight fresh scenes reached terminal without a history pause' in run
+    assert 'Live asynchronous restore of active' in run
+    assert 'Tested buttons ' in run and 'All six Cleric defense controls verified' in run
+    for seed in [1,2,3,4,9,14,19,816]:
+        for stage in ['before','opening','terminal']:
+            assert (hud/f'seed{seed}-{stage}.jpg').is_file()
+    out={'scope':'Accelerated Play Mode. Fresh sessions rendered at formation, opening, and terminal. Separate HUD drills used synthetic button and portrait events from freshly generated states. Packaged verification uses managed assemblies only.',
+         'assertions':run.count('PASS r'),'drills':header(hud/'play.txt','Tested buttons'),
+         'editor':compare('Play Mode',native,hud,k2),
+         'unavailable':[line for line in run.splitlines() if line.startswith('NO NATURAL OFFER')]}
+    print(out['assertions'],out['drills'],out['unavailable'])
+    if args.packaged:
+        player=p/args.packaged
+        evidence=read(player/'results.json')
+        assert evidence['status']=='PASS' and len(evidence['native'])==13 and all(x['Passed'] for x in evidence['native'])
+        out['packagedTests']=[x.get('Name',x.get('Id')) for x in evidence['native']]
+        print('Packaged tests',len(evidence['native']))
+    (p/'MATCHED.json').write_text(json.dumps(out,indent=2)+'\n',encoding='utf-8')
+if __name__=='__main__':verify()

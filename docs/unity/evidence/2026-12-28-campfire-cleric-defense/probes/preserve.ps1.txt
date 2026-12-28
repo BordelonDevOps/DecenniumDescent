@@ -1,0 +1,67 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Name='historical04',[switch]$Pincer,[switch]$Preliminary)
+$ErrorActionPreference='Stop'
+foreach($part in 'Core','Persistence','LabModel'){Add-Type -Path (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")}
+$dir=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$records=@()
+$codec=[Decennium.Foundation.SnapshotCodec]::new()
+$manifest=[ordered]@{}
+foreach($part in 'Core','Persistence','LabModel') {
+    $manifest[$part]=(Get-FileHash -LiteralPath (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")).Hash
+}
+$manifest | ConvertTo-Json | Set-Content -LiteralPath "$dir/dlls.json"
+$ctor=[Decennium.Foundation.Laboratory.CampfireSourceSession].GetConstructors()[0]
+$checks=@()
+foreach($source in 'historical9','proof9.checkpoint','proof9.beyond','proof9','fresh9','fresh9.pending'){
+    $checks+=@([ordered]@{relative="continuity/$source.ddsave";seed=9})
+}
+foreach($seed in 9,14,19,816,1,2,3,4){
+    $checks+=@([ordered]@{relative="party/candidate/seed$seed.terminal.ddsave";seed=$seed})
+}
+$checks+=@([ordered]@{relative="party/candidate/seed9.checkpoint.ddsave";seed=9})
+if($Pincer -or $Preliminary) {
+    $caseDir=if($Preliminary){"pincer/wardens/run-20261221T235956538Z-93d67a29/saves"}else{"pincer/guard2verified/campfire_pincer_ambush"}
+    $checks=@()
+    foreach($save in Get-ChildItem -LiteralPath "$PSScriptRoot/../$caseDir" -Filter 'pincer-*.ddsave' -File | Sort-Object Name) {
+        if($save.Name -notmatch '^pincer-(?!legacy).*-seed(\d+)[.]ddsave$'){continue}
+        $checks+=@([ordered]@{relative="$caseDir/$($save.Name)";seed=[int]$Matches[1]})
+    }
+    if($checks.Count -ne 8){throw 'Incomplete legacy Pincer group'}
+}
+foreach($check in $checks){
+    $source=$check.relative
+    $original=Join-Path $PSScriptRoot "../$source"
+    $bytes=[IO.File]::ReadAllBytes($original)
+    $before=$codec.Decode($bytes)
+    $parameters=$ctor.GetParameters()
+    $arguments=[object[]]::new($parameters.Length)
+    foreach($p in $parameters){$arguments[$p.Position]=$p.DefaultValue}
+    $arguments[0]=[uint32]$check.seed
+    $arguments[1]=$bytes
+    foreach($p in $parameters){if($p.Name -in 'fullReplay','ward'){$arguments[$p.Position]=$true}}
+    if($Preliminary){
+        $expected=[Decennium.Foundation.Laboratory.CampfireSourceScenario]::CreatePincerPolicy([uint32]$check.seed).ContentFingerprint
+        if($before.ContentFingerprint -ceq $expected -or ![Decennium.Foundation.Laboratory.CampfirePincerProfile]::IsSelected($before)){throw "Unexpected prior candidate $source"}
+        try {
+            $game=$ctor.Invoke($arguments)
+            throw "Unexpected acceptance of pre-final content $source"
+        }catch{
+            $reason=$_.Exception.GetBaseException().Message
+            if($reason -ne "Content fingerprint or scope mismatch."){throw}
+        }
+        $records+=[ordered]@{source=$source;seed=$check.seed;revision=$before.Revision;originalSha256=(Get-FileHash -LiteralPath $original).Hash;sourceProfile=$before.ContentFingerprint;expectedProfile=$expected;rejected=$true;reason=$reason}
+        continue
+    }
+    $game=$ctor.Invoke($arguments)
+    $hash=(Get-FileHash -LiteralPath $original).Hash
+    $restored=$game.Save()
+    $post=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($restored))
+    if($post -ne $hash -or ![Linq.Enumerable]::SequenceEqual($bytes,$restored)){throw "Roundtrip drift $source"}
+    $s=$game.Capture()
+    if($s.ContentFingerprint -cne $before.ContentFingerprint -or $null -ne $s.SourceWard -or [Decennium.Foundation.CampfireWardProfile]::IsSelected($s)) {throw "Ward promotion $source"}
+    if([Decennium.Foundation.CampfireChantProfile]::IsSelected($s)){throw "Wrong chant upgrade $source"}
+    if($Pincer -and (!$s.ContentFingerprint.StartsWith("TEST_ONLY.campfire-finish-v1-w1-") -or ![Decennium.Foundation.Laboratory.CampfirePincerProfile]::IsSelected($s))){throw "Pincer identity drift $source"}
+    $records+=[ordered]@{source=$source;seed=$check.seed;revision=$s.Revision;round=$s.Encounter.Round;outcome=$game.BattleOutcome;sourceProfile=$before.ContentFingerprint;profile=$s.ContentFingerprint;ward=$false;receipts=$s.Receipts.Length;rng=$s.RandomState;originalSha256=$hash;strictReplaySha256=$post}
+    $records | ConvertTo-Json | Set-Content -LiteralPath "$dir/checks.json"
+    "$source $($s.Revision) $($game.BattleOutcome) $hash"
+}
+$records|ConvertTo-Json | Set-Content -LiteralPath "$dir/checks.json"

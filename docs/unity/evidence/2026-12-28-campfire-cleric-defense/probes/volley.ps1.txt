@@ -1,0 +1,53 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Name='candidate03')
+$ErrorActionPreference='Stop'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+foreach($part in 'Core','Persistence','LabModel'){
+ $dll=Join-Path (Resolve-Path -LiteralPath $CompiledRun) "Decennium.Foundation.$part.dll"
+ Add-Type -Path $dll
+ $refs+=$dll
+}
+$code=@'
+using System;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+public static class VolleyProof {
+ public static void Check(string path) {
+  var bytes=File.ReadAllBytes(path);
+  var codec=new SnapshotCodec();
+  var s=codec.Decode(bytes);
+  var game=new CampfireSourceSession(seed:1,saved:bytes,fullReplay:true);
+  if(!game.Save().SequenceEqual(bytes)||!codec.Encode(s).SequenceEqual(bytes))throw new Exception("Genuine terminal failed");
+  var volley=s.SuppressionFireVolleys.Single(v=>v.Revision==497);
+  var a=s.SourceAuraSaves.First(x=>x.CauseId==volley.Id&&x.Revision==497);
+  var t=volley.Targets.Single(x=>x.TargetActorId==a.Qualification.TargetId);
+  if(a.Consumer!=AuraSaveConsumer.Wound||a.RandomBefore!=t.LifeRandomBefore||a.WordsConsumed>t.LifeWords)throw new Exception("No real wound");
+  Console.WriteLine($"PASS r497 {volley.Id} {t.TargetActorId} piercing {t.AfterDefense}, wound {a.Natural} + {a.Modifier} vs {a.Dc}, d20 words {a.WordsConsumed}, total life words {t.LifeWords}, full terminal replay r{s.Revision} exact.");
+  var prior=s.SourceAuraSaves;
+  SourceAuraOfFaithSaveRecord copy(string cause,string id,uint before,long revision,int natural) =>
+   new SourceAuraOfFaithSaveRecord(id,cause,revision,a.At,a.Consumer,a.Qualification,a.BaseModifier,a.OtherTemporaryBonus,a.Dc,natural,false,
+    natural+a.Modifier>=a.Dc,before,a.RandomAfter,a.WordsConsumed);
+  void reject(string label,SourceAuraOfFaithSaveRecord[] records) {
+   var altered=s.Copy();
+   altered.SourceAuraSaves=records;
+   try {codec.Encode(altered);}catch(ArgumentException e) {
+    if(!e.Message.Contains("Aura")&&!e.Message.Contains("Suppression Fire"))throw;
+    Console.WriteLine("PASS "+label+" rejected. "+e.Message);
+    return;
+   }
+   throw new Exception("Accepted "+label);
+  }
+  var others=prior.Where(x=>x.Id!=a.Id);
+  reject("missing",others.ToArray());
+  reject("duplicate with distinct ID",prior.Append(copy(a.CauseId,"source.aura.save.497.999",a.RandomBefore,a.Revision,a.Natural)).ToArray());
+  reject("different cause",others.Append(copy("foreign.volley",a.Id,a.RandomBefore,a.Revision,a.Natural)).ToArray());
+  reject("different revision",others.Append(copy(a.CauseId,a.Id,a.RandomBefore,a.Revision-1,a.Natural)).ToArray());
+  reject("different RNG",others.Append(copy(a.CauseId,a.Id,a.RandomBefore==1?2u:1u,a.Revision,a.Natural)).ToArray());
+  reject("different natural and recomputed result",others.Append(copy(a.CauseId,a.Id,a.RandomBefore,a.Revision,a.Natural%20+1)).ToArray());
+  if(!codec.Encode(s).SequenceEqual(bytes))throw new Exception("Source changed");
+ }
+}
+'@
+Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+[VolleyProof]::Check("$PSScriptRoot/$Name/seed1.terminal.ddsave")

@@ -1,0 +1,51 @@
+# Offline analysis only. No sessions, game controller or random draws.
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Root="$PSScriptRoot/FreshCombat/Native",[switch]$Explore)
+$ErrorActionPreference='Stop'
+foreach($part in 'Core','Persistence','LabModel'){
+ Add-Type -Path (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")
+}
+$codec=[Decennium.Foundation.SnapshotCodec]::new()
+$all=[ordered]@{}
+foreach($arm in 'k2','d1'){
+ $all[$arm]=[ordered]@{}
+ foreach($seed in 1,2,3,4,9,14,19,816){
+  $dir=if(!$Explore){Join-Path $Root "$arm-$seed"}elseif($arm -eq 'd1'){"$PSScriptRoot/candidate03"}else{"$PSScriptRoot/baseline01"}
+  if(!$Explore -and !(Test-Path "$dir/sealed.json")){throw 'Trial not sealed'}
+  $file="$dir/seed$seed.terminal.ddsave"
+  $s=$codec.Decode([IO.File]::ReadAllBytes($file))
+  $first=$codec.Decode([IO.File]::ReadAllBytes("$dir/seed$seed.opening.ddsave"))
+  $a=$s.SourceChallenge
+  $p=$s.SourceProtective
+  $b=$s.SourceBolstering
+  $melee=@($s.MeleeAttacks|Where-Object {$_.AttackerId.StartsWith('camp.deep-')})
+  $party=[ordered]@{}
+  foreach($life in $s.Lives|Where-Object {$_.ActorId.StartsWith('camp.party.')}){
+   $id=$life.ActorId
+   $before=$first.ResonancePools|Where-Object ActorId -eq $id
+   $pool=$s.ResonancePools|Where-Object ActorId -eq $id
+   $attacks=@($melee|Where-Object TargetId -eq $id)
+   $party[$id.Split('.')[-1]]=[ordered]@{
+    hp=$life.Hp;temporary=$life.TemporaryHp;dead=$life.Dead;stable=$life.Stable
+    startRP=$before.Current;endRP=$pool.Current
+    otherPools=@($s.CampfireResources|Where-Object ActorId -eq $id|Select-Object ResourceId,InitialAmount,Current)
+    targeted=$attacks.Count;hits=@($attacks|Where-Object {$_.Attack.Hit}).Count
+    rolledIncoming=($attacks|ForEach-Object {$_.Damage.Total}|Measure-Object -Sum).Sum
+    endPosition=($s.Actors|Where-Object Id -eq $id|Select-Object X,Y)
+   }
+  }
+  $c=@($melee|Where-Object {$a -and $_.AttackerId -eq $a.TargetId -and $_.Revision -gt $a.Revision}|Select-Object -First 1)
+  $all[$arm][$seed.ToString()]=[ordered]@{
+   terminal=(Get-FileHash -LiteralPath $file).Hash;party=$party
+   challenge=$(if($a){[ordered]@{target=$a.TargetId;resisted=$a.Success;natural=$a.Natural;modifier=$a.Modifier;dc=$a.Dc;nextAttack=if($c.Count){$c[0].TargetId}else{$null}}})
+   bolstering=$(if($b){[ordered]@{amountPerRecipient=$b.Amount;recipients=@([Decennium.Foundation.CampfireGuardianProfile]::Recipients($b.Mask))}})
+   protection=$(if($p){[ordered]@{started=$p.Revision;ended=$p.EndedRevision;interpositions=@($p.Answers|ForEach-Object {[ordered]@{accepted=$_.Accepted;transferred=$_.Transferred;toProtect=$_.Offer.TargetId}})}})
+   mercyTurns=$s.MercySelections.Count
+   mercyBeneficiarySelections=[int](($s.MercySelections|ForEach-Object {$_.BeneficiaryIds.Count}|Measure-Object -Sum).Sum)
+   mercyHP=[int](($s.MercyHealing|Measure-Object -Property ActualGain -Sum).Sum)
+   mercyMitigation=[int](($s.MercyNecrotic|ForEach-Object {$_.DamageWithoutMercy-$_.DamageWithMercy}|Measure-Object -Sum).Sum)
+   attacks=@($melee|ForEach-Object {[ordered]@{r=$_.Revision;target=$_.TargetId;attacker=$_.AttackerId;total=$_.Attack.Selected+$_.Attack.Modifier;ac=$_.Attack.ArmorClass;hit=$_.Attack.Hit;roll=$_.Attack.Selected;damage=$_.Damage.Total}})
+  }
+ }
+}
+$label=if($Explore){'diagnostic'}else{'defenders'}
+$all|ConvertTo-Json -Depth 13|Set-Content -LiteralPath "$PSScriptRoot/$label.json" -Encoding utf8

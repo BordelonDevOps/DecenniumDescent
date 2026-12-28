@@ -1,0 +1,827 @@
+{
+  "scope": "Unity Editor startup and shutdown evidence. Only sealed records accepted after WaitForExit and exit code 0 in fresh-unity.ps1. Local account paths, unrelated editor diagnostics and credentials are omitted from excerpts. Raw logs are retained locally.",
+  "launcherSha256": "FAA01EF5BFDCE87D4B3CA3D33C51BD775F6CE4FC59BB5E0B2EF47940374098CA",
+  "automaticSchedule": {
+    "A": [
+      "k2-9",
+      "d1-1",
+      "k2-14",
+      "d1-19",
+      "k2-816",
+      "d1-2",
+      "k2-3",
+      "d1-4"
+    ],
+    "B": [
+      "d1-9",
+      "k2-1",
+      "d1-14",
+      "k2-19",
+      "d1-816",
+      "k2-2",
+      "d1-3",
+      "k2-4"
+    ]
+  },
+  "trials": {
+    "k2-9": {
+      "lane": "A",
+      "pid": 33716,
+      "launchedUtc": "2026-12-28T14:50:00.0647344Z",
+      "freshUtc": "2026-12-28T14:53:42.5019481Z",
+      "passedUtc": "2026-12-28T14:57:48.0553141Z",
+      "sealedUtc": "2026-12-28T14:58:46.7750627Z",
+      "startupSeconds": 222.437,
+      "runSeconds": 245.553,
+      "totalSeconds": 526.71,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            1677
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            91
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            92,
+            99,
+            102,
+            175,
+            178,
+            1514,
+            1650,
+            1674,
+            1675,
+            1689
+          ]
+        },
+        {
+          "id": "emptyRecoveryFolder",
+          "lines": [
+            253
+          ],
+          "explanation": "The test project omitted recovery contents. Unity generated the empty folder for the retained .meta file."
+        },
+        {
+          "id": "editorTransport",
+          "lines": [
+            1688,
+            1691
+          ],
+          "explanation": "Unity reported TLS certificate verification failures. The log does not identify the endpoint. The trial had no network input."
+        }
+      ],
+      "logSha256": "A2D7E00F22503C33FB87F625C1160C446AB5336C517444CD133577703337A731",
+      "playSha256": "84B575573B99C1134B1D27366441653DD2E1167209BEE0FD100A5BBD9450F2F1"
+    },
+    "d1-9": {
+      "lane": "B",
+      "pid": 12660,
+      "launchedUtc": "2026-12-28T14:50:27.3232570Z",
+      "freshUtc": "2026-12-28T14:54:13.8160350Z",
+      "passedUtc": "2026-12-28T14:58:25.6480154Z",
+      "sealedUtc": "2026-12-28T14:58:54.2388883Z",
+      "startupSeconds": 226.493,
+      "runSeconds": 251.832,
+      "totalSeconds": 506.916,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            1671
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            172,
+            175,
+            1507,
+            1644,
+            1668,
+            1669,
+            1682
+          ]
+        },
+        {
+          "id": "emptyRecoveryFolder",
+          "lines": [
+            250
+          ],
+          "explanation": "The test project omitted recovery contents. Unity generated the empty folder for the retained .meta file."
+        }
+      ],
+      "logSha256": "2ADC85A292571BF0AE7E1F6D3865FF162DDC970E74377E4F932B9E5E98076E66",
+      "playSha256": "A23EB5CF9376BB6C7F03686E2B81583C7CFB56A7620C081A0E169A21A6BDDDB8"
+    },
+    "d1-1": {
+      "lane": "A",
+      "pid": 8628,
+      "launchedUtc": "2026-12-28T14:58:46.7976736Z",
+      "freshUtc": "2026-12-28T14:59:45.6285567Z",
+      "passedUtc": "2026-12-28T15:02:39.6951278Z",
+      "sealedUtc": "2026-12-28T15:02:45.3588522Z",
+      "startupSeconds": 58.831,
+      "runSeconds": 174.067,
+      "totalSeconds": 238.561,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            445
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "editorPostProcessorCleanup",
+          "lines": [
+            271
+          ],
+          "explanation": "Unity reported a Win32 exception in startup cleanup of the previous IL post-processing runner. The compiler then returned 0 and Tundra reported a successful build.",
+          "excerpt": [
+            "Win32Exception: The operation completed successfully.",
+            "at UnityEditor.Scripting.ScriptCompilation.ILPostProcessingProgram.KillLingeringILPPRunner ()"
+          ],
+          "successfulBuildLines": [
+            291
+          ],
+          "successfulExitLines": [
+            289
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            91
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            92,
+            99,
+            102,
+            175,
+            178,
+            442,
+            443
+          ]
+        }
+      ],
+      "logSha256": "662D616136E43C907704F65F0D51C7796238E2A9C1FF9EF2AE755EB9BDEF3518",
+      "playSha256": "BBF6FBF046196E3FA7C4F4E656F076462CE6A567E319520D2DFC8886B495DD2B"
+    },
+    "k2-1": {
+      "lane": "B",
+      "pid": 8136,
+      "launchedUtc": "2026-12-28T14:58:54.2771979Z",
+      "freshUtc": "2026-12-28T14:59:25.9487365Z",
+      "passedUtc": "2026-12-28T15:01:46.2036069Z",
+      "sealedUtc": "2026-12-28T15:01:48.5936606Z",
+      "startupSeconds": 31.672,
+      "runSeconds": 140.255,
+      "totalSeconds": 174.316,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            442
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "editorPostProcessorCleanup",
+          "lines": [
+            268
+          ],
+          "explanation": "Unity reported a Win32 exception in startup cleanup of the previous IL post-processing runner. The compiler then returned 0 and Tundra reported a successful build.",
+          "excerpt": [
+            "Win32Exception: The operation completed successfully.",
+            "at UnityEditor.Scripting.ScriptCompilation.ILPostProcessingProgram.KillLingeringILPPRunner ()"
+          ],
+          "successfulBuildLines": [
+            288
+          ],
+          "successfulExitLines": [
+            286
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            20
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            21,
+            28,
+            99,
+            172,
+            175,
+            439,
+            440
+          ]
+        }
+      ],
+      "logSha256": "0D3F05656FD9B7F812CFA2AC68A4F651677143DC0E4EE85ADCAB30CFEF28CB2B",
+      "playSha256": "5F3B4B6DBC42BA3C2E7963DCE52170AF37850F8A2B0FF3B4B8B382758892E1B8"
+    },
+    "d1-14": {
+      "lane": "B",
+      "pid": 24660,
+      "launchedUtc": "2026-12-28T15:01:48.6186432Z",
+      "freshUtc": "2026-12-28T15:02:08.0198041Z",
+      "passedUtc": "2026-12-28T15:03:54.0417837Z",
+      "sealedUtc": "2026-12-28T15:03:58.1469545Z",
+      "startupSeconds": 19.401,
+      "runSeconds": 106.022,
+      "totalSeconds": 129.528,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            408
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            20
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            21,
+            28,
+            99,
+            171,
+            174,
+            405,
+            406
+          ]
+        }
+      ],
+      "logSha256": "79880CAACC9C1C435977FAECA46AE8CA29B42E4FDB62BB1C3BDF97A8A13009D0",
+      "playSha256": "34AE27D3C3E6C3DB335879855F56A831B298DDF9F9CBFFC37162868BD51BD983"
+    },
+    "k2-14": {
+      "lane": "A",
+      "pid": 28900,
+      "launchedUtc": "2026-12-28T15:02:45.3649778Z",
+      "freshUtc": "2026-12-28T15:03:51.1684737Z",
+      "passedUtc": "2026-12-28T15:05:26.5226344Z",
+      "sealedUtc": "2026-12-28T15:05:28.5021809Z",
+      "startupSeconds": 65.803,
+      "runSeconds": 95.354,
+      "totalSeconds": 163.137,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            20
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            21,
+            28,
+            99,
+            171,
+            174,
+            354,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "8F70D18814BA5B894CDF987BAC73ED7B1607ACC0DDB8B96DCAFFCA6F4E17C4DD",
+      "playSha256": "9729FADD7AE27B8DF4BC8F98C322AB4C5B0AE0045E74F2ABFA87EE878F641DEE"
+    },
+    "k2-19": {
+      "lane": "B",
+      "pid": 5508,
+      "launchedUtc": "2026-12-28T15:03:58.1533314Z",
+      "freshUtc": "2026-12-28T15:04:34.9359195Z",
+      "passedUtc": "2026-12-28T15:05:59.3621275Z",
+      "sealedUtc": "2026-12-28T15:06:01.3754276Z",
+      "startupSeconds": 36.783,
+      "runSeconds": 84.426,
+      "totalSeconds": 123.222,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "A231EB230CCEEA3C7E24987012C14816D46B768ADEDA1726E08CAB9E0EE72763",
+      "playSha256": "BA0E3EA6724A2F4DAEE3C713A987CCCEE8D139CC68BEC9F82810AFEE47ACAEAF"
+    },
+    "d1-19": {
+      "lane": "A",
+      "pid": 2128,
+      "launchedUtc": "2026-12-28T15:05:28.5081078Z",
+      "freshUtc": "2026-12-28T15:05:46.2314608Z",
+      "passedUtc": "2026-12-28T15:07:24.9926521Z",
+      "sealedUtc": "2026-12-28T15:07:27.1342200Z",
+      "startupSeconds": 17.723,
+      "runSeconds": 98.761,
+      "totalSeconds": 118.626,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "212CC64F792D93CCD4A16E60D0A5B006906FFAEABFFC8D517293B15311132D71",
+      "playSha256": "8A16C6D8E5531A4539374BB30FDED88E253030BDDFD38365C9B1CDE925207241"
+    },
+    "d1-816": {
+      "lane": "B",
+      "pid": 27480,
+      "launchedUtc": "2026-12-28T15:06:01.3810527Z",
+      "freshUtc": "2026-12-28T15:06:19.1516176Z",
+      "passedUtc": "2026-12-28T15:07:57.2931607Z",
+      "sealedUtc": "2026-12-28T15:07:59.3675354Z",
+      "startupSeconds": 17.771,
+      "runSeconds": 98.142,
+      "totalSeconds": 117.986,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            406
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            404,
+            417
+          ]
+        }
+      ],
+      "logSha256": "AE946E42ABA2F2C1681E7B82474CB813319D93073B566111AAE44DC5D29678E0",
+      "playSha256": "24DF9E6BC15BA1B4125183A41ED128C9E508D4AC3B84C0423E0195E7F1DBADE7"
+    },
+    "k2-816": {
+      "lane": "A",
+      "pid": 16636,
+      "launchedUtc": "2026-12-28T15:07:27.1424327Z",
+      "freshUtc": "2026-12-28T15:07:46.6084189Z",
+      "passedUtc": "2026-12-28T15:09:24.5584254Z",
+      "sealedUtc": "2026-12-28T15:09:27.4124622Z",
+      "startupSeconds": 19.466,
+      "runSeconds": 97.95,
+      "totalSeconds": 120.27,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            408
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            406
+          ]
+        }
+      ],
+      "logSha256": "9E8CDFD444B4DF501B054C09D2809DCEC2E5B9B281A6E4A893342A0CB3DDD437",
+      "playSha256": "2716FEF5D8583F9352AD1AA11502EF39E9B020C508677062FB4DF597F260D7C3"
+    },
+    "k2-2": {
+      "lane": "B",
+      "pid": 3920,
+      "launchedUtc": "2026-12-28T15:07:59.3732250Z",
+      "freshUtc": "2026-12-28T15:08:18.5330936Z",
+      "passedUtc": "2026-12-28T15:10:09.5624046Z",
+      "sealedUtc": "2026-12-28T15:10:11.7800964Z",
+      "startupSeconds": 19.16,
+      "runSeconds": 111.029,
+      "totalSeconds": 132.407,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "BC699E08E31DD6D888DAAF3C507D7046899BAA8E28EA559FF1189103C14DE8A9",
+      "playSha256": "5854B5EAAF32A652DC93E8489DE1562CA8AB1D3D5328E558A5B4A9CBE8A63B4F"
+    },
+    "d1-2": {
+      "lane": "A",
+      "pid": 11328,
+      "launchedUtc": "2026-12-28T15:09:27.5054500Z",
+      "freshUtc": "2026-12-28T15:09:51.2983523Z",
+      "passedUtc": "2026-12-28T15:11:51.5772156Z",
+      "sealedUtc": "2026-12-28T15:11:53.6945975Z",
+      "startupSeconds": 23.793,
+      "runSeconds": 120.279,
+      "totalSeconds": 146.189,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            408
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            20
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            21,
+            28,
+            99,
+            171,
+            174,
+            405,
+            406
+          ]
+        }
+      ],
+      "logSha256": "B7148430DCDB46AC2558B07C7B2ABB9F75026634F5621ED28EFE495C2ADEF050",
+      "playSha256": "5A3196DDDD4B600512A813CCA3DEA3EA084785B044783C68F616D40111127C37"
+    },
+    "d1-3": {
+      "lane": "B",
+      "pid": 8140,
+      "launchedUtc": "2026-12-28T15:10:11.7875042Z",
+      "freshUtc": "2026-12-28T15:10:30.7158892Z",
+      "passedUtc": "2026-12-28T15:12:52.0021719Z",
+      "sealedUtc": "2026-12-28T15:12:54.0415940Z",
+      "startupSeconds": 18.928,
+      "runSeconds": 141.286,
+      "totalSeconds": 162.254,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "35D4FA21DD0238C4E01A33E91004FDD0610ED9C2AEC522FA4C97455A4CB6D33B",
+      "playSha256": "950108EE5B2D453C2EE1B5BB68A36A56713F1AB16B3DA20D35CA96EBD16404FD"
+    },
+    "k2-3": {
+      "lane": "A",
+      "pid": 13672,
+      "launchedUtc": "2026-12-28T15:11:53.7040161Z",
+      "freshUtc": "2026-12-28T15:12:13.1039492Z",
+      "passedUtc": "2026-12-28T15:14:19.9920718Z",
+      "sealedUtc": "2026-12-28T15:14:22.0956962Z",
+      "startupSeconds": 19.4,
+      "runSeconds": 126.888,
+      "totalSeconds": 148.392,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "064D9A45A6B74FD40B470E00B31A3A1825F903AE0DF9992ABDB8874751B4F0D0",
+      "playSha256": "6E4E1636240DD4C52C6F94DCFCC3D29A94B2A97555B7D4665F1A6828F91C1E21"
+    },
+    "k2-4": {
+      "lane": "B",
+      "pid": 19748,
+      "launchedUtc": "2026-12-28T15:12:54.0551924Z",
+      "freshUtc": "2026-12-28T15:13:16.4679971Z",
+      "passedUtc": "2026-12-28T15:14:59.1704932Z",
+      "sealedUtc": "2026-12-28T15:15:01.1945221Z",
+      "startupSeconds": 22.413,
+      "runSeconds": 102.702,
+      "totalSeconds": 127.139,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "B057402D59F5130F660D970ECDE8D0D640AF3810744AAB80B8DB94C2E64D2B92",
+      "playSha256": "FC515D724B6AB50F67FF55AF2B692BE28BC78F2149F93325AA2ADB45CDB8EBB6"
+    },
+    "d1-4": {
+      "lane": "A",
+      "pid": 21640,
+      "launchedUtc": "2026-12-28T15:14:22.1036254Z",
+      "freshUtc": "2026-12-28T15:14:42.6407588Z",
+      "passedUtc": "2026-12-28T15:16:17.7799196Z",
+      "sealedUtc": "2026-12-28T15:16:21.4602257Z",
+      "startupSeconds": 20.537,
+      "runSeconds": 95.139,
+      "totalSeconds": 119.357,
+      "exitCode": 0,
+      "passSignal": "PASS finished",
+      "diagnostics": [
+        {
+          "id": "editorSearchStartup",
+          "lines": [
+            407
+          ],
+          "explanation": "Unity Editor Search startup index enumeration, before gameplay. No Campfire or test harness frames.",
+          "excerpt": [
+            "ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.",
+            "at UnityEditor.Search.SearchDatabase+<EnumerateAll>d__83.MoveNext ()",
+            "at UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase ()",
+            "at UnityEditor.Search.SearchInit.IndexationOnStartup ()"
+          ]
+        },
+        {
+          "id": "licenseRefresh",
+          "lines": [
+            88
+          ],
+          "explanation": "The editor reported an unavailable access token. Entitlement resolution then succeeded.",
+          "resolvedLines": [
+            89,
+            96,
+            99,
+            171,
+            174,
+            405,
+            418
+          ]
+        }
+      ],
+      "logSha256": "1DD1FC43C60D6C2FE9D5854F71DF4BAFE1655272BED228B9E550392DFBEE93AB",
+      "playSha256": "A4D451D150C5232E8F9A93EA97272F110830632ABAE3CFFE8D3CE84F94DCE838"
+    }
+  }
+}

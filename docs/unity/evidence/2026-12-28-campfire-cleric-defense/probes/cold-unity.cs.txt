@@ -1,0 +1,160 @@
+#define PINCER
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+using ColdProof;
+
+public sealed class ColdPlayTrial:MonoBehaviour {
+    static string Arg(string name)=>Environment.GetCommandLineArgs().SkipWhile(a=>a!=name).Skip(1).First();
+    static string Folder=>Arg("-trialOutput");
+    static string Product=>Arg("-trialProduct");
+    static int Seed=>int.Parse(Arg("-trialSeed"));
+    static bool Ward=>Arg("-trialArm")=="d1";
+    static int Pid=>System.Diagnostics.Process.GetCurrentProcess().Id;
+    static void Write(string msg)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),DateTime.UtcNow.ToString("O")+" "+msg+"\n");
+    static void Require(bool good,string reason){if(!good)throw new InvalidOperationException(reason);}
+    public static void Run(){
+        Require(Application.isBatchMode&&!EditorApplication.isPlayingOrWillChangePlaymode,"Expected clean batch startup");
+        Require(PlayerSettings.companyName=="DDTrial"&&PlayerSettings.productName==Product,"Wrong isolated Editor project");
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [Serializable] sealed class Genesis {
+        public int processId,seed,genesisBytes,receipts;public long revision;
+        public uint rng;
+        public string arm,profile,genesisSha256,startedUtc,persistent,cache,product,company,unity,scene;
+        public bool fresh,preferencesDisabled,emptySave,emptyCache,combat,encounter;
+    }
+    [Serializable] sealed class Result {
+        public int pid,seed,round;public long revision;
+        public uint rng;public string arm,outcome,endedUtc;
+        public bool finished,oneSession;
+    }
+    static void Fail(Exception e){Write("FAIL "+e);Debug.LogException(e);EditorApplication.Exit(1);}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Connect(){
+        if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-trialOutput"))return;
+        try{
+            var u=UnityEngine.Object.FindFirstObjectByType<UI>();
+            Require(u!=null&&u.ColdReady,"Scene must have a single uninitialized controller.");
+            string started=DateTime.UtcNow.ToString("O");
+            string cache=Application.temporaryCachePath,save=Application.persistentDataPath;
+            Require(Application.productName==Product&&Application.companyName=="DDTrial"
+                &&Path.GetFileName(save)==Product&&Path.GetFileName(cache)==Product,"Unexpected preferences, cache or save scope");
+            bool emptyCache=!Directory.Exists(cache)||!Directory.EnumerateFiles(cache,"*",SearchOption.AllDirectories).Any();
+            bool emptySave=!Directory.Exists(save)||!Directory.EnumerateFiles(save,"*",SearchOption.AllDirectories).Any();
+            Write("pid "+Pid+" product "+Product+" save "+save+" empty "+emptySave+" cache "+cache+" empty "+emptyCache);
+            Require(emptySave&&emptyCache&&!Directory.EnumerateFiles(Folder,"*.ddsave").Any(),"Preexisting trial data");
+            var current=TacticalProof.Fresh((uint)Seed,Ward);
+            string genesis=ColdGenesis.Verify(current,(uint)Seed,Ward);
+            var s=current.Capture();var bytes=current.Save();
+            var birth=new Genesis{processId=Pid,seed=Seed,arm=Arg("-trialArm"),startedUtc=started,unity=Application.unityVersion,
+                product=Product,company=Application.companyName,persistent=save,cache=cache,emptySave=emptySave,emptyCache=emptyCache,
+                preferencesDisabled=u.ColdPreferencesOff,fresh=true,profile=s.ContentFingerprint,genesisSha256=genesis,
+                genesisBytes=bytes.Length,revision=s.Revision,rng=s.RandomState,receipts=s.Receipts.Length,
+                combat=s.InventoryCombat,encounter=s.Encounter!=null,scene=EditorSceneManager.GetActiveScene().path};
+            File.WriteAllText(Path.Combine(Folder,"genesis.json"),JsonUtility.ToJson(birth,true));
+            File.WriteAllBytes(Path.Combine(Folder,"seed"+Seed+".genesis.ddsave"),bytes);
+            Require(birth.preferencesDisabled,"Remembered stance preferences must be off");
+            u.ColdBind(current);
+            var host=new GameObject("Single fresh trial").AddComponent<ColdPlayTrial>();
+            host.v=u;host.game=current;
+            Write("Fresh "+s.ContentFingerprint+" r"+s.Revision+" SHA256 "+genesis);
+        }catch(Exception e){Fail(e);}
+    }
+    UI v; CampfireSourceSession game; IEnumerator steps; bool ended;
+    readonly AutoResetEvent resume=new AutoResetEvent(false);
+    volatile string scene;
+    volatile bool abort;
+    void Publish(CampfireSourceSession current,string label){
+        Require(!abort&&ReferenceEquals(current,game),"Session replaced or interrupted");
+        scene=label;
+        while(!resume.WaitOne(250))Require(!abort,"Scene stopped");
+    }
+    void Update(){
+        if(ended)return;
+        try{
+            if(steps==null)steps=Execute();
+            if(steps.MoveNext())return;
+            ended=true;Write("PASS finished");EditorApplication.Exit(0);
+        }catch(Exception e){
+            ended=true;abort=true;resume.Set();Thread.Sleep(300);Fail(e);
+        }
+    }
+    IEnumerator Execute(){
+        yield return null;yield return null;
+        Require(v.ColdIdentity(game)&&v.Revision==0,"HUD did not start on original genesis.");
+        v.ColdPause();
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        Size(1280,720);Time.captureFramerate=24;
+        for(int i=0;i<5;i++)yield return null;
+        Composite("genesis");
+        string plan=Arg("-trialInput"),path=Folder;int seed=Seed;bool ward=Ward;
+        var battle=Task.Run(()=>TacticalProof.Run(game,plan,path,seed,ward,Publish));
+        int phases=0;
+        while(!battle.IsCompleted){
+            if(File.Exists(Path.Combine(path,"request-stop.flag")))throw new OperationCanceledException();
+            string label=scene;
+            if(label==null){Thread.Sleep(65);yield return null;continue;}
+            var bytes=game.Save();
+            v.ColdRender();
+            for(int i=0;i<4;i++)yield return null;
+            var state=game.Capture();
+            Require(v.ColdIdentity(game)&&v.Revision==state.Revision&&bytes.SequenceEqual(game.Save()),"Unexpected HUD mutation at "+label);
+            Require(!v.InputBusy&&!v.AutoPartyEnabled&&!v.TurnLimitPaused,"Unexpected outstanding UI operation");
+            if(label=="before"||label=="opening"||label=="terminal")Composite(label);
+            Write("Scene "+label+" r"+v.Revision+" round "+(state.Encounter?.Round??0)+" stable");
+            phases++;scene=null;resume.Set();
+            yield return null;
+        }
+        battle.GetAwaiter().GetResult();
+        Require(v.ColdIdentity(game)&&game.BattleFinished&&v.BattleFinished&&phases>=3,"Trial incomplete");
+        var end=game.Capture();
+        var result=new Result{pid=Pid,seed=seed,arm=Arg("-trialArm"),revision=end.Revision,round=end.Encounter.Round,
+            rng=end.RandomState,outcome=game.BattleOutcome.ToString(),endedUtc=DateTime.UtcNow.ToString("O"),oneSession=true,finished=true};
+        File.WriteAllText(Path.Combine(path,"finished.json"),JsonUtility.ToJson(result,true));
+        Write(result.outcome+" r"+end.Revision+" round "+end.Encounter.Round);
+    }
+    // CAPTURE
+}
+namespace Decennium.Foundation.Laboratory {
+    public sealed partial class CampfireTacticalWorld {
+        internal RenderTexture FilmCamera{get=>tacticalCamera.targetTexture;set=>tacticalCamera.targetTexture=value;}
+    }
+    public sealed partial class CampfireAmbushView {
+        internal bool ColdPreferencesOff=>!PersistStances;
+        internal bool ColdReady=>!started&&session==null&&panel==null;
+        internal void ColdBind(CampfireSourceSession fresh){
+            if(!ColdReady)throw new InvalidOperationException("Unexpected preexisting session.");
+            session=fresh;
+        }
+        internal bool ColdIdentity(CampfireSourceSession original)=>ReferenceEquals(session,original);
+        internal void ColdPause()=>automaticEnemies.SetValueWithoutNotify(false);
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal void ProofSize(int width,int height){
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void ColdRender(){
+            if(InputBusy||partyAuto||automaticEnemies.value)throw new InvalidOperationException("Autonomous UI input.");
+            stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
+            Refresh();StateReplaced?.Invoke(presentation);
+        }
+    }
+}
+namespace ColdProof {
+    // DRIVER
+    // GENESIS
+}
+#endif

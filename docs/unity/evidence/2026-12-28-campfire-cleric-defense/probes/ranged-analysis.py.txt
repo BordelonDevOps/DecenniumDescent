@@ -1,0 +1,215 @@
+"""Review paired sealed Campfire captures. Requires Python 3.10+ and PowerShell 7.
+From the ward artifact directory: python ranged-analysis.py [--explore]
+The script never launches gameplay and reads only the selected artifact folders.
+"""
+import argparse, collections, csv, hashlib, json, pathlib, re, subprocess
+
+ROOT=pathlib.Path(__file__).resolve().parent
+ROLES=['soldier','thief']
+SEEDS=(1,2,3,4,9,14,19,816)
+def actor(id_): return "camp.party."+id_
+def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+def check(value,error):
+    if not value: raise ValueError(error)
+
+def read_trace(folder,seed,arm,explore=False,decoder=None):
+    files={tag:folder/f'seed{seed}.{tag}' for tag in ['opening.ddsave','terminal.ddsave','tsv']}
+    hashes={k:digest(v) for k,v in files.items()}
+    if not explore:
+        seal=folder/'sealed.json'
+        tagged=json.loads(seal.read_text(encoding='utf-8-sig'))
+        check(tagged['arm']==arm and tagged['seed']==seed,'wrong sealed arm/seed')
+        for tag,path in files.items():
+            check(tagged['sha256'][path.name]==hashes[tag],'sealed hash mismatch')
+        hashes['seal']=digest(seal)
+        for name in ('genesis.json','finished.json'):
+            check(digest(folder/name)==tagged['sha256'][name],'sealed metadata changed')
+        birth=json.loads((folder/'genesis.json').read_text(encoding='utf-8-sig'))
+        check(birth['dlls']==decoder,'decoder DLLs differ from sealed worker')
+    lines=files['tsv'].read_text(encoding='utf-8-sig').splitlines()
+    for stage in ('opening','terminal'):
+        line=next(t for t in lines if t.startswith(stage+' r'))
+        check(line.split()[3]==hashes[stage+'.ddsave'],'saved state differs from trace')
+    table=list(csv.reader(lines[lines.index(next(z for z in lines if z.startswith('Revision\t'))):],delimiter='\t'))
+    rows={int(t[0]):dict(zip(table[0],t)) for t in table[1:] if t and t[0].isdigit()}
+    result=re.match(r'(Victory|Defeat|Draw) r(\d+) round (\d+)', lines[-1])
+    check(result,'missing terminal outcome')
+    return dict(ids=hashes,openingKey=next(t.split()[1] for t in lines if t.startswith('opening-key ')),binding=lines[0],
+                outcome=result[1],end=int(result[2]),rounds=int(result[3]),events=rows)
+
+def count(items):return dict(sorted(collections.Counter(items).items()))
+def loss(row,target):
+    for who,a,b in re.findall(r'([\w.-]+) (\d+)>(\d+)',row['HP']):
+        if who==target:return max(0,int(a)-int(b))
+    return 0
+
+def mode(a,f):
+    if '%' in f:
+        v='disadvantage' if 'Disadvantage' in f else 'advantage' if 'Advantage' in f else 'single'
+        check((v!='single')==(a['d20'][1]>0),'forecast selection drift')
+        return v
+    x,y=a['d20']
+    if not y:return 'single'
+    if x==y:return 'doubleTie'
+    return 'higher' if a['chosen']==max(x,y) else 'lower'
+
+def decorate(a,rows):
+    t=rows[a['r']]
+    f=t['Forecast']
+    a.update(round=int(t['Round']),action=t['Command'],cell=t['Position'],forecast=f,selection=mode(a,f),
+             hpLoss=loss(rows[a.get('settled',a['r'])],a['target']))
+    if 'sneak' in a:a['backstab']='BACKSTAB' in t['Roll']
+    return a
+
+def strikes(items):
+    return dict(rolls=len(items),hits=sum(z['hit'] for z in items),misses=sum(not z['hit'] for z in items),
+                crits=sum(z['crit'] for z in items),hpLoss=sum(z['hpLoss'] for z in items))
+
+def attacks(items):
+    visible=[z for z in items if '%' in z['forecast']]
+    return dict(**strikes(items),rollSelections=count(z['selection'] for z in items),
+        damageTotal=sum(z['raw'] for z in items),forecastCount=len(visible),
+        forecastExpectedHits=round(sum(float(v['forecast'].split('%')[0])/100 for v in visible),5),
+        forecastObservedHits=sum(z['hit'] for z in visible),
+        byCommand={k:strikes([z for z in items if z['action']==k]) for k in sorted(set(z['action'] for z in items))},
+        flags={k:strikes([z for z in visible if k in z['forecast'].split()]) for k in ('Pincer','Prepared','SteadyAim','Advantage','Disadvantage','Half','ThreeQuarters')},
+        cells=count(z['cell'] for z in items))
+
+def analyze(r,t):
+    rows=t['events']
+    check(t['binding']==r['binding'] and t['end']==r['end'] and list(rows)==list(range(r['start']+1,r['end']+1)),'trace gap')
+    out={k:t[k] for k in ['ids','openingKey','outcome','rounds','end']}
+    out.update(seed=r['seed'],arm=r['profile'])
+    for role in ROLES:
+        data=r[role]
+        moves=data['motion']
+        events=[(k,q) for k,q in rows.items() if q['Actor']==actor(role)]
+        out[role]={k:v for k,v in data.items() if k!='motion'}
+        out[role].update(completedMoves=count(m['kind'] for m in moves if m['status']=='Completed'),
+                         feetPaid=sum(m['ftPaid'] for m in moves if m['status']=='Completed'),
+                         movementStatus=count(m['status'] for m in moves),
+                         consciousUnspentEndRevisions=[k for k,q in events if q['ActionUnspent']=='1'],
+                         dropsToZero=[k for k,q in rows.items() if loss(q,actor(role)) and re.search(re.escape(actor(role))+r' \d+>0\b',q['HP'])])
+    soldier,thief=out['soldier'],out['thief']
+    shots=[decorate(x,rows) for x in r['shots']]
+    swings=[decorate(x,rows) for x in r['melee']]
+    volleys=r['volleys']
+    for v in volleys:
+        row=rows[v['r']]
+        v['cell']=row['Position']
+        check(row['Command']=='SuppressionFire','unexpected Suppression settlement')
+        for z in v['targets']:z['hpLoss']=loss(row,z['target'])
+    tags=[z for v in volleys for z in v['targets']]
+    fire=dict(volleys=len(volleys),bolts=sum(v['bolts'] for v in volleys),targetChecks=len(tags),
+              saves=sum(z['saved'] for z in tags),slows=sum(z['slow'] for z in tags),
+              damageAfterDefense=sum(z['damage'] for z in tags),hpLoss=sum(z['hpLoss'] for z in tags))
+    bulletStart,bulletEnd=r['ammunition']
+    spent=bulletStart['loaded']+bulletStart['loose']-bulletEnd['loaded']-bulletEnd['loose']
+    check(spent==len(shots)+fire['bolts'],'unreconciled crossbow ammunition')
+    ammo=dict(opening=bulletStart,terminal=bulletEnd,spent=spent,reloads=sum(z['Command']=='ReloadRepeatingCrossbow'
+              and z['Actor']==actor('soldier') for z in rows.values()))
+    responses=[z for z in r['extra'] if z['kind']=='RespondOverwatch']
+    check({z['r'] for z in responses if z['choice']}=={z['r'] for z in shots if z['action']=='RespondOverwatch'},'unreconciled Overwatch')
+    markers=[v['r'] for v in r['preparedWatch'] if v['status']=='Active']+[v['r'] for v in r['extra'] if v['kind']=='DesignateOverwatch']
+    markers.sort()
+    empty=[lo for lo,hi in zip(markers,markers[1:]+[r['end']+1]) if not any(lo<z['r']<hi for z in responses)]
+    watch=dict(prepared=r['preparedWatch'],designations=sum(x['kind']=='DesignateOverwatch' for x in r['extra']),
+               responses=len(responses),declined=sum(z['choice']==False for z in responses),
+               noResponseBeforeNextDesignationOrEnd=empty,riders=count(z['rider'] for z in r['extra'] if z['kind']=='ResolveOverwatchRider'))
+    soldier.update(shots=attacks(shots),rangedAfterDefense=sum(z['damage'] for z in shots),
+                   suppression=fire,shotAndVolleyHpLoss=sum(z['hpLoss'] for z in shots)+fire['hpLoss'],ammunition=ammo,overwatch=watch,
+                   assessments=sum(q['Command']=='TacticalAssessment' for q in rows.values()))
+    hide=r['hide']
+    setup=[z for z in hide if z['r']<r['start']]
+    obs=[x for z in hide for x in z['observers']]
+    last=[x['hidden'] for x in setup[-1]['observers'] if x['observer']==r['plan']] if setup else []
+    onmark=[z for z in swings if z['turn']==r['firstTurn'] and z['target']==r['plan'] and not z['opportunity']]
+    first=onmark[0] if onmark else None
+    plan=dict(mark=r['plan'],surprised=r['plan'] in r['surprised'],hiddenFromMark=last[0] if last else None,
+              firstRegularStrikeOnMark=first,resolvedBackstabs=sum(z['backstab'] for z in swings))
+    before=first['r'] if first else r['firstEnd'] or r['end']
+    plan['priorSuppressionOnMark']=[v['r'] for v in volleys if v['r']<before and any(z['target']==r['plan'] for z in v['targets'])]
+    plan['priorShotsOnMark']=[z['r'] for z in shots if z['r']<before and z['target']==r['plan']]
+    plan['priorThiefActions']=[dict(r=k,kind=q['Command']) for k,q in rows.items()
+        if k<before and q['Actor']==actor('thief') and q['Command'] not in ('SelectCombatStance','ResolveCampfireInitiativeTie')]
+    f=r['feints']
+    paired=[(p,next((z for z in swings if z['r']>p['r'] and z['turn']==p['turn'] and z['target']==p['target']),None)) for p in f]
+    thief.update(melee=attacks(swings),plan=plan,
+         hide=dict(preparation=len(setup),combat=len(hide)-len(setup),observerChecks=len(obs),hiddenEstablished=sum(x['hidden'] for x in obs),
+                   noObserverHidden=[z['r'] for z in hide if not any(x['hidden'] for x in z['observers'])],
+                   hiddenVsAllTested=[z['r'] for z in hide if z['observers'] and all(x['hidden'] for x in z['observers'])]),
+         feint=dict(attempts=len(f),successes=sum(p['success'] for p in f),
+                    successesWithoutSameTurnStrikeOnTarget=[p['r'] for p,z in paired if p['success'] and not z],
+                    strikesAfterSuccess=strikes([z for p,z in paired if p['success'] and z])),
+         vanishRevisions=[k for k,q in rows.items() if q['Command']=='UseVanish' and q['Actor']==actor('thief')],
+         sneakAttack=dict(applied=sum(z['sneak'] for z in swings),diceSum=sum(sum(z['sneakDice']) for z in swings),
+                          hitsWithoutSneak=[z['r'] for z in swings if z['hit'] and not z['sneak']]))
+    return out,dict(seed=r['seed'],arm=r['profile'],shots=shots,volleys=volleys,watchAndPlans=r['extra'],swings=swings,hide=hide,
+                    feint=f,soldierMoves=r['soldier']['motion'],thiefMoves=r['thief']['motion'])
+
+def summary(items,arm):
+    pairs=[(r,d) for r,d in items if r['arm']==arm]
+    s=[r['soldier'] for r,d in pairs]
+    t=[r['thief'] for r,d in pairs]
+    shots=[z for r,d in pairs for z in d['shots']]
+    melee=[z for r,d in pairs for z in d['swings']]
+    return dict(n=len(s),outcomes=count(r['outcome'] for r,d in pairs),
+        soldier=dict(shots=attacks(shots),afterDefense=sum(y['rangedAfterDefense'] for y in s),
+          suppression={k:sum(y['suppression'][k] for y in s) for k in s[0]['suppression']},
+          boltsSpent=sum(y['ammunition']['spent'] for y in s),reloads=sum(y['ammunition']['reloads'] for y in s),
+          combinedHpLoss=sum(y['shotAndVolleyHpLoss'] for y in s),survived=sum(not y['dead'] for y in s),
+          owResponses=sum(y['overwatch']['responses'] for y in s),owDeclined=sum(y['overwatch']['declined'] for y in s),
+          watchIntervalsWithoutResponse=sum(len(y['overwatch']['noResponseBeforeNextDesignationOrEnd']) for y in s)),
+        thief=dict(melee=attacks(melee),survived=sum(not y['dead'] for y in t),
+          plans=sum(bool(y['plan']['mark']) for y in t),hiddenFromMark=sum(y['plan']['hiddenFromMark']==True for y in t),
+          firstRegularStrikesOnMark=strikes([y['plan']['firstRegularStrikeOnMark'] for y in t if y['plan']['firstRegularStrikeOnMark']]),
+          suppressionBeforeStrikeOnMark=[r["seed"] for r,d in pairs if r["thief"]["plan"]["priorSuppressionOnMark"]],
+          backstabs=sum(y['plan']['resolvedBackstabs'] for y in t),sneakAttack=sum(y['sneakAttack']['applied'] for y in t),
+          feints=sum(y['feint']['attempts'] for y in t),successfulFeints=sum(y['feint']['successes'] for y in t),
+          combatHides=sum(y['hide']['combat'] for y in t),vanishes=sum(len(y['vanishRevisions']) for y in t)))
+
+notes=[
+ 'Post-battle diagnostic only. No additional gameplay, decision queries, simulation, replay, or counterfactual branches. Eight paired seeds do not establish general class balance.',
+ 'Per-seed inputs are the opening and terminal captures plus the command trace. SHA-256 fingerprints link each analysis to its inputs. Positions are grid cells. Movement cost is paid feet, not inferred path length.',
+ 'Accuracy is hits/rolls. Forecast counts and expectation use exact percentages in the trace only. Pincer, Prepared, SteadyAim, cover and advantage/disadvantage count independent forecast flags. Unavailable forecasts do not imply absence of a bonus.',
+ 'For hidden odds, higher/lower/doubleTie describe selected dice only and do not identify a cause. Attack records give total damage and the retained ranged/volley records give after-defense damage. hpLoss is target net HP lost on settlement, capped by current health, not a distinct damage roll. No later poison ticks or environmental damage assigned.',
+ 'Suppression is a multi-target save, excluded from shot accuracy. One bolt per retained ranged attack plus lot entries per volley reconciles opening less terminal bolt stock. Overwatch response gaps are periods between designation and the next designation or encounter end, not inferred unused legal shots.',
+ 'Hide is observer-specific at resolution. First regular strike on marked target is a match by turn and target only. Only BACKSTAB tagged by native ResolvedBackstab counts. Sneak Attack is retained feature provenance. Sneak dice are included in attack damage, not added again. Feint-to-strike joins by actor turn and target do not imply causation.',
+ 'Prior Soldier attacks or Suppression on the mark and earlier Thief actions are an observed sequence, not an adjudication of every unmet prerequisite.',
+ 'Conscious end-turn actions unspent and unobserved Vanish use do not establish availability. No inference of declined options absent a recorded choice. Survived means not dead at terminal, including 0 HP if stable or dying.'
+]
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('--explore',action='store_true')
+    p.add_argument('--compiled-run',type=pathlib.Path,default=next((ROOT/'native04').glob('run-*')))
+    p.add_argument('--source',type=pathlib.Path,default=ROOT/'FreshCombat'/'Native')
+    args=p.parse_args()
+    decoder={part:digest(args.compiled_run/f'Decennium.Foundation.{part}.dll') for part in ['Core','Persistence','LabModel']}
+    armdata={}
+    for arm in ('k2','d1'):
+        for seed in SEEDS:
+            here=ROOT/('baseline01' if arm=='k2' else 'candidate03') if args.explore else args.source/f'{arm}-{seed}'
+            armdata[arm,seed]=read_trace(here,seed,arm,args.explore,decoder)
+    for seed in SEEDS:
+        check(armdata['k2',seed]['openingKey']==armdata['d1',seed]['openingKey'],'opening differs')
+    cmd=['pwsh','-NoProfile','-NonInteractive','-File',str(ROOT/'ranged-analysis.ps1'),'-CompiledRun',str(args.compiled_run),'-InputRoot',str(args.source)]
+    if args.explore:cmd.append('-Explore')
+    records=json.loads(subprocess.check_output(cmd,encoding='utf-8'))
+    check([(d['profile'],d['seed']) for d in records]==list(armdata),'unexpected profile order')
+    result=[analyze(r,armdata[r['profile'],r['seed']]) for r in records]
+    report=dict(scope='TEST_ONLY',basis='exploratory' if args.explore else 'sealed paired native encounters',
+        decoder=decoder,
+        implementation={f.name:digest(f) for f in (ROOT/'ranged-analysis.py',ROOT/'ranged-analysis.ps1')},
+        notes=notes,summary={arm:summary(result,arm) for arm in ('k2','d1')},
+        perSeed=[r for r,d in result],events=[d for r,d in result])
+    filename='RANGED-EXPLORATORY.json' if args.explore else 'RANGED-ANALYSIS.json'
+    (ROOT/filename).write_text(json.dumps(report,separators=(',',':'))+'\n',encoding='utf-8')
+    print(filename)
+    for arm,v in report['summary'].items():
+        s,t=v['soldier'],v['thief']
+        sh=s['shots']; adv=sh['flags']['Disadvantage']
+        print(arm, 'Soldier',sh['hits'],'/',sh['rolls'],'disadvantaged',adv['hits'],'/',adv['rolls'],'hp',s['combinedHpLoss'],
+            'Thief',t['melee']['hits'],'/',t['melee']['rolls'],'hp',t['melee']['hpLoss'],'Backstabs',t['backstabs'],
+            'Suppression on mark before first swing',t['suppressionBeforeStrikeOnMark'])
+if __name__=='__main__':main()
+

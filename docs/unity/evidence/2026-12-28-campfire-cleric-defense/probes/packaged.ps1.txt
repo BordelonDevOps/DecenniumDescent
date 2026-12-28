@@ -1,0 +1,49 @@
+#requires -Version 7
+# Use in a fresh pwsh. No Unity process, preferences, or player save paths.
+param([Parameter(Mandatory)][string]$Player,[Parameter(Mandatory)][string]$CompiledRun,
+      [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Name='packaged')
+$ErrorActionPreference='Stop'
+$managed=(Resolve-Path -LiteralPath (Join-Path $Player 'CampfireAmbush_Data/Managed')).Path
+$build=Get-Content -LiteralPath (Join-Path $Player 'BUILD_RESULT.json') -Raw|ConvertFrom-Json
+$exe=Join-Path $Player 'CampfireAmbush.exe'
+if($build.result -ne 'Succeeded' -or $build.errors -or !$build.development -or !(Test-Path -LiteralPath $exe)){throw 'Expected a successful Windows development build'}
+$testDll=(Resolve-Path -LiteralPath (Join-Path $CompiledRun 'Decennium.Foundation.HeadlessTests.dll')).Path
+$evidence=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../../docs/unity/evidence')).Path
+$driver=Join-Path $PSScriptRoot 'battle.cs.txt'
+$plan=Join-Path $evidence '2026-12-17-campfire-commander/victory.tsv'
+$out=(New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot $Name)).FullName
+$proof=[ordered]@{status='FAIL';scope='Packaged managed assemblies only, 13 focused tests. Fresh process battles separate.';startedUtc=[datetime]::UtcNow.ToString('o');pid=$PID;build=$build;sha256=[ordered]@{}}
+$trace=Join-Path $out 'combat.tsv'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+try {
+    foreach($file in @($exe,$testDll,$PSCommandPath)+@(Get-ChildItem "$managed/Decennium*.dll"|ForEach-Object FullName)){
+        $proof.sha256[(Split-Path $file -Leaf)]=(Get-FileHash -LiteralPath $file).Hash
+    }
+    foreach($part in 'Core','Persistence','LabModel'){
+        $dll=Join-Path $managed "Decennium.Foundation.$part.dll"
+        Add-Type -Path $dll
+        $refs+=$dll
+    }
+    # Load ONLY the tests from the headless run, without a dependency search path to its simulation.
+    $stream=[IO.File]::OpenRead($testDll)
+    try{$null=[System.Runtime.Loader.AssemblyLoadContext]::Default.LoadFromStream($stream)}finally{$stream.Dispose()}
+    $proof.native=@()
+    foreach($case in 'campfire_ward_native','campfire_ward_response','campfire_ward_sanctuary','campfire_chant_native','campfire_chant_persistence','campfire_party_support','campfire_coordinated_soldier_guide','campfire_coordinated_thief_guide','campfire_coordinated_divine_guide','campfire_coordinated_warden_guide','campfire_tactical_party','campfire_tactical_lanes','campfire_continuation_integrity'){
+        $row=[Decennium.Foundation.Tests.FoundationCases]::Run($case,(Join-Path $out $case))
+        $proof.native+=$row
+        if(!$row.Passed){throw $row.Error}
+    }
+    foreach($part in 'Core','Persistence','LabModel'){
+        $nameOnly="Decennium.Foundation.$part"
+        $loaded=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object {$_.GetName().Name -eq $nameOnly})
+        if($loaded.Count -ne 1 -or $loaded[0].Location -ne (Join-Path $managed "$nameOnly.dll")){throw "Wrong runtime binding: $part"}
+    }
+    $proof.status='PASS'
+    $proof.native|ConvertTo-Json
+} catch {
+    $proof.error=$_.ToString()
+    throw
+} finally {
+    $proof.endedUtc=[datetime]::UtcNow.ToString('o')
+    $proof|ConvertTo-Json -Depth 7|Set-Content -LiteralPath (Join-Path $out 'results.json') -Encoding utf8
+}

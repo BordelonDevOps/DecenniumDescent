@@ -1,0 +1,70 @@
+"""Check sealed cold encounters without loading a game, then retain their hashes and tables."""
+from pathlib import Path
+import hashlib, json, re, shutil, sys
+p=Path(__file__).resolve().parent
+root=p.parents[2]
+e=root/'docs/unity/evidence/2026-12-28-campfire-cleric-defense'
+f=p/'FreshCombat'
+dest=e/'FreshCombat'
+dest.mkdir(exist_ok=True)
+probes=e/'probes'
+def read(x):return json.loads(x.read_text(encoding='utf-8-sig'))
+def sha(x):return hashlib.sha256(x.read_bytes()).hexdigest().upper()
+def write(path,data):path.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')
+def table(path):
+ lines=path.read_text(encoding='utf-8-sig').splitlines()
+ return next(l.split()[1] for l in lines if l.startswith('opening-key ')),[l for l in lines if re.match(r'^\d+\t',l)]
+keys=[(arm,n) for n in [1,2,3,4,9,14,19,816] for arm in ['k2','d1']]
+matches={}
+cohorts=['Native','Reverse','Packaged','Unity']
+if 'native' in sys.argv:cohorts=['Native']
+elif 'three' in sys.argv:cohorts=cohorts[:-1]
+for campaign in cohorts:
+ report=[]
+ if campaign!='Unity':
+  proof=read(f/campaign/'proof.json')
+  assert len(proof['trials'])==16 and proof['pairedStagingKeysMatched']==8
+  assert proof['allSealsVerified'] and proof['allCanonicalGenesisChecksPassed']
+  shutil.copyfile(f/campaign/'proof.json',dest/(campaign+'.json'))
+ trials=set()
+ for arm,seed in keys:
+  key=f'{arm}-{seed}'
+  trial=f/campaign/key
+  base=f/'Native'/key
+  prefix=f'seed{seed}'
+  g=read(trial/'genesis.json')
+  d=read(trial/'finished.json')
+  assert g['processId']==d['pid'] and g['revision']==0 and g['seed']==d['seed']==seed and g['arm']==d['arm']==arm
+  if campaign=='Unity':assert g['fresh'] and g['emptySave'] and g['emptyCache'] and g['preferencesDisabled'] and d['oneSession'] and d['finished']
+  else:assert g['referenceGenesisSha256'].upper()==g['genesisSha256'].upper()
+  assert d['pid'] not in trials
+  trials.add(d['pid'])
+  opened,rows=table(trial/(prefix+'.tsv'))
+  assert (opened,rows)==table(base/(prefix+'.tsv'))
+  assert [int(x.split('\t')[0]) for x in rows]==list(range(125,d['revision']+1))
+  if campaign=='Native':
+   old=p/('baseline01' if arm=='k2' else 'candidate03')
+   historicalKey,historicalTrace=table(old/(prefix+'.tsv'))
+   assert rows==historicalTrace
+   assert (old/(prefix+'.opening.ddsave')).read_bytes()==(base/(prefix+'.opening.ddsave')).read_bytes()
+   assert sha(old/(prefix+'.terminal.ddsave'))==sha(base/(prefix+'.terminal.ddsave'))
+   assert opened==table(f/'Native'/f'k2-{seed}'/(prefix+'.tsv'))[0]
+   shutil.copyfile(trial/(prefix+'.tsv'),dest/(key+'.tsv'))
+  hashes={}
+  for ext in ['genesis','opening','terminal']:
+   name=f'{prefix}.{ext}.ddsave'
+   assert (trial/name).read_bytes()==(base/name).read_bytes()
+   hashes[ext]=sha(trial/name)
+  assert hashes['genesis']==g['genesisSha256'].upper()
+  report.append(dict(pid=d['pid'],seed=seed,arm=arm,outcome=d['outcome'],revision=d['revision'],round=d['round'],rows=len(rows),openingKey=opened,traceDigest=hashlib.sha256(('\n'.join(rows)+'\n').encode()).hexdigest(),**hashes))
+ matches[campaign]=report
+ print(campaign,len(report),sum(x['rows'] for x in report))
+write(dest/'CROSSCHECK.json',dict(meaning='One fresh process per observation. All numbered rows identical within each profile and seed. Genesis, opening and terminal state files compared byte for byte across cohorts. Preparation keys match across variants.',campaigns=matches))
+for target,name in [('SaveCompatibility','HISTORICAL_REPLAY.json'),('SaveCompatibility','PINCER_NEGATIVE.json'),('SaveCompatibility','REPLAY04.tsv'),('DeterministicReplay','CANDIDATEREPLAY04.tsv'),('CorruptionAndAuthority','VOLLEY.txt'),('CorruptionAndAuthority','VOLLEY_FAILURE.txt'),('CorruptionAndAuthority','EARLY_FAILURES.json')]:
+ (e/target).mkdir(exist_ok=True)
+ if (e/name).exists():(e/name).replace(e/target/name)
+for filename in ['cold-driver.cs.txt','ColdGenesis.cs.txt','cold-stage.tsv','cold.ps1','cold-worker.ps1','cold-compare.py','cold-final.py','defenders.ps1','support.py','ranged-analysis.ps1','ranged-analysis.py','prepare-unity-trial.ps1','fresh-unity.ps1','ColdPlayTrial.cs.txt','cold-unity.cs.txt','preamble.cs.txt','assemble-cold.py','verify-cold-unity.py','unity-diagnostics.py','retention.py']:
+ src=p/filename
+ if src.is_file():shutil.copyfile(src,probes/(filename if filename.endswith(('.tsv','.txt')) else filename+'.txt'))
+for name in ['SUPPORT.json','RANGED-ANALYSIS.json']:
+ if (p/name).exists():shutil.copyfile(p/name,dest/name)

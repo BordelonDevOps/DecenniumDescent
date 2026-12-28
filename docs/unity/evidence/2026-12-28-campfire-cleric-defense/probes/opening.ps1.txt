@@ -1,0 +1,27 @@
+param([Parameter(Mandatory)][string]$CompiledRun,[string]$Name='candidate03')
+$ErrorActionPreference='Stop'
+$refs=@(Get-ChildItem "$PSHOME/ref/*.dll"|ForEach-Object FullName)
+foreach($part in 'Core','Persistence','LabModel'){
+ $dll=Join-Path (Resolve-Path -LiteralPath $CompiledRun) "Decennium.Foundation.$part.dll"
+ Add-Type -Path $dll
+ $refs+=$dll
+}
+$code="#define PINCER`n"+(Get-Content -Raw -LiteralPath "$PSScriptRoot/cold-driver.cs.txt")
+Add-Type -TypeDefinition $code -ReferencedAssemblies $refs -CompilerOptions '/langversion:9.0'
+$codec=[Decennium.Foundation.SnapshotCodec]::new()
+foreach($seed in 1,2,3,4,9,14,19,816){
+ foreach($arm in 'k2','d1'){
+  $dir="$PSScriptRoot/FreshCombat/Native/$arm-$seed"
+  if(!(Test-Path "$dir/sealed.json")){throw 'Unsealed'}
+  $old=if($arm -eq 'd1'){'candidate03'}else{'baseline01'}
+  $rows=Get-Content "$dir/seed$seed.tsv" -Head 4
+  $bytes=[IO.File]::ReadAllBytes("$dir/seed$seed.opening.ddsave")
+  $s=$codec.Decode($bytes)
+  $check=[TacticalProof]::OpeningKey($s)
+  if("opening-key $check" -ne (Get-Content "$PSScriptRoot/$old/seed$seed.tsv" -Head 4)[3]){throw 'Decoded key differs'}
+  $s.Actors=@($s.Actors|Sort-Object {$rows[1].IndexOf($_.Id)})
+  $fresh=[TacticalProof]::OpeningKey($s)
+  if("opening-key $fresh" -ne $rows[3] -or ![System.Linq.Enumerable]::SequenceEqual[byte]($bytes,$codec.Encode($s))){throw 'Opening check failed'}
+  "PASS $arm-$seed roster order $fresh sorted $check identical state bytes"
+ }
+}

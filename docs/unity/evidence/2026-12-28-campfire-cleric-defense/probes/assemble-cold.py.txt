@@ -1,0 +1,16 @@
+from pathlib import Path
+import hashlib
+base=Path(__file__).resolve().parent
+def read(f):return (base/f).read_text(encoding='utf-8-sig')
+s=read('cold-unity.cs.txt')
+frame=read('preamble.cs.txt')
+capture=(frame[frame.index('    CampfireTacticalWorld world;'):frame.index('    void Film()')]
+    +frame[frame.index('    void Size('):]).replace('    int frame;\n','')
+s=s.replace('    // CAPTURE',capture)
+s=s.replace('    // DRIVER',read('cold-driver.cs.txt').replace('#define PINCER','',1))
+s=s.replace('    // GENESIS',read('ColdGenesis.cs.txt'))
+s=s.replace('public int pid,seed,round;public long revision;', 'public int pid,seed;public long round,revision;')
+assert s.count('new CampfireSourceSession(')==1
+assert 'saved:' not in s and '.Decode(' not in s and 'PlayerPrefs.' not in s
+(base/'ColdPlayTrial.cs.txt').write_bytes(s.encode('utf-8'))
+print(hashlib.sha256(s.encode('utf-8')).hexdigest())

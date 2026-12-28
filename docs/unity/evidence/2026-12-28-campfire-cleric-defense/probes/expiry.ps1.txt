@@ -1,0 +1,31 @@
+param([Parameter(Mandatory)][string]$CompiledRun)
+$ErrorActionPreference='Stop'
+foreach($part in 'Core','Persistence','LabModel','HeadlessTests'){
+ Add-Type -Path (Join-Path $CompiledRun "Decennium.Foundation.$part.dll")
+}
+$cases=[Decennium.Foundation.Tests.FoundationCases]
+$flags=[System.Reflection.BindingFlags]'NonPublic,Static'
+function Invoke-CaseHelper([string]$Method,[object[]]$Parameters) {
+ try { return $cases.GetMethod($Method,$flags).Invoke($null,$Parameters) } catch { throw $_.Exception.GetBaseException() }
+}
+$p=[Decennium.Foundation.Laboratory.CampfireSourceScenario]::CreateWardPolicy(74)
+$sim=Invoke-CaseHelper 'WardApproachSentry' @($p)
+$actor='camp.party.cleric'
+$stance=[Decennium.Foundation.CombatStance]::Guarded
+Invoke-CaseHelper 'WardUntil' @($p,$sim,$actor,1,$stance)
+$cmd=Invoke-CaseHelper 'WardOption' @($p,$sim,$actor,[Decennium.Foundation.CommandKind]::CastSanctuary,$null)
+Invoke-CaseHelper 'EntryCommit' @($sim,$cmd)
+$start=$sim.Capture()
+$expiry=$start.RuleClock.AddSeconds(60)
+if($expiry -ne $start.SourceWard.SanctuaryUntil){throw 'deadline'}
+"Fresh seed 74. Sanctuary $($cmd.Target) r$($start.Revision) start=$($start.RuleClock) deadline=$expiry"
+$current=$start
+for($round=2;$round -le 11;$round++){
+ Invoke-CaseHelper 'WardUntil' @($p,$sim,$actor,$round,$stance)
+ $current=$sim.Capture()
+ $active=$current.SourceWard.SanctuaryTarget -ne ''
+ if($active -ne ($current.RuleClock.CompareTo($expiry) -lt 0)){throw 'wrong expiry'}
+ "Round $round r$($current.Revision) at $($current.RuleClock), active $active"
+}
+if($current.RuleClock -ne $expiry -or $current.SourceWard.SanctuaryRevision -ne 0 -or $current.SourceWard.SanctuaryTarget -ne ''){throw 'wrong end'}
+"PASS Natural expiry at exactly 60 seconds, quiet turns only."

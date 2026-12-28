@@ -1,0 +1,224 @@
+PASS r0 Fresh scene under 6000.3.28f1 TEST_ONLY.campfire-finish-v1-d1-d7973d1877e2a7edeb96f47f372d36a9b96d4d4e3c22bf841b59a9e77d552095
+PASS r0 Preparation allows selecting Soldier without cost
+PASS r0 ability-SniperShot visible and pickable (x:781.00, y:818.00, width:82.00, height:64.00) panel (x:0.00, y:0.00, width:1600.00, height:900.00)
+PASS r0 ability-PrepareOverwatch visible and pickable (x:871.00, y:818.00, width:82.00, height:64.00) panel (x:0.00, y:0.00, width:1600.00, height:900.00)
+PASS r0 expand-actions visible and pickable (x:1051.00, y:829.00, width:70.00, height:42.00) panel (x:0.00, y:0.00, width:1600.00, height:900.00)
+PASS r0 Expanded preparation includes Search and Weapons
+PASS r0 collapse-actions visible and pickable (x:470.00, y:825.00, width:70.00, height:42.00) panel (x:0.00, y:0.00, width:1600.00, height:900.00)
+PASS r0 ability-Hide visible and pickable (x:781.00, y:818.00, width:82.00, height:64.00) panel (x:0.00, y:0.00, width:1600.00, height:900.00)
+PASS r0 ability-ApplyPreparedPoison visible and pickable (x:961.00, y:818.00, width:82.00, height:64.00) panel (x:0.00, y:0.00, width:1600.00, height:900.00)
+PASS r0 Fresh scene bound to new ward profile
+Accelerated Unity Play Mode. Each isolated fresh session is bound to the active scene on the main thread at formation, opening and terminal. Scene reads must preserve exact bytes. Independent HUD drills use generated branches.
+Independent Shield proof on seed 12: Guarded and stationary. Both decisions use the same unrolled attack declaration.
+PASS r0 Branch reconstructed from generated seed 12 for DeclineShield
+PASS r58 Available DeclineShield for seed 12
+PASS r58 No Shield prompt outside an actual threatened attack
+PASS r58 shield-decline visible and pickable (x:482.00, y:473.00, width:316.00, height:32.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+PROMPT drill-DeclineShield-12 Shield   ·   Reaction · 2 RP · 30 ft
+PASS r58 Actual Shield cost and decline option
+ACTION drill-DeclineShield-12 DeclineShield to camp.party.cleric r59 RP 9 → 9 strain 0 → 0 feedback Shield declined · Reaction kept.
+PASS r59 One exact offered HUD command DeclineShield
+PASS r59 Exact shared RP cost DeclineShield 0
+PASS r59 Correct Reaction use DeclineShield
+PASS r59 Shield prompt resolved
+PASS r59 Declining costs no RP
+JOURNAL drill-DeclineShield-12 <color=#d6b677>R2</color>    Shield declined · Reaction kept.
+PASS r59 Journal identifies Shield
+PASS r59 Canonical file save drill-DeclineShield-12
+PASS r59 Strict replay of manual drill-DeclineShield-12
+PASS r59 Shield decision held the attack and consumed no roll
+PASS r60 One native continuation after DeclineShield
+PASS r60 Original attack and beneficiary retained after DeclineShield
+IMPACT drill-DeclineShield-12 camp.deep-dwarf.02 -> camp.party.cleric d20 16/0 modifier 5 AC 19 hit True damage 11
+AFTER ROLL drill-DeclineShield-12 <color=#d6b677>R2</color>    Cleric loses 11 HP. |  | <color=#d6b677>R2</color>    <b>Deep Dwarf 2 · Warhammer · Heavy Blow → Cleric</b> | d20   16 +5 = 21   <color=#8fe3c1>HIT</color> | Weapon 1d10 [9] +2 base | 11 bludgeoning raw → 11 after defense · 0 temp HP absorbed · 11 HP lost |  | <color=#d6b677>R2</color>    Shield declined · Reaction kept.
+PASS r0 Branch reconstructed from generated seed 12 for CastShield
+PASS r58 Available CastShield for seed 12
+PASS r58 No Shield prompt outside an actual threatened attack
+PASS r58 shield-accept visible and pickable (x:482.00, y:437.00, width:316.00, height:32.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+PROMPT drill-CastShield-12 Shield   ·   Reaction · 2 RP · 30 ft
+PASS r58 Actual Shield cost and decline option
+ACTION drill-CastShield-12 CastShield to camp.party.cleric r59 RP 9 → 7 strain 0 → 1 feedback Shield · Cleric / +5 AC until next Cleric turn
+PASS r59 One exact offered HUD command CastShield
+PASS r59 Exact shared RP cost CastShield 2
+PASS r59 Correct Reaction use CastShield
+PASS r59 Casting strain recorded for Shield
+PASS r59 Shield prompt resolved
+PASS r59 Shield applied to threatened ally
+JOURNAL drill-CastShield-12 <color=#d6b677>R2</color>    Shield · Cleric | +5 AC until next Cleric turn | Reaction · 2 RP · Dissonance 1 · Refrain 0
+PASS r59 Journal identifies Shield
+PASS r59 Journal displays actual spell cost for Shield
+PASS r59 Canonical file save drill-CastShield-12
+PASS r59 Strict replay of manual drill-CastShield-12
+PASS r59 Shield decision held the attack and consumed no roll
+PASS r60 One native continuation after CastShield
+PASS r60 Original attack and beneficiary retained after CastShield
+IMPACT drill-CastShield-12 camp.deep-dwarf.02 -> camp.party.cleric d20 16/0 modifier 5 AC 23 hit False damage 0
+PASS r60 Same natural attack, higher AC only with Shield
+AFTER ROLL drill-CastShield-12 <color=#d6b677>R2</color>    <b>Deep Dwarf 2 · Warhammer · Heavy Blow → Cleric</b> | d20   16 +5 = 21   <color=#ffaf92>MISS</color> |  | <color=#d6b677>R2</color>    Shield · Cleric | +5 AC until next Cleric turn | Reaction · 2 RP · Dissonance 1 · Refrain 0
+PASS r0 Identical 16 + 5 hits AC 19 on decline and misses AC 23 on Shield
+PASS r123 Scene seed19-before at native revision
+PASS r123 Fresh staging for seed 19
+PASS r123 Rendered seed19-before
+PASS r123 Scene seed9-before at native revision
+PASS r123 Fresh staging for seed 9
+PASS r123 Rendered seed9-before
+PASS r123 Scene seed1-before at native revision
+PASS r123 Fresh staging for seed 1
+PASS r123 Rendered seed1-before
+PASS r123 Scene seed3-before at native revision
+PASS r123 Fresh staging for seed 3
+PASS r123 Rendered seed3-before
+PASS r124 Scene seed19-opening at native revision
+PASS r124 Opening declared for seed 19
+PASS r124 Rendered seed19-opening
+PASS r124 Scene seed9-opening at native revision
+PASS r124 Opening declared for seed 9
+PASS r124 Rendered seed9-opening
+PASS r124 Scene seed1-opening at native revision
+PASS r124 Opening declared for seed 1
+PASS r124 Rendered seed1-opening
+PASS r124 Scene seed3-opening at native revision
+PASS r124 Opening declared for seed 3
+PASS r124 Rendered seed3-opening
+PASS r0 Branch reconstructed from generated seed 1 for CastArcaneWard
+PASS r148 Available CastArcaneWard for seed 1
+PASS r148 No Shield prompt outside an actual threatened attack
+PASS r148 ability-CastArcaneWard visible and pickable (x:855.00, y:638.00, width:67.00, height:64.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+PASS r148 expand-actions visible and pickable (x:1062.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+TOOLTIP drill-CastArcaneWard-1 Arcane Ward | Action · 0 RP · 30 ft. A visible ally gains +1 AC until your next turn. Only the strongest temporary bonus applies. | Action · 0 RP · 30 ft | Click a marked character or portrait.
+PASS r148 Tooltip Arcane Ward
+PASS r148 Aiming spends nothing CastArcaneWard
+PASS r148 Hover spends nothing CastArcaneWard
+ACTION drill-CastArcaneWard-1 CastArcaneWard to camp.party.paladin r149 RP 9 → 9 strain 0 → 0 feedback Arcane Ward · Paladin / +1 AC until next Cleric turn
+PASS r149 One exact offered HUD command CastArcaneWard
+PASS r149 Exact shared RP cost CastArcaneWard 0
+PASS r149 Paid one Action for Arcane Ward
+PASS r149 Casting strain recorded for Arcane Ward
+PASS r149 Ward attached to chosen ally camp.party.paladin
+PASS r149 expand-actions visible and pickable (x:1062.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+JOURNAL drill-CastArcaneWard-1 <color=#d6b677>R1</color>    Arcane Ward · Paladin | +1 AC until next Cleric turn | Action · 0 RP · Dissonance 0 · Refrain 0
+PASS r149 Journal identifies Arcane Ward
+PASS r149 Journal displays actual spell cost for Arcane Ward
+PASS r149 Canonical file save drill-CastArcaneWard-1
+PASS r149 Strict replay of manual drill-CastArcaneWard-1
+PASS r0 Separate idle session before restore
+PASS r149 Live asynchronous restore of active drill-CastArcaneWard-1
+PASS r0 Branch reconstructed from generated seed 1 for CastSanctuary
+PASS r148 Available CastSanctuary for seed 1
+PASS r148 No Shield prompt outside an actual threatened attack
+PASS r148 ability-CastSanctuary visible and pickable (x:924.00, y:638.00, width:67.00, height:64.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+PASS r148 expand-actions visible and pickable (x:1062.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+TOOLTIP drill-CastSanctuary-1 Sanctuary | Action · 30 ft · Concentration up to 60 seconds. Direct attackers must save against Wisdom. Replaces Chant. Ends on dealing damage or forcing a hostile save. | Action · 2 RP · 30 ft · Concentration | Click a marked character or portrait.
+PASS r148 Tooltip Sanctuary
+PASS r148 Aiming spends nothing CastSanctuary
+PASS r148 Hover spends nothing CastSanctuary
+ACTION drill-CastSanctuary-1 CastSanctuary to camp.party.paladin r149 RP 9 → 7 strain 0 → 1 feedback Sanctuary · Paladin / WIS DC 14 · Concentrating
+PASS r149 One exact offered HUD command CastSanctuary
+PASS r149 Exact shared RP cost CastSanctuary 2
+PASS r149 Paid one Action for Sanctuary
+PASS r149 Casting strain recorded for Sanctuary
+PASS r149 Sanctuary attached to chosen ally camp.party.paladin
+PASS r149 expand-actions visible and pickable (x:1067.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+JOURNAL drill-CastSanctuary-1 <color=#d6b677>R1</color>    Sanctuary · Paladin | WIS DC 14 · Concentrating | Action · 2 RP · Dissonance 1 · Refrain 0
+PASS r149 Journal identifies Sanctuary
+PASS r149 Journal displays actual spell cost for Sanctuary
+PASS r149 Canonical file save drill-CastSanctuary-1
+PASS r149 Strict replay of manual drill-CastSanctuary-1
+PASS r149 Available EndSanctuary for seed 1
+PASS r149 No Shield prompt outside an actual threatened attack
+PASS r149 ability-EndSanctuary visible and pickable (x:1006.00, y:638.00, width:59.00, height:64.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+PASS r149 expand-actions visible and pickable (x:1067.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+TOOLTIP drill-EndSanctuary-1 End Sanctuary | Release concentration on Sanctuary. | Free · End concentration | Click to dismiss Sanctuary.
+PASS r149 Tooltip Sanctuary
+ACTION drill-EndSanctuary-1 EndSanctuary to camp.party.cleric r150 RP 7 → 7 strain 1 → 1 feedback Sanctuary ended · Paladin · Concentration released
+PASS r150 One exact offered HUD command EndSanctuary
+PASS r150 Exact shared RP cost EndSanctuary 0
+PASS r150 Sanctuary voluntarily ended
+PASS r150 expand-actions visible and pickable (x:1062.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+JOURNAL drill-EndSanctuary-1 <color=#d6b677>R1</color>    Sanctuary ended · Paladin · Concentration released |  | <color=#d6b677>R1</color>    Sanctuary · Paladin | WIS DC 14 · Concentrating | Action · 2 RP · Dissonance 1 · Refrain 0
+PASS r150 Journal identifies Sanctuary
+PASS r150 Canonical file save drill-EndSanctuary-1
+PASS r150 Strict replay of manual drill-EndSanctuary-1
+PASS r0 Branch reconstructed from generated seed 1 for CastSpareTheDying
+PASS r323 Available CastSpareTheDying for seed 1
+PASS r323 No Shield prompt outside an actual threatened attack
+PASS r323 ability-CastSpareTheDying visible and pickable (x:934.00, y:638.00, width:67.00, height:64.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+PASS r323 expand-actions visible and pickable (x:1064.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+TOOLTIP drill-CastSpareTheDying-1 Spare the Dying | Action · 0 RP · 30 ft. Stabilize a dying ally at 0 HP. No healing. | Action · 0 RP · 30 ft | Click a marked character or portrait.
+PASS r323 Tooltip Spare the Dying
+PASS r323 Aiming spends nothing CastSpareTheDying
+PASS r323 Hover spends nothing CastSpareTheDying
+ACTION drill-CastSpareTheDying-1 CastSpareTheDying to camp.party.paladin r324 RP 0 → 0 strain 2 → 2 feedback Spare the Dying · Paladin / Stable at 0 HP
+PASS r324 One exact offered HUD command CastSpareTheDying
+PASS r324 Exact shared RP cost CastSpareTheDying 0
+PASS r324 Paid one Action for Spare the Dying
+PASS r324 Casting strain recorded for Spare the Dying
+PASS r324 Spare does not restore HP or revive dead actors
+PASS r324 expand-actions visible and pickable (x:1064.00, y:649.00, width:58.00, height:42.00) panel (x:0.00, y:0.00, width:1280.00, height:720.00)
+JOURNAL drill-CastSpareTheDying-1 <color=#d6b677>R5</color>    Spare the Dying · Paladin | Stable at 0 HP | Action · 0 RP · Dissonance 2 · Refrain 0
+PASS r324 Journal identifies Spare the Dying
+PASS r324 Journal displays actual spell cost for Spare the Dying
+PASS r324 Canonical file save drill-CastSpareTheDying-1
+PASS r324 Strict replay of manual drill-CastSpareTheDying-1
+PASS r521 Scene seed19-terminal at native revision
+PASS r521 Reached terminal seed 19
+TERMINAL 19 Victory r521 round 12
+PASS r521 Rendered seed19-terminal
+PASS r123 Scene seed816-before at native revision
+PASS r123 Fresh staging for seed 816
+PASS r123 Rendered seed816-before
+PASS r124 Scene seed816-opening at native revision
+PASS r124 Opening declared for seed 816
+PASS r124 Rendered seed816-opening
+PASS r614 Scene seed9-terminal at native revision
+PASS r614 Reached terminal seed 9
+TERMINAL 9 Victory r614 round 16
+PASS r614 Rendered seed9-terminal
+PASS r619 Scene seed3-terminal at native revision
+PASS r619 Reached terminal seed 3
+TERMINAL 3 Victory r619 round 15
+PASS r619 Rendered seed3-terminal
+PASS r643 Scene seed1-terminal at native revision
+PASS r643 Reached terminal seed 1
+TERMINAL 1 Defeat r643 round 17
+PASS r643 Rendered seed1-terminal
+PASS r123 Scene seed4-before at native revision
+PASS r123 Fresh staging for seed 4
+PASS r123 Rendered seed4-before
+PASS r124 Scene seed4-opening at native revision
+PASS r124 Opening declared for seed 4
+PASS r124 Rendered seed4-opening
+PASS r123 Scene seed14-before at native revision
+PASS r123 Fresh staging for seed 14
+PASS r123 Rendered seed14-before
+PASS r124 Scene seed14-opening at native revision
+PASS r124 Opening declared for seed 14
+PASS r124 Rendered seed14-opening
+PASS r123 Scene seed2-before at native revision
+PASS r123 Fresh staging for seed 2
+PASS r123 Rendered seed2-before
+PASS r124 Scene seed2-opening at native revision
+PASS r124 Opening declared for seed 2
+PASS r124 Rendered seed2-opening
+PASS r506 Scene seed816-terminal at native revision
+PASS r506 Reached terminal seed 816
+TERMINAL 816 Victory r506 round 12
+PASS r506 Rendered seed816-terminal
+PASS r520 Scene seed4-terminal at native revision
+PASS r520 Reached terminal seed 4
+TERMINAL 4 Victory r520 round 13
+PASS r520 Rendered seed4-terminal
+PASS r561 Scene seed2-terminal at native revision
+PASS r561 Reached terminal seed 2
+TERMINAL 2 Victory r561 round 16
+PASS r561 Rendered seed2-terminal
+PASS r578 Scene seed14-terminal at native revision
+PASS r578 Reached terminal seed 14
+TERMINAL 14 Victory r578 round 14
+PASS r578 Rendered seed14-terminal
+PASS r0 All eight fresh scenes reached terminal without a history pause
+PASS r0 Active defense saved and restored
+PASS r0 All six Cleric defense controls verified
+Tested buttons CastArcaneWard, CastSanctuary, CastShield, CastSpareTheDying, DeclineShield, EndSanctuary
+Elapsed 406.8 s
+PASS finished

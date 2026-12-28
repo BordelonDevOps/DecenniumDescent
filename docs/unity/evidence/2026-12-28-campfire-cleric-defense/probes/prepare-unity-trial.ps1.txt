@@ -1,0 +1,25 @@
+# Load only source project files, plus copies of immutable import/compiler caches.
+# No UserSettings, Temp, Logs, savegames, previous Undo history, Editor preferences or trial data.
+param([Parameter(Mandatory)][ValidateSet('A','B')][string]$Lane)
+$ErrorActionPreference='Stop'
+$engine=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$root=Join-Path $PSScriptRoot "_u/$Lane"
+if(Test-Path $root){throw 'Trial project exists'}
+$log=Join-Path $PSScriptRoot "prepare-$Lane.log"
+if((Get-PSDrive -Name C).Free -lt 15GB){throw 'Insufficient space for independent staging'}
+$dir=(New-Item -ItemType Directory -Path "$root/P").FullName
+function Copy-UnityImport([string]$source,[string]$dest){
+    & robocopy.exe $source $dest /E /XJ /R:1 /W:1 /MT:5 /NFL /NDL /NJH /NJS /NP /XD _Recovery /XF '*.ddsave' 'SimplePlayLocal.cs*' 'SimpleBuildLocal.cs*' /LOG+:$log | Out-Null
+    if($LASTEXITCODE -ge 8){throw "Error copying import data $source $LASTEXITCODE"}
+}
+foreach($name in 'Assets','Packages','ProjectSettings','Library/Artifacts','Library/PackageCache','Library/ScriptAssemblies','Library/Bee','Library/ShaderCache','Library/BurstCache'){
+    Copy-UnityImport "$engine/UnityLaboratory/$name" "$dir/$name"
+}
+foreach($name in 'ArtifactDB','SourceAssetDB','ShaderCache.db','ScriptMapper','EditorOnlyScriptingSettings.json'){
+    if(Test-Path "$engine/UnityLaboratory/Library/$name" -PathType Leaf){Copy-Item -LiteralPath "$engine/UnityLaboratory/Library/$name" -Destination "$dir/Library/$name"}
+}
+Copy-UnityImport "$engine/com.decennium.foundation" "$root/com.decennium.foundation"
+if((Get-ChildItem "$root" -Filter '*.ddsave' -Recurse).Count){throw 'Unexpected save data in trial copy'}
+Copy-Item -LiteralPath "$dir/ProjectSettings/ProjectSettings.asset" -Destination "$root/project.template"
+Write-Output "Staged $Lane"
+exit 0

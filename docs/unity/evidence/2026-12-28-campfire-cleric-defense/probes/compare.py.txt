@@ -1,0 +1,80 @@
+"""Summarize generated eight-seed encounters. No command selection or input to the game."""
+from pathlib import Path
+from collections import Counter
+import re, json, hashlib,sys
+p=Path(__file__).resolve().parent
+seeds=[1,2,3,4,9,14,19,816]
+def sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()
+def read(f):return f.read_text(encoding='utf-8-sig').splitlines()
+def check(folder,seed):
+ key='seed'+str(seed)
+ f=folder/(key+'.tsv')
+ data=read(f)
+ lines=[x.split('\t') for x in data if re.match('^[0-9]+\t',x)]
+ outcome,revision,_,rnd,_,paired,_,strict=data[-1].split()
+ assert outcome in ['Victory','Defeat','Draw'] and strict=='True'
+ assert int(lines[-1][0])==int(revision[1:])
+ hp={actor:int(h) for actor,h in re.findall(r'camp.party.(\w+):(\d+):',data[-2])}
+ assert len(hp)==4
+ terminal=folder/(key+'.terminal.ddsave')
+ assert sha(terminal)==data[-3].split()[3].lower()
+ opening=next((x.split()[1] for x in data if x.startswith('opening-key ')),None)
+ c=Counter()
+ recovery=Counter()
+ for line in lines:
+  cmd=line[3]
+  if cmd in ['CastShield','DeclineShield','CastSpareTheDying','CastArcaneWard','CastSanctuary','UseHealingRite','UseDivineInvocation','StartSacredChant','MaintainSacredChant','UseDivineSmite','UseLayOnHands']:c[cmd]+=1
+  for actor,x,y in re.findall(r'camp.party.(\w+) (\d+)>(\d+)',line[6]):
+   x,y=int(x),int(y)
+   if y>x:
+    c['healing']+=y-x
+    recovery[cmd]+=y-x
+    if line[2]=='camp.party.cleric':c['clericTurnHealing']+=y-x
+    if not x:c['revivals']+=1
+   if y<x:c['hpLost']+=x-y
+   if y==0 and x>0:c['downs']+=1
+  if line[2].startswith('camp.deep-') and line[7].startswith('d20 '):c['enemyRolledAttacks']+=1
+  if len(line)>=33:
+   if line[27]:c['shieldOffers']+=1
+   if line[28]:
+    who,dmg,roll,mod,dc,passed=line[28].split('/')
+    save='CON' if int(dmg) else 'WIS'
+    c[save+('Passed' if passed=='True' else 'Failed')]+=1
+   if cmd=='CastSpareTheDying':
+    assert line[32]=='True' and not line[6],line
+ if len(lines[-1])>=33:
+  c['defenseRP']=int(lines[-1][31])
+  assert c['shieldOffers']==c['CastShield']+c['DeclineShield']
+ c.update(dict(standing=sum(v>0 for v in hp.values()),paladinStanding=int(hp['paladin']>0),partyHP=sum(hp.values()),rounds=int(rnd),wins=int(outcome=='Victory')))
+ shield=[]
+ if folder.name=='candidate03':
+  cf=folder/(key+'-shield.txt')
+  for case in (read(cf) if cf.exists() else []):
+   r,att,target,d1,d2,mod,baseAC,finalAC,d,h,x,y,dp,hp2=case.split()
+   assert int(finalAC)>int(baseAC) and int(x)>=int(y)
+   if d=='True' and h=='False':
+    c['hitsStopped']+=1
+    c['rawDamageStopped']+=int(x)-int(y)
+   shield.append(dict(revision=int(r),attacker=att,target=target,dice=[int(d1),int(d2)],modifier=int(mod),declineAC=int(baseAC),shieldAC=int(finalAC),declineHit=d=='True',shieldHit=h=='True',declineRaw=int(x),shieldRaw=int(y),pending=(dp=='True' or hp2=='True')))
+  assert len(shield)==c['CastShield']
+ return dict(outcome=outcome,revision=int(revision[1:]),sha256=sha(f),terminal=sha(terminal),key=opening,pairedContinuation=int(paired),counts=dict(c),partyHP=hp,healingByCommand=dict(recovery),sameAttack=shield)
+def main():
+ data=dict(method=[
+  'One fixed eight-seed panel. The historical Chant panel used a different opener and the mace. Compare the three free-hand arms by seed. Each used the same player command sequence through the opening, roster, positions, initial HP and RNG.',
+  'Counts start after the declared attack. A down is any positive to zero transition. Standing means positive HP at the terminal. Healing is actual party HP gained from all sources. Command attribution includes riders.',
+  'WISFailed records Sanctuary exclusions, not hits prevented. Enemy attack counts require a d20. CastSpareTheDying records stabilization at zero. Ward casts do not guarantee avoided damage.',
+  'Final Shield marginal comparison declines instead at the live pre-roll snapshot and resumes the one declared attack. Raw roll totals precede downstream intervention. Only the actual branch continues. Avoided roll damage is not party HP restored.',
+  'The exploratory arm used earlier source. This is a playtest comparison, not a controlled estimate of individual spell power. Missing event counts mean zero.'])
+ for item,folder in [('historicalK2',p.parent/'chant/candidate01'),('matchedK2',p/'baseline01'),('initialW1',p/'candidate01'),('finalD1',p/'candidate03')]:
+  if item=='finalD1' and 'early' in sys.argv:break
+  rows={s:check(folder,s) for s in seeds}
+  totals=Counter()
+  for s,row in rows.items():
+   totals.update(row['counts'])
+   if item in ['initialW1','finalD1']:assert row['key'] and row['key']==data['matchedK2']['seeds'][s]['key']
+  print(item,dict(totals))
+  data[item]=dict(totals=dict(totals),seeds=rows)
+  if item=='finalD1':
+   for s,row in rows.items():print(s,row['outcome'],row['partyHP'],row['counts'].get('downs',0),row['counts']['healing'])
+ if 'early' not in sys.argv:(p/'SUSTAIN.json').write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8')
+if __name__=='__main__':main()

@@ -1,0 +1,86 @@
+"""External comparison only. The game processes have exited before this starts."""
+from pathlib import Path
+from hashlib import sha256
+import json, re, sys
+
+root=Path(__file__).resolve().parent
+campaign=sys.argv[1]
+if campaign not in ('Native','Reverse','Packaged'):
+    raise SystemExit("Unknown campaign")
+folder=root/'FreshCombat'/campaign
+seeds=[1,2,3,4,9,14,19,816]
+if campaign=='Reverse':seeds.reverse()
+def digest(data):
+    return sha256(data).hexdigest().upper()
+def read(p):
+    return json.loads(p.read_text(encoding='utf-8-sig'))
+def require(test,where):
+    if not test: raise ValueError(where)
+def capture(p):
+    return digest(p.read_bytes())
+def trace(path):
+    lines=path.read_text(encoding='utf-8-sig').splitlines()
+    start=next(l for l in lines if l.startswith('opening-key ')).split()[1]
+    numbered=[l for l in lines if re.match(r'^\d+\t',l)]
+    return start,numbered,digest(('\n'.join(numbered)+'\n').encode())
+commands=read(folder/'commands.json')
+require([(v['seed'],v['arm']) for v in commands]==[(s,a) for s in seeds for a in ('k2','d1')],'launch order')
+require(len(set(v['pid'] for v in commands))==len(commands),'repeated worker ID')
+items=[];pairs={};locations=set()
+for job in commands:
+    seed,arm=job['seed'],job['arm']
+    label=f'{arm}-{seed}'
+    path=folder/label
+    pid=job['pid']
+    seal=read(path/'sealed.json')
+    genesis=read(path/'genesis.json')
+    done=read(path/'finished.json')
+    require(seal['pid']==genesis['processId']==done['pid']==pid,label+' PID')
+    require(seal['seed']==genesis['seed']==done['seed']==seed and seal['arm']==genesis['arm']==done['arm']==arm,label+' identity')
+    require(len(seal['sha256'])==6 and all(capture(path/p)==h for p,h in seal['sha256'].items()),label+' seal')
+    for name,target in genesis['isolatedPaths'].items():
+        require(Path(target).parent==path and target not in locations,label+' '+name)
+        locations.add(target)
+    require(genesis['revision']==genesis['receipts']==genesis['priorEncounters']==genesis['melee']==genesis['ranged']==0 and
+            genesis['clock']=='0/1' and genesis['rng']==seed and not genesis['combat'] and not genesis['encounter'] and
+            genesis['phase']=='SecuredPreparation' and genesis['profile'].startswith('TEST_ONLY.campfire-finish-v1-'+arm+'-') and
+            genesis['canonicalEqual'] and genesis['genesisSha256']==genesis['referenceGenesisSha256']==seal['sha256'][f'seed{seed}.genesis.ddsave'],
+            label+' noncanonical genesis')
+    require(len(genesis['hp'])==10 and all(l['Hp']==l['MaximumHp'] and not any(l[k] for k in ('TemporaryHp','Stable','Dead','LinkedInjuries')) for l in genesis['hp']),label+' HP')
+    require(len(genesis['actions'])==10 and all(not x['ActionSpent'] and x['ReactionAvailable'] and not x['MovementSpent']['Numerator'] for x in genesis['actions'])
+            and len(genesis['bonus'])==10 and all(x['Available'] for x in genesis['bonus'])
+            and all(x['ReactionAvailable'] for x in genesis['tactical']),label+' action economy')
+    require(not any(x['Remaining'] for x in genesis['cooldowns']) and not any(x['operations'] for x in genesis['conditions']),label+' conditions')
+    require(all(x['Current']==x['InitialAmount'] for x in genesis['resources']) and len(genesis['crossbows'][0]['LoadedBoltLots'])==10 and genesis['ammo'][0]['AvailableQuantity']==20,label+' resources')
+    require(not any(genesis[k] for k in ('activeChant','chantPulse','spellEffects','sanctuary','ward','shield','pendingShield','strain','stanceCount','preexistingCacheEntries','pendingActivity','pendingReaction','ready','actionsSeen','hideResults','opening','initiative')),label+' stale effects')
+    key,rows,rowHash=trace(path/f'seed{seed}.tsv')
+    require([int(r.split('\t')[0]) for r in rows]==list(range(125,done['revision']+1)),label+' trace continuity')
+    item=dict(seed=seed,arm=arm,pid=pid,profile=genesis['profile'],startedUtc=genesis['startedUtc'],endedUtc=done['endedUtc'],sealedUtc=seal['sealedUtc'],
+              sealSha256=capture(path/'sealed.json'),genesis=genesis['genesisSha256'],independentReference=genesis['referenceGenesisSha256'],
+              opening=seal['sha256'][f'seed{seed}.opening.ddsave'],openingKey=key,terminal=seal['sha256'][f'seed{seed}.terminal.ddsave'],
+              lastRevision=done['revision'],round=done['round'],finalRng=done['rng'],outcome=done['outcome'],rows=len(rows),trace=rowHash,
+              driverSha256=genesis['driverSha256'],verifierSha256=genesis['verifierSha256'],inputSha256=genesis['inputSha256'],dlls=genesis['dlls'])
+    # Both variants must start from the same party and command choices, apart from their profile state.
+    shared={k:genesis[k] for k in ('hp','actions','bonus','tactical','spellEffects','actionsSeen','hideResults','conditions','cooldowns','resonance','resources','equipment','readiness','crossbows','ammo','clock','rng','phase')}
+    item['sharedGenesis']=digest(json.dumps(shared,sort_keys=True,separators=(',',':')).encode())
+    if seed in pairs:
+        require(pairs[seed]==(item['sharedGenesis'],key),label+' unmatched starting party or staging')
+    else:pairs[seed]=(item['sharedGenesis'],key)
+    if campaign!='Native':
+        native=folder.parent/'Native'/label
+        reference=read(native/'sealed.json')
+        referenceKey,referenceRows,_=trace(native/f'seed{seed}.tsv')
+        require(key==referenceKey and rows==referenceRows,label+' trace differs from native')
+        for part in ('genesis','opening','terminal'):
+            file=f'seed{seed}.{part}.ddsave'
+            # Opaque byte comparison only. Neither stream enters a game process.
+            require(reference['sha256'][file]==seal['sha256'][file] and (path/file).read_bytes()==(native/file).read_bytes(),label+' native mismatch '+part)
+        item['nativeByteAndTraceMatch']=True
+    items.append(item)
+require(all(len(set(x[k] for x in items))==1 for k in ('driverSha256','verifierSha256','inputSha256')),'driver changed within campaign')
+require(all(x['dlls']==items[0]['dlls'] for x in items),'assembly changed within campaign')
+report=dict(campaign=campaign,processes=len(commands),workerCommandManifestSha256=capture(folder/'commands.json'),
+            allSealsVerified=True,allCanonicalGenesisChecksPassed=True,pairedStagingKeysMatched=len(pairs),
+            traceRows=sum(x['rows'] for x in items),trials=items)
+(folder/'proof.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+print(campaign,report['processes'],'sealed workers',report['traceRows'],'commands',report['pairedStagingKeysMatched'],'matches')

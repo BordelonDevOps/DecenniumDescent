@@ -1,0 +1,46 @@
+param([string]$CompiledRun='native04/run-20261228T143323323Z-5ac3066e',[ValidateSet('Native','Reverse','Packaged')][string]$Campaign='Native',[ValidateRange(1,3)][int]$Workers=3)
+$ErrorActionPreference='Stop'
+Set-Location $PSScriptRoot
+$build=(Resolve-Path -LiteralPath $CompiledRun).Path
+$out=(New-Item -ItemType Directory -Path "FreshCombat/$Campaign").FullName
+$queue=[Collections.Generic.Queue[object]]::new()
+$seeds=@(1,2,3,4,9,14,19,816)
+if($Campaign -eq 'Reverse'){[array]::Reverse($seeds)}
+foreach($seed in $seeds){
+    foreach($arm in 'k2','d1'){$queue.Enqueue(@{seed=$seed;arm=$arm})}
+}
+$running=@{}
+$proof=@()
+while($queue.Count -or $running.Count){
+    while($queue.Count -and $running.Count -lt $Workers){
+        $item=$queue.Dequeue()
+        $key="$($item.arm)-$($item.seed)"
+        $dir=(New-Item -ItemType Directory -Path (Join-Path $out $key)).FullName
+        $mounts=@{}
+        foreach($name in 'TMP','TEMP','APPDATA','LOCALAPPDATA','USERPROFILE','HOME','XDG_CACHE_HOME','DOTNET_CLI_HOME'){
+            $mounts[$name]=(New-Item -ItemType Directory -Path (Join-Path $dir $name)).FullName
+        }
+        $mounts['PSModuleAnalysisCachePath']=Join-Path $dir 'modules.cache'
+        $mounts['DOTNET_CLI_TELEMETRY_OPTOUT']='1'
+        $mounts['POWERSHELL_TELEMETRY_OPTOUT']='1'
+        $argv='-NoProfile -NonInteractive -File "' + $PSScriptRoot + '/cold-worker.ps1" -CompiledRun "' + $build + '" -OutDir "' + $dir + '" -Seed '+$item.seed+' -Arm '+$item.arm
+        $child=Start-Process -FilePath "$PSHOME/pwsh.exe" -ArgumentList $argv -WorkingDirectory $dir -Environment $mounts -WindowStyle Hidden -RedirectStandardError "$dir/error.log" -RedirectStandardOutput "$dir/out.log" -PassThru
+        $running[$key]=$child
+        $proof+=[ordered]@{seed=$item.seed;arm=$item.arm;pid=$child.Id;command="pwsh $argv"}
+        $proof|ConvertTo-Json -Depth 4|Set-Content "$out/commands.json"
+    }
+    Start-Sleep -Milliseconds 500
+    foreach($key in @($running.Keys)){
+        $child=$running[$key]
+        if(!$child.HasExited){continue}
+        $child.WaitForExit()
+        if($child.ExitCode -ne 0){
+            Get-Content -LiteralPath "$out/$key/error.log"
+            throw "$key failed with code $($child.ExitCode)"
+        }
+        "$key pid=$($child.Id) completed"
+        $running.Remove($key)
+    }
+}
+python ./cold-compare.py $Campaign
+if($LASTEXITCODE){throw 'External comparison failed'}
