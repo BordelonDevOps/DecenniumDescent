@@ -79,7 +79,7 @@ namespace Decennium.Foundation
                     ||zone.RpBefore!=pool.InitialFunding.Amount-RpPaidBefore(s,zone.OwnerId,zone.Revision)
                         -s.HealingRites.Where(x=>x.ActorId==zone.OwnerId&&x.Revision<zone.Revision).Sum(x=>x.RpPaid)
                         -CampfireInvocationProfile.RpPaidBefore(s,zone.OwnerId,zone.Revision)
-                        -CampfireChantProfile.RpPaidBefore(s,zone.OwnerId,zone.Revision))
+                        -CampfireChantProfile.RpPaidBefore(s,zone.OwnerId,zone.Revision)-CampfireWardProfile.PaidBefore(s,zone.OwnerId,zone.Revision))
                     throw new ArgumentException("Invalid source Consecrate source, payment, own turn or original deadline.");
                 var previous=record.Zones.LastOrDefault(x=>x.OwnerId==zone.OwnerId&&x.Revision<zone.Revision);
                 if(previous!=null&&(zone.CalendarId!=previous.CalendarId

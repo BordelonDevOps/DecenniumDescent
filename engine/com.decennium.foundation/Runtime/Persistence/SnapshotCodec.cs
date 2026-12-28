@@ -251,6 +251,24 @@ namespace Decennium.Foundation
                     writer.Write(chant.SaveRoll); writer.Write(chant.SaveModifier);
                     writer.Write(chant.SaveDc); writer.Write(chant.SavePassed);
                 }
+                if(CampfireWardProfile.IsSelected(state)){
+                    var w=state.SourceWard;
+                    writer.Write((byte)0xde);
+                    WriteText(writer,w.WardTarget);WriteText(writer,w.ShieldTarget);WriteText(writer,w.SanctuaryTarget);
+                    WriteText(writer,w.PendingAttacker);WriteText(writer,w.PendingTarget);WriteText(writer,w.SaveActor);
+                    writer.Write(w.WardRevision);writer.Write(w.ShieldRevision);writer.Write(w.SanctuaryRevision);writer.Write(w.PendingRevision);
+                    writer.Write(w.SaveRevision);writer.Write(w.SaveDamage);writer.Write(w.SanctuaryDc);writer.Write(w.StableD4);
+                    writer.Write(w.SaveRoll);writer.Write(w.SaveModifier);writer.Write(w.SaveDc);
+                    writer.Write(w.MagicThisTurn);writer.Write(w.ShieldPending);writer.Write(w.SavePassed);
+                    writer.Write(w.SanctuaryUntil.Numerator);writer.Write(w.SanctuaryUntil.Denominator);
+                    writer.Write(w.Strain.Dissonance);WriteText(writer,w.Strain.LastSpellId);
+                    writer.Write(w.Strain.Refrain);writer.Write(w.Strain.LastCastRevision);
+                    writer.Write(w.RpPaid);foreach(long revision in w.Paid)writer.Write(revision);
+                    writer.Write(w.Intervals.Count);
+                    foreach(var key in w.Intervals.Keys.OrderBy(x=>x,StringComparer.Ordinal)){
+                        WriteText(writer,key);writer.Write(w.Intervals[key]);writer.Write(w.Blocked.Contains(key));
+                    }
+                }
                 writer.Flush(); payload = stream.ToArray();
             }
             if (CampfireContinuationProfile.IsSelected(state)) return CombatJournalStream.Pack(payload);
@@ -625,6 +643,30 @@ namespace Decennium.Foundation
                             SaveRoll=reader.ReadInt32(), SaveModifier=reader.ReadInt32(),
                             SaveDc=reader.ReadInt32(), SavePassed=ReadBool(reader)
                         };
+                    }
+                    if(CampfireWardProfile.IsSelected(s)){
+                        if(reader.ReadByte()!=0xde)throw new InvalidDataException("Missing defense state.");
+                        var w=s.SourceWard=new SourceWardState{
+                            WardTarget=ReadText(reader),ShieldTarget=ReadText(reader),SanctuaryTarget=ReadText(reader),
+                            PendingAttacker=ReadText(reader),PendingTarget=ReadText(reader),SaveActor=ReadText(reader),
+                            WardRevision=reader.ReadInt64(),ShieldRevision=reader.ReadInt64(),SanctuaryRevision=reader.ReadInt64(),
+                            PendingRevision=reader.ReadInt64(),SaveRevision=reader.ReadInt64(),SaveDamage=reader.ReadInt64(),
+                            SanctuaryDc=reader.ReadInt32(),StableD4=reader.ReadInt32(),SaveRoll=reader.ReadInt32(),
+                            SaveModifier=reader.ReadInt32(),SaveDc=reader.ReadInt32(),MagicThisTurn=ReadBool(reader),
+                            ShieldPending=ReadBool(reader),SavePassed=ReadBool(reader),
+                            SanctuaryUntil=new RuleTime(reader.ReadInt64(),reader.ReadInt64()),
+                            Strain=new CastingStrainRecord(CampfireDivineSmiteProfile.OwnerId,reader.ReadInt32(),ReadText(reader),reader.ReadInt32(),reader.ReadInt64()),
+                            RpPaid=reader.ReadInt32()
+                        };
+                        if(w.RpPaid<0||w.RpPaid>s.ResonancePools.Single(x=>x.ActorId==w.Strain.ActorId).Maximum)
+                            throw new InvalidDataException("Invalid defense payments.");
+                        for(int i=0;i<w.RpPaid;i++)w.Paid.Add(reader.ReadInt64());
+                        int count=reader.ReadInt32();
+                        if(count<0||count>s.Actors.Length)throw new InvalidDataException("Invalid Sanctuary save count.");
+                        for(int i=0;i<count;i++){
+                            string key=ReadText(reader);w.Intervals.Add(key,reader.ReadInt64());
+                            if(ReadBool(reader))w.Blocked.Add(key);
+                        }
                     }
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);

@@ -104,7 +104,7 @@ namespace Decennium.Foundation.Laboratory
             var failure=SourceInvocationConstraintV1(s,c);if(failure!=null)return failure;
             var pool=s.ResonancePools.Single(x=>x.ActorId==c.Actor);
             var conviction=s.CampfireResources.Single(x=>x.ActorId==c.Actor&&x.ResourceId=="cleric.conviction");
-            int dissonance=s.SourceInvocation.Dissonance;
+            int dissonance=s.SourceWard?.Strain.Dissonance??s.SourceInvocation.Dissonance;
             int modifier=Math.Max(1,CharacterRuleFacts.ForActor(s,c.Actor).AbilityModifier(CharacterAbility.Wisdom));
             uint random=s.RandomState;var draw=DiceStream.Draw(random,8);
             var rows=new List<InvocationHealingRecord>();

@@ -30,7 +30,8 @@ namespace Decennium.Foundation.Laboratory
                 &&TestOnlyClubAttackPolicy.ActiveStance(snapshot,body.Id)?.Kind==CombatStance.Guarded;
             motion.Protecting=body.Id==CampfireSourceRosterContent.Paladin&&CampfireProtectiveProfile.IsSelected(snapshot)
                 &&SourceProtectiveRules.Active(snapshot);
-            motion.HoldStrike=!body.Scouted&&snapshot?.SourceProtective?.Pending?.AttackerId==body.Id;
+            motion.HoldStrike=!body.Scouted&&(snapshot?.SourceProtective?.Pending?.AttackerId==body.Id
+                ||snapshot?.SourceWard?.PendingRevision>0&&snapshot.SourceWard.PendingAttacker==body.Id);
             // A completed Hide attempt is public to its actor. Both outcomes use
             // this pose, without consulting opponent checks or Hidden status.
             motion.QuietApproach=false;

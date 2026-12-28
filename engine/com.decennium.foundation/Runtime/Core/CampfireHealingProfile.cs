@@ -118,7 +118,7 @@ namespace Decennium.Foundation
                     ||rite.SourceId!=ClericRpProfile.HealingRite||rite.SourceRevision!=s.CampfireGenesis.Sources.Single(x=>x.Id=="cleric").Revision
                     ||rite.RpPaid!=2||rite.RpBefore!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==rite.ActorId&&x.Revision<rite.Revision).Sum(x=>x.RpPaid)
                         -CampfireConsecrationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireInvocationProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireSmiteProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireBlessingProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)
-                        -CampfireChantProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)
+                        -CampfireChantProfile.RpPaidBefore(s,rite.ActorId,rite.Revision)-CampfireWardProfile.PaidBefore(s,rite.ActorId,rite.Revision)
                     ||rite.At>s.RuleClock||rite.HpAfter>s.Lives.Single(x=>x.ActorId==rite.TargetId).MaximumHp
                     ||CampfireGenesisProfile.Character(s,rite.TargetId)==null||c.Kind!=CommandKind.UseHealingRite||c.Actor!=rite.ActorId||c.Target!=rite.TargetId
                     ||draw.Value+1!=rite.Die||draw.NextState!=rite.RandomAfter||draw.WordsConsumed!=rite.WordsConsumed)
@@ -127,7 +127,7 @@ namespace Decennium.Foundation
             foreach(var pool in s.ResonancePools)
                 if(pool.Current!=pool.InitialFunding.Amount-s.HealingRites.Where(x=>x.ActorId==pool.ActorId).Sum(x=>x.RpPaid)
                     -CampfireConsecrationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireInvocationProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireSmiteProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireBlessingProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)
-                    -CampfireChantProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue))
+                    -CampfireChantProfile.RpPaidBefore(s,pool.ActorId,long.MaxValue)-CampfireWardProfile.PaidBefore(s,pool.ActorId,long.MaxValue))
                     throw new ArgumentException("Source RP balance differs from its paid Rite history.");
             if(s.Receipts.Count(x=>reader.Read(x).Kind==CommandKind.UseHealingRite)!=s.HealingRites.Length)
                 throw new ArgumentException("Source Rite receipt coverage mismatch.");

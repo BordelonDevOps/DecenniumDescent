@@ -167,6 +167,12 @@ namespace Decennium.Foundation.Laboratory
             // A protective decision holds the weapon over the attacker's
             // shoulder. PresentCommit releases that same swing after the choice.
             if(view.Snapshot.SourceProtective?.Pending?.AttackerId==command.Actor)return;
+            var ward=view.Snapshot.SourceWard;
+            // Neither a declaration awaiting Shield nor a failed Sanctuary
+            // save is a strike. The resumed attack plays its own contact once.
+            if(ward!=null&&((ward.PendingRevision>0&&ward.PendingAttacker==command.Actor)
+                ||(ward.SaveRevision==view.Snapshot.Revision&&ward.SaveDamage==0
+                    &&!ward.SavePassed&&ward.SaveActor==command.Actor)))return;
             string clip=null;
             if(command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.RespondOpportunityAttack&&command.Combat.Choice)
                 clip=CampfireSourceScenario.Enemies.Contains(command.Actor)?"HeavyBlow":command.Actor==CampfireSourceRosterContent.Soldier?"PointCommand":"MeleeSlash";
@@ -188,6 +194,8 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
             if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
+            if(command.Kind==CommandKind.CastArcaneWard||command.Kind==CommandKind.CastSanctuary||command.Kind==CommandKind.CastShield)clip="Cast";
+            if(command.Kind==CommandKind.CastSpareTheDying)clip="Heal";
             if(command.Kind==CommandKind.StartSacredChant||command.Kind==CommandKind.MaintainSacredChant){
                 clip="Chant";chantBegan=Time.unscaledTime;chantOrigin=body.Destination;
             }

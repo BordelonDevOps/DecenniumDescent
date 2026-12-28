@@ -192,6 +192,17 @@ namespace Decennium.Foundation.Laboratory
                         result.SaveSucceeded?new Color(.7f,.83f,1):new Color(1,.72f,.35f),false,.8f,.21f);
                 }
             }
+            var ward=after.SourceWard;
+            if(ward?.Strain?.LastCastRevision==after.Revision&&after.Receipts.Length>0){
+                var spell=CommandHistory.Read(after.Receipts[after.Receipts.Length-1]);
+                if(spell.Kind==CommandKind.CastSpareTheDying)
+                    Emit(after,spell.Target,0,"STABLE","0 HP",new Color(.55f,1,.84f),false,0,.23f);
+                else if(spell.Kind==CommandKind.CastSanctuary)
+                    Emit(after,spell.Target,0,"SANCTUARY","WIS DC "+ward.SanctuaryDc,new Color(1,.90f,.55f),false,0,.23f);
+                else if(spell.Kind==CommandKind.CastArcaneWard||spell.Kind==CommandKind.CastShield)
+                    Emit(after,spell.Target,0,spell.Kind==CommandKind.CastShield?"SHIELD":"WARD",
+                        spell.Kind==CommandKind.CastShield?"+5 AC":"+1 AC",new Color(.52f,.83f,1),false,0,.15f);
+            }
             var challenge=after.SourceChallenge;
             if(guardian&&challenge?.Revision==after.Revision)
                 Emit(after,challenge.TargetId,0,"CHALLENGE",challenge.Success?"RESISTED":"WIS SAVE FAILED",
@@ -251,6 +262,7 @@ namespace Decennium.Foundation.Laboratory
             // Label and total remain the exact retained facts, including mixed Smite.
             string number=bubble.Miss?"MISS":(amount>0?"+":"−")+Math.Abs(amount);
             string headline=metric=="FEINT"?"<size=44><i>FEINT</i></size>"
+                :metric=="STABLE"||metric=="WARD"||metric=="SHIELD"||metric=="SANCTUARY"?"<size=37><i>"+metric+"</i></size>"
                 :metric=="PROTECTED"?"<size=36><i>PROTECTED</i></size>"
                 :metric=="CHALLENGE"?"<size=38><i>CHALLENGE</i></size>"
                 :bubble.Miss?"<size=48><i>"+number+"</i></size>"

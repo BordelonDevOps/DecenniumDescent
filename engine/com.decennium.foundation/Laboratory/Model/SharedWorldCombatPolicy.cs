@@ -304,7 +304,7 @@ namespace Decennium.Foundation.Laboratory
             PauseIncompatibleRemedies(s);PauseIncompatibleRepairs(s);PauseIncompatibleManufacturing(s);PauseIncompatibleRecipe347(s);
             PauseIncompatibleHarvesting(s);ProduceSourceMercyStart(s,c);return null;
         }
-        internal static bool PendingCalendarChoice(Snapshot s)=>PendingCalendarChoiceAfterSanctuaryV1(s,null);
+        internal static bool PendingCalendarChoice(Snapshot s)=>s.SourceWard?.ShieldPending==true||PendingCalendarChoiceAfterSanctuaryV1(s,null);
         // Only the exact immutable admission being answered is virtually completed. Every
         // other choice remains pending; execution calls the ordinary null-context wrapper.
         private static bool PendingCalendarChoiceAfterSanctuaryV1(Snapshot s,SanctuaryAdmissionRecord completingSanctuary)
@@ -636,11 +636,13 @@ namespace Decennium.Foundation.Laboratory
                 var outgoing = s.Encounter;
                 ExpireOverwatchSnares(s,c.Actor,outgoing.TurnOrdinal,s.Revision+1);
                 if(c.Actor==CampfireSourceRosterContent.Cleric&&SourceChantRules.ReadyToMaintain(s))SourceChantRules.End(s);
+                EndWardTurn(s,c.Actor);
                 CharacterAdvancementRules.EndRegularTurn(s,c.Actor,outgoing.TurnOrdinal);
                 NativeResolutionFailureV1 timeFailure=AdvanceToFailureV1(s,schedule.Start(schedule.ProcessedSlot+1),exit,c);
                 if(timeFailure!=null)return timeFailure.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation);
                 if(s.ManufacturingAdvance!=null || s.Encounter==null)return null;
                 CompleteSourceApproachFirstEnd(s,c,outgoing.TurnOrdinal);
+                BeginWardTurn(s,s.Encounter.CurrentActor);
                 s.InventoryInteractions=Interval(s,s.Encounter.CurrentActor).Interactions;
                 SourceCampfireHazardRules.OwnStart(s);
                 ProduceSourceMercyStart(s,c);
@@ -648,6 +650,10 @@ namespace Decennium.Foundation.Laboratory
                 if(exit&&ResolvedConflict(s)&&!PendingCalendarChoice(s)){
                     s.InventoryCombat=false;s.InventoryTurnActor="";s.InventoryInteractions=0;CharacterAdvancementRules.TacticalExit(s);
                     SourceChantRules.End(s);
+                    if(s.SourceWard!=null){
+                        s.SourceWard.EndSanctuary();
+                        BeginWardTurn(s,WardCaster);
+                    }
                     RecordActualCombatExit(s, outgoing, c);
                 } else if(exit&&CampfireCompletionProfile.IsSelected(s)) {
                     // A settled Start can create a mandatory response. Preserve

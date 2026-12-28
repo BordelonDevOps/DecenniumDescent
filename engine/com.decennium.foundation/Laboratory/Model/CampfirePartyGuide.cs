@@ -10,7 +10,7 @@ namespace Decennium.Foundation.Laboratory
     public static partial class CampfirePartyGuide
     {
         public static bool Response(Command c)
-            =>c.Kind==CommandKind.RespondCommandStep||c.Kind==CommandKind.RespondOpportunityAttack
+            =>CampfireWardProfile.IsResponse(c.Kind)||c.Kind==CommandKind.RespondCommandStep||c.Kind==CommandKind.RespondOpportunityAttack
             ||c.Kind==CommandKind.RespondPress||c.Kind==CommandKind.ResolveKnockout
             ||c.Kind==CommandKind.ResolveMercifulSmite||c.Kind==CommandKind.AllocateMercifulSmiteHealing
             ||c.Kind==CommandKind.SelectMercyBeneficiaries||c.Kind==CommandKind.RespondOverwatch
@@ -29,6 +29,17 @@ namespace Decennium.Foundation.Laboratory
             Command First(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);
             if(choices.Any(Response)){
                 var answers=choices.Where(Response).ToArray();
+                if(s.SourceWard?.ShieldPending==true){
+                    var ward=First(CommandKind.CastShield);
+                    if(ward!=null){
+                        var life=s.Lives.Single(l=>l.ActorId==ward.Target);
+                        int balance=s.ResonancePools.Single(p=>p.ActorId==actor).Current-TestOnlySharedWorldPolicy.WardCost(s,ward.Kind);
+                        // Decide before the roll. Preserve a Rite except at immediate risk of collapse.
+                        if(life.Hp>0&&life.Hp<=10&&(balance>=2||life.Hp<=5))
+                            return ward;
+                    }
+                    return First(CommandKind.DeclineShield);
+                }
                 if(coordinated&&actor==CampfireSourceRosterContent.Thief&&CampfireCoordination.BackstabPlan(s)!=null){
                     // An optional swing before the planned strike is substantive.
                     var wait=answers.FirstOrDefault(c=>c.Kind==CommandKind.RespondOpportunityAttack&&!c.Combat.Choice);

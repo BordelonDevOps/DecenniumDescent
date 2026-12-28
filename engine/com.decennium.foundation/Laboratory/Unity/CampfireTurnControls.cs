@@ -17,6 +17,7 @@ namespace Decennium.Foundation.Laboratory
             if(panel==null||BattleFinished)return;
             // A strike hides the result until contact. Never replace a newer action's prompt.
             if(presentation?.Revision==resolved.Revision){
+                if(string.IsNullOrEmpty(feedback.text))feedback.text=WardSaveText(resolved);
                 var chant=resolved.SourceChant;
                 if(chant!=null&&chant.SaveRevision==resolved.Revision&&!chant.SavePassed
                     &&chant.SaveRevision>0&&string.IsNullOrEmpty(feedback.text))

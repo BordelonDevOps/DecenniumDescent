@@ -35,10 +35,11 @@ namespace Decennium.Foundation
             +(healing?"|healing":"|conviction-only");
 
         internal static bool SelectedFingerprint(string value)=>value!=null
-            &&(value.StartsWith(Prefix,StringComparison.Ordinal)||value.StartsWith(HealingPrefix,StringComparison.Ordinal));
+            &&(value.StartsWith(Prefix,StringComparison.Ordinal)||value.StartsWith(HealingPrefix,StringComparison.Ordinal)
+                ||value.StartsWith(CampfireWardProfile.Prefix,StringComparison.Ordinal));
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)
             &&SelectedFingerprint(s.ContentFingerprint);
-        public static bool Healing(Snapshot s)=>IsSelected(s)&&s.ContentFingerprint.StartsWith(HealingPrefix,StringComparison.Ordinal);
+        public static bool Healing(Snapshot s)=>IsSelected(s)&&(s.ContentFingerprint.StartsWith(HealingPrefix,StringComparison.Ordinal)||CampfireWardProfile.IsSelected(s));
 
         private static readonly string StartReceipt=((int)CommandKind.StartSacredChant).ToString(CultureInfo.InvariantCulture)+"|";
         private static readonly string MaintainReceipt=((int)CommandKind.MaintainSacredChant).ToString(CultureInfo.InvariantCulture)+"|";

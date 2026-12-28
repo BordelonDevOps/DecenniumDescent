@@ -252,7 +252,9 @@ namespace Decennium.Foundation.Laboratory
         }
         private static bool GroundTargeted(CommandKind kind)=>kind==CommandKind.UseConsecrate||kind==CommandKind.DesignateOverwatch||kind==CommandKind.PrepareOverwatch||kind==CommandKind.SuppressionFire
             ||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.UseCunningMovement||kind==CommandKind.Search;
-        private static bool IsWorldTargeted(CommandKind kind)=>GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
+        internal static bool WardTargeted(CommandKind? kind)=>kind==CommandKind.CastArcaneWard
+            ||kind==CommandKind.CastSanctuary||kind==CommandKind.CastSpareTheDying;
+        private static bool IsWorldTargeted(CommandKind kind)=>WardTargeted(kind)||GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
             ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite
@@ -426,6 +428,17 @@ namespace Decennium.Foundation.Laboratory
             Text(actions,reason,"empty-state");
             feedback.text="";
             // A blocked ability must never turn into an unrelated paid item action.
+            if((WardTargeted(kind)||kind==CommandKind.CastShield)&&selected==CampfireSourceRosterContent.Cleric
+                &&presentation.SourceWard!=null&&!TestOnlySharedWorldPolicy.WardHandsAvailable(presentation)
+                &&presentation.Encounter?.CurrentActor==selected){
+                var stow=options.Where(c=>c.Kind==CommandKind.HandleMeleeWeapon&&c.Actor==selected
+                    &&c.Inventory?.Handling==HandlingKind.Stow).ToArray();
+                if(stow.Length>0){
+                    Text(actions,"A free hand is needed. Stowing the weapon is a separate choice.","empty-state");
+                    BuildWeaponChoices(actions,stow);
+                }
+                return;
+            }
             if(!NeedsWeaponHelp(kind,card))return;
             if(!string.IsNullOrEmpty(card?.EquipmentGuidance))Text(actions,card.EquipmentGuidance,"empty-state");
             if(kind==CommandKind.AttackMeleeWeapon)
@@ -461,7 +474,8 @@ namespace Decennium.Foundation.Laboratory
             var command=BolsterOption(bolsterMask);
             if(command!=null)ExecuteFromHud(command);
         }
-        private bool ChoosingHeal=>targetingKind==CommandKind.UseHealingRite||targetingKind==CommandKind.UseLayOnHands;
+        private bool ChoosingHeal=>targetingKind==CommandKind.UseHealingRite||targetingKind==CommandKind.UseLayOnHands
+            ||WardTargeted(targetingKind);
         private void ClickPartyPortrait(string actor)
         {
             if(ChoosingBolster){ToggleBolster(actor);return;}
@@ -515,6 +529,7 @@ namespace Decennium.Foundation.Laboratory
         private string Variant(Command c)
         {
             c=c.CampfireOpening?.Intent??c;
+            if(c.Kind==CommandKind.CastSanctuary)return c.X==1?"Focused":"Standard";
             if(c.Kind==CommandKind.UseFeint)return FeintMode(c.X);
             if(c.Kind==CommandKind.AttackMeleeWeapon&&CampfireScoutedProfile.IsSelected(presentation)){
                 var request=c.Combat;
@@ -532,6 +547,7 @@ namespace Decennium.Foundation.Laboratory
         {
             if(c.Kind==CommandKind.AttackMeleeWeapon&&CampfireCoordination.IsPlannedStrike(presentation,c))return -1;
             c=c.CampfireOpening?.Intent??c;
+            if(c.Kind==CommandKind.CastSanctuary)return c.X;
             if(c.Kind!=CommandKind.AttackMeleeWeapon)return 0;
             var request=c.Combat;
             return (request.Knockout==AttackKnockoutMode.OrdinaryOutcome?0:100)
@@ -696,6 +712,9 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.SuppressionFire:details="Action · 3 bolts · 1d6\nDEX DC 13 · Recharge 3";break;
                 case CommandKind.UseCunningMovement:details="Bonus Action · "+SourceThiefRules.CunningBudget(presentation)+" ft\nRecharge 2 · No opportunity attacks";break;
                 case CommandKind.UseConsecrate:details="Action · 2 RP · point within 30 ft · Recharge 3";break;
+                case CommandKind.CastArcaneWard:
+                case CommandKind.CastSanctuary:
+                case CommandKind.CastSpareTheDying:details=WardCost(targetingKind.Value);break;
                 case CommandKind.UseHealingRite:details="Action · 2 RP · living ally within 30 ft";break;
                 case CommandKind.UseLayOnHands:
                     var intent=CampfireActionPresentationCatalog.Intent(AimCommand()??options.FirstOrDefault(c=>CampfireActionPresentationCatalog.Intent(c).Kind==CommandKind.UseLayOnHands&&Variant(c)==targetVariant));
@@ -714,6 +733,9 @@ namespace Decennium.Foundation.Laboratory
         private string TargetBlockedHint()
         {
             if(targetingKind==CommandKind.UseCunningMovement)return "Choose a marked, vacant space.";
+            if(targetingKind==CommandKind.CastArcaneWard)return "Choose yourself or a visible ally within 30 ft.";
+            if(targetingKind==CommandKind.CastSanctuary)return "Choose yourself or a marked ally within 30 ft.";
+            if(targetingKind==CommandKind.CastSpareTheDying)return "Choose a dying target at 0 HP within 30 ft.";
             if(targetingKind==CommandKind.UseHealingRite)return "Choose a marked ally within 30 ft with a clear line of sight.";
             if(targetingKind==CommandKind.UseLayOnHands)return "Choose yourself or a marked ally within 5 ft for this effect.";
             if(ChoosingAssessment)return assessmentAlly==null?"Choose an ally or portrait first.":"Choose a marked enemy within 60 ft.";

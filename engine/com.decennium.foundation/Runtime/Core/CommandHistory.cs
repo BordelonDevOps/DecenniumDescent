@@ -225,6 +225,8 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Invalid Protective Stance receipt payload.");
             if (CampfireGuardianProfile.IsCommand(kind) && !CampfireGuardianProfile.ValidShape(command))
                 throw new ArgumentException("Invalid guardian receipt payload.");
+            if (CampfireWardProfile.Own(kind) && !CampfireWardProfile.ValidShape(command))
+                throw new ArgumentException("Malformed defense payload.");
             if (CampfireChantCommands.Own(kind) && !CampfireChantCommands.ValidShape(command))
                 throw new ArgumentException("Invalid Sacred Chant receipt.");
             if (CampfireCoordinatedProfile.Own(kind) && !CampfireCoordinatedProfile.ValidShape(command))

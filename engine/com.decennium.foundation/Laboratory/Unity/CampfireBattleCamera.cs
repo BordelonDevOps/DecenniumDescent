@@ -110,6 +110,16 @@ namespace Decennium.Foundation.Laboratory
         private bool PresentOffer(Snapshot s,bool replacement)
         {
             // A choice has been offered, with no decision or contact yet.
+            if(s.SourceWard?.ShieldPending==true){
+                if(!TryPresentedPosition(s,s.SourceWard.PendingAttacker,out var source)
+                    ||!TryPresentedPosition(s,s.SourceWard.PendingTarget,out var target))return false;
+                if(bodies.TryGetValue(s.SourceWard.PendingAttacker,out var caster)&&(target-source).sqrMagnitude>.001f){
+                    caster.Bearing=Quaternion.LookRotation(target-source);
+                    if(replacement)caster.Root.rotation=caster.Bearing;
+                }
+                if(AutoCamera)FrameExchange(source,target,false);
+                return true;
+            }
             var pending=s.SourceProtective?.Pending;
             if(pending==null||!TryPresentedPosition(s,pending.AttackerId,out var foe)
                 ||!TryPresentedPosition(s,pending.TargetId,out var ally))return false;
@@ -318,7 +328,7 @@ namespace Decennium.Foundation.Laboratory
                 FrameActive(view.Snapshot,command.Actor,from);
                 return;
             }
-            if(kind!=CommandKind.UseHealingRite&&kind!=CommandKind.UseRighteousChallenge
+            if(!CampfireAmbushView.WardTargeted(kind)&&kind!=CommandKind.UseHealingRite&&kind!=CommandKind.UseRighteousChallenge
                 &&kind!=CommandKind.UseBolsteringPresence&&kind!=CommandKind.UseDivineInvocation)return;
             var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
             var inverse=Quaternion.Inverse(rotation);

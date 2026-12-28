@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateWardPolicy(uint seed=1)
+            =>CreateChantPolicy(seed).EnableCampfireWard();
         public static TestOnlySharedWorldPolicy CreateChantPolicy(uint seed=1,bool healingChant=true)
             =>CreateContinuationPolicy(seed).EnableCampfireChant(healingChant);
         public static TestOnlySharedWorldPolicy CreateContinuationPolicy(uint seed=1)
@@ -80,6 +82,15 @@ namespace Decennium.Foundation.Laboratory
     {
         private bool sourceCampfire;
         private bool coordinatedCampfire;
+        private bool wardCampfire;
+        internal TestOnlySharedWorldPolicy EnableCampfireWard()
+        {
+            if(initializationStarted||!chantCampfire||!ContentFingerprint.StartsWith(CampfireChantProfile.HealingPrefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Cleric defense requires the healing trial.");
+            wardCampfire=true;
+            ContentFingerprint=CampfireWardProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint+"|"+CampfireWardProfile.Binding);
+            return this;
+        }
         private bool chantCampfire;
         internal TestOnlySharedWorldPolicy EnableCampfireChant(bool healingChant)
         {
@@ -175,6 +186,7 @@ namespace Decennium.Foundation.Laboratory
             if(sourceCampfireDivineSmite)s.SourceDivineSmite=new SourceDivineSmiteRecord(CampfireSourceRosterContent.Cleric,
                 "cleric",SourceHealingClassRules.ClericSourceRevision(s));
             if(chantCampfire)s.SourceChant=new SourceChantState();
+            if(wardCampfire)s.SourceWard=new SourceWardState();
             InitializeSourceApproach(s);
             return s;
         }
@@ -193,6 +205,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireCommander&&CampfireCommanderProfile.IsCommand(kind)
             ||sourceCampfireProtective&&CampfireProtectiveProfile.IsCommand(kind)
             ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
+            ||wardCampfire&&CampfireWardProfile.Own(kind)
             ||chantCampfire&&CampfireChantCommands.Own(kind)
             ||coordinatedCampfire&&CampfireCoordinatedProfile.Own(kind)
             ||sourceCampfireFeint&&kind==CommandKind.UseFeint
@@ -219,6 +232,7 @@ namespace Decennium.Foundation.Laboratory
             if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
             if(CampfireProtectiveProfile.IsCommand(c.Kind))return SourceProtectiveConstraintV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return SourceGuardianConstraintV1(s,c);
+            if(CampfireWardProfile.Own(c.Kind))return WardConstraint(s,c);
             if(CampfireChantCommands.Own(c.Kind))return SacredChantConstraint(s,c);
             if(CoordinatedThiefAction(s,c))return CoordinatedThiefConstraintV1(s,c);
             if(c.Kind==CommandKind.UseFeint)return SourceFeintConstraintV1(s,c);
@@ -295,6 +309,10 @@ namespace Decennium.Foundation.Laboratory
         private IEnumerable<Command> DiscoverSourceCampfire(Snapshot s,Authority authority,string actor)
         {
             if(!CampfireGenesisProfile.IsSelected(s)||!s.Actors.Any(x=>x.Id==actor))yield break;
+            if(wardCampfire&&s.InventoryCombat){
+                foreach(var command in DiscoverWard(s,actor))yield return command;
+                if(s.SourceWard.PendingRevision!=0)yield break;
+            }
             if(sourceCampfireProtective) {
                 foreach(var command in DiscoverSourceProtective(s,actor))yield return command;
                 if(s.SourceProtective?.Pending!=null)yield break;

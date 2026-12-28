@@ -111,6 +111,39 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.CoveringFire){Path(false,6,25,6,34);Path(false,10,27,10,36);}
                     if(kind==CommandKind.ReloadRepeatingCrossbow)Path(false,31,26,35,30,31,34);
                     break;
+                case CommandKind.CastArcaneWard:
+                    // Indigo sigil with an inset four-point star.
+                    Enamel(new Color32(82,77,182,255));
+                    p.strokeColor=new Color32(156,197,255,255);p.lineWidth=scale*1.6f;
+                    Path(false,20,4,33,11,33,27,20,36,7,27,7,11,20,4);
+                    Path(false,20,7,29,19,20,32,11,19,20,7);
+                    Flare(20,19,5);Flare(7,11,2);Flare(33,27,2);
+                    break;
+                case CommandKind.CastSanctuary:
+                    Enamel(new Color32(166,102,42,255));
+                    p.strokeColor=new Color32(251,207,123,255);p.lineWidth=scale*2;
+                    Path(false,6,30,6,20,9,13,14,8,20,5,26,8,31,13,34,20,34,30);
+                    Path(false,4,31,36,31);Path(false,9,35,31,35);
+                    p.fillColor=new Color32(250,220,165,255);
+                    Path(true,12,28,15,23,20,21,25,23,28,28);
+                    Circle(20,16,3);Flare(30,8,3);
+                    break;
+                case CommandKind.CastSpareTheDying:
+                    Enamel(new Color32(19,136,105,255));
+                    p.strokeColor=new Color32(153,255,212,255);p.lineWidth=scale*2.2f;
+                    Path(false,5,22,12,22,16,11,21,30,25,17,28,22,35,22);
+                    p.strokeColor=new Color32(244,197,132,255);p.lineWidth=scale*1.5f;
+                    Path(false,8,27,13,33,20,35,27,33,32,27);
+                    Flare(25,9,3);Flare(9,16,2);
+                    break;
+                case CommandKind.CastShield:
+                    Enamel(new Color32(67,137,193,255));
+                    p.strokeColor=new Color32(164,229,255,255);p.lineWidth=scale*2;
+                    Path(false,20,4,34,9,32,22,28,29,20,36,12,29,8,22,6,9,20,4);
+                    Path(false,20,9,29,12,27,22,20,30,13,22,11,12,20,9);
+                    Flare(20,18,5);Flare(32,8,3);
+                    break;
+                case CommandKind.EndSanctuary:
                 case CommandKind.EndSacredChant:
                     Enamel(new Color32(78,58,55,255));
                     p.strokeColor=new Color32(255,209,141,255);p.lineWidth=scale*2;

@@ -96,6 +96,16 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireHealingProfile.Owns(s,actor,ClericRpProfile.HealingRite))yield return CommandKind.UseHealingRite;
             if(CampfireConsecrationProfile.Owns(s,actor,ConsecrationProfile.Consecrate))yield return CommandKind.UseConsecrate;
             if(CampfireInvocationProfile.Owns(s,actor))yield return CommandKind.UseDivineInvocation;
+            if(s.InventoryCombat&&actor==CampfireSourceRosterContent.Cleric&&s.SourceWard!=null){
+                if(s.SourceWard.ShieldPending){
+                    yield return CommandKind.CastShield;
+                    yield return CommandKind.DeclineShield;
+                }
+                yield return CommandKind.CastArcaneWard;
+                yield return CommandKind.CastSanctuary;
+                yield return CommandKind.CastSpareTheDying;
+                if(s.SourceWard.SanctuaryTarget!="")yield return CommandKind.EndSanctuary;
+            }
             if(s.InventoryCombat&&actor==CampfireSourceRosterContent.Cleric&&CampfireChantProfile.IsSelected(s)){
                 yield return s.SourceChant?.Active==true?CommandKind.MaintainSacredChant:CommandKind.StartSacredChant;
                 if(s.SourceChant?.Active==true&&s.Encounter?.CurrentActor==actor)yield return CommandKind.EndSacredChant;
@@ -167,6 +177,18 @@ namespace Decennium.Foundation.Laboratory
                 return "Challenge already used this encounter.";
             if(kind==CommandKind.UseBolsteringPresence&&s.SourceBolstering!=null)
                 return "Bolstering Presence already used. Recharges on a short rest.";
+            if(CampfireWardProfile.Own(kind)&&s.SourceWard!=null){
+                if(!CampfireWardProfile.IsResponse(kind)&&!TestOnlyClubAttackPolicy.HasStance(s))return "Choose a stance first.";
+                if(kind!=CommandKind.EndSanctuary){
+                    if(!TestOnlySharedWorldPolicy.WardHandsAvailable(s))return "Needs a free hand. Stow the mace under Weapons.";
+                    if(kind!=CommandKind.CastSpareTheDying&&!TestOnlySharedWorldPolicy.WardFocusAvailable(s))return "Wear the holy symbol to cast.";
+                }
+                if(native=="ActionAlreadySpent")return "Action already spent this turn.";
+                if(native=="InsufficientResonance")return "Needs "+TestOnlySharedWorldPolicy.WardCost(s,kind)+" RP.";
+                if(native=="RankedCastingBlockedByDissonance")return "Too much Dissonance for ranked spells.";
+                if(kind==CommandKind.CastSpareTheDying)return "Needs a dying companion at 0 HP within 30 ft.";
+                if(native=="SpellVerbalComponentUnavailable")return "The Cleric cannot speak.";
+            }
             if(CampfireChantCommands.Own(kind)&&s.InventoryCombat&&!TestOnlyClubAttackPolicy.HasStance(s))
                 return "Choose a combat stance first.";
             if(kind==CommandKind.MaintainSacredChant&&!SourceChantRules.ReadyToMaintain(s))
@@ -299,6 +321,12 @@ namespace Decennium.Foundation.Laboratory
         {
             if(kind==CommandKind.PrepareBackstab)return "Mark a dwarf within 5 ft and choose a blade. A companion can open combat. Strike first on your turn while the dwarf is still surprised and undisturbed.";
             if(kind==CommandKind.CancelPreparedBackstab)return "Clear your planned strike without attacking.";
+            if(kind==CommandKind.CastArcaneWard)return "Action · 0 RP · 30 ft. A visible ally gains +1 AC until your next turn. Only the strongest temporary bonus applies.";
+            if(kind==CommandKind.CastSanctuary)return "Action · 30 ft · Concentration up to 60 seconds. Direct attackers must save against Wisdom. Replaces Chant. Ends on dealing damage or forcing a hostile save.";
+            if(kind==CommandKind.CastSpareTheDying)return "Action · 0 RP · 30 ft. Stabilize a dying ally at 0 HP. No healing.";
+            if(kind==CommandKind.CastShield)return "Reaction · 30 ft. +5 AC before this attack rolls and until your next turn. Only the strongest temporary bonus applies.";
+            if(kind==CommandKind.DeclineShield)return "Resolve the attack without spending RP or a Reaction.";
+            if(kind==CommandKind.EndSanctuary)return "Release concentration on Sanctuary.";
             if(kind==CommandKind.EndSacredChant)return "Release concentration now. Remaining pulses are lost and spent RP stays spent.";
             if(CampfireChantCommands.Own(kind)){
                 string purpose=s.SourceChant?.Active==true&&s.SourceChant.Pulse==2

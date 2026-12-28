@@ -24,15 +24,17 @@ namespace Decennium.Foundation.Laboratory
             int baseAc=CharacterAdvancementRules.ArmorClass(s,target,dexterity);
             int penalty=stance?.Kind==CombatStance.Aggressive?-2:0,guarded=stance?.Kind==CombatStance.Guarded?1:0;
             int positioning=CharacterAdvancementRules.DefensivePositioningBonus(s,target);
-            if(CampfireBlessingProfile.IsSelected(s))return checked(baseAc+penalty
-                +SourceProtectiveRules.ArmorBonus(guarded,positioning,CampfireBlessingProfile.ArmorBonus(s,target),
-                    target==CampfireProtectiveProfile.OwnerId&&SourceProtectiveRules.Active(s),CampfireProtectiveProfile.IsSelected(s)));
+            if(CampfireBlessingProfile.IsSelected(s))return checked(baseAc+penalty+Math.Max(
+                s.SourceWard?.ShieldTarget==target?5:s.SourceWard?.WardTarget==target?1:0,
+                SourceProtectiveRules.ArmorBonus(guarded,positioning,CampfireBlessingProfile.ArmorBonus(s,target),
+                    target==CampfireProtectiveProfile.OwnerId&&SourceProtectiveRules.Active(s),CampfireProtectiveProfile.IsSelected(s))));
             if(!s.ConnectedClericCasting)return checked(baseAc+penalty+guarded+positioning);
             int ward=s.SpellEffects.Any(x=>x.Present&&x.SpellId=="arcane-ward"&&x.TargetId==target&&x.ExpiresAt>s.RuleClock)?1:0;
             return checked(baseAc+penalty+SpellCastingProfile.CombineFlatArmorBonuses(ward,guarded,0,positioning));
         }
         internal static void EndCastingConcentration(Snapshot s,string actor,string cause,RuleTime at,SpellEffectEndReason reason)
         {
+            if(s.SourceWard!=null&&actor==WardCaster)s.SourceWard.EndSanctuary();
             if(SourceChantRules.ActiveFor(s,actor))SourceChantRules.End(s);
             if(!s.ConnectedClericCasting)return;
             foreach(var effect in s.SpellEffects.Where(x=>x.Present&&x.RequiresConcentration&&x.CasterId==actor).ToArray())
@@ -41,13 +43,15 @@ namespace Decennium.Foundation.Laboratory
 
         internal static void EndCastingForLife(Snapshot s,ActorLifeRecord before,LifeState after)
         {
-            if(!after.Dead&&after.Hp>0||!s.ConnectedClericCasting&&!SourceChantRules.ActiveFor(s,before.ActorId))return;
+            if(!after.Dead&&after.Hp>0||!s.ConnectedClericCasting&&!SourceChantRules.ActiveFor(s,before.ActorId)
+                &&!(s.SourceWard!=null&&before.ActorId==WardCaster&&s.SourceWard.SanctuaryTarget!=""))return;
             EndCastingConcentration(s,before.ActorId,SpellCastingProfile.LifeEndingCause(s.Revision+1,before.ActorId),s.RuleClock,
                 after.Dead?SpellEffectEndReason.Dead:SpellEffectEndReason.Incapacitated);
         }
 
         internal static void BreakSanctuaryForHostileSave(Snapshot s,string actor,string cause)
         {
+            if(s.SourceWard!=null&&s.SourceWard.SanctuaryTarget==actor)s.SourceWard.EndSanctuary();
             if(!s.ConnectedClericCasting)return;
             foreach(var effect in s.SpellEffects.Where(x=>x.Present&&x.SpellId=="sanctuary"&&x.TargetId==actor).ToArray())
                 EndSpellEffect(s,effect,cause,s.Revision+1,s.RuleClock,SpellEffectEndReason.SanctuaryHostileSave);
@@ -57,7 +61,9 @@ namespace Decennium.Foundation.Laboratory
         /// Damage includes temporary-HP absorption. Healing and deferred knockout work never call this hook.</summary>
         internal static void SettleSpellDamage(Snapshot s,string target,string attacker,string cause,long damage,bool intentional=true)
         {
-            bool chant=SourceChantRules.ActiveFor(s,target);
+            if(damage>0&&intentional&&attacker!=""&&s.SourceWard?.SanctuaryTarget==attacker)s.SourceWard.EndSanctuary();
+            bool sanctuary=s.SourceWard!=null&&target==WardCaster&&s.SourceWard.SanctuaryTarget!="";
+            bool chant=SourceChantRules.ActiveFor(s,target)||sanctuary;
             if(damage<=0||!s.ConnectedClericCasting&&!chant)return;
             if(!Validation.ValidId(cause))throw new ArgumentException("Spell damage requires the actual resolving command.");
             if(s.ConnectedClericCasting)InterruptClericLongRestForDamage(s,target,damage,cause,cause);
@@ -83,6 +89,12 @@ namespace Decennium.Foundation.Laboratory
             // ended the slot; Poisoned and Frightened check penalties are not save penalties.
             var roll=PlaytestDice.RollD20(random); bool success=(long)roll.Natural+modifier>=dc;
             if(chant){
+                if(sanctuary){
+                    RecordWardRoll(s,target,damage,dc,modifier,roll.Natural,success);
+                    s.RandomState=roll.NextRandomState;
+                    if(!success)s.SourceWard.EndSanctuary();
+                    return;
+                }
                 var state=s.SourceChant;
                 state.SaveRevision=s.Revision+1;
                 state.SaveDamage=damage;

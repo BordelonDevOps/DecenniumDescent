@@ -17,6 +17,7 @@ namespace Decennium.Foundation.Laboratory
                 || kind == CommandKind.UseDivineInvocation || kind == CommandKind.UseConsecrate || kind == CommandKind.UseLayOnHands
                 || kind == CommandKind.UseDivineSmite || sourceCampfireProtective && CampfireProtectiveProfile.IsCommand(kind)
                 || sourceCampfireGuardian && CampfireGuardianProfile.IsCommand(kind)
+                || wardCampfire && CampfireWardProfile.Own(kind)
                 || chantCampfire && CampfireChantCommands.Own(kind)
                 || coordinatedCampfire && CampfireCoordinatedProfile.Own(kind)
                 || sourceCampfireFeint && kind == CommandKind.UseFeint
@@ -292,6 +293,7 @@ namespace Decennium.Foundation.Laboratory
 
         private NativeCommandConstraintV1 SelectedInitialConstraintV1(Snapshot current, Command command, PlanningPassage? passage = null)
         {
+            if(CampfireWardProfile.Own(command.Kind))return WardConstraint(current,command);
             if(CampfireChantCommands.Own(command.Kind))return SacredChantConstraint(current,command);
             if(CoordinatedThiefAction(current,command))return CoordinatedThiefConstraintV1(current,command);
             if(SourceApproachOwnCommand(current,command))return SourceApproachCommandConstraintV1(current,command);
@@ -740,6 +742,10 @@ namespace Decennium.Foundation.Laboratory
         private NativeCommandConstraintV1 WorldOpeningConstraintV1(Snapshot s, Command c)
         {
             const string source = "engine/com.decennium.foundation/Laboratory/Model/TestOnlySharedWorldPolicy.cs";
+            if(wardCampfire){
+                var ward=WardWindowConstraint(s,c);
+                if(ward!=null)return ward;
+            }
             if(s.SourceProtective?.Pending!=null&&c.Kind!=CommandKind.RespondInterpose)return ProtectiveFailure("InterposePending");
             if(sourceCampfire&&!SourceCampfireCommand(c.Kind))return new NativeCommandConstraintV1("SourceCampfireCapabilityUnavailable",
                 "engine/com.decennium.foundation/Laboratory/Model/CampfireSourceScenario.cs",59);

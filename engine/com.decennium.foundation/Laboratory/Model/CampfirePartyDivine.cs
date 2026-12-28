@@ -99,16 +99,40 @@ namespace Decennium.Foundation.Laboratory
                 .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
             if(invocation!=null&&(rite==null||invocation.DivineInvocation.TargetIds.Count>1
                 &&(!DivineDown(rite.Target)||invocation.DivineInvocation.TargetIds.Contains(rite.Target))))return invocation;
+            if(s.SourceWard!=null&&invocation==null&&(rite==null||!DivineDown(rite.Target))){
+                var rescue=choices.FirstOrDefault(c=>c.Kind==CommandKind.CastSpareTheDying);
+                if(rescue!=null)return rescue;
+            }
             if(rite!=null)return rite;
 
             var conviction=s.CampfireResources.FirstOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction");
             var rp=s.ResonancePools.FirstOrDefault(x=>x.ActorId==actor);
+            if(s.SourceWard!=null&&s.SourceWard.SanctuaryTarget==""&&!s.SourceChant.Active&&rp.Current>=4&&party[actor].Hp<party[actor].MaximumHp
+                &&CampfireSourceScenario.Enemies.Any(id=>s.Lives.Any(l=>l.ActorId==id&&l.Hp>0)
+                    &&ObservationRules.CanSee(s,actor,id)&&SourceApproachSpatial.DistanceFeet(s,actor,id)<=new RuleQuantity(5))){
+                var shelter=choices.FirstOrDefault(c=>c.Kind==CommandKind.CastSanctuary&&c.Target==actor);
+                if(shelter!=null)return shelter;
+            }
             // Chant on a quiet turn when there is room for Conviction, preserving
             // the next Rite. Both playtest arms use the same decision criteria.
             var chant=choices.FirstOrDefault(c=>c.Kind==CommandKind.StartSacredChant);
-            if(chant!=null&&conviction!=null&&conviction.Current<conviction.Maximum
+            if(chant!=null&&(s.SourceWard==null||s.SourceWard.SanctuaryTarget=="")&&conviction!=null&&conviction.Current<conviction.Maximum
                 &&(rp.Current>=3||rp.Current==1)&&party.Values.Any(x=>x.Hp>0&&x.Hp<x.MaximumHp)
                 &&!party.Keys.Any(DivineDown))return chant;
+            if(s.SourceWard!=null&&(conviction.Current==0||s.SourceWard.SanctuaryTarget==actor)){
+                // Ward can improve only an ally without a competing temporary AC bonus.
+                var guard=choices.Where(c=>c.Kind==CommandKind.CastArcaneWard&&party.ContainsKey(c.Target)
+                        &&party[c.Target].Hp>0&&SourceProtectiveRules.ArmorBonus(
+                            TestOnlyClubAttackPolicy.ActiveStance(s,c.Target)?.Kind==CombatStance.Guarded?1:0,
+                            CharacterAdvancementRules.DefensivePositioningBonus(s,c.Target),CampfireBlessingProfile.ArmorBonus(s,c.Target),
+                            c.Target==CampfireProtectiveProfile.OwnerId&&SourceProtectiveRules.Active(s),true)==0
+                        &&s.SourceWard.ShieldTarget!=c.Target&&CampfireSourceScenario.Enemies.Any(enemy=>
+                            ObservationRules.CanSee(s,actor,enemy)&&s.Lives.Any(l=>l.ActorId==enemy&&l.Hp>0)
+                            &&SourceApproachSpatial.DistanceFeet(s,c.Target,enemy)<=new RuleQuantity(10)))
+                    .OrderByDescending(c=>DivineMissing(c.Target)).FirstOrDefault();
+                if(guard!=null)return guard;
+                if(s.SourceWard.SanctuaryTarget==actor)return null;
+            }
             // With no urgent patient, spend an available Smite instead of
             // waiting indefinitely behind the frontline with full health.
             if(conviction==null||conviction.Current==0||conviction.Current<=2&&rp?.Current>=3

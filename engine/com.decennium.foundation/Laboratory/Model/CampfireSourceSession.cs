@@ -28,13 +28,14 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false,bool chant=false,bool healingChant=true)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false,bool chant=false,bool healingChant=true,bool ward=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             sourceSeed=seed;
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withChant=restored==null?chant:CampfireChantProfile.IsSelected(restored);
+            bool withWard=restored==null?ward:CampfireWardProfile.IsSelected(restored);
+            bool withChant=restored==null?chant||withWard:CampfireChantProfile.IsSelected(restored);
             bool withJournal=restored==null?continuation||withChant:CampfireContinuationProfile.IsSelected(restored);
             bool withCoordination=restored==null?coordinated||withJournal:CampfireCoordinatedProfile.IsSelected(restored);
             bool withTactical=restored==null?tactical||withCoordination:CampfireTacticalProfile.IsSelected(restored);
@@ -50,7 +51,7 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withChant?CampfireSourceScenario.CreateChantPolicy(seed,restored==null?healingChant:CampfireChantProfile.Healing(restored))
+            policy=withWard?CampfireSourceScenario.CreateWardPolicy(seed):withChant?CampfireSourceScenario.CreateChantPolicy(seed,restored==null?healingChant:CampfireChantProfile.Healing(restored))
                 :withJournal?CampfireSourceScenario.CreateContinuationPolicy(seed)
                 :withCoordination?CampfireSourceScenario.CreateCoordinatedPolicy(seed)
                 :withTactical?CampfireSourceScenario.CreateTacticalPolicy(seed)
@@ -276,6 +277,7 @@ namespace Decennium.Foundation.Laboratory
 
         private static string DecisionActor(Snapshot s)
         {
+            if(s.SourceWard?.PendingRevision>0)return s.SourceWard.ShieldPending?CampfireSourceRosterContent.Cleric:s.SourceWard.PendingAttacker;
             if(s.SourceProtective?.Pending!=null)return CampfireProtectiveProfile.OwnerId;
             var knockout=s.MeleeAttacks.SingleOrDefault(x=>x.Pending);
             if(knockout!=null)return knockout.AttackerId;
@@ -294,6 +296,8 @@ namespace Decennium.Foundation.Laboratory
 
         private static Command Choose(Snapshot s,string actor,IReadOnlyList<Command> options)
         {
+            if(s.SourceWard?.ShieldPending==true)return CampfirePartyGuide.CombatAction(s,actor,options);
+            if(s.SourceWard?.PendingRevision>0)return options.SingleOrDefault();
             foreach(var kind in new[]{CommandKind.ResolveKnockout,CommandKind.RespondOpportunityAttack,CommandKind.RespondPress,
                 CommandKind.SelectMercyBeneficiaries,CommandKind.ResolveMercifulSmite,CommandKind.AllocateMercifulSmiteHealing,
                 CommandKind.RespondOverwatch,CommandKind.ResolveOverwatchRider,CommandKind.RespondCommandStep}) {

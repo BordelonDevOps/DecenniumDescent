@@ -61,7 +61,7 @@ namespace Decennium.Foundation.Laboratory
             bool mercy=popover==contextPanel&&panel.ClassListContains("mercy-choice");
             float width=effects?388:mercy?372:popover==abilityTooltip?330:344;
             width=Mathf.Min(width,Mathf.Max(220,panel.layout.width-24));
-            bool centered=effects||mercy||(popover==contextPanel&&panel.ClassListContains("overwatch-choice"));
+            bool centered=effects||mercy||(popover==contextPanel&&(panel.ClassListContains("overwatch-choice")||panel.ClassListContains("shield-choice")));
             float center=centered?panel.layout.width*.5f:anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
                 :panel.layout.width*.6f;
             popover.style.left=popover==contextPanel&&popover.ClassListContains("preparation-window")?12
@@ -97,7 +97,7 @@ namespace Decennium.Foundation.Laboratory
                 .Sum(x=>Math.Max(1,(x.text??"").Length/45+1));
             float available=panel.layout.height-contextPanel.style.bottom.value.value-70;
             float desired=74+buttonCount*42+toggleCount*28+textLines*18;
-            if(panel.ClassListContains("overwatch-choice"))desired+=32;
+            if(panel.ClassListContains("overwatch-choice")||panel.ClassListContains("shield-choice"))desired+=32;
             contextPanel.style.height=Mathf.Clamp(desired,118,Mathf.Max(118,Mathf.Min(360,available)));
         }
 
@@ -259,7 +259,20 @@ namespace Decennium.Foundation.Laboratory
             if(abilityBar==null||float.IsNaN(width))return;
             float usable=Mathf.Min(1480,width*.98f)-(width<1210?408:470)-20;
             int count=abilityButtons.Count+(panel.ClassListContains("quick-actions")?0:2);
-            panel.EnableInClassList("narrow-actions",usable<760);
+            bool wardBar=panel.ClassListContains("quick-actions")&&selected==CampfireSourceRosterContent.Cleric
+                &&CampfireWardProfile.IsSelected(presentation);
+            panel.EnableInClassList("narrow-actions",usable<760||wardBar&&count*90+88>usable);
+            if(wardBar){
+                // Reserve the More button, then trim only the short captions when
+                // a dismissal, stand or rearm adds another slot to the Cleric row.
+                float excess=count*69+68-usable;
+                float compact=Mathf.Max(49,67-Mathf.Ceil(excess/Mathf.Max(1,count-3)));
+                foreach(var pair in abilityButtons){
+                    bool keep=pair.Key==CommandKind.UseConsecrate||pair.Key==CommandKind.CastSanctuary
+                        ||pair.Key==CommandKind.CastSpareTheDying;
+                    pair.Value.style.width=excess>0&&!keep?new StyleLength(compact):new StyleLength(StyleKeyword.Null);
+                }
+            }
             bool snug=wide&&46*count+68>usable;
             panel.EnableInClassList("snug-groups",snug);
             bool small=wide&&(width<1210||46*count+36>usable);

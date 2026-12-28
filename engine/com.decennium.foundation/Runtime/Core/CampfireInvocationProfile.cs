@@ -84,12 +84,12 @@ namespace Decennium.Foundation
                     ||use.Modifier!=(character.Abilities[(int)CharacterAbility.Wisdom]-10)/2||use.Modifier!=4
                     ||use.RpBefore!=rp.InitialFunding.Amount-RpPaidBefore(s,use.ActorId,use.Revision)
                         -CampfireConsecrationProfile.RpPaidBefore(s,use.ActorId,use.Revision)
-                        -CampfireChantProfile.RpPaidBefore(s,use.ActorId,use.Revision)
+                        -CampfireChantProfile.RpPaidBefore(s,use.ActorId,use.Revision)-CampfireWardProfile.PaidBefore(s,use.ActorId,use.Revision)
                         -s.HealingRites.Where(x=>x.ActorId==use.ActorId&&x.Revision<use.Revision).Sum(x=>x.RpPaid)
                     // Chant profiles validate all before/after balances together
                     // with capped Sermon grants in ValidateConviction.
                     ||!CampfireChantProfile.IsSelected(s)&&use.ConvictionBefore!=conviction.InitialAmount-(CampfireDivineSmiteProfile.IsSelected(s)?CampfireDivineSmiteProfile.ConvictionPaidBefore(s,use.ActorId,use.Revision):2*record.Uses.Count(x=>x.Revision<use.Revision))
-                    ||use.DissonanceBefore!=dissonance
+                    ||s.SourceWard==null&&use.DissonanceBefore!=dissonance
                     ||previous!=null&&(previous.CalendarId!=use.CalendarId||use.TurnOrdinal<checked(previous.TurnOrdinal+3L*calendar.Order.Count)))
                     throw new ArgumentException("Invalid source Invocation payment, shared draw, vent or actual owner turn.");
                 foreach(var recipient in use.Recipients)

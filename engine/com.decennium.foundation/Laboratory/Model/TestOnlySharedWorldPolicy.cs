@@ -913,6 +913,18 @@ namespace Decennium.Foundation.Laboratory
             if (ClericLongRestProfile.IsCommand(c.Kind)) return assessTactical ? AssessClericLongRestFailureV1(s,c) : ResolveClericLongRestFailureV1(s,c);
             var longRestInterruption = ActiveLongRestInterruptionV1(s, c);
             if (longRestInterruption != null) return longRestInterruption;
+            if(wardCampfire){
+                if(CampfireWardProfile.Own(c.Kind)){
+                    if(assessTactical)return WardConstraint(s,c);
+                    var result=ResolveWard(s,c);
+                    if(result==null&&CampfireWardProfile.IsResponse(c.Kind))s.SourceWard.ShieldPending=false;
+                    return result;
+                }
+                if(!assessTactical&&!assessFormula&&!assessFilling){
+                    var wardFailure=OpenWardWindow(s,c,out bool held);
+                    if(wardFailure!=null||held)return wardFailure;
+                }
+            }
             bool resolvedSanctuarySave=false;
             if(s.ConnectedClericCasting&&!sanctuaryChecked) {
                 if(PendingSanctuary(s)!=null || c.Kind==CommandKind.RespondSanctuary)
@@ -925,6 +937,10 @@ namespace Decennium.Foundation.Laboratory
             bool unseen=UnseenBeforeWatchEvent(s,c);
             var tail=ResolveAfterSanctuaryFailureV1(s,c,assessFormula,assessTactical,passage,assessFilling);
             if(tail==null&&!assessFormula&&!assessTactical&&!assessFilling) {
+                if(wardCampfire&&c.Actor==WardCaster&&CampfireWardProfile.IsMagicAction(c.Kind)){
+                    s.SourceWard.MagicThisTurn=true;
+                    if(c.Kind==CommandKind.UseDivineInvocation)s.SourceWard.Strain=s.SourceWard.Strain.ReduceAtSettledEnd(1);
+                }
                 CompleteSourceApproachOpening(s,c);
                 ProcessSourceApproachImmediateSight(s,c);
                 SourceProtectiveRules.CheckEnd(s);
