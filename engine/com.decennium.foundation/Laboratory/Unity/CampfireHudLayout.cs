@@ -60,10 +60,14 @@ namespace Decennium.Foundation.Laboratory
             var dock=panel.Q<VisualElement>("campfire-bottom-dock");
             bool effects=popover==contextPanel&&panel.ClassListContains("overwatch-effects");
             bool mercy=popover==contextPanel&&panel.ClassListContains("mercy-choice");
-            float width=effects?388:mercy?372:popover==abilityTooltip?330:344;
+            bool shield=popover==contextPanel&&panel.ClassListContains("shield-choice")&&panel.ClassListContains("field-dock");
+            float width=effects?388:mercy?372:shield?296:popover==abilityTooltip?330:344;
             width=Mathf.Min(width,Mathf.Max(220,panel.layout.width-24));
-            bool centered=effects||mercy||(popover==contextPanel&&(panel.ClassListContains("overwatch-choice")||panel.ClassListContains("shield-choice")));
-            float center=centered?panel.layout.width*.5f:anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
+            // Keep reactions above the portraits, across from the journal. Their
+            // position must not depend on the last ability or the current camera.
+            bool reaction=popover==contextPanel&&(responseActor!=null||mercy||effects);
+            float center=reaction?(panel.ClassListContains("field-dock")?16+width*.5f:panel.layout.width*.5f)
+                :anchor?.panel!=null?panel.WorldToLocal(anchor.worldBound.center).x
                 :panel.layout.width*.6f;
             popover.style.left=popover==contextPanel&&popover.ClassListContains("preparation-window")?12
                 :Mathf.Clamp(center-width*.5f,12,Mathf.Max(12,panel.layout.width-width-12));
@@ -73,6 +77,13 @@ namespace Decennium.Foundation.Laboratory
             // The poison decision and dose picker share the space above the dock.
             if(popover==abilityTooltip&&poisonTray?.style.display==DisplayStyle.Flex&&poisonTray.layout.height>0)
                 bottom=Mathf.Max(bottom,panel.layout.height-panel.WorldToLocal(poisonTray.worldBound.min).y+8);
+            // Shield is a fixed, two-choice interrupt. Tuck it below the
+            // header, leaving the caster at the lower left clear of the prompt.
+            if(shield){
+                float headerBottom=panel.Q("campfire-header").layout.yMax;
+                float top=Mathf.Max(headerBottom+8,Mathf.Round(panel.layout.height*.26f));
+                bottom=Mathf.Max(bottom,panel.layout.height-top-206);
+            }
             popover.style.bottom=bottom;
             if(popover==abilityTooltip)popover.style.maxHeight=Mathf.Max(160,panel.layout.height-popover.style.bottom.value.value-14);
         }
@@ -103,7 +114,7 @@ namespace Decennium.Foundation.Laboratory
             float available=panel.layout.height-contextPanel.style.bottom.value.value-70;
             float desired=74+buttonCount*42+toggleCount*28+textLines*18;
             if(panel.ClassListContains("overwatch-choice"))desired+=32;
-            if(panel.ClassListContains("shield-choice")&&panel.layout.width>=480)desired=200;
+            if(panel.ClassListContains("shield-choice")&&panel.layout.width>=480)desired=206;
             contextPanel.style.height=Mathf.Clamp(desired,118,Mathf.Max(118,Mathf.Min(360,available)));
         }
 
@@ -180,7 +191,8 @@ namespace Decennium.Foundation.Laboratory
                 var chosen=portrait.ClassListContains("selected");
                 var frame=new CampfireHudArt.Engraving(CampfireHudArt.Finish.Portrait,chosen);
                 frame.Acting=portrait.ClassListContains("active-turn");
-                portrait.Add(frame);
+                // Paint the rim behind key, health and condition badges.
+                portrait.Insert(portrait.IndexOf(portrait.Q<Image>(className:"party-portrait"))+1,frame);
                 if(chosen&&lastTrimSelection!=null&&lastTrimSelection!=selected)MarkArrival(portrait);
             }
             lastTrimSelection=selected;

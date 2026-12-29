@@ -210,7 +210,7 @@ namespace Decennium.Foundation.Laboratory
                 for(int row=0;row<4;row++){
                     float y=row==0?0:row==1 ? .12f:row==2 ? .75f:1;
                     float strength=header?(row==3?0:190):result?(row==0||row==3?0:225):
-                        row==0?0:row==1?151:row==2?100:65;
+                        row==0?0:row==1?180:row==2?160:85;
                     for(int col=0;col<4;col++){
                         float x=col==0?0:col==1 ? .21f:col==2 ? .79f:1;
                         float a=header?strength*(1-x):(col==0||col==3?0:strength);
@@ -334,10 +334,33 @@ namespace Decennium.Foundation.Laboratory
                         Inlay(p, new Vector2(c.x, 4), 4, 2, Ink);
                         return;
                     }
+                    // A swept nameplate joins the face to its health readout. Keep
+                    // the narrow fallback layout and its native progress bar intact.
+                    if(w>=68&&h>=108){
+                        float y=h-39;
+                        p.BeginPath();
+                        p.MoveTo(new Vector2(1,y-18));
+                        p.BezierCurveTo(new Vector2(1,y),new Vector2(w-1,y),new Vector2(w-1,y-18));
+                        p.LineTo(new Vector2(w-1,h-11));
+                        p.LineTo(new Vector2(w-9,h-2));
+                        p.LineTo(new Vector2(9,h-2));
+                        p.LineTo(new Vector2(1,h-11));
+                        p.ClosePath();
+                        p.fillGradient=FillGradient.MakeLinearGradient(
+                            Acting?new Color32(22,69,64,248):highlighted?new Color32(74,53,29,249):new Color32(27,34,41,245),
+                            Ink,new Vector2(c.x,y),new Vector2(c.x,h),AddressMode.Clamp);
+                        p.Fill();
+                        for(int side=-1;side<=1;side+=2){
+                            Vector2 Point(float inset,float dy)=>new Vector2(c.x+side*(c.x-inset),y+dy);
+                            Line(p,Shadow,1,Point(2,1),Point(2,26));
+                            Line(p,Acting?Jade:edge,1,Point(2,26),Point(10,34));
+                            Inlay(p,Point(2,22),1.6f,4,Acting?Jade:edge);
+                        }
+                    }
                     float r=w*.5f-1;
                     var face=new Vector2(c.x,r+1);
                     Ring(p,face,r-1,2,Ink);
-                    Ring(p,face,r,highlighted||Acting?1.7f:1,Acting?Jade:edge);
+                    Ring(p,face,r,highlighted||Acting?2.2f:1,Acting?Jade:edge);
                     if(highlighted||Acting)Ring(p,face,r-3,1,Brass);
                     for(int sign=-1;sign<=1;sign+=2){
                         var pin=face+Vector2.right*(sign*r);

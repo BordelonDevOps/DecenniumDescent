@@ -622,7 +622,15 @@ namespace Decennium.Foundation.Laboratory
                     }
                     if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)Text(button,SoldierMagazine(SelectedCrossbow()),"ability-ammo");
                     button.EnableInClassList("reload-action",kind==CommandKind.ReloadRepeatingCrossbow);
-                    button.RegisterCallback<PointerEnterEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<PointerLeaveEvent>(_=>HideAbilityTooltip());
+                    // A rebuilt bar can put a different spell under a stationary cursor.
+                    // Only actual motion starts a pointer preview, once per hover.
+                    bool previewed=false;
+                    button.RegisterCallback<PointerMoveEvent>(evt=>{
+                        if(previewed||evt.pressedButtons!=0||evt.deltaPosition.sqrMagnitude==0||InputBusy||AwaitingInterpose)return;
+                        previewed=true;
+                        ShowAbilityTooltip(kind,count);
+                    });
+                    button.RegisterCallback<PointerLeaveEvent>(_=>{previewed=false;HideAbilityTooltip();});
                     button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
                     row.Add(button);abilityButtons.Add(kind,button);
                 }
@@ -1248,9 +1256,12 @@ namespace Decennium.Foundation.Laboratory
                 card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
                 card.EnableInClassList("required-responder",id==responseActor);
                 card.EnableInClassList("party-wounded",member.Hp>0&&member.Hp*4<=member.MaximumHp);
+                card.EnableInClassList("party-down",member.Hp==0);
                 var portrait=Portrait(card,id,"party-portrait-"+i,"party-portrait");
                 portrait.tintColor=member.Dead?new Color(.45f,.45f,.45f,1):Color.white;
-                Text(card,(i+1).ToString(),"party-key");
+                Text(card,(i+1).ToString(),"party-key").pickingMode=PickingMode.Ignore;
+                Text(card,"Target","aim-offer").pickingMode=PickingMode.Ignore;
+                Text(card,"Chosen","aim-picked").pickingMode=PickingMode.Ignore;
                 if(CampfireGuardianProfile.IsSelected(s)&&member.TemporaryHp>0)
                     Text(card,"+"+member.TemporaryHp,"party-temp").pickingMode=PickingMode.Ignore;
                 var crestKind=id==CampfireSourceRosterContent.Paladin?CommandKind.CastKnownSpell:id==CampfireSourceRosterContent.Cleric?CommandKind.UseDivineInvocation:id==CampfireSourceRosterContent.Soldier?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;

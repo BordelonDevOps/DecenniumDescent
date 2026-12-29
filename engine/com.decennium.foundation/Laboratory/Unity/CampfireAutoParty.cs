@@ -110,6 +110,7 @@ namespace Decennium.Foundation.Laboratory
             partyAuto=true;partySetupAllowed=allowShield;partySkipGear=skipGear;partyLastDispatch=-1;
             partyActions=partyQuietTurns=0;partyReady=Time.realtimeSinceStartup+.45f;
             partyRoute=UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();
+            panel.AddToClassList("automating");
             partySwitch.text="Auto Party · On";partySwitch.AddToClassList("party-on");
             UpdateInterposeControl();
             ShowPartyNote("Party ready  ·  Esc to take over");
@@ -129,6 +130,7 @@ namespace Decennium.Foundation.Laboratory
             partySkipGear=partyAuto=partySetupAllowed=false;
             partyLastDispatch=-1;
             QueuePartyStart(false);
+            panel?.RemoveFromClassList("automating");
             partySwitch?.RemoveFromClassList("party-on");
             UpdateInterposeControl();
             if(partySetup!=null)partySetup.style.display=DisplayStyle.None;

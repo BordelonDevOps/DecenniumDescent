@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
         private VisualElement targetingPanel;
         private Label targetingTitle,targetingHint,targetingCost,worldPointerHint;
         private DropdownField targetingVariant;
-        private VisualElement feintModes;
+        private VisualElement feintModes,handsPool;
         private Button bolsterConfirm;
         private readonly Dictionary<string,string> portraitInfo=new Dictionary<string,string>();
         private int bolsterMask;
@@ -68,6 +68,8 @@ namespace Decennium.Foundation.Laboratory
                 RefreshAimHint();
             });
             targetingPanel.Add(targetingVariant);
+            handsPool=Box(targetingPanel,"hands-pool","hands-pool");
+            handsPool.style.display=DisplayStyle.None;
             feintModes=Box(targetingPanel,"feint-modes","feint-modes");
             feintDex=AddButton(feintModes,"DEX",()=>ChooseFeintMode(CharacterAbility.Dexterity),"feint-mode");
             feintCha=AddButton(feintModes,"CHA",()=>ChooseFeintMode(CharacterAbility.Charisma),"feint-mode");
@@ -511,6 +513,7 @@ namespace Decennium.Foundation.Laboratory
                 if(ChoosingHeal){
                     bool offered=HasSelectedTargetAttack(id);
                     card.tooltip=Name(id)+" · "+AbilityTitle(targetingKind.Value)+"\n"+(offered?"Click to apply · "+targetVariant:TargetBlockedHint());
+                    card.EnableInClassList("bolster-picked",false);
                     card.EnableInClassList("bolster-offered",offered);
                     card.EnableInClassList("bolster-blocked",!offered);
                     continue;
@@ -564,6 +567,40 @@ namespace Decennium.Foundation.Laboratory
                 +(request.WeaponGripHands==1?0:10)
                 +(request.WeaponAbility==(selected==CampfireSourceRosterContent.Thief?CharacterAbility.Dexterity:CharacterAbility.Strength)?0:1);
         }
+        private bool CurrentHandsOffer(Command c)=>c.ExpectedRevision==Revision&&c.Actor==selected
+            &&CampfireActionPresentationCatalog.Intent(c).Kind==CommandKind.UseLayOnHands;
+        private void RefreshHandsPool()
+        {
+            targetingVariant.style.display=DisplayStyle.None;
+            var offers=options.Where(CurrentHandsOffer).Select(CampfireActionPresentationCatalog.Intent).GroupBy(Variant).Select(g=>g.First()).ToList();
+            if(offers.Count==0){CancelAbilityTargeting();return;}
+            if(string.IsNullOrEmpty(targetVariant))targetVariant=Variant(offers[0]);
+            if(!offers.Any(c=>Variant(c)==targetVariant)){CancelAbilityTargeting();return;}
+            handsPool.Clear();
+            handsPool.style.display=DisplayStyle.Flex;
+            foreach(var offer in offers){
+                var mode=Variant(offer);
+                var points=offer.LayOnHands.Points.ToString();
+                bool cure=offer.LayOnHands.Mode==LayOnHandsMode.CurePoisoned;
+                var button=AddButton(handsPool,cure?"Cure · "+points:points,()=>ChooseHandsMode(mode),"hands-choice");
+                button.name=cure?"hands-cure":"hands-heal-"+points;
+                button.userData=mode;
+                button.tooltip=cure?mode:"Heal · "+mode;
+                button.EnableInClassList("chosen",mode==targetVariant);
+            }
+            MarkTargetPortraits();
+            RefreshAimHint();
+        }
+        private void ChooseHandsMode(string mode)
+        {
+            if(targetingKind!=CommandKind.UseLayOnHands||!CanIssueWorldIntent
+                ||!options.Any(c=>CurrentHandsOffer(c)&&Variant(c)==mode))return;
+            targetVariant=mode;
+            foreach(var button in handsPool.Children())button.EnableInClassList("chosen",button.userData as string==mode);
+            feedback.text="";
+            MarkTargetPortraits();
+            RefreshAimHint();
+        }
         private void RefreshTargeting()
         {
             if(!targetingKind.HasValue||targetingPanel==null)return;
@@ -573,6 +610,7 @@ namespace Decennium.Foundation.Laboratory
             bolsterConfirm.style.display=ChoosingBolster?DisplayStyle.Flex:DisplayStyle.None;
             bool feint=targetingKind==CommandKind.UseFeint;
             feintModes.style.display=feint?DisplayStyle.Flex:DisplayStyle.None;
+            if(targetingKind==CommandKind.UseLayOnHands){RefreshHandsPool();return;}
             if(CampfireCommanderProfile.IsCommand(targetingKind.Value)){
                 if(commanderRevision!=Revision){CancelAbilityTargeting();return;}
                 targetingVariant.style.display=DisplayStyle.None;
@@ -726,8 +764,8 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.CastSpareTheDying:details=WardCost(targetingKind.Value);break;
                 case CommandKind.UseHealingRite:details="Action · 2 RP · living ally within 30 ft";break;
                 case CommandKind.UseLayOnHands:
-                    var intent=CampfireActionPresentationCatalog.Intent(AimCommand()??options.FirstOrDefault(c=>CampfireActionPresentationCatalog.Intent(c).Kind==CommandKind.UseLayOnHands&&Variant(c)==targetVariant));
-                    details="Action · "+(intent?.LayOnHands==null?"selected pool points":intent.LayOnHands.Mode==LayOnHandsMode.Heal?intent.LayOnHands.Points+" pool points":"5 pool points · cure Poisoned")+" · touch 5 ft";break;
+                    var hands=CampfireActionPresentationCatalog.Intent(options.FirstOrDefault(c=>CurrentHandsOffer(c)&&Variant(c)==targetVariant))?.LayOnHands;
+                    details="Action · Touch 5 ft\n"+(hands==null?"Choose pool points":hands.Mode==LayOnHandsMode.Heal?"Heal · "+HealingPoints(hands.Points):targetVariant);break;
                 case CommandKind.UseDivineSmite:details="Action · 1 Conviction · perceived enemy within 60 ft";break;
                 case CommandKind.UseRighteousChallenge:details="Bonus Action · 30 ft · WIS save\nOnce per encounter";break;
                 case CommandKind.UseBolsteringPresence:details="Bonus Action · 15 ft\nOnce per short rest";break;
@@ -801,6 +839,7 @@ namespace Decennium.Foundation.Laboratory
             ClearWorldPointerHint();
             if(ChoosingAssessment||ChoosingSuppression)ClearCommanderSelection();
             if(feintModes!=null)feintModes.style.display=DisplayStyle.None;
+            if(handsPool!=null)handsPool.style.display=DisplayStyle.None;
             if(targetingKind.HasValue&&CampfireGuardianProfile.IsCommand(targetingKind.Value)&&feedback!=null)feedback.text="";
             if(ChoosingHeal){
                 targetingKind=null;

@@ -899,3 +899,76 @@
 #campfire-hud.field-dock.split-quick #ability-row-primary .ability-caption { height: 15px; }
 #campfire-hud.field-dock.split-quick #ability-row-primary .ability-glyph { width: 34px; height: 34px; }
 #campfire-hud.field-dock.split-quick #field-journal { bottom: 155px; }
+
+#campfire-hud.field-dock.medium .turn-label { font-size: 13px; }
+#campfire-hud.field-dock .party-ward { border-radius: 7px; left: 6px; right: 6px; }
+#campfire-hud.field-dock.shield-choice .context-header { margin-bottom: 2px; }
+#campfire-hud.field-dock.shield-choice #available-actions .response-action { -unity-text-align: middle-center; }
+#campfire-hud.field-dock.paired-actions .ability-section-title { padding-top: 2px; }
+
+/* Read the party from the ground up. Keep the hit areas fixed while the
+   portrait trim, current resources and legal recipient marks change. */
+#campfire-hud.field-dock .party-card .party-key {
+    top: 4px; left: 0; background-color: #11191d; color: #f8dfac;
+    border-color: #bc9256; font-size: 12px;
+}
+#campfire-hud.field-dock .party-card .party-name { font-size: 15px; bottom: 21px; }
+#campfire-hud.field-dock .party-card .party-hp { font-size: 12px; color: #fff1de; bottom: 7px; height: 15px; -unity-font-style: bold; }
+#campfire-hud.field-dock .party-card .health { left: 9px; right: 9px; bottom: 0; }
+#campfire-hud.field-dock .party-card .health .unity-progress-bar__background { background-color: #462532; }
+#campfire-hud.field-dock .party-card .health .unity-progress-bar__progress {
+    border-top-width: 1px; border-top-color: #f39183; background-color: #c53236;
+}
+#campfire-hud.field-dock .party-card.party-wounded .party-hp { color: #ff9b7a; }
+#campfire-hud.field-dock .party-card.party-down .party-state { color: #ffdccc; background-color: #612329; }
+#campfire-hud.field-dock .party-card.party-down .party-portrait { opacity: .6; }
+#campfire-hud.field-dock .party-card.active-turn .party-key { border-color: #82efcb; color: #bdffe7; background-color: #133c35; }
+#campfire-hud.field-dock .party-card.required-responder .party-key { border-color: #ffd783; color: #ffd783; }
+#campfire-hud .aim-picked, #campfire-hud .aim-offer {
+    display: none; position: absolute; top: -10px; align-self: center; margin: 0;
+    height: 18px; min-width: 48px; padding: 0 4px; border-radius: 9px;
+    -unity-text-align: middle-center; -unity-font-style: bold; font-size: 11px;
+}
+#campfire-hud.field-dock .party-card.bolster-offered, #campfire-hud.field-dock .party-card.bolster-picked { border-width: 0; }
+#campfire-hud .party-card.bolster-offered .aim-offer { display: flex; color: #042d2c; background-color: #92ebce; }
+#campfire-hud .party-card.bolster-picked .aim-picked { display: flex; color: #311e0d; background-color: #ffdb8a; }
+#campfire-hud.field-dock .party-card.bolster-offered .party-name { color: #9af4d5; background-color: #103632; }
+#campfire-hud.field-dock .party-card.bolster-blocked { opacity: 1; }
+#campfire-hud.field-dock .party-card.bolster-blocked .party-portrait { opacity: .43; }
+#campfire-hud.field-dock .party-card.bolster-blocked .party-name { color: #b7b8b4; }
+#campfire-hud.field-dock .party-card.bolster-offered:hover .aim-offer { background-color: #dcfff2; }
+
+/* Keep controls discoverable during playback, with the response and party
+   switch at full contrast. No disabled state is inferred from turn ownership. */
+#campfire-hud.field-dock #ability-bar { transition-property: opacity; transition-duration: 120ms; }
+#campfire-hud.field-dock.enemy-turn #ability-bar, #campfire-hud.field-dock.automating #ability-bar,
+#campfire-hud.field-dock.response-pending #ability-bar { opacity: .68; }
+#campfire-hud.field-dock #ability-bar:hover, #campfire-hud.field-dock.is-targeting #ability-bar { opacity: 1; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-unavailable { opacity: 1; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-unavailable .ability-glyph { opacity: .52; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-unavailable .ability-caption { color: #b6b1a7; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-button:hover .ability-glyph { opacity: 1; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-state {
+    left: 15%; right: 15%; height: 14px; color: #eedcb5; background-color: #251e1b;
+    -unity-font-style: bold; font-size: 10px;
+}
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-cooling .ability-state { background-color: #493019; color: #ffc075; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-ammo { padding: 0 4px; background-color: #152e2c; color: #c2fbe0; -unity-font-style: bold; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .protection-active .ability-state { background-color: #103939; color: #befae4; }
+#campfire-hud.field-dock .targeting-panel { background-color: rgba(11,23,28,.97); border-color: #a58553; }
+#campfire-hud.field-dock .targeting-title { font-size: 14px; }
+#campfire-hud.field-dock .targeting-hint { color: #c5eee1; }
+#campfire-hud.field-dock .targeting-cancel { color: #f1ddc0; background-color: #30272a; border-color: #936e53; }
+#campfire-hud.field-dock .targeting-cancel:hover { background-color: #573733; border-color: #f3ba88; }
+#campfire-hud .hands-pool { flex-direction: row; align-items: center; flex-shrink: 0; margin: 0 7px 0 0; }
+#campfire-hud .hands-choice {
+    transition-duration: 0ms;
+    min-width: 31px; height: 31px; margin: 0 3px 0 0; padding: 0 5px;
+    border-radius: 16px; border-width: 1px; border-color: #617b76;
+    color: #d3ede1; background-color: #132e31; font-size: 13px;
+    -unity-text-align: middle-center; -unity-font-style: bold; white-space: nowrap;
+}
+#campfire-hud .hands-choice.chosen { color: #0a2726; background-color: #99e5c7; border-color: #e9ffda; border-width: 2px; }
+#campfire-hud .hands-choice:hover, #campfire-hud .hands-choice:focus { border-color: #ffdf9c; }
+#campfire-hud .hands-choice:hover { color: #ffebbb; background-color: #295452; }
+#campfire-hud .hands-choice.chosen:hover { color: #112925; background-color: #c5ffe0; }
