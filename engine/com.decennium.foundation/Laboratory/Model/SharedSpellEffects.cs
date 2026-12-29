@@ -22,7 +22,7 @@ namespace Decennium.Foundation.Laboratory
             =>ProjectedEffectiveArmorClass(s,target,dexterity,true);
         // A display comparison may omit only the worn shield's AC. Keep every
         // effective modifier, including the Shield spell, on the same path.
-        internal static int ProjectedEffectiveArmorClass(Snapshot s,string target,int dexterity,bool includePhysicalShield)
+        internal static int ProjectedEffectiveArmorClass(Snapshot s,string target,int dexterity,bool includePhysicalShield,bool includeGuard=true)
         {
             var stance=TestOnlyClubAttackPolicy.ActiveStance(s,target);
             int baseAc=CharacterAdvancementRules.ProjectedArmorClass(s,target,dexterity,includePhysicalShield);
@@ -30,7 +30,8 @@ namespace Decennium.Foundation.Laboratory
             int positioning=CharacterAdvancementRules.DefensivePositioningBonus(s,target);
             if(CampfireBlessingProfile.IsSelected(s))return checked(baseAc+penalty+Math.Max(
                 s.SourceWard?.ShieldTarget==target?5:s.SourceWard?.WardTarget==target?1:0,
-                SourceProtectiveRules.ArmorBonus(guarded,positioning,CampfireBlessingProfile.ArmorBonus(s,target),
+                (includeGuard&&target==CampfireBulwarkProfile.OwnerId&&SourceGuardRules.Ready(s)?2:0)
+                +SourceProtectiveRules.ArmorBonus(guarded,positioning,CampfireBlessingProfile.ArmorBonus(s,target),
                     target==CampfireProtectiveProfile.OwnerId&&SourceProtectiveRules.Active(s),CampfireProtectiveProfile.IsSelected(s))));
             if(!s.ConnectedClericCasting)return checked(baseAc+penalty+guarded+positioning);
             int ward=s.SpellEffects.Any(x=>x.Present&&x.SpellId=="arcane-ward"&&x.TargetId==target&&x.ExpiresAt>s.RuleClock)?1:0;

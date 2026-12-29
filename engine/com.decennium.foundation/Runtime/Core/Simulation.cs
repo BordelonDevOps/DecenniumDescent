@@ -50,7 +50,7 @@ namespace Decennium.Foundation
         GroundCastingStrain, EndSpellConcentration, FocusDetectedAura, RespondSanctuary, BeginLongRest, InterruptLongRest, UseDivineInvocation, AttackCreatureFeature, TearExposedSeal, UseConsecrate, SniperShot, AttackMeleeWeapon, HandleMeleeWeapon, ReleaseMeleeGrip, SelectMercyBeneficiaries, UseLayOnHands, ResolveMercifulSmite, AllocateMercifulSmiteHealing, BeginPoisonPreparation, InterruptPoisonPreparation, ApplyPreparedPoison, UseDivineSmite, BeginCampfireApproach, DeclareCampfireOpening, ResolveCampfireInitiativeTie, CancelCampfireActivity, DiscardCampfireOpening, UseFeint, UseRighteousChallenge, UseBolsteringPresence, UseProtectiveStance, RespondInterpose,
         PrepareOverwatch, CancelPreparedOverwatch, PrepareBackstab, CancelPreparedBackstab,
         UseCunningMovement, UseVanish, StartSacredChant, MaintainSacredChant, EndSacredChant,
-        CastArcaneWard, CastSanctuary, CastSpareTheDying, CastShield, DeclineShield, EndSanctuary, UseTraumaResponse }
+        CastArcaneWard, CastSanctuary, CastSpareTheDying, CastShield, DeclineShield, EndSanctuary, UseTraumaResponse, TakeGuard }
     public enum Outcome { Rejected, Committed, Duplicate }
 
     // DTOs are detached copies. No caller ever receives the owned simulation state.
@@ -393,6 +393,7 @@ namespace Decennium.Foundation
         public SourceChantState SourceChant;
         public SourceWardState SourceWard;
         public SourceTraumaUse[] SourceTrauma = Array.Empty<SourceTraumaUse>();
+        public SourceGuardUse SourceGuard;
         public SourceProtectiveUse SourceProtective;
         public SourceChallengeUse SourceChallenge;
         public SourceBolsteringUse SourceBolstering;
@@ -594,6 +595,7 @@ namespace Decennium.Foundation
             SourceChant = SourceChant?.Copy(),
             SourceWard = SourceWard?.Copy(),
             SourceTrauma = SourceTrauma?.ToArray(),
+            SourceGuard = SourceGuard,
             SourceProtective = SourceProtective,
             SourceChallenge = SourceChallenge, SourceBolstering = SourceBolstering,
             SourceFeints = SourceFeints.ToArray(),
@@ -1312,6 +1314,7 @@ namespace Decennium.Foundation
             var sermonRevisions=CampfireChantProfile.ValidateState(s, reader);
             CampfireWardProfile.Validate(s,reader);
             CampfireMedicProfile.Validate(s,reader);
+            CampfireBulwarkProfile.Validate(s,reader);
             CampfireDivineSmiteProfile.Validate(s, reader, sermonRevisions);
             CampfireApproachProfile.Validate(s);
             CampfireFeintProfile.Validate(s, reader);
@@ -1487,6 +1490,8 @@ namespace Decennium.Foundation
             if (protectiveShape != null) return protectiveShape;
             var guardianShape = CampfireGuardianProfile.PayloadConstraintV1(state, command);
             if (guardianShape != null) return guardianShape;
+            var bulwark=CampfireBulwarkProfile.Preflight(state,command,authority);
+            if(bulwark!=null)return bulwark;
             var medic=CampfireMedicProfile.Preflight(state,command,authority);
             if(medic!=null)return medic;
             var ward=CampfireWardProfile.Preflight(state,command,authority);

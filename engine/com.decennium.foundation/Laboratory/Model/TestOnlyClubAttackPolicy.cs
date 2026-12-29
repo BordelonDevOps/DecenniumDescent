@@ -464,6 +464,7 @@ namespace Decennium.Foundation.Laboratory
             uint before=s.RandomState;var roll=PlaytestDice.RollD20(before,advantage?1:0,disadvantage?1:0);
             var hit=PlaytestRolls.AttackRoll(roll.Natural,modifier,ac);bool critical=hit.Hit&&(hit.Critical||f.CriticalIfHit);
             var attack=new CombatAttackRoll(roll.First,roll.Second??0,roll.Natural,modifier,ac,hit.Hit,critical,before,roll.NextRandomState,roll.WordsConsumed);
+            SourceGuardRules.OnRoll(s,c.Target);
             SourcePoisonRules.CaptureMeleeAttempt(s,c,attackId,s.Revision+1,request.WeaponId,attack);
             if(hit.Hit&&TestOnlySharedWorldPolicy.SourceSmiteCanOffer(s,c,opportunity)) {
                 if(CampfireCommanderProfile.IsSelected(s)) {

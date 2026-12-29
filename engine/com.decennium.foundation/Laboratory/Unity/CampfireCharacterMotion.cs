@@ -27,7 +27,8 @@ namespace Decennium.Foundation.Laboratory
             motion.ScoutedRig=CampfireScoutedProfile.IsSelected(snapshot);
             motion.GuardianRig=CampfireGuardianProfile.IsSelected(snapshot);
             motion.Guarded=motion.GuardianRig&&body.Id==CampfireSourceRosterContent.Paladin
-                &&TestOnlyClubAttackPolicy.ActiveStance(snapshot,body.Id)?.Kind==CombatStance.Guarded;
+                &&(TestOnlyClubAttackPolicy.ActiveStance(snapshot,body.Id)?.Kind==CombatStance.Guarded
+                    ||CampfireBulwarkProfile.IsSelected(snapshot)&&SourceGuardRules.Ready(snapshot));
             motion.Protecting=body.Id==CampfireSourceRosterContent.Paladin&&CampfireProtectiveProfile.IsSelected(snapshot)
                 &&SourceProtectiveRules.Active(snapshot);
             motion.HoldStrike=!body.Scouted&&(snapshot?.SourceProtective?.Pending?.AttackerId==body.Id

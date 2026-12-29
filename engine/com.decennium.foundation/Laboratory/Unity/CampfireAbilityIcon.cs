@@ -213,6 +213,20 @@ namespace Decennium.Foundation.Laboratory
                     if(kind==CommandKind.SelectCombatStance)Path(false,12,18,28,18);
                     else {Path(false,24,30,38,30);if(kind==CommandKind.EquipPortableItem)Path(false,29,25,24,30,29,35);else Path(false,33,25,38,30,33,35);}
                     break;
+                case CommandKind.TakeGuard:
+                    // A braced emerald kite with inward chevrons. Keep the angled blade for Protect.
+                    Enamel(new Color32(33,126,109,255));
+                    p.fillColor=new Color32(246,196,100,255);
+                    Path(true,20,4,33,9,32,21,28,29,20,36,12,29,8,21,7,9);
+                    p.fillColor=new Color32(13,43,56,255);
+                    Path(true,20,7,30,11,29,21,26,27,20,33,14,27,11,21,10,11);
+                    p.fillColor=new Color32(46,143,129,255);
+                    Path(true,20,8,20,31,15,26,12,20,11,12);
+                    p.strokeColor=new Color32(175,246,218,255);p.lineWidth=scale*1.6f;
+                    Path(false,3,16,7,20,3,24);Path(false,37,16,33,20,37,24);
+                    Path(false,14,24,20,28,26,24);
+                    Flare(20,17,5);
+                    break;
                 case CommandKind.UseProtectiveStance:
                     // A steel heater shield caught beneath a falling blade.
                     p.fillColor=new Color32(12,21,31,255);

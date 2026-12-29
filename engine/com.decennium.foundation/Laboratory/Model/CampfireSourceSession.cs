@@ -14,7 +14,7 @@ namespace Decennium.Foundation.Laboratory
         private readonly Simulation simulation;
         private readonly uint sourceSeed;
         public uint SourceSeed=>sourceSeed;
-        // The d1 and m1 players only create these fixtures. Explicit test callers
+        // The d1, m1 and b1 players only create these fixtures. Explicit test callers
         // continue to supply their own seed to the ordinary constructor.
         public static IReadOnlyList<uint> PlayerSeeds { get; }=Array.AsReadOnly(new uint[]{1,2,3,4,9,14,19,816});
 
@@ -28,7 +28,7 @@ namespace Decennium.Foundation.Laboratory
             bool medic=CampfireMedicProfile.IsSelected(saved);
             foreach(var seed in PlayerSeeds)
                 if(string.Equals(saved.ContentFingerprint,
-                    (medic?CampfireSourceScenario.CreateMedicPolicy(seed):CampfireSourceScenario.CreateWardPolicy(seed)).ContentFingerprint,
+                    (CampfireBulwarkProfile.IsSelected(saved)?CampfireSourceScenario.CreateBulwarkPolicy(seed):medic?CampfireSourceScenario.CreateMedicPolicy(seed):CampfireSourceScenario.CreateWardPolicy(seed)).ContentFingerprint,
                     StringComparison.Ordinal))
                     return new CampfireSourceSession(seed:seed,saved:bytes);
             throw new System.IO.InvalidDataException("This Campfire save does not match a supported player seed.");
@@ -49,13 +49,14 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false,bool chant=false,bool healingChant=true,bool ward=false,bool medic=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false,bool chant=false,bool healingChant=true,bool ward=false,bool medic=false,bool bulwark=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             sourceSeed=seed;
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withMedic=restored==null?medic:CampfireMedicProfile.IsSelected(restored);
+            bool withBulwark=restored==null?bulwark:CampfireBulwarkProfile.IsSelected(restored);
+            bool withMedic=restored==null?medic||withBulwark:CampfireMedicProfile.IsSelected(restored);
             bool withWard=restored==null?ward||withMedic:CampfireWardProfile.IsSelected(restored);
             bool withChant=restored==null?chant||withWard:CampfireChantProfile.IsSelected(restored);
             bool withJournal=restored==null?continuation||withChant:CampfireContinuationProfile.IsSelected(restored);
@@ -73,7 +74,7 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withMedic?CampfireSourceScenario.CreateMedicPolicy(seed):withWard?CampfireSourceScenario.CreateWardPolicy(seed)
+            policy=withBulwark?CampfireSourceScenario.CreateBulwarkPolicy(seed):withMedic?CampfireSourceScenario.CreateMedicPolicy(seed):withWard?CampfireSourceScenario.CreateWardPolicy(seed)
                 :withChant?CampfireSourceScenario.CreateChantPolicy(seed,restored==null?healingChant:CampfireChantProfile.Healing(restored))
                 :withJournal?CampfireSourceScenario.CreateContinuationPolicy(seed)
                 :withCoordination?CampfireSourceScenario.CreateCoordinatedPolicy(seed)

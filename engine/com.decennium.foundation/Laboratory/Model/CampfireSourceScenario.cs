@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateBulwarkPolicy(uint seed=1)
+            =>CreateMedicPolicy(seed).EnableCampfireBulwark();
         public static TestOnlySharedWorldPolicy CreateMedicPolicy(uint seed=1)
             =>CreateWardPolicy(seed).EnableCampfireMedic();
         public static TestOnlySharedWorldPolicy CreateWardPolicy(uint seed=1)
@@ -216,6 +218,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireCommander&&CampfireCommanderProfile.IsCommand(kind)
             ||sourceCampfireProtective&&CampfireProtectiveProfile.IsCommand(kind)
             ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
+            ||bulwarkCampfire&&kind==CommandKind.TakeGuard
             ||medicCampfire&&kind==CommandKind.UseTraumaResponse
             ||wardCampfire&&CampfireWardProfile.Own(kind)
             ||chantCampfire&&CampfireChantCommands.Own(kind)
@@ -244,6 +247,7 @@ namespace Decennium.Foundation.Laboratory
             if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
             if(CampfireProtectiveProfile.IsCommand(c.Kind))return SourceProtectiveConstraintV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return SourceGuardianConstraintV1(s,c);
+            if(c.Kind==CommandKind.TakeGuard)return GuardConstraint(s,c);
             if(c.Kind==CommandKind.UseTraumaResponse)return TraumaConstraint(s,c);
             if(CampfireWardProfile.Own(c.Kind))return WardConstraint(s,c);
             if(CampfireChantCommands.Own(c.Kind))return SacredChantConstraint(s,c);
@@ -374,6 +378,9 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceGuardian(s,actor))yield return command;
             if(coordinatedCampfire&&s.InventoryCombat&&actor==CampfireSourceRosterContent.Thief)
                 foreach(var command in DiscoverCoordinatedThief(s,actor))yield return command;
+            if(bulwarkCampfire&&s.InventoryCombat&&authority.Principal=="camp.player"
+                &&actor==CampfireBulwarkProfile.OwnerId&&authority.Controls(actor)&&s.Encounter?.CurrentActor==actor)
+                yield return new Command("guard."+s.Revision.ToString(CultureInfo.InvariantCulture),actor,s.Revision,CommandKind.TakeGuard);
             if(medicCampfire&&s.InventoryCombat&&authority.Principal=="camp.player"
                 &&authority.Controls(actor)&&authority.MayUseInventory(CampfireMedicProfile.OwnerId))
                 foreach(var command in DiscoverTrauma(s,actor))

@@ -112,6 +112,8 @@ namespace Decennium.Foundation.Laboratory
                 if(s.SourceChant?.Active==true&&s.Encounter?.CurrentActor==actor)yield return CommandKind.EndSacredChant;
             }
             if(s.InventoryCombat&&CampfireFeintProfile.Owns(s,actor))yield return CommandKind.UseFeint;
+            if(s.InventoryCombat&&actor==CampfireSourceRosterContent.Paladin&&CampfireBulwarkProfile.IsSelected(s))
+                yield return CommandKind.TakeGuard;
             if(s.InventoryCombat&&CampfireProtectiveProfile.Owns(s,actor))yield return CommandKind.UseProtectiveStance;
             if(s.InventoryCombat&&CampfireGuardianProfile.Owns(s,actor,CampfireGuardianProfile.Challenge))
                 yield return CommandKind.UseRighteousChallenge;
@@ -169,6 +171,15 @@ namespace Decennium.Foundation.Laboratory
                     return SourceThiefRules.CunningRecharge(s)>0?"Recharging · "+SourceThiefRules.CunningRecharge(s)+" turn starts left."
                         :"Needs a Bonus Action and a free destination within half Speed.";
                 if(kind==CommandKind.UseVanish)return SourceThiefRules.VanishAvailable(s)?"Needs a Bonus Action.":"Vanish spent · recovers on a short rest.";
+            }
+            if(kind==CommandKind.TakeGuard){
+                if(SourceGuardRules.Ready(s))return "Guard is ready for the next attack.";
+                if(SourceGuardRules.Cancelled(TestOnlyClubAttackPolicy.ConditionsFor(s,actor).View().Clauses))
+                    return "Cannot Guard while Staggered.";
+                if(SourceGuardRules.Active(s))return "The first attack has spent your Guard bonus.";
+                if(!TestOnlyClubAttackPolicy.HasStance(s))return "Choose a stance first.";
+                if(s.WorldIntervals.Any(i=>i.ActorId==actor&&i.ActionSpent))return "Action already spent this turn.";
+                return "Guard is unavailable right now.";
             }
             if(kind==CommandKind.UseProtectiveStance&&s.SourceProtective!=null)
                 return SourceProtectiveRules.Active(s)
@@ -331,6 +342,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private static string Describe(Snapshot s,string actor,CommandKind kind)
         {
+            if(kind==CommandKind.TakeGuard)return "Gain +2 AC against the first attack before your next turn, hit or miss. Stacks with Guarded (+1). Stronger magic can replace the bonus. Staggered ends Guard.";
             if(kind==CommandKind.PrepareBackstab)return "Mark a dwarf within 5 ft and choose a blade. A companion can open combat. Strike first on your turn while the dwarf is still surprised and undisturbed.";
             if(kind==CommandKind.CancelPreparedBackstab)return "Clear your planned strike without attacking.";
             if(kind==CommandKind.CastArcaneWard)return "Action · 0 RP · 30 ft. A visible ally gains +1 AC until your next turn. Only the strongest temporary bonus applies.";

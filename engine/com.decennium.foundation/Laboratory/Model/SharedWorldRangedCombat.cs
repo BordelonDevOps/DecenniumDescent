@@ -351,6 +351,7 @@ namespace Decennium.Foundation.Laboratory
                         sourceCosts.Add(new CommandCost("short-rest-use",CampfireProtectiveProfile.FeatureId,1));
                     }
                     if(c.Kind==CommandKind.RespondInterpose&&c.X==1)sourceCosts.Add(new CommandCost("reaction","",1));
+                    if(c.Kind==CommandKind.TakeGuard)sourceCosts.Add(new CommandCost("action","",1));
                     if(c.Kind==CommandKind.UseTraumaResponse){
                         sourceCosts.Add(new CommandCost("action","",1));
                         sourceCosts.Add(new CommandCost("healer-kit-charge",CampfireMedicProfile.LotId,1));

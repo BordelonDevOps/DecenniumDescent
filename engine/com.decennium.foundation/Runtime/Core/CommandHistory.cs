@@ -225,6 +225,8 @@ namespace Decennium.Foundation
                 throw new ArgumentException("Invalid Protective Stance receipt payload.");
             if (CampfireGuardianProfile.IsCommand(kind) && !CampfireGuardianProfile.ValidShape(command))
                 throw new ArgumentException("Invalid guardian receipt payload.");
+            if (kind == CommandKind.TakeGuard && !CampfireBulwarkProfile.ValidShape(command))
+                throw new ArgumentException("Invalid Guard receipt.");
             if (kind == CommandKind.UseTraumaResponse && !CampfireMedicProfile.ValidShape(command))
                 throw new ArgumentException("Invalid Trauma Response receipt.");
             if (CampfireWardProfile.Own(kind) && !CampfireWardProfile.ValidShape(command))

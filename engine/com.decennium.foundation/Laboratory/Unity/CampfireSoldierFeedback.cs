@@ -172,13 +172,16 @@ namespace Decennium.Foundation.Laboratory
 
         private static string SignedRoll(int value)=>value.ToString("+0;-0;+0");
         private static string RollText(CombatAttackRoll roll,bool blocked=false)
+            =>DefenseRollText(roll,blocked,false);
+
+        private static string DefenseRollText(CombatAttackRoll roll,bool blocked,bool guard)
         {
             string dice=roll.Second==0?roll.First.ToString():roll.First+", "+roll.Second+"   →   "+roll.Selected;
-            string outcome=roll.Critical?"CRITICAL":roll.Hit?"HIT":blocked?"SHIELD BLOCK":"MISS";
+            string outcome=roll.Critical?"CRITICAL":roll.Hit?"HIT":guard?"GUARD":blocked?"SHIELD BLOCK":"MISS";
             string selection=roll.Second==0||roll.First==roll.Second?"":roll.Selected>Math.Min(roll.First,roll.Second)?"higher":"lower";
             return "d20   "+dice+(selection==""?"":" ("+selection+")")+" "+SignedRoll(roll.Modifier)+" = "+(roll.Selected+roll.Modifier)
                 +(!roll.Hit&&roll.Selected==1?" · natural 1":"")
-                +"   <color="+(roll.Critical?"#ff9d54":roll.Hit?"#8fe3c1":blocked?"#a2dffc":"#ffaf92")+">"+outcome+"</color>";
+                +"   <color="+(roll.Critical?"#ff9d54":roll.Hit?"#8fe3c1":guard?"#ffdc79":blocked?"#a2dffc":"#ffaf92")+">"+outcome+"</color>";
         }
         private static string ShotName(string kind)
         {
@@ -281,18 +284,27 @@ namespace Decennium.Foundation.Laboratory
             bool sneak=facts?.AppliedFeatureIds.Contains(SneakAttackId)==true;
             string label=backstab&&sneak?"Backstab":sneak?"Sneak Attack":Name(hit.AttackerId);
             string text=label+" → "+Name(hit.TargetId)+" · "+(hit.Attack.Critical?"Crit":hit.Attack.Hit?"Hit":"Miss");
-            bool equipped=SourceProtectiveRules.TryShieldDefense(before,after,hit,out var defense);
-            if(equipped&&defense.Blocked)text="Paladin · Shield block vs "+Name(hit.AttackerId);
+            bool defended=SourceProtectiveRules.TryShieldDefense(before,after,hit,out var defense);
+            bool guard=defended&&defense.GuardPrevented;
+            bool blocked=defended&&!guard&&defense.Blocked;
+            if(guard)text="Paladin · Guard vs "+Name(hit.AttackerId);
+            else if(blocked)text="Paladin · Shield block vs "+Name(hit.AttackerId);
             string detail="<b>"+Name(hit.AttackerId)+" · "+MeleeWeaponLabel(facts?.Source)
-                +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+RollText(hit.Attack,equipped&&defense.Blocked);
-            if(equipped){
+                +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+DefenseRollText(hit.Attack,blocked,guard);
+            if(defended){
                 int cover=defense.CoverBonus;
                 bool guarded=TestOnlyClubAttackPolicy.ActiveStance(before,hit.TargetId)?.Kind==CombatStance.Guarded;
-                detail+="\nAC "+defense.WithoutShield+" + "+defense.ShieldBonus+" shield = "+defense.ArmorClass
+                int bonus=defense.GuardApplied?SourceGuardRules.Bonus(before):0;
+                detail+="\nAC "+(defense.WithoutShield-bonus)
+                    +(defense.ShieldBonus>0?" + "+defense.ShieldBonus+" shield":"")
+                    +(bonus>0?" + "+bonus+" Guard":"")+" = "+defense.ArmorClass
                     +(guarded?" · Guarded":"")+(SourceProtectiveRules.Active(before)?" · Protect":"")
                     +(cover>0?" · Includes cover +"+cover:"");
-                if(defense.ChancePercent.HasValue)
-                    detail+="\nShield block chance "+defense.ChancePercent.Value.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)
+                if(defense.GuardApplied)
+                    detail+=bonus>0?"\nGuard spent · First attack":"\nGuard spent · No extra AC";
+                if(defense.ShieldBonus>0&&defense.ChancePercent.HasValue)
+                    detail+=(defense.GuardApplied?"\nShield contribution to miss chance ":"\nShield block chance ")
+                        +defense.ChancePercent.Value.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)
                         +"% · "+defense.RollMode;
             }
             if(meleeForecasts.TryGetValue(hit.Id,out var preview)){

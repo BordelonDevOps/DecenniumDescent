@@ -426,7 +426,7 @@ namespace Decennium.Foundation.Laboratory
             var kind=command.Kind;
             bool party=FollowParty(view.Snapshot);
             if(party&&!TryPresentedPosition(view.Snapshot,command.Actor,out from))return;
-            if(kind==CommandKind.UseProtectiveStance){
+            if(kind==CommandKind.UseProtectiveStance||kind==CommandKind.TakeGuard){
                 if(party){FramePartyActor(view.Snapshot,from);return;}
                 FrameActive(view.Snapshot,command.Actor,from);
                 return;

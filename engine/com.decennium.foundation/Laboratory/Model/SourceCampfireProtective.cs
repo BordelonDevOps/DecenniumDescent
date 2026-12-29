@@ -152,15 +152,22 @@ namespace Decennium.Foundation.Laboratory
         public int CoverBonus { get; }
         public int ShieldBonus => ArmorClass - WithoutShield;
         public bool Blocked { get; }
+        public bool GuardApplied { get; }
+        public bool GuardPrevented { get; }
+        public int GuardBonus { get; }
         public decimal? ChancePercent { get; }
         public string RollMode { get; }
 
-        internal ShieldDefenseInfo(int armorClass, int withoutShield, bool blocked, decimal? chance, string mode, int coverBonus)
+        internal ShieldDefenseInfo(int armorClass, int withoutShield, bool blocked, decimal? chance, string mode, int coverBonus,
+            bool guardApplied, bool guardPrevented, int guardBonus)
         {
             ArmorClass = armorClass;
             WithoutShield = withoutShield;
             CoverBonus = coverBonus;
             Blocked = blocked;
+            GuardApplied = guardApplied;
+            GuardPrevented = guardPrevented;
+            GuardBonus = guardBonus;
             ChancePercent = chance;
             RollMode = mode;
         }
@@ -173,23 +180,29 @@ namespace Decennium.Foundation.Laboratory
 
         // Pure comparison of an already selected die. A tied pair does not record
         // which die was preferred, so the outcome is known but its odds are not.
-        public static ShieldDefenseInfo EvaluateShieldDefense(CombatAttackRoll roll, int withoutShield)
-            => CompareShieldDefense(roll, withoutShield, 0);
+        public static ShieldDefenseInfo EvaluateShieldDefense(CombatAttackRoll roll, int withoutShield, bool guardApplied = false)
+            => CompareShieldDefense(roll, withoutShield, 0, guardApplied, guardApplied ? 2 : 0);
 
-        private static ShieldDefenseInfo CompareShieldDefense(CombatAttackRoll roll, int withoutShield, int coverBonus)
+        private static ShieldDefenseInfo CompareShieldDefense(CombatAttackRoll roll, int withoutShield, int coverBonus,
+            bool guardApplied, int guardBonus)
         {
-            if (roll == null || withoutShield < 0 || roll.ArmorClass - withoutShield != CharacterAdvancementRules.PhysicalShieldBonus
+            if (roll == null || withoutShield < 0 || (roll.ArmorClass - withoutShield != CharacterAdvancementRules.PhysicalShieldBonus
+                    && !(guardApplied && roll.ArmorClass == withoutShield))
                 || (roll.Selected != roll.First && roll.Selected != roll.Second)
                 || PlaytestRolls.AttackRoll(roll.Selected, roll.Modifier, roll.ArmorClass).Hit != roll.Hit)
                 return default;
-            bool blocked = !roll.Hit && PlaytestRolls.AttackRoll(roll.Selected, roll.Modifier, withoutShield).Hit;
+            // Removing each bonus in isolation can flip the same miss. Credit the paid Action
+            // first. The shield probability is still its marginal effect with Guard in place.
+            bool prevented = guardBonus > 0 && !roll.Hit
+                && PlaytestRolls.AttackRoll(roll.Selected, roll.Modifier, roll.ArmorClass - guardBonus).Hit;
+            bool blocked = !prevented && !roll.Hit && PlaytestRolls.AttackRoll(roll.Selected, roll.Modifier, withoutShield).Hit;
             if (roll.First == roll.Second)
-                return new ShieldDefenseInfo(roll.ArmorClass, withoutShield, blocked, null, "Unknown", coverBonus);
+                return new ShieldDefenseInfo(roll.ArmorClass, withoutShield, blocked, null, "Unknown", coverBonus, guardApplied, prevented, guardBonus);
             var mode = roll.Second == 0 ? D20Selection.Normal
                 : roll.Selected == Math.Max(roll.First, roll.Second) ? D20Selection.Advantage : D20Selection.Disadvantage;
             int gained = RangedAttackRules.RollFacts.HitBasisPoints(roll.Modifier, withoutShield, mode)
                 - RangedAttackRules.RollFacts.HitBasisPoints(roll.Modifier, roll.ArmorClass, mode);
-            return new ShieldDefenseInfo(roll.ArmorClass, withoutShield, blocked, gained / 100m, mode.ToString(), coverBonus);
+            return new ShieldDefenseInfo(roll.ArmorClass, withoutShield, blocked, gained / 100m, mode.ToString(), coverBonus, guardApplied, prevented, guardBonus);
         }
 
         // Restrict attribution to a new, visible Heavy Blow. Declared attacks,
@@ -201,7 +214,7 @@ namespace Decennium.Foundation.Laboratory
                 || hit.WeaponId != SourceMeleeWeaponRules.HeavyBlow || !CampfireApproachProfile.Enemies.Contains(hit.AttackerId)
                 || after.Revision != before.Revision + 1 || hit.Revision != after.Revision || hit.ResolvedRevision != after.Revision
                 || before.ContentFingerprint != after.ContentFingerprint || !IsSelected(before) || !IsSelected(after)
-                || !before.InventoryCombat || before.Encounter == null || ShieldBonus(before) == 0
+                || !before.InventoryCombat || before.Encounter == null || (ShieldBonus(before) == 0 && !SourceGuardRules.Ready(before))
                 || !ActorLifeRules.CanAct(before, OwnerId)
                 || TestOnlyClubAttackPolicy.ConditionsFor(before, OwnerId).View().Has(ConditionKind.Unconscious)
                 || before.MeleeAttacks.Any(x => x.Id == hit.Id) || !after.MeleeAttacks.Any(x => x.SameAs(hit))
@@ -213,8 +226,10 @@ namespace Decennium.Foundation.Laboratory
             if (!cover.HasValue || ArmorClass(before) + cover.Value != hit.Attack.ArmorClass) return false;
             int dexterity = ActorNumericFacts.ForActor(before, OwnerId).AbilityScore(CharacterAbility.Dexterity);
             int withoutShield = TestOnlySharedWorldPolicy.ProjectedEffectiveArmorClass(before, OwnerId, dexterity, false) + cover.Value;
-            info = CompareShieldDefense(hit.Attack, withoutShield, cover.Value);
-            return info.ShieldBonus > 0;
+            bool guarded = SourceGuardRules.Ready(before);
+            if (guarded && after.SourceGuard?.SpentRevision != hit.Revision) return false;
+            info = CompareShieldDefense(hit.Attack, withoutShield, cover.Value, guarded, SourceGuardRules.Bonus(before));
+            return info.ShieldBonus > 0 || info.GuardApplied;
         }
     }
 }

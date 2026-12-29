@@ -41,7 +41,7 @@ namespace Decennium.Foundation
             +"|trauma-response|adjacent-dying-ally|action|charge|stable-d4|direct-recovery-1";
         private static readonly string ReceiptPrefix=((int)CommandKind.UseTraumaResponse).ToString(CultureInfo.InvariantCulture)+"|";
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)
-            &&s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+            &&(s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal)||CampfireBulwarkProfile.IsSelected(s));
         public static string ReservationId(long revision)=>"camp.medic.charge."+revision.ToString(CultureInfo.InvariantCulture);
 
         public static int Remaining(Snapshot s)

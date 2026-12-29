@@ -96,9 +96,12 @@ namespace Decennium.Foundation.Laboratory
         private string ContinuationPath=>Path.Combine(SaveDirectory,"campfire-continuation-v1.ddsave");
         private string HealingChantPath=>Path.Combine(SaveDirectory,"campfire-chant-v1.ddsave");
         private string WardSavePath=>Path.Combine(SaveDirectory,"campfire-ward-v1.ddsave");
-        private string PreviousSavePath=>CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath:PriorPath;
-        public string SavePath => CampfireMedicProfile.IsSelected(presentation)
-            ?Path.Combine(SaveDirectory,"campfire-medic-v1.ddsave")
+        private string MedicSavePath=>Path.Combine(SaveDirectory,"campfire-medic-v1.ddsave");
+        private string PreviousSavePath=>CampfireBulwarkProfile.IsSelected(presentation)&&File.Exists(MedicSavePath)?MedicSavePath
+            :CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath:PriorPath;
+        public string SavePath => CampfireBulwarkProfile.IsSelected(presentation)?Path.Combine(SaveDirectory,"campfire-bulwark-v1.ddsave")
+            :CampfireMedicProfile.IsSelected(presentation)
+            ?MedicSavePath
             :CampfireWardProfile.IsSelected(presentation)?WardSavePath
             :CampfireChantProfile.IsSelected(presentation)
             ?CampfireChantProfile.Healing(presentation)?HealingChantPath:Path.Combine(SaveDirectory,"campfire-chant-control-v1.ddsave")
@@ -109,6 +112,7 @@ namespace Decennium.Foundation.Laboratory
             ?Path.Combine(SaveDirectory,"campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         private string LoadPath => File.Exists(SavePath)?SavePath
+            :CampfireBulwarkProfile.IsSelected(presentation)&&File.Exists(MedicSavePath)?MedicSavePath
             :CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath
             :CampfireWardProfile.IsSelected(presentation)&&File.Exists(HealingChantPath)?HealingChantPath
             :CampfireChantProfile.IsSelected(presentation)&&File.Exists(ContinuationPath)?ContinuationPath
@@ -133,7 +137,7 @@ namespace Decennium.Foundation.Laboratory
                     if(!Application.isEditor)Application.Quit(2);
                     return;
                 }
-                session=new CampfireSourceSession(seed:requested??FreshSeed(),medic:true);
+                session=new CampfireSourceSession(seed:requested??FreshSeed(),bulwark:true);
             }
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
@@ -303,7 +307,7 @@ namespace Decennium.Foundation.Laboratory
         public void RestartEncounter()=>StartAmbush(false);
         private void RepeatEncounter(){if(CampfireWardProfile.IsSelected(presentation))StartAmbush(true);}
         private void StartAmbush(bool repeat){if(InputBusy)return;ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:!repeat||CampfireMedicProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:CampfireMedicProfile.IsSelected(presentation),bulwark:!repeat||CampfireBulwarkProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -359,6 +363,7 @@ namespace Decennium.Foundation.Laboratory
             CancelNavigation();
             SetMenuVisible(false);
             if(kind==CommandKind.Hide||kind==CommandKind.StandFromProne||kind==CommandKind.UseVanish
+                ||(kind==CommandKind.TakeGuard&&responseActor==null)
                 ||CampfireChantCommands.Own(kind)||kind==CommandKind.EndSanctuary
                 ||kind==CommandKind.CancelPreparedBackstab){
                 var single=options.Where(c=>c.Kind==kind).ToArray();
@@ -522,6 +527,7 @@ namespace Decennium.Foundation.Laboratory
             }else if(selected==CampfireSourceRosterContent.Paladin){
                 yield return CommandKind.UseLayOnHands;
                 yield return CommandKind.UseRighteousChallenge;
+                if(!IsPreparing&&CampfireBulwarkProfile.IsSelected(presentation))yield return CommandKind.TakeGuard;
                 yield return CommandKind.UseProtectiveStance;
                 yield return CommandKind.UseBolsteringPresence;
             }else if(selected==CampfireSourceRosterContent.Cleric){
@@ -603,15 +609,21 @@ namespace Decennium.Foundation.Laboratory
                         :kind==CommandKind.UseFeint?SourceFeintRules.Recharge(presentation)
                         :CampfireActionPresentationCatalog.CommanderRecharge(presentation,selected,kind);
                     bool protecting=kind==CommandKind.UseProtectiveStance&&SourceProtectiveRules.Active(presentation);
-                    button.EnableInClassList("protection-active",protecting);
-                    bool spent=kind==CommandKind.UseVanish&&!SourceThiefRules.VanishAvailable(presentation)||AbilityWasSpent(card)||kind==CommandKind.UseProtectiveStance&&presentation.SourceProtective!=null
+                    bool guardReady=kind==CommandKind.TakeGuard&&SourceGuardRules.Ready(presentation);
+                    button.EnableInClassList("protection-active",protecting||guardReady);
+                    bool spent=kind==CommandKind.TakeGuard&&SourceGuardRules.Active(presentation)
+                        ||kind==CommandKind.UseVanish&&!SourceThiefRules.VanishAvailable(presentation)||AbilityWasSpent(card)||kind==CommandKind.UseProtectiveStance&&presentation.SourceProtective!=null
                         ||kind==CommandKind.UseRighteousChallenge&&presentation.SourceChallenge!=null
                         ||kind==CommandKind.UseBolsteringPresence&&presentation.SourceBolstering!=null;
                     bool cooling=!card.Available&&(recharge>0||card.NativeReason.EndsWith("Recharging",StringComparison.Ordinal));
                     button.EnableInClassList("ability-spent",spent);button.EnableInClassList("ability-cooling",cooling);
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,quick?QuickCaption(kind):ShortAbilityTitle(kind),"ability-caption");
-                    if(spent||cooling){var state=Text(button,protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation):recharge>0?"WAIT "+recharge:spent?"USED":"WAIT","ability-state");state.pickingMode=PickingMode.Ignore;}
+                    if(spent||cooling){
+                        string badge=guardReady?"READY":protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation)
+                            :recharge>0?"WAIT "+recharge:spent?"USED":"WAIT";
+                        Text(button,badge,"ability-state").pickingMode=PickingMode.Ignore;
+                    }
                     if(kind==CommandKind.UseTraumaResponse){
                         var kit=Text(button,CampfireMedicProfile.Remaining(presentation).ToString(),"ability-ammo");
                         kit.name="kit-charges";kit.pickingMode=PickingMode.Ignore;
@@ -674,6 +686,7 @@ namespace Decennium.Foundation.Laboratory
                     return "Action · "+(2+strain.RankedSurcharge(facts.ProficiencyBonus,modifier))+" RP";
                 case CommandKind.TacticalStep:return "Movement · Cost depends on path";
                 case CommandKind.DropProne:return "Free · No movement spent";
+                case CommandKind.TakeGuard:return "Action · Self · No Reaction cost";
                 case CommandKind.SelectCombatStance:return "Start of turn · No Action spent";
                 case CommandKind.Disengage:return "Action";
                 case CommandKind.ActivateTacticalReposition:return "Bonus Action · Up to half Speed";
@@ -735,6 +748,8 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.UseVanish)tooltipTarget.text="Bonus Action · "+(SourceThiefRules.VanishAvailable(presentation)?"1 use":"Spent")+" · Short rest";
             if(kind==CommandKind.UseCunningMovement)tooltipTarget.text="Bonus Action · Up to "+SourceThiefRules.CunningBudget(presentation)+" ft · Recharge 2";
             if(kind==CommandKind.PrepareBackstab)tooltipTarget.text="Plan only · Strike costs an Action on your first turn";
+            if(kind==CommandKind.TakeGuard&&card?.Available==true)
+                tooltipChoices.text="AC "+SourceProtectiveRules.ArmorClass(presentation)+" now · Click to guard yourself.";
             if(kind==CommandKind.UseProtectiveStance){
                 tooltipBody.text="+1 AC until your next turn starts or you lose consciousness. Does not stack with Blessing.\n"+InterposeHelp;
                 tooltipTarget.text="Bonus Action · Self · Once per short rest";
@@ -851,6 +866,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.UseLayOnHands:return "Lay on Hands";
                 case CommandKind.UseDivineInvocation:return "Divine Invocation";
                 case CommandKind.UseDivineSmite:return "Divine Smite";
+                case CommandKind.TakeGuard:return "Guard";
                 case CommandKind.UseProtectiveStance:return "Protective Stance";
                 case CommandKind.RespondInterpose:return "Interpose";
                 case CommandKind.UseRighteousChallenge:return "Righteous Challenge";
@@ -1061,7 +1077,7 @@ namespace Decennium.Foundation.Laboratory
                                 &&command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.SelectCombatStance
                                 &&command.Kind!=CommandKind.EndRegularTurn&&command.Kind!=CommandKind.ApplyPreparedPoison
                                 &&command.Kind!=CommandKind.RespondInterpose&&command.Kind!=CommandKind.UseProtectiveStance
-                                &&command.Kind!=CommandKind.UseTraumaResponse
+                                &&command.Kind!=CommandKind.UseTraumaResponse&&command.Kind!=CommandKind.TakeGuard
                                 &&!CampfireChantCommands.Own(command.Kind)&&!WardTargeted(command.Kind)
                                 &&command.Kind!=CommandKind.CastShield&&command.Kind!=CommandKind.DeclineShield&&command.Kind!=CommandKind.EndSanctuary
                                 &&!CampfireGuardianProfile.IsCommand(command.Kind)
@@ -1518,6 +1534,12 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireCoordinatedProfile.IsSelected(after)&&after.Receipts.Length>0){
                 var action=CommandHistory.Read(after.Receipts[after.Receipts.Length-1]);
                 if(CampfireChantProfile.IsSelected(after))RecordChantChanges(before,after,action.Kind);
+                if(action.Kind==CommandKind.TakeGuard){
+                    int bonus=SourceGuardRules.Bonus(after);
+                    feedback.text="Paladin · Guard · AC "+SourceProtectiveRules.ArmorClass(after)
+                        +(bonus>0?" (+"+bonus+")":" · No extra AC");
+                    Log(feedback.text,"Action spent · First attack consumes Guard, hit or miss. Expires at the start of your next turn.");
+                }
                 if(action.Kind==CommandKind.UseTraumaResponse){
                     var use=after.SourceTrauma.Last();
                     string result=use.ActualGain==1?"Recovered 1 HP":"Stable at 0 HP";
@@ -1653,6 +1675,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.EndSacredChant)return "End Sacred Chant · Free";
             if(c.Kind==CommandKind.StartSacredChant)return "Sacred Chant · Action · 1 RP";
             if(c.Kind==CommandKind.MaintainSacredChant)return "Maintain Sacred Chant · Bonus Action";
+            if(c.Kind==CommandKind.TakeGuard)return "Guard · Action";
             if(c.Kind==CommandKind.UseProtectiveStance)return "Protective Stance · Bonus Action";
             if(c.Kind==CommandKind.RespondInterpose)return c.X==1?"Interpose · Reaction":"Decline";
             if(c.Kind==CommandKind.UseRighteousChallenge)return "Challenge → "+Name(c.Target)+" · Bonus Action";

@@ -19,7 +19,8 @@ namespace Decennium.Foundation.Laboratory
         private static int ExistingArmorBonus(Snapshot s,string id)
         {
             if(s.SourceWard.ShieldTarget==id)return 5;
-            return Math.Max(s.SourceWard.WardTarget==id?1:0,SourceProtectiveRules.ArmorBonus(
+            return Math.Max(s.SourceWard.WardTarget==id?1:0,
+                (id==CampfireBulwarkProfile.OwnerId&&SourceGuardRules.Ready(s)?2:0)+SourceProtectiveRules.ArmorBonus(
                 TestOnlyClubAttackPolicy.ActiveStance(s,id)?.Kind==CombatStance.Guarded?1:0,
                 CharacterAdvancementRules.DefensivePositioningBonus(s,id),CampfireBlessingProfile.ArmorBonus(s,id),
                 id==CampfireProtectiveProfile.OwnerId&&SourceProtectiveRules.Active(s),true));

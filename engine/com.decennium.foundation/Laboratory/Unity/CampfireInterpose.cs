@@ -23,17 +23,31 @@ namespace Decennium.Foundation.Laboratory
                 &&s.WorldIntervals.Any(i=>i.ActorId==paladin&&i.ReactionAvailable);
             string reaction=!unused?"spent":!active?"unspent":SourceProtectiveRules.Available(s)?"ready":"unavailable";
             string stance=active?"Protect active":s.SourceProtective==null?"Protect unused":"Protect spent";
+            bool guarding=CampfireBulwarkProfile.IsSelected(s)&&SourceGuardRules.Ready(s);
+            if(CampfireBulwarkProfile.IsSelected(s)){
+                int bonus=SourceGuardRules.Bonus(s);
+                string guard=guarding?(bonus>0?"Guard +"+bonus:"Guard +0"):SourceGuardRules.Active(s)?"Guard spent":"Guard off";
+                reaction=!unused?"spent":SourceGuardRules.ReactionAvailable(s)?"ready":"locked";
+                stance=guard+" · "+stance;
+            }
             paladinDefense.text="Paladin  ·  AC "+SourceProtectiveRules.ArmorClass(s)+(shield>0?"  ·  Shield +"+shield:"  ·  No shield")
                 +(guarded?"  ·  Guarded":"")+"\n"+stance+"  ·  Reaction "+reaction;
-            paladinDefense.style.color=active?new UnityEngine.Color(.59f,1,.85f):new UnityEngine.Color(.85f,.86f,.83f);
+            paladinDefense.style.color=active||guarding?new UnityEngine.Color(.59f,1,.85f):new UnityEngine.Color(.85f,.86f,.83f);
             paladinDefense.style.display=DisplayStyle.Flex;
         }
 
-        internal static bool VisibleShieldBlock(Snapshot before,Snapshot after,MeleeAttackRecord swing)
-            =>swing!=null&&!swing.Attack.Hit&&swing.TargetId==CampfireSourceRosterContent.Paladin
+        // Only a visible, settled attack can explain a miss. The paid Guard
+        // gets one label and never plays the physical shield contact cue.
+        internal static bool VisibleDefense(Snapshot before,Snapshot after,MeleeAttackRecord swing,out ShieldDefenseInfo defense)
+        {
+            defense=default;
+            return swing!=null&&!swing.Attack.Hit&&swing.TargetId==CampfireSourceRosterContent.Paladin
                 &&CampfireTacticalWorld.CanDisplayActor(after,swing.AttackerId)
                 &&CampfireTacticalWorld.CanDisplayActor(after,swing.TargetId)
-                &&SourceProtectiveRules.TryShieldDefense(before,after,swing,out var defense)&&defense.Blocked;
+                &&SourceProtectiveRules.TryShieldDefense(before,after,swing,out defense);
+        }
+        internal static bool VisibleShieldBlock(Snapshot before,Snapshot after,MeleeAttackRecord swing)
+            =>VisibleDefense(before,after,swing,out var defense)&&!defense.GuardPrevented&&defense.Blocked;
 
         // An accepted Interpose can settle on a later knockout decision.
         internal static SourceInterposeResult SettledInterpose(Snapshot s)

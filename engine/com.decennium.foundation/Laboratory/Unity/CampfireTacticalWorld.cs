@@ -190,7 +190,7 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.UseFeint)clip=command.X==(int)CharacterAbility.Charisma?"FeintBait":"FeintBlade";
             if(command.Kind==CommandKind.UseRighteousChallenge)clip="Challenge";
             if(command.Kind==CommandKind.UseBolsteringPresence)clip="Bolster";
-            if(command.Kind==CommandKind.UseProtectiveStance)clip="Protect";
+            if(command.Kind==CommandKind.UseProtectiveStance||command.Kind==CommandKind.TakeGuard)clip="Protect";
             if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";

@@ -219,6 +219,11 @@ namespace Decennium.Foundation.Laboratory
                 .ThenBy(c=>s.Lives.Single(l=>l.ActorId==c.Target).Hp==0)
                 .ThenBy(c=>s.Lives.Single(l=>l.ActorId==c.Target).Hp)
                 .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
+            if(actor==CampfireSourceRosterContent.Paladin&&CampfireBulwarkProfile.IsSelected(s)
+                &&SourceProtectiveRules.ShieldBonus(s)>0){
+                var defense=BulwarkAction(s,choices,seen,strike,end);
+                if(defense!=null)return defense;
+            }
             if(strike!=null)return ImproveFiringLane(s,strike,choices);
             if(actor==CampfireSourceRosterContent.Cleric&&(!CampfireWardProfile.IsSelected(s)
                 ||!s.WorldIntervals.Single(i=>i.ActorId==actor).ActionSpent)){

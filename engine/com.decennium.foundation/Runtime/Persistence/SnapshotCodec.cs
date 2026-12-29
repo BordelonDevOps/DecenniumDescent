@@ -278,6 +278,15 @@ namespace Decennium.Foundation
                         writer.Write(use.StableD4);writer.Write(use.ActualGain);
                     }
                 }
+                if(CampfireBulwarkProfile.IsSelected(state)){
+                    writer.Write(CampfireBulwarkProfile.Marker);
+                    var guard=state.SourceGuard;
+                    writer.Write(guard!=null);
+                    if(guard!=null){
+                        writer.Write(guard.Revision);writer.Write(guard.TurnOrdinal);
+                        writer.Write(guard.SpentRevision);writer.Write(guard.CancelledRevision);
+                    }
+                }
                 writer.Flush(); payload = stream.ToArray();
             }
             if (CampfireContinuationProfile.IsSelected(state)) return CombatJournalStream.Pack(payload);
@@ -685,6 +694,11 @@ namespace Decennium.Foundation
                         for(int i=0;i<count;i++)
                             s.SourceTrauma[i]=new SourceTraumaUse(ReadText(reader),reader.ReadInt64(),ReadText(reader),
                                 reader.ReadUInt32(),reader.ReadUInt32(),reader.ReadInt32(),reader.ReadInt64());
+                    }
+                    if(CampfireBulwarkProfile.IsSelected(s)){
+                        if(reader.ReadByte()!=CampfireBulwarkProfile.Marker)throw new InvalidDataException("Missing Guard state.");
+                        if(reader.ReadBoolean())s.SourceGuard=new SourceGuardUse(reader.ReadInt64(),reader.ReadInt64(),
+                            reader.ReadInt64(),reader.ReadInt64());
                     }
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);

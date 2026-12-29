@@ -946,6 +946,7 @@ namespace Decennium.Foundation.Laboratory
                 CompleteSourceApproachOpening(s,c);
                 ProcessSourceApproachImmediateSight(s,c);
                 SourceProtectiveRules.CheckEnd(s);
+                if(bulwarkCampfire)SourceGuardRules.CheckCancellation(s);
                 CompleteWatchEvent(s,c,unseen);
             }
             return resolvedSanctuarySave?tail?.AtStage(NativeAssessmentEnforcementStageV1.NativeContinuation):tail;
@@ -954,6 +955,8 @@ namespace Decennium.Foundation.Laboratory
         private NativeResolutionFailureV1 ResolveAfterSanctuaryFailureV1(Snapshot s,Command c,bool assessFormula,
             bool assessTactical,PlanningPassage? passage,bool assessFilling)
         {
+            if(bulwarkCampfire&&c.Kind==CommandKind.TakeGuard)
+                return assessTactical ? GuardConstraint(s,c) : ResolveGuard(s,c);
             if(SourceApproachOwnCommand(s,c))return assessTactical?SourceApproachCommandConstraintV1(s,c):ResolveSourceApproachFailureV1(s,c);
             NativeResolutionFailureV1 guidanceFailure=GuidanceChoiceFailureFailureV1(s,c);if(guidanceFailure!=null)return guidanceFailure;
             NativeResolutionFailureV1 contaminationFailure=SpellCastingProfile.PhysicalConstraintV1(s,c);
