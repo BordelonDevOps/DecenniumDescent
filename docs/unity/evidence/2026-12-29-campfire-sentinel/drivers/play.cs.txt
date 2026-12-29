@@ -1,0 +1,282 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.UIElements;
+using UnityEditor.SceneManagement;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Soldier01 uses a fresh seed and shared preparation commands. The Soldier leaves his
+// Bonus Action free to demonstrate designation during combat in the real quick tray.
+public sealed class SimplePlayLocal:MonoBehaviour {
+    const string S=R.Soldier;
+    const uint Seed=3;
+    static string Folder=>Environment.GetCommandLineArgs().SkipWhile(a=>a!="-simpleOut").Skip(1).First();
+    static void Write(string msg)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),DateTime.UtcNow.ToString("O")+" "+msg+"\n");
+    static void Require(bool good,string reason){if(!good)throw new InvalidOperationException(reason);}
+    public static void Run(){
+        Require(Application.isBatchMode&&!EditorApplication.isPlayingOrWillChangePlaymode,"Expected clean batch startup");
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    static void Fail(Exception e){Write("FAIL "+e);Debug.LogException(e);EditorApplication.Exit(1);}
+    static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        Require(result?.Outcome==Outcome.Committed,(c?.Id??"enemy")+" "+result?.Code);
+    }
+    static CampfireSourceSession Setup(){
+        var game=new CampfireSourceSession(seed:Seed,sentinel:true);
+        var init=game.Capture();
+        Require(init.Revision==0&&CampfireSentinelProfile.IsSelected(init),"Expected r1 genesis");
+        Write("Soldier seed "+Seed+" r0 "+init.ContentFingerprint+" RNG "+init.RandomState);
+        File.WriteAllBytes(Path.Combine(Folder,"genesis.ddsave"),game.Save());
+        var plan=Path.GetFullPath(Path.Combine(Folder,"../../bulwark/cold-stage.tsv"));
+        foreach(var row in File.ReadLines(plan).Skip(1).Take(108)){
+            var f=row.Split('\t');
+            Submit(game,game.Options(f[0]).Single(x=>x.Id==f[3]&&x.Kind.ToString()==f[1]&&x.Target==f[2]));
+        }
+        void Walk(string actor,string steps){
+            foreach(char d in steps){
+                int dx=d=='W'?-1:d=='E'?1:0,dy=d=='N'?1:0;
+                Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.BeginWorldStep&&x.Target=="walk"&&x.X==dx&&x.Y==dy));
+                while(game.Capture().WorldTraversals.Length!=0)
+                    Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.AdvanceClock));
+            }
+        }
+        Walk(R.Paladin,"E");
+        Walk(S,"WWWNN");
+        // Unlike the automated run, leave the first Bonus Action free to place a zone on the Soldier's own turn.
+        Submit(game,game.Options(R.Thief).First(c=>c.Kind==CommandKind.PrepareBackstab
+            &&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Dexterity
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting));
+        Submit(game,game.Options(R.Paladin).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+            &&c.Target==CampfireSourceScenario.Enemies[0]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
+            &&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Strength
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting));
+        if(game.Capture().Encounter==null)
+            Submit(game,CampfireSourceScenario.Party.SelectMany(a=>game.Options(a)).First(x=>x.Kind==CommandKind.ResolveCampfireInitiativeTie));
+        for(int i=0;i<12&&CampfireSourceSession.HasAutomaticDecision(game.Capture());i++)Submit(game,null);
+        Require(game.Capture().Encounter.CurrentActor==S,"Soldier turn expected");
+        Submit(game,game.Options(S).First(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)CombatStance.Guarded));
+        return game;
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Connect(){
+        if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-simpleOut"))return;
+        try{
+            var u=UnityEngine.Object.FindFirstObjectByType<UI>();
+            Require(u!=null&&u.ColdReady,"Expected uninitialized scene");
+            var current=Setup();
+            var bytes=current.Save();
+            var restored=new CampfireSourceSession(seed:Seed,saved:bytes,fullReplay:true);
+            Require(restored.Save().SequenceEqual(bytes),"Prefix replay changed bytes");
+            File.WriteAllBytes(Path.Combine(Folder,"prefix.ddsave"),bytes);
+            u.ColdBind(current);
+            var host=new GameObject("Soldier drill").AddComponent<SimplePlayLocal>();
+            host.v=u;host.game=current;
+            Write("Prefix replay matched, bound r"+current.Capture().Revision+" "+current.Capture().ContentFingerprint);
+        }catch(Exception e){Fail(e);}
+    }
+    UI v; CampfireSourceSession game; IEnumerator steps; bool ended;
+    void Update(){
+        if(ended)return;
+        try{
+            if(steps==null)steps=Execute();
+            if(steps.MoveNext())return;
+            ended=true;Write("PASS finished");EditorApplication.Exit(0);
+        }catch(Exception e){ended=true;Fail(e);}
+    }
+    void Press(Button b){
+        Require(b!=null&&b.panel!=null&&b.enabledInHierarchy,"Button unavailable");
+        var hit=b.panel.Pick(b.worldBound.center);
+        Require(hit!=null&&(hit==b||b.Contains(hit)),"Obstructed "+b.name+" "+b.worldBound+" hit "+hit?.name);
+        Write("Verified button center hit "+b.name+" "+b.worldBound+" via "+hit.GetType().Name+"; sending one NavigationSubmit.");
+        using(var e=NavigationSubmitEvent.GetPooled()){e.target=b;b.SendEvent(e);}
+    }
+    void Check(long previous,CommandKind expected){
+        var current=game.Capture();
+        Require(v.ColdIdentity(game)&&current.Revision==previous+1&&v.Revision==current.Revision&&!v.InputBusy,
+            "Expected one "+expected+" after r"+previous+", HUD r"+v.Revision+" session r"+current.Revision);
+        var action=CommandHistory.Read(current.Receipts.Last());
+        Require(action.Kind==expected,"Unexpected "+action.Kind+" instead of "+expected);
+        Write("r"+current.Revision+" "+action.Actor+" "+action.Kind+" RNG "+current.RandomState+" "+v.ColdStatus);
+    }
+    static RepeatingCrossbowRecord Bow(Snapshot s)=>s.RepeatingCrossbows.Single(w=>w.Id==R.SoldierWeaponId);
+    static bool Reaction(Snapshot s)=>s.WorldIntervals.Single(i=>i.ActorId==S).ReactionAvailable
+        &&s.TacticalActors.Single(t=>t.ActorId==S).ReactionAvailable;
+    static bool Spent(Snapshot s)=>s.WorldIntervals.Single(i=>i.ActorId==S).ActionSpent;
+    static bool Bonus(Snapshot s)=>s.BonusActions.Single(i=>i.ActorId==S).Available;
+    Button Ready(string name){
+        var b=v.ColdPanel.Q<Button>("ability-"+name);
+        Require(b!=null&&b.ClassListContains("ability-ready"),name+" not ready");
+        return b;
+    }
+    void CheckTray(){
+        var root=v.ColdPanel;
+        foreach(string name in new[]{"CoveringFire","WarningShot","TacticalAssessment","ActivateTacticalReposition",
+            "AttackRepeatingCrossbow","SniperShot","DesignateOverwatch","SuppressionFire","ReloadRepeatingCrossbow"}){
+            var b=root.Q<Button>("ability-"+name);
+            Require(b!=null&&b.panel!=null&&b.worldBound.width>8&&b.worldBound.height>8,"Missing "+name);
+            var hit=b.panel.Pick(b.worldBound.center);
+            Require(hit!=null&&(hit==b||b.Contains(hit)),"Blocked "+b.name+" by "+hit?.name);
+        }
+        Write("Nine quick ability centers pickable. "+root.Q<Button>("soldier-reload-button").text
+            +" · "+root.Q<Label>("soldier-readiness-hint").text);
+    }
+    void VerifySave(string name){
+        var saved=game.Save();
+        Require(saved.SequenceEqual(new CampfireSourceSession(seed:Seed,saved:saved,fullReplay:true).Save()),"Replay drift "+name);
+        File.WriteAllBytes(Path.Combine(Folder,name+".ddsave"),saved);
+        Write("Full replay byte identity at "+name+" r"+v.Revision);
+    }
+    IEnumerator Execute(){
+        yield return null;yield return null;
+        Require(v.ColdIdentity(game)&&v.Revision==game.Capture().Revision,"HUD not bound to legal prefix");
+        v.ColdPause();
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        Size(1280,720);Time.captureFramerate=60;
+        for(int i=0;i<8;i++)yield return null;
+        v.ColdRender();
+        v.SelectActor(S);
+        for(int i=0;i<18;i++)yield return null;
+        var start=game.Capture();
+        var target=CampfireSourceScenario.Enemies[2];
+        var root=v.ColdPanel;
+        Write("Before r"+v.Revision+" "+v.ColdStatus+" RNG "+start.RandomState);
+        Composite("before");
+        Require(root.Q<Label>("soldier-defense").resolvedStyle.display==DisplayStyle.Flex
+            &&v.ColdStatus.Contains("AC 17")&&v.ColdStatus.Contains("2H crossbow")&&v.ColdStatus.Contains("No shield")
+            &&v.ColdStatus.Contains("Overwatch off")&&v.ColdStatus.Contains("Reaction unspent")
+            &&root.Q<Button>("soldier-reload-button").text.Contains("10/10")
+            &&root.Q<Label>("soldier-readiness-hint").text=="20 reserve","Soldier readout");
+        Require(Bow(start).GripHands==2&&Bow(start).HeldBy==S&&Bow(start).LoadedBoltLots.Count==10
+            &&!Spent(start)&&Bonus(start)&&Reaction(start),"Unexpected setup");
+        CheckTray();
+        var before=game.Save();
+        var victim=start.Actors.Single(x=>x.Id==target);
+        var shot=v.AvailableOptions.First(x=>x.Kind==CommandKind.CoveringFire&&x.Target==target);
+        var forecast=game.PreviewShot(shot);
+        Require(forecast!=null,"No shot preview");
+        Press(Ready("CoveringFire"));
+        for(int i=0;i<24&&v.TargetingKind!=CommandKind.CoveringFire;i++)yield return null;
+        Require(v.TargetingKind==CommandKind.CoveringFire,"Covering Fire click did not arm");
+        void Aim(){
+            v.PreviewAbilityTarget(target,victim.X,victim.Y);
+            Require(v.AimIsValid&&v.TargetingPointerHint.Contains(forecast.PercentText),"Wrong ranged preview "+v.TargetingPointerHint);
+        }
+        for(int i=0;i<10;i++){Aim();yield return null;}
+        Aim();Write("Aim "+v.TargetingPointerHint);
+        Composite("aim");
+        Require(before.SequenceEqual(game.Save()),"Aiming changed simulation");
+        Require(v.ConfirmAbilityTarget(),"Rejected targeted shot");
+        for(int i=0;i<2400&&(v.Revision==start.Revision||v.InputBusy);i++)yield return null;
+        Check(start.Revision,CommandKind.CoveringFire);
+        for(int i=0;i<75;i++)yield return null;
+        var after=game.Capture();
+        var attack=after.RangedAttacks.Single(x=>x.Revision==after.Revision);
+        var roll=attack.Attack;
+        Write("Shot "+attack.TargetId+" "+forecast.PercentText+" d20 "+roll.First+"/"+roll.Second
+            +" +"+roll.Modifier+" vs AC "+roll.ArmorClass+" HP lost "+attack.Damage.AfterDefense+" · "+v.ColdJournal);
+        Require(attack.AttackerId==S&&attack.TargetId==target&&roll.Hit&&roll.First==14&&attack.Damage.AfterDefense==14
+            &&after.SoldierTacticalEffects.Any(e=>e.Kind==SoldierTacticalEffectKind.CoveringFire&&e.Status==SoldierTacticalEffectStatus.Active
+                &&e.SourceActorId==S&&e.TargetActorId==target),"Unexpected roll, damage or missing penalty");
+        Require(Bow(after).LoadedBoltLots.Count==9&&Spent(after)&&Bonus(after)&&Reaction(after)
+            &&root.Q<Button>("soldier-reload-button").text.Contains("9/10"),"Shot resource mismatch");
+        Require(v.ColdJournal.Contains("Covering Fire")&&v.ColdJournal.Contains(forecast.PercentText)
+            &&v.ColdJournal.Contains("d20")&&v.ColdJournal.Contains("14 piercing")&&v.ColdJournal.Contains("14 HP lost"),"Incomplete shot log");
+        for(int i=0;i<8;i++){v.HoverTarget(target);yield return null;}
+        v.HoverTarget(target);
+        Require(v.ColdTarget.Contains("Covering Fire"),"Missing observed protective effect");
+        Write("Visible effect "+v.ColdTarget);
+        Composite("shot");
+        v.HoverTarget(null);
+        VerifySave("shot");
+        Press(root.Q<Button>("field-combat-log"));
+        for(int i=0;i<10;i++)yield return null;
+        Require(v.CombatLogOpen,"Combat log did not open");Composite("journal");
+        Press(root.Q<Button>("close-combat-log"));
+        for(int i=0;i<12;i++)yield return null;
+        var zone=v.AvailableOptions.Where(c=>c.Kind==CommandKind.DesignateOverwatch)
+            .OrderBy(x=>Math.Abs(9-x.X)+Math.Abs(6-x.Y)).First();
+        Press(Ready("DesignateOverwatch"));
+        for(int i=0;i<24&&v.TargetingKind!=CommandKind.DesignateOverwatch;i++)yield return null;
+        Require(v.TargetingKind==CommandKind.DesignateOverwatch,"Overwatch click did not arm");
+        for(int i=0;i<8;i++){v.PreviewAbilityTarget(null,zone.X,zone.Y);yield return null;}
+        v.PreviewAbilityTarget(null,zone.X,zone.Y);
+        Require(v.AimIsValid,"Invalid zone preview");Composite("zone");
+        Require(v.ConfirmAbilityTarget(),"Rejected Overwatch");
+        for(int i=0;i<2400&&(v.Revision==after.Revision||v.InputBusy);i++)yield return null;
+        Check(after.Revision,CommandKind.DesignateOverwatch);
+        for(int i=0;i<24;i++)yield return null;
+        var end=game.Capture();
+        Require(end.OverwatchDesignations.Any(z=>z.OwnerId==S&&z.Status==OverwatchDesignationStatus.Active&&z.X0==zone.X&&z.Y0==zone.Y)
+            &&Spent(end)&&!Bonus(end)&&Reaction(end)&&Bow(end).LoadedBoltLots.Count==9&&end.RandomState==after.RandomState
+            &&v.ColdStatus.Contains("Overwatch set")&&v.ColdStatus.Contains("Reaction unspent"),"Zone mismatch");
+        Write("Watch "+zone.X+","+zone.Y+" paid Bonus Action. Reaction unspent, 9/10 bolts, RNG unchanged.");
+        Composite("watch");
+        VerifySave("watch");
+    }
+    CampfireTacticalWorld world;
+    Texture2D grabUI,grab3d;
+    void Composite(string file){
+        var ui=v.ProofTexture;var cam=world.FilmCamera;
+        Require(cam!=null&&cam.width==ui.width&&cam.height==ui.height,"Capture dimensions mismatched");
+        var old=RenderTexture.active;
+        if(grabUI==null||grabUI.width!=ui.width){
+            if(grabUI){Destroy(grabUI);Destroy(grab3d);}
+            grabUI=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+            grab3d=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+        }
+        var rect=new Rect(0,0,ui.width,ui.height);
+        RenderTexture.active=cam;grab3d.ReadPixels(rect,0,0);
+        RenderTexture.active=ui;grabUI.ReadPixels(rect,0,0);RenderTexture.active=old;
+        var span=grab3d.GetRawTextureData<Color32>();var ink=grabUI.GetRawTextureData<Color32>();
+        for(int i=0;i<span.Length;i++){
+            var a=ink[i];if(a.a==0)continue;
+            int w=255-a.a;var b=span[i];
+            span[i]=new Color32((byte)Math.Min(255,a.r+w*b.r/255),(byte)Math.Min(255,a.g+w*b.g/255),(byte)Math.Min(255,a.b+w*b.b/255),255);
+        }
+        grab3d.Apply(); File.WriteAllBytes(Path.Combine(Folder,file+".jpg"),grab3d.EncodeToJPG(91));
+    }
+    void Size(int w,int h){v.ProofSize(w,h);world.FilmCamera=new RenderTexture(w,h,24);}
+
+}
+namespace Decennium.Foundation.Laboratory {
+    public sealed partial class CampfireTacticalWorld {
+        internal RenderTexture FilmCamera{get=>tacticalCamera.targetTexture;set=>tacticalCamera.targetTexture=value;}
+    }
+    public sealed partial class CampfireAmbushView {
+        internal string ColdJournal=>string.Join(" / ",combatEntries);
+        internal string ColdStatus=>soldierDefense.text;
+        internal string ColdTarget=>targetState.text;
+        internal VisualElement ColdPanel=>panel;
+        internal bool ColdReady=>!started&&session==null&&panel==null;
+        internal void ColdBind(CampfireSourceSession fresh){
+            if(!ColdReady)throw new InvalidOperationException("Unexpected preexisting session.");
+            session=fresh;
+        }
+        internal bool ColdIdentity(CampfireSourceSession original)=>ReferenceEquals(session,original);
+        internal void ColdPause()=>automaticEnemies.SetValueWithoutNotify(false);
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal void ProofSize(int width,int height){
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void ColdRender(){
+            if(InputBusy||partyAuto||automaticEnemies.value)throw new InvalidOperationException("Autonomous UI input.");
+            stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
+            Refresh();StateReplaced?.Invoke(presentation);
+        }
+    }
+}
+#endif

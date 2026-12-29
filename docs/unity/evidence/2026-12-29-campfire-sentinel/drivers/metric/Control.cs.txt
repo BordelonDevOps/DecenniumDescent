@@ -1,0 +1,56 @@
+    // Read-only trial instrumentation. Call after each committed post-opening command.
+    static void SentinelDetail(StreamWriter journal, Snapshot before, Snapshot after)
+    {
+        if (journal.BaseStream.Position == 0) {
+            journal.WriteLine("Revision\tRound\tActor\tCommand\tSFrom\tSTo\tPaladin\tCleric\tSoldierHP\tPaladinHP\tClericHP\tStance\tLoaded0\tLoaded1\tReserve0\tReserve1\tGrip\tAttack\tAttacker\tTarget\tOpportunity\tRoll\tApplied\tResolved\tConsumed\tVolley\tSlowOn\tSlowOff\tSlowAtStep\tRider\tZone\tFormation\tStepOffer\tSoldierActionSpent\tDwarfCells");
+            journal.Flush();
+        }
+        const string soldier = R.Soldier;
+        long rev = after.Revision;
+        var c = CommandHistory.Read(after.Receipts.Last());
+        string Cell(Snapshot s, string id) => string.Join("", s.Actors.Where(x=>x.Id==id).Select(x=>x.X+","+x.Y));
+        int Loaded(Snapshot s) => s.RepeatingCrossbows.Where(x=>x.OwnerId==soldier).Sum(x=>x.LoadedBoltLots.Count);
+        int Spare(Snapshot s) => s.AmmunitionLots.Where(x=>x.OwnerId==soldier).Sum(x=>x.AvailableQuantity);
+        string Health(string id) => after.Lives.Single(x=>x.ActorId==id).Hp.ToString();
+        var m = after.MeleeAttacks.LastOrDefault(x=>x.Revision==rev);
+        var b = after.RangedAttacks.LastOrDefault(x=>x.Revision==rev);
+        var a = m?.Attack ?? b?.Attack;
+        var ids = after.TacticalAttackAudits.Skip(before.TacticalAttackAudits.Length).ToArray();
+        var record = ids.FirstOrDefault();
+        var who = m?.AttackerId ?? b?.AttackerId ?? record?.AttackerId;
+        var target = m?.TargetId ?? b?.TargetId ?? record?.TargetId;
+        var effects = after.SoldierTacticalEffects.Where(x=>x.SourceActorId==soldier);
+        var marks = after.TacticalAssessments.Where(x=>x.SourceActorId==soldier);
+        var slows = after.SuppressionSlows.Where(x=>x.SourceActorId==soldier);
+        var applied = effects.Where(x=>x.AppliedRevision==rev).Select(x=>$"{x.Kind}:{x.Id}:{x.TargetActorId}")
+            .Concat(marks.Where(x=>x.AppliedRevision==rev).Select(x=>$"Assessment:{x.Id}:{x.EnemyActorId}:{x.AllyActorId}"));
+        var resolved = effects.Where(x=>x.ResolvedRevision==rev).Select(x=>$"{x.Kind}:{x.Id}:{x.Status}")
+            .Concat(marks.Where(x=>x.ResolvedRevision==rev).Select(x=>$"Assessment:{x.Id}:{x.Status}"));
+        var used = ids.SelectMany(x=>x.ConsumedEffectIds.Select(id=>$"{id}:{x.AttackerId}:{x.TargetId}"));
+        var volley = after.SuppressionFireVolleys.Where(x=>x.Revision==rev && x.SourceActorId==soldier)
+            .SelectMany(x=>x.Targets.Select(t=>$"{t.TargetActorId}:{t.SaveNatural}:{t.SaveModifier}:{x.SaveDc}:{t.SaveSucceeded}:{t.AfterDefense}"));
+        var atStep = c.Kind==CommandKind.TacticalStep && before.SuppressionSlows.Any(x=>x.TargetActorId==c.Actor
+            && x.SourceActorId==soldier && x.Status==SuppressionSlowStatus.Active && before.WorldSchedule.ProcessedSlot<=x.ExpirySlot);
+        var riders = after.OverwatchRiderChoices.Where(x=>x.OwnerId==soldier && x.ResolvedRevision==rev)
+            .Select(x=>$"{x.TargetId}:{x.Status}:{x.Choice}:{x.SaveNatural}:{x.SaveSucceeded}:{x.MovedFeet}");
+        var zones = after.OverwatchDesignations.Where(x=>x.OwnerId==soldier && (x.CreatedRevision==rev||x.EndedRevision==rev))
+            .Select(x=>$"{x.X0},{x.Y0}:{x.Status}");
+        var shifts = after.DefensiveFormations.Where(x=>x.SourceActorId==soldier).SelectMany(x=>x.Shifts)
+            .Where(x=>x.UpdatedRevision==rev).Select(x=>$"{x.RecipientActorId}:{x.Status}");
+        var offers = after.CommandStepOffers.Where(x=>x.SoldierActorId==soldier && (x.ResolvedRevision==rev||x.CreatedRevision==rev))
+            .Select(x=>$"{x.AllyActorId}:{x.Status}");
+        var cells = after.Actors.Where(x=>x.Id.StartsWith("camp.deep-dwarf.",StringComparison.Ordinal)
+            && after.Lives.Any(l=>l.ActorId==x.Id && l.Hp>0)).Select(x=>$"{x.X},{x.Y}");
+        string measure = a==null ? "" : $"{a.First}:{a.Second}:{a.Selected}:{a.Modifier}:{a.ArmorClass}:{a.Hit}:{a.Critical}";
+        journal.WriteLine(string.Join("\t",new object[]{
+            rev,before.Encounter.Round,c.Actor,c.Kind,Cell(before,soldier),Cell(after,soldier),Cell(after,R.Paladin),Cell(after,R.Cleric),
+            Health(soldier),Health(R.Paladin),Health(R.Cleric),c.Kind==CommandKind.SelectCombatStance&&c.Actor==soldier?c.Combat.Stance.ToString():"",
+            Loaded(before),Loaded(after),Spare(before),Spare(after),after.RepeatingCrossbows.Where(x=>x.HeldBy==soldier).Sum(x=>x.GripHands),
+            m?.Id??b?.Id??record?.AttackId,who,target,m?.Opportunity,measure,
+            string.Join(";",applied),string.Join(";",resolved),string.Join(";",used),string.Join(";",volley),
+            string.Join(";",slows.Where(x=>x.AppliedRevision==rev).Select(x=>x.TargetActorId)),
+            string.Join(";",slows.Where(x=>x.ResolvedRevision==rev).Select(x=>x.TargetActorId)),atStep,string.Join(";",riders),
+            string.Join(";",zones),string.Join(";",shifts),string.Join(";",offers),
+            after.WorldIntervals.FirstOrDefault(x=>x.ActorId==soldier)?.ActionSpent,string.Join(";",cells.DefaultIfEmpty("-"))
+        }));
+    }

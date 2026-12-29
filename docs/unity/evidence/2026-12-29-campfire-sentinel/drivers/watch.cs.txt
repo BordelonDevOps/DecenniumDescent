@@ -1,0 +1,72 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+// Editor probe only. Exercise the actual header, including a separate legal decline
+// branch off the same prior save. Never load persistent player slots.
+public static class WatchRestoreProbe
+{
+    static string Folder => Environment.GetCommandLineArgs().SkipWhile(a=>a!="-simpleOut").Skip(1).First();
+    static string Path14(string stage)=> Path.Combine(Folder,"../FreshCombat/Corrected/r1-14/seed14."+stage+".ddsave");
+    static void Record(string text)=> File.AppendAllText(Path.Combine(Folder,"watch.txt"),text+"\n");
+    static CampfireSourceSession Read(byte[] bytes)=>new CampfireSourceSession(seed:14,saved:bytes,fullReplay:true,ward:true);
+    public static void Run()
+    {
+        var root=new GameObject("Soldier status verification");
+        root.SetActive(false);
+        var view=root.AddComponent<CampfireAmbushView>();
+        void Verify(CampfireSourceSession game,string status){
+            var snapshot=game.Capture();
+            var bytes=game.Save();
+            string before=view.ProbeWatch(snapshot);
+            var replay=Read(bytes);
+            string after=view.ProbeWatch(replay.Capture());
+            if(!bytes.SequenceEqual(replay.Save()) || before!=after || !after.Contains(status))
+                throw new InvalidOperationException("Expected "+status+" at "+snapshot.Revision+" got "+after);
+            var n=snapshot.OverwatchIntervals.Count(i=>i.ActorId==CampfireSourceRosterContent.Soldier);
+            if(n<2)throw new InvalidOperationException("Needs historical as well as current record");
+            File.WriteAllBytes(Path.Combine(Folder,snapshot.Revision+"-"+status+".ddsave"),bytes);
+            using var sha=System.Security.Cryptography.SHA256.Create();
+            Record("PASS r"+snapshot.Revision+" round "+snapshot.Encounter.Round+" "+n+" intervals "+status+
+                " before and after full replay "+BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-",""));
+        }
+        var terminal=new SnapshotCodec().Decode(File.ReadAllBytes(Path14("terminal")));
+        var live=Read(File.ReadAllBytes(Path14("opening")));
+        foreach(var entry in terminal.Receipts.OrderBy(x=>x.Revision).Where(x=>x.Revision>124 && x.Revision<=205)){
+            var cmd=CommandHistory.Read(entry);
+            if(entry.Revision==167){
+                Verify(live,"Overwatch trigger");
+                var decline=Read(live.Save());
+                var no=decline.Options(CampfireSourceRosterContent.Soldier).First(c=>c.Kind==CommandKind.RespondOverwatch && !c.Combat.Choice);
+                if(decline.SubmitPlayer(no).Outcome!=Outcome.Committed)throw new InvalidOperationException("Decline rejected");
+                Verify(decline,"Overwatch forfeited");
+            }
+            var result=CampfireSourceScenario.Enemies.Contains(cmd.Actor)?live.StepEnemy():live.SubmitPlayer(cmd);
+            if(result?.Outcome!=Outcome.Committed || live.Capture().Revision!=entry.Revision)
+                throw new InvalidOperationException("Replay failed at "+entry.Revision+" "+cmd.Kind+" "+result?.Code);
+            if(entry.Revision==153 || entry.Revision==205)Verify(live,"Overwatch off");
+            if(entry.Revision==157)Verify(live,"Overwatch set");
+            if(entry.Revision==167)Verify(live,"Overwatch fired");
+        }
+        Record("PASS finished");
+    }
+}
+namespace Decennium.Foundation.Laboratory
+{
+    public sealed partial class CampfireAmbushView
+    {
+        internal string ProbeWatch(Snapshot s){
+            soldierDefense=new Label();
+            selected=CampfireSourceRosterContent.Soldier;
+            RefreshSoldierDefense(s);
+            if(soldierDefense.style.display.value!=DisplayStyle.Flex)throw new InvalidOperationException("Header hidden");
+            return soldierDefense.text;
+        }
+    }
+}
+#endif
