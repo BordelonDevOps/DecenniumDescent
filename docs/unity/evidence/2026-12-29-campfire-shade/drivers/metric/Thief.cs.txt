@@ -1,0 +1,69 @@
+    // Post-commit audit only. Observer details below are private test evidence,
+    // never input to the guide, public forecasts, UI, saved game or RNG.
+    static StreamWriter thiefLog;
+    static readonly System.Reflection.MethodInfo shadeBackstab = typeof(SourceMeleeClassRules).GetMethod(
+        "ScoutedBackstab",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+    static readonly System.Reflection.MethodInfo shadePincer = typeof(CampfireSourceSession).Assembly.GetType(
+        "Decennium.Foundation.Laboratory.CampfirePositionRules").GetMethod(
+        "Pincer",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+    static void ThiefDetail(StreamWriter log,Snapshot before,Snapshot after)
+    {
+        const string thief=R.Thief;
+        if(before.Revision==0)log.WriteLine("Revision\tRound\tActor\tCommand\tSubject\tT0\tT1\tTargets\tEntry\tHide\tObservers\tHidden0\tVanish0\tVanish1\tFeint\tMelee\tAttacker\tDefender\tWeapon\tOpportunity\tRoll\tDamage\tSneakDice\tPlanned\tEarned\tBackstab\tPincer\tHiddenToTarget\tUnseen\tFeintBenefit\tSurpriseWindow\tDoses\tCoated\tCoatingEnd\tAttempt\tResult\tSave\tApply\tConsume\tTick\tHeal\tHP0\tHP1\tRNG");
+        var c=CommandHistory.Read(after.Receipts.Last());
+        var rev=after.Revision;
+        string Join(IEnumerable<string> rows)=>string.Join(";",rows);
+        string Cell(Snapshot s,string id)=>string.Join("",s.Actors.Where(a=>a.Id==id).Select(a=>a.X+","+a.Y));
+        string PartyHp(Snapshot s)=>string.Join(",",new[]{R.Paladin,R.Cleric,thief,R.Soldier}
+            .Select(id=>s.Lives.Single(l=>l.ActorId==id).Hp));
+        var strike=after.MeleeAttacks.LastOrDefault(a=>a.Revision==rev);
+        var roll=strike?.Attack;
+        var target=strike?.TargetId;
+        bool swing=strike!=null&&strike.AttackerId==thief;
+        var sneak=swing?strike.Damage.Provenance?.Groups.FirstOrDefault(g=>g.SourceId=="thief.engine.sneak-attack"):null;
+        var entry=after.SourceApproach?.Entry;
+        var carry=swing?before.SourceApproach?.Entry?.Actors.FirstOrDefault(x=>x.ActorId==target):null;
+        var hide=after.ObservationActions.LastOrDefault(h=>h.ActorId==thief&&h.Revision==rev&&h.Kind==ObservationActionKind.Hide);
+        var observers=hide==null?"":Join(after.ObservationHideResults.Where(h=>h.AttemptId==hide.Id)
+            .Select(h=>$"{h.ObserverId}:{h.Dc}:{h.Degree}:{h.HiddenEstablished}"));
+        var feint=after.SourceFeints.LastOrDefault(x=>x.Revision==rev);
+        var poison=after.SourcePoison;
+        string Recipe(string dose)=>poison.Doses.Single(x=>x.Id==dose).RecipeId;
+        var changed=Cell(before,thief)!=Cell(after,thief);
+        var foes=before.Actors.Where(x=>x.Id.StartsWith("camp.deep-dwarf.",StringComparison.Ordinal)
+            &&before.Lives.Any(l=>l.ActorId==x.Id&&l.Hp>0)).ToArray();
+        var geometry=before.Encounter==null||!(swing||changed||c.Actor==thief&&c.Kind==CommandKind.EndRegularTurn)?""
+            :Join(before.Actors.Where(a=>before.Lives.Any(l=>l.ActorId==a.Id&&l.Hp>0))
+                .Select(a=>$"{a.Id}:{a.X},{a.Y}"));
+        string hidden=before.Encounter!=null&&(swing||changed||c.Actor==thief&&c.Kind==CommandKind.EndRegularTurn)
+            ?Join(foes.Where(e=>ObservationRules.HiddenTo(before,e.Id,thief)).Select(e=>e.Id)):"";
+        string surprise=entry==null||before.SourceApproach?.Entry!=null?"":Join(entry.Actors
+            .Select(x=>$"{x.ActorId}:{x.FirstTurnOrdinal}:{x.Surprised}"));
+        bool vanishedBefore=before.InventoryCombat&&SourceThiefRules.Vanished(before);
+        bool vanishedAfter=after.InventoryCombat&&SourceThiefRules.Vanished(after);
+        log.WriteLine(string.Join("\t",new object[]{
+            rev,before.Encounter?.Round??0,c.Actor,c.Kind,c.Target,Cell(before,thief),Cell(after,thief),geometry,surprise,
+            hide==null?"":$"{hide.Outcome}:{hide.Natural}:{hide.Modifier}:{hide.Total}",observers,hidden,
+            vanishedBefore,vanishedAfter,feint==null?"":$"{feint.TargetId}:{feint.Natural}:{feint.Modifier}:{feint.Dc}:{feint.Success}",
+            strike?.Id,strike?.AttackerId,target,strike?.WeaponId,strike?.Opportunity,
+            roll==null?"":$"{roll.First}:{roll.Second}:{roll.Selected}:{roll.Modifier}:{roll.ArmorClass}:{roll.Hit}:{roll.Critical}",
+            strike?.Damage.Total,sneak==null?"":string.Join(",",sneak.RolledDice),
+            swing&&CampfireCoordination.IsPlannedStrike(before,c),
+            swing&&(bool)shadeBackstab.Invoke(null,new object[]{before,c}),
+            swing&&SourceMeleeClassRules.ResolvedBackstab(before,after),
+            swing&&(bool)shadePincer.Invoke(null,new object[]{before,thief,target,false}),
+            swing&&ObservationRules.HiddenTo(before,target,thief),swing&&!ObservationRules.CanSee(before,target,thief),swing&&SourceFeintRules.Advantage(before,thief,target),
+            carry!=null&&carry.Surprised&&carry.FirstEndRevision==0,
+            Join(poison.Doses.Where(x=>x.Revision==rev).Select(x=>x.RecipeId)),
+            Join(poison.Coatings.Where(x=>x.Revision==rev).Select(x=>$"{Recipe(x.DoseId)}:{x.WeaponId}:{x.DoseId}")),
+            Join(poison.Coatings.Where(x=>x.EndRevision==rev).Select(x=>$"{Recipe(x.DoseId)}:{x.WeaponId}:{x.EndReason}")),
+            Join(poison.AttackAttempts.Where(x=>x.Revision==rev).Select(x=>$"{Recipe(x.DoseId)}:{x.WeaponId}:{x.TargetId}:{x.AttemptsBefore}:{x.Hit}:{x.Critical}:{x.AttackId}")),
+            Join(poison.AttackAttempts.Where(x=>x.ResolvedRevision==rev).Select(x=>$"{Recipe(x.DoseId)}:{x.Status}:{x.AttackId}")),
+            Join(poison.Saves.Where(x=>x.Revision==rev).Select(x=>$"{x.RecipeId}:{x.TargetId}:{x.First}:{x.Second}:{x.Selected}:{x.Modifier}:{x.Dc}:{x.Success}:{x.RawAdvantage}:{x.AutomaticFailure}")),
+            Join(poison.Applications.Where(x=>x.Revision==rev).Select(x=>$"{x.RecipeId}:{x.TargetId}:{x.NormalComponentId}:{x.CriticalComponentId}:{x.NormalPrevention}:{x.CriticalPrevention}:{x.CapacityPrevented}")),
+            Join(poison.Consumptions.Where(x=>x.Revision==rev).Select(x=>poison.Applications.Single(a=>a.Id==x.ApplicationId).RecipeId+":"+x.Component+":"+x.CauseId)),
+            Join(poison.Ticks.Where(x=>x.Revision==rev).Select(x=>$"{x.Defense.TargetId}:{x.Defense.Raw}:{x.Defense.Effective}:{x.RiderId}")),
+            Join(poison.CriticalHealing.Where(x=>x.Revision==rev).Select(x=>$"{x.ActorId}:{x.Natural}:{x.HpBefore}:{x.HpAfter}")),
+            PartyHp(before),PartyHp(after),after.RandomState
+        }));
+    }

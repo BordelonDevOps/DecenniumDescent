@@ -1,0 +1,266 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.UIElements;
+using UnityEditor.SceneManagement;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+// Thief01. Seed 2 uses the shared legal stage and opening, then manual HUD controls.
+// The cue records an attempt, never an observer's hidden state.
+public sealed class SimplePlayLocal:MonoBehaviour {
+    const string S=R.Thief;
+    const uint Seed=2;
+    static string Folder=>Environment.GetCommandLineArgs().SkipWhile(a=>a!="-simpleOut").Skip(1).First();
+    static void Write(string msg)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),DateTime.UtcNow.ToString("O")+" "+msg+"\n");
+    static void Require(bool good,string reason){if(!good)throw new InvalidOperationException(reason);}
+    public static void Run(){
+        Require(Application.isBatchMode&&!EditorApplication.isPlayingOrWillChangePlaymode,"Expected clean batch startup");
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    static void Fail(Exception e){Write("FAIL "+e);Debug.LogException(e);EditorApplication.Exit(1);}
+    static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        Require(result?.Outcome==Outcome.Committed,(c?.Id??"enemy")+" "+result?.Code);
+    }
+    static CampfireSourceSession Setup(){
+        var game=new CampfireSourceSession(seed:Seed,shade:true);
+        var init=game.Capture();
+        Require(init.Revision==0&&CampfireShadeProfile.IsSelected(init),"Expected x1 genesis");
+        Write("Thief seed "+Seed+" r0 "+init.ContentFingerprint+" RNG "+init.RandomState);
+        File.WriteAllBytes(Path.Combine(Folder,"genesis.ddsave"),game.Save());
+        var plan=Path.GetFullPath(Path.Combine(Folder,"../cold-stage.tsv"));
+        foreach(var row in File.ReadLines(plan).Skip(1).Take(108)){
+            var f=row.Split('\t');
+            Submit(game,game.Options(f[0]).Single(x=>x.Id==f[3]&&x.Kind.ToString()==f[1]&&x.Target==f[2]));
+        }
+        void Walk(string actor,string steps){
+            foreach(char d in steps){
+                int dx=d=='W'?-1:d=='E'?1:0,dy=d=='N'?1:0;
+                Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.BeginWorldStep&&x.Target=="walk"&&x.X==dx&&x.Y==dy));
+                while(game.Capture().WorldTraversals.Length!=0)
+                    Submit(game,game.Options(actor).First(x=>x.Kind==CommandKind.AdvanceClock));
+            }
+        }
+        Walk(R.Paladin,"E");
+        Walk(R.Soldier,"WWWNN");
+        Submit(game,game.Options(R.Soldier).First(x=>x.Kind==CommandKind.PrepareOverwatch&&x.X==9&&x.Y==6));
+        Submit(game,game.Options(R.Thief).First(c=>c.Kind==CommandKind.PrepareBackstab
+            &&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Dexterity
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting));
+        Submit(game,game.Options(R.Paladin).First(c=>c.Kind==CommandKind.DeclareCampfireOpening
+            &&c.Target==CampfireSourceScenario.Enemies[0]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon
+            &&c.CampfireOpening.Intent.Combat.WeaponAbility==CharacterAbility.Strength
+            &&c.CampfireOpening.Intent.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome
+            &&c.CampfireOpening.Intent.Combat.PressInstruction==PressHitInstruction.KeepExisting));
+        if(game.Capture().Encounter==null)
+            Submit(game,CampfireSourceScenario.Party.SelectMany(a=>game.Options(a)).First(x=>x.Kind==CommandKind.ResolveCampfireInitiativeTie));
+        for(int i=0;i<12&&CampfireSourceSession.HasAutomaticDecision(game.Capture());i++)Submit(game,null);
+        Require(game.Capture().Encounter.CurrentActor==S,"Thief turn expected");
+        Submit(game,game.Options(S).First(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)CombatStance.Aggressive));
+        return game;
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Connect(){
+        if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-simpleOut"))return;
+        try{
+            var u=UnityEngine.Object.FindFirstObjectByType<UI>();
+            Require(u!=null&&u.ColdReady,"Expected uninitialized scene");
+            var current=Setup();
+            var bytes=current.Save();
+            var restored=new CampfireSourceSession(seed:Seed,saved:bytes,fullReplay:true);
+            Require(restored.Save().SequenceEqual(bytes),"Prefix replay changed bytes");
+            File.WriteAllBytes(Path.Combine(Folder,"prefix.ddsave"),bytes);
+            u.ColdBind(current);
+            var host=new GameObject("Thief drill").AddComponent<SimplePlayLocal>();
+            host.v=u;host.game=current;
+            Write("Prefix replay matched, bound r"+current.Capture().Revision+" "+current.Capture().ContentFingerprint);
+        }catch(Exception e){Fail(e);}
+    }
+    UI v; CampfireSourceSession game; IEnumerator steps; bool ended;
+    void Update(){
+        if(ended)return;
+        try{
+            if(steps==null)steps=Execute();
+            if(steps.MoveNext())return;
+            ended=true;Write("PASS finished");EditorApplication.Exit(0);
+        }catch(Exception e){ended=true;Fail(e);}
+    }
+    void Press(Button b){
+        Require(b!=null&&b.panel!=null&&b.enabledInHierarchy,"Button unavailable");
+        var hit=b.panel.Pick(b.worldBound.center);
+        Require(hit!=null&&(hit==b||b.Contains(hit)),"Obstructed "+b.name+" "+b.worldBound+" hit "+hit?.name);
+        Write("Verified button center hit "+b.name+" "+b.worldBound+" via "+hit.GetType().Name+"; sending one NavigationSubmit.");
+        using(var e=NavigationSubmitEvent.GetPooled()){e.target=b;b.SendEvent(e);}
+    }
+    void Check(long previous,CommandKind expected){
+        var current=game.Capture();
+        Require(v.ColdIdentity(game)&&current.Revision==previous+1&&v.Revision==current.Revision&&!v.InputBusy,
+            "Expected one "+expected+" after r"+previous+", HUD r"+v.Revision+" session r"+current.Revision);
+        var action=CommandHistory.Read(current.Receipts.Last());
+        Require(action.Kind==expected,"Unexpected "+action.Kind+" instead of "+expected);
+        Write("r"+current.Revision+" "+action.Actor+" "+action.Kind+" RNG "+current.RandomState+" "+v.ColdStatus);
+    }
+    static bool Spent(Snapshot s)=>s.WorldIntervals.Single(i=>i.ActorId==S).ActionSpent;
+    static bool Bonus(Snapshot s)=>s.BonusActions.Single(i=>i.ActorId==S).Available;
+    Button Ready(string name){
+        var b=v.ColdPanel.Q<Button>("ability-"+name);
+        Require(b!=null&&b.ClassListContains("ability-ready"),name+" not ready");
+        return b;
+    }
+    void CheckTray(){
+        foreach(string name in new[]{"AttackMeleeWeapon","Hide","UseCunningMovement","UseVanish","UseFeint","ApplyPreparedPoison"}){
+            var b=v.ColdPanel.Q<Button>("ability-"+name);
+            Require(b!=null&&b.panel!=null&&b.worldBound.width>8&&b.worldBound.height>8,"Missing "+name);
+            var hit=b.panel.Pick(b.worldBound.center);
+            Require(hit!=null&&(hit==b||b.Contains(hit)),"Blocked "+b.name+" by "+hit?.name);
+            Write(name+" center accessible, ready "+b.ClassListContains("ability-ready"));
+        }
+    }
+    void VerifySave(string name){
+        var saved=game.Save();
+        Require(saved.SequenceEqual(new CampfireSourceSession(seed:Seed,saved:saved,fullReplay:true).Save()),"Replay drift "+name);
+        File.WriteAllBytes(Path.Combine(Folder,name+".ddsave"),saved);
+        Write("Full replay byte identity at "+name+" r"+v.Revision);
+    }
+    IEnumerator Execute(){
+        yield return null;yield return null;
+        Require(v.ColdIdentity(game)&&v.Revision==game.Capture().Revision,"HUD not bound to legal prefix");
+        v.ColdPause();
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        Size(1280,720);Time.captureFramerate=60;
+        for(int i=0;i<8;i++)yield return null;
+        v.ColdRender();
+        v.SelectActor(S);
+        for(int i=0;i<18;i++)yield return null;
+        var start=game.Capture();
+        var target=CampfireSourceScenario.Enemies[2];
+        var root=v.ColdPanel;
+        Write("Before r"+v.Revision+" "+v.ColdStatus+" RNG "+start.RandomState);
+        Composite("before");
+        var badge=root.Q<Label>("thief-plan");
+        Require(badge!=null&&badge.resolvedStyle.display==DisplayStyle.Flex&&badge.worldBound.width>8
+            &&badge.worldBound.height>8&&!string.IsNullOrWhiteSpace(badge.text),"Thief plan cue not displayed");
+        var poison=start.SourcePoison;
+        var coating=poison.Coatings.Single(c=>c.ActorId==S&&c.Present);
+        var recipe=poison.Doses.Single(d=>d.Id==coating.DoseId).RecipeId;
+        var hide=start.ObservationActions.Last(a=>a.ActorId==S&&a.Kind==ObservationActionKind.Hide);
+        Require(SourceThiefRules.AttemptedHide(start)&&coating.BonusActionPaid==1&&recipe=="poison.bloodleech"
+            &&!Spent(start)&&Bonus(start)&&SourceThiefRules.VanishAvailable(start),"Preparation or turn resources changed");
+        Write("Hide r"+hide.Revision+" "+hide.Outcome+". Coating r"+coating.Revision+" "+recipe+" "+coating.WeaponId+" paid one Bonus Action.");
+        CheckTray();
+        var victim=start.Actors.Single(x=>x.Id==target);
+        var option=v.AvailableOptions.First(c=>c.Target==target&&CampfireCoordination.IsPlannedStrike(start,c));
+        var before=game.Save();
+        Press(Ready("AttackMeleeWeapon"));
+        for(int i=0;i<24&&v.TargetingKind!=CommandKind.AttackMeleeWeapon;i++)yield return null;
+        Require(v.TargetingKind==CommandKind.AttackMeleeWeapon,"Attack did not arm");
+        for(int i=0;i<10;i++){v.PreviewAbilityTarget(target,victim.X,victim.Y);yield return null;}
+        v.PreviewAbilityTarget(target,victim.X,victim.Y);
+        Require(v.AimIsValid&&game.PreviewAttack(option)?.Exact!=true&&!(v.TargetingPointerHint??"").Contains("%"),
+            "Missing aim or unredacted hidden forecast "+v.TargetingPointerHint);
+        Write("Planned Backstab aim "+v.TargetingPointerHint);
+        Composite("aim");
+        Require(game.Save().SequenceEqual(before),"Preview changed the simulation");
+        Require(v.ConfirmAbilityTarget(),"Attack confirmation failed");
+        for(int i=0;i<2400&&(v.Revision==start.Revision||v.InputBusy);i++)yield return null;
+        Check(start.Revision,CommandKind.AttackMeleeWeapon);
+        for(int i=0;i<75;i++)yield return null;
+        var after=game.Capture();
+        var attack=after.MeleeAttacks.Single(a=>a.Revision==after.Revision);
+        var roll=attack.Attack;
+        var attempt=after.SourcePoison.AttackAttempts.Single(a=>a.Revision==after.Revision);
+        var save=after.SourcePoison.Saves.Single(a=>a.Id==attempt.SaveId);
+        long lost=start.Lives.Single(l=>l.ActorId==target).Hp-after.Lives.Single(l=>l.ActorId==target).Hp;
+        Require(attack.AttackerId==S&&attack.TargetId==target&&attack.WeaponId==coating.WeaponId
+            &&CampfireCoordination.IsPlannedStrike(start,CommandHistory.Read(after.Receipts.Last()))
+            &&SourceMeleeClassRules.ResolvedBackstab(start,after)&&roll.Hit&&lost>0
+            &&Spent(after)&&Bonus(after)&&!SourceThiefRules.AttemptedHide(after),"Missing paid Backstab or reveal");
+        Require(attempt.AttackId==attack.Id&&attempt.DoseId==coating.DoseId&&attempt.Hit&&attempt.TargetId==target
+            &&save.TargetId==target&&save.RecipeId==recipe&&!save.Success
+            &&after.SourcePoison.Applications.Any(a=>a.Revision==after.Revision&&a.RecipeId==recipe&&a.TargetId==target),
+            "Poison settlement missing");
+        Write("Paid Backstab on "+target+" d20 "+roll.First+"/"+roll.Second+" +"+roll.Modifier+" vs AC "+roll.ArmorClass
+            +", HP lost "+lost+", "+recipe+" save "+save.Total+" vs DC "+save.Dc+" passed "+save.Success+". "+v.ColdJournal);
+        Composite("strike");
+        VerifySave("strike");
+        Press(root.Q<Button>("field-combat-log"));
+        for(int i=0;i<10;i++)yield return null;
+        Require(v.CombatLogOpen,"Combat log did not open");Composite("journal");
+        Press(root.Q<Button>("close-combat-log"));
+        for(int i=0;i<12;i++)yield return null;
+        Press(Ready("UseVanish"));
+        for(int i=0;i<2400&&(v.Revision==after.Revision||v.InputBusy);i++)yield return null;
+        Check(after.Revision,CommandKind.UseVanish);
+        for(int i=0;i<50;i++)yield return null;
+        var end=game.Capture();
+        Require(SourceThiefRules.Vanished(end)&&!SourceThiefRules.VanishAvailable(end)
+            &&Spent(end)&&!Bonus(end)&&end.RandomState==after.RandomState,"Vanish payment, duration or RNG mismatch");
+        Write("Vanish active. Action and Bonus Action spent, no uses left, RNG unchanged. Cue "+v.ColdStatus);
+        Composite("vanish");
+        VerifySave("vanish");
+    }
+    CampfireTacticalWorld world;
+    Texture2D grabUI,grab3d;
+    void Composite(string file){
+        var ui=v.ProofTexture;var cam=world.FilmCamera;
+        Require(cam!=null&&cam.width==ui.width&&cam.height==ui.height,"Capture dimensions mismatched");
+        var old=RenderTexture.active;
+        if(grabUI==null||grabUI.width!=ui.width){
+            if(grabUI){Destroy(grabUI);Destroy(grab3d);}
+            grabUI=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+            grab3d=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+        }
+        var rect=new Rect(0,0,ui.width,ui.height);
+        RenderTexture.active=cam;grab3d.ReadPixels(rect,0,0);
+        RenderTexture.active=ui;grabUI.ReadPixels(rect,0,0);RenderTexture.active=old;
+        var span=grab3d.GetRawTextureData<Color32>();var ink=grabUI.GetRawTextureData<Color32>();
+        for(int i=0;i<span.Length;i++){
+            var a=ink[i];if(a.a==0)continue;
+            int w=255-a.a;var b=span[i];
+            span[i]=new Color32((byte)Math.Min(255,a.r+w*b.r/255),(byte)Math.Min(255,a.g+w*b.g/255),(byte)Math.Min(255,a.b+w*b.b/255),255);
+        }
+        grab3d.Apply(); File.WriteAllBytes(Path.Combine(Folder,file+".jpg"),grab3d.EncodeToJPG(91));
+    }
+    void Size(int w,int h){v.ProofSize(w,h);world.FilmCamera=new RenderTexture(w,h,24);}
+
+}
+namespace Decennium.Foundation.Laboratory {
+    public sealed partial class CampfireTacticalWorld {
+        internal RenderTexture FilmCamera{get=>tacticalCamera.targetTexture;set=>tacticalCamera.targetTexture=value;}
+    }
+    public sealed partial class CampfireAmbushView {
+        internal string ColdJournal=>string.Join(" / ",combatEntries);
+        internal string ColdStatus=>panel.Q<Label>("thief-plan")?.text;
+        internal string ColdTarget=>targetState.text;
+        internal VisualElement ColdPanel=>panel;
+        internal bool ColdReady=>!started&&session==null&&panel==null;
+        internal void ColdBind(CampfireSourceSession fresh){
+            if(!ColdReady)throw new InvalidOperationException("Unexpected preexisting session.");
+            session=fresh;
+        }
+        internal bool ColdIdentity(CampfireSourceSession original)=>ReferenceEquals(session,original);
+        internal void ColdPause()=>automaticEnemies.SetValueWithoutNotify(false);
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal void ProofSize(int width,int height){
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void ColdRender(){
+            if(InputBusy||partyAuto||automaticEnemies.value)throw new InvalidOperationException("Autonomous UI input.");
+            stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
+            Refresh();StateReplaced?.Invoke(presentation);
+        }
+    }
+}
+#endif
