@@ -50,6 +50,20 @@ namespace Decennium.Foundation.Laboratory
         // Development timing runs use a separate save slot. Never overwrite the player's save.
         private static readonly bool measure=Array.IndexOf(Environment.GetCommandLineArgs(),"-campfireTiming")>=0;
         public uint EncounterSeed=>session?.SourceSeed??0;
+        // A requested fixture is for initial construction only. Restores use their
+        // own identity and New ambush retains the normal interactive draw.
+        private static uint? InitialSeed(string[] args)
+        {
+            const string flag="-campfireSeed";
+            int index=Array.IndexOf(args,flag);
+            if(index<0)return null;
+            if(index!=Array.LastIndexOf(args,flag)||index+1>=args.Length||
+                !uint.TryParse(args[index+1],System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture,out uint seed)||
+                !CampfireSourceSession.PlayerSeeds.Contains(seed))
+                throw new ArgumentException("Specify -campfireSeed once with one of "+string.Join(", ",CampfireSourceSession.PlayerSeeds)+".");
+            return seed;
+        }
         private uint FreshSeed()
         {
             // Keep scripted runs reproducible. Only a fresh interactive game
@@ -107,7 +121,16 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(seed:FreshSeed(),ward:true);
+            if(session==null){
+                uint? requested;
+                try {requested=InitialSeed(Environment.GetCommandLineArgs());}
+                catch(ArgumentException error){
+                    Debug.LogError(error.Message);enabled=false;
+                    if(!Application.isEditor)Application.Quit(2);
+                    return;
+                }
+                session=new CampfireSourceSession(seed:requested??FreshSeed(),ward:true);
+            }
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -1056,7 +1079,7 @@ namespace Decennium.Foundation.Laboratory
             }
             HideAbilityTooltip();
             if(!enemy)feedback.text=route?"":AbilityTitle(command.Kind)+"…";
-            panel.SetEnabled(false);
+            LockCommandControls();
             var job=Task.Run(ResolveAndPrepare);
             pendingCommand=job;
             publishCommand=()=>Publish(()=>job.GetAwaiter().GetResult());
@@ -1093,14 +1116,20 @@ namespace Decennium.Foundation.Laboratory
                 frameStart=now;
             }
             // Consume takeover before either preparation playback or the next dispatch.
-            if(!CombatLogOwnsInput&&(partyAuto||ChoosingPartySetup)
+            if(!CombatLogOwnsInput&&(partyAuto||partyStartQueued||ChoosingPartySetup)
                 &&UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame==true)
                 CancelPlayerIntent();
             if(pendingCommand!=null){
                 if(!pendingCommand.IsCompleted)return;
                 if(panel==null)Initialize();
                 var publish=publishCommand;publishCommand=null;pendingCommand=null;
-                panel.SetEnabled(true);publish();return;
+                UnlockCommandControls();
+                publish();
+                if(partyStartQueued&&!InputBusy){
+                    QueuePartyStart(false);
+                    ToggleParty();
+                }
+                return;
             }
             if(LoadingEncounter){PollLoad();return;}
             if(runtimePanelSettings!=null)runtimePanelSettings.scale=Mathf.Max(1f,Screen.height/900f);
@@ -1669,6 +1698,7 @@ namespace Decennium.Foundation.Laboratory
         }
         private void OnDisable()
         {
+            commandLocks.Clear();
             StopParty();poisonOwner=null;poisonTray=null;
             // Loads build a separate owner that is safe to abandon. Commands instead
             // keep the session busy across disable/enable, including completed jobs.

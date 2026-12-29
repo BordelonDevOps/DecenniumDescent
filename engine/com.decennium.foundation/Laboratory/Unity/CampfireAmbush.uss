@@ -548,7 +548,42 @@
 #campfire-hud.field-dock .approach-hint { color: #e7decf; font-size: 12px; margin-top: 4px; max-width: 469px; }
 #campfire-hud.field-dock .poison-status { font-size: 12px; -unity-font-style: bold; }
 #campfire-hud.field-dock .camera-button { background-color: rgba(10,14,19,.65); border-width: 0 0 1px; border-color: #aa9166; color: #efdfbf; font-size: 12px; }
-#campfire-hud.field-dock #party-switch { border-width: 0 0 1px; }
+#campfire-hud.field-dock #party-switch {
+    width: 132px; padding: 3px 6px 3px 33px; border-width: 0 0 1px;
+    -unity-text-align: middle-center; background-color: rgba(12,20,24,.92);
+}
+#party-switch .party-track {
+    position: absolute; left: 8px; top: 8px; width: 23px; height: 13px;
+    border-radius: 7px; background-color: #51483e;
+}
+#party-switch .party-knob {
+    position: absolute; left: 2px; top: 2px; width: 9px; height: 9px;
+    border-radius: 5px; background-color: #eddabe;
+    transition-property: translate, background-color; transition-duration: .12s;
+}
+#party-switch.party-on .party-track { background-color: #317362; }
+#party-switch.party-on .party-knob { translate: 10px 0; background-color: #b6ffe6; }
+#party-switch.party-queued .party-knob { translate: 5px 0; background-color: #ffdc8e; }
+#campfire-hud.field-dock #party-switch.party-queued { color: #ffe2a8; border-color: #e2b362; background-color: #46361d; }
+#campfire-hud.field-dock #party-switch:hover { background-color: #35504b; border-color: #f3dfb5; }
+#campfire-hud.field-dock .feedback {
+    border-width: 0 0 1px; border-radius: 16px; border-bottom-color: rgba(195,157,100,.64);
+    background-color: rgba(10,17,22,.89); padding: 5px 16px;
+}
+#campfire-hud.field-dock .preparation-playback {
+    border-width: 0 0 1px; border-radius: 18px; padding: 10px 14px;
+    background-color: rgba(10,18,22,.93);
+}
+#campfire-hud.field-dock .preparation-playback-progress .unity-progress-bar__progress {
+    background-color: #89d5bd; border-radius: 3px;
+}
+#campfire-hud.field-dock .preparation-playback-buttons Button {
+    border-width: 0 0 1px; border-radius: 12px; padding: 2px 14px; height: 26px;
+}
+#campfire-hud.field-dock .party-note {
+    padding: 6px 13px; color: #b7ebdb; background-color: rgba(8,19,24,.83);
+    border-bottom-color: rgba(107,190,165,.58);
+}
 #campfire-hud.field-dock .camera-button:hover { background-color: #443c30; border-color: #fee198; }
 #campfire-hud.field-dock #party-switch.party-on { background-color: #183d36; border-color: var(--jade); }
 #campfire-hud.field-dock.medium #campfire-abilities { left: 300px; right: 108px; }
@@ -613,7 +648,7 @@
     border-left-width: 1px; border-left-color: #8a704a;
 }
 #campfire-hud.field-dock.is-preparing .approach-title { color: #a1e7ce; font-size: 11px; letter-spacing: 1px; }
-#campfire-hud.field-dock.is-preparing .approach-status { max-width: 121px; font-size: 11px; color: #dfd2bb; }
+#campfire-hud.field-dock.is-preparing .approach-status { white-space: nowrap; max-width: 121px; font-size: 11px; color: #dfd2bb; }
 #campfire-hud.field-dock.is-preparing .approach-controls { flex-basis: 0; flex-grow: 1; flex-shrink: 1; padding-top: 2px; }
 #campfire-hud.field-dock.is-preparing .approach-button {
     margin: 1px 4px 1px 0; min-height: 30px; padding: 3px 8px;

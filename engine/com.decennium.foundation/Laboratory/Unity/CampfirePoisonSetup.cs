@@ -65,7 +65,7 @@ namespace Decennium.Foundation.Laboratory
             var s=presentation;
             var applying=s.SourceApproach?.PendingActivity?.Command;
             if(applying?.Kind==CommandKind.ApplyPreparedPoison)
-                return "Applying "+CoatLabel(applying,s)+"  ·  In progress";
+                return "Applying "+CoatLabel(applying,s);
             return string.Join("\n",s.SourcePoison.Coatings.Where(c=>c.Present).Select(c=>{
                 double seconds=(double)c.ExpiresAt.Numerator/c.ExpiresAt.Denominator-(double)s.RuleClock.Numerator/s.RuleClock.Denominator;
                 int attempts=2-s.SourcePoison.AttackAttempts.Count(a=>a.DoseId==c.DoseId);

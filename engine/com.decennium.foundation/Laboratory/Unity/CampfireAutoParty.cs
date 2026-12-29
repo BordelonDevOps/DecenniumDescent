@@ -14,6 +14,8 @@ namespace Decennium.Foundation.Laboratory
         private CampfirePointAndClick partyRoute;
         private bool partyAuto,partySetupAllowed,partySkipGear;
         private int partyTakeoverFrame=-1;
+        private bool partyStartQueued;
+        private readonly System.Collections.Generic.List<VisualElement> commandLocks=new System.Collections.Generic.List<VisualElement>();
         private string partyPreparationId;
         private long partyLastDispatch=-1;
         private int partyActions,partyQuietTurns;
@@ -24,6 +26,9 @@ namespace Decennium.Foundation.Laboratory
         {
             partySwitch=AddButton(cameraControls,"Auto Party · Off",ToggleParty,"camera-button");
             partySwitch.name="party-switch";
+            var track=Box(partySwitch,"party-track","party-track");
+            track.pickingMode=PickingMode.Ignore;
+            Box(track,"party-knob","party-knob").pickingMode=PickingMode.Ignore;
             partySwitch.tooltip="Automate class actions in combat and attempt Hide on approach. You choose the route and when to begin the ambush. Esc returns control.";
             partyNote=Text(panel,"","party-note");
             partyNote.pickingMode=PickingMode.Ignore;
@@ -39,10 +44,42 @@ namespace Decennium.Foundation.Laboratory
 
         private bool ChoosingPartySetup=>partySetup!=null&&partySetup.style.display==DisplayStyle.Flex;
 
+        // Keep the actual button and its pointer capture alive across a worker
+        // dispatch. Loading still locks the entire HUD. Never enable a control
+        // that was already disabled by its owner.
+        private void LockCommandControls()
+        {
+            void Lock(VisualElement child){
+                if(child==partySwitch||!child.enabledSelf)return;
+                commandLocks.Add(child);
+                child.SetEnabled(false);
+            }
+            foreach(var branch in panel.Children()){
+                if(branch==cameraControls){foreach(var cameraButton in branch.Children())Lock(cameraButton);}
+                else Lock(branch);
+            }
+        }
+
+        private void UnlockCommandControls()
+        {
+            foreach(var control in commandLocks)control.SetEnabled(true);
+            commandLocks.Clear();
+        }
+
+        private void QueuePartyStart(bool requested)
+        {
+            partyStartQueued=requested;
+            if(partySwitch==null)return;
+            partySwitch.EnableInClassList("party-queued",requested);
+            partySwitch.text=requested?"Auto · Queued":"Auto Party · Off";
+        }
+
         private void ToggleParty()
         {
-            if(InputBusy||BattleFinished)return;
-            if(partyAuto||ChoosingPartySetup){StopParty("Manual control.");return;}
+            if(!isActiveAndEnabled||LoadingEncounter||BattleFinished||TurnLimitPaused||CombatLogOwnsInput)return;
+            if(partyStartQueued){QueuePartyStart(false);return;}
+            if(partyAuto||ChoosingPartySetup){CancelPlayerIntent();return;}
+            if(pendingCommand!=null){QueuePartyStart(true);return;}
             if(!CampfireCompletionProfile.IsSelected(presentation))return;
             if(AwaitingInterpose){
                 SetMenuVisible(false);
@@ -91,7 +128,8 @@ namespace Decennium.Foundation.Laboratory
             partyPreparationId=null;
             partySkipGear=partyAuto=partySetupAllowed=false;
             partyLastDispatch=-1;
-            if(partySwitch!=null){partySwitch.text="Auto Party · Off";partySwitch.RemoveFromClassList("party-on");}
+            QueuePartyStart(false);
+            partySwitch?.RemoveFromClassList("party-on");
             UpdateInterposeControl();
             if(partySetup!=null)partySetup.style.display=DisplayStyle.None;
             if(partyNote!=null)partyNote.style.display=DisplayStyle.None;

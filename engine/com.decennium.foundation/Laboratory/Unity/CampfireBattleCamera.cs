@@ -98,7 +98,8 @@ namespace Decennium.Foundation.Laboratory
                     TryPresentedPosition(after,next,out var point)&&after.Lives.Any(l=>l.ActorId==next&&l.Hp>0&&!l.Dead)){
                     // Detection can precede party sight by a step. Introduce the
                     // field when opponents actually enter view, even mid-turn.
-                    if(before.Encounter==null||(!HasVisibleEnemy(before)&&HasVisibleEnemy(after)))FrameEngagement(after,false);
+                    if(FollowParty(after))FramePartyActor(after,point);
+                    else if(before.Encounter==null||(!HasVisibleEnemy(before)&&HasVisibleEnemy(after)))FrameEngagement(after,false);
                     else if(!stepping&&CampfireCommanderProfile.IsSelected(after)){
                         // A firing turn needs a readable lane, not a second Camp overview.
                         if(next==CampfireSourceRosterContent.Soldier||zoom>TurnSize+.01f||!FitsTurn(point))
@@ -141,6 +142,7 @@ namespace Decennium.Foundation.Laboratory
             var bounds=new Bounds(inverse*ally,Vector3.zero);
             bounds.Encapsulate(inverse*foe);
             if(TryPresentedPosition(s,CampfireSourceRosterContent.Paladin,out var p))bounds.Encapsulate(inverse*p);
+            if(FollowParty(s)){FramePartyAction(s,rotation,bounds);return;}
             FrameBounds(rotation,bounds,false,true);
         }
 
@@ -240,6 +242,7 @@ namespace Decennium.Foundation.Laboratory
             string active=s.Encounter?.CurrentActor;
             if(!CampfireCommanderProfile.IsSelected(s)){FitCampsite(s);return;}
             if(!s.Lives.Any(l=>l.ActorId==active&&l.Hp>0&&!l.Dead)||!TryPresentedPosition(s,active,out var hero))return;
+            if(FollowParty(s)){FramePartyActor(s,hero);return;}
             if(!CampfireSourceScenario.Party.Contains(active)){FrameActive(s,active,hero);return;}
 
             // Camp still gives a full overview. On a hero turn fit the acting
@@ -292,6 +295,51 @@ namespace Decennium.Foundation.Laboratory
             return Mathf.Abs(local.x)+FormationMargin<=zoom*.9f*tacticalCamera.aspect+.01f
                 &&local.y-FormationFeet>=zoom*(2*CombatBottom-1-CombatDock)-.01f
                 &&local.y+FormationHead<=zoom*(2*CombatTop-1-CombatDock)+.01f;
+        }
+        private bool FollowParty(Snapshot s)=>view.AutoPartyEnabled&&s?.Encounter!=null&&CampfireCommanderProfile.IsSelected(s);
+        private void FramePartyActor(Snapshot s,Vector3 point)
+        {
+            var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
+            FramePartyAction(s,rotation,new Bounds(Quaternion.Inverse(rotation)*point,Vector3.zero));
+        }
+        // Hold one composition across turns, attacks and reactions. The visible
+        // action endpoints are required, even for a long shot or a downed ally.
+        // Only add other figures while the fight remains readable.
+        private void FramePartyAction(Snapshot s,Quaternion rotation,Bounds action)
+        {
+            const float contextLimit=10f;
+            var inverse=Quaternion.Inverse(rotation);
+            // Automation needs room for the turn strip above and the recent
+            // event and controls below, without reserving a targeting prompt.
+            float height=Mathf.Max(1,tacticalCamera.pixelHeight);
+            float bottom=Mathf.Clamp(212f/height,.22f,.35f),top=Mathf.Clamp(1-84f/height,.82f,.88f);
+            float halfWidth=.9f*tacticalCamera.aspect;
+            float Size(Bounds b)=>Mathf.Max((b.size.x+2*FormationMargin)/(2*halfWidth),
+                (b.size.y+FormationFeet+FormationHead)/(2*(top-bottom)));
+            var nearby=new System.Collections.Generic.List<Vector3>(CampfireApproachProfile.Actors.Count);
+            foreach(string id in CampfireApproachProfile.Actors){
+                if(TryPresentedPosition(s,id,out var p)&&s.Lives.Any(l=>l.ActorId==id&&l.Hp>0&&!l.Dead))
+                    nearby.Add(inverse*p);
+            }
+            var frame=action;
+            foreach(var p in nearby.OrderBy(p=>action.SqrDistance(p))){
+                var wider=frame;
+                wider.Encapsulate(p);
+                if(Size(wider)<=contextLimit)frame=wider;
+            }
+            // Leave room for a step and hold the wider view through small
+            // changes in spread. Never reset the ongoing camera ease.
+            float size=Mathf.Clamp(Size(frame)+.12f,5.55f,25f);
+            zoom=Mathf.Clamp(Mathf.Min(zoom,contextLimit),size,size+.95f);
+            var center=inverse*focus;
+            float reach=zoom*halfWidth-FormationMargin;
+            center.x=Mathf.Clamp(center.x,frame.max.x-reach,frame.min.x+reach);
+            center.y=Mathf.Clamp(center.y,frame.max.y+FormationHead-zoom*(2*top-1-CombatDock),
+                frame.min.y-FormationFeet-zoom*(2*bottom-1-CombatDock));
+            var target=rotation*center;
+            var forward=rotation*Vector3.forward;
+            focus=target+forward*((.3f-target.y)/forward.y);
+            ClampFocus();
         }
         // A ranged turn needs the whole nearby firing lane. Start with the
         // nearest threat and keep a remote outlier from shrinking the camp.
@@ -351,6 +399,7 @@ namespace Decennium.Foundation.Laboratory
             var inverse=Quaternion.Inverse(rotation);
             var bounds=new Bounds(inverse*from,Vector3.zero);
             bounds.Encapsulate(inverse*to);
+            if(FollowParty(view.Snapshot)){FramePartyAction(view.Snapshot,rotation,bounds);return;}
             if(CampfireCommanderProfile.IsSelected(view.Snapshot)){
                 if(zoom<=TurnSize+.01f&&FitsTurn(from)&&FitsTurn(to))return;
                 // Keep adjacent opponents' heads and rings in shot when the
@@ -372,11 +421,15 @@ namespace Decennium.Foundation.Laboratory
         private void FrameSupportAction(Command command,Vector3 from)
         {
             var kind=command.Kind;
+            bool party=FollowParty(view.Snapshot);
+            if(party&&!TryPresentedPosition(view.Snapshot,command.Actor,out from))return;
             if(kind==CommandKind.UseProtectiveStance){
+                if(party){FramePartyActor(view.Snapshot,from);return;}
                 FrameActive(view.Snapshot,command.Actor,from);
                 return;
             }
             if(!CampfireAmbushView.WardTargeted(kind)&&kind!=CommandKind.UseHealingRite&&kind!=CommandKind.UseRighteousChallenge
+                &&!(party&&(kind==CommandKind.UseLayOnHands||kind==CommandKind.UseDivineSmite))
                 &&kind!=CommandKind.UseBolsteringPresence&&kind!=CommandKind.UseDivineInvocation)return;
             var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);
             var inverse=Quaternion.Inverse(rotation);
@@ -393,7 +446,8 @@ namespace Decennium.Foundation.Laboratory
             }else if(kind==CommandKind.UseDivineInvocation){
                 foreach(string id in command.DivineInvocation.TargetIds)Include(id);
             }else Include(command.Target);
-            if(reframe)FrameBounds(rotation,bounds,false);
+            if(party)FramePartyAction(view.Snapshot,rotation,bounds);
+            else if(reframe)FrameBounds(rotation,bounds,false);
         }
 
         private void FrameBounds(Quaternion rotation,Bounds bounds,bool ranged,bool protection=false)

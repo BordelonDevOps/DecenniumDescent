@@ -138,7 +138,7 @@ namespace Decennium.Foundation.Laboratory
                     :visible==0?"Move companions with a click. Detection starts initiative."
                     :"Position your companions or choose an opening. Detection starts initiative.";
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
-                    ?Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" in progress"
+                    ?Name(pending.Command.Actor)+" · Working"
                     :s.WorldTraversals.Length>0?"Step in progress"
                     :(secured&&CampfireWardProfile.IsSelected(s)?"Seed "+EncounterSeed+" · ":secured?"":"Elapsed: ")
                         +TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");

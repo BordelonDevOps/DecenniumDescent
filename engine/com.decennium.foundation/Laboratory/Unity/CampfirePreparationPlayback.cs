@@ -66,6 +66,7 @@ namespace Decennium.Foundation.Laboratory
 
         public void CancelPlayerIntent()
         {
+            if(partyStartQueued){QueuePartyStart(false);partyTakeoverFrame=Time.frameCount;return;}
             if(partyTakeoverFrame==Time.frameCount)return;
             if(ChoosingPartySetup||partyAuto){
                 partyTakeoverFrame=Time.frameCount;
