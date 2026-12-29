@@ -25,13 +25,25 @@ namespace Decennium.Foundation.Laboratory
         private static string OddsSummary(CampfireAttackPreview shot)
             =>!shot.Exact?"Odds unavailable":shot.PercentText+" hit · "+(shot.Disadvantage?"Disadvantage":shot.Advantage?"Advantage":"Normal");
 
+        private string BackstabWarning(Command option)
+        {
+            if(option?.Actor!=CampfireSourceRosterContent.Soldier||option.ExpectedRevision!=Revision)return "";
+            var mark=CampfirePartyGuide.SoldierBackstabMark(presentation);
+            if(mark==null)return "";
+            bool breaks=option.Kind==CommandKind.RespondOverwatch
+                ?option.Combat?.Choice==true&&presentation.OverwatchOffers.Any(o=>o.Id==option.Target
+                    &&o.OwnerId==option.Actor&&o.Status==OverwatchOfferStatus.Pending&&o.TargetId==mark)
+                :IsShot(option.Kind)&&option.Target==mark;
+            return breaks?"\nFiring breaks Backstab":"";
+        }
+
         private string ShotChoiceLabel(Command option)
         {
             var label=CommandLabel(option,presentation);
             var shot=ShotOdds(option);
-            if(shot==null)return label;
+            if(shot==null)return label+BackstabWarning(option);
             if(option.Kind==CommandKind.RespondOverwatch)label="Fire at "+Name(shot.TargetId);
-            return label+"\n"+OddsSummary(shot)+PositionTag(shot);
+            return label+"\n"+OddsSummary(shot)+PositionTag(shot)+BackstabWarning(option);
         }
 
         internal Command PointerForecastOption {get;private set;}
@@ -58,6 +70,7 @@ namespace Decennium.Foundation.Laboratory
         {
             PointerForecastOption=null;
             shot=ShotOdds(option);
+            caption+=BackstabWarning(option);
             if(option?.Kind==CommandKind.DeclareCampfireOpening)return caption+"\nOdds on your turn";
             if(shot==null){
                 // A legal shot is not permission to reconstruct a withheld forecast.

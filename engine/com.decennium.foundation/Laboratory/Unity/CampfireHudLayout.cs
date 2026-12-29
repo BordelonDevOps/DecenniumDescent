@@ -10,6 +10,7 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class CampfireAmbushView
     {
         private VisualElement hudChoiceAnchor;
+        private CampfireHudArt.Engraving actionTrim;
         private Label movementReadout,selectedTurnStatus;
         private string lastPortraitActor;
         private float lastPortraitClick=-10f;
@@ -68,7 +69,11 @@ namespace Decennium.Foundation.Laboratory
                 :Mathf.Clamp(center-width*.5f,12,Mathf.Max(12,panel.layout.width-width-12));
             popover.style.right=StyleKeyword.Auto;
             popover.style.width=width;
-            popover.style.bottom=dock!=null?Mathf.Max(140,panel.layout.height-dock.layout.y+8):160;
+            float bottom=dock!=null?Mathf.Max(140,panel.layout.height-dock.layout.y+8):160;
+            // The poison decision and dose picker share the space above the dock.
+            if(popover==abilityTooltip&&poisonTray?.style.display==DisplayStyle.Flex&&poisonTray.layout.height>0)
+                bottom=Mathf.Max(bottom,panel.layout.height-panel.WorldToLocal(poisonTray.worldBound.min).y+8);
+            popover.style.bottom=bottom;
             if(popover==abilityTooltip)popover.style.maxHeight=Mathf.Max(160,panel.layout.height-popover.style.bottom.value.value-14);
         }
 
@@ -97,7 +102,8 @@ namespace Decennium.Foundation.Laboratory
                 .Sum(x=>Math.Max(1,(x.text??"").Length/45+1));
             float available=panel.layout.height-contextPanel.style.bottom.value.value-70;
             float desired=74+buttonCount*42+toggleCount*28+textLines*18;
-            if(panel.ClassListContains("overwatch-choice")||panel.ClassListContains("shield-choice"))desired+=32;
+            if(panel.ClassListContains("overwatch-choice"))desired+=32;
+            if(panel.ClassListContains("shield-choice")&&panel.layout.width>=480)desired=200;
             contextPanel.style.height=Mathf.Clamp(desired,118,Mathf.Max(118,Mathf.Min(360,available)));
         }
 
@@ -118,7 +124,8 @@ namespace Decennium.Foundation.Laboratory
             cancel.RemoveFromHierarchy();
             targetingPanel.Add(cancel);
             var shell = panel.Q("campfire-abilities");
-            Decorate(shell, CampfireHudArt.Finish.Tray);
+            actionTrim=new CampfireHudArt.Engraving(CampfireHudArt.Finish.Tray);
+            shell.Insert(0,actionTrim);
             shell.RegisterCallback<GeometryChangedEvent>(_ => FitHudActionTray());
             selectedPortraitFrame.Add(new CampfireHudArt.Engraving(CampfireHudArt.Finish.Focus, true));
 
@@ -262,17 +269,9 @@ namespace Decennium.Foundation.Laboratory
             bool wardBar=panel.ClassListContains("quick-actions")&&selected==CampfireSourceRosterContent.Cleric
                 &&CampfireWardProfile.IsSelected(presentation);
             panel.EnableInClassList("narrow-actions",usable<760||wardBar&&count*90+88>usable);
-            if(wardBar){
-                // Reserve the More button, then trim only the short captions when
-                // a dismissal, stand or rearm adds another slot to the Cleric row.
-                float excess=count*69+68-usable;
-                float compact=Mathf.Max(49,67-Mathf.Ceil(excess/Mathf.Max(1,count-3)));
-                foreach(var pair in abilityButtons){
-                    bool keep=pair.Key==CommandKind.UseConsecrate||pair.Key==CommandKind.CastSanctuary
-                        ||pair.Key==CommandKind.CastSpareTheDying;
-                    pair.Value.style.width=excess>0&&!keep?new StyleLength(compact):new StyleLength(StyleKeyword.Null);
-                }
-            }
+            // The longest Cleric row also has Rearm, End aura or Stand. Keep
+            // captions and More fully clickable instead of clipping the last slot.
+            panel.EnableInClassList("split-quick",wide&&wardBar&&count*69+76>usable);
             bool snug=wide&&46*count+68>usable;
             panel.EnableInClassList("snug-groups",snug);
             bool small=wide&&(width<1210||46*count+36>usable);
@@ -296,6 +295,18 @@ namespace Decennium.Foundation.Laboratory
             // position of every child. Sum only stable widths on the single-row bar.
             if (content > 0 && available > 0){
                 float target=Mathf.Min(Mathf.Ceil(content/8)*8+6,available);
+                // Fit the ornament to the commands without moving the ScrollView,
+                // portrait hit areas, or the fixed End Turn control.
+                if(actionTrim!=null){
+                    float rail=selected==CampfireSourceRosterContent.Cleric||selected==CampfireSourceRosterContent.Soldier?680:545;
+                    float inset=panel.ClassListContains("field-dock")
+                        ?Mathf.Max(0,Mathf.Floor((available-Mathf.Max(rail,target+54))*.5f)):0;
+                    if(actionTrim.style.left.keyword!=StyleKeyword.Undefined
+                        ||Mathf.Abs(actionTrim.style.left.value.value-inset)>.5f){
+                        actionTrim.style.left=inset;
+                        actionTrim.style.right=inset;
+                    }
+                }
                 if (abilityBar.style.width.keyword!=StyleKeyword.Undefined
                     ||Mathf.Abs(abilityBar.style.width.value.value-target)>8
                     ||abilityBar.style.width.value.value>available+.5f)

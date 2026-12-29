@@ -387,6 +387,9 @@ namespace Decennium.Foundation.Laboratory
         private string UnavailableReason(CommandKind kind,CampfireActionCard card)
         {
             if(ReservedShot(kind)!=null)return "Queued · "+ReservedShotLabel()+". Click to change the shot.";
+            if(kind==CommandKind.SelectCombatStance)return presentation.Encounter?.CurrentActor==selected
+                ?"Stance set for this turn. Change it at the start of your next turn."
+                :"Choose a stance at the start of this character’s turn.";
             if(kind==CommandKind.SniperShot&&IsPreparing&&CampfireCoordination.OverwatchPlan(presentation)!=null)
                 return "Clear Overwatch to use your first Bonus Action for Sniper Shot.";
             if(kind==CommandKind.DesignateOverwatch){
@@ -400,6 +403,8 @@ namespace Decennium.Foundation.Laboratory
             }
             if(kind==CommandKind.Hide&&presentation.Encounter!=null&&!CampfireCoordinatedProfile.IsSelected(presentation))
                 return "Hide is available before initiative, during preparation and approach.";
+            if(kind==CommandKind.Hide&&selected==CampfireSourceRosterContent.Thief&&SourceThiefRules.AttemptedHide(presentation))
+                return IsPreparing?"Hide attempted. Move within 5 ft and choose Backstab.":"Hide attempted. Each enemy checks separately.";
             string reason=card?.BlockedReason;
             if(string.IsNullOrEmpty(reason)||reason.StartsWith("No legal option",StringComparison.Ordinal))
                 reason=kind==CommandKind.UseFeint?"Needs a Bonus Action and an enemy within 10 ft. Both must see each other."

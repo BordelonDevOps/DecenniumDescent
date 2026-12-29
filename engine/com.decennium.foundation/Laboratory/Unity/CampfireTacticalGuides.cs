@@ -162,6 +162,7 @@ namespace Decennium.Foundation.Laboratory
 
         private void HideTacticalGuides()
         {
+            if(watchLabel!=null)watchLabel.gameObject.SetActive(false);
             ResetCoverGuides();
             if(guideRenderer!=null)guideRenderer.enabled=false;
             if(aimOutline!=null)aimOutline.enabled=false;
@@ -184,6 +185,7 @@ namespace Decennium.Foundation.Laboratory
             if(!aiming&&aimOutline!=null)aimOutline.enabled=false;
             bool protection=PrepareCoverGuides(primary,aiming,route);
             bool watch=ShowWatchZone();
+            if(!watch&&watchLabel!=null)watchLabel.gameObject.SetActive(false);
             if(!aiming&&!route&&!primary&&!protection&&!watch){
                 if(guideRenderer!=null)guideRenderer.enabled=false;
                 guideState=null;guideOptions=null;

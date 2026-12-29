@@ -200,6 +200,49 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
 
+            private static void Ribbon(Painter2D p,float w,float h,bool tray)
+            {
+                // The rail rises to a central crest. Its ends taper into the
+                // battlefield rather than continuing to the ends of the dock.
+                float mid=w*.5f;
+                float shoulder=tray?Mathf.Min(62,w*.14f):22;
+                float rise=tray?Mathf.Min(26,h*.27f):10;
+                float tip=tray?3:1;
+                void V(float x,float y)=>p.LineTo(new Vector2(x,y));
+                void Curve(float a,float b,float c,float d,float x,float y)=>
+                    p.BezierCurveTo(new Vector2(a,b),new Vector2(c,d),new Vector2(x,y));
+                p.BeginPath();
+                p.MoveTo(new Vector2(mid,1));
+                V(w-shoulder,1);
+                Curve(w-shoulder*.5f,1,w-shoulder*.67f,rise,w-tip,rise);
+                Curve(w-10,rise+8,w-10,h-8,w-tip,h-3);
+                V(mid,h-1);V(tip,h-3);
+                Curve(10,h-8,10,rise+8,tip,rise);
+                Curve(shoulder*.67f,rise,shoulder*.5f,1,shoulder,1);
+                p.ClosePath();
+                p.fillGradient=FillGradient.MakeLinearGradient(
+                    tray?new Color32(26,36,40,231):new Color32(35,29,34,253),
+                    new Color32(9,11,18,tray?(byte)225:(byte)251),
+                    Vector2.zero,new Vector2(0,h),AddressMode.Clamp);
+                p.Fill();
+                p.strokeColor=new Color32(146,109,65,188);p.lineWidth=1;p.Stroke();
+                for(int sign=-1;sign<=1;sign+=2){
+                    Vector2 Side(float x,float y)=>new Vector2(sign<0?x:w-x,y);
+                    p.BeginPath();p.MoveTo(Side(1,rise-1));
+                    p.BezierCurveTo(Side(shoulder*.58f,rise-4),Side(shoulder*.48f,4),Side(shoulder+16,4));
+                    p.strokeColor=Brass;p.lineWidth=1;p.Stroke();
+                    if(!tray)continue;
+                    var pin=Side(13,rise+4);
+                    Line(p,Brass,.8f,pin,Side(mid-10,rise+4));
+                    Inlay(p,pin,9,4,Brass);Inlay(p,pin,5,2,Bright);
+                    Inlay(p,Side(25,rise+4),2,2,Bright);
+                }
+                if(tray){
+                    var crest=new Vector2(mid,rise+4);
+                    Inlay(p,crest,10,4,Brass);Inlay(p,crest,7,3,Ink);Inlay(p,crest,4,2,Jade);
+                }
+            }
+
             private void Draw(MeshGenerationContext context)
             {
                 float w = contentRect.width, h = contentRect.height;
@@ -252,12 +295,16 @@ namespace Decennium.Foundation.Laboratory
                         Inlay(p, new Vector2(c.x, 4), 4, 2, Ink);
                         return;
                     }
-                    for (int i = 0; i < 2; i++)
-                    {
-                        float d = i == 0 ? 1 : -1, x = i == 0 ? 2 : w - 2;
-                        Line(p, edge, 1f, new Vector2(x + d * 14, 2), new Vector2(x + d * 27, 2));
-                        Line(p, edge, 1f, new Vector2(x, 14), new Vector2(x, 29));
-                        Line(p, edge, 1f, new Vector2(x, h - 41), new Vector2(x + d * 8, h - 33));
+                    p.BeginPath();
+                    p.MoveTo(new Vector2(1,h-37));
+                    p.LineTo(new Vector2(1,35));
+                    p.BezierCurveTo(new Vector2(1,12),new Vector2(w*.24f,1),new Vector2(c.x,1));
+                    p.BezierCurveTo(new Vector2(w*.76f,1),new Vector2(w-1,12),new Vector2(w-1,35));
+                    p.LineTo(new Vector2(w-1,h-37));
+                    p.strokeColor=Acting?Jade:edge;p.lineWidth=highlighted||Acting?1.7f:1;p.Stroke();
+                    for(int sign=-1;sign<=1;sign+=2){
+                        var pin=new Vector2(c.x+sign*(c.x-2),h-38);
+                        Inlay(p,pin,3,6,edge);Inlay(p,pin,1,3,Ink);
                     }
                     if (highlighted || Acting)
                     {
@@ -276,46 +323,7 @@ namespace Decennium.Foundation.Laboratory
                     return;
                 }
 
-                // A bevelled slate slab and gilded corners share one silhouette at any DPI.
-                float b = finish == Finish.Tray ? 11 : 7;
-                p.BeginPath();
-                p.MoveTo(new Vector2(b, 1));
-                p.LineTo(new Vector2(w - b, 1));
-                p.LineTo(new Vector2(w - 1, b));
-                p.LineTo(new Vector2(w - 1, h - b));
-                p.LineTo(new Vector2(w - b, h - 1));
-                p.LineTo(new Vector2(b, h - 1));
-                p.LineTo(new Vector2(1, h - b));
-                p.LineTo(new Vector2(1, b));
-                p.ClosePath();
-                bool tray=finish==Finish.Tray;
-                p.fillGradient = FillGradient.MakeLinearGradient(tray?new Color(.10f,.17f,.19f,.97f):Slate,
-                    tray?new Color(.025f,.048f,.068f,.96f):Ink, Vector2.zero, Vector2.up * h, AddressMode.Clamp);
-                p.Fill();
-                p.lineWidth = 1f;
-                p.strokeColor = Brass;
-                p.Stroke();
-                if(tray){
-                    // Inlaid pins meet the resource rail on each side.
-                    for(int sign=-1;sign<=1;sign+=2){
-                        var pin=new Vector2(c.x+sign*(w*.5f-10),16);
-                        Inlay(p,pin,4,7,Brass);
-                        Inlay(p,pin,2,4,Bright);
-                        Line(p,Brass,1,new Vector2(pin.x,25),new Vector2(pin.x,h-14));
-                        Inlay(p,new Vector2(pin.x,h-14),2,3,Bright);
-                    }
-                }
-                for (int i = 0; i < 4; i++)
-                {
-                    float dx = i % 2 == 0 ? 1 : -1, dy = i < 2 ? 1 : -1;
-                    var v = new Vector2(dx > 0 ? 0 : w, dy > 0 ? 0 : h);
-                    var x = Vector2.right * dx;
-                    var y = Vector2.up * dy;
-                    Line(p, Bright, 1f, v + x * b + y, v + x * Mathf.Min(46, w * .25f) + y);
-                    Line(p, Brass, 1f, v + x * b + y * 4f, v + x * 4f + y * b);
-                    Inlay(p, v + x * (b + 1) + y * 4, 2, 2, Bright);
-                }
-
+                Ribbon(p,w,h,finish==Finish.Tray);
             }
         }
 

@@ -16,9 +16,10 @@ namespace Decennium.Foundation.Tests
                 string target=CampfireSourceScenario.Enemies[2];
                 TestOnlySharedWorldPolicy policy=null;
                 Simulation sim=null;
-                void Start(uint seed,string actor,bool legacy=false)
+                void Start(uint seed,string actor,bool legacy=false,bool ward=false)
                 {
-                    policy=legacy?CampfireSourceScenario.CreateEquippedTouchPolicy(seed):CampfireSourceScenario.CreateCoordinatedPolicy(seed);
+                    policy=ward?CampfireSourceScenario.CreateWardPolicy(seed)
+                        :legacy?CampfireSourceScenario.CreateEquippedTouchPolicy(seed):CampfireSourceScenario.CreateCoordinatedPolicy(seed);
                     sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
                     Play(Find(actor,CommandKind.BeginCampfireApproach));
                 }
@@ -48,9 +49,9 @@ namespace Decennium.Foundation.Tests
                     ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
                 void Guard(string actor)=>Play(Find(actor,CommandKind.SelectCombatStance,c=>c.Combat.Stance==(int)CombatStance.Guarded));
                 void PassToThief(string actor){Play(Find(actor,CommandKind.EndRegularTurn));Guard(thief);}
-                void Stage(uint seed,bool flank=false,bool legacy=false)
+                void Stage(uint seed,bool flank=false,bool legacy=false,bool ward=false)
                 {
-                    Start(seed,thief,legacy);
+                    Start(seed,thief,legacy,ward);
                     Play(Find(thief,CommandKind.AdvanceClock));Play(Find(thief,CommandKind.Hide));
                     Play(Find(thief,CommandKind.AdvanceClock));
                     Walk(thief,"NWWWNNNNNNEEEES");
@@ -106,6 +107,8 @@ namespace Decennium.Foundation.Tests
                 Play(Find(thief,CommandKind.CancelPreparedBackstab));Require(CampfireCoordination.BackstabPlan(sim.Capture())==null,"Discard ignored.");
                 Restore(plan);Walk(thief,"S");Require(CampfireCoordination.BackstabPlan(sim.Capture())==null,"Retained plan after leaving.");
                 Restore(plan);Engage(CampfireSourceScenario.Enemies[0]);Guard(soldier);
+                Require(CampfirePartyGuide.SoldierBackstabMark(sim.Capture())==null,
+                    "Earlier profiles inherited the d1 reservation.");
                 Play(Find(soldier,CommandKind.AttackRepeatingCrossbow));PassToThief(soldier);
                 Require(sim.Capture().Encounter.TurnOrdinal>0,"Thief must follow the opening actor.");
                 EntrySave(sim,Path.Combine(directory,"independent-before.ddsave"));
@@ -117,6 +120,32 @@ namespace Decennium.Foundation.Tests
                 Play(Find(soldier,CommandKind.AttackRepeatingCrossbow));PassToThief(soldier);
                 Require(CampfireCoordination.BackstabPlan(sim.Capture())==null,"Intervening attack left plan active.");
                 Stage(9,true);Prepare();Engage(CampfireSourceScenario.Enemies[0]);Guard(thief);Strike(9,false);
+
+                // The d1 guide protects a visible plan, independent of the private Hide roll.
+                Stage(14,true,ward:true);Prepare();Engage(CampfireSourceScenario.Enemies[0]);Guard(soldier);
+                Play(Find(soldier,CommandKind.DiscardCampfireOpening));
+                var state=sim.Capture();
+                var marked=Find(soldier,CommandKind.AttackRepeatingCrossbow,c=>c.Target==target);
+                var other=Find(soldier,CommandKind.AttackRepeatingCrossbow,c=>c.Target==CampfireSourceScenario.Enemies[0]);
+                var volley=Find(soldier,CommandKind.SuppressionFire,c=>c.SuppressionFire.TargetIds.Contains(target));
+                var clearVolley=Find(soldier,CommandKind.SuppressionFire,c=>c.SuppressionFire.TargetIds.Length==1
+                    &&c.SuppressionFire.TargetIds[0]==CampfireSourceScenario.Enemies[0]);
+                Require(CampfirePartyGuide.CombatAction(state,soldier,new[]{volley,clearVolley})==clearVolley
+                    &&CampfirePartyGuide.CombatAction(state,soldier,new[]{clearVolley,volley})==clearVolley
+                    &&CampfirePartyGuide.CombatAction(state,soldier,new[]{marked,clearVolley})==clearVolley,
+                    "A legal mark-free volley was ignored when no other direct shot was available.");
+                Require(CampfirePartyGuide.SoldierBackstabMark(state)==target
+                    &&CampfirePartyGuide.CombatAction(state,soldier,new[]{marked,volley,other})==other
+                    &&CampfirePartyGuide.CombatAction(state,soldier,new[]{marked})==marked,
+                    "Fire support spoiled a plan with an alternative or withheld the only shot.");
+                Play(other);PassToThief(soldier);
+                var turn=sim.Capture();
+                var menu=EntryOptions(policy,sim,thief);
+                Require(CampfireCoordination.IsPlannedStrike(turn,CampfirePartyGuide.CombatAction(turn,thief,menu)),
+                    "The Thief did not retain the planned strike after a coordinated shot.");
+                Play(Find(thief,CommandKind.EndRegularTurn));
+                Require(CampfirePartyGuide.SoldierBackstabMark(sim.Capture())==null,
+                    "A passed first turn still reserved a target.");
             });
         }
     }

@@ -68,11 +68,21 @@ namespace Decennium.Foundation.Laboratory
         {
             var offer=s.SourceWard;
             string source=DisplayTurnActor(s,offer.PendingAttacker);
-            Text(actions,source+" targets the "+Name(offer.PendingTarget)+".\n+5 AC until the Cleric’s next turn. Only the strongest bonus applies.","empty-state");
+            var patient=s.Lives.Single(l=>l.ActorId==offer.PendingTarget);
+            var quote=CampfirePartyGuide.PendingShieldArmor(s);
+            string armor=quote.HasValue?"AC "+quote.Value.Before+" to "+quote.Value.After+"  ·  "
+                +(quote.Value.Before==quote.Value.After?"No improvement":"Strongest bonus applies"):"Strongest AC bonus applies";
+            Text(actions,source+" targets "+Name(offer.PendingTarget)+"  ·  "+patient.Hp+"/"+patient.MaximumHp+" HP\n"
+                +armor+"\nLasts until the Cleric’s next turn.","empty-state");
             foreach(var option in options.Where(c=>c.Kind==CommandKind.CastShield||c.Kind==CommandKind.DeclineShield)
                 .OrderBy(c=>c.Kind==CommandKind.CastShield?0:1)){
                 bool cast=option.Kind==CommandKind.CastShield;
-                string label=cast?"Shield   ·   "+WardCost(option.Kind):"Decline   ·   Keep Reaction and RP";
+                string label="Decline   ·   Keep Reaction and RP";
+                if(cast){
+                    int cost=TestOnlySharedWorldPolicy.WardCost(s,option.Kind);
+                    int left=s.ResonancePools.Single(pool=>pool.ActorId==option.Actor).Current-cost;
+                    label="Shield   ·   Reaction   ·   "+cost+" RP   ·   "+left+" RP left";
+                }
                 var button=AddButton(actions,label,()=>{
                     if(!InputBusy&&presentation?.SourceWard==offer&&options.Contains(option))ExecuteFromHud(option);
                 },"response-action");

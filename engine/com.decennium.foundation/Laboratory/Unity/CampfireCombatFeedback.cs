@@ -303,7 +303,7 @@ namespace Decennium.Foundation.Laboratory
                 Caption=Text(caption,"Damage type",Vector3.zero,26,7),CaptionOutline=Stroke(caption,26,1.05f)};
         }
 
-        private static TextMesh Text(Transform parent,string name,Vector3 position,int size,int order)
+        internal static TextMesh Text(Transform parent,string name,Vector3 position,int size,int order)
         {
             var go=new GameObject(name);go.transform.SetParent(parent,false);go.transform.localPosition=position;
             var text=go.AddComponent<TextMesh>();text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");

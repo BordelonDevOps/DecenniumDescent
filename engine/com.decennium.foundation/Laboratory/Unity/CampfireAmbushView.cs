@@ -587,6 +587,43 @@ namespace Decennium.Foundation.Laboratory
             LayoutActionRows(panel.layout.width,panel.ClassListContains("field-dock"));
         }
         internal bool PreviewChantReach {get;private set;}
+        // Describe the underlying turn cost even when an icon has no legal target.
+        // The hover never submits, simulates or infers a choice from hidden targets.
+        private string AbilityTerms(CommandKind kind)
+        {
+            switch(kind){
+                case CommandKind.AttackMeleeWeapon:return "Action · 5 ft reach";
+                case CommandKind.AttackRepeatingCrossbow:return "Action · 1 loaded bolt · 80 / 320 ft";
+                case CommandKind.SniperShot:return "Action + Bonus Action · 1 loaded bolt";
+                case CommandKind.WarningShot:case CommandKind.CoveringFire:return "Action · 1 loaded bolt · Recharge 2";
+                case CommandKind.UseConsecrate:return "Action · 2 RP · 30 ft · Recharge 3";
+                case CommandKind.UseDivineInvocation:return "Action · 3 RP · 2 Conviction";
+                case CommandKind.UseDivineSmite:return "Action · 1 Conviction · 60 ft";
+                case CommandKind.ResolveMercifulSmite:return "After a hit · 1 or 2 RP · Decline for free";
+                case CommandKind.SelectMercyBeneficiaries:return "Choose recipients · No Action";
+                case CommandKind.CastKnownSpell when presentation.SourceBlessing!=null:
+                    var facts=CharacterRuleFacts.ForActor(presentation,selected);
+                    var strain=presentation.SourceBlessing.Strain;
+                    int modifier=facts.AbilityModifier(CharacterAbility.Charisma);
+                    if(strain.RankedBlocked(facts.ProficiencyBonus,modifier))return "Ranked spell blocked · Dissonance "+strain.Dissonance;
+                    return "Action · "+(2+strain.RankedSurcharge(facts.ProficiencyBonus,modifier))+" RP";
+                case CommandKind.TacticalStep:return "Movement · Cost depends on path";
+                case CommandKind.DropProne:return "Free · No movement spent";
+                case CommandKind.SelectCombatStance:return "Start of turn · No Action spent";
+                case CommandKind.Disengage:return "Action";
+                case CommandKind.ActivateTacticalReposition:return "Bonus Action · Up to half Speed";
+                case CommandKind.TacticalRepositionStep:return "Uses remaining Reposition movement";
+                case CommandKind.OfferCommandStep:return "After your Action · Adjacent ally";
+                case CommandKind.HandleMeleeWeapon:case CommandKind.HandlePortableEquipment:
+                    if(IsPreparing)return "1 second";
+                    return presentation.WorldIntervals.Any(x=>x.ActorId==selected&&x.Interactions==1)
+                        ?"Interaction + Action":"Interaction";
+                case CommandKind.DoffPortableShield:case CommandKind.EquipPortableItem:
+                case CommandKind.Hide:case CommandKind.Search:return IsPreparing?"Action · 6 seconds":"Action";
+                case CommandKind.CancelPreparedBackstab:return "Free during staging";
+                default:return GroundTargeted(kind)?"TARGET  Ground position":IsWorldTargeted(kind)?"TARGET  Choose a visible character":"USE  Choose an available option";
+            }
+        }
         private void ShowAbilityTooltip(CommandKind kind,int count)
         {
             if(InputBusy||AwaitingInterpose)return;
@@ -595,7 +632,18 @@ namespace Decennium.Foundation.Laboratory
             string description=card?.Description;
             tooltipBody.text=string.IsNullOrEmpty(description)||description.StartsWith("Choose an available native option.",StringComparison.Ordinal)
                 ?AbilityDescription(kind):description;
-            tooltipTarget.text=kind==CommandKind.Hide?"COST  Action · 6 seconds":GroundTargeted(kind)?"TARGET  Ground position":IsWorldTargeted(kind)?"TARGET  Choose a visible character":"USE  Choose an available option";
+            switch(kind){
+                case CommandKind.SniperShot:tooltipBody.text="Fire a precise bolt. The damage die rises from d10 to d12. Shooting unseen adds damage on a hit.";break;
+                case CommandKind.WarningShot:tooltipBody.text="Shoot to put the enemy at Disadvantage on its next attack.";break;
+                case CommandKind.CoveringFire:tooltipBody.text="Shoot to hinder the enemy’s attacks against your companions.";break;
+                case CommandKind.DesignateOverwatch:tooltipBody.text="Watch a square. If a moving enemy triggers Overwatch, choose whether to fire.";break;
+                case CommandKind.DropProne:tooltipBody.text="Lie down in place. Standing up costs half your walking speed.";break;
+                case CommandKind.ActivateTacticalReposition:tooltipBody.text="Choose a destination within half your speed.";break;
+                case CommandKind.AttackMeleeWeapon:tooltipBody.text=selected==CampfireSourceRosterContent.Thief
+                    ?"Strike with your weapon. Sneak Attack applies automatically on an eligible finesse hit."
+                    :"Choose an enemy within reach and strike with your weapon.";break;
+            }
+            tooltipTarget.text=AbilityTerms(kind);
             tooltipChoices.text=card!=null&&!card.Available?UnavailableReason(kind,card)
                 +(!NeedsWeaponHelp(kind,card)||string.IsNullOrWhiteSpace(card.EquipmentGuidance)?"":"\n"+card.EquipmentGuidance)
                 :IsWorldTargeted(kind)?"Select an ability, aim, then click to confirm.":"Available now";
@@ -696,6 +744,8 @@ namespace Decennium.Foundation.Laboratory
                 tooltipBody.text=SoldierReloadGuidance();tooltipTarget.text="MAGAZINE  "+SoldierMagazine(SelectedCrossbow())+" loaded \u00b7 "+SoldierReserveBolts()+" reserve";tooltipChoices.text=SoldierReloadStatus(SelectedCrossbow(),card);
             }
             if(kind==CommandKind.ApplyPreparedPoison&&CampfireCompletionProfile.IsSelected(presentation))PoisonTooltip(card);
+            if(IsPreparing&&card?.AvailableCommands.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening)==true)
+                tooltipTarget.text="Declare now · Pay on your turn\n"+tooltipTarget.text;
             abilityTooltip.style.display=DisplayStyle.Flex;
             if(abilityButtons.TryGetValue(kind,out var anchor))PositionHudPopover(abilityTooltip,anchor);
         }

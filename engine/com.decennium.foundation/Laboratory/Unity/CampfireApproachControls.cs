@@ -80,6 +80,8 @@ namespace Decennium.Foundation.Laboratory
                     :execute==null?"Opening unavailable":target==""?"Choose your target":"Confirm or discard";
                 var openingForecast=ShotOdds(execute);
                 if(openingForecast!=null)approachHint.text+=" · "+OddsSummary(openingForecast)+PositionTag(openingForecast);
+                var warning=BackstabWarning(execute);
+                if(warning!="")approachHint.text+=" · "+warning.Trim();
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";
                 if(CampfirePincerProfile.IsSelected(s)&&opening.Intent.Actor==CampfireSourceRosterContent.Thief
                     &&opening.Intent.Kind==CommandKind.AttackMeleeWeapon&&target!=""){
@@ -94,6 +96,7 @@ namespace Decennium.Foundation.Laboratory
                         executeButton.tooltip=AttackTerms(openingForecast)+PositionTag(openingForecast)+"\n"+DefenseTerms(openingForecast);
                     else if(openingForecast!=null&&!openingForecast.Exact)
                         executeButton.tooltip="Odds unavailable. The defender’s response to Hide is private.";
+                    if(warning!="")executeButton.tooltip+=warning;
                     if(openingForecast!=null)Text(approachButtons,OddsSummary(openingForecast),"opening-odds");
                 }
                 var discard=options.FirstOrDefault(c=>c.Kind==CommandKind.DiscardCampfireOpening);

@@ -16,6 +16,16 @@ namespace Decennium.Foundation.Laboratory
             ||c.Kind==CommandKind.SelectMercyBeneficiaries||c.Kind==CommandKind.RespondOverwatch
             ||c.Kind==CommandKind.ResolveOverwatchRider||c.Kind==CommandKind.RespondInterpose;
 
+        // Coordinate only against a visible, still-planned target. Never inspect
+        // the Thief's Hide result or predict whether the strike will succeed.
+        public static string SoldierBackstabMark(Snapshot s)
+        {
+            if(s?.Encounter==null||!CampfireWardProfile.IsSelected(s))return null;
+            var plan=CampfireCoordination.BackstabPlan(s);
+            return plan!=null&&CampfireApproachProfile.IsLocal(s,plan.Target)
+                &&ObservationRules.CanSee(s,CampfireSourceRosterContent.Soldier,plan.Target)?plan.Target:null;
+        }
+
         public static Command CombatAction(Snapshot s,string actor,IReadOnlyList<Command> offered)
         {
             if(s?.Encounter==null||!CampfireCompletionProfile.IsSelected(s)
@@ -24,6 +34,26 @@ namespace Decennium.Foundation.Laboratory
                 CampfireApproachProfile.IsLocal(s,id)&&ObservationRules.CanSee(s,actor,id)),StringComparer.Ordinal);
             var choices=offered.Where(c=>c.Actor==actor&&c.ExpectedRevision==s.Revision
                 &&(!CampfireSourceScenario.Enemies.Contains(c.Target)||seen.Contains(c.Target))).ToArray();
+            // A miss or a saved volley still spoils the strike. Retain the only
+            // shot if there is no viable alternative. A reaction can be declined.
+            Command safeVolley=null;
+            if(actor==CampfireSourceRosterContent.Soldier&&SoldierBackstabMark(s) is string mark){
+                var clear=choices.Where(c=>c.Kind==CommandKind.SuppressionFire?!c.SuppressionFire.TargetIds.Contains(mark)
+                    :!CampfireShotPreview.IsShot(c)||(c.Kind==CommandKind.RespondOverwatch
+                        ?!s.OverwatchOffers.Any(o=>o.Id==c.Target&&o.OwnerId==actor
+                            &&o.Status==OverwatchOfferStatus.Pending&&o.TargetId==mark)
+                        :c.Target!=mark)).ToArray();
+                // Volleys carry a recipient set, not a single Command.Target.
+                // Keep a usable fallback even below the usual group-size threshold.
+                if(clear.Length<choices.Length){
+                    bool otherShot=clear.Any(c=>c.Kind==CommandKind.RespondOverwatch&&!c.Combat.Choice
+                        ||CampfireShotPreview.IsShot(c)&&s.Lives.Any(l=>l.ActorId==c.Target&&l.Hp>0));
+                    if(!otherShot)safeVolley=clear.Where(c=>c.Kind==CommandKind.SuppressionFire
+                            &&c.SuppressionFire.TargetIds.All(id=>seen.Contains(id)&&s.Lives.Any(l=>l.ActorId==id&&l.Hp>0)))
+                        .OrderByDescending(c=>c.SuppressionFire.TargetIds.Length).FirstOrDefault();
+                    if(otherShot||safeVolley!=null)choices=clear;
+                }
+            }
             if(choices.Length==0)return null;
             bool coordinated=CampfireCoordinatedProfile.IsSelected(s);
             Command First(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);
@@ -34,8 +64,9 @@ namespace Decennium.Foundation.Laboratory
                     if(ward!=null){
                         var life=s.Lives.Single(l=>l.ActorId==ward.Target);
                         int balance=s.ResonancePools.Single(p=>p.ActorId==actor).Current-TestOnlySharedWorldPolicy.WardCost(s,ward.Kind);
-                        // Decide before the roll. Preserve a Rite except at immediate risk of collapse.
-                        if(life.Hp>0&&life.Hp<=10&&(balance>=2||life.Hp<=5))
+                        // Decide before the roll. Keep healing in reserve except at imminent collapse.
+                        if(life.Hp>0&&life.Hp<=10&&balance>=0&&ExistingArmorBonus(s,ward.Target)<5
+                            &&(balance>=HealingReserve(s)||life.Hp<=5))
                             return ward;
                     }
                     return First(CommandKind.DeclineShield);
@@ -121,6 +152,7 @@ namespace Decennium.Foundation.Laboratory
             }
             var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
             if(role!=null)return ImproveFiringLane(s,role,choices);
+            if(safeVolley!=null)return safeVolley;
             // Hold the back line while the armored screen is up. If the front
             // collapses, close the gap or help finish the encounter as usual.
             if(CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Cleric&&end!=null
@@ -144,7 +176,8 @@ namespace Decennium.Foundation.Laboratory
                 .ThenBy(c=>s.Lives.Single(l=>l.ActorId==c.Target).Hp)
                 .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
             if(strike!=null)return ImproveFiringLane(s,strike,choices);
-            if(actor==CampfireSourceRosterContent.Cleric){
+            if(actor==CampfireSourceRosterContent.Cleric&&(!CampfireWardProfile.IsSelected(s)
+                ||!s.WorldIntervals.Single(i=>i.ActorId==actor).ActionSpent)){
                 var draw=choices.FirstOrDefault(c=>c.Kind==CommandKind.HandleMeleeWeapon&&c.Inventory.Handling==HandlingKind.Retrieve);
                 if(draw!=null)return draw;
             }
@@ -168,6 +201,10 @@ namespace Decennium.Foundation.Laboratory
             if(s.SourceApproach.Opening?.Status==SourceOpeningIntentStatus.Pending&&s.SourceApproach.Opening.Intent.Actor==actor
                 ||s.TacticalMoves.Any(m=>m.ActorId==actor&&m.TurnOrdinal==s.Encounter.TurnOrdinal)
                 ||!ObservationRules.CanSee(s,actor,target)||!ActorLifeRules.CanAct(s,target))return attack;
+            // Keep an available Interpose and take the admitted sword attack in place.
+            // A paid step for a better flank can put the protected ally out of reach.
+            if(actor==CampfireProtectiveProfile.OwnerId&&CampfireWardProfile.IsSelected(s)
+                &&CampfireSourceScenario.Party.Any(id=>SourceProtectiveRules.CanProtect(s,target,id)))return attack;
             var origin=ObservationGeometry.Position(s,actor);
             var foe=ObservationGeometry.Position(s,target);
             int Merit(CombatCover grade,bool coordinated)

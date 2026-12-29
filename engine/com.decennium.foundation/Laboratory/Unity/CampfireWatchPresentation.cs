@@ -67,16 +67,58 @@ namespace Decennium.Foundation.Laboratory
                 watchState=s;watchVisible=false;watchStaged=s.Encounter==null;
                 if(watchStaged){
                     var plan=CampfireCoordination.OverwatchPlan(s);
-                    if(plan!=null){watchVisible=true;watchCenter=AimCenter(plan.Kind,plan.X,plan.Y);}
+                    if(plan?.Actor==CampfireOverwatchProfile.OwnerId){watchVisible=true;watchCenter=AimCenter(plan.Kind,plan.X,plan.Y);}
                 }else if(s.InventoryCombat){
                     var zone=s.OverwatchDesignations.SingleOrDefault(z=>z.Status==OverwatchDesignationStatus.Active);
-                    if(zone!=null&&s.OverwatchIntervals.Any(i=>i.ActorId==zone.OwnerId&&i.LastRegularStart==zone.LastRegularStart
+                    if(zone?.OwnerId==CampfireOverwatchProfile.OwnerId&&s.OverwatchIntervals.Any(i=>i.ActorId==zone.OwnerId&&i.LastRegularStart==zone.LastRegularStart
                         &&i.ShotStatus==OverwatchShotStatus.Available)){
                         watchVisible=true;watchCenter=AimCenter(CommandKind.DesignateOverwatch,zone.X0,zone.Y0);
                     }
                 }
             }
-            return watchVisible&&!(view.IsGroundTargeting&&view.HasAim);
+            return watchVisible&&s.SourceWard?.ShieldPending!=true&&!(view.IsGroundTargeting&&view.HasAim);
+        }
+
+        private Transform watchLabel;
+
+        // A committed zone belongs to the Soldier even on another companion's turn.
+        // Keep the text on the world layer so it cannot intercept targeting clicks.
+        private void PlaceWatchLabel(Vector3 center,Vector3 x,Vector3 z)
+        {
+            var camera=tacticalCamera;
+            float scale=Mathf.Clamp(camera.pixelHeight/800f,.95f,1.5f);
+            var offset=x;
+            for(int i=0;i<4;i++){
+                var point=camera.WorldToScreenPoint(center+offset);
+                offset=i==0?z:i==1?-x:-z;
+                if(point.z<=0||point.x<72*scale||point.x>camera.pixelWidth-72*scale
+                    ||point.y<166*scale||point.y>camera.pixelHeight-120*scale)continue;
+                point.y+=12*scale;
+                bool occupied=false;
+                foreach(var body in bodies.Values){
+                    if(!body.Root.gameObject.activeInHierarchy)continue;
+                    var feet=camera.WorldToScreenPoint(body.Root.position);
+                    if(Mathf.Abs(feet.x-point.x)>82*scale||feet.y>point.y+10*scale)continue;
+                    if(camera.WorldToScreenPoint(body.Root.position+Vector3.up*2.4f).y>=point.y-12*scale){
+                        occupied=true;break;
+                    }
+                }
+                if(occupied)continue;
+                if(watchLabel==null){
+                    watchLabel=new GameObject("Overwatch owner").transform;
+                    watchLabel.SetParent(transform,false);
+                    var shadow=CampfireCombatFeedback.Text(watchLabel,"Shadow",new Vector3(1,-1.4f,.1f),24,3);
+                    var face=CampfireCombatFeedback.Text(watchLabel,"Owner",Vector3.zero,24,4);
+                    shadow.text=face.text=CampfireAmbushView.Name(CampfireOverwatchProfile.OwnerId)+" · Overwatch";
+                    shadow.color=new Color(.02f,.04f,.07f,.95f);
+                    face.color=new Color(.74f,.91f,1f);
+                }
+                watchLabel.SetPositionAndRotation(camera.ScreenToWorldPoint(point),camera.transform.rotation);
+                watchLabel.localScale=Vector3.one*(2*camera.orthographicSize*scale/camera.pixelHeight);
+                watchLabel.gameObject.SetActive(true);
+                return;
+            }
+            if(watchLabel!=null)watchLabel.gameObject.SetActive(false);
         }
 
         private void DrawWatchZone(float width)
@@ -85,6 +127,7 @@ namespace Decennium.Foundation.Laboratory
             float extent=AimExtent(CommandKind.DesignateOverwatch);
             var x=Vector3.right*extent;
             var z=Vector3.forward*extent;
+            PlaceWatchLabel(center,x,z);
             var tint=GuideColor(CommandKind.DesignateOverwatch,null);
             GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,.055f));
             for(int side=0;side<4;side++){

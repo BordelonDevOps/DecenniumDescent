@@ -6,6 +6,42 @@ namespace Decennium.Foundation.Laboratory
 {
     public static partial class CampfirePartyGuide
     {
+        // SourceCampfireHealing and SourceCampfireInvocation are class actions
+        // with fixed prices. Only the ranked defense uses a strain surcharge.
+        private static int HealingReserve(Snapshot s)
+        {
+            const int rite=2, invocation=3;
+            bool group=s.CampfireResources.Any(r=>r.ActorId==CampfireSourceRosterContent.Cleric
+                &&r.ResourceId=="cleric.conviction"&&r.Current>=2);
+            return rite+(group?invocation:rite);
+        }
+
+        private static int ExistingArmorBonus(Snapshot s,string id)
+        {
+            if(s.SourceWard.ShieldTarget==id)return 5;
+            return Math.Max(s.SourceWard.WardTarget==id?1:0,SourceProtectiveRules.ArmorBonus(
+                TestOnlyClubAttackPolicy.ActiveStance(s,id)?.Kind==CombatStance.Guarded?1:0,
+                CharacterAdvancementRules.DefensivePositioningBonus(s,id),CampfireBlessingProfile.ArmorBonus(s,id),
+                id==CampfireProtectiveProfile.OwnerId&&SourceProtectiveRules.Active(s),true));
+        }
+
+        // Both regular and opportunity attacks use this target's melee AC plus
+        // cover. Do not expose an unseen attacker's geometry through the quote.
+        public static (int Before,int After)? PendingShieldArmor(Snapshot s)
+        {
+            var w=s?.SourceWard;
+            if(w?.ShieldPending!=true||!CampfireWardProfile.IsSelected(s)
+                ||!CampfireApproachProfile.IsLocal(s,w.PendingAttacker)
+                ||!CampfireSourceScenario.Party.Any(id=>CampfireApproachProfile.IsLocal(s,id)
+                    &&ObservationRules.CanSee(s,id,w.PendingAttacker)))return null;
+            string target=w.PendingTarget;
+            int dex=ActorNumericFacts.ForActor(s,target).AbilityScore(CharacterAbility.Dexterity);
+            var cover=new CoverResult(CampfireTacticalProfile.Cover(s,w.PendingAttacker,target));
+            if(!cover.DefenseBonus.HasValue)return null;
+            int ac=checked(TestOnlySharedWorldPolicy.EffectiveArmorClass(s,target,dex)+cover.DefenseBonus.Value);
+            return (ac,checked(ac+Math.Max(0,5-ExistingArmorBonus(s,target))));
+        }
+
         // Rank the current actor's admitted choices only. The caller has already
         // removed unseen enemies. The simulation owns all costs and outcomes.
         private static Command DivineAction(Snapshot s,string actor,Command[] choices)
@@ -107,26 +143,26 @@ namespace Decennium.Foundation.Laboratory
 
             var conviction=s.CampfireResources.FirstOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction");
             var rp=s.ResonancePools.FirstOrDefault(x=>x.ActorId==actor);
-            if(s.SourceWard!=null&&s.SourceWard.SanctuaryTarget==""&&!s.SourceChant.Active&&rp.Current>=4&&party[actor].Hp<party[actor].MaximumHp
+            var chant=choices.FirstOrDefault(c=>c.Kind==CommandKind.StartSacredChant);
+            bool canChant=chant!=null&&(s.SourceWard==null||s.SourceWard.SanctuaryTarget=="")&&conviction!=null
+                &&conviction.Current<conviction.Maximum&&(rp.Current>=3||rp.Current==1)
+                &&party.Values.Any(x=>x.Hp>0&&x.Hp<x.MaximumHp)&&!party.Keys.Any(DivineDown);
+            // A pulse can help several allies now. Never replace urgent healing
+            // with a defensive cast, or assume a future pulse will complete.
+            if(s.SourceWard!=null&&canChant&&party.Keys.Count(id=>SourceChantRules.Recipient(s,id))>=2)return chant;
+            if(s.SourceWard!=null&&s.SourceWard.SanctuaryTarget==""&&!s.SourceChant.Active
+                &&rp.Current-TestOnlySharedWorldPolicy.WardCost(s,CommandKind.CastSanctuary)>=HealingReserve(s)
+                &&party[actor].Hp<party[actor].MaximumHp
                 &&CampfireSourceScenario.Enemies.Any(id=>s.Lives.Any(l=>l.ActorId==id&&l.Hp>0)
                     &&ObservationRules.CanSee(s,actor,id)&&SourceApproachSpatial.DistanceFeet(s,actor,id)<=new RuleQuantity(5))){
                 var shelter=choices.FirstOrDefault(c=>c.Kind==CommandKind.CastSanctuary&&c.Target==actor);
                 if(shelter!=null)return shelter;
             }
-            // Chant on a quiet turn when there is room for Conviction, preserving
-            // the next Rite. Both playtest arms use the same decision criteria.
-            var chant=choices.FirstOrDefault(c=>c.Kind==CommandKind.StartSacredChant);
-            if(chant!=null&&(s.SourceWard==null||s.SourceWard.SanctuaryTarget=="")&&conviction!=null&&conviction.Current<conviction.Maximum
-                &&(rp.Current>=3||rp.Current==1)&&party.Values.Any(x=>x.Hp>0&&x.Hp<x.MaximumHp)
-                &&!party.Keys.Any(DivineDown))return chant;
+            if(canChant)return chant;
             if(s.SourceWard!=null&&(conviction.Current==0||s.SourceWard.SanctuaryTarget==actor)){
                 // Ward can improve only an ally without a competing temporary AC bonus.
                 var guard=choices.Where(c=>c.Kind==CommandKind.CastArcaneWard&&party.ContainsKey(c.Target)
-                        &&party[c.Target].Hp>0&&SourceProtectiveRules.ArmorBonus(
-                            TestOnlyClubAttackPolicy.ActiveStance(s,c.Target)?.Kind==CombatStance.Guarded?1:0,
-                            CharacterAdvancementRules.DefensivePositioningBonus(s,c.Target),CampfireBlessingProfile.ArmorBonus(s,c.Target),
-                            c.Target==CampfireProtectiveProfile.OwnerId&&SourceProtectiveRules.Active(s),true)==0
-                        &&s.SourceWard.ShieldTarget!=c.Target&&CampfireSourceScenario.Enemies.Any(enemy=>
+                        &&party[c.Target].Hp>0&&ExistingArmorBonus(s,c.Target)==0&&CampfireSourceScenario.Enemies.Any(enemy=>
                             ObservationRules.CanSee(s,actor,enemy)&&s.Lives.Any(l=>l.ActorId==enemy&&l.Hp>0)
                             &&SourceApproachSpatial.DistanceFeet(s,c.Target,enemy)<=new RuleQuantity(10)))
                     .OrderByDescending(c=>DivineMissing(c.Target)).FirstOrDefault();

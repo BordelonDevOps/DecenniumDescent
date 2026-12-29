@@ -343,6 +343,42 @@ namespace Decennium.Foundation.Tests
             Require(held.SourceWard.ShieldPending && held.SourceWard.PendingAttacker == sentry && held.SourceWard.PendingTarget == WardOwner
                 && held.RandomState == before.RandomState && held.MeleeAttacks.Length == before.MeleeAttacks.Length,
                 "Attack rolled before Shield choice.");
+            var shield = Find(WardOwner, CommandKind.CastShield);
+            var decline = Find(WardOwner, CommandKind.DeclineShield);
+            Require(shield != null && decline != null, "Missing pre-roll Shield choices.");
+            var quote = CampfirePartyGuide.PendingShieldArmor(held);
+            Require(quote.HasValue && quote.Value.Before == 19 && quote.Value.After == 23,
+                "Shield preview must replace Guarded rather than add to it.");
+            var responses = new[] { decline, shield };
+            Require(CampfirePartyGuide.CombatAction(held, WardOwner, responses) == decline,
+                "Auto Party spent Shield on a healthy Cleric.");
+
+            // Reuse the actual offer for selector-only boundaries. These copies never enter the simulation.
+            void CheckReserve(int hp, int rp, int conviction, Command expected, int strain = 0, bool shielded = false)
+            {
+                var view = held.Copy();
+                view.Lives = view.Lives.Select(l => l.ActorId != WardOwner ? l : new ActorLifeRecord(l.ActorId,
+                    l.MaximumHp, hp, l.TemporaryHp, l.LinkedInjuries, l.Stable, l.Dead, l.UsesDeathSaves,
+                    l.DeathSuccesses, l.DeathFailures, l.StableUntil, l.LastDeathTurn, l.Prone, l.HeldItems)).ToArray();
+                view.ResonancePools = view.ResonancePools.Select(p => p.ActorId != WardOwner ? p :
+                    new ResonancePoolRecord(p.ActorId, p.Maximum, rp, p.InitialFunding)).ToArray();
+                view.CampfireResources = view.CampfireResources.Select(p => p.ActorId == WardOwner
+                    && p.ResourceId == "cleric.conviction" ? p.Pay(p.Current - conviction) : p).ToArray();
+                if (strain != 0) view.SourceWard.Strain = new CastingStrainRecord(WardOwner, strain, "arcane-ward", 0, 1);
+                if (shielded) view.SourceWard.ShieldTarget = WardOwner;
+                Require(CampfirePartyGuide.CombatAction(view, WardOwner, responses) == expected
+                    && view.RandomState == held.RandomState && WardBalance(view) == rp && view.SourceWard.ShieldPending,
+                    $"Shield reserve failed at {hp} HP, {rp} RP, {conviction} Conviction, strain {strain}.");
+            }
+            CheckReserve(8, 6, 2, decline); // Save enough for Invocation and a Rite.
+            CheckReserve(8, 7, 2, shield);
+            CheckReserve(8, 7, 2, decline, 8); // Ranked surcharge consumes the margin.
+            CheckReserve(8, 5, 1, decline); // Without Invocation, protect two Rites.
+            CheckReserve(8, 6, 1, shield);
+            CheckReserve(5, 2, 2, shield); // Imminent collapse overrides the reserve.
+            CheckReserve(5, 3, 2, shield, 8);
+            CheckReserve(5, 2, 2, decline, 8); // Not enough RP to cover the surcharge.
+            CheckReserve(5, 7, 2, decline, shielded:true); // No further protection.
             WardReplay(sim, seed);
             WardReject(sim, new Command("wrong.shield", WardOwner, held.Revision, CommandKind.CastShield, WardAlly));
             WardReject(sim, new Command("wrong.ward", WardOwner, held.Revision, CommandKind.CastArcaneWard, WardOwner));
@@ -369,6 +405,8 @@ namespace Decennium.Foundation.Tests
                 Require(resolved.SourceWard.PendingRevision == 0 && resolved.MeleeAttacks.Length == before.MeleeAttacks.Length + 1,
                     "Attack failed to resume exactly once.");
                 var roll = resolved.MeleeAttacks.Last().Attack;
+                Require(roll.ArmorClass == (protect ? quote.Value.After : quote.Value.Before)
+                    && CampfirePartyGuide.PendingShieldArmor(resolved) == null, "Shield preview disagrees with attack or outlived the offer.");
                 if (!protect) {
                     baseline = roll;
                     Require(roll.Selected == 16 && roll.Modifier == 5 && roll.ArmorClass == 19 && roll.Hit,
