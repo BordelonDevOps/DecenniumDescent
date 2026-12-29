@@ -26,6 +26,31 @@ namespace Decennium.Foundation.Laboratory
                 &&ObservationRules.CanSee(s,CampfireSourceRosterContent.Soldier,plan.Target)?plan.Target:null;
         }
 
+        // Protect an ally's declared weapon target only while the first-turn
+        // window is open. This is a warning about intent, never a forecast of
+        // surprise, stealth, eligibility or a hit.
+        public static string SoldierOpeningMark(Snapshot s)=>AlliedOpeningMark(s,CampfireSourceRosterContent.Soldier);
+
+        private static string AlliedOpeningMark(Snapshot s,string observer)
+        {
+            if(s?.Encounter==null||!CampfireWardProfile.IsSelected(s))return null;
+            var opening=s.SourceApproach?.Opening;
+            if(opening?.Status!=SourceOpeningIntentStatus.Pending||s.SourceApproach.Entry==null)return null;
+            var attack=opening.Intent;
+            if(attack.Actor==observer||!CampfireSourceScenario.Party.Contains(attack.Actor)
+                ||attack.Kind!=CommandKind.AttackMeleeWeapon&&attack.Kind!=CommandKind.AttackRepeatingCrossbow
+                    &&attack.Kind!=CommandKind.SniperShot
+                ||!CampfireSourceScenario.Enemies.Contains(attack.Target)
+                ||!CampfireApproachProfile.IsLocal(s,attack.Target)||!ObservationRules.CanSee(s,observer,attack.Target))
+                return null;
+            var order=s.SourceApproach.Entry.Actors;
+            var opener=order.Single(a=>a.ActorId==attack.Actor);
+            var defender=order.Single(a=>a.ActorId==attack.Target);
+            if(opener.FirstEndRevision!=0||defender.FirstEndRevision!=0
+                ||defender.FirstTurnOrdinal<opener.FirstTurnOrdinal)return null;
+            return CampfirePreparedOpening.Undisturbed(s,attack,opening.Revision)?attack.Target:null;
+        }
+
         public static Command CombatAction(Snapshot s,string actor,IReadOnlyList<Command> offered)
         {
             if(s?.Encounter==null||!CampfireCompletionProfile.IsSelected(s)
@@ -37,7 +62,9 @@ namespace Decennium.Foundation.Laboratory
             // A miss or a saved volley still spoils the strike. Retain the only
             // shot if there is no viable alternative. A reaction can be declined.
             Command safeVolley=null;
-            if(actor==CampfireSourceRosterContent.Soldier&&SoldierBackstabMark(s) is string mark){
+            void Protect(string mark)
+            {
+                if(mark==null)return;
                 var clear=choices.Where(c=>c.Kind==CommandKind.SuppressionFire?!c.SuppressionFire.TargetIds.Contains(mark)
                     :!CampfireShotPreview.IsShot(c)||(c.Kind==CommandKind.RespondOverwatch
                         ?!s.OverwatchOffers.Any(o=>o.Id==c.Target&&o.OwnerId==actor
@@ -48,12 +75,25 @@ namespace Decennium.Foundation.Laboratory
                 if(clear.Length<choices.Length){
                     bool otherShot=clear.Any(c=>c.Kind==CommandKind.RespondOverwatch&&!c.Combat.Choice
                         ||CampfireShotPreview.IsShot(c)&&s.Lives.Any(l=>l.ActorId==c.Target&&l.Hp>0));
-                    if(!otherShot)safeVolley=clear.Where(c=>c.Kind==CommandKind.SuppressionFire
+                    var fallback=otherShot?null:clear.Where(c=>c.Kind==CommandKind.SuppressionFire
                             &&c.SuppressionFire.TargetIds.All(id=>seen.Contains(id)&&s.Lives.Any(l=>l.ActorId==id&&l.Hp>0)))
                         .OrderByDescending(c=>c.SuppressionFire.TargetIds.Length).FirstOrDefault();
-                    if(otherShot||safeVolley!=null)choices=clear;
+                    if(otherShot||fallback!=null){choices=clear;safeVolley=fallback;}
                 }
             }
+            if(actor==CampfireSourceRosterContent.Soldier){
+                // Prefer preserving both. When they conflict keep the Backstab
+                // and its previously selected fallback ahead of the opening.
+                Protect(SoldierBackstabMark(s));
+                Protect(SoldierOpeningMark(s));
+            }
+            // Preserve all support choices and the only usable Smite. Never
+            // substitute the Soldier's field of view for the Cleric's own.
+            else if(actor==CampfireSourceRosterContent.Cleric&&choices.Any(c=>c.Kind==CommandKind.UseDivineSmite)
+                &&AlliedOpeningMark(s,actor) is string reserved
+                &&choices.Any(c=>c.Kind==CommandKind.UseDivineSmite&&c.Target!=reserved&&seen.Contains(c.Target)
+                    &&s.Lives.Any(l=>l.ActorId==c.Target&&!l.Dead&&l.Hp>0)))
+                choices=choices.Where(c=>c.Kind!=CommandKind.UseDivineSmite||c.Target!=reserved).ToArray();
             if(choices.Length==0)return null;
             bool coordinated=CampfireCoordinatedProfile.IsSelected(s);
             Command First(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);

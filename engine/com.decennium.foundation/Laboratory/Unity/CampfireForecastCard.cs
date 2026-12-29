@@ -45,11 +45,20 @@ namespace Decennium.Foundation.Laboratory
                 +"</b>\n"+DefenseTerms(f)+(string.IsNullOrEmpty(f.Reason)?"":"\n<color=#ffbf96>"+f.Reason+"</color>");
         }
 
+        // A settled roll alone is not permission to reconstruct a hidden defense.
+        // Only a matching public preview can supply AC and a numeric miss margin.
+        private static string MatchedDefense(CampfireAttackPreview f,string target,CombatAttackRoll roll)
+        {
+            if(f?.Exact!=true||f.TargetId!=target||string.IsNullOrEmpty(f.AbilityLabel)||roll.Modifier!=f.Modifier
+                ||roll.ArmorClass!=f.ArmorClass)return "";
+            var gap=f.ArmorClass-(roll.Selected+roll.Modifier);
+            return DefenseTerms(f)+(!roll.Hit&&roll.Selected!=1&&gap>0?" · short by "+gap:"");
+        }
+
         private static string ForecastRecord(CampfireAttackPreview f,string target,CombatAttackRoll roll)
         {
-            if(f?.Exact!=true||f.TargetId!=target||f.AbilityLabel==""||roll.Modifier!=f.Modifier
-                ||roll.ArmorClass!=f.ArmorClass)return "";
-            return "\n"+OddsSummary(f)+PositionTag(f)+"\n"+AttackTerms(f)+"  ·  "+DefenseTerms(f);
+            string defense=MatchedDefense(f,target,roll);
+            return defense==""?"":"\n"+OddsSummary(f)+PositionTag(f)+"\n"+AttackTerms(f)+"  ·  "+defense;
         }
 
         // Keep the pre-commit projection only for the corresponding attack.
@@ -78,6 +87,7 @@ namespace Decennium.Foundation.Laboratory
             string detail="<b>Cleric · Divine Smite → "+Name(use.TargetId)+"</b>\n"+RollText(use.Attack)
                 +ForecastRecord(f,use.TargetId,use.Attack);
             if(d!=null)detail+="\nRadiant ["+string.Join(", ",d.Dice)+"] "+SignedRoll(d.Modifier)+" = "+d.Raw+" · "+d.Total+" dealt";
+            RecordOpening(detail);
             Log(RollFeed("Divine Smite",use.Attack,d?.Total??0),detail);
         }
     }

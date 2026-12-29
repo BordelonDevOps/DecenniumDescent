@@ -21,7 +21,17 @@ namespace Decennium.Foundation.Laboratory
 
         private readonly List<ShotEntry> shotHistory=new List<ShotEntry>();
         private ScrollView shotScroll;
-        private Button allTab,shotTab,latestShotButton;
+        private Button allTab,shotTab,openingTab,latestShotButton;
+        private Label logOrder;
+        private bool reviewingOpening;
+        private readonly List<string> openingReports=new List<string>();
+
+        // Keep the publicly reported attacks apart from the rolling event feed.
+        // They belong to this live session and are never inferred from a save.
+        private void RecordOpening(string detail)
+        {
+            if(logRound==1)openingReports.Add(detail);
+        }
         private VisualElement shotStats;
         private Label hitTotal,damageTotal,penaltyTotal,emptyShots;
         private bool shotsOnly;
@@ -52,6 +62,9 @@ namespace Decennium.Foundation.Laboratory
             var tabs=Box(combatLedger,"log-tabs","log-tabs");
             allTab=AddButton(tabs,"All events",()=>SelectLogPage(false),"log-tab");
             allTab.name="log-all";
+            openingTab=AddButton(tabs,"Opening",()=>SelectLogPage(false,true),"log-tab");
+            openingTab.name="log-opening";
+            openingTab.tooltip="Round one attacks and volleys observed since starting or loading.";
             shotTab=AddButton(tabs,"Soldier shots",()=>SelectLogPage(true),"log-tab");
             shotTab.name="log-shots";
             shotTab.tooltip="Direct shots since starting or loading. Excludes saves and ongoing damage.";
@@ -92,10 +105,13 @@ namespace Decennium.Foundation.Laboratory
             SelectLogPage(shots);
         }
 
-        private void SelectLogPage(bool shots)
+        private void SelectLogPage(bool shots,bool opening=false)
         {
             shotsOnly=shots;
-            allTab.EnableInClassList("current-log-tab",!shots);
+            reviewingOpening=opening;
+            logOrder.text=opening?"ROUND 1  ·  IN ORDER":"NEWEST FIRST";
+            allTab.EnableInClassList("current-log-tab",!shots&&!opening);
+            openingTab.EnableInClassList("current-log-tab",opening);
             shotTab.EnableInClassList("current-log-tab",shots);
             combatScroll.style.display=shots?DisplayStyle.None:DisplayStyle.Flex;
             shotScroll.style.display=shotStats.style.display=shots?DisplayStyle.Flex:DisplayStyle.None;
@@ -125,6 +141,7 @@ namespace Decennium.Foundation.Laboratory
                 &&forecast.TargetId==attack.TargetId&&submitted.ExpectedRevision==before.Revision
                 &&attack.Revision==after.Revision&&damage.Amendment!=null
                 &&NativeShotKind(submitted)==damage.Amendment.AttackKind;
+            string defense=matched?MatchedDefense(forecast,attack.TargetId,roll):"";
             var prior=before.Lives.Single(x=>x.ActorId==attack.TargetId);
             var current=after.Lives.Single(x=>x.ActorId==attack.TargetId);
             long hpLost=Math.Max(0L,prior.Hp-current.Hp),tempLost=Math.Max(0L,prior.TemporaryHp-current.TemporaryHp);
@@ -140,7 +157,7 @@ namespace Decennium.Foundation.Laboratory
                 Chance=matched?forecast.PercentText:"Not captured",
                 Mode=!matched?"":forecast.Disadvantage?"Disadvantage":forecast.Advantage?"Advantage":"Normal",
                 Reason=matched?forecast.Reason:"",Roll=RollText(roll),Formula=formula,Impact=impact,Damage=damage.AfterDefense,
-                Terms=matched&&forecast.AbilityLabel!=""?AttackTerms(forecast)+PositionTag(forecast)+" · "+DefenseTerms(forecast):""
+                Terms=defense==""?"":AttackTerms(forecast)+PositionTag(forecast)+" · "+defense
             };
             shotHistory.Add(entry);
             UpdateShotShortcut();

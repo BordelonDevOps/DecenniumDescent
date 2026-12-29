@@ -6,7 +6,7 @@
     color: var(--text); font-size: 13px;
 }
 #campfire-hud Label { white-space: normal; }
-#campfire-hud .engraving {
+#campfire-hud .engraving, #campfire-result .engraving {
     position: absolute; top: 0; left: 0; right: 0; bottom: 0;
 }
 #campfire-hud .hud-surface { padding: 12px 14px; }
@@ -360,8 +360,8 @@
 #campfire-loading Label, #campfire-result Label { -unity-text-align: middle-center; margin: 0; }
 #campfire-loading .result-card, #campfire-result .result-card {
     width: 510px; max-width: 96%; padding: 22px 20px 20px;
-    border-width: 1px; border-top-width: 3px; border-color: rgb(175, 138, 80); border-radius: 6px;
-    background-color: rgba(8, 19, 23, 0.97);
+    border-width: 0; border-radius: 56px;
+    background-color: rgba(8, 15, 22, 0.88);
 }
 #campfire-loading .result-kicker, #campfire-result .result-kicker { letter-spacing: 2px; font-size: 12px; color: rgb(207, 178, 127); }
 #campfire-loading .result-title, #campfire-result .result-title { font-size: 34px; -unity-font-style: bold; margin: 3px 0 14px; color: rgb(255, 225, 163); }
@@ -370,16 +370,17 @@
     border-top-width: 1px; border-bottom-width: 1px; border-color: rgb(90, 75, 52);
 }
 #campfire-result .result-member { align-items: center; width: 25%; }
-#campfire-result .result-portrait { width: 66px; height: 76px; border-radius: 3px; border-width: 1px; border-color: rgb(180, 148, 95); }
+#campfire-result .result-portrait { width: 76px; height: 76px; border-radius: 38px; overflow: hidden; border-width: 1px; border-color: rgb(180, 148, 95); }
 #campfire-result .result-name { margin: 6px 0 1px; -unity-font-style: bold; }
 #campfire-result .result-health { color: rgb(164, 219, 189); font-size: 12px; }
 #campfire-result .result-fallen { color: rgb(240, 158, 134); font-size: 12px; }
 #campfire-result .result-note { font-size: 12px; white-space: normal; margin: 13px 0; color: rgb(194, 196, 191); }
 #campfire-result .result-buttons { flex-direction: row; justify-content: center; }
 #campfire-result Button {
-    height: 38px; width: 38%; margin: 0 5px; border-radius: 3px; border-width: 1px;
+    height: 38px; width: 38%; margin: 0 5px; border-radius: 19px; border-width: 0 0 1px;
     background-color: rgb(34, 40, 44); border-color: rgb(115, 102, 80); color: rgb(240, 228, 205);
 }
+#campfire-result #result-buttons Button { flex-basis: 0; flex-grow: 1; width: auto; min-width: 0; }
 #campfire-result .result-restart { background-color: rgb(90, 61, 30); border-color: rgb(189, 152, 85); -unity-font-style: bold; }
 #campfire-result Button:hover { border-color: rgb(250, 213, 146); background-color: rgb(93, 75, 47); }
 #campfire-result Button:disabled { opacity: 0.48; }
@@ -480,7 +481,7 @@
 #field-journal { display: none; }
 #campfire-hud .dusk-top, #campfire-hud .dusk-bottom { position: absolute; left: 0; right: 0; height: 0; }
 #campfire-hud.field-dock .dusk-top { top: 0; height: 116px; }
-#campfire-hud.field-dock .dusk-bottom { bottom: 0; height: 183px; }
+#campfire-hud.field-dock .dusk-bottom { bottom: 0; height: 215px; }
 #campfire-hud.field-dock #campfire-bottom-dock { max-width: 1480px; height: 132px; bottom: 12px; }
 #campfire-hud.field-dock #campfire-abilities { position: absolute; bottom: 0; left: 344px; right: 126px; height: 113px; padding: 5px 10px 4px; }
 #campfire-hud.field-dock .selected-summary { height: 25px; min-height: 25px; margin-bottom: 3px; padding-bottom: 2px; border-bottom-width: 0; }
@@ -494,18 +495,19 @@
 #campfire-hud.field-dock .ability-unavailable { opacity: .65; border-color: #47464a; }
 #campfire-hud.field-dock .ability-button:hover { opacity: 1; border-color: #fff0ba; background-color: #64512c; }
 #campfire-hud.field-dock #campfire-party { position: absolute; bottom: 0; left: 0; margin: 0; }
-#campfire-hud.field-dock .party-card { width: 80px; height: 111px; min-height: 111px; margin: 0 4px 0 0; border-radius: 40px 40px 12px 12px; border-width: 0; background-color: rgba(10,11,17,.83); }
-#campfire-hud.field-dock .party-card.selected { height: 123px; border-width: 0; background-color: #35291e; }
+#campfire-hud.field-dock .party-card { width: 80px; height: 119px; min-height: 119px; margin: 0 4px 0 0; border-radius: 40px; border-width: 0; background-color: transparent; }
+#campfire-hud.field-dock .party-card.selected, #campfire-hud.field-dock .party-card.active-turn, #campfire-hud.field-dock .party-card.required-responder { height: 136px; border-width: 0; background-color: transparent; }
 #campfire-hud.field-dock .party-key { top: 7px; left: 0; width: 18px; height: 18px; border-radius: 9px; border-width: 1px; border-color: #8b6b40; }
 #campfire-hud.field-dock .party-card .health { left: 7px; right: 7px; }
 #campfire-hud.field-dock .party-card .health .unity-progress-bar__background,
 #campfire-hud.field-dock .party-card .health .unity-progress-bar__progress { border-radius: 3px; }
-#campfire-hud.field-dock .party-card .party-portrait { bottom: 31px; }
+#campfire-hud.field-dock .party-card .party-portrait { bottom: auto; height: 78px; border-radius: 40px; }
+#campfire-hud.field-dock.medium .party-card .party-portrait { height: 68px; }
 #campfire-hud.field-dock .party-card .party-crest { display: none; }
-#campfire-hud.field-dock .party-card .party-name { bottom: 20px; height: 19px; background-color: rgba(8,10,14,.88); border-radius: 8px; font-size: 14px; -unity-font-style: normal; }
+#campfire-hud.field-dock .party-card .party-name { bottom: 20px; height: 19px; background-color: transparent; border-radius: 10px; font-size: 14px; -unity-font-style: normal; }
 #campfire-hud.field-dock .party-card.selected .party-name { color: #ffda86; }
 #campfire-hud.field-dock .party-hp { bottom: 6px; height: 14px; color: #dddad4; font-size: 11px; }
-#campfire-hud.field-dock .party-card .party-state { bottom: 39px; }
+#campfire-hud.field-dock .party-card .party-state { bottom: 39px; left: 6px; right: 6px; border-radius: 8px; }
 #campfire-hud.field-dock .party-card .party-state.inspection { display: none; }
 #campfire-hud.field-dock #campfire-selected-portrait { display: none; }
 #campfire-hud.field-dock #turn-controls { position: absolute; right: 0; bottom: 0; margin: 0; width: 118px; height: 118px; }
@@ -532,7 +534,11 @@
 #campfire-hud.field-dock.is-preparing .party-sight { position: relative; top: auto; right: auto; font-size: 10px; color: #b6d5d6; letter-spacing: 1px; }
 #campfire-hud.field-dock.is-preparing .party-sight.has-hostiles { color: #ffb285; }
 #campfire-hud.field-dock .approach-panel { padding-top: 0; border-top-width: 0; margin-top: 9px; }
-#campfire-hud.field-dock .approach-phase { position: absolute; top: -49px; left: 255px; height: 37px; justify-content: center; }
+#campfire-hud.field-dock .approach-phase { height: auto; min-height: 19px; flex-direction: row; align-items: center; }
+#campfire-hud.field-dock.has-combat-opening .approach-phase { flex-basis: 100%; margin: 0 0 4px; }
+#campfire-hud.field-dock.has-combat-opening .approach-title { margin-right: 9px; white-space: nowrap; }
+#campfire-hud.field-dock.has-combat-opening .approach-controls { margin-bottom: 3px; }
+#campfire-hud.field-dock.has-combat-opening .party-sight { min-height: 15px; }
 #campfire-hud.field-dock .approach-title { color: #84dbca; font-size: 11px; }
 #campfire-hud.field-dock.medium.has-combat-opening .approach-phase { display: none; }
 #campfire-hud.field-dock .approach-status { font-size: 11px; color: #f0debb; max-width: 275px; }
@@ -546,8 +552,8 @@
 #campfire-hud.field-dock .camera-button:hover { background-color: #443c30; border-color: #fee198; }
 #campfire-hud.field-dock #party-switch.party-on { background-color: #183d36; border-color: var(--jade); }
 #campfire-hud.field-dock.medium #campfire-abilities { left: 300px; right: 108px; }
-#campfire-hud.field-dock.medium .party-card { width: 70px; min-height: 102px; height: 102px; margin-right: 3px; }
-#campfire-hud.field-dock.medium .party-card.selected { height: 114px; }
+#campfire-hud.field-dock.medium .party-card { width: 70px; min-height: 110px; height: 110px; margin-right: 3px; }
+#campfire-hud.field-dock.medium .party-card.selected, #campfire-hud.field-dock.medium .party-card.active-turn, #campfire-hud.field-dock.medium .party-card.required-responder { height: 126px; }
 #campfire-hud.field-dock.medium #turn-controls { width: 104px; height: 104px; }
 /* Use the slot count already calculated for each group, so weapons, class
    skills and equipment stay together when the roster occupies two rows. */
@@ -656,7 +662,7 @@
 #campfire-hud .party-card:hover .party-name { color: #fff0ce; background-color: #33291b; }
 #campfire-hud .party-card:active .party-portrait { scale: 0.964 0.964; translate: 0 1px; transition-duration: 54ms; }
 #campfire-hud.field-dock .party-card.active-turn { border-top-color: #97f0d1; }
-#campfire-hud.field-dock .party-card.active-turn .party-name { color: #abf0d8; background-color: rgba(10,34,33,.95); }
+#campfire-hud.field-dock .party-card.active-turn .party-name { color: #abf0d8; }
 #turn-order .initiative-slot:hover .initiative-face, #turn-order .initiative-slot:hover .initiative-helm { scale: 1.09 1.09; }
 #turn-order .initiative-slot:active .initiative-face, #turn-order .initiative-slot:active .initiative-helm { scale: 0.93 0.93; transition-duration: 50ms; }
 #campfire-hud .party-card.focus-arrival .party-portrait, #turn-order .initiative-slot.focus-arrival .initiative-face,
@@ -670,8 +676,8 @@
 /* Combat review shares a single sheet between the field and the result screen. */
 #campfire-hud #campfire-journal, #campfire-result #campfire-journal {
     width: 448px; max-width: 94%; padding: 10px 13px 12px; margin: 0;
-    background-color: rgb(9,17,23); border-width: 2px 1px 1px; border-color: #96754d;
-    border-top-color: #ddba77; border-radius: 4px;
+    background-color: rgba(9,17,23,.97); border-width: 1px 0; border-color: #96754d;
+    border-top-color: #ddba77; border-radius: 24px;
 }
 #campfire-hud #field-combat-log {
     position: absolute; right: 16px; top: 51px; height: 28px; min-height: 28px; margin: 0; padding: 0 12px;
@@ -687,7 +693,8 @@
 #campfire-hud.log-open .party-note { visibility: hidden; }
 #campfire-hud.field-dock.is-targeting #field-journal, #campfire-hud.field-dock.log-open #field-journal,
 #campfire-hud.log-open .feedback, #campfire-result.log-open #result-card { display: none; }
-#campfire-result #review-combat-log { width: auto; margin: 0 0 10px; color: #f0ce90; }
+#campfire-result #review-combat-log { width: auto; margin: 0 0 10px; color: #f0ce90; background-color: transparent; border-width: 0; }
+#campfire-result #review-combat-log:hover { color: #fff5ce; background-color: #243333; }
 #campfire-result #campfire-journal { height: 82%; width: 510px; }
 #campfire-journal #log-header { flex-direction: row; align-items: center; margin: 0 0 6px; flex-shrink: 0; }
 #campfire-journal .context-title { flex-grow: 1; -unity-font-style: bold; font-size: 15px; letter-spacing: 1px; -unity-text-align: middle-left; color: #ffe4b0; }
@@ -749,7 +756,7 @@
 /* Primary commands have room for a verb below the art. More retains the full roster. */
 #campfire-hud #ability-bar .tray-toggle {
     flex-shrink: 0; align-self: center; width: 70px; height: 42px; margin: 0 4px;
-    background-color: rgba(66,51,35,.65); color: #f2d59d; border-color: #a38250; border-radius: 21px;
+    background-color: rgba(20,17,16,.4); color: #f2d59d; border-width: 0 0 1px; border-color: #a38250; border-radius: 21px;
     font-size: 13px; -unity-font-style: bold; white-space: nowrap; -unity-text-align: middle-center;
 }
 #campfire-hud #ability-bar .tray-toggle:hover { background-color: #493b27; border-color: #fbd58a; }
@@ -813,10 +820,31 @@
 #campfire-hud #ability-tooltip .tooltip-title { margin-bottom: 4px; }
 #campfire-hud #ability-tooltip .tooltip-body { margin-bottom: 5px; }
 #campfire-hud.field-dock #field-journal, #campfire-hud.field-dock #field-journal.battle {
-    background-color: rgba(8,12,17,.79); border-radius: 16px 6px 16px 6px; border-right-width: 0;
+    background-color: rgba(8,12,17,.53); border-radius: 21px 6px 6px 21px; border-width: 0; padding-left: 15px;
 }
-#campfire-hud.field-dock #turn-order .initiative-slot { border-radius: 18px 18px 7px 7px; }
-#campfire-hud.field-dock #turn-order .initiative-slot.current { border-radius: 21px 21px 9px 9px; }
+#campfire-hud.field-dock #turn-order .initiative-slot { height: 38px; border-radius: 20px; }
+#campfire-hud.field-dock #turn-order .initiative-slot.current { height: 45px; border-radius: 24px; }
+#campfire-hud.field-dock #turn-order .initiative-id.numbered-portrait { right: 2px; bottom: 3px; border-radius: 8px; }
+#campfire-hud.field-dock .camera-button, #campfire-hud.field-dock #party-switch,
+#campfire-hud.field-dock #campfire-menu Button, #campfire-hud.field-dock .party-note,
+#campfire-hud.field-dock .stance-default, #campfire-hud.field-dock #field-combat-log,
+#campfire-hud.field-dock .approach-button { border-radius: 16px; border-width: 0 0 1px; }
+#campfire-hud.field-dock #campfire-menu Button { -unity-text-align: middle-center; }
+#campfire-hud.field-dock .world-pointer-hint {
+    border-radius: 22px; border-width: 1px 0; border-color: #8fbea9; background-color: rgba(8,17,22,.93);
+}
+#campfire-hud.field-dock .world-pointer-hint.pointer-invalid { border-color: #cc8362; }
+#campfire-hud.field-dock .movement-readout { border-width: 0; }
+#campfire-hud.field-dock #campfire-actions Button, #campfire-hud.field-dock #poison-tray,
+#campfire-hud.field-dock #poison-tray .dose-cell { border-radius: 19px; border-width: 0 0 1px; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-button:hover,
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-selected { background-color: transparent; }
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-selected .ability-glyph {
+    border-color: #93ffdf; border-width: 2px; scale: 1.09 1.09; translate: 0 -2px;
+}
+#campfire-hud.field-dock.quick-actions #ability-row-primary .ability-button:hover .ability-caption { color: #ffe1a0; }
+#campfire-hud.field-dock .ability-state, #campfire-hud.field-dock .ability-ammo { border-radius: 8px; }
+#campfire-hud.field-dock.is-preparing .approach-phase { flex-direction: column; align-items: flex-start; }
 #stance-tray .stance-option, #campfire-hud #field-combat-log { border-radius: 12px; }
 #campfire-hud.field-dock .targeting-panel { border-radius: 19px; border-width: 1px; }
 #campfire-hud.field-dock .targeting-cancel { border-radius: 12px; }

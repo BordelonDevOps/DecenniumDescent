@@ -13,6 +13,24 @@ namespace Decennium.Foundation.Laboratory
         private readonly TestOnlySharedWorldPolicy policy;
         private readonly Simulation simulation;
         private readonly uint sourceSeed;
+        public uint SourceSeed=>sourceSeed;
+        // The d1 player only creates these fixtures. Explicit test callers
+        // continue to supply their own seed to the ordinary constructor.
+        public static IReadOnlyList<uint> PlayerSeeds { get; }=Array.AsReadOnly(new uint[]{1,2,3,4,9,14,19,816});
+
+        public static CampfireSourceSession LoadPlayerSnapshot(Snapshot saved)
+        {
+            if(saved==null)throw new ArgumentNullException(nameof(saved));
+            var bytes=new SnapshotCodec().Encode(saved);
+            if(!CampfireWardProfile.IsSelected(saved))return new CampfireSourceSession(saved:bytes);
+            // RandomState is the *current* stream position. Resolve the original
+            // fixture by exact content identity, then perform normal validation.
+            foreach(var seed in PlayerSeeds)
+                if(string.Equals(saved.ContentFingerprint,CampfireSourceScenario.CreateWardPolicy(seed).ContentFingerprint,StringComparison.Ordinal))
+                    return new CampfireSourceSession(seed:seed,saved:bytes);
+            throw new System.IO.InvalidDataException("This Campfire save does not match a supported player seed.");
+        }
+
         private readonly Authority player=CampfireSourceScenario.PlayerAuthority();
         private readonly Authority enemies=CampfireSourceScenario.EnemyAuthority();
         private readonly object gate=new object();

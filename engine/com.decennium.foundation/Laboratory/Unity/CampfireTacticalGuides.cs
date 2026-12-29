@@ -220,7 +220,7 @@ namespace Decennium.Foundation.Laboratory
                     var target=eligibleBodies[i];
                     if(!target.Root.gameObject.activeInHierarchy||target.Dead)continue;
                     bool locked=view.HasAim&&view.AimedActor==target.Id;
-                    var center=target.Root.position+Vector3.up*.10f;
+                    var center=target.Root.position+Vector3.up*ReticleHeight;
                     bool chosen=view.BolsterChosen(target.Id)||view.CommanderPicked(target.Id);
                     DrawReticle(center,chosen?GuideGold:GuideColor(guideKind,target),locked||chosen,width);
                     if(locked&&target.Id!=guideActor&&bodies.TryGetValue(guideActor,out var caster)&&caster.Root.gameObject.activeInHierarchy)
@@ -275,11 +275,13 @@ namespace Decennium.Foundation.Laboratory
             if(guideKind!=CommandKind.SuppressionFire)DrawReticle(center,tint,true,width);
         }
 
+        private const float ReticleHeight=.10f;
+        private static float ReticleRadius(bool locked)=>locked?.99f:.85f;
         private void DrawReticle(Vector3 center,Color tint,bool locked,float width)
         {
             // Four open arcs and in-pointing gold nibs distinguish a legal target
             // from the permanent allegiance circle even against bright firelight.
-            float radius=locked?.99f:.85f;
+            float radius=ReticleRadius(locked);
             float stroke=width*(locked?1.72f:.92f);
             // Reserve the bright, complete reticle for the pointed or chosen
             // figure. A fine broken arc is enough to show other legal targets.

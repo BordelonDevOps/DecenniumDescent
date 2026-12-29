@@ -28,13 +28,12 @@ namespace Decennium.Foundation.Laboratory
         private string BackstabWarning(Command option)
         {
             if(option?.Actor!=CampfireSourceRosterContent.Soldier||option.ExpectedRevision!=Revision)return "";
-            var mark=CampfirePartyGuide.SoldierBackstabMark(presentation);
-            if(mark==null)return "";
-            bool breaks=option.Kind==CommandKind.RespondOverwatch
+            bool Conflicts(string mark)=>mark!=null&&(option.Kind==CommandKind.RespondOverwatch
                 ?option.Combat?.Choice==true&&presentation.OverwatchOffers.Any(o=>o.Id==option.Target
                     &&o.OwnerId==option.Actor&&o.Status==OverwatchOfferStatus.Pending&&o.TargetId==mark)
-                :IsShot(option.Kind)&&option.Target==mark;
-            return breaks?"\nFiring breaks Backstab":"";
+                :IsShot(option.Kind)&&option.Target==mark);
+            if(Conflicts(CampfirePartyGuide.SoldierBackstabMark(presentation)))return "\nFiring breaks Backstab";
+            return Conflicts(CampfirePartyGuide.SoldierOpeningMark(presentation))?"\nFiring risks the prepared +2":"";
         }
 
         private string ShotChoiceLabel(Command option)
@@ -106,7 +105,7 @@ namespace Decennium.Foundation.Laboratory
             combatLedger=Box(panel,"campfire-journal","hud-surface");
             var header=Box(combatLedger,"log-header","context-header");
             Text(header,"COMBAT LOG","context-title");
-            Text(header,"NEWEST FIRST","log-order");
+            logOrder=Text(header,"NEWEST FIRST","log-order");
             AddButton(header,"×",CloseCombatLog,"close-context").name="close-combat-log";
             BuildShotTabs();
             combatScroll=new ScrollView(ScrollViewMode.Vertical){name="combat-scroll",
@@ -136,6 +135,8 @@ namespace Decennium.Foundation.Laboratory
         {
             history.Clear();
             combatEntries.Clear();
+            openingReports.Clear();
+            reviewingOpening=false;
             shotHistory.Clear();
             meleeForecasts.Clear();
             shotScroll?.Clear();
@@ -149,6 +150,11 @@ namespace Decennium.Foundation.Laboratory
             if(journal==null)return;
             // The compact feed stays cheap during movement and automatic turns.
             if(CombatLogOpen&&shotsOnly){RefreshShotCards();return;}
+            if(CombatLogOpen&&reviewingOpening){
+                journal.text=openingReports.Count==0?"No first-round attacks observed since starting or loading this encounter."
+                    :string.Join("\n\n",openingReports);
+                return;
+            }
             journal.text=CombatLogOpen?string.Join("\n\n",combatEntries.Reverse()):string.Join("\n",history);
         }
         private void Log(string text)=>Log(text,text);
@@ -169,7 +175,9 @@ namespace Decennium.Foundation.Laboratory
         {
             string dice=roll.Second==0?roll.First.ToString():roll.First+", "+roll.Second+"   →   "+roll.Selected;
             string outcome=roll.Critical?"CRITICAL":roll.Hit?"HIT":"MISS";
-            return "d20   "+dice+" "+SignedRoll(roll.Modifier)+" = "+(roll.Selected+roll.Modifier)
+            string selection=roll.Second==0||roll.First==roll.Second?"":roll.Selected>Math.Min(roll.First,roll.Second)?"higher":"lower";
+            return "d20   "+dice+(selection==""?"":" ("+selection+")")+" "+SignedRoll(roll.Modifier)+" = "+(roll.Selected+roll.Modifier)
+                +(!roll.Hit&&roll.Selected==1?" · natural 1":"")
                 +"   <color="+(roll.Critical?"#ff9d54":roll.Hit?"#8fe3c1":"#ffaf92")+">"+outcome+"</color>";
         }
         private static string ShotName(string kind)
@@ -214,6 +222,7 @@ namespace Decennium.Foundation.Laboratory
                 detail+=RollText(shot.Attack);
                 if(shot.Attack.Hit)detail+="\n"+formula+" · "+d.AfterDefense+" dealt";
             }
+            RecordOpening(detail);
             Log(RollFeed(label,shot.Attack,d.AfterDefense),detail);
         }
         private const string SneakAttackId="thief.engine.sneak-attack";
@@ -290,6 +299,7 @@ namespace Decennium.Foundation.Laboratory
                     detail+="\nPaladin · "+response.Transferred+" direct"
                         +MeleeImpact(before,after,CampfireProtectiveProfile.OwnerId,response.Transferred,true,out _);
             }
+            RecordOpening(detail);
             Log(text,detail);
         }
     }

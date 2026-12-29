@@ -78,22 +78,19 @@ namespace Decennium.Foundation.Laboratory
         private Command PreviewVolley(int x,int y)
         {
             if(!CommanderReady)return null;
-            // Prefer the largest offered group clear of the Thief's mark.
-            // Keep even a mark-only square editable, with an explicit warning.
+            // Prefer unreserved targets, then protect Backstab before an allied opener.
             string mark=CampfirePartyGuide.SoldierBackstabMark(presentation);
-            int count=0;Command best=null,conflict=null;
+            string reserved=CampfirePartyGuide.SoldierOpeningMark(presentation);
+            int score=int.MinValue;Command best=null;
             foreach(var c in options){
                 if(!VolleyAt(c,x,y))continue;
                 var ids=c.SuppressionFire.TargetIds;
-                if(ids.Length<=count||!ids.All(PartyCanObserve))continue;
-                if(mark!=null&&ids.Contains(mark)){
-                    if(conflict==null||ids.Length>conflict.SuppressionFire.TargetIds.Length)conflict=c;
-                    continue;
-                }
-                count=ids.Length;best=c;
-                if(count==3)break;
+                int value=ids.Length-(mark!=null&&ids.Contains(mark)?8:0)-(reserved!=null&&ids.Contains(reserved)?4:0);
+                if(value<=score||!ids.All(PartyCanObserve))continue;
+                score=value;best=c;
+                if(score==3)break;
             }
-            return best??conflict;
+            return best;
         }
         private bool VolleyTarget(string actor)=>CommanderReady&&CampfireSourceScenario.Enemies.Contains(actor)
             &&PartyCanObserve(actor)&&options.Any(c=>VolleyAt(c,VolleyX,VolleyY)&&c.SuppressionFire.TargetIds.Contains(actor));
@@ -145,16 +142,19 @@ namespace Decennium.Foundation.Laboratory
                 return assessmentAlly==null?"Choose an ally or portrait first":Name(assessmentAlly)+"  +1 to hit\nClick a marked foe to assess";
             }
             string mark=CampfirePartyGuide.SoldierBackstabMark(presentation);
+            string reserved=CampfirePartyGuide.SoldierOpeningMark(presentation);
             if(EditingVolley){
                 if(offered!=null)pointerCaption=(volleyTargets.Contains(aimActor)?"Remove ":"Add ")+Name(aimActor)
                     +"\nDEX save · "+Protection(CampfireTacticalProfile.Cover(presentation,selected,aimActor));
                 string picked=string.Join(", ",CampfireSourceScenario.Enemies.Where(volleyTargets.Contains).Select(id=>Name(id).Replace("Deep Dwarf ","#")));
                 if(mark!=null&&volleyTargets.Contains(mark))return "Marked  "+picked+"\nFiring breaks Backstab";
+                if(reserved!=null&&volleyTargets.Contains(reserved))return "Marked  "+picked+"\nRisks prepared +2";
                 return (picked.Length==0?"Select 1–3 enemies":"Marked  "+picked)+"\nClick foes to adjust";
             }
             volleyPreview=offered?.SuppressionFire.TargetIds??Array.Empty<string>();
             if(offered!=null)pointerCaption="Place zone · "+volleyPreview.Length+" marked\nDEX save · Click to edit targets";
             if(mark!=null&&volleyPreview.Contains(mark))return "Firing breaks Backstab\nClick to edit targets";
+            if(reserved!=null&&volleyPreview.Contains(reserved))return "Risks prepared +2\nClick to edit targets";
             return "Place a 15 ft square\nChoose up to 3 enemies";
         }
 
@@ -191,7 +191,9 @@ namespace Decennium.Foundation.Laboratory
                     +" · "+target.AfterDefense+" piercing");
             }
             feedback.text=headline;
-            Log("Suppress · "+roll+" piercing · DC "+volley.SaveDc,string.Join("\n",lines));
+            string report=string.Join("\n",lines);
+            RecordOpening(report);
+            Log("Suppress · "+roll+" piercing · DC "+volley.SaveDc,report);
         }
     }
 }

@@ -205,6 +205,7 @@ namespace Decennium.Foundation.Laboratory
         private void BuildFieldJournal(VisualElement dock)
         {
             var sheet=Box(dock,"field-journal","field-journal");
+            sheet.Add(new CampfireHudArt.Engraving(CampfireHudArt.Finish.Journal));
             sheet.pickingMode=PickingMode.Ignore;
             fieldJournalTitle=Text(sheet,"","field-journal-title");
             fieldJournalTitle.pickingMode=PickingMode.Ignore;
@@ -226,7 +227,7 @@ namespace Decennium.Foundation.Laboratory
         private void RefreshFieldJournal()
         {
             if(fieldEntries==null)return;
-            fieldJournalTitle.text=presentation?.Encounter==null?"FIELD JOURNAL":"COMBAT   /   ROUND "+presentation.Encounter.Round;
+            fieldJournalTitle.text=presentation?.Encounter==null?"FIELD JOURNAL":"ROUND "+presentation.Encounter.Round;
             fieldJournalTitle.parent.EnableInClassList("quiet",history.Count<=1);
             fieldJournalTitle.parent.EnableInClassList("battle",presentation?.Encounter!=null);
             int skip=Math.Max(0,history.Count-fieldEntries.Length);

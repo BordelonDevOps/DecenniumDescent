@@ -79,7 +79,7 @@ namespace Decennium.Foundation.Laboratory
                     :CampfireSourceSession.HasPendingResponse(s)?"Resolve the response first"
                     :execute==null?"Opening unavailable":target==""?"Choose your target":"Confirm or discard";
                 var openingForecast=ShotOdds(execute);
-                if(openingForecast!=null)approachHint.text+=" · "+OddsSummary(openingForecast)+PositionTag(openingForecast);
+                if(openingForecast!=null)approachHint.text+=PositionTag(openingForecast);
                 var warning=BackstabWarning(execute);
                 if(warning!="")approachHint.text+=" · "+warning.Trim();
                 approachPanel.tooltip=approachHint.text+". Initiative grants no free attack.";
@@ -140,7 +140,8 @@ namespace Decennium.Foundation.Laboratory
                 approachStatus.text=pending!=null&&pending.Status.ToString()=="Pending"
                     ?Name(pending.Command.Actor)+" · "+AbilityTitle(pending.Command.Kind)+" in progress"
                     :s.WorldTraversals.Length>0?"Step in progress"
-                    :(secured?"":"Elapsed: ")+TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
+                    :(secured&&CampfireWardProfile.IsSelected(s)?"Seed "+EncounterSeed+" · ":secured?"":"Elapsed: ")
+                        +TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
                 if(scouted&&CampfireCoordinatedProfile.IsSelected(s)&&pending==null&&s.WorldTraversals.Length==0){
                     var blade=CampfireCoordination.BackstabPlan(s);
                     if(blade!=null)approachHint.text="Backstab set · "+Name(blade.Target)+". Engage with another hero. Leave this dwarf undisturbed.";

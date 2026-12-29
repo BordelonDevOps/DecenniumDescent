@@ -84,7 +84,7 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
-        internal enum Finish { Panel, Ledger, Tray, Command, Portrait, Focus, Banner }
+        internal enum Finish { Panel, Ledger, Tray, Command, Portrait, Focus, Banner, Verdict, Journal }
 
         internal sealed class Engraving : VisualElement
         {
@@ -200,14 +200,56 @@ namespace Decennium.Foundation.Laboratory
                 }
             }
 
-            private static void Ribbon(Painter2D p,float w,float h,bool tray)
+            // Fade on both axes. A radial fill on this wide, shallow strip leaves
+            // an abrupt dark edge immediately above the resource readout.
+            private static void Wash(MeshGenerationContext context,float w,float h,Finish surface)
             {
-                // The rail rises to a central crest. Its ends taper into the
-                // battlefield rather than continuing to the ends of the dock.
+                bool header=surface==Finish.Ledger;
+                bool result=surface==Finish.Verdict;
+                var mesh=context.Allocate(16,54);
+                for(int row=0;row<4;row++){
+                    float y=row==0?0:row==1 ? .12f:row==2 ? .75f:1;
+                    float strength=header?(row==3?0:190):result?(row==0||row==3?0:225):
+                        row==0?0:row==1?151:row==2?100:65;
+                    for(int col=0;col<4;col++){
+                        float x=col==0?0:col==1 ? .21f:col==2 ? .79f:1;
+                        float a=header?strength*(1-x):(col==0||col==3?0:strength);
+                        mesh.SetNextVertex(new Vertex{
+                            position=new Vector3(w*x,h*y,Vertex.nearZ),tint=new Color32(8,13,18,(byte)a)
+                        });
+                        if(row==3||col==3)continue;
+                        ushort i=(ushort)(row*4+col);
+                        mesh.SetNextIndex(i); mesh.SetNextIndex((ushort)(i+1)); mesh.SetNextIndex((ushort)(i+5));
+                        mesh.SetNextIndex((ushort)(i+5)); mesh.SetNextIndex((ushort)(i+4)); mesh.SetNextIndex(i);
+                    }
+                }
+            }
+
+            private static void Rail(Painter2D p,float w,bool verdict)
+            {
                 float mid=w*.5f;
-                float shoulder=tray?Mathf.Min(62,w*.14f):22;
-                float rise=tray?Mathf.Min(26,h*.27f):10;
-                float tip=tray?3:1;
+                float y=verdict?9:31;
+                float end=verdict?mid-45:mid-16;
+                var center=new Vector2(mid,y);
+                for(int sign=-1;sign<=1;sign+=2){
+                    Vector2 At(float x,float dy=0)=>new Vector2(mid+sign*x,y+dy);
+                    Line(p,Shadow,1.6f,At(9,1),At(end-14,1));
+                    Line(p,Brass,.9f,At(9),At(end-14));
+                    Line(p,Bright,1,At(9),At(Mathf.Min(end-14,56)));
+                    p.BeginPath();p.MoveTo(At(end-54,4));
+                    p.BezierCurveTo(At(end-21,4),At(end-12,-1),At(end+7,-9));
+                    p.lineWidth=1;p.strokeColor=Brass;p.Stroke();
+                    Inlay(p,At(end-14),4,2,Bright);
+                    Inlay(p,At(17),3,2,Ink);
+                    Inlay(p,At(17),2,1,Bright);
+                }
+                Inlay(p,center,10,5,Brass);Inlay(p,center,8,4,Ink);Inlay(p,center,5,3,Jade);
+            }
+
+            private static void Ribbon(Painter2D p,float w,float h)
+            {
+                float mid=w*.5f;
+                float shoulder=22, rise=10, tip=1;
                 void V(float x,float y)=>p.LineTo(new Vector2(x,y));
                 void Curve(float a,float b,float c,float d,float x,float y)=>
                     p.BezierCurveTo(new Vector2(a,b),new Vector2(c,d),new Vector2(x,y));
@@ -221,25 +263,16 @@ namespace Decennium.Foundation.Laboratory
                 Curve(shoulder*.67f,rise,shoulder*.5f,1,shoulder,1);
                 p.ClosePath();
                 p.fillGradient=FillGradient.MakeLinearGradient(
-                    tray?new Color32(26,36,40,231):new Color32(35,29,34,253),
-                    new Color32(9,11,18,tray?(byte)225:(byte)251),
+                    new Color32(22,34,39,250),
+                    new Color32(9,11,18,245),
                     Vector2.zero,new Vector2(0,h),AddressMode.Clamp);
                 p.Fill();
-                p.strokeColor=new Color32(146,109,65,188);p.lineWidth=1;p.Stroke();
                 for(int sign=-1;sign<=1;sign+=2){
                     Vector2 Side(float x,float y)=>new Vector2(sign<0?x:w-x,y);
                     p.BeginPath();p.MoveTo(Side(1,rise-1));
                     p.BezierCurveTo(Side(shoulder*.58f,rise-4),Side(shoulder*.48f,4),Side(shoulder+16,4));
                     p.strokeColor=Brass;p.lineWidth=1;p.Stroke();
-                    if(!tray)continue;
-                    var pin=Side(13,rise+4);
-                    Line(p,Brass,.8f,pin,Side(mid-10,rise+4));
-                    Inlay(p,pin,9,4,Brass);Inlay(p,pin,5,2,Bright);
-                    Inlay(p,Side(25,rise+4),2,2,Bright);
-                }
-                if(tray){
-                    var crest=new Vector2(mid,rise+4);
-                    Inlay(p,crest,10,4,Brass);Inlay(p,crest,7,3,Ink);Inlay(p,crest,4,2,Jade);
+                    Line(p,Brass,.8f,Side(8,h-5),Side(42,h-5));
                 }
             }
 
@@ -249,6 +282,12 @@ namespace Decennium.Foundation.Laboratory
                 if (w < 30 || h < 30) return;
                 var p = context.painter2D;
                 var c = new Vector2(w * .5f, h * .5f);
+                if(finish==Finish.Journal){Fade(context,w,h,false,true,214);return;}
+                if(finish==Finish.Tray||finish==Finish.Verdict){
+                    Wash(context,w,h,finish);
+                    Rail(p,w,finish==Finish.Verdict);
+                    return;
+                }
                 if(finish==Finish.Banner){
                     // Taper away from the target name instead of boxing it in.
                     p.BeginPath();p.MoveTo(new Vector2(28,2));
@@ -267,7 +306,7 @@ namespace Decennium.Foundation.Laboratory
                 }
                 if(finish==Finish.Ledger){
                     // Open edge and a small sun-and-mountain device for the encounter name.
-                    Fade(context,w,h,false,false,192);
+                    Wash(context,w,h,finish);
                     var sun=new Vector2(27,26);
                     Ring(p,sun,14,1,Shadow);Ring(p,sun,12,1,Brass);
                     Inlay(p,sun,19,4,Brass);Inlay(p,sun,6,20,Bright);
@@ -295,15 +334,13 @@ namespace Decennium.Foundation.Laboratory
                         Inlay(p, new Vector2(c.x, 4), 4, 2, Ink);
                         return;
                     }
-                    p.BeginPath();
-                    p.MoveTo(new Vector2(1,h-37));
-                    p.LineTo(new Vector2(1,35));
-                    p.BezierCurveTo(new Vector2(1,12),new Vector2(w*.24f,1),new Vector2(c.x,1));
-                    p.BezierCurveTo(new Vector2(w*.76f,1),new Vector2(w-1,12),new Vector2(w-1,35));
-                    p.LineTo(new Vector2(w-1,h-37));
-                    p.strokeColor=Acting?Jade:edge;p.lineWidth=highlighted||Acting?1.7f:1;p.Stroke();
+                    float r=w*.5f-1;
+                    var face=new Vector2(c.x,r+1);
+                    Ring(p,face,r-1,2,Ink);
+                    Ring(p,face,r,highlighted||Acting?1.7f:1,Acting?Jade:edge);
+                    if(highlighted||Acting)Ring(p,face,r-3,1,Brass);
                     for(int sign=-1;sign<=1;sign+=2){
-                        var pin=new Vector2(c.x+sign*(c.x-2),h-38);
+                        var pin=face+Vector2.right*(sign*r);
                         Inlay(p,pin,3,6,edge);Inlay(p,pin,1,3,Ink);
                     }
                     if (highlighted || Acting)
@@ -323,7 +360,7 @@ namespace Decennium.Foundation.Laboratory
                     return;
                 }
 
-                Ribbon(p,w,h,finish==Finish.Tray);
+                Ribbon(p,w,h);
             }
         }
 

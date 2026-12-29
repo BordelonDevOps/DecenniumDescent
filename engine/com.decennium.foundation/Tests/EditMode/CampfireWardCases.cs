@@ -56,8 +56,37 @@ namespace Decennium.Foundation.Tests
                 && bytes.SequenceEqual(Bytes(sim)), "Rejected ward request changed state: " + c.Kind);
         }
 
+        private static void CheckCampfirePlayerSeeds()
+        {
+            Require(CampfireSourceSession.PlayerSeeds.SequenceEqual(new uint[]{1,2,3,4,9,14,19,816}),
+                "The player seed set changed.");
+            foreach(uint seed in CampfireSourceSession.PlayerSeeds){
+                var policy = CampfireSourceScenario.CreateWardPolicy(seed);
+                var sim = new Simulation(policy, policy.Initial(), ExecutionProfile.Laboratory, CommandVerification.VerifiedPrefix);
+                var initial = Bytes(sim);
+                var fresh = CampfireSourceSession.LoadPlayerSnapshot(sim.Capture());
+                Require(fresh.SourceSeed == seed && initial.SequenceEqual(fresh.Save()), "Changed player seed at preparation.");
+                const string soldier = CampfireSourceRosterContent.Soldier;
+                EntryBegin(policy, sim, soldier);
+                EntryCommit(sim, WardOption(policy, sim, soldier, CommandKind.DeclareCampfireOpening,
+                    c => c.Target == "" && c.CampfireOpening.Intent.Kind == CommandKind.AttackRepeatingCrossbow));
+                var snapshot = sim.Capture();
+                var loaded = CampfireSourceSession.LoadPlayerSnapshot(snapshot);
+                Require(snapshot.RandomState != seed && loaded.SourceSeed == seed && Bytes(sim).SequenceEqual(loaded.Save()),
+                    "Player restore lost seed or redrew initiative for " + seed);
+                Require(initial.SequenceEqual(new CampfireSourceSession(seed:loaded.SourceSeed, ward:true).Save()),
+                    "Repeat did not reproduce initial preparation for " + seed);
+            }
+            var chant = new CampfireSourceSession(chant:true);
+            Require(chant.Save().SequenceEqual(CampfireSourceSession.LoadPlayerSnapshot(chant.Capture()).Save()),
+                "Player load changed an earlier seed-one profile.");
+            var other = new CampfireSourceSession(seed:210, ward:true).Capture();
+            Throws<System.IO.InvalidDataException>(()=>CampfireSourceSession.LoadPlayerSnapshot(other));
+        }
+
         private static void CheckCampfireWardNative()
         {
+            CheckCampfirePlayerSeeds();
             const uint seed = 210;
             const string soldier = CampfireSourceRosterContent.Soldier;
             var pincer = new CampfireSourceSession(seed:seed, pincer:true);

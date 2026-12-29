@@ -68,6 +68,7 @@ namespace Decennium.Foundation.Laboratory
         private CommandKind? pointerRouteKind;
         private int pointerRouteX,pointerRouteY,pointerBudgetSteps;
         private bool pointerRouteValid;
+        private Vector2? heldPointer;
         private LineRenderer fireOutline;
         private Material healthTrack, healthFill, selectionAccent;
         private string hoverActor;
@@ -147,7 +148,7 @@ namespace Decennium.Foundation.Laboratory
         private void ShowReplacement(Snapshot restored)
         {
             // Revision identifies a commit within one history, not a different loaded history.
-            revision=-1;selection=null;hoverInitialized=false;ClearPointerPreview();
+            revision=-1;selection=null;hoverInitialized=false;heldPointer=null;ClearPointerPreview();
             shownShot=pointerShot=default;primaryForecast=null;
             ClearChantEffects();
             combatFeedback?.ClearVisible();ClearBolts();
@@ -947,7 +948,7 @@ namespace Decennium.Foundation.Laboratory
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
             var picked=root.panel.Pick(uiPoint);bool overUi=picked!=null&&picked!=root&&picked.name!="campfire-panel";
-            if(overUi){ClearWorldAim();UpdateHoverTarget(null);return;}
+            if(overUi){heldPointer=point;ClearWorldAim();UpdateHoverTarget(null);return;}
             if(mouse.middleButton.isPressed){
                 var drag=mouse.delta.ReadValue();
                 if(drag.sqrMagnitude>0){
@@ -965,7 +966,14 @@ namespace Decennium.Foundation.Laboratory
             if(InputSystem.settings.scrollDeltaBehavior==InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange
                 &&(Application.platform==RuntimePlatform.WindowsEditor||Application.platform==RuntimePlatform.WindowsPlayer))wheel/=120f;
             if(Mathf.Abs(wheel)>.01f)ZoomAtPointer(point,wheel);
+            // Closing a tray, changing actor, and losing a fallen foe's collider
+            // can all put the ground beneath a motionless cursor.
+            // A fresh click always wins, even at the very same pixel.
+            if(heldPointer.HasValue&&(mouse.leftButton.wasPressedThisFrame||manualPan||
+                Mathf.Abs(wheel)>.01f||(point-heldPointer.Value).sqrMagnitude>16f))
+                heldPointer=null;
             if(view.InputBusy){ClearWorldAim();UpdateHoverTarget(null);return;}
+            if(heldPointer.HasValue&&!view.IsTargeting){ClearWorldAim();UpdateHoverTarget(null);return;}
             Ray ray=tacticalCamera.ScreenPointToRay(point);
             Body pointed=null;if(Physics.Raycast(ray,out var hit,120))pointed=bodies.Values.FirstOrDefault(b=>b.Root.gameObject.activeInHierarchy&&hit.transform==b.Root);
             if(pointed!=null&&pointed.Scouted){
@@ -1002,7 +1010,7 @@ namespace Decennium.Foundation.Laboratory
                     }
                 }
             }
-            if(pointed==null&&onGround)pointed=SoldierRingTarget(groundPoint);
+            if(onGround&&!view.IsGroundTargeting)pointed=PickVisibleRing(pointed,groundPoint,ray);
             UpdateHoverTarget(pointed?.Id);
             view.ShowFireWarning(onGround&&FireCell(view.Snapshot,x,y)||navigation.PlannedCells.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
             if(view.IsTargeting){
@@ -1020,7 +1028,7 @@ namespace Decennium.Foundation.Laboratory
                 ObserveShotPointer(view.PointerForecastOption,pointed);
                 if(mouse.leftButton.wasPressedThisFrame){
                     if(view.AimIsValid){
-                        if(!HoldForShotPreview(pointed,point,false))view.ConfirmAbilityTarget();
+                        ConfirmPointerAim(pointed,point,false);
                     }
                     else if(pointed!=null&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
                     else view.ConfirmAbilityTarget();
@@ -1040,7 +1048,7 @@ namespace Decennium.Foundation.Laboratory
                         view.SetPresentationHint("Target selected. Click again to begin the ambush.");return;
                     }
                     if(view.AimIsValid){
-                        if(!HoldForShotPreview(pointed,point,true))view.ConfirmAbilityTarget();
+                        ConfirmPointerAim(pointed,point,true);
                     }else if(view.AimCanAttemptApproach&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
                     else view.ConfirmAbilityTarget();
                 }
@@ -1048,13 +1056,45 @@ namespace Decennium.Foundation.Laboratory
             }
             if(onGround)navigation.MoveToCell(x,y);
         }
-        private const float AllegianceRadius=.67f;
-        private Body SoldierRingTarget(Vector3 groundPoint)
+        private void ConfirmPointerAim(Body pointed,Vector2 point,bool primary)
         {
-            // Test the actual visible ring only after the body ray and briefing
-            // silhouettes have had priority. Ground orders still use the cell.
-            if(view.SelectedActor!=CampfireSourceRosterContent.Soldier||view.IsGroundTargeting
-                ||!CampfireCommanderProfile.IsSelected(view.Snapshot))return null;
+            if(HoldForShotPreview(pointed,point,primary))return;
+            if(view.ConfirmAbilityTarget())heldPointer=point;
+        }
+        private const float AllegianceRadius=.67f;
+        private Body PickVisibleRing(Body pointed,Vector3 groundPoint,Ray ray)
+        {
+            if(!CampfireCommanderProfile.IsSelected(view.Snapshot))return pointed;
+            // When silhouettes overlap, an eligible body keeps priority. Allow the
+            // player to reach a marked ally or foe by its actual rendered foot ring
+            // even when an ineligible figure stands in front. Never snap area spells.
+            if(view.IsTargeting&&!view.IsGroundTargeting){
+                CacheGuideChoices();
+                if(pointed!=null&&eligibleBodies.Contains(pointed)&&!pointed.Dead&&!pointed.Scouted
+                    &&pointed.PickCollider.enabled&&pointed.Root.gameObject.activeInHierarchy
+                    &&CanDisplayActor(view.Snapshot,pointed.Id))return pointed;
+                if(new Plane(Vector3.up,Vector3.up*ReticleHeight).Raycast(ray,out float t)){
+                    var hit=ray.GetPoint(t);
+                    Body closest=null;
+                    float closestDistance=float.PositiveInfinity;
+                    foreach(var candidate in eligibleBodies){
+                        if(candidate.Scouted||candidate.Dead||!candidate.PickCollider.enabled||
+                            !candidate.Root.gameObject.activeInHierarchy)continue;
+                        var offset=candidate.Root.position-hit;
+                        bool locked=candidate.Id==view.AimedActor||view.BolsterChosen(candidate.Id)||view.CommanderPicked(candidate.Id);
+                        float radius=ReticleRadius(locked);
+                        float distance=offset.x*offset.x+offset.z*offset.z;
+                        if(distance>radius*radius||distance>closestDistance||!CanDisplayActor(view.Snapshot,candidate.Id))continue;
+                        // Equal distances must not depend on dictionary traversal or draw order.
+                        if(closest!=null&&distance==closestDistance&&string.CompareOrdinal(candidate.Id,closest.Id)>=0)continue;
+                        closest=candidate;
+                        closestDistance=distance;
+                    }
+                    if(closest!=null)return closest;
+                }
+            }
+            if(pointed!=null)return pointed;
+            // The enemy's ordinary allegiance circle also works for melee heroes.
             Body nearest=null;
             float best=float.PositiveInfinity;
             // Equal distances resolve in roster order even during a crossing animation.

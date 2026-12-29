@@ -49,6 +49,20 @@ namespace Decennium.Foundation.Laboratory
         public bool LoadingEncounter=>pendingLoad!=null;
         // Development timing runs use a separate save slot. Never overwrite the player's save.
         private static readonly bool measure=Array.IndexOf(Environment.GetCommandLineArgs(),"-campfireTiming")>=0;
+        public uint EncounterSeed=>session?.SourceSeed??0;
+        private uint FreshSeed()
+        {
+            // Keep scripted runs reproducible. Only a fresh interactive game
+            // samples entropy. Never inspect a roll, or advance the simulation.
+            if(Application.isEditor||Application.isBatchMode||measure)return 1;
+            var pool=CampfireSourceSession.PlayerSeeds.Where(seed=>seed!=EncounterSeed).ToArray();
+            var draw=new byte[1];
+            int limit=256-256%pool.Length;
+            using(var entropy=System.Security.Cryptography.RandomNumberGenerator.Create()){
+                do {entropy.GetBytes(draw);} while(draw[0]>=limit);
+            }
+            return pool[draw[0]%pool.Length];
+        }
         private double loadStart,frameStart;
         private int loadFrame;
         private string SaveDirectory=>Path.Combine(Application.persistentDataPath,"DecenniumTestOnly",measure?"timing":"");
@@ -93,7 +107,7 @@ namespace Decennium.Foundation.Laboratory
         private void Initialize()
         {
             if(panel!=null)return;
-            session=session??new CampfireSourceSession(ward:true);
+            session=session??new CampfireSourceSession(seed:FreshSeed(),ward:true);
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
             originalPanelSettings=document.panelSettings;
@@ -115,14 +129,16 @@ namespace Decennium.Foundation.Laboratory
             var utility=Box(panel,"campfire-utility","utility-panel");
             var menuButton=AddButton(utility,"☰",()=>ToggleMenu());menuButton.name="campfire-menu-button";menuButton.tooltip="Menu · saves and controls";
             var menu=Box(utility,"campfire-menu","hud-surface");menu.style.display=DisplayStyle.None;
-            var files=Box(menu,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",BeginLoadEncounter);AddButton(files,"Restart",RestartEncounter);
+            var files=Box(menu,"save-controls","save-controls");AddButton(files,"Save",SaveEncounter);AddButton(files,"Load",BeginLoadEncounter);
+            AddButton(files,"New ambush",RestartEncounter).name="new-ambush";
+            var repeat=AddButton(menu,"Repeat seed",RepeatEncounter,"menu-actions");
+            repeat.name="repeat-seed";repeat.tooltip="Return to preparation with this seed. Your save stays intact.";
             var prior=AddButton(menu,"Load previous version",()=>BeginRestore(PriorPath,false),"menu-actions");
             prior.name="previous-version";prior.style.display=DisplayStyle.None;
             var fork=AddButton(menu,"Continue in new slot",ContinueEncounter,"menu-actions");
             fork.name="continue-version";fork.style.display=DisplayStyle.None;
             AddButton(menu,"All actions",()=>{SetMenuVisible(false);ShowAllActions();},"menu-actions");
             automaticEnemies=new Toggle("Auto enemies & downed turns") {value=automaticEnemies?.value??true};automaticEnemies.AddToClassList("enemy-toggle");menu.Add(automaticEnemies);
-            Text(menu,"Campfire ambush · development build","prototype-note");
             Text(menu,"Click to move / target\nEsc or right-click · cancel\n1–4 · select companion\nWASD · pan   Q/E · rotate\nWheel · zoom   F · focus", "control-hint");
             targetPanel=Box(panel,"campfire-target","target-panel");targetPanel.pickingMode=PickingMode.Ignore;
             targetTitle=Text(targetPanel,"","target-title");targetTitle.pickingMode=PickingMode.Ignore;
@@ -205,7 +221,7 @@ namespace Decennium.Foundation.Laboratory
             new FileSaveStore().Save(SavePath,new SnapshotCodec().Decode(session.Save()));
         },"Encounter saved.");}
         private static CampfireSourceSession ReadEncounter(string path)
-            =>new CampfireSourceSession(saved:new SnapshotCodec().Encode(new FileSaveStore().Load(path)));
+            =>CampfireSourceSession.LoadPlayerSnapshot(new FileSaveStore().Load(path));
 
         // Scripted probes can still restore synchronously. Interactive loads reconstruct a
         // completely separate owner on a worker and publish only after strict replay succeeds.
@@ -253,8 +269,10 @@ namespace Decennium.Foundation.Laboratory
                 "Earlier rules restored. Restart for the new fight ending.";
             Log(feedback.text);
         },null,()=>StateReplaced?.Invoke(presentation));}
-        public void RestartEncounter(){ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(ward:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+        public void RestartEncounter()=>StartAmbush(false);
+        private void RepeatEncounter(){if(CampfireWardProfile.IsSelected(presentation))StartAmbush(true);}
+        private void StartAmbush(bool repeat){if(InputBusy)return;ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
+            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -417,6 +435,9 @@ namespace Decennium.Foundation.Laboratory
             if(panel==null)return;
             if(visible){
                 CloseCombatLog();
+                var repeat=panel.Q<Button>("repeat-seed");
+                repeat.text="Repeat seed "+EncounterSeed;
+                repeat.style.display=CampfireWardProfile.IsSelected(presentation)?DisplayStyle.Flex:DisplayStyle.None;
                 panel.Q<Button>("previous-version").style.display=File.Exists(PriorPath)&&SavePath!=PriorPath?DisplayStyle.Flex:DisplayStyle.None;
                 panel.Q<Button>("continue-version").style.display=CanContinue?DisplayStyle.Flex:DisplayStyle.None;
             }
@@ -1335,7 +1356,9 @@ namespace Decennium.Foundation.Laboratory
             if(style!=null)resultPanel.styleSheets.Add(style);
             if(font!=null)resultPanel.style.unityFont=font;
             var card=Box(resultPanel,"result-card","result-card");
-            Text(card,"CAMPFIRE AMBUSH    /    ROUND "+s.Encounter.Round,"result-kicker");
+            card.Add(new CampfireHudArt.Engraving(CampfireHudArt.Finish.Verdict));
+            bool canRepeat=CampfireWardProfile.IsSelected(s);
+            Text(card,"CAMPFIRE AMBUSH    /    ROUND "+s.Encounter.Round+(canRepeat?"    /    SEED "+EncounterSeed:""),"result-kicker");
             var heading=Text(card,TurnLimitPaused?"Turn limit reached — Encounter unresolved.":session.BattleOutcome,"result-title");
             if(TurnLimitPaused){heading.style.fontSize=20;heading.style.whiteSpace=WhiteSpace.Normal;}
             var roster=Box(card,"result-roster","result-roster");
@@ -1367,6 +1390,7 @@ namespace Decennium.Foundation.Laboratory
                 var load=AddButton(buttons,"Load save",BeginLoadEncounter);
                 load.name="result-load";load.SetEnabled(File.Exists(LoadPath));
             }
+            if(canRepeat)AddButton(buttons,"Repeat seed",RepeatEncounter).name="result-repeat";
             AddButton(buttons,"New ambush",RestartEncounter,"result-restart").name="result-restart";
         }
         private void Badge(string text,bool available)

@@ -96,13 +96,16 @@ namespace Decennium.Foundation.Laboratory
             float height=targetPanel.layout.height;
             if(!(height>40))height=66;
             int n=world.VisibleFigureRects(visibleFigures,w,h);
+            float top=66;
+            if(panel.ClassListContains("is-preparing")&&approachHint!=null&&approachHint.layout.height>0)
+                top=Mathf.Max(top,approachHint.worldBound.yMax-panel.worldBound.yMin+5);
             Rect best=default;
             int least=int.MaxValue;
             // A fixed set of berths avoids chasing characters with the banner.
             // Only reserve space for figures already drawn on the battlefield.
             for(int k=0;k<9;k++){
                 float offset=((k+1)/2)*56*((k%2)==1?-1:1);
-                var area=new Rect((w-width)*.5f+offset,66,width,height);
+                var area=new Rect((w-width)*.5f+offset,top,width,height);
                 if(k!=0&&(area.x<232||area.xMax>w-294))continue;
                 int hits=0;
                 for(int i=0;i<n;i++)if(area.Overlaps(visibleFigures[i]))hits++;
@@ -112,6 +115,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(best==bannerArea)return;
             bannerArea=best;
+            targetPanel.style.top=best.y;
             targetPanel.style.left=best.center.x;
             targetPanel.style.width=width;
         }

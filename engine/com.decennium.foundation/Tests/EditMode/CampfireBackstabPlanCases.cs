@@ -146,6 +146,60 @@ namespace Decennium.Foundation.Tests
                 Play(Find(thief,CommandKind.EndRegularTurn));
                 Require(CampfirePartyGuide.SoldierBackstabMark(sim.Capture())==null,
                     "A passed first turn still reserved a target.");
+
+                // A second, independent mark may exist when the Paladin leads.
+                const string paladin=CampfireSourceRosterContent.Paladin,cleric=CampfireSourceRosterContent.Cleric;
+                string lead=CampfireSourceScenario.Enemies[0],spare=CampfireSourceScenario.Enemies[1];
+                void DualPlan(uint seed,bool ward=true,bool clericFirst=false){
+                    Stage(seed,true,ward:ward);
+                    Walk(paladin,"WWNNNNEEEEEENN");
+                    if(clericFirst)Walk(cleric,"WWWNNNNEEEEEEE");
+                    Prepare();
+                    Play(Find(paladin,CommandKind.DeclareCampfireOpening,c=>c.Target==lead
+                        &&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon));
+                    Guard(clericFirst?cleric:soldier);
+                }
+                DualPlan(22,false);
+                Require(CampfirePartyGuide.SoldierOpeningMark(sim.Capture())==null,"Legacy guide acquired an opening reservation.");
+                DualPlan(14);
+                Require(CampfirePartyGuide.SoldierOpeningMark(sim.Capture())==null,
+                    "Reserved a defender scheduled to act before the opener.");
+                DualPlan(22);
+                var dual=sim.Capture();
+                var saved=Bytes(sim);
+                var leadShot=Find(soldier,CommandKind.AttackRepeatingCrossbow,c=>c.Target==lead);
+                var backShot=Find(soldier,CommandKind.AttackRepeatingCrossbow,c=>c.Target==target);
+                var spareShot=Find(soldier,CommandKind.AttackRepeatingCrossbow,c=>c.Target==spare);
+                Command VolleyAt(string id)=>Find(soldier,CommandKind.SuppressionFire,c=>c.SuppressionFire.TargetIds.SequenceEqual(new[]{id}));
+                var leadVolley=VolleyAt(lead);var backVolley=VolleyAt(target);var spareVolley=VolleyAt(spare);
+                Command Pick(params Command[] actions)=>CampfirePartyGuide.CombatAction(dual,soldier,actions);
+                Require(CampfirePartyGuide.SoldierBackstabMark(dual)==target&&CampfirePartyGuide.SoldierOpeningMark(dual)==lead
+                    &&Pick(backShot,leadShot,spareShot)==spareShot&&Pick(leadShot,backShot)==leadShot&&Pick(leadShot)==leadShot
+                    &&Pick(leadVolley,backVolley,spareVolley)==spareVolley&&Pick(backVolley,leadVolley)==leadVolley
+                    &&Pick(leadShot,backVolley,spareVolley)==spareVolley,"Opening protection, priority or only-shot fallback failed.");
+                // Detached menu probes only. A surprised, undisturbed defender
+                // cannot ordinarily trigger an offer until its window expires.
+                foreach(string id in new[]{lead,target,spare}){
+                    var probe=sim.Capture();
+                    var offer=new OverwatchOfferRecord("test.watch","test.move",soldier,id,"test.zone",probe.Revision,1);
+                    probe.OverwatchOffers=new[]{offer};
+                    Command Reply(bool fire)=>new Command(fire?"test.fire":"test.wait",soldier,probe.Revision,
+                        CommandKind.RespondOverwatch,offer.Id,combat:new CombatRequest(probe.Encounter.CurrentTurnId,choice:fire));
+                    var shoot=Reply(true);var wait=Reply(false);
+                    Require(CampfirePartyGuide.CombatAction(probe,soldier,new[]{shoot,wait})==(id==spare?shoot:wait),
+                        "Reaction did not honor the two visible marks.");
+                }
+                Require(Bytes(sim).SequenceEqual(saved),"Selecting a shot affected the game.");
+                Play(leadVolley);
+                Require(CampfirePartyGuide.SoldierOpeningMark(sim.Capture())==null
+                    &&CampfirePartyGuide.SoldierBackstabMark(sim.Capture())==target,"Manual volley did not release just its own target.");
+                DualPlan(158,clericFirst:true);
+                var caster=sim.Capture();
+                var onLead=Find(cleric,CommandKind.UseDivineSmite,c=>c.Target==lead);
+                var onSpare=Find(cleric,CommandKind.UseDivineSmite,c=>c.Target==spare);
+                Require(CampfirePartyGuide.CombatAction(caster,cleric,new[]{onLead,onSpare})==onSpare
+                    &&CampfirePartyGuide.CombatAction(caster,cleric,new[]{onLead})==onLead,
+                    "Cleric spoiled the opening despite a legal alternative or lost the only Smite.");
             });
         }
     }
