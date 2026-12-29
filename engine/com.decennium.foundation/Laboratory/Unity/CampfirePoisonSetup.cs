@@ -21,6 +21,49 @@ namespace Decennium.Foundation.Laboratory
         private bool UnusedFirstBatch=>IsPreparing&&!carryDoses&&presentation.SourcePoison.Doses.Count>0
             &&presentation.SourcePoison.Coatings.Count==0;
 
+        private Label thiefPlan;
+
+        private void BuildThiefPlan(VisualElement header)
+        {
+            thiefPlan=Text(header,"","thief-plan");
+            thiefPlan.name="thief-plan";
+            thiefPlan.pickingMode=PickingMode.Ignore;
+            thiefPlan.style.fontSize=12;
+            thiefPlan.style.marginTop=3;
+            thiefPlan.style.whiteSpace=WhiteSpace.Normal;
+            thiefPlan.style.display=DisplayStyle.None;
+        }
+
+        // The player owns the intent, never a dwarf's individual awareness.
+        private void RefreshThiefPlan(Snapshot s)
+        {
+            thiefPlan.style.display=DisplayStyle.None;
+            if(!CampfireShadeProfile.IsSelected(s)||selected!=CampfireSourceRosterContent.Thief
+                ||s.Encounter==null||!s.InventoryCombat||!s.Lives.Any(l=>l.ActorId==selected&&!l.Dead&&l.Hp>0))return;
+            var planned=CampfireCoordination.BackstabPlan(s);
+            bool vanished=SourceThiefRules.Vanished(s);
+            string state=vanished?"Invisible · Vanish":SourceThiefRules.AttemptedHide(s)?"Hide attempted":"Thief";
+            int wait=SourceThiefRules.CunningRecharge(s);
+            string follow=planned!=null?"Backstab planned · Strike on your turn"
+                :vanished?"Attack breaks Vanish"
+                :wait>0?"Cunning Movement · "+wait+" to recharge":"Cunning Movement · Charged";
+            thiefPlan.text=state+"  ·  "+DosesLeft+(DosesLeft==1?" spare dose":" spare doses")+"\n"+follow;
+            thiefPlan.style.color=vanished?new UnityEngine.Color(.61f,.88f,1f)
+                :new UnityEngine.Color(.83f,.88f,.69f);
+            thiefPlan.style.display=DisplayStyle.Flex;
+        }
+
+        private void BuildCoatingChoices(VisualElement list,Command[] choices)
+        {
+            foreach(var offer in choices){
+                var dose=presentation.SourcePoison.Doses.Single(d=>d.Id==offer.PoisonApply.DoseId);
+                var pick=AddButton(list,CoatLabel(offer,presentation)+"\n"+RecipeEffect(dose.RecipeId),
+                    ()=>ExecuteFromHud(offer),"command-action");
+                pick.name="combat-coat-"+dose.RecipeId+"-"+offer.Target;
+                pick.tooltip="Bonus Action · One prepared dose · Effect requires a failed save";
+            }
+        }
+
         private void BuildPoisonTray()
         {
             poisonTray=Box(panel,"poison-tray","hud-surface");

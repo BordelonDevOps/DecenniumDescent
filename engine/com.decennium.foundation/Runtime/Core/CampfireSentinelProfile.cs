@@ -12,6 +12,6 @@ namespace Decennium.Foundation
             + "|commander|forward-screen|ally-threats|controlled-fire|watched-approach";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireShadeProfile.IsSelected(s));
     }
 }

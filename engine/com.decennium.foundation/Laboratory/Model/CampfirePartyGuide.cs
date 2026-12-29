@@ -115,7 +115,8 @@ namespace Decennium.Foundation.Laboratory
                     }
                     return First(CommandKind.DeclineShield);
                 }
-                if(coordinated&&actor==CampfireSourceRosterContent.Thief&&CampfireCoordination.BackstabPlan(s)!=null){
+                if(coordinated&&actor==CampfireSourceRosterContent.Thief&&(CampfireCoordination.BackstabPlan(s)!=null
+                    ||CampfireShadeProfile.IsSelected(s)&&(SourceThiefRules.Vanished(s)||SourceThiefRules.AttemptedHide(s)))){
                     // An optional swing before the planned strike is substantive.
                     var wait=answers.FirstOrDefault(c=>c.Kind==CommandKind.RespondOpportunityAttack&&!c.Combat.Choice);
                     if(wait!=null)return wait;
@@ -191,6 +192,8 @@ namespace Decennium.Foundation.Laboratory
             var opening=s.SourceApproach.Opening;
             if(opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Actor==actor)return null;
             if(coordinated){
+                if(actor==CampfireSourceRosterContent.Thief&&CampfireShadeProfile.IsSelected(s))
+                    return ShadeAction(s,choices,seen)??end;
                 var positioning=actor==CampfireSourceRosterContent.Soldier&&CampfireSentinelProfile.IsSelected(s)
                     ?SentinelPosition(s,actor,choices):CoordinatedAction(s,actor,choices,seen);
                 if(positioning!=null)return positioning;
