@@ -260,7 +260,7 @@ namespace Decennium.Foundation.Laboratory
             ||kind==CommandKind.TacticalStep||kind==CommandKind.TacticalRepositionStep||kind==CommandKind.UseCunningMovement||kind==CommandKind.Search;
         internal static bool WardTargeted(CommandKind? kind)=>kind==CommandKind.CastArcaneWard
             ||kind==CommandKind.CastSanctuary||kind==CommandKind.CastSpareTheDying;
-        private static bool IsWorldTargeted(CommandKind kind)=>WardTargeted(kind)||GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
+        private static bool IsWorldTargeted(CommandKind kind)=>kind==CommandKind.UseTraumaResponse||WardTargeted(kind)||GroundTargeted(kind)||kind==CommandKind.AttackMeleeWeapon
             ||kind==CommandKind.AttackRepeatingCrossbow||kind==CommandKind.SniperShot||kind==CommandKind.WarningShot
             ||kind==CommandKind.CoveringFire||kind==CommandKind.UseHealingRite||kind==CommandKind.UseLayOnHands
             ||kind==CommandKind.CastKnownSpell||kind==CommandKind.OfferCommandStep||kind==CommandKind.UseDivineSmite
@@ -486,7 +486,7 @@ namespace Decennium.Foundation.Laboratory
             if(command!=null)ExecuteFromHud(command);
         }
         private bool ChoosingHeal=>targetingKind==CommandKind.UseHealingRite||targetingKind==CommandKind.UseLayOnHands
-            ||WardTargeted(targetingKind);
+            ||targetingKind==CommandKind.UseTraumaResponse||WardTargeted(targetingKind);
         private void ClickPartyPortrait(string actor)
         {
             if(ChoosingBolster){ToggleBolster(actor);return;}
@@ -552,6 +552,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(c.Kind==CommandKind.AttackMeleeWeapon)return MeleeChoices(c,presentation).Replace('\n',' ');
             if(c.Kind==CommandKind.UseLayOnHands)return c.LayOnHands.Mode==LayOnHandsMode.Heal?HealingPoints(c.LayOnHands.Points):"Cure Poisoned · 5 points";
+            if(c.Kind==CommandKind.UseTraumaResponse)return "Stabilize + 1 HP if allowed";
             if(c.Kind==CommandKind.UseHealingRite){var cure=c.HealingRite?.CurePreference??RadianceCurePreference.None;return cure==RadianceCurePreference.None?"Heal":"Heal + cure "+cure;}
             return AbilityTitle(c.Kind);
         }
@@ -762,6 +763,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.CastArcaneWard:
                 case CommandKind.CastSanctuary:
                 case CommandKind.CastSpareTheDying:details=WardCost(targetingKind.Value);break;
+                case CommandKind.UseTraumaResponse:details="Action · 1 kit charge · 5 ft";break;
                 case CommandKind.UseHealingRite:details="Action · 2 RP · living ally within 30 ft";break;
                 case CommandKind.UseLayOnHands:
                     var hands=CampfireActionPresentationCatalog.Intent(options.FirstOrDefault(c=>CurrentHandsOffer(c)&&Variant(c)==targetVariant))?.LayOnHands;
@@ -782,6 +784,7 @@ namespace Decennium.Foundation.Laboratory
             if(targetingKind==CommandKind.UseCunningMovement)return "Choose a marked, vacant space.";
             if(targetingKind==CommandKind.CastArcaneWard)return "Choose yourself or a visible ally within 30 ft.";
             if(targetingKind==CommandKind.CastSanctuary)return "Choose yourself or a marked ally within 30 ft.";
+            if(targetingKind==CommandKind.UseTraumaResponse)return "Choose a dying ally within 5 ft. Stable allies need healing.";
             if(targetingKind==CommandKind.CastSpareTheDying)return "Choose a dying target at 0 HP within 30 ft.";
             if(targetingKind==CommandKind.UseHealingRite)return "Choose a marked ally within 30 ft with a clear line of sight.";
             if(targetingKind==CommandKind.UseLayOnHands)return "Choose yourself or a marked ally within 5 ft for this effect.";

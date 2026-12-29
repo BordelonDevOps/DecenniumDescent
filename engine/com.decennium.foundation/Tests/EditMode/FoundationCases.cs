@@ -230,6 +230,8 @@ namespace Decennium.Foundation.Tests
             AddCampfirePartySupportCases(cases);
             cases.Add("campfire_chant_native",CheckCampfireChantNative);
             cases.Add("campfire_ward_native",CheckCampfireWardNative);
+            cases.Add("campfire_medic_native",CheckCampfireMedicNative);
+            cases.Add("campfire_medic_controls",CheckCampfireMedicControls);
             cases.Add("campfire_ward_response",CheckCampfireWardResponse);
             cases.Add("campfire_ward_sanctuary",CheckCampfireWardSanctuary);
             AddCampfireCoordinatedThiefCases(cases);

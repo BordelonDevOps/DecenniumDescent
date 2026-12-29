@@ -913,6 +913,8 @@ namespace Decennium.Foundation.Laboratory
             if (ClericLongRestProfile.IsCommand(c.Kind)) return assessTactical ? AssessClericLongRestFailureV1(s,c) : ResolveClericLongRestFailureV1(s,c);
             var longRestInterruption = ActiveLongRestInterruptionV1(s, c);
             if (longRestInterruption != null) return longRestInterruption;
+            if(medicCampfire&&c.Kind==CommandKind.UseTraumaResponse)
+                return assessTactical ? TraumaConstraint(s,c) : ResolveTrauma(s,c);
             if(wardCampfire){
                 if(CampfireWardProfile.Own(c.Kind)){
                     if(assessTactical)return WardConstraint(s,c);

@@ -431,7 +431,8 @@ namespace Decennium.Foundation.Laboratory
                 FrameActive(view.Snapshot,command.Actor,from);
                 return;
             }
-            if(!CampfireAmbushView.WardTargeted(kind)&&kind!=CommandKind.UseHealingRite&&kind!=CommandKind.UseRighteousChallenge
+            if(!CampfireAmbushView.WardTargeted(kind)&&kind!=CommandKind.UseHealingRite&&kind!=CommandKind.UseTraumaResponse
+                &&kind!=CommandKind.UseRighteousChallenge
                 &&!(party&&(kind==CommandKind.UseLayOnHands||kind==CommandKind.UseDivineSmite))
                 &&kind!=CommandKind.UseBolsteringPresence&&kind!=CommandKind.UseDivineInvocation)return;
             var rotation=Quaternion.Euler(ApproachCameraPitch,yaw,0);

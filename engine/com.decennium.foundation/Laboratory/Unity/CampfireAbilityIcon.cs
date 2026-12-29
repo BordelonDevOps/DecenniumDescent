@@ -128,6 +128,14 @@ namespace Decennium.Foundation.Laboratory
                     Path(true,12,28,15,23,20,21,25,23,28,28);
                     Circle(20,16,3);Flare(30,8,3);
                     break;
+                case CommandKind.UseTraumaResponse:
+                    Enamel(new Color32(42,115,105,255));
+                    p.strokeColor=new Color32(255,211,139,255);p.lineWidth=scale*1.8f;
+                    Path(false,14,13,14,9,16,7,24,7,26,9,26,13);
+                    Path(false,6,15,8,13,32,13,34,15,34,30,32,32,8,32,6,30,6,15);
+                    p.fillColor=new Color32(212,255,224,255);
+                    Path(true,18,16,22,16,22,20,26,20,26,24,22,24,22,28,18,28,18,24,14,24,14,20,18,20);
+                    break;
                 case CommandKind.CastSpareTheDying:
                     Enamel(new Color32(19,136,105,255));
                     p.strokeColor=new Color32(153,255,212,255);p.lineWidth=scale*2.2f;

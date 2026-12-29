@@ -193,6 +193,10 @@ namespace Decennium.Foundation.Laboratory
             var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
             if(role!=null)return ImproveFiringLane(s,role,choices);
             if(safeVolley!=null)return safeVolley;
+            if(actor==CampfireSourceRosterContent.Cleric&&CampfireMedicProfile.IsSelected(s)&&end!=null){
+                var supportStep=SupportStep(s,actor,choices,seen);
+                if(supportStep!=null)return supportStep;
+            }
             // Hold the back line while the armored screen is up. If the front
             // collapses, close the gap or help finish the encounter as usual.
             if(CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Cleric&&end!=null
@@ -226,6 +230,35 @@ namespace Decennium.Foundation.Laboratory
             if(actor==CampfireSourceRosterContent.Soldier&&CampfireContinuationProfile.IsSelected(s))
                 return First(CommandKind.ReloadRepeatingCrossbow)??end;
             return end;
+        }
+
+        // After urgent support and attacks, take at most one safer step. Do not
+        // abandon an adjacent enemy, a protected ally or a current Chant listener.
+        private static Command SupportStep(Snapshot s,string actor,Command[] choices,HashSet<string> seen)
+        {
+            if(s.TacticalMoves.Any(m=>m.ActorId==actor&&m.TurnOrdinal==s.Encounter.TurnOrdinal))return null;
+            var enemies=s.Actors.Where(a=>seen.Contains(a.Id)&&ActorLifeRules.CanAct(s,a.Id)).ToArray();
+            var me=s.Actors.Single(a=>a.Id==actor);
+            bool Near(ActorState a,int x,int y,int feet)=>SourceApproachSpatial.WithinCell(s,a,x,y,feet);
+            if(enemies.Any(e=>Near(e,me.X,me.Y,5)))return null;
+            var allies=s.Actors.Where(a=>a.Id!=actor&&CampfireSourceScenario.Party.Contains(a.Id)
+                &&s.Lives.Any(l=>l.ActorId==a.Id&&!l.Dead)).ToArray();
+            var tank=allies.FirstOrDefault(a=>a.Id==CampfireSourceRosterContent.Paladin);
+            if(tank==null||!ActorLifeRules.CanAct(s,tank.Id))return null;
+            int Exposure(int x,int y)=>enemies.Count(e=>Near(e,x,y,10));
+            bool Covers(ActorState a,int x,int y)=>Near(a,x,y,15)&&ObservationGeometry.LineOfEffectClearFromCell(s,x,y,a.Id);
+            int pressure=Exposure(me.X,me.Y);
+            bool inReach=Covers(tank,me.X,me.Y);
+            if(pressure==0&&inReach)return null;
+            var keep=allies.Where(a=>Covers(a,me.X,me.Y)
+                &&(a==tank||SourceChantRules.Recipient(s,a.Id)||s.Lives.Any(l=>l.ActorId==a.Id&&l.Hp<l.MaximumHp))).ToArray();
+            return choices.Where(c=>c.Kind==CommandKind.TacticalStep&&!CampfireHazardProfile.IsCell(s,c.X,c.Y)
+                    &&!enemies.Any(e=>Near(e,c.X,c.Y,5))&&Covers(tank,c.X,c.Y)
+                    &&keep.All(a=>Covers(a,c.X,c.Y))
+                    &&(Near(tank,c.X,c.Y,10)||!Near(tank,me.X,me.Y,10))
+                    &&(inReach?Exposure(c.X,c.Y)<pressure:Exposure(c.X,c.Y)<=pressure))
+                .OrderBy(c=>Exposure(c.X,c.Y)).ThenByDescending(c=>allies.Count(a=>Covers(a,c.X,c.Y)))
+                .ThenBy(c=>c.X).ThenBy(c=>c.Y).FirstOrDefault();
         }
 
         // One optional paid step to improve an already admitted attack. Never

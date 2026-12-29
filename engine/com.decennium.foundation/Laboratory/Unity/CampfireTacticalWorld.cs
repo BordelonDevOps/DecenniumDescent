@@ -196,7 +196,7 @@ namespace Decennium.Foundation.Laboratory
             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
             if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
             if(command.Kind==CommandKind.CastArcaneWard||command.Kind==CommandKind.CastSanctuary||command.Kind==CommandKind.CastShield)clip="Cast";
-            if(command.Kind==CommandKind.CastSpareTheDying)clip="Heal";
+            if(command.Kind==CommandKind.CastSpareTheDying||command.Kind==CommandKind.UseTraumaResponse)clip="Heal";
             if(command.Kind==CommandKind.StartSacredChant||command.Kind==CommandKind.MaintainSacredChant){
                 clip="Chant";chantBegan=Time.unscaledTime;chantOrigin=body.Destination;
             }

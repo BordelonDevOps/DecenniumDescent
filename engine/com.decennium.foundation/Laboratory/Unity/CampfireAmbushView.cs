@@ -95,8 +95,11 @@ namespace Decennium.Foundation.Laboratory
         private string PriorPath=>Path.Combine(SaveDirectory,"campfire-finish-v1.ddsave");
         private string ContinuationPath=>Path.Combine(SaveDirectory,"campfire-continuation-v1.ddsave");
         private string HealingChantPath=>Path.Combine(SaveDirectory,"campfire-chant-v1.ddsave");
-        public string SavePath => CampfireWardProfile.IsSelected(presentation)
-            ?Path.Combine(SaveDirectory,"campfire-ward-v1.ddsave")
+        private string WardSavePath=>Path.Combine(SaveDirectory,"campfire-ward-v1.ddsave");
+        private string PreviousSavePath=>CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath:PriorPath;
+        public string SavePath => CampfireMedicProfile.IsSelected(presentation)
+            ?Path.Combine(SaveDirectory,"campfire-medic-v1.ddsave")
+            :CampfireWardProfile.IsSelected(presentation)?WardSavePath
             :CampfireChantProfile.IsSelected(presentation)
             ?CampfireChantProfile.Healing(presentation)?HealingChantPath:Path.Combine(SaveDirectory,"campfire-chant-control-v1.ddsave")
             :CampfireContinuationProfile.IsSelected(presentation)?ContinuationPath
@@ -106,6 +109,7 @@ namespace Decennium.Foundation.Laboratory
             ?Path.Combine(SaveDirectory,"campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         private string LoadPath => File.Exists(SavePath)?SavePath
+            :CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath
             :CampfireWardProfile.IsSelected(presentation)&&File.Exists(HealingChantPath)?HealingChantPath
             :CampfireChantProfile.IsSelected(presentation)&&File.Exists(ContinuationPath)?ContinuationPath
             :CampfireContinuationProfile.IsSelected(presentation)&&File.Exists(PriorPath)?PriorPath
@@ -129,7 +133,7 @@ namespace Decennium.Foundation.Laboratory
                     if(!Application.isEditor)Application.Quit(2);
                     return;
                 }
-                session=new CampfireSourceSession(seed:requested??FreshSeed(),ward:true);
+                session=new CampfireSourceSession(seed:requested??FreshSeed(),medic:true);
             }
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
@@ -156,7 +160,7 @@ namespace Decennium.Foundation.Laboratory
             AddButton(files,"New ambush",RestartEncounter).name="new-ambush";
             var repeat=AddButton(menu,"Repeat seed",RepeatEncounter,"menu-actions");
             repeat.name="repeat-seed";repeat.tooltip="Return to preparation with this seed. Your save stays intact.";
-            var prior=AddButton(menu,"Load previous version",()=>BeginRestore(PriorPath,false),"menu-actions");
+            var prior=AddButton(menu,"Load previous version",()=>BeginRestore(PreviousSavePath,false),"menu-actions");
             prior.name="previous-version";prior.style.display=DisplayStyle.None;
             var fork=AddButton(menu,"Continue in new slot",ContinueEncounter,"menu-actions");
             fork.name="continue-version";fork.style.display=DisplayStyle.None;
@@ -299,7 +303,7 @@ namespace Decennium.Foundation.Laboratory
         public void RestartEncounter()=>StartAmbush(false);
         private void RepeatEncounter(){if(CampfireWardProfile.IsSelected(presentation))StartAmbush(true);}
         private void StartAmbush(bool repeat){if(InputBusy)return;ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true);stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:!repeat||CampfireMedicProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -465,7 +469,7 @@ namespace Decennium.Foundation.Laboratory
                 var repeat=panel.Q<Button>("repeat-seed");
                 repeat.text="Repeat seed "+EncounterSeed;
                 repeat.style.display=CampfireWardProfile.IsSelected(presentation)?DisplayStyle.Flex:DisplayStyle.None;
-                panel.Q<Button>("previous-version").style.display=File.Exists(PriorPath)&&SavePath!=PriorPath?DisplayStyle.Flex:DisplayStyle.None;
+                panel.Q<Button>("previous-version").style.display=File.Exists(PreviousSavePath)&&SavePath!=PreviousSavePath?DisplayStyle.Flex:DisplayStyle.None;
                 panel.Q<Button>("continue-version").style.display=CanContinue?DisplayStyle.Flex:DisplayStyle.None;
             }
             panel.Q<VisualElement>("campfire-menu").style.display=visible?DisplayStyle.Flex:DisplayStyle.None;
@@ -532,6 +536,7 @@ namespace Decennium.Foundation.Laboratory
                 if(!IsPreparing&&CampfireWardProfile.IsSelected(presentation)){
                     yield return CommandKind.CastArcaneWard;
                     yield return CommandKind.CastSanctuary;
+                    if(CampfireMedicProfile.IsSelected(presentation))yield return CommandKind.UseTraumaResponse;
                     yield return CommandKind.CastSpareTheDying;
                     yield return CommandKind.EndSanctuary;
                 }
@@ -607,6 +612,10 @@ namespace Decennium.Foundation.Laboratory
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
                     button.Add(new CampfireAbilityIcon(kind,selected));Text(button,quick?QuickCaption(kind):ShortAbilityTitle(kind),"ability-caption");
                     if(spent||cooling){var state=Text(button,protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation):recharge>0?"WAIT "+recharge:spent?"USED":"WAIT","ability-state");state.pickingMode=PickingMode.Ignore;}
+                    if(kind==CommandKind.UseTraumaResponse){
+                        var kit=Text(button,CampfireMedicProfile.Remaining(presentation).ToString(),"ability-ammo");
+                        kit.name="kit-charges";kit.pickingMode=PickingMode.Ignore;
+                    }
                     if(kind==CommandKind.MaintainSacredChant&&presentation.SourceChant?.Active==true){
                         var pulse=Text(button,presentation.SourceChant.Pulse+"/3","ability-ammo");
                         pulse.name="chant-pulse";pulse.pickingMode=PickingMode.Ignore;
@@ -751,6 +760,10 @@ namespace Decennium.Foundation.Laboratory
                 tooltipTarget.text="Bonus Action · Reaction and one bolt to fire";
                 if(card?.Available==true)tooltipChoices.text="Click the center of the area. Sniper Shot uses the same Bonus Action.";
             }
+            if(kind==CommandKind.UseTraumaResponse){
+                tooltipTarget.text="Action · 5 ft · "+CampfireMedicProfile.Remaining(presentation)+" kit charges left";
+                if(card?.Available==true)tooltipChoices.text="Select a dying ally or their portrait. Costs one charge.";
+            }
             if(WardTargeted(kind)||kind==CommandKind.CastShield||kind==CommandKind.EndSanctuary)
                 ShowWardTooltip(kind,card);
             PreviewChantReach=kind==CommandKind.StartSacredChant||kind==CommandKind.MaintainSacredChant;
@@ -830,6 +843,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.CastArcaneWard:return "Arcane Ward";
                 case CommandKind.CastSanctuary:return "Sanctuary";
                 case CommandKind.EndSanctuary:return "End Sanctuary";
+                case CommandKind.UseTraumaResponse:return "Trauma Response";
                 case CommandKind.CastSpareTheDying:return "Spare the Dying";
                 case CommandKind.CastShield:return "Shield";
                 case CommandKind.DeclineShield:return "Decline Cleric’s Shield spell";
@@ -881,6 +895,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.CastArcaneWard:return "Ward";
                 case CommandKind.CastSanctuary:return "Sanctuary";
                 case CommandKind.EndSanctuary:return "End aura";
+                case CommandKind.UseTraumaResponse:return "Aid";
                 case CommandKind.CastSpareTheDying:return "Stabilize";
                 case CommandKind.CastShield:return "Shield";
                 case CommandKind.UseHealingRite:return "Rite";
@@ -1046,6 +1061,7 @@ namespace Decennium.Foundation.Laboratory
                                 &&command.Kind!=CommandKind.TacticalStep&&command.Kind!=CommandKind.SelectCombatStance
                                 &&command.Kind!=CommandKind.EndRegularTurn&&command.Kind!=CommandKind.ApplyPreparedPoison
                                 &&command.Kind!=CommandKind.RespondInterpose&&command.Kind!=CommandKind.UseProtectiveStance
+                                &&command.Kind!=CommandKind.UseTraumaResponse
                                 &&!CampfireChantCommands.Own(command.Kind)&&!WardTargeted(command.Kind)
                                 &&command.Kind!=CommandKind.CastShield&&command.Kind!=CommandKind.DeclineShield&&command.Kind!=CommandKind.EndSanctuary
                                 &&!CampfireGuardianProfile.IsCommand(command.Kind)
@@ -1502,6 +1518,12 @@ namespace Decennium.Foundation.Laboratory
             if(CampfireCoordinatedProfile.IsSelected(after)&&after.Receipts.Length>0){
                 var action=CommandHistory.Read(after.Receipts[after.Receipts.Length-1]);
                 if(CampfireChantProfile.IsSelected(after))RecordChantChanges(before,after,action.Kind);
+                if(action.Kind==CommandKind.UseTraumaResponse){
+                    var use=after.SourceTrauma.Last();
+                    string result=use.ActualGain==1?"Recovered 1 HP":"Stable at 0 HP";
+                    feedback.text="Trauma Response · "+Name(use.TargetId)+" · "+result;
+                    Log(feedback.text,"Healer’s kit · 1 charge spent · "+CampfireMedicProfile.Remaining(after)+" left");
+                }
                 if(after.SourceWard!=null)RecordWardChanges(before,after,action);
                 string message=action.Kind==CommandKind.PrepareBackstab?"Backstab planned · "+Name(action.Target)+". Let a companion engage."
                     :action.Kind==CommandKind.CancelPreparedBackstab?"Backstab plan cleared."
@@ -1624,6 +1646,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.ApplyPreparedPoison)return "Apply "+CoatLabel(c,s)+" · Bonus Action";
             if(c.Kind==CommandKind.EndSanctuary)return "End Sanctuary · Free";
             if(c.Kind==CommandKind.CastSanctuary)return "Sanctuary · "+Name(c.Target)+(c.X==1?" · Focused":"");
+            if(c.Kind==CommandKind.UseTraumaResponse)return "Trauma Response · "+Name(c.Target)+" · 1 charge";
             if(c.Kind==CommandKind.CastArcaneWard||c.Kind==CommandKind.CastSpareTheDying||c.Kind==CommandKind.CastShield)
                 return AbilityTitle(c.Kind)+" · "+Name(c.Target);
             if(c.Kind==CommandKind.DeclineShield)return "Decline Cleric’s Shield spell";

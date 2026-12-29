@@ -269,6 +269,15 @@ namespace Decennium.Foundation
                         WriteText(writer,key);writer.Write(w.Intervals[key]);writer.Write(w.Blocked.Contains(key));
                     }
                 }
+                if(CampfireMedicProfile.IsSelected(state)){
+                    writer.Write(CampfireMedicProfile.Marker);
+                    writer.Write(state.SourceTrauma.Length);
+                    foreach(var use in state.SourceTrauma){
+                        WriteText(writer,use.CommandId);writer.Write(use.Revision);WriteText(writer,use.TargetId);
+                        writer.Write(use.RandomBefore);writer.Write(use.RandomAfter);
+                        writer.Write(use.StableD4);writer.Write(use.ActualGain);
+                    }
+                }
                 writer.Flush(); payload = stream.ToArray();
             }
             if (CampfireContinuationProfile.IsSelected(state)) return CombatJournalStream.Pack(payload);
@@ -667,6 +676,15 @@ namespace Decennium.Foundation
                             string key=ReadText(reader);w.Intervals.Add(key,reader.ReadInt64());
                             if(ReadBool(reader))w.Blocked.Add(key);
                         }
+                    }
+                    if(CampfireMedicProfile.IsSelected(s)){
+                        if(reader.ReadByte()!=CampfireMedicProfile.Marker)throw new InvalidDataException("Missing medic state.");
+                        int count=reader.ReadInt32();
+                        if(count<0||count>CampfireMedicProfile.Charges)throw new InvalidDataException("Invalid Trauma Response count.");
+                        s.SourceTrauma=new SourceTraumaUse[count];
+                        for(int i=0;i<count;i++)
+                            s.SourceTrauma[i]=new SourceTraumaUse(ReadText(reader),reader.ReadInt64(),ReadText(reader),
+                                reader.ReadUInt32(),reader.ReadUInt32(),reader.ReadInt32(),reader.ReadInt64());
                     }
                     if (stream.Position != length) throw new InvalidDataException("Unexpected trailing save data.");
                     Validation.Snapshot(s);

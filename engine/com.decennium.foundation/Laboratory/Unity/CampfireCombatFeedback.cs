@@ -162,6 +162,8 @@ namespace Decennium.Foundation.Laboratory
                         ?after.Receipts.LastOrDefault():null;
                     bool chanted=latest?.Revision==after.Revision&&CampfireChantCommands.Own(CommandHistory.Read(latest).Kind);
                     string recovery=riteHeal?"HEALING RITE":invoked?"DIVINE INVOCATION":chanted?"SACRED CHANT":"RECOVERED";
+                    if(gain&&after.SourceTrauma?.LastOrDefault() is SourceTraumaUse aid
+                        &&aid.Revision==after.Revision&&aid.TargetId==now.ActorId)recovery="TRAUMA RESPONSE";
                     if(assisted)recovery=(invoked?"INVOCATION":recovery)+" + MERCY";
                     Emit(after,now.ActorId,hp,"HP",gain?recovery:label,
                         gain?new Color(.35f,1,.58f):label=="INTERPOSED"?new Color(.56f,.88f,1):Tint(type),
@@ -195,6 +197,8 @@ namespace Decennium.Foundation.Laboratory
                         result.SaveSucceeded?new Color(.7f,.83f,1):new Color(1,.72f,.35f),false,.8f,.21f);
                 }
             }
+            if(after.SourceTrauma?.LastOrDefault() is SourceTraumaUse kit&&kit.Revision==after.Revision&&kit.ActualGain==0)
+                Emit(after,kit.TargetId,0,"STABLE","0 HP",new Color(.55f,1,.84f),false,0,.23f);
             var ward=after.SourceWard;
             if(ward?.Strain?.LastCastRevision==after.Revision&&after.Receipts.Length>0){
                 var spell=CommandHistory.Read(after.Receipts[after.Receipts.Length-1]);

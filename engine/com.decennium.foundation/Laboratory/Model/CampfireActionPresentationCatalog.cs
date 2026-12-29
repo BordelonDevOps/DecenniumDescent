@@ -103,6 +103,7 @@ namespace Decennium.Foundation.Laboratory
                 }
                 yield return CommandKind.CastArcaneWard;
                 yield return CommandKind.CastSanctuary;
+                if(CampfireMedicProfile.IsSelected(s))yield return CommandKind.UseTraumaResponse;
                 yield return CommandKind.CastSpareTheDying;
                 if(s.SourceWard.SanctuaryTarget!="")yield return CommandKind.EndSanctuary;
             }
@@ -133,6 +134,7 @@ namespace Decennium.Foundation.Laboratory
                 "StanceRequired","TargetOutOfReach","TargetOutOfRange","NoAmmunition","CrossbowNotHeld",
                 "TwoHandsRequired","LoadingHandRequired","MagazineFull","AmmunitionInaccessible",
                 "InsufficientCarriedBolts","InsufficientResonance","InsufficientConviction",
+                "TraumaKitInaccessible","TraumaFreeHandRequired","TraumaKitExhausted","TraumaRequiresStationaryAccess",
                 "ChantAlreadyActive","ChantMaintenanceNotDue","ChantCannotConcentrate",
                 "InsufficientLayOnHandsPoints","WarningShotRecharging","CoveringFireRecharging",
                 "InsufficientLoadedBolts","TacticalAssessmentRecharging","SuppressionFireRecharging",
@@ -177,6 +179,16 @@ namespace Decennium.Foundation.Laboratory
                 return "Challenge already used this encounter.";
             if(kind==CommandKind.UseBolsteringPresence&&s.SourceBolstering!=null)
                 return "Bolstering Presence already used. Recharges on a short rest.";
+            if(kind==CommandKind.UseTraumaResponse){
+                if(s.Encounter?.CurrentActor!=actor)return "Available on the Cleric’s turn.";
+                if(!TestOnlyClubAttackPolicy.HasStance(s))return "Choose a stance first.";
+                if(s.WorldIntervals.Any(i=>i.ActorId==actor&&i.ActionSpent))return "Already used this turn’s Action.";
+                if(CampfireMedicProfile.Remaining(s)==0)return "No healer’s kit charges left.";
+                if(native=="TraumaKitInaccessible")return "The healer’s kit must be within reach.";
+                if(native=="TraumaFreeHandRequired")return "Free one hand to use the healer’s kit.";
+                if(native=="TraumaRequiresStationaryAccess")return "Finish moving before using the kit.";
+                return "Move beside a dying ally. Stable companions need healing instead.";
+            }
             if(CampfireWardProfile.Own(kind)&&s.SourceWard!=null){
                 if(!CampfireWardProfile.IsResponse(kind)&&!TestOnlyClubAttackPolicy.HasStance(s))return "Choose a stance first.";
                 if(kind!=CommandKind.EndSanctuary){
@@ -323,6 +335,7 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.CancelPreparedBackstab)return "Clear your planned strike without attacking.";
             if(kind==CommandKind.CastArcaneWard)return "Action · 0 RP · 30 ft. A visible ally gains +1 AC until your next turn. Only the strongest temporary bonus applies.";
             if(kind==CommandKind.CastSanctuary)return "Action · 30 ft · Concentration up to 60 seconds. Direct attackers must save against Wisdom. Replaces Chant. Ends on dealing damage or forcing a hostile save.";
+            if(kind==CommandKind.UseTraumaResponse)return "Action · 1 kit charge · 5 ft. Stabilize a dying ally and restore 1 HP if recovery is allowed. Requires a free hand.";
             if(kind==CommandKind.CastSpareTheDying)return "Action · 0 RP · 30 ft. Stabilize a dying ally at 0 HP. No healing.";
             if(kind==CommandKind.CastShield)return "Reaction · 30 ft. +5 AC before this attack rolls and until your next turn. Only the strongest temporary bonus applies.";
             if(kind==CommandKind.DeclineShield)return "Resolve the attack without spending RP or a Reaction.";

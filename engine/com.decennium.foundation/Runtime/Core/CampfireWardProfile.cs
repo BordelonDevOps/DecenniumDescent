@@ -40,7 +40,7 @@ namespace Decennium.Foundation
         public const string Binding="CAMPFIRE_CLERIC_WARD_V1|07679870804c972e2fa26ff3951537dd6ce5e12c94495429318c2c2fbb61bfc0";
         private const string Owner=CampfireDivineSmiteProfile.OwnerId;
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)
-            &&s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal);
+            &&(s.ContentFingerprint.StartsWith(Prefix,StringComparison.Ordinal)||CampfireMedicProfile.IsSelected(s));
         public static bool Own(CommandKind k)=>k==CommandKind.CastShield||k==CommandKind.DeclineShield||
             k==CommandKind.CastArcaneWard||k==CommandKind.CastSanctuary||k==CommandKind.CastSpareTheDying||k==CommandKind.EndSanctuary;
         public static bool IsResponse(CommandKind k)=>k==CommandKind.CastShield||k==CommandKind.DeclineShield;

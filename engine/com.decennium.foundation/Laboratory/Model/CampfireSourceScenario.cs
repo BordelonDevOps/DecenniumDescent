@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateMedicPolicy(uint seed=1)
+            =>CreateWardPolicy(seed).EnableCampfireMedic();
         public static TestOnlySharedWorldPolicy CreateWardPolicy(uint seed=1)
             =>CreateChantPolicy(seed).EnableCampfireWard();
         public static TestOnlySharedWorldPolicy CreateChantPolicy(uint seed=1,bool healingChant=true)
@@ -82,6 +84,15 @@ namespace Decennium.Foundation.Laboratory
     {
         private bool sourceCampfire;
         private bool coordinatedCampfire;
+        private bool medicCampfire;
+        internal TestOnlySharedWorldPolicy EnableCampfireMedic()
+        {
+            if(initializationStarted||!wardCampfire||!ContentFingerprint.StartsWith(CampfireWardProfile.Prefix,StringComparison.Ordinal))
+                throw new InvalidOperationException("Battlefield Medic requires the original Ward profile.");
+            medicCampfire=true;
+            ContentFingerprint=CampfireMedicProfile.Prefix+TestOnlyContentManifest.Hash(ContentFingerprint+"|"+CampfireMedicProfile.Binding);
+            return this;
+        }
         private bool wardCampfire;
         internal TestOnlySharedWorldPolicy EnableCampfireWard()
         {
@@ -205,6 +216,7 @@ namespace Decennium.Foundation.Laboratory
             ||sourceCampfireCommander&&CampfireCommanderProfile.IsCommand(kind)
             ||sourceCampfireProtective&&CampfireProtectiveProfile.IsCommand(kind)
             ||sourceCampfireGuardian&&CampfireGuardianProfile.IsCommand(kind)
+            ||medicCampfire&&kind==CommandKind.UseTraumaResponse
             ||wardCampfire&&CampfireWardProfile.Own(kind)
             ||chantCampfire&&CampfireChantCommands.Own(kind)
             ||coordinatedCampfire&&CampfireCoordinatedProfile.Own(kind)
@@ -232,6 +244,7 @@ namespace Decennium.Foundation.Laboratory
             if(SourceApproachOwnCommand(s,c))return SourceApproachCommandConstraintV1(s,c);
             if(CampfireProtectiveProfile.IsCommand(c.Kind))return SourceProtectiveConstraintV1(s,c);
             if(CampfireGuardianProfile.IsCommand(c.Kind))return SourceGuardianConstraintV1(s,c);
+            if(c.Kind==CommandKind.UseTraumaResponse)return TraumaConstraint(s,c);
             if(CampfireWardProfile.Own(c.Kind))return WardConstraint(s,c);
             if(CampfireChantCommands.Own(c.Kind))return SacredChantConstraint(s,c);
             if(CoordinatedThiefAction(s,c))return CoordinatedThiefConstraintV1(s,c);
@@ -361,6 +374,10 @@ namespace Decennium.Foundation.Laboratory
                 foreach(var command in DiscoverSourceGuardian(s,actor))yield return command;
             if(coordinatedCampfire&&s.InventoryCombat&&actor==CampfireSourceRosterContent.Thief)
                 foreach(var command in DiscoverCoordinatedThief(s,actor))yield return command;
+            if(medicCampfire&&s.InventoryCombat&&authority.Principal=="camp.player"
+                &&authority.Controls(actor)&&authority.MayUseInventory(CampfireMedicProfile.OwnerId))
+                foreach(var command in DiscoverTrauma(s,actor))
+                    if(authority.Controls(command.Target))yield return command;
             if(chantCampfire)
                 foreach(var command in DiscoverSacredChant(s,actor))yield return command;
             if(sourceCampfireFeint)

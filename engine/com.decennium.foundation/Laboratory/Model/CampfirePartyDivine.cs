@@ -133,23 +133,35 @@ namespace Decennium.Foundation.Laboratory
                     &&(c.HealingRite?.CurePreference??RadianceCurePreference.None)==RadianceCurePreference.None)
                 .OrderByDescending(c=>DivineDown(c.Target)).ThenByDescending(c=>DivineMissing(c.Target))
                 .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
+            // When one ally is down, a Rite has its own healing bonuses. Keep the extra
+            // RP and both Conviction unless another ally also needs immediate help.
+            bool medic=CampfireMedicProfile.IsSelected(s);
+            if(medic&&rite!=null&&DivineDown(rite.Target)&&invocation!=null
+                &&!invocation.DivineInvocation.TargetIds.Any(id=>id!=rite.Target&&DivineUrgent(id)))return rite;
             if(invocation!=null&&(rite==null||invocation.DivineInvocation.TargetIds.Count>1
                 &&(!DivineDown(rite.Target)||invocation.DivineInvocation.TargetIds.Contains(rite.Target))))return invocation;
             if(s.SourceWard!=null&&invocation==null&&(rite==null||!DivineDown(rite.Target))){
+                // A kit can restore consciousness without magic. Prefer a proper
+                // healing rescue when one is offered, then aid, then stabilization.
+                var aid=choices.Where(c=>c.Kind==CommandKind.UseTraumaResponse)
+                    .OrderByDescending(c=>party[c.Target].DeathFailures)
+                    .ThenBy(c=>c.Target,StringComparer.Ordinal).FirstOrDefault();
+                if(aid!=null)return aid;
                 var rescue=choices.FirstOrDefault(c=>c.Kind==CommandKind.CastSpareTheDying);
-                if(rescue!=null)return rescue;
+                if(rescue!=null)return medic?(MedicStep(s,actor,choices,rescue.Target)??rescue):rescue;
             }
             if(rite!=null)return rite;
 
             var conviction=s.CampfireResources.FirstOrDefault(x=>x.ActorId==actor&&x.ResourceId=="cleric.conviction");
             var rp=s.ResonancePools.FirstOrDefault(x=>x.ActorId==actor);
             var chant=choices.FirstOrDefault(c=>c.Kind==CommandKind.StartSacredChant);
+            int listeners=chant!=null&&s.SourceWard!=null?party.Keys.Count(id=>SourceChantRules.Recipient(s,id)):0;
             bool canChant=chant!=null&&(s.SourceWard==null||s.SourceWard.SanctuaryTarget=="")&&conviction!=null
-                &&conviction.Current<conviction.Maximum&&(rp.Current>=3||rp.Current==1)
+                &&(conviction.Current<conviction.Maximum||(medic&&listeners>=2))&&(rp.Current>=3||rp.Current==1)
                 &&party.Values.Any(x=>x.Hp>0&&x.Hp<x.MaximumHp)&&!party.Keys.Any(DivineDown);
             // A pulse can help several allies now. Never replace urgent healing
             // with a defensive cast, or assume a future pulse will complete.
-            if(s.SourceWard!=null&&canChant&&party.Keys.Count(id=>SourceChantRules.Recipient(s,id))>=2)return chant;
+            if(canChant&&listeners>=2)return chant;
             if(s.SourceWard!=null&&s.SourceWard.SanctuaryTarget==""&&!s.SourceChant.Active
                 &&rp.Current-TestOnlySharedWorldPolicy.WardCost(s,CommandKind.CastSanctuary)>=HealingReserve(s)
                 &&party[actor].Hp<party[actor].MaximumHp
@@ -158,7 +170,10 @@ namespace Decennium.Foundation.Laboratory
                 var shelter=choices.FirstOrDefault(c=>c.Kind==CommandKind.CastSanctuary&&c.Target==actor);
                 if(shelter!=null)return shelter;
             }
-            if(canChant)return chant;
+            // With a single listener retain a Rite, or a group rescue if still
+            // affordable. One remaining RP can no longer fund either rescue.
+            if(canChant&&(!medic||rp.Current==1
+                ||listeners==1&&rp.Current>=(conviction.Current>=2?4:3)))return chant;
             if(s.SourceWard!=null&&(conviction.Current==0||s.SourceWard.SanctuaryTarget==actor)){
                 // Ward can improve only an ally without a competing temporary AC bonus.
                 var guard=choices.Where(c=>c.Kind==CommandKind.CastArcaneWard&&party.ContainsKey(c.Target)
@@ -178,6 +193,33 @@ namespace Decennium.Foundation.Laboratory
                 .Where(x=>x.Life!=null&&!x.Life.Dead&&x.Life.Hp>0)
                 .OrderBy(x=>x.Life.Hp).ThenBy(x=>x.Command.Target,StringComparer.Ordinal)
                 .Select(x=>x.Command).FirstOrDefault();
+        }
+
+        // A legal Spare is already available. Only approach if one offered
+        // step puts the kit in reach. Reassess after the step and any responses.
+        private static Command MedicStep(Snapshot s,string actor,Command[] choices,string patient)
+        {
+            if(!CampfireMedicProfile.IsSelected(s)||CampfireMedicProfile.Remaining(s)==0
+                ||!TestOnlySharedWorldPolicy.TraumaKitAccessible(s,actor)
+                ||s.TacticalMoves.Any(m=>m.ActorId==actor&&m.TurnOrdinal==s.Encounter.TurnOrdinal))return null;
+            var self=s.Actors.Single(a=>a.Id==actor);
+            var ally=s.Actors.Single(a=>a.Id==patient);
+            if(SourceApproachSpatial.Within(s,self,ally,5)||!SourceApproachSpatial.Within(s,self,ally,10))return null;
+            var visible=s.Actors.Where(a=>CampfireSourceScenario.Enemies.Contains(a.Id)
+                &&CampfireApproachProfile.IsLocal(s,a.Id)&&ObservationRules.CanSee(s,actor,a.Id)
+                &&ActorLifeRules.CanAct(s,a.Id)).ToArray();
+            var engaged=visible.Where(e=>SourceApproachSpatial.Within(s,self,e,5)).ToArray();
+            bool Reach(Command c,ActorState a)=>SourceApproachSpatial.WithinCell(s,a,c.X,c.Y,5);
+            // No withdrawal from an enemy in reach. Never cross fire or
+            // enter a new melee while seriously wounded or already engaged.
+            bool exposed=engaged.Length>0||s.Lives.Any(l=>l.ActorId==actor&&l.Hp*2<=l.MaximumHp);
+            return choices.Where(c=>c.Kind==CommandKind.TacticalStep&&!CampfireHazardProfile.IsCell(s,c.X,c.Y)
+                    &&Reach(c,ally)&&ObservationGeometry.LineOfEffectClearFromCell(s,c.X,c.Y,patient)
+                    &&engaged.All(e=>Reach(c,e)))
+                .Select(c=>new {Step=c,Threats=visible.Count(e=>Reach(c,e))})
+                .Where(x=>x.Threats<=engaged.Length+(exposed?0:1))
+                .OrderBy(x=>x.Threats).ThenBy(x=>x.Step.X).ThenBy(x=>x.Step.Y)
+                .Select(x=>x.Step).FirstOrDefault();
         }
 
         private static Command GuardianAction(Snapshot s,string actor,Command[] choices)
