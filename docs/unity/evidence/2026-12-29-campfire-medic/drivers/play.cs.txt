@@ -1,0 +1,324 @@
+#define PINCER
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.UIElements;
+using UnityEditor.SceneManagement;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+using ColdProof;
+
+public sealed class SimplePlayLocal:MonoBehaviour {
+    static string Arg(string name)=>Environment.GetCommandLineArgs().SkipWhile(a=>a!=name).Skip(1).First();
+    static string Folder=>Arg("-simpleOut");
+    static string Product=>Arg("-trialProduct");
+    static int Seed=>14;
+    static bool Ward=>true;
+    static int Pid=>System.Diagnostics.Process.GetCurrentProcess().Id;
+    static void Write(string msg)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),DateTime.UtcNow.ToString("O")+" "+msg+"\n");
+    static void Require(bool good,string reason){if(!good)throw new InvalidOperationException(reason);}
+    public static void Run(){
+        Require(Application.isBatchMode&&!EditorApplication.isPlayingOrWillChangePlaymode,"Expected clean batch startup");
+
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    static void Fail(Exception e){Write("FAIL "+e);Debug.LogException(e);EditorApplication.Exit(1);}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Connect(){
+        if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-simpleOut"))return;
+        try{
+            var u=UnityEngine.Object.FindFirstObjectByType<UI>();
+            Require(u!=null&&u.ColdReady,"Scene must have a single uninitialized controller.");
+            var start=Folder.Contains("KitAuto")?LowRpRescue.BeforeRescue((uint)Seed):Reach.Run((uint)Seed);
+            var current=new CampfireSourceSession(seed:(uint)Seed,saved:new SnapshotCodec().Encode(start),fullReplay:true);
+            u.ColdBind(current);
+            var host=new GameObject("Rescue drill").AddComponent<SimplePlayLocal>();
+            host.v=u;host.game=current;
+            Write("Replayed legal setup "+current.Capture().ContentFingerprint);
+        }catch(Exception e){Fail(e);}
+    }
+    UI v; CampfireSourceSession game; IEnumerator steps; bool ended;
+    readonly AutoResetEvent resume=new AutoResetEvent(false);
+    void Update(){
+        if(ended)return;
+        try{
+            if(steps==null)steps=Execute();
+            if(steps.MoveNext())return;
+            ended=true;Write("PASS finished");EditorApplication.Exit(0);
+        }catch(Exception e){
+            ended=true;Fail(e);
+        }
+    }
+    static int Rp(Snapshot s)=>s.ResonancePools.Single(i=>i.ActorId=="camp.party.cleric").Current;
+    static int Conviction(Snapshot s)=>s.CampfireResources.Single(i=>i.ActorId=="camp.party.cleric"&&i.ResourceId=="cleric.conviction").Current;
+    IEnumerator Execute(){
+        yield return null;yield return null;
+        Require(v.ColdIdentity(game)&&v.Revision==game.Capture().Revision,"HUD not bound to verified setup.");
+        v.ColdPause();
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        if(Seed==14||Seed==2)Size(1280,720);else if(Seed==19||Seed==4)Size(1920,1080);else Size(1280,720);Time.captureFramerate=24;
+        for(int i=0;i<5;i++)yield return null;
+        const string patient="camp.party.thief", medic="camp.party.cleric";
+        v.ColdRender();v.SelectActor(medic);
+        var root=v.ColdPanel;
+        for(int i=0;i<12;i++)yield return null;
+        Button Get(string id)=>root.Q<Button>(id);
+        void Press(Button b){
+            Require(b!=null&&b.panel!=null,"Button missing.");
+            var hit=b.panel.Pick(b.worldBound.center);
+            Require(hit!=null&&(hit==b||b.Contains(hit)),"Obstructed "+b.name+" "+b.worldBound+" hit "+hit?.name);
+            using(var e=NavigationSubmitEvent.GetPooled()){e.target=b;b.SendEvent(e);}
+        }
+        int Count()=>int.Parse(root.Q<Label>("kit-charges").text);
+        var original=game.Save();var before=game.Capture();
+        var victim=before.Lives.Single(l=>l.ActorId==patient);
+        Require(victim.Hp==0&&!victim.Stable&&!victim.Dead&&Count()==10,"Wrong rescue state.");
+        Write("Before "+v.Revision+" dying Thief injuries "+victim.LinkedInjuries.Count+" kit "+Count()+" RP "+Rp(before));
+        Composite("before");
+        bool automated=Folder.Contains("KitAuto");
+        if(!automated){
+            Press(Get("ability-UseTraumaResponse"));for(int i=0;i<6;i++)yield return null;
+            Require(v.TargetingKind==CommandKind.UseTraumaResponse,"Missing targeting mode");
+            var portrait=root.Query<Button>(className:"party-card").ToList().Single(b=>(string)b.userData==patient);
+            Require(portrait.ClassListContains("bolster-offered"),"Dying portrait not eligible");
+            world.CheckPatient(patient);
+            Require(v.PreviewMedic(patient),"Body aim rejected");
+            for(int i=0;i<8;i++)yield return null;
+            Composite("aim");
+            Press(root.Q<Button>(className:"targeting-cancel"));
+            for(int i=0;i<6;i++)yield return null;
+            Require(!v.IsTargeting&&original.SequenceEqual(game.Save())&&Count()==10,"Cancel mutated state");
+            Write("PASS body pick, preview, cancel and byte identity at 10 charges");
+            Press(Get("ability-UseTraumaResponse"));for(int i=0;i<6;i++)yield return null;
+            Press(root.Query<Button>(className:"party-card").ToList().Single(b=>(string)b.userData==patient));
+        }else{
+            Require(Rp(before)<2,"Expected depleted Cleric.");
+            Press(Get("party-switch"));
+            Require(v.AutoPartyEnabled,"Party automation did not start");
+        }
+        for(int i=0;i<1800&&v.Revision==before.Revision;i++){yield return null;}
+        if(automated&&v.AutoPartyEnabled)v.StopProofParty();
+        for(int i=0;i<15;i++)yield return null;
+        var after=game.Capture();
+        Require(after.Revision==before.Revision+1,"Unexpected revision "+after.Revision);
+        var use=after.SourceTrauma.Single();var life=after.Lives.Single(l=>l.ActorId==patient);
+        Require(use.ActualGain==1&&use.TargetId==patient&&life.Hp==1&&!life.Dead&&!life.Stable&&life.Prone
+            &&victim.LinkedInjuries.SequenceEqual(life.LinkedInjuries)&&Count()==9
+            &&Rp(after)==Rp(before)&&Conviction(after)==Conviction(before)
+            &&after.WorldIntervals.Single(i=>i.ActorId==medic).ActionSpent,"Incorrect rescue");
+        Composite("after");
+        var saved=game.Save();
+        Require(saved.SequenceEqual(new CampfireSourceSession(seed:(uint)Seed,saved:saved,fullReplay:true).Save()),"Replay drift");
+        Write("PASS "+(automated?"Auto Party":"portrait")+" r"+v.Revision+" kit "+Count()+" d4 "+use.StableD4+" HP "+life.Hp+" prone "+life.Prone+" injuries "+life.LinkedInjuries.Count+" RP "+Rp(after)+" replay matched.");
+        File.WriteAllBytes(Path.Combine(Folder,"rescued.ddsave"),saved);
+    }
+    CampfireTacticalWorld world;
+    Texture2D grabUI,grab3d;
+    void Composite(string file){
+        var ui=v.ProofTexture;var cam=world.FilmCamera;
+        if(cam==null||cam.width!=ui.width)return;
+        var old=RenderTexture.active;
+        if(grabUI==null||grabUI.width!=ui.width){
+            if(grabUI){Destroy(grabUI);Destroy(grab3d);}
+            grabUI=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+            grab3d=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+        }
+        var rect=new Rect(0,0,ui.width,ui.height);
+        RenderTexture.active=cam;grab3d.ReadPixels(rect,0,0);
+        RenderTexture.active=ui;grabUI.ReadPixels(rect,0,0);RenderTexture.active=old;
+        var span=grab3d.GetRawTextureData<Color32>();var ink=grabUI.GetRawTextureData<Color32>();
+        for(int i=0;i<span.Length;i++){
+            var a=ink[i];if(a.a==0)continue;
+            int w=255-a.a;var b=span[i];
+            span[i]=new Color32((byte)Math.Min(255,a.r+w*b.r/255),(byte)Math.Min(255,a.g+w*b.g/255),(byte)Math.Min(255,a.b+w*b.b/255),255);
+        }
+        grab3d.Apply(); File.WriteAllBytes(Path.Combine(Folder,file+".jpg"),grab3d.EncodeToJPG(91));
+    }
+    void Size(int w,int h){v.ProofSize(w,h);world.FilmCamera=new RenderTexture(w,h,24);}
+
+}
+namespace Decennium.Foundation.Laboratory {
+    public sealed partial class CampfireTacticalWorld {
+        internal void CheckPatient(string id){
+            CacheGuideChoices();
+            var b=bodies[id];var at=b.Root.position;
+            if(!eligibleBodies.Contains(b)||!b.PickCollider.enabled||b.Dead||b.Scouted
+                ||!ReferenceEquals(PickVisibleRing(b,at,new Ray(at+Vector3.up*7,Vector3.down)),b))
+                throw new InvalidOperationException("Patient not eligible for a body click.");
+        }
+        internal RenderTexture FilmCamera{get=>tacticalCamera.targetTexture;set=>tacticalCamera.targetTexture=value;}
+    }
+    public sealed partial class CampfireAmbushView {
+        internal void StopProofParty(){StopParty();ColdPause();}
+        internal bool PreviewMedic(string id){
+            var ally=presentation.Actors.Single(a=>a.Id==id);
+            PreviewAbilityTarget(id,ally.X,ally.Y);
+            return AimedActor==id&&HasSelectedTargetAttack(id);
+        }
+        internal VisualElement ColdPanel=>panel;
+        internal bool ColdPreferencesOff=>!PersistStances;
+        internal bool ColdReady=>!started&&session==null&&panel==null;
+        internal void ColdBind(CampfireSourceSession fresh){
+            if(!ColdReady)throw new InvalidOperationException("Unexpected preexisting session.");
+            session=fresh;
+        }
+        internal bool ColdIdentity(CampfireSourceSession original)=>ReferenceEquals(session,original);
+        internal void ColdPause()=>automaticEnemies.SetValueWithoutNotify(false);
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal void ProofSize(int width,int height){
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void ColdRender(){
+            if(InputBusy||partyAuto||automaticEnemies.value)throw new InvalidOperationException("Autonomous UI input.");
+            stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
+            Refresh();StateReplaced?.Invoke(presentation);
+        }
+    }
+}
+namespace ColdProof {
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+public static class Reach {
+  static void Require(bool test,string why){if(!test)throw new Exception(why);}
+  public static Snapshot Run(uint seed){
+    var policy=CampfireSourceScenario.CreateMedicPolicy(seed);
+    var sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
+    const string medic="camp.party.cleric",patient="camp.party.thief",paladin="camp.party.paladin";
+    Authority Grant(string actor,CommandKind kind)=>kind==CommandKind.AdvanceClock?CampfireSourceScenario.ApproachClockAuthority():
+        CampfireSourceScenario.Enemies.Contains(actor)?CampfireSourceScenario.EnemyAuthority():CampfireSourceScenario.PlayerAuthority();
+    Command Find(string actor,CommandKind kind,Func<Command,bool> accept=null){
+        var grant=Grant(actor,kind);
+        return policy.DiscoverCommands(sim.Capture(),grant,actor).FirstOrDefault(c=>c.Kind==kind&&(accept==null||accept(c))&&sim.QueryCommand(grant,c).Admissible);
+    }
+    void Commit(Command c){
+        var s=sim.Capture();
+        Require(c!=null,"Missing r"+s.Revision+" current "+s.Encounter?.CurrentActor+" "+s.SourceApproach.Phase);
+        var r=sim.Execute(Grant(c.Actor,c.Kind),c);
+        Require(r.Outcome==Outcome.Committed,c.Id+" "+r.Code);
+        var after=sim.Capture();
+        var life=after.Lives.Single(l=>l.ActorId==patient);
+        if(after.Revision%10==0||c.Kind==CommandKind.AttackCreatureFeature) System.Console.WriteLine(after.Revision+" "+after.Encounter?.Round+" "+c.Actor+" "+c.Kind+" victim remaining "+life.Hp);
+    }
+    void Walk(string actor,string route){
+        foreach(char d in route){
+            Commit(Find(actor,CommandKind.BeginWorldStep,c=>c.Target=="walk"&&c.X==(d=='E'?1:0)&&c.Y==(d=='N'?1:0)));
+            while(sim.Capture().WorldTraversals.Length>0)Commit(Find(actor,CommandKind.AdvanceClock));
+        }
+    }
+    Commit(Find(patient,CommandKind.BeginCampfireApproach));
+    Walk(patient,"EEEEENNNN");
+    Walk(medic,"EEEEENNNN");
+    Commit(Find(medic,CommandKind.DeclareCampfireOpening,c=>c.Target==""&&c.CampfireOpening.Intent.Kind==CommandKind.UseDivineSmite));
+    if(sim.Capture().SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice)Commit(Find(paladin,CommandKind.ResolveCampfireInitiativeTie));
+    for(int turn=0;turn<120;turn++){
+        var s=sim.Capture();var actor=s.Encounter.CurrentActor;
+        if(s.MercyPending!=null)Commit(Find(paladin,CommandKind.SelectMercyBeneficiaries,c=>c.MercySelection.BeneficiaryIds.Count==0));
+        var discard=Find(actor,CommandKind.DiscardCampfireOpening);if(discard!=null)Commit(discard);
+        var stance=Find(actor,CommandKind.SelectCombatStance,c=>c.Combat.Stance==(int)CombatStance.Aggressive);if(stance!=null)Commit(stance);
+        var hp=sim.Capture().Lives.Single(l=>l.ActorId==patient);
+        if(actor==medic&&hp.Hp==0){
+          System.Console.WriteLine("Found r"+sim.Capture().Revision+" dead "+hp.Dead+" stable "+hp.Stable+" death "+hp.DeathFailures+" wounds "+hp.LinkedInjuries.Count+" spare "+Find(medic,CommandKind.CastSpareTheDying,c=>c.Target==patient)?.Id);return sim.Capture();
+        }
+        if(hp.Hp>0&&CampfireSourceScenario.Enemies.Contains(actor)){
+          Command Strike()=>Find(actor,CommandKind.AttackCreatureFeature,c=>c.Target==patient&&c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome);
+          var attack=Strike();
+          if(attack!=null){
+             Commit(attack);
+             if(sim.Capture().SourceWard.ShieldPending){
+                Commit(Find(medic,CommandKind.DeclineShield));Commit(Strike());
+             }
+          }
+        }
+        Commit(Find(actor,CommandKind.EndRegularTurn));
+    }
+    throw new Exception("Failed to find dying");
+  }
+}
+
+public static class LowRpRescue {
+  static void Require(bool test,string why){if(!test)throw new Exception(why);}
+  public static Snapshot BeforeRescue(uint seed=14){
+    var policy=CampfireSourceScenario.CreateMedicPolicy(seed);
+    var sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
+    const string medic="camp.party.cleric",patient="camp.party.thief",paladin="camp.party.paladin";
+    Authority Grant(string actor,CommandKind kind)=>kind==CommandKind.AdvanceClock?CampfireSourceScenario.ApproachClockAuthority():
+        CampfireSourceScenario.Enemies.Contains(actor)?CampfireSourceScenario.EnemyAuthority():CampfireSourceScenario.PlayerAuthority();
+    Command Find(string actor,CommandKind kind,Func<Command,bool> accept=null){
+        var grant=Grant(actor,kind);
+        return policy.DiscoverCommands(sim.Capture(),grant,actor).FirstOrDefault(c=>c.Kind==kind&&(accept==null||accept(c))&&sim.QueryCommand(grant,c).Admissible);
+    }
+    void Commit(Command c){
+        var s=sim.Capture();
+        Require(c!=null,"Missing r"+s.Revision+" current "+s.Encounter?.CurrentActor+" "+s.SourceApproach.Phase);
+        var r=sim.Execute(Grant(c.Actor,c.Kind),c);
+        Require(r.Outcome==Outcome.Committed,c.Id+" "+r.Code);
+        var after=sim.Capture();
+        var life=after.Lives.Single(l=>l.ActorId==patient);
+        if(c.Kind!=CommandKind.SelectCombatStance && c.Kind!=CommandKind.EndRegularTurn && after.Encounter!=null)Console.WriteLine(after.Revision+" r"+after.Encounter.Round+" "+c.Actor+" "+c.Kind+" "+c.Target+" HP "+life.Hp+" RP "+after.ResonancePools.Single(x=>x.ActorId==medic).Current);
+    }
+    void Walk(string actor,string route){
+        foreach(char d in route){
+            Commit(Find(actor,CommandKind.BeginWorldStep,c=>c.Target=="walk"&&c.X==(d=='E'?1:0)&&c.Y==(d=='N'?1:0)));
+            while(sim.Capture().WorldTraversals.Length>0)Commit(Find(actor,CommandKind.AdvanceClock));
+        }
+    }
+    Commit(Find(patient,CommandKind.BeginCampfireApproach));
+    Walk(patient,"EEEEENNNN");
+    Walk(medic,"EEEEENNNN");
+    Commit(Find(medic,CommandKind.DeclareCampfireOpening,c=>c.Target==""&&c.CampfireOpening.Intent.Kind==CommandKind.UseDivineSmite));
+    if(sim.Capture().SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice)Commit(Find(paladin,CommandKind.ResolveCampfireInitiativeTie));
+    for(int turn=0;turn<120;turn++){
+        var s=sim.Capture();var actor=s.Encounter.CurrentActor;
+        if(s.MercyPending!=null)Commit(Find(paladin,CommandKind.SelectMercyBeneficiaries,c=>c.MercySelection.BeneficiaryIds.Count==0));
+        var discard=Find(actor,CommandKind.DiscardCampfireOpening);if(discard!=null)Commit(discard);
+        var stance=Find(actor,CommandKind.SelectCombatStance,c=>c.Combat.Stance==(int)CombatStance.Aggressive);if(stance!=null)Commit(stance);
+        var hp=sim.Capture().Lives.Single(l=>l.ActorId==patient);
+        if(actor==medic){
+          var rp=sim.Capture().ResonancePools.Single(x=>x.ActorId==medic).Current;
+          if(hp.Hp==0&&rp<2){
+             var rescue=Find(medic,CommandKind.UseTraumaResponse,c=>c.Target==patient);
+             Require(rescue!=null,"Rescue unavailable, dead "+hp.Dead+" stable "+hp.Stable+" RP "+rp);
+             Console.WriteLine("Pre-rescue "+rescue.Id+" dead "+hp.Dead+" stable "+hp.Stable+" RP "+rp+" wounds "+hp.LinkedInjuries.Count);
+             return sim.Capture();
+          }
+          var rite=hp.Hp<hp.MaximumHp?Find(actor,CommandKind.UseHealingRite,c=>c.Target==patient&&(c.HealingRite?.CurePreference??RadianceCurePreference.None)==RadianceCurePreference.None):null;
+          var cast=rite??Find(actor,CommandKind.CastSanctuary,c=>c.Target==actor);
+          if(cast!=null)Commit(cast);
+        }
+        if(hp.Hp>0&&CampfireSourceScenario.Enemies.Contains(actor)){
+          Command Strike()=>Find(actor,CommandKind.AttackCreatureFeature,c=>c.Target==patient&&c.Combat.Knockout==AttackKnockoutMode.OrdinaryOutcome);
+          var attack=Strike();
+          if(attack!=null){
+             Commit(attack);
+             if(sim.Capture().SourceWard.ShieldPending){
+                Commit(Find(medic,CommandKind.CastShield)??Find(medic,CommandKind.DeclineShield));Commit(Strike());
+             }
+          }
+        }
+        Commit(Find(actor,CommandKind.EndRegularTurn));
+    }
+    throw new Exception("Failed to find dying");
+  }
+}
+
+
+
+}
+#endif
