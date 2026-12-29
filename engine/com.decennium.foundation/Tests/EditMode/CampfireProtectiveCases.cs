@@ -9,6 +9,78 @@ namespace Decennium.Foundation.Tests
 {
     public static partial class FoundationCases
     {
+        private static void CheckCampfirePersonalShield()
+        {
+            // +7 versus AC 18 / 20. Only a selected 11 or 12 changes a hit into a miss.
+            // Equal dice settle the result but do not disclose which selection rule was used.
+            foreach(var mode in new[]{D20Selection.Normal,D20Selection.Advantage,D20Selection.Disadvantage}){
+                bool normal=mode==D20Selection.Normal,advantage=mode==D20Selection.Advantage;
+                int count=0,blocks=0;
+                for(int first=1;first<=20;first++)for(int second=normal?0:1;second<=(normal?0:20);second++){
+                    int selected=normal?first:advantage?Math.Max(first,second):Math.Min(first,second);
+                    var roll=new CombatAttackRoll(first,second,selected,7,20,selected>=13,selected==20,1,2,normal?1:2);
+                    var read=SourceProtectiveRules.EvaluateShieldDefense(roll,18);
+                    Require(read.ArmorClass==20&&read.WithoutShield==18&&read.ShieldBonus==2
+                        &&read.Blocked==(selected==11||selected==12),"Shield attribution changed at "+mode+" "+first+"/"+second);
+                    Require(first==second?read.RollMode=="Unknown"&&read.ChancePercent==null:
+                        read.RollMode==mode.ToString()&&read.ChancePercent==(normal?10m:advantage?11m:9m),
+                        "Shield percentage or tie disclosure wrong at "+mode+" "+first+"/"+second);
+                    count++;
+                    if(read.Blocked)blocks++;
+                }
+                Require(count==(normal?20:400)&&blocks==(normal?2:advantage?44:36),"Wrong shield block count for "+mode);
+            }
+            var low=new CombatAttackRoll(1,0,1,17,20,false,false,1,2,1);
+            var high=new CombatAttackRoll(20,0,20,-2,20,true,true,1,2,1);
+            var edge=new CombatAttackRoll(12,0,12,7,20,false,false,1,2,1);
+            var invalid=new CombatAttackRoll(12,0,12,7,20,true,false,1,2,1);
+            Require(!SourceProtectiveRules.EvaluateShieldDefense(low,18).Blocked
+                &&!SourceProtectiveRules.EvaluateShieldDefense(high,18).Blocked
+                &&!SourceProtectiveRules.EvaluateShieldDefense(edge,20).Blocked
+                &&!SourceProtectiveRules.EvaluateShieldDefense(invalid,18).Blocked,
+                "A natural, absent shield contribution or inconsistent result was attributed to the physical shield.");
+
+            // Use the tactical melee approach and the native Ward decision path. All positions,
+            // armor, stance, RNG and receipts come from the selected scenario and commands.
+            const uint seed=210;
+            const string p=CampfireSourceRosterContent.Paladin;
+            string enemy=CampfireSourceScenario.Enemies[0];
+            var policy=CampfireSourceScenario.CreateWardPolicy(seed);
+            var sim=new Simulation(policy,policy.Initial(),ExecutionProfile.Laboratory,CommandVerification.VerifiedPrefix);
+            Command Find(string actor,CommandKind kind,Func<Command,bool> match=null)=>WardOption(policy,sim,actor,kind,match);
+            EntryBegin(policy,sim,p);
+            foreach(char d in "WWNNNNEEEEEENNN"){
+                int dx=d=='W'?-1:d=='E'?1:0,dy=d=='N'?1:0;
+                EntryCommit(sim,Find(p,CommandKind.BeginWorldStep,c=>c.Target=="walk"&&c.X==dx&&c.Y==dy));
+                while(sim.Capture().WorldTraversals.Length!=0)EntryCommit(sim,Find(p,CommandKind.AdvanceClock));
+            }
+            EntryCommit(sim,Find(p,CommandKind.AdvanceClock));
+            EntryCommit(sim,Find(p,CommandKind.DeclareCampfireOpening,c=>c.Target==CampfireSourceScenario.Enemies[2]
+                &&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon));
+            if(sim.Capture().SourceApproach.Phase==CampfireApproachPhase.InitiativeChoice)
+                EntryCommit(sim,Find(p,CommandKind.ResolveCampfireInitiativeTie));
+            WardUntil(policy,sim,enemy,2);
+            var before=sim.Capture();
+            EntryCommit(sim,Find(enemy,CommandKind.AttackCreatureFeature,c=>c.Target==p));
+            if(sim.Capture().SourceWard.ShieldPending){
+                before=sim.Capture();
+                EntryCommit(sim,Find(WardOwner,CommandKind.DeclineShield));
+            }
+            var after=sim.Capture();
+            var hit=after.MeleeAttacks.Single();
+            var original=Bytes(sim);
+            Require(SourceProtectiveRules.ShieldBonus(before)==2&&SourceProtectiveRules.ArmorClass(before)==20
+                &&hit.Attack.Modifier==7&&hit.Attack.ArmorClass==20,"Guarded Paladin or pincer setup changed.");
+            Require(SourceProtectiveRules.TryShieldDefense(before,after,hit,out var shield)
+                &&shield.ShieldBonus==2&&shield.WithoutShield==18&&shield.ArmorClass==20
+                &&shield.Blocked==(hit.Attack.Selected==11||hit.Attack.Selected==12),
+                "Heavy Blow shield attribution diverged from the resolved roll.");
+            Require(!SourceProtectiveRules.TryShieldDefense(after,after,hit,out _)
+                &&original.SequenceEqual(new SnapshotCodec().Encode(after))&&original.SequenceEqual(Bytes(sim)),
+                "A stale hit was re-attributed or a defense read changed the save.");
+            WardReplay(sim,seed);
+        }
+
         private static void ProtectivePayment(Simulation sim, Command use)
         {
             const string p = OwnerId;

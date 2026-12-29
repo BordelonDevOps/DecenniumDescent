@@ -282,7 +282,10 @@ namespace Decennium.Foundation.Laboratory
             if(before!=null&&!before.MovedSinceRegularStart)
                 s.ShieldStationarity=s.ShieldStationarity.Select(x=>x.ActorId==actor?x.MarkMoved():x).ToArray();
         }
+        internal const int PhysicalShieldBonus=2;
         internal static int ArmorClass(Snapshot s,string actor,int dexterity)
+            =>ProjectedArmorClass(s,actor,dexterity,true);
+        internal static int ProjectedArmorClass(Snapshot s,string actor,int dexterity,bool includePhysicalShield)
         {
             var creature=s.Creatures.SingleOrDefault(x=>x.ActorId==actor);
             if(creature!=null)return creature.ArmorClass;
@@ -294,7 +297,8 @@ namespace Decennium.Foundation.Laboratory
                 bool templateShield=actor==CampfireSourceRosterContent.Soldier&&CampfireTenShotProfile.IsSelected(s)
                     ||s.CampfireGenesis.Allocations.Any(x=>x.ActorId==actor&&x.Kind=="PhysicalItem"
                         &&x.ProfileId=="armor-and-shields.shield"&&x.Placement=="Worn");
-                return CampfireSourceRosterContent.ArmorClass(actor)-(templateShield?2:0)+(ShieldOccupiesHand(s,actor)?2:0);
+                return CampfireSourceRosterContent.ArmorClass(actor)-(templateShield?PhysicalShieldBonus:0)
+                    +(includePhysicalShield&&ShieldOccupiesHand(s,actor)?PhysicalShieldBonus:0);
             }
             int ac=checked((int)PrototypeArmor.UnarmoredBaseAc(dexterity));
             var armor=s.PortableEquipment.SingleOrDefault(x=>x.CustodianId==actor&&x.ParentId==""
@@ -302,7 +306,7 @@ namespace Decennium.Foundation.Laboratory
             if(armor!=null)ac=16;
             bool shield=s.PortableEquipment.Any(x=>x.CustodianId==actor&&x.ParentId==""&&x.Placement==PortablePlacement.Worn
                 &&x.ProfileId=="armor-and-shields.shield");
-            if(shield)ac=checked(ac+2);
+            if(includePhysicalShield&&shield)ac=checked(ac+PhysicalShieldBonus);
             return ac;
         }
         internal static int ArmorStrengthSpeedPenalty(Snapshot s,string actor)

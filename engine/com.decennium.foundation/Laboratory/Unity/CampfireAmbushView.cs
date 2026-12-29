@@ -206,6 +206,10 @@ namespace Decennium.Foundation.Laboratory
             tooltipTitle=Text(abilityTooltip,"","tooltip-title");tooltipBody=Text(abilityTooltip,"","tooltip-body");tooltipTarget=Text(abilityTooltip,"","tooltip-target");tooltipTarget.pickingMode=PickingMode.Ignore;tooltipChoices=Text(abilityTooltip,"","tooltip-choices");tooltipTitle.pickingMode=PickingMode.Ignore;tooltipBody.pickingMode=PickingMode.Ignore;tooltipChoices.pickingMode=PickingMode.Ignore;HideAbilityTooltip();
             BuildTargetingPanel();
             BuildApproachControls();
+            paladinDefense=Text(header,"","paladin-defense");
+            paladinDefense.name="paladin-defense";paladinDefense.pickingMode=PickingMode.Ignore;
+            paladinDefense.style.fontSize=12;paladinDefense.style.marginTop=3;
+            paladinDefense.style.whiteSpace=WhiteSpace.Normal;
             BuildPartySwitch();
             BuildPoisonTray();
             BuildTurnControls(menu);
@@ -723,8 +727,10 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.UseCunningMovement)tooltipTarget.text="Bonus Action · Up to "+SourceThiefRules.CunningBudget(presentation)+" ft · Recharge 2";
             if(kind==CommandKind.PrepareBackstab)tooltipTarget.text="Plan only · Strike costs an Action on your first turn";
             if(kind==CommandKind.UseProtectiveStance){
+                tooltipBody.text="+1 AC until your next turn starts or you lose consciousness. Does not stack with Blessing.\n"+InterposeHelp;
                 tooltipTarget.text="Bonus Action · Self · Once per short rest";
-                if(card?.Available==true)tooltipChoices.text="Choose Enter stance to confirm. Interpose costs a Reaction.";
+                if(card?.Available==true)tooltipChoices.text="Choose Enter stance to confirm.";
+                else if(SourceProtectiveRules.Available(presentation))tooltipChoices.text="Active · Interpose ready for a qualifying hit.";
             }
             if(kind==CommandKind.StandFromProne){
                 tooltipBody.text="Stand up using half your current walking speed.";
@@ -826,7 +832,7 @@ namespace Decennium.Foundation.Laboratory
                 case CommandKind.EndSanctuary:return "End Sanctuary";
                 case CommandKind.CastSpareTheDying:return "Spare the Dying";
                 case CommandKind.CastShield:return "Shield";
-                case CommandKind.DeclineShield:return "Decline Shield";
+                case CommandKind.DeclineShield:return "Decline Cleric’s Shield spell";
                 case CommandKind.UseHealingRite:return "Healing Rite";
                 case CommandKind.UseLayOnHands:return "Lay on Hands";
                 case CommandKind.UseDivineInvocation:return "Divine Invocation";
@@ -1194,7 +1200,7 @@ namespace Decennium.Foundation.Laboratory
                 &&session.Options(active).Any(c=>c.Kind==CommandKind.EndFixedEncounter))selected=active;
             if(AwaitingInterpose)selected=CampfireSourceRosterContent.Paladin;
             if(s.SourceWard?.ShieldPending==true)selected=CampfireSourceRosterContent.Cleric;
-            interposeVitalsHeld=PendingVitals!=null&&FrontlineImpactTarget!=null&&s.SourceProtective?.Last?.Revision==s.Revision;
+            interposeVitalsHeld=PendingVitals!=null&&FrontlineImpactTarget!=null&&SettledInterpose(s)!=null;
             options=session.Options(selected);responseActor=options.Any(IsResponse)?selected:null;
             if(pending&&responseActor==null)foreach(var id in CampfireSourceScenario.Party){if(session.Options(id).Any(IsResponse)){responseActor=id;break;}}
             if(autoSelect&&responseActor!=null&&selected!=responseActor&&(options.Count==0||TurnControlsPinned)){selected=responseActor;options=session.Options(selected);}
@@ -1248,6 +1254,7 @@ namespace Decennium.Foundation.Laboratory
                 pending?"Response required":CanIssueWorldIntent?"Click to move or target":
                 active==selected?"Choose an action":"Inspecting · not their turn";
             RefreshMovementReadout();
+            RefreshPaladinDefense(s);
             party.Clear();
             for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
                 string id=CampfireSourceScenario.Party[i];var member=VitalsFor(s,id).Lives.Single(x=>x.ActorId==id);
@@ -1276,6 +1283,8 @@ namespace Decennium.Foundation.Laboratory
                 string identity=build==null?"":" · Level "+build.Levels.Count+"\n"
                     +culture.ToTitleCase(build.AncestryId.Replace('-',' '))+" · "+culture.ToTitleCase(build.SubclassId.Replace('-',' '))+"\n";
                 card.tooltip=portraitInfo[id]=Name(id)+(identity.Length==0?" · ":identity)+member.Hp+"/"+member.MaximumHp+" HP · "+condition+(member.LinkedInjuries.Count>0?" · "+member.LinkedInjuries.Count+" wound"+(member.LinkedInjuries.Count==1?"":"s"):"")+"\nClick to select · double-click to focus";
+                if(id==CampfireSourceRosterContent.Paladin&&paladinDefense.style.display==DisplayStyle.Flex)
+                    card.tooltip=portraitInfo[id]+="\n"+paladinDefense.text;
                 MarkWardPortrait(card,s,id);
                 if(TurnControlsPinned)card.tooltip=portraitInfo[id]=card.tooltip.Replace("Click to select","Click to inspect");
                 string role=id==responseActor?"RESPOND":id==active?"ACTING":id==selected?"SELECTED":condition;
@@ -1359,7 +1368,7 @@ namespace Decennium.Foundation.Laboratory
             else Text(endTurn,responseActor!=null?"RESPONSE\nREQUIRED":CampfireSourceScenario.Enemies.Contains(active)?"ENEMY\nTURN"
                 :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?(!partyAuto&&RememberedOption()!=null?"READYING":"CHOOSE\nSTANCE"):"WAITING","turn-waiting");
             if(AwaitingInterpose)contextPanel.style.display=DisplayStyle.None;
-            else if(shieldChoice)ShowContext("Shield   /   Protect "+Name(s.SourceWard.PendingTarget)+"?");
+            else if(shieldChoice)ShowContext("Cleric’s Shield   /   "+Name(s.SourceWard.PendingTarget));
             else if(riderChoice)ShowContext("Overwatch   /   Choose an effect");
             else if(mercyPicker)ShowContext("Mercy   /   "+Name(responseActor));
             else if(responseActor!=null)ShowContext(overwatchChoice?WatchPrompt(s):"Response · "+Name(responseActor));
@@ -1527,14 +1536,13 @@ namespace Decennium.Foundation.Laboratory
             if(after.SourceProtective?.Pending?.Revision==after.Revision)
                 Log("Reaction · Protect the "+Name(after.SourceProtective.Pending.TargetId)+"?");
             var interpose=after.SourceProtective?.Last;
-            bool answered=interpose?.Revision==after.Revision;
-            if(answered){
-                string ally=Name(interpose.Offer.TargetId);
-                bool deferred=interpose.Accepted&&after.MeleeAttacks.Any(x=>x.Id==interpose.Offer.AttackId&&x.Pending);
-                feedback.text=deferred?"Paladin will intercept "+interpose.Transferred+" damage after the knockout decision."
-                    :interpose.Accepted?"Paladin intercepts "+interpose.Transferred+" damage for the "+ally+"."
-                    :"Interpose declined · Reaction kept.";
-                Log(deferred?"Interpose · Awaiting knockout decision":interpose.Accepted?"Interpose · "+interpose.Transferred+" redirected":"Interpose declined");
+            var settled=SettledInterpose(after);
+            if(settled?.Accepted==true){
+                feedback.text=InterposeSplit(settled);
+                Log(feedback.text);
+            }else if(interpose?.Revision==after.Revision){
+                feedback.text=interpose.Accepted?"Interpose · Awaiting knockout decision":"Interpose declined · Reaction kept.";
+                Log(feedback.text);
             }
             if(CampfireGuardianProfile.IsSelected(after)){
                 var challenge=after.SourceChallenge;
@@ -1582,7 +1590,7 @@ namespace Decennium.Foundation.Laboratory
                     else Log(Name(life.ActorId)+" · +"+(life.Hp-old.Hp)+" HP with Mercy",
                         change+"  "+mercy.BaseGain+" base + "+mercy.ActualGain+" Mercy.");
                 }
-                if(answered&&old.TemporaryHp>life.TemporaryHp)
+                if(settled!=null&&old.TemporaryHp>life.TemporaryHp)
                     Log(Name(life.ActorId)+" loses "+(old.TemporaryHp-life.TemporaryHp)+" temp HP.");
                 if(!old.Dead&&life.Dead)Log(Name(life.ActorId)+" falls.");
             }
@@ -1618,7 +1626,7 @@ namespace Decennium.Foundation.Laboratory
             if(c.Kind==CommandKind.CastSanctuary)return "Sanctuary · "+Name(c.Target)+(c.X==1?" · Focused":"");
             if(c.Kind==CommandKind.CastArcaneWard||c.Kind==CommandKind.CastSpareTheDying||c.Kind==CommandKind.CastShield)
                 return AbilityTitle(c.Kind)+" · "+Name(c.Target);
-            if(c.Kind==CommandKind.DeclineShield)return "Decline Shield";
+            if(c.Kind==CommandKind.DeclineShield)return "Decline Cleric’s Shield spell";
             if(c.Kind==CommandKind.EndSacredChant)return "End Sacred Chant · Free";
             if(c.Kind==CommandKind.StartSacredChant)return "Sacred Chant · Action · 1 RP";
             if(c.Kind==CommandKind.MaintainSacredChant)return "Maintain Sacred Chant · Bonus Action";

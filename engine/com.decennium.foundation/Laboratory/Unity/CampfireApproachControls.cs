@@ -119,10 +119,10 @@ namespace Decennium.Foundation.Laboratory
                 bool canHide=sneaking&&options.Any(c=>c.Kind==CommandKind.Hide);
                 approachHint.text=choosing?"Order tied companions. Initiative is already rolled."
                     :pending!=null?"Finish or cancel preparation before advancing."
-                    :WatchDecision?"Prepare poisons before changing gear or advancing time."
+                    :WatchDecision?"Prepare three doses or choose Skip before entering."
                     :s.SourcePoison.Active!=null?"Finish the Watch to prepare the Thief’s three doses."
+                    :secured&&UnusedFirstBatch?"Apply a coating or choose Keep doses to enter."
                     :secured&&scouted&&thief&&depart!=null?"Enter the campsite, then use Hide before approaching."
-                    :secured&&UnusedFirstBatch?"Choose a coating or keep the doses before entering."
                     :secured&&depart==null?"Finish the current step or preparation to unlock Enter campsite."
                     :secured&&scouted?"Enter to position your party. Amber rings mark scouted enemies."
                     :secured?"Enter the campsite, then click open ground to approach."
@@ -142,7 +142,7 @@ namespace Decennium.Foundation.Laboratory
                     :s.WorldTraversals.Length>0?"Step in progress"
                     :(secured&&CampfireWardProfile.IsSelected(s)?"Seed "+EncounterSeed+" · ":secured?"":"Elapsed: ")
                         +TimeSpan.FromSeconds((double)s.RuleClock.Numerator/s.RuleClock.Denominator).ToString(@"hh\:mm\:ss");
-                if(scouted&&CampfireCoordinatedProfile.IsSelected(s)&&pending==null&&s.WorldTraversals.Length==0){
+                if(!secured&&scouted&&CampfireCoordinatedProfile.IsSelected(s)&&pending==null&&s.WorldTraversals.Length==0){
                     var blade=CampfireCoordination.BackstabPlan(s);
                     if(blade!=null)approachHint.text="Backstab set · "+Name(blade.Target)+". Engage with another hero. Leave this dwarf undisturbed.";
                     else if(thief&&attempted)approachHint.text="Hide attempted · Get within 5 ft and choose Backstab to plan a strike.";
@@ -151,7 +151,9 @@ namespace Decennium.Foundation.Laboratory
                 WatchStagingHint(s);
                 approachPanel.tooltip=approachHint.text+"\n"+(s.WorldTraversals.Length>0?"Finish the current step before stationary preparation.":approachStatus.text);
                 endTurn.Clear();
-                if(depart!=null)AddButton(endTurn,"Enter\ncampsite",()=>ExecuteFromHud(depart),"primary-action").tooltip="Leave secured preparation and begin approaching the campsite. This does not move the party.";
+                if(depart!=null)AddButton(endTurn,WatchDecision?"Prepare\nor skip":UnusedFirstBatch?"Apply or\nkeep":"Enter\ncampsite",
+                    ()=>ExecuteFromHud(depart),"primary-action").tooltip=WatchDecision||UnusedFirstBatch?approachHint.text:
+                        "Leave secured preparation and begin approaching the campsite. This does not move the party.";
                 else Text(endTurn,choosing?"INITIATIVE\nCHOICE":"POSITION\n& PREPARE","turn-waiting");
             }
             approachButtons.Clear();

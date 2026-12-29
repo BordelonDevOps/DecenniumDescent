@@ -7,6 +7,44 @@ namespace Decennium.Foundation.Laboratory
     public sealed partial class CampfireAmbushView
     {
         private VisualElement interposeCard;
+        private Label paladinDefense;
+        private const string InterposeHelp="Interpose once with an available Reaction. In this encounter, a Deep Dwarf’s Heavy Blow on an ally can redirect up to 3 damage to your HP, including on an opportunity attack. See both attacker and ally. Stay within 5 ft of the ally with a clear line of effect.";
+        private void RefreshPaladinDefense(Snapshot s)
+        {
+            const string paladin=CampfireSourceRosterContent.Paladin;
+            paladinDefense.style.display=DisplayStyle.None;
+            if(!s.InventoryCombat||s.Encounter==null||!CampfireProtectiveProfile.IsSelected(s))return;
+            s=VitalsFor(s,paladin);
+            if(!s.Lives.Any(l=>l.ActorId==paladin&&!l.Dead&&l.Hp>0))return;
+            int shield=SourceProtectiveRules.ShieldBonus(s);
+            bool guarded=TestOnlyClubAttackPolicy.ActiveStance(s,paladin)?.Kind==CombatStance.Guarded;
+            bool active=SourceProtectiveRules.Active(s);
+            bool unused=s.TacticalActors.Any(t=>t.ActorId==paladin&&t.ReactionAvailable)
+                &&s.WorldIntervals.Any(i=>i.ActorId==paladin&&i.ReactionAvailable);
+            string reaction=!unused?"spent":!active?"unspent":SourceProtectiveRules.Available(s)?"ready":"unavailable";
+            string stance=active?"Protect active":s.SourceProtective==null?"Protect unused":"Protect spent";
+            paladinDefense.text="Paladin  ·  AC "+SourceProtectiveRules.ArmorClass(s)+(shield>0?"  ·  Shield +"+shield:"  ·  No shield")
+                +(guarded?"  ·  Guarded":"")+"\n"+stance+"  ·  Reaction "+reaction;
+            paladinDefense.style.color=active?new UnityEngine.Color(.59f,1,.85f):new UnityEngine.Color(.85f,.86f,.83f);
+            paladinDefense.style.display=DisplayStyle.Flex;
+        }
+
+        internal static bool VisibleShieldBlock(Snapshot before,Snapshot after,MeleeAttackRecord swing)
+            =>swing!=null&&!swing.Attack.Hit&&swing.TargetId==CampfireSourceRosterContent.Paladin
+                &&CampfireTacticalWorld.CanDisplayActor(after,swing.AttackerId)
+                &&CampfireTacticalWorld.CanDisplayActor(after,swing.TargetId)
+                &&SourceProtectiveRules.TryShieldDefense(before,after,swing,out var defense)&&defense.Blocked;
+
+        // An accepted Interpose can settle on a later knockout decision.
+        internal static SourceInterposeResult SettledInterpose(Snapshot s)
+        {
+            var answer=s.SourceProtective?.Last;
+            return answer!=null&&s.MeleeAttacks.Any(a=>a.Id==answer.Offer.AttackId&&!a.Pending&&a.ResolvedRevision==s.Revision)
+                ?answer:null;
+        }
+        private static string InterposeSplit(SourceInterposeResult answer)
+            =>"Interpose · "+answer.Transferred+" redirected to Paladin · "+(answer.Offer.Damage-answer.Transferred)
+                +" to "+Name(answer.Offer.TargetId)+" before temp HP";
         private bool AwaitingInterpose=>presentation?.SourceProtective?.Pending!=null;
         private void UpdateInterposeControl()
         {
@@ -66,7 +104,7 @@ namespace Decennium.Foundation.Laboratory
             actions.Clear();actions.scrollOffset=UnityEngine.Vector2.zero;
             string armor=CampfireBlessingProfile.ArmorBonus(presentation,selected)>0?"Blessing already grants the stronger AC bonus."
                 :"+1 AC until your next turn starts or you lose consciousness.";
-            Text(actions,armor+" Stay beside an ally to intercept a weapon hit.","empty-state");
+            Text(actions,armor+"\n"+InterposeHelp,"empty-state");
             AddButton(actions,"Enter stance   ·   Bonus Action",()=>{
                 if(!InputBusy&&options.Contains(command))ExecuteFromHud(command);
             },"response-action").name="protective-enter";

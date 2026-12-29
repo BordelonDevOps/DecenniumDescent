@@ -11,6 +11,7 @@ namespace Decennium.Foundation.Tests
     {
         private static void AddInterposeOpportunityCases(Dictionary<string,Action> cases,string directory)
         {
+            cases.Add("campfire_personal_shield",CheckCampfirePersonalShield);
             cases.Add("campfire_protective_opportunity",()=>InterposeDeparture(directory,false));
             cases.Add("campfire_protective_native",()=>InterposeDeparture(directory,true));
         }

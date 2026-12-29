@@ -83,7 +83,7 @@ namespace Decennium.Foundation.Laboratory
             var divine=after.SourceDivineSmite?.Uses.Where(x=>x.Revision==after.Revision
                 &&!(before.SourceDivineSmite?.Uses.Any(y=>y.CommandId==x.CommandId)??false)).ToArray()??Array.Empty<SourceDivineSmiteUse>();
             var response=after.SourceProtective?.Last;
-            bool interposed=response?.Revision==after.Revision&&response.Accepted;
+            bool interposed=response?.Accepted==true&&melee.Any(hit=>hit.Id==response.Offer.AttackId);
             bool guardian=CampfireGuardianProfile.IsSelected(after);
             var rite=guardian?after.HealingRites.FirstOrDefault(x=>x.Revision==after.Revision):null;
             var invocation=guardian?after.SourceInvocation?.Uses.FirstOrDefault(x=>x.Revision==after.Revision):null;
@@ -178,8 +178,11 @@ namespace Decennium.Foundation.Laboratory
                         temp>0?new Color(.40f,.88f,1):new Color(.56f,.76f,1),hp==0&&temp<0&&critical,hp==0?0:.62f,bolstered?.31f:0);
                 }
             }
-            foreach(var attack in melee.Where(x=>!x.Attack.Hit))
-                Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
+            foreach(var attack in melee.Where(x=>!x.Attack.Hit)){
+                if(CampfireAmbushView.VisibleShieldBlock(before,after,attack))
+                    Emit(after,attack.TargetId,0,"BLOCK","SHIELD",new Color(.57f,.89f,1),false,0);
+                else Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
+            }
             foreach(var attack in ranged.Where(x=>!x.Attack.Hit))
                 Emit(after,attack.TargetId,0,"MISS","MISS",new Color(.72f,.76f,.81f),false,0);
             foreach(var attack in divine.Where(x=>!x.Attack.Hit))
@@ -263,6 +266,7 @@ namespace Decennium.Foundation.Laboratory
             string number=bubble.Miss?"MISS":(amount>0?"+":"−")+Math.Abs(amount);
             string headline=metric=="FEINT"?"<size=44><i>FEINT</i></size>"
                 :metric=="STABLE"||metric=="WARD"||metric=="SHIELD"||metric=="SANCTUARY"?"<size=37><i>"+metric+"</i></size>"
+                :metric=="BLOCK"?"<size=49><i>BLOCK</i></size>"
                 :metric=="PROTECTED"?"<size=36><i>PROTECTED</i></size>"
                 :metric=="CHALLENGE"?"<size=38><i>CHALLENGE</i></size>"
                 :bubble.Miss?"<size=48><i>"+number+"</i></size>"

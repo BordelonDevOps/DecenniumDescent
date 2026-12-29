@@ -351,7 +351,14 @@ namespace Decennium.Foundation.Laboratory
                 }else{
                     GuideBar(start,end,width*3.6f,FadeGuide(ink,.15f));
                     GuideBar(start,end,width*1.08f,ink);
-                    if(delta.sqrMagnitude>.56f){
+                    // Leave the exact corner and every paid step visible. Avoid
+                    // repeating a large arrow on every tile of a straight leg.
+                    bool bend=i<funded&&i+1<count&&Vector3.Dot(delta.normalized,(routeLine.GetPosition(i+1)-end).normalized)<.999f;
+                    if(i<funded&&!lastFire){
+                        GuideDiamond(end,width*(bend?3.35f:1.55f),ink);
+                        if(bend)GuideDiamond(end,width*1.9f,GuidePearl);
+                    }
+                    if(delta.sqrMagnitude>.56f&&(i==1||i==funded||i%3==0||bend||lastFire)){
                         var front=start+delta*.58f;
                         var back=front-delta.normalized*width*4.3f;
                         var side=Vector3.Cross(Vector3.up,delta.normalized)*width*3.45f;

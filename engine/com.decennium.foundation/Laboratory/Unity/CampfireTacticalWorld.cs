@@ -769,8 +769,6 @@ namespace Decennium.Foundation.Laboratory
         // from the current pose on interruption. No replay queue or input barrier.
         private static bool Travel(Body body,float now)
         {
-            float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.055f);
-            body.Root.rotation=Quaternion.Slerp(body.Root.rotation,body.Bearing,1-Mathf.Exp(-18*dt));
             if(body.WalkDuration<=0)return false;
             float t=(now-body.WalkBegan)/body.WalkDuration;
             // Absorb variable worker latency along a straight run. Ease into the
@@ -788,6 +786,35 @@ namespace Decennium.Foundation.Laboratory
                 :TraverseCunning(body,fraction/length);
             if(t>=1)body.WalkDuration=0;
             return t<1;
+        }
+        private void FaceStride(Body body,bool finishing)
+        {
+            var facing=body.Bearing;
+            bool anticipating=false;
+            // Turn the shoulders over the planted foot during the braking ramp.
+            // Root travel stays on the two paid edges, even on a slow frame.
+            if(finishing&&body.CunningPoints==null&&!body.Dead&&body.Hp>0&&navigation.Active
+                &&body.Id==navigation.MovingActor&&!body.ContinuingStride){
+                var step=body.Destination-body.WalkStart;
+                float progress=Vector3.Dot(body.Root.position-body.WalkStart,step)/Mathf.Max(.001f,step.sqrMagnitude);
+                if(progress>.58f&&navigation.TryTurnAhead(body.Id,out var turn)){
+                    var next=new Vector3(turn.x,0,turn.y);
+                    float alignment=Vector3.Dot(step.normalized,next.normalized);
+                    if(alignment>-.75f&&alignment<.999f){
+                        var exit=Quaternion.LookRotation(next);
+                        float lead=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.58f,1,progress));
+                        // Compute the lead from the paid leg, never from a prior lead.
+                        facing=Quaternion.Slerp(Quaternion.LookRotation(step),exit,lead*.40f);
+                        anticipating=true;
+                    }
+                }
+            }
+            float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.055f);
+            body.Root.rotation=Quaternion.Slerp(body.Root.rotation,facing,1-Mathf.Exp(-18*dt));
+            // A route worker may re-plan just before the heel lands. Keep only
+            // the yaw already shown if the next step is no longer authorized.
+            // Committed movement or an action supplies its own fresh bearing.
+            if(anticipating)body.Bearing=body.Root.rotation;
         }
         private LineRenderer chantReach,chantWave;
         private float chantBegan=-1;
@@ -842,15 +869,9 @@ namespace Decennium.Foundation.Laboratory
             {
                 if(!body.Root.gameObject.activeInHierarchy)continue;
                 float visualNow=Time.realtimeSinceStartup;
+                bool traversing=body.WalkDuration>0;
                 bool moving=Travel(body,visualNow);
-                // On a bend, plant and turn toward the next *planned* leg while
-                // awaiting admission. Only a receipt can move the root.
-                if(!moving&&navigation.Active&&body.Id==navigation.MovingActor&&navigation.TargetActor==""
-                    &&navigation.PlannedCells.Count>0&&s.Encounter==null&&!body.Dead){
-                    var pending=navigation.PlannedCells[0];
-                    var toward=Position(pending.x,pending.y)-body.Destination;
-                    if(toward.sqrMagnitude>.01f)body.Bearing=Quaternion.LookRotation(toward);
-                }
+                FaceStride(body,traversing);
                 if(body.HitPending){body.HitUntil=visualNow+.6f;body.HitPending=false;}
                 if(body.ActionPending){body.ActionUntil=visualNow+.85f;body.ActionPending=false;}
                 Animate(body,body.Dead?"Death":body.Hp<=0?"Idle":moving?"Run":visualNow<body.HitUntil?"HitReact":visualNow<body.ActionUntil?body.ActionAnimation:"Idle");

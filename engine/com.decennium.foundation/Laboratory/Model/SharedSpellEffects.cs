@@ -19,9 +19,13 @@ namespace Decennium.Foundation.Laboratory
             return needed>SpellCastingProfile.MaxSaves-s.SpellSaves.Length?new NativeCommandConstraintV1("CastingHistoryFull", "engine/com.decennium.foundation/Laboratory/Model/SharedSpellEffects.cs", 14):null;
         }
         internal static int EffectiveArmorClass(Snapshot s,string target,int dexterity)
+            =>ProjectedEffectiveArmorClass(s,target,dexterity,true);
+        // A display comparison may omit only the worn shield's AC. Keep every
+        // effective modifier, including the Shield spell, on the same path.
+        internal static int ProjectedEffectiveArmorClass(Snapshot s,string target,int dexterity,bool includePhysicalShield)
         {
             var stance=TestOnlyClubAttackPolicy.ActiveStance(s,target);
-            int baseAc=CharacterAdvancementRules.ArmorClass(s,target,dexterity);
+            int baseAc=CharacterAdvancementRules.ProjectedArmorClass(s,target,dexterity,includePhysicalShield);
             int penalty=stance?.Kind==CombatStance.Aggressive?-2:0,guarded=stance?.Kind==CombatStance.Guarded?1:0;
             int positioning=CharacterAdvancementRules.DefensivePositioningBonus(s,target);
             if(CampfireBlessingProfile.IsSelected(s))return checked(baseAc+penalty+Math.Max(

@@ -47,7 +47,7 @@ namespace Decennium.Foundation.Laboratory
         {
             var state=s.SourceWard;
             if(state==null||string.IsNullOrEmpty(actor))return "";
-            string armor=state.ShieldTarget==actor?"Shield":"";
+            string armor=state.ShieldTarget==actor?"Shield spell":"";
             if(state.WardTarget==actor)armor+=(armor.Length>0?" · ":"")+"Arcane Ward";
             if(state.SanctuaryTarget==actor)armor+=(armor.Length>0?" · ":"")+"Sanctuary";
             return armor;
@@ -115,7 +115,7 @@ namespace Decennium.Foundation.Laboratory
             if(!string.IsNullOrEmpty(prior?.WardTarget)&&string.IsNullOrEmpty(state.WardTarget))
                 Log("Arcane Ward expired · "+Name(prior.WardTarget));
             if(!string.IsNullOrEmpty(prior?.ShieldTarget)&&string.IsNullOrEmpty(state.ShieldTarget))
-                Log("Shield expired · "+Name(prior.ShieldTarget));
+                Log("Cleric’s Shield spell expired · "+Name(prior.ShieldTarget));
             if(!string.IsNullOrEmpty(prior?.SanctuaryTarget)&&string.IsNullOrEmpty(state.SanctuaryTarget)){
                 string end=command.Kind==CommandKind.StartSacredChant?" · Replaced by Sacred Chant"
                     :command.Kind==CommandKind.EndSanctuary?" · Concentration released":"";
@@ -123,7 +123,7 @@ namespace Decennium.Foundation.Laboratory
                 Log(feedback.text);
             }
             if(command.Kind==CommandKind.DeclineShield){
-                feedback.text="Shield declined · Reaction kept.";
+                feedback.text="Cleric declined Shield spell · Reaction kept.";
                 Log(feedback.text);
                 return;
             }

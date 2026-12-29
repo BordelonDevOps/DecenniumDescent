@@ -127,6 +127,25 @@ namespace Decennium.Foundation.Laboratory
         }
         private bool MovementCommand(Command c)=>c.Kind==(ordinary?CommandKind.BeginWorldStep:CommandKind.TacticalStep);
         private Vector2Int CommandCell(Command c,ActorState body)=>ordinary?new Vector2Int(body.X+c.X,body.Y+c.Y):new Vector2Int(c.X,c.Y);
+        // The route is a hint. Only lean into a bend once the current edge is
+        // paid and this exact next cell is offered on the published snapshot.
+        // Never cache the command or bypass Update's re-plan and response checks.
+        internal bool TryTurnAhead(string id,out Vector2Int direction)
+        {
+            direction=default;
+            if(!Active||actor!=id||target!=null||stopAfterCommit||planned.Count<2||PlannedAllowance<2
+                ||view==null||view.SelectedActor!=actor||!view.CanIssueWorldIntent||view.CombatLogOwnsInput)return false;
+            var s=view.Snapshot;
+            if(s==null||CampfireSourceSession.HasPendingResponse(s)
+                ||(ordinary?s.Encounter!=null:s.Encounter?.CurrentTurnId!=turnId||s.Encounter?.CurrentActor!=actor))return false;
+            var here=planned[0];var next=planned[1];
+            if(!AtAnchor(s,actor,here.x,here.y))return false;
+            var body=s.Actors.Single(a=>a.Id==actor);
+            if(!view.AvailableOptions.Any(c=>c.Actor==actor&&c.ExpectedRevision==s.Revision&&MovementCommand(c)&&CommandCell(c,body)==next))return false;
+            direction=next-here;
+            return true;
+        }
+
         private bool HasTargetAttack()=>target!=null&&(view.IsTargeting?view.HasSelectedTargetAttack(target):view.AvailableOptions.Select(CampfireActionPresentationCatalog.Intent).Any(c=>c.Actor==actor&&c.Target==target
             &&(c.Kind==CommandKind.AttackMeleeWeapon||c.Kind==CommandKind.AttackRepeatingCrossbow||c.Kind==CommandKind.SniperShot
                 ||c.Kind==CommandKind.CoveringFire||c.Kind==CommandKind.WarningShot||c.Kind==CommandKind.UseDivineSmite)));

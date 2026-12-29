@@ -171,14 +171,14 @@ namespace Decennium.Foundation.Laboratory
         }
 
         private static string SignedRoll(int value)=>value.ToString("+0;-0;+0");
-        private static string RollText(CombatAttackRoll roll)
+        private static string RollText(CombatAttackRoll roll,bool blocked=false)
         {
             string dice=roll.Second==0?roll.First.ToString():roll.First+", "+roll.Second+"   →   "+roll.Selected;
-            string outcome=roll.Critical?"CRITICAL":roll.Hit?"HIT":"MISS";
+            string outcome=roll.Critical?"CRITICAL":roll.Hit?"HIT":blocked?"SHIELD BLOCK":"MISS";
             string selection=roll.Second==0||roll.First==roll.Second?"":roll.Selected>Math.Min(roll.First,roll.Second)?"higher":"lower";
             return "d20   "+dice+(selection==""?"":" ("+selection+")")+" "+SignedRoll(roll.Modifier)+" = "+(roll.Selected+roll.Modifier)
                 +(!roll.Hit&&roll.Selected==1?" · natural 1":"")
-                +"   <color="+(roll.Critical?"#ff9d54":roll.Hit?"#8fe3c1":"#ffaf92")+">"+outcome+"</color>";
+                +"   <color="+(roll.Critical?"#ff9d54":roll.Hit?"#8fe3c1":blocked?"#a2dffc":"#ffaf92")+">"+outcome+"</color>";
         }
         private static string ShotName(string kind)
         {
@@ -281,8 +281,20 @@ namespace Decennium.Foundation.Laboratory
             bool sneak=facts?.AppliedFeatureIds.Contains(SneakAttackId)==true;
             string label=backstab&&sneak?"Backstab":sneak?"Sneak Attack":Name(hit.AttackerId);
             string text=label+" → "+Name(hit.TargetId)+" · "+(hit.Attack.Critical?"Crit":hit.Attack.Hit?"Hit":"Miss");
+            bool equipped=SourceProtectiveRules.TryShieldDefense(before,after,hit,out var defense);
+            if(equipped&&defense.Blocked)text="Paladin · Shield block vs "+Name(hit.AttackerId);
             string detail="<b>"+Name(hit.AttackerId)+" · "+MeleeWeaponLabel(facts?.Source)
-                +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+RollText(hit.Attack);
+                +(backstab&&sneak?" · Backstab":"")+" → "+Name(hit.TargetId)+"</b>\n"+RollText(hit.Attack,equipped&&defense.Blocked);
+            if(equipped){
+                int cover=defense.CoverBonus;
+                bool guarded=TestOnlyClubAttackPolicy.ActiveStance(before,hit.TargetId)?.Kind==CombatStance.Guarded;
+                detail+="\nAC "+defense.WithoutShield+" + "+defense.ShieldBonus+" shield = "+defense.ArmorClass
+                    +(guarded?" · Guarded":"")+(SourceProtectiveRules.Active(before)?" · Protect":"")
+                    +(cover>0?" · Includes cover +"+cover:"");
+                if(defense.ChancePercent.HasValue)
+                    detail+="\nShield block chance "+defense.ChancePercent.Value.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture)
+                        +"% · "+defense.RollMode;
+            }
             if(meleeForecasts.TryGetValue(hit.Id,out var preview)){
                 detail+=ForecastRecord(preview,hit.TargetId,hit.Attack);
                 meleeForecasts.Remove(hit.Id);

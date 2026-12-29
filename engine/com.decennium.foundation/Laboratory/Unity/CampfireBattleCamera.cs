@@ -12,20 +12,21 @@ namespace Decennium.Foundation.Laboratory
         private string impactActor;
         private const float MeleeContact=.245f,InterposeContact=.36f;
         private float impactAt,manualUntil;
-        private bool shotInFlight;
+        private bool shotInFlight,shieldBlock;
         private bool IsFollowingAttack=>impactAfter!=null;
         private bool AutoCamera=>IsWaystation&&view.FollowAction&&Time.unscaledTime>=manualUntil;
         private void ManualCamera(){manualUntil=Time.unscaledTime+2.5f;}
         private void ForgetStrike()
         {
-            impactBefore=null;impactAfter=null;impactActor=null;shotInFlight=false;
+            impactBefore=null;impactAfter=null;impactActor=null;shotInFlight=shieldBlock=false;
             if(view!=null){view.FrontlineImpactTarget=null;view.InterposingActor=null;view.PendingVitals=null;}
         }
         private void ReleaseStrike()
         {
             if(!IsFollowingAttack)return;
             var before=impactBefore;var after=impactAfter;var target=impactActor;
-            string protector=view.InterposingActor;
+            bool blocked=shieldBlock;
+            string protector=blocked?target:view.InterposingActor;
             ForgetStrike();
             if(view.Snapshot!=null&&view.Snapshot.Revision>=after.Revision){
                 Synchronize(view.Snapshot);
@@ -34,6 +35,7 @@ namespace Decennium.Foundation.Laboratory
             combatFeedback?.Record(before,after);
             if(protector!=null&&bodies.TryGetValue(protector,out var guard)&&guard.Root.gameObject.activeInHierarchy
                 &&characterMotion.TryGetValue(guard,out var motion)&&motion.TryShieldPoint(out var contact)){
+                if(blocked)motion.BlockContactAt=Time.realtimeSinceStartup;
                 StartImpact(contact);
                 PlayCue(shieldSound,.42f);
                 return;
@@ -75,7 +77,7 @@ namespace Decennium.Foundation.Laboratory
                 view.FrontlineImpactTarget=target;view.PendingVitals=before;
                 impactAt=Time.realtimeSinceStartup+MeleeContact;
                 var answer=after.SourceProtective?.Last;
-                if(swing!=null&&answer?.Revision==after.Revision&&answer.Offer.AttackId==swing.Id){
+                if(swing!=null&&answer?.Offer.AttackId==swing.Id){
                     PlayInterpose(after,answer.Accepted&&answer.Transferred>0,actor,a,b);
                     return;
                 }
@@ -84,7 +86,8 @@ namespace Decennium.Foundation.Laboratory
                 if(!shotInFlight&&target==CampfireSourceRosterContent.Paladin&&CampfireGuardianProfile.IsSelected(after)
                     &&bodies.TryGetValue(target,out var defender)&&defender.Hp>0
                     &&characterMotion.TryGetValue(defender,out var pose)){
-                    pose.IncomingAt=impactAt;
+                    shieldBlock=CampfireAmbushView.VisibleShieldBlock(before,after,swing);
+                    pose.IncomingAt=impactAt;pose.BlockContactAt=0;
                     if((a-b).sqrMagnitude>.001f)defender.Bearing=Quaternion.LookRotation(a-b);
                 }
                 if(!shotInFlight)PlayCue(swishSound,.18f);

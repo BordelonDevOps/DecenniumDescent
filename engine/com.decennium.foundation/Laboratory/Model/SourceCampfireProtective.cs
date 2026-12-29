@@ -8,7 +8,7 @@ using static Decennium.Foundation.CampfireProtectiveProfile;
 
 namespace Decennium.Foundation.Laboratory
 {
-    public static class SourceProtectiveRules
+    public static partial class SourceProtectiveRules
     {
         public static bool Active(Snapshot s) => s?.SourceProtective != null && IsSelected(s)
             && s.SourceProtective.EndedRevision == 0 && s.InventoryCombat && s.Encounter != null
@@ -142,6 +142,79 @@ namespace Decennium.Foundation.Laboratory
                 var stance = new Command(key, actor, s.Revision, CommandKind.UseProtectiveStance);
                 if (SourceProtectiveConstraintV1(s,stance) == null) yield return stance;
             }
+        }
+    }
+
+    public readonly struct ShieldDefenseInfo
+    {
+        public int ArmorClass { get; }
+        public int WithoutShield { get; }
+        public int CoverBonus { get; }
+        public int ShieldBonus => ArmorClass - WithoutShield;
+        public bool Blocked { get; }
+        public decimal? ChancePercent { get; }
+        public string RollMode { get; }
+
+        internal ShieldDefenseInfo(int armorClass, int withoutShield, bool blocked, decimal? chance, string mode, int coverBonus)
+        {
+            ArmorClass = armorClass;
+            WithoutShield = withoutShield;
+            CoverBonus = coverBonus;
+            Blocked = blocked;
+            ChancePercent = chance;
+            RollMode = mode;
+        }
+    }
+
+    public static partial class SourceProtectiveRules
+    {
+        public static int ShieldBonus(Snapshot s) => s != null && IsSelected(s)
+            && CharacterAdvancementRules.ShieldOccupiesHand(s, OwnerId) ? CharacterAdvancementRules.PhysicalShieldBonus : 0;
+
+        // Pure comparison of an already selected die. A tied pair does not record
+        // which die was preferred, so the outcome is known but its odds are not.
+        public static ShieldDefenseInfo EvaluateShieldDefense(CombatAttackRoll roll, int withoutShield)
+            => CompareShieldDefense(roll, withoutShield, 0);
+
+        private static ShieldDefenseInfo CompareShieldDefense(CombatAttackRoll roll, int withoutShield, int coverBonus)
+        {
+            if (roll == null || withoutShield < 0 || roll.ArmorClass - withoutShield != CharacterAdvancementRules.PhysicalShieldBonus
+                || (roll.Selected != roll.First && roll.Selected != roll.Second)
+                || PlaytestRolls.AttackRoll(roll.Selected, roll.Modifier, roll.ArmorClass).Hit != roll.Hit)
+                return default;
+            bool blocked = !roll.Hit && PlaytestRolls.AttackRoll(roll.Selected, roll.Modifier, withoutShield).Hit;
+            if (roll.First == roll.Second)
+                return new ShieldDefenseInfo(roll.ArmorClass, withoutShield, blocked, null, "Unknown", coverBonus);
+            var mode = roll.Second == 0 ? D20Selection.Normal
+                : roll.Selected == Math.Max(roll.First, roll.Second) ? D20Selection.Advantage : D20Selection.Disadvantage;
+            int gained = RangedAttackRules.RollFacts.HitBasisPoints(roll.Modifier, withoutShield, mode)
+                - RangedAttackRules.RollFacts.HitBasisPoints(roll.Modifier, roll.ArmorClass, mode);
+            return new ShieldDefenseInfo(roll.ArmorClass, withoutShield, blocked, gained / 100m, mode.ToString(), coverBonus);
+        }
+
+        // Restrict attribution to a new, visible Heavy Blow. Declared attacks,
+        // pending defenses, interposed damage and replayed records cannot qualify.
+        public static bool TryShieldDefense(Snapshot before, Snapshot after, MeleeAttackRecord hit, out ShieldDefenseInfo info)
+        {
+            info = default;
+            if (before == null || after == null || hit == null || hit.Pending || hit.TargetId != OwnerId
+                || hit.WeaponId != SourceMeleeWeaponRules.HeavyBlow || !CampfireApproachProfile.Enemies.Contains(hit.AttackerId)
+                || after.Revision != before.Revision + 1 || hit.Revision != after.Revision || hit.ResolvedRevision != after.Revision
+                || before.ContentFingerprint != after.ContentFingerprint || !IsSelected(before) || !IsSelected(after)
+                || !before.InventoryCombat || before.Encounter == null || ShieldBonus(before) == 0
+                || !ActorLifeRules.CanAct(before, OwnerId)
+                || TestOnlyClubAttackPolicy.ConditionsFor(before, OwnerId).View().Has(ConditionKind.Unconscious)
+                || before.MeleeAttacks.Any(x => x.Id == hit.Id) || !after.MeleeAttacks.Any(x => x.SameAs(hit))
+                || !CampfireApproachProfile.IsLocal(after, OwnerId) || !CampfireApproachProfile.IsLocal(after, hit.AttackerId)
+                || !CampfireApproachProfile.Party.Any(observer => CampfireApproachProfile.IsLocal(after, observer)
+                    && ObservationRules.CanSee(after, observer, hit.AttackerId))) return false;
+
+            var cover = new CoverResult(CampfireTacticalProfile.Cover(before, hit.AttackerId, OwnerId)).DefenseBonus;
+            if (!cover.HasValue || ArmorClass(before) + cover.Value != hit.Attack.ArmorClass) return false;
+            int dexterity = ActorNumericFacts.ForActor(before, OwnerId).AbilityScore(CharacterAbility.Dexterity);
+            int withoutShield = TestOnlySharedWorldPolicy.ProjectedEffectiveArmorClass(before, OwnerId, dexterity, false) + cover.Value;
+            info = CompareShieldDefense(hit.Attack, withoutShield, cover.Value);
+            return info.ShieldBonus > 0;
         }
     }
 }

@@ -82,10 +82,11 @@ namespace Decennium.Foundation.Laboratory
             private readonly Transform[] bones;
             private readonly Quaternion[] rest;
             private Vector3 previous;
+            private BootContact leftBoot,rightBoot;
             private bool down;
             private float fall,cycle,stride,guardBlend,drive,alert;
             public bool PreContact,ScoutedRig,QuietApproach,GuardianRig,Guarded,Protecting,HoldStrike;
-            public float IncomingAt;
+            public float IncomingAt,BlockContactAt;
             private float settle,sneak,shieldReady,protectReady,heldWindup,shouldered;
             private bool hasPose,lastCarry;
             private float lastActionEnd,lastHitEnd,blendStart,blendTime;
@@ -160,13 +161,14 @@ namespace Decennium.Foundation.Laboratory
                 down=body.Dead||body.Hp<=0||prone;
                 if(!replacement)return;
                 previous=body.Root.position;
+                leftBoot=rightBoot=default;
                 fall=down?1:0;cycle=stride=drive=shouldered=0;
                 alert=PreContact?0:1;
                 sneak=settle=QuietApproach?1:0;
                 shieldReady=Guarded?1:0;
                 protectReady=Protecting?1:0;
                 heldWindup=HoldStrike?.118f:0;
-                IncomingAt=0;
+                IncomingAt=BlockContactAt=0;
                 last=outgoing=default;
                 hasPose=false;blendTime=0;
                 Pose(Time.realtimeSinceStartup,0);
@@ -229,7 +231,41 @@ namespace Decennium.Foundation.Laboratory
             // the same grounded distance across rigs, with double support for
             // the Thief's careful, heel-to-toe approach.
             private float Period=>thief?Mathf.Lerp(1.58f,.906f,sneak):dwarf?1.43f:cleric?1.48f:1.535f;
-            private Vector3 Step(float side,float step,float lunge,float fallen,out Quaternion ankle)
+            private struct BootContact
+            {
+                public bool grounded;
+                public Vector3 point,offset,applied;
+            }
+
+            // The nominal stance slope cancels forward travel only at full
+            // stride. Preserve the planted ankle through turns and braking,
+            // then shed its last correction while the shin folds for recovery.
+            private Vector3 SupportFoot(ref BootContact boot,Vector3 foot,float side,float swing)
+            {
+                if(swing==0){
+                    if(!boot.grounded){
+                        boot.grounded=true;
+                        boot.point=frame.TransformPoint(foot*unit);
+                    }
+                    var anchor=frame.InverseTransformPoint(boot.point)/unit;
+                    // Yield on a tight pivot rather than crossing the legs or
+                    // asking the pelvis to drop to reach a trailing heel.
+                    anchor.x=side*Mathf.Clamp(side*anchor.x,.045f,.192f);
+                    anchor.y=foot.y;
+                    anchor.z=Mathf.Clamp(anchor.z,-.24f,.24f);
+                    boot.offset=Vector3.ClampMagnitude(anchor-foot,.178f);
+                }else{
+                    boot.grounded=false;
+                    if(swing>=.32f)boot.offset=Vector3.zero;
+                }
+                // Drive blends the nominal stride, not a weight-bearing ankle.
+                // During acceleration and braking keep the world anchor until
+                // toe-off. The swing arc releases it gradually.
+                boot.applied=boot.offset*(1-Ease(swing,0,.32f));
+                return foot+boot.applied;
+            }
+
+            private Vector3 Step(ref BootContact boot,float side,float step,float lunge,float fallen,bool walking,float releaseStep,out Quaternion ankle)
             {
                 float contact=(.436f+.044f*sneak)/Period;
                 float swing=Mathf.InverseLerp(contact,1,step);
@@ -251,6 +287,14 @@ namespace Decennium.Foundation.Laboratory
                 var run=new Vector3(side*(.085f+.014f*lift-.006f*sneak),
                     .06f+lift*(thief?.154f-.106f*sneak:dwarf?.146f:.161f),Period*travel);
                 var foot=Vector3.Lerp(idle,run,stride);
+                if(walking)foot=SupportFoot(ref boot,foot,side,swing);
+                else if(releaseStep>0&&boot.applied.sqrMagnitude>0){
+                    boot.grounded=false;
+                    boot.offset=Vector3.zero;
+                    boot.applied=Vector3.MoveTowards(boot.applied,Vector3.zero,releaseStep);
+                    foot+=boot.applied;
+                }
+                else boot=default;
                 if((side>0)==thief){
                     foot.z+=(thief?.158f:cleric?.084f:.118f)*lunge;
                     foot.y+=.035f*Mathf.Sin(lunge*Mathf.PI);
@@ -327,13 +371,15 @@ namespace Decennium.Foundation.Laboratory
                 bool interact=cue=="ApplyPoison"||cue=="Interact";
                 bool heavy=dwarf||cleric||cue=="Smite";
                 bool thrust=ScoutedRig&&melee&&(thief||soldier&&!carrying);
-                // The shield comes up on a presented swing, even if it will miss.
-                // Only an actual hit gets the separate compression and recoil.
+                // Brace identically through the wind-up. A verified physical
+                // block kicks the forearm back at contact without a hit flinch.
                 bool shielded=GuardianRig&&index==0&&guard&&guard.enabled&&!down;
                 shieldReady=Mathf.MoveTowards(shieldReady,shielded&&Guarded?1:0,tick*3.8f);
                 float cover=shielded&&IncomingAt>0?Pulse(now-IncomingAt,-MeleeContact,-.047f,.077f,.475f):0;
-                float loadShield=cover*hurt;
-                hurt-=.62f*loadShield;
+                float kick=shielded&&BlockContactAt>0?Pulse(now-BlockContactAt,0,.066f,.11f,.36f):0;
+                cover=Mathf.Max(cover,kick);
+                float loadShield=Mathf.Max(cover*hurt,kick);
+                hurt*=1-.62f*cover;
                 float protect=cue=="Protect"?Pulse(action,.085f,.297f,.476f,.790f):0;
                 float sink=cue=="Protect"?Pulse(action,0,.132f,.172f,.347f):0;
                 float plant=cue=="Interpose"?Pulse(action,.018f,.264f,.505f,.835f):0;
@@ -384,8 +430,11 @@ namespace Decennium.Foundation.Laboratory
                 float watch=Mathf.Sin(.72f*now+phase)*(.5f+.5f*Mathf.Sin(1.19f*now+phase));
                 float restWeight=(1-ready)*quiet;
                 float restLean=dwarf?Mathf.Sin(phase)*restWeight:0;
-                Vector3 left=Step(-1,cycle,lunge,fallen,out var ankleL);
-                Vector3 right=Step(1,Mathf.Repeat(cycle+.5f,1),lunge,fallen,out var ankleR);
+                bool grounded=ScoutedRig&&travel<.48f&&!down&&fall==0;
+                bool walking=grounded&&stride>0&&cue==null&&lunge==0&&hurt==0;
+                float releaseStep=grounded?tick*1.35f:0;
+                Vector3 left=Step(ref leftBoot,-1,cycle,lunge,fallen,walking,releaseStep,out var ankleL);
+                Vector3 right=Step(ref rightBoot,1,Mathf.Repeat(cycle+.5f,1),lunge,fallen,walking,releaseStep,out var ankleR);
                 // Longer lead step, rear toe still on the ground. The feet
                 // settle before contact and stay planted through compression.
                 left+=new Vector3(-.016f,0,.162f)*plant*(1-fallen);
@@ -494,6 +543,7 @@ namespace Decennium.Foundation.Laboratory
                         shaft=Quaternion.Slerp(shaft,Quaternion.Euler(35,4,-18),hold);
                         leftHand=Vector3.Lerp(leftHand,new Vector3(-.064f,.012f,.316f),cover);
                         leftHand+=new Vector3(.014f,-.028f,-.093f)*loadShield;
+                        leftHand+=new Vector3(-.025f,.047f,-.017f)*kick;
                         rightHand=Vector3.Lerp(rightHand,new Vector3(.272f,-.169f,.024f),cover);
                         shaft=Quaternion.Slerp(shaft,Quaternion.Euler(19,22,-31),cover);
                     }
