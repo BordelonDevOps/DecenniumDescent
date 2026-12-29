@@ -1,0 +1,15 @@
+# Paladin review and publication
+
+[Unity Rules Engine Development Part 4](https://chatgpt.com/g/g-p-67f17555a8dc8191a2b5b81e6d8adc12-dungeon-crawler/c/6b208bf0-9720-83e9-8539-f15169e5a97b) accepted the bounded b1 TEST_ONLY Campfire Paladin increment on 29 December 2026 UTC. The review authorized a normal fast-forward to Engine with separate implementation and evidence commits. This approval covers the tested encounter and player choice. Production promotion, general balance gains and an advantage for automated Guard remain unproven.
+
+GPT checked the preliminary source, native rules, controls and two HUD demonstrations. The final review verified the [archive digest and evidence hashes](review-hashes.json), all 159 final manifest entries, the 34 unchanged staged source hashes and the original seals for the 48 combat and defense trace files. Codex executed the builds, comparisons and replays. GPT examined the supplied source, reports and trace contents.
+
+## Original and published files
+
+- [Run metadata](runs.json) preserves the hashes of original files in the local run directories. Every retained combat TSV and defense TSV matches its original SHA-256. The trailing tabs in the three strict replay tables preserve empty fields in their 18-column records.
+- The eight Unity `play.txt` files under [traces](traces/Unity/) are **path-redacted copies**. Local save and cache paths are omitted, line endings are normalized and trailing spaces removed. Their hashes therefore differ from the raw `play.txt` seals. [The log index](log-index.json) records both hashes for each seed. The unredacted originals remain in the local build artifacts. Absolute path fields are omitted from the published genesis metadata as well.
+- The [review manifest](review-hashes.json) maps evidence paths to the bytes in the reviewed ZIP. The driver formatting record describes the whitespace-only differences in the published scripts. The source patch, original review ZIP, captures, raw saves and built Windows player remain local. No new Git LFS objects are needed for this evidence.
+- All 16 older-save automatic continuations matched the original terminal bytes. The d1 run checked 3,527 command rows and m1 checked 3,503. Comparison allowed only ordering differences among simultaneous actor HP changes, observed on 11 d1 rows and one m1 row. The separate strict replay checks used the packaged assemblies. The fresh Windows check reported no restore markers.
+- Isolated Unity Editor indexing raised a SearchDatabase exception on startup in all eight runs. Three runs also logged certificate verification errors. The original log hashes and counts are retained in [Editor diagnostics](editor-diagnostics.json). All eight Editor processes completed and passed their trial assertions. The Windows build report recorded zero errors and zero warnings.
+
+The two Guard outcomes should be read alongside [the negative seed 3 trade](README.md#matched-fights). A paid Guard can prevent damage. Auto Party did not gain a decisive Guard prevention in these eight fights.
