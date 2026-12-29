@@ -1,0 +1,34 @@
+public static class PublicLogTest
+{
+    public static void Run(){
+        string output=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/sight/DISCLOSURE.txt"));
+        try{
+            var assemblies=AppDomain.CurrentDomain.GetAssemblies();
+            Type Find(string name)=>assemblies.Select(a=>a.GetType("Decennium.Foundation."+name)).First(t=>t!=null);
+            var view=Find("Laboratory.CampfireAmbushView");
+            var mask=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic;
+            var matched=view.GetMethod("MatchedDefense",mask);
+            var plain=view.GetMethod("RollText",mask);
+            var ctor=Find("Laboratory.CampfireAttackPreview").GetConstructors(System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Single(c=>c.GetParameters().Length==14);
+            var args=ctor.GetParameters();
+            object Preview(bool exact)=>ctor.Invoke(new object[]{"target",8,13,6,2,"Ability",Activator.CreateInstance(args[6].ParameterType),false,args[8].ParameterType.IsValueType?Activator.CreateInstance(args[8].ParameterType):null,true,false,exact,"",0});
+            object Roll(int ac,int mod,int d)=>Activator.CreateInstance(Find("CombatAttackRoll"),System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance,null,new object[]{d,2,d,mod,ac,d+mod>=ac,false,1u,2u,2L},null);
+            object f=Preview(true),r=Roll(13,8,3);
+            string Read(object p,string target,object roll)=>(string)matched.Invoke(null,new[]{p,target,roll});
+            var report=new System.Text.StringBuilder();
+            void Check(string label,bool pass){if(!pass)throw new Exception(label);report.AppendLine(label+" PASS");}
+            string visible=Read(f,"target",r);
+            Check("Public matching defense and gap",visible.Contains("AC 13")&&visible.Contains("short by 2"));
+            Check("Missing preview",Read(null,"target",r)=="");
+            Check("Withheld preview",Read(Preview(false),"target",r)=="");
+            Check("Different target",Read(f,"other",r)=="");
+            Check("Different AC",Read(f,"target",Roll(14,8,3))=="");
+            Check("Different modifier",Read(f,"target",Roll(13,7,3))=="");
+            Check("No numerical margin on natural one",!Read(f,"target",Roll(13,8,1)).Contains("short by"));
+            Check("No numerical margin on hit",!Read(f,"target",Roll(13,8,7)).Contains("short by"));
+            string raw=(string)plain.Invoke(null,new[]{r});
+            Check("Unmatched roll has no defense or margin",raw.Contains("higher")&&raw.Contains("MISS")&&!raw.Contains("AC ")&&!raw.Contains("short by"));
+            File.WriteAllText(output,report.ToString());
+        }catch(Exception x){File.WriteAllText(output,x.ToString());}
+    }
+}
