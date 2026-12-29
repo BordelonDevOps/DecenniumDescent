@@ -1,0 +1,384 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.UIElements;
+using UnityEditor.SceneManagement;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+using ColdProof;
+
+[DefaultExecutionOrder(32000)]
+public sealed class ColdPlayTrial:MonoBehaviour {
+    static string Arg(string name)=>Environment.GetCommandLineArgs().SkipWhile(a=>a!=name).Skip(1).First();
+    static string Folder=>Arg("-trialOutput");
+    static string Product=>Arg("-trialProduct");
+    static int Seed=>int.Parse(Arg("-trialSeed"));
+    static bool Ward=>Arg("-trialArm")=="d1";
+    static int Pid=>System.Diagnostics.Process.GetCurrentProcess().Id;
+    static void Write(string msg)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),DateTime.UtcNow.ToString("O")+" "+msg+"\n");
+    static void Require(bool good,string reason){if(!good)throw new InvalidOperationException(reason);}
+    public static void Run(){
+        Require(Application.isBatchMode&&!EditorApplication.isPlayingOrWillChangePlaymode,"Expected clean batch startup");
+        Require(PlayerSettings.companyName=="DDTrial"&&PlayerSettings.productName==Product,"Wrong isolated Editor project");
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    [Serializable] sealed class Genesis {
+        public int processId,seed,genesisBytes,receipts;public long revision;
+        public uint rng;
+        public string arm,profile,genesisSha256,startedUtc,persistent,cache,product,company,unity,scene;
+        public bool fresh,preferencesDisabled,emptySave,emptyCache,combat,encounter;
+    }
+    [Serializable] sealed class Result {
+        public int pid,seed;public long round,revision;
+        public uint rng;public string arm,outcome,endedUtc;
+        public bool finished,oneSession;
+    }
+    static void Fail(Exception e){Write("FAIL "+e);Debug.LogException(e);EditorApplication.Exit(1);}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Connect(){
+        if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-trialOutput"))return;
+        try{
+            var u=UnityEngine.Object.FindFirstObjectByType<UI>();
+            Require(u!=null&&u.ColdReady,"Scene must have a single uninitialized controller.");
+            string started=DateTime.UtcNow.ToString("O");
+            string cache=Application.temporaryCachePath,save=Application.persistentDataPath;
+            Require(Application.productName==Product&&Application.companyName=="DDTrial"
+                &&Path.GetFileName(save)==Product&&Path.GetFileName(cache)==Product,"Unexpected preferences, cache or save scope");
+            bool emptyCache=!Directory.Exists(cache)||!Directory.EnumerateFiles(cache,"*",SearchOption.AllDirectories).Any();
+            bool emptySave=!Directory.Exists(save)||!Directory.EnumerateFiles(save,"*",SearchOption.AllDirectories).Any();
+            Write("pid "+Pid+" product "+Product+" save "+save+" empty "+emptySave+" cache "+cache+" empty "+emptyCache);
+            Require(emptySave&&emptyCache&&!Directory.EnumerateFiles(Folder,"*.ddsave").Any(),"Preexisting trial data");
+            var current=TacticalProof.Fresh((uint)Seed,Ward);
+            string genesis=ColdGenesis.Verify(current,(uint)Seed,Ward);
+            var s=current.Capture();var bytes=current.Save();
+            var birth=new Genesis{processId=Pid,seed=Seed,arm=Arg("-trialArm"),startedUtc=started,unity=Application.unityVersion,
+                product=Product,company=Application.companyName,persistent=save,cache=cache,emptySave=emptySave,emptyCache=emptyCache,
+                preferencesDisabled=u.ColdPreferencesOff,fresh=true,profile=s.ContentFingerprint,genesisSha256=genesis,
+                genesisBytes=bytes.Length,revision=s.Revision,rng=s.RandomState,receipts=s.Receipts.Length,
+                combat=s.InventoryCombat,encounter=s.Encounter!=null,scene=EditorSceneManager.GetActiveScene().path};
+            File.WriteAllText(Path.Combine(Folder,"genesis.json"),JsonUtility.ToJson(birth,true));
+            File.WriteAllBytes(Path.Combine(Folder,"seed"+Seed+".genesis.ddsave"),bytes);
+            Require(birth.preferencesDisabled,"Remembered stance preferences must be off");
+            u.ColdBind(current);
+            var host=new GameObject("Single fresh trial").AddComponent<ColdPlayTrial>();
+            host.v=u;host.game=current;
+            Write("Fresh "+s.ContentFingerprint+" r"+s.Revision+" SHA256 "+genesis);
+        }catch(Exception e){Fail(e);}
+    }
+    UI v; CampfireSourceSession game; IEnumerator steps; bool ended;
+    void Update(){
+        if(ended)return;
+        // The game uses physical Screen.height in Update. At the very end of
+        // the same phase substitute the test texture height before UITK ticks.
+        if(v&&v.ProofTexture!=null)v.HudScale();
+        try{
+            if(steps==null)steps=Execute();
+            if(steps.MoveNext())return;
+            ended=true;Write("PASS finished");EditorApplication.Exit(0);
+        }catch(Exception e){
+            ended=true;Fail(e);
+        }
+    }
+    bool MatchesSize(VisualElement visible=null){
+        var ui=v.ProofTexture; var root=(visible??v.ColdPanel).worldBound;
+        float scale=Mathf.Max(1f,ui.height/900f);
+        return Mathf.Abs(root.width-ui.width/scale)<=2 && Mathf.Abs(root.height-ui.height/scale)<=2;
+    }
+    // Sample both actual ankle transforms after PoseCharacters in LateUpdate.
+    // Gait fields only identify intended stance, never supply the measured coordinates.
+    Transform leftFoot,rightFoot;
+    object gaitRig;
+    System.Reflection.FieldInfo legCycle,legStride,legSneak;
+    System.Reflection.PropertyInfo gaitPeriod;
+    readonly System.Text.StringBuilder gaitLog=new System.Text.StringBuilder("frame\tseconds\trootX\trootZ\tyaw\tcycle\tsneak\tperiod\tstride\tcontact\tleftX\tleftY\tleftZ\trightX\trightY\trightZ\n");
+    void LateUpdate(){
+        if(gaitRig==null)return;
+        float cycle=(float)legCycle.GetValue(gaitRig),stride=(float)legStride.GetValue(gaitRig),sneak=(float)legSneak.GetValue(gaitRig);
+        float period=(float)gaitPeriod.GetValue(gaitRig),contact=(.436f+.044f*sneak)/period;
+        const string id="camp.party.thief";
+        var root=world.WalkRoot(id);var l=leftFoot.position;var r=rightFoot.position;
+        gaitLog.AppendLine(FormattableString.Invariant($"{Time.frameCount}\t{Time.realtimeSinceStartup:F6}\t{root.x:F7}\t{root.z:F7}\t{world.WalkYaw(id):F3}\t{cycle:F6}\t{sneak:F6}\t{period:F6}\t{stride:F6}\t{contact:F6}\t{l.x:F7}\t{l.y:F7}\t{l.z:F7}\t{r.x:F7}\t{r.y:F7}\t{r.z:F7}"));
+    }
+    IEnumerator Execute(){
+        yield return null;yield return null;
+        Require(Seed==3&&Ward&&v.ColdIdentity(game)&&v.Revision==0,"Wrong genesis");
+        v.ColdPause();
+        world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        Size(1280,720); Time.captureFramerate=60;
+        for(int i=0;i<7;i++)yield return null;
+        Composite("genesis");
+        string plan=Arg("-trialInput");
+        var stage=Task.Run(()=>TacticalProof.Stage(game,plan));
+        while(!stage.IsCompleted){Thread.Sleep(20);yield return null;}
+        stage.GetAwaiter().GetResult();
+        v.ColdRender();
+        const string id="camp.party.thief";
+        v.SelectActor(id);
+        for(int i=0;i<12;i++)yield return null;
+        Require(v.CanIssueWorldIntent&&v.Revision==6&&v.SelectedActor==id&&!v.AutoPartyEnabled&&!v.InputBusy,"Thief not ready");
+        Composite("before");
+        File.WriteAllBytes(Path.Combine(Folder,"seed3.before.ddsave"),game.Save());
+        var nav=world.Navigation;
+        Vector3 Root()=>world.WalkRoot(id);
+        Vector3 Paid()=>CampfireTacticalWorld.Position(v.Snapshot,id);
+        Vector3 goal=CampfireTacticalWorld.Position(5,9);
+        float unit=(CampfireTacticalWorld.Position(3,3)-CampfireTacticalWorld.Position(3,2)).magnitude;
+        var points=new System.Collections.Generic.List<Vector3>{Paid()};
+        var initial=new System.Collections.Generic.List<Vector2Int>();
+        bool possible=nav.TryPreviewRoute(5,9,null,initial,out var hint);
+        Write("Preview "+possible+" "+hint+" start "+Paid()+" cells "+string.Join(" ",initial));
+        Require(possible&&initial.Count>=5,"No affordable flank route");
+        var motion=world.WalkRig(id);
+        const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        legCycle=motion.GetType().GetField("cycle",flags);legStride=motion.GetType().GetField("stride",flags);legSneak=motion.GetType().GetField("sneak",flags);
+        gaitPeriod=motion.GetType().GetProperty("Period",flags);
+        leftFoot=world.WalkBone(id,"Foot.L");rightFoot=world.WalkBone(id,"Foot.R");
+        Require(leftFoot&&rightFoot&&legCycle!=null&&legStride!=null&&legSneak!=null&&gaitPeriod!=null,"Missing original Thief rig");
+        gaitRig=motion;
+        nav.MoveToCell(5,9);
+        Require(nav.Active&&nav.PlannedCells.SequenceEqual(initial),"Preview differs from intent "+nav.Status);
+        float started=Time.realtimeSinceStartup,lastTime=started,distance=0,previous=0,maxError=0,maxBack=0,maxDelta=0,blockedSeconds=0;
+        int frames=0,moves=0,idle=0,blockedFrames=0,maxBlocked=0,stills=0,turns=0;
+        var lastRoot=Root();
+        var samples=new System.Collections.Generic.List<Vector3>{lastRoot};
+        var log=new System.Text.StringBuilder("frame\telapsedSeconds\tdeltaSeconds\trevision\tinputBusy\tactive\trootX\trootZ\tpaidX\tpaidZ\tprogressCells\toffEdgeWorld\tpaidCells\tleftCells\trootYaw\tphase\n");
+        void Sample(string phase){
+            var p=Root();var q=Paid();var prev=points.Last();float now=Time.realtimeSinceStartup;
+            if((q-prev).sqrMagnitude>.0000001f){
+                var step=q-prev;Require(Mathf.Min(Mathf.Abs(step.x),Mathf.Abs(step.z))<.0001f&&step.magnitude<=unit+.0002f,"Non-cardinal paid edge "+step);
+                if(points.Count>=2&&Vector3.Dot((prev-points[points.Count-2]).normalized,step.normalized)<.999f)turns++;
+                distance+=step.magnitude;points.Add(q);
+                Write($"PAID r{v.Revision} {prev} to {q} cumulative {distance/unit:F3} cells");
+            }
+            float best=(p-points[0]).magnitude,progress=0,cost=0;
+            for(int k=1;k<points.Count;k++){
+                var a=points[k-1];var d=points[k]-a;
+                float t=Mathf.Clamp01(Vector3.Dot(p-a,d)/d.sqrMagnitude);
+                float error=(p-a-d*t).magnitude;
+                if(error<best){best=error;progress=cost+d.magnitude*t;}
+                cost+=d.magnitude;
+            }
+            float delta=(p-lastRoot).magnitude;
+            maxError=Mathf.Max(maxError,best);maxBack=Mathf.Max(maxBack,previous-progress);
+            maxDelta=Mathf.Max(maxDelta,delta);
+            var dt=now-lastTime;
+            if(delta>.0001f)moves++;else idle++;
+            if(nav.Active&&delta<.0001f&&phase=="resume"){
+                blockedSeconds+=dt;blockedFrames++;maxBlocked=Mathf.Max(maxBlocked,blockedFrames);
+            }else blockedFrames=0;
+            log.AppendLine(FormattableString.Invariant($"{Time.frameCount}\t{now-started:F6}\t{dt:F6}\t{v.Revision}\t{v.InputBusy}\t{nav.Active}\t{p.x:F6}\t{p.z:F6}\t{q.x:F6}\t{q.z:F6}\t{progress/unit:F6}\t{best:F7}\t{distance/unit:F6}\t{nav.PlannedCells.Count}\t{world.WalkYaw(id):F2}\t{phase}"));
+            frames++;samples.Add(p);
+            if(phase=="resume"&&stills<3&&previous/unit>=2.35f+stills*(initial.Count-3)/3f&&delta>.0001f){
+                var label=new[]{"walk-departure","walk-crossing","walk-north"}[stills++];
+                Write($"FRAME {label} rendered prior frame {Time.frameCount-1} progress {previous/unit:F3} root {lastRoot}");
+                Composite(label);
+            }
+            previous=progress;lastTime=now;lastRoot=p;
+            Require(Time.realtimeSinceStartup-started<100,"Route timeout");
+        }
+        bool requested=false;
+        while(nav.Active||v.InputBusy){
+            yield return null;Sample("stop");
+            if(!requested&&nav.Active&&nav.SubmittedSteps>=2&&v.InputBusy&&v.Snapshot.WorldTraversals.Any(t=>t.ActorId==id)){
+                nav.StopAfterCurrentStep();requested=true;
+                Write("STOP requested during active clock worker r"+v.Revision);
+            }
+            if(!requested&&nav.Active&&nav.SubmittedSteps>=3&&!v.InputBusy){
+                v.CancelPlayerIntent();requested=true;
+                Write("STOP manually between paid inputs r"+v.Revision);
+            }
+        }
+        Require(requested&&!nav.Active&&nav.PlannedCells.Count==0&&(Paid()-goal).magnitude>unit,"Stop request not honored");
+        var hold=game.Save();var anchor=Paid();var stopRev=v.Revision;
+        while((Root()-anchor).magnitude>.0001f){yield return null;Sample("coast");}
+        for(int i=0;i<30;i++){
+            yield return null; Sample("stationary");
+            Require(!nav.Active&&!v.InputBusy&&v.Revision==stopRev&&(Root()-anchor).magnitude<=.0001f,"Moved after stop");
+        }
+        Require(hold.SequenceEqual(game.Save()),"Stop leaked simulation commands");
+        Write($"STOPPASS r{stopRev} stationary 30 frames at {anchor} byte-identical save. {nav.Status}");
+        Composite("stopped");
+        nav.MoveToCell(5,9);
+        Require(nav.Active,"Resume rejected "+nav.Status);
+        while(nav.Active||v.InputBusy||(Root()-Paid()).magnitude>.0001f){
+            yield return null;Sample("resume");
+        }
+        for(int i=0;i<4;i++){yield return null;Sample("rest");}
+        gaitRig=null;
+        File.WriteAllText(Path.Combine(Folder,"foot.tsv"),gaitLog.ToString());
+        File.WriteAllText(Path.Combine(Folder,"walk.tsv"),log.ToString());
+        Composite("flank");
+        File.WriteAllBytes(Path.Combine(Folder,"seed3.flank.ddsave"),game.Save());
+        float maxGap=0;
+        for(int k=1;k<points.Count-1;k++){
+            var a=points[k]-points[k-1];var b=points[k+1]-points[k];
+            if(Vector3.Dot(a.normalized,b.normalized)>.999f)continue;
+            var nearest=samples.Min(s=>(s-points[k]).magnitude);
+            Write($"CORNER {points[k]} nearest sampled root {nearest:F6}");
+            maxGap=Mathf.Max(maxGap,nearest);
+        }
+        Write($"WALK samples {frames} moving {moves} still {idle} turns {turns} worstCorner {maxGap:F6} maxDeviation {maxError:F7} maxBack {maxBack:F6} maxFrameDistance {maxDelta:F5} resumeIdle {blockedSeconds:F3}s maxIdleFrames {maxBlocked} submitted {nav.SubmittedSteps} paid {distance/unit:F3} target {goal} root {Root()} authority {Paid()} r{v.Revision} {nav.Status}");
+        Require(stills==3&&turns>=1&&moves>=10,"Missing movement coverage");
+        Require((Paid()-goal).magnitude<.0001f&&(Root()-goal).magnitude<.0001f&&!v.InputBusy&&!nav.Active,"Did not reach exact destination");
+        Require(maxError<.001f&&maxBack<.001f,"Root left paid polyline or regressed");
+        Require(maxGap<.001f,"Turn omitted exact corner frame");
+        var attack=v.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.DeclareCampfireOpening&&c.Target==CampfireSourceScenario.Enemies[2]&&c.CampfireOpening.Intent.Kind==CommandKind.AttackMeleeWeapon);
+        if(attack!=null&&v.CanIssueWorldIntent){
+            var last=initial[initial.Count-2];nav.MoveToCell(last.x,last.y);
+            Require(nav.Active&&!v.InputBusy,"Interruption setup");
+            long old=v.Revision;
+            v.Execute(attack);
+            for(int i=0;i<45;i++)yield return null;
+            Require(v.Revision==old+1&&!v.InputBusy&&!nav.Active&&nav.PlannedCells.Count==0&&(Paid()-goal).magnitude<.0001f&&v.Snapshot.Encounter!=null,"Opening failed to preempt route");
+            Write($"ENTRYPASS queued return route preempted by legal attack before first paid step, revision {old} to {v.Revision}");
+            Composite("entry");
+        }else Write("ENTRY not offered");
+        var end=game.Capture();Require(v.ColdIdentity(game)&&end.Revision==v.Revision,"Session mismatch");
+        var result=new Result{pid=Pid,seed=Seed,arm=Arg("-trialArm"),revision=end.Revision,round=end.Encounter?.Round??0,
+            rng=end.RandomState,outcome="MovementProbeOnly",endedUtc=DateTime.UtcNow.ToString("O"),oneSession=true,finished=true};
+        File.WriteAllText(Path.Combine(Folder,"finished.json"),JsonUtility.ToJson(result,true));
+        Write("WALKPASS r"+end.Revision);
+    }
+    CampfireTacticalWorld world;
+    Texture2D grabUI,grab3d;
+    void Composite(string file){
+        var ui=v.ProofTexture;var cam=world.FilmCamera;
+        Require(cam!=null&&cam.width==ui.width&&cam.height==ui.height,"Missing camera target "+file);
+        Require(MatchesSize(),file+" captured viewport");
+        var old=RenderTexture.active;
+        if(grabUI==null||grabUI.width!=ui.width){
+            if(grabUI){Destroy(grabUI);Destroy(grab3d);}
+            grabUI=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+            grab3d=new Texture2D(ui.width,ui.height,TextureFormat.RGBA32,false);
+        }
+        var rect=new Rect(0,0,ui.width,ui.height);
+        RenderTexture.active=cam;grab3d.ReadPixels(rect,0,0);
+        RenderTexture.active=ui;grabUI.ReadPixels(rect,0,0);RenderTexture.active=old;
+        var span=grab3d.GetRawTextureData<Color32>();var ink=grabUI.GetRawTextureData<Color32>();
+        for(int i=0;i<span.Length;i++){
+            var a=ink[i];if(a.a==0)continue;
+            int w=255-a.a;var b=span[i];
+            span[i]=new Color32((byte)Math.Min(255,a.r+w*b.r/255),(byte)Math.Min(255,a.g+w*b.g/255),(byte)Math.Min(255,a.b+w*b.b/255),255);
+        }
+        grab3d.Apply(); File.WriteAllBytes(Path.Combine(Folder,file+".jpg"),grab3d.EncodeToJPG(91));
+    }
+    void Size(int w,int h){
+        if(v.ProofTexture!=null&&v.ProofTexture.width==w)return;
+        var ui=v.ProofTexture;var film=world.FilmCamera;
+        v.ProofSize(w,h);world.FilmCamera=new RenderTexture(w,h,24);
+        if(ui)Destroy(ui);if(film)Destroy(film);
+    }
+
+}
+namespace Decennium.Foundation.Laboratory {
+    public sealed partial class CampfireTacticalWorld {
+        internal object WalkRig(string id)=>characterMotion[bodies[id]];
+        internal Transform WalkBone(string id,string name)=>bodies[id].Visual.GetComponentsInChildren<Transform>(true).First(b=>b.name==name);
+        internal Vector3 WalkRoot(string id)=>bodies[id].Root.position;
+        internal float WalkYaw(string id)=>bodies[id].Root.eulerAngles.y;
+        internal RenderTexture FilmCamera{get=>tacticalCamera.targetTexture;set=>tacticalCamera.targetTexture=value;}
+    }
+    public sealed partial class CampfireAmbushView {
+        internal VisualElement ColdPanel=>panel;
+        internal bool ColdPreferencesOff=>!PersistStances;
+        internal bool ColdReady=>!started&&session==null&&panel==null;
+        internal void ColdBind(CampfireSourceSession fresh){
+            if(!ColdReady)throw new InvalidOperationException("Unexpected preexisting session.");
+            session=fresh;
+        }
+        internal bool ColdIdentity(CampfireSourceSession original)=>ReferenceEquals(session,original);
+        internal void ColdPause()=>automaticEnemies.SetValueWithoutNotify(false);
+        internal RenderTexture ProofTexture=>runtimePanelSettings.targetTexture;
+        internal PanelScaleMode ProofScaleMode=>runtimePanelSettings.scaleMode;
+        internal void HudScale()=>runtimePanelSettings.scale=ProofScaleMode==PanelScaleMode.ConstantPixelSize?Mathf.Max(1f,ProofTexture.height/900f):1f;
+        internal void ProofSize(int width,int height){
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+            runtimePanelSettings.scaleMode=PanelScaleMode.ConstantPixelSize;
+            HudScale();
+        }
+        internal void ColdRender(){
+            if(InputBusy||partyAuto||automaticEnemies.value)throw new InvalidOperationException("Autonomous UI input.");
+            stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
+            Refresh();StateReplaced?.Invoke(presentation);
+        }
+    }
+}
+namespace ColdProof {
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+
+public static class TacticalProof
+{
+    public static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        if(result?.Outcome!=Outcome.Committed)throw new Exception($"{c?.Id??"enemy"}: {result?.Code??"no action"}");
+    }
+    // The earlier demonstration supplies player inputs only. Build from seed, never a saved state.
+    public static void Stage(CampfireSourceSession game,string path){
+        foreach(var row in File.ReadLines(path).Skip(1).Take(6)){
+            var f=row.Split('\t');
+            var choices=game.Options(f[0]);
+            string id=f[3];
+
+            var c=choices.FirstOrDefault(x=>x.Id==id&&x.Kind.ToString()==f[1]&&x.Target==f[2]);
+            if(c==null)throw new Exception("No match for "+id+" in "+string.Join(",",choices.Take(8).Select(x=>x.Id)));
+            Submit(game,c);
+        }
+    }
+    public static CampfireSourceSession Fresh(uint seed,bool ward) {
+        return new CampfireSourceSession(seed:seed,chant:true,ward:ward);
+    }
+}
+
+public static class ColdGenesis
+{
+    public static string Verify(Decennium.Foundation.Laboratory.CampfireSourceSession game, uint seed, bool ward)
+    {
+        var reference=(ward
+            ? Decennium.Foundation.Laboratory.CampfireSourceScenario.CreateWardPolicy(seed)
+            : Decennium.Foundation.Laboratory.CampfireSourceScenario.CreateChantPolicy(seed,true)).Initial();
+        var expected=new Decennium.Foundation.SnapshotCodec().Encode(reference);
+        var current=game.Save();
+        if(!System.Linq.Enumerable.SequenceEqual(expected,current))
+            throw new System.Exception("Current serialized genesis differs from independently constructed policy.Initial().");
+        var s=game.Capture();
+        if(s.Revision!=0 || s.RandomState!=seed || s.Receipts.Length!=0 || s.InventoryCombat || s.Encounter!=null
+            || s.ClosedEncounters.Length!=0 || s.MeleeAttacks.Length!=0 || s.RangedAttacks.Length!=0
+            || s.RuleClock!=default(Decennium.Foundation.RuleTime) || s.SourceApproach.Opening!=null
+            || s.SourceApproach.PendingActivity!=null || s.SourceChant.Active || s.SourceChant.Pulse!=0
+            || s.ObservationActions.Length!=0 || s.ObservationHideResults.Length!=0 || s.SpellEffects.Length!=0
+            || s.Stances.Length!=0 || s.ReadyOccurrences.Length!=0 || s.TacticalMoves.Length!=0
+            || s.MercyPending!=null || (s.SourceWard!=null)!=ward || s.Lives.Length!=10
+            || System.Linq.Enumerable.Any(s.Lives,x=>x.Hp!=x.MaximumHp || x.Dead || x.Stable || x.TemporaryHp!=0 || x.LinkedInjuries.Count!=0)
+            || System.Linq.Enumerable.Any(s.Conditions,x=>x.Operations.Count!=0)
+            || System.Linq.Enumerable.Any(s.AbilityRecharges,x=>x.Remaining>0)
+            || (ward&&(s.SourceWard.PendingRevision!=0 || s.SourceWard.ShieldPending || s.SourceWard.SanctuaryTarget!=""
+                || s.SourceWard.WardTarget!="" || s.SourceWard.ShieldTarget!="" || s.SourceWard.Strain.Dissonance!=0)))
+            throw new System.Exception("Noncanonical fresh encounter.");
+        foreach(var field in game.GetType().GetFields(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)){
+            if(field.Name.StartsWith("cached", System.StringComparison.Ordinal)
+                && field.GetValue(game) is System.Collections.ICollection entries && entries.Count!=0)
+                throw new System.Exception("Preexisting projection cache "+field.Name);
+        }
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        return System.BitConverter.ToString(sha.ComputeHash(expected)).Replace("-","");
+    }
+}
+
+}
+#endif

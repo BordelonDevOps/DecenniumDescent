@@ -1,0 +1,375 @@
+{
+  "method": "LateUpdate after PoseCharacters, world XZ distances of Foot.L and Foot.R ankle bones on adjacent samples in the same nominal stance phase, excluding idle where both stride values are zero. Summed distance divided by corresponding root distance over the same intervals. Double support can count each foot once. Turn intervals have at least one degree of root yaw change. Cruise means stride at least 0.8 for both samples. Includes a stop and restart. This is sampled ankle drift, not a mesh-ground collision test or a frame rate comparison.",
+  "runs": [
+    {
+      "run": "WalkBase01",
+      "frames": 1320,
+      "supportWindows": 57,
+      "medianWindowDriftWorld": 8.000000001118224e-06,
+      "p95WindowDriftWorld": 0.2576027327316913,
+      "windowMaxWorld": 0.40719936805156315,
+      "rootTravelWorld": 30.099999999999994,
+      "groups": {
+        "all": {
+          "intervals": 1142,
+          "totalRootWorld": 29.319759299999998,
+          "totalDriftWorld": 2.544385232161728,
+          "driftPerRootDistance": 0.08678056344622612,
+          "maxIntervalWorld": 0.08092495650292302
+        },
+        "turn": {
+          "intervals": 22,
+          "totalRootWorld": 0.0,
+          "totalDriftWorld": 0.46406990340915,
+          "driftPerRootDistance": null,
+          "maxIntervalWorld": 0.08092495650292302
+        },
+        "straight": {
+          "intervals": 1120,
+          "totalRootWorld": 29.319759299999998,
+          "totalDriftWorld": 2.080315328752578,
+          "driftPerRootDistance": 0.07095267418353528,
+          "maxIntervalWorld": 0.06440574878347435
+        },
+        "cruise": {
+          "intervals": 1000,
+          "totalRootWorld": 28.4808347,
+          "totalDriftWorld": 0.3929588084433068,
+          "driftPerRootDistance": 0.013797306595206874,
+          "maxIntervalWorld": 0.029478520722722727
+        },
+        "transition": {
+          "intervals": 142,
+          "totalRootWorld": 0.8389245999999984,
+          "totalDriftWorld": 2.151426423718421,
+          "driftPerRootDistance": 2.5645051101355536,
+          "maxIntervalWorld": 0.08092495650292302
+        }
+      },
+      "footSHA256": "9fd245462efea144946edc065a9cae15fbbd5f4e3491ef9b7b32e1b002b1507f"
+    },
+    {
+      "run": "Walk02",
+      "frames": 648,
+      "supportWindows": 57,
+      "medianWindowDriftWorld": 3.9999999978945766e-07,
+      "p95WindowDriftWorld": 0.15678901148046928,
+      "windowMaxWorld": 0.33353519132697207,
+      "rootTravelWorld": 30.099999999999998,
+      "groups": {
+        "all": {
+          "intervals": 513,
+          "totalRootWorld": 26.2399843,
+          "totalDriftWorld": 1.3501444609695634,
+          "driftPerRootDistance": 0.05145370688996805,
+          "maxIntervalWorld": 0.15678801148046959
+        },
+        "turn": {
+          "intervals": 62,
+          "totalRootWorld": 3.1267774999999998,
+          "totalDriftWorld": 0.6536928869655312,
+          "driftPerRootDistance": 0.2090628089032658,
+          "maxIntervalWorld": 0.15678801148046959
+        },
+        "straight": {
+          "intervals": 451,
+          "totalRootWorld": 23.1132068,
+          "totalDriftWorld": 0.6964515740040321,
+          "driftPerRootDistance": 0.030132191522815092,
+          "maxIntervalWorld": 0.07081448699496452
+        },
+        "cruise": {
+          "intervals": 435,
+          "totalRootWorld": 25.3772848,
+          "totalDriftWorld": 0.5833327688241575,
+          "driftPerRootDistance": 0.022986413772057974,
+          "maxIntervalWorld": 0.07081448699496452
+        },
+        "transition": {
+          "intervals": 78,
+          "totalRootWorld": 0.8626994999999995,
+          "totalDriftWorld": 0.7668116921454058,
+          "driftPerRootDistance": 0.8888514391690342,
+          "maxIntervalWorld": 0.15678801148046959
+        }
+      },
+      "footSHA256": "1d4be206a88a97850002d9e38baf2d6aecf8b253a9b5561188aa17946969f066"
+    }
+  ],
+  "sameSaves": [
+    "genesis",
+    "before",
+    "flank"
+  ],
+  "turnMethod": "First recorded root within 0.0001 world units of each corner. Lead is 90 degrees minus remaining absolute yaw to the exit direction. The 90 percent sample is the nearest recorded pose before arrival. Each run is a single batch Play Mode observation using identical commands, not a benchmark.",
+  "navigation": [
+    {
+      "run": "WalkBase01",
+      "turns": [
+        {
+          "cellNumber": 1,
+          "cornerWorld": [
+            4.3,
+            2.15
+          ],
+          "arrivalFrame": 168,
+          "leadDegreesAt90pct": 0.0,
+          "leadDegreesAtArrival": 0.0,
+          "degreesLeftToExitAtArrival": 90.0,
+          "cellsRemainingAt10DegreeLead": null
+        },
+        {
+          "cellNumber": 4,
+          "cornerWorld": [
+            -2.15,
+            2.15
+          ],
+          "arrivalFrame": 558,
+          "leadDegreesAt90pct": 0.0,
+          "leadDegreesAtArrival": 0.0,
+          "degreesLeftToExitAtArrival": 90.0,
+          "cellsRemainingAt10DegreeLead": null
+        },
+        {
+          "cellNumber": 10,
+          "cornerWorld": [
+            -2.15,
+            15.05
+          ],
+          "arrivalFrame": 1032,
+          "leadDegreesAt90pct": 0.0,
+          "leadDegreesAtArrival": 0.0,
+          "degreesLeftToExitAtArrival": 90.0,
+          "cellsRemainingAt10DegreeLead": null
+        }
+      ],
+      "entryCheck": "Queued return interrupted by legal opening attack before a return step",
+      "samples": 1320,
+      "maxSampledRootDeviation": 8.881784197001252e-16,
+      "stoppedFrames": 30,
+      "points": [
+        [
+          4.3,
+          0.0
+        ],
+        [
+          4.3,
+          2.15
+        ],
+        [
+          2.15,
+          2.15
+        ],
+        [
+          0.0,
+          2.15
+        ],
+        [
+          -2.15,
+          2.15
+        ],
+        [
+          -2.15,
+          4.3
+        ],
+        [
+          -2.15,
+          6.45
+        ],
+        [
+          -2.15,
+          8.6
+        ],
+        [
+          -2.15,
+          10.75
+        ],
+        [
+          -2.15,
+          12.9
+        ],
+        [
+          -2.15,
+          15.05
+        ],
+        [
+          0.0,
+          15.05
+        ],
+        [
+          2.15,
+          15.05
+        ],
+        [
+          4.3,
+          15.05
+        ],
+        [
+          6.45,
+          15.05
+        ]
+      ],
+      "instrument": {
+        "ColdPlayTrial.cs": "E908E87B74A429D7E3FBEF93BC0FB169201766C6F60B9903AAAE09A47531A3F7",
+        "cold-stage.tsv": "41521E531937399B805FED2CA08615ACF684943E268DC8EF1D802CD873121FBE",
+        "ColdGenesis.cs.txt": "9A8674E244A57AFF16503E9B1C2D9612F60D073B2A9447C16518807FE0B359FD",
+        "cold-driver.cs.txt": "BAE7ACD4C7548C910BF09C6F70A6DBBCEA2E6A50E518B94C6EB5CBD4D66043D4",
+        "walk-probe.ps1": "E2215FA566BB0661D73A34380B9C8F312710C0F5CD67349EB6D3F199DEB9AAF7"
+      },
+      "changes": {},
+      "sealedSHA256": "4434b49fcb3eca83a84ca81ff2b4f62a46e4f8bea617a7fbb563ce27e373400b",
+      "artifacts": {
+        "before.jpg": "3DE54995EBAC4E1D37873E7591080E4EB766543E85DDE5CD363DE6760FFC6C36",
+        "entry.jpg": "22F2AB7FC9C9D6DC974A7B6E3F900BD40D5658B491CB0A689380304F5AB5805D",
+        "flank.jpg": "D63BB502967B5B361CEE2DEEFE4A02453F44F43A432AF4C5B5B23C0EF710DDF4",
+        "foot.tsv": "9FD245462EFEA144946EDC065A9CAE15FBBD5F4E3491EF9B7B32E1B002B1507F",
+        "genesis.jpg": "55879E237AA8578D412E6D393494ABA8439D3626E7227813294CB49D30E3C1CA",
+        "seed3.before.ddsave": "9A199CA4842C9E6333F22ACEC2A16A57F4460A3C35A81C6721D6E97D1F17F41D",
+        "seed3.flank.ddsave": "90F224E166529F7C681011027914B571FA810E7621B7A7190ADBF632BBFDB3A6",
+        "seed3.genesis.ddsave": "AC9AA5356B5C406178F6BDB625B09FE016CABCA3D1DC722FA4380832840E25A4",
+        "stopped.jpg": "77D68E27E095DB70177E57BC244ECFD138D99CC9CB96F1270F41BA50EC728712",
+        "walk-crossing.jpg": "C959AE8AC080D0DA3446C8AAB2A101250F614F71D6E6E4DB7C33445C3D16E056",
+        "walk-departure.jpg": "51373E816E4263C42E1030818A22C402737EB0DCA84E0DAA57B0950BEDB500FA",
+        "walk-north.jpg": "2DBAD4F7534918A360290DF203721DC585ED26DE4BCE3B2AFA064C6EA69BA4FF",
+        "walk.tsv": "BF6D4972B53EE17C894DA139723ADA0B73B48D916360DCD66D1864985BC461E2"
+      }
+    },
+    {
+      "run": "Walk02",
+      "turns": [
+        {
+          "cellNumber": 1,
+          "cornerWorld": [
+            4.3,
+            2.15
+          ],
+          "arrivalFrame": 118,
+          "leadDegreesAt90pct": 23.89,
+          "leadDegreesAtArrival": 31.55,
+          "degreesLeftToExitAtArrival": 58.45,
+          "cellsRemainingAt10DegreeLead": 0.1764
+        },
+        {
+          "cellNumber": 4,
+          "cornerWorld": [
+            -2.15,
+            2.15
+          ],
+          "arrivalFrame": 323,
+          "leadDegreesAt90pct": 27.31,
+          "leadDegreesAtArrival": 34.58,
+          "degreesLeftToExitAtArrival": 55.42,
+          "cellsRemainingAt10DegreeLead": 0.2929
+        },
+        {
+          "cellNumber": 10,
+          "cornerWorld": [
+            -2.15,
+            15.05
+          ],
+          "arrivalFrame": 531,
+          "leadDegreesAt90pct": 12.05,
+          "leadDegreesAtArrival": 27.11,
+          "degreesLeftToExitAtArrival": 62.89,
+          "cellsRemainingAt10DegreeLead": 0.2675
+        }
+      ],
+      "entryCheck": "Queued return interrupted by legal opening attack before a return step",
+      "samples": 648,
+      "maxSampledRootDeviation": 8.881784197001252e-16,
+      "stoppedFrames": 30,
+      "points": [
+        [
+          4.3,
+          0.0
+        ],
+        [
+          4.3,
+          2.15
+        ],
+        [
+          2.15,
+          2.15
+        ],
+        [
+          0.0,
+          2.15
+        ],
+        [
+          -2.15,
+          2.15
+        ],
+        [
+          -2.15,
+          4.3
+        ],
+        [
+          -2.15,
+          6.45
+        ],
+        [
+          -2.15,
+          8.6
+        ],
+        [
+          -2.15,
+          10.75
+        ],
+        [
+          -2.15,
+          12.9
+        ],
+        [
+          -2.15,
+          15.05
+        ],
+        [
+          0.0,
+          15.05
+        ],
+        [
+          2.15,
+          15.05
+        ],
+        [
+          4.3,
+          15.05
+        ],
+        [
+          6.45,
+          15.05
+        ]
+      ],
+      "instrument": {
+        "ColdPlayTrial.cs": "E908E87B74A429D7E3FBEF93BC0FB169201766C6F60B9903AAAE09A47531A3F7",
+        "cold-stage.tsv": "41521E531937399B805FED2CA08615ACF684943E268DC8EF1D802CD873121FBE",
+        "ColdGenesis.cs.txt": "9A8674E244A57AFF16503E9B1C2D9612F60D073B2A9447C16518807FE0B359FD",
+        "cold-driver.cs.txt": "BAE7ACD4C7548C910BF09C6F70A6DBBCEA2E6A50E518B94C6EB5CBD4D66043D4",
+        "walk-probe.ps1": "E2215FA566BB0661D73A34380B9C8F312710C0F5CD67349EB6D3F199DEB9AAF7"
+      },
+      "changes": {
+        "Laboratory/Unity/CampfireApproachControls.cs": "68475AD8A89ECAAA13F01B13F442F563FC3EE0137ACBF84DC062B589C0CE3DBC",
+        "Laboratory/Unity/CampfireCharacterMotion.cs": "D4E4507771C1600939C2A9BAA65DA93D2D1D0F1490E8797D060CE28AFD56354C",
+        "Laboratory/Unity/CampfirePointAndClick.cs": "96EA1E339BFFFA0AEB507C8E536299E8E03848E0B19B914BBF83E7A7ED3D9C6B",
+        "Laboratory/Unity/CampfireTacticalGuides.cs": "A91E2D7744D4E7176ADA17F2A5B388D69B764C7F28D1881BFAB325768A5CA8C5",
+        "Laboratory/Unity/CampfireTacticalWorld.cs": "400187A51681FA7831449A7ED75329D884979B33F879435B290000E8BDD2A1A7"
+      },
+      "sealedSHA256": "20f1c4484872326f21b0b5c4808cb1af7d4d11f271a1b0d811013c5112b0db94",
+      "artifacts": {
+        "before.jpg": "C33712D2E3CF9DFA3D5874AE15F9A498271C3CB81533FC46FACF355077598C3E",
+        "entry.jpg": "722CFE2338F25700C2BE39665CD54D43F4F0963711B605A496DE6E56E6AAEE23",
+        "flank.jpg": "2863542FADFC1BE08F46DD318845D12727BBD1DD7FFB547F0E6D5B5A437B125B",
+        "foot.tsv": "1D4BE206A88A97850002D9E38BAF2D6AECF8B253A9B5561188AA17946969F066",
+        "genesis.jpg": "3B46BAC6EE17F309D19E9BEB0FFED47AE969DE802C57E85FA71E8E79C18AC729",
+        "seed3.before.ddsave": "9A199CA4842C9E6333F22ACEC2A16A57F4460A3C35A81C6721D6E97D1F17F41D",
+        "seed3.flank.ddsave": "90F224E166529F7C681011027914B571FA810E7621B7A7190ADBF632BBFDB3A6",
+        "seed3.genesis.ddsave": "AC9AA5356B5C406178F6BDB625B09FE016CABCA3D1DC722FA4380832840E25A4",
+        "stopped.jpg": "C009529A61AD027E9A86C2CA117BE923782C98E8A91F1F6AC2632A5CE4ACEFE4",
+        "walk-crossing.jpg": "426B3F800069657062B202BE0FE6D932CCBCC0173869CE9902BAC8CFE953C703",
+        "walk-departure.jpg": "F536777419E9AC8CD1E583A1080996DF1EC335E562F6FB84C47D8BA3FF4A301E",
+        "walk-north.jpg": "D190F2DF751E0B2CD64211E37B06B9721D171BF6B7A75DD4FDC057B4E5C4517C",
+        "walk.tsv": "B2DDEA09DB63064006F198894F61B1F8901B4B866B60A3D69AD917C43BCBBDD2"
+      }
+    }
+  ]
+}
