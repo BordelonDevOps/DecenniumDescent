@@ -99,6 +99,10 @@ namespace Decennium.Foundation.Laboratory
             Command First(CommandKind kind)=>choices.FirstOrDefault(c=>c.Kind==kind);
             if(choices.Any(Response)){
                 var answers=choices.Where(Response).ToArray();
+                if(CampfireSentinelProfile.IsSelected(s)){
+                    var shift=SentinelStepResponse(s,actor,answers,seen);
+                    if(shift!=null)return shift;
+                }
                 if(s.SourceWard?.ShieldPending==true){
                     var ward=First(CommandKind.CastShield);
                     if(ward!=null){
@@ -170,7 +174,7 @@ namespace Decennium.Foundation.Laboratory
                 // Focused blocks the very reaction the Soldier prepared.
                 if(!coordinated&&CampfireScoutedProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Soldier
                     &&seen.Count>0)stance=CombatStance.Focused;
-                if(coordinated&&actor==CampfireSourceRosterContent.Soldier&&seen.Count>0&&me.Hp*2>me.MaximumHp
+                if(coordinated&&!CampfireSentinelProfile.IsSelected(s)&&actor==CampfireSourceRosterContent.Soldier&&seen.Count>0&&me.Hp*2>me.MaximumHp
                     &&seen.All(id=>SourceApproachSpatial.DistanceFeet(s,actor,id)>new RuleQuantity(15)))
                     stance=CombatStance.Aggressive;
                 return stances.FirstOrDefault(c=>c.Combat.Stance==(int)stance)??stances[0];
@@ -187,8 +191,17 @@ namespace Decennium.Foundation.Laboratory
             var opening=s.SourceApproach.Opening;
             if(opening?.Status==SourceOpeningIntentStatus.Pending&&opening.Intent.Actor==actor)return null;
             if(coordinated){
-                var positioning=CoordinatedAction(s,actor,choices,seen);
+                var positioning=actor==CampfireSourceRosterContent.Soldier&&CampfireSentinelProfile.IsSelected(s)
+                    ?SentinelPosition(s,actor,choices):CoordinatedAction(s,actor,choices,seen);
                 if(positioning!=null)return positioning;
+            }
+            if(actor==CampfireSourceRosterContent.Soldier&&CampfireSentinelProfile.IsSelected(s)){
+                var order=SentinelSupport(s,choices,seen)??MartialAction(s,actor,choices)??safeVolley;
+                if(order!=null)return order;
+                // Never walk into a visible melee as a substitute for shooting.
+                // With no contacts, retain the ordinary search and end-turn path.
+                if(seen.Any(id=>ActorLifeRules.CanAct(s,id)))
+                    return First(CommandKind.ReloadRepeatingCrossbow)??end;
             }
             var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
             if(role!=null)return ImproveFiringLane(s,role,choices);

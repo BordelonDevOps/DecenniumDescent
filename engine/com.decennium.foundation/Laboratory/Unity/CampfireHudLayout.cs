@@ -279,12 +279,12 @@ namespace Decennium.Foundation.Laboratory
             if(abilityBar==null||float.IsNaN(width))return;
             float usable=Mathf.Min(1480,width*.98f)-(width<1210?408:470)-20;
             int count=abilityButtons.Count+(panel.ClassListContains("quick-actions")?0:2);
-            bool wardBar=panel.ClassListContains("quick-actions")&&selected==CampfireSourceRosterContent.Cleric
-                &&CampfireWardProfile.IsSelected(presentation);
-            panel.EnableInClassList("narrow-actions",usable<760||wardBar&&count*90+88>usable);
-            // The longest Cleric row also has Rearm, End aura or Stand. Keep
-            // captions and More fully clickable instead of clipping the last slot.
-            panel.EnableInClassList("split-quick",wide&&wardBar&&count*69+76>usable);
+            bool longBar=panel.ClassListContains("quick-actions")&&(
+                selected==CampfireSourceRosterContent.Cleric&&CampfireWardProfile.IsSelected(presentation)
+                ||selected==CampfireSourceRosterContent.Soldier&&CampfireSentinelProfile.IsSelected(presentation));
+            panel.EnableInClassList("narrow-actions",usable<760||longBar&&count*90+88>usable);
+            // Preserve room for captions and More on the longer combat trays.
+            panel.EnableInClassList("split-quick",wide&&longBar&&count*69+76>usable);
             bool snug=wide&&46*count+68>usable;
             panel.EnableInClassList("snug-groups",snug);
             bool small=wide&&(width<1210||46*count+36>usable);

@@ -37,7 +37,7 @@ namespace Decennium.Foundation
         private static readonly string ReceiptPrefix = ((int)CommandKind.TakeGuard).ToString(CultureInfo.InvariantCulture) + "|";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireSentinelProfile.IsSelected(s));
 
         public static bool ValidShape(Command c) => c != null && c.Kind == CommandKind.TakeGuard && c.Actor == OwnerId
             && c.Fingerprint == new Command(c.Id, OwnerId, c.ExpectedRevision, CommandKind.TakeGuard).Fingerprint;

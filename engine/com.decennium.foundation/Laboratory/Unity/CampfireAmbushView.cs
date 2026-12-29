@@ -97,9 +97,12 @@ namespace Decennium.Foundation.Laboratory
         private string HealingChantPath=>Path.Combine(SaveDirectory,"campfire-chant-v1.ddsave");
         private string WardSavePath=>Path.Combine(SaveDirectory,"campfire-ward-v1.ddsave");
         private string MedicSavePath=>Path.Combine(SaveDirectory,"campfire-medic-v1.ddsave");
-        private string PreviousSavePath=>CampfireBulwarkProfile.IsSelected(presentation)&&File.Exists(MedicSavePath)?MedicSavePath
+        private string BulwarkSavePath=>Path.Combine(SaveDirectory,"campfire-bulwark-v1.ddsave");
+        private string PreviousSavePath=>CampfireSentinelProfile.IsSelected(presentation)&&File.Exists(BulwarkSavePath)?BulwarkSavePath
+            :CampfireBulwarkProfile.IsSelected(presentation)&&File.Exists(MedicSavePath)?MedicSavePath
             :CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath:PriorPath;
-        public string SavePath => CampfireBulwarkProfile.IsSelected(presentation)?Path.Combine(SaveDirectory,"campfire-bulwark-v1.ddsave")
+        public string SavePath => CampfireSentinelProfile.IsSelected(presentation)?Path.Combine(SaveDirectory,"campfire-sentinel-v1.ddsave")
+            :CampfireBulwarkProfile.IsSelected(presentation)?BulwarkSavePath
             :CampfireMedicProfile.IsSelected(presentation)
             ?MedicSavePath
             :CampfireWardProfile.IsSelected(presentation)?WardSavePath
@@ -112,6 +115,7 @@ namespace Decennium.Foundation.Laboratory
             ?Path.Combine(SaveDirectory,"campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         private string LoadPath => File.Exists(SavePath)?SavePath
+            :CampfireSentinelProfile.IsSelected(presentation)&&File.Exists(BulwarkSavePath)?BulwarkSavePath
             :CampfireBulwarkProfile.IsSelected(presentation)&&File.Exists(MedicSavePath)?MedicSavePath
             :CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath
             :CampfireWardProfile.IsSelected(presentation)&&File.Exists(HealingChantPath)?HealingChantPath
@@ -137,7 +141,7 @@ namespace Decennium.Foundation.Laboratory
                     if(!Application.isEditor)Application.Quit(2);
                     return;
                 }
-                session=new CampfireSourceSession(seed:requested??FreshSeed(),bulwark:true);
+                session=new CampfireSourceSession(seed:requested??FreshSeed(),sentinel:true);
             }
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
@@ -218,6 +222,7 @@ namespace Decennium.Foundation.Laboratory
             paladinDefense.name="paladin-defense";paladinDefense.pickingMode=PickingMode.Ignore;
             paladinDefense.style.fontSize=12;paladinDefense.style.marginTop=3;
             paladinDefense.style.whiteSpace=WhiteSpace.Normal;
+            BuildSoldierDefense(header);
             BuildPartySwitch();
             BuildPoisonTray();
             BuildTurnControls(menu);
@@ -307,7 +312,7 @@ namespace Decennium.Foundation.Laboratory
         public void RestartEncounter()=>StartAmbush(false);
         private void RepeatEncounter(){if(CampfireWardProfile.IsSelected(presentation))StartAmbush(true);}
         private void StartAmbush(bool repeat){if(InputBusy)return;ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:CampfireMedicProfile.IsSelected(presentation),bulwark:!repeat||CampfireBulwarkProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:CampfireMedicProfile.IsSelected(presentation),bulwark:CampfireBulwarkProfile.IsSelected(presentation),sentinel:!repeat||CampfireSentinelProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}
@@ -451,6 +456,12 @@ namespace Decennium.Foundation.Laboratory
                 var assessment=presentation.TacticalAssessments.LastOrDefault(x=>x.EnemyActorId==actor
                     &&x.Status==TacticalAssessmentStatus.Active);
                 bool slowed=presentation.SuppressionSlows.Any(x=>x.TargetActorId==actor&&x.Status==SuppressionSlowStatus.Active);
+                if(CampfireSentinelProfile.IsSelected(presentation)){
+                    foreach(var effect in presentation.SoldierTacticalEffects.Where(e=>e.TargetActorId==actor
+                        &&e.SourceActorId==CampfireSourceRosterContent.Soldier&&e.Status==SoldierTacticalEffectStatus.Active))
+                        targetState.text+=(targetState.text.Length>0?"\n":"")+(effect.Kind==SoldierTacticalEffectKind.CoveringFire
+                            ?"Covering Fire · −2 vs Soldier’s allies":"Warning Shot · Next attack at disadvantage");
+                }
                 if(assessment!=null||slowed){
                     string modifier=assessment==null?"":Name(assessment.AllyActorId)+" +1 to hit";
                     if(slowed)modifier+=(modifier.Length>0?" · ":"")+"Speed −10 ft";
@@ -505,6 +516,13 @@ namespace Decennium.Foundation.Laboratory
                 yield return staging?CommandKind.PrepareOverwatch:CommandKind.DesignateOverwatch;
                 yield return staging&&CampfireCoordination.OverwatchPlan(presentation)!=null
                     ?CommandKind.CancelPreparedOverwatch:CommandKind.SuppressionFire;
+                if(CampfireSentinelProfile.IsSelected(presentation)&&!staging){
+                    yield return CommandKind.CoveringFire;
+                    yield return CommandKind.WarningShot;
+                    yield return CommandKind.TacticalAssessment;
+                    yield return options.Any(c=>c.Kind==CommandKind.TacticalRepositionStep)
+                        ?CommandKind.TacticalRepositionStep:CommandKind.ActivateTacticalReposition;
+                }
                 yield return CommandKind.ReloadRepeatingCrossbow;
             }else if(selected==CampfireSourceRosterContent.Thief){
                 if(CampfireCoordinatedProfile.IsSelected(presentation)){
@@ -829,6 +847,8 @@ namespace Decennium.Foundation.Laboratory
             if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null){
                 tooltipBody.text=SoldierReloadGuidance();tooltipTarget.text="MAGAZINE  "+SoldierMagazine(SelectedCrossbow())+" loaded \u00b7 "+SoldierReserveBolts()+" reserve";tooltipChoices.text=SoldierReloadStatus(SelectedCrossbow(),card);
             }
+            if(selected==CampfireSourceRosterContent.Soldier&&CampfireSentinelProfile.IsSelected(presentation))
+                ShowSoldierTechnique(kind);
             if(kind==CommandKind.ApplyPreparedPoison&&CampfireCompletionProfile.IsSelected(presentation))PoisonTooltip(card);
             if(IsPreparing&&card?.AvailableCommands.Any(c=>c.Kind==CommandKind.DeclareCampfireOpening)==true)
                 tooltipTarget.text="Declare now · Pay on your turn\n"+tooltipTarget.text;
@@ -1287,6 +1307,7 @@ namespace Decennium.Foundation.Laboratory
                 active==selected?"Choose an action":"Inspecting · not their turn";
             RefreshMovementReadout();
             RefreshPaladinDefense(s);
+            RefreshSoldierDefense(s);
             party.Clear();
             for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
                 string id=CampfireSourceScenario.Party[i];var member=VitalsFor(s,id).Lives.Single(x=>x.ActorId==id);
@@ -1317,6 +1338,8 @@ namespace Decennium.Foundation.Laboratory
                 card.tooltip=portraitInfo[id]=Name(id)+(identity.Length==0?" · ":identity)+member.Hp+"/"+member.MaximumHp+" HP · "+condition+(member.LinkedInjuries.Count>0?" · "+member.LinkedInjuries.Count+" wound"+(member.LinkedInjuries.Count==1?"":"s"):"")+"\nClick to select · double-click to focus";
                 if(id==CampfireSourceRosterContent.Paladin&&paladinDefense.style.display==DisplayStyle.Flex)
                     card.tooltip=portraitInfo[id]+="\n"+paladinDefense.text;
+                if(id==CampfireSourceRosterContent.Soldier&&soldierDefense.style.display==DisplayStyle.Flex)
+                    card.tooltip=portraitInfo[id]+="\n"+soldierDefense.text;
                 MarkWardPortrait(card,s,id);
                 if(TurnControlsPinned)card.tooltip=portraitInfo[id]=card.tooltip.Replace("Click to select","Click to inspect");
                 string role=id==responseActor?"RESPOND":id==active?"ACTING":id==selected?"SELECTED":condition;
@@ -1324,6 +1347,7 @@ namespace Decennium.Foundation.Laboratory
                 stateLabel.EnableInClassList("inspection",role=="SELECTED"&&!member.Dead&&member.Hp>0&&!member.Prone);
                 stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);party.Add(card);
             }
+            if(soldierDefense.style.display==DisplayStyle.Flex)paladinDefense.style.display=DisplayStyle.None;
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
             var shown=AwaitingInterpose?Enumerable.Empty<Command>():responseActor!=null?(responseActor==selected?options.Where(IsResponse):Enumerable.Empty<Command>()):options.Where(c=>c.Kind!=CommandKind.EndRegularTurn&&c.Kind!=CommandKind.EndFixedEncounter);
             if(responseActor==null&&options.Any(c=>c.Kind==CommandKind.SelectCombatStance))shown=options.Where(c=>c.Kind==CommandKind.SelectCombatStance);

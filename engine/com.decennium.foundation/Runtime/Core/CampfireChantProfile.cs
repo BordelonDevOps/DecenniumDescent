@@ -37,6 +37,7 @@ namespace Decennium.Foundation
         internal static bool SelectedFingerprint(string value)=>value!=null
             &&(value.StartsWith(Prefix,StringComparison.Ordinal)||value.StartsWith(HealingPrefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireWardProfile.Prefix,StringComparison.Ordinal)
+                ||value.StartsWith(CampfireSentinelProfile.Prefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireBulwarkProfile.Prefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireMedicProfile.Prefix,StringComparison.Ordinal));
         public static bool IsSelected(Snapshot s)=>CampfireCompletionProfile.IsSelected(s)

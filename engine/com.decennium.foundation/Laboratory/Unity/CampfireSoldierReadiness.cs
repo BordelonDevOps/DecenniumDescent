@@ -9,6 +9,76 @@ namespace Decennium.Foundation.Laboratory
     {
         private Button soldierReloadButton;
         private Label soldierReadinessHint;
+        private Label soldierDefense;
+
+        private void BuildSoldierDefense(VisualElement header)
+        {
+            soldierDefense=Text(header,"","soldier-defense");
+            soldierDefense.name="soldier-defense";
+            soldierDefense.pickingMode=PickingMode.Ignore;
+            soldierDefense.style.display=DisplayStyle.None;
+            soldierDefense.style.fontSize=12;
+            soldierDefense.style.marginTop=3;
+            soldierDefense.style.whiteSpace=WhiteSpace.Normal;
+        }
+
+        private void RefreshSoldierDefense(Snapshot s)
+        {
+            soldierDefense.style.display=DisplayStyle.None;
+            const string soldier=CampfireSourceRosterContent.Soldier;
+            if(!CampfireSentinelProfile.IsSelected(s)||selected!=soldier||!s.InventoryCombat||s.Encounter==null)return;
+            s=VitalsFor(s,soldier);
+            if(!s.Lives.Any(l=>l.ActorId==soldier&&!l.Dead&&l.Hp>0))return;
+            var bow=s.RepeatingCrossbows.SingleOrDefault(w=>w.Id==CampfireSourceRosterContent.SoldierWeaponId&&w.HeldBy==soldier);
+            // The journal retains prior turns. Match the native CurrentOverwatchInterval lookup.
+            var interval=s.OverwatchIntervals.Where(i=>i.ActorId==soldier)
+                .OrderByDescending(i=>i.LastRegularStart).FirstOrDefault();
+            bool zone=interval!=null&&s.OverwatchDesignations.Any(z=>z.OwnerId==soldier
+                &&z.Status==OverwatchDesignationStatus.Active&&z.LastRegularStart==interval.LastRegularStart);
+            bool pending=s.OverwatchOffers.Any(o=>o.OwnerId==soldier&&o.Status==OverwatchOfferStatus.Pending);
+            string watch=pending?"Overwatch trigger":interval?.ShotStatus==OverwatchShotStatus.Spent?"Overwatch fired"
+                :interval?.ShotStatus==OverwatchShotStatus.Forfeited?"Overwatch forfeited":zone?"Overwatch set":"Overwatch off";
+            bool unspent=s.TacticalActors.Any(t=>t.ActorId==soldier&&t.ReactionAvailable)
+                &&s.WorldIntervals.Any(i=>i.ActorId==soldier&&i.ReactionAvailable);
+            bool close=CampfirePartyGuide.SoldierHasVisibleNeighbor(s);
+            bool focused=TestOnlyClubAttackPolicy.ActiveStance(s,soldier)?.Kind==CombatStance.Focused;
+            string status=close?"Enemy within 5 ft":focused?"Reaction locked":!unspent?"Reaction spent"
+                :bow?.LoadedBoltLots.Count==0?"Magazine empty":"Reaction unspent";
+            string gear=bow==null?"Crossbow not held":bow.GripHands+"H crossbow";
+            bool shield=s.PortableEquipment.Any(x=>x.CustodianId==soldier&&x.ParentId==""&&x.Placement==PortablePlacement.Worn
+                &&x.ProfileId=="armor-and-shields.shield");
+            soldierDefense.text="Soldier  ·  AC "+CampfirePartyGuide.SoldierArmorClass(s)+"  ·  "+gear+(shield?"  ·  Shield":"  ·  No shield")
+                +"\n"+watch+"  ·  "+status;
+            soldierDefense.style.color=close?new UnityEngine.Color(1f,.7f,.43f)
+                :pending?new UnityEngine.Color(.59f,1f,.85f):new UnityEngine.Color(.85f,.86f,.83f);
+            soldierDefense.style.display=DisplayStyle.Flex;
+        }
+
+        private void ShowSoldierTechnique(CommandKind kind)
+        {
+            switch(kind){
+                case CommandKind.CoveringFire:
+                    tooltipBody.text="Deal normal damage on hit. The target takes −2 on its next attack against another party member before your next turn.";
+                    break;
+                case CommandKind.WarningShot:
+                    tooltipBody.text="On hit, put the target at disadvantage on its next attack through its next turn. No Dexterity bonus to damage.";
+                    break;
+                case CommandKind.TacticalAssessment:
+                    tooltipBody.text="Read the enemy’s armor and cover. Give one ally +1 to their next attack against that enemy.";
+                    break;
+                case CommandKind.SuppressionFire:
+                    tooltipBody.text="Catch up to three enemies in a 15 ft square. A failed Dexterity save slows them by 10 ft. A success halves damage and avoids the slow.";
+                    break;
+                case CommandKind.ActivateTacticalReposition:
+                    tooltipBody.text="Move up to half Speed without provoking opportunity attacks. Use Reposition steps instead of ordinary movement.";
+                    tooltipTarget.text="Bonus Action · Recharge 2";
+                    break;
+                case CommandKind.DesignateOverwatch:
+                    tooltipBody.text="Watch a 15 ft square for movement, attacks against allies or an enemy revealing itself. Fire once or forfeit this watch.";
+                    break;
+            }
+        }
+
 
         private void BuildSoldierReadiness(VisualElement summary,VisualElement resources)
         {
