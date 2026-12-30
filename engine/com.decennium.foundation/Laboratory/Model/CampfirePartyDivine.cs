@@ -103,7 +103,9 @@ namespace Decennium.Foundation.Laboratory
                 }
                 // A depleted healer cannot follow up with a Rite. Under pressure,
                 // spend the existing touch pool before the bearer is nearly down.
-                bool coverGap=CampfireTeamProfile.IsSelected(s)
+                // In Flank, keep the quarter-health emergency threshold below.
+                // Above it, retain the Action to attack, Guard or shift the line.
+                bool coverGap=CampfireTeamProfile.IsSelected(s)&&!CampfireFlankProfile.IsSelected(s)
                     &&(!party.TryGetValue(CampfireSourceRosterContent.Cleric,out var healer)
                         ||healer.Hp==0||s.ResonancePools.Any(r=>r.ActorId==healer.ActorId&&r.Current<2))
                     &&choices.Where(c=>c.Kind==CommandKind.AttackMeleeWeapon&&ActorLifeRules.CanAct(s,c.Target))
@@ -276,6 +278,7 @@ namespace Decennium.Foundation.Laboratory
                 var bearer=allies.FirstOrDefault(a=>a.Id==actor);
                 var life=s.Lives.Single(l=>l.ActorId==actor);
                 if(bearer!=null&&life.Hp*2<=life.MaximumHp
+                    &&(!CampfireFlankProfile.IsSelected(s)||ReserveStanceForBearer(s))
                     &&threats.Count(t=>SourceApproachSpatial.Within(s,bearer,t,5))>=2)
                     return stance;
             }

@@ -37,11 +37,16 @@ namespace Decennium.Foundation.Laboratory
             if(s.SourceGuard!=null&&!s.Encounter.ObservedOrdinals.Any(i=>i>s.SourceGuard.TurnOrdinal
                 &&i<s.Encounter.TurnOrdinal&&s.Encounter.ActorAt(i)==owner))return strike;
             if(TestOnlySharedWorldPolicy.SourceSmiteCanOffer(s,strike,false))return strike;
+            return FinishingSwing(s,owner,strike)?strike:guard;
+        }
+
+        private static bool FinishingSwing(Snapshot s,string actor,Command strike)
+        {
+            if(strike==null)return false;
             var request=strike.Combat;
-            if(SourceMeleeWeaponRules.Resolve(s,owner,request.WeaponId,request.FeatureId,
+            return SourceMeleeWeaponRules.Resolve(s,actor,request.WeaponId,request.FeatureId,
                 request.WeaponAbility,request.WeaponGripHands,out var weapon)!=null
-                ||s.Lives.Single(l=>l.ActorId==strike.Target).Hp<=weapon.DieSides+weapon.DamageModifier)return strike;
-            return guard;
+                ||s.Lives.Single(l=>l.ActorId==strike.Target).Hp<=weapon.DieSides+weapon.DamageModifier;
         }
 
         // Judge exposure from the Paladin's known contacts. Opposed vectors
@@ -90,28 +95,44 @@ namespace Decennium.Foundation.Laboratory
             }
             var here=Rank(self.X,self.Y,engaged);
             var best=here;
+            // At half health with four or more adjacent threats, consider
+            // closing on a Cleric with the RP for a Healing Rite. Pay
+            // Disengage before leaving reach, then reassess the offered steps.
+            bool flank=CampfireFlankProfile.IsSelected(s);
+            var life=s.Lives.Single(l=>l.ActorId==self.Id);
+            bool shifted=flank&&s.TacticalActors.Single(a=>a.ActorId==self.Id).DisengageTurn==s.Encounter.TurnOrdinal;
+            var pay=choices.FirstOrDefault(c=>c.Kind==CommandKind.Disengage);
+            bool relief=flank&&here.pincers>0&&engaged.Length>=4&&healer!=null
+                &&life.Hp*2<=life.MaximumHp&&(shifted||pay!=null&&!FinishingSwing(s,self.Id,strike))
+                &&s.ResonancePools.Any(r=>r.ActorId==healer.Id&&r.Current>=2)
+                &&!Adjacent(healer,self.X,self.Y);
+            bool needPayment=false;
             Command selected=null;
             foreach(var step in choices.Where(c=>c.Kind==CommandKind.TacticalStep
                 &&!CampfireHazardProfile.IsCell(s,c.X,c.Y)&&!ReturningToCell(s,self.Id,c)).OrderBy(c=>c.X).ThenBy(c=>c.Y)){
                 int x=step.X,y=step.Y;
                 // Leaving any visible enemy's reach could provoke an attack.
-                if(engaged.Any(e=>!Near(e,x,y))||keep.Any(a=>!Adjacent(a,x,y))
+                bool leavesReach=engaged.Any(e=>!Near(e,x,y));
+                if(leavesReach&&(!relief||!Adjacent(healer,x,y)))continue;
+                if(keep.Any(a=>!Adjacent(a,x,y))
                     ||healer!=null&&(!Near(healer,x,y,15)||!ObservationGeometry.LineOfEffectClearFromCell(s,x,y,healer.Id)))continue;
                 var close=visible.Where(e=>Adjacent(e,x,y)).ToArray();
                 if(close.Length==0||engaged.Length!=0&&close.Any(e=>!engaged.Contains(e)))continue;
-                if(strike!=null&&(!close.Any(e=>e.Id==strike.Target)
+                if(!leavesReach&&strike!=null&&(!close.Any(e=>e.Id==strike.Target)
                     ||!ObservationRules.DirectSightAt(s,self.Id,strike.Target,
                         new ObservationPoint(new RuleQuantity(x),new RuleQuantity(y)),points[strike.Target])))continue;
                 var next=Rank(x,y,close);
+                if(leavesReach&&(next.pincers!=0||next.screen==0))continue;
                 if(next.screen<here.screen||next.pincers>here.pincers)continue;
                 if((engaged.Length==0&&selected==null)||next.pincers<best.pincers
                     ||next.pincers==best.pincers&&(next.screen>best.screen
                         ||next.screen==best.screen&&next.cover>best.cover)){
                     best=next;
                     selected=step;
+                    needPayment=leavesReach&&!shifted;
                 }
             }
-            return selected;
+            return needPayment?pay:selected;
         }
     }
 }

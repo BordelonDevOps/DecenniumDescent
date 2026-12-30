@@ -69,7 +69,12 @@ namespace Decennium.Foundation.Laboratory
             int Threat(ActorState e) => allies.Where(a => Close(e, a)).Select(a => Exposed(a) ? 2 : 1).DefaultIfEmpty(0).Max();
             if (interval.ActionSpent)
             {
+                // An ally who declined may see a different set of threats.
+                // Do not offer that ally the same move repeatedly this turn.
                 var offer = choices.Where(c => c.Kind == CommandKind.OfferCommandStep
+                        && (!CampfireFlankProfile.IsSelected(s) || !s.CommandStepOffers.Any(o =>
+                            o.SoldierActorId == Sentinel && o.AllyActorId == c.Target
+                            && o.TurnOrdinal == s.Encounter.TurnOrdinal))
                         && allies.Any(a => a.Id == c.Target && a.Id != CampfireSourceRosterContent.Paladin
                             && Exposed(a) && contacts.Any(e => Close(e, a))))
                     .OrderBy(c => Health(c.Target)).ThenBy(c => c.Target, StringComparer.Ordinal).FirstOrDefault();

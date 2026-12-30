@@ -47,7 +47,10 @@ namespace Decennium.Foundation.Laboratory
             var strikes = choices.Where(c => c.Kind == CommandKind.AttackMeleeWeapon
                     && c.Combat.WeaponAbility == CharacterAbility.Dexterity
                     && c.Combat.Knockout == AttackKnockoutMode.OrdinaryOutcome).ToArray();
-            var team = CampfireTeamProfile.IsSelected(s);
+            // The Team guide recalled the Thief on the second contact.
+            // Flank keeps his independent approach and escape priorities
+            // until the Paladin is wounded or no longer standing.
+            var team = CampfireTeamProfile.IsSelected(s) && !CampfireFlankProfile.IsSelected(s);
             // Read only visible contacts. Do not wait for the second wave
             // to damage the Paladin before helping to split it.
             var surrounded = team && paladin != null && foes.Count(e => Near(paladin,e.X,e.Y)) >= 2;

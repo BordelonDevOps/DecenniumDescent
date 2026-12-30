@@ -9,6 +9,6 @@ namespace Decennium.Foundation
         public const string Binding = "CAMPFIRE_TEAM_V1|empty-crossbow|guard-under-pressure|supported-exits";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireFlankProfile.IsSelected(s));
     }
 }
