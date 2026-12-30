@@ -1,0 +1,179 @@
+#define PINCER
+
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+public static class TacticalProof
+{
+    public static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        if(result?.Outcome!=Outcome.Committed)throw new Exception($"{c?.Id??"enemy"}: {result?.Code??"no action"}");
+    }
+    // Continue from an r124 player save. No preparation commands are reissued.
+    public static Command Pick(CampfireSourceSession game,Snapshot s,out string reason){
+        reason="party";
+        if(CampfireSourceSession.HasAutomaticDecision(s)){
+            reason="enemy response";
+#if PINCER
+            if(CampfirePincerProfile.IsSelected(s)&&!CampfireSourceSession.HasPendingResponse(s)){
+                var a=s.Encounter.CurrentActor;
+                CampfireWardenTactics.Choose(s,a,game.Options(a),out reason);
+            }
+#endif
+            return null;
+        }
+        var actor=s.Encounter?.CurrentActor;
+        if(actor==null){
+            return CampfireSourceScenario.Party.SelectMany(a=>game.Options(a)).First(x=>x.Kind==CommandKind.ResolveCampfireInitiativeTie);
+        }
+        if(CampfireSourceSession.HasPendingResponse(s)){
+            foreach(string a in CampfireSourceScenario.Party){
+                var answer=CampfirePartyGuide.CombatAction(s,a,game.Options(a));
+                if(answer!=null&&CampfirePartyGuide.Response(answer))return answer;
+            }
+            throw new Exception("No response r"+s.Revision);
+        }
+        var opt=game.Options(actor);
+        if(s.Encounter.Round==1){
+            var opening=s.SourceApproach.Opening;
+            if(actor==R.Paladin&&opening.Status==SourceOpeningIntentStatus.Pending){
+                var stance=opt.FirstOrDefault(c=>c.Kind==CommandKind.SelectCombatStance&&c.Combat.Stance==(int)CombatStance.Guarded);
+                if(stance!=null)return stance;
+                var attack=opt.FirstOrDefault(c=>c.Id==opening.Intent.Id);
+                if(attack!=null)return attack;
+            }
+        }
+        return CampfirePartyGuide.CombatAction(s,actor,opt)??opt.First(c=>c.Kind==CommandKind.EndRegularTurn);
+    }
+    public static string Describe(Snapshot before,Snapshot after,string reason){
+        var c=CommandHistory.Read(after.Receipts.Last());
+        var b=after.Actors.First(x=>x.Id==c.Actor);
+        var delta=string.Join(", ",after.Lives.Select(l=>new {l.ActorId,l.Hp,old=before.Lives.Single(x=>x.ActorId==l.ActorId).Hp})
+            .Where(x=>x.Hp!=x.old).Select(x=>$"{x.ActorId} {x.old}>{x.Hp}"));
+        var attack=after.MeleeAttacks.LastOrDefault(a=>a.Revision==after.Revision);
+        string detail=attack==null?"":$"d20 {attack.Attack.First}/{attack.Attack.Second} +{attack.Attack.Modifier} vs {attack.Attack.ArmorClass} damage [{string.Join(",",attack.Damage.Dice)}] {attack.Damage.Total}";
+        if(SourceMeleeClassRules.ResolvedBackstab(before,after))detail+=" BACKSTAB";
+        return $"{after.Revision}\t{before.Encounter?.Round}\t{c.Actor}\t{c.Kind}\t{c.Target}\t{b.X},{b.Y}\t{delta}\t{detail}\t{reason}";
+    }
+    public static string Roster(Snapshot s)=>string.Join("  ",s.Actors.Select(a=>$"{a.Id} ({a.X},{a.Y})"));
+    public static bool IsChant(Command cmd)=>cmd!=null&&(cmd.Kind==CommandKind.StartSacredChant||cmd.Kind==CommandKind.MaintainSacredChant);
+    public static int Rp(Snapshot s)=>s.ResonancePools.Single(i=>i.ActorId==R.Cleric).Current;
+    public static int Conviction(Snapshot s)=>s.CampfireResources.Single(i=>i.ActorId==R.Cleric&&i.ResourceId=="cleric.conviction").Current;
+    public static int Phase(Snapshot s)=>s.SourceChant?.Active==true?s.SourceChant.Pulse:0;
+    public static int Emission(Snapshot before,Command cmd)=>!IsChant(cmd)?0:cmd.Kind==CommandKind.StartSacredChant?1:Phase(before)+1;
+    public static string ChantFields(Snapshot before,Snapshot after,Command c){
+        int pulse=Emission(before,c);
+        var chant=after.SourceChant;
+        string save=chant!=null&&chant.SaveRevision==after.Revision?$"{chant.SaveDamage}/{chant.SaveRoll}/{chant.SaveModifier}/{chant.SaveDc}/{chant.SavePassed}":"";
+        string dropped=Phase(before)>0&&Phase(after)==0&&pulse!=3?c.Kind.ToString():"";
+        return $"\t{Rp(after)}\t{Conviction(after)}\t{Phase(before)}\t{Phase(after)}\t{pulse}\t{Conviction(after)-Conviction(before)}\t{save}\t{dropped}";
+    }
+    static string Digest(byte[] bytes){
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");
+    }
+    static void Require(bool test,string reason){
+        if(!test)throw new InvalidOperationException(reason);
+    }
+    static string TraceRow(Snapshot before,Snapshot after,string reason,CampfireAttackPreview forecast){
+        string odds=forecast==null?"":forecast.PercentText;
+        if(forecast?.Exact==true)
+            odds+=$" {forecast.Modifier} vs {forecast.ArmorClass} {forecast.Cover}"+(forecast.SteadyAim?" SteadyAim":"")+(forecast.Position.Prepared?" Prepared":"")+(forecast.Position.Pincer?" Pincer":"")+(forecast.Advantage?" Advantage":forecast.Disadvantage?" Disadvantage":"");
+        var crossbow=after.RangedAttacks.LastOrDefault(r=>r.Revision==after.Revision);
+        var spell=after.SourceDivineSmite.Uses.LastOrDefault(r=>r.Revision==after.Revision);
+        var roll=crossbow?.Attack??spell?.Attack;
+        string ranged=roll==null?"":$"d20 {roll.First}/{roll.Second} +{roll.Modifier} vs {roll.ArmorClass} {roll.Hit}"+(crossbow!=null?" damage "+crossbow.Damage.AfterDefense:"");
+        roll=roll??after.MeleeAttacks.LastOrDefault(r=>r.Revision==after.Revision)?.Attack;
+        var smite=after.SourceSmite?.PendingHit;
+        if(roll==null&&smite?.Revision==after.Revision){roll=smite.Attack;ranged=$"frozen hit {roll.First}/{roll.Second} +{roll.Modifier} vs {roll.ArmorClass}";}
+        if(spell?.Damage!=null)ranged+=" radiant "+spell.Damage.Total;
+        if(forecast?.Exact==true)
+            Require(roll!=null&&roll.Modifier==forecast.Modifier&&roll.ArmorClass==forecast.ArmorClass
+                &&(roll.Second!=0)==(forecast.Advantage||forecast.Disadvantage),"Forecast drift r"+after.Revision);
+        return Describe(before,after,reason)+"\t"+odds+"\t"+ranged;
+    }
+    public static string OpeningKey(Snapshot s){
+        var receipts=string.Join("\n",s.Receipts.Select(r=>r.Revision+"\t"+r.Principal+"\t"+r.Id+"\t"+r.Fingerprint));
+        var lives=string.Join(",",s.Lives.OrderBy(l=>l.ActorId).Select(l=>l.ActorId+":"+l.Hp));
+        return Digest(System.Text.Encoding.UTF8.GetBytes(receipts+"\n"+Roster(s)+"\n"+lives+"\n"+s.RandomState+" "+Rp(s)+" "+Conviction(s)));
+    }
+    static bool CampfireShotPreviewForTrial(Command c)=>c.Kind==CommandKind.AttackRepeatingCrossbow
+        ||c.Kind==CommandKind.CoveringFire||c.Kind==CommandKind.SniperShot||c.Kind==CommandKind.SuppressionFire||c.Kind==CommandKind.WarningShot;
+    public static void Run(CampfireSourceSession game,string plan,string output,int num,bool ward,Action<CampfireSourceSession,string> stage=null){
+            Require(CampfireChantProfile.IsSelected(game.Capture())&&CampfireWardProfile.IsSelected(game.Capture())==ward,"Unexpected profile");
+            using var log=new StreamWriter(Path.Combine(output,"seed"+num+".tsv")){AutoFlush=true};
+            void Save(string label){
+                var bytes=game.Save();
+                File.WriteAllBytes(Path.Combine(output,"seed"+num+"."+label+".ddsave"),bytes);
+                log.WriteLine($"{label} r{game.Capture().Revision} hash {Digest(bytes)} bytes {bytes.Length}");
+            }
+            log.WriteLine(game.Capture().ContentFingerprint);
+            var opening=game.Capture();
+            Require(opening.Revision==124 && !CampfireShelterProfile.IsSelected(opening) && opening.ContentFingerprint.StartsWith(CampfireFlankProfile.Prefix,StringComparison.Ordinal),"Expected z1 r124 save");
+            log.WriteLine(Roster(game.Capture()));
+            var visited=new HashSet<string>();stage?.Invoke(game,"before");
+
+            stage?.Invoke(game,"opening");
+            Save("opening");
+            string key=OpeningKey(game.Capture());
+            log.WriteLine("opening-key "+key);
+            log.WriteLine("Revision\tRound\tActor\tCommand\tTarget\tPosition\tHP\tRoll\tReason\tForecast\tRangedOrSpell\tActionUnspent\tRP\tWatch\tStance\tMercy\tClericRP\tConviction\tPhaseIn\tPhaseOut\tPulse\tConvictionDelta\tDamageRollModDcPass\tDropped"+(ward?"\tWard\tShield\tSanctuary\tShieldOffer\tWISorCON\tDissonance\tRefrain\tWardRP\tStable\tRNG":""));
+            int lastRound=0;
+            while(!game.BattleFinished){
+                var before=game.Capture();
+                if(before.Encounter!=null && before.Encounter.Round!=lastRound){
+                    lastRound=(int)before.Encounter.Round;
+                    stage?.Invoke(game,"round"+lastRound);
+                }
+                if(before.Encounter?.Round>60){throw new Exception("Watchdog");}
+                var cmd=Pick(game,before,out var reason);
+                if(cmd!=null&&before.Encounter!=null&&before.Encounter.Round<=4){
+                    string role=cmd.Kind==CommandKind.DeclineShield?"reaction":
+                        cmd.Actor==R.Soldier&&CampfireShotPreviewForTrial(cmd)?"soldier":
+                        cmd.Actor==R.Thief&&cmd.Kind==CommandKind.AttackMeleeWeapon?"thief":
+                        cmd.Actor==R.Paladin&&cmd.Kind==CommandKind.AttackMeleeWeapon?"paladin":
+                        cmd.Actor==R.Cleric&&(cmd.Kind==CommandKind.UseHealingRite||cmd.Kind==CommandKind.UseDivineSmite
+                            ||cmd.Kind==CommandKind.StartSacredChant||cmd.Kind==CommandKind.UseDivineInvocation)?"cleric":null;
+                    if(role!=null&&visited.Add(role))stage?.Invoke(game,"hud-"+role);
+                }
+                var forecast=cmd==null?null:game.PreviewAttack(cmd);
+                Submit(game,cmd);
+                var after=game.Capture();
+                var c=CommandHistory.Read(after.Receipts.Last());
+                var actor=c.Actor;
+                var interval=before.WorldIntervals.FirstOrDefault(i=>i.ActorId==actor);
+                var unspent=c.Kind==CommandKind.EndRegularTurn&&interval!=null&&!interval.ActionSpent
+                  &&before.Lives.Any(l=>l.ActorId==actor&&!l.Dead&&l.Hp>0);
+                var current=after.ResonancePools.FirstOrDefault(i=>i.ActorId==actor);
+                var ranged=after.RangedAttacks.LastOrDefault(r=>r.Revision==after.Revision);
+                var w=after.SourceWard;
+                string rollInfo=w==null||w.SaveRevision!=after.Revision?"":$"{w.SaveActor}/{w.SaveDamage}/{w.SaveRoll}/{w.SaveModifier}/{w.SaveDc}/{w.SavePassed}";
+                string wardInfo=$"\t{w?.WardTarget}\t{w?.ShieldTarget}\t{w?.SanctuaryTarget}\t{(w?.ShieldPending==true?w.PendingTarget:"")}\t{rollInfo}\t{w?.Strain.Dissonance}\t{w?.Strain.Refrain}\t{w?.RpPaid}\t{(c.Kind==CommandKind.CastSpareTheDying?after.Lives.Single(l=>l.ActorId==c.Target).Stable.ToString():"")}\t{after.RandomState}";
+                log.WriteLine(TraceRow(before,after,reason,forecast)+$"\t{(unspent?1:0)}\t{current?.Current}\t{ranged?.Attack.Hit}\t{c.Combat?.Stance}\t{c.MercifulSmite?.RpPaid}"+ChantFields(before,after,c)+(ward?wardInfo:""));
+                int pulse=Emission(before,c);
+                if(pulse!=0){
+                    Require(c.Actor==R.Cleric&&Rp(before)-Rp(after)==(pulse==1?1:0),"Wrong chant cost.");
+                    Require(Phase(after)==(pulse==3?0:pulse),"Invalid pulse transition.");
+                    Require(before.RandomState==after.RandomState,"Pulse consumed randomness.");
+                    foreach(var life in before.Lives){
+                        long h=after.Lives.Single(t=>t.ActorId==life.ActorId).Hp-life.Hp;
+                        Require(h==0||(h==1&&life.Hp>0&&!life.Dead&&life.Hp<life.MaximumHp
+                            &&CampfireSourceScenario.Party.Contains(life.ActorId)),"Non-healing control or invalid delivered pulse.");
+                    }
+                    var priorPool=before.CampfireResources.Single(i=>i.ActorId==R.Cleric&&i.ResourceId=="cleric.conviction");
+                    Require(Conviction(after)==Math.Min(priorPool.Maximum,Conviction(before)+(pulse==2?1:0)),"Incorrect conviction.");
+                }
+            }
+            Save("terminal");
+            stage?.Invoke(game,"terminal");
+            var end=game.Capture();
+            log.WriteLine("Lives "+string.Join(" ",end.Lives.OrderBy(l=>l.ActorId).Select(l=>$"{l.ActorId}:{l.Hp}:{(l.Dead?"dead":"alive")}")));
+            log.WriteLine($"{game.BattleOutcome} r{end.Revision} round {end.Encounter.Round}");
+    }
+}
