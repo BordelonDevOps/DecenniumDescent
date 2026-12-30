@@ -28,7 +28,7 @@ namespace Decennium.Foundation.Laboratory
             bool medic=CampfireMedicProfile.IsSelected(saved);
             foreach(var seed in PlayerSeeds)
                 if(string.Equals(saved.ContentFingerprint,
-                    (CampfireFlankProfile.IsSelected(saved)?CampfireSourceScenario.CreateFlankPolicy(seed):CampfireTeamProfile.IsSelected(saved)?CampfireSourceScenario.CreateTeamPolicy(seed):CampfireShadeProfile.IsSelected(saved)?CampfireSourceScenario.CreateShadePolicy(seed):CampfireSentinelProfile.IsSelected(saved)?CampfireSourceScenario.CreateSentinelPolicy(seed):CampfireBulwarkProfile.IsSelected(saved)?CampfireSourceScenario.CreateBulwarkPolicy(seed):medic?CampfireSourceScenario.CreateMedicPolicy(seed):CampfireSourceScenario.CreateWardPolicy(seed)).ContentFingerprint,
+                    (CampfireShelterProfile.IsSelected(saved)?CampfireSourceScenario.CreateShelterPolicy(seed):CampfireFlankProfile.IsSelected(saved)?CampfireSourceScenario.CreateFlankPolicy(seed):CampfireTeamProfile.IsSelected(saved)?CampfireSourceScenario.CreateTeamPolicy(seed):CampfireShadeProfile.IsSelected(saved)?CampfireSourceScenario.CreateShadePolicy(seed):CampfireSentinelProfile.IsSelected(saved)?CampfireSourceScenario.CreateSentinelPolicy(seed):CampfireBulwarkProfile.IsSelected(saved)?CampfireSourceScenario.CreateBulwarkPolicy(seed):medic?CampfireSourceScenario.CreateMedicPolicy(seed):CampfireSourceScenario.CreateWardPolicy(seed)).ContentFingerprint,
                     StringComparison.Ordinal))
                     return new CampfireSourceSession(seed:seed,saved:bytes);
             throw new System.IO.InvalidDataException("This Campfire save does not match a supported player seed.");
@@ -49,13 +49,14 @@ namespace Decennium.Foundation.Laboratory
             return result;
         }
 
-        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false,bool chant=false,bool healingChant=true,bool ward=false,bool medic=false,bool bulwark=false,bool sentinel=false,bool shade=false,bool team=false,bool flank=false)
+        public CampfireSourceSession(uint seed=1,byte[] saved=null,bool fireHazard=false,bool divineSmite=false,bool approach=false,bool finish=false,bool fullReplay=false,bool tenShot=false,bool scouted=false,bool feint=false,bool guardian=false,bool protective=false,bool commander=false,bool pincer=false,bool equippedTouch=false,bool tactical=false,bool coordinated=false,bool continuation=false,bool chant=false,bool healingChant=true,bool ward=false,bool medic=false,bool bulwark=false,bool sentinel=false,bool shade=false,bool team=false,bool flank=false,bool shelter=false)
         {
             // Existing callers and saved encounters retain their exact profile. The
             // scene opts into a successor only for a genuinely new encounter.
             sourceSeed=seed;
             var restored=saved==null?null:new SnapshotCodec().Decode(saved);
-            bool withFlank=restored==null?flank:CampfireFlankProfile.IsSelected(restored);
+            bool withShelter=restored==null?shelter:CampfireShelterProfile.IsSelected(restored);
+            bool withFlank=restored==null?flank||withShelter:CampfireFlankProfile.IsSelected(restored);
             bool withTeam=restored==null?team||withFlank:CampfireTeamProfile.IsSelected(restored);
             bool withShade=restored==null?shade||withTeam:CampfireShadeProfile.IsSelected(restored);
             bool withSentinel=restored==null?sentinel||withShade:CampfireSentinelProfile.IsSelected(restored);
@@ -78,7 +79,7 @@ namespace Decennium.Foundation.Laboratory
             bool withApproach=withFinish||(restored==null?approach:CampfireApproachProfile.IsSelected(restored));
             bool withSmite=restored==null?divineSmite:CampfireDivineSmiteProfile.IsSelected(restored);
             bool withFire=restored==null?fireHazard:CampfireHazardProfile.IsSelected(restored);
-            policy=withFlank?CampfireSourceScenario.CreateFlankPolicy(seed):withTeam?CampfireSourceScenario.CreateTeamPolicy(seed):withShade?CampfireSourceScenario.CreateShadePolicy(seed):withSentinel?CampfireSourceScenario.CreateSentinelPolicy(seed):withBulwark?CampfireSourceScenario.CreateBulwarkPolicy(seed):withMedic?CampfireSourceScenario.CreateMedicPolicy(seed):withWard?CampfireSourceScenario.CreateWardPolicy(seed)
+            policy=withShelter?CampfireSourceScenario.CreateShelterPolicy(seed):withFlank?CampfireSourceScenario.CreateFlankPolicy(seed):withTeam?CampfireSourceScenario.CreateTeamPolicy(seed):withShade?CampfireSourceScenario.CreateShadePolicy(seed):withSentinel?CampfireSourceScenario.CreateSentinelPolicy(seed):withBulwark?CampfireSourceScenario.CreateBulwarkPolicy(seed):withMedic?CampfireSourceScenario.CreateMedicPolicy(seed):withWard?CampfireSourceScenario.CreateWardPolicy(seed)
                 :withChant?CampfireSourceScenario.CreateChantPolicy(seed,restored==null?healingChant:CampfireChantProfile.Healing(restored))
                 :withJournal?CampfireSourceScenario.CreateContinuationPolicy(seed)
                 :withCoordination?CampfireSourceScenario.CreateCoordinatedPolicy(seed)

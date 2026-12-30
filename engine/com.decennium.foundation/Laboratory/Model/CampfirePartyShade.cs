@@ -43,6 +43,9 @@ namespace Decennium.Foundation.Laboratory
             bool Rear(ActorState a) => paladin != null && !Near(paladin,a.X,a.Y);
             bool Assisted(ActorState a) => ThreatensCompanion(s,thief,a.Id);
             bool Safe(Command c) => !CampfireHazardProfile.IsCell(s,c.X,c.Y) && !ReturningToCell(s,thief,c);
+            bool shelter = CampfireShelterProfile.IsSelected(s);
+            bool InSupport(Command c) => s.Actors.Any(a => a.Id != thief && CampfireSourceScenario.Party.Contains(a.Id)
+                && ActorLifeRules.CanAct(s,a.Id) && Gap(a,c.X,c.Y) <= 2);
             var slips = choices.Where(c => c.Kind == CommandKind.UseCunningMovement && Safe(c)).ToArray();
             var strikes = choices.Where(c => c.Kind == CommandKind.AttackMeleeWeapon
                     && c.Combat.WeaponAbility == CharacterAbility.Dexterity
@@ -73,8 +76,6 @@ namespace Decennium.Foundation.Laboratory
                 if (adjacent == 0 || vanished || hidden) return null;
                 // Break contact to an outside lane, close enough to come back.
                 // Prefer real sight breaks to withdrawing into an open crowd.
-                bool InSupport(Command c) => s.Actors.Any(a => a.Id != thief && CampfireSourceScenario.Party.Contains(a.Id)
-                    && ActorLifeRules.CanAct(s,a.Id) && Gap(a,c.X,c.Y) <= 2);
                 var exit = slips.Where(c => Risk(c.X,c.Y) == 0)
                     .OrderByDescending(c => foes.Any(e => CampfireTacticalProfile.Cover(s,c.X,c.Y,e.X,e.Y) == CombatCover.Total))
                     .ThenByDescending(c => team && (wounded || pressured || adjacent > 1) && InSupport(c))
@@ -94,6 +95,11 @@ namespace Decennium.Foundation.Laboratory
                 .ThenByDescending(Rear).ThenByDescending(Assisted)
                 .ThenBy(e => Hp(e.Id)).ThenBy(e => e.Id,StringComparer.Ordinal).ToArray();
             var target = ranked.FirstOrDefault(e => strikes.Any(c => c.Target == e.Id));
+            // Stay on a weakened threat already in reach before switching
+            // to a fresh isolated victim. Never override the plan or a Feint.
+            if (shelter && target != null && !Assisted(target) && Hp(target.Id) > 10)
+                target = ranked.FirstOrDefault(e => Assisted(e) && strikes.Any(c => c.Target == e.Id)
+                    && s.Lives.Any(l => l.ActorId == e.Id && l.Hp * 3 <= l.MaximumHp)) ?? target;
             if (target != null)
             {
                 var strike = strikes.First(c => c.Target == target.Id);
@@ -120,13 +126,26 @@ namespace Decennium.Foundation.Laboratory
             if (adjacent > 0) return !vanished && wounded ? Find(CommandKind.UseVanish) : null;
             // Approach the exposed edge, one legal step at a time. Reassess
             // after each move. No path may assume a future enemy position.
-            var mark = ranked.Where(a => Gap(a,self.X,self.Y) <= 4)
+            // While Cunning Movement recharges, favor a nearby joint attack
+            // under active Covering Fire. The Soldier's effect is not a bonus
+            // to this strike. Normal visibility and approach rules still apply.
+            var covered = shelter && SourceThiefRules.CunningRecharge(s) > 0
+                ? ranked.FirstOrDefault(e => Gap(e,self.X,self.Y) <= 3 && Assisted(e)
+                    && s.SoldierTacticalEffects.Any(x => x.SourceActorId == CampfireSourceRosterContent.Soldier
+                        && x.TargetActorId == e.Id && x.Status == SoldierTacticalEffectStatus.Active
+                        && x.Kind == SoldierTacticalEffectKind.CoveringFire))
+                : null;
+            var mark = covered ?? ranked.Where(a => Gap(a,self.X,self.Y) <= 4)
                 .OrderByDescending(e => pressured && Assisted(e)).ThenByDescending(Rear)
                 .ThenBy(e => Gap(e,self.X,self.Y)).FirstOrDefault() ?? ranked[0];
             var steps = choices.Where(c => c.Kind == CommandKind.TacticalStep && Safe(c)
                 && Gap(mark,c.X,c.Y) < Gap(mark,self.X,self.Y)
                 && (Risk(c.X,c.Y) == 0 || Near(mark,c.X,c.Y))).ToArray();
+            // If already hurt, prefer an equally safe attack square within
+            // two cells of a standing companion. Keep the same target.
+            bool hurt = shelter && s.Lives.Any(l => l.ActorId == thief && l.Hp < l.MaximumHp);
             var flank = steps.OrderBy(c => Risk(c.X,c.Y))
+                .ThenByDescending(c => hurt && Near(mark,c.X,c.Y) && InSupport(c))
                 .ThenByDescending(c => Near(mark,c.X,c.Y) && CampfirePositionRules.Potential(s,thief,mark.Id,false,c.X,c.Y))
                 .ThenBy(c => c.X).ThenBy(c => c.Y).FirstOrDefault();
             if (flank != null && Risk(flank.X,flank.Y) <= 1) return flank;

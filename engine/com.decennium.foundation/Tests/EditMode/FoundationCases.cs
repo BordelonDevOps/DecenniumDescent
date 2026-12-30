@@ -239,6 +239,8 @@ namespace Decennium.Foundation.Tests
             cases.Add("campfire_flank_refusal",CheckCampfireFlankRefusal);
             cases.Add("campfire_flank_screen",CheckCampfireFlankScreen);
             cases.Add("campfire_flank_profiles",CheckCampfireFlankProfiles);
+            cases.Add("campfire_shelter_profiles",CheckCampfireShelterProfiles);
+            cases.Add("campfire_shelter_choices",CheckCampfireShelterChoices);
             cases.Add("campfire_team_profiles",CheckCampfireTeamProfiles);
             cases.Add("campfire_team_sidearm",CheckCampfireTeamSidearm);
             cases.Add("campfire_shade_native",CheckCampfireShadeNative);

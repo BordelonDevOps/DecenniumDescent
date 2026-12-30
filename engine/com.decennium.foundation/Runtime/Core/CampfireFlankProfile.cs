@@ -9,6 +9,6 @@ namespace Decennium.Foundation
         public const string Binding = "CAMPFIRE_FLANK_V1|shield-line|independent-raids";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireShelterProfile.IsSelected(s));
     }
 }
