@@ -1,0 +1,34 @@
+public static class ColdGenesis
+{
+    public static string Verify(Decennium.Foundation.Laboratory.CampfireSourceSession game, uint seed, bool ward)
+    {
+        var reference=(ward
+            ? Decennium.Foundation.Laboratory.CampfireSourceScenario.CreateFlankPolicy(seed)
+            : Decennium.Foundation.Laboratory.CampfireSourceScenario.CreateChantPolicy(seed,true)).Initial();
+        var expected=new Decennium.Foundation.SnapshotCodec().Encode(reference);
+        var current=game.Save();
+        if(!System.Linq.Enumerable.SequenceEqual(expected,current))
+            throw new System.Exception("Current serialized genesis differs from independently constructed policy.Initial().");
+        var s=game.Capture();
+        if(s.Revision!=0 || s.RandomState!=seed || s.Receipts.Length!=0 || s.InventoryCombat || s.Encounter!=null
+            || s.ClosedEncounters.Length!=0 || s.MeleeAttacks.Length!=0 || s.RangedAttacks.Length!=0
+            || s.RuleClock!=default(Decennium.Foundation.RuleTime) || s.SourceApproach.Opening!=null
+            || s.SourceApproach.PendingActivity!=null || s.SourceChant.Active || s.SourceChant.Pulse!=0
+            || s.ObservationActions.Length!=0 || s.ObservationHideResults.Length!=0 || s.SpellEffects.Length!=0
+            || s.Stances.Length!=0 || s.ReadyOccurrences.Length!=0 || s.TacticalMoves.Length!=0
+            || s.MercyPending!=null || (s.SourceWard!=null)!=ward || s.Lives.Length!=10
+            || System.Linq.Enumerable.Any(s.Lives,x=>x.Hp!=x.MaximumHp || x.Dead || x.Stable || x.TemporaryHp!=0 || x.LinkedInjuries.Count!=0)
+            || System.Linq.Enumerable.Any(s.Conditions,x=>x.Operations.Count!=0)
+            || System.Linq.Enumerable.Any(s.AbilityRecharges,x=>x.Remaining>0)
+            || (ward&&(s.SourceWard.PendingRevision!=0 || s.SourceWard.ShieldPending || s.SourceWard.SanctuaryTarget!=""
+                || s.SourceWard.WardTarget!="" || s.SourceWard.ShieldTarget!="" || s.SourceWard.Strain.Dissonance!=0)))
+            throw new System.Exception("Noncanonical fresh encounter.");
+        foreach(var field in game.GetType().GetFields(System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)){
+            if(field.Name.StartsWith("cached", System.StringComparison.Ordinal)
+                && field.GetValue(game) is System.Collections.ICollection entries && entries.Count!=0)
+                throw new System.Exception("Preexisting projection cache "+field.Name);
+        }
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        return System.BitConverter.ToString(sha.ComputeHash(expected)).Replace("-","");
+    }
+}
