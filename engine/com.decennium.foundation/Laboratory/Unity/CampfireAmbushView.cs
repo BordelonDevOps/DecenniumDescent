@@ -102,14 +102,17 @@ namespace Decennium.Foundation.Laboratory
         private string ShadeSavePath=>Path.Combine(SaveDirectory,"campfire-shade-v1.ddsave");
         private string TeamSavePath=>Path.Combine(SaveDirectory,"campfire-team-v1.ddsave");
         private string FlankSavePath=>Path.Combine(SaveDirectory,"campfire-flank-v1.ddsave");
-        private string PreviousSavePath=>CampfireShelterProfile.IsSelected(presentation)&&File.Exists(FlankSavePath)?FlankSavePath
+        private string ShelterSavePath=>Path.Combine(SaveDirectory,"campfire-shelter-v1.ddsave");
+        private string PreviousSavePath=>CampfireRampartProfile.IsSelected(presentation)&&File.Exists(ShelterSavePath)?ShelterSavePath
+            :CampfireShelterProfile.IsSelected(presentation)&&File.Exists(FlankSavePath)?FlankSavePath
             :CampfireFlankProfile.IsSelected(presentation)&&File.Exists(TeamSavePath)?TeamSavePath
             :CampfireTeamProfile.IsSelected(presentation)&&File.Exists(ShadeSavePath)?ShadeSavePath
             :CampfireShadeProfile.IsSelected(presentation)&&File.Exists(SentinelSavePath)?SentinelSavePath
             :CampfireSentinelProfile.IsSelected(presentation)&&File.Exists(BulwarkSavePath)?BulwarkSavePath
             :CampfireBulwarkProfile.IsSelected(presentation)&&File.Exists(MedicSavePath)?MedicSavePath
             :CampfireMedicProfile.IsSelected(presentation)&&File.Exists(WardSavePath)?WardSavePath:PriorPath;
-        public string SavePath => CampfireShelterProfile.IsSelected(presentation)?Path.Combine(SaveDirectory,"campfire-shelter-v1.ddsave")
+        public string SavePath => CampfireRampartProfile.IsSelected(presentation)?Path.Combine(SaveDirectory,"campfire-rampart-v1.ddsave")
+            :CampfireShelterProfile.IsSelected(presentation)?ShelterSavePath
             :CampfireFlankProfile.IsSelected(presentation)?FlankSavePath
             :CampfireTeamProfile.IsSelected(presentation)?TeamSavePath
             :CampfireShadeProfile.IsSelected(presentation)?ShadeSavePath
@@ -127,6 +130,7 @@ namespace Decennium.Foundation.Laboratory
             ?Path.Combine(SaveDirectory,"campfire-divine-smite-v1.ddsave")
             :CampfireHazardProfile.IsSelected(presentation)?FireSavePath:LegacySavePath;
         private string LoadPath => File.Exists(SavePath)?SavePath
+            :CampfireRampartProfile.IsSelected(presentation)&&File.Exists(ShelterSavePath)?ShelterSavePath
             :CampfireShelterProfile.IsSelected(presentation)&&File.Exists(FlankSavePath)?FlankSavePath
             :CampfireFlankProfile.IsSelected(presentation)&&File.Exists(TeamSavePath)?TeamSavePath
             :CampfireTeamProfile.IsSelected(presentation)&&File.Exists(ShadeSavePath)?ShadeSavePath
@@ -157,7 +161,7 @@ namespace Decennium.Foundation.Laboratory
                     if(!Application.isEditor)Application.Quit(2);
                     return;
                 }
-                session=new CampfireSourceSession(seed:requested??FreshSeed(),shelter:true);
+                session=new CampfireSourceSession(seed:requested??FreshSeed(),rampart:true);
             }
             selected=selected??CampfireSourceScenario.Party[0];
             var document=GetComponent<UIDocument>();
@@ -329,7 +333,7 @@ namespace Decennium.Foundation.Laboratory
         public void RestartEncounter()=>StartAmbush(false);
         private void RepeatEncounter(){if(CampfireWardProfile.IsSelected(presentation))StartAmbush(true);}
         private void StartAmbush(bool repeat){if(InputBusy)return;ClearPreparationPlayback();CancelNavigation();Attempt(()=>{
-            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:CampfireMedicProfile.IsSelected(presentation),bulwark:CampfireBulwarkProfile.IsSelected(presentation),sentinel:CampfireSentinelProfile.IsSelected(presentation),shade:CampfireShadeProfile.IsSelected(presentation),team:CampfireTeamProfile.IsSelected(presentation),flank:CampfireFlankProfile.IsSelected(presentation),shelter:!repeat||CampfireShelterProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
+            StopParty();session=new CampfireSourceSession(seed:repeat?EncounterSeed:FreshSeed(),ward:true,medic:CampfireMedicProfile.IsSelected(presentation),bulwark:CampfireBulwarkProfile.IsSelected(presentation),sentinel:CampfireSentinelProfile.IsSelected(presentation),shade:CampfireShadeProfile.IsSelected(presentation),team:CampfireTeamProfile.IsSelected(presentation),flank:CampfireFlankProfile.IsSelected(presentation),shelter:CampfireShelterProfile.IsSelected(presentation),rampart:!repeat||CampfireRampartProfile.IsSelected(presentation));stanceAttemptTurn=null;selected=CampfireSourceScenario.Party[0];failedAutoEnd=-1;previousTurn=null;ClearCombatLog();SetMenuVisible(false);automaticEnemies.SetValueWithoutNotify(true);
         },"A new encounter begins.",()=>StateReplaced?.Invoke(presentation));}
         public void SelectParty(int index)
         {if(index<0||index>=CampfireSourceScenario.Party.Count)throw new ArgumentOutOfRangeException(nameof(index));SelectActor(CampfireSourceScenario.Party[index]);}

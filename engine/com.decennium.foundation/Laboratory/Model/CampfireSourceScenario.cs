@@ -54,6 +54,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateTeamPolicy(seed).EnableCampfireFlank();
         public static TestOnlySharedWorldPolicy CreateShelterPolicy(uint seed=1)
             =>CreateFlankPolicy(seed).EnableCampfireShelter();
+        public static TestOnlySharedWorldPolicy CreateRampartPolicy(uint seed=1)
+            =>CreateShelterPolicy(seed).EnableCampfireRampart();
         public static TestOnlySharedWorldPolicy CreateTeamPolicy(uint seed=1)
             =>CreateShadePolicy(seed).EnableCampfireTeam();
         public static TestOnlySharedWorldPolicy CreateShadePolicy(uint seed=1)

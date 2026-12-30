@@ -209,6 +209,10 @@ namespace Decennium.Foundation.Laboratory
                     return First(CommandKind.ReloadRepeatingCrossbow)??end;
             }
             var role=DivineAction(s,actor,choices)??MartialAction(s,actor,choices);
+            if(actor==CampfireSourceRosterContent.Paladin && role?.Kind==CommandKind.UseLayOnHands
+                && role.Target==actor && CampfireRampartProfile.IsSelected(s)
+                && First(CommandKind.TakeGuard) is Command guardAction && HoldShieldLine(s,seen))
+                return guardAction;
             if(role!=null)return ImproveFiringLane(s,role,choices);
             if(safeVolley!=null)return safeVolley;
             if(actor==CampfireSourceRosterContent.Cleric&&CampfireMedicProfile.IsSelected(s)&&end!=null){

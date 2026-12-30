@@ -9,6 +9,6 @@ namespace Decennium.Foundation
         public const string Binding = "CAMPFIRE_SHELTER_V1|brace|covered-raids";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireRampartProfile.IsSelected(s));
     }
 }

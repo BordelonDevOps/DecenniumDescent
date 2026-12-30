@@ -95,15 +95,18 @@ namespace Decennium.Foundation.Laboratory
             }
             var here=Rank(self.X,self.Y,engaged);
             var best=here;
-            // At half health with four or more adjacent threats, consider
-            // closing on a Cleric with the RP for a Healing Rite. Pay
+            // Break a four-way engagement near a Cleric who can still
+            // afford a Rite. Rampart can do this slightly earlier if the
+            // new square still holds at least two of those enemies. Pay
             // Disengage before leaving reach, then reassess the offered steps.
             bool flank=CampfireFlankProfile.IsSelected(s);
             var life=s.Lives.Single(l=>l.ActorId==self.Id);
             bool shifted=flank&&s.TacticalActors.Single(a=>a.ActorId==self.Id).DisengageTurn==s.Encounter.TurnOrdinal;
             var pay=choices.FirstOrDefault(c=>c.Kind==CommandKind.Disengage);
+            bool early=life.Hp*2>life.MaximumHp;
+            bool eligible=!early||CampfireRampartProfile.IsSelected(s)&&life.Hp*5<=life.MaximumHp*3;
             bool relief=flank&&here.pincers>0&&engaged.Length>=4&&healer!=null
-                &&life.Hp*2<=life.MaximumHp&&(shifted||pay!=null&&!FinishingSwing(s,self.Id,strike))
+                &&eligible&&(shifted||pay!=null&&!FinishingSwing(s,self.Id,strike))
                 &&s.ResonancePools.Any(r=>r.ActorId==healer.Id&&r.Current>=2)
                 &&!Adjacent(healer,self.X,self.Y);
             bool needPayment=false;
@@ -122,7 +125,7 @@ namespace Decennium.Foundation.Laboratory
                     ||!ObservationRules.DirectSightAt(s,self.Id,strike.Target,
                         new ObservationPoint(new RuleQuantity(x),new RuleQuantity(y)),points[strike.Target])))continue;
                 var next=Rank(x,y,close);
-                if(leavesReach&&(next.pincers!=0||next.screen==0))continue;
+                if(leavesReach&&(next.pincers!=0||next.screen==0||early&&close.Length<2))continue;
                 if(next.screen<here.screen||next.pincers>here.pincers)continue;
                 if((engaged.Length==0&&selected==null)||next.pincers<best.pincers
                     ||next.pincers==best.pincers&&(next.screen>best.screen

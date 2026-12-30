@@ -44,8 +44,11 @@ namespace Decennium.Foundation.Laboratory
             bool Assisted(ActorState a) => ThreatensCompanion(s,thief,a.Id);
             bool Safe(Command c) => !CampfireHazardProfile.IsCell(s,c.X,c.Y) && !ReturningToCell(s,thief,c);
             bool shelter = CampfireShelterProfile.IsSelected(s);
-            bool InSupport(Command c) => s.Actors.Any(a => a.Id != thief && CampfireSourceScenario.Party.Contains(a.Id)
-                && ActorLifeRules.CanAct(s,a.Id) && Gap(a,c.X,c.Y) <= 2);
+            bool hurt = shelter && s.Lives.Any(l => l.ActorId == thief && l.Hp < l.MaximumHp);
+            bool raid = hurt && CampfireRampartProfile.IsSelected(s);
+            bool Supported(int x,int y) => s.Actors.Any(a => a.Id != thief && CampfireSourceScenario.Party.Contains(a.Id)
+                && ActorLifeRules.CanAct(s,a.Id) && Gap(a,x,y) <= 2);
+            bool InSupport(Command c) => Supported(c.X,c.Y);
             var slips = choices.Where(c => c.Kind == CommandKind.UseCunningMovement && Safe(c)).ToArray();
             var strikes = choices.Where(c => c.Kind == CommandKind.AttackMeleeWeapon
                     && c.Combat.WeaponAbility == CharacterAbility.Dexterity
@@ -83,6 +86,16 @@ namespace Decennium.Foundation.Laboratory
                     .ThenBy(c => Math.Abs(foes.Min(e => Gap(e,c.X,c.Y)) - (wounded ? 3 : 2)))
                     .ThenBy(c => c.X).ThenBy(c => c.Y).FirstOrDefault();
                 if (exit != null) return exit;
+                // After a flank, a normal step can restore support without
+                // breaking contact or entering another opponent's reach.
+                if (raid && adjacent == 1 && !Supported(self.X,self.Y))
+                {
+                    var regroup = choices.Where(c => c.Kind == CommandKind.TacticalStep && Safe(c)
+                        && InSupport(c) && Risk(c.X,c.Y) == 1
+                        && foes.Any(e => Near(e,self.X,self.Y) && Near(e,c.X,c.Y)))
+                        .OrderBy(c => c.X).ThenBy(c => c.Y).FirstOrDefault();
+                    if (regroup != null) return regroup;
+                }
                 // A delayed wound can break Vanish before the next attack.
                 // Keep it for the approach unless we need immediate protection.
                 return adjacent > 1 || wounded ? Find(CommandKind.UseVanish) : null;
@@ -103,6 +116,19 @@ namespace Decennium.Foundation.Laboratory
             if (target != null)
             {
                 var strike = strikes.First(c => c.Target == target.Id);
+                // Circle one visible opponent when Cunning Movement is
+                // available. Recheck the strike and exit after the step.
+                if (raid && adjacent == 1 && Supported(self.X,self.Y)
+                    && !CampfirePositionRules.Pincer(s,thief,target.Id,false)
+                    && slips.Any(c => Risk(c.X,c.Y) == 0)
+                    && !s.TacticalMoves.Any(x => x.ActorId == thief && x.TurnOrdinal == s.Encounter.TurnOrdinal))
+                {
+                    var circle = choices.Where(c => c.Kind == CommandKind.TacticalStep && Safe(c)
+                        && Near(target,c.X,c.Y) && Risk(c.X,c.Y) == 1
+                        && CampfirePositionRules.Potential(s,thief,target.Id,false,c.X,c.Y))
+                        .OrderByDescending(InSupport).ThenBy(c => c.X).ThenBy(c => c.Y).FirstOrDefault();
+                    if (circle != null) return circle;
+                }
                 // Coat only a weapon ready for this attack. Respect an existing
                 // coating, a withheld Bonus Action and every native dose check.
                 var coat = choices.Where(c => c.Kind == CommandKind.ApplyPreparedPoison && c.Target == strike.Combat.WeaponId)
@@ -141,12 +167,18 @@ namespace Decennium.Foundation.Laboratory
             var steps = choices.Where(c => c.Kind == CommandKind.TacticalStep && Safe(c)
                 && Gap(mark,c.X,c.Y) < Gap(mark,self.X,self.Y)
                 && (Risk(c.X,c.Y) == 0 || Near(mark,c.X,c.Y))).ToArray();
-            // If already hurt, prefer an equally safe attack square within
-            // two cells of a standing companion. Keep the same target.
-            bool hurt = shelter && s.Lives.Any(l => l.ActorId == thief && l.Hp < l.MaximumHp);
+            // Favor a pincer with support, or with another offered square
+            // one step away that preserves contact and restores support.
+            // The second step still needs fresh admission after the strike.
+            bool CanReturn(Command c) => TestOnlyClubAttackPolicy.RemainingMovement(s,thief) >= new RuleQuantity(10)
+                && steps.Any(o => InSupport(o) && Near(mark,o.X,o.Y) && Risk(o.X,o.Y) == 1
+                    && WorldSpatialQueries.DistanceInCells(c.X,c.Y,o.X,o.Y) == 1);
+            bool Pincer(Command c) => Near(mark,c.X,c.Y)
+                && CampfirePositionRules.Potential(s,thief,mark.Id,false,c.X,c.Y);
             var flank = steps.OrderBy(c => Risk(c.X,c.Y))
+                .ThenByDescending(c => raid && Pincer(c) && (InSupport(c) || CanReturn(c)))
                 .ThenByDescending(c => hurt && Near(mark,c.X,c.Y) && InSupport(c))
-                .ThenByDescending(c => Near(mark,c.X,c.Y) && CampfirePositionRules.Potential(s,thief,mark.Id,false,c.X,c.Y))
+                .ThenByDescending(Pincer)
                 .ThenBy(c => c.X).ThenBy(c => c.Y).FirstOrDefault();
             if (flank != null && Risk(flank.X,flank.Y) <= 1) return flank;
             var cross = slips.Where(c => Near(mark,c.X,c.Y) && Risk(c.X,c.Y) == 1)
