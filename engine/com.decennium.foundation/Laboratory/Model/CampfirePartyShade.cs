@@ -47,7 +47,11 @@ namespace Decennium.Foundation.Laboratory
             var strikes = choices.Where(c => c.Kind == CommandKind.AttackMeleeWeapon
                     && c.Combat.WeaponAbility == CharacterAbility.Dexterity
                     && c.Combat.Knockout == AttackKnockoutMode.OrdinaryOutcome).ToArray();
-            var pressured = paladin == null || s.Lives.Any(l => l.ActorId == paladin.Id && l.Hp * 2 <= l.MaximumHp);
+            var team = CampfireTeamProfile.IsSelected(s);
+            // Read only visible contacts. Do not wait for the second wave
+            // to damage the Paladin before helping to split it.
+            var surrounded = team && paladin != null && foes.Count(e => Near(paladin,e.X,e.Y)) >= 2;
+            var pressured = surrounded || paladin == null || s.Lives.Any(l => l.ActorId == paladin.Id && l.Hp * 2 <= l.MaximumHp);
             // Vanish by itself cannot shake a known location. Pair it with
             // a paid Hide while crossing to a new flank, unless a companion
             // is close enough for an immediate supported strike.
@@ -66,8 +70,11 @@ namespace Decennium.Foundation.Laboratory
                 if (adjacent == 0 || vanished || hidden) return null;
                 // Break contact to an outside lane, close enough to come back.
                 // Prefer real sight breaks to withdrawing into an open crowd.
+                bool InSupport(Command c) => s.Actors.Any(a => a.Id != thief && CampfireSourceScenario.Party.Contains(a.Id)
+                    && ActorLifeRules.CanAct(s,a.Id) && Gap(a,c.X,c.Y) <= 2);
                 var exit = slips.Where(c => Risk(c.X,c.Y) == 0)
                     .OrderByDescending(c => foes.Any(e => CampfireTacticalProfile.Cover(s,c.X,c.Y,e.X,e.Y) == CombatCover.Total))
+                    .ThenByDescending(c => team && (wounded || pressured || adjacent > 1) && InSupport(c))
                     .ThenByDescending(c => foes.Any(e => Rear(e) && Gap(e,c.X,c.Y) == 2))
                     .ThenBy(c => Math.Abs(foes.Min(e => Gap(e,c.X,c.Y)) - (wounded ? 3 : 2)))
                     .ThenBy(c => c.X).ThenBy(c => c.Y).FirstOrDefault();

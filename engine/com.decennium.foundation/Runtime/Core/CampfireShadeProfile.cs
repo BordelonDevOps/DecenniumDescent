@@ -11,6 +11,6 @@ namespace Decennium.Foundation
             + "|rake|preserve-opening|visible-flank|poison|withdraw";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireTeamProfile.IsSelected(s));
     }
 }

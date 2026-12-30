@@ -194,6 +194,8 @@ namespace Decennium.Foundation.Laboratory
             if(coordinated){
                 if(actor==CampfireSourceRosterContent.Thief&&CampfireShadeProfile.IsSelected(s))
                     return ShadeAction(s,choices,seen)??end;
+                if(actor==CampfireSourceRosterContent.Soldier&&CampfireTeamProfile.IsSelected(s)&&OutOfBolts(s))
+                    return SidearmAction(s,choices,seen)??end;
                 var positioning=actor==CampfireSourceRosterContent.Soldier&&CampfireSentinelProfile.IsSelected(s)
                     ?SentinelPosition(s,actor,choices):CoordinatedAction(s,actor,choices,seen);
                 if(positioning!=null)return positioning;

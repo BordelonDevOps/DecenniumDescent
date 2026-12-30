@@ -50,6 +50,8 @@ namespace Decennium.Foundation.Laboratory
             =>CreateCompletionPolicy(seed).EnableSourceCampfireTenShot();
         public static TestOnlySharedWorldPolicy CreateScoutedPolicy(uint seed=1)
             =>CreateTenShotPolicy(seed).EnableScoutedCampfire();
+        public static TestOnlySharedWorldPolicy CreateTeamPolicy(uint seed=1)
+            =>CreateShadePolicy(seed).EnableCampfireTeam();
         public static TestOnlySharedWorldPolicy CreateShadePolicy(uint seed=1)
             =>CreateSentinelPolicy(seed).EnableCampfireShade();
         public static TestOnlySharedWorldPolicy CreateSentinelPolicy(uint seed=1)

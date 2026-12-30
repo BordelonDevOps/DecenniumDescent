@@ -101,11 +101,18 @@ namespace Decennium.Foundation.Laboratory
                     var protection=GuardianAction(s,actor,choices);
                     if(protection!=null)return protection;
                 }
+                // A depleted healer cannot follow up with a Rite. Under pressure,
+                // spend the existing touch pool before the bearer is nearly down.
+                bool coverGap=CampfireTeamProfile.IsSelected(s)
+                    &&(!party.TryGetValue(CampfireSourceRosterContent.Cleric,out var healer)
+                        ||healer.Hp==0||s.ResonancePools.Any(r=>r.ActorId==healer.ActorId&&r.Current<2))
+                    &&choices.Where(c=>c.Kind==CommandKind.AttackMeleeWeapon&&ActorLifeRules.CanAct(s,c.Target))
+                        .Select(c=>c.Target).Distinct().Count()>=2;
                 // Spend the separate touch pool first when it can bring an ally back up.
                 return choices.Where(c=>(c.Kind==CommandKind.UseLayOnHands&&c.LayOnHands.Mode==LayOnHandsMode.Heal
                         ||c.Kind==CommandKind.CastKnownSpell&&c.SpellCast.SpellId==CampfireBlessingProfile.SpellId)
                         &&DivineUrgent(c.Target)
-                        &&(!support||c.Target!=actor||party[actor].Hp*4<=party[actor].MaximumHp
+                        &&(!support||c.Target!=actor||coverGap||party[actor].Hp*4<=party[actor].MaximumHp
                             ||!choices.Any(x=>x.Kind==CommandKind.AttackMeleeWeapon&&s.Lives.Any(l=>l.ActorId==x.Target&&l.Hp>0))))
                     .OrderByDescending(c=>DivineDown(c.Target))
                     .ThenByDescending(c=>DivineMissing(c.Target))
@@ -261,7 +268,18 @@ namespace Decennium.Foundation.Laboratory
                 .OrderByDescending(x=>x.Exposed)
                 .ThenByDescending(x=>s.Lives.Single(l=>l.ActorId==x.Choice.Target).Hp)
                 .ThenBy(x=>x.Choice.Target,StringComparer.Ordinal).Select(x=>x.Choice).FirstOrDefault();
-            return challenge??presence;
+            if(challenge!=null||presence!=null)return challenge??presence;
+            // Keep the group buffs and adjacent protection above. The bearer can
+            // still use the armor bonus when isolated under multiple attacks.
+            if(stance!=null&&CampfireTeamProfile.IsSelected(s)&&s.SourceWard?.ShieldTarget!=actor)
+            {
+                var bearer=allies.FirstOrDefault(a=>a.Id==actor);
+                var life=s.Lives.Single(l=>l.ActorId==actor);
+                if(bearer!=null&&life.Hp*2<=life.MaximumHp
+                    &&threats.Count(t=>SourceApproachSpatial.Within(s,bearer,t,5))>=2)
+                    return stance;
+            }
+            return null;
         }
     }
 }
