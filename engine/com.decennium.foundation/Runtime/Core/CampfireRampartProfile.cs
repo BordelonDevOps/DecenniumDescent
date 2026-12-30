@@ -9,6 +9,6 @@ namespace Decennium.Foundation
         public const string Binding = "CAMPFIRE_RAMPART_V1|shield-line|pincer-return";
 
         public static bool IsSelected(Snapshot s) => CampfireCompletionProfile.IsSelected(s)
-            && s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal);
+            && (s.ContentFingerprint.StartsWith(Prefix, StringComparison.Ordinal) || CampfireBastionProfile.IsSelected(s));
     }
 }

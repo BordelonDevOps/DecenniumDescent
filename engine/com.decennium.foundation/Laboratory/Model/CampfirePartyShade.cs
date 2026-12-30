@@ -61,6 +61,7 @@ namespace Decennium.Foundation.Laboratory
             // to damage the Paladin before helping to split it.
             var surrounded = team && paladin != null && foes.Count(e => Near(paladin,e.X,e.Y)) >= 2;
             var pressured = surrounded || paladin == null || s.Lives.Any(l => l.ActorId == paladin.Id && l.Hp * 2 <= l.MaximumHp);
+            bool screen = paladin != null && pressured && CampfireBastionProfile.IsSelected(s);
             // Vanish by itself cannot shake a known location. Pair it with
             // a paid Hide while crossing to a new flank, unless a companion
             // is close enough for an immediate supported strike.
@@ -88,7 +89,8 @@ namespace Decennium.Foundation.Laboratory
                 if (exit != null) return exit;
                 // After a flank, a normal step can restore support without
                 // breaking contact or entering another opponent's reach.
-                if (raid && adjacent == 1 && !Supported(self.X,self.Y))
+                // The Thief may be unhurt while the Paladin needs support.
+                if ((raid || screen) && adjacent == 1 && !Supported(self.X,self.Y))
                 {
                     var regroup = choices.Where(c => c.Kind == CommandKind.TacticalStep && Safe(c)
                         && InSupport(c) && Risk(c.X,c.Y) == 1
@@ -116,6 +118,20 @@ namespace Decennium.Foundation.Laboratory
             if (target != null)
             {
                 var strike = strikes.First(c => c.Target == target.Id);
+                // At full health, help a pressured front line by circling the
+                // same foe for a pincer. Budget both steps and require a
+                // nearby return option. Recheck all offers after each action.
+                if (screen && !hurt && adjacent == 1 && !Supported(self.X,self.Y)
+                    && !CampfirePositionRules.Pincer(s,thief,target.Id,false)
+                    && TestOnlyClubAttackPolicy.RemainingMovement(s,thief) >= new RuleQuantity(10))
+                {
+                    var safe = choices.Where(c => c.Kind == CommandKind.TacticalStep && Safe(c)
+                        && Near(target,c.X,c.Y) && Risk(c.X,c.Y) == 1).ToArray();
+                    var pivot = safe.Where(c => CampfirePositionRules.Potential(s,thief,target.Id,false,c.X,c.Y)
+                            && safe.Any(o => InSupport(o) && WorldSpatialQueries.DistanceInCells(c.X,c.Y,o.X,o.Y) == 1))
+                        .OrderBy(c => c.X).ThenBy(c => c.Y).FirstOrDefault();
+                    if (pivot != null) return pivot;
+                }
                 // Circle one visible opponent when Cunning Movement is
                 // available. Recheck the strike and exit after the step.
                 if (raid && adjacent == 1 && Supported(self.X,self.Y)

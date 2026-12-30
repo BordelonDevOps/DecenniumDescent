@@ -40,6 +40,7 @@ namespace Decennium.Foundation
                 ||value.StartsWith(CampfireFlankProfile.Prefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireShelterProfile.Prefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireRampartProfile.Prefix,StringComparison.Ordinal)
+                ||value.StartsWith(CampfireBastionProfile.Prefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireTeamProfile.Prefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireShadeProfile.Prefix,StringComparison.Ordinal)
                 ||value.StartsWith(CampfireSentinelProfile.Prefix,StringComparison.Ordinal)

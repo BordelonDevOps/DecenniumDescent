@@ -89,6 +89,12 @@ namespace Decennium.Foundation.Laboratory
                 var split=choices.Where(c=>c.Kind==CommandKind.AllocateMercifulSmiteHealing)
                     .OrderByDescending(c=>c.SmiteHealing.Allocations.Count(x=>DivineDown(x.TargetId)))
                     .ThenByDescending(c=>c.SmiteHealing.Allocations.Sum(x=>Math.Min(x.Points,DivineMissing(x.TargetId))))
+                    // Preserve revival and usable points first. Resolve equal
+                    // allocations toward the wounded bearer on the front line.
+                    .ThenByDescending(c=>CampfireBastionProfile.IsSelected(s)
+                        &&party.TryGetValue(actor,out var bearer)&&bearer.Hp*2<=bearer.MaximumHp
+                        ?c.SmiteHealing.Allocations.Where(x=>x.TargetId==actor)
+                            .Sum(x=>Math.Min(x.Points,DivineMissing(actor))):0)
                     .ThenBy(c=>c.SmiteHealing.Allocations.Count(x=>DivineMissing(x.TargetId)==0))
                     .ThenBy(c=>c.Id,StringComparer.Ordinal).FirstOrDefault();
                 if(split!=null)return split;

@@ -19,6 +19,21 @@ namespace Decennium.Foundation.Laboratory
                 &&SourceApproachSpatial.Within(s,self,a,5)&&ObservationGeometry.LineOfEffectClear(s,owner,a.Id));
             var visible=s.Actors.Where(a=>seen.Contains(a.Id)&&ActorLifeRules.CanAct(s,a.Id)).ToArray();
             if(visible.Length==0)return strike??(holding?end:null);
+            // After spending the Action, hold the Cleric's line if the last
+            // contact is near a healthy flanker. Join the fight
+            // if any companion is already in melee.
+            if(end!=null && visible.Length==1 && CampfireBastionProfile.IsSelected(s)
+                && s.WorldIntervals.Single(i=>i.ActorId==owner).ActionSpent
+                && s.Lives.Any(l=>l.ActorId==owner && l.Hp*2<=l.MaximumHp)
+                && !SourceApproachSpatial.Within(s,self,visible[0],5)
+                && s.Actors.Any(a=>a.Id==CampfireSourceRosterContent.Cleric && ActorLifeRules.CanAct(s,a.Id)
+                    && SourceApproachSpatial.Within(s,self,a,5) && ObservationGeometry.LineOfEffectClear(s,owner,a.Id))
+                && !s.Actors.Any(a=>a.Id!=owner && CampfireSourceScenario.Party.Contains(a.Id)
+                    && s.Lives.Any(l=>l.ActorId==a.Id && !l.Dead) && SourceApproachSpatial.Within(s,a,visible[0],5))
+                && s.Actors.Any(a=>a.Id!=owner && a.Id!=CampfireSourceRosterContent.Cleric
+                    && CampfireSourceScenario.Party.Contains(a.Id) && ActorLifeRules.CanAct(s,a.Id)
+                    && s.Lives.Any(l=>l.ActorId==a.Id && l.Hp*2>l.MaximumHp)
+                    && SourceApproachSpatial.Within(s,a,visible[0],10)))return end;
             var engaged=visible.Where(a=>SourceApproachSpatial.Within(s,self,a,5)).ToArray();
             if(!s.TacticalMoves.Any(m=>m.ActorId==owner&&m.TurnOrdinal==s.Encounter.TurnOrdinal)){
                 var step=BulwarkStep(s,choices,self,visible,engaged,strike);
