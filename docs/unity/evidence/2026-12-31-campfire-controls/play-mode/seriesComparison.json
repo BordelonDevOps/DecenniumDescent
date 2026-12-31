@@ -1,0 +1,109 @@
+{
+  "scene": "Assets/DecenniumTestOnly/CampfireAmbush3D.unity",
+  "unityVersion": "6000.3.28f1",
+  "seed": 1,
+  "scope": "TEST_ONLY Campfire UI. Sequential Play Mode processes with D3D11, two job workers and 1600 x 900 off-screen HUD and camera on a shared workstation. The control overlapped portions of an incremental Windows build. Candidate sampling began after Windows startup smokes. Host workload was not controlled.",
+  "method": [
+    "In each build the same Unity Editor batch project and identical timing code in the Editor-only probe run in one process with a separate empty product directory. The baseline uses the package archived from the parent commit. The candidate overlays the files hashed by source.json. No encounter is restored. Only the candidate has extra post-timing checks for the on-demand All actions menu, target and actor switches, and loss of sight. For one synchronous confirmation the probe temporarily replaces the presentation reference with the unseen genesis of an independent fresh instance. This deliberately injected stale-aim boundary is distinct from a natural loss of visibility. The actual game, saved state and command choices are untouched. The pointer is restored before the next frame.",
+    "Each process runs one warm-up followed by four fresh starts. All use the same native inputs from the first 108 rows of cold-stage.tsv and the prior formation. The probe refreshes the presentation at staging boundaries. A byte hash checks the retained revision 124 opening. The lead-in to revision 140 uses native command submissions.",
+    "For each start the probe arms Backstab against Deep Dwarf 3 ten times. Each arm is followed by 30 frames, one preview request per frame, then mouse Cancel, Escape or secondary click, with a byte equality check. There are 40 timed initial target previews and 1,200 timed aim frames per build.",
+    "The probe uses UI Toolkit navigation-submit events on live buttons. Mouse Cancel is hit-tested. Escape and secondary click are Unity Input System events routed to the off-screen Game View. The actor cell is passed to PreviewAbilityTarget, excluding world-space hit picking and human reaction.",
+    "First-preview covers button dispatch and the initial preview. Repeat-preview covers the preview method alone. Aim frames measure yielded Editor frames and include graphics and concurrent host load. Command response times run from action submission to published revision. Times use Unity realtime, not simulation time.",
+    "Reported medians average the two central samples for even counts. P95 uses nearest rank. With four command samples per build this is the maximum. Results are descriptive and cannot establish player performance or isolate host contention.",
+    "Untargeted opening, mandatory response, cancellation and Watch Skip checks are retained. For the worker tests a probe hook issues a true Hide via ExecuteFromHud with an observer. One case waits for the worker before publishing. The other substitutes an incomplete task until after the input tick, testing that cancellation is respected before publication even if the native command already completed. No result is rewritten."
+  ],
+  "sourceBefore": "874ee9fb1764d706aa0918b2923c074a647efa8e",
+  "sourceAfterManifestSha256": "04fd162c8f93ca060e552508e8170e09fee1c1dbebfc12652eb720427c15b520",
+  "probeBeforeSha256": "239a9bbe7658d5a1d20c33c817f4ae025a2fc886c93c2e4946c5cc89d78411f5",
+  "probeAfterSha256": "26aab4cd0045c8b6a77a525ddb3173ca5b942cd2be257370628a16187debff2f",
+  "commonTimedPrefixLfSha256": "3565277c71311c3131f3ea914c0bf98256a37753b9e24ba46e9d9c82c594eb1b",
+  "coldStageSha256": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+  "control": {
+    "aim-frames": {
+      "count": 1200,
+      "medianMs": 29.6972,
+      "p95Ms": 79.1811,
+      "minMs": 10.541,
+      "maxMs": 282.7801
+    },
+    "first-preview": {
+      "count": 40,
+      "medianMs": 1.5471,
+      "p95Ms": 4.6267,
+      "minMs": 0.8915,
+      "maxMs": 9.5973
+    },
+    "repeat-preview": {
+      "count": 1200,
+      "medianMs": 0.6417,
+      "p95Ms": 1.9931,
+      "minMs": 0.3633,
+      "maxMs": 80.1459
+    },
+    "confirm-to-commit": {
+      "count": 4,
+      "medianMs": 284.0755,
+      "p95Ms": 461.869,
+      "minMs": 268.985,
+      "maxMs": 461.869
+    },
+    "stance-to-commit": {
+      "count": 4,
+      "medianMs": 425.8205,
+      "p95Ms": 1089.776,
+      "minMs": 358.586,
+      "maxMs": 1089.776
+    },
+    "execute-to-commit": {
+      "count": 4,
+      "medianMs": 315.8205,
+      "p95Ms": 338.937,
+      "minMs": 228.802,
+      "maxMs": 338.937
+    }
+  },
+  "candidate": {
+    "aim-frames": {
+      "count": 1200,
+      "medianMs": 29.734,
+      "p95Ms": 34.3413,
+      "minMs": 13.0566,
+      "maxMs": 68.2524
+    },
+    "first-preview": {
+      "count": 40,
+      "medianMs": 1.4819,
+      "p95Ms": 2.9976,
+      "minMs": 0.8983,
+      "maxMs": 6.1835
+    },
+    "repeat-preview": {
+      "count": 1200,
+      "medianMs": 0.3054,
+      "p95Ms": 0.8862,
+      "minMs": 0.2454,
+      "maxMs": 6.422
+    },
+    "confirm-to-commit": {
+      "count": 4,
+      "medianMs": 169.25,
+      "p95Ms": 176.841,
+      "minMs": 161.583,
+      "maxMs": 176.841
+    },
+    "stance-to-commit": {
+      "count": 4,
+      "medianMs": 321.3275,
+      "p95Ms": 533.805,
+      "minMs": 266.254,
+      "maxMs": 533.805
+    },
+    "execute-to-commit": {
+      "count": 4,
+      "medianMs": 288.534,
+      "p95Ms": 392.301,
+      "minMs": 173.934,
+      "maxMs": 392.301
+    }
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "base": "874ee9fb1764d706aa0918b2923c074a647efa8e",
+  "sourceManifest": "04fd162c8f93ca060e552508e8170e09fee1c1dbebfc12652eb720427c15b520",
+  "sourcePatch": "278b29347f4b193de6099b7a6999f2e5c3094e7a8fe4995914d0fc54daf8f965",
+  "package": {
+    "status": "PASS",
+    "finishedUtc": "2026-12-31T17:42:43.0775469Z",
+    "reportSha256": "524c59189058da4c2a9d4f6edd4f95264b1c0d5e3ac48f54bcd54500fd39b74f",
+    "checkedHashes": 1889,
+    "allMatch": true,
+    "checks": [
+      {
+        "passed": true,
+        "name": "Package identity parses and matches assembly paths"
+      },
+      {
+        "passed": true,
+        "name": "Every package asset and subdirectory has metadata"
+      },
+      {
+        "passed": true,
+        "name": "Metadata has unique valid GUIDs and no orphans"
+      },
+      {
+        "passed": true,
+        "name": "Seven distinct assembly definitions parse"
+      },
+      {
+        "passed": true,
+        "name": "Assembly references resolve without cycles"
+      },
+      {
+        "passed": true,
+        "name": "Explicit Unity boundary references resolve to pinned installed package assemblies; external package graphs are not cycle-audited"
+      },
+      {
+        "passed": true,
+        "name": "Core and persistence enforce engine-free dependency boundaries"
+      },
+      {
+        "passed": true,
+        "name": "Authoritative code has no Unity, wall-clock or System.Random dependency"
+      },
+      {
+        "passed": true,
+        "name": "Laboratory assemblies require opt-in and editor/development; editor and test assemblies are editor-only"
+      },
+      {
+        "passed": true,
+        "name": "Finite source manifest matches trusted build digest"
+      },
+      {
+        "passed": true,
+        "name": "Serialized content bindings reproduce their immutable manifest digest"
+      },
+      {
+        "passed": true,
+        "name": "Manifest keeps test-only scope, internal visibility, result pointer and knowledge grants separate"
+      },
+      {
+        "passed": true,
+        "name": "Authority-reference verification rejects a mismatched pinned Git blob"
+      },
+      {
+        "passed": true,
+        "name": "Every authority-reference locator resolves to its pinned Git blob"
+      },
+      {
+        "passed": true,
+        "name": "Every source locator resolves to its pinned Git blob"
+      },
+      {
+        "passed": true,
+        "name": "Recipe-14 expansion manifest matches its separately trusted build digest"
+      },
+      {
+        "passed": true,
+        "name": "Serialized recipe-14 bindings reproduce their immutable manifest digest"
+      },
+      {
+        "passed": true,
+        "name": "Recipe-14 profile keeps recipe-scoped occurrence identity, output and TEST_ONLY boundaries"
+      },
+      {
+        "passed": true,
+        "name": "Recipe-14 source and authority references resolve to pinned Git blobs"
+      }
+    ]
+  },
+  "headless": {
+    "status": "PASS",
+    "reportSha256": "e522a66369e6ff2ef3b6666aaa8217303d1983c7b11708c3b03900f15d9e32eb",
+    "checkedHashes": 886,
+    "allMatch": true,
+    "scope": "C# 9 shared source. No Unity presentation files in this compilation. This assembly set did not change across the UI revisions.",
+    "artifacts": {
+      "Decennium.Foundation.Core.dll": "da1aa4625458df2fb002b8b3260a753efcda3bbee44f7ca8d02664afada056a4",
+      "Decennium.Foundation.HeadlessTests.dll": "06066af63373cda42f46ac522af57404beebf8a0293a452cbba9f903fdc182ba",
+      "Decennium.Foundation.LabModel.dll": "290d741e48ffb37ee092deeb828e4d2546084f34ca71ac4168ae6fd2bfcd726b",
+      "Decennium.Foundation.Persistence.dll": "bb9e7347f3ed03d44875f3534ec65207d1a8ce292a2c0b59de6ae609fe6a64a9"
+    },
+    "runner": "PowerShell Roslyn shared-source regression",
+    "runtime": ".NET 10.0.14",
+    "command": "pwsh -NoProfile -File tools/Test-Foundation.ps1 -CaseName campfire_bastion_choices -ResultsRoot artifacts/relay/compile",
+    "followup": "pwsh -NoProfile -File artifacts/relay/focus.ps1 -CompiledRun <run directory> -Name final",
+    "uniqueCases": 38,
+    "repeated": "campfire_bastion_choices",
+    "tests": [
+      {
+        "Name": "campfire_bastion_choices",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_bastion_profiles",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_rampart_choices",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_rampart_profiles",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_shelter_choices",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_shelter_profiles",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_flank_refusal",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_flank_screen",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_flank_profiles",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_team_profiles",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_team_sidearm",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_shade_native",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_shade_controls",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_sentinel_native",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_sentinel_controls",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_coordinated_thief_guide",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_coordinated_hide",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_coordinated_cunning",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_coordinated_vanish",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_independent_backstab",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_hide_changed_sight",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_feint_native",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_melee_thief_uses_actual_ally_threat_and_source_sneak_dice",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_approach_real_watch_and_ordinary_poison",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_poison_actual_coating_cost_attempts_and_expiry",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_poison_actual_preparation_clock_stock_and_interruption",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_poison_authority_pure_reads_restore_and_strict_history",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_poison_genuine_bloodleech_ticks_critical_healing_and_refresh",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_poison_genuine_crippler_attack_speed_and_failed_save_gate",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_poison_genuine_venombite_critical_refresh_and_saves",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_poison_genuine_venombite_rite_cure_and_five_paths",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_coordinated_soldier_guide",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_warden_fronts",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_pincer_ambush",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_scouted_staging",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_bulwark_native",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_medic_native",
+        "Passed": true,
+        "Error": ""
+      },
+      {
+        "Name": "campfire_ward_response",
+        "Passed": true,
+        "Error": ""
+      }
+    ]
+  }
+}

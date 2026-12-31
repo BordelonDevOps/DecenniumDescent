@@ -1,0 +1,81 @@
+{
+  "scene": "Assets/DecenniumTestOnly/CampfireAmbush3D.unity",
+  "unityVersion": "6000.3.28f1",
+  "seed": 1,
+  "scope": "TEST_ONLY Campfire UI. Batch Play Mode with D3D11, two job workers, 1600 x 900 off-screen HUD and camera, active shared host. The live Editor play session was stopped for this pair. A Windows build overlapped the control. Windows smoke tests finished before the candidate frame sample. A separate player was allowed after the timed commands. Host load was not controlled.",
+  "method": [
+    "The control uses the package archived from the parent commit. The candidate overlays the ten files hashed by source.json. The same Editor-only probe was present in both package clones. All starts use seed 1 with an isolated empty save/cache and native command inputs. No state is loaded.",
+    "The fresh staging sequence uses the first 108 inputs of cold-stage.tsv plus the documented Paladin and Soldier formation. A byte hash checks the previously retained r124 opening. Staging and the lead-in to r140 are native command submissions. The probe refreshes the presentation only at test boundaries.",
+    "The probe dispatches UI Toolkit navigation-submit events on actual buttons and hit-tests the mouse Cancel button. Escape and secondary click are queued Unity Input System states with explicit batch Game View routing. A real actor cell is passed to PreviewAbilityTarget after arming. World hit picking and human response time are outside the scope.",
+    "For the worker tests a private probe hook calls ExecuteFromHud with an observer. One run waits for the command before publication. The other gates publication with an incomplete Task until after the input tick. Neither changes the result or rolls back issued simulation commands. The incomplete case tests the pending publication boundary, independent of the actual worker finishing time.",
+    "Each timing sample uses Unity realtime. Aim frames are differences across 90 yielded frames with one repeated target-preview request each. First-preview times include button dispatch and initial preview but skip audit work. Repeat-preview times cover the target-preview call alone. Confirm, stance and execute measure one command each through the first published revision. No timing includes the setup sequence.",
+    "The median averages the central pair, and p95 uses nearest rank on timing.tsv. The raw text diagnostic logs the lower middle value. Frame timing covers the whole Editor and concurrent host load. These samples are descriptive, with no claim of isolated release-player performance or causality."
+  ],
+  "sourceBefore": "874ee9fb1764d706aa0918b2923c074a647efa8e",
+  "sourceAfterManifestSha256": "82e06e559936ea01bf00b7c9e26a6ac679474512ab1cb4ea384f022c5ac043da",
+  "probeSha256": "3f5d5c6e6a4d88329ff6a17fce2e17011b710fa780ae295fd4b5da19a77d93b0",
+  "control": {
+    "aim-frames": {
+      "n": 90,
+      "medianMs": 30.5688,
+      "p95Ms": 52.0073,
+      "maxMs": 85.8794
+    },
+    "first-preview": {
+      "n": 3,
+      "medianMs": 2.6113,
+      "p95Ms": 19.8985,
+      "maxMs": 19.8985
+    },
+    "repeat-preview": {
+      "n": 90,
+      "medianMs": 0.711,
+      "p95Ms": 1.9955,
+      "maxMs": 33.7019
+    },
+    "confirm-to-commit": {
+      "n": 1,
+      "valueMs": 253.019
+    },
+    "stance-to-commit": {
+      "n": 1,
+      "valueMs": 675.944
+    },
+    "execute-to-commit": {
+      "n": 1,
+      "valueMs": 499.871
+    }
+  },
+  "candidate": {
+    "aim-frames": {
+      "n": 90,
+      "medianMs": 30.6791,
+      "p95Ms": 68.205,
+      "maxMs": 105.6805
+    },
+    "first-preview": {
+      "n": 3,
+      "medianMs": 11.5002,
+      "p95Ms": 16.5237,
+      "maxMs": 16.5237
+    },
+    "repeat-preview": {
+      "n": 90,
+      "medianMs": 0.6379,
+      "p95Ms": 2.661,
+      "maxMs": 14.1651
+    },
+    "confirm-to-commit": {
+      "n": 1,
+      "valueMs": 434.923
+    },
+    "stance-to-commit": {
+      "n": 1,
+      "valueMs": 421.983
+    },
+    "execute-to-commit": {
+      "n": 1,
+      "valueMs": 371.328
+    }
+  }
+}
