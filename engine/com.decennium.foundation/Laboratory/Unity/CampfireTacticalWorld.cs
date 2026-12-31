@@ -141,9 +141,9 @@ namespace Decennium.Foundation.Laboratory
             BuildCampAudio();
             Subscribe();
         }
-        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ClearPointerPreview;subscribed=true;}}
+        private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ForgetPointer;subscribed=true;}}
         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
-        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();ClearChantEffects();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ClearPointerPreview;}subscribed=false;}
+        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();ClearChantEffects();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ForgetPointer;}subscribed=false;}
         private void ShowState(Snapshot before,Snapshot after)=>PresentCommit(before,after);
         private void ShowReplacement(Snapshot restored)
         {
@@ -943,10 +943,13 @@ namespace Decennium.Foundation.Laboratory
             if(view.HandleCombatLogInput()){ClearWorldAim();UpdateHoverTarget(null);return;}
             if(view.BattleFinished||view.TurnLimitPaused){ClearWorldAim();UpdateHoverTarget(null);return;}
             var keyboard=Keyboard.current;var mouse=Mouse.current;
-            if(view.InputBusy&&view.AutoPartyEnabled&&keyboard!=null&&keyboard.escapeKey.wasPressedThisFrame)
-                view.CancelPlayerIntent();
-            if(view.InputBusy&&navigation.Active&&((keyboard!=null&&keyboard.escapeKey.wasPressedThisFrame)
-                ||(mouse!=null&&mouse.rightButton.wasPressedThisFrame)))navigation.StopAfterCurrentStep();
+            if(view.ConsumeCancelInput()){
+                if(mouse!=null)heldPointer=mouse.position.ReadValue();
+                pointerShot=shownShot=default;
+                primaryFrame=-1;
+                ClearWorldAim();UpdateHoverTarget(null);
+                return;
+            }
             if(keyboard!=null)
             {
 
@@ -960,11 +963,9 @@ namespace Decennium.Foundation.Laboratory
                     int index=keyboard.digit1Key.wasPressedThisFrame?0:keyboard.digit2Key.wasPressedThisFrame?1:keyboard.digit3Key.wasPressedThisFrame?2:keyboard.digit4Key.wasPressedThisFrame?3:-1;
                     if(index>=0){view.SelectActor(CampfireSourceScenario.Party[index]);ClearWorldAim();return;}
                 }
-                if(!view.InputBusy&&keyboard.escapeKey.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
                 if(!view.InputBusy&&keyboard.spaceKey.wasPressedThisFrame&&!view.AvailableOptions.Any(c=>c.Kind==CommandKind.EndFixedEncounter)){var end=view.AvailableOptions.FirstOrDefault(c=>c.Kind==CommandKind.EndRegularTurn);if(end!=null){view.Execute(end);ClearWorldAim();return;}}
             }
             if(mouse==null)return;
-            if(!view.InputBusy&&mouse.rightButton.wasPressedThisFrame){view.CancelPlayerIntent();ClearWorldAim();return;}
             Vector2 point=mouse.position.ReadValue();
             var document=view.GetComponent<UIDocument>();var root=document.rootVisualElement;
             var uiPoint=RuntimePanelUtils.ScreenToPanel(root.panel,new Vector2(point.x,Screen.height-point.y));
@@ -1181,6 +1182,16 @@ namespace Decennium.Foundation.Laboratory
             }else{
                 aimOutline.positionCount=48;for(int i=0;i<48;i++){float angle=i*Mathf.PI*2/48;aimOutline.SetPosition(i,center+new Vector3(Mathf.Cos(angle)*.84f,.08f,Mathf.Sin(angle)*.84f));}
             }
+        }
+        private void ForgetPointer()
+        {
+            ClearPointerPreview();
+            if(!view.CancelledThisFrame)return;
+            pointerShot=shownShot=default;
+            primaryFrame=-1;
+            var mouse=Mouse.current;
+            if(mouse!=null)heldPointer=mouse.position.ReadValue();
+            ClearWorldAim();
         }
         private void ClearPointerPreview()
         {

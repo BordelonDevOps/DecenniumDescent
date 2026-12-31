@@ -54,6 +54,7 @@ namespace Decennium.Foundation.Laboratory
             if(pending==null||presentation.Encounter!=null)return;
             if(selected!=pending.Command.Actor)SelectActor(pending.Command.Actor);
             ArmPreparationPlayback(presentation,pending);
+            if(PreparationPlaybackActive)SetPresentationHint("Preparation resumed.");
             contextPanel.style.display=DisplayStyle.None;
             RefreshApproachControls();
         }
@@ -64,28 +65,64 @@ namespace Decennium.Foundation.Laboratory
             preparationVisualElapsed=0;preparationPaused=false;
         }
 
+        // Both scene scripts update, and a focused UI control can also deliver
+        // Escape. Claim the gesture once, before playback or any new order.
+        private long intentGeneration;
+        internal bool ConsumeCancelInput()
+        {
+            if(partyTakeoverFrame==Time.frameCount)return true;
+            if(CombatLogOwnsInput||LoadingEncounter||BattleFinished||TurnLimitPaused)return false;
+            if(UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame!=true
+                &&UnityEngine.InputSystem.Mouse.current?.rightButton.wasPressedThisFrame!=true)return false;
+            CancelPlayerIntent();
+            return true;
+        }
+
         public void CancelPlayerIntent()
         {
-            if(partyStartQueued){QueuePartyStart(false);partyTakeoverFrame=Time.frameCount;return;}
-            if(partyTakeoverFrame==Time.frameCount)return;
-            if(ChoosingPartySetup||partyAuto){
-                partyTakeoverFrame=Time.frameCount;
-                StopParty(InputBusy?"Manual control after the current action.":"Manual control.");
-                if(InputBusy)partyRoute?.StopAfterCurrentStep();
-                else {CancelNavigation();RefreshApproachControls();}
+            if(partyTakeoverFrame==Time.frameCount||CombatLogOwnsInput||LoadingEncounter)return;
+            partyTakeoverFrame=Time.frameCount;
+            intentGeneration++;
+            bool queued=partyStartQueued;
+            if(queued)QueuePartyStart(false);
+            bool takeover=ChoosingPartySetup||partyAuto;
+            if(takeover)StopParty();
+            if(InputBusy){
+                // A submitted step belongs to the simulation. Only abandon its tail.
+                var route=partyRoute!=null?partyRoute:UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();
+                route?.StopAfterCurrentStep();
+                ClearPreparationPlayback();
+                SetPresentationHint(queued&&route!=null&&route.Active?"Auto cancelled. Stopping after this step."
+                    :queued?"Auto cancelled. Current action continues."
+                    :takeover?"Manual control after the current action."
+                    :route!=null&&route.Active?"Stopping after this step.":"Action already submitted.");
                 return;
             }
-            if(InputBusy)return;
+            if(takeover){
+                CancelNavigation();RefreshApproachControls();
+                SetPresentationHint("Manual control.");
+                return;
+            }
+            if(panel!=null&&panel.ClassListContains("menu-open")){SetMenuVisible(false);return;}
             if(editingStance){editingStance=false;RefreshStanceControls(presentation);return;}
             if(ChoosingDoses&&poisonTray?.style.display==DisplayStyle.Flex){
                 showDoses=false;RefreshPoisonTray();return;
             }
-            if(panel!=null&&panel.ClassListContains("menu-open")){SetMenuVisible(false);return;}
-            var pending=presentation?.SourceApproach?.PendingActivity;
-            var cancel=pending!=null&&pending.Command.Actor==selected
-                ?options.FirstOrDefault(c=>c.Kind==CommandKind.CancelCampfireActivity&&c.Target==pending.Command.Id):null;
-            ClearPreparationPlayback();CancelNavigation();
-            if(cancel!=null)Execute(cancel);else HideContext();
+            if(IsTargeting){
+                SetPresentationHint("Targeting cancelled.");
+                CancelNavigation();HoverTarget(null);HideAbilityTooltip();
+                RefreshOpeningHandoff();
+                return;
+            }
+            // Dismissing a preview is never authority to cancel a paid activity.
+            // Keep its explicit Cancel button, the response or the opening available.
+            if(presentation?.SourceApproach?.PendingActivity!=null){
+                preparationPaused=true;
+                SetPresentationHint("Preparation paused. Resume or cancel the action.");
+                return;
+            }
+            CancelNavigation();HoverTarget(null);HideContext();
+            RefreshOpeningHandoff();
         }
 
         private void EnsurePreparationPlaybackPanel()
@@ -98,7 +135,11 @@ namespace Decennium.Foundation.Laboratory
             preparationPlaybackProgress.AddToClassList("preparation-playback-progress");preparationPlaybackPanel.Add(preparationPlaybackProgress);
             var controls=Box(preparationPlaybackPanel,"preparation-playback-controls","preparation-playback-buttons");
             preparationPlaybackPause=AddButton(controls,"Pause",()=>{
-                if(!PreparationPlaybackActive)ResumePreparationPlayback();else preparationPaused=!preparationPaused;
+                if(!PreparationPlaybackActive)ResumePreparationPlayback();
+                else{
+                    preparationPaused=!preparationPaused;
+                    SetPresentationHint(preparationPaused?"Preparation paused.":"Preparation resumed.");
+                }
             });
             preparationPlaybackCancel=AddButton(controls,"Cancel",()=>{
                 var pending=presentation?.SourceApproach?.PendingActivity;if(pending==null)return;

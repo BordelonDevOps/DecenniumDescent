@@ -6,8 +6,8 @@ namespace Decennium.Foundation.Laboratory
 {
     public sealed partial class CampfireTacticalWorld
     {
-        // Cosmetic geometry only. All samples use a separate local seed. A batch
-        // shares one material and one draw for the whole stand of plants.
+        // Cosmetic geometry only. All samples use a separate local seed.
+        // One material per batch, with bounds local to the stand of plants.
         private sealed class ForestBatch
         {
             private readonly List<Vector3> vertices = new List<Vector3>();
@@ -87,8 +87,16 @@ namespace Decennium.Foundation.Laboratory
         {
             var rng = new System.Random(1331407);
             var bark = new ForestBatch(wood);
-            var dark = new ForestBatch(needles);
-            var pine = new ForestBatch(tips);
+            // A single canopy mesh wrapped around the map can never leave the
+            // camera frustum. Split each side in half, keeping every tree intact
+            // and letting Unity cull the camera and shadow passes independently.
+            const int stands=4*2;
+            var dark=new ForestBatch[stands];
+            var pine=new ForestBatch[stands];
+            for(int i=0;i<stands;i++){
+                dark[i]=new ForestBatch(needles);
+                pine[i]=new ForestBatch(tips);
+            }
             var grass = new ForestBatch(moss);
             var fern = new ForestBatch(Material("Blue fern",new Color(.094f,.204f,.151f)));
             var straw = new ForestBatch(Material("Dry seed heads",new Color(.36f,.27f,.143f)));
@@ -111,7 +119,8 @@ namespace Decennium.Foundation.Laboratory
                 float margin=Mathf.Max(Mathf.Max(-x,x-14),Mathf.Max(-y,y-12));
                 float h=Mathf.Min((margin-.51f)*1.72f,Range(rng,3.65f,8.4f));
                 var tree=new Vector3((x-2)*Cell,-.04f,(y-2)*Cell);
-                ForestFir(tree,h,rng,bark,dark,pine);
+                int stand=side*2+((side<2?y:x)<7f?0:1);
+                ForestFir(tree,h,rng,bark,dark[stand],pine[stand]);
             }
             // Scatter plant islands along the same noise field used to paint
             // the footpaths. Keep prostrate leaves on bare earth and all over
@@ -193,8 +202,10 @@ namespace Decennium.Foundation.Laboratory
                 shade.Cast(center+Vector3.back*.69f,3.87f,1.04f,.64f);
             }
             bark.Finish(this,"Pine and shelter timbers",true);
-            dark.Finish(this,"Pine boughs",true);
-            pine.Finish(this,"Silver branch tips",true);
+            for(int i=0;i<stands;i++){
+                dark[i].Finish(this,"Pine boughs "+i,true);
+                pine[i].Finish(this,"Silver branch tips "+i,true);
+            }
             grass.Finish(this,"Clearings and tussocks");
             fern.Finish(this,"Fern beds");
             edge.Finish(this,"Sage grass");

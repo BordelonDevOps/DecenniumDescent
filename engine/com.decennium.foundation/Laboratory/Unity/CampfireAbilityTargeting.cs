@@ -57,7 +57,7 @@ namespace Decennium.Foundation.Laboratory
             targetingPanel=Box(panel,"campfire-targeting","targeting-panel");targetingPanel.AddToClassList("hud-surface");
             var header=Box(targetingPanel,"targeting-header","targeting-header");
             targetingTitle=Text(header,"","targeting-title");
-            AddButton(header,"Cancel · Esc",CancelNavigation,"targeting-cancel");
+            AddButton(header,"Cancel · Esc",CancelPlayerIntent,"targeting-cancel");
             targetingCost=Text(targetingPanel,"","targeting-cost");
             targetingHint=Text(targetingPanel,"","targeting-hint");
             targetingVariant=new DropdownField("Mode");targetingVariant.AddToClassList("targeting-variant");
@@ -662,12 +662,34 @@ namespace Decennium.Foundation.Laboratory
             else if(melee)targetingTitle.text=IsPreparing&&selected==CampfireSourceRosterContent.Thief?"Ambush":"Strike";
             RefreshAimHint();
         }
+        // One positive sight check for the same unit on this published copy.
+        // Refresh, restore and actor changes replace the snapshot or the options.
+        // Never retain a command, attack forecast, or negative/hidden result here.
+        private Snapshot sightSnapshot;
+        private IReadOnlyList<Command> sightOptions;
+        private long sightRevision;
+        private string sightTarget,sightObserver;
+        private bool VisibleForPreview(string actor)
+        {
+            if(ReferenceEquals(sightSnapshot,presentation)&&sightRevision==Revision&&ReferenceEquals(sightOptions,options)
+                &&sightTarget==actor&&sightObserver==selected)return true;
+            if(!PartyCanObserve(actor))return false;
+            sightSnapshot=presentation;sightRevision=Revision;sightOptions=options;
+            sightTarget=actor;sightObserver=selected;
+            return true;
+        }
+
         public void PreviewAbilityTarget(string actor,int x,int y)
         {
             if(!CanIssueWorldIntent||!IsTargeting)return;
-            if(hasAim&&aimActor==actor&&aimX==x&&aimY==y&&aimRevision==Revision)return;
+            // Crossing a tile boundary on the same visible character does not
+            // change a unit target. Ground and zone abilities still use exact cells.
+            if(hasAim&&aimActor==actor&&aimRevision==Revision){
+                if(aimX==x&&aimY==y)return;
+                if(actor!=null&&!IsGroundTargeting){aimX=x;aimY=y;return;}
+            }
             if(actor!=null&&!CampfireSourceScenario.Party.Contains(actor)
-                &&(!CampfireSourceScenario.Enemies.Contains(actor)||!PartyCanObserve(actor)))actor=null;
+                &&(!CampfireSourceScenario.Enemies.Contains(actor)||!VisibleForPreview(actor)))actor=null;
             if(actor!=null&&presentation.Lives.Single(x=>x.ActorId==actor).Dead)actor=null;
             aimActor=actor;aimX=x;aimY=y;hasAim=true;aimRevision=Revision;RefreshAimHint();
         }
@@ -682,9 +704,10 @@ namespace Decennium.Foundation.Laboratory
             var kind=targetingKind.Value;
             return options.FirstOrDefault(command=>{
                 var c=CampfireActionPresentationCatalog.Intent(command);
-                return c.Actor==selected&&c.Kind==kind&&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant)
+                return c.Actor==selected&&c.Kind==kind
                     &&(kind==CommandKind.UseConsecrate?c.GetConsecrateRequest().X==aimX&&c.GetConsecrateRequest().Y==aimY
-                       :GroundTargeted(kind)?c.X==aimX&&c.Y==aimY:c.Target==aimActor);
+                       :GroundTargeted(kind)?c.X==aimX&&c.Y==aimY:c.Target==aimActor)
+                    &&(string.IsNullOrEmpty(targetVariant)||Variant(c)==targetVariant);
             });
         }
         private void RefreshAimHint()
@@ -701,7 +724,7 @@ namespace Decennium.Foundation.Laboratory
             bool ground=IsGroundTargeting,pointed=hasAim&&(ground||!string.IsNullOrEmpty(aimActor));
             bool opening=IsPreparing&&option?.Kind==CommandKind.DeclareCampfireOpening;
             string subject=ground?AbilityTitle(targetingKind.Value):Name(aimActor);
-            pointerCaption=!pointed?"":valid?(opening?"Declare opening":ground?targetingKind==CommandKind.PrepareOverwatch?"Set Overwatch · 15 ft":"Place "+subject:
+            pointerCaption=!pointed?"":valid?(opening?"Declare opening · "+subject:ground?targetingKind==CommandKind.PrepareOverwatch?"Set Overwatch · 15 ft":"Place "+subject:
                 ChoosingBolster?(BolsterChosen(aimActor)?"Remove ":"Add ")+subject:
                 targetingKind==CommandKind.UseFeint?"Feint · "+targetVariant+" → "+subject:AbilityTitle(targetingKind.Value)+" · "+subject)
                 :canApproach?"Approach "+subject:TargetBlockedHint();
@@ -804,7 +827,12 @@ namespace Decennium.Foundation.Laboratory
         }
         public bool ConfirmAbilityTarget()
         {
-            if(!IsTargeting)return false;
+            if(!IsTargeting||!CanIssueWorldIntent)return false;
+            if(!IsGroundTargeting&&aimActor!=null&&!PartyCanObserve(aimActor)){
+                ClearAbilityAim();HoverTarget(null);ClearWorldPointerHint();
+                SetPresentationHint("Target no longer visible.");
+                return false;
+            }
             var command=AimCommand();
             if(command==null){
                 if(!string.IsNullOrEmpty(aimActor)&&CampfireSourceScenario.Enemies.Contains(aimActor)
@@ -837,7 +865,10 @@ namespace Decennium.Foundation.Laboratory
         }
         private void CancelAbilityTargeting()
         {
+            sightSnapshot=null;sightOptions=null;sightTarget=sightObserver=null;
             heldPreview=PointerForecastOption=null;
+            HighlightAim=HighlightApproach=false;
+            pointerCaption="";
             CunningAim=null;
             ClearWorldPointerHint();
             if(ChoosingAssessment||ChoosingSuppression)ClearCommanderSelection();

@@ -641,6 +641,14 @@ namespace Decennium.Foundation.Laboratory
                 else NaturalRockGroup(x0,y0,x1,y1,stone,shade);
             }
         }
+        // Keep the original facets and UVs, but submit one mesh per stone
+        // material per outcrop. The native cell colliders are separate.
+        private sealed class LedgeBatch
+        {
+            public readonly List<Vector3> Vertices=new List<Vector3>();
+            public readonly List<Vector2> UV=new List<Vector2>();
+            public readonly List<int> Triangles=new List<int>();
+        }
         private void NaturalRockGroup(int x0,int y0,int x1,int y1,Material[] stone,ForestShade shade)
         {
             Vector3 a=Position(x0,y0),b=Position(x1,y1),center=(a+b)*.5f;
@@ -652,6 +660,8 @@ namespace Decennium.Foundation.Laboratory
             // Keep their collision exactly as authored. No stone intersects the cloth.
             if(y0==11&&(x0==6||x0==9)&&x1==x0+1)return;
             RockScree(footprint,horizontal,stone[2],seed);
+            var ledges=new LedgeBatch[stone.Length];
+            for(int i=0;i<ledges.Length;i++)ledges[i]=new LedgeBatch();
             var rng=new System.Random(seed);
             Vector3 At(float along,float across)
             {
@@ -664,7 +674,7 @@ namespace Decennium.Foundation.Laboratory
             {
                 var at=At((t-.5f)*length,shift);
                 var size=horizontal?new Vector3(span,height,widthAcross):new Vector3(widthAcross,height,span);
-                OrganicRock("Weathered slate ledge",at,size,angle,rng.Next(),stone[hue],footprint);
+                OrganicRock(ledges[hue],at,size,angle,rng.Next(),footprint);
                 if(span>1)shade.Cast(at,size.x,size.z,height,angle);
             }
             if(horizontal&&x1-x0==6){
@@ -697,6 +707,11 @@ namespace Decennium.Foundation.Laboratory
                 float scale=Range(rng,.34f,1.04f);
                 Slab(t,lateral,.88f*scale,.54f*scale,.39f*scale,Range(rng,0,180),rng.Next(3));
             }
+            for(int i=0;i<ledges.Length;i++){
+                var ledge=ledges[i];
+                if(ledge.Vertices.Count>0)RenderOutcropMesh("Weathered slate ledge",Vector3.zero,
+                    ledge.Vertices.ToArray(),ledge.UV.ToArray(),ledge.Triangles,stone[i]);
+            }
         }
         private void RockScree(Rect footprint,bool horizontal,Material material,int seed)
         {
@@ -713,7 +728,7 @@ namespace Decennium.Foundation.Laboratory
             }
             RenderOutcropMesh("Continuous irregular scree bed",Vector3.zero,vertices,uv,indices,material);
         }
-        private void OrganicRock(string name,Vector3 at,Vector3 size,float turn,int seed,Material material,Rect footprint)
+        private static void OrganicRock(LedgeBatch ledge,Vector3 at,Vector3 size,float turn,int seed,Rect footprint)
         {
             const int sides=8,rings=6;
             var vertices=new Vector3[sides*rings+1];var uv=new Vector2[vertices.Length];var indices=new List<int>();
@@ -751,9 +766,11 @@ namespace Decennium.Foundation.Laboratory
             vertices[top]+=Vector3.up*(size.y*.094f);
             // Split the normals at the facets so these read as fractured, layered
             // stone rather than smoothly interpolated round forms.
-            var facets=new Vector3[indices.Count];var mapping=new Vector2[indices.Count];
-            for(int k=0;k<indices.Count;k++){facets[k]=vertices[indices[k]];mapping[k]=uv[indices[k]];indices[k]=k;}
-            RenderOutcropMesh(name,at,facets,mapping,indices,material);
+            foreach(int index in indices){
+                ledge.Triangles.Add(ledge.Vertices.Count);
+                ledge.Vertices.Add(at+vertices[index]);
+                ledge.UV.Add(uv[index]);
+            }
         }
         private static float InsetRidge(float value,float min,float max)
         {

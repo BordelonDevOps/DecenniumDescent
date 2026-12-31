@@ -159,7 +159,10 @@ namespace Decennium.Foundation.Laboratory
         private void DismissPoisonChoice()
         {
             if(InputBusy)return;
-            if(WatchDecision)skippedWatch=true;
+            if(WatchDecision){
+                skippedWatch=true;
+                SetPresentationHint("Watch skipped. Enter the campsite when ready.");
+            }
             if(ChoosingDoses)carryDoses=true;
             showDoses=false;
             Refresh(false);

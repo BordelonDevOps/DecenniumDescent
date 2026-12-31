@@ -84,7 +84,7 @@ namespace Decennium.Foundation.Laboratory
         private Command RememberedOption()
         {
             var encounter=presentation?.Encounter;
-            if(encounter==null||selected!=encounter.CurrentActor||stanceAttemptTurn==encounter.CurrentTurnId
+            if(encounter==null||OpeningNeedsPlayer||selected!=encounter.CurrentActor||stanceAttemptTurn==encounter.CurrentTurnId
                 ||responseActor!=null||!CampfireCompletionProfile.IsSelected(presentation))return null;
             var preferred=PreferredStance(selected);
             if(!preferred.HasValue)return null;

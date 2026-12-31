@@ -60,7 +60,7 @@ namespace Decennium.Foundation.Laboratory
                 var opening=s.SourceApproach.Opening;
                 approachTitle.text="QUEUED OPENING";
                 var target=opening.Intent.Target;
-                string subject=target==""?"Target pending":CampfireSourceScenario.Enemies.Contains(target)&&!PartyCanObserve(target)?"Target out of sight":Name(target);
+                string subject=string.IsNullOrEmpty(target)?"Target pending":CampfireSourceScenario.Enemies.Contains(target)&&!PartyCanObserve(target)?"Target out of sight":Name(target);
                 approachHint.text=Name(opening.Intent.Actor)+" · "+AbilityTitle(opening.Intent.Kind)+" · "+subject;
                 approachButtons.Clear();
                 if(CampfireSourceSession.NeedsOpeningDiscard(s)){
@@ -77,7 +77,7 @@ namespace Decennium.Foundation.Laboratory
                     :selected!=opening.Intent.Actor?"Select "+Name(opening.Intent.Actor)
                     :options.Any(c=>c.Kind==CommandKind.SelectCombatStance)?"Choose a stance first"
                     :CampfireSourceSession.HasPendingResponse(s)?"Resolve the response first"
-                    :execute==null?"Opening unavailable":target==""?"Choose your target":"Confirm or discard";
+                    :execute==null?"Opening unavailable":string.IsNullOrEmpty(target)?"Choose your target":"Confirm or discard";
                 var openingForecast=ShotOdds(execute);
                 if(openingForecast!=null)approachHint.text+=PositionTag(openingForecast);
                 var warning=BackstabWarning(execute);
@@ -89,7 +89,7 @@ namespace Decennium.Foundation.Laboratory
                     approachPanel.tooltip=BackstabHelp()+" You may resolve initiative ties and choose a stance first.";
                 }
                 if(!TurnControlsPinned&&selected!=opening.Intent.Actor)AddButton(approachButtons,"Select "+Name(opening.Intent.Actor),()=>SelectActor(opening.Intent.Actor),"approach-button");
-                if(execute!=null&&opening.Intent.Target==""&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
+                if(execute!=null&&string.IsNullOrEmpty(target)&&ownTurn&&selected==opening.Intent.Actor)AddButton(approachButtons,"Choose opening target",()=>ShowAbilityActions(opening.Intent.Kind),"approach-button");
                 else if(execute!=null){
                     var executeButton=AddButton(approachButtons,"Execute opening",()=>Execute(execute),"approach-button");
                     if(openingForecast?.Exact==true&&openingForecast.AbilityLabel!="")
