@@ -1,0 +1,348 @@
+--- a/engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
++++ b/engine/com.decennium.foundation/Laboratory/Unity/CampfireTacticalWorld.cs
+@@ -22,7 +22,7 @@
+         {
+             public string Id; public Transform Root; public CapsuleCollider PickCollider; public Transform Visual; public Animator Animator; public LineRenderer Ring;
+             public Quaternion VisualRotation; public string Animation;
+-            public Vector3 Destination, WalkStart; public Quaternion Bearing;
++            public Vector3 Destination, WalkStart; public Quaternion Bearing;
+             public Vector3[] CunningPoints; public float CunningDistance;
+             // On the scouted map, carry speed between published edges. A bend
+             // is an already paid vertex, never a predicted world position.
+@@ -153,14 +153,14 @@
+         }
+         private void Subscribe(){if(!subscribed&&view!=null){view.CommandCommitted+=ShowCommand;view.StateCommitted+=ShowState;view.StateReplaced+=ShowReplacement;view.ActorFocusRequested+=FocusActor;view.CampsiteFocusRequested+=FocusCampsite;view.NavigationCancelled+=ForgetPointer;subscribed=true;}}
+         private void OnEnable(){Subscribe();if(bodies.Count>0){var restored=view?.Snapshot;if(restored!=null)ShowReplacement(restored);}}
+-        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();ClearChantEffects();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ForgetPointer;}subscribed=false;}
++        private void OnDisable(){FlushFrames();lastFrame=0;ResetCharacterMotion();HideTacticalGuides();ClearBolts();ClearChantEffects();if(subscribed&&view!=null){view.CommandCommitted-=ShowCommand;view.StateCommitted-=ShowState;view.StateReplaced-=ShowReplacement;view.ActorFocusRequested-=FocusActor;view.CampsiteFocusRequested-=FocusCampsite;view.NavigationCancelled-=ForgetPointer;}subscribed=false;}
+         private void ShowState(Snapshot before,Snapshot after)=>PresentCommit(before,after);
+         private void ShowReplacement(Snapshot restored)
+         {
+             // Revision identifies a commit within one history, not a different loaded history.
+             revision=-1;selection=null;hoverInitialized=false;heldPointer=null;ClearPointerPreview();
+             shownShot=pointerShot=default;primaryForecast=null;
+-            ClearChantEffects();
++            ClearChantEffects();
+             combatFeedback?.ClearVisible();ClearBolts();
+             if(routeLine!=null)routeLine.enabled=false;
+             Synchronize(restored,true);
+@@ -178,12 +178,12 @@
+             // A protective decision holds the weapon over the attacker's
+             // shoulder. PresentCommit releases that same swing after the choice.
+             if(view.Snapshot.SourceProtective?.Pending?.AttackerId==command.Actor)return;
+-            var ward=view.Snapshot.SourceWard;
+-            // Neither a declaration awaiting Shield nor a failed Sanctuary
+-            // save is a strike. The resumed attack plays its own contact once.
+-            if(ward!=null&&((ward.PendingRevision>0&&ward.PendingAttacker==command.Actor)
+-                ||(ward.SaveRevision==view.Snapshot.Revision&&ward.SaveDamage==0
+-                    &&!ward.SavePassed&&ward.SaveActor==command.Actor)))return;
++            var ward=view.Snapshot.SourceWard;
++            // Neither a declaration awaiting Shield nor a failed Sanctuary
++            // save is a strike. The resumed attack plays its own contact once.
++            if(ward!=null&&((ward.PendingRevision>0&&ward.PendingAttacker==command.Actor)
++                ||(ward.SaveRevision==view.Snapshot.Revision&&ward.SaveDamage==0
++                    &&!ward.SavePassed&&ward.SaveActor==command.Actor)))return;
+             string clip=null;
+             if(command.Kind==CommandKind.AttackMeleeWeapon||command.Kind==CommandKind.RespondOpportunityAttack&&command.Combat.Choice)
+                 clip=CampfireSourceScenario.Enemies.Contains(command.Actor)?"HeavyBlow":command.Actor==CampfireSourceRosterContent.Soldier?"PointCommand":"MeleeSlash";
+@@ -204,12 +204,12 @@
+             if(command.Kind==CommandKind.ReloadRepeatingCrossbow)clip="Reload";
+             if(command.Kind==CommandKind.ResolveMercifulSmite&&!command.MercifulSmite.Declined)clip="Smite";
+             if(command.Kind==CommandKind.UseLayOnHands||command.Kind==CommandKind.UseHealingRite)clip="Heal";
+-            if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
+-            if(command.Kind==CommandKind.CastArcaneWard||command.Kind==CommandKind.CastSanctuary||command.Kind==CommandKind.CastShield)clip="Cast";
+-            if(command.Kind==CommandKind.CastSpareTheDying||command.Kind==CommandKind.UseTraumaResponse)clip="Heal";
+-            if(command.Kind==CommandKind.StartSacredChant||command.Kind==CommandKind.MaintainSacredChant){
+-                clip="Chant";chantBegan=Time.unscaledTime;chantOrigin=body.Destination;
+-            }
++            if(command.Kind==CommandKind.UseDivineInvocation)clip="Invocation";
++            if(command.Kind==CommandKind.CastArcaneWard||command.Kind==CommandKind.CastSanctuary||command.Kind==CommandKind.CastShield)clip="Cast";
++            if(command.Kind==CommandKind.CastSpareTheDying||command.Kind==CommandKind.UseTraumaResponse)clip="Heal";
++            if(command.Kind==CommandKind.StartSacredChant||command.Kind==CommandKind.MaintainSacredChant){
++                clip="Chant";chantBegan=Time.unscaledTime;chantOrigin=body.Destination;
++            }
+             if(command.Kind==CommandKind.CastKnownSpell||command.Kind==CommandKind.UseDivineSmite)clip="Cast";
+             if(command.Kind==CommandKind.UseConsecrate)clip="Consecrate";
+             if(command.Kind==CommandKind.BeginPoisonPreparation||command.Kind==CommandKind.ApplyPreparedPoison)clip="ApplyPoison";
+@@ -490,7 +490,7 @@
+                     if(!carry){
+                         body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;
+                         body.Bends.Clear();
+-                    }else if(prior.sqrMagnitude>.000001f&&Vector3.Dot(prior.normalized,arrival.normalized)<.9999f){
++                    }else if(prior!=Vector3.zero&&Vector3.Dot(prior.normalized,arrival.normalized)<.9999f){
+                         body.Bends.Add(body.Destination);
+                     }
+                     body.ExitDirection=Vector3.zero;
+@@ -509,7 +509,7 @@
+                         length+=Vector3.Distance(body.Bends[n],n+1<body.Bends.Count?body.Bends[n+1]:body.Destination);
+                     body.WalkDuration=reset?0:smooth?length/body.Cruise
+                         :Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
+-                    if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
++                    if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
+                     BindCunningStride(body,s,reset);
+                     body.Striding=smooth&&body.CunningPoints==null;
+                     if(!body.Striding){body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;body.Bends.Clear();}
+@@ -529,7 +529,7 @@
+                 body.Ring.startColor=body.Ring.endColor=scouted?Color.white:id==view.SelectedActor?new Color(1,.82f,.43f,.96f):new Color(.36f,.87f,.80f,.85f);
+                 body.Ring.widthMultiplier=scouted?.056f:id==view.SelectedActor?.047f:.033f;
+                 if(replacement)Animate(body,life.Dead?"Death":"Idle",true);
+-                SyncThiefVeil(s,body);
++                SyncThiefVeil(s,body);
+                 if(UsesCharacterMotion(body))SyncCharacterMotion(body,life.Prone,replacement||created||!wasVisible);
+                 else body.Visual.localRotation=body.VisualRotation*((life.Hp==0||life.Prone)&&!life.Dead?Quaternion.Euler(0,0,80):Quaternion.identity);
+             }
+@@ -801,7 +801,10 @@
+             float distance=length+(body.ToBend?Vector3.Distance(body.Bend,body.AfterBend):0);
+             // Braking bound for a discrete integration step. A delayed command
+             // ends in a clean stop instead of an asymptotic crawl.
+-            float brake=speed/.21f,half=.5f*brake*dt;
++            // Reserve more of a straight leg for easing when a follow-up
++            // is still outstanding. A late result cannot extend the paid path.
++            bool waiting=!body.ToBend&&Vector3.Dot(edge.normalized,body.ExitDirection)>.999f;
++            float brake=speed/(waiting?.46f:.21f),half=.5f*brake*dt;
+             float limit=Mathf.Sqrt(2*brake*distance+half*half)-half;
+             if(body.ToBend||body.ExitDirection!=Vector3.zero){
+                 var exit=body.ToBend?(body.AfterBend-body.Bend).normalized:body.ExitDirection;
+@@ -846,14 +849,14 @@
+             float t=Mathf.Clamp01((now-body.WalkBegan)/body.WalkDuration);
+             const float ramp=.18f,length=1-ramp;
+             float fraction=t<ramp?t*t/(2*ramp):t>1-ramp?length-(1-t)*(1-t)/(2*ramp):t-ramp*.5f;
+-            body.Root.position=body.CunningPoints==null?Vector3.Lerp(body.WalkStart,body.Destination,fraction/length)
++            body.Root.position=body.CunningPoints==null?Vector3.Lerp(body.WalkStart,body.Destination,fraction/length)
+                 :TraverseCunning(body,fraction/length);
+             if(t>=1)body.WalkDuration=0;
+             return t<1;
+         }
+-        private void FaceStride(Body body,bool finishing)
+-        {
+-            var facing=body.Bearing;
++        private void FaceStride(Body body,bool finishing)
++        {
++            var facing=body.Bearing;
+             float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.055f);
+             if(finishing&&body.Striding&&!body.Dead&&body.Hp>0){
+                 if(!navigation.Active||body.Id!=navigation.MovingActor)body.ExitDirection=Vector3.zero;
+@@ -866,9 +869,9 @@
+                         float lead=1-Mathf.SmoothStep(0,1,left/(Cell*.55f));
+                         facing=Quaternion.Slerp(Quaternion.LookRotation(incoming),Quaternion.LookRotation(exit),.53f*lead);
+                         body.Bearing=facing;
+-                    }
+-                }
+-            }
++                    }
++                }
++            }
+             // An impact or attack can supply a fresh bearing during a
+             // stationary pivot. Complete the push-off against the same edge
+             // that unlocks travel, then honour that presentation bearing.
+@@ -887,46 +890,46 @@
+             body.Turn=Mathf.MoveTowards(body.Turn,Mathf.Clamp(angle/48,-1,1),dt*6);
+             var eased=Quaternion.Slerp(current,facing,1-Mathf.Exp(-18*dt));
+             body.Root.rotation=Quaternion.RotateTowards(current,eased,dt*395);
+-        }
+-        private LineRenderer chantReach,chantWave;
+-        private float chantBegan=-1;
+-        private Vector3 chantOrigin;
+-        private void ClearChantEffects()
+-        {
+-            chantBegan=-1;
+-            if(chantReach!=null)chantReach.enabled=false;
+-            if(chantWave!=null)chantWave.enabled=false;
+-        }
+-        private void ShowChantReach(Snapshot s)
+-        {
+-            // Campfire measures distance by the greater axis, including diagonals.
+-            // This marks reach only. The tooltip uses the native recipient rules.
+-            if(view.PreviewChantReach&&s.InventoryCombat&&bodies.TryGetValue(CampfireSourceRosterContent.Cleric,out var caster)){
+-                if(chantReach==null){
+-                    chantReach=Ring("Prayer reach · 15 ft",transform,1,new Color(.62f,1f,.86f,.72f),.042f);
+-                    chantReach.positionCount=4;
+-                    const float r=3*Cell;
+-                    chantReach.SetPosition(0,new Vector3(-r,.092f,-r));
+-                    chantReach.SetPosition(1,new Vector3(-r,.092f,r));
+-                    chantReach.SetPosition(2,new Vector3(r,.092f,r));
+-                    chantReach.SetPosition(3,new Vector3(r,.092f,-r));
+-                }
+-                chantReach.transform.position=caster.Destination;chantReach.enabled=true;
+-            }else if(chantReach!=null)chantReach.enabled=false;
+-            float t=(Time.unscaledTime-chantBegan)/.80f;
+-            if(chantBegan<0||t>=1){
+-                if(chantWave!=null)chantWave.enabled=false;
+-                return;
+-            }
+-            if(chantWave==null)chantWave=Ring("Chant pulse",transform,1,Color.white);
+-            chantWave.enabled=true;
+-            chantWave.transform.position=chantOrigin+Vector3.up*.084f;
+-            float radius=Mathf.Lerp(.45f,3*Cell,1-(1-t)*(1-t));
+-            chantWave.transform.localScale=new Vector3(radius,1,radius);
+-            chantWave.widthMultiplier=Mathf.Lerp(.116f,.024f,t);
+-            chantWave.startColor=chantWave.endColor=new Color(1,.87f,.49f,.82f*Mathf.Sin(Mathf.PI*t));
+-        }
+-
++        }
++        private LineRenderer chantReach,chantWave;
++        private float chantBegan=-1;
++        private Vector3 chantOrigin;
++        private void ClearChantEffects()
++        {
++            chantBegan=-1;
++            if(chantReach!=null)chantReach.enabled=false;
++            if(chantWave!=null)chantWave.enabled=false;
++        }
++        private void ShowChantReach(Snapshot s)
++        {
++            // Campfire measures distance by the greater axis, including diagonals.
++            // This marks reach only. The tooltip uses the native recipient rules.
++            if(view.PreviewChantReach&&s.InventoryCombat&&bodies.TryGetValue(CampfireSourceRosterContent.Cleric,out var caster)){
++                if(chantReach==null){
++                    chantReach=Ring("Prayer reach · 15 ft",transform,1,new Color(.62f,1f,.86f,.72f),.042f);
++                    chantReach.positionCount=4;
++                    const float r=3*Cell;
++                    chantReach.SetPosition(0,new Vector3(-r,.092f,-r));
++                    chantReach.SetPosition(1,new Vector3(-r,.092f,r));
++                    chantReach.SetPosition(2,new Vector3(r,.092f,r));
++                    chantReach.SetPosition(3,new Vector3(r,.092f,-r));
++                }
++                chantReach.transform.position=caster.Destination;chantReach.enabled=true;
++            }else if(chantReach!=null)chantReach.enabled=false;
++            float t=(Time.unscaledTime-chantBegan)/.80f;
++            if(chantBegan<0||t>=1){
++                if(chantWave!=null)chantWave.enabled=false;
++                return;
++            }
++            if(chantWave==null)chantWave=Ring("Chant pulse",transform,1,Color.white);
++            chantWave.enabled=true;
++            chantWave.transform.position=chantOrigin+Vector3.up*.084f;
++            float radius=Mathf.Lerp(.45f,3*Cell,1-(1-t)*(1-t));
++            chantWave.transform.localScale=new Vector3(radius,1,radius);
++            chantWave.widthMultiplier=Mathf.Lerp(.116f,.024f,t);
++            chantWave.startColor=chantWave.endColor=new Color(1,.87f,.49f,.82f*Mathf.Sin(Mathf.PI*t));
++        }
++
+         private void Update()
+         {
+             if(view==null||tacticalCamera==null)return;
+@@ -950,7 +953,7 @@
+                 bool enemyFlag=body.HealthFlag!=null&&body.HealthFlag.gameObject.activeSelf;
+                 body.Ring.enabled=!body.Dead&&(body.Scouted||enemyFlag||body.Id==hoverActor||body.Id==view.SelectedActor||s.Encounter?.CurrentActor==body.Id);
+             }
+-            ShowChantReach(s);DriftVanishRune();UpdateBolts(s);TickImpact();
++            ShowChantReach(s);DriftVanishRune();UpdateBolts(s);TickImpact();
+             UpdateWaystationContacts(s);
+             if(fire!=null)fire.intensity=IsWaystation?HearthIntensity():2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
+             if(routeLine!=null){
+@@ -1007,7 +1010,7 @@
+         {
+             if(body.Animator==null||!body.Animator.enabled||body.Animator.runtimeAnimatorController==null)return;
+             if(!immediate&&body.Animation==wanted)return;
+-            int hash=Animator.StringToHash("Base Layer."+(wanted=="Chant"?"Invocation":wanted));
++            int hash=Animator.StringToHash("Base Layer."+(wanted=="Chant"?"Invocation":wanted));
+             if(!body.Animator.HasState(0,hash))return;
+             if(immediate){body.Animator.Play(hash,0,wanted=="Death"?1f:0f);body.Animator.Update(0f);}
+             else body.Animator.CrossFadeInFixedTime(hash,.08f,0,0f);
+@@ -1079,7 +1082,7 @@
+             if(Mathf.Abs(wheel)>.01f)ZoomAtPointer(point,wheel);
+             // Closing a tray, changing actor, and losing a fallen foe's collider
+             // can all put the ground beneath a motionless cursor.
+-            // A fresh click always wins, even at the very same pixel.
++            // A fresh click always wins, even at the very same pixel.
+             if(heldPointer.HasValue&&(mouse.leftButton.wasPressedThisFrame||manualPan||
+                 Mathf.Abs(wheel)>.01f||(point-heldPointer.Value).sqrMagnitude>16f))
+                 heldPointer=null;
+@@ -1121,7 +1124,7 @@
+                     }
+                 }
+             }
+-            if(onGround&&!view.IsGroundTargeting)pointed=PickVisibleRing(pointed,groundPoint,ray);
++            if(onGround&&!view.IsGroundTargeting)pointed=PickVisibleRing(pointed,groundPoint,ray);
+             UpdateHoverTarget(pointed?.Id);
+             view.ShowFireWarning(onGround&&FireCell(view.Snapshot,x,y)||navigation.PlannedCells.Any(p=>FireCell(view.Snapshot,p.x,p.y)));
+             if(view.IsTargeting){
+@@ -1139,7 +1142,7 @@
+                 ObserveShotPointer(view.PointerForecastOption,pointed);
+                 if(mouse.leftButton.wasPressedThisFrame){
+                     if(view.AimIsValid){
+-                        ConfirmPointerAim(pointed,point,false);
++                        ConfirmPointerAim(pointed,point,false);
+                     }
+                     else if(pointed!=null&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
+                     else view.ConfirmAbilityTarget();
+@@ -1159,7 +1162,7 @@
+                         view.SetPresentationHint("Target selected. Click again to begin the ambush.");return;
+                     }
+                     if(view.AimIsValid){
+-                        ConfirmPointerAim(pointed,point,true);
++                        ConfirmPointerAim(pointed,point,true);
+                     }else if(view.AimCanAttemptApproach&&view.PrepareTargetedApproach(pointed.Id))navigation.ApproachTarget(pointed.Id);
+                     else view.ConfirmAbilityTarget();
+                 }
+@@ -1167,45 +1170,45 @@
+             }
+             if(onGround)navigation.MoveToCell(x,y);
+         }
+-        private void ConfirmPointerAim(Body pointed,Vector2 point,bool primary)
+-        {
+-            if(HoldForShotPreview(pointed,point,primary))return;
++        private void ConfirmPointerAim(Body pointed,Vector2 point,bool primary)
++        {
++            if(HoldForShotPreview(pointed,point,primary))return;
+             if(view.ConfirmAbilityTarget())heldPointer=point;
+-        }
++        }
+         private const float AllegianceRadius=.67f;
+-        private Body PickVisibleRing(Body pointed,Vector3 groundPoint,Ray ray)
+-        {
+-            if(!CampfireCommanderProfile.IsSelected(view.Snapshot))return pointed;
+-            // When silhouettes overlap, an eligible body keeps priority. Allow the
+-            // player to reach a marked ally or foe by its actual rendered foot ring
+-            // even when an ineligible figure stands in front. Never snap area spells.
++        private Body PickVisibleRing(Body pointed,Vector3 groundPoint,Ray ray)
++        {
++            if(!CampfireCommanderProfile.IsSelected(view.Snapshot))return pointed;
++            // When silhouettes overlap, an eligible body keeps priority. Allow the
++            // player to reach a marked ally or foe by its actual rendered foot ring
++            // even when an ineligible figure stands in front. Never snap area spells.
+             if(view.IsTargeting&&!view.IsGroundTargeting){
+-                CacheGuideChoices();
++                CacheGuideChoices();
+                 if(pointed!=null&&eligibleBodies.Contains(pointed)&&!pointed.Dead&&!pointed.Scouted
+                     &&pointed.PickCollider.enabled&&pointed.Root.gameObject.activeInHierarchy
+                     &&CanDisplayActor(view.Snapshot,pointed.Id))return pointed;
+-                if(new Plane(Vector3.up,Vector3.up*ReticleHeight).Raycast(ray,out float t)){
+-                    var hit=ray.GetPoint(t);
++                if(new Plane(Vector3.up,Vector3.up*ReticleHeight).Raycast(ray,out float t)){
++                    var hit=ray.GetPoint(t);
+                     Body closest=null;
+                     float closestDistance=float.PositiveInfinity;
+-                    foreach(var candidate in eligibleBodies){
+-                        if(candidate.Scouted||candidate.Dead||!candidate.PickCollider.enabled||
+-                            !candidate.Root.gameObject.activeInHierarchy)continue;
+-                        var offset=candidate.Root.position-hit;
+-                        bool locked=candidate.Id==view.AimedActor||view.BolsterChosen(candidate.Id)||view.CommanderPicked(candidate.Id);
+-                        float radius=ReticleRadius(locked);
++                    foreach(var candidate in eligibleBodies){
++                        if(candidate.Scouted||candidate.Dead||!candidate.PickCollider.enabled||
++                            !candidate.Root.gameObject.activeInHierarchy)continue;
++                        var offset=candidate.Root.position-hit;
++                        bool locked=candidate.Id==view.AimedActor||view.BolsterChosen(candidate.Id)||view.CommanderPicked(candidate.Id);
++                        float radius=ReticleRadius(locked);
+                         float distance=offset.x*offset.x+offset.z*offset.z;
+                         if(distance>radius*radius||distance>closestDistance||!CanDisplayActor(view.Snapshot,candidate.Id))continue;
+                         // Equal distances must not depend on dictionary traversal or draw order.
+                         if(closest!=null&&distance==closestDistance&&string.CompareOrdinal(candidate.Id,closest.Id)>=0)continue;
+                         closest=candidate;
+                         closestDistance=distance;
+-                    }
++                    }
+                     if(closest!=null)return closest;
+-                }
+-            }
+-            if(pointed!=null)return pointed;
+-            // The enemy's ordinary allegiance circle also works for melee heroes.
++                }
++            }
++            if(pointed!=null)return pointed;
++            // The enemy's ordinary allegiance circle also works for melee heroes.
+             Body nearest=null;
+             float best=float.PositiveInfinity;
+             // Equal distances resolve in roster order even during a crossing animation.

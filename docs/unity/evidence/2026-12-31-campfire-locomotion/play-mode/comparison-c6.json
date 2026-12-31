@@ -1,0 +1,1312 @@
+{
+  "sourceBefore": "188b71fc7",
+  "sourceAfterManifestSha256": "d3901db3d6b063f642e61883bc74ab5a7da08d21566a4475945ebbe1126ca44b",
+  "method": [
+    "Fresh isolated Unity batch Play Mode seed 1, 1600x900 off-screen rendering, first six retained native commands, real MoveToCell and Unity Input System Escape. No old saves loaded. No speed or gameplay override. Baseline uses an archived package. Candidate overlays the files in the frozen source manifest. All shared routes use the native ordinary approach commands. Candidate C1 completed. A separate C2 attempt timed out during warm-up under concurrent build load. The tested candidate uses new source, longer hard timeouts and fresh starts. The candidate adds an unpaired reverse from rest, unpaired Cleric and Paladin ordinary routes, a right-click cancellation with queued Auto, close inspection stills at minimum camera zoom and native tactical testing after a required response.",
+    "Each measurement samples actual root and both ankle transforms at the start of Update before new movement, observing the previous rendered pose. Exclude startup and final settle from first-to-last motion time. Still means <=0.0001 cell displacement between frames. Near still counts active frames below 0.25 cell per second. Root distance uses horizontal travel. The world corner error is the minimum distance of sampled root X,Z to the nominal turn cell, to the recorded TSV precision. Original movement destinations left unmet by cancellation or a pending response are not strict corner tests. Frame timing includes variation from workload and GPU.",
+    "Ankle displacement is the smaller horizontal displacement across both feet each moving frame, a motion proxy and not a stance/contact determination. Start and end errors are in world units. Stop test intentionally leaves its original destination unmet. The shared Escape test checks the one retained simulation step and route abandonment after 22 quiet command frames, while the model can still be settling. A separate candidate-only replay allows 2.1 seconds of visual settling. Stills are from separate replays outside the timed routes. The C6 probe is identical to C5 and includes one final Thief still at no more than 0.185 cells remaining on the camera replay. The synthetic reversal test deliberately overwrites the presentation-only bearing during a pivot and does not manufacture an attack. Tactical travel was checked through the first blocking reaction, without resolving it."
+  ],
+  "sameSaveBytes": {
+    "warm": true,
+    "thief": true,
+    "soldier": true,
+    "stop": true,
+    "thief2": true
+  },
+  "runs": {
+    "base": {
+      "diagnostics": [
+        "UnityEditor.Search.SearchDatabase initialization exception"
+      ],
+      "probe": "ebfa885278e44354df5195898188b04e5070a705b1725125b84662c9a7cef627",
+      "stage": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+      "play": "e76d2d3335b270ac7c2ef40e90fbac1bc92d7284e64db05499bc2f02a6a71ac8",
+      "complete": true,
+      "shots": {},
+      "failed": [],
+      "samples": {
+        "warm": {
+          "trial": "warm",
+          "nearStillMs": 830.7485,
+          "slowest5pctCellsPerSec": 0.0,
+          "frames": 638,
+          "activeFrames": 576,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "1,7",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            0.0
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 7.99994,
+          "initialWaitMs": 511.8754,
+          "firstToLastMotionMs": 6877.851,
+          "averageCellsPerSecond": 1.16315,
+          "peakCellsPerSecond": 3.86883,
+          "p95FrameMs": 16.832,
+          "peakFrameMs": 37.1174,
+          "maxFrameStepCells": 0.05306,
+          "maxFrameYawDegrees": 28.353,
+          "maxStillMs": 373.4271,
+          "totalStillMs": 711.0737,
+          "stillIntervalsOver100ms": 2,
+          "ankleSmallerDisplacementP95Cells": 0.0028,
+          "ankleTransformsFound": true,
+          "sha256": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+          "tsvSha256": "bdd55472b53b2b9c484cff1526071e3383a44211e7b9ba054efbc8730d6118c4"
+        },
+        "thief": {
+          "trial": "thief",
+          "nearStillMs": 817.2123,
+          "slowest5pctCellsPerSec": 0.0,
+          "frames": 630,
+          "activeFrames": 576,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "1,7",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            0.0
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 381.2601,
+          "firstToLastMotionMs": 6861.7135,
+          "averageCellsPerSecond": 1.16589,
+          "peakCellsPerSecond": 6.42932,
+          "p95FrameMs": 16.1027,
+          "peakFrameMs": 38.2783,
+          "maxFrameStepCells": 0.05129,
+          "maxFrameYawDegrees": 25.167,
+          "maxStillMs": 420.4021,
+          "totalStillMs": 694.2097,
+          "stillIntervalsOver100ms": 2,
+          "ankleSmallerDisplacementP95Cells": 0.00313,
+          "ankleTransformsFound": true,
+          "sha256": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+          "tsvSha256": "97b7a0824a7857c211284cf93726331ffdc55effa29ef04b4936a9d5871857c9"
+        },
+        "soldier": {
+          "trial": "soldier",
+          "nearStillMs": 1104.9593,
+          "slowest5pctCellsPerSec": 0.0,
+          "frames": 490,
+          "activeFrames": 424,
+          "start": [
+            3,
+            2
+          ],
+          "requestedEnd": [
+            9,
+            4
+          ],
+          "nativeEnd": "9,4",
+          "initialPath": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "turnCells": [
+            [
+              3,
+              3
+            ],
+            [
+              9,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            8.262124834419769e-16
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 546.6016,
+          "firstToLastMotionMs": 4969.7348,
+          "averageCellsPerSecond": 1.60974,
+          "peakCellsPerSecond": 6.88366,
+          "p95FrameMs": 18.5023,
+          "peakFrameMs": 38.4474,
+          "maxFrameStepCells": 0.09194,
+          "maxFrameYawDegrees": 29.862,
+          "maxStillMs": 420.4876,
+          "totalStillMs": 794.8422,
+          "stillIntervalsOver100ms": 2,
+          "ankleSmallerDisplacementP95Cells": 0.0347,
+          "ankleTransformsFound": true,
+          "sha256": "404d8ba7d70a8f7085b0ccb24ac53a9554ec5ed50452efb02578325fa4610dfe",
+          "tsvSha256": "8d7b8ab778e12c6da163d0a18fb71cd8cbc42d971c8d257850f2e49048717b83"
+        },
+        "stop": {
+          "trial": "stop",
+          "nearStillMs": 0,
+          "slowest5pctCellsPerSec": 0.32629,
+          "frames": 54,
+          "activeFrames": 22,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "4,3",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.7182190697674419,
+            3.08477529686971
+          ],
+          "nearestCornerErrorsWorld": [
+            1.544171,
+            6.6322669
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 12.02109,
+          "rootDistanceCells": 0.28178,
+          "initialWaitMs": 369.779,
+          "firstToLastMotionMs": 235.7556,
+          "averageCellsPerSecond": 1.19522,
+          "peakCellsPerSecond": 2.01579,
+          "p95FrameMs": 12.2094,
+          "peakFrameMs": 13.2338,
+          "maxFrameStepCells": 0.02104,
+          "maxFrameYawDegrees": 10.305,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.0197,
+          "ankleTransformsFound": true,
+          "sha256": "6913f9c02c5ebee5dafb12bfe8bfd5a28291c286f81e19d18c43b02846a1e2ea",
+          "tsvSha256": "f291d27c8cd2ec9aad93102c51e8bf46d02df420db8cb93b27989a6b7d65c421"
+        },
+        "thief2": {
+          "trial": "thief2",
+          "nearStillMs": 1089.7279,
+          "slowest5pctCellsPerSec": 0.0,
+          "frames": 639,
+          "activeFrames": 577,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "1,7",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            0.0
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 501.0241,
+          "firstToLastMotionMs": 7078.8412,
+          "averageCellsPerSecond": 1.13013,
+          "peakCellsPerSecond": 5.79008,
+          "p95FrameMs": 18.6489,
+          "peakFrameMs": 93.7938,
+          "maxFrameStepCells": 0.04596,
+          "maxFrameYawDegrees": 24.513,
+          "maxStillMs": 498.5203,
+          "totalStillMs": 907.0706,
+          "stillIntervalsOver100ms": 2,
+          "ankleSmallerDisplacementP95Cells": 0.00172,
+          "ankleTransformsFound": true,
+          "sha256": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+          "tsvSha256": "b8e1fb0ab0f3ac8df4cacf6c43b71d87258e09c0f9351c1f827eaf07cae48143"
+        }
+      }
+    },
+    "c6": {
+      "diagnostics": [
+        "UnityEditor.Search.SearchDatabase initialization exception"
+      ],
+      "probe": "b3e25be591cc094d746e3e08891d8762bae9657e35cd141a966ff8e4e40b75f2",
+      "stage": "54984b7c50e447506613701a75422ddd9f54d0c5407900b1f4b93ecf9b9d747a",
+      "play": "244db272e95e46631197b5f25fa9804b220d0dd06e4a50c26983b58316b590ab",
+      "complete": true,
+      "shots": {
+        "cleric-close-1.jpg": "c1b2644959d6f41c84ab786c13bf1f4473e722d7d8f18cc45ae73159a0f8395d",
+        "cleric-close-2.jpg": "ca689b256a2ac99cd1f41da13d4772c9231da5f4e23adc8a907faf8392e0e59e",
+        "cleric-close-3.jpg": "71d30a711c1c4b269cf2369e0306e7fd99c249de8292f23bc5ba37d9a4071bf0",
+        "paladin-close-1.jpg": "75acca3b9d922060f7ed362e9a6a1a32bf445056e316e3792968838de76b3d5a",
+        "paladin-close-2.jpg": "458c05ce850db79d9ec57f0097e6d076c213cd3e4a1c2c61aa778a63bf46df91",
+        "paladin-close-3.jpg": "cf19a2c3b820fa380c0924abe55a8860cc9bed2462db0dea8d1df21cf5600ed9",
+        "soldier-close-1.jpg": "6753f15adf51da7ce3b240d0a2e273acc3ef820b62c6fba78be251b564a9543d",
+        "soldier-close-2.jpg": "f4d8634b8f92a3759c27fbe8e5c9322a694071a2569aebe3e2cc555de2713c3c",
+        "soldier-close-3.jpg": "a4e1080f5bdc5eba8e4fac68175650a7960ab25c901bb3124c431fd140b84ee3",
+        "thief-close-1.jpg": "0a6c419a459d4d531c00e1cdc2f569841e922deedb07e8896c692539ba036cd8",
+        "thief-close-2.jpg": "85e27ca978cbbffaae4d7a3a0f72f03be2d691fce03a82fa11d1eb26ea29cb5c",
+        "thief-close-3.jpg": "4d51e25d5f3db96b177003f5c6a25eea9e1c8a355ef329d9579dbdc2946425a1",
+        "thief-close-arrival.jpg": "33c45f7aab2b56f1b4e10664444127b97cac2f64b776ba4b9ad31007bb4d79e6"
+      },
+      "failed": [],
+      "samples": {
+        "warm": {
+          "trial": "warm",
+          "nearStillMs": 406.0178,
+          "slowest5pctCellsPerSec": 0.38529,
+          "frames": 300,
+          "activeFrames": 250,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "1,7",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            0.0
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 735.8601,
+          "firstToLastMotionMs": 6650.5874,
+          "averageCellsPerSecond": 1.2029,
+          "peakCellsPerSecond": 7.2337,
+          "p95FrameMs": 46.1523,
+          "peakFrameMs": 152.1253,
+          "maxFrameStepCells": 0.09767,
+          "maxFrameYawDegrees": 11.329,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.01216,
+          "ankleTransformsFound": true,
+          "sha256": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+          "tsvSha256": "db733038e5be8a132493f6224858837b6201858ad6b2cd9676f5379bbfcdcc55"
+        },
+        "thief": {
+          "trial": "thief",
+          "nearStillMs": 90.973,
+          "slowest5pctCellsPerSec": 0.59731,
+          "frames": 284,
+          "activeFrames": 248,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "1,7",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            0.0
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 353.8652,
+          "firstToLastMotionMs": 6544.2314,
+          "averageCellsPerSecond": 1.22245,
+          "peakCellsPerSecond": 9.53053,
+          "p95FrameMs": 43.6761,
+          "peakFrameMs": 65.8827,
+          "maxFrameStepCells": 0.08566,
+          "maxFrameYawDegrees": 17.061,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.01141,
+          "ankleTransformsFound": true,
+          "sha256": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+          "tsvSha256": "82b15009e10517fec4daaa7960bbd396554b879cd422c057da1ca75f16ed015d"
+        },
+        "soldier": {
+          "trial": "soldier",
+          "nearStillMs": 402.6997,
+          "slowest5pctCellsPerSec": 0.3232,
+          "frames": 238,
+          "activeFrames": 201,
+          "start": [
+            3,
+            2
+          ],
+          "requestedEnd": [
+            9,
+            4
+          ],
+          "nativeEnd": "9,4",
+          "initialPath": [
+            [
+              3,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "turnCells": [
+            [
+              3,
+              3
+            ],
+            [
+              9,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            8.262124834419769e-16
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 465.0352,
+          "firstToLastMotionMs": 5339.8255,
+          "averageCellsPerSecond": 1.49818,
+          "peakCellsPerSecond": 8.54459,
+          "p95FrameMs": 43.3011,
+          "peakFrameMs": 88.7824,
+          "maxFrameStepCells": 0.14477,
+          "maxFrameYawDegrees": 18.189,
+          "maxStillMs": 85.147,
+          "totalStillMs": 85.147,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.05548,
+          "ankleTransformsFound": true,
+          "sha256": "404d8ba7d70a8f7085b0ccb24ac53a9554ec5ed50452efb02578325fa4610dfe",
+          "tsvSha256": "86502736519769146b78df5ac88a0376e694b05c12a66df168eb2eb4a7f1c4f9"
+        },
+        "stop": {
+          "trial": "stop",
+          "nearStillMs": 0,
+          "slowest5pctCellsPerSec": 0.35879,
+          "frames": 45,
+          "activeFrames": 22,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "4,3",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.17043302325581394,
+            3.004837335932865
+          ],
+          "nearestCornerErrorsWorld": [
+            0.366431,
+            6.4604003
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 11.04533,
+          "rootDistanceCells": 0.82957,
+          "initialWaitMs": 550.5901,
+          "firstToLastMotionMs": 1005.8928,
+          "averageCellsPerSecond": 0.82471,
+          "peakCellsPerSecond": 10.49863,
+          "p95FrameMs": 198.1835,
+          "peakFrameMs": 207.4052,
+          "maxFrameStepCells": 0.09767,
+          "maxFrameYawDegrees": 12.249,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.00503,
+          "ankleTransformsFound": true,
+          "sha256": "6913f9c02c5ebee5dafb12bfe8bfd5a28291c286f81e19d18c43b02846a1e2ea",
+          "tsvSha256": "8cd1b5e4407e10e953283ceca2768d7ae041b6062399d5eec2a87a993a6e0190"
+        },
+        "thief2": {
+          "trial": "thief2",
+          "nearStillMs": 253.0181,
+          "slowest5pctCellsPerSec": 0.47063,
+          "frames": 303,
+          "activeFrames": 257,
+          "start": [
+            4,
+            2
+          ],
+          "requestedEnd": [
+            1,
+            7
+          ],
+          "nativeEnd": "1,7",
+          "initialPath": [
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              7
+            ]
+          ],
+          "turnCells": [
+            [
+              4,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            0.0
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 691.2518,
+          "firstToLastMotionMs": 6657.1946,
+          "averageCellsPerSecond": 1.20171,
+          "peakCellsPerSecond": 13.1068,
+          "p95FrameMs": 50.4656,
+          "peakFrameMs": 95.9004,
+          "maxFrameStepCells": 0.09767,
+          "maxFrameYawDegrees": 17.716,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.01293,
+          "ankleTransformsFound": true,
+          "sha256": "2ed2fa64786123728eb959e2c941f3e5808253e445550e1df37e93f5ca82a46a",
+          "tsvSha256": "1e1447c99b23cadeea084a1d2724d2a8e17146b432a569dd9816ccf4d1f99230"
+        },
+        "reverse": {
+          "firstYaw": 0.0,
+          "yawAtFirstMotion": 247.91,
+          "rotationBeforeTravelDeg": 112.09,
+          "travelStartErrorDegrees": 67.91,
+          "maxYawFrameIncludingDeparture": 16.174,
+          "maxOffAxisDriftCells": 0.0,
+          "trial": "reverse",
+          "nearStillMs": 113.9167,
+          "slowest5pctCellsPerSec": 0.4232,
+          "frames": 167,
+          "activeFrames": 122,
+          "start": [
+            1,
+            7
+          ],
+          "requestedEnd": [
+            1,
+            3
+          ],
+          "nativeEnd": "1,3",
+          "initialPath": [
+            [
+              1,
+              7
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "turnCells": [],
+          "nearestApproachCells": [],
+          "nearestCornerErrorsWorld": [],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 4.0,
+          "initialWaitMs": 655.6015,
+          "firstToLastMotionMs": 3332.9959,
+          "averageCellsPerSecond": 1.20012,
+          "peakCellsPerSecond": 8.48943,
+          "p95FrameMs": 45.8409,
+          "peakFrameMs": 87.9457,
+          "maxFrameStepCells": 0.09767,
+          "maxFrameYawDegrees": 12.173,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.00276,
+          "ankleTransformsFound": true,
+          "sha256": "59facc86b852cac4d4480f2381ecac50265ae538e064a3f6328ecfeb1d4786b2",
+          "tsvSha256": "753807bee5e41d5a963c2002084e424647c4376f7dfa0db2c7e81b9141bbc5a1"
+        },
+        "cleric": {
+          "trial": "cleric",
+          "nearStillMs": 75.5609,
+          "slowest5pctCellsPerSec": 0.62844,
+          "frames": 227,
+          "activeFrames": 183,
+          "start": [
+            4,
+            1
+          ],
+          "requestedEnd": [
+            9,
+            4
+          ],
+          "nativeEnd": "9,4",
+          "initialPath": [
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              1
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "turnCells": [
+            [
+              5,
+              1
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              9,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            4.1310624172098847e-16,
+            4.1310624172098847e-16,
+            8.262124834419769e-16
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 8.0,
+          "initialWaitMs": 558.2532,
+          "firstToLastMotionMs": 4709.4811,
+          "averageCellsPerSecond": 1.6987,
+          "peakCellsPerSecond": 10.51861,
+          "p95FrameMs": 43.8587,
+          "peakFrameMs": 63.4888,
+          "maxFrameStepCells": 0.11461,
+          "maxFrameYawDegrees": 21.725,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.06219,
+          "ankleTransformsFound": true,
+          "sha256": "4b22a8ad29fa9980ff003cd912988f31f5c0585f9c60752e93fe8a84c58dd657",
+          "tsvSha256": "bb8c9cd64704c44e5aace8c3f25ce1202da36bb54ad9c18f2b8ba66b2a562b22"
+        },
+        "paladin": {
+          "trial": "paladin",
+          "nearStillMs": 668.0294,
+          "slowest5pctCellsPerSec": 0.19687,
+          "frames": 317,
+          "activeFrames": 277,
+          "start": [
+            3,
+            1
+          ],
+          "requestedEnd": [
+            9,
+            4
+          ],
+          "nativeEnd": "9,4",
+          "initialPath": [
+            [
+              3,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              9,
+              4
+            ]
+          ],
+          "turnCells": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              9,
+              3
+            ]
+          ],
+          "nearestApproachCells": [
+            0.0,
+            0.0,
+            8.262124834419769e-16
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 0.0,
+          "rootDistanceCells": 10.99994,
+          "initialWaitMs": 465.0226,
+          "firstToLastMotionMs": 7432.1688,
+          "averageCellsPerSecond": 1.48004,
+          "peakCellsPerSecond": 12.6655,
+          "p95FrameMs": 50.3047,
+          "peakFrameMs": 158.6172,
+          "maxFrameStepCells": 0.14106,
+          "maxFrameYawDegrees": 19.042,
+          "maxStillMs": 401.4563,
+          "totalStillMs": 401.4563,
+          "stillIntervalsOver100ms": 1,
+          "ankleSmallerDisplacementP95Cells": 0.06101,
+          "ankleTransformsFound": true,
+          "sha256": "3000c269ee5597b2c878a765bbfe6e9bb4518577971297e32d3e16743f32676e",
+          "tsvSha256": "b3d3651afa6bd555866904a69ef2524b70246229356b2d73510beee51f25c50b"
+        },
+        "tactical": {
+          "trial": "tactical",
+          "nearStillMs": 81.691,
+          "slowest5pctCellsPerSec": 0.1151,
+          "frames": 133,
+          "activeFrames": 46,
+          "start": [
+            7,
+            7
+          ],
+          "requestedEnd": [
+            7,
+            10
+          ],
+          "nativeEnd": "6,9",
+          "initialPath": [
+            [
+              7,
+              7
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              6,
+              9
+            ],
+            [
+              7,
+              10
+            ]
+          ],
+          "turnCells": [
+            [
+              7,
+              8
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          "nearestApproachCells": [
+            8.262124834419769e-16,
+            8.262124834419769e-16
+          ],
+          "nearestCornerErrorsWorld": [
+            0.0,
+            0.0
+          ],
+          "everHidden": false,
+          "startErrorWorld": 0.0,
+          "endErrorWorld": 3.04056,
+          "rootDistanceCells": 2.41421,
+          "initialWaitMs": 339.4447,
+          "firstToLastMotionMs": 1156.3737,
+          "averageCellsPerSecond": 2.08775,
+          "peakCellsPerSecond": 4.39632,
+          "p95FrameMs": 37.4659,
+          "peakFrameMs": 53.0967,
+          "maxFrameStepCells": 0.0923,
+          "maxFrameYawDegrees": 21.159,
+          "maxStillMs": 0,
+          "totalStillMs": 0,
+          "stillIntervalsOver100ms": 0,
+          "ankleSmallerDisplacementP95Cells": 0.07022,
+          "ankleTransformsFound": true,
+          "sha256": "a488a06562ddbf3fef61cd7658e9777bd247c1975386857e14a375783c125aea",
+          "tsvSha256": "83f1b5ad954b76576b189f8eedacca05c07397f8fa16f4d901ba837efa1ccbf0"
+        }
+      }
+    }
+  },
+  "candidateOnly": "The visual camera for stills was intentionally centered on each character using in-game minimum zoom after shared performance testing. Stills are from separate fresh routes. Escape and queued-Auto right click stop after paid inputs. Reverse is commanded after 1.25s rest on the same actor and identical snapshot. Tactical movement may legitimately pause for reactions."
+}

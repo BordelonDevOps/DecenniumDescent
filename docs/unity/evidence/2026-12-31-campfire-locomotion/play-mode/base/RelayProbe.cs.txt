@@ -1,0 +1,213 @@
+#if UNITY_EDITOR && DECENNIUM_TEST_ONLY
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Decennium.Foundation;
+using Decennium.Foundation.Laboratory;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.UIElements;
+using UnityEditor.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UI=Decennium.Foundation.Laboratory.CampfireAmbushView;
+using R=Decennium.Foundation.Laboratory.CampfireSourceRosterContent;
+
+[DefaultExecutionOrder(-31000)]
+public sealed class RelayProbe:MonoBehaviour {
+    static string Arg(string name)=>Environment.GetCommandLineArgs().SkipWhile(a=>a!=name).Skip(1).First();
+    static string Folder=>Arg("-trialOutput");
+    static string Product=>Arg("-trialProduct");
+    static void Write(string msg)=>File.AppendAllText(Path.Combine(Folder,"play.txt"),DateTime.UtcNow.ToString("O")+" "+msg+"\n");
+    static void Require(bool good,string reason){if(!good)throw new InvalidOperationException(reason);}
+    static void Check(bool good,string reason){Write((good?"PASS ":"FAIL ")+reason);}
+    public static void Run(){
+        Require(Application.isBatchMode&&!EditorApplication.isPlayingOrWillChangePlaymode,"Expected clean batch startup");
+        Require(PlayerSettings.companyName=="DDTrial"&&PlayerSettings.productName==Product,"Wrong isolated Editor project");
+        EditorSceneManager.OpenScene("Assets/DecenniumTestOnly/CampfireAmbush3D.unity");
+        EditorApplication.EnterPlaymode();
+    }
+    static void Fail(Exception e){Write("ERROR "+e);Debug.LogException(e);EditorApplication.Exit(1);}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Connect(){
+        if(!Application.isBatchMode||!Environment.GetCommandLineArgs().Contains("-trialOutput"))return;
+        try{
+            var u=UnityEngine.Object.FindFirstObjectByType<UI>();
+            string cache=Application.temporaryCachePath,save=Application.persistentDataPath;
+            Require(Application.productName==Product&&Application.companyName=="DDTrial"
+                &&Path.GetFileName(save)==Product&&Path.GetFileName(cache)==Product,"Unexpected preferences, cache or save scope");
+            bool emptyCache=!Directory.Exists(cache)||!Directory.EnumerateFiles(cache,"*",SearchOption.AllDirectories).Any();
+            bool emptySave=!Directory.Exists(save)||!Directory.EnumerateFiles(save,"*",SearchOption.AllDirectories).Any();
+            Require(emptySave&&emptyCache&&!Directory.EnumerateFiles(Folder,"*.ddsave").Any(),"Preexisting trial data");
+            Write("Unity "+Application.unityVersion+" isolated fresh project, empty save + cache, "+Product);
+            new GameObject("Relay checks").AddComponent<RelayProbe>().v=u;
+        }catch(Exception ex){Fail(ex);}
+    }
+    UI v;
+    IEnumerator it;
+    bool finished;
+    void Update(){
+        if(finished)return;
+        try{
+            if(it==null)it=Exercise();
+            if(it.MoveNext())return;
+            finished=true; Write("END OF PROBE");EditorApplication.Exit(0);
+        }catch(Exception ex){finished=true;Fail(ex);}
+    }
+    static string Hash(byte[] bytes){
+        using var sha=System.Security.Cryptography.SHA256.Create();
+        return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","");
+    }
+    static void Submit(CampfireSourceSession game,Command c){
+        var result=c==null?game.StepEnemy():game.SubmitPlayer(c);
+        Require(result?.Outcome==Outcome.Committed,(c?.Id??"enemy")+" -> "+result?.Code);
+    }
+    static bool Visible(VisualElement b){
+        if(b==null||b.panel==null||!b.visible)return false;
+        for(var e=b;e!=null;e=e.parent)if(e.resolvedStyle.display==DisplayStyle.None)return false;
+        return true;
+    }
+    static double Now=>Time.realtimeSinceStartupAsDouble*1000.0;
+    static double Press(Button b,bool mouse=false){
+        Require(b!=null&&b.enabledInHierarchy&&Visible(b),"Unusable button "+b?.text);
+        var p=b.worldBound.center;
+        var pick=b.panel.Pick(p);
+        bool hit=pick==b||b.Contains(pick);
+        var t=Now;
+        if(!mouse){
+            using var e=NavigationSubmitEvent.GetPooled();e.target=b;b.SendEvent(e);
+        }else{
+            Require(hit,"Mouse did not pick "+b.text+" at "+p+" picked "+pick?.name);
+            using var d=PointerDownEvent.GetPooled(new Event {type=EventType.MouseDown, button=0,mousePosition=p,clickCount=1});
+            d.target=pick;pick.SendEvent(d);
+            using var up=PointerUpEvent.GetPooled(new Event {type=EventType.MouseUp, button=0,mousePosition=p,clickCount=1});
+            up.target=pick;pick.SendEvent(up);
+        }
+        return Now-t;
+    }
+    Button Find(string label)=>v.RelayPanel.Query<Button>().ToList().FirstOrDefault(b=>Visible(b)&&b.enabledInHierarchy&&b.text!=null&&b.text.IndexOf(label,StringComparison.OrdinalIgnoreCase)>=0);
+    void Info(string step){
+        var labels=v.RelayPanel.Query<Label>().ToList().Where(b=>Visible(b)&&!string.IsNullOrWhiteSpace(b.text)&&b.text.Length>11).Select(b=>b.text.Replace('\n',' ')).Take(14);
+        var buttons=v.RelayPanel.Query<Button>().ToList().Where(b=>Visible(b)&&b.enabledInHierarchy&&!string.IsNullOrWhiteSpace(b.text)).Select(b=>b.text.Replace('\n',' '));
+        Write(step+" r"+v.Revision+" auto="+v.AutoPartyEnabled+" busy="+v.InputBusy+" selected="+v.SelectedActor+" buttons=["+string.Join("|",buttons)+"] text=["+string.Join("|",labels)+"]");
+    }
+    static void Metric(string name,List<double> a){
+        var vals=a.OrderBy(x=>x).ToArray();if(vals.Length==0)return;
+        Write($"TIMING {name} ms n={vals.Length} median={vals[(vals.Length-1)/2]:F3} p95={vals[(int)Math.Ceiling(vals.Length*.95)-1]:F3} max={vals.Last():F3}");
+        File.AppendAllText(Path.Combine(Folder,"timing.tsv"),name+"\t"+string.Join("\t",a.Select(x=>x.ToString("F4")))+"\n");
+    }
+    static void Stage(CampfireSourceSession g){
+        foreach(var row in File.ReadLines(Arg("-trialInput")).Skip(1).Take(6)){
+            var f=row.Split('\t');
+            Submit(g,g.Options(f[0]).First(c=>c.Id==f[3]&&c.Kind.ToString()==f[1]&&c.Target==f[2]));
+        }
+    }
+    IEnumerator Exercise(){
+        for(int i=0;i<800&&(v.InputBusy||v.Revision<0);i++)yield return null;
+        Require(v.EncounterSeed==1&&v.Revision==0,"fresh seed");
+        var world=UnityEngine.Object.FindFirstObjectByType<CampfireTacticalWorld>();
+        var nav=UnityEngine.Object.FindFirstObjectByType<CampfirePointAndClick>();
+        v.RelaySize(1600,900);world.RelaySize(1600,900);
+        InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        var key=InputSystem.AddDevice<Keyboard>();key.MakeCurrent();
+        void esc(bool down){
+            InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+            key.MakeCurrent();InputSystem.QueueStateEvent(key,down?new KeyboardState(Key.Escape):new KeyboardState());
+            InputSystem.Update();InputSystem.settings.updateMode=InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
+        }
+        for(int i=0;i<12;i++)yield return null;
+        var genesis=v.RelayGame.Save();
+        foreach(string trial in new[]{"warm","thief","soldier","stop","thief2"}){
+            if(trial!="warm"){
+                v.RelayRestart();
+                for(int i=0;i<600&&(v.InputBusy||v.Revision!=0);i++)yield return null;
+                Require(v.RelayGame.Save().SequenceEqual(genesis),"fresh seed reset");
+            }
+            var g=v.RelayGame; Stage(g);
+            var actor=trial=="soldier"?R.Soldier:R.Thief;
+            v.ColdRender();v.SelectActor(actor);
+            for(int i=0;i<12;i++)yield return null;
+            var a=v.Snapshot.Actors.Single(x=>x.Id==actor);
+            var start=new Vector2Int(a.X,a.Y);
+            var path=new List<Vector2Int>();
+            var goal=actor==R.Thief?new Vector2Int(1,7):new Vector2Int(9,4);
+            if(!nav.TryPreviewRoute(goal.x,goal.y,null,path,out var reason)||path.Count<3){
+                Write("Fallback "+goal+" reason="+reason);
+                for(int rad=8;rad>=3&&path.Count<3;rad--)
+                    for(int dx=-rad;dx<=rad&&path.Count<3;dx++)
+                        for(int dy=rad;dy>=0&&path.Count<3;dy--){
+                            if(Math.Abs(dx)+dy!=rad)continue;
+                            var p=new List<Vector2Int>();var next=start+new Vector2Int(dx,dy);
+                            if(nav.TryPreviewRoute(next.x,next.y,null,p,out _)&&p.Count>=3){goal=next;path=p;}
+                        }
+            }
+            Require(path.Count>=3,"real route needed");
+            var root=world.RelayRoot(actor);
+            var bones=root.GetComponentsInChildren<Transform>(true);
+            var lf=bones.FirstOrDefault(x=>x.name=="Foot.L");
+            var rf=bones.FirstOrDefault(x=>x.name=="Foot.R");
+            var origin=CampfireTacticalWorld.Position(start.x,start.y);var dest=CampfireTacticalWorld.Position(goal.x,goal.y);
+            bool cancel=trial=="stop";int settled=0;
+            var buf=new System.Text.StringBuilder();
+            buf.AppendLine("frame\tms\tdt\trevision\tbusy\tactive\tsubmitted\tx\tz\tyaw\tvisYaw\tfootLx\tfootLy\tfootLz\tfootRx\tfootRy\tfootRz\tactorX\tactorY\tvisible");
+            double t0=Now;
+            long rev=v.Revision;long count=nav.SubmittedSteps;
+            var distance=Vector3.Distance(root.position,origin);
+            Write($"BEGIN {trial} {actor} start={start} end={goal} error={distance:F4} cell={Vector3.Distance(CampfireTacticalWorld.Position(0,0),CampfireTacticalWorld.Position(1,0))} bones={lf!=null&&rf!=null} hash={Hash(g.Save())} path={string.Join("/",path)}");
+            var records=new List<string>();double last=Now;t0=last;
+            nav.MoveToCell(goal.x,goal.y);bool released=false;bool stopped=false;
+            for(int i=0;i<2200;i++){
+                var b=v.Snapshot.Actors.Single(x=>x.Id==actor);
+                var pos=root.position;var l=lf==null?Vector3.zero:lf.position;var r=rf==null?Vector3.zero:rf.position;
+                double now=Now;
+                buf.AppendLine($"{i}\t{now-t0:F4}\t{now-last:F4}\t{v.Revision}\t{(v.InputBusy?1:0)}\t{(nav.Active?1:0)}\t{nav.SubmittedSteps-count}\t{pos.x:F6}\t{pos.z:F6}\t{root.eulerAngles.y:F3}\t{world.RelayVisual(actor).eulerAngles.y:F3}\t{l.x:F5}\t{l.y:F5}\t{l.z:F5}\t{r.x:F5}\t{r.y:F5}\t{r.z:F5}\t{b.X}\t{b.Y}\t{(root.gameObject.activeInHierarchy?1:0)}");
+                last=now;
+                if(v.Revision!=rev){
+                    rev=v.Revision;var cmd=CommandHistory.Read(v.Snapshot.Receipts.Last());
+                    records.Add($"{rev}:{cmd.Kind}@{b.X},{b.Y}");
+                }
+                if(cancel&&v.InputBusy&&nav.Active&&!stopped&&nav.SubmittedSteps-count>=1){esc(true);stopped=true;records.Add("ESC@"+rev);}
+                else if(cancel&&stopped&&!released){esc(false);released=true;}
+                if(!nav.Active&&!v.InputBusy&&(cancel||Vector3.Distance(pos,dest)<.002f))settled++;else settled=0;
+                if(settled>=22||now-t0>30000)break;
+                yield return null;
+            }
+            File.WriteAllText(Path.Combine(Folder,trial+".tsv"),buf.ToString());
+            Write(trial+" receipts "+string.Join(" ",records));
+            Require(!v.InputBusy,"command pending at timeout");
+            var after=g.Capture();var final=after.Actors.Single(x=>x.Id==actor);
+            Write($"END {trial} revision={after.Revision} actor={final.X},{final.Y} error={Vector3.Distance(root.position,dest):F6} submitted={nav.SubmittedSteps-count} pending={after.WorldTraversals.Length} hash={Hash(g.Save())} status={nav.Status}");
+            Check(distance<.002f,"start "+trial);
+            Check(!nav.Active&&settled>=22&&(cancel?stopped&&nav.SubmittedSteps-count<path.Count:final.X==goal.x&&final.Y==goal.y&&Vector3.Distance(root.position,dest)<.002f),"end "+trial);
+            File.WriteAllBytes(Path.Combine(Folder,trial+".ddsave"),g.Save());
+            if(nav.Active)v.CancelPlayerIntent();
+        }
+    }
+}
+namespace Decennium.Foundation.Laboratory {
+    public sealed partial class CampfireTacticalWorld {
+        internal void RelaySize(int w,int h)=>tacticalCamera.targetTexture=new RenderTexture(w,h,24);
+        internal Transform RelayRoot(string actor)=>bodies[actor].Root;
+        internal Transform RelayVisual(string actor)=>bodies[actor].Visual;
+    }
+    public sealed partial class CampfireAmbushView {
+        internal CampfireSourceSession RelayGame=>session;
+        internal VisualElement RelayPanel=>panel;
+        internal void RelaySize(int width,int height){
+            automaticEnemies.SetValueWithoutNotify(false);
+            runtimePanelSettings.clearColor=true;
+            runtimePanelSettings.colorClearValue=Color.clear;
+            runtimePanelSettings.targetTexture=new RenderTexture(width,height,24);
+        }
+        internal void RelayRestart(){RepeatEncounter();automaticEnemies.SetValueWithoutNotify(false);}
+        internal void ColdRender(){
+            if(InputBusy||partyAuto||automaticEnemies.value)throw new InvalidOperationException("Autonomous UI input.");
+            stanceAttemptTurn=session.Capture().Encounter?.CurrentTurnId;
+            Refresh();StateReplaced?.Invoke(presentation);
+        }
+    }
+}
+#endif

@@ -1,0 +1,55 @@
+import math, csv, re, statistics
+from pathlib import Path
+
+def movement(folder, name):
+    info=(folder/'play.txt').read_text(encoding='utf-8-sig')
+    start=next(r for r in info.splitlines() if 'BEGIN '+name+' ' in r)
+    points=[(int(x),int(y)) for x,y in re.findall(r'\((\d+),\s*(\d+)\)',start)]
+    route=[points[0]]+points[2:]
+    cell=float(re.search(r'cell=([0-9.]+)',start)[1])
+    world=[((x-2)*cell,(y-2)*cell) for x,y in route]
+    # Straight vertices may be passed between frames. At each direction
+    # change the corner must be present in the emitted pose sequence.
+    world=[world[0]]+[world[j] for j in range(1,len(route)-1) if
+        (route[j][0]-route[j-1][0],route[j][1]-route[j-1][1])!=
+        (route[j+1][0]-route[j][0],route[j+1][1]-route[j][1])]+[world[-1]]
+    rows=[{k:float(v) for k,v in r.items()}for r in csv.DictReader((folder/(name+'.tsv')).read_text().splitlines(),delimiter='\t')]
+    side=['footL','footR']
+    floor={k:min(r[k+'y'] for r in rows) for k in side}
+    def point(r,k=''):return r[k+'x'],r[k+'z']
+    i=0
+    err=0
+    steps=[]
+    for r in rows:
+        b=point(r)
+        if i<len(world)-1 and math.dist(b,world[i+1])<.0001:i+=1
+        a=world[i]
+        c=world[min(i+1,len(world)-1)]
+        # Extra distance to traverse the two legs through the sample.
+        err=max(err,math.dist(b,a)+math.dist(b,c)-math.dist(a,c))
+    for a,b in zip(rows,rows[1:]):
+        delta=math.dist(point(a),point(b))
+        turning=abs((b['yaw']-a['yaw']+180)%360-180)
+        feet=[math.dist(point(a,k),point(b,k)) for k in side if max(a[k+'y'],b[k+'y'])<floor[k]+.003]
+        steps.append((delta,b['dt'],turning,min(feet) if feet else None))
+    moving=[i for i,x in enumerate(steps) if x[0]>cell*.0001]
+    steps=steps[moving[0]:moving[-1]+1]
+    support=[(d,slip) for d,dt,turn,slip in steps if d>cell*.0001 and slip!=None]
+    return dict(orderedVerticesReached=i,segments=len(world)-1,
+        pathLengthInCells=round(sum(s[0] for s in steps)/cell,5),
+        maxExcessLengthWorld=round(err,6),
+        stillMs=round(sum(x[1] for x in steps if x[0]<=cell*.0001),2),
+        moveMs=round(sum(x[1] for x in steps),2),
+        maxFrameYaw=round(max(x[2] for x in steps),2),
+        lowAnkleIntervals=len(support),
+        lowAnkleDriftPercent=round(100*sum(v for d,v in support)/sum(d for d,v in support),3) if support else None)
+
+if __name__=='__main__':
+    import json
+    root=Path(__file__).resolve().parents[1]/'play-mode'
+    expected=json.loads((root/'measures.json').read_text())
+    for which,trials in expected.items():
+        for name,values in trials.items():
+            got=movement(root/which,name)
+            assert got==values and got['orderedVerticesReached']==got['segments'] and got['maxExcessLengthWorld']<.001
+            print(which,name,got)
