@@ -24,7 +24,17 @@ namespace Decennium.Foundation.Laboratory
             public Quaternion VisualRotation; public string Animation;
             public Vector3 Destination, WalkStart; public Quaternion Bearing;
             public Vector3[] CunningPoints; public float CunningDistance;
-            public bool JoiningStride, ContinuingStride;
+            // On the scouted map, carry speed between published edges. A bend
+            // is an already paid vertex, never a predicted world position.
+            public bool Striding;
+            // Manual routes allow one bend. A rapid sequence of external
+            // displacements can publish more than one before a slow frame.
+            public readonly List<Vector3> Bends=new List<Vector3>(2);
+            public bool ToBend=>Bends.Count!=0;
+            public Vector3 Bend=>Bends[0];
+            public Vector3 AfterBend=>Bends.Count>1?Bends[1]:Destination;
+            public Vector3 ExitDirection;
+            public float Speed, Cruise, Turn, PivotAngle, Pivot;
             public float WalkBegan, WalkDuration; public long Hp; public bool Dead; public float HitUntil, ActionUntil;
             public string ActionAnimation; public bool ActionPending, HitPending; public TextMesh Label; public Renderer[] Renderers;
             public Transform HealthFlag, SelectionFlag;
@@ -90,29 +100,29 @@ namespace Decennium.Foundation.Laboratory
         public void Configure(CampfireAmbushView host, Camera camera, GameObject[] prefabs, UnityEngine.Rendering.RenderPipelineAsset pipeline)
         { view = host; tacticalCamera = camera; models = prefabs; scenePipeline = pipeline; }
         private void Awake(){previousPipeline=QualitySettings.renderPipeline;if(scenePipeline!=null)QualitySettings.renderPipeline=scenePipeline;combatFeedback=gameObject.AddComponent<CampfireCombatFeedback>();combatFeedback.Configure(tacticalCamera);navigation=gameObject.AddComponent<CampfirePointAndClick>();navigation.Configure(view,ReadyForNextStep);}
-        // Start preparing only a collinear continuation as the preceding stride
-        // settles. The model never leaves the segment already paid for. Finish
-        // corners and approach targets at their actual cells before turning.
+        // Overlap the next single native submission with the end of the
+        // displayed edge. Only ground routes can lead. A bend must still be
+        // visited exactly, even if the worker finishes before the foot lands.
         private bool ReadyForNextStep(string id)
         {
-            if(!bodies.TryGetValue(id,out var b))return false;
+            if(!bodies.TryGetValue(id,out var b)||b.ToBend)return false;
             var remaining=b.Destination-b.Root.position;
-            if(remaining.sqrMagnitude<.0025f)return true;
-            if(!CampfireScoutedProfile.IsSelected(view.Snapshot)||navigation.TargetActor!=""||
-                b.WalkDuration<=0||navigation.PlannedCells.Count==0)return false;
+            if(!b.Striding)return remaining.sqrMagnitude<.0025f;
+            if(b.WalkDuration<=0)return true;
+            if(navigation.TargetActor!=""||navigation.PlannedCells.Count==0)return false;
             var a=navigation.PlannedCells[0];
             var endpoint=Position(a.x,a.y);
-            // A clock boundary may commit part of an ordinary edge. Resume
-            // that same edge while the model catches up, never skip a corner.
             if((endpoint-b.Destination).sqrMagnitude>=.001f)
-                return Vector3.Dot(remaining.normalized,(endpoint-b.Destination).normalized)>.999f
+                return (Vector3.Dot(remaining.normalized,(endpoint-b.Destination).normalized)>.999f
+                    ||Vector3.Dot(b.ExitDirection,(endpoint-b.Destination).normalized)>.999f)
                     &&view.Snapshot.WorldTraversals.Any(t=>t.ActorId==id&&t.ToX==a.x&&t.ToY==a.y);
-            if(navigation.PlannedCells.Count<2)return false;
-            var next=navigation.PlannedCells[1];
-            // Leave at most one visible straight stride in flight. The route
-            // still re-plans and admits one native command per submission.
-            return remaining.magnitude<Cell*(view.Snapshot.Encounter==null?.85f:.42f)
-                &&Vector3.Dot(remaining.normalized,(Position(next.x,next.y)-b.Destination).normalized)>.999f;
+
+            float limit=view.Snapshot.Encounter==null?.91f:.42f;
+            if(remaining.sqrMagnitude>=Cell*Cell*limit*limit||!navigation.TryTurnAhead(id,out var turn))return false;
+            var exit=new Vector3(turn.x,0,turn.y).normalized;
+            if(Vector3.Dot(remaining.normalized,exit)<-.01f)return false;
+            b.ExitDirection=exit;
+            return true;
         }
         public static Vector3 Position(int x, int y) => new Vector3((x - 2) * Cell, 0, (y - 2) * Cell);
         // Keep native pixel resolution, the character shadows and the directional key.
@@ -474,31 +484,36 @@ namespace Decennium.Foundation.Laboratory
                 if(reset||body.Destination!=presentedPosition)
                 {
                     bool smooth=CampfireScoutedProfile.IsSelected(s);
-                    body.JoiningStride=smooth&&!reset&&body.WalkDuration>0&&body.ContinuingStride
-                        &&Vector3.Dot((body.Destination-body.WalkStart).normalized,(presentedPosition-body.Destination).normalized)>.999f;
-                    body.ContinuingStride=false;
-                    if(smooth&&navigation.Active&&id==navigation.MovingActor&&navigation.PlannedCells.Count>0){
-                        var a=navigation.PlannedCells[0];
-                        var beyond=Position(a.x,a.y);
-                        if((beyond-presentedPosition).sqrMagnitude<.001f&&navigation.PlannedCells.Count>1){
-                            var next=navigation.PlannedCells[1];beyond=Position(next.x,next.y);
-                        }
-                        body.ContinuingStride=Vector3.Dot((beyond-presentedPosition).normalized,(presentedPosition-body.Destination).normalized)>.999f;
+                    var arrival=presentedPosition-body.Destination;
+                    var prior=body.Destination-(body.ToBend?body.Bends[body.Bends.Count-1]:body.Root.position);
+                    bool carry=smooth&&!reset&&body.Striding&&body.WalkDuration>0;
+                    if(!carry){
+                        body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;
+                        body.Bends.Clear();
+                    }else if(prior!=Vector3.zero&&Vector3.Dot(prior.normalized,arrival.normalized)<.9999f){
+                        body.Bends.Add(body.Destination);
                     }
+                    body.ExitDirection=Vector3.zero;
                     body.Destination=presentedPosition;
                     body.WalkStart=reset?presentedPosition:body.Root.position;
-                    Vector3 step=body.Destination-body.WalkStart;
+                    Vector3 step=(body.ToBend?body.Bend:body.Destination)-body.WalkStart;
                     body.WalkBegan=Time.realtimeSinceStartup;
                     // Match the planted-foot cycle. This affects displayed poses
                     // only. No progress is shown ahead of the committed position.
                     bool controlled=!view.AutoPartyEnabled&&id==view.SelectedActor&&CampfireSourceScenario.Party.Contains(id);
                     bool quiet=controlled&&s.Encounter==null&&characterMotion.TryGetValue(body,out var gait)&&gait.QuietApproach;
                     bool approach=controlled&&s.Encounter==null&&navigation.Active;
-                    float speed=quiet?2.8f:approach?4.75f:controlled?5.8f:s.Encounter==null?7.1f:8.6f;
-                    body.WalkDuration=reset?0:smooth?Mathf.Clamp(step.magnitude/speed,.085f,quiet?1.55f:controlled?.78f:.47f)
+                    body.Cruise=quiet?2.8f:approach?4.15f:controlled?5.8f:s.Encounter==null?6.3f:7.15f;
+                    float length=step.magnitude;
+                    for(int n=0;n<body.Bends.Count;n++)
+                        length+=Vector3.Distance(body.Bends[n],n+1<body.Bends.Count?body.Bends[n+1]:body.Destination);
+                    body.WalkDuration=reset?0:smooth?length/body.Cruise
                         :Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
                     if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
                     BindCunningStride(body,s,reset);
+                    body.Striding=smooth&&body.CunningPoints==null;
+                    if(!body.Striding){body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;body.Bends.Clear();}
+                    else if(!carry&&length>.001f)PreparePivot(body,step);
                 }
                 if(reset)
                 {
@@ -765,23 +780,75 @@ namespace Decennium.Foundation.Laboratory
             part.transform.localPosition=position;part.transform.localScale=scale;part.GetComponent<Renderer>().sharedMaterial=material;
             var collider=part.GetComponent<Collider>();if(collider!=null){collider.enabled=false;Destroy(collider);}
         }
-        // Interpolate only as far as the latest visible, committed cell. Retarget
-        // from the current pose on interruption. No replay queue or input barrier.
+        private static void PreparePivot(Body body,Vector3 edge)
+        {
+            float yaw=Vector3.SignedAngle(body.Root.forward,edge,Vector3.up);
+            body.PivotAngle=Mathf.Abs(yaw)>68?yaw:0;
+            body.Pivot=0;
+        }
+
+        // Use one update per rendered frame. A refreshed destination extends
+        // the run without restarting the acceleration clock. Only committed
+        // distance can be consumed, including on a late worker or cancellation.
+        private static bool AdvanceStride(Body body)
+        {
+            var here=body.Root.position;
+            var end=body.ToBend?body.Bend:body.Destination;
+            var edge=end-here;
+            float length=edge.magnitude;
+            float dt=Mathf.Min(.075f,Time.unscaledDeltaTime);
+            float speed=body.Cruise;
+            float distance=length+(body.ToBend?Vector3.Distance(body.Bend,body.AfterBend):0);
+            // Braking bound for a discrete integration step. A delayed command
+            // ends in a clean stop instead of an asymptotic crawl.
+            // Reserve more of a straight leg for easing when a follow-up
+            // is still outstanding. A late result cannot extend the paid path.
+            bool waiting=!body.ToBend&&Vector3.Dot(edge.normalized,body.ExitDirection)>.999f;
+            float brake=speed/(waiting?.46f:.21f),half=.5f*brake*dt;
+            float limit=Mathf.Sqrt(2*brake*distance+half*half)-half;
+            if(body.ToBend||body.ExitDirection!=Vector3.zero){
+                var exit=body.ToBend?(body.AfterBend-body.Bend).normalized:body.ExitDirection;
+                float corner=1-Mathf.Clamp01(Vector3.Dot(edge.normalized,exit));
+                speed*=1-.36f*corner*(1-Mathf.SmoothStep(0,1,length/(Cell*.47f)));
+            }
+            // Release a reverse start from the planted leg only after the
+            // hips have come around. This also keeps the pick volume still.
+            if(body.PivotAngle!=0){
+                float left=Vector3.Angle(body.Root.forward,edge);
+                float phase=1-Mathf.Clamp01(left/Mathf.Abs(body.PivotAngle));
+                body.Pivot=Mathf.Sin(phase*Mathf.PI)*Mathf.Sign(body.PivotAngle);
+                speed*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(84,26,left));
+                if(left<4)body.PivotAngle=body.Pivot=0;
+            }
+            float next=Mathf.MoveTowards(body.Speed,speed,body.Cruise*dt/.16f);
+            float advance=Mathf.Min(limit,next)*dt;
+            body.Speed=Mathf.Min(limit,next);
+            if(length>advance+.0005f){
+                body.Root.position=here+edge*(advance/length);
+                return true;
+            }
+            body.Root.position=end;
+            if(body.ToBend){
+                body.Bends.RemoveAt(0);
+                body.WalkStart=end;
+                var exit=(body.ToBend?body.Bend:body.Destination)-end;
+                if(exit.sqrMagnitude>.000001f){
+                    body.Bearing=Quaternion.LookRotation(exit);
+                    PreparePivot(body,exit);
+                }
+                return true;
+            }
+            body.Speed=body.PivotAngle=body.Pivot=body.WalkDuration=0;
+            return false;
+        }
+
         private static bool Travel(Body body,float now)
         {
             if(body.WalkDuration<=0)return false;
-            float t=(now-body.WalkBegan)/body.WalkDuration;
-            // Absorb variable worker latency along a straight run. Ease into the
-            // last part of the confirmed edge and splice the next from this
-            // pose. Always settle, including cancellation and denied steps.
-            if(body.ContinuingStride&&t>.66f&&t<1.85f)
-                t=1-.34f*Mathf.Exp((.66f-t)/.34f);
-            t=Mathf.Clamp01(t);
-            // Short acceleration and braking ramps leave most of the step at
-            // cruising speed, so the alternating support foot stays readable.
-            float rampIn=body.JoiningStride?.015f:.18f,rampOut=body.ContinuingStride?.045f:.18f;
-            float length=1-(rampIn+rampOut)*.5f;
-            float fraction=t<rampIn?t*t/(2*rampIn):t>1-rampOut?length-(1-t)*(1-t)/(2*rampOut):t-rampIn*.5f;
+            if(body.Striding)return AdvanceStride(body);
+            float t=Mathf.Clamp01((now-body.WalkBegan)/body.WalkDuration);
+            const float ramp=.18f,length=1-ramp;
+            float fraction=t<ramp?t*t/(2*ramp):t>1-ramp?length-(1-t)*(1-t)/(2*ramp):t-ramp*.5f;
             body.Root.position=body.CunningPoints==null?Vector3.Lerp(body.WalkStart,body.Destination,fraction/length)
                 :TraverseCunning(body,fraction/length);
             if(t>=1)body.WalkDuration=0;
@@ -790,31 +857,39 @@ namespace Decennium.Foundation.Laboratory
         private void FaceStride(Body body,bool finishing)
         {
             var facing=body.Bearing;
-            bool anticipating=false;
-            // Turn the shoulders over the planted foot during the braking ramp.
-            // Root travel stays on the two paid edges, even on a slow frame.
-            if(finishing&&body.CunningPoints==null&&!body.Dead&&body.Hp>0&&navigation.Active
-                &&body.Id==navigation.MovingActor&&!body.ContinuingStride){
-                var step=body.Destination-body.WalkStart;
-                float progress=Vector3.Dot(body.Root.position-body.WalkStart,step)/Mathf.Max(.001f,step.sqrMagnitude);
-                if(progress>.58f&&navigation.TryTurnAhead(body.Id,out var turn)){
-                    var next=new Vector3(turn.x,0,turn.y);
-                    float alignment=Vector3.Dot(step.normalized,next.normalized);
-                    if(alignment>-.75f&&alignment<.999f){
-                        var exit=Quaternion.LookRotation(next);
-                        float lead=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.58f,1,progress));
-                        // Compute the lead from the paid leg, never from a prior lead.
-                        facing=Quaternion.Slerp(Quaternion.LookRotation(step),exit,lead*.40f);
-                        anticipating=true;
+            float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.055f);
+            if(finishing&&body.Striding&&!body.Dead&&body.Hp>0){
+                if(!navigation.Active||body.Id!=navigation.MovingActor)body.ExitDirection=Vector3.zero;
+                var exit=body.ToBend?(body.AfterBend-body.Bend).normalized:body.ExitDirection;
+                if(exit!=Vector3.zero){
+                    var end=body.ToBend?body.Bend:body.Destination;
+                    var incoming=end-body.WalkStart;
+                    if(incoming.sqrMagnitude>.000001f){
+                        float left=Vector3.Distance(body.Root.position,end);
+                        float lead=1-Mathf.SmoothStep(0,1,left/(Cell*.55f));
+                        facing=Quaternion.Slerp(Quaternion.LookRotation(incoming),Quaternion.LookRotation(exit),.53f*lead);
+                        body.Bearing=facing;
                     }
                 }
             }
-            float dt=Mathf.Clamp(Time.unscaledDeltaTime,0,.055f);
-            body.Root.rotation=Quaternion.Slerp(body.Root.rotation,facing,1-Mathf.Exp(-18*dt));
-            // A route worker may re-plan just before the heel lands. Keep only
-            // the yaw already shown if the next step is no longer authorized.
-            // Committed movement or an action supplies its own fresh bearing.
-            if(anticipating)body.Bearing=body.Root.rotation;
+            // An impact or attack can supply a fresh bearing during a
+            // stationary pivot. Complete the push-off against the same edge
+            // that unlocks travel, then honour that presentation bearing.
+            if(finishing&&body.PivotAngle!=0){
+                var edge=(body.ToBend?body.Bend:body.Destination)-body.Root.position;
+                if(edge.sqrMagnitude>.000001f)facing=Quaternion.LookRotation(edge);
+            }
+            var current=body.Root.rotation;
+            bool walking=finishing&&body.Striding;
+            if(!walking){
+                body.Turn=Mathf.MoveTowards(body.Turn,0,dt*6);
+                if(current!=facing)body.Root.rotation=Quaternion.Slerp(current,facing,1-Mathf.Exp(-18*dt));
+                return;
+            }
+            float angle=Mathf.DeltaAngle(current.eulerAngles.y,facing.eulerAngles.y);
+            body.Turn=Mathf.MoveTowards(body.Turn,Mathf.Clamp(angle/48,-1,1),dt*6);
+            var eased=Quaternion.Slerp(current,facing,1-Mathf.Exp(-18*dt));
+            body.Root.rotation=Quaternion.RotateTowards(current,eased,dt*395);
         }
         private LineRenderer chantReach,chantWave;
         private float chantBegan=-1;
@@ -881,7 +956,24 @@ namespace Decennium.Foundation.Laboratory
             ShowChantReach(s);DriftVanishRune();UpdateBolts(s);TickImpact();
             UpdateWaystationContacts(s);
             if(fire!=null)fire.intensity=IsWaystation?HearthIntensity():2.6f+Mathf.Sin(Time.unscaledTime*11)*.20f+Mathf.Sin(Time.unscaledTime*19)*.12f;
-            if(routeLine!=null){routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);if(routeLine.enabled){routeLine.positionCount=navigation.PlannedCells.Count+1;routeLine.SetPosition(0,bodies[navigation.MovingActor].Root.position+Vector3.up*.06f);for(int i=0;i<navigation.PlannedCells.Count;i++){var cell=navigation.PlannedCells[i];routeLine.SetPosition(i+1,Position(cell.x,cell.y)+Vector3.up*.06f);}}}
+            if(routeLine!=null){
+                routeLine.enabled=navigation.Active&&navigation.PlannedCells.Count>0&&bodies.ContainsKey(navigation.MovingActor);
+                if(routeLine.enabled){
+                    var mover=bodies[navigation.MovingActor];
+                    var first=navigation.PlannedCells[0];
+                    bool leading=mover.ExitDirection!=Vector3.zero
+                        &&(mover.Destination-Position(first.x,first.y)).sqrMagnitude>.001f;
+                    int count=1+mover.Bends.Count+(leading?1:0);
+                    routeLine.positionCount=navigation.PlannedCells.Count+count;
+                    routeLine.SetPosition(0,mover.Root.position+Vector3.up*.06f);
+                    for(int i=0;i<mover.Bends.Count;i++)routeLine.SetPosition(i+1,mover.Bends[i]+Vector3.up*.06f);
+                    if(leading)routeLine.SetPosition(count-1,mover.Destination+Vector3.up*.06f);
+                    for(int i=0;i<navigation.PlannedCells.Count;i++){
+                        var cell=navigation.PlannedCells[i];
+                        routeLine.SetPosition(i+count,Position(cell.x,cell.y)+Vector3.up*.06f);
+                    }
+                }
+            }
             // A resized player or an attached render target can change the opening aspect
             // after Start. Do not pull the camera away once the player takes control.
             if(openingAspect>0&&view.Revision==0&&s.Encounter==null&&IsWaystation

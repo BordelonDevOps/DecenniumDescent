@@ -330,25 +330,46 @@ namespace Decennium.Foundation.Laboratory
                 &&pointerRouteKind==view.TargetingKind;
             // Refresh the allowance with every native re-plan. A click does not
             // turn an over-budget destination into an affordable one.
-            int funded=preview?pointerBudgetSteps:navigation.PlannedAllowance;
+            // The moving line can start with a paid vertex behind the
+            // simulation. It consumes no allowance in the new plan.
+            int paid=moving?Mathf.Max(0,count-1-navigation.PlannedCells.Count):0;
+            int funded=preview?pointerBudgetSteps:navigation.PlannedAllowance+paid;
             bool shortfall=funded<count-1;
             var underlay=moving&&!shortfall?new Color(.025f,.075f,.09f,.7f):Color.clear;
-            routeLine.startColor=routeLine.endColor=underlay;
+            // Draw the underlay with the trimmed path too. An untrimmed
+            // line leaves a dark tail through a translucent moving figure.
+            routeLine.startColor=routeLine.endColor=Color.clear;
             routeLine.widthMultiplier=width*2.5f;
             if(!moving&&!preview)return;
             var cells=moving?navigation.PlannedCells:pointerRoute;
             var end=routeLine.GetPosition(0);
+            var origin=end;
             bool lastFire=false;
             for(int i=1;i<count;i++){
                 var start=end;end=routeLine.GetPosition(i);
-                lastFire=i<=cells.Count&&FireCell(view.Snapshot,cells[i-1].x,cells[i-1].y);
+                int cell=i-paid-1;
+                lastFire=cell<0?FireCell(view.Snapshot,Mathf.RoundToInt(end.x/Cell+2),Mathf.RoundToInt(end.z/Cell+2))
+                    :cell<cells.Count&&FireCell(view.Snapshot,cells[cell].x,cells[cell].y);
                 bool beyond=i>funded;
                 var ink=lastFire?GuideHostile:beyond?FadeGuide(GuidePearl,.58f):moving?FadeGuide(GuidePearl,.81f):GuideTeal;
+                // Keep a clean silhouette inside the selection ring. In
+                // particular the Thief's veil draws after the ground layer.
+                if(!lastFire&&i<=funded){
+                    float gap=AllegianceRadius+.09f;
+                    var offset=start-origin;
+                    if(offset.sqrMagnitude<gap*gap){
+                        var direction=(end-start).normalized;
+                        float along=Vector3.Dot(offset,direction);
+                        float trim=Mathf.Sqrt(gap*gap-offset.sqrMagnitude+along*along)-along;
+                        start=Vector3.MoveTowards(start,end,trim);
+                    }
+                }
                 var delta=end-start;
                 if(delta.sqrMagnitude<.01f)continue;
                 if(beyond){
                     for(int j=0;j<4;j++)GuideBar(start+delta*(.05f+j*.25f),start+delta*(.18f+j*.25f),width,ink);
                 }else{
+                    if(underlay.a>0)GuideBar(start,end,width*2.5f,underlay);
                     GuideBar(start,end,width*3.6f,FadeGuide(ink,.15f));
                     GuideBar(start,end,width*1.08f,ink);
                     // Leave the exact corner and every paid step visible. Avoid
@@ -377,7 +398,13 @@ namespace Decennium.Foundation.Laboratory
             var tint=lastFire?GuideHostile:shortfall?FadeGuide(GuidePearl,.65f):moving?GuideGold:GuideTeal;
             var x=Vector3.right*(Cell*.46f);var z=Vector3.forward*(Cell*.46f);
             var center=end+Vector3.up*.009f;
-            GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,shortfall?.045f:.10f));
+            // Hand the destination over to the selection ring as the
+            // actor arrives. Preserve danger and over-budget warnings.
+            float marker=moving&&!lastFire&&!shortfall
+                ?Mathf.SmoothStep(0,1,Mathf.InverseLerp(AllegianceRadius+.08f,Cell,(end-origin).magnitude)):1;
+            if(marker<=0)return;
+            tint.a*=marker;
+            GuideQuad(center-x-z,center-x+z,center+x+z,center+x-z,FadeGuide(tint,(shortfall?.045f:.10f)*marker));
             for(int i=0;i<4;i++){
                 var p=center+x+z;
                 GuideBar(p,p-x*.47f,width*1.7f,tint);
@@ -386,7 +413,7 @@ namespace Decennium.Foundation.Laboratory
             }
             if(shortfall||lastFire)return;
             GuideDiamond(center,width*4.25f,tint);
-            GuideDiamond(center,width*2.35f,GuidePearl);
+            GuideDiamond(center,width*2.35f,FadeGuide(GuidePearl,marker));
         }
         private void GuideDiamond(Vector3 center,float size,Color tint)
         {

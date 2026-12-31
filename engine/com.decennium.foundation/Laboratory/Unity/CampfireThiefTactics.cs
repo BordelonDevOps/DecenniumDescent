@@ -77,7 +77,6 @@ namespace Decennium.Foundation.Laboratory
                 body.CunningPoints[i+1]=p;
                 body.CunningDistance+=Vector3.Distance(body.CunningPoints[i],p);
             }
-            body.JoiningStride=false;body.ContinuingStride=false;
             body.WalkDuration=Mathf.Clamp(body.CunningDistance/9.6f,.18f,.88f);
         }
 
@@ -115,7 +114,7 @@ namespace Decennium.Foundation.Laboratory
             thiefVeil=mode;
             if(figureMaterial!=null){
                 if(shadowVeil==null){
-                    shadowVeil=Material("Thief • stalking",new Color(.43f,.68f,.68f,.78f),true);
+                    shadowVeil=Material("Thief • stalking",new Color(.70f,.95f,.96f,.78f),true);
                     arcaneVeil=Material("Thief • invisible",new Color(.94f,.83f,1f,.29f),true);
                     shadowVeil.mainTexture=arcaneVeil.mainTexture=figureMaterial.mainTexture;
                 }
