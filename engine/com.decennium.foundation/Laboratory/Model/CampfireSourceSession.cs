@@ -226,8 +226,16 @@ namespace Decennium.Foundation.Laboratory
                     // Combat discovery cannot offer an approach-clock step. Poison's
                     // preparation clock also requires the enemies to be away.
                     if(CampfireApproachProfile.IsSelected(s)&&player.Controls(actor)
-                        && !(CampfireCompletionProfile.IsSelected(s)&&s.InventoryCombat&&s.SourcePoison.EnemiesLocal))
-                        candidates=candidates.Concat(policy.DiscoverCommands(s,CampfireSourceScenario.ApproachClockAuthority(),actor).Where(c=>c.Kind==CommandKind.AdvanceClock));
+                        && !(CampfireCompletionProfile.IsSelected(s)&&s.InventoryCombat&&s.SourcePoison.EnemiesLocal)){
+                        var clocks=policy.DiscoverCommands(s,CampfireSourceScenario.ApproachClockAuthority(),actor)
+                            .Where(c=>c.Kind==CommandKind.AdvanceClock);
+                        // Ordinary approach emits its only clock before the plans,
+                        // declarations and steps already enumerated under the player.
+                        // Keep the separate authority and assess the clock as usual.
+                        if(!s.InventoryCombat&&s.SourceApproach.Phase==CampfireApproachPhase.Approach&&s.SourcePoison.Active==null)
+                            clocks=clocks.Take(1);
+                        candidates=candidates.Concat(clocks);
+                    }
                     foreach(var command in candidates) {
                         var authority=command.Kind==CommandKind.AdvanceClock&&CampfireApproachProfile.IsSelected(s)?CampfireSourceScenario.ApproachClockAuthority():grant;
                         var admission=assess(authority,command);

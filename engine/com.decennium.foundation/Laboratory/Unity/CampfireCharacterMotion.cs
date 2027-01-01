@@ -246,6 +246,7 @@ namespace Decennium.Foundation.Laboratory
             private struct BootContact
             {
                 public bool grounded;
+                public float toeOff;
                 public Vector3 point,offset,applied;
             }
 
@@ -281,6 +282,21 @@ namespace Decennium.Foundation.Laboratory
             {
                 float contact=Mathf.Lerp(Mathf.Lerp(.49f,.436f,runBlend),.48f,sneak)/Period;
                 float swing=Mathf.InverseLerp(contact,1,step);
+                // A turn carries the supporting heel across the Cleric’s
+                // centre line before nominal toe-off. Fold that leg earlier
+                // instead of dragging a clamped ankle round the corner. Keep
+                // the cycle distance and the next touchdown unchanged.
+                if(cleric&&walking&&!landing){
+                    if(boot.grounded&&step<contact&&step>.075f&&boot.toeOff==0){
+                        var anchor=frame.InverseTransformPoint(boot.point)/unit;
+                        if(anchor.z<-.164f||anchor.z<-.047f&&side*anchor.x<.066f)
+                            boot.toeOff=step;
+                    }
+                    if(boot.toeOff>0){
+                        if(step<boot.toeOff)boot.toeOff=0;
+                        else swing=Mathf.Max(swing,Mathf.InverseLerp(boot.toeOff,1,step));
+                    }
+                }
                 float arc=Mathf.Sin(swing*Mathf.PI);
                 // Fold the shin under the thigh on recovery. The heel peaks
                 // before mid-swing, then the forefoot comes up for touchdown.
@@ -289,8 +305,11 @@ namespace Decennium.Foundation.Laboratory
                 // Ease the tangents in the air to stay inside the knee's reach
                 // without forcing the hips down just before the foot lands.
                 float tangent=swing*(1-swing);
-                float travel=step<contact?contact*.5f-step:
+                float travel=step<contact&&swing==0?contact*.5f-step:
                     contact*(swing*swing*(3-2*swing)-.5f)-(1-contact)*tangent*(1-2*swing)*(1-3.25f*tangent);
+                // On early release, begin at the same stance coordinate,
+                // then converge on the regular recovery through mid-swing.
+                if(boot.toeOff>0&&swing>0)travel+=(contact-boot.toeOff)*(1-Ease(swing,0,.42f));
                 float pitch=lift*Mathf.Lerp(37,-15,Ease(swing,.34f,.74f))*stride*(.26f+.74f*flight);
                 float width=dwarf?.125f+.008f*(index%4):thief?.121f:cleric?.109f:.13f;
                 float lead=thief?.065f:dwarf?-.041f-.014f*(index%3):soldier?-.081f:-.056f;
@@ -474,8 +493,17 @@ namespace Decennium.Foundation.Laboratory
                 float shift=Mathf.Sin(now*(.94f+.042f*index)+phase);
                 float quiet=(1-stride)*(1-fallen)*(1-aim)*(1-Pulse(action,0,.11f,.48f,.83f));
                 protectReady=Mathf.MoveTowards(protectReady,Protecting&&!down?1:0,tick*3.8f);
-                float vigilance=Ease(protectReady,0,1)*quiet*(1-cover);
-                float hold=Mathf.Max(Ease(shieldReady,0,1)*quiet*(1-cover),vigilance);
+                // Keep an equipped, readied shield forward on the march.
+                // The lead arm settles before the last boot. A visible attack
+                // still drives cover and only verified contact drives recoil.
+                float guardWeight=quiet;
+                if(shielded&&stride>0&&cue==null){
+                    float distance=Vector3.Distance(position,body.Destination);
+                    float approach=body.ToBend||body.ExitDirection!=Vector3.zero?0:1-Ease(distance,0,.82f);
+                    guardWeight=Mathf.Max(quiet,(.38f+.62f*approach)*(1-fallen)*(1-aim));
+                }
+                float vigilance=Ease(protectReady,0,1)*guardWeight*(1-cover);
+                float hold=Mathf.Max(Ease(shieldReady,0,1)*guardWeight*(1-cover),vigilance);
                 float watch=Mathf.Sin(.72f*now+phase)*(.5f+.5f*Mathf.Sin(1.19f*now+phase));
                 float restWeight=(1-ready)*quiet;
                 float restLean=dwarf?Mathf.Sin(phase)*restWeight:0;
@@ -624,6 +652,12 @@ namespace Decennium.Foundation.Laboratory
                         shaft=Quaternion.Slerp(shaft,Quaternion.Euler(35,4,-18),hold);
                         leftHand=Vector3.Lerp(leftHand,new Vector3(-.064f,.012f,.316f),cover);
                         leftHand+=new Vector3(.014f,-.028f,-.093f)*loadShield;
+                        // Let the elbow return after the shield absorbs contact.
+                        // Guard and Interpose have separate authored cues.
+                        if(shielded&&BlockContactAt>0){
+                            float rebound=Pulse(now-BlockContactAt,.115f,.21f,.235f,.35f);
+                            leftHand+=new Vector3(-.009f,.007f,.018f)*rebound;
+                        }
                         leftHand+=new Vector3(-.025f,.047f,-.017f)*kick;
                         rightHand=Vector3.Lerp(rightHand,new Vector3(.272f,-.169f,.024f),cover);
                         shaft=Quaternion.Slerp(shaft,Quaternion.Euler(19,22,-31),cover);

@@ -1053,6 +1053,12 @@ namespace Decennium.Foundation.Laboratory
             if(selection!=active)owner.Options(selection);
         }
 
+        // One slot per accepted staging clock. Publish only the moving
+        // companion to the world while the worker prepares the buttons.
+        // No input, choice, route submission or HUD state can use this slot.
+        private Func<string,Snapshot> pendingStep;
+        internal Snapshot TakeCommittedStep(string actor)=>pendingStep?.Invoke(actor);
+
         private Task<CommandResult> pendingCommand;
         private Action publishCommand;
         public bool InputBusy=>!isActiveAndEnabled||LoadingEncounter||pendingCommand!=null;
@@ -1080,7 +1086,13 @@ namespace Decennium.Foundation.Laboratory
             string selection=selected;
             double commandMs=0,optionsMs=0;
             Exception projectionError=null;
-            Snapshot publishedState=null,notificationState=null;
+            Snapshot publishedState=null,notificationState=null,paidStep=null;
+            bool firstClock=route&&command.Kind==CommandKind.AdvanceClock&&command.Actor==selection
+                &&command.ExpectedRevision==before.Revision&&CampfireScoutedProfile.Staging(before)
+                &&before.Encounter==null&&!CampfireSourceSession.HasPendingResponse(before)
+                &&before.WorldTraversals.Length==1&&before.WorldTraversals[0].ActorId==selection
+                &&before.WorldTraversals[0].StartedRevision==before.Revision
+                &&before.WorldTraversals[0].Status==WorldTraversalStatus.Moving;
             CommandResult ResolveAndPrepare()
             {
                 var watch=measure?System.Diagnostics.Stopwatch.StartNew():null;
@@ -1093,6 +1105,18 @@ namespace Decennium.Foundation.Laboratory
                         // One immutable-by-convention copy for choice warming and this
                         // HUD refresh. StateCommitted still receives a separate copy.
                         publishedState=owner.Capture();
+                        // The live owner has already committed and verified this
+                        // exact receipt. No speculative state crosses the thread.
+                        if(firstClock&&publishedState.Revision==before.Revision+1
+                            &&publishedState.Encounter==null&&CampfireScoutedProfile.Staging(publishedState)
+                            &&publishedState.WorldTraversals.Length==0
+                            &&!CampfireSourceSession.HasPendingResponse(publishedState)
+                            &&command.MatchesReceipt(publishedState.Receipts.LastOrDefault())){
+                            var edge=before.WorldTraversals[0];
+                            if(publishedState.Actors.Any(x=>x.Id==selection&&x.X==edge.ToX&&x.Y==edge.ToY)
+                                &&publishedState.Lives.Any(x=>x.ActorId==selection&&!x.Dead&&x.Hp>0))
+                                System.Threading.Volatile.Write(ref paidStep,publishedState.Copy());
+                        }
                         WarmChoices(owner,selection,publishedState);
                         notificationState=owner.Capture();
                     }
@@ -1191,6 +1215,15 @@ namespace Decennium.Foundation.Laboratory
             LockCommandControls();
             var job=Task.Run(ResolveAndPrepare);
             pendingCommand=job;
+            if(firstClock)pendingStep=actor=>{
+                if(pendingStep==null||pendingCommand!=job||session!=owner||!ContinueIntent()||!isActiveAndEnabled
+                    ||panel==null||presentation?.Revision!=before.Revision||partyStartQueued
+                    ||partyAuto||actor!=selection||selected!=actor)return null;
+                var committed=System.Threading.Interlocked.Exchange(ref paidStep,null);
+                if(committed==null)return null;
+                pendingStep=null;
+                return committed;
+            };
             publishCommand=()=>Publish(()=>job.GetAwaiter().GetResult());
             if(measure){
                 Debug.Log($"CampfireDispatch frame={requestFrame} revision={before.Revision} ackQueuedMs={Stamp()-start:F1}");
@@ -1228,7 +1261,7 @@ namespace Decennium.Foundation.Laboratory
             if(pendingCommand!=null){
                 if(!pendingCommand.IsCompleted)return;
                 if(panel==null)Initialize();
-                var publish=publishCommand;publishCommand=null;pendingCommand=null;
+                var publish=publishCommand;publishCommand=null;pendingCommand=null;pendingStep=null;
                 UnlockCommandControls();
                 publish();
                 if(partyStartQueued&&!InputBusy){
@@ -1829,10 +1862,11 @@ namespace Decennium.Foundation.Laboratory
         }
         private void OnDestroy()
         {
-            ObserveDetached(pendingCommand);pendingCommand=null;publishCommand=null;
+            ObserveDetached(pendingCommand);pendingCommand=null;publishCommand=null;pendingStep=null;
         }
         private void OnDisable()
         {
+            pendingStep=null;
             commandLocks.Clear();
             OpeningHandoff=false;StopParty();poisonOwner=null;poisonTray=null;
             // Loads build a separate owner that is safe to abandon. Commands instead

@@ -434,10 +434,62 @@ namespace Decennium.Foundation.Laboratory
         }
         private LineRenderer Line(string name,Vector3 start,Vector3 end,Material material,float width)
         {var go=new GameObject(name);go.transform.SetParent(transform,false);var l=go.AddComponent<LineRenderer>();l.positionCount=2;l.SetPosition(0,start);l.SetPosition(1,end);l.widthMultiplier=width;l.sharedMaterial=material;return l;}
+        private void SetStride(Body body,Snapshot s,string id,Vector3 presentedPosition,bool reset)
+        {
+            bool smooth=CampfireScoutedProfile.IsSelected(s);
+            var arrival=presentedPosition-body.Destination;
+            var prior=body.Destination-(body.ToBend?body.Bends[body.Bends.Count-1]:body.Root.position);
+            bool carry=smooth&&!reset&&body.Striding&&body.WalkDuration>0;
+            if(!carry){
+                body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;
+                body.Bends.Clear();
+            }else if(prior!=Vector3.zero&&Vector3.Dot(prior.normalized,arrival.normalized)<.9999f){
+                body.Bends.Add(body.Destination);
+            }
+            body.ExitDirection=Vector3.zero;
+            body.Destination=presentedPosition;
+            body.WalkStart=reset?presentedPosition:body.Root.position;
+            Vector3 step=(body.ToBend?body.Bend:body.Destination)-body.WalkStart;
+            body.WalkBegan=Time.realtimeSinceStartup;
+            // Match the planted-foot cycle. This affects displayed poses
+            // only. No progress is shown ahead of the committed position.
+            bool controlled=!view.AutoPartyEnabled&&id==view.SelectedActor&&CampfireSourceScenario.Party.Contains(id);
+            bool quiet=controlled&&s.Encounter==null&&characterMotion.TryGetValue(body,out var gait)&&gait.QuietApproach;
+            bool approach=controlled&&s.Encounter==null&&navigation.Active;
+            body.Cruise=quiet?2.8f:approach?4.15f:controlled?5.8f:s.Encounter==null?6.3f:7.15f;
+            float length=step.magnitude;
+            for(int n=0;n<body.Bends.Count;n++)
+                length+=Vector3.Distance(body.Bends[n],n+1<body.Bends.Count?body.Bends[n+1]:body.Destination);
+            body.WalkDuration=reset?0:smooth?length/body.Cruise
+                :Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
+            if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
+            BindCunningStride(body,s,reset);
+            body.Striding=smooth&&body.CunningPoints==null;
+            if(!body.Striding){body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;body.Bends.Clear();}
+            else if(!carry&&length>.001f)PreparePivot(body,step);
+        }
+
+        private long lastPaidRevision=-1;
+        private void StartPaidStride(Snapshot current)
+        {
+            if(!navigation.Active||navigation.TargetActor!=""||!view.InputBusy
+                ||current.Encounter!=null||current.Revision<lastPaidRevision)return;
+            var id=navigation.MovingActor;
+            if(!bodies.TryGetValue(id,out var body)||body.WalkDuration>0||body.ToBend
+                ||body.Scouted||!body.Root.gameObject.activeInHierarchy)return;
+            var paid=view.TakeCommittedStep(id);
+            if(paid==null||paid.Revision<=lastPaidRevision||!TryPresentedPosition(paid,id,out var end)
+                ||end==body.Destination)return;
+            lastPaidRevision=paid.Revision;
+            SetStride(body,paid,id,end,false);
+        }
+
         private void Synchronize(Snapshot s,bool replacement=false)
         {
+            if(replacement)lastPaidRevision=-1;
             if(selection!=view.SelectedActor)ClearPointerPreview();
             EnsureEnvironment(s);UpdateFireOutline(s);
+            bool reaction=CampfireSourceSession.HasPendingResponse(s);
             for(int i=0;i<10;i++)
             {
                 string id=i<4?CampfireSourceScenario.Party[i]:CampfireSourceScenario.Enemies[i-4];
@@ -481,40 +533,26 @@ namespace Decennium.Foundation.Laboratory
                 // Downed, living characters remain pickable. The simulation owns occupancy.
                 body.PickCollider.enabled=!life.Dead;
                 bool reset=replacement||!wasVisible||created;
-                if(reset||body.Destination!=presentedPosition)
-                {
-                    bool smooth=CampfireScoutedProfile.IsSelected(s);
-                    var arrival=presentedPosition-body.Destination;
-                    var prior=body.Destination-(body.ToBend?body.Bends[body.Bends.Count-1]:body.Root.position);
-                    bool carry=smooth&&!reset&&body.Striding&&body.WalkDuration>0;
-                    if(!carry){
-                        body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;
-                        body.Bends.Clear();
-                    }else if(prior!=Vector3.zero&&Vector3.Dot(prior.normalized,arrival.normalized)<.9999f){
-                        body.Bends.Add(body.Destination);
-                    }
+                // Pending reactions stop the preview, never the paid segment.
+                // Retain the rendered yaw and let the mover settle into stance.
+                if(reaction&&body.ExitDirection!=Vector3.zero){
                     body.ExitDirection=Vector3.zero;
-                    body.Destination=presentedPosition;
-                    body.WalkStart=reset?presentedPosition:body.Root.position;
-                    Vector3 step=(body.ToBend?body.Bend:body.Destination)-body.WalkStart;
-                    body.WalkBegan=Time.realtimeSinceStartup;
-                    // Match the planted-foot cycle. This affects displayed poses
-                    // only. No progress is shown ahead of the committed position.
-                    bool controlled=!view.AutoPartyEnabled&&id==view.SelectedActor&&CampfireSourceScenario.Party.Contains(id);
-                    bool quiet=controlled&&s.Encounter==null&&characterMotion.TryGetValue(body,out var gait)&&gait.QuietApproach;
-                    bool approach=controlled&&s.Encounter==null&&navigation.Active;
-                    body.Cruise=quiet?2.8f:approach?4.15f:controlled?5.8f:s.Encounter==null?6.3f:7.15f;
-                    float length=step.magnitude;
-                    for(int n=0;n<body.Bends.Count;n++)
-                        length+=Vector3.Distance(body.Bends[n],n+1<body.Bends.Count?body.Bends[n+1]:body.Destination);
-                    body.WalkDuration=reset?0:smooth?length/body.Cruise
-                        :Mathf.Clamp(step.magnitude/(s.Encounter==null?6.4f:8.4f),.16f,.32f);
-                    if(step.sqrMagnitude>.001f)body.Bearing=Quaternion.LookRotation(step);
-                    BindCunningStride(body,s,reset);
-                    body.Striding=smooth&&body.CunningPoints==null;
-                    if(!body.Striding){body.Speed=body.Turn=body.PivotAngle=body.Pivot=0;body.Bends.Clear();}
-                    else if(!carry&&length>.001f)PreparePivot(body,step);
+                    body.Bearing=body.Root.rotation;
                 }
+                // Between BeginWorldStep and the first clock result, only
+                // orient toward the newly committed traversal. The root stays
+                // planted until the snapshot contains actual displacement.
+                if(!reset&&!reaction&&s.Encounter==null&&body.WalkDuration<=0
+                    &&CampfireScoutedProfile.IsSelected(s)&&navigation.Active&&navigation.MovingActor==id){
+                    var start=s.WorldTraversals.FirstOrDefault(x=>x.ActorId==id&&x.StartedRevision==s.Revision
+                        &&x.Status==WorldTraversalStatus.Moving);
+                    if(start!=null){
+                        var direction=Position(start.ToX,start.ToY)-Position(start.FromX,start.FromY);
+                        body.Bearing=Quaternion.RotateTowards(body.Root.rotation,Quaternion.LookRotation(direction),46);
+                    }
+                }
+                if(reset||body.Destination!=presentedPosition)
+                    SetStride(body,s,id,presentedPosition,reset);
                 if(reset)
                 {
                     body.Root.position=body.Destination;body.Root.rotation=body.Bearing=InitialBearing(s,id,presentedPosition,i);
@@ -940,6 +978,7 @@ namespace Decennium.Foundation.Laboratory
                 fireOutline.startColor=fireOutline.endColor=new Color(1,.76f,.55f,.55f);
             }
             if(s.Revision!=revision||selection!=view.SelectedActor)Synchronize(s);
+            StartPaidStride(s);
             foreach(var body in bodies.Values)
             {
                 if(!body.Root.gameObject.activeInHierarchy)continue;

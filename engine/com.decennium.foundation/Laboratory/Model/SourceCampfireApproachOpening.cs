@@ -46,19 +46,29 @@ namespace Decennium.Foundation.Laboratory
         }
         private IEnumerable<Command> DiscoverSourceApproachDeclarations(Snapshot s,string actor)
         {
-            if(s.SourceApproach.Opening!=null||s.WorldTraversals.Length!=0)return Array.Empty<Command>();
+            if(s.SourceApproach.Opening!=null||s.WorldTraversals.Length!=0)yield break;
             var attacks=DiscoverSourceApproachIntentChoices(s,actor).ToArray();
-            var pending=attacks.Select(intent=>new Command(intent.Id+".declare",actor,
-                s.Revision,CommandKind.DeclareCampfireOpening,campfireOpening:new CampfireOpeningRequest(intent)));
-            if(!CampfireScoutedProfile.Staging(s))return pending;
-            var directed=from attack in attacks
-                where attack.Kind==CommandKind.AttackMeleeWeapon||attack.Kind==CommandKind.SniperShot||attack.Kind==CommandKind.AttackRepeatingCrossbow
-                from target in CampfireSourceScenario.Enemies
-                where IsScoutedOpeningTarget(s,attack,target)
-                let intent=new CampfireOpeningRequest(attack).Rebind(s.Revision,SourceApproachTurnId(s,actor),target)
-                select new Command(intent.Id+".at."+target,actor,s.Revision,CommandKind.DeclareCampfireOpening,
-                    target,campfireOpening:new CampfireOpeningRequest(intent));
-            return pending.Concat(directed);
+            bool staging=CampfireScoutedProfile.Staging(s);
+            foreach(var intent in attacks)
+                yield return new Command(intent.Id+".declare",actor,
+                    s.Revision,CommandKind.DeclareCampfireOpening,campfireOpening:new CampfireOpeningRequest(intent));
+            if(!staging)yield break;
+            // This enumeration has one actor and one snapshot. Sight and cover
+            // are shared across weapon variants. Only melee also checks reach.
+            // Fill in discovery order and retain no answers across enumerations.
+            var targets=new Dictionary<(bool Melee,string Target),bool>();
+            foreach(var attack in attacks) {
+                bool melee=attack.Kind==CommandKind.AttackMeleeWeapon;
+                if(!melee&&attack.Kind!=CommandKind.SniperShot&&attack.Kind!=CommandKind.AttackRepeatingCrossbow)continue;
+                foreach(var target in CampfireSourceScenario.Enemies) {
+                    if(!targets.TryGetValue((melee,target),out bool eligible))
+                        targets.Add((melee,target),eligible=IsScoutedOpeningTarget(s,attack,target));
+                    if(!eligible)continue;
+                    var intent=new CampfireOpeningRequest(attack).Rebind(s.Revision,SourceApproachTurnId(s,actor),target);
+                    yield return new Command(intent.Id+".at."+target,actor,s.Revision,CommandKind.DeclareCampfireOpening,
+                        target,campfireOpening:new CampfireOpeningRequest(intent));
+                }
+            }
         }
         private static NativeCommandConstraintV1 SourceApproachOpeningConstraint(Snapshot s,Command c)
         {

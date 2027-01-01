@@ -102,6 +102,10 @@ namespace Decennium.Foundation.Laboratory
         {
             if(!(ordinary&&s.WorldTraversals.Any(x=>x.ActorId==actor))&&!Plan(s)){Cancel(NoRouteMessage());return;}
             Active=true;Hint(target==null?"Moving · Esc to stop":view.IsTargeting?"Approaching · attack checked in reach · Esc to stop":"Approaching · choose an attack in reach");
+            // Ground input already has a fresh, validated path. Dispatch through
+            // the ordinary gates now, without a second search on the next frame.
+            if(isActiveAndEnabled&&target==null&&CampfireScoutedProfile.IsSelected(s))
+                Pump(s);
         }
         private string NoRouteMessage()=>view.AvailableOptions.Any(MovementCommand)
             ?"No route to that destination is currently available."
@@ -261,7 +265,8 @@ namespace Decennium.Foundation.Laboratory
             }
             return false;
         }
-        private void Update()
+        private void Update()=>Pump(null);
+        private void Pump(Snapshot initialPlan)
         {
             if(!Active||view==null||view.CombatLogOwnsInput||view.ConsumeCancelInput()||view.InputBusy)return;
             if(stopAfterCommit){view.CancelNavigation();return;}
@@ -298,7 +303,9 @@ namespace Decennium.Foundation.Laboratory
                 if(s.Lives.Single(x=>x.ActorId==target).Dead){Cancel("That creature has fallen.");return;}
                 if(HasTargetAttack()||WithinMeleeHint(s,actor,target)){OpenAttacks();return;}
             } else if(AtAnchor(s,actor,destination.x,destination.y)){Cancel("Destination reached.");return;}
-            if(!Plan(s)){Cancel(NoRouteMessage());return;}
+            if(s!=initialPlan||planned.Count==0){
+                if(!Plan(s)){Cancel(NoRouteMessage());return;}
+            }
             var next=planned[0];
             var command=view.AvailableOptions.FirstOrDefault(c=>c.Actor==actor&&MovementCommand(c)&&CommandCell(c,body)==next);
             if(command==null){Cancel("Movement stopped: that step is no longer available.");return;}
