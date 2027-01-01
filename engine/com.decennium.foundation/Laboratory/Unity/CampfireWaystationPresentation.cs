@@ -52,15 +52,27 @@ namespace Decennium.Foundation.Laboratory
             return true;
         }
         internal static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position)
+            =>TryPresentedPosition(snapshot,actorId,out position,null);
+
+        private static bool TryPresentedPosition(Snapshot snapshot,string actorId,out Vector3 position,
+            Dictionary<string,IReadOnlyList<ObservationKnownLocation>> locations)
         {
             position=Vector3.zero;
-            if(!CanDisplayActor(snapshot,actorId))return false;
+            if(snapshot==null)return false;
             if(!CampfireApproachProfile.IsSelected(snapshot)||CampfireSourceScenario.Party.Contains(actorId)){
+                if(!CanDisplayActor(snapshot,actorId))return false;
                 position=Position(snapshot,actorId);return true;
             }
+            if(!CampfireApproachProfile.IsLocal(snapshot,actorId))return false;
             foreach(string observer in CampfireSourceScenario.Party){
                 if(!CampfireApproachProfile.IsLocal(snapshot,observer)||!ObservationRules.CanSee(snapshot,observer,actorId))continue;
-                var known=ObservationRules.KnownLocations(snapshot,observer).FirstOrDefault(x=>x.ActorId==actorId);
+                // This map belongs to one Synchronize call. Known locations alone
+                // never authorize showing an enemy. Require direct sight above.
+                if(locations==null||!locations.TryGetValue(observer,out var rows)){
+                    rows=ObservationRules.KnownLocations(snapshot,observer);
+                    locations?.Add(observer,rows);
+                }
+                var known=rows.FirstOrDefault(x=>x.ActorId==actorId);
                 if(known!=null){position=Position(known.X,known.Y);return true;}
             }
             return false;

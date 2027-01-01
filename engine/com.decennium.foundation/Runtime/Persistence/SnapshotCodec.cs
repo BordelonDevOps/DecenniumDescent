@@ -27,11 +27,21 @@ namespace Decennium.Foundation
             => current != null && expectedCanonical != null && EncodeCanonical(current).SequenceEqual(expectedCanonical);
 #endif
 
+        // Scratch belongs to one continuation encode. WriteText still writes
+        // the exact byte count followed by strict UTF-8, including empty text.
+        private sealed class JournalWriter : BinaryWriter
+        {
+            internal const int ShortText=512;
+            internal readonly byte[] TextBytes=new byte[Utf8.GetMaxByteCount(ShortText)];
+            internal JournalWriter(Stream stream):base(stream,Utf8,true){}
+        }
+
         private byte[] EncodeCanonical(Snapshot state)
         {
             byte[] payload;
-            using (var stream = new MemoryStream())
-            using (var writer = new BinaryWriter(stream, Utf8, true))
+            bool continuationJournal=CampfireContinuationProfile.IsSelected(state);
+            using (var stream = new MemoryStream(continuationJournal?CombatJournalStream.SegmentBytes:0))
+            using (var writer = continuationJournal ? new JournalWriter(stream) : new BinaryWriter(stream, Utf8, true))
             {
                 writer.Write(Magic); writer.Write(state.WireSchemaVersion);
                 WriteText(writer, state.ContentFingerprint); WriteText(writer, RandomV1.Algorithm);
@@ -287,9 +297,10 @@ namespace Decennium.Foundation
                         writer.Write(guard.SpentRevision);writer.Write(guard.CancelledRevision);
                     }
                 }
-                writer.Flush(); payload = stream.ToArray();
+                writer.Flush();
+                if(continuationJournal)return CombatJournalStream.Pack(stream.GetBuffer(),checked((int)stream.Length));
+                payload = stream.ToArray();
             }
-            if (CampfireContinuationProfile.IsSelected(state)) return CombatJournalStream.Pack(payload);
             if (payload.Length + 32 > Limit(state.WireSchemaVersion)) throw new InvalidDataException("Save exceeds schema size limit.");
             using (var hash = SHA256.Create()) return payload.Concat(hash.ComputeHash(payload)).ToArray();
         }
@@ -754,7 +765,15 @@ namespace Decennium.Foundation
         internal static bool ReadBool(BinaryReader reader)
         { byte b = reader.ReadByte(); if (b > 1) throw new InvalidDataException("Invalid boolean."); return b == 1; }
         internal static void WriteText(BinaryWriter writer, string value)
-        { byte[] bytes = Utf8.GetBytes(value); writer.Write(bytes.Length); writer.Write(bytes); }
+        {
+            if(writer is JournalWriter journal&&value!=null&&value.Length<=JournalWriter.ShortText){
+                int count=Utf8.GetBytes(value,0,value.Length,journal.TextBytes,0);
+                writer.Write(count);
+                writer.Write(journal.TextBytes,0,count);
+                return;
+            }
+            byte[] bytes = Utf8.GetBytes(value); writer.Write(bytes.Length); writer.Write(bytes);
+        }
         internal static string ReadText(BinaryReader reader)
         {
             int n = ReadCount(reader, 512); byte[] bytes = reader.ReadBytes(n);

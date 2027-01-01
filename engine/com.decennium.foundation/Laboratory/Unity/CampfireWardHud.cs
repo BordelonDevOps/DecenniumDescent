@@ -55,12 +55,14 @@ namespace Decennium.Foundation.Laboratory
         private void MarkWardPortrait(Button card,Snapshot s,string id)
         {
             string wards=WardStatus(s,id);
-            if(wards.Length==0)return;
+            var prior=card.Q<Label>(className:"party-ward");
+            if(wards.Length==0){prior?.RemoveFromHierarchy();return;}
             portraitInfo[id]+="\n"+wards;
             card.tooltip=portraitInfo[id];
             string badge=s.SourceWard.ShieldTarget==id?"Shield":s.SourceWard.WardTarget==id?"Ward":"";
             if(s.SourceWard.SanctuaryTarget==id)badge+=(badge.Length>0?" · ":"")+"Sanct.";
-            var label=Text(card,badge,"party-ward");
+            var label=prior??Text(card,"","party-ward");
+            label.text=badge;
             label.pickingMode=PickingMode.Ignore;
         }
 

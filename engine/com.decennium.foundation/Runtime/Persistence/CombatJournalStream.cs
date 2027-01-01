@@ -49,18 +49,23 @@ namespace Decennium.Foundation
             }
         }
 
-        internal static byte[] Pack(byte[] payload)
+        internal static byte[] Pack(byte[] payload,int length)
         {
-            var page=new byte[PrefixBytes+Math.Min(payload.Length,SegmentBytes)];
+            // The backing store may have spare capacity. Only the written
+            // prefix participates in the existing DDJ1 framing and digest.
+            if(length<0||length>payload.Length)throw new ArgumentOutOfRangeException(nameof(length));
+            long pages=(length+(long)SegmentBytes-1)/SegmentBytes;
+            var result=new byte[checked((int)(HeaderBytes+length+pages*FrameOverhead))];
+            var page=new byte[PrefixBytes+Math.Min(length,SegmentBytes)];
             using(var digest=SHA256.Create())
-            using(var memory=new MemoryStream())
+            using(var memory=new MemoryStream(result,true))
             using(var writer=new BinaryWriter(memory)){
                 writer.Write(Magic);
-                writer.Write(payload.LongLength);
+                writer.Write((long)length);
                 int cursor=0,index=0;
-                while(cursor<payload.Length){
-                    int size=Math.Min(SegmentBytes,payload.Length-cursor);
-                    Header(page,payload.Length,index,size);
+                while(cursor<length){
+                    int size=Math.Min(SegmentBytes,length-cursor);
+                    Header(page,length,index,size);
                     Buffer.BlockCopy(payload,cursor,page,PrefixBytes,size);
                     byte[] tag=digest.ComputeHash(page,0,PrefixBytes+size);
                     writer.Write(index++);
@@ -70,7 +75,9 @@ namespace Decennium.Foundation
                     Buffer.BlockCopy(tag,0,page,0,tag.Length);
                     cursor+=size;
                 }
-                return memory.ToArray();
+                writer.Flush();
+                if(memory.Position!=result.Length)throw new InvalidDataException("Incomplete continuation output.");
+                return result;
             }
         }
 

@@ -97,6 +97,7 @@ namespace Decennium.Foundation.Laboratory
 
             private readonly Finish finish;
             private readonly bool highlighted;
+            internal bool Highlighted=>highlighted;
             internal bool Acting { get; set; }
 
             internal Engraving(Finish finish, bool highlighted = false)

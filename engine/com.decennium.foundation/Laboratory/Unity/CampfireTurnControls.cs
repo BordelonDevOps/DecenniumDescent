@@ -34,6 +34,7 @@ namespace Decennium.Foundation.Laboratory
             if(initiativePending!=null){UpdateTurnControls(presentation);initiativePending=null;}
         }
         private string initiativePending;
+        private Snapshot initiativeSnapshot;
         internal Snapshot PendingVitals {get;set;}
         private long failedAutoEnd = -1;
 
@@ -170,6 +171,34 @@ namespace Decennium.Foundation.Laboratory
             Preference(null);
         }
 
+        private Button InitiativeSlot(string actor,bool enemy)
+        {
+            var slot=new Button {name="initiative-"+actor};
+            slot.AddToClassList("initiative-slot");
+            slot.clicked+=()=>{
+                if(InputBusy||slot.parent!=timeline||initiativeSnapshot!=presentation
+                    ||!CampfireTacticalWorld.CanDisplayActor(presentation,actor))return;
+                ActorFocusRequested?.Invoke(actor);
+            };
+            slot.EnableInClassList("hostile",enemy);
+            if(enemy){
+                var face=CampfireHudArt.EnemyFace(actor);
+                if(face!=null){
+                    face.AddToClassList("initiative-face");slot.Add(face);
+                }else{
+                    var crest=new VisualElement {pickingMode=PickingMode.Ignore};
+                    crest.AddToClassList("initiative-helm");crest.generateVisualContent+=DrawHelm;slot.Add(crest);
+                }
+                var number=Text(slot,Name(actor).Split(' ').Last(),"initiative-id");
+                number.pickingMode=PickingMode.Ignore;
+                number.EnableInClassList("numbered-portrait",face!=null);
+            }else Portrait(slot,actor,"order-"+actor,"initiative-face").pickingMode=PickingMode.Ignore;
+            var bar=Box(slot,"vitality","initiative-life");
+            bar.pickingMode=PickingMode.Ignore;
+            timeline.Add(slot);
+            return slot;
+        }
+
         private void UpdateTurnControls(Snapshot s)
         {
             RefreshStanceControls(s);
@@ -179,11 +208,12 @@ namespace Decennium.Foundation.Laboratory
                 initiativePending=FrontlineImpactTarget;
             }
             else initiativePending=null;
-            timeline.Clear();
+            initiativeSnapshot=modern&&encounter!=null?s:null;
             timeline.style.display=modern&&encounter!=null?DisplayStyle.Flex:DisplayStyle.None;
-            if(!modern||encounter==null)return;
-            // Rotate only the current authoritative order. Omit unknown identities and
-            // slots altogether. Each new decision rebuilds this projection.
+            if(!modern||encounter==null){timeline.Clear();return;}
+            // Recheck visibility and order every time. Only retain the common
+            // prefix. Removed slots cannot focus a former contact.
+            int visible=0;
             var order=encounter.Order;
             int start=0;
             while(start<order.Count&&order[start]!=encounter.CurrentActor)start++;
@@ -192,34 +222,23 @@ namespace Decennium.Foundation.Laboratory
                 if(!CampfireTacticalWorld.CanDisplayActor(s,actor))continue;
                 var life=(actor==FrontlineImpactTarget||actor==InterposingActor?PendingVitals??s:s).Lives.Single(x=>x.ActorId==actor);
                 bool enemy=CampfireSourceScenario.Enemies.Contains(actor);
-                var slot=AddButton(timeline,"",()=>{
-                    if(InputBusy||presentation!=s||!CampfireTacticalWorld.CanDisplayActor(s,actor))return;
-                    ActorFocusRequested?.Invoke(actor);
-                },"initiative-slot");
-                slot.name="initiative-"+actor;
-                slot.EnableInClassList("hostile",enemy);
+                if(visible<timeline.childCount&&timeline[visible].name!="initiative-"+actor)
+                    while(timeline.childCount>visible)timeline.RemoveAt(timeline.childCount-1);
+                var slot=visible<timeline.childCount?(Button)timeline[visible]:InitiativeSlot(actor,enemy);
+                visible++;
                 slot.EnableInClassList("current",actor==encounter.CurrentActor);
                 slot.EnableInClassList("responding",actor==responseActor);
                 slot.EnableInClassList("fallen",life.Dead||life.Hp<=0);
-                if(enemy){
-                    var face=CampfireHudArt.EnemyFace(actor);
-                    if(face!=null){
-                        face.AddToClassList("initiative-face");slot.Add(face);
-                    }else{
-                        var crest=new VisualElement {pickingMode=PickingMode.Ignore};
-                        crest.AddToClassList("initiative-helm");crest.generateVisualContent+=DrawHelm;slot.Add(crest);
-                    }
-                    var number=Text(slot,Name(actor).Split(' ').Last(),"initiative-id");
-                    number.pickingMode=PickingMode.Ignore;
-                    number.EnableInClassList("numbered-portrait",face!=null);
-                }else Portrait(slot,actor,"order-"+actor,"initiative-face").pickingMode=PickingMode.Ignore;
-                var bar=Box(slot,"vitality","initiative-life");
-                bar.pickingMode=PickingMode.Ignore;
+                var bar=slot.Q<VisualElement>("vitality");
                 bar.style.width=Length.Percent(Mathf.Clamp01((float)life.Hp/Mathf.Max(1,life.MaximumHp))*100f);
-                if(life.Hp<=0||life.Dead)Text(slot,"×","initiative-out").pickingMode=PickingMode.Ignore;
+                var fallen=slot.Q<Label>(className:"initiative-out");
+                if(life.Hp<=0||life.Dead){
+                    if(fallen==null)Text(slot,"×","initiative-out").pickingMode=PickingMode.Ignore;
+                }else fallen?.RemoveFromHierarchy();
                 slot.tooltip=Name(actor)+"   "+life.Hp+" / "+life.MaximumHp+" HP"+
                     (actor==responseActor?"   Response":life.Dead?"   Fallen":life.Hp==0?"   Down":actor==encounter.CurrentActor?"   Acting":"")+"\nClick to focus";
             }
+            while(timeline.childCount>visible)timeline.RemoveAt(timeline.childCount-1);
             MarkTimelineTarget();
         }
 

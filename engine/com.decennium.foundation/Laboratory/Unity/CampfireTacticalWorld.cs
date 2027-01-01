@@ -473,7 +473,7 @@ namespace Decennium.Foundation.Laboratory
         private void StartPaidStride(Snapshot current)
         {
             if(!navigation.Active||navigation.TargetActor!=""||!view.InputBusy
-                ||current.Encounter!=null||current.Revision<lastPaidRevision)return;
+                ||current.Revision<lastPaidRevision)return;
             var id=navigation.MovingActor;
             if(!bodies.TryGetValue(id,out var body)||body.WalkDuration>0||body.ToBend
                 ||body.Scouted||!body.Root.gameObject.activeInHierarchy)return;
@@ -490,11 +490,12 @@ namespace Decennium.Foundation.Laboratory
             if(selection!=view.SelectedActor)ClearPointerPreview();
             EnsureEnvironment(s);UpdateFireOutline(s);
             bool reaction=CampfireSourceSession.HasPendingResponse(s);
+            var locations=new Dictionary<string,IReadOnlyList<ObservationKnownLocation>>();
             for(int i=0;i<10;i++)
             {
                 string id=i<4?CampfireSourceScenario.Party[i]:CampfireSourceScenario.Enemies[i-4];
                 var life=s.Lives.Single(a=>a.ActorId==id);
-                bool presented=TryPresentedPosition(s,id,out Vector3 presentedPosition);
+                bool presented=TryPresentedPosition(s,id,out Vector3 presentedPosition,locations);
                 bool scouted=!presented&&TryScoutedPosition(s,id,out presentedPosition);
                 bool created=false;
                 if(!bodies.TryGetValue(id,out var body))

@@ -176,8 +176,7 @@ namespace Decennium.Foundation.Laboratory
             message.schedule.Execute(UpdateMessage).Every(16);
         }
 
-        // Buttons are rebuilt on every revision. Animate the first appearance of
-        // a selection or an already disclosed turn, never an ordinary refresh.
+        // Animate only a changed selection or a newly disclosed turn.
         private string lastTrimSelection, lastVisibleSlot;
         private static void MarkArrival(VisualElement element)
         {
@@ -189,10 +188,13 @@ namespace Decennium.Foundation.Laboratory
         {
             foreach (var portrait in party.Children()){
                 var chosen=portrait.ClassListContains("selected");
-                var frame=new CampfireHudArt.Engraving(CampfireHudArt.Finish.Portrait,chosen);
-                frame.Acting=portrait.ClassListContains("active-turn");
-                // Paint the rim behind key, health and condition badges.
-                portrait.Insert(portrait.IndexOf(portrait.Q<Image>(className:"party-portrait"))+1,frame);
+                bool acting=portrait.ClassListContains("active-turn");
+                var frame=portrait.Q<CampfireHudArt.Engraving>();
+                if(frame==null||frame.Highlighted!=chosen||frame.Acting!=acting){
+                    frame?.RemoveFromHierarchy();
+                    frame=new CampfireHudArt.Engraving(CampfireHudArt.Finish.Portrait,chosen){Acting=acting};
+                    portrait.Insert(portrait.IndexOf(portrait.Q<Image>(className:"party-portrait"))+1,frame);
+                }
                 if(chosen&&lastTrimSelection!=null&&lastTrimSelection!=selected)MarkArrival(portrait);
             }
             lastTrimSelection=selected;

@@ -151,9 +151,7 @@ namespace Decennium.Foundation.Laboratory
             get {
                 lock(gate) {
                     var s=simulation.Capture();
-                    if(CampfireContinuationProfile.IsSelected(s)||!CampfireScoutedProfile.IsSelected(s)||!s.InventoryCombat||s.Encounter==null
-                        ||s.Encounter.StartRevisions.Count!=CombatHistoryCapacity.For(s).TurnsBeforeExit
-                        ||HasPendingResponse(s)||NeedsOpeningDiscard(s)||CampfireApproachProfile.SideEliminated(s))return false;
+                    if(!RequiresHistoryLimitCheck(s))return false;
                     var actor=s.Encounter.CurrentActor;
                     var choices=Options(actor);
                     if(choices.Count==0)return true;
@@ -166,6 +164,13 @@ namespace Decennium.Foundation.Laboratory
             }
         }
 
+        // The final decision still needs this session's actual grants and options.
+        // A HUD with the published snapshot can avoid copying unrelated history.
+        public static bool RequiresHistoryLimitCheck(Snapshot s)
+            => !CampfireContinuationProfile.IsSelected(s)&&CampfireScoutedProfile.IsSelected(s)&&s.InventoryCombat&&s.Encounter!=null
+                &&s.Encounter.StartRevisions.Count==CombatHistoryCapacity.For(s).TurnsBeforeExit
+                &&!HasPendingResponse(s)&&!NeedsOpeningDiscard(s)&&!CampfireApproachProfile.SideEliminated(s);
+
         public static bool IsBattleFinished(Snapshot s)=>CampfireApproachProfile.HasClosedEncounter(s)
             &&!TestOnlySharedWorldPolicy.PendingCalendarChoice(s);
 
@@ -175,20 +180,20 @@ namespace Decennium.Foundation.Laboratory
 
         public string BattleOutcome
         {
-            get {
-                lock(gate) {
-                    var s=simulation.Capture();
-                    if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return "In progress";
-                    if(CampfireApproachProfile.HasClosedEncounter(s)) {
-                        bool alliesDead=CampfireSourceScenario.Party.All(id=>s.Lives.Single(x=>x.ActorId==id).Dead);
-                        bool foesDead=CampfireSourceScenario.Enemies.All(id=>s.Lives.Single(x=>x.ActorId==id).Dead);
-                        return alliesDead&&foesDead?"Mutual destruction":foesDead?"Victory":"Defeat";
-                    }
-                    return DescribeBattleState(
-                        s.Lives.Where(x=>CampfireSourceScenario.Party.Contains(x.ActorId)),
-                        s.Lives.Where(x=>CampfireSourceScenario.Enemies.Contains(x.ActorId)));
-                }
+            get { lock(gate)return OutcomeFor(simulation.Capture()); }
+        }
+
+        public static string OutcomeFor(Snapshot s)
+        {
+            if(TestOnlySharedWorldPolicy.PendingCalendarChoice(s))return "In progress";
+            if(CampfireApproachProfile.HasClosedEncounter(s)) {
+                bool alliesDead=CampfireSourceScenario.Party.All(id=>s.Lives.Single(x=>x.ActorId==id).Dead);
+                bool foesDead=CampfireSourceScenario.Enemies.All(id=>s.Lives.Single(x=>x.ActorId==id).Dead);
+                return alliesDead&&foesDead?"Mutual destruction":foesDead?"Victory":"Defeat";
             }
+            return DescribeBattleState(
+                s.Lives.Where(x=>CampfireSourceScenario.Party.Contains(x.ActorId)),
+                s.Lives.Where(x=>CampfireSourceScenario.Enemies.Contains(x.ActorId)));
         }
 
         /// <summary>Pure presentation classification; never admits commands or closes an encounter.</summary>

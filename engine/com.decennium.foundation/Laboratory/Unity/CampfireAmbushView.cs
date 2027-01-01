@@ -619,9 +619,20 @@ namespace Decennium.Foundation.Laboratory
             RebuildAbilityBar();
             abilityBar.scrollOffset=Vector2.zero;
         }
+        // Only the visual structure survives publication. The shell never holds
+        // a command, a projected card or a previous snapshot.
+        private sealed class ActionTile
+        {
+            internal int Count;
+            internal bool Previewed;
+            internal Label Caption;
+        }
+        private readonly Dictionary<CommandKind,ActionTile> actionTiles=new Dictionary<CommandKind,ActionTile>();
+        private CommandKind[] quickOrder;
+        private VisualElement quickRow;
         private void RebuildAbilityBar()
         {
-            selectedPortraitFrame.RemoveFromHierarchy();abilityBar.Clear();abilityButtons.Clear();HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
+            HideAbilityTooltip();abilityTitle.text="AVAILABLE ACTIONS";
             var controls=new[]{CommandKind.EndRegularTurn,CommandKind.EndFixedEncounter,CommandKind.AdvanceClock,CommandKind.BeginWorldStep,CommandKind.SuspendWorldStep,CommandKind.ResumeWorldStep,CommandKind.BeginCampfireApproach,CommandKind.ResolveCampfireInitiativeTie,CommandKind.CancelCampfireActivity,CommandKind.DiscardCampfireOpening};
             var cards=session.ActionCards(selected).Where(c=>!controls.Contains(c.Kind)
                 &&c.Kind!=CommandKind.RespondInterpose&&c.Kind!=CommandKind.DeclineShield
@@ -629,29 +640,69 @@ namespace Decennium.Foundation.Laboratory
                 &&(c.Kind!=CommandKind.UseProtectiveStance||!IsPreparing&&CampfireProtectiveProfile.IsSelected(presentation))
                 &&(!CampfireGuardianProfile.IsCommand(c.Kind)||!IsPreparing&&CampfireGuardianProfile.IsSelected(presentation))
                 &&(c.Kind!=CommandKind.UseFeint||!IsPreparing&&CampfireFeintProfile.IsSelected(presentation))).ToArray();
-            if(selected!=barActor){barActor=selected;expandedActions=false;}
+            if(selected!=barActor){barActor=selected;expandedActions=false;quickOrder=null;}
             bool simplify=CampfireCompletionProfile.IsSelected(presentation);
             bool quick=simplify&&!expandedActions;
+            var primary=quick?MainActions().Join(cards,k=>k,c=>c.Kind,(k,c)=>c).ToArray():null;
+            bool reuse=quick&&quickRow!=null&&quickOrder!=null&&abilityBar.Contains(quickRow)
+                &&quickOrder.SequenceEqual(primary.Select(c=>c.Kind));
+            bool docked=panel.ClassListContains("field-dock");
             panel.EnableInClassList("quick-actions",quick);
+            if(!reuse){
+                if(!docked)selectedPortraitFrame.RemoveFromHierarchy();
+                abilityBar.Clear();abilityButtons.Clear();actionTiles.Clear();
+                quickRow=null;
+                quickOrder=quick?primary.Select(c=>c.Kind).ToArray():null;
+            }
             if(simplify&&!quick)AddButton(abilityBar,"‹  Back",ToggleActionBar,"tray-toggle").name="collapse-actions";
             foreach(var section in quick?new[]{"PRIMARY"}:new[]{"WEAPONS","CLASS","COMMON","EQUIPMENT"}){
-                var sectionKinds=quick?MainActions().Join(cards,k=>k,c=>c.Kind,(k,c)=>c).ToArray()
+                var sectionKinds=quick?primary
                     :cards.Where(c=>CardSection(c.Kind)==section).ToArray();
-                if(section=="CLASS"||quick){
-                    if(panel.ClassListContains("field-dock"))party.parent.Add(selectedPortraitFrame);
-                    else abilityBar.Add(selectedPortraitFrame);
+                if(!reuse&&(section=="CLASS"||quick)){
+                    if(!docked)abilityBar.Add(selectedPortraitFrame);
+                    else if(selectedPortraitFrame.parent!=party.parent)party.parent.Add(selectedPortraitFrame);
                 }
                 if(sectionKinds.Length==0&&!quick)continue;
-                var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");
-                string heading=section=="WEAPONS"?"ARMS":section=="EQUIPMENT"?"GEAR":section=="CLASS"?Name(selected).ToUpperInvariant():section;
-                if(!quick)Text(column,heading,"ability-section-title");
-                var row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
-                row.AddToClassList("slots-"+Mathf.Clamp(Mathf.CeilToInt(sectionKinds.Length/2f),1,8));
+                var row=quickRow;
+                if(!reuse){
+                    var column=Box(abilityBar,"ability-section-"+section.ToLowerInvariant(),"ability-section");
+                    string heading=section=="WEAPONS"?"ARMS":section=="EQUIPMENT"?"GEAR":section=="CLASS"?Name(selected).ToUpperInvariant():section;
+                    if(!quick)Text(column,heading,"ability-section-title");
+                    row=Box(column,"ability-row-"+section.ToLowerInvariant(),"ability-row");
+                    row.AddToClassList("slots-"+Mathf.Clamp(Mathf.CeilToInt(sectionKinds.Length/2f),1,8));
+                    if(quick)quickRow=row;
+                }
                 foreach(var card in sectionKinds){
-                    var kind=card.Kind;int count=card.AvailableCommands.Count;
-                    var button=new Button(()=>OpenAbilityActions(kind,CommandSource.Hud)) {name="ability-"+kind,userData=kind};button.AddToClassList("ability-button");
+                    var kind=card.Kind;
+                    Button button;
+                    ActionTile tile;
+                    if(reuse){
+                        tile=actionTiles[kind];
+                        button=abilityButtons[kind];
+                        // Keep the icon and caption. Rebuild conditional badges
+                        // from this revision, including zero charges and cooldowns.
+                        while(button.childCount>2)button.RemoveAt(button.childCount-1);
+                    }else{
+                        tile=actionTiles[kind]=new ActionTile();
+                        button=new Button(()=>OpenAbilityActions(kind,CommandSource.Hud)){name="ability-"+kind,userData=kind};
+                        button.AddToClassList("ability-button");
+                        button.Add(new CampfireAbilityIcon(kind,selected));
+                        tile.Caption=Text(button,"","ability-caption");
+                        button.RegisterCallback<PointerDownEvent>(_=>RememberHudAnchor(button));
+                        button.RegisterCallback<PointerMoveEvent>(evt=>{
+                            if(tile.Previewed||evt.pressedButtons!=0||evt.deltaPosition.sqrMagnitude==0||InputBusy||AwaitingInterpose)return;
+                            tile.Previewed=true;
+                            ShowAbilityTooltip(kind,tile.Count);
+                        });
+                        button.RegisterCallback<PointerLeaveEvent>(_=>{tile.Previewed=false;HideAbilityTooltip();});
+                        button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,tile.Count));
+                        button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
+                        row.Add(button);abilityButtons.Add(kind,button);
+                    }
+                    tile.Previewed=false;
+                    tile.Count=card.AvailableCommands.Count;
+                    tile.Caption.text=quick?QuickCaption(kind):ShortAbilityTitle(kind);
                     button.tooltip=AbilityTitle(kind);
-                    button.RegisterCallback<PointerDownEvent>(_=>RememberHudAnchor(button));
                     bool ready=card.Available||kind==CommandKind.AttackMeleeWeapon&&CanIssueWorldIntent&&HasMeleeApproachReadiness();
                     button.EnableInClassList("ability-unavailable",!ready);
                     button.EnableInClassList("ability-ready",ready);
@@ -668,7 +719,6 @@ namespace Decennium.Foundation.Laboratory
                     bool cooling=!card.Available&&(recharge>0||card.NativeReason.EndsWith("Recharging",StringComparison.Ordinal));
                     button.EnableInClassList("ability-spent",spent);button.EnableInClassList("ability-cooling",cooling);
                     button.EnableInClassList("ability-selected",TargetingKind==kind);
-                    button.Add(new CampfireAbilityIcon(kind,selected));Text(button,quick?QuickCaption(kind):ShortAbilityTitle(kind),"ability-caption");
                     if(spent||cooling){
                         string badge=guardReady?"READY":protecting?"AC "+SourceProtectiveRules.ArmorClass(presentation)
                             :recharge>0?"WAIT "+recharge:spent?"USED":"WAIT";
@@ -697,19 +747,8 @@ namespace Decennium.Foundation.Laboratory
                     }
                     if(kind==CommandKind.ReloadRepeatingCrossbow&&SelectedCrossbow()!=null)Text(button,SoldierMagazine(SelectedCrossbow()),"ability-ammo");
                     button.EnableInClassList("reload-action",kind==CommandKind.ReloadRepeatingCrossbow);
-                    // A rebuilt bar can put a different spell under a stationary cursor.
-                    // Only actual motion starts a pointer preview, once per hover.
-                    bool previewed=false;
-                    button.RegisterCallback<PointerMoveEvent>(evt=>{
-                        if(previewed||evt.pressedButtons!=0||evt.deltaPosition.sqrMagnitude==0||InputBusy||AwaitingInterpose)return;
-                        previewed=true;
-                        ShowAbilityTooltip(kind,count);
-                    });
-                    button.RegisterCallback<PointerLeaveEvent>(_=>{previewed=false;HideAbilityTooltip();});
-                    button.RegisterCallback<FocusInEvent>(_=>ShowAbilityTooltip(kind,count));button.RegisterCallback<FocusOutEvent>(_=>HideAbilityTooltip());
-                    row.Add(button);abilityButtons.Add(kind,button);
                 }
-                if(quick)AddButton(row,"More",ToggleActionBar,"tray-toggle").name="expand-actions";
+                if(quick&&!reuse)AddButton(row,"More",ToggleActionBar,"tray-toggle").name="expand-actions";
             }
             LayoutActionRows(panel.layout.width,panel.ClassListContains("field-dock"));
         }
@@ -1053,7 +1092,25 @@ namespace Decennium.Foundation.Laboratory
             if(selection!=active)owner.Options(selection);
         }
 
-        // One slot per accepted staging clock. Publish only the moving
+        // Never lead a response, interrupted move, injury or turn change.
+        // Only a fully resolved ordinary step on the current actor's turn
+        // can use the same visual handoff as a completed staging traversal.
+        private static bool CompletedGroundStep(Snapshot before,Snapshot after,Command command)
+        {
+            if(after.Encounter==null||after.Encounter.CurrentTurnId!=before.Encounter.CurrentTurnId
+                ||after.Encounter.CurrentActor!=command.Actor||!after.InventoryCombat
+                ||CampfireSourceSession.NeedsOpeningDiscard(after)
+                ||CampfireSourceSession.IsBattleFinished(after)
+                ||(command.X==CampfireApproachProfile.FireX(after)&&command.Y==CampfireApproachProfile.FireY(after)))return false;
+            var move=after.TacticalMoves.LastOrDefault(x=>x.Revision==after.Revision&&x.ActorId==command.Actor);
+            if(move==null||move.Status!=TacticalMoveStatus.Completed||move.Kind!=TacticalMoveKind.Ordinary
+                ||move.Reactors.Count!=0||move.ResolvedRevision!=after.Revision||move.CostPaid<=0
+                ||move.ToX!=command.X||move.ToY!=command.Y)return false;
+            var life=before.Lives.Single(x=>x.ActorId==command.Actor);
+            return after.Lives.Any(x=>x.ActorId==command.Actor&&x.Hp==life.Hp&&x.TemporaryHp==life.TemporaryHp);
+        }
+
+        // One slot per committed step. Publish only the moving
         // companion to the world while the worker prepares the buttons.
         // No input, choice, route submission or HUD state can use this slot.
         private Func<string,Snapshot> pendingStep;
@@ -1093,6 +1150,10 @@ namespace Decennium.Foundation.Laboratory
                 &&before.WorldTraversals.Length==1&&before.WorldTraversals[0].ActorId==selection
                 &&before.WorldTraversals[0].StartedRevision==before.Revision
                 &&before.WorldTraversals[0].Status==WorldTraversalStatus.Moving;
+            bool tacticalStep=route&&command.Kind==CommandKind.TacticalStep&&command.Actor==selection
+                &&command.ExpectedRevision==before.Revision&&CampfireScoutedProfile.IsSelected(before)
+                &&before.InventoryCombat&&before.Encounter?.CurrentActor==selection
+                &&!CampfireSourceSession.HasPendingResponse(before);
             CommandResult ResolveAndPrepare()
             {
                 var watch=measure?System.Diagnostics.Stopwatch.StartNew():null;
@@ -1107,13 +1168,16 @@ namespace Decennium.Foundation.Laboratory
                         publishedState=owner.Capture();
                         // The live owner has already committed and verified this
                         // exact receipt. No speculative state crosses the thread.
-                        if(firstClock&&publishedState.Revision==before.Revision+1
-                            &&publishedState.Encounter==null&&CampfireScoutedProfile.Staging(publishedState)
+                        if((firstClock||tacticalStep)&&publishedState.Revision==before.Revision+1
                             &&publishedState.WorldTraversals.Length==0
                             &&!CampfireSourceSession.HasPendingResponse(publishedState)
                             &&command.MatchesReceipt(publishedState.Receipts.LastOrDefault())){
-                            var edge=before.WorldTraversals[0];
-                            if(publishedState.Actors.Any(x=>x.Id==selection&&x.X==edge.ToX&&x.Y==edge.ToY)
+                            bool eligible=firstClock
+                                ?publishedState.Encounter==null&&CampfireScoutedProfile.Staging(publishedState)
+                                :CompletedGroundStep(before,publishedState,command);
+                            int xGoal=firstClock?before.WorldTraversals[0].ToX:command.X;
+                            int yGoal=firstClock?before.WorldTraversals[0].ToY:command.Y;
+                            if(eligible&&publishedState.Actors.Any(x=>x.Id==selection&&x.X==xGoal&&x.Y==yGoal)
                                 &&publishedState.Lives.Any(x=>x.ActorId==selection&&!x.Dead&&x.Hp>0))
                                 System.Threading.Volatile.Write(ref paidStep,publishedState.Copy());
                         }
@@ -1215,7 +1279,7 @@ namespace Decennium.Foundation.Laboratory
             LockCommandControls();
             var job=Task.Run(ResolveAndPrepare);
             pendingCommand=job;
-            if(firstClock)pendingStep=actor=>{
+            if(firstClock||tacticalStep)pendingStep=actor=>{
                 if(pendingStep==null||pendingCommand!=job||session!=owner||!ContinueIntent()||!isActiveAndEnabled
                     ||panel==null||presentation?.Revision!=before.Revision||partyStartQueued
                     ||partyAuto||actor!=selection||selected!=actor)return null;
@@ -1297,6 +1361,34 @@ namespace Decennium.Foundation.Laboratory
             return CampfireSourceScenario.Enemies.Contains(actor)&&!CampfireTacticalWorld.CanDisplayActor(snapshot,actor)
                 ?"Unseen enemy":Name(actor);
         }
+        private sealed class PartyTile
+        {
+            internal Button Card;
+            internal Image Portrait;
+            internal Label Health,State,Temporary;
+            internal ProgressBar Bar;
+        }
+        private readonly PartyTile[] tiles=new PartyTile[CampfireSourceScenario.Party.Count];
+
+        private PartyTile BuildPartyTile(int index,string id)
+        {
+            var card=new Button(()=>ClickPartyPortrait(id)){userData=id};
+            card.AddToClassList("party-card");
+            var portrait=Portrait(card,id,"party-portrait-"+index,"party-portrait");
+            Text(card,(index+1).ToString(),"party-key").pickingMode=PickingMode.Ignore;
+            Text(card,"Target","aim-offer").pickingMode=PickingMode.Ignore;
+            Text(card,"Chosen","aim-picked").pickingMode=PickingMode.Ignore;
+            var crestKind=id==CampfireSourceRosterContent.Paladin?CommandKind.CastKnownSpell:id==CampfireSourceRosterContent.Cleric?CommandKind.UseDivineInvocation:id==CampfireSourceRosterContent.Soldier?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;
+            var crest=new CampfireAbilityIcon(crestKind,id);crest.AddToClassList("party-crest");card.Add(crest);
+            Text(card,Name(id),"party-name");
+            var hp=Text(card,"","party-hp");
+            var health=new ProgressBar {lowValue=0,highValue=100,title=""};
+            health.AddToClassList("health");card.Add(health);
+            var label=Text(card,"","party-state");
+            party.Add(card);
+            return new PartyTile{Card=card,Portrait=portrait,Health=hp,Bar=health,State=label};
+        }
+
         private void Refresh(bool autoSelect=true)=>RefreshPublished(autoSelect,null);
         private void RefreshPublished(bool autoSelect,Snapshot publishedState)
         {
@@ -1305,7 +1397,7 @@ namespace Decennium.Foundation.Laboratory
             var s=publishedState??session.Capture();presentation=s;logRound=s.Encounter?.Round??0;string active=s.Encounter?.CurrentActor;
             RefreshPoisonState();
             worldIntentEnabled=false;ClearWorldPointerHint();
-            TurnLimitPaused=session.HistoryLimitReached;
+            TurnLimitPaused=CampfireSourceSession.RequiresHistoryLimitCheck(s)&&session.HistoryLimitReached;
             if(BattleFinished||TurnLimitPaused){
                 if(TurnLimitPaused)automaticEnemies.SetValueWithoutNotify(false);
                 OpeningHandoff=false;StopParty();ShowBattleResult(s);
@@ -1339,7 +1431,8 @@ namespace Decennium.Foundation.Laboratory
                 if(responseActor!=selected){string responder=responseActor;AddButton(responseBanner,"Show "+Name(responder)+" response",()=>SelectActor(responder),"response-action");}
             }
             turn.text="ROUND "+(s.Encounter?.Round??0)+"  /  "+DisplayTurnActor(s,active)+"'s turn";
-            outcome.text=session.BattleOutcome=="In progress"?"":"Encounter: "+session.BattleOutcome;
+            var result=CampfireSourceSession.OutcomeFor(s);
+            outcome.text=result=="In progress"?"":"Encounter: "+result;
             selectedTitle.text=Name(selected)+" \u00b7 Lv4";
             var life=VitalsFor(s,selected).Lives.Single(x=>x.ActorId==selected);
             // Selecting a portrait for inspection never transfers the turn. Mandatory choices
@@ -1384,28 +1477,28 @@ namespace Decennium.Foundation.Laboratory
             RefreshPaladinDefense(s);
             RefreshSoldierDefense(s);
             RefreshThiefPlan(s);
-            party.Clear();
             for(int i=0;i<CampfireSourceScenario.Party.Count;i++){
                 string id=CampfireSourceScenario.Party[i];var member=VitalsFor(s,id).Lives.Single(x=>x.ActorId==id);
-                var card=new Button(()=>ClickPartyPortrait(id)){userData=id};
-                card.AddToClassList("party-card");
+                var tile=tiles[i];
+                if(tile==null||tile.Card.parent!=party)tiles[i]=tile=BuildPartyTile(i,id);
+                var card=tile.Card;
                 card.EnableInClassList("selected",id==selected);card.EnableInClassList("active-turn",id==active);
                 card.EnableInClassList("required-responder",id==responseActor);
                 card.EnableInClassList("party-wounded",member.Hp>0&&member.Hp*4<=member.MaximumHp);
                 card.EnableInClassList("party-down",member.Hp==0);
-                var portrait=Portrait(card,id,"party-portrait-"+i,"party-portrait");
-                portrait.tintColor=member.Dead?new Color(.45f,.45f,.45f,1):Color.white;
-                Text(card,(i+1).ToString(),"party-key").pickingMode=PickingMode.Ignore;
-                Text(card,"Target","aim-offer").pickingMode=PickingMode.Ignore;
-                Text(card,"Chosen","aim-picked").pickingMode=PickingMode.Ignore;
-                if(CampfireGuardianProfile.IsSelected(s)&&member.TemporaryHp>0)
-                    Text(card,"+"+member.TemporaryHp,"party-temp").pickingMode=PickingMode.Ignore;
-                var crestKind=id==CampfireSourceRosterContent.Paladin?CommandKind.CastKnownSpell:id==CampfireSourceRosterContent.Cleric?CommandKind.UseDivineInvocation:id==CampfireSourceRosterContent.Soldier?CommandKind.AttackRepeatingCrossbow:CommandKind.AttackMeleeWeapon;
-                var crest=new CampfireAbilityIcon(crestKind,id);crest.AddToClassList("party-crest");card.Add(crest);
-                Text(card,Name(id),"party-name");
-                Text(card,member.Hp+"/"+member.MaximumHp,"party-hp");
-                var health=new ProgressBar {lowValue=0,highValue=100,value=(float)member.Hp/member.MaximumHp*100,title=""};
-                health.AddToClassList("health");card.Add(health);
+                tile.Portrait.tintColor=member.Dead?new Color(.45f,.45f,.45f,1):Color.white;
+                if(CampfireGuardianProfile.IsSelected(s)&&member.TemporaryHp>0){
+                    if(tile.Temporary==null){
+                        tile.Temporary=Text(card,"","party-temp");
+                        tile.Temporary.pickingMode=PickingMode.Ignore;
+                    }
+                    tile.Temporary.text="+"+member.TemporaryHp;
+                }else if(tile.Temporary!=null){
+                    tile.Temporary.RemoveFromHierarchy();
+                    tile.Temporary=null;
+                }
+                tile.Health.text=member.Hp+"/"+member.MaximumHp;
+                tile.Bar.value=(float)member.Hp/member.MaximumHp*100;
                 string condition=member.Dead?"Fallen":member.Hp==0?(member.Stable?"Stable":"Dying"):member.Prone?"Prone":id==active?"Turn":"Ready";
                 var build=CampfireGenesisProfile.Character(s,id);
                 var culture=System.Globalization.CultureInfo.InvariantCulture.TextInfo;
@@ -1419,9 +1512,10 @@ namespace Decennium.Foundation.Laboratory
                 MarkWardPortrait(card,s,id);
                 if(TurnControlsPinned)card.tooltip=portraitInfo[id]=card.tooltip.Replace("Click to select","Click to inspect");
                 string role=id==responseActor?"RESPOND":id==active?"ACTING":id==selected?"SELECTED":condition;
-                var stateLabel=Text(card,member.Dead||member.Hp==0||member.Prone?condition:role,"party-state");
+                var stateLabel=tile.State;
+                stateLabel.text=member.Dead||member.Hp==0||member.Prone?condition:role;
                 stateLabel.EnableInClassList("inspection",role=="SELECTED"&&!member.Dead&&member.Hp>0&&!member.Prone);
-                stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);party.Add(card);
+                stateLabel.EnableInClassList("condition-visible",member.Dead||member.Hp==0||member.Prone||id==active||id==selected||id==responseActor);
             }
             if(thiefPlan.style.display==DisplayStyle.Flex||soldierDefense.style.display==DisplayStyle.Flex)paladinDefense.style.display=DisplayStyle.None;
             var scroll=actions.scrollOffset;actions.Clear();endTurn.Clear();
